@@ -73,6 +73,8 @@ Receipts are retained in `artifacts/staging/` and [`docs/releases/`](docs/releas
 
 ## Documentation
 
+- [Agent framework and semantic IDE direction](docs/semantic-agent-ide-direction.md) — estate-defined
+  programs, shared semantic objects, provider ownership and the first live IDE slice
 - [Revamp plan](docs/live-circuit-platform-revamp.md) — what the platform is, phases P0–P6 and the
   decisions that retired the website
 - [Automatic staging deployment](docs/automatic-staging-deployment.md) — the release contract and

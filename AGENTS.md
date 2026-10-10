@@ -18,5 +18,8 @@ for releases.
 - SDA behaviour changes only by request to `scenario-driven-architecture`; capability meaning
   only through `sfx-embody` migration pairs; identity schema only through `sfx-dal` migrations
   and DAL regeneration.
+- Explorer's product direction is the [semantic agent IDE](docs/semantic-agent-ide-direction.md):
+  estate-defined programs, shared semantic objects for humans and agents, hosted UI providers
+  and a thin platform consumer. That document separates implemented reads from the remaining IDE work.
 - Website-era documents under `docs/` are historical records, marked as such; do not treat them
   as current behavior.

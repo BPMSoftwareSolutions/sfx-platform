@@ -1,5 +1,11 @@
 # 16b — Per-provider UI contract
 
+**Direction update, 2026-10-10:** The [semantic agent IDE direction](../../semantic-agent-ide-direction.md)
+places this provider UI contract within the shared workspace for humans and agents. It records
+the current capability, provider and model-invocation projections, the remaining service/UI/edit
+work and the first live acceptance slice. The capability-only gap analysis in §11 is retained
+as historical context; its claims that provider and model projections are missing are superseded.
+
 Prepared 2026-10-09; §10 updated 2026-10-10 with the model-provider trace; §11 added 2026-10-10
 mapping the design onto the `SFX.Semantics` read slice. As a design
 specification only: no code, declaration, estate, provider or workflow file was changed by this
@@ -516,7 +522,14 @@ without the request.
 
 ---
 
-## 11. Handling provider details through `SFX.Semantics`
+## 11. Handling provider details through `SFX.Semantics` — initial gap analysis
+
+**Historical baseline:** This section was written against the earlier capability-only slice.
+Provider snapshots and typed model-invocation inspection now exist. The
+[current implementation baseline](../../semantic-agent-ide-direction.md#implemented-foundation-and-its-limits)
+and [semantic package documentation](../../../../sfx-dal/semantic/README.md) replace the status
+claims below. Scoped service reads and guarded IDE mutations remain work to implement; do not
+repeat the exploratory ad-hoc SQL trace as the supported inspection path.
 
 **Why this section.** The scoped reads (§5), the field selections (§2-§3) and the guard rules (§4)
 name result sets and columns of `analysis.read_provider_details`. `SFX.Semantics` is the declared
@@ -526,7 +539,7 @@ element to that layer, states what it provides today and what is missing, and na
 the mapping sets in motion (§11.4). The design rule it adds: selections and guards resolve to
 typed semantic fields, never to ad-hoc SQL or unvalidated result-set columns.
 
-### 11.1 What `SFX.Semantics` provides today — and what is missing (Observed)
+### 11.1 What the initial capability slice provided (historical observation)
 
 The package is `sfx-dal/semantic/SFX.Semantics`, the first read slice of the semantic object
 projection strategy: contract `sfx.capability-details` revision `0.1.0-draft`, explicitly a

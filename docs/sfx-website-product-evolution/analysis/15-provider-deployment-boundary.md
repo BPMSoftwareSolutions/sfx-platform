@@ -1,5 +1,13 @@
 # 15 — Provider deployment boundary
 
+**Status update, 2026-10-10:** The separate providers are hosted, and the installed landing
+circuit has [local acceptance against Azure](../../ui-landing-acceptance/README.md).
+That receipt does not establish hosted browser consumption; the full Stage B consumer remains
+unfinished. See the [provider handoff](../../../../sfx-providers/docs/ui-landing-provider-coverage.md)
+for provider work and the [semantic agent IDE direction](../../semantic-agent-ide-direction.md)
+for the product direction and consumption acceptance. The status language below records the
+earlier design baseline.
+
 Prepared 2026-10-08 as a design specification only: no code, declaration, estate, provider or
 workflow file was changed by this document. The originating plan is
 [`sidefx-circuit-driven-ui-strategy.md`](../../sidefx-circuit-driven-ui-strategy.md) (SP; proposed
