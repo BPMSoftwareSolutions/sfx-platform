@@ -12,6 +12,17 @@ selects an admitted installed kernel. This tool does not build SDA or change its
 source, the estate configuration, the database, or Azure. It has no embedded
 checkout paths and is not part of the staging image.
 
+The current region loader also requires these explicit environment settings:
+
+- `SFX_UI_PROVIDER_SELECTION`: the path to a `ui-provider-selection.v1` JSON document.
+- `SFX_UI_PROVIDER_DIR`: the directory containing the selected provider packages.
+
+The launcher does not read `.env.local`. Keep these settings with the identity
+origin and API/estate arguments in the local launch profile. Startup verifies
+every selected region returns `AUTHORED` with a conforming shape before starting
+the observer or Run API. `/health` and a successful capability-details read alone
+do not establish that the region providers can load.
+
 Use the staging HTTPS origin to sign in through staging's real identity API, or
 an explicitly configured local identity host. View the circuit on **localhost**;
 the browser session uses a Secure cookie. The port defaults avoid the established

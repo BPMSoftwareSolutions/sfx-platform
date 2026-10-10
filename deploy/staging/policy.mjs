@@ -53,3 +53,17 @@ const CLIENT_SCOPE = [/^tools\/sfx-api\/(?!verify-circuit-replay\.mjs$)/, /^depl
 export function clientScope(files) {
   return files.filter(file => CLIENT_SCOPE.some(pattern => pattern.test(file)));
 }
+// What a release changes against the installed one, by owner: host and circuit
+// files (this repository), the identity publish, and the selected UI provider
+// packages with their selection. A release whose host files are unchanged while
+// its UI providers or selection change is the L09 host-unchanged case.
+export function releaseDelta(previous, next) {
+  const before = previous.circuit?.files ?? {}, after = next.circuit?.files ?? {};
+  const owned = { host: [], identity: [], uiProviders: [] };
+  for (const name of [...new Set([...Object.keys(before), ...Object.keys(after)])].sort())
+    if (before[name] !== after[name])
+      owned[name.startsWith('estate/ui-providers/') ? 'uiProviders' : name.startsWith('identity/') ? 'identity' : 'host'].push(name);
+  return { hostFiles: owned.host, identityFiles: owned.identity.length, uiProviderFiles: owned.uiProviders,
+    selectionChanged: JSON.stringify(previous.uiProviders?.slots ?? null) !== JSON.stringify(next.uiProviders?.slots ?? null),
+    hostUnchanged: owned.host.length === 0 };
+}

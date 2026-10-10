@@ -1,0 +1,3 @@
+{
+  "dotnet.defaultSolution": "artifacts/deployment/backend/repos/scenario-driven-architecture/languages/csharp/ScenarioKernel.slnx"
+}

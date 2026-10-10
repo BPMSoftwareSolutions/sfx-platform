@@ -3,20 +3,24 @@
 // combined with. The installed kernel, SDA API, retrieval and identity hosts and
 // the vault bootstrap are copied from that exact image by Dockerfile.composite.
 // An optional identity publish replaces only identity, with pinned source inputs.
-// node prepare-composite.mjs <previous-release.json> <fresh-destination> <release-id> <components-image@sha256> [<published-identity> <identity-sources.json> <ui-providers>]
+// The UI provider packages placed are exactly those a ui-provider-selection.v1
+// document selects; a selected package that does not declare the selected
+// identity, version and region contract refuses the release before any build.
+// node prepare-composite.mjs <previous-release.json> <fresh-destination> <release-id> <components-image@sha256> [<published-identity> <identity-sources.json> <ui-providers> <ui-provider-selection.json>]
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { copyLiveCircuit } from './live-circuit.mjs';
+import { parseSelection, providerConformance, packageModulePath } from '../../live-circuit/circuit/region-host.mjs';
 
-const [previousFile, destination, id, componentsImage, publishedIdentity, identitySourcesFile, uiProviders, extra] = process.argv.slice(2);
+const [previousFile, destination, id, componentsImage, publishedIdentity, identitySourcesFile, uiProviders, uiSelectionFile, extra] = process.argv.slice(2);
 if (!previousFile || !destination || !id || !componentsImage || extra !== undefined)
   throw new Error('Expected previous-release.json fresh-destination release-id exact-components-image');
 if (Boolean(publishedIdentity) !== Boolean(identitySourcesFile)) throw new Error('IDENTITY_PUBLISH_AND_SOURCES_REQUIRED');
 if (!publishedIdentity && uiProviders) throw new Error('UI_PROVIDERS_REQUIRE_IDENTITY_PUBLISH');
-if (publishedIdentity && !uiProviders) throw new Error('UI_PROVIDERS_REQUIRED');
+if (publishedIdentity && (!uiProviders || !uiSelectionFile)) throw new Error('UI_PROVIDERS_REQUIRED');
 if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(id)) throw new Error('INVALID_RELEASE_ID');
 if (!/^[^\s@]+@sha256:[a-f0-9]{64}$/.test(componentsImage)) throw new Error('EXACT_COMPONENTS_IMAGE_REQUIRED');
 if (fs.existsSync(destination)) throw new Error('FRESH_RELEASE_DIRECTORY_REQUIRED');
@@ -35,7 +39,7 @@ fs.mkdirSync(path.join(runtime, 'host'), { recursive: true });
 for (const name of ['gateway.mjs', 'api.mjs', 'initialize.sh', 'identity-policy.json', 'retrieval-policy.json'])
   fs.writeFileSync(path.join(runtime, 'host', name), fs.readFileSync(path.join(here, name), 'utf8').replaceAll('\r\n', '\n'));
 copyLiveCircuit(runtime);
-let identitySources;
+let identitySources, uiSelection;
 if (publishedIdentity) {
   identitySources = JSON.parse(fs.readFileSync(identitySourcesFile, 'utf8'));
   for (const value of Object.values(identitySources))
@@ -44,16 +48,24 @@ if (publishedIdentity) {
   for (const name of ['sfx-identity-host', 'sfx-identity-host.dll', 'SFX.Identity.DAL.dll'])
     if (!fs.statSync(path.join(publishedIdentity, name)).isFile()) throw new Error('PUBLISHED_LINUX_IDENTITY_REQUIRED');
   fs.cpSync(publishedIdentity, path.join(runtime, 'identity'), { recursive: true });
-  // The declared UI region packages travel with the composite release and are
-  // loaded server-side by the observer through SFX_UI_PROVIDER_DIR; the browser
-  // never imports provider code (ui-explorer-region-blueprint.md §4.4).
-  for (const name of ['ui-explorer-region', 'ui-shell-footer']) {
+  // The selected UI region packages travel with the composite release and are
+  // loaded server-side by the observer through SFX_UI_PROVIDER_DIR and
+  // SFX_UI_PROVIDER_SELECTION; the browser never imports provider code
+  // (ui-explorer-region-blueprint.md §4.4).
+  const selectionText = fs.readFileSync(uiSelectionFile, 'utf8');
+  uiSelection = JSON.parse(selectionText);
+  const { slots } = parseSelection(uiSelection);
+  for (const name of new Set([...slots.values()].map(slot => slot.package))) {
     const source = path.join(path.resolve(uiProviders), name);
-    const moduleFile = path.join(source, `${name}.mjs`);
-    if (!fs.existsSync(moduleFile) || !fs.existsSync(path.join(source, 'assets'))) throw new Error('UI_PROVIDER_PACKAGE_INCOMPLETE: ' + name);
-    if (!fs.readFileSync(moduleFile, 'utf8').includes("'ui.region.load'")) throw new Error('UI_PROVIDER_OPERATION_REQUIRED: ' + name);
+    if (!fs.existsSync(path.join(source, `${name}.mjs`)) || !fs.existsSync(path.join(source, 'assets'))) throw new Error('UI_PROVIDER_PACKAGE_INCOMPLETE: ' + name);
+    const module = await import(pathToFileURL(packageModulePath(path.resolve(uiProviders), name)).href);
+    for (const slot of [...slots.values()].filter(slot => slot.package === name)) {
+      const refusal = providerConformance(module, slot);
+      if (refusal) throw new Error(`${refusal.code}: ${refusal.message}`);
+    }
     fs.cpSync(source, path.join(runtime, 'estate', 'ui-providers', name), { recursive: true });
   }
+  fs.writeFileSync(path.join(runtime, 'estate', 'ui-providers', 'selection.json'), selectionText.replaceAll('\r\n', '\n'));
 }
 
 const sha = file => 'sha256:' + createHash('sha256').update(fs.readFileSync(file)).digest('hex');
@@ -75,6 +87,7 @@ const release = {
   // Binaries come from the components image; the placed policy is this repository's.
   identity: { ...(identitySources ? { executable: files['identity/sfx-identity-host.dll'], dal: files['identity/SFX.Identity.DAL.dll'], sources: identitySources } : previous.identity), policy: files['host/identity-policy.json'] },
   circuit: { runtime: files['estate/demo/circuit/circuit-runtime.js'], traversal: files['estate/demo/circuit/traversal.js'], sourceCommit, files },
+  ...(uiSelection ? { uiProviders: { selection: files['estate/ui-providers/selection.json'], status: uiSelection.status ?? null, source: uiSelection.source ?? null, slots: uiSelection.slots } } : {}),
   composite: { kind: 'composite', base, componentsImage, componentsRelease: previous.id, previousManifest: sha(previousFile), website: false }
 };
 fs.writeFileSync(path.join(runtime, 'release.json'), JSON.stringify(release, null, 2) + '\n');

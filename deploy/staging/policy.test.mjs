@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { exactImage, composite, unchangedRuntime, identityUpdate, rollbackAllowed, releaseChanges, websiteRetired, clientScope } from './policy.mjs';
+import { exactImage, composite, unchangedRuntime, identityUpdate, rollbackAllowed, releaseChanges, websiteRetired, clientScope, releaseDelta } from './policy.mjs';
 const digest = 'sha256:' + 'a'.repeat(64), image = 'registry/repository@' + digest;
 const previous = { id: 'r15', kernelDigest: digest, kernelLanguage: 'csharp', retrieval: { executable: digest, dal: digest }, identity: { executable: digest, dal: digest, policy: digest }, circuit: { sourceCommit: 'abc' } };
 test('website-only, mutable and foreign images cannot qualify', () => {
@@ -62,4 +62,13 @@ test('a downloaded identity publish must match its build manifest and this commi
     fs.writeFileSync(path.join(directory, 'runtimes', 'native.so'), 'native'); fs.writeFileSync(path.join(directory, 'extra.dll'), 'added');
     assert.throws(() => verifyIdentityPublish(directory, manifest, sources));
   } finally { fs.rmSync(directory, { recursive: true, force: true }); }
+});
+test('a release delta separates host, identity and UI provider changes', () => {
+  const slots = [{ slotId: 'header', package: 'p', providerId: 'p', version: '1.0.0' }];
+  const before = { circuit: { files: { 'host/gateway.mjs': 'a', 'estate/demo/circuit/explorer.js': 'b', 'identity/x.dll': 'c', 'estate/ui-providers/p/p.mjs': 'd' } }, uiProviders: { slots } };
+  const swap = releaseDelta(before, { circuit: { files: { ...before.circuit.files, 'estate/ui-providers/p/p.mjs': 'e', 'estate/ui-providers/selection.json': 'f' } },
+    uiProviders: { slots: [{ ...slots[0], version: '2.0.0' }] } });
+  assert.deepEqual(swap, { hostFiles: [], identityFiles: 0, uiProviderFiles: ['estate/ui-providers/p/p.mjs', 'estate/ui-providers/selection.json'], selectionChanged: true, hostUnchanged: true });
+  const shell = releaseDelta(before, { circuit: { files: { ...before.circuit.files, 'estate/demo/circuit/explorer.js': 'z' } }, uiProviders: { slots } });
+  assert.deepEqual(shell.hostFiles, ['estate/demo/circuit/explorer.js']); assert.equal(shell.hostUnchanged, false); assert.equal(shell.selectionChanged, false);
 });

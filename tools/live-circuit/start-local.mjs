@@ -6,6 +6,7 @@ import { spawn, spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
+import { readSelection, readRegion } from '../../live-circuit/circuit/region-host.mjs';
 
 const [apiArgument, estateArgument, identityArgument, observerArgument = '8788', apiPortArgument = '8799', extra] = process.argv.slice(2);
 if (!apiArgument || !estateArgument || !identityArgument || extra !== undefined)
@@ -22,6 +23,14 @@ for (const name of ['config.js', 'server.js', 'supervisor.js'])
   if (!fs.statSync(path.join(api, name)).isFile()) throw new Error('BUILT_SDA_API_REQUIRED');
 const config = JSON.parse(fs.readFileSync(path.join(estate, 'sfx.config.json'), 'utf8'));
 if (!config.deliveries?.['database-memory']?.args?.includes('--stdin-envelope')) throw new Error('INSTALLED_KERNEL_DELIVERY_REQUIRED');
+// A listening observer and a readable estate do not prove its UI can load.
+// Validate the explicit selection before starting either child process.
+const uiSelection = readSelection();
+for (const regionId of uiSelection.slots.keys()) {
+  const region = await readRegion({ regionId });
+  if (region.disposition !== 'AUTHORED' || region.shapeConforms !== true)
+    throw new Error(`LOCAL_UI_PROVIDER_NOT_READY: ${regionId}: ${region.findings?.[0]?.code ?? region.disposition}`);
+}
 for (const port of [observerPort, apiPort]) await new Promise((resolve, reject) => {
   const probe = net.createServer(); probe.once('error', reject);
   probe.listen(port, '127.0.0.1', () => probe.close(resolve));

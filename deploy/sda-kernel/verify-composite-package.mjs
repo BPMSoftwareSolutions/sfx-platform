@@ -59,31 +59,54 @@ try {
   for (const name of ['sfx-identity-host', 'sfx-identity-host.dll', 'SFX.Identity.DAL.dll']) fs.writeFileSync(path.join(published, name), 'packaging fixture ' + name);
   const sources = { providers: '1'.repeat(40), dal: '2'.repeat(40) }, sourcesFile = path.join(root, 'sources.json');
   fs.writeFileSync(sourcesFile, JSON.stringify(sources));
+  // Synthetic packages: the packager places exactly what the selection names,
+  // whatever the real providers are, and refuses a non-conforming selection.
   const uiProviders = path.join(root, 'ui-providers');
-  for (const name of ['ui-explorer-region', 'ui-shell-footer']) {
+  const fixturePackage = (name, providerId, version, outputContractId = 'ui-region-content.v1') => {
     fs.mkdirSync(path.join(uiProviders, name, 'assets'), { recursive: true });
-    fs.writeFileSync(path.join(uiProviders, name, `${name}.mjs`), `export const descriptor = { operations: [{ operationId: 'ui.region.load' }] };\n`);
+    fs.writeFileSync(path.join(uiProviders, name, `${name}.mjs`), `export const descriptor = ${JSON.stringify({ providerId, version,
+      operations: [{ operationId: 'ui.region.load', effect: 'READ_ONLY', inputContractId: 'ui-region-request.v1', outputContractId }] })};\nexport function invoke() {}\n`);
     fs.writeFileSync(path.join(uiProviders, name, 'assets', 'region.css'), 'packaging fixture ' + name);
-  }
+  };
+  fixturePackage('fixture-region', 'fixture-region-provider', '1.0.0');
+  fixturePackage('fixture-footer', 'fixture-footer-provider', '1.0.0');
+  fixturePackage('fixture-unselected', 'fixture-unselected-provider', '1.0.0');
+  fixturePackage('fixture-incompatible', 'fixture-incompatible-provider', '1.0.0', 'ui-region-content.v2');
+  const selection = { contractId: 'ui-provider-selection.v1', status: 'FIXTURE', slots: [
+    { slotId: 'header', package: 'fixture-region', providerId: 'fixture-region-provider', version: '1.0.0' },
+    { slotId: 'middle', package: 'fixture-region', providerId: 'fixture-region-provider', version: '1.0.0' },
+    { slotId: 'footer', package: 'fixture-footer', providerId: 'fixture-footer-provider', version: '1.0.0' }] };
+  const selectionFile = (name, document) => { const file = path.join(root, name + '.json'); fs.writeFileSync(file, JSON.stringify(document)); return file; };
+  const selected = selectionFile('selection', selection);
   const identityOut = path.join(root, 'identity-candidate');
-  const update = spawnSync(process.execPath, [packager, previousFile, identityOut, 'fixture-identity', components, published, sourcesFile, uiProviders], { encoding: 'utf8' });
+  const update = spawnSync(process.execPath, [packager, previousFile, identityOut, 'fixture-identity', components, published, sourcesFile, uiProviders, selected], { encoding: 'utf8' });
   assert.equal(update.status, 0, update.stderr);
   const updated = JSON.parse(fs.readFileSync(path.join(identityOut, 'runtime/release.json')));
   assert.deepEqual(updated.identity.sources, sources); assert.deepEqual(updated.retrieval, previous.retrieval);
   assert.equal(updated.kernelDigest, previous.kernelDigest);
   assert.equal(updated.identity.executable, sha(path.join(published, 'sfx-identity-host.dll')));
   assert.equal(updated.identity.dal, sha(path.join(published, 'SFX.Identity.DAL.dll')));
-  for (const name of ['ui-explorer-region/ui-explorer-region.mjs', 'ui-shell-footer/ui-shell-footer.mjs', 'ui-shell-footer/assets/region.css'])
+  for (const name of ['fixture-region/fixture-region.mjs', 'fixture-footer/fixture-footer.mjs', 'fixture-footer/assets/region.css'])
     assert.equal(updated.circuit.files['estate/ui-providers/' + name], sha(path.join(uiProviders, name)), 'UI provider file must be inventoried: ' + name);
+  assert(!Object.keys(updated.circuit.files).some(name => name.startsWith('estate/ui-providers/fixture-unselected/') || name.startsWith('estate/ui-providers/fixture-incompatible/')),
+    'Only selected UI provider packages are placed');
+  assert.equal(updated.circuit.files['estate/ui-providers/selection.json'], sha(selected), 'The selection travels with the release');
+  assert.deepEqual(updated.uiProviders.slots, selection.slots); assert.equal(updated.uiProviders.selection, sha(selected));
   const refused = (out, ...extra) => spawnSync(process.execPath, [packager, previousFile, path.join(root, out), 'fixture-' + out, components, published, sourcesFile, ...extra], { encoding: 'utf8' });
   assert.match(refused('no-providers').stderr, /UI_PROVIDERS_REQUIRED/);
-  fs.rmSync(path.join(uiProviders, 'ui-shell-footer', 'assets'), { recursive: true });
-  assert.match(refused('no-footer-assets', uiProviders).stderr, /UI_PROVIDER_PACKAGE_INCOMPLETE: ui-shell-footer/);
+  assert.match(refused('no-selection', uiProviders).stderr, /UI_PROVIDERS_REQUIRED/);
+  const variant = (name, change) => selectionFile(name, { ...selection, slots: selection.slots.map((slot, index) => index === 0 ? { ...slot, ...change } : slot) });
+  assert.match(refused('wrong-version', uiProviders, variant('wrong-version', { version: '2.0.0' })).stderr, /UI_PROVIDER_VERSION_MISMATCH/);
+  assert.match(refused('incompatible', uiProviders, variant('incompatible', { package: 'fixture-incompatible', providerId: 'fixture-incompatible-provider' })).stderr, /UI_PROVIDER_CONTRACT_INCOMPATIBLE/);
+  assert.match(refused('duplicate', uiProviders, selectionFile('duplicate', { ...selection, slots: [...selection.slots, selection.slots[0]] })).stderr, /UI_PROVIDER_SELECTION_INVALID/);
+  fs.rmSync(path.join(uiProviders, 'fixture-footer', 'assets'), { recursive: true });
+  assert.match(refused('no-footer-assets', uiProviders, selected).stderr, /UI_PROVIDER_PACKAGE_INCOMPLETE: fixture-footer/);
   fs.writeFileSync(sourcesFile, JSON.stringify({ ...sources, dal: 'main' }));
-  assert.notEqual(spawnSync(process.execPath, [packager, previousFile, path.join(root, 'unpinned'), 'fixture-unpinned', components, published, sourcesFile, uiProviders]).status, 0);
+  assert.notEqual(spawnSync(process.execPath, [packager, previousFile, path.join(root, 'unpinned'), 'fixture-unpinned', components, published, sourcesFile, uiProviders, selected]).status, 0);
   console.log(JSON.stringify({ scope: 'stand-in composite packaging conformance', files: actual.length, base: next.composite.base,
-    preserved: ['kernel', 'api', 'retrieval', 'identity', 'installed delivery', 'vault bootstrap'], website: false, uiProviders: ['ui-explorer-region', 'ui-shell-footer'],
-    rejected: ['existing destination', 'mutable components image', 'same release id', 'incomplete components release', 'missing UI providers', 'incomplete UI provider package'], manifestComplete: true }));
+    preserved: ['kernel', 'api', 'retrieval', 'identity', 'installed delivery', 'vault bootstrap'], website: false, uiProviders: 'exactly the selected packages',
+    rejected: ['existing destination', 'mutable components image', 'same release id', 'incomplete components release', 'missing UI providers or selection',
+      'selected version not installed', 'incompatible region contract', 'invalid selection', 'incomplete UI provider package'], manifestComplete: true }));
 } finally {
   // Only the mkdtemp-owned directory, never the input estate or a supplied path.
   fs.rmSync(root, { recursive: true, force: true });

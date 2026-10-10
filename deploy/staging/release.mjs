@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { azure, config, root, evidence, az, rest, run, read, write, token, json, sleep, gate, classified } from './common.mjs';
-import { exactImage, composite, identityUpdate, rollbackAllowed, releaseChanges, websiteRetired, clientScope } from './policy.mjs';
+import { exactImage, composite, identityUpdate, rollbackAllowed, releaseChanges, websiteRetired, clientScope, releaseDelta } from './policy.mjs';
 import { verifyIdentityPublish } from './identity-publish.mjs';
 import { desiredEvidenceSettings, evidenceSettings, applyEvidenceSettings } from './evidence-settings.mjs';
 const mode = process.argv[2];
@@ -107,14 +107,27 @@ async function deploy() {
   // admitted components (kernel, API, retrieval, delivery config, vault bootstrap).
   // Identity comes from the pinned publish; host and circuit come from this commit.
   const sourcesFile = path.join(root, 'deploy/staging/identity-sources.json');
-  // The declared UI region packages come from the same pinned provider checkout.
-  const providersCheckout = path.join(root, '.release-sources/sfx-providers/providers');
-  assert(fs.existsSync(path.join(providersCheckout, 'ui-shell-footer', 'ui-shell-footer.mjs')), 'Pinned provider checkout required for the region packages');
-  await run(process.execPath, ['deploy/sda-kernel/prepare-composite.mjs', path.join(evidence, 'previous-release.json'), context, id, previousImage,
-    path.join(root, 'artifacts/identity-publish'), sourcesFile, providersCheckout]);
+  // UI provider packages are exactly those the selection names, from the
+  // sfx-providers commit the selection pins (independent of the identity pin).
+  const selectionFile = path.join(root, 'deploy/staging/ui-provider-selection.json');
+  const uiCheckout = path.join(root, '.release-sources/ui-providers');
+  assert.equal((await run('git', ['-C', uiCheckout, 'rev-parse', 'HEAD'])).trim(), JSON.parse(fs.readFileSync(selectionFile)).source?.commit,
+    'The UI provider checkout must be the commit the selection pins');
+  try {
+    await run(process.execPath, ['deploy/sda-kernel/prepare-composite.mjs', path.join(evidence, 'previous-release.json'), context, id, previousImage,
+      path.join(root, 'artifacts/identity-publish'), sourcesFile, path.join(uiCheckout, 'providers'), selectionFile], { publicDiagnostic: 'prepare-composite.json' });
+  } catch (error) {
+    // A selection naming a package that is not the selected version, or not the
+    // region contract, refuses the release before any image is built or bound.
+    const code = read('prepare-composite.json').stderr.match(/\b(UI_PROVIDER_[A-Z_]+|UI_PROVIDERS_REQUIRED)\b/)?.[1];
+    throw code ? classified('changed-input', code, 'The UI provider selection does not conform; see prepare-composite.json') : error;
+  }
   const next = JSON.parse(fs.readFileSync(path.join(context, 'runtime/release.json')));
   composite(next); websiteRetired(next); identityUpdate(previous, next, JSON.parse(fs.readFileSync(sourcesFile)));
   write('release.json', next);
+  // Which owner's files this release changes. A release changing only UI
+  // provider packages and their selection is the host-unchanged (L09) case.
+  write('delta.json', releaseDelta(previous, next));
   console.log('Building composite image ' + id);
   await az(['acr', 'build', '-r', azure.registryName, '-t', azure.imageRepository + ':' + id, '--platform', 'linux/amd64', '--build-arg', 'COMPONENTS_IMAGE=' + previousImage, '--no-logs', context]);
   const metadata = await az(['acr', 'repository', 'show', '-n', azure.registryName, '--image', azure.imageRepository + ':' + id]);
