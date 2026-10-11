@@ -1,5 +1,16 @@
 # Provider integration review — 2026-10-11
 
+**Accepted on staging at 2026-10-11T22:38:57.691Z:**
+[`38180417433`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38180417433),
+platform `c38f94f`, release `composite-c38f94fcdc58-38180417433-1`.
+All eight required gates passed with no omitted scope. Both real browser and
+Windows CLI checked 86,400-second session expiry and revocation. Public health
+matched the accepted release. The [durable receipt](provider-integration-2026-10-11-acceptance.json)
+records the exact artifact IDs, source pins, evidence digests and live checks;
+every retained evidence digest was recomputed from the downloaded artifacts.
+Prior failures are retained below; the successful run does not establish the
+underlying cause of the earlier post-restart callback timeout.
+
 Reviewed provider target: `af6a13a0f9b80465e5d76d21b26b1354c59ffeb8`.
 Deployed identity/UI source before this promotion:
 `a33b4428ab74d5910f6ea69947bdda5122a7d33f`.
@@ -14,7 +25,7 @@ Installed DAL policy migration: `41340ae`.
 | Composed return edges in `execution-cursor.js` and `traversal.js` | Byte-identical to the corresponding current platform files. No additional integration needed. Existing traversal verification passes against the retained accepted staging capture. |
 | Split UI provider packages and consumption evidence | Separate packaging migration. The platform still selects the old aggregate region package and shell footer. Do not advance that pin without updating package identities, versions and digests. The hosted UI app remains stopped. |
 | CLI input provider | Source unchanged relative to its own selected commit `86a30842f94c23f866e42eb312991c1c1f5efa88`; retain that pin. |
-| DAL `c81bee7` | Identity compiled sources unchanged relative to selected `bcaae40c2447bd9454b6eea9e3e001f0fc61b25b`; retain runtime pin. Install the new policy-only migration separately. |
+| DAL `c81bee7` | Identity compiled sources unchanged relative to selected `bcaae40c2447bd9454b6eea9e3e001f0fc61b25b`; retain runtime pin. Its identity lockfile also lost Linux entries, which must be reconciled before any future runtime pin advance. Install the new policy-only migration separately. |
 
 ## Verification before the deployment
 

@@ -1,0 +1,173 @@
+{
+  "acceptance": {
+    "acceptedAt": "2026-10-11T22:38:57.691Z",
+    "release": "composite-c38f94fcdc58-38180417433-1",
+    "image": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:0eeacf95d89b8f7193d9e602053f21c8469c99510c636ddd2cc9a63879c43c96",
+    "sourceCommit": "c38f94fcdc58205ec9437c8b60b8480cd7ec78ae",
+    "sda": {
+      "sources": {
+        "sda": "9bc6867f797e96ac14aba3f14810ed96bd6ff440",
+        "estate": "22cb13db67f2cae11139a3f2228dfd54900c0ada",
+        "dotnetSdk": "10.0.202",
+        "kernelLanguage": "csharp",
+        "rid": "linux-x64",
+        "declaredChangeMode": "preflight"
+      },
+      "kernelDigest": "sha256:069c659e906456e0c5f7519d18419fed0ed36d4b18055ba0b16e544166d9c09d",
+      "manifestDigest": "sha256:508655ff811a030846db115ca99d8cad0fa5028900ac8640edb6952c2f51ebb2"
+    },
+    "checksRun": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38180314323",
+    "gates": [
+      {
+        "id": "deploy",
+        "result": "passed",
+        "durationMilliseconds": 270149
+      },
+      {
+        "id": "smoke",
+        "result": "passed",
+        "durationMilliseconds": 69531
+      },
+      {
+        "id": "browser",
+        "result": "passed",
+        "durationMilliseconds": 59473
+      },
+      {
+        "id": "evidence",
+        "result": "passed",
+        "durationMilliseconds": 6089
+      },
+      {
+        "id": "restart",
+        "result": "passed",
+        "durationMilliseconds": 29288
+      },
+      {
+        "id": "durable",
+        "result": "passed",
+        "durationMilliseconds": 16336
+      },
+      {
+        "id": "external",
+        "result": "passed",
+        "durationMilliseconds": 42386
+      },
+      {
+        "id": "cli",
+        "result": "passed",
+        "durationMilliseconds": 28369
+      }
+    ],
+    "omitted": [],
+    "execution": {
+      "subject": "request-capability-from-objective-v3",
+      "expectedOutcome": "RETURNED",
+      "deterministic": false,
+      "dependencies": [
+        "Gemini model selection and summary",
+        "live equity market data",
+        "estate declarations read from SQL"
+      ]
+    },
+    "evidence": {
+      "release.json": "sha256:5ce0c8ac17c4505534f83cea205722d4b6448aa403dedd0b108c93a5de34d424",
+      "deployed.json": "sha256:7e9a77f2246fcd552ee00a4f4254523f4b3693cb6ac690b0f390b99e9df9e89c",
+      "scope.json": "sha256:a65b8ce260e334947b0d943dc588b0b4f904cd9e92b92f937c4b4f5a386ab069",
+      "smoke.json": "sha256:9e28178d771ff465f21ad03b3a667791044fce4838149ac35e95c6240c5b3090",
+      "browser/browser-receipt.json": "sha256:913a5e08cc2f880aaa68dd1afc24629d6ddbe1827ca461df740efa5ee255a853",
+      "browser/run.json": "sha256:9fb11fb65f983d4267045665bff049d72ab230b3892ab2727185d95c7b2f5c42",
+      "browser/durable-before.json": "sha256:8815431a4ba5f916d8e2a4c2b0a279935c26a299c16dddcf8cebac5fafa7cf5c",
+      "replay-timing.json": "sha256:5586fd980b9d5e1f8a331400a432d042e088733652de7526464375a9455196a4",
+      "restart.json": "sha256:b192699e8e5ad62ad1232a1f492b05083e8c81d65c61c83b027374614012ee1e",
+      "durable-restart.json": "sha256:39ba7365bd007f0e37fd5e7e2f04bdaf44b6197c03b32524e3bc1e20654b695d",
+      "external/receipt.json": "sha256:8ef76ee27cc4d2b9391b7e1c1aca999a93a619e89b2bf5bd63426c10d1f2418b",
+      "api-command.json": "sha256:ab7067dba74b384c97890401862f63afddbaf06ecbd621430e18757a410fcfe0",
+      "cli.json": "sha256:c88f9819aed9b7af1a552b998fd97aaf30255b4e8149c6ff1d4ca729cbe2515d"
+    },
+    "durableRun": {
+      "checkedAt": "2026-10-11T22:34:48.693Z",
+      "runId": "f230f9d0-e156-4876-a0ba-251d4005367e",
+      "state": "completed",
+      "persistence": "complete",
+      "trust": "NOT_EVALUATED",
+      "outcome": "RETURNED",
+      "events": 2409,
+      "eventsSha256": "c90573f625ec09831209bb36e804302e4c15a97be651d347662b93ea73913c92",
+      "graphSha256": "965fb0d0196a9abe0dbf76981ef5b5dabf7c69d17d88d5ac2e39bb06b9350202",
+      "outputSha256": "dccb4df81e5aec490f3bb6195303f1ee1d7b21e1ca24cefe90ae285c143f00a9",
+      "previousBoot": "ab0c5f29-40fe-4b12-894c-60fbf1d64276",
+      "bootId": "f10325e6-26c3-47c1-bd67-aec8ed8f5ac9",
+      "admissions": 0,
+      "browserErrors": [],
+      "checks": [
+        "401 offers sign-in instead of Resume",
+        "sign-in returns to original run",
+        "same owner lists run",
+        "complete SQL capture",
+        "all event identities and bytes match",
+        "graph and output match",
+        "browser displays retained output",
+        "Linear is the default",
+        "no new execution"
+      ]
+    },
+    "rollbackImage": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:d28f3dea0f05ec6939f9624309d6b27b424d1eed5cdfd2c95c1672a1f6c17066",
+    "workflow": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38180417433"
+  },
+  "identitySources": {
+    "providers": "d95a84a2dfffff4cb193ac9e4c8289f558997cea",
+    "dal": "bcaae40c2447bd9454b6eea9e3e001f0fc61b25b"
+  },
+  "sqlPolicyMigration": {
+    "repository": "BPMSoftwareSolutions/sfx-dal",
+    "commit": "41340aee081f950abc0827e9dc90042562e32b07",
+    "migration": "004-one-day-sessions",
+    "sessionSeconds": 86400,
+    "idleSeconds": 86400
+  },
+  "artifactIds": {
+    "release": 11717447660,
+    "windowsCli": 11717916584,
+    "final": 11718530099
+  },
+  "verifiedEvidenceDigests": 13,
+  "browserChecks": [
+    "Anonymous Observe refused before admission",
+    "Real wrong password refused without a cookie",
+    "Browser session and cookie preserve 86400-second lifetime",
+    "Real browser sign-in; __Host-, HttpOnly, Secure, Strict cookie; no script bearer",
+    "Signed-in browser Observe completes with live operation/provider/outcome visits and principal attribution",
+    "Complete SQL trace, graph and output retained before restart",
+    "Sign-out revokes the real session; replayed cookie cannot Observe",
+    "No password or bearer in browser console, run output or observer testimony",
+    "Azure log sample contains no acceptance password/session bearer or bearer-like credential"
+  ],
+  "cliChecks": [
+    "Installed interactive Ctrl+C restores prompt and creates no session",
+    "Installed interactive login uses hidden provider prompt, real HTTPS and real database",
+    "Real HTTPS login persisted with Windows DPAPI",
+    "CLI session store preserves 86400-second lifetime",
+    "sfx-api selects the same exact user bearer",
+    "Installed whoami validates real session from outside checkout",
+    "Installed logout confirms server revocation and local deletion",
+    "Identity database rejects revoked session",
+    "Installed whoami fails after logout",
+    "Installed login refuses redirected input",
+    "Installed CLI refuses password flags without echoing their values",
+    "Installed login help works outside an estate",
+    "CLI output and persisted metadata contain no password or bearer"
+  ],
+  "localVerification": {
+    "providerNodeTests": 242,
+    "providerSecurityChecks": 14,
+    "liveProviderDalChecks": 10,
+    "sqlRollbackPreflight": "passed",
+    "sqlInstallChangedRows": 1,
+    "sqlReapplyChangedRows": 0
+  },
+  "limitations": [
+    "The local full host/circuit harness stopped at HTTP 503 before provider dispatch; hosted integration is established by the accepted release instead.",
+    "An earlier post-restart login exceeded the first provider exchange time bound. Its underlying cause is not established; later complete attempts passed."
+  ]
+}

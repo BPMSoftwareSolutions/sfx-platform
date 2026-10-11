@@ -34,7 +34,17 @@ workflow does not use it.
 
 ## Accepted automatic release
 
-Current accepted release: [`37518715996`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/37518715996),
+Current accepted release: [`38180417433`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38180417433),
+source `c38f94f`, accepted **2026-10-11 22:38 UTC**. All eight required gates
+passed with no omitted scope. Identity provider `d95a84a` and installed DAL
+policy migration `004-one-day-sessions` now issue one-day sessions; browser
+cookie and Windows CLI secure-store expiry and revocation were checked live.
+The release finalizer consumes the exact producer artifact IDs, including on
+reruns. See the [integration review](provider-integration-2026-10-11.md) and
+[acceptance receipt](provider-integration-2026-10-11-acceptance.json), including
+the earlier failed attempts and the still-unexplained callback timeout.
+
+Earlier accepted release: [`37518715996`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/37518715996),
 source `909be62`, accepted **2026-10-06 19:39 UTC**. The pinned identity host and
 generated DAL now capture into SQL through private service credentials. Run
 `878600a2-95d6-409d-9a50-36a53fe1ea73` reopens after a confirmed container restart
