@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto';
 import { azure, config, root, evidence, az, rest, run, read, write, token, json, sleep, gate, classified } from './common.mjs';
 import { exactImage, composite, identityUpdate, rollbackAllowed, releaseChanges, websiteRetired, clientScope, releaseDelta } from './policy.mjs';
 import { verifyIdentityPublish } from './identity-publish.mjs';
+import { verifySdaPublish } from './sda-publish.mjs';
 import { desiredEvidenceSettings, evidenceSettings, applyEvidenceSettings } from './evidence-settings.mjs';
 const mode = process.argv[2];
 const binding = async () => (await rest('get', '/config/web')).properties.linuxFxVersion.replace(/^DOCKER\|/, '');
@@ -72,13 +73,20 @@ async function deploy() {
   assert.equal(commit, process.env.SFX_RELEASE_COMMIT || process.env.GITHUB_SHA, 'Checked-out commit must be the qualified release commit');
   verifyIdentityPublish(path.join(root, 'artifacts/identity-publish'), JSON.parse(fs.readFileSync(path.join(root, 'artifacts/identity-publish.json'))),
     JSON.parse(fs.readFileSync(path.join(root, 'deploy/staging/identity-sources.json'))));
+  const sdaDirectory = path.join(root, 'artifacts/sda-publish'), sdaSourcesFile = path.join(root, 'deploy/staging/sda-sources.json');
+  const sdaSources = JSON.parse(fs.readFileSync(sdaSourcesFile));
+  verifySdaPublish(sdaDirectory, JSON.parse(fs.readFileSync(sdaDirectory + '.json')), sdaSources);
   const previousImage = validate(await binding());
   console.log('Reading installed composite manifest from its exact image.');
   await az(['acr', 'login', '-n', azure.registryName]);
   await run('docker', ['pull', previousImage]);
   const container = (await run('docker', ['create', previousImage])).trim();
   fs.mkdirSync(evidence, { recursive: true });
-  try { await run('docker', ['cp', container + ':/opt/sfx/release.json', path.join(evidence, 'previous-release.json')]); }
+  const previousDelivery = path.join(root, 'artifacts/previous-delivery.json');
+  try {
+    await run('docker', ['cp', container + ':/opt/sfx/release.json', path.join(evidence, 'previous-release.json')]);
+    await run('docker', ['cp', container + ':/opt/sfx/estate/sfx.config.json', previousDelivery]);
+  }
   finally { await run('docker', ['rm', container]); }
   const previous = read('previous-release.json'); composite(previous);
   console.log('Checking current readiness and release scope.');
@@ -103,9 +111,9 @@ async function deploy() {
   await lock(previousImage);
   const id = `composite-${commit.slice(0, 12)}-${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT}`;
   const context = path.join(path.dirname(evidence), 'staging-context');
-  // One image from the pinned Node base: the previous exact image supplies only its
-  // admitted components (kernel, API, retrieval, delivery config, vault bootstrap).
-  // Identity comes from the pinned publish; host and circuit come from this commit.
+  // One image from the pinned Node base: retrieval and vault bootstrap come from
+  // the previous image; SDA and identity come from their qualified publishes.
+  // Host and circuit come from this commit; existing delivery settings are kept.
   const sourcesFile = path.join(root, 'deploy/staging/identity-sources.json');
   // UI provider packages are exactly those the selection names, from the
   // sfx-providers commit the selection pins (independent of the identity pin).
@@ -115,7 +123,8 @@ async function deploy() {
     'The UI provider checkout must be the commit the selection pins');
   try {
     await run(process.execPath, ['deploy/sda-kernel/prepare-composite.mjs', path.join(evidence, 'previous-release.json'), context, id, previousImage,
-      path.join(root, 'artifacts/identity-publish'), sourcesFile, path.join(uiCheckout, 'providers'), selectionFile], { publicDiagnostic: 'prepare-composite.json' });
+      path.join(root, 'artifacts/identity-publish'), sourcesFile, path.join(uiCheckout, 'providers'), selectionFile,
+      sdaDirectory, sdaSourcesFile, previousDelivery], { publicDiagnostic: 'prepare-composite.json' });
   } catch (error) {
     // A selection naming a package that is not the selected version, or not the
     // region contract, refuses the release before any image is built or bound.
@@ -123,7 +132,7 @@ async function deploy() {
     throw code ? classified('changed-input', code, 'The UI provider selection does not conform; see prepare-composite.json') : error;
   }
   const next = JSON.parse(fs.readFileSync(path.join(context, 'runtime/release.json')));
-  composite(next); websiteRetired(next); identityUpdate(previous, next, JSON.parse(fs.readFileSync(sourcesFile)));
+  composite(next); websiteRetired(next); identityUpdate(previous, next, JSON.parse(fs.readFileSync(sourcesFile)), sdaSources);
   write('release.json', next);
   // Which owner's files this release changes. A release changing only UI
   // provider packages and their selection is the host-unchanged (L09) case.

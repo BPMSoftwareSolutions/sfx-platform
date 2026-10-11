@@ -20,6 +20,7 @@ const durable = read('durable-restart.json');
 assert.equal(durable.persistence, 'complete'); assert(durable.events > 0);
 assert.notEqual(durable.previousBoot, durable.bootId); assert.equal(durable.admissions, 0);
 const browser = read('browser/browser-receipt.json');
+const release = read('release.json');
 const omitted = [
   ...(scope.clientGateRequired ? [] : [{ gate: 'cli', reason: `No CLI, login-input or identity-contract change since ${scope.previousSource.slice(0, 12)}` }]),
   ...(browser.serverLogCheck?.omitted ? [{ gate: 'live-log-disclosure-scan', reason: browser.serverLogCheck.omitted }] : []),
@@ -32,6 +33,7 @@ const digest = file => {
 const retained = ['release.json', 'deployed.json', 'scope.json', 'smoke.json', 'browser/browser-receipt.json', 'browser/run.json', 'browser/durable-before.json',
   'replay-timing.json', 'restart.json', 'durable-restart.json', 'external/receipt.json', 'api-command.json', ...(scope.clientGateRequired ? ['cli.json'] : [])];
 const receipt = {acceptedAt:new Date().toISOString(),release:state.candidateRelease,image:state.candidateImage,sourceCommit:state.sourceCommit,
+  sda: { sources: release.sda.sources, kernelDigest: release.kernelDigest, manifestDigest: release.sda.kernel.manifestDigest },
   checksRun: process.env.SFX_CHECKS_RUN ?? null,
   gates: required.map(id => ({ id, result: ledger[id].result, durationMilliseconds: ledger[id].durationMilliseconds })), omitted,
   execution: { subject: config.observe.subject, expectedOutcome: config.expectedOutcome, deterministic: config.executionFixture?.deterministic === true,
@@ -41,6 +43,7 @@ const receipt = {acceptedAt:new Date().toISOString(),release:state.candidateRele
   rollbackImage:state.previousImage,workflow:`https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`};
 const seconds = ms => (ms / 1000).toFixed(1);
 fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, [`Accepted **${receipt.release}**`, '', `Image: \`${receipt.image}\``, '', `Rollback: \`${receipt.rollbackImage}\``, '',
+  `SDA source: \`${receipt.sda.sources.sda}\`; installed kernel: \`${receipt.sda.kernelDigest}\`.`, '',
   '| Required gate | Result | Seconds |', '| --- | --- | ---: |', ...receipt.gates.map(g => `| ${g.id} | ${g.result} | ${seconds(g.durationMilliseconds)} |`), '',
   ...(omitted.length ? ['Omitted scope:', ...omitted.map(o => `- **${o.gate}**: ${o.reason}`), ''] : []),
   `Execution path: \`${receipt.execution.subject}\` → \`${receipt.execution.expectedOutcome}\`` +

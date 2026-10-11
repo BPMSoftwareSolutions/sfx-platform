@@ -44,7 +44,7 @@ test('composite releases are website-free with a pinned base', () => {
 test('the live Windows client gate is scoped to client and identity changes', () => {
   assert.deepEqual(clientScope(['live-circuit/circuit/explorer.js', 'live-circuit/circuit/site.css', 'tools/sfx-api/verify-circuit-replay.mjs', 'deploy/staging/accept.mjs']), []);
   for (const file of ['tools/sfx-api/auth.mjs', 'tools/sfx-api/login-input/LoginInput.csproj', 'deploy/staging/identity-sources.json', 'deploy/staging/client-sources.json',
-    'deploy/sda-kernel/gateway.mjs', 'deploy/sda-kernel/identity-policy.json', 'live-circuit/circuit/identity-session.mjs', '.github/workflows/staging.yml'])
+    'deploy/staging/sda-sources.json', 'deploy/sda-kernel/gateway.mjs', 'deploy/sda-kernel/identity-policy.json', 'live-circuit/circuit/identity-session.mjs', '.github/workflows/staging.yml'])
     assert.deepEqual(clientScope(['live-circuit/circuit/explorer.js', file]), [file], file);
 });
 test('a downloaded identity publish must match its build manifest and this commit\'s pins', async () => {

@@ -81,7 +81,10 @@ try {
   await page.locator('#sign-in').waitFor({ state: 'visible' });
   await page.locator('#identifier').fill(fixture.identifier);
   await page.locator('#password').fill(fixture.password + '-wrong');
-  let loginResponse = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST');
+  stage('Waiting for wrong-password sign-in response');
+  // Match the host's 130-second identity request bound plus transport overhead,
+  // as the retained-run sign-in harness already does. This waits for a response.
+  let loginResponse = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST', { timeout: 145000 });
   await page.locator('#submit').click();
   const rejected = await loginResponse;
   assert.equal(rejected.status(), 401); assert.equal((await rejected.json()).disposition, 'AUTHENTICATION_REJECTED');
@@ -89,7 +92,8 @@ try {
   record('Real wrong password refused without a cookie');
 
   await page.locator('#password').fill(fixture.password);
-  loginResponse = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST');
+  stage('Waiting for successful sign-in response');
+  loginResponse = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST', { timeout: 145000 });
   await page.locator('#submit').click();
   const accepted = await loginResponse, login = await accepted.json();
   assert.equal(accepted.status(), 200); assert.equal(login.disposition, 'AUTHENTICATED');

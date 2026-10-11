@@ -1,0 +1,45 @@
+// Build the pinned Linux installation with SDA's installer, without estate
+// execution or secrets. SDA CI is the kernel acceptance boundary.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { root, run } from './common.mjs';
+import { validateSdaSources, sdaPublishManifest } from './sda-publish.mjs';
+const sources = JSON.parse(fs.readFileSync(new URL('./sda-sources.json', import.meta.url)));
+validateSdaSources(sources);
+assert.equal(process.platform, 'linux', 'Build the release installation on Linux');
+const sda = path.join(root, '.release-sources/scenario-driven-architecture');
+const estate = path.join(root, '.release-sources/sfx-embody');
+for (const [directory, revision] of [[sda, sources.sda], [estate, sources.estate]]) {
+  assert.equal((await run('git', ['-C', directory, 'rev-parse', 'HEAD'])).trim(), revision, 'Pinned checkout required');
+  assert.equal((await run('git', ['-C', directory, 'status', '--porcelain', '--untracked-files=no'])).trim(), '', 'Clean checkout required');
+}
+const published = path.join(root, 'artifacts/sda-publish'), build = path.join(root, 'artifacts/sda-build');
+assert(!fs.existsSync(published), 'Fresh SDA publish required');
+fs.mkdirSync(build, { recursive: true });
+fs.writeFileSync(path.join(build, 'global.json'), JSON.stringify({ sdk: { version: sources.dotnetSdk, rollForward: 'disable' } }));
+// The installer's publish runs in its checkout. Pin SDK resolution there too;
+// this untracked build configuration is not part of the kernel's source tree.
+assert(!fs.existsSync(path.join(sda, 'global.json')), 'Reconcile the SDA SDK declaration before replacing it');
+fs.copyFileSync(path.join(build, 'global.json'), path.join(sda, 'global.json'));
+const bootstrap = path.join(build, 'installer');
+await run('dotnet', ['build', path.join(sda, 'languages/csharp/src/ScenarioKernel/ScenarioKernel.csproj'), '-c', 'Release', '-o', bootstrap],
+  { cwd: build, publicDiagnostic: 'sda-installer-build.json' });
+const installation = JSON.parse(await run('dotnet', [path.join(bootstrap, 'ScenarioKernel.dll'), 'install', '--source-root', sda,
+  '--estate', estate, '--rid', sources.rid, '--declared-change-mode', sources.declaredChangeMode,
+  '--output-dir', path.join(published, 'kernel')], { cwd: build, publicDiagnostic: 'sda-install.json' }));
+assert.equal(installation.status, 'INSTALLED');
+const manifest = JSON.parse(fs.readFileSync(installation.manifest));
+const verified = JSON.parse(await run(path.join(installation.installRoot, manifest.entryPoint), ['verify', '--install-root', installation.installRoot],
+  { publicDiagnostic: 'sda-install-verify.json' }));
+assert.equal(verified.status, 'VERIFIED');
+await run('npm', ['ci', '--prefix', path.join(sda, 'languages/typescript')], { publicDiagnostic: 'sda-api-dependencies.json' });
+await run('npm', ['run', 'build', '--prefix', path.join(sda, 'services/sda-api')], { publicDiagnostic: 'sda-api-build.json' });
+for (const relative of ['services/sda-api/dist/src', 'services/sda-api/package.json',
+  'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json']) {
+  const target = path.join(published, 'api', relative);
+  fs.mkdirSync(path.dirname(target), { recursive: true });
+  fs.cpSync(path.join(sda, relative), target, { recursive: true });
+}
+fs.writeFileSync(published + '.json', JSON.stringify(sdaPublishManifest(published, sources), null, 2) + '\n');
+console.log(`Published SDA ${sources.sda}: ${manifest.artifactDigest}, with its compiled API.`);

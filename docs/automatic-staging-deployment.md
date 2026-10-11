@@ -78,9 +78,13 @@ previous image and it contains no Next.js website:
 - the runtime is the pinned `node:24.20.0-bookworm-slim@sha256:6642ef…` base
   named in `deploy/sda-kernel/Dockerfile.composite`;
 - the previous exact image is used only as the **components image**: its
-  installed kernel, SDA API build, retrieval host/DAL, identity host/DAL,
+  retrieval host/DAL, identity host/DAL,
   installed delivery configuration (`estate/sfx.config.json`) and encrypted vault
   bootstrap are copied by digest;
+- the installed kernel and compiled SDA API come from the qualified artifact
+  built from `deploy/staging/sda-sources.json`; identity comes from its separately
+  pinned publish. The delivery keeps its existing settings and selects the new
+  installed kernel path;
 - every host file (`gateway.mjs`, `api.mjs`, `initialize.sh`, the identity and
   retrieval policies) and all of `live-circuit/` come from the checked-out commit.
 
@@ -89,13 +93,15 @@ file's SHA-256, the source commit, the pinned base, the components image and its
 release id, and the previous manifest's digest, and marks `website: false`. The
 Docker build fingerprints each component (paths, contents, modes, symlinks) in
 the components image and again after the copy, and refuses the image unless they
-are identical, every placed file matches the manifest and `/app` does not exist.
+are identical for inherited components, every placed file matches the manifest
+and `/app` does not exist. SDA files also retain their recorded modes, and the
+installed kernel's own `verify` command checks its installation in the image.
 The fingerprints are kept in the image at `/opt/sfx/.components/`.
 
 The gateway serves the platform home page at `/` and its emblem at
 `/favicon.ico` from the circuit host, answers `/robots.txt` itself (disallow all
 when `SIDEFX_INDEXING=disabled`), and returns 404 for every path the retired
-website used. Kernel and retrieval changes cannot ship this way. The identity
+website used. Retrieval changes cannot ship this way. The identity
 transport has one explicit update path: `identity-sources.json` pins the provider
 and generated identity DAL commits, checked out and published with a locked
 restore by the workflow. The packager inventories every new identity file; the
@@ -111,6 +117,24 @@ shared libraries in the kernel, identity or retrieval executables, and the
 observer served `/circuit/home`, `/circuit/login`, its assets and the home API.
 
 ## Release sequence and gates
+
+### Updating SDA
+
+After SDA CI is green for the intended commit, change `sda` in
+`deploy/staging/sda-sources.json` and push the platform change to `main`. That file
+also pins the .NET SDK and the estate commit supplying only
+`config/kernel-vault-references.json` (reference names, never credential values).
+The initial automated update selects SDA `8d791d9`, accepted by
+[SDA native conformance run 38143215021](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/38143215021).
+`declaredChangeMode` is explicitly `preflight`; committing declared changes is a
+separate host-mode decision, not an implicit consequence of updating the binary.
+
+The usual checks build the artifact; the usual release holds the staging lock,
+binds the complete image, performs deployment acceptance, and rolls back on
+failure. There is no separate manual kernel deployment or out-of-band slot
+change. Re-running checks on the pinned platform commit rebuilds its declared
+inputs; changing SDA `main` alone does not change staging. The release receipt
+records the exact installed digest, including when an unchanged source pin is rebuilt.
 
 **Live Circuit checks** (parallel jobs, no Azure, no staging lock; PRs stop here):
 
@@ -139,12 +163,24 @@ and arrives in the release as the qualified publish artifact.
    commits in `identity-sources.json` with a locked restore, and record every
    file's SHA-256 in `identity-publish.json` beside it.
 
+The fifth parallel job, *Pinned SDA kernel and API* (not on PRs), uses SDA's
+installer to publish and verify a clean `linux-x64` C# installation, builds the
+API at the same commit, and records their files, permissions and source pins in
+`sda-publish.json`. The tar artifact preserves Linux permissions. It needs no
+Azure access, credentials or database execution. This is packaging verification;
+SDA's green CI is the kernel acceptance boundary, and the platform does not rerun
+kernel conformance or make historical SDA evidence items additional gates.
+
 **Live Circuit staging** (one transaction holding the staging lock):
 
 5. Authenticate with GitHub OIDC. No Azure client secret or publish profile is
    stored in GitHub. Download the identity publish from the qualifying checks
    run and refuse it unless its bytes and source pins match its manifest and
    this commit's `identity-sources.json`.
+   Download the SDA artifact from that same checks run and match its source pins,
+   file hashes and permissions to `sda-sources.json` before packaging. Kernel and
+   API are replaced together; retrieval and the encrypted bootstrap remain
+   inherited. The candidate and acceptance receipt name the SDA commit and kernel digest.
 6. Record the current image, manifest and encrypted-vault fingerprint. Refuse a
    commit that does not descend from the installed release's source
    (`RELEASE_OUT_OF_ORDER`); checks runs can finish out of order. Compute the

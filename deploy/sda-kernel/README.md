@@ -1,5 +1,10 @@
 # Staging SDA host
 
+Kernel/API updates use the accepted SDA source pin in
+`deploy/staging/sda-sources.json` and the normal automated release. See
+[Updating SDA](../../docs/automatic-staging-deployment.md#updating-sda).
+The older foundation packaging instructions below are historical.
+
 Circuit overlays deploy automatically on `main`; see
 [automatic staging deployment](../../docs/automatic-staging-deployment.md).
 The [composite host runbook](../../docs/live-circuit-staging-deployment.md) retains

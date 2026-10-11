@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { sdaPublishManifest, verifySdaPublish, updateKernelDelivery } from '../staging/sda-publish.mjs';
+import { identityUpdate } from '../staging/policy.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -92,6 +94,56 @@ try {
     'Only selected UI provider packages are placed');
   assert.equal(updated.circuit.files['estate/ui-providers/selection.json'], sha(selected), 'The selection travels with the release');
   assert.deepEqual(updated.uiProviders.slots, selection.slots); assert.equal(updated.uiProviders.selection, sha(selected));
+  // The platform qualifies the artifact handoff, not the SDA implementation.
+  // A synthetic installation proves source/byte/mode custody and replacement
+  // boundaries without needing credentials or another kernel conformance run.
+  const sdaPublish = path.join(root, 'sda-publish'), kernelDigest = 'b'.repeat(64);
+  const sdaSources = { sda: '3'.repeat(40), estate: '4'.repeat(40), dotnetSdk: '10.0.202', kernelLanguage: 'csharp', rid: 'linux-x64', declaredChangeMode: 'preflight' };
+  const sdaSourcesFile = selectionFile('sda-sources', sdaSources);
+  const kernelDirectory = path.join(sdaPublish, 'kernel', kernelDigest);
+  fs.mkdirSync(kernelDirectory, { recursive: true });
+  fs.writeFileSync(path.join(kernelDirectory, 'sfx-kernel'), 'fixture executable');
+  fs.writeFileSync(path.join(kernelDirectory, 'kernel-host.json'), JSON.stringify({ declaredChangeMode: 'preflight' }));
+  fs.writeFileSync(path.join(kernelDirectory, 'kernel-install-manifest.json'), JSON.stringify({ artifactDigest: 'sha256:' + kernelDigest,
+    sdaRevision: sdaSources.sda, sourceState: 'clean', rid: 'linux-x64', kernelLanguage: 'csharp', entryPoint: 'sfx-kernel',
+    entryArgs: ['--stdin-envelope', '--config', 'kernel-host.json'], manifestDigest: 'sha256:' + 'c'.repeat(64) }));
+  for (const name of ['services/sda-api/dist/src/server.js', 'services/sda-api/dist/src/supervisor.js',
+    'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json']) {
+    const file = path.join(sdaPublish, 'api', name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, 'fixture ' + name);
+  }
+  const sdaManifest = sdaPublishManifest(sdaPublish, sdaSources);
+  fs.writeFileSync(sdaPublish + '.json', JSON.stringify(sdaManifest));
+  verifySdaPublish(sdaPublish, sdaManifest, sdaSources);
+  assert.throws(() => verifySdaPublish(sdaPublish, sdaManifest, { ...sdaSources, sda: '5'.repeat(40) }));
+  assert.throws(() => verifySdaPublish(sdaPublish, sdaManifest, { ...sdaSources, declaredChangeMode: 'install' }));
+  const delivery = { configurationType: 'sfx-project.v1', deliveries: { 'database-memory': {
+    type: 'resident', command: '/old/kernel', cwd: '/old', args: ['--resident-envelopes'], maximumPending: 4 }, other: { type: 'unchanged' } } };
+  const previousDelivery = selectionFile('previous-delivery', delivery);
+  const switched = updateKernelDelivery(delivery, sdaManifest.kernel);
+  assert.equal(delivery.deliveries['database-memory'].command, '/old/kernel', 'Input delivery remains unchanged');
+  assert.deepEqual(switched.deliveries.other, delivery.deliveries.other);
+  assert.equal(switched.deliveries['database-memory'].maximumPending, 4);
+  assert.equal(switched.deliveries['database-memory'].args[0], '--resident-envelopes');
+  const sdaOut = path.join(root, 'sda-candidate');
+  const sdaUpdate = spawnSync(process.execPath, [packager, previousFile, sdaOut, 'fixture-sda', components,
+    published, sourcesFile, uiProviders, selected, sdaPublish, sdaSourcesFile, previousDelivery], { encoding: 'utf8' });
+  assert.equal(sdaUpdate.status, 0, sdaUpdate.stderr);
+  const sdaRelease = JSON.parse(fs.readFileSync(path.join(sdaOut, 'runtime/release.json')));
+  assert.equal(sdaRelease.kernelDigest, sdaManifest.kernel.artifactDigest);
+  assert.deepEqual(sdaRelease.retrieval, previous.retrieval);
+  assert.deepEqual(sdaRelease.sda, sdaManifest);
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(sdaOut, 'runtime/estate/sfx.config.json'))), switched);
+  identityUpdate(previous, sdaRelease, sources, sdaSources);
+  assert.throws(() => identityUpdate(previous, sdaRelease, sources), 'Kernel replacement requires an explicit source pin');
+  assert.throws(() => identityUpdate(previous, { ...sdaRelease, retrieval: { ...previous.retrieval, dal: 'changed' } }, sources, sdaSources));
+  const entry = path.join(kernelDirectory, 'sfx-kernel');
+  fs.writeFileSync(entry, 'tampered');
+  assert.throws(() => verifySdaPublish(sdaPublish, sdaManifest, sdaSources));
+  fs.writeFileSync(entry, 'fixture executable');
+  const changedMode = structuredClone(sdaManifest); changedMode.files[`kernel/${kernelDigest}/sfx-kernel`].mode ^= 0o100;
+  assert.throws(() => verifySdaPublish(sdaPublish, changedMode, sdaSources));
+  fs.writeFileSync(path.join(sdaPublish, 'unexpected'), 'not SDA');
+  assert.throws(() => verifySdaPublish(sdaPublish, sdaManifest, sdaSources));
   const refused = (out, ...extra) => spawnSync(process.execPath, [packager, previousFile, path.join(root, out), 'fixture-' + out, components, published, sourcesFile, ...extra], { encoding: 'utf8' });
   assert.match(refused('no-providers').stderr, /UI_PROVIDERS_REQUIRED/);
   assert.match(refused('no-selection', uiProviders).stderr, /UI_PROVIDERS_REQUIRED/);
@@ -104,7 +156,8 @@ try {
   fs.writeFileSync(sourcesFile, JSON.stringify({ ...sources, dal: 'main' }));
   assert.notEqual(spawnSync(process.execPath, [packager, previousFile, path.join(root, 'unpinned'), 'fixture-unpinned', components, published, sourcesFile, uiProviders, selected]).status, 0);
   console.log(JSON.stringify({ scope: 'stand-in composite packaging conformance', files: actual.length, base: next.composite.base,
-    preserved: ['kernel', 'api', 'retrieval', 'identity', 'installed delivery', 'vault bootstrap'], website: false, uiProviders: 'exactly the selected packages',
+    preservedWithoutSdaUpdate: ['kernel', 'api', 'retrieval', 'identity', 'installed delivery', 'vault bootstrap'], website: false, uiProviders: 'exactly the selected packages',
+    sdaUpdate: 'pinned installation and API; source, bytes and modes verified; delivery settings and retrieval preserved',
     rejected: ['existing destination', 'mutable components image', 'same release id', 'incomplete components release', 'missing UI providers or selection',
       'selected version not installed', 'incompatible region contract', 'invalid selection', 'incomplete UI provider package'], manifestComplete: true }));
 } finally {

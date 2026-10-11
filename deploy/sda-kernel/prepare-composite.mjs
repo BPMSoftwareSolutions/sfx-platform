@@ -1,12 +1,11 @@
 // Stage one composite image (revamp P2): this repository's host files and
 // live-circuit/, plus a manifest naming the admitted components image they are
-// combined with. The installed kernel, SDA API, retrieval and identity hosts and
-// the vault bootstrap are copied from that exact image by Dockerfile.composite.
-// An optional identity publish replaces only identity, with pinned source inputs.
+// combined with. Inherited components come from that exact image. Pinned SDA
+// and identity publishes replace their owned components through the same build.
 // The UI provider packages placed are exactly those a ui-provider-selection.v1
 // document selects; a selected package that does not declare the selected
 // identity, version and region contract refuses the release before any build.
-// node prepare-composite.mjs <previous-release.json> <fresh-destination> <release-id> <components-image@sha256> [<published-identity> <identity-sources.json> <ui-providers> <ui-provider-selection.json>]
+// node prepare-composite.mjs <previous-release.json> <fresh-destination> <release-id> <components-image@sha256> [<published-identity> <identity-sources.json> <ui-providers> <ui-provider-selection.json> [<published-sda> <sda-sources.json> <previous-delivery.json>]]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -14,13 +13,16 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { copyLiveCircuit } from './live-circuit.mjs';
 import { parseSelection, providerConformance, packageModulePath } from '../../live-circuit/circuit/region-host.mjs';
+import { verifySdaPublish, updateKernelDelivery } from '../staging/sda-publish.mjs';
 
-const [previousFile, destination, id, componentsImage, publishedIdentity, identitySourcesFile, uiProviders, uiSelectionFile, extra] = process.argv.slice(2);
+const [previousFile, destination, id, componentsImage, publishedIdentity, identitySourcesFile, uiProviders, uiSelectionFile,
+  publishedSda, sdaSourcesFile, previousDeliveryFile, extra] = process.argv.slice(2);
 if (!previousFile || !destination || !id || !componentsImage || extra !== undefined)
   throw new Error('Expected previous-release.json fresh-destination release-id exact-components-image');
 if (Boolean(publishedIdentity) !== Boolean(identitySourcesFile)) throw new Error('IDENTITY_PUBLISH_AND_SOURCES_REQUIRED');
 if (!publishedIdentity && uiProviders) throw new Error('UI_PROVIDERS_REQUIRE_IDENTITY_PUBLISH');
 if (publishedIdentity && (!uiProviders || !uiSelectionFile)) throw new Error('UI_PROVIDERS_REQUIRED');
+if ([publishedSda, sdaSourcesFile, previousDeliveryFile].filter(Boolean).length % 3 !== 0) throw new Error('SDA_PUBLISH_SOURCES_AND_DELIVERY_REQUIRED');
 if (!/^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(id)) throw new Error('INVALID_RELEASE_ID');
 if (!/^[^\s@]+@sha256:[a-f0-9]{64}$/.test(componentsImage)) throw new Error('EXACT_COMPONENTS_IMAGE_REQUIRED');
 if (fs.existsSync(destination)) throw new Error('FRESH_RELEASE_DIRECTORY_REQUIRED');
@@ -39,7 +41,15 @@ fs.mkdirSync(path.join(runtime, 'host'), { recursive: true });
 for (const name of ['gateway.mjs', 'api.mjs', 'initialize.sh', 'identity-policy.json', 'retrieval-policy.json'])
   fs.writeFileSync(path.join(runtime, 'host', name), fs.readFileSync(path.join(here, name), 'utf8').replaceAll('\r\n', '\n'));
 copyLiveCircuit(runtime);
-let identitySources, uiSelection;
+let identitySources, uiSelection, sda;
+if (publishedSda) {
+  const sources = JSON.parse(fs.readFileSync(sdaSourcesFile));
+  sda = JSON.parse(fs.readFileSync(publishedSda + '.json'));
+  verifySdaPublish(publishedSda, sda, sources);
+  for (const name of ['kernel', 'api']) fs.cpSync(path.join(publishedSda, name), path.join(runtime, name), { recursive: true });
+  fs.writeFileSync(path.join(runtime, 'estate/sfx.config.json'), JSON.stringify(
+    updateKernelDelivery(JSON.parse(fs.readFileSync(previousDeliveryFile)), sda.kernel), null, 2) + '\n');
+}
 if (publishedIdentity) {
   identitySources = JSON.parse(fs.readFileSync(identitySourcesFile, 'utf8'));
   for (const value of Object.values(identitySources))
@@ -82,7 +92,8 @@ const files = {};
 
 const release = {
   id, builtAt: new Date().toISOString(),
-  kernelDigest: previous.kernelDigest, kernelLanguage: previous.kernelLanguage,
+  kernelDigest: sda?.kernel.artifactDigest ?? previous.kernelDigest, kernelLanguage: sda?.sources.kernelLanguage ?? previous.kernelLanguage,
+  ...((sda ?? previous.sda) ? { sda: sda ?? previous.sda } : {}),
   retrieval: previous.retrieval,
   // Binaries come from the components image; the placed policy is this repository's.
   identity: { ...(identitySources ? { executable: files['identity/sfx-identity-host.dll'], dal: files['identity/SFX.Identity.DAL.dll'], sources: identitySources } : previous.identity), policy: files['host/identity-policy.json'] },

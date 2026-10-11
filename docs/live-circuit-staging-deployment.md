@@ -1,5 +1,13 @@
 # SFX Live Circuit: sidefx/staging deployment strategy
 
+**SDA release path updated 2026-10-11:** kernel/API updates now use
+`deploy/staging/sda-sources.json` and the normal staging pipeline, including its
+lock, acceptance and rollback. SDA green CI accepts the kernel; platform checks
+verify packaging and deployed integration. See
+[Updating SDA](automatic-staging-deployment.md#updating-sda). The website-based
+foundation packager and manual binding examples below are historical incident
+references, not the kernel update procedure.
+
 **Release policy updated 2026-10-05:** circuit overlays now deploy automatically
 on pushes to `main` through `.github/workflows/staging.yml`, with real browser,
 CLI, replay, restart/vault gates and automatic rollback. See

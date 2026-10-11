@@ -11,10 +11,13 @@ for releases.
   `deploy/staging/**`, `tools/live-circuit/**`, `tools/sfx-api/**`, `infra/azure.json`,
   `infra/authorize-staging-release.ps1`, and both workflows). `.github/workflows/staging-checks.yml`
   runs the offline gates (`deploy/staging/offline-checks.mjs`), candidate browser qualification,
-  Windows client tests and the pinned identity build outside the staging lock; its success on
+  Windows client tests and pinned identity/SDA builds outside the staging lock; its success on
   `main` starts the release transaction in `.github/workflows/staging.yml`, which holds the lock
   through acceptance or rollback. Keep acceptance evidence real: a failed required gate rolls the
   slot back. A gate needs a demonstrated failure signal and explicit ordering, never a sleep.
+- SDA's green CI is the kernel acceptance boundary. To update the deployed kernel and SDA API,
+  pin the accepted SDA commit in `deploy/staging/sda-sources.json` and use the same staging
+  pipeline. Platform checks cover artifact custody and deployment integration, not SDA reconformance.
 - SDA behaviour changes only by request to `scenario-driven-architecture`; capability meaning
   only through `sfx-embody` migration pairs; identity schema only through `sfx-dal` migrations
   and DAL regeneration.

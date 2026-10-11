@@ -9,9 +9,9 @@ export const slotUrl = `https://management.azure.com/subscriptions/${azure.subsc
 export const evidence = path.resolve(process.env.SFX_RELEASE_EVIDENCE || path.join(root, 'artifacts/staging'));
 export function write(name, data) { fs.mkdirSync(evidence, { recursive: true }); fs.writeFileSync(path.join(evidence, name), JSON.stringify(data, null, 2) + '\n'); }
 export function read(name) { return JSON.parse(fs.readFileSync(path.join(evidence, name))); }
-export async function run(command, args, { input, env = {}, timeout = 900000, publicDiagnostic, redactions = [] } = {}) {
+export async function run(command, args, { input, env = {}, cwd = root, timeout = 900000, publicDiagnostic, redactions = [] } = {}) {
   return new Promise((resolve, reject) => {
-    const child = spawn(command, args, { cwd: root, windowsHide: true, env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(command, args, { cwd, windowsHide: true, env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '', stderr = '', timedOut = false;
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeout);
     child.stdout.on('data', b => stdout += b); child.stderr.on('data', b => stderr += b);

@@ -1,10 +1,11 @@
 # One composite Live Circuit image (revamp P2), built from this repository:
 #   - the pinned Node runtime (the same base the website image used);
 #   - the admitted components of an accepted image, copied by digest and proved
-#     unchanged: installed kernel, SDA API build, retrieval host,
-#     installed delivery configuration and the encrypted vault bootstrap;
+#     unchanged unless explicitly replaced by a pinned publish: installed
+#     kernel, SDA API build, retrieval host, delivery and vault bootstrap;
 #   - this repository's host files and live-circuit/ (placed by prepare-composite.mjs).
-# Identity is copied unchanged unless the pinned source publish is staged.
+# SDA and identity publishes arrive from the qualifying checks run. Retrieval
+# and vault bootstrap are always inherited unchanged.
 # The Next.js website (/app) is not part of this image.
 ARG COMPONENTS_IMAGE
 FROM ${COMPONENTS_IMAGE} AS components
@@ -30,16 +31,29 @@ RUN sh /tmp/component-fingerprint.sh /tmp/components-copied \
  && diff -r /tmp/components-source /tmp/components-copied \
  && mkdir -p /opt/sfx/.components && cp /tmp/components-copied/* /opt/sfx/.components/
 COPY runtime/ /tmp/runtime/
-# A declared identity publish replaces the entire old directory; no stale DLLs.
-# Other installed components cannot be overwritten by the staged runtime.
-RUN node -e "const fs=require('node:fs'); for(const p of ['kernel','api','procedure-extract','vault-bootstrap.tar.gz','estate/sfx.config.json']) if(fs.existsSync('/tmp/runtime/'+p)) throw Error('COMPONENT_OVERRIDE: '+p); if(fs.existsSync('/tmp/runtime/identity')) fs.rmSync('/opt/sfx/identity',{recursive:true});" \
+# A pinned SDA publish replaces kernel/API together; identity is independent.
+# Retrieval and the encrypted bootstrap are always inherited unchanged.
+RUN node -e "const fs=require('node:fs'); const r=JSON.parse(fs.readFileSync('/tmp/runtime/release.json')); \
+for(const p of ['procedure-extract','vault-bootstrap.tar.gz']) if(fs.existsSync('/tmp/runtime/'+p)) throw Error('COMPONENT_OVERRIDE: '+p); \
+const update=fs.existsSync('/tmp/runtime/kernel'); \
+if(update!==fs.existsSync('/tmp/runtime/api') || update!==fs.existsSync('/tmp/runtime/estate/sfx.config.json')) throw Error('INCOMPLETE_SDA_UPDATE'); \
+if(update) { if(!r.sda || r.sda.kernel.artifactDigest!==r.kernelDigest) throw Error('PINNED_SDA_UPDATE_REQUIRED'); \
+fs.rmSync('/opt/sfx/kernel',{recursive:true}); fs.rmSync('/opt/sfx/api',{recursive:true}); } \
+if(fs.existsSync('/tmp/runtime/identity')) fs.rmSync('/opt/sfx/identity',{recursive:true});" \
  && cp -a /tmp/runtime/. /opt/sfx/ \
  && chmod +x /opt/sfx/identity/sfx-identity-host \
  && node -e "const fs=require('node:fs'),crypto=require('node:crypto'); const r=JSON.parse(fs.readFileSync('/opt/sfx/release.json')); \
 for (const [p,want] of Object.entries(r.circuit.files)) { const got='sha256:'+crypto.createHash('sha256').update(fs.readFileSync('/opt/sfx/'+p)).digest('hex'); if (got!==want) throw Error('RELEASE_FILE_MISMATCH: '+p); } \
 if (r.composite?.website !== false || fs.existsSync('/app')) throw Error('WEBSITE_PRESENT');" \
+ && node -e "const fs=require('node:fs'),cp=require('node:child_process'); const r=JSON.parse(fs.readFileSync('/opt/sfx/release.json')); \
+if(fs.existsSync('/tmp/runtime/kernel')) { \
+for(const [p,want] of Object.entries(r.sda.files)) if((fs.statSync('/opt/sfx/'+p).mode & 511)!==want.mode) throw Error('SDA_FILE_MODE_MISMATCH: '+p); \
+const root='/opt/sfx/kernel/'+r.kernelDigest.slice(7); \
+const v=JSON.parse(cp.execFileSync(root+'/'+r.sda.kernel.entryPoint,['verify','--install-root',root],{encoding:'utf8'})); \
+if(v.status!=='VERIFIED' || v.artifactDigest!==r.kernelDigest) throw Error('INSTALLED_SDA_MISMATCH'); }" \
  && sh /tmp/component-fingerprint.sh /tmp/components-final \
- && for component in kernel api procedure-extract vault-bootstrap.tar.gz sfx.config.json; do cmp /tmp/components-source/$component /tmp/components-final/$component; done \
+ && for component in procedure-extract vault-bootstrap.tar.gz; do cmp /tmp/components-source/$component /tmp/components-final/$component; done \
+ && if [ ! -d /tmp/runtime/kernel ]; then for component in kernel api sfx.config.json; do cmp /tmp/components-source/$component /tmp/components-final/$component; done; fi \
  && cp /tmp/components-final/* /opt/sfx/.components/ \
  && rm -rf /tmp/runtime /tmp/components-source /tmp/components-copied /tmp/components-final /tmp/component-fingerprint.sh \
  && chown -R node:node /opt/sfx
