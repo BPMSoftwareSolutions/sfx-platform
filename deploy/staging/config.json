@@ -13,7 +13,7 @@
     "operation": "observe",
     "subject": "request-capability-from-objective-v3",
     "namespace": "sidefx:capabilities",
-    "input": {"contractId":"agent-objective-request.v1","payload":{"objective":"What is Broadcom's current market price?"}}
+    "input": {"contractId":"agent-objective-request.v1","payload":{"objective":"Get Broadcom's current market price using resolve-equity-market-price-evidence with equity ticker symbol AVGO and market region US."}}
   },
   "expectedOutcome": "RETURNED",
   "executionFixture": {

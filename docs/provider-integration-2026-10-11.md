@@ -52,6 +52,19 @@ This proves the added check detects the still-deployed 30-minute host policy.
 The harness revoked its session in cleanup. This local browser check used
 Chromium 1228; the release uses its pinned browser tooling.
 
+The first candidate release ([38177531340](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38177531340))
+passed the fresh one-day browser session/cookie assertion. Its later market-price
+journey returned `REFUSED / NEEDS_INPUT`: the acceptance objective supplied neither
+the required ticker symbol nor region. The candidate was rejected and rolled back.
+The fixture now explicitly supplies `AVGO` and `US` to the same capability;
+`RETURNED` remains required. This removes dependence on the model guessing missing
+contract inputs, while the journey still depends on the live model and market data.
+The corrected objective was executed on the restored staging release and returned
+`RETURNED` in run `a52f271d-3e55-49b8-997a-2f18a5c5f5b9` at
+`2026-10-11T21:54:08Z`, before submitting the follow-up release. An earlier probe
+immediately after rollback lost its retained run (`RUN_NOT_FOUND`) and is not
+counted as evidence of a completed execution.
+
 The shared identity database policy is installed separately from the image.
 An automatic image rollback does not undo it. The old host still requests only
 30 minutes, bounded by its own request; existing sessions retain their original
