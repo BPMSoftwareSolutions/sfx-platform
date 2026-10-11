@@ -124,6 +124,10 @@ After SDA CI is green for the intended commit, change `sda` in
 `deploy/staging/sda-sources.json` and push the platform change to `main`. That file
 also pins the .NET SDK and the estate commit supplying only
 `config/kernel-vault-references.json` (reference names, never credential values).
+The private source checkouts use repository-scoped, read-only deploy keys held
+in platform Actions secrets `SFX_SDA_SOURCE_SSH_KEY` and
+`SFX_ESTATE_SOURCE_SSH_KEY`. Checkout removes its credentials before packaging;
+neither key is included in the artifact or deployment image.
 The initial automated update selects SDA `8d791d9`, accepted by
 [SDA native conformance run 38143215021](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/38143215021).
 `declaredChangeMode` is explicitly `preflight`; committing declared changes is a
@@ -201,7 +205,13 @@ kernel conformance or make historical SDA evidence items additional gates.
    `smoke.json`, and the scenario snapshot is pinned in `snapshot.json`.
    Refusal matrices for page digests, unknown crosswalks and unknown regions
    are fixture gates (step 1), not deployed reads.
-9. Use the real sign-in UI: wrong-password refusal, Secure/HttpOnly/SameSite
+9. Require identity storage readiness before sign-in. An unissued, well-formed
+   session cookie forces the identity host's generated SQL session lookup; only
+   `SESSION_ENDED` with an unauthenticated response qualifies. Dependency
+   unavailability is retried within a three-minute deadline, with every attempt
+   retained in `identity-readiness.json`. A timeout or invalid response fails
+   the browser gate and rolls back. Then use the real sign-in UI once:
+   wrong-password refusal, Secure/HttpOnly/SameSite
    Strict host cookie, anonymous Observe refusal, signed-in live Observe with
    provider/owning-step/call/exact-outcome visibility, principal attribution,
    complete SQL capture before restart, sign-out and revocation. Scan console,
@@ -267,6 +277,20 @@ classification and redacted assertion), `browser/progress.json` (last phase), an
 execution, when available) in the `staging-release` artifact. The parent command
 withholds raw child output because authentication material can be present;
 `COMMAND_FAILED: node (1)` alone does not identify which assertion failed.
+If the browser has not started, inspect `identity-readiness.json` for the
+prerequisite's attempts and failure code.
+
+Release [38143724043](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38143724043)
+failed before wrong-password refusal: the principal-resolution exchange timed
+out after 15 seconds and returned `IDENTITY_UNAVAILABLE`, while the browser
+stopped waiting after 30 seconds. Azure recorded identity SQL connection error
+`40613` at 13:41 and 13:42 UTC on 2026-10-11; that database has a 60-minute
+serverless auto-pause delay. This is consistent with a database resume, which
+[Azure documents as a possible cause of 40613](https://learn.microsoft.com/en-us/azure/azure-sql/database/serverless-tier-faq?view=azuresql).
+The readiness lookup now precedes acceptance; it neither creates a session nor
+retries sign-in or Observe. Browser sign-in waits allow the host's 130-second
+identity bound plus transport overhead (145 seconds). A failed actual sign-in
+still rejects the release.
 
 `verify-timing.mjs` checks every declared rate (including 0.1x), each receipt
 timestamp, pause/resume, stepping, speed changes and delayed-scheduler catch-up
