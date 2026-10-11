@@ -2,9 +2,8 @@
 //   node verify-objective.mjs
 // The admission and summary behavior of objective-run.js, the circuit host
 // serving it, and specification rule 7 (the client core names no result set).
-// The composer's rendered controls, its Run action and the exact admission it
-// sends are proven in a real browser by verify-run-evidence-browser.mjs; this
-// script does not match source spelling, icon geometry or copy.
+// This script does not prove rendered controls or browser interaction, and
+// does not match source spelling, icon geometry or copy.
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { admissionBody, objectiveInput, spokenSummary, OBJECTIVE_CAPABILITY, OBJECTIVE_CONTRACT } from './objective-run.js';

@@ -2,7 +2,8 @@
 // fixture host, replays pinned retained evidence in a real browser. No staging
 // slot, kernel, model or observer writes are involved.
 //   node tools/live-circuit/verify-replay-candidate.mjs <evidence-dir> [scene.json capture.sse]
-// Requires SFX_UI_PROVIDER_DIR (the release-pinned region providers) and
+// Requires SFX_UI_PROVIDER_DIR (the release-pinned region providers),
+// SFX_UI_PROVIDER_SELECTION (the release's explicit slot selection) and
 // SFX_BROWSER_TEST_MODULE (plus optional SFX_BROWSER_EXECUTABLE).
 //
 // Each delivery is a separate browser run of verify-circuit-replay.mjs:
@@ -21,14 +22,15 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { newRun, applyRecord } from '../../live-circuit/circuit/deck-trace.js';
-import { readRegion, serveRegionApi, REGION_PROVIDERS } from '../../live-circuit/circuit/region-host.mjs';
+import { readRegion, serveRegionApi, selectedSlots } from '../../live-circuit/circuit/region-host.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const [evidence, sceneArgument, captureArgument] = process.argv.slice(2);
 assert(evidence, 'Supply an evidence directory');
 assert(process.env.SFX_UI_PROVIDER_DIR, 'SFX_UI_PROVIDER_DIR_REQUIRED: use the release-pinned UI providers');
+assert(process.env.SFX_UI_PROVIDER_SELECTION, 'SFX_UI_PROVIDER_SELECTION_REQUIRED: use the release provider selection');
 assert(process.env.SFX_BROWSER_TEST_MODULE, 'SFX_BROWSER_TEST_MODULE_REQUIRED');
-for (const regionId of REGION_PROVIDERS.keys())
+for (const regionId of selectedSlots())
   assert.equal((await readRegion({ regionId })).disposition, 'AUTHORED', `Pinned region provider unreadable: ${regionId}`);
 const sceneFile = path.resolve(sceneArgument ?? path.join(root, 'docs/replay-timing-fidelity/scene.json'));
 const captureFile = path.resolve(captureArgument ?? path.join(root, 'docs/replay-timing-fidelity/capture.sse'));

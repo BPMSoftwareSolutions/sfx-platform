@@ -1,5 +1,9 @@
 # Run evidence and the trust ledger: implementation plan
 
+**2026-10-11:** The owner retired the run-history/retry/drill-down candidate gate and
+`verify-run-evidence-browser.mjs`. References below record its historical coverage;
+the current release gates are in [automatic staging deployment](automatic-staging-deployment.md).
+
 Prepared 2026-10-06. Status: **implementation underway; run capture and the trust
 authority reference are installed in sfx-identity. The declared C1 evaluator is
 installed in the estate. Durable capture is deployed to staging and survives a

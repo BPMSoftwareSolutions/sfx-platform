@@ -120,12 +120,13 @@ observer served `/circuit/home`, `/circuit/login`, its assets and the home API.
    and duration in `artifacts/checks/offline-checks.json`. The region gate
    requires the release-pinned providers (`SFX_UI_PROVIDER_DIR`); a missing
    required input fails as a configuration error instead of reducing coverage.
-2. *Candidate browser qualification* — the checked-out Explorer in a real
-   browser: run history/retry/sign-in recovery, the provider drill-down's
-   declared view read, and the objective composer's exact admission
-   (`verify-run-evidence-browser.mjs`); then replay of the pinned retained
-   capture with prompt and deliberately delayed delivery
-   (`tools/live-circuit/verify-replay-candidate.mjs`).
+2. *Candidate browser qualification* — the checked-out Explorer replays the pinned
+   retained capture with prompt and deliberately delayed delivery in a real browser
+   (`tools/live-circuit/verify-replay-candidate.mjs`). It uses the release's explicit
+   `SFX_UI_PROVIDER_SELECTION` and packaged providers from `SFX_UI_PROVIDER_DIR`;
+   it does not contact the stopped Azure UI-provider app. The run-history, retry,
+   drill-down and objective-controls gate and its harness were removed at the owner's
+   request on 2026-10-11. Those interactions are no longer candidate release gates.
 3. *Windows client* — build the pinned hidden-input helper and run the CLI
    client tests (`auth.test.mjs`, `install-login.test.mjs`).
 4. *Pinned identity transport* (not on PRs) — publish the identity host from the

@@ -113,6 +113,6 @@ const summary = { tool: 'verify-region.mjs', operation: REGION_OPERATION, contra
   slots: [...slots.values()].map(slot => `${slot.slotId}=${slot.providerId}@${slot.version}`),
   passed: checks.filter(check => check.pass).length, failed: checks.filter(check => !check.pass).length, checks,
   limitations: ['Provider-specific content is tested by each provider in sfx-providers; version selection by verify-provider-selection.mjs.',
-    'Mounting in the Explorer, sign-in and declared pages is proven in a real browser by verify-run-evidence-browser.mjs and verify-provider-selection.mjs --browser.'] };
+    'Explorer replay is checked by verify-replay-candidate.mjs; provider selection can be checked with verify-provider-selection.mjs --browser. This gate does not exercise sign-in or page interactions.'] };
 console.log(JSON.stringify(summary, null, 2));
 assert.equal(summary.failed, 0, 'region checks failed');

@@ -4,8 +4,7 @@
 // through the page reader, the host binds its own selection, and a view that
 // cannot be read is a named visible state. Checks reader selection, retrieval
 // admission and selection binding by behavior, and the served route table
-// through a fixture observer. The click path (provider glyph -> declared view
-// read -> named refusal) runs in a real browser in verify-run-evidence-browser.mjs.
+// through a fixture observer. It does not exercise the browser click path.
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { providerReader } from './live-store.mjs';

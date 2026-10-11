@@ -2,6 +2,10 @@
 
 Audit date: 2026-10-09. Workflow reviewed at `60033d2`.
 
+**Decision update, 2026-10-11:** The owner removed the run-history/retry/drill-down
+candidate gate and its harness. Its row below is historical; the candidate browser job
+now checks retained replay only. See [current release gates](automatic-staging-deployment.md#release-sequence-and-gates).
+
 The deployment workflow combines release safety, component conformance, browser
 regressions, live provider availability, documentation captures and performance
 qualification. These have different purposes and different dependencies. They
