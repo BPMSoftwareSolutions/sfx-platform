@@ -70,9 +70,9 @@ check('sign-in and home pages, scripts, styles and artwork are served', async ()
     '/circuit/site.css', '/circuit/assets/optical-flow.webp', '/circuit/assets/optical-architecture-900.webp', '/circuit/assets/sfx-logo-wordmark.png'])
     assert.equal((await get(o, p)).status, 200, p);
 });
-check('home configuration is host route data: hero and sign-in circuit only', async () => {
+check('Explorer has no default capability; the sign-in circuit remains configured', async () => {
   const h = await (await get(o, '/api/circuit/v1/home')).json();
-  assert.equal(h.hero.capabilityId, 'ui-page-landing'); assert.equal(h.signInCircuit.capabilityId, 'authenticate-ide-user');
+  assert.equal(h.hero, null); assert.equal(h.signInCircuit.capabilityId, 'authenticate-ide-user');
   assert.equal((h.featured ?? []).length, 0, 'featured is declaration authority, not host data (C1)');
 });
 check('no cookie: not authenticated, Observe requires session', async () => {

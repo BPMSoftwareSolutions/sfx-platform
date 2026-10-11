@@ -2,6 +2,15 @@
 
 **Direction agreed:** 2026-10-10. **Implementation baseline checked:** 2026-10-10.
 
+**Operational update, 2026-10-10:** The owner directed withdrawal of the unfinished hosted UI
+path. The Azure `sfx-ui-providers` app is stopped, and its existing GitHub deployment workflow
+is disabled so a routine push cannot redeploy it. The current frontend continues using its
+packaged UI implementations; it must not require that app or `ui-page-landing` to open or sign
+in. The platform's default landing-circuit selection and sign-in return reference are removed.
+The estate circuit remains inspectable, but its hosted calls are unavailable while the app is
+stopped. No estate disabling mechanism is introduced. Hosted UI consumption below remains a
+future direction, not an operational prerequisite; reactivation requires an explicit decision.
+
 SideFX is building an agent framework whose programs live in the estate. Circuit Explorer is
 its IDE: the workspace where people and agents inspect, author, run, debug and revise those
 programs. Semantic object projection supplies their shared object model.
@@ -28,8 +37,9 @@ provider inspector, problems view and run evidence are views of the same semanti
 They share selection identity, source revisions and execution context. The existing
 Input → Event → Outcome scenario grammar remains the canonical presentation.
 
-The landing workspace is `/circuit/explorer`. `ui-page-landing` composes that experience; a
-separate home page is not the IDE landing target.
+The landing workspace is `/circuit/explorer`. The current frontend operates independently of
+`ui-page-landing`. That circuit's proposed composition role awaits operational acceptance;
+a separate home page is not the IDE landing target.
 
 ## Ownership
 

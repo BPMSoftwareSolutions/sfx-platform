@@ -1,5 +1,12 @@
 # Landing circuit acceptance — 2026-10-09
 
+**Operational update, 2026-10-10:** The owner requested shutdown of `sfx-ui-providers` until
+the hosted UI path is operational. Azure reports the app `Stopped`; its public health and
+provider-index routes return HTTP 403 (stopped app). The existing `UI providers` GitHub workflow
+is disabled to prevent automatic redeployment. Local and staging return `AUTHORED` for all five
+packaged regions; staging's browser reload renders the objective circuit without region errors.
+The evidence below records the earlier landing-circuit run, not current availability.
+
 The installed `ui-page-landing` circuit completed through the local Run API at
 `http://localhost:8788` while its declared HTTPS exchanges called the hosted
 `https://sfx-ui-providers.azurewebsites.net` providers.
