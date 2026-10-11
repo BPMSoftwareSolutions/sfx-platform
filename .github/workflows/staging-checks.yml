@@ -40,17 +40,17 @@ jobs:
         with:
           node-version: '24.20.0'
       - id: pins
-        name: Read pinned provider and DAL commits
-        run: node -e "const s=require('./deploy/staging/identity-sources.json');console.log('providers='+s.providers);console.log('dal='+s.dal)" >> "$GITHUB_OUTPUT"
+        name: Read pinned UI provider source
+        run: node -e "const s=require('./deploy/staging/ui-provider-selection.json').source;console.log('repository='+s.repository);console.log('providers='+s.commit)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: BPMSoftwareSolutions/sfx-providers
+          repository: ${{ steps.pins.outputs.repository }}
           ref: ${{ steps.pins.outputs.providers }}
-          path: .release-sources/sfx-providers
+          path: .release-sources/ui-providers
           sparse-checkout: providers
       - name: Offline gates in isolated parallel workers
         env:
-          SFX_UI_PROVIDER_DIR: ${{ github.workspace }}/.release-sources/sfx-providers/providers
+          SFX_UI_PROVIDER_DIR: ${{ github.workspace }}/.release-sources/ui-providers/providers
         run: node deploy/staging/offline-checks.mjs --concurrency=4
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -66,7 +66,7 @@ jobs:
     timeout-minutes: 20
     env:
       SFX_BROWSER_TEST_MODULE: ${{ github.workspace }}/deploy/staging/test-tools/node_modules/playwright/index.mjs
-      SFX_UI_PROVIDER_DIR: ${{ github.workspace }}/.release-sources/sfx-providers/providers
+      SFX_UI_PROVIDER_DIR: ${{ github.workspace }}/.release-sources/ui-providers/providers
       SFX_UI_PROVIDER_SELECTION: ${{ github.workspace }}/deploy/staging/ui-provider-selection.json
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -74,13 +74,13 @@ jobs:
         with:
           node-version: '24.20.0'
       - id: pins
-        name: Read pinned provider commit
-        run: node -e "console.log('providers='+require('./deploy/staging/identity-sources.json').providers)" >> "$GITHUB_OUTPUT"
+        name: Read pinned UI provider source
+        run: node -e "const s=require('./deploy/staging/ui-provider-selection.json').source;console.log('repository='+s.repository);console.log('providers='+s.commit)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: BPMSoftwareSolutions/sfx-providers
+          repository: ${{ steps.pins.outputs.repository }}
           ref: ${{ steps.pins.outputs.providers }}
-          path: .release-sources/sfx-providers
+          path: .release-sources/ui-providers
           sparse-checkout: providers
       - name: Install pinned acceptance browser
         run: |

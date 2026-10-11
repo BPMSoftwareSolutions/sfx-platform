@@ -60,13 +60,13 @@ jobs:
         with:
           node-version: '24.20.0'
       - id: pins
-        name: Read pinned provider commit
-        run: node -e "console.log('providers='+require('./deploy/staging/identity-sources.json').providers)" >> "$GITHUB_OUTPUT"
+        name: Read pinned UI provider source
+        run: node -e "const s=require('./deploy/staging/ui-provider-selection.json').source;console.log('repository='+s.repository);console.log('providers='+s.commit)" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          repository: BPMSoftwareSolutions/sfx-providers
+          repository: ${{ steps.pins.outputs.repository }}
           ref: ${{ steps.pins.outputs.providers }}
-          path: .release-sources/sfx-providers
+          path: .release-sources/ui-providers
           sparse-checkout: providers
       - name: Download the identity publish built by the qualifying checks run
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093

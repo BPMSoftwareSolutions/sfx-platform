@@ -114,6 +114,12 @@ observer served `/circuit/home`, `/circuit/login`, its assets and the home API.
 
 **Live Circuit checks** (parallel jobs, no Azure, no staging lock; PRs stop here):
 
+Both UI qualification jobs and the release check out the repository and commit
+in `ui-provider-selection.json.source` into `.release-sources/ui-providers`.
+The packager verifies that checkout's HEAD against the selection before placing
+the selected packages. Identity uses its separate `identity-sources.json` pins
+and arrives in the release as the qualified publish artifact.
+
 1. *Offline contract gates* — `node deploy/staging/offline-checks.mjs` runs the
    fifteen gates listed in that file as separate processes on spare ports with
    an isolated host environment, four at a time, and records each gate's result
