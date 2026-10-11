@@ -16,6 +16,11 @@ workflows:
 To release or recover manually, dispatch Live Circuit checks on `main`, or
 re-run the release run. Only `main` can bind the slot.
 
+The release and Windows jobs pass their uploaded evidence artifact IDs to
+finalization. Artifact names are not unique across workflow attempts; downloading
+by name can select an earlier failed attempt. IDs also allow a finish-only rerun
+to consume the exact successful producer jobs without deleting earlier evidence.
+
 Push paths cover the circuit, host/packagers, release tools, CLI and acceptance
 tools, Azure binding and both workflows. Changes confined to `docs/` or the root
 README do not restart staging. All changes under the watched directories,

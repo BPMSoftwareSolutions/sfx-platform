@@ -45,6 +45,7 @@ jobs:
       id-token: write
     outputs:
       client-gate: ${{ steps.deploy.outputs.client-gate }}
+      evidence-artifact-id: ${{ steps.evidence.outputs.artifact-id }}
     env:
       SFX_BROWSER_TEST_MODULE: ${{ github.workspace }}/deploy/staging/test-tools/node_modules/playwright/index.mjs
       SFX_VERIFY_LOGS: '1'
@@ -109,6 +110,7 @@ jobs:
       - name: Real API CLI call and live external follow after restart
         run: node deploy/staging/accept.mjs external
       - name: Retain release state and acceptance evidence
+        id: evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -129,6 +131,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      evidence-artifact-id: ${{ steps.evidence.outputs.artifact-id }}
     env:
       SFX_LOGIN_TEST_PTY_MODULE: ${{ github.workspace }}/deploy/staging/test-tools/node_modules/node-pty
       SFX_CI_CLIENT_BIN: ${{ github.workspace }}/.acceptance-cli/bin
@@ -181,7 +185,8 @@ jobs:
           if ($LASTEXITCODE) { throw 'CLI installation failed' }
       - name: Hidden terminal login, cancellation, DPAPI, whoami and revocation
         run: node deploy/staging/accept.mjs cli
-      - if: always()
+      - id: evidence
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: staging-windows-cli
@@ -205,16 +210,21 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.20.0'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        continue-on-error: true
-        with:
-          name: staging-release
-          path: artifacts/staging
-      - if: needs.windows-cli.result != 'skipped'
+      # Reruns retain artifacts with duplicate names. Bind finalization to the
+      # exact producer jobs, including when only this finish job is rerun.
+      - if: needs.release.outputs.evidence-artifact-id != ''
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         continue-on-error: true
         with:
-          name: staging-windows-cli
+          artifact-ids: ${{ needs.release.outputs.evidence-artifact-id }}
+          merge-multiple: true
+          path: artifacts/staging
+      - if: needs.windows-cli.result != 'skipped' && needs.windows-cli.outputs.evidence-artifact-id != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        continue-on-error: true
+        with:
+          artifact-ids: ${{ needs.windows-cli.outputs.evidence-artifact-id }}
+          merge-multiple: true
           path: artifacts/staging
       - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
         with:

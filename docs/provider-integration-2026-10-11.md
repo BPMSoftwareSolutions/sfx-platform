@@ -33,9 +33,20 @@ Installed DAL policy migration: `41340ae`.
 - All 14 provider security checks passed. Corrected Linux self-contained publish
   with locked dependencies passed against the unchanged pinned DAL. Local SDK
   was 10.0.202; release CI independently builds using its pinned SDK 8.0.408.
+- The provider repository's Node suite passed 242/242 with no skips, including
+  the split regions, footer, drill-down, token set, hosted API and browser
+  consumption checks. These are package checks, not evidence that staging has
+  selected those new packages.
 - Local full host/circuit integration stopped at HTTP 503 before provider
   dispatch (`stages=0`). It is not counted as successful integration evidence.
   No kernel, credential or estate configuration change was made for this check.
+
+The remaining UI selection work is concrete: the four slots now have separate
+`sfx-ui-explorer-region-{header,left-sidebar,middle,right-sidebar}` packages at
+0.1.0; `sfx-ui-shell-footer` is 0.2.0; `sfx-ui-provider-drilldown` is 0.1.0;
+`sfx-ui-runtime-token-set` is 0.1.1. Their browser entrypoints/assets must be
+selected and consumed deliberately. Retaining the old packaged selection for
+this identity promotion does not claim that package migration is complete.
 
 ## Release verification
 
@@ -64,6 +75,28 @@ The corrected objective was executed on the restored staging release and returne
 `2026-10-11T21:54:08Z`, before submitting the follow-up release. An earlier probe
 immediately after rollback lost its retained run (`RUN_NOT_FOUND`) and is not
 counted as evidence of a completed execution.
+
+The corrected release's first attempt passed the complete browser journey,
+including the one-day session/cookie check, execution, SQL capture and revocation.
+After the restart check passed, reauthentication in the durable-readback gate
+returned HTTP 503, so the image rolled back. Service logs put
+`resolve-identity-principal` at 15,067 ms against a 15-second exchange bound;
+the acceptance account had no SQL authentication attempt in that post-restart
+interval. This is consistent with a callback timeout; its underlying transport
+or connection cause is not established. One unchanged release retry was requested;
+no gate or expected outcome was removed. This failure remains part of the record.
+
+The unchanged second attempt passed every runtime gate, including post-restart
+readback and all 13 Windows CLI checks (one-day expiry included). Finalization
+then fetched the first attempt's `staging-release` artifact by its duplicate name,
+read that attempt's failed `durable` gate and refused acceptance. Its rollback
+ownership check correctly refused to roll back the second attempt's image.
+
+The workflow now passes the exact upload artifact IDs from the release/Windows
+producer jobs into finalization; it never selects their evidence by name. This
+also handles finish-only reruns. Old evidence remains retained. The pinned
+download action supports artifact IDs; actionlint 1.7.12 passes both workflows
+and rejects a deliberately missing evidence-producer reference.
 
 The shared identity database policy is installed separately from the image.
 An automatic image rollback does not undo it. The old host still requests only
