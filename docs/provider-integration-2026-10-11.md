@@ -1,0 +1,59 @@
+# Provider integration review — 2026-10-11
+
+Reviewed provider target: `af6a13a0f9b80465e5d76d21b26b1354c59ffeb8`.
+Deployed identity/UI source before this promotion:
+`a33b4428ab74d5910f6ea69947bdda5122a7d33f`.
+Promoted identity target (including verification/build corrections):
+`d95a84a2dfffff4cb193ac9e4c8289f558997cea`.
+Installed DAL policy migration: `41340ae`.
+
+| Change | Finding and disposition |
+| --- | --- |
+| Production identity session request: 30 minutes → one day | Promote with the database policy prerequisite and restored Linux lockfile entries. |
+| Removed `net8.0/linux-x64` lockfile sections | Candidate locked publish failed with NU1004. Restore the two provider lockfiles from the previously working pin; corrected Linux publish passes. |
+| Composed return edges in `execution-cursor.js` and `traversal.js` | Byte-identical to the corresponding current platform files. No additional integration needed. Existing traversal verification passes against the retained accepted staging capture. |
+| Split UI provider packages and consumption evidence | Separate packaging migration. The platform still selects the old aggregate region package and shell footer. Do not advance that pin without updating package identities, versions and digests. The hosted UI app remains stopped. |
+| CLI input provider | Source unchanged relative to its own selected commit `86a30842f94c23f866e42eb312991c1c1f5efa88`; retain that pin. |
+| DAL `c81bee7` | Identity compiled sources unchanged relative to selected `bcaae40c2447bd9454b6eea9e3e001f0fc61b25b`; retain runtime pin. Install the new policy-only migration separately. |
+
+## Verification before the deployment
+
+- Live SQL initially reported a 1,800-second session cap and 900-second idle
+  limit. The provider-only change could not produce a day-long session.
+- DAL migration `004-one-day-sessions` rollback preflight passed. It verifies
+  the 86,400-second cap, validity after 23 hours idle, rejection after 24 hours
+  idle, absolute expiry and revocation. After rollback, the original policy and
+  zero fixture principals were confirmed. Installation changed one policy row;
+  reapplication changed zero. Receipts are in `sfx-dal/identity/verification/`.
+- The real provider/DAL suite's new one-day issuance assertion failed before
+  migration and passed afterward. All 10 live checks passed, including Argon2,
+  rejection, concurrency, throttling, credential/version checks and permissions.
+  Test principals, credentials, attempts and sessions were removed. Receipt:
+  `sfx-providers/providers/cli-login/verification/one-day-sessions-live.json`.
+- All 14 provider security checks passed. Corrected Linux self-contained publish
+  with locked dependencies passed against the unchanged pinned DAL. Local SDK
+  was 10.0.202; release CI independently builds using its pinned SDK 8.0.408.
+- Local full host/circuit integration stopped at HTTP 503 before provider
+  dispatch (`stages=0`). It is not counted as successful integration evidence.
+  No kernel, credential or estate configuration change was made for this check.
+
+## Release verification
+
+The existing browser and Windows CLI acceptance gates now require a fresh
+86,400-second session and preserve its expiry in the cookie/secure store.
+They still verify revocation. This adds assertions to existing gates, not another
+deployment lane. The automatic release's accepted receipt is the proof of the
+hosted integration; local SQL/provider verification does not substitute for it.
+
+Negative control against the previous staging image: real wrong-password
+rejection passed, valid sign-in succeeded, and the new browser lifetime assertion
+failed with `Issued browser session must have the release-configured lifetime`.
+This proves the added check detects the still-deployed 30-minute host policy.
+The harness revoked its session in cleanup. This local browser check used
+Chromium 1228; the release uses its pinned browser tooling.
+
+The shared identity database policy is installed separately from the image.
+An automatic image rollback does not undo it. The old host still requests only
+30 minutes, bounded by its own request; existing sessions retain their original
+absolute expiry. Idle timeout is now one day, including for existing unexpired
+sessions. Attempt lifetime and throttling remain unchanged.

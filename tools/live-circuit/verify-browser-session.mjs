@@ -94,8 +94,10 @@ try {
   await page.locator('#password').fill(fixture.password);
   stage('Waiting for successful sign-in response');
   loginResponse = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST', { timeout: 145000 });
+  const loginStarted = Date.now();
   await page.locator('#submit').click();
   const accepted = await loginResponse, login = await accepted.json();
+  const loginCompleted = Date.now();
   assert.equal(accepted.status(), 200); assert.equal(login.disposition, 'AUTHENTICATED');
   assert(!Object.hasOwn(login, 'token'));
   await page.locator('#signed-in').waitFor({ state: 'visible' });
@@ -104,6 +106,16 @@ try {
   assert(session && session.httpOnly && session.secure && session.sameSite === 'Strict' && session.path === '/');
   assert(!session.domain.startsWith('.'));
   secrets.push(session.value); cookie = `${session.name}=${session.value}`;
+  if (fixture.sessionLifetimeSeconds !== undefined) {
+    assert(Number.isInteger(fixture.sessionLifetimeSeconds) && fixture.sessionLifetimeSeconds > 0);
+    const lifetime = fixture.sessionLifetimeSeconds * 1000, expiry = Date.parse(login.expiresAt);
+    assert(expiry >= loginStarted + lifetime - 1000 && expiry <= loginCompleted + lifetime + 1000,
+      'Issued browser session must have the release-configured lifetime');
+    // Max-Age rounds down to seconds; allow transport time when comparing the cookie.
+    assert(Math.abs(session.expires * 1000 - expiry) <= loginCompleted - loginStarted + 2000,
+      'Browser cookie must retain the issued session expiry');
+    record(`Browser session and cookie preserve ${fixture.sessionLifetimeSeconds}-second lifetime`);
+  }
   assert(!(await page.evaluate(() => document.cookie)).includes(session.value));
   record('Real browser sign-in; __Host-, HttpOnly, Secure, Strict cookie; no script bearer');
 

@@ -59,18 +59,32 @@ try {
     return { realm: response.headers.get('x-sfx-identity-realm'), session };
   };
   let login;
+  let loginStarted;
   if (pty) {
     const cancelled = await terminalLogin(true);
     assert.ok(cancelled.prompted); assert.notEqual(cancelled.exitCode, 0);
     assert.equal(store.profile(endpoint).state, 'signed-out'); record('Installed interactive Ctrl+C restores prompt and creates no session');
+    loginStarted = Date.now();
     const interactive = await terminalLogin();
     assert.ok(interactive.prompted); assert.equal(interactive.exitCode, 0, 'Interactive installed login failed');
     const value = store.read(endpoint); tokens.push(value.token);
     assert.ok(!interactive.output.includes(value.token));
     login = await authenticate({ command: 'whoami' }, endpoint, { store });
     record('Installed interactive login uses hidden provider prompt, real HTTPS and real database');
-  } else login = await authenticate({ command: 'login' }, endpoint, { store, acquire: acquired });
+  } else {
+    loginStarted = Date.now();
+    login = await authenticate({ command: 'login' }, endpoint, { store, acquire: acquired });
+  }
+  const loginCompleted = Date.now();
   assert.equal(login.disposition, 'AUTHENTICATED'); record('Real HTTPS login persisted with Windows DPAPI');
+  if (fixture.sessionLifetimeSeconds !== undefined) {
+    assert(Number.isInteger(fixture.sessionLifetimeSeconds) && fixture.sessionLifetimeSeconds > 0);
+    const lifetime = fixture.sessionLifetimeSeconds * 1000, expiry = Date.parse(login.expiresAt);
+    assert(expiry >= loginStarted + lifetime - 1000 && expiry <= loginCompleted + lifetime + 1000,
+      'Issued CLI session must have the release-configured lifetime');
+    assert.equal(store.read(endpoint).expiresAt, login.expiresAt);
+    record(`CLI session store preserves ${fixture.sessionLifetimeSeconds}-second lifetime`);
+  }
   assert.equal(configuration({ endpoint }, store).token, tokens[0]); record('sfx-api selects the same exact user bearer');
   const whoami = await command(['whoami', '--endpoint', endpoint, '--json']);
   assert.equal(whoami.code, 0, 'Installed whoami exit');

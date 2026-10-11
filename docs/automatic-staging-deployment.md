@@ -118,6 +118,26 @@ observer served `/circuit/home`, `/circuit/login`, its assets and the home API.
 
 ## Release sequence and gates
 
+### Updating sfx-providers
+
+Source selection is manual; build, deployment and acceptance are automatic after
+the platform pin change reaches `main`. Pushing `sfx-providers/main` alone never
+updates staging. Review the relevant provider delta and advance only its pin:
+
+| Consumer | Platform selection | Deployment behavior |
+| --- | --- | --- |
+| Identity host | `deploy/staging/identity-sources.json.providers` | Builds the pinned host with the separately pinned generated identity DAL; inventories and checks the artifact digest. |
+| Packaged UI providers | `deploy/staging/ui-provider-selection.json.source` plus package versions/digests | Copies the exact selected packages into the image; does not contact the stopped hosted UI API. Package/folder changes require a compatible selection update. |
+| CLI input provider | `deploy/staging/client-sources.json.cliInputProvider` | Builds the pinned helper for Windows qualification and live CLI acceptance. |
+
+Database policy migrations are a separate prerequisite, not implied by an identity
+source pin. The one-day session promotion requires DAL migration
+`004-one-day-sessions`; no generated DAL code changes. Existing browser and CLI
+acceptance gates verify the `sessionLifetimeSeconds` in `config.json`, including
+browser cookie and CLI store expiry. A fresh login is required to receive the new
+absolute expiry. See [the provider integration review](provider-integration-2026-10-11.md)
+for scope, evidence and the disposition of the UI changes.
+
 ### Updating SDA
 
 After SDA CI is green for the intended commit, change `sda` in

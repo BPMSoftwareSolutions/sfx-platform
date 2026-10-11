@@ -47,7 +47,7 @@ export async function privateFixture() {
   const value = await az(['keyvault', 'secret', 'show', '--vault-name', config.keyVault, '--name', config.acceptanceSecret]);
   const fixture = JSON.parse(value.value);
   if (fixture.endpoint !== config.origin || !fixture.identifier?.startsWith('staging-release-') || !fixture.password) throw new Error('ACCEPTANCE_FIXTURE_INVALID');
-  return fixture;
+  return { ...fixture, sessionLifetimeSeconds: config.sessionLifetimeSeconds };
 }
 export async function logAccess() {
   const resource = await rest('get', '');
