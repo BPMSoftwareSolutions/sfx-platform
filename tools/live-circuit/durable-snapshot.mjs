@@ -31,6 +31,14 @@ export async function durableSnapshot(origin, runId, cookie) {
     assert.equal(event.cursor, i + 1);
     assert.equal(event.eventId, `urn:sda-api:run-event:${runId}:${i + 1}`);
   }
+  const graphs = await Promise.all(run.graphs.map(async entry => {
+    const projection = await (await get('/graph?rootExecutionId=' + encodeURIComponent(entry.rootExecutionId))).json();
+    assert.equal(projection.rootExecutionId, entry.rootExecutionId);
+    assert.equal(projection.graphId, entry.graphId);
+    assert.equal(projection.canonicalGraphDigest, entry.canonicalGraphDigest);
+    return { rootExecutionId: entry.rootExecutionId, graphId: entry.graphId,
+      canonicalGraphDigest: entry.canonicalGraphDigest, projectionSha256: digest(projection) };
+  }));
   return { runId, state: run.state, persistence: run.persistence, trust: run.trust, outcome: output.disposition,
-    events: events.length, eventsSha256: digest(events), graphSha256: digest(graph), outputSha256: digest(output) };
+    events: events.length, eventsSha256: digest(events), graphSha256: digest(graph), graphs, outputSha256: digest(output) };
 }

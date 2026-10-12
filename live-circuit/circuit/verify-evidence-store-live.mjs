@@ -10,6 +10,7 @@ import { serveRunApi } from './run-api.mjs';
 import { newRun, applyRecord } from './deck-trace.js';
 import { apiRecord } from './observe-panel.js';
 import { evidenceModel } from './run-evidence.mjs';
+import { durableSnapshot } from '../../tools/live-circuit/durable-snapshot.mjs';
 let input = ''; for await (const chunk of process.stdin) input += chunk;
 const { endpoint, serviceKey, bearer } = JSON.parse(input); input = '';
 const deck = JSON.parse(await readFile(new URL('../../docs/replay-timing-fidelity/scene.json', import.meta.url), 'utf8'));
@@ -20,9 +21,12 @@ const records = groups.findLast(g => g.some(r => r.payload?.graphId === 'graph:'
 records.splice(records.findIndex(r => r.kind === 'run-end') + 1);
 const runId = 'fixture-' + randomUUID();
 const graph = records.find(r => r.payload?.observationType === 'execution-graph-captured.v1').payload;
+const graphs = ['root-a', 'root-b'].map(rootExecutionId => ({ rootExecutionId, graphId: graph.graphId,
+  canonicalGraphDigest: graph.canonicalGraphDigest, projection: { ...graph, rootExecutionId } }));
 const events = records.map((r,i) => ({ cursor: i + 1, eventId: `urn:sda-api:run-event:${runId}:${i + 1}`, runId,
   at: r.payload?.at ?? r.receivedAt, kind: r.kind === 'run-start' ? 'run.started' : r.kind === 'run-end' ? 'run.exited' : r.payload?.observationType === 'execution-graph-captured.v1' ? 'graph.captured' : 'observation', payload: r.payload }));
-const run = { runId, state: 'completed', partial: false, cursor: events.length, startedAt: events[0].at, endedAt: events.at(-1).at, exitCode: 0 };
+const run = { runId, state: 'completed', partial: false, cursor: events.length, startedAt: events[0].at, endedAt: events.at(-1).at, exitCode: 0,
+  graphs: graphs.map(({ projection, ...entry }) => entry) };
 const output = { fixture: 'Retained-capture transport validation; no fresh execution' };
 const send = (res, status, data) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(data)); };
 let outage = true, lostAck = true;
@@ -38,7 +42,8 @@ const identity = http.createServer(async (req,res) => {
 const api = http.createServer((req,res) => {
   const url = new URL(req.url,'http://localhost');
   if (url.pathname.endsWith('/events')) { const after = Number(url.searchParams.get('after') ?? 0); return send(res, 200, { events: events.filter(e => e.cursor > after).slice(0,128), latestCursor: events.length, gap: null }); }
-  if (url.pathname.endsWith('/graph')) return send(res, 200, graph);
+  if (url.pathname.endsWith('/graph')) return send(res, 200,
+    url.searchParams.has('rootExecutionId') ? graphs.find(entry => entry.rootExecutionId === url.searchParams.get('rootExecutionId')).projection : graph);
   if (url.pathname.endsWith('/output')) return send(res, 200, output);
   send(res, 200, run);
 });
@@ -51,6 +56,7 @@ try {
   while (captureStatus(runId) !== 'complete' && Date.now() < deadline) await new Promise(r => setTimeout(r,250));
   assert.equal(captureStatus(runId),'complete'); assert.equal(outage,false); assert.equal(lostAck,false);
   const stored = await evidenceRequest(`/runs/${runId}`,{bearer});
+  assert.deepEqual(stored.graph,graph); assert.deepEqual(stored.graphs,graphs);
   const chunks = await evidenceRequest(`/runs/${runId}/chunks`,{bearer});
   assert.deepEqual(decodeChunks(chunks.chunks,runId),events);
   const corrupt = structuredClone(chunks.chunks); corrupt[0].sha256 = '0'.repeat(64);
@@ -66,10 +72,17 @@ try {
   const headers = { cookie: `__Host-sfx-session=${bearer}` };
   assert.equal((await fetch(base+'/output')).status,401);
   assert.deepEqual(await fetch(base+'/output',{headers}).then(r=>r.json()),output);
+  for (const entry of graphs) {
+    const response = await fetch(base+'/graph?rootExecutionId='+encodeURIComponent(entry.rootExecutionId),{headers});
+    assert.equal(response.status,200); assert.deepEqual(await response.json(),entry.projection);
+  }
+  const snapshot = await durableSnapshot(`http://127.0.0.1:${storedServer.address().port}`,runId,headers.cookie);
+  assert.deepEqual(snapshot.graphs.map(entry=>entry.rootExecutionId),['root-a','root-b']);
+  assert.notEqual(snapshot.graphs[0].projectionSha256,snapshot.graphs[1].projectionSha256);
   const stream=await fetch(base+'/events/stream',{headers}).then(r=>r.text());
   assert.equal(stream.split('event: ').length-1,events.length+1);
   console.log(JSON.stringify({ status:'PASS', basis:'Live identity SQL + retained execution capture in fixture API; upstream stopped before replay',
-    records:events.length,chunks:chunks.chunks.length,checks:['outage retry','lost completion acknowledgement','exact stored events','digest refusal','gap refusal','stored output','authenticated replay with no execution configuration','no trust claim'] }));
+    records:events.length,chunks:chunks.chunks.length,checks:['outage retry','lost completion acknowledgement','exact stored events','digest refusal','gap refusal','stored output','two roots sharing a graph ID retain their own projections','authenticated replay with no execution configuration','no trust claim'] }));
 } finally {
   for(const server of [identity,api,storedServer].filter(Boolean)){server.closeAllConnections();if(server.listening)await new Promise(r=>server.close(r));}
   delete process.env.SFX_EVIDENCE_SERVICE_KEY;

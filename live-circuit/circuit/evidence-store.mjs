@@ -63,16 +63,7 @@ export function captureRun(runId, subject, bearer, api) {
         }
         if (pending) { await evidenceRequest(`/runs/${runId}/chunks`, { method: 'POST', body: pending }); cursor = pending.lastCursor; pending = null; }
         if (completion) {
-          // The evidence service stores the captured material; a service that
-          // predates per-root graph capture receives the compatible body.
-          let saved;
-          try { saved = await evidenceRequest(`/runs/${runId}/complete`, { method: 'POST', body: completion }); }
-          catch (error) {
-            if (completion.graphs?.length && error.status >= 400 && error.status < 500) {
-              const { graphs: _graphs, ...compatible } = completion;
-              saved = await evidenceRequest(`/runs/${runId}/complete`, { method: 'POST', body: compatible });
-            } else throw error;
-          }
+          const saved = await evidenceRequest(`/runs/${runId}/complete`, { method: 'POST', body: completion });
           mark(runId, saved.traceComplete ? 'complete' : 'incomplete'); return;
         }
         const page = await read(`/events?after=${cursor}&limit=128`);
@@ -128,9 +119,7 @@ export async function serveStoredRun(res, suffix, url, stored, bearer) {
   if (route === 'graph') {
     const rootExecutionId = url?.searchParams?.get('rootExecutionId') ?? null;
     if (rootExecutionId) {
-      // The storage service persists the parent graph as `graph`; per-root
-      // projections travel in `graphs` only when the service admits them. The
-      // parent root is served from `graph` so retained replay keeps working.
+      // Older completions retain only the parent projection.
       const selected = stored.graphs?.find(entry => entry.rootExecutionId === rootExecutionId)?.projection
         ?? (stored.graph?.rootExecutionId === rootExecutionId ? stored.graph : null);
       json(selected ?? { error: 'Captured graph unavailable for the selected root.' }, selected === null ? 409 : 200);

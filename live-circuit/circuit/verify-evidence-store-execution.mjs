@@ -51,9 +51,12 @@ try {
     evidenceRequest(`/runs/${id}`,{bearer:identity.bearer}), evidenceRequest(`/runs/${id}/chunks`,{bearer:identity.bearer})
   ]);
   const retained = decodeChunks(chunks.chunks,id);
+  const graphs = await Promise.all(run.graphs.map(async entry => ({ rootExecutionId:entry.rootExecutionId,
+    graphId:entry.graphId,canonicalGraphDigest:entry.canonicalGraphDigest,
+    projection:await api(`/v1/runs/${id}/graph?rootExecutionId=${encodeURIComponent(entry.rootExecutionId)}`) })));
   assert.deepEqual(retained,events); assert.equal(retained.length,run.cursor);
-  assert.deepEqual(stored.graph,graph); assert.deepEqual(stored.output,output);
-  check('Every source event, graph and output matches durable SQL material');
+  assert.deepEqual(stored.graph,graph); assert.deepEqual(stored.graphs,graphs); assert.deepEqual(stored.output,output);
+  check('Every source event, per-root graph and output matches durable SQL material');
   assert.equal(stored.trust,'NOT_EVALUATED');
   check('Missing executor attribution does not become a trust disposition');
   const sceneUrl = new URL('/api/circuit/v1/scenario',endpoint);
@@ -64,7 +67,8 @@ try {
     const start = records.find(e=>e.kind==='run.started'); assert(start);
     const replay = newRun(apiRecord(start));
     for (const e of records.filter(e=>e.cursor>start.cursor)) {
-      const record=apiRecord(e,e.kind==='graph.captured'?graph:undefined); if(record)applyRecord(replay,record);
+      const projection=e.kind==='graph.captured'?graphs.find(entry=>entry.rootExecutionId===e.payload.rootExecutionId)?.projection:undefined;
+      const record=apiRecord(e,projection); if(record)applyRecord(replay,record);
     }
     assert.equal(replay.id,id);
     return evidenceModel(scene,replay,run);
@@ -73,7 +77,8 @@ try {
   assert(original.timeline,original.held); assert.deepEqual(archive,original);
   check('Source and stored traces produce the identical circuit timeline, providers and terminal variant');
   archiveOnly=true;
-  for (const [suffix,expected] of [['/output',output],['/graph',graph]]) {
+  for (const [suffix,expected] of [['/output',output],['/graph',graph],...graphs.map(entry=>[
+    '/graph?rootExecutionId='+encodeURIComponent(entry.rootExecutionId),entry.projection])]) {
     const r=await fetch(origin+`/api/circuit/v1/runs/${id}${suffix}`,{headers});assert.equal(r.status,200);assert.deepEqual(await r.json(),expected);
   }
   const stream=await fetch(origin+`/api/circuit/v1/runs/${id}/events/stream`,{headers}).then(r=>r.text());
@@ -84,7 +89,7 @@ try {
   check('Authenticated archive routes replay the full fresh run with execution connection removed');
   console.log(JSON.stringify({ status:'PASS',capturedAt:new Date().toISOString(),
     basis:'Fresh staging capability execution; candidate circuit/identity hosts on loopback; live sfx-identity SQL. Candidate services are not deployed to staging.',
-    runId:id,capability:request.subject,records:events.length,chunks:chunks.chunks.length,
+    runId:id,capability:request.subject,records:events.length,chunks:chunks.chunks.length,roots:graphs.map(({projection,...entry})=>entry),
     eventsDigest:createHash('sha256').update(JSON.stringify(events)).digest('hex'),
     outcome:original.terminal,durationMs:original.duration,scenarioMs:original.timeline.duration,
     operations:original.operations.length,providers:original.providers.length,trust:stored.trust,checks }));

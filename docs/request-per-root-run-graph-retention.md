@@ -1,7 +1,34 @@
 # Request: retain every captured execution graph for an API run
 
-Status: requested from the identity transport and DAL owners, 2026-10-12.
-This document records the request; it has not been sent to another chat.
+Status: repaired in this chat, 2026-10-12; staging acceptance pending.
+
+Identity migration `005-per-root-run-graphs` is installed. The regenerated
+[DAL `da0f663`](https://github.com/BPMSoftwareSolutions/sfx-dal/commit/da0f663ca9ccc8e3787f71d94f7d2c9ebb7f7d36)
+stores the collection in one nullable JSON column. The
+[provider transport `e3aad0e`](https://github.com/BPMSoftwareSolutions/sfx-providers/commit/e3aad0e3ff90a5c37dacdfe77bab309b8d4a8f4e)
+passes it through unchanged. Both revisions are pinned in
+`deploy/staging/identity-sources.json`.
+
+SQL rollback preflight, installation, idempotent reapplication and generated
+DAL integrity checks passed. Live identity-host tests retained two roots with
+the same graph ID after a host restart and rejected a contradictory collection.
+The platform capture check retained 1,893 events and both graph projections,
+then read them with its execution server stopped.
+
+[Fresh execution acceptance](per-root-run-graphs-candidate-acceptance.json)
+also passed for Microsoft run `5f47e3c4-0712-4056-9087-72275b6dd9a1`:
+2,911 events, both parent and equity child projections, and the `RETURNED`
+timeline matched SQL material exactly. All graph routes then returned those
+projections with the candidate host's execution connection removed. This used
+candidate circuit/identity hosts with staging execution and real SQL; it is
+not deployed browser/restart acceptance. An earlier fresh-execution attempt
+failed without exposing the child test's diagnostic; it is not counted as a
+pass. The online acceptance below remains separate.
+
+The platform no longer retries a refused completion without its graph
+collection. Release restart snapshots now compare every root projection,
+alongside the existing parent graph, event bytes and output. Old completions
+whose child projections were never stored cannot be reconstructed by this fix.
 
 ## Observed gap
 
