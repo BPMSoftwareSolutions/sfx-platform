@@ -80,8 +80,7 @@ function remember(map, key, value, limit) {
 
 // Validate the request's session with the identity host. Returns the session
 // metadata or a refusal; clears nothing (callers decide what to send).
-export async function validateSession(req) {
-  const bearer = sessionCookie(req);
+export async function validateSession(req, bearer = sessionCookie(req)) {
   if (!bearer) return { refusal: { status: 401, disposition: 'SIGN_IN_REQUIRED' } };
   const result = await identity('/auth/v1/session', { bearer });
   if (result.status === 401) return { refusal: { status: 401, disposition: 'SESSION_ENDED', clear: true } };

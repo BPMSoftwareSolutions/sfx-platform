@@ -67,9 +67,11 @@ sfx-api capability observe <capability> --input @request.json --json --auth mach
 ```
 
 User-mode `sfx-api` sends the user's bearer unchanged. It does not exchange it for
-the deployment token. The deployed Run API has not yet been integrated with
-per-principal capability authorization and will reject that bearer. This is
-outstanding server work, not an implicit grant or client fallback.
+the deployment token. The platform's user-run bridge routes that bearer through
+the same identity validation, run ownership and evidence service as browser
+Observe. It requires deployment and live acceptance of the 2026-10-11 bridge;
+the preceding deployment rejected user run admission. Capability execution
+still belongs to the declared estate and installed SDA kernel.
 
 Selection and metadata live under `%LOCALAPPDATA%\sfx\user-sessions` on Windows
 or `~/.local/share/sfx/user-sessions` on macOS. `SFX_SESSION_HOME` can select an

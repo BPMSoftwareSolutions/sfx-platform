@@ -165,8 +165,10 @@ in platform Actions secrets `SFX_SDA_SOURCE_SSH_KEY` and
 neither key is included in the artifact or deployment image.
 The initial automated update selects SDA `8d791d9`, accepted by
 [SDA native conformance run 38143215021](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/38143215021).
-`declaredChangeMode` is explicitly `preflight`; committing declared changes is a
-separate host-mode decision, not an implicit consequence of updating the binary.
+`declaredChangeMode` now selects `install` under the owner's 2026-10-11 SFX-driven
+development ruling. This explicit host-mode change enables retained declared
+changes; it does not alter the SDA source pin. Its deployed status is established
+by the release and an API receipt with `mode=install`, not by editing this file.
 
 The usual checks build the artifact; the usual release holds the staging lock,
 binds the complete image, performs deployment acceptance, and rolls back on

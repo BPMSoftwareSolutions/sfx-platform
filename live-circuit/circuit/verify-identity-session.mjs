@@ -11,6 +11,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isolatedEnvironment } from './fixture-observer.mjs';
+import { execute, parseCommand } from '../../tools/sfx-api/sfx-api.mjs';
 
 const server = fileURLToPath(new URL('../dispatch-pair/observe-server.mjs', import.meta.url));
 const IDENTIFIER = 'pilot-fixture', PASSWORD = 'canary-password-7f3a91', MACHINE = 'machine-token-fixture-0001';
@@ -41,6 +42,8 @@ const apiLog = [];
 const api = http.createServer(async (req, res) => {
   const text = await body(req);
   apiLog.push({ method: req.method, url: req.url, authorization: req.headers.authorization, body: text, cookie: req.headers.cookie ?? null, idempotency: req.headers['idempotency-key'] });
+  if (req.method === 'GET' && req.url.endsWith('/output')) return json(res, 200, { contractId: 'transport-fixture.v1', value: false });
+  if (req.method === 'GET' && /^\/v1\/runs\/run-\d+$/.test(req.url)) return json(res, 200, { state: 'completed', exitCode: 0, output: { available: true } });
   json(res, 202, { runId: `run-${apiLog.length}`, state: 'admitted' });
 });
 
@@ -124,6 +127,43 @@ check('Observe with a session reaches the API with the machine credential only a
   const runs = await (await get(o, '/api/circuit/v1/session/runs', cookie)).json();
   assert.equal(runs.principalId, session.principalId); assert.deepEqual(runs.runs.map(x => [x.runId, x.capabilityId]), [[admitted.runId, 'say-hello-world']]);
 });
+check('CLI admission, completion and resume use the user session and appear in browser YOUR RUNS', async () => {
+  const bearer = randomBytes(32).toString('base64');
+  sessions.set(bearer, { sessionId: randomUUID(), principalId: session.principalId, expiresAt: session.expiresAt, revoked: false });
+  const config = { endpoint: o.origin, token: bearer }, out = [], err = [];
+  const result = await execute(parseCommand(['capability', 'observe', 'cli-fixture', '--input', '{"payload":false}', '--idempotency-key', 'cli-retry']), config,
+    { out: value => out.push(value), err: value => err.push(value) });
+  assert.equal(result.exitCode, 0);
+  assert.deepEqual(out.map(JSON.parse), [{ contractId: 'transport-fixture.v1', value: false }]);
+  assert.equal(err.join(''), `[sfx-api] Run ${result.runId}\n`);
+  assert.equal(result.tracePath, undefined);
+  const forwarded = apiLog.find(r => r.method === 'POST' && JSON.parse(r.body).subject === 'cli-fixture');
+  assert.equal(forwarded.authorization, `Bearer ${MACHINE}`); assert.equal(forwarded.cookie, null);
+  assert.notEqual(forwarded.idempotency, 'cli-retry');
+  const listed = await (await get(o, '/api/circuit/v1/session/runs', cookie)).json();
+  assert(listed.runs.some(r => r.runId === result.runId && r.capabilityId === 'cli-fixture'));
+  for (const suffix of ['', '/events', '/events/stream', '/graph', '/output']) {
+    assert((await fetch(o.origin + `/v1/runs/${result.runId}${suffix}`, { headers: { authorization: `Bearer ${bearer}` } })).ok);
+    assert((await get(o, `/api/circuit/v1/runs/${result.runId}${suffix}`, cookie)).ok);
+  }
+  const resumed = await execute(parseCommand(['run', result.runId]), config, { out: value => out.push(value), err: value => err.push(value) });
+  assert.equal(resumed.exitCode, 0); assert.equal(out[0], out[1]);
+});
+check('CLI routes validate bearer sessions and do not borrow a browser cookie', async () => {
+  const request = JSON.stringify({ object: 'capability', operation: 'observe', subject: 'cli-fixture', input: {} });
+  const before = apiLog.length;
+  for (const authorization of [undefined, 'Bearer invalid', `Bearer ${randomBytes(32).toString('base64')}`]) {
+    const r = await fetch(o.origin + '/v1/runs', { method: 'POST', headers: { cookie, 'content-type': 'application/json', ...(authorization ? { authorization } : {}) }, body: request });
+    assert.equal(r.status, 401); assert((await r.json()).error.code);
+  }
+  const other = randomBytes(32).toString('base64');
+  sessions.set(other, { sessionId: randomUUID(), principalId: randomUUID(), expiresAt: session.expiresAt, revoked: false });
+  const runId = (await (await get(o, '/api/circuit/v1/session/runs', cookie)).json()).runs[0].runId;
+  assert.equal((await fetch(o.origin + '/v1/runs/' + runId, { headers: { authorization: `Bearer ${other}` } })).status, 404);
+  sessions.get(other).revoked = true;
+  assert.equal((await fetch(o.origin + '/v1/runs/' + runId, { headers: { authorization: `Bearer ${other}` } })).status, 401);
+  assert.equal(apiLog.length, before);
+});
 check('a revoked session is refused for Observe and its cookie cleared', async () => {
   const token = cookie.split('=').slice(1).join('=');
   sessions.get(token).revoked = true;
@@ -143,7 +183,7 @@ check('run reads require the owning principal; other and nonexistent runs have i
     const absent = await get(o, `/api/circuit/v1/runs/missing${suffix}`, otherCookie);
     assert.equal(denied.status, 404); assert.equal(absent.status, 404); assert.equal(await denied.text(), await absent.text());
     assert.equal(apiLog.length, before, 'Refused reads must never contact execution storage');
-    assert.equal((await get(o, `/api/circuit/v1/runs/${runId}${suffix}`, cookie)).status, 202);
+    assert((await get(o, `/api/circuit/v1/runs/${runId}${suffix}`, cookie)).ok);
   }
 });
 check('admission retry keys are stable for one principal and distinct across principals', async () => {

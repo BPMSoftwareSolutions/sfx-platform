@@ -4,5 +4,5 @@
   "dotnetSdk": "10.0.202",
   "kernelLanguage": "csharp",
   "rid": "linux-x64",
-  "declaredChangeMode": "preflight"
+  "declaredChangeMode": "install"
 }

@@ -1,13 +1,14 @@
 # sfx-api wrapper architecture
 
-Implementation updated on October 3, 2026.
+Implementation updated on October 11, 2026. The user-run bridge and install-mode
+selection require the corresponding staging release and live acceptance.
 
 The wrapper supports human login and shared user sessions. See
 [CLI login client](cli-login-client.md) for implementation and verification.
 User authentication takes precedence once selected and never falls back to a
 machine token. The machine-token profile described below remains available for
-existing clients or explicit `--auth machine`. Azure authentication hosting and
-per-principal Run API authorization remain separate server work.
+existing clients or explicit `--auth machine`. User run admission, ownership and
+durable evidence use the platform's existing identity and circuit services.
 
 `sfx-api` gives the SDA Kernel API a command-line entry point. It translates a
 command into an HTTP submission, waits for the remote run, and prints the
@@ -24,7 +25,7 @@ package manifest, database connection or source dependency to that estate.
 The installed command accepts:
 
 ```powershell
-sfx-api capability observe request-capability-from-objective-v3 --input "What is Broadcom's current market price?" --json --trace
+sfx-api capability observe request-capability-from-objective-v3 --input "What is Broadcom's current market price?" --json
 ```
 
 The capability identity and input are arguments. The wrapper contains no routing
@@ -42,7 +43,8 @@ It sends this body to `POST /v1/runs` with Bearer authentication:
 ```
 
 The API immediately returns a run resource with HTTP `202` and a `runId`.
-The wrapper waits for completion and retrieves `/v1/runs/{runId}/output`.
+The wrapper prints the run ID to stderr, waits for completion and retrieves
+`/v1/runs/{runId}/output`. Printing the ID requires no local trace file.
 It parses that JSON and writes it as one compact line to stdout, preserving its
 values without adding a client envelope. `--json` makes the requested format
 explicit; JSON is also the current default when the flag is omitted.
@@ -75,12 +77,14 @@ The current staging endpoint is
 [SideFX staging](https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net/).
 The endpoint is profile data, not a constant in the client.
 
-The gateway receives public HTTPS traffic and routes `/v1/` to the SDA API on
-internal port `8799`. The observer uses internal port `8787`; the website uses
-`3001`; the gateway listens on `3000` behind Azure's HTTPS front end. The gateway
-passes the caller's authorization header to the API unchanged. Website and
-circuit reads do not require the browser sign-in prompt previously removed from
-staging.
+The gateway receives public HTTPS traffic on port `3000`. Machine `/v1/` calls
+reach the SDA API on internal port `8799`. User `/v1/runs` calls reach the circuit
+host on `8787`, with the caller's authorization unchanged. The circuit host
+validates the user bearer with the identity host, attributes the admitted run to
+that principal, and retains its evidence through the existing evidence service.
+The circuit host sends its machine credential to SDA, just as for browser
+Observe. Browser and CLI runs share ownership, retry-key scope and YOUR RUNS.
+The retired website process does not participate.
 
 The API selects the installed kernel through its server-side estate delivery
 configuration. The verified staging deployment currently uses the Linux C#
@@ -109,8 +113,8 @@ calls and never falls back to invoking local `sfx`.
    refused locally. Resolve the input, endpoint and API credential.
 2. Submit one `POST /v1/runs`, including an `Idempotency-Key`. Use the supplied
    `--idempotency-key`, or generate a UUID for this submission.
-3. Retain the returned `runId`. With `--trace`, open a new trace file and report
-   its path and the run ID on stderr.
+3. Print the returned `runId` on stderr. The SFX development workflow uses online
+   evidence; it does not use the legacy optional `--trace` file output.
 4. With `--trace`, read `/v1/runs/{runId}/events?after={cursor}&limit=500`, draining
    additional pages immediately. Without `--trace`, read `/v1/runs/{runId}`.
    Wait 250 ms between nonterminal polling cycles, in addition to request time.
@@ -251,12 +255,12 @@ intended request, because the host maps it to the earlier run.
 If the run ID is known, continue reading without submitting another invocation:
 
 ```powershell
-sfx-api run <runId> --json --trace
+sfx-api run <runId> --json
 ```
 
-This command starts reading retained events at cursor zero and creates a new trace
-file. It resumes observation, not remote execution. A missing or expired run is
-reported by the API.
+This command reads the existing run's status and output. It resumes observation,
+not remote execution. User reads can use durable platform evidence after the SDA
+host's in-memory run has expired; missing material is reported by the service.
 
 Timeout or Ctrl+C aborts the client's wait and requests; it does not cancel the
 remote run. The error includes a recovery command when a run ID is available.

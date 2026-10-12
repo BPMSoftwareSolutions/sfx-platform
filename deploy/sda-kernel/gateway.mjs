@@ -138,6 +138,11 @@ http.createServer((request, response) => {
       sha256: createHash('sha256').update(ciphertext).digest('hex') } })); return;
   }
   const api = url.pathname.startsWith('/v1/');
+  const runApi = url.pathname === '/v1/runs' || url.pathname.startsWith('/v1/runs/');
+  const suppliedBearer = /^Bearer\s+(\S+)$/i.exec(request.headers.authorization || '')?.[1] || '';
+  const machine = timingSafeEqual(createHash('sha256').update(suppliedBearer).digest(),
+    createHash('sha256').update(token).digest());
+  const userRun = runApi && !machine;
   const identity = url.pathname.startsWith('/auth/');
   if (identity && !identityPolicy.routes.some(route => route.method === request.method && route.path === url.pathname)) {
     response.writeHead(404, { 'cache-control': 'no-store' }); response.end(); return;
@@ -155,8 +160,9 @@ http.createServer((request, response) => {
     }
   }
   const circuit = url.pathname === '/circuit' || url.pathname.startsWith('/circuit/') || url.pathname.startsWith('/api/circuit/') || url.pathname === '/events';
-  // Website and circuit reads are public. The SDA API validates the caller's
-  // own Bearer header; the gateway must never substitute its server credential.
+  // Machine calls go directly to SDA. CLI user runs use the circuit host's
+  // existing session validation, attribution and durable evidence transport.
+  // The gateway forwards the caller's authorization unchanged in both cases.
   // Circuit POSTs are Observe and the browser session (sign-in, sign-out); the
   // observer applies the same-origin JSON and session checks to each.
   const circuitPost = request.method === 'POST' &&
@@ -169,7 +175,7 @@ http.createServer((request, response) => {
   }
   // "/" is the platform home page and /favicon.ico its emblem, both served by the circuit host.
   const home = url.pathname === '/' && read, icon = url.pathname === '/favicon.ico' && read;
-  const port = identity ? 8793 : retrieval ? 8791 : api ? 8799 : (circuit || home || icon) ? 8787 : 0;
+  const port = identity ? 8793 : retrieval ? 8791 : userRun ? 8787 : api ? 8799 : (circuit || home || icon) ? 8787 : 0;
   if (!port) {
     response.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' });
     response.end(request.method === 'HEAD' ? undefined : notFound); return;

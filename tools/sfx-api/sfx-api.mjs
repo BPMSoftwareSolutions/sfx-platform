@@ -129,6 +129,7 @@ export async function execute(options, config, io = { out: value => process.stdo
       runId = admitted.runId;
     }
     const runPath = '/v1/runs/' + encodeURIComponent(runId);
+    if (!options.trace) io.err(`[sfx-api] Run ${runId}\n`);
     if (options.trace) {
       fs.mkdirSync(config.traceDirectory, { recursive: true });
       tracePath = path.join(config.traceDirectory, `${encodeURIComponent(runId)}-${Date.now()}.ndjson`);
