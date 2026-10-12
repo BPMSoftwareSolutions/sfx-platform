@@ -128,7 +128,11 @@ export async function serveStoredRun(res, suffix, url, stored, bearer) {
   if (route === 'graph') {
     const rootExecutionId = url?.searchParams?.get('rootExecutionId') ?? null;
     if (rootExecutionId) {
-      const selected = stored.graphs?.find(entry => entry.rootExecutionId === rootExecutionId)?.projection ?? null;
+      // The storage service persists the parent graph as `graph`; per-root
+      // projections travel in `graphs` only when the service admits them. The
+      // parent root is served from `graph` so retained replay keeps working.
+      const selected = stored.graphs?.find(entry => entry.rootExecutionId === rootExecutionId)?.projection
+        ?? (stored.graph?.rootExecutionId === rootExecutionId ? stored.graph : null);
       json(selected ?? { error: 'Captured graph unavailable for the selected root.' }, selected === null ? 409 : 200);
       return true;
     }

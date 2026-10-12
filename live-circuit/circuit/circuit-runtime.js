@@ -236,7 +236,15 @@ export function createCircuitRuntime(shell) {
     stopReplay(); closeDetail(); state.deck = null; state.selectedNode = null; state.page = null;
     $('slide').replaceChildren(); $('view-controls').hidden = true; layout(null); render(); showEmpty(message);
   }
-  const graphFor = (run, id) => run?.graphs?.get(`graph:${id}`) ?? (run?.graph?.graphId === `graph:${id}` ? run.graph : null);
+  // Graphs are retained per root execution; a capability resolves to the graph
+  // whose graphId names it (the latest capture when one capability graph was
+  // invoked more than once in the run).
+  const graphFor = (run, id) => {
+    if (!run) return null;
+    const matches = run.graphs ? [...run.graphs.values()].filter(graph => graph.graphId === `graph:${id}`) : [];
+    if (matches.length) return matches.at(-1);
+    return run.graph?.graphId === `graph:${id}` ? run.graph : null;
+  };
   const withGraph = (run, id) => run ? { ...run, graph: graphFor(run, id) } : run;
   const latestRun = () => state.apiOwned ? withGraph(state.apiRun, capability())
     : withGraph(state.runs.filter(item => graphFor(item, capability())).at(-1), capability());

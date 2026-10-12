@@ -36,13 +36,15 @@ export function applyRecord(run, record, at = Date.now()) {
   }
   if (payload.observationType === 'execution-graph-captured.v1') {
     // One graph per root execution: the parent graph and each request-named
-    // nested child graph are distinct declared captures, not an ambiguous
-    // second capture. Join gates select the graph by the selected capability's
-    // graphId, so the child deck opens the child graph and the parent deck
-    // keeps its own.
+    // nested child graph are distinct declared captures and are retained side
+    // by side keyed by root. A repeated capture of the same graph identity is
+    // a repeated or conflicting emission and holds the overlay, exactly as a
+    // repeated capture of one graph per run did before.
     run.graphs ??= new Map();
-    const key = payload.graphId ?? payload.rootExecutionId ?? `graph:${run.graphs.size}`;
-    if (!run.graphs.has(key)) { run.graphs.set(key, payload); run.graph ??= payload; }
+    const key = payload.rootExecutionId ?? payload.graphId ?? `graph:${run.graphs.size}`;
+    if (run.graphs.has(key)) run.ambiguous = true;
+    else run.graphs.set(key, payload);
+    run.graph ??= payload;
   } else if (payload.testimonyType === 'cell-execution-testimony.v1') {
     // Keep every observer receipt: some emitters reuse a cellExecutionId for
     // the enclosing scenario return. That must not erase the operation receipt.

@@ -19,7 +19,15 @@ run = runs.findLast(r=>r.graph?.graphId === `graph:${deck.capabilityId}`);
 const timeline = replayTimeline(deck,run);
 const graphRecord=run.events.find(e=>e.record.payload?.observationType==='execution-graph-captured.v1').record;
 const repeated=newRun(run.startRecord);applyRecord(repeated,graphRecord);applyRecord(repeated,structuredClone(graphRecord));
-assert(repeated.ambiguous,'Different captured graph emissions cannot be merged as one run');
+assert(repeated.ambiguous,'Repeated captured graph emissions cannot be merged as one run');
+// Distinct root executions are declared captures (the parent graph and each
+// request-named nested child graph): they are retained side by side, not held.
+const nested=newRun(run.startRecord);applyRecord(nested,graphRecord);
+const childGraph=structuredClone(graphRecord.payload);
+childGraph.graphId='graph:nested-child-capability';childGraph.rootExecutionId='nested:captured-parent-cell:1';
+applyRecord(nested,{...graphRecord,payload:childGraph});
+assert(!nested.ambiguous,'Distinct root executions are declared nested captures, not ambiguity');
+assert.equal(nested.graphs.size,2,'One graph per root execution is retained');
 const wrongProcess=newRun(run.startRecord);applyRecord(wrongProcess,{kind:'run-end',payload:{processId:-1}});
 assert(wrongProcess.ambiguous,'Run start/end process identities must agree');
 const closed=structuredClone(run), closedCount=closed.events.length;

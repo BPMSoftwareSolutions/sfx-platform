@@ -193,9 +193,18 @@ export function createObservePanel(hooks) {
         if (event.truncated) { selected.gap = true; hooks.gap(); }
         const marker = event.kind === 'graph.captured' ? event.payload : null;
         const markerRoot = typeof marker?.rootExecutionId === 'string' && marker.rootExecutionId ? marker.rootExecutionId : null;
-        const graph = marker
-          ? await request(`${prefix}/${encodeURIComponent(selected.id)}/graph${markerRoot ? `?rootExecutionId=${encodeURIComponent(markerRoot)}` : ''}`, { signal })
-          : undefined;
+        let graph;
+        if (marker) {
+          try {
+            graph = await request(`${prefix}/${encodeURIComponent(selected.id)}/graph${markerRoot ? `?rootExecutionId=${encodeURIComponent(markerRoot)}` : ''}`, { signal });
+          } catch (error) {
+            // A nested graph the host cannot serve (a retained capture without
+            // that projection) is a declared gap, not a run failure: the
+            // admission identity and the rest of the run stay observable.
+            if (error.status !== 409) throw error;
+            graph = marker;
+          }
+        }
         const record = apiRecord(event, graph);
         if (record) hooks.record(record);
         selected.cursor = event.cursor;
