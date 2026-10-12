@@ -3,11 +3,17 @@
 Status: repaired in this chat, 2026-10-12; staging acceptance pending.
 
 Identity migration `005-per-root-run-graphs` is installed. The regenerated
-[DAL `da0f663`](https://github.com/BPMSoftwareSolutions/sfx-dal/commit/da0f663ca9ccc8e3787f71d94f7d2c9ebb7f7d36)
+[DAL `82ebd0b`](https://github.com/BPMSoftwareSolutions/sfx-dal/commit/82ebd0b8442541879ef20ac82de3f6f9f14837cd)
 stores the collection in one nullable JSON column. The
 [provider transport `e3aad0e`](https://github.com/BPMSoftwareSolutions/sfx-providers/commit/e3aad0e3ff90a5c37dacdfe77bab309b8d4a8f4e)
 passes it through unchanged. Both revisions are pinned in
 `deploy/staging/identity-sources.json`.
+
+The first identity CI publish exposed a separate lockfile regression inherited
+from DAL `c81bee7`: its Linux target entries had been removed since the prior
+platform pin. The final DAL revision restores those entries and preserves the
+Linux target during regeneration. The exact self-contained, locked Linux
+identity publish then passed locally.
 
 SQL rollback preflight, installation, idempotent reapplication and generated
 DAL integrity checks passed. Live identity-host tests retained two roots with
