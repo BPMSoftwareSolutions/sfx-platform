@@ -8,7 +8,7 @@ import { nestedFixture } from '../../live-circuit/circuit/nested-execution-fixtu
 
 assert(process.env.SFX_BROWSER_TEST_MODULE, 'SFX_BROWSER_TEST_MODULE_REQUIRED');
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
-const fixture = await nestedFixture(), observer = await startFixtureObserver();
+const fixture = await nestedFixture({ deep: true }), observer = await startFixtureObserver();
 const browser = await chromium.launch({ headless: true, executablePath: process.env.SFX_BROWSER_EXECUTABLE })
   .catch(error => { observer.stop(); throw error; });
 const output = path.resolve(process.argv[2] ?? 'artifacts/nested-execution-verification');
@@ -67,26 +67,38 @@ try {
     await window.resetFixture();
   }, { parent: fixture.parent, start: fixture.start, records: fixture.records, children: fixture.children });
   const panel = page.locator('#nested-execution');
+  const controls = panel.locator(':scope > .nested-controls');
+  const ownReceipts = panel.locator(':scope > .nested-receipts');
   await panel.getByText('Awaiting invocation', { exact: true }).waitFor();
   await page.evaluate(at => window.advance(at), fixture.children[0].returned + 2);
   await page.waitForFunction(() => document.querySelector('#nested-execution').dataset.state === 'variant');
-  assert.match(await panel.locator('.nested-parent').innerText(), /in progress/, 'Child returns while root is still live');
+  assert.match(await panel.locator(':scope > .nested-parent').innerText(), /in progress/, 'Child returns while root is still live');
   assert(await page.locator('#circuit-frame').isVisible());
-  assert(await panel.locator('.deck-image').isVisible(), 'The canonical child scene is actually rendered');
-  const firstCount = await panel.locator('.nested-receipts').innerText();
-  await panel.getByRole('button', { name: 'Focus child', exact: true }).click();
+  assert(await panel.locator(':scope > .nested-viewport .deck-image').isVisible(), 'The canonical child scene is actually rendered');
+  const branch = panel.locator(':scope > .nested-execution');
+  await branch.locator(':scope > .nested-viewport .deck-image').waitFor();
+  assert.equal(await branch.getAttribute('data-child-root'), fixture.grandchild.rootExecutionId);
+  assert.equal(await branch.getAttribute('data-parent-root'), fixture.children[0].rootExecutionId);
+  assert.equal(await branch.getAttribute('data-mode'), 'live', 'Grandchild is rendered by live updates without replay');
+  await branch.locator(':scope > .nested-controls').getByRole('button', { name: 'Focus child', exact: true }).click();
+  assert(!await panel.locator(':scope > .nested-viewport').isVisible());
+  assert(await page.locator('#circuit-frame').isVisible(), 'Grandchild focus leaves the root circuit intact');
+  await branch.locator(':scope > .nested-controls').getByRole('button', { name: 'Show both circuits', exact: true }).click();
+  const firstCount = await ownReceipts.innerText();
+  await controls.getByRole('button', { name: 'Focus child', exact: true }).click();
   assert(!await page.locator('#circuit-frame').isVisible());
-  await panel.getByRole('button', { name: 'Show both circuits', exact: true }).click();
+  await controls.getByRole('button', { name: 'Show both circuits', exact: true }).click();
   assert(await page.locator('#circuit-frame').isVisible());
   await page.evaluate(at => window.advance(at), fixture.children[1].admitted + 2);
   assert.equal(await panel.getAttribute('data-child-root'), fixture.children[0].rootExecutionId, 'New arrivals preserve the chosen child');
-  await panel.getByLabel('Child invocation', { exact: true }).selectOption(fixture.children[1].rootExecutionId);
+  await controls.getByLabel('Child invocation', { exact: true }).selectOption(fixture.children[1].rootExecutionId);
   await page.waitForFunction(() => document.querySelector('#nested-execution').dataset.state === 'running');
-  assert(!/Child returned/.test(await panel.locator('.nested-receipts').innerText()), 'Second child does not inherit first child outcome');
+  assert(!/Child returned/.test(await ownReceipts.innerText()), 'Second child does not inherit first child outcome');
+  assert(!await branch.isVisible(), 'First invocation descendants do not leak into its sibling');
   await page.evaluate(() => window.advance(Infinity));
   await page.waitForFunction(() => document.querySelector('#nested-execution').dataset.state === 'variant');
-  await panel.getByLabel('Child invocation', { exact: true }).selectOption(fixture.children[0].rootExecutionId);
-  assert.equal(await panel.locator('.nested-receipts').innerText(), firstCount, 'Sibling receipts never inflate the first child counts');
+  await controls.getByLabel('Child invocation', { exact: true }).selectOption(fixture.children[0].rootExecutionId);
+  assert.equal((await ownReceipts.innerText()).replace(/^Retained receipts/, 'Live receipts'), firstCount, 'Sibling receipts never inflate the first child counts');
   await panel.getByRole('link', { name: 'Open ui region header', exact: true }).first().click();
   await panel.getByRole('region', { name: 'Child component evidence' }).waitFor();
   await page.screenshot({ path: path.join(output, 'stacked-circuits.png'), fullPage: true });
@@ -94,11 +106,12 @@ try {
   await page.locator('#replay').click();
   await page.evaluate(at => window.seek(at), fixture.children[0].admitted - 1);
   assert.equal(await panel.getAttribute('data-child-root'), '', 'Rewind hides future child identity');
-  assert(!await panel.locator('.nested-viewport').isVisible());
+  assert(!await panel.locator(':scope > .nested-viewport').isVisible());
+  assert(!await branch.isVisible(), 'Rewind also hides descendant circuits');
   await page.evaluate(at => window.seek(at), fixture.children[0].returned + 2);
   await page.waitForFunction(() => document.querySelector('#nested-execution').dataset.state === 'variant');
   assert.equal(await panel.getAttribute('data-mode'), 'replay');
-  assert.match(await panel.locator('.nested-parent').innerText(), /in progress/);
+  assert.match(await panel.locator(':scope > .nested-parent').innerText(), /in progress/);
   await page.locator('#live').click();
   assert.equal(await panel.getAttribute('data-mode'), 'live');
 
@@ -106,7 +119,7 @@ try {
   await page.evaluate(async at => { await window.resetFixture(); window.advance(at); }, fixture.children[0].returned + 2);
   await panel.getByText('Circuit unavailable', { exact: true }).waitFor();
   assert.equal(await panel.getAttribute('data-state'), 'unavailable', 'An unavailable child never retains the previous completed state');
-  assert(!await panel.locator('.nested-viewport').isVisible());
+  assert(!await panel.locator(':scope > .nested-viewport').isVisible());
   failRead = false;
   await panel.getByRole('button', { name: 'Retry child circuit read' }).click();
   await page.waitForFunction(() => document.querySelector('#nested-execution').dataset.state === 'variant');
@@ -114,13 +127,15 @@ try {
   await page.screenshot({ path: path.join(output, 'narrow-layout.png'), fullPage: true });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Narrow layout does not overflow the page');
   await page.evaluate(async () => { await window.runtime.install({ ...window.fixture.parent, operationBindings: [] }); });
-  assert(!await panel.isVisible(), 'Provider-free circuits do not show a nested panel');
+  assert(await panel.isVisible(), 'Actual nested admissions remain visible without a NodePlatform declaration');
+  await page.evaluate(() => { window.runtime.state.apiRun = null; window.runtime.render(); });
+  assert(!await panel.isVisible(), 'No declaration and no admission means no nested panel');
   assert.deepEqual(mutations, [], 'Inspection never admits another run or sends a write');
   assert.deepEqual(errors, [], 'No browser exceptions');
   assert(reads.includes(fixture.child.capabilityId));
   assert(reads.every(capability => [fixture.child.capabilityId, fixture.parent.capabilityId].includes(capability)));
   console.log(JSON.stringify({ checked: 'nested browser integration', stacked: true, repeatedInvocations: true, independentReturn: true,
-    focus: true, inspector: true, replay: true, retry: true, narrowLayout: true, readOnly: true, output,
+    focus: true, inspector: true, replay: true, descendants: true, providerIndependent: true, retry: true, narrowLayout: true, readOnly: true, output,
     fixture: 'synthetic composition; no staging acceptance claim' }));
 } catch (error) {
   await page?.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }).catch(() => {});

@@ -10,7 +10,8 @@ const button = (text, action) => { const node = el('button', { type: 'button', t
 const details = (label, value) => el('details', {}, [el('summary', { text: label }), el('pre', { text: JSON.stringify(value, null, 2) })]);
 
 export function createNestedCircuit(root, hooks) {
-  let input, owner, selected = null, requested = null, requestedOwner = null, serial = 0, focused = false;
+  let input, owner, ownerRoot, selected = null, requested = null, requestedOwner = null, serial = 0, focused = false;
+  let descendants;
   let viewMode, page = null, component = null, follow = true, zoom = 'fit', projection, replayId;
   const decks = new Map(), motion = new LiveMotion();
   let modelCache = {}, choiceKey = '', inspectionKey = '';
@@ -38,7 +39,9 @@ export function createNestedCircuit(root, hooks) {
   const receipts = el('p', { class: 'nested-receipts' });
   const identity = el('details', { class: 'nested-identity' }, [el('summary', { text: 'Invocation identity and observation basis' }), el('pre')]);
   const inspection = el('section', { class: 'nested-inspection', 'aria-label': 'Child component evidence' });
-  root?.replaceChildren(el('div', { class: 'nested-heading' }, [title, status]), parent, controls, message, retry, viewport, receipts, identity, inspection);
+  const branch = el('section', { class: 'nested-execution', hidden: '', 'aria-label': 'Further nested execution' });
+  root?.replaceChildren(el('div', { class: 'nested-heading' }, [title, status]), parent, controls, message, retry, viewport, receipts, identity, inspection, branch);
+  const focusSurface = () => hooks.surface ?? root?.closest('.circuit-scene');
   choices.addEventListener('change', () => select(choices.value));
   pages.addEventListener('change', () => { page = pages.value; follow = false; render(); });
   zooms.addEventListener('change', () => { zoom = zooms.value; render(); });
@@ -49,9 +52,10 @@ export function createNestedCircuit(root, hooks) {
     ++serial;
     for (const entry of decks.values()) entry.abort?.abort();
     decks.clear(); selected = null; requested = null; requestedOwner = null; owner = null; projection = null; replayId = null;
+    ownerRoot = null; descendants?.reset();
     page = null; component = null; focused = false; choiceKey = ''; modelCache = {}; motion.reset();
     inspectionKey = ''; pages.dataset.deck = '';
-    if (root) { root.hidden = true; root.closest('.circuit-scene')?.classList.remove('nested-focus'); }
+    if (root) { root.hidden = true; focusSurface()?.classList.remove('nested-focus'); }
   }
   function select(id, push = true, runId = input?.runId) {
     requested = id || null; requestedOwner = runId ?? null; selected = requested;
@@ -59,6 +63,7 @@ export function createNestedCircuit(root, hooks) {
     render(); if (push) hooks.location(true);
   }
   function prefixRun() {
+    if (input?.observedRun) return input.observedRun;
     if (!input?.playback) return input?.source;
     if (replayId !== input.playback.id) {
       replayId = input.playback.id; projection = createExecutionPrefix(input.playback.allSource);
@@ -93,11 +98,14 @@ export function createNestedCircuit(root, hooks) {
 
   function render() {
     if (!root || !input) return;
-    const eligible = supportsNestedExecution(input.deck);
-    root.hidden = !eligible;
-    root.closest('.circuit-scene')?.classList.toggle('nested-focus', eligible && focused);
-    if (!eligible) return;
     const run = prefixRun(), invocations = nestedInvocations(run, input.parentGraph?.rootExecutionId);
+    // Declaration provides an early placeholder; actual invocation testimony is
+    // sufficient for any provider. Never hide an observed child by provider kind.
+    const eligible = supportsNestedExecution(input.deck) || invocations.length > 0;
+    root.hidden = !eligible;
+    focusSurface()?.classList.toggle('nested-focus', eligible && focused);
+    branch.hidden = true;
+    if (!eligible) { descendants?.reset(); return; }
     const closed = input.playback ? input.playback.clock.done : input.source?.ended;
     parent.textContent = `Parent · ${input.deck.capabilityId} · ${input.parentTerminal?.kind === 'variant' ? 'returned' : input.parentTerminal ? 'outcome evidence gap' : closed ? 'run ended' : input.source ? 'in progress' : 'awaiting run'} · ${input.source?.id ?? 'no run selected'}`;
     if (!invocations.some(item => item.rootExecutionId === selected)) {
@@ -122,6 +130,7 @@ export function createNestedCircuit(root, hooks) {
     focusButton.textContent = focused ? 'Show both circuits' : 'Focus child';
     focusButton.setAttribute('aria-pressed', String(focused));
     if (!invocation) {
+      descendants?.reset();
       root.dataset.state = 'waiting'; root.dataset.variant = ''; root.dataset.classification = '';
       status.textContent = run?.ambiguous ? 'Observation held' : closed ? 'No child observed' : 'Awaiting invocation';
       message.textContent = run?.ambiguous ? 'The retained run has an observation gap; nested identity is held.'
@@ -129,9 +138,16 @@ export function createNestedCircuit(root, hooks) {
         : 'ScenarioKernel.NodePlatform is declared. The child circuit appears when its invocation is observed.';
       return;
     }
+    const ancestry = [...(input.ancestry ?? []), input.parentGraph.rootExecutionId];
+    if (ancestry.includes(invocation.rootExecutionId)) {
+      descendants?.reset(); root.dataset.state = 'held'; root.dataset.variant = ''; root.dataset.classification = '';
+      status.textContent = 'Invocation lineage held';
+      message.textContent = 'The child execution identity repeats an ancestor. Its circuit cannot be attributed safely.';
+      return;
+    }
     parentButton.disabled = !invokingNode(input.deck, input.parentGraph, invocation);
     identity.querySelector('pre').textContent = JSON.stringify({ runId: input.source.id, ...invocation,
-      basis: 'Retained invocation and graph from this run; circuit layout read from current database declarations.' }, null, 2);
+      basis: 'Invocation and graph observed in this run; circuit layout read from current database declarations.' }, null, 2);
     if (!decks.has(selected)) load(invocation);
     const entry = decks.get(selected), graph = executionGraph(run, invocation.capabilityId, selected);
     if (entry.state !== 'ready' || !completeGraph(graph)) {
@@ -196,7 +212,17 @@ export function createNestedCircuit(root, hooks) {
         else component = target.kind === 'scenario' ? `scenario-call:${target.id}` : target.id; render(); },
       mode: playback ? `Replay ${playback.clock.rate}×` : 'Live', paused: playback?.clock.paused,
       executionState: terminal?.kind === 'variant' ? 'Child returned' : terminal ? 'Outcome evidence gap' : closed ? 'Return not observed' : 'Child running', playbackId: playback?.id });
-    receipts.textContent = `${playback ? 'Captured replay' : 'Retained receipts'} · ${scoped.cells.size} cell / ${scoped.edges.size} edge observations · ${status.textContent}`;
+    receipts.textContent = `${playback ? 'Captured replay' : closed ? 'Retained receipts' : 'Live receipts'} · ${scoped.cells.size} cell / ${scoped.edges.size} edge observations · ${status.textContent}`;
+    // The same live renderer continues down each observed invocation. Every
+    // level consumes the owning run and keeps its immediate parent/call site.
+    if (supportsNestedExecution(entry.deck) || nestedInvocations(run, graph.rootExecutionId).length) {
+      descendants ??= createNestedCircuit(branch, { schedule: hooks.schedule, location: hooks.location, surface: root,
+        focus(id) { component = id; follow = false;
+          page = modelCache.deck.slides.find(item => [...(item.blueprint?.glyphs ?? []), ...(item.blueprint?.boundaryGlyphs ?? [])]
+            .some(glyph => glyph.nodeId === id))?.id ?? page;
+          render(); } });
+      descendants.update({ ...input, deck: entry.deck, parentGraph: graph, parentTerminal: terminal, observedRun: run, ancestry });
+    } else descendants?.reset();
     if (component) {
       inspection.hidden = false;
       const facts = view.evidence.nodes.get(component) ?? [], activity = view.phases.get(component);
@@ -213,11 +239,11 @@ export function createNestedCircuit(root, hooks) {
 
   return {
     update(next) {
-      if (owner && owner !== next.runId) {
+      if (owner && (owner !== next.runId || ownerRoot !== next.parentGraph?.rootExecutionId)) {
         const pending = requestedOwner && requestedOwner === next.runId ? requested : null;
         reset(); requested = pending; requestedOwner = pending ? next.runId : null;
       }
-      input = next; owner = next.runId; render();
+      input = next; owner = next.runId; ownerRoot = next.parentGraph?.rootExecutionId; render();
     },
     reset,
     observed: prefixRun,

@@ -84,9 +84,15 @@ expanded invocation prompt. A `Resolved` inspection is not permission to execute
 
 ## Implemented foundation and its limits
 
-**Explorer update, 2026-10-12 (local implementation):** The scenario page now
-supports a second circuit beneath a root that declares `ScenarioKernel.NodePlatform`.
-The panel appears from the declaration; a child circuit is selected only after a
+**Explorer update, 2026-10-12:** Nested execution is part of the live scenario
+renderer. Each incoming event updates the parent and its child circuits while
+the owning run is in progress; replay consumes the same views afterward.
+The first parent/child implementation shipped in release
+[38301932251](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38301932251).
+A `ScenarioKernel.NodePlatform` declaration provides a waiting panel, and any
+observed nested admission can display a child regardless of provider kind.
+The local follow-up continues this renderer through descendant invocations,
+with each level retaining its immediate parent and call site. A child circuit is selected only after a
 `nested-capability-invocation.v1` observation names it. Repeated calls are selected
 by `rootExecutionId`, with the parent identified by `parentRootExecutionId` and
 the call site by `invokingCellId` / `invokingCellExecutionId`. Each canvas filters
@@ -108,6 +114,11 @@ and [browser verification](../tools/live-circuit/verify-nested-execution-browser
 exercise distinct repeated invocations, child-before-parent completion, replay,
 focus, retries and read-only inspection. Their composed fixtures verify platform
 behavior, not SDA conformance or acceptance of a deployed release.
+
+The [local Explorer launcher](../tools/live-circuit/README.md) serves the
+checked-out UI with a hosted runtime. Run admits a fresh objective and follows
+its live event stream, using the installed user session. This is distinct from
+the separate retained-run qualification helper below.
 
 The user's retained-run acceptance example is root run
 `587e0eea-98cf-4d79-b9da-c67adaed3be1` (2026-10-12 18:59 UTC), with its own

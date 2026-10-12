@@ -1,5 +1,18 @@
 # Local Live Circuit development stack
 
+For the checked-out Explorer with a hosted runtime, use:
+
+```text
+node tools/live-circuit/start-explorer.mjs <hosted-HTTPS-origin> [local-port=8788]
+```
+
+Open the printed loopback URL. This is the normal Explorer: Run submits a fresh
+objective to the hosted runtime and streams its parent and nested execution
+back to the local UI. Replay remains available afterward. The installed
+`sfx-api login` user session is used only by the local server; the browser does
+not receive its token. There are no fixtures or cached event responses. This
+starts only the frontend host; use the stack below for local kernel execution.
+
 From this repository, run:
 
 ```text

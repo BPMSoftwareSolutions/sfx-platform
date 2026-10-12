@@ -6,7 +6,7 @@ import { replayTimeline } from './deck-trace.js';
 import { buildTraversal, traversalState } from './traversal.js';
 import { startFixtureObserver } from './fixture-observer.mjs';
 
-const { parent, child, run, children, timeline } = await nestedFixture();
+const { parent, child, run, children, grandchild, timeline } = await nestedFixture({ deep: true });
 assert(supportsNestedExecution(parent));
 assert(!supportsNestedExecution(child), 'A circuit without NodePlatform has no extra panel');
 assert(!supportsNestedExecution({ operationBindings: [{ providerId: 'SomeLLM' }] }));
@@ -14,6 +14,9 @@ const parentGraph = executionGraph(run, parent.capabilityId);
 assert.equal(parentGraph.rootExecutionId, 'fixture:parent');
 assert.equal(nestedInvocations(run, parentGraph.rootExecutionId).length, 2);
 assert.equal(nestedInvocations(run, 'another-parent').length, 0);
+assert.equal(nestedInvocations(run, children[0].rootExecutionId)[0].rootExecutionId, grandchild.rootExecutionId, 'Descendants retain their immediate parent');
+assert([...scopeExecution(run, executionGraph(run, child.capabilityId, grandchild.rootExecutionId)).cells.values()]
+  .every(fact => fact.rootExecutionId === grandchild.rootExecutionId), 'Recursive same-capability testimony is isolated');
 assert.equal(executionGraph(run, child.capabilityId), null, 'Repeated capability names cannot pick the latest graph');
 assert.equal(nestedInvocations({ ...run, ambiguous: true }, parentGraph.rootExecutionId).length, 0);
 assert(invokingNode(parent, parentGraph, children[0]), 'Invoking cell maps to its parent operation');

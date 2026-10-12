@@ -16,7 +16,7 @@ async function capture(directory) {
   return { deck, run: runs.findLast(item => item.graph?.graphId === `graph:${deck.capabilityId}`) };
 }
 
-export async function nestedFixture() {
+export async function nestedFixture({ deep = false } = {}) {
   const parent = await capture('replay-timing-fidelity'), child = await capture('ui-landing-acceptance');
   const timeline = replayTimeline(parent.deck, parent.run), childTimeline = replayTimeline(child.deck, child.run);
   const root = 'fixture:parent', records = structuredClone(parent.run.events.map(event => event.record));
@@ -48,10 +48,30 @@ export async function nestedFixture() {
     }
     children.push({ ...admission, admitted, returned: admitted + 10 + timeline.duration * .15 });
   }
+  let grandchild;
+  if (deep) {
+    const first = children[0], grandRoot = 'fixture:grandchild';
+    const invokingCell = child.run.graph.cells.find(cell => child.deck.observationMap.bindings.some(binding =>
+      binding.semanticAddress === cell.semanticAddress && binding.altitude === cell.altitude));
+    grandchild = { ...first, rootExecutionId: grandRoot, parentRootExecutionId: first.rootExecutionId,
+      invokingCellId: invokingCell.cellId, invokingCellExecutionId: 'fixture:grandchild:invoke',
+      admitted: first.admitted + 20, observedAt: new Date(first.admitted + 20).toISOString() };
+    records.push(recordAt(grandchild.admitted, grandchild), recordAt(grandchild.admitted + 1,
+      { ...structuredClone(child.run.graph), rootExecutionId: grandRoot }));
+    const scaleTime = value => new Date(grandchild.admitted + 10 + (capturedTimestamp(value) - childTimeline.start) * timeline.duration * .05 / childTimeline.duration).toISOString();
+    for (const { record } of child.run.events) if (record.payload?.testimonyType) {
+      const fact = structuredClone(record.payload);
+      if (fact.testimonyType === 'cell-execution-testimony.v1') fact.rootExecutionId = grandRoot;
+      else delete fact.rootExecutionId;
+      for (const key of ['cellExecutionId', 'sourceCellExecutionId', 'parentCellExecutionId']) if (fact[key]) fact[key] = `${grandRoot}:${fact[key]}`;
+      for (const key of ['startedAt', 'completedAt', 'observedAt']) if (fact[key]) fact[key] = scaleTime(fact[key]);
+      records.push(recordAt(capturedTimestamp(fact.completedAt ?? fact.observedAt), fact));
+    }
+  }
   const at = record => capturedTimestamp(record.payload?.completedAt ?? record.payload?.observedAt ?? record.payload?.at ?? record.receivedAt);
   records.sort((a, b) => at(a) - at(b));
   const start = { ...structuredClone(parent.run.startRecord), runId: 'fixture:nested-run' };
   const run = newRun(start);
   for (const record of records) applyRecord(run, record);
-  return { parent: parent.deck, child: child.deck, run, records, start, children, timeline };
+  return { parent: parent.deck, child: child.deck, run, records, start, children, grandchild, timeline };
 }
