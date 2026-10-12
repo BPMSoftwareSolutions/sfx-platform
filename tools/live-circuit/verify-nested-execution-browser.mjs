@@ -69,6 +69,9 @@ try {
   const panel = page.locator('#nested-execution');
   const controls = panel.locator(':scope > .nested-controls');
   const ownReceipts = panel.locator(':scope > .nested-receipts');
+  const combined = page.getByRole('button', { name: 'Combined', exact: true });
+  const separate = page.getByRole('button', { name: 'Separate', exact: true });
+  assert.equal(await combined.getAttribute('aria-pressed'), 'true', 'Combined is the default');
   await panel.getByText('Awaiting invocation', { exact: true }).waitFor();
   await page.evaluate(at => window.advance(at), fixture.children[0].returned + 2);
   await page.waitForFunction(() => document.querySelector('#nested-execution').dataset.state === 'variant');
@@ -80,6 +83,22 @@ try {
   assert.equal(await branch.getAttribute('data-child-root'), fixture.grandchild.rootExecutionId);
   assert.equal(await branch.getAttribute('data-parent-root'), fixture.children[0].rootExecutionId);
   assert.equal(await branch.getAttribute('data-mode'), 'live', 'Grandchild is rendered by live updates without replay');
+  assert.equal(await branch.getAttribute('data-layout'), 'combined', 'Descendants share the parent layout');
+  assert(!await controls.isVisible(), 'Combined hides duplicate child controls');
+  assert(!await panel.locator(':scope > .nested-heading').isVisible(), 'Combined hides the child card header');
+  const liveBefore = await page.evaluate(() => {
+    window.liveBefore = window.runtime.state.apiRun;
+    return { run: window.runtime.state.apiId, child: window.runtime.selection().child, receipts: document.querySelector('#nested-execution > .nested-receipts').textContent };
+  });
+  const readsBefore = reads.length;
+  await page.screenshot({ path: path.join(output, 'combined-circuits.png'), fullPage: true });
+  await separate.click();
+  assert(await controls.isVisible(), 'Separate restores invocation controls');
+  assert.equal(await branch.getAttribute('data-layout'), 'separate');
+  assert.deepEqual(await page.evaluate(() => ({ run: window.runtime.state.apiId, child: window.runtime.selection().child,
+    receipts: document.querySelector('#nested-execution > .nested-receipts').textContent })), liveBefore);
+  assert(await page.evaluate(() => window.runtime.state.apiRun === window.liveBefore), 'Layout preserves the live run object');
+  assert.equal(reads.length, readsBefore, 'Layout does not refetch a scene');
   await branch.locator(':scope > .nested-controls').getByRole('button', { name: 'Focus child', exact: true }).click();
   assert(!await panel.locator(':scope > .nested-viewport').isVisible());
   assert(await page.locator('#circuit-frame').isVisible(), 'Grandchild focus leaves the root circuit intact');
@@ -87,7 +106,9 @@ try {
   const firstCount = await ownReceipts.innerText();
   await controls.getByRole('button', { name: 'Focus child', exact: true }).click();
   assert(!await page.locator('#circuit-frame').isVisible());
-  await controls.getByRole('button', { name: 'Show both circuits', exact: true }).click();
+  await combined.click();
+  assert(await page.locator('#circuit-frame').isVisible(), 'Combined restores the parent after child focus');
+  await separate.click();
   assert(await page.locator('#circuit-frame').isVisible());
   await page.evaluate(at => window.advance(at), fixture.children[1].admitted + 2);
   assert.equal(await panel.getAttribute('data-child-root'), fixture.children[0].rootExecutionId, 'New arrivals preserve the chosen child');
@@ -112,10 +133,21 @@ try {
   await page.waitForFunction(() => document.querySelector('#nested-execution').dataset.state === 'variant');
   assert.equal(await panel.getAttribute('data-mode'), 'replay');
   assert.match(await panel.locator(':scope > .nested-parent').innerText(), /in progress/);
+  const replayBefore = await page.evaluate(() => {
+    window.replayBefore = window.runtime.state.playback;
+    return { position: window.replayBefore.clock.position, child: window.runtime.selection().child };
+  });
+  await combined.click();
+  assert(await page.locator('#circuit-frame').isVisible());
+  assert(await panel.locator(':scope > .nested-viewport .deck-image').isVisible());
+  await separate.click();
+  assert(await page.evaluate(() => window.runtime.state.playback === window.replayBefore), 'Layout retains the same replay clock');
+  assert.deepEqual(await page.evaluate(() => ({ position: window.runtime.state.playback.clock.position, child: window.runtime.selection().child })), replayBefore);
   await page.locator('#live').click();
   assert.equal(await panel.getAttribute('data-mode'), 'live');
 
   failRead = true;
+  await combined.click();
   await page.evaluate(async at => { await window.resetFixture(); window.advance(at); }, fixture.children[0].returned + 2);
   await panel.getByText('Circuit unavailable', { exact: true }).waitFor();
   assert.equal(await panel.getAttribute('data-state'), 'unavailable', 'An unavailable child never retains the previous completed state');
@@ -130,11 +162,13 @@ try {
   assert(await panel.isVisible(), 'Actual nested admissions remain visible without a NodePlatform declaration');
   await page.evaluate(() => { window.runtime.state.apiRun = null; window.runtime.render(); });
   assert(!await panel.isVisible(), 'No declaration and no admission means no nested panel');
+  assert(!await page.getByRole('group', { name: 'Nested circuit layout' }).isVisible(), 'No nested circuit means no layout toggle');
   assert.deepEqual(mutations, [], 'Inspection never admits another run or sends a write');
   assert.deepEqual(errors, [], 'No browser exceptions');
   assert(reads.includes(fixture.child.capabilityId));
   assert(reads.every(capability => [fixture.child.capabilityId, fixture.parent.capabilityId].includes(capability)));
   console.log(JSON.stringify({ checked: 'nested browser integration', stacked: true, repeatedInvocations: true, independentReturn: true,
+    combinedDefault: true, layoutPreservesLiveAndReplay: true,
     focus: true, inspector: true, replay: true, descendants: true, providerIndependent: true, retry: true, narrowLayout: true, readOnly: true, output,
     fixture: 'synthetic composition; no staging acceptance claim' }));
 } catch (error) {

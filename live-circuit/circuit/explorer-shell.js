@@ -85,6 +85,9 @@ export function middleSlots() {
       el('button', { id: 'zoom-out', type: 'button', disabled: '', 'aria-label': 'Zoom out', text: '−' }),
       el('select', { id: 'zoom', 'aria-label': 'Zoom', disabled: '' }, [el('option', { value: 'fit', text: 'Fit' }), el('option', { value: '1', text: '100%' }), el('option', { value: '1.25', text: '125%' })]),
       el('button', { id: 'zoom-in', type: 'button', disabled: '', 'aria-label': 'Zoom in', text: '+' })]),
+    el('span', { class: 'seg', id: 'nested-layout', role: 'group', 'aria-label': 'Nested circuit layout', hidden: '' }, [
+      el('button', { id: 'nested-combined', type: 'button', 'aria-pressed': 'true', text: 'Combined' }),
+      el('button', { id: 'nested-separate', type: 'button', 'aria-pressed': 'false', text: 'Separate' })]),
     el('label', { class: 'check' }, [el('input', { id: 'follow', type: 'checkbox', checked: '' }), 'Follow execution page']),
     el('label', { class: 'check' }, [el('input', { id: 'overlay', type: 'checkbox', checked: '' }), 'Animate evidence']),
     el('select', { id: 'slide', 'aria-label': 'Circuit page' })]);

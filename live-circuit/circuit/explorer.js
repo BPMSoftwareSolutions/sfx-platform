@@ -13,7 +13,7 @@ import { headerSlots, leftSidebarSlots, middleSlots, rightSidebarSlots } from '.
 import { mountFooter } from './footer.js';
 
 const params = new URLSearchParams(location.search);
-const requestedFrom = p => ({ page: p.get('page'), detail: p.get('detail'), pointer: p.get('pointer') ?? '', detailPage: p.get('detailPage'), view: p.get('view'), run: p.get('run'), child: p.get('child') });
+const requestedFrom = p => ({ page: p.get('page'), detail: p.get('detail'), pointer: p.get('pointer') ?? '', detailPage: p.get('detailPage'), view: p.get('view'), nestedLayout: p.get('nestedLayout') === 'separate' ? 'separate' : 'combined', run: p.get('run'), child: p.get('child') });
 const state = { capability: params.get('capability') ?? '', namespace: params.get('namespace') ?? '', scenario: params.get('scenario') ?? '',
   node: params.get('node') ?? '', row: params.has('row') ? Number(params.get('row')) : null, component: null, showAll: false,
   catalog: [], document: null, ws: null, detailsError: null, detailsMs: null, sceneError: null, serial: 0, sceneSerial: 0, health: null };
@@ -63,7 +63,7 @@ const runtimeShell = {
 const runtime = $('circuit-frame') && $('slide') ? createCircuitRuntime(runtimeShell) : {
   state: { deck: null, apiId: null, apiResult: null, output: undefined, outputError: null },
   install: async () => {}, clear: () => {}, render: () => {}, selectSlide: () => {}, openDetail: () => {},
-  closeDetail: () => {}, focus: () => {}, hasComponent: () => false, slideOf: () => null, setView: () => {},
+  closeDetail: () => {}, focus: () => {}, hasComponent: () => false, slideOf: () => null, setView: () => {}, setNestedLayout: () => {},
   reset: () => {}, openRun: async () => {}, contextTab: () => {}, showChild: () => {}, selectChild: () => {}, selection: () => ({})
 };
 const deck = () => runtime.state.deck;
@@ -71,7 +71,7 @@ const deck = () => runtime.state.deck;
 function syncUrl(push = false) {
   const url = new URL(location.href), circuit = runtime.selection();
   for (const [key, value] of [['capability', state.capability], ['namespace', state.namespace], ['scenario', state.scenario], ['node', state.node],
-    ['row', state.row], ['page', circuit.page], ['detail', circuit.detail], ['pointer', circuit.pointer], ['detailPage', circuit.detailPage], ['view', circuit.view], ['run', circuit.run], ['child', circuit.child]])
+    ['row', state.row], ['page', circuit.page], ['detail', circuit.detail], ['pointer', circuit.pointer], ['detailPage', circuit.detailPage], ['view', circuit.view], ['nestedLayout', circuit.nestedLayout], ['run', circuit.run], ['child', circuit.child]])
     if (value !== null && value !== undefined && value !== '') url.searchParams.set(key, value); else url.searchParams.delete(key);
   history[push ? 'pushState' : 'replaceState'](null, '', url);
 }
@@ -374,6 +374,7 @@ window.addEventListener('popstate', () => {
   }
   const requestedView = requested.view === 'paged' ? 'paged' : 'linear';
   if (requestedView !== circuit.view) runtime.setView(requestedView, false);
+  if (requested.nestedLayout !== circuit.nestedLayout) runtime.setNestedLayout(requested.nestedLayout, false);
   if (requested.detail && requested.detail !== circuit.detail) runtime.openDetail(requested.detail, false, requested.pointer, requested.detailPage);
   else if (!requested.detail && circuit.detail) { runtime.closeDetail(); runtime.render(); }
   else if (requested.page && requested.page !== circuit.page) runtime.selectSlide(requested.page, false);

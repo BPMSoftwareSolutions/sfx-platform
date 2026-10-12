@@ -9,6 +9,27 @@ import { supportsNestedExecution, executionGraph, completeGraph, scopeExecution,
 const button = (text, action) => { const node = el('button', { type: 'button', text }); node.addEventListener('click', action); return node; };
 const details = (label, value) => el('details', {}, [el('summary', { text: label }), el('pre', { text: JSON.stringify(value, null, 2) })]);
 
+// Crop only the redundant title above the authored scenario boundary. Derive
+// that boundary from the scene geometry; unknown layouts retain their header.
+// The whole viewer moves together, keeping image, wires and hit areas aligned.
+const contentTops = new WeakMap();
+function nestedContentTop(slide) {
+  if (contentTops.has(slide)) return contentTops.get(slide);
+  let top = 0;
+  const glyphs = [...(slide.blueprint?.glyphs ?? []), ...(slide.blueprint?.boundaryGlyphs ?? [])];
+  if (['scenario-linear', 'scenario-blueprint'].includes(slide.blueprint?.role) && slide.svg && glyphs.length) {
+    const size = surface(slide), svg = new DOMParser().parseFromString(slide.svg, 'image/svg+xml');
+    const bounds = glyphs.map(g => g.bounds).filter(Boolean);
+    const containers = [...svg.querySelectorAll('svg > rect[fill="none"]')].map(rect =>
+      Object.fromEntries(['x', 'y', 'width', 'height'].map(key => [key, Number(rect.getAttribute(key))])))
+      .filter(rect => rect.y > 0 && rect.width > size.w * .9 && rect.height > 0 && bounds.length && bounds.every(b =>
+        b.x >= rect.x && b.y >= rect.y && b.x + b.w <= rect.x + rect.width && b.y + b.h <= rect.y + rect.height))
+      .sort((a, b) => a.y - b.y);
+    if (containers.length) top = Math.max(0, containers[0].y - 2);
+  }
+  contentTops.set(slide, top); return top;
+}
+
 export function createNestedCircuit(root, hooks) {
   let input, owner, ownerRoot, selected = null, requested = null, requestedOwner = null, serial = 0, focused = false;
   let descendants;
@@ -103,6 +124,9 @@ export function createNestedCircuit(root, hooks) {
     // sufficient for any provider. Never hide an observed child by provider kind.
     const eligible = supportsNestedExecution(input.deck) || invocations.length > 0;
     root.hidden = !eligible;
+    const combined = input.layout !== 'separate';
+    root.dataset.layout = combined ? 'combined' : 'separate';
+    if (combined) focused = false;
     focusSurface()?.classList.toggle('nested-focus', eligible && focused);
     branch.hidden = true;
     if (!eligible) { descendants?.reset(); return; }
@@ -203,8 +227,10 @@ export function createNestedCircuit(root, hooks) {
     pages.value = page; followInput.checked = follow;
     viewport.hidden = false; receipts.hidden = false;
     const size = surface(slide), width = viewport.clientWidth || 900;
-    const scale = zoom === 'fit' ? width / size.w : Math.max(width / size.w, width / 960 * Number(zoom));
-    Object.assign(viewer.style, { width: `${size.w * scale}px`, height: `${size.h * scale}px` });
+    const scale = combined || zoom === 'fit' ? width / size.w : Math.max(width / size.w, width / 960 * Number(zoom));
+    const top = combined ? nestedContentTop(slide) : 0;
+    Object.assign(viewer.style, { width: `${size.w * scale}px`, height: `${size.h * scale}px`, marginTop: `${-top * scale}px` });
+    viewer.dataset.contentTop = String(top);
     renderCircuitViewer(viewer, deck, slide, view, { run: scoped, overlay: input.overlay,
       selectedNode: component, selectNode: id => { component = id; render(); },
       selectSlide: id => { page = id; follow = false; render(); },

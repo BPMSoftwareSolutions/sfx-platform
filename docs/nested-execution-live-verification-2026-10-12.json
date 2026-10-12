@@ -1,0 +1,76 @@
+{
+  "scope": "Fresh Run submissions through the normal Explorer UI; replay was never invoked",
+  "userAcceptance": "Pending the user's own live observation",
+  "stagingRelease": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38301932251",
+  "descendantStagingRelease": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38303828324",
+  "layoutQualification": {
+    "checkedAt": "2026-10-12T21:04:36.755Z",
+    "surface": "Local candidate Explorer with staging read services",
+    "rootRunId": "587e0eea-98cf-4d79-b9da-c67adaed3be1",
+    "checks": ["Combined default", "Linear default", "Child begins at authored capability boundary", "Separate restores child controls and survives reload", "Own child evidence retained"],
+    "fixtureChecks": ["Layout switches preserve live run object", "Layout switches preserve paused replay clock and position", "Recursive descendants share layout", "Read failures remain visible"],
+    "userAcceptance": "These are implementation checks, not the user's live acceptance"
+  },
+  "observations": [
+    {
+      "surface": "deployed staging Explorer",
+      "objective": "What's Apple's market price today?",
+      "runId": "e4bb4bcf-909e-46da-a333-e5d632276382",
+      "observedAt": "2026-10-12T20:16:48.351Z",
+      "mode": "LIVE RECEIPTS · real-time",
+      "parentState": "in progress",
+      "childCircuitVisible": true,
+      "childCapability": "refuse-objective-capability-request",
+      "childOutcome": "REFUSED",
+      "childCells": 2,
+      "childEdges": 1,
+      "childRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.invoke:1",
+      "limitation": "The model selected the refusal capability in this execution; this does not establish an equity result."
+    },
+    {
+      "surface": "local checked-out Explorer using staging runtime and the installed user session",
+      "objective": "What's Microsoft's market price today?",
+      "runId": "120a8c4d-32ef-4031-ae19-3bcee9bfa4ab",
+      "observedAt": "2026-10-12T20:21:23.166Z",
+      "mode": "LIVE RECEIPTS · real-time",
+      "parentState": "returned",
+      "childCircuitVisible": true,
+      "childCapability": "resolve-equity-market-price-evidence",
+      "childOutcome": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+      "childCells": 245,
+      "childEdges": 244,
+      "rootCells": 1199,
+      "rootEdges": 1189,
+      "limitation": "The local browser followed this fresh run from admission, but the child circuit inspection was taken after completion; no measured child active interval is claimed."
+    },
+    {
+      "surface": "local checked-out Explorer using staging runtime and the installed user session",
+      "objective": "What's Microsoft's market price today?",
+      "runId": "d4e65ab9-57bb-44d6-b247-3c1c6f14e9da",
+      "observedAt": "2026-10-12T20:24:32.012Z",
+      "mode": "LIVE RECEIPTS · real-time",
+      "parentState": "in progress",
+      "childCircuitVisible": true,
+      "childCapability": "resolve-equity-market-price-evidence",
+      "childOutcome": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+      "childRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.invoke:1",
+      "owningRunCellsAtInspection": 1012,
+      "owningRunEdgesAtInspection": 1005,
+      "childCells": 245,
+      "childEdges": 244,
+      "limitation": "The child circuit was visibly loading at 20:24:28.891Z and visible at 20:24:32.012Z while the parent still ran. The short child execution had already returned; its provider active interval was not observed on the loaded canvas."
+    }
+  ],
+  "descendantQualification": {
+    "sourceCommit": "b20d45025e56e7727122156009d2fcc7cc86813f",
+    "kind": "Synthetic browser and projection fixtures, separate from live execution",
+    "verified": [
+      "Immediate parent identity at each nesting level",
+      "Repeated capability invocations retain separate testimony",
+      "Grandchild circuit renders from incremental live updates",
+      "Observed nested admission displays without a NodePlatform declaration",
+      "Sibling selection and replay rewind hide unrelated descendants",
+      "Each circuit uses its own return outcome"
+    ]
+  }
+}

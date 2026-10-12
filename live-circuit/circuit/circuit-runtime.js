@@ -36,7 +36,7 @@ export function createCircuitRuntime(shell) {
   const state = { deck: null, slideId: null, page: null, selectedNode: null, detailId: null, detailPointer: '', detailSlides: [], detailSlideId: null,
     runs: [], lastSeq: 0, instance: null, connection: 'connecting', playback: null,
     apiOwned: false, apiRun: null, apiGap: false, apiId: null, apiResult: null, output: undefined, outputError: null,
-    replayError: null, view: storedView(), zoom: 'fit', scale: null };
+    replayError: null, view: storedView(), nestedLayout: 'combined', zoom: 'fit', scale: null };
   let detailRequest, detailSerial = 0, replaySerial = 0, frame = 0, source, reconnect = 0;
   let liveTraversal = { key: null, model: null };
   const liveMotion = new LiveMotion();
@@ -176,6 +176,12 @@ export function createCircuitRuntime(shell) {
     }
     shell.location(push); render();
   }
+  // Layout is presentation only: keep the observation stream, child selection,
+  // cached scenes and the exact replay clock when switching.
+  function setNestedLayout(layout, push = true) {
+    if (!['combined', 'separate'].includes(layout) || layout === state.nestedLayout) return;
+    state.nestedLayout = layout; shell.location(push); render();
+  }
   // Zoom is relative to a page's width: 1 shows each band at the paged size; Fit shows the whole scene.
   const fitZoom = size => 960 / size.w;
   function zoomTo(zoom) { state.zoom = zoom; render(); }
@@ -224,6 +230,7 @@ export function createCircuitRuntime(shell) {
     closeDetail(); stopReplay();
     nested.reset(); nested.request(requested.child, requested.run);
     if (requested.view === 'linear' || requested.view === 'paged') state.view = requested.view;
+    if (requested.nestedLayout === 'combined' || requested.nestedLayout === 'separate') state.nestedLayout = requested.nestedLayout;
     state.deck = deck; state.selectedNode = null; state.page = null; state.slideId = scenarioSlide()?.id ?? viewDeck().slides[0]?.id;
     $('view-controls').hidden = !hasLinear(deck);
     observePanel.select(deck);
@@ -292,7 +299,11 @@ export function createCircuitRuntime(shell) {
     $('observer-status').textContent = `Observer ${state.connection} · ${state.apiOwned ? Number(Boolean(state.apiRun)) : state.runs.length} run(s) seen`;
     const view = deck ? traversalView(deck, playback, run) : null;
     nested.update({ deck, source: owningRun(), runId: state.apiOwned ? state.apiId : owningRun()?.id, parentGraph: executionGraph(owningRun(), capability()),
-      playback, parentTerminal: view?.terminal, view: viewMode(), overlay: $('overlay').checked });
+      playback, parentTerminal: view?.terminal, view: viewMode(), layout: state.nestedLayout, overlay: $('overlay').checked });
+    $('nested-layout').hidden = $('nested-execution').hidden;
+    $('nested-combined').setAttribute('aria-pressed', String(state.nestedLayout === 'combined'));
+    $('nested-separate').setAttribute('aria-pressed', String(state.nestedLayout === 'separate'));
+    $('nested-execution').closest('.circuit-scene').dataset.nestedLayout = state.nestedLayout;
     if (view?.sceneId && $('follow').checked && !state.detailId && state.slideId !== view.sceneId) {
       state.slideId = view.sceneId; state.page = view.sceneId; shell.location(false);
     }
@@ -446,6 +457,8 @@ export function createCircuitRuntime(shell) {
     $('live').addEventListener('click', () => { stopReplay(); render(); });
     $('view-paged').addEventListener('click', () => setView('paged'));
     $('view-linear').addEventListener('click', () => setView('linear'));
+    $('nested-combined').addEventListener('click', () => setNestedLayout('combined'));
+    $('nested-separate').addEventListener('click', () => setNestedLayout('separate'));
     $('zoom').addEventListener('change', () => zoomTo($('zoom').value === 'fit' ? 'fit' : Number($('zoom').value)));
     $('zoom-in').addEventListener('click', () => zoomBy(1.25));
     $('zoom-out').addEventListener('click', () => zoomBy(0.8));
@@ -457,11 +470,11 @@ export function createCircuitRuntime(shell) {
     connect();
   }
   return {
-    state, install, clear, render, selectSlide, openDetail, closeDetail, focus, hasComponent, slideOf, setView,
-    showChild: id => nested.show(id), selectChild: (id, push = false, runId = state.apiId) => nested.select(id, push, runId),
+    state, install, clear, render, selectSlide, openDetail, closeDetail, focus, hasComponent, slideOf, setView, setNestedLayout,
+    showChild: id => { state.nestedLayout = 'separate'; render(); nested.show(id); }, selectChild: (id, push = false, runId = state.apiId) => nested.select(id, push, runId),
     nestedObservation: () => nested.observed(),
     reset: () => observePanel.reset(), openRun: id => observePanel.open(id), contextTab: context.tab,
     selection: () => ({ page: state.page, detail: state.detailId, pointer: state.detailPointer, detailPage: state.detailSlideId,
-      view: state.view, run: state.apiId, child: nested.selection() })
+      view: state.view, nestedLayout: state.nestedLayout, run: state.apiId, child: nested.selection() })
   };
 }

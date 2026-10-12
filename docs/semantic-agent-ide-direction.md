@@ -91,7 +91,8 @@ The first parent/child implementation shipped in release
 [38301932251](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38301932251).
 A `ScenarioKernel.NodePlatform` declaration provides a waiting panel, and any
 observed nested admission can display a child regardless of provider kind.
-The local follow-up continues this renderer through descendant invocations,
+Release [38303828324](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38303828324)
+continues this renderer through descendant invocations,
 with each level retaining its immediate parent and call site. A child circuit is selected only after a
 `nested-capability-invocation.v1` observation names it. Repeated calls are selected
 by `rootExecutionId`, with the parent identified by `parentRootExecutionId` and
@@ -109,10 +110,22 @@ Unavailable graph or scene reads remain visible states. The scene is a current
 database declaration, not a promise of historical declaration recovery; the
 identity disclosure states this basis explicitly.
 
+The parent run controls offer **Combined / Separate**, independently of
+**Linear / Paged**. Combined is the default: parent and child canvases form a
+compact stack, with the child beginning at its authored capability boundary and
+one shared legend below the stack. Separate exposes the **Invoked capability**
+header, invocation selector, focus, zoom and identity disclosure. The invoked
+child link opens that Separate view. Layout switches preserve the current run,
+selected invocation, cached scenes and replay clock; descendants inherit the
+layout. Loading, read failures and evidence gaps remain visible in both layouts.
+An explicit `nestedLayout=separate` URL retains that choice on reload; links
+without this parameter open Combined.
+
 The [projection verification](../live-circuit/circuit/verify-nested-execution.mjs)
 and [browser verification](../tools/live-circuit/verify-nested-execution-browser.mjs)
 exercise distinct repeated invocations, child-before-parent completion, replay,
-focus, retries and read-only inspection. Their composed fixtures verify platform
+focus, retries, layout changes during live execution and paused replay, and
+read-only inspection. Their composed fixtures verify platform
 behavior, not SDA conformance or acceptance of a deployed release.
 
 The [local Explorer launcher](../tools/live-circuit/README.md) serves the

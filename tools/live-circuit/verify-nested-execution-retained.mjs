@@ -103,6 +103,8 @@ try {
   await page.waitForFunction(() => document.querySelector('#meta')?.textContent.trim() &&
     document.querySelector('#requested-capabilities [data-state="completed"]'), null, { timeout: 60000 });
   assert.equal(await page.locator('#view-linear').getAttribute('aria-pressed'), 'true', 'Linear is the default without a view URL parameter');
+  assert.equal(await page.locator('#nested-combined').getAttribute('aria-pressed'), 'true', 'Combined is the default without a layout URL parameter');
+  assert(!await panel.locator(':scope > .nested-heading').isVisible());
   assert.equal(await panel.getAttribute('data-child-root'), invocation.rootExecutionId);
   assert.equal(await panel.getAttribute('data-variant'), 'EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED');
   assert.match(await panel.locator('.nested-receipts').innerText(), new RegExp(`${childRun.cells.size} cell / ${childRun.edges.size} edge`));
@@ -111,6 +113,12 @@ try {
   await page.locator('#expand').click();
   await page.screenshot({ path: path.join(directory, 'root-and-nested-linear.png'), fullPage: true });
   await page.locator('.circuit-scene').screenshot({ path: path.join(directory, 'nested-circuits-detail.png') });
+  assert(Number(await panel.locator('.nested-viewer').getAttribute('data-content-top')) > 0, 'Combined crops the redundant child title');
+  await page.getByRole('button', { name: 'Separate', exact: true }).click();
+  await page.reload();
+  await page.waitForFunction(() => document.querySelector('#nested-execution')?.dataset.state === 'variant', null, { timeout: 60000 });
+  assert.equal(await page.locator('#nested-separate').getAttribute('aria-pressed'), 'true', 'Explicit Separate URL survives reload');
+  assert(await panel.locator(':scope > .nested-heading').isVisible());
   await page.locator('#replay').click(); await page.locator('#pause').click();
   const seek = async absolute => {
     await page.locator('#replay-seek').fill(String(Math.round(absolute - rootTimeline.start)));
@@ -136,7 +144,7 @@ try {
     origin, rootRunId: rootId, comparisonRunId: comparisonId, invocation, rootCapture: { cells: scopeExecution(run, parentGraph).cells.size, edges: scopeExecution(run, parentGraph).edges.size },
     childCapture: { cells: childRun.cells.size, edges: childRun.edges.size }, rootTimeline: { start: rootTimeline.start, duration: rootTimeline.duration },
     childTimeline: { start: childTimeline.start, duration: childTimeline.duration },
-    checks: ['actual retained root admits equity child', 'linear default', 'both canonical circuits visible', 'own child identity and receipts',
+    checks: ['actual retained root admits equity child', 'linear default', 'combined default', 'compact child boundary', 'separate reload', 'both canonical circuits visible', 'own child identity and receipts',
       'rewind hides child', 'child returns while root continues', 'focus and restore', 'standalone comparison renders', 'no standalone evidence borrowed', 'read-only'], errors };
   await writeFile(path.join(directory, 'acceptance.json'), JSON.stringify(receipt, null, 2) + '\n');
   console.log(JSON.stringify(receipt));

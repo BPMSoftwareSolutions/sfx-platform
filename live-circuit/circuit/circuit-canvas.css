@@ -60,3 +60,16 @@
 .circuit-scene.nested-focus>#circuit-frame,.circuit-scene.nested-focus>.legend,
 .nested-execution.nested-focus>.nested-viewport,.nested-execution.nested-focus>.nested-receipts,.nested-execution.nested-focus>.nested-inspection { display:none; }
 @media(max-width:640px) { .nested-execution { padding:10px; } .nested-controls>label,.nested-controls select { width:100%; max-width:100%; } }
+
+/* Combined is one uninterrupted stack of canonical canvases. Keep the shared
+   legend after the stack; Separate retains each child's inspection controls. */
+.circuit-scene[data-nested-layout="combined"] { display:flex; flex-direction:column; }
+.circuit-scene[data-nested-layout="combined"]>.legend { order:1; }
+.nested-execution[data-layout="combined"] { margin-top:4px; padding:0; border:0; border-radius:0; background:transparent; }
+.nested-execution[data-layout="combined"]>.nested-controls,
+.nested-execution[data-layout="combined"]>.nested-parent,
+.nested-execution[data-layout="combined"]>.nested-receipts,
+.nested-execution[data-layout="combined"]>.nested-identity,
+.nested-execution[data-layout="combined"][data-state="running"]>.nested-heading,
+.nested-execution[data-layout="combined"][data-state="variant"]>.nested-heading { display:none; }
+.nested-execution[data-layout="combined"]>.nested-viewport { border:0; border-radius:0; }
