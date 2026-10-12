@@ -105,7 +105,8 @@ export function middleSlots() {
     el('div', { id: 'empty', text: 'Choose a capability to read its circuit.' }), circuitFrame,
     el('div', { class: 'legend' }, ['Bright: latest receipt / recorded interval · Dim: observed history · ',
       pill('Input', 'warning'), ' · ', el('span', { style: 'color:var(--green)', text: 'Completed' }), ' · ',
-      pill('Failure', 'error'), ' · Dashed input: field presence unavailable · Unlit: no matching evidence'])]);
+      pill('Failure', 'error'), ' · Dashed input: field presence unavailable · Unlit: no matching evidence']),
+    el('section', { id: 'nested-execution', class: 'nested-execution', 'aria-label': 'Nested capability execution', hidden: '' })]);
 
   const evidence = el('details', { class: 'panel run-evidence' }, [
     el('summary', { text: 'Run evidence: verification and execution testimony' }),

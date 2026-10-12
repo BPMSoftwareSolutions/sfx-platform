@@ -13,7 +13,7 @@ import { headerSlots, leftSidebarSlots, middleSlots, rightSidebarSlots } from '.
 import { mountFooter } from './footer.js';
 
 const params = new URLSearchParams(location.search);
-const requestedFrom = p => ({ page: p.get('page'), detail: p.get('detail'), pointer: p.get('pointer') ?? '', detailPage: p.get('detailPage'), view: p.get('view'), run: p.get('run') });
+const requestedFrom = p => ({ page: p.get('page'), detail: p.get('detail'), pointer: p.get('pointer') ?? '', detailPage: p.get('detailPage'), view: p.get('view'), run: p.get('run'), child: p.get('child') });
 const state = { capability: params.get('capability') ?? '', namespace: params.get('namespace') ?? '', scenario: params.get('scenario') ?? '',
   node: params.get('node') ?? '', row: params.has('row') ? Number(params.get('row')) : null, component: null, showAll: false,
   catalog: [], document: null, ws: null, detailsError: null, detailsMs: null, sceneError: null, serial: 0, sceneSerial: 0, health: null };
@@ -64,14 +64,14 @@ const runtime = $('circuit-frame') && $('slide') ? createCircuitRuntime(runtimeS
   state: { deck: null, apiId: null, apiResult: null, output: undefined, outputError: null },
   install: async () => {}, clear: () => {}, render: () => {}, selectSlide: () => {}, openDetail: () => {},
   closeDetail: () => {}, focus: () => {}, hasComponent: () => false, slideOf: () => null, setView: () => {},
-  reset: () => {}, openRun: async () => {}, contextTab: () => {}, selection: () => ({})
+  reset: () => {}, openRun: async () => {}, contextTab: () => {}, showChild: () => {}, selectChild: () => {}, selection: () => ({})
 };
 const deck = () => runtime.state.deck;
 
 function syncUrl(push = false) {
   const url = new URL(location.href), circuit = runtime.selection();
   for (const [key, value] of [['capability', state.capability], ['namespace', state.namespace], ['scenario', state.scenario], ['node', state.node],
-    ['row', state.row], ['page', circuit.page], ['detail', circuit.detail], ['pointer', circuit.pointer], ['detailPage', circuit.detailPage], ['view', circuit.view], ['run', circuit.run]])
+    ['row', state.row], ['page', circuit.page], ['detail', circuit.detail], ['pointer', circuit.pointer], ['detailPage', circuit.detailPage], ['view', circuit.view], ['run', circuit.run], ['child', circuit.child]])
     if (value !== null && value !== undefined && value !== '') url.searchParams.set(key, value); else url.searchParams.delete(key);
   history[push ? 'pushState' : 'replaceState'](null, '', url);
 }
@@ -356,15 +356,8 @@ if ($('objective-form')) createObjectiveRun({
   signIn: () => { location.assign('/circuit/login?return=' + encodeURIComponent(location.pathname + location.search)); },
   currentCapability: () => state.capability,
   runState: () => ({ id: runtime.state.apiId, result: runtime.state.apiResult, output: runtime.state.output, error: runtime.state.outputError,
-    run: runtime.state.apiRun }),
-  openCapability: async (capabilityId, namespaceId) => {
-    if (!capabilityId || capabilityId === state.capability) return;
-    const run = runtime.selection().run;
-    Object.assign(state, { capability: capabilityId, namespace: namespaceId || '', scenario: '', node: '', row: null, component: null });
-    const input = $('capability'); if (input) input.value = state.capability;
-    syncUrl(true);
-    await open(false, { run });
-  }
+    run: runtime.state.apiRun, observedRun: runtime.nestedObservation?.() }),
+  showChild: id => runtime.showChild(id)
 });
 window.addEventListener('popstate', () => {
   const p = new URLSearchParams(location.search), previous = { ...state }, requested = requestedFrom(p);
@@ -374,6 +367,7 @@ window.addEventListener('popstate', () => {
   if (state.capability !== previous.capability || state.namespace !== previous.namespace) { runtime.reset(); open(false, requested); return; }
   if (state.scenario !== previous.scenario) { render(); readScene(false, requested); return; }
   const circuit = runtime.selection();
+  if (requested.child !== circuit.child || requested.run !== circuit.run) runtime.selectChild(requested.child, false, requested.run);
   if ((requested.run ?? null) !== circuit.run) {
     if (requested.run) runtime.openRun(requested.run);
     else { runtime.reset(); readScene(false, requested); }

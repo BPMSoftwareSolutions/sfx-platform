@@ -6,10 +6,10 @@
 // cognitive-codebase runtime/node/src/prompt-shell ui/surface/index.html), the
 // voice status copy is the shell's, and the action is Run. The summary player
 // speaks only the returned summary. No audio is stored. Nothing here invents a
-// conclusion: requested-capability identity is not on the lane (B13), so the
-// strip says so until S2 publishes owner identity.
+// conclusion: the child's identity comes from the retained nested admission.
 
 import { el } from './circuit-viewer.js';
+import { executionGraph, nestedInvocations } from './nested-execution.js';
 
 export const OBJECTIVE_CAPABILITY = 'request-capability-from-objective-v3';
 export const OBJECTIVE_CONTRACT = 'agent-objective-request.v1';
@@ -199,8 +199,7 @@ export function createObjectiveRun(hooks) {
   }
 
   // The strip under the circuit and the summary player, from the followed run's
-  // own state. Requested-capability identity is not on the lane (B13); the chip
-  // reports that limitation instead of guessing.
+  // own state. Child selection uses its retained invocation identity.
   let admittedAt = null, boundSummary = null, lastStrip = '';
   function tick() {
     const state = hooks.runState?.() ?? {};
@@ -214,24 +213,22 @@ export function createObjectiveRun(hooks) {
     const elapsed = startedAt ? Math.max(0, Math.round((((result?.state && endedAt) || Date.now()) - startedAt) / 1000)) : null;
     const outer = `${OBJECTIVE_CAPABILITY} \u00b7 ${runState}${elapsed == null ? '' : ` ${elapsed}s`}`;
     // The nested admission the kernel publishes on this run's own lane names
-    // the invoked child capability; the chip opens that child circuit.
-    const nested = (state.run?.events ?? [])
-      .map(event => event.record?.payload)
-      .filter(payload => payload?.observationType === 'nested-capability-invocation.v1')
-      .at(-1) ?? null;
+    // the invoked child capability; the chip reveals it below the root circuit.
+    const observed = state.observedRun ?? state.run;
+    const nested = nestedInvocations(observed, executionGraph(state.run, OBJECTIVE_CAPABILITY)?.rootExecutionId).at(-1) ?? null;
     const childCapabilityId = typeof nested?.capabilityId === 'string' && nested.capabilityId ? nested.capabilityId : null;
     const limitation = state.error ? 'requested capability \u00b7 capture failed'
       : childCapabilityId ? `invoked child \u00b7 ${childCapabilityId}`
-      : 'requested capability \u00b7 name NOT_OBSERVABLE (B13; S2 adds owner identity)';
-    const signature = `${outer}|${limitation}`;
+      : `requested capability \u00b7 ${state.run?.ended ? 'no child invocation observed' : 'awaiting child invocation'}`;
+    const signature = `${outer}|${limitation}|${nested?.rootExecutionId ?? ''}`;
     if (signature !== lastStrip) {
       lastStrip = signature;
       const stateChip = runState === 'completed' ? 'completed' : runState === 'failed' || state.error ? 'failed' : 'running';
       const childChip = childCapabilityId
         ? el('button', { class: 'requested-chip', 'data-state': 'observed', type: 'button',
-            text: `${limitation} \u00b7 open circuit` })
+            text: `${limitation} \u00b7 show nested circuit` })
         : el('span', { class: 'requested-chip', 'data-state': state.error ? 'failed' : 'not-observable', text: limitation });
-      if (childCapabilityId) childChip.addEventListener('click', () => hooks.openCapability?.(childCapabilityId, nested?.namespaceId ?? ''));
+      if (childCapabilityId) childChip.addEventListener('click', () => hooks.showChild?.(nested.rootExecutionId));
       requested.replaceChildren(
         el('span', { class: 'requested-chip', 'data-state': stateChip, text: outer }),
         childChip);

@@ -11,6 +11,8 @@ import { buildTraversal, traversalState, LiveMotion } from './traversal.js';
 import { createObservePanel } from './observe-panel.js';
 import { createRunContext } from './run-context.js';
 import { createViewRuntime, readView } from './view-runtime.js';
+import { createNestedCircuit } from './nested-circuit.js';
+import { executionGraph, scopeExecution } from './nested-execution.js';
 
 const $ = id => document.getElementById(id);
 const json = async (url, signal) => { const response = await fetch(url, { signal }); const body = await response.json(); if (!response.ok) throw new Error(body.error ?? `Read failed (${response.status})`); return body; };
@@ -39,6 +41,7 @@ export function createCircuitRuntime(shell) {
   let liveTraversal = { key: null, model: null };
   const liveMotion = new LiveMotion();
   const capability = () => shell.selection().capabilityId;
+  const nested = createNestedCircuit($('nested-execution'), { schedule, focus, location: shell.location });
   const context = createRunContext({ capability, replay: () => startReplay(latestRun()),
     select: id => { focus(id); shell.component(id); context.tab('evidence'); },
     seek: position => {
@@ -219,6 +222,7 @@ export function createCircuitRuntime(shell) {
   }
   function install(deck, requested = {}) {
     closeDetail(); stopReplay();
+    nested.reset(); nested.request(requested.child, requested.run);
     if (requested.view === 'linear' || requested.view === 'paged') state.view = requested.view;
     state.deck = deck; state.selectedNode = null; state.page = null; state.slideId = scenarioSlide()?.id ?? viewDeck().slides[0]?.id;
     $('view-controls').hidden = !hasLinear(deck);
@@ -233,28 +237,22 @@ export function createCircuitRuntime(shell) {
     if (requested.detail) return openDetail(requested.detail, false, requested.pointer ?? '', requested.detailPage ?? null);
   }
   function clear(message) {
+    nested.reset(); nested.request(null);
     stopReplay(); closeDetail(); state.deck = null; state.selectedNode = null; state.page = null;
     $('slide').replaceChildren(); $('view-controls').hidden = true; layout(null); render(); showEmpty(message);
   }
-  // Graphs are retained per root execution; a capability resolves to the graph
-  // whose graphId names it (the latest capture when one capability graph was
-  // invoked more than once in the run).
-  const graphFor = (run, id) => {
-    if (!run) return null;
-    const matches = run.graphs ? [...run.graphs.values()].filter(graph => graph.graphId === `graph:${id}`) : [];
-    if (matches.length) return matches.at(-1);
-    return run.graph?.graphId === `graph:${id}` ? run.graph : null;
-  };
-  const withGraph = (run, id) => run ? { ...run, graph: graphFor(run, id) } : run;
-  const latestRun = () => state.apiOwned ? withGraph(state.apiRun, capability())
-    : withGraph(state.runs.filter(item => graphFor(item, capability())).at(-1), capability());
+  // Keep the owning run for nested projection, and scope the root overlay to
+  // its own graph. Repeated child calls cannot replace the root by name.
+  const owningRun = () => state.apiOwned ? state.apiRun
+    : state.runs.filter(item => executionGraph(item, capability())).at(-1);
+  const latestRun = () => scopeExecution(owningRun(), executionGraph(owningRun(), capability()));
   function stopReplay() { state.playback?.clock.cancel(); state.playback = null; }
   function startReplay(run) {
     if (!run || !state.deck) return;
     stopReplay();
     try {
       const deck = viewDeck(), timeline = replayTimeline(deck, run);
-      const playback = { id: ++replaySerial, source: run, run: newRun(run.startRecord), timeline, model: buildTraversal(deck, run, timeline) };
+      const playback = { id: ++replaySerial, source: run, allSource: owningRun(), run: newRun(run.startRecord), timeline, model: buildTraversal(deck, run, timeline) };
       playback.run.graph = run.graph;
       playback.clock = new PlaybackClock(timeline, frame => { for (const record of frame.records) applyRecord(playback.run, record); },
         schedule, { frameMilliseconds: state.deck.observationMap?.flowPolicy?.continuousPath?.frameMilliseconds ?? 100 });
@@ -293,6 +291,8 @@ export function createCircuitRuntime(shell) {
     $('view-paged').setAttribute('aria-pressed', String(viewMode() === 'paged')); $('view-linear').setAttribute('aria-pressed', String(viewMode() === 'linear'));
     $('observer-status').textContent = `Observer ${state.connection} · ${state.apiOwned ? Number(Boolean(state.apiRun)) : state.runs.length} run(s) seen`;
     const view = deck ? traversalView(deck, playback, run) : null;
+    nested.update({ deck, source: owningRun(), runId: state.apiOwned ? state.apiId : owningRun()?.id, parentGraph: executionGraph(owningRun(), capability()),
+      playback, parentTerminal: view?.terminal, view: viewMode(), overlay: $('overlay').checked });
     if (view?.sceneId && $('follow').checked && !state.detailId && state.slideId !== view.sceneId) {
       state.slideId = view.sceneId; state.page = view.sceneId; shell.location(false);
     }
@@ -458,8 +458,10 @@ export function createCircuitRuntime(shell) {
   }
   return {
     state, install, clear, render, selectSlide, openDetail, closeDetail, focus, hasComponent, slideOf, setView,
+    showChild: id => nested.show(id), selectChild: (id, push = false, runId = state.apiId) => nested.select(id, push, runId),
+    nestedObservation: () => nested.observed(),
     reset: () => observePanel.reset(), openRun: id => observePanel.open(id), contextTab: context.tab,
     selection: () => ({ page: state.page, detail: state.detailId, pointer: state.detailPointer, detailPage: state.detailSlideId,
-      view: state.view, run: state.apiId })
+      view: state.view, run: state.apiId, child: nested.selection() })
   };
 }

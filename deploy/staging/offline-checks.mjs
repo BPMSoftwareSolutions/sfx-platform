@@ -27,6 +27,8 @@ export const OFFLINE_CHECKS = [
     args: ['live-circuit/circuit/verify-run-api.mjs'] },
   { id: 'objective', prevents: 'Wrong objective admission or summary handling, or the module not being served',
     args: ['live-circuit/circuit/verify-objective.mjs'] },
+  { id: 'nested-execution', prevents: 'Nested invocation identity or testimony leaking between circuits, future replay evidence, or missing client modules',
+    args: ['live-circuit/circuit/verify-nested-execution.mjs'] },
   { id: 'provider-view', prevents: 'Wrong provider reader, unadmitted procedure, host selection not binding, or the retired renderer returning',
     args: ['live-circuit/circuit/verify-provider-profile.mjs'] },
   { id: 'declared-view', prevents: 'Wrong declared-view binding, host selection or refusal behavior',

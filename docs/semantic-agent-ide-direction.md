@@ -84,6 +84,45 @@ expanded invocation prompt. A `Resolved` inspection is not permission to execute
 
 ## Implemented foundation and its limits
 
+**Explorer update, 2026-10-12 (local implementation):** The scenario page now
+supports a second circuit beneath a root that declares `ScenarioKernel.NodePlatform`.
+The panel appears from the declaration; a child circuit is selected only after a
+`nested-capability-invocation.v1` observation names it. Repeated calls are selected
+by `rootExecutionId`, with the parent identified by `parentRootExecutionId` and
+the call site by `invokingCellId` / `invokingCellExecutionId`. Each canvas filters
+testimony to its own execution root. A child's own scenario return can light its
+outcome while the parent continues.
+
+The panel reuses the existing scene reader and circuit renderer. It consumes the
+owning run's retained graph captures and event stream, reads the child scene with
+`GET /api/circuit/v1/scenario`, and never starts a second run to inspect a child.
+Invocation selection, focus, component evidence and replay stay on the scenario
+page. Replay applies admissions and observations at captured timestamps on the
+parent clock; child outcomes and future invocations are not carried backward.
+Unavailable graph or scene reads remain visible states. The scene is a current
+database declaration, not a promise of historical declaration recovery; the
+identity disclosure states this basis explicitly.
+
+The [projection verification](../live-circuit/circuit/verify-nested-execution.mjs)
+and [browser verification](../tools/live-circuit/verify-nested-execution-browser.mjs)
+exercise distinct repeated invocations, child-before-parent completion, replay,
+focus, retries and read-only inspection. Their composed fixtures verify platform
+behavior, not SDA conformance or acceptance of a deployed release.
+
+The user's retained-run acceptance example is root run
+`587e0eea-98cf-4d79-b9da-c67adaed3be1` (2026-10-12 18:59 UTC), with its own
+`resolve-equity-market-price-evidence` nested invocation. Its separate standalone
+comparison is `ff788ff9-0e33-4d3c-b314-785d50913830` (17:51 UTC); that earlier run
+must never supply the root's nested evidence. The
+[retained-run browser check](../tools/live-circuit/verify-nested-execution-retained.mjs)
+opens the local candidate Explorer against staging read services in default
+Linear mode. Root testimony is 1,199 cells / 1,189 edges; nested testimony is
+245 cells / 244 edges. Edges join through their exact `sourceCellExecutionId` to
+cell testimony's root identity. The child returns before the root finishes its
+summary. This is automated candidate qualification against real retained
+evidence. User acceptance requires observing both circuits on the deployed
+scenario page; local checks and screenshots do not establish that acceptance.
+
 The current C# [semantic read slice](../../sfx-dal/semantic/README.md) implements these
 projections inside a rolled-back SNAPSHOT read session:
 

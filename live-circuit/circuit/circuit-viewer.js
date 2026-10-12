@@ -125,7 +125,7 @@ const DEFECT_KINDS = new Set(['outcome-defect', 'reported-variant']);
 export function renderCircuitViewer(root, deck, slide, view, options) {
   const { selectedNode, selectNode, selectSlide, selectTarget, overlay, run, mode, paused } = options;
   const size = surface(slide), position = placer(size);
-  const key = `${deck.id}:${deck.presentationDigest ?? ''}:${slide.id}:${slide.svgDigest??''}:${run?.id ?? ''}:${options.playbackId ?? ''}:${deck.observationMap?.boundaries?.length ?? 0}`;
+  const key = `${deck.id}:${deck.presentationDigest ?? ''}:${slide.id}:${slide.svgDigest??''}:${run?.id ?? ''}:${run?.graph?.rootExecutionId ?? ''}:${options.playbackId ?? ''}:${deck.observationMap?.boundaries?.length ?? 0}`;
   if (root.dataset.slide !== key) {
     root.dataset.slide = key;
     root.replaceChildren(el('img', { src: slide.imageUrl, alt: `${slide.title} — ${deck.capabilityId}`, class: 'deck-image' }),
@@ -209,7 +209,7 @@ export function renderCircuitViewer(root, deck, slide, view, options) {
   wires.querySelector('[data-telemetry]')?.remove();
   if (run) {
     const telemetry = svg('g', { 'data-telemetry': 'true' });
-    const fields = { mode, state: run.ambiguous ? 'Held' : options.scenarioComplete ? 'Scenario complete' : run.ended ? 'Run ended' : paused ? 'Paused' : 'Flowing',
+    const fields = { mode, state: run.ambiguous ? 'Held' : options.executionState ?? (options.scenarioComplete ? 'Scenario complete' : run.ended ? 'Run ended' : paused ? 'Paused' : 'Flowing'),
       counts: `${run.cells.size} cell / ${run.edges.size} edge receipts` };
     for (const field of deck.observationMap?.flowPolicy?.telemetryFields ?? []) {
       for (const command of slide.commands ?? []) if (command.op === 't' && command.args[0] === field.placeholder) {
