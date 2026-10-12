@@ -359,10 +359,11 @@ if ($('objective-form')) createObjectiveRun({
     run: runtime.state.apiRun }),
   openCapability: async (capabilityId, namespaceId) => {
     if (!capabilityId || capabilityId === state.capability) return;
+    const run = runtime.selection().run;
     Object.assign(state, { capability: capabilityId, namespace: namespaceId || '', scenario: '', node: '', row: null, component: null });
     const input = $('capability'); if (input) input.value = state.capability;
     syncUrl(true);
-    await open(false);
+    await open(false, { run });
   }
 });
 window.addEventListener('popstate', () => {
