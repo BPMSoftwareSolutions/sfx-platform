@@ -1,6 +1,7 @@
 # Request: retain every captured execution graph for an API run
 
-Status: repaired in this chat and accepted on staging, 2026-10-12 16:04 UTC.
+Status: retention accepted on staging, 2026-10-12 16:04 UTC; primary live W2
+case accepted at 17:41 UTC.
 
 [Release `38272849470`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38272849470)
 accepted source `5ff87d0` after all eight required gates passed. The
@@ -12,8 +13,27 @@ child from SQL: both graph routes returned 200, 16 components mapped, and
 replay reached `EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED`. The original SDA
 in-memory run returned 404. Its retained run contains 2,911 events, including
 1,444 cell and 1,433 edge observations. The focused live-navigation test had
-a faulty mapped-count regex; the corrected retained-run check passed. Live
-child animation during NodePlatform execution remains a separate W2 check.
+a faulty mapped-count regex; the corrected retained-run check passed.
+
+The subsequent exact Microsoft objective, run
+[`9abf8371-d5e2-4ead-aea4-5bb807e04c8e`](https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net/circuit/explorer?capability=resolve-equity-market-price-evidence&namespace=sidefx%3Acapabilities&run=9abf8371-d5e2-4ead-aea4-5bb807e04c8e&view=linear),
+establishes the primary live W2 case. Its equity view followed the parent run
+before nested admission. At 17:41:25.878 UTC it showed `observe exchange:
+admitted · busy`, with 832 cell / 826 edge records and a live transition naming
+`observe-equity-price-exchange`. At 17:41:26.911 it showed the resolved child
+outcome while the parent remained running. The parent continued to its summary
+provider and returned at 17:41:38.484. Its invoked-child button retained the
+run through navigation; reloading the child showed capture complete, 1,444
+cell / 1,433 edge records and its own mapped receipts and return. A subsequent
+`sfx-api run` read returned RETURNED and resolved MSFT evidence. This repeat did
+not restart the host; the release acceptance above supplies restart evidence.
+
+The owner authorized sending this request to **Review sfx-providers** and
+**Research object model strategy**. Both received the updated delivery status
+on 2026-10-12 and found no remaining transport/database retention gap. The DAL
+review checked the live column/procedure definitions and its 219 generated
+artifacts; the provider review checked the transport and existing fixture
+without rerunning tests. No duplicate implementation was requested.
 
 Identity migration `005-per-root-run-graphs` is installed. The regenerated
 [DAL `82ebd0b`](https://github.com/BPMSoftwareSolutions/sfx-dal/commit/82ebd0b8442541879ef20ac82de3f6f9f14837cd)
