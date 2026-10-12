@@ -28,7 +28,11 @@ class ObservedRuns extends RunSupervisor {
     const publishRun = event => publish({ ...event, runId: `sda-api:${record.runId}` });
     const receive = event => {
       if (event.kind === 'run.started') publishRun({ kind: 'run-start', at: event.at, pid: record.pid, apiRunId: record.runId });
-      else if (event.kind === 'graph.captured') publishRun({ kind: 'observation', payload: record.graph });
+      else if (event.kind === 'graph.captured') {
+        const rootExecutionId = event.payload?.rootExecutionId;
+        const projection = (rootExecutionId && record.graphs?.get(rootExecutionId)) || record.graph;
+        publishRun({ kind: 'observation', payload: projection ?? event.payload });
+      }
       else if (event.kind === 'run.exited') publishRun({ kind: 'run-end', at: event.at, exitCode: record.exitCode, apiRunId: record.runId });
       else if (event.kind !== 'run.admitted') publishRun({ kind: 'observation', payload: event.payload });
     };
