@@ -1,16 +1,17 @@
 // Check presentation against every prefix of a real capture, including calls
 // shorter than the decorative transition. No events are generated or posted.
-// node live-circuit/circuit/verify-live-locations.mjs <scene.json> <capture.sse>
+// node live-circuit/circuit/verify-live-locations.mjs <scene.json> <capture.sse> [observer-run-id]
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { newRun, applyRecord } from './deck-trace.js';
 import { buildTraversal, traversalState, LiveMotion } from './traversal.js';
 
-const [sceneFile, captureFile] = process.argv.slice(2);
+const [sceneFile, captureFile, observerRunId] = process.argv.slice(2);
 assert(sceneFile && captureFile, 'Supply a database scene and real capture');
 const deck = JSON.parse(await readFile(sceneFile, 'utf8'));
 const records = (await readFile(captureFile, 'utf8')).split(/\r?\n/)
-  .filter(line => line.startsWith('data: ')).map(line => JSON.parse(line.slice(6)));
+  .filter(line => line.startsWith('data: ')).map(line => JSON.parse(line.slice(6)))
+  .filter(record => !observerRunId || record.runId === observerRunId);
 const motion = new LiveMotion(), calls = new Map(), results = [];
 let run, prefixes = 0;
 for (const record of records) {

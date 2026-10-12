@@ -175,9 +175,12 @@ async function main() {
     // Pure processing of the fresh capture; the browser replay is qualified
     // offline against the candidate (tools/live-circuit/verify-replay-candidate.mjs).
     const scene = path.join(evidence, 'browser/scene.json'), capture = path.join(evidence, 'browser/capture.sse');
+    // The shared observer can include other users' runs. Verify the exact run
+    // admitted by this browser acceptance, including all of its child graphs.
+    const observerRunId = 'sda-api:' + JSON.parse(fs.readFileSync(path.join(evidence, 'browser/browser-receipt.json'), 'utf8')).runId;
     const [, timing] = await Promise.all([
-      run(process.execPath, ['live-circuit/circuit/verify-live-locations.mjs', scene, capture], {publicDiagnostic:'prefix-process.json'}),
-      run(process.execPath, ['live-circuit/circuit/verify-timing.mjs', scene, capture], {publicDiagnostic:'replay-timing-process.json'})]);
+      run(process.execPath, ['live-circuit/circuit/verify-live-locations.mjs', scene, capture, observerRunId], {publicDiagnostic:'prefix-process.json'}),
+      run(process.execPath, ['live-circuit/circuit/verify-timing.mjs', scene, capture, observerRunId], {publicDiagnostic:'replay-timing-process.json'})]);
     write('replay-timing.json', JSON.parse(timing));
     console.log('Captured receipt prefixes and deterministic replay clocks at every declared rate passed.');
   });

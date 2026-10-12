@@ -6,10 +6,11 @@ import { loadDeck } from './deck-store.mjs';
 import { newRun, applyRecord, replayTimeline, capturedTimestamp } from './deck-trace.js';
 import { buildTraversal, traversalState } from './traversal.js';
 import { PlaybackClock } from './playback-clock.js';
-const [id, capture] = process.argv.slice(2);
+const [id, capture, observerRunId] = process.argv.slice(2);
 assert(id && capture, 'Supply an exported deck ID and real SSE capture');
 const deck = id.endsWith('.json') ? JSON.parse(await readFile(id,'utf8')) : await loadDeck(id);
-const records = (await readFile(capture,'utf8')).split(/\r?\n/).filter(l=>l.startsWith('data: ')).map(l=>JSON.parse(l.slice(6)));
+const records = (await readFile(capture,'utf8')).split(/\r?\n/).filter(l=>l.startsWith('data: ')).map(l=>JSON.parse(l.slice(6)))
+  .filter(record => !observerRunId || record.runId === observerRunId);
 const runs = []; let run;
 for (const record of records) {
   if (record.kind === 'run-start') { run = newRun(record); runs.push(run); }
