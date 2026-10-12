@@ -355,7 +355,15 @@ if ($('objective-form')) createObjectiveRun({
   follow: followObjectiveRun,
   signIn: () => { location.assign('/circuit/login?return=' + encodeURIComponent(location.pathname + location.search)); },
   currentCapability: () => state.capability,
-  runState: () => ({ id: runtime.state.apiId, result: runtime.state.apiResult, output: runtime.state.output, error: runtime.state.outputError })
+  runState: () => ({ id: runtime.state.apiId, result: runtime.state.apiResult, output: runtime.state.output, error: runtime.state.outputError,
+    run: runtime.state.apiRun }),
+  openCapability: async (capabilityId, namespaceId) => {
+    if (!capabilityId || capabilityId === state.capability) return;
+    Object.assign(state, { capability: capabilityId, namespace: namespaceId || '', scenario: '', node: '', row: null, component: null });
+    const input = $('capability'); if (input) input.value = state.capability;
+    syncUrl(true);
+    await open(false);
+  }
 });
 window.addEventListener('popstate', () => {
   const p = new URLSearchParams(location.search), previous = { ...state }, requested = requestedFrom(p);

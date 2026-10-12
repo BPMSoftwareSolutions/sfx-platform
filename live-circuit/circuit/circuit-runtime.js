@@ -236,7 +236,10 @@ export function createCircuitRuntime(shell) {
     stopReplay(); closeDetail(); state.deck = null; state.selectedNode = null; state.page = null;
     $('slide').replaceChildren(); $('view-controls').hidden = true; layout(null); render(); showEmpty(message);
   }
-  const latestRun = () => state.apiOwned ? state.apiRun : state.runs.filter(item => item.graph?.graphId === `graph:${capability()}`).at(-1);
+  const graphFor = (run, id) => run?.graphs?.get(`graph:${id}`) ?? (run?.graph?.graphId === `graph:${id}` ? run.graph : null);
+  const withGraph = (run, id) => run ? { ...run, graph: graphFor(run, id) } : run;
+  const latestRun = () => state.apiOwned ? withGraph(state.apiRun, capability())
+    : withGraph(state.runs.filter(item => graphFor(item, capability())).at(-1), capability());
   function stopReplay() { state.playback?.clock.cancel(); state.playback = null; }
   function startReplay(run) {
     if (!run || !state.deck) return;

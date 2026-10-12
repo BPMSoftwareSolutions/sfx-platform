@@ -63,7 +63,16 @@ export function captureRun(runId, subject, bearer, api) {
         }
         if (pending) { await evidenceRequest(`/runs/${runId}/chunks`, { method: 'POST', body: pending }); cursor = pending.lastCursor; pending = null; }
         if (completion) {
-          const saved = await evidenceRequest(`/runs/${runId}/complete`, { method: 'POST', body: completion });
+          // The evidence service stores the captured material; a service that
+          // predates per-root graph capture receives the compatible body.
+          let saved;
+          try { saved = await evidenceRequest(`/runs/${runId}/complete`, { method: 'POST', body: completion }); }
+          catch (error) {
+            if (completion.graphs?.length && error.status >= 400 && error.status < 500) {
+              const { graphs: _graphs, ...compatible } = completion;
+              saved = await evidenceRequest(`/runs/${runId}/complete`, { method: 'POST', body: compatible });
+            } else throw error;
+          }
           mark(runId, saved.traceComplete ? 'complete' : 'incomplete'); return;
         }
         const page = await read(`/events?after=${cursor}&limit=128`);
@@ -83,8 +92,20 @@ export function captureRun(runId, subject, bearer, api) {
           const material = suffix => read(suffix).catch(e => {
             if (/RUN_HTTP_(404|409)$/.test(e.message)) return null; throw e;
           });
-          const [graph, output] = await Promise.all([material('/graph'), material('/output')]);
-          completion = { run, graph, output, latestCursor: run.cursor ?? page.latestCursor ?? cursor };
+          const roots = (Array.isArray(run.graphs) ? run.graphs : [])
+            .filter(entry => entry && typeof entry.rootExecutionId === 'string' && entry.rootExecutionId);
+          const [graph, output, childGraphs] = await Promise.all([
+            material('/graph'),
+            material('/output'),
+            Promise.all(roots.map(entry => material(`/graph?rootExecutionId=${encodeURIComponent(entry.rootExecutionId)}`)
+              .then(projection => projection ? {
+                rootExecutionId: entry.rootExecutionId,
+                graphId: entry.graphId,
+                canonicalGraphDigest: entry.canonicalGraphDigest,
+                projection
+              } : null))).then(items => items.filter(Boolean))
+          ]);
+          completion = { run, graph, graphs: childGraphs, output, latestCursor: run.cursor ?? page.latestCursor ?? cursor };
           continue;
         }
         failures = 0; await delay(500);
@@ -104,7 +125,17 @@ export async function serveStoredRun(res, suffix, url, stored, bearer) {
   const route = suffix.split('/').slice(2).join('/');
   const json = (value, code = 200) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(value)); };
   if (!route) { json({ ...stored.run, persistence: stored.captureStatus, trust: stored.trust }); return true; }
-  if (route === 'graph' || route === 'output') { json(stored[route] ?? { error: 'Captured material unavailable.' }, stored[route] === null ? 409 : 200); return true; }
+  if (route === 'graph') {
+    const rootExecutionId = url?.searchParams?.get('rootExecutionId') ?? null;
+    if (rootExecutionId) {
+      const selected = stored.graphs?.find(entry => entry.rootExecutionId === rootExecutionId)?.projection ?? null;
+      json(selected ?? { error: 'Captured graph unavailable for the selected root.' }, selected === null ? 409 : 200);
+      return true;
+    }
+    json(stored.graph ?? { error: 'Captured material unavailable.' }, stored.graph === null || stored.graph === undefined ? 409 : 200);
+    return true;
+  }
+  if (route === 'output') { json(stored.output ?? { error: 'Captured material unavailable.' }, stored.output === null ? 409 : 200); return true; }
   if (route === 'events' || route === 'events/stream') {
     if (!stored.traceComplete) { json({ error: 'Retained trace is incomplete; replay is held.' }, 409); return true; }
     const after = Number(url.searchParams.get('after') ?? 0);

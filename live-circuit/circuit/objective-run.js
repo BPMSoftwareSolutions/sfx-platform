@@ -213,15 +213,28 @@ export function createObjectiveRun(hooks) {
     const endedAt = Date.parse(result?.endedAt ?? '') || (result?.endedAt ? Date.now() : null);
     const elapsed = startedAt ? Math.max(0, Math.round((((result?.state && endedAt) || Date.now()) - startedAt) / 1000)) : null;
     const outer = `${OBJECTIVE_CAPABILITY} \u00b7 ${runState}${elapsed == null ? '' : ` ${elapsed}s`}`;
+    // The nested admission the kernel publishes on this run's own lane names
+    // the invoked child capability; the chip opens that child circuit.
+    const nested = (state.run?.events ?? [])
+      .map(event => event.record?.payload)
+      .filter(payload => payload?.observationType === 'nested-capability-invocation.v1')
+      .at(-1) ?? null;
+    const childCapabilityId = typeof nested?.capabilityId === 'string' && nested.capabilityId ? nested.capabilityId : null;
     const limitation = state.error ? 'requested capability \u00b7 capture failed'
+      : childCapabilityId ? `invoked child \u00b7 ${childCapabilityId}`
       : 'requested capability \u00b7 name NOT_OBSERVABLE (B13; S2 adds owner identity)';
     const signature = `${outer}|${limitation}`;
     if (signature !== lastStrip) {
       lastStrip = signature;
       const stateChip = runState === 'completed' ? 'completed' : runState === 'failed' || state.error ? 'failed' : 'running';
+      const childChip = childCapabilityId
+        ? el('button', { class: 'requested-chip', 'data-state': 'observed', type: 'button',
+            text: `${limitation} \u00b7 open circuit` })
+        : el('span', { class: 'requested-chip', 'data-state': state.error ? 'failed' : 'not-observable', text: limitation });
+      if (childCapabilityId) childChip.addEventListener('click', () => hooks.openCapability?.(childCapabilityId, nested?.namespaceId ?? ''));
       requested.replaceChildren(
         el('span', { class: 'requested-chip', 'data-state': stateChip, text: outer }),
-        el('span', { class: 'requested-chip', 'data-state': state.error ? 'failed' : 'not-observable', text: limitation }));
+        childChip);
     }
     const summary = state.output && typeof state.output === 'object' ? state.output.summary : null;
     const ready = typeof summary === 'string' && summary.trim();

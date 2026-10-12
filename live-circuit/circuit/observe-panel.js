@@ -191,7 +191,11 @@ export function createObservePanel(hooks) {
         if (!Number.isSafeInteger(event.cursor) || event.eventId !== `urn:sda-api:run-event:${selected.id}:${event.cursor}`) throw new Error('Run event identity is invalid.');
         if (event.cursor <= selected.cursor) return;
         if (event.truncated) { selected.gap = true; hooks.gap(); }
-        const graph = event.kind === 'graph.captured' ? await request(`${prefix}/${encodeURIComponent(selected.id)}/graph`, { signal }) : undefined;
+        const marker = event.kind === 'graph.captured' ? event.payload : null;
+        const markerRoot = typeof marker?.rootExecutionId === 'string' && marker.rootExecutionId ? marker.rootExecutionId : null;
+        const graph = marker
+          ? await request(`${prefix}/${encodeURIComponent(selected.id)}/graph${markerRoot ? `?rootExecutionId=${encodeURIComponent(markerRoot)}` : ''}`, { signal })
+          : undefined;
         const record = apiRecord(event, graph);
         if (record) hooks.record(record);
         selected.cursor = event.cursor;
