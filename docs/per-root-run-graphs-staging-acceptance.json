@@ -1,0 +1,144 @@
+{
+  "acceptedAt": "2026-10-12T16:04:51.691Z",
+  "release": "composite-5ff87d084ee0-38272849470-1",
+  "image": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:71675caf8841456252e452c12257989023427fe90308c0a6b8a660db767f8ad2",
+  "sourceCommit": "5ff87d084ee0b1bdac7afde786de063a8e3faf23",
+  "workflow": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38272849470",
+  "checksRun": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38272657599",
+  "gates": [
+    {
+      "id": "deploy",
+      "result": "passed",
+      "durationMilliseconds": 291485
+    },
+    {
+      "id": "smoke",
+      "result": "passed",
+      "durationMilliseconds": 82652
+    },
+    {
+      "id": "browser",
+      "result": "passed",
+      "durationMilliseconds": 61525
+    },
+    {
+      "id": "evidence",
+      "result": "passed",
+      "durationMilliseconds": 6700
+    },
+    {
+      "id": "restart",
+      "result": "passed",
+      "durationMilliseconds": 24527
+    },
+    {
+      "id": "durable",
+      "result": "passed",
+      "durationMilliseconds": 18923
+    },
+    {
+      "id": "external",
+      "result": "passed",
+      "durationMilliseconds": 39957
+    },
+    {
+      "id": "cli",
+      "result": "passed",
+      "durationMilliseconds": 26949
+    }
+  ],
+  "omitted": [
+    {
+      "gate": "live-log-disclosure-scan",
+      "reason": "sample exceeded its retention bound"
+    }
+  ],
+  "identitySources": {
+    "providers": "e3aad0e3ff90a5c37dacdfe77bab309b8d4a8f4e",
+    "dal": "82ebd0b8442541879ef20ac82de3f6f9f14837cd"
+  },
+  "migration": "005-per-root-run-graphs",
+  "restart": {
+    "runId": "7398a9f5-036a-42c8-a7a2-89dc73392ce5",
+    "previousBoot": "f7e352a8-434c-4d8f-98d9-cf9501e67a00",
+    "bootId": "3c9f67bf-611b-4c6d-a17e-46954a76b001",
+    "events": 2911,
+    "eventsSha256": "d84b548bce24d61f6b8e0f3ac308b7bf0d94f308abe4b51cebe6576e376d65d2",
+    "graphs": [
+      {
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "graphId": "graph:request-capability-from-objective-v3",
+        "canonicalGraphDigest": "sha256:7972b03d2d9ac1e3a5ab851c0bd13f5da04d4735794639230d8c55578fc0c579",
+        "projectionSha256": "1b68467dcb48658215e5238c7b2ec5ca1c297d32456abfe0fc693abd0bdd89e0"
+      },
+      {
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.invoke:1",
+        "graphId": "graph:resolve-equity-market-price-evidence",
+        "canonicalGraphDigest": "sha256:63b8f0fbacc3278c24b7cdad5e38d59c946e20c6605ac601062e03a1579fb5ad",
+        "projectionSha256": "a00c435d5ed2a6d99d5d5393c08a9c69079ff6f3da94b21985340b414bef0010"
+      }
+    ],
+    "graphSha256": "1b68467dcb48658215e5238c7b2ec5ca1c297d32456abfe0fc693abd0bdd89e0",
+    "outputSha256": "d69c4e18106225af3a8620f9cdda47337b165dcc1aac349171745a0538ed52b3",
+    "comparison": "All snapshots equal before and after restart; original owner; no new execution"
+  },
+  "microsoftChild": {
+    "status": "PASS",
+    "at": "2026-10-12T16:02:36.185Z",
+    "runId": "e4c3748a-ae30-4a27-8fda-5969691c7d53",
+    "snapshot": {
+      "runId": "e4c3748a-ae30-4a27-8fda-5969691c7d53",
+      "state": "completed",
+      "persistence": "complete",
+      "trust": "NOT_EVALUATED",
+      "outcome": "RETURNED",
+      "events": 2911,
+      "eventsSha256": "4a7b2c1ace8ceba12f1855ee38211086325950853c694aef9fb1ff3c8939f6fe",
+      "graphSha256": "1b68467dcb48658215e5238c7b2ec5ca1c297d32456abfe0fc693abd0bdd89e0",
+      "graphs": [
+        {
+          "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+          "graphId": "graph:request-capability-from-objective-v3",
+          "canonicalGraphDigest": "sha256:7972b03d2d9ac1e3a5ab851c0bd13f5da04d4735794639230d8c55578fc0c579",
+          "projectionSha256": "1b68467dcb48658215e5238c7b2ec5ca1c297d32456abfe0fc693abd0bdd89e0"
+        },
+        {
+          "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.invoke:1",
+          "graphId": "graph:resolve-equity-market-price-evidence",
+          "canonicalGraphDigest": "sha256:63b8f0fbacc3278c24b7cdad5e38d59c946e20c6605ac601062e03a1579fb5ad",
+          "projectionSha256": "a00c435d5ed2a6d99d5d5393c08a9c69079ff6f3da94b21985340b414bef0010"
+        }
+      ],
+      "outputSha256": "892fade892ccc9f93295942026072a852f8440ed9535596dd52943bbe75603e9"
+    },
+    "mapped": 16,
+    "graphs": [
+      {
+        "status": 200,
+        "root": "execution:graph:request-capability-from-objective-v3",
+        "graphId": "graph:request-capability-from-objective-v3",
+        "projectionRoot": "execution:graph:request-capability-from-objective-v3"
+      },
+      {
+        "status": 200,
+        "root": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.invoke:1",
+        "graphId": "graph:resolve-equity-market-price-evidence",
+        "projectionRoot": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.invoke:1"
+      }
+    ],
+    "errors": [],
+    "bootId": "3c9f67bf-611b-4c6d-a17e-46954a76b001",
+    "release": "composite-5ff87d084ee0-38272849470-1",
+    "sourceRunStatus": 404,
+    "retainedCellObservations": 1444,
+    "retainedEdgeObservations": 1433,
+    "replayOutcome": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+    "basis": "Same browser-admitted run reopened after pipeline restart; both retained graph routes return 200, original SDA in-memory run returns 404; 16 mapped components and child replay observed"
+  },
+  "scope": [
+    "Same-graph-ID distinct roots verified by real SQL/host restart fixtures; fresh executions covered parent and one child.",
+    "Focused live-navigation harness timed out because its mapped-component regex required a word boundary absent from joined DOM text; the corrected retained-run browser check passed.",
+    "Live child animation during NodePlatform execution was not established by the focused harness.",
+    "Older completions with no saved child projections are not reconstructed."
+  ]
+}

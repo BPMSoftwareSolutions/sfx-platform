@@ -1,6 +1,19 @@
 # Request: retain every captured execution graph for an API run
 
-Status: repaired in this chat, 2026-10-12; staging acceptance pending.
+Status: repaired in this chat and accepted on staging, 2026-10-12 16:04 UTC.
+
+[Release `38272849470`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38272849470)
+accepted source `5ff87d0` after all eight required gates passed. The
+[acceptance receipt](per-root-run-graphs-staging-acceptance.json) records exact
+parent/child projection equality across a confirmed container restart.
+
+Microsoft run `e4c3748a-ae30-4a27-8fda-5969691c7d53` then reopened its equity
+child from SQL: both graph routes returned 200, 16 components mapped, and
+replay reached `EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED`. The original SDA
+in-memory run returned 404. Its retained run contains 2,911 events, including
+1,444 cell and 1,433 edge observations. The focused live-navigation test had
+a faulty mapped-count regex; the corrected retained-run check passed. Live
+child animation during NodePlatform execution remains a separate W2 check.
 
 Identity migration `005-per-root-run-graphs` is installed. The regenerated
 [DAL `82ebd0b`](https://github.com/BPMSoftwareSolutions/sfx-dal/commit/82ebd0b8442541879ef20ac82de3f6f9f14837cd)

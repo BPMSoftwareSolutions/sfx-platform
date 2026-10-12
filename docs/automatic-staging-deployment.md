@@ -34,7 +34,17 @@ workflow does not use it.
 
 ## Accepted automatic release
 
-Current accepted release: [`38180417433`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38180417433),
+Current accepted release: [`38272849470`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38272849470),
+source `5ff87d0`, accepted **2026-10-12 16:04 UTC**. All eight required gates
+passed. Identity provider `e3aad0e` and DAL `82ebd0b` now retain every root's
+graph projection alongside the parent graph. Restart acceptance compares all
+root projections, events and output. A fresh Microsoft run's equity child
+reopened from SQL with 16 mapped components and successful child replay after
+the in-memory SDA run was gone. See the [repair record](request-per-root-run-graph-retention.md)
+and [acceptance receipt](per-root-run-graphs-staging-acceptance.json), including
+the bounded live-log scan omission and the separate live-animation scope.
+
+Earlier accepted release: [`38180417433`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38180417433),
 source `c38f94f`, accepted **2026-10-11 22:38 UTC**. All eight required gates
 passed with no omitted scope. Identity provider `d95a84a` and installed DAL
 policy migration `004-one-day-sessions` now issue one-day sessions; browser
