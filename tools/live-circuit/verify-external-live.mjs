@@ -33,9 +33,12 @@ try {
       const run = window.externalRuns.get(record.runId);
       if (!run) return;
       if (record.kind === 'run-end') run.open = false;
-      if (record.payload?.graphId) {
-        run.graph = record.payload.graphId;
-        if (run.graph === graph) window.externalRun = run;
+      // A child capture belongs to this run without changing the circuit
+      // selected by this observer. Keep later parent outcome frames attributed
+      // to the selected graph after a nested invocation publishes its graph.
+      if (record.payload?.graphId === graph) {
+        run.graph = graph;
+        window.externalRun = run;
       }
     };
     const sample = () => {
