@@ -29,8 +29,8 @@ still require the normal configured host.
 
 Material differences from the slides are deliberate:
 
-- Windows/Linux buttons say unavailable until publication is established.
-  Mac stays planned, with independent Apple silicon and Intel choices.
+- Windows/Linux 0.2.0 and Mac 0.2.1 are independent development previews.
+  Mac explicitly shows ad-hoc signing, no Developer ID and no notarization.
 - The manual picker reviews the selected tuple before a download. This keeps
   unsupported architectures selectable with an explanation and works without JS.
 - Qualification and requirements reflect the current recorded evidence, which
@@ -47,13 +47,21 @@ Material differences from the slides are deliberate:
 
 `live-circuit/circuit/desktop-releases.json` is the version-controlled public
 projection, served at `/api/desktop/releases`. Its validator is
-`download-catalog.mjs`. The current preview release is 0.2.0, **unpublished**.
+`download-catalog.mjs`. Windows/Linux retain preview release 0.2.0.
 The three Windows/Linux records preserve the exact filenames, byte lengths and
 SHA-256 values from `desktop/dist/verification-0.2.0.json`, with qualification from
 `docs/desktop-project-management.md` and `docs/desktop-ide-milestone.md`. These
-facts establish local packages, not public availability. Both Mac records have
-null filename/size/hash/URL and planned availability. Native Mac packaging is
-owned separately; this change does not edit desktop packaging or runtime.
+facts establish local package qualification. Mac preview 0.2.1 is projected
+explicitly from `docs/desktop-macos-verification-0.2.1.json`, preserving each
+architecture's exact filename, bytes, checksum and native evidence. Its ad-hoc
+signature is a distinct state, never presented as publisher signing. The
+runtime's declared macOS 13 floor is distinct from testing on macOS 15.7.9.
+
+The successful Mac run also built Windows/Linux 0.2.1, but its GUI receipts say
+`packaged: false`; installed-package qualification is not established for those
+bytes. They are not published here. Platform defaults choose Mac 0.2.1 or
+Windows/Linux 0.2.0 only when no release/version was specified. The picker shows
+the resulting exact version; explicit incompatible selections never fall back.
 
 Available artifacts require a published release, exact OS/architecture/format,
 full binary identity, system requirements, qualified environments, signing and
@@ -80,14 +88,22 @@ Catalogue refusals also render recovery; transient browser network errors expose
 a retry beside their observed error. Retry preserves the same release/artifact.
 Clicks are never interpreted as completed transfers or successful installations.
 
-## Publication prerequisites and concrete next step
+## Public hosting and future publication
 
-The web implementation and its proxy are ready. **No public hosting, release,
-commit, push or Azure deployment was performed by this task.** An authorised
-public HTTPS hosting destination for the native packages is still required.
-GitHub Actions artifacts or private release URLs do not establish anonymous
-availability. The native owner must supply the final exact qualified files;
-source URL changes never override a checksum mismatch.
+The public origin is the dedicated Azure account `sfxdesktop878efc24` in
+`sidefx_group`, container `desktop`. Only individual blobs are anonymously
+readable; listing is private. HTTPS and TLS 1.2 are required. Object paths are
+`<version>/<sha256>/<exact-filename>`, uploaded with overwrite refused. A
+365-day container immutability policy protects the objects; there is no automatic
+deletion policy. Catalogue withdrawal continues to refuse same-origin delivery
+even when verified bytes are cached. Already-public origin bytes remain public;
+withdrawal is not a promise to erase downloaded or immutable source copies.
+
+The checked-in catalogue carries successful anonymous full-download publication
+receipts, not CI artifact URLs. `docs/desktop-publication-2026-10-13.json` retains
+the hosting configuration and publication identities. Deployment still requires
+the existing checks and staging transaction described below; a hosted object or
+catalogue receipt alone is not staging acceptance.
 
 1. Upload the exact qualified files to the authorised public release host.
    Keep the filenames from the catalogue. Use immutable objects/releases; do not
@@ -105,10 +121,10 @@ source URL changes never override a checksum mismatch.
    ```
 
    The script writes exclusively to a new output file. It cannot turn a planned
-   Mac target into a qualified package or revive a withdrawn release. When Mac
-   metadata is ready, first replace each planned record with the native owner's
-   exact unpublished record and evidence; then use this same publication step.
-   Each architecture is enabled independently with no UI rewrite.
+   target into a qualified package or revive a withdrawn release. Each new
+   package needs its native owner's exact unpublished record and evidence first.
+   Run the command for each release ID; use the previous candidate as input
+   when publishing multiple versions. Each architecture is enabled independently.
 4. Review the candidate catalogue, replace the checked-in projection, and use
    the existing checks → staging release transaction. The whole `circuit/`
    directory (including catalogue, pages, styles and preview image) is copied
@@ -129,8 +145,12 @@ $env:SFX_BROWSER_TEST_MODULE = 'C:/lab/repos/sfx-platform/deploy/staging/test-to
 node tools/live-circuit/verify-downloads-browser.mjs artifacts/downloads-browser
 ```
 
-The package option serves and hashes all three actual local binaries through an
-isolated test delivery. It does not publish them. The browser suite uses the real
+The isolated fixture catalogue lives in `circuit/fixtures/desktop-downloads.json`;
+it is not publication authority. Offline tests never require the public source.
+Actual checked-in metadata and pages are also verified, including both Mac
+guides and mixed-version defaults. The package option serves and hashes all three
+actual local binaries through an isolated test delivery. It does not publish
+them. The browser suite uses the real
 host for normal screens and a clearly labelled synthetic publication fixture
 for enabled transfers, observed failures and metadata-only Mac enablement.
 It checks no automatic downloads, exact filename handoff, full checksum copying,
@@ -150,7 +170,9 @@ therefore the normal release transaction rolls back; no gate is skipped or
 replaced with a delay. Offline and candidate browser gates precede deployment;
 public delivery checks occur under the release lock before acceptance.
 
-Locally, the affected seven offline gates passed: downloads, release policy,
-composite packaging, identity session, run API, objective and nested execution.
-This is local integration evidence; Azure acceptance and a public native release
-remain unperformed.
+All 18 offline staging gates passed locally during integration, along with the
+browser suite and exact local Windows/Linux binary delivery. Setting
+`SFX_DOWNLOAD_VERIFY_ORIGIN` runs the real-catalogue browser checks against the
+deployed origin; synthetic transfer/refusal tests remain isolated. Publication
+receipts establish hosting; the staging workflow's separate acceptance receipt
+establishes web deployment. Neither establishes fresh live Mac runtime acceptance.

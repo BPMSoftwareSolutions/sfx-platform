@@ -27,7 +27,8 @@ export function validateCatalog(catalog) {
       if (!tuples[a.os]?.includes(a.packageFormat) || !['x64', 'arm64'].includes(a.architecture) || combinations.has(tuple)) fail('artifact tuple');
       combinations.add(tuple);
       if (!states.includes(a.availability) || typeof a.availabilityReason !== 'string') fail('availability');
-      if (!['unsigned', 'signed', 'unknown'].includes(a.signatureStatus) || !['not-applicable', 'notarized', 'not-notarized', 'unknown'].includes(a.notarizationStatus)) fail('signature');
+      if (!['unsigned', 'ad-hoc', 'signed', 'unknown'].includes(a.signatureStatus) || !['not-applicable', 'notarized', 'not-notarized', 'unknown'].includes(a.notarizationStatus)) fail('signature');
+      if (a.signatureStatus === 'ad-hoc' && (a.os !== 'macos' || a.notarizationStatus !== 'not-notarized')) fail('ad-hoc signing');
       for (const key of ['qualifiedEnvironments', 'systemRequirements']) if (!Array.isArray(a[key]) || a[key].some(x => typeof x !== 'string')) fail(key);
       if (a.availability === 'planned') {
         if ([a.fileName, a.bytes, a.sha256, a.immutableDownloadUrl, a.sourceUrl].some(v => v != null)) fail('planned binary identity');
@@ -57,6 +58,11 @@ export function validateCatalog(catalog) {
   for (const [channel, id] of Object.entries(catalog.defaultReleases ?? {})) {
     if (!catalog.releases.some(r => r.releaseId === id && r.channel === channel)) fail('default release');
   }
+  for (const [channel, platforms] of Object.entries(catalog.defaultPlatformReleases ?? {})) {
+    for (const [os, id] of Object.entries(platforms)) {
+      if (!OS[os] || !catalog.releases.some(r => r.releaseId === id && r.channel === channel && r.artifacts.some(a => a.os === os))) fail('default platform release');
+    }
+  }
   return catalog;
 }
 export function eligible(release, artifact) {
@@ -73,7 +79,9 @@ export function selectRelease(catalog, params) {
   const channel = params.get('channel');
   if (id) return catalog.releases.find(r => r.releaseId === id && (!channel || channel === r.channel) && (!version || version === r.version));
   if (version) return catalog.releases.find(r => r.version === version && (!channel || channel === r.channel));
-  return catalog.releases.find(r => r.releaseId === catalog.defaultReleases[channel || 'preview']);
+  const os = params.get('os') || params.get('platform');
+  const defaultId = catalog.defaultPlatformReleases?.[channel || 'preview']?.[os] || catalog.defaultReleases[channel || 'preview'];
+  return catalog.releases.find(r => r.releaseId === defaultId);
 }
 export function selectedArtifact(release, params) {
   const os = params.get('os') || params.get('platform'), arch = params.get('arch'), format = params.get('format');

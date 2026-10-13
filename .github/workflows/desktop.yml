@@ -81,6 +81,8 @@ jobs:
         env:
           SFX_MAC_DISTRIBUTION: development
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # Ad-hoc identity only; this step receives no Apple credentials.
+          CSC_FOR_PULL_REQUEST: 'true'
       - name: Build Developer ID DMG and notarize
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.mac_sign }}
         shell: bash

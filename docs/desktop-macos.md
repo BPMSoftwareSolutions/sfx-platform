@@ -70,6 +70,13 @@ These are repeatable pinned-input builds, not a claim of bit-identical DMGs.
 Runner image, runtime, builder, source commit, run and attempt are recorded.
 No Mac build is accepted merely because packaging succeeded.
 
+The first pull-request run, 38458764006, failed strict signature verification:
+electron-builder suppresses even ad-hoc signing on PR events by default. The
+development-only step now sets `CSC_FOR_PULL_REQUEST=true` with identity `-`
+and automatic identity discovery disabled; it receives no Apple credentials.
+Developer ID secrets remain confined to the explicit signing dispatch. Neither
+the signature gate nor the qualified bytes from run 38457857693 are changed.
+
 ## Compatibility and native behavior
 
 Electron 44.7.0 requires macOS 13 Ventura or newer, as documented by

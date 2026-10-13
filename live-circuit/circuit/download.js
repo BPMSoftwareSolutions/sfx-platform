@@ -1,4 +1,4 @@
-import { detectPlatform, validateCatalog, selectedArtifact, availabilityText, FORMATS } from './download-catalog.mjs';
+import { detectPlatform, validateCatalog, selectedArtifact, selectRelease, availabilityText, FORMATS } from './download-catalog.mjs';
 const params = new URLSearchParams(location.search);
 const status = document.getElementById('download-status');
 const dialog = document.getElementById('download-picker');
@@ -35,12 +35,13 @@ for (const form of document.querySelectorAll('[data-selection]')) {
     const current = ++revision, catalog = await catalogRead;
     if (current !== revision) return;
     const holder = form.querySelector('[data-picker-summary]');
-    const release = catalog?.releases.find(r => r.releaseId === form.elements.release.value);
-    const artifact = selectedArtifact(release, new URLSearchParams(new FormData(form)));
+    const selection = new URLSearchParams(new FormData(form));
+    const release = catalog && selectRelease(catalog, selection);
+    const artifact = selectedArtifact(release, selection);
     holder.replaceChildren();
     if (!catalog) { holder.textContent = 'Catalogue unavailable. Try again or open web Explorer.'; return; }
     if (!os.value || !form.elements.arch.value || !format.value) { holder.textContent = 'Choose the operating system, architecture and package for your computer.'; return; }
-    const title = document.createElement('strong'); title.textContent = artifact ? FORMATS[artifact.packageFormat] : 'No build available'; holder.append(title);
+    const title = document.createElement('strong'); title.textContent = artifact ? `${FORMATS[artifact.packageFormat]} · ${release.version}` : 'No build available'; holder.append(title);
     if (artifact?.fileName) { const name = document.createElement('p'); name.className = 'meta'; name.textContent = `${artifact.fileName} · ${(artifact.bytes / 1000000).toFixed(1)} MB`; holder.append(name); }
     const availability = document.createElement('p'); availability.className = 'meta'; availability.textContent = availabilityText(release, artifact); holder.append(availability);
   };

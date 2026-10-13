@@ -9,14 +9,14 @@ import { createDownloadHandler } from './download-host.mjs';
 import { createDelivery } from './download-delivery.mjs';
 import { downloadPath, validateCatalog } from './download-catalog.mjs';
 import { startFixtureObserver } from './fixture-observer.mjs';
-export async function startDownloadFixture({ packages } = {}) {
+export async function startDownloadFixture({ packages, published = true } = {}) {
   const root = await mkdtemp(path.join(tmpdir(), 'sidefx-download-test-'));
   const file = path.join(root, 'catalog.json');
-  const catalog = JSON.parse(await readFile(new URL('./desktop-releases.json', import.meta.url), 'utf8'));
+  const catalog = JSON.parse(await readFile(new URL('./fixtures/desktop-downloads.json', import.meta.url), 'utf8'));
   const release = catalog.releases[0], bytes = new Map(), failures = new Set(), calls = [];
-  release.publicationState = 'published'; release.publishedAt = new Date().toISOString();
+  if (published) { release.publicationState = 'published'; release.publishedAt = new Date().toISOString(); }
   release.releaseNotes = ['Verification fixture; not evidence of public publication'];
-  for (const a of release.artifacts.filter(a => a.availability !== 'planned')) {
+  for (const a of release.artifacts.filter(a => published && a.availability !== 'planned')) {
     const body = packages ? await readFile(path.join(packages, a.fileName)) : Buffer.from(`Synthetic download fixture: ${a.artifactId}\n`);
     if (packages) {
       if (body.length !== a.bytes || createHash('sha256').update(body).digest('hex') !== a.sha256) throw new Error(`LOCAL_PACKAGE_MISMATCH: ${a.fileName}`);

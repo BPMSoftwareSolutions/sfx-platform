@@ -8,7 +8,11 @@ assert(process.env.SFX_BROWSER_TEST_MODULE, 'SFX_BROWSER_TEST_MODULE_REQUIRED');
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
 const output = path.resolve(process.argv[2] || 'artifacts/downloads-browser');
 await mkdir(output, { recursive: true });
-const observer = await startFixtureObserver(), fixture = await startDownloadFixture();
+const observer = await startDownloadFixture({ published: false }), fixture = await startDownloadFixture();
+// Optional post-deployment check of the same real catalogue/pages. Refusal and
+// transfer-failure injection always stays in isolated local fixtures.
+const actual = process.env.SFX_DOWNLOAD_VERIFY_ORIGIN
+  ? { base: process.env.SFX_DOWNLOAD_VERIFY_ORIGIN, stop() {} } : await startFixtureObserver();
 let browser;
 const errors = [], screenshots = [], checks = [];
 try {
@@ -21,6 +25,32 @@ try {
     Object.defineProperty(navigator, 'clipboard', { value: { writeText: async value => { window.copied = value; } } });
   });
   const page = await context.newPage(); page.on('pageerror', error => errors.push(error.message));
+  const actualCatalog = await fetch(actual.base + '/api/desktop/releases').then(r => r.json());
+  for (const release of actualCatalog.releases) for (const a of release.artifacts) {
+    await page.goto(actual.base + a.installationGuide);
+    assert((await page.locator('main').innerText()).includes(a.fileName), 'Actual catalogue filename is visible');
+    assert.equal(await page.locator(`[data-download][data-artifact="${a.artifactId}"]`).count(), a.availability === 'available' && release.publicationState === 'published' ? 1 : 0);
+    if (a.signatureStatus === 'ad-hoc') assert.match(await page.locator('main').innerText(), /Ad-hoc.*not notarized/i);
+  }
+  for (const width of [390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 950 });
+    await page.goto(actual.base + '/download?os=macos');
+    assert.equal(await page.locator('.package').count(), 2);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await page.screenshot({ path: path.join(output, `actual-macos-${width}.png`), fullPage: true });
+  }
+  await page.setViewportSize({ width: 1440, height: 950 });
+  await page.goto(actual.base + '/download?choose=platform');
+  const actualPicker = page.locator('#picker-page');
+  await actualPicker.getByRole('radio', { name: 'macOS', exact: true }).check();
+  await actualPicker.getByRole('radio', { name: 'Apple silicon / ARM64', exact: true }).check();
+  await actualPicker.getByLabel('Package', { exact: true }).selectOption('dmg');
+  await actualPicker.locator('[data-picker-summary]').getByText('.dmg · 0.2.1', { exact: true }).waitFor();
+  await actualPicker.getByRole('button', { name: 'Use this selection' }).click();
+  await page.locator('.package.selected').getByText('SideFX-0.2.1-darwin-arm64.dmg', { exact: true }).waitFor();
+  await page.goto(actual.base + '/download?release=desktop-0.2.0-preview&os=macos&arch=arm64&format=dmg');
+  assert.match(await page.locator('.recovery').innerText(), /No build is recorded/);
+  checks.push('actual catalogue guides, both Mac architectures and development restrictions, responsive Mac cards');
   const screenshot = async name => { await page.screenshot({ path: path.join(output, name + '.png'), fullPage: true }); screenshots.push(name + '.png'); };
   const noOverflow = async () => assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'No horizontal page overflow');
   let downloads = 0; page.on('download', () => downloads++);
@@ -133,7 +163,8 @@ try {
   assert(await fallback.getByRole('button', { name: 'Use this selection' }).isVisible());
   checks.push('390/768/1440 responsive layouts, mobile clipboard fallback, architecture uncertainty, no-JavaScript picker');
   assert.deepEqual(errors, []);
-  await writeFile(path.join(output, 'receipt.json'), JSON.stringify({ result: 'PASS', checks, screenshots,
-    scope: 'Local host; published controls use isolated synthetic publication fixtures. No public release or installation is claimed.' }, null, 2));
+  await writeFile(path.join(output, 'receipt.json'), JSON.stringify({ result: 'PASS', checks, screenshots: [...screenshots, 'actual-macos-390.png', 'actual-macos-768.png', 'actual-macos-1440.png'],
+    actualOrigin: actual.base,
+    scope: 'Catalogue guides, Mac selection and responsive cards checked at actualOrigin; failure injection and transfer controls use isolated local fixtures. No installation is claimed.' }, null, 2));
   console.log(JSON.stringify({ result: 'PASS', checks, output }, null, 2));
-} finally { await browser?.close(); observer.stop(); await fixture.stop(); }
+} finally { await browser?.close(); actual.stop(); await observer.stop(); await fixture.stop(); }

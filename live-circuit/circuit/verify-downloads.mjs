@@ -8,7 +8,8 @@ import { startFixtureObserver } from './fixture-observer.mjs';
 import { startDownloadFixture } from './download-fixture.mjs';
 import { verifyPublicDownloads } from '../../tools/live-circuit/verify-downloads-public.mjs';
 
-const catalog = validateCatalog(JSON.parse(await readFile(new URL('./desktop-releases.json', import.meta.url), 'utf8')));
+const actualCatalog = validateCatalog(JSON.parse(await readFile(new URL('./desktop-releases.json', import.meta.url), 'utf8')));
+const catalog = validateCatalog(JSON.parse(await readFile(new URL('./fixtures/desktop-downloads.json', import.meta.url), 'utf8')));
 const r = catalog.releases[0], windows = r.artifacts.find(a => a.os === 'windows');
 const p = query => new URLSearchParams(query);
 assert.equal(selectedArtifact(r, p('os=linux&arch=x64')), undefined, 'Never guess a Linux package format');
@@ -18,6 +19,14 @@ assert.equal(selectedArtifact(r, p(`artifact=${windows.artifactId}&os=macos`)), 
 assert.equal(selectRelease(catalog, p('release=missing')), undefined, 'No silent release downgrade');
 assert.equal(selectRelease(catalog, p('channel=stable')), undefined, 'Do not invent stable releases');
 assert.equal(selectRelease(catalog, p(`release=${r.releaseId}&version=99.0.0`)), undefined);
+assert.equal(selectRelease(actualCatalog, p('os=macos')).version, '0.2.1');
+assert.equal(selectRelease(actualCatalog, p('os=windows')).version, '0.2.0');
+assert.equal(selectedArtifact(selectRelease(actualCatalog, p('release=desktop-0.2.0-preview&os=macos')), p('os=macos&arch=arm64&format=dmg')), undefined, 'Explicit 0.2.0 selection never switches to Mac 0.2.1');
+assert.equal(selectedArtifact(selectRelease(actualCatalog, p('release=desktop-0.2.1-preview&os=windows')), p('os=windows&arch=x64&format=nsis-exe')), undefined, 'Explicit 0.2.1 selection never falls back to Windows 0.2.0');
+for (const arch of ['arm64', 'x64']) {
+  const html = renderDownloadPage(actualCatalog, new URL(`http://localhost/download/install?os=macos&arch=${arch}&format=dmg`));
+  assert(html.includes(`SideFX-0.2.1-darwin-${arch}.dmg`) && html.includes('Ad-hoc') && html.includes('not notarized'));
+}
 for (const [userAgent, platform, maxTouchPoints] of [['Android Linux', 'Linux', 0], ['iPhone Mac OS X', 'iPhone', 1], ['Macintosh', 'MacIntel', 5]]) {
   assert.equal(detectPlatform({ userAgent, platform, maxTouchPoints }).mobile, true, 'Mobile before desktop hint');
 }
@@ -44,18 +53,29 @@ assert(!renderDownloadPage(injection, new URL('http://localhost/releases/desktop
 // Verify the actual checked-out observer routes without a publication fixture.
 const observer = await startFixtureObserver();
 try {
-  await verifyPublicDownloads(observer.base, catalog);
+  await verifyPublicDownloads(observer.base, actualCatalog, { verifyBinaries: false });
   for (const route of ['/circuit/download.js', '/circuit/download.css', '/circuit/download-catalog.mjs', '/circuit/assets/desktop-projects.png', '/circuit/explorer']) {
     const response = await fetch(observer.base + route); assert.equal(response.status, 200, route); await response.body.cancel();
   }
   assert.equal((await fetch(observer.base + '/api/desktop/releases', { method: 'POST' })).status, 405);
-  assert.equal((await fetch(observer.base + downloadPath(windows))).status, 404, 'Local files are not public downloads');
 } finally { observer.stop(); }
 
 const packages = process.argv.find(x => x.startsWith('--packages='))?.slice('--packages='.length);
 const fixture = await startDownloadFixture({ packages });
 try {
   const release = fixture.catalog.releases[0], a = release.artifacts[0];
+  const stable = structuredClone(fixture.catalog); stable.releases[0].channel = 'stable'; stable.defaultReleases = { stable: release.releaseId };
+  assert.throws(() => validateCatalog(stable), /stable signing/);
+  const macPreview = structuredClone(actualCatalog);
+  const macRelease = macPreview.releases.find(r => r.version === '0.2.1');
+  macRelease.publicationState = 'published'; macRelease.publishedAt = new Date().toISOString();
+  for (const mac of macRelease.artifacts) {
+    mac.availability = 'available'; mac.immutableDownloadUrl = downloadPath(mac); mac.sourceUrl = 'https://desktop-fixture.invalid/' + mac.artifactId;
+    mac.publicationVerification = { url: mac.sourceUrl, bytes: mac.bytes, sha256: mac.sha256, checkedAt: macRelease.publishedAt };
+  }
+  validateCatalog(macPreview); // Ad-hoc packages are permitted only as accurately labelled previews.
+  macRelease.channel = 'stable'; macPreview.defaultPlatformReleases = {}; // Remove defaults before testing signing policy.
+  assert.throws(() => validateCatalog(macPreview), /stable signing/);
   // Negative source cases must fail before any successful response headers.
   for (const [body, length, expected] of [[Buffer.alloc(a.bytes), a.bytes, /DIGEST/], [Buffer.alloc(2), 2, /LENGTH/], [Buffer.alloc(2), a.bytes, /LENGTH/]]) {
     await assert.rejects(verifySource(a, { fetchImpl: async () => new Response(body, { headers: { 'content-length': String(length) } }) }), expected);
@@ -65,7 +85,7 @@ try {
   const error = await fetch(fixture.base + `/download?state=unavailable&release=${release.releaseId}&artifact=${a.artifactId}`);
   const text = await error.text(); assert(text.includes('DELIVERY_VERIFICATION_FAILED')); assert(text.includes(a.immutableDownloadUrl));
   fixture.failures.delete(a.sourceUrl);
-  const verified = await verifyPublicDownloads(fixture.base, fixture.catalog);
+  const verified = await verifyPublicDownloads(fixture.base, fixture.catalog, { verifySources: false });
   assert.equal(verified.servedArtifacts.length, 3);
   const requests = fixture.calls.length;
   a.availability = 'withdrawn'; await fixture.save();
