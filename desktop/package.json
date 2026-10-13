@@ -1,0 +1,87 @@
+{
+  "name": "sidefx-desktop",
+  "productName": "SideFX",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SideFX semantic agent IDE desktop host",
+  "homepage": "https://github.com/BPMSoftwareSolutions/sfx-platform",
+  "desktopName": "sidefx-desktop.desktop",
+  "author": "BPM Software Solutions",
+  "license": "UNLICENSED",
+  "type": "module",
+  "main": "src/entry.cjs",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "start": "electron .",
+    "setup": "node node_modules/electron/install.js",
+    "prepare:app": "node scripts/prepare.mjs",
+    "verify": "node test/verify.mjs",
+    "verify:desktop": "node test/desktop.mjs",
+    "pack": "node scripts/prepare.mjs && electron-builder --dir",
+    "dist:windows": "node scripts/prepare.mjs && electron-builder --win nsis --x64",
+    "dist:linux": "node scripts/prepare.mjs && electron-builder --linux deb AppImage --x64"
+  },
+  "devDependencies": {
+    "electron": "44.7.0",
+    "electron-builder": "26.15.3",
+    "playwright": "1.64.0"
+  },
+  "build": {
+    "appId": "com.bpmsoftware.sidefx.ide",
+    "artifactName": "SideFX-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "resources"
+    },
+    "files": [
+      "src/**",
+      "resources/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "vendor",
+        "to": "platform"
+      }
+    ],
+    "asar": true,
+    "win": {
+      "target": "nsis",
+      "icon": "resources/sidefx.ico",
+      "signExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "linux": {
+      "target": [
+        "deb",
+        "AppImage"
+      ],
+      "category": "Development",
+      "icon": "resources/sidefx.png",
+      "maintainer": "BPM Software Solutions",
+      "syncDesktopName": true
+    },
+    "deb": {
+      "depends": [
+        "libgtk-3-0 | libgtk-3-0t64",
+        "libnss3",
+        "libnspr4",
+        "libgbm1",
+        "libasound2 | libasound2t64",
+        "libxss1",
+        "libxtst6",
+        "libatspi2.0-0 | libatspi2.0-0t64",
+        "libuuid1",
+        "libsecret-1-0"
+      ]
+    },
+    "publish": null
+  }
+}

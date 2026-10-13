@@ -1,0 +1,62 @@
+import { app, BrowserWindow, session, ipcMain, dialog, safeStorage, Menu } from 'electron';
+import path from 'node:path';
+import { mkdirSync } from 'node:fs';
+import { readFile, writeFile, stat } from 'node:fs/promises';
+import { desktopRoot, platformRoot } from './paths.mjs';
+import { startDesktopHost } from './server.mjs';
+import { createIdentity } from './session.mjs';
+import { validateContract } from './ui/contracts.mjs';
+app.setName('SideFX');
+if (process.env.SFX_DESKTOP_USER_DATA) { mkdirSync(process.env.SFX_DESKTOP_USER_DATA, { recursive: true }); app.setPath('userData', process.env.SFX_DESKTOP_USER_DATA); }
+app.enableSandbox();
+if (!app.requestSingleInstanceLock()) app.quit();
+else app.whenReady().then(async () => {
+  const identity = await createIdentity(platformRoot(), app.getPath('userData'), safeStorage);
+  const endpointArg = process.argv.find(a => a.startsWith('--endpoint='));
+  if (endpointArg) identity.connect(endpointArg.slice(11));
+  const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'), getConnection: identity.connection });
+  const isolated = session.fromPartition(`sidefx-${process.pid}`);
+  isolated.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
+  isolated.setPermissionCheckHandler(() => false);
+  isolated.on('will-download', event => event.preventDefault());
+  await isolated.cookies.set(host.cookie);
+  // Packaged assets and same-origin services only. Providers get no Node or IPC.
+  isolated.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !details.url.startsWith(host.origin + '/') }));
+  const window = new BrowserWindow({ width: 1600, height: 1000, minWidth: 1000, minHeight: 680, title: 'SideFX · Agent IDE',
+    backgroundColor: '#06111f', icon: path.join(desktopRoot, 'resources/sidefx.png'), show: false,
+    webPreferences: { preload: path.join(desktopRoot, 'src/preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, session: isolated } });
+  window.removeMenu();
+  Menu.setApplicationMenu(null);
+  window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
+  window.webContents.on('will-navigate', (event, url) => { if (url !== host.origin + '/') event.preventDefault(); });
+  window.webContents.on('will-frame-navigate', (event, url) => { if (!url.startsWith(host.origin + '/')) event.preventDefault(); });
+  window.webContents.on('will-attach-webview', event => event.preventDefault());
+  const handle = (name, fn) => ipcMain.handle(`desktop:${name}`, async (event, arg) => {
+    if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame || event.senderFrame.url !== host.origin + '/') throw new Error('NATIVE_CALLER_REJECTED');
+    try { return { ok: true, value: await fn(arg) }; }
+    catch (error) { return { ok: false, error: /^[A-Z_]+(?::|$)/.test(error.message) ? error.message.split(':')[0] : 'DESKTOP_OPERATION_FAILED' }; }
+  });
+  handle('status', identity.status);
+  handle('connect', value => { if (typeof value !== 'string' || value.length > 2048) throw new Error('ENDPOINT_INVALID'); return identity.connect(value); });
+  handle('verify', identity.verify);
+  handle('login', identity.login);
+  handle('logout', identity.logout);
+  handle('import-contract', async () => {
+    const result = await dialog.showOpenDialog(window, { title: 'Open provider configuration contract', properties: ['openFile'], filters: [{ name: 'JSON contract', extensions: ['json'] }] });
+    if (result.canceled) return null;
+    if ((await stat(result.filePaths[0])).size > 1024 * 1024) throw new Error('CONTRACT_TOO_LARGE');
+    const contract = JSON.parse(await readFile(result.filePaths[0], 'utf8')); validateContract(contract); return contract;
+  });
+  handle('export-draft', async draft => {
+    if (!draft || typeof draft !== 'object' || !['sidefx.local-circuit-draft.v1', 'sidefx.local-provider-draft.v1'].includes(draft.contract)) throw new Error('DRAFT_CONTRACT_INVALID');
+    const data = JSON.stringify(draft, null, 2); if (data.length > 1024 * 1024) throw new Error('DRAFT_TOO_LARGE');
+    const result = await dialog.showSaveDialog(window, { title: 'Export local draft', defaultPath: 'sidefx-draft.json', filters: [{ name: 'JSON draft', extensions: ['json'] }] });
+    if (result.canceled) return null;
+    await writeFile(result.filePath, data + '\n', { mode: 0o600 }); return { saved: true };
+  });
+  app.on('second-instance', () => { if (window.isMinimized()) window.restore(); window.focus(); });
+  window.once('ready-to-show', () => window.show());
+  await window.loadURL(host.origin + '/');
+  app.on('window-all-closed', () => app.quit());
+  app.on('before-quit', () => { void host.close(); });
+}).catch(error => { console.error('DESKTOP_START_FAILED', error.message); app.quit(); });

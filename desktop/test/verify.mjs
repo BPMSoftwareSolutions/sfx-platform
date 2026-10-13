@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import http from 'node:http';
+import { desktopRoot, platformRoot } from '../src/paths.mjs';
+import { startDesktopHost } from '../src/server.mjs';
+import { validateContract, providerDraft, exampleContracts } from '../src/ui/contracts.mjs';
+import { circuitDraft, scaffold, localDiff } from '../src/ui/drafts.mjs';
+import { serviceMap } from '../src/ui/service-map.mjs';
+
+const contract = { contract: 'provider-configuration-contract', version: 1, id: 'novel.quantum-service', title: 'An extension', kind: 'a-kind-not-known-to-the-host',
+  fields: [{ id: 'temperature', label: 'Temperature', widget: 'number', required: true }] };
+assert.equal(validateContract(contract), contract);
+assert.equal(providerDraft(contract, { temperature: 1 }).findings.length, 0);
+assert(providerDraft(contract, { temperature: '1' }).findings.length);
+assert.throws(() => validateContract({ ...contract, fields: [{ id: 'key', label: 'Secret', widget: 'text', secret: true }] }), /UNSUPPORTED/);
+assert.throws(() => validateContract({ ...contract, fields: [{ id: '__proto__', label: 'Unsafe', widget: 'text' }] }), /UNSUPPORTED/);
+assert.throws(() => validateContract({ ...contract, fields: [{ id: 'shader', label: 'Unknown', widget: 'executable' }] }), /UNSUPPORTED/);
+exampleContracts.forEach(validateContract);
+const draft = circuitDraft({ name: 'Test', input: 'Request', event: 'Requested', outcome: 'Result', operations: [{ id: 'inspect', providerRef: 'example.provider' }] });
+const plan = scaffold(draft);
+assert.equal(plan.fixtureSet.cases[0].expectedOutcome, null);
+assert.equal(plan.fixtureSet.cases[0].evidenceKind, 'synthetic');
+assert.equal(plan.commitState, 'NotSubmitted');
+assert.throws(() => scaffold(circuitDraft({ ...draft, operations: [] })), /VALIDATION/);
+const diff = await localDiff({ instruction: 'original' }, { instruction: 'changed' });
+assert.match(diff.baseDigest, /^sha256:[a-f0-9]{64}$/);
+assert.equal(diff.eligibleWriter, null);
+assert.deepEqual(diff.fields, [{ field: 'instruction', before: 'original', after: 'changed' }]);
+const catalog = JSON.parse(await readFile(path.join(platformRoot(), 'docs/desktop-ide-api-catalog.json')));
+const map = serviceMap(catalog);
+assert.equal(map.length, 32);
+assert.equal(map.reduce((n, s) => n + s.interactions.length, 0), catalog.screens.reduce((n, s) => n + s.requirements.length, 0));
+assert(map.every(s => s.interactions.every(i => i.implementedFacadeEndpoint === null)));
+
+const calls = [];
+const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'),
+  getConnection: () => ({ endpoint: 'https://example.invalid', token: 'server-only-secret' }),
+  request: async (url, options) => { calls.push({ url, options });
+    return new Response(url.endsWith('/events') ? 'event: observation\ndata: {"owningRun":"run-a"}\n\n' : '{"error":"CIRCUIT_READ_TIMEOUT"}',
+      { status: url.endsWith('/events') ? 200 : 502, headers: { 'content-type': url.endsWith('/events') ? 'text/event-stream' : 'application/json' } }); }
+});
+const headers = { cookie: `${host.cookie.name}=${host.cookie.value}` };
+try {
+  assert.equal((await fetch(host.origin)).status, 403, 'Unauthenticated loopback is denied');
+  assert.equal((await fetch(host.origin, { headers: { ...headers, origin: 'https://evil.invalid', 'sec-fetch-site': 'cross-site' } })).status, 403);
+  const wrongHost = await new Promise((resolve, reject) => { const req = http.get(host.origin, { headers: { ...headers, host: 'evil.invalid' } }, res => { res.resume(); resolve(res.statusCode); }); req.on('error', reject); });
+  assert.equal(wrongHost, 403);
+  const ui = await fetch(host.origin, { headers }); assert.equal(ui.status, 200); assert.match(ui.headers.get('content-security-policy'), /script-src 'self'/);
+  assert(!(await ui.text()).includes('server-only-secret'));
+  const explorer = await fetch(host.origin + '/circuit/explorer?view=linear', { headers }); assert.equal(explorer.status, 200); assert.match(await explorer.text(), /desktop\/explorer.css/);
+  assert.equal((await fetch(host.origin + '/desktop/%2e%2e%2fpackage.json', { headers })).status, 404);
+  const read = await fetch(host.origin + '/api/circuit/v1/scenario', { headers });
+  assert.equal(read.status, 502); assert.deepEqual(await read.json(), { error: 'CIRCUIT_READ_TIMEOUT' });
+  const stream = await fetch(host.origin + '/events', { headers }); assert.match(await stream.text(), /owningRun/);
+  assert.equal((await fetch(host.origin + '/api/circuit/v1/runs', { method: 'POST', headers, body: '{}' })).status, 403);
+  assert.equal((await fetch(host.origin + '/api/circuit/v1/runs', { method: 'POST', headers: { ...headers, origin: host.origin, 'content-type': 'application/json', 'idempotency-key': 'test-key' }, body: '{}' })).status, 502);
+  assert.equal(calls.filter(c => c.options.method === 'POST').length, 1, 'No automatic admission retry');
+  assert.equal(calls.at(-1).options.headers['idempotency-key'], 'test-key');
+  assert.equal((await fetch(host.origin + '/api/ide/v1/changes', { method: 'POST', headers })).status, 501);
+  assert.equal((await fetch(host.origin + '/api/circuit/v1/session', { method: 'POST', headers })).status, 501);
+  assert.equal(calls.length, 3, 'Unsupported mutations never reach upstream');
+} finally { await host.close(); }
+console.log(JSON.stringify({ result: 'PASS', screens: map.length, interactions: map.reduce((n,s) => n+s.interactions.length,0),
+  checks: ['loopback authentication', 'cross-origin and path isolation', 'upstream error/SSE fidelity', 'admission idempotency/no retry', 'write refusal', 'open provider kinds', 'typed draft validation', 'synthetic fixture provenance', 'complete screen map'] }, null, 2));

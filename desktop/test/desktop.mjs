@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import { _electron as electron } from 'playwright';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { desktopRoot } from '../src/paths.mjs';
+const output = path.join(desktopRoot, '.test-output'); await mkdir(output, { recursive: true });
+// Linux singleton sockets have a short pathname limit; build paths can be deep.
+const profile = await mkdtemp(path.join(os.tmpdir(), 'sidefx-test-'));
+const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile, SFX_SESSION_HOME: path.join(profile, 'empty-session'), SFX_API_CONFIG: path.join(profile, 'no-api-profile.json') };
+delete env.ELECTRON_RUN_AS_NODE; delete env.SFX_API_ENDPOINT;
+const executablePath = process.env.SFX_DESKTOP_EXECUTABLE;
+const app = await electron.launch({ ...(executablePath ? { executablePath } : {}), args: executablePath ? [] : [desktopRoot], env, chromiumSandbox: true, timeout: 30000 });
+const errors = [];
+try {
+  const page = await app.firstWindow(); page.on('pageerror', e => errors.push(e.message));
+  await page.locator('#workspace-status').filter({ hasText: 'Disconnected' }).waitFor();
+  assert.deepEqual(await page.evaluate(() => [typeof require, typeof process]), ['undefined', 'undefined']);
+  const preferences = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences());
+  assert.equal(preferences.nodeIntegration, false); assert.equal(preferences.sandbox, true); assert.equal(preferences.contextIsolation, true);
+  await page.locator('[data-view=providers]').click();
+  await page.locator('[data-field=model]').fill('declared-model-reference');
+  await page.locator('[data-field=instructions]').fill('Use the declared response contract.');
+  await page.getByRole('button', { name: 'Validate local draft', exact: true }).click();
+  await page.locator('#provider-feedback').filter({ hasText: 'Local structure valid' }).waitFor();
+  assert.match(await page.locator('#provider-diff').innerText(), /sha256:/);
+  await page.screenshot({ path: path.join(output, 'provider-workspace.png') });
+  await page.locator('[data-view=build]').click();
+  for (const [id, value] of Object.entries({ 'circuit-name': 'first-circuit', 'circuit-input': 'Request', 'circuit-event': 'Request received', 'circuit-outcome': 'Evidence returned' })) await page.locator('#'+id).fill(value);
+  await page.locator('[data-role=operation]').fill('collect-evidence'); await page.locator('[data-role=provider]').fill('example/evidence');
+  await page.getByRole('button', { name: 'Validate & scaffold fixtures' }).click();
+  await page.locator('#circuit-feedback').filter({ hasText: 'Synthetic fixtures scaffolded' }).waitFor();
+  assert.equal(await page.locator('#fixtures textarea').count(), 2);
+  await page.screenshot({ path: path.join(output, 'circuit-builder.png') });
+  await page.locator('[data-view=services]').click(); assert.equal(await page.locator('#service-map details').count(), 32);
+  await page.locator('[data-view=connection]').click(); await page.screenshot({ path: path.join(output, 'desktop-workspace.png') });
+  assert.deepEqual(errors, []);
+  const result = { result: 'PASS', platform: process.platform, packaged: !!executablePath, isolation: true, providerDraft: true, circuitScaffold: true, screens: 32, liveAcceptance: false };
+  await writeFile(path.join(output, 'desktop-verification.json'), JSON.stringify(result, null, 2)+'\n'); console.log(result);
+} finally { await app.close(); }

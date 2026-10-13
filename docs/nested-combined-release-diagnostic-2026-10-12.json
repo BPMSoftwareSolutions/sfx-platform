@@ -1,0 +1,93 @@
+{
+  "changeCommit": "ed0bf2425ce7f23e58bdc7bc48ea0ec0f2c26412",
+  "change": "Combined / Separate nested circuit layout; Combined default",
+  "checksRun": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38308578014",
+  "checksResult": "passed",
+  "releaseRun": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38308753029",
+  "releaseAccepted": false,
+  "attempts": [
+    {
+      "attempt": 1,
+      "failedGate": "external",
+      "failedRunId": "9f57578a-b77d-4ca4-b6b0-ec10f72bb207",
+      "durationMilliseconds": 30670,
+      "runtimeExitCode": 4,
+      "error": "Cannot pin inspection model",
+      "graphObserved": false,
+      "previousGatesPassed": ["smoke", "browser", "evidence", "restart", "durable"],
+      "rollbackConfirmed": true
+    },
+    {
+      "attempt": 2,
+      "failedGate": "smoke",
+      "failedRead": "provider:ScenarioKernel.NodePlatform",
+      "route": "/api/circuit/v1/scenario",
+      "durationMilliseconds": 30017,
+      "httpStatus": 502,
+      "error": "CIRCUIT_READ_TIMEOUT",
+      "rollbackConfirmed": true,
+      "restoredAt": "2026-10-12T21:29:52.163Z",
+      "restoredRelease": "composite-b20d45025e56-38303828324-1"
+    }
+  ],
+  "restoredBaselineChecks": {
+    "singleProviderRead": {
+      "checkedAt": "2026-10-12T21:31:05.648Z",
+      "detailId": "provider:ScenarioKernel.NodePlatform",
+      "expectedSnapshotDigest": "075b4ad39886a554e99a21967f98c27918143a34605579a5fe231ea363cb57af",
+      "refresh": true,
+      "httpStatus": 200,
+      "durationMilliseconds": 2300
+    },
+    "fullSmoke": {
+      "startedAt": "2026-10-12T21:32:28.855Z",
+      "durationMilliseconds": 151490,
+      "result": "failed",
+      "failureCode": "CIRCUIT_READ_TIMEOUT",
+      "httpStatus": 502,
+      "failedReads": [
+        {"name":"capability catalog","durationMilliseconds":30267},
+        {"name":"capability details","durationMilliseconds":30298},
+        {"name":"declared home page","durationMilliseconds":30299},
+        {"name":"declared second page","durationMilliseconds":30261},
+        {"name":"acceptance scenario","durationMilliseconds":30308}
+      ]
+    }
+  },
+  "established": [
+    "The same read-service timeout affects the previous accepted release",
+    "The layout commit changes client rendering and its browser checks, not the server reader or smoke gate",
+    "The circuit host terminates a reader delivery at 30000 milliseconds",
+    "The runtime model-pin application lock also has a 30000 millisecond timeout",
+    "The first external run explicitly failed model pinning; the later HTTP timeout does not expose the reader's internal phase"
+  ],
+  "estateWork": {
+    "source": "User confirmation in this conversation",
+    "active": false,
+    "confirmation": "Yes, estate work is running",
+    "completionConfirmation": "User subsequently confirmed: It's finished now",
+    "interpretation": "Estate work was active during diagnosis and is now reported complete. Read-service recovery and the specific SQL blocking session remain unconfirmed."
+  },
+  "localObserverFinding": {
+    "source": "Already-loaded local Explorer DOM and execution testimony; no run or reader retry submitted",
+    "runId": "sda-api:3f4e6267-4d1a-4abe-9981-d1bf3f2cf662",
+    "layout": "combined",
+    "view": "linear",
+    "childCapabilityId": "apply-declared-change",
+    "childInvocationObservedAt": "2026-10-12T21:31:48.000Z",
+    "childRootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.invoke:1",
+    "childCircuitReadError": "CIRCUIT_READ_TIMEOUT",
+    "invocationDurationDisplayedSeconds": 300.12,
+    "cellObservations": 797,
+    "edgeObservations": 791,
+    "runStartMissing": true,
+    "exitCodeKnown": false,
+    "parentOwnReturnReceiptPresent": false,
+    "interpretation": "The child invocation was detected, but its database-backed diagram read failed. Combined mode retains the visible error panel. The missing parent return is an outcome evidence gap, not a declared successful or failed outcome."
+  },
+  "unresolved": "Identify the SQL blocking session or reader phase responsible for the shared stalls; active estate work supports the contention hypothesis but does not identify the holder or prove the cause of this run's termination",
+  "recoveryCheck": "A subsequent local smoke invocation returned fetch failed even for static routes; this did not establish hosted database-reader health. Recovery remains unverified.",
+  "nextStep": "Check read-service recovery before another full release attempt; retain all gates and existing timeout behavior",
+  "localStatus": "Combined/Separate implemented and verified during fresh live execution; local frontend uses the same hosted runtime, so service stalls can affect new local reads too",
+  "userAcceptance": "Requires the user's own live observation"
+}

@@ -1,0 +1,6 @@
+/* Native-shell chrome only. Circuit structure, evidence and controls stay owned
+   by the existing Explorer implementation. */
+#region-header,#region-footer{display:none!important}
+body{background:#06111f!important}
+#tree,#context{top:0!important;max-height:calc(100vh - 34px)!important}
+:root{--tree:245px;--context:320px;--gutter:16px}
