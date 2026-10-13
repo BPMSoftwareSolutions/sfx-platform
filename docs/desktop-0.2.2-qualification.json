@@ -1,0 +1,1286 @@
+{
+  "schema": "sidefx.desktop-release-qualification.v1",
+  "version": "0.2.2",
+  "at": "2026-10-13T21:23:20.559Z",
+  "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+  "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416",
+  "nativeArtifacts": [
+    {
+      "record": {
+        "schema": "sidefx.desktop-artifact.v1",
+        "artifactId": "sha256:feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6",
+        "version": "0.2.2",
+        "platform": "darwin",
+        "arch": "arm64",
+        "filename": "SideFX-0.2.2-darwin-arm64.dmg",
+        "bytes": 135626192,
+        "sha256": "feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6",
+        "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38468945416",
+          "attempt": "1",
+          "runnerImage": "macos15",
+          "runnerImageVersion": "20260907.0337.1"
+        },
+        "runtime": {
+          "electron": "44.7.0",
+          "minimumMacOS": "13.0.0"
+        },
+        "qualification": {
+          "result": "PASS",
+          "nativeArch": "arm64",
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "evidenceFile": "mac-qualification-arm64.json",
+          "evidencePath": ".test-output/mac-qualification-arm64.json",
+          "evidenceSha256": "5aa54baeb7c069dbb771fb8cd5c9b62950e197961b87943311feaaea5c32f1c3",
+          "liveNestedRun": "not-qualified",
+          "limitations": [
+            "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+            "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+            "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+            "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+          ]
+        },
+        "signing": {
+          "state": "ad-hoc",
+          "developerId": false,
+          "authority": null,
+          "teamId": "not set",
+          "hardenedRuntime": true,
+          "notarization": "not-notarized",
+          "gatekeeper": "not-qualified-for-public-distribution"
+        },
+        "distribution": "development",
+        "publication": {
+          "state": "unpublished",
+          "url": null
+        },
+        "available": false
+      },
+      "qualification": {
+        "schema": "sidefx.mac-qualification.v1",
+        "result": "PASS",
+        "build": {
+          "schema": "sidefx.mac-build.v1",
+          "version": "0.2.2",
+          "platform": "darwin",
+          "arch": "arm64",
+          "filename": "SideFX-0.2.2-darwin-arm64.dmg",
+          "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+          "electron": "44.7.0",
+          "electronBuilder": "26.15.3",
+          "minimumSystemVersion": "13.0.0",
+          "distribution": "development",
+          "hardware": "arm64",
+          "translated": false,
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "build": {
+            "repository": "BPMSoftwareSolutions/sfx-platform",
+            "runId": "38468945416",
+            "attempt": "1",
+            "runnerImage": "macos15",
+            "runnerImageVersion": "20260907.0337.1"
+          }
+        },
+        "checks": {
+          "dmgMountAndApplicationsInstall": true,
+          "bundle": {
+            "identifier": "com.bpmsoftware.sidefx.ide",
+            "minimumSystemVersion": "13.0.0",
+            "binaries": [
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Mantle.framework/Versions/A/Mantle",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/ReactiveObjC.framework/Versions/A/ReactiveObjC",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (GPU).app/Contents/MacOS/SideFX Helper (GPU)",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (Plugin).app/Contents/MacOS/SideFX Helper (Plugin)",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (Renderer).app/Contents/MacOS/SideFX Helper (Renderer)",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper.app/Contents/MacOS/SideFX Helper",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/MacOS/SideFX",
+                "architecture": "arm64"
+              }
+            ]
+          },
+          "signing": {
+            "state": "ad-hoc",
+            "developerId": false,
+            "authority": null,
+            "teamId": "not set",
+            "hardenedRuntime": true,
+            "notarization": "not-notarized",
+            "gatekeeper": "not-qualified-for-public-distribution"
+          },
+          "desktop-verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "isolation": true,
+            "providerDraft": true,
+            "circuitScaffold": true,
+            "nativeImportExport": true,
+            "screens": 43,
+            "liveAcceptance": false
+          },
+          "projects-desktop-verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "fixtureWrites": 2,
+            "liveEstateWrites": 0,
+            "reads": 11,
+            "checks": [
+              "portfolio counts",
+              "board",
+              "canonical evidence and null actor",
+              "unresolved run without admission",
+              "task attempt and retained circuit frame",
+              "stale draft and explicit rebase",
+              "semantic receipt/readback and export",
+              "create project with initial OPEN task",
+              "native snapshot import without write authority",
+              "identity switch clears project state and reloads Explorer"
+            ]
+          },
+          "sign-in/verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "services": "fixtures",
+            "nativeCheck": {
+              "result": "PASS",
+              "store": "Electron safeStorage",
+              "identityService": "fixture"
+            },
+            "realApiAuthentication": false,
+            "humanAcceptance": false,
+            "screenshots": 7,
+            "checks": [
+              "first run",
+              "endpoint validation",
+              "password visibility",
+              "duplicate suppression",
+              "verification before entry",
+              "generic rejection",
+              "same-principal draft",
+              "different-principal isolation",
+              "saved-session retry",
+              "focus trap",
+              "local logout disclosure",
+              "storage failure",
+              "minimum window",
+              "saved-session restore"
+            ]
+          },
+          "mac-runtime-write.json": {
+            "result": "PASS",
+            "phase": "write",
+            "runtime": {
+              "packaged": true,
+              "arch": "arm64",
+              "resources": "/Applications/SideFX.app/Contents/Resources",
+              "userData": "/var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/sfx-mac-session-1eqbQ2",
+              "sandbox": true,
+              "secureStorage": true,
+              "roles": [
+                "appmenu",
+                "about",
+                null,
+                "services",
+                null,
+                "hide",
+                "hideothers",
+                "unhide",
+                null,
+                "quit",
+                null,
+                null,
+                "close",
+                "editmenu",
+                "undo",
+                "redo",
+                null,
+                "cut",
+                "copy",
+                "paste",
+                "pasteandmatchstyle",
+                "delete",
+                "selectall",
+                null,
+                null,
+                null,
+                "windowmenu",
+                "minimize",
+                "zoom",
+                null,
+                "front"
+              ]
+            },
+            "lifecycle": "close hides; activate restores same mounted frame; quit exits",
+            "storage": {
+              "restored": true,
+              "unavailableStoreRefused": true
+            },
+            "identityService": "fixture",
+            "liveAuthentication": false
+          },
+          "mac-runtime-read.json": {
+            "result": "PASS",
+            "phase": "read",
+            "runtime": {
+              "packaged": true,
+              "arch": "arm64",
+              "resources": "/Applications/SideFX.app/Contents/Resources",
+              "userData": "/var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/sfx-mac-session-1eqbQ2",
+              "sandbox": true,
+              "secureStorage": true,
+              "roles": [
+                "appmenu",
+                "about",
+                null,
+                "services",
+                null,
+                "hide",
+                "hideothers",
+                "unhide",
+                null,
+                "quit",
+                null,
+                null,
+                "close",
+                "editmenu",
+                "undo",
+                "redo",
+                null,
+                "cut",
+                "copy",
+                "paste",
+                "pasteandmatchstyle",
+                "delete",
+                "selectall",
+                null,
+                null,
+                null,
+                "windowmenu",
+                "minimize",
+                "zoom",
+                null,
+                "front"
+              ]
+            },
+            "lifecycle": "close hides; activate restores same mounted frame; quit exits",
+            "storage": {
+              "restored": true,
+              "unavailableStoreRefused": true
+            },
+            "identityService": "fixture",
+            "liveAuthentication": false
+          },
+          "reinstall": "same-version; application-data preserved; encrypted session restored; logout removed it",
+          "bundleUnchanged": "9c0a8bb7f2cd627bb262262a24e361f75549b8849ccad3fdab5cc3aa246757aa"
+        },
+        "limitations": [
+          "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+          "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+          "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+          "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+        ]
+      }
+    },
+    {
+      "record": {
+        "schema": "sidefx.desktop-artifact.v1",
+        "artifactId": "sha256:a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83",
+        "version": "0.2.2",
+        "platform": "darwin",
+        "arch": "x64",
+        "filename": "SideFX-0.2.2-darwin-x64.dmg",
+        "bytes": 141193221,
+        "sha256": "a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83",
+        "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38468945416",
+          "attempt": "1",
+          "runnerImage": "macos15",
+          "runnerImageVersion": "20260824.0482.1"
+        },
+        "runtime": {
+          "electron": "44.7.0",
+          "minimumMacOS": "13.0.0"
+        },
+        "qualification": {
+          "result": "PASS",
+          "nativeArch": "x64",
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "evidenceFile": "mac-qualification-x64.json",
+          "evidencePath": ".test-output/mac-qualification-x64.json",
+          "evidenceSha256": "8a4a4756ef71ae699ba87ce99fa6c919649d08a09a2b3a1c8233cf98363cd15f",
+          "liveNestedRun": "not-qualified",
+          "limitations": [
+            "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+            "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+            "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+            "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+          ]
+        },
+        "signing": {
+          "state": "ad-hoc",
+          "developerId": false,
+          "authority": null,
+          "teamId": "not set",
+          "hardenedRuntime": true,
+          "notarization": "not-notarized",
+          "gatekeeper": "not-qualified-for-public-distribution"
+        },
+        "distribution": "development",
+        "publication": {
+          "state": "unpublished",
+          "url": null
+        },
+        "available": false
+      },
+      "qualification": {
+        "schema": "sidefx.mac-qualification.v1",
+        "result": "PASS",
+        "build": {
+          "schema": "sidefx.mac-build.v1",
+          "version": "0.2.2",
+          "platform": "darwin",
+          "arch": "x64",
+          "filename": "SideFX-0.2.2-darwin-x64.dmg",
+          "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+          "electron": "44.7.0",
+          "electronBuilder": "26.15.3",
+          "minimumSystemVersion": "13.0.0",
+          "distribution": "development",
+          "hardware": "x86_64",
+          "translated": false,
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "build": {
+            "repository": "BPMSoftwareSolutions/sfx-platform",
+            "runId": "38468945416",
+            "attempt": "1",
+            "runnerImage": "macos15",
+            "runnerImageVersion": "20260824.0482.1"
+          }
+        },
+        "checks": {
+          "dmgMountAndApplicationsInstall": true,
+          "bundle": {
+            "identifier": "com.bpmsoftware.sidefx.ide",
+            "minimumSystemVersion": "13.0.0",
+            "binaries": [
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Mantle.framework/Versions/A/Mantle",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/ReactiveObjC.framework/Versions/A/ReactiveObjC",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (GPU).app/Contents/MacOS/SideFX Helper (GPU)",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (Plugin).app/Contents/MacOS/SideFX Helper (Plugin)",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (Renderer).app/Contents/MacOS/SideFX Helper (Renderer)",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper.app/Contents/MacOS/SideFX Helper",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/MacOS/SideFX",
+                "architecture": "x86_64"
+              }
+            ]
+          },
+          "signing": {
+            "state": "ad-hoc",
+            "developerId": false,
+            "authority": null,
+            "teamId": "not set",
+            "hardenedRuntime": true,
+            "notarization": "not-notarized",
+            "gatekeeper": "not-qualified-for-public-distribution"
+          },
+          "desktop-verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "isolation": true,
+            "providerDraft": true,
+            "circuitScaffold": true,
+            "nativeImportExport": true,
+            "screens": 43,
+            "liveAcceptance": false
+          },
+          "projects-desktop-verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "fixtureWrites": 2,
+            "liveEstateWrites": 0,
+            "reads": 11,
+            "checks": [
+              "portfolio counts",
+              "board",
+              "canonical evidence and null actor",
+              "unresolved run without admission",
+              "task attempt and retained circuit frame",
+              "stale draft and explicit rebase",
+              "semantic receipt/readback and export",
+              "create project with initial OPEN task",
+              "native snapshot import without write authority",
+              "identity switch clears project state and reloads Explorer"
+            ]
+          },
+          "sign-in/verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "services": "fixtures",
+            "nativeCheck": {
+              "result": "PASS",
+              "store": "Electron safeStorage",
+              "identityService": "fixture"
+            },
+            "realApiAuthentication": false,
+            "humanAcceptance": false,
+            "screenshots": 7,
+            "checks": [
+              "first run",
+              "endpoint validation",
+              "password visibility",
+              "duplicate suppression",
+              "verification before entry",
+              "generic rejection",
+              "same-principal draft",
+              "different-principal isolation",
+              "saved-session retry",
+              "focus trap",
+              "local logout disclosure",
+              "storage failure",
+              "minimum window",
+              "saved-session restore"
+            ]
+          },
+          "mac-runtime-write.json": {
+            "result": "PASS",
+            "phase": "write",
+            "runtime": {
+              "packaged": true,
+              "arch": "x64",
+              "resources": "/Applications/SideFX.app/Contents/Resources",
+              "userData": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/sfx-mac-session-2wI3WG",
+              "sandbox": true,
+              "secureStorage": true,
+              "roles": [
+                "appmenu",
+                "about",
+                null,
+                "services",
+                null,
+                "hide",
+                "hideothers",
+                "unhide",
+                null,
+                "quit",
+                null,
+                null,
+                "close",
+                "editmenu",
+                "undo",
+                "redo",
+                null,
+                "cut",
+                "copy",
+                "paste",
+                "pasteandmatchstyle",
+                "delete",
+                "selectall",
+                null,
+                null,
+                null,
+                "windowmenu",
+                "minimize",
+                "zoom",
+                null,
+                "front"
+              ]
+            },
+            "lifecycle": "close hides; activate restores same mounted frame; quit exits",
+            "storage": {
+              "restored": true,
+              "unavailableStoreRefused": true
+            },
+            "identityService": "fixture",
+            "liveAuthentication": false
+          },
+          "mac-runtime-read.json": {
+            "result": "PASS",
+            "phase": "read",
+            "runtime": {
+              "packaged": true,
+              "arch": "x64",
+              "resources": "/Applications/SideFX.app/Contents/Resources",
+              "userData": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/sfx-mac-session-2wI3WG",
+              "sandbox": true,
+              "secureStorage": true,
+              "roles": [
+                "appmenu",
+                "about",
+                null,
+                "services",
+                null,
+                "hide",
+                "hideothers",
+                "unhide",
+                null,
+                "quit",
+                null,
+                null,
+                "close",
+                "editmenu",
+                "undo",
+                "redo",
+                null,
+                "cut",
+                "copy",
+                "paste",
+                "pasteandmatchstyle",
+                "delete",
+                "selectall",
+                null,
+                null,
+                null,
+                "windowmenu",
+                "minimize",
+                "zoom",
+                null,
+                "front"
+              ]
+            },
+            "lifecycle": "close hides; activate restores same mounted frame; quit exits",
+            "storage": {
+              "restored": true,
+              "unavailableStoreRefused": true
+            },
+            "identityService": "fixture",
+            "liveAuthentication": false
+          },
+          "reinstall": "same-version; application-data preserved; encrypted session restored; logout removed it",
+          "bundleUnchanged": "5d36fc7e8f478d96a4bb425f0785315e22e645b3d9a685ce7e575dc1e236d45c"
+        },
+        "limitations": [
+          "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+          "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+          "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+          "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+        ]
+      }
+    },
+    {
+      "record": {
+        "schema": "sidefx.desktop-artifact.v1",
+        "version": "0.2.2",
+        "platform": "linux",
+        "arch": "x64",
+        "filename": "SideFX-0.2.2-linux-amd64.deb",
+        "bytes": 102135876,
+        "sha256": "f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565",
+        "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38468945416",
+          "attempt": "1",
+          "runnerImage": "ubuntu24",
+          "runnerImageVersion": "20261004.327.1"
+        },
+        "runtime": {
+          "electron": "44.7.0"
+        },
+        "qualification": {
+          "result": "PASS",
+          "osVersion": "#22-Ubuntu SMP Mon Jul 27 17:24:03 UTC 2026",
+          "osRelease": "6.17.0-1022-azure",
+          "evidenceFile": "installed-qualification.json",
+          "evidenceSha256": "a50edbbbb77a274b74741acfe2ce4a42e5343330f8506654343bfd23bae78b76",
+          "limitations": [
+            "Identity service fixtures; real API sign-in is qualified separately.",
+            "Human-observed live execution and manual screen-reader acceptance are not qualified.",
+            "Fresh install on this runner OS only; upgrade, uninstall and broader OS coverage are not qualified."
+          ]
+        },
+        "signing": {
+          "state": "unsigned"
+        },
+        "publication": {
+          "state": "unpublished",
+          "url": null
+        },
+        "available": false
+      },
+      "qualification": {
+        "schema": "sidefx.installed-qualification.v1",
+        "result": "PASS",
+        "version": "0.2.2",
+        "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+        "platform": "linux",
+        "arch": "x64",
+        "osVersion": "#22-Ubuntu SMP Mon Jul 27 17:24:03 UTC 2026",
+        "osRelease": "6.17.0-1022-azure",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38468945416",
+          "attempt": "1",
+          "runnerImage": "ubuntu24",
+          "runnerImageVersion": "20261004.327.1"
+        },
+        "checks": {
+          "debInstalled": {
+            "desktop-verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "isolation": true,
+              "providerDraft": true,
+              "circuitScaffold": true,
+              "nativeImportExport": true,
+              "screens": 43,
+              "liveAcceptance": false
+            },
+            "projects-desktop-verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "fixtureWrites": 2,
+              "liveEstateWrites": 0,
+              "reads": 11,
+              "checks": [
+                "portfolio counts",
+                "board",
+                "canonical evidence and null actor",
+                "unresolved run without admission",
+                "task attempt and retained circuit frame",
+                "stale draft and explicit rebase",
+                "semantic receipt/readback and export",
+                "create project with initial OPEN task",
+                "native snapshot import without write authority",
+                "identity switch clears project state and reloads Explorer"
+              ]
+            },
+            "sign-in/verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "services": "fixtures",
+              "nativeCheck": {
+                "result": "PASS",
+                "store": "Electron safeStorage unavailable; sign-in correctly refused",
+                "persistenceQualified": false,
+                "identityService": "fixture"
+              },
+              "realApiAuthentication": false,
+              "humanAcceptance": false,
+              "screenshots": 7,
+              "checks": [
+                "first run",
+                "endpoint validation",
+                "password visibility",
+                "duplicate suppression",
+                "verification before entry",
+                "generic rejection",
+                "same-principal draft",
+                "different-principal isolation",
+                "saved-session retry",
+                "focus trap",
+                "local logout disclosure",
+                "storage failure",
+                "minimum window",
+                "saved-session restore"
+              ]
+            }
+          },
+          "appImageFuse": {
+            "desktop-verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "isolation": true,
+              "providerDraft": true,
+              "circuitScaffold": true,
+              "nativeImportExport": true,
+              "screens": 43,
+              "liveAcceptance": false
+            },
+            "projects-desktop-verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "fixtureWrites": 2,
+              "liveEstateWrites": 0,
+              "reads": 11,
+              "checks": [
+                "portfolio counts",
+                "board",
+                "canonical evidence and null actor",
+                "unresolved run without admission",
+                "task attempt and retained circuit frame",
+                "stale draft and explicit rebase",
+                "semantic receipt/readback and export",
+                "create project with initial OPEN task",
+                "native snapshot import without write authority",
+                "identity switch clears project state and reloads Explorer"
+              ]
+            },
+            "sign-in/verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "services": "fixtures",
+              "nativeCheck": {
+                "result": "PASS",
+                "store": "Electron safeStorage unavailable; sign-in correctly refused",
+                "persistenceQualified": false,
+                "identityService": "fixture"
+              },
+              "realApiAuthentication": false,
+              "humanAcceptance": false,
+              "screenshots": 7,
+              "checks": [
+                "first run",
+                "endpoint validation",
+                "password visibility",
+                "duplicate suppression",
+                "verification before entry",
+                "generic rejection",
+                "same-principal draft",
+                "different-principal isolation",
+                "saved-session retry",
+                "focus trap",
+                "local logout disclosure",
+                "storage failure",
+                "minimum window",
+                "saved-session restore"
+              ]
+            }
+          }
+        },
+        "limitations": [
+          "Identity service fixtures; real API sign-in is qualified separately.",
+          "Human-observed live execution and manual screen-reader acceptance are not qualified.",
+          "Fresh install on this runner OS only; upgrade, uninstall and broader OS coverage are not qualified."
+        ]
+      }
+    },
+    {
+      "record": {
+        "schema": "sidefx.desktop-artifact.v1",
+        "version": "0.2.2",
+        "platform": "linux",
+        "arch": "x64",
+        "filename": "SideFX-0.2.2-linux-x86_64.AppImage",
+        "bytes": 129236361,
+        "sha256": "68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c",
+        "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38468945416",
+          "attempt": "1",
+          "runnerImage": "ubuntu24",
+          "runnerImageVersion": "20261004.327.1"
+        },
+        "runtime": {
+          "electron": "44.7.0"
+        },
+        "qualification": {
+          "result": "PASS",
+          "osVersion": "#22-Ubuntu SMP Mon Jul 27 17:24:03 UTC 2026",
+          "osRelease": "6.17.0-1022-azure",
+          "evidenceFile": "installed-qualification.json",
+          "evidenceSha256": "a50edbbbb77a274b74741acfe2ce4a42e5343330f8506654343bfd23bae78b76",
+          "limitations": [
+            "Identity service fixtures; real API sign-in is qualified separately.",
+            "Human-observed live execution and manual screen-reader acceptance are not qualified.",
+            "Fresh install on this runner OS only; upgrade, uninstall and broader OS coverage are not qualified."
+          ]
+        },
+        "signing": {
+          "state": "unsigned"
+        },
+        "publication": {
+          "state": "unpublished",
+          "url": null
+        },
+        "available": false
+      },
+      "qualification": {
+        "schema": "sidefx.installed-qualification.v1",
+        "result": "PASS",
+        "version": "0.2.2",
+        "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+        "platform": "linux",
+        "arch": "x64",
+        "osVersion": "#22-Ubuntu SMP Mon Jul 27 17:24:03 UTC 2026",
+        "osRelease": "6.17.0-1022-azure",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38468945416",
+          "attempt": "1",
+          "runnerImage": "ubuntu24",
+          "runnerImageVersion": "20261004.327.1"
+        },
+        "checks": {
+          "debInstalled": {
+            "desktop-verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "isolation": true,
+              "providerDraft": true,
+              "circuitScaffold": true,
+              "nativeImportExport": true,
+              "screens": 43,
+              "liveAcceptance": false
+            },
+            "projects-desktop-verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "fixtureWrites": 2,
+              "liveEstateWrites": 0,
+              "reads": 11,
+              "checks": [
+                "portfolio counts",
+                "board",
+                "canonical evidence and null actor",
+                "unresolved run without admission",
+                "task attempt and retained circuit frame",
+                "stale draft and explicit rebase",
+                "semantic receipt/readback and export",
+                "create project with initial OPEN task",
+                "native snapshot import without write authority",
+                "identity switch clears project state and reloads Explorer"
+              ]
+            },
+            "sign-in/verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "services": "fixtures",
+              "nativeCheck": {
+                "result": "PASS",
+                "store": "Electron safeStorage unavailable; sign-in correctly refused",
+                "persistenceQualified": false,
+                "identityService": "fixture"
+              },
+              "realApiAuthentication": false,
+              "humanAcceptance": false,
+              "screenshots": 7,
+              "checks": [
+                "first run",
+                "endpoint validation",
+                "password visibility",
+                "duplicate suppression",
+                "verification before entry",
+                "generic rejection",
+                "same-principal draft",
+                "different-principal isolation",
+                "saved-session retry",
+                "focus trap",
+                "local logout disclosure",
+                "storage failure",
+                "minimum window",
+                "saved-session restore"
+              ]
+            }
+          },
+          "appImageFuse": {
+            "desktop-verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "isolation": true,
+              "providerDraft": true,
+              "circuitScaffold": true,
+              "nativeImportExport": true,
+              "screens": 43,
+              "liveAcceptance": false
+            },
+            "projects-desktop-verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "fixtureWrites": 2,
+              "liveEstateWrites": 0,
+              "reads": 11,
+              "checks": [
+                "portfolio counts",
+                "board",
+                "canonical evidence and null actor",
+                "unresolved run without admission",
+                "task attempt and retained circuit frame",
+                "stale draft and explicit rebase",
+                "semantic receipt/readback and export",
+                "create project with initial OPEN task",
+                "native snapshot import without write authority",
+                "identity switch clears project state and reloads Explorer"
+              ]
+            },
+            "sign-in/verification.json": {
+              "result": "PASS",
+              "platform": "linux",
+              "packaged": true,
+              "services": "fixtures",
+              "nativeCheck": {
+                "result": "PASS",
+                "store": "Electron safeStorage unavailable; sign-in correctly refused",
+                "persistenceQualified": false,
+                "identityService": "fixture"
+              },
+              "realApiAuthentication": false,
+              "humanAcceptance": false,
+              "screenshots": 7,
+              "checks": [
+                "first run",
+                "endpoint validation",
+                "password visibility",
+                "duplicate suppression",
+                "verification before entry",
+                "generic rejection",
+                "same-principal draft",
+                "different-principal isolation",
+                "saved-session retry",
+                "focus trap",
+                "local logout disclosure",
+                "storage failure",
+                "minimum window",
+                "saved-session restore"
+              ]
+            }
+          }
+        },
+        "limitations": [
+          "Identity service fixtures; real API sign-in is qualified separately.",
+          "Human-observed live execution and manual screen-reader acceptance are not qualified.",
+          "Fresh install on this runner OS only; upgrade, uninstall and broader OS coverage are not qualified."
+        ]
+      }
+    },
+    {
+      "record": {
+        "schema": "sidefx.desktop-artifact.v1",
+        "version": "0.2.2",
+        "platform": "win32",
+        "arch": "x64",
+        "filename": "SideFX-0.2.2-win-x64.exe",
+        "bytes": 113628479,
+        "sha256": "f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998",
+        "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38468945416",
+          "attempt": "1",
+          "runnerImage": "win25-vs2026",
+          "runnerImageVersion": "20260925.250.1"
+        },
+        "runtime": {
+          "electron": "44.7.0"
+        },
+        "qualification": {
+          "result": "PASS",
+          "osVersion": "Windows Server 2025 Datacenter",
+          "osRelease": "10.0.26100",
+          "evidenceFile": "installed-qualification.json",
+          "evidenceSha256": "b86482573a7a7f072869c9ba3bee99dc00d6368263b27b191963097ca6ce1668",
+          "limitations": [
+            "Identity service fixtures; real API sign-in is qualified separately.",
+            "Human-observed live execution and manual screen-reader acceptance are not qualified.",
+            "Fresh install on this runner OS only; upgrade, uninstall and broader OS coverage are not qualified."
+          ]
+        },
+        "signing": {
+          "state": "unsigned"
+        },
+        "publication": {
+          "state": "unpublished",
+          "url": null
+        },
+        "available": false
+      },
+      "qualification": {
+        "schema": "sidefx.installed-qualification.v1",
+        "result": "PASS",
+        "version": "0.2.2",
+        "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+        "platform": "win32",
+        "arch": "x64",
+        "osVersion": "Windows Server 2025 Datacenter",
+        "osRelease": "10.0.26100",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38468945416",
+          "attempt": "1",
+          "runnerImage": "win25-vs2026",
+          "runnerImageVersion": "20260925.250.1"
+        },
+        "checks": {
+          "nsisInstalled": {
+            "desktop-verification.json": {
+              "result": "PASS",
+              "platform": "win32",
+              "packaged": true,
+              "isolation": true,
+              "providerDraft": true,
+              "circuitScaffold": true,
+              "nativeImportExport": true,
+              "screens": 43,
+              "liveAcceptance": false
+            },
+            "projects-desktop-verification.json": {
+              "result": "PASS",
+              "platform": "win32",
+              "packaged": true,
+              "fixtureWrites": 2,
+              "liveEstateWrites": 0,
+              "reads": 11,
+              "checks": [
+                "portfolio counts",
+                "board",
+                "canonical evidence and null actor",
+                "unresolved run without admission",
+                "task attempt and retained circuit frame",
+                "stale draft and explicit rebase",
+                "semantic receipt/readback and export",
+                "create project with initial OPEN task",
+                "native snapshot import without write authority",
+                "identity switch clears project state and reloads Explorer"
+              ]
+            },
+            "sign-in/verification.json": {
+              "result": "PASS",
+              "platform": "win32",
+              "packaged": true,
+              "services": "fixtures",
+              "nativeCheck": {
+                "result": "PASS",
+                "store": "Windows DPAPI",
+                "identityService": "fixture"
+              },
+              "realApiAuthentication": false,
+              "humanAcceptance": false,
+              "screenshots": 7,
+              "checks": [
+                "first run",
+                "endpoint validation",
+                "password visibility",
+                "duplicate suppression",
+                "verification before entry",
+                "generic rejection",
+                "same-principal draft",
+                "different-principal isolation",
+                "saved-session retry",
+                "focus trap",
+                "local logout disclosure",
+                "storage failure",
+                "minimum window",
+                "saved-session restore"
+              ]
+            }
+          }
+        },
+        "limitations": [
+          "Identity service fixtures; real API sign-in is qualified separately.",
+          "Human-observed live execution and manual screen-reader acceptance are not qualified.",
+          "Fresh install on this runner OS only; upgrade, uninstall and broader OS coverage are not qualified."
+        ]
+      }
+    }
+  ],
+  "windowsLiveAuthentication": {
+    "schema": "sidefx.desktop-live-auth.v1",
+    "result": "PASS",
+    "at": "2026-10-13T21:22:26.566Z",
+    "platform": "win32",
+    "arch": "x64",
+    "endpoint": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+    "packaged": true,
+    "executableSha256": "4cd36998d877970a858399aeed9010dd162801ad5213407a2322ad6326c846cb",
+    "applicationArchiveSha256": "91ddaf3683ff0db9169a00f26ee93f167d449be9c7a21931c55091b08d1fde4c",
+    "installerSha256": "f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998",
+    "checks": {
+      "credentialRejection": true,
+      "realSignInAndVerification": true,
+      "protectedExplorerRead": true,
+      "sameAccountDraftWithRealReauthentication": true,
+      "noExecutionSubmitted": true,
+      "encryptedSessionRestoredAndRemotelyVerified": true,
+      "remoteRevocationConfirmed": true,
+      "localSessionRemoved": true
+    },
+    "freshRun": false,
+    "humanAcceptance": false,
+    "screenReaderAcceptance": false,
+    "version": "0.2.2",
+    "requests": [
+      {
+        "path": "/auth/v1/login",
+        "method": "POST",
+        "status": 401
+      },
+      {
+        "path": "/auth/v1/login",
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "path": "/auth/v1/session",
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "path": "/api/circuit/v1/region",
+        "method": "GET",
+        "status": 200
+      }
+    ]
+  },
+  "previewLimitations": [
+    "Human-observed live execution and manual screen-reader review remain pending by user choice.",
+    "Unsigned Windows/Linux; Mac ad-hoc signatures without Developer ID or notarization. Gatekeeper public-distribution usability is unqualified.",
+    "Real Linux/Mac API sign-in, wider OS coverage, older-release upgrades and automatic updates are unqualified.",
+    "Linux CI has no encrypted secret-service backend: secure-storage refusal passed; successful Linux persistence is unqualified.",
+    "AppImage FUSE qualification uses the installed deb Chromium sandbox helper. Standalone AppImage sandbox configuration remains environment-dependent."
+  ],
+  "result": "PASS",
+  "publicHosting": {
+    "account": "sfxdesktop878efc24",
+    "container": "desktop",
+    "immutableDays": 365,
+    "policyState": "Locked",
+    "verification": [
+      {
+        "artifactId": "desktop-0.2.2-macos-arm64-dmg",
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6/SideFX-0.2.2-darwin-arm64.dmg",
+        "bytes": 135626192,
+        "sha256": "feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6",
+        "checkedAt": "2026-10-13T21:27:48.057Z",
+        "sourceContentType": "application/x-apple-diskimage",
+        "sourceContentDisposition": null
+      },
+      {
+        "artifactId": "desktop-0.2.2-macos-x64-dmg",
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83/SideFX-0.2.2-darwin-x64.dmg",
+        "bytes": 141193221,
+        "sha256": "a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83",
+        "checkedAt": "2026-10-13T21:27:55.865Z",
+        "sourceContentType": "application/x-apple-diskimage",
+        "sourceContentDisposition": null
+      },
+      {
+        "artifactId": "desktop-0.2.2-linux-x64-deb",
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565/SideFX-0.2.2-linux-amd64.deb",
+        "bytes": 102135876,
+        "sha256": "f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565",
+        "checkedAt": "2026-10-13T21:29:08.584Z",
+        "sourceContentType": "application/vnd.debian.binary",
+        "sourceContentDisposition": null
+      },
+      {
+        "artifactId": "desktop-0.2.2-linux-x64-appimage",
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c/SideFX-0.2.2-linux-x86_64.AppImage",
+        "bytes": 129236361,
+        "sha256": "68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c",
+        "checkedAt": "2026-10-13T21:30:13.656Z",
+        "sourceContentType": "application/vnd.appimage",
+        "sourceContentDisposition": null
+      },
+      {
+        "artifactId": "desktop-0.2.2-windows-x64-nsis",
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998/SideFX-0.2.2-win-x64.exe",
+        "bytes": 113628479,
+        "sha256": "f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998",
+        "checkedAt": "2026-10-13T21:31:01.468Z",
+        "sourceContentType": "application/vnd.microsoft.portable-executable",
+        "sourceContentDisposition": null
+      }
+    ]
+  },
+  "deploymentAcceptance": "Separate staging workflow acceptance required; hosting is not deployment acceptance."
+}

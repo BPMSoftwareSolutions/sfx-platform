@@ -45,9 +45,9 @@ try {
   await actualPicker.getByRole('radio', { name: 'macOS', exact: true }).check();
   await actualPicker.getByRole('radio', { name: 'Apple silicon / ARM64', exact: true }).check();
   await actualPicker.getByLabel('Package', { exact: true }).selectOption('dmg');
-  await actualPicker.locator('[data-picker-summary]').getByText('.dmg · 0.2.1', { exact: true }).waitFor();
+  await actualPicker.locator('[data-picker-summary]').getByText('.dmg · 0.2.2', { exact: true }).waitFor();
   await actualPicker.getByRole('button', { name: 'Use this selection' }).click();
-  await page.locator('.package.selected').getByText('SideFX-0.2.1-darwin-arm64.dmg', { exact: true }).waitFor();
+  await page.locator('.package.selected').getByText('SideFX-0.2.2-darwin-arm64.dmg', { exact: true }).waitFor();
   await page.goto(actual.base + '/download?release=desktop-0.2.0-preview&os=macos&arch=arm64&format=dmg');
   assert.match(await page.locator('.recovery').innerText(), /No build is recorded/);
   checks.push('actual catalogue guides, both Mac architectures and development restrictions, responsive Mac cards');

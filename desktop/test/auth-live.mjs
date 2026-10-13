@@ -22,12 +22,15 @@ const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile, SFX_SESSION_HOME: 
 for (const key of ['ELECTRON_RUN_AS_NODE', 'ELECTRON_DISABLE_SANDBOX', 'SFX_API_ENDPOINT']) delete env[key];
 let app, page, stage = 'launch';
 const report = { schema: 'sidefx.desktop-live-auth.v1', result: 'FAIL', at: new Date().toISOString(),
-  platform: process.platform, arch: process.arch, endpoint: credential.endpoint, packaged: true,
+  platform: process.platform, arch: process.arch, osVersion: os.version(), osRelease: os.release(), endpoint: credential.endpoint, packaged: true,
   executableSha256: createHash('sha256').update(await readFile(executablePath)).digest('hex'),
+  applicationArchiveSha256: createHash('sha256').update(await readFile(path.join(path.dirname(executablePath), 'resources/app.asar'))).digest('hex'),
+  installerSha256: process.env.SFX_DESKTOP_INSTALLER_SHA256 || null,
   checks: {}, freshRun: false, humanAcceptance: false, screenReaderAcceptance: false };
 const launch = async () => {
   app = await electron.launch({ executablePath, args: [], env, chromiumSandbox: true, timeout: 60000 });
   page = await app.firstWindow();
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].hide());
   page.setDefaultTimeout(60000);
   assert.equal(await app.evaluate(({ app }) => app.isPackaged), true);
   report.version = await app.evaluate(({ app }) => app.getVersion());
@@ -43,7 +46,7 @@ try {
     globalThis.authRequestEvidence = [];
     globalThis.fetch = async (...args) => {
       const response = await original(...args);
-      globalThis.authRequestEvidence.push({ path: new URL(args[0]).pathname, status: response.status });
+      globalThis.authRequestEvidence.push({ path: new URL(args[0]).pathname, method: args[1]?.method || 'GET', status: response.status });
       return response;
     };
   });
@@ -52,7 +55,8 @@ try {
   await page.locator('#username').fill(credential.identifier);
   await page.locator('#password').fill(randomUUID());
   await page.locator('#auth-submit').click();
-  await page.locator('#auth-error').filter({ hasText: /username and password/i }).waitFor();
+  await page.waitForFunction(() => !document.querySelector('#auth-submit').disabled);
+  assert.match(await page.locator('#auth-error').innerText(), /username and password/i, 'Real credential rejection must be displayed');
   assert.equal(await page.locator('#password').inputValue(), '');
   report.checks.credentialRejection = true;
   stage = 'real-sign-in';
@@ -80,7 +84,7 @@ try {
   await page.locator('#auth-submit').click();
   await ready();
   assert.equal(await page.locator('[data-field=instructions]').inputValue(), 'Release qualification draft; do not submit.');
-  assert(!(await app.evaluate(() => globalThis.authRequestEvidence)).some(r => /\/observe$|\/run$|\/execute$/.test(r.path)));
+  assert(!(await app.evaluate(() => globalThis.authRequestEvidence)).some(r => r.method !== 'GET' && !r.path.startsWith('/auth/')));
   report.checks.sameAccountDraftWithRealReauthentication = true;
   report.checks.noExecutionSubmitted = true;
   stage = 'saved-session-restart';
@@ -93,9 +97,8 @@ try {
     const require = process.getBuiltinModule('node:module').createRequire(path.join(app.getAppPath(), 'package.json'));
     const { platformRoot } = require(path.join(app.getAppPath(), 'src/paths.mjs'));
     const { sessionStore } = require(path.join(platformRoot(), 'tools/sfx-api/session-store.mjs'));
-    const { configuration } = require(path.join(platformRoot(), 'tools/sfx-api/sfx-api.mjs'));
     if (process.platform !== 'win32') throw new Error('REVOCATION_PROBE_REQUIRES_WINDOWS_DPAPI_ADAPTER');
-    globalThis.revocationProbe = configuration({ endpoint, auth: 'user' }, sessionStore());
+    globalThis.revocationProbe = { endpoint, token: sessionStore().read(endpoint).token };
   }, credential.endpoint);
   stage = 'logout-and-revocation';
   await page.locator('[data-view=connection]').click();

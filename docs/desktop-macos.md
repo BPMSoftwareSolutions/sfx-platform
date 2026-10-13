@@ -5,7 +5,17 @@ mounted live Explorer. Version 0.2.1 introduces separate native Apple silicon
 (darwin/arm64) and Intel (darwin/x64) DMGs. It does not create a universal package
 or change the estate, SDA, identity schema, or staging release transaction.
 
-## Verified artifacts — October 13, 2026
+## Current preview — 0.2.2
+
+The sign-in release rebuilds both native DMGs from the corrected desktop login
+adapter. [Native qualification run 38468945416](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416)
+tests installed sign-in, Projects and provider/circuit workflows and repeats them
+after reinstall. Exact package identities and retained evidence are in
+[0.2.2 qualification](desktop-0.2.2-qualification.json). Both packages remain
+ad-hoc signed development previews; live Mac API sign-in, human-observed execution,
+manual screen-reader acceptance and Developer ID/notarization remain unqualified.
+
+## Earlier verified artifacts — 0.2.1, October 13, 2026
 
 [Desktop packages run 38457857693](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38457857693)
 passed all four jobs for source commit

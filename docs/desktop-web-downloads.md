@@ -29,7 +29,8 @@ still require the normal configured host.
 
 Material differences from the slides are deliberate:
 
-- Windows/Linux 0.2.0 and Mac 0.2.1 are independent development previews.
+- Version 0.2.2 is the default development preview on all supported platforms.
+  Earlier Windows/Linux 0.2.0 and Mac 0.2.1 remain explicit historical selections.
   Mac explicitly shows ad-hoc signing, no Developer ID and no notarization.
 - The manual picker reviews the selected tuple before a download. This keeps
   unsupported architectures selectable with an explanation and works without JS.
@@ -47,7 +48,10 @@ Material differences from the slides are deliberate:
 
 `live-circuit/circuit/desktop-releases.json` is the version-controlled public
 projection, served at `/api/desktop/releases`. Its validator is
-`download-catalog.mjs`. Windows/Linux retain preview release 0.2.0.
+`download-catalog.mjs`. Version 0.2.2 defaults on Windows, Linux and both Mac
+architectures. Its fresh installer identities and native/live authentication
+qualification are in `docs/desktop-0.2.2-qualification.json`.
+The earlier Windows/Linux preview remains selectable as release 0.2.0.
 The three Windows/Linux records preserve the exact filenames, byte lengths and
 SHA-256 values from `desktop/dist/verification-0.2.0.json`, with qualification from
 `docs/desktop-project-management.md` and `docs/desktop-ide-milestone.md`. These
@@ -59,8 +63,8 @@ runtime's declared macOS 13 floor is distinct from testing on macOS 15.7.9.
 
 The successful Mac run also built Windows/Linux 0.2.1, but its GUI receipts say
 `packaged: false`; installed-package qualification is not established for those
-bytes. They are not published here. Platform defaults choose Mac 0.2.1 or
-Windows/Linux 0.2.0 only when no release/version was specified. The picker shows
+bytes. They are not published here. Platform defaults now choose 0.2.2 on all
+supported platforms only when no release/version was specified. The picker shows
 the resulting exact version; explicit incompatible selections never fall back.
 
 Available artifacts require a published release, exact OS/architecture/format,
@@ -110,14 +114,15 @@ catalogue receipt alone is not staging acceptance.
    overwrite a published binary. For GitHub Releases, the asset URLs must work
    anonymously, without a GitHub token or signed expiring query.
 2. Create a local JSON object mapping each artifact ID being published to its
-   actual HTTPS URL. The Windows/Linux keys are
-   `desktop-0.2.0-windows-x64-nsis`, `desktop-0.2.0-linux-x64-deb` and
-   `desktop-0.2.0-linux-x64-appimage`. No example or invented download URLs are
+   actual HTTPS URL. The current Windows/Linux keys are
+   `desktop-0.2.2-windows-x64-nsis`, `desktop-0.2.2-linux-x64-deb` and
+   `desktop-0.2.2-linux-x64-appimage`; Mac uses `desktop-0.2.2-macos-arm64-dmg`
+   and `desktop-0.2.2-macos-x64-dmg`. No example or invented download URLs are
    shipped in the catalogue.
 3. Generate a fresh candidate by downloading and checking the complete objects:
 
    ```powershell
-   node tools/live-circuit/prepare-desktop-publication.mjs live-circuit/circuit/desktop-releases.json desktop-0.2.0-preview artifacts/desktop-artifact-urls.json artifacts/desktop-releases-published.json
+   node tools/live-circuit/prepare-desktop-publication.mjs live-circuit/circuit/desktop-releases.json desktop-0.2.2-preview artifacts/desktop-artifact-urls.json artifacts/desktop-releases-published.json
    ```
 
    The script writes exclusively to a new output file. It cannot turn a planned
