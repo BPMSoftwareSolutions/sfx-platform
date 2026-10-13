@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
-// Reuse the installed identity lifecycle. Linux supplies an OS-backed storage
+// Reuse the installed identity lifecycle. macOS and Linux supply an OS-backed storage
 // adapter to the same session contract; basic_text is never a credential store.
 export async function createIdentity(platformRoot, userData, safeStorage) {
   const { sessionStore } = await import(pathToFileURL(path.join(platformRoot, 'tools/sfx-api/session-store.mjs')));

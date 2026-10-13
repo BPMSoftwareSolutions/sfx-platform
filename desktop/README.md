@@ -17,6 +17,9 @@ sfx desktop verify --desktop
 sfx desktop dist windows
 # On Linux:
 sfx desktop dist linux
+# On matching native Macs:
+sfx desktop dist mac arm64
+sfx desktop dist mac x64
 ```
 
 From the repository root, register with `.\sfx desktop register` in PowerShell or
@@ -64,3 +67,8 @@ Provider and circuit drafts are versioned planning documents and cannot be submi
 5. The user observes a fresh live run locally in the desktop. Automated fixtures, retained runs and screenshots do not establish this acceptance.
 
 Windows per-user NSIS and Ubuntu `.deb` install/uninstall/reinstall checks passed, as did launching the actual AppImage through FUSE. Both installed apps passed the desktop checks with sandboxing enabled. The packages remain unsigned development artifacts; fresh identity sign-in, wider OS qualification and automatic updates remain outstanding. See `docs/desktop-ide-milestone.md` in the repository for decisions and actual verification evidence.
+
+Native Mac DMG build/qualification and Developer ID signing support are described
+in [macOS packages](../docs/desktop-macos.md). Electron 44 requires macOS 13 or
+later. Each architecture has its own build and qualification evidence; a configured
+target alone does not establish a working or publicly available download.

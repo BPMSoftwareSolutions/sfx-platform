@@ -28,8 +28,23 @@ else app.whenReady().then(async () => {
   const window = new BrowserWindow({ width: 1600, height: 1000, minWidth: 1000, minHeight: 680, title: 'SideFX · Agent IDE',
     backgroundColor: '#06111f', icon: path.join(desktopRoot, 'resources/sidefx.png'), show: false,
     webPreferences: { preload: path.join(desktopRoot, 'src/preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, session: isolated } });
-  window.removeMenu();
-  Menu.setApplicationMenu(null);
+  let quitting = false;
+  const showWindow = () => { if (window.isMinimized()) window.restore(); window.show(); window.focus(); };
+  if (process.platform === 'darwin') {
+    Menu.setApplicationMenu(Menu.buildFromTemplate([
+      { role: 'appMenu' },
+      { label: 'File', submenu: [{ label: 'Open SideFX', click: showWindow }, { role: 'close' }] },
+      { role: 'editMenu' },
+      { role: 'windowMenu' }
+    ]));
+    // Keep the mounted Explorer and its invocation/replay state on Cmd-W.
+    // The Dock and File menu restore that same window; Cmd-Q really quits.
+    window.on('close', event => { if (!quitting) { event.preventDefault(); window.hide(); } });
+    app.on('activate', showWindow);
+  } else {
+    window.removeMenu();
+    Menu.setApplicationMenu(null);
+  }
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event, url) => { if (url !== host.origin + '/') event.preventDefault(); });
   window.webContents.on('will-frame-navigate', (event, url) => { if (!url.startsWith(host.origin + '/')) event.preventDefault(); });
@@ -67,9 +82,9 @@ else app.whenReady().then(async () => {
     if (result.canceled) return null;
     await writeFile(result.filePath, data + '\n', { mode: 0o600 }); return { saved: true };
   });
-  app.on('second-instance', () => { if (window.isMinimized()) window.restore(); window.focus(); });
+  app.on('second-instance', showWindow);
   window.once('ready-to-show', () => window.show());
   await window.loadURL(host.origin + '/');
-  app.on('window-all-closed', () => app.quit());
-  app.on('before-quit', () => { void host.close(); });
+  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+  app.on('before-quit', () => { quitting = true; void host.close(); });
 }).catch(error => { console.error('DESKTOP_START_FAILED', error.message); app.quit(); });
