@@ -16,28 +16,106 @@ export async function createIdentity(platformRoot, userData, safeStorage) {
     write: (key, value) => { check(); fs.mkdirSync(secureRoot, { recursive: true, mode: 0o700 }); fs.writeFileSync(file(key), safeStorage.encryptString(value), { mode: 0o600 }); },
     delete: key => fs.rmSync(file(key), { force: true })
   });
-  let endpoint;
-  try { endpoint = configuredEndpoint({}, store); } catch { /* Disconnected is a usable workspace. */ }
+  let endpoint = '';
+  try { endpoint = authEndpoint(configuredEndpoint({}, store)); } catch { /* Honest empty first run. */ }
+  return createSessionLifecycle({ store, endpoint, configuration, authenticate, authEndpoint });
+}
+
+// Desktop policy around the shared identity lifecycle, not a second identity system.
+export function createSessionLifecycle({ store, endpoint = '', configuration, authenticate, authEndpoint, request = (...args) => fetch(...args), platform = process.platform }) {
+  let verified, busy = false, epoch = 0, timer;
+  const listeners = new Set(), requests = new Set();
+  const invalidate = (reason, announce = false) => {
+    verified = undefined; epoch++; clearTimeout(timer);
+    for (const controller of requests) controller.abort();
+    if (announce) for (const listener of listeners) listener({ reason });
+  };
+  const exclusive = async fn => {
+    if (busy) throw new Error('LOGIN_OPERATION_IN_PROGRESS');
+    busy = true;
+    try { return await fn(); } finally { busy = false; }
+  };
   const status = () => {
     try { const c = configuration({ endpoint, auth: 'user' }, store), p = store.profile(c.endpoint);
-      return { state: 'session-available', endpoint: c.endpoint, principalId: p.principalId, expiresAt: p.expiresAt, platform: process.platform };
-    } catch (e) { return { state: 'disconnected', endpoint: endpoint || '', reason: e.message.split(':')[0], platform: process.platform }; }
+      return { state: 'session-available', endpoint: c.endpoint, principalId: p.principalId, expiresAt: p.expiresAt, platform };
+    } catch (e) { return { state: 'disconnected', endpoint, reason: e.message.split(':')[0], platform }; }
   };
-  return {
+  const connection = () => {
+    if (!verified) throw new Error('SESSION_VERIFICATION_REQUIRED');
+    try {
+      const c = configuration({ endpoint, auth: 'user' }, store);
+      if (c.endpoint !== verified.endpoint || c.token !== verified.token) throw new Error('SESSION_REJECTED');
+      if (!(verified.until > Date.now())) throw new Error('SESSION_EXPIRED');
+      return { ...c, epoch };
+    } catch (error) { invalidate(error.message.split(':')[0], true); throw error; }
+  };
+  const api = {
     status,
-    connection: () => configuration({ endpoint, auth: 'user' }, store),
-    connect: value => { endpoint = authEndpoint(value); return status(); },
-    verify: () => authenticate({ command: 'whoami' }, endpoint, { store }),
-    logout: () => authenticate({ command: 'logout' }, endpoint, { store }),
-    login: async ({ username, password }) => {
+    connection,
+    onInvalidated: listener => { listeners.add(listener); return () => listeners.delete(listener); },
+    connect: value => {
+      if (busy) throw new Error('LOGIN_OPERATION_IN_PROGRESS');
+      const next = authEndpoint(value);
+      if (next !== endpoint) invalidate('WORKSPACE_CHANGED');
+      endpoint = next;
+      return status();
+    },
+    verify: () => exclusive(async () => {
+      invalidate('SESSION_VERIFICATION_REQUIRED');
+      const value = await authenticate({ command: 'whoami' }, endpoint, { store, request });
+      const c = configuration({ endpoint, auth: 'user' }, store), p = store.profile(endpoint);
+      if (value.sessionId !== p.sessionId || value.principalId !== p.principalId || value.realm !== p.realm) throw new Error('SESSION_SCOPE_INVALID');
+      const until = Math.min(Date.parse(value.expiresAt), Date.parse(p.expiresAt));
+      if (!(until > Date.now())) throw new Error('SESSION_EXPIRED');
+      verified = { endpoint, token: c.token, until };
+      const expire = () => {
+        const remaining = until - Date.now();
+        if (remaining <= 0) invalidate('SESSION_EXPIRED', true);
+        else { timer = setTimeout(expire, Math.min(remaining, 2147483647)); timer.unref?.(); }
+      };
+      expire();
+      return value;
+    }),
+    logout: () => exclusive(async () => { invalidate('LOGIN_REQUIRED'); return authenticate({ command: 'logout' }, endpoint, { store, request }); }),
+    login: ({ username, password } = {}) => exclusive(async () => { try {
+      invalidate('LOGIN_REQUIRED');
       if (typeof username !== 'string' || typeof password !== 'string' || !username || !password || username.length > 512 || password.length > 4096) throw new Error('LOGIN_ARGUMENT_INVALID');
-      return authenticate({ command: 'login', username }, endpoint, { store, acquire: async () => {
+      return await authenticate({ command: 'login', username }, endpoint, { store, request, acquire: async () => {
         let response;
-        try { response = await fetch(endpoint + '/auth/v1/login', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) }); }
+        try { response = await request(endpoint + '/auth/v1/login', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: username, password }) }); }
+        catch { throw new Error('IDENTITY_UNAVAILABLE'); }
         finally { password = ''; }
         if (!response.ok) throw new Error(response.status === 401 ? 'AUTHENTICATION_REJECTED' : 'IDENTITY_UNAVAILABLE');
-        return { realm: response.headers.get('x-sfx-identity-realm'), session: await response.json() };
+        let session; try { session = await response.json(); } catch { throw new Error('IDENTITY_RESPONSE_INVALID'); }
+        return { realm: response.headers.get('x-sfx-identity-realm'), session };
       } });
-    }
+      } finally { password = ''; }
+    }),
+    // Captured project jobs cannot continue with old credentials after a transition.
+    // A 401 suspends access; the UI verifies identity to separate permissions from rejection.
+    transport: async (url, init) => {
+      const c = connection(), ticket = epoch;
+      if (!url.startsWith(c.endpoint + '/') || init.headers.authorization !== `Bearer ${c.token}` || init.desktopEpoch !== c.epoch) throw new Error('SESSION_SCOPE_INVALID');
+      const controller = new AbortController(); requests.add(controller);
+      const signal = init.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal;
+      try {
+        const { desktopEpoch: _epoch, ...remoteInit } = init;
+        const response = await request(url, { ...remoteInit, signal });
+        if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID');
+        if (response.status === 401) invalidate('SESSION_CHECK_REQUIRED', true);
+        // Keep streaming responses abortable until consumed or cancelled.
+        if (!response.body) { requests.delete(controller); return response; }
+        const reader = response.body.getReader();
+        return new Response(new ReadableStream({
+          async pull(out) {
+            try { const value = await reader.read(); if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID'); if (value.done) { requests.delete(controller); out.close(); } else out.enqueue(value.value); }
+            catch { requests.delete(controller); out.error(new Error('SESSION_CHECK_REQUIRED')); }
+          },
+          cancel() { requests.delete(controller); controller.abort(); return reader.cancel(); }
+        }), { status: response.status, statusText: response.statusText, headers: response.headers });
+      } catch (error) { requests.delete(controller); throw error; }
+    },
+    dispose: () => { invalidate('CLOSED'); listeners.clear(); }
   };
+  return api;
 }

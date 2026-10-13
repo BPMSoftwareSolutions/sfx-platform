@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { sessionStore } from '../../tools/sfx-api/session-store.mjs';
+import { authenticate, authEndpoint } from '../../tools/sfx-api/auth.mjs';
+import { createSessionLifecycle } from '../src/session.mjs';
+import { createAuthState } from '../src/ui/auth-state.mjs';
+
+const endpoint = 'https://auth-fixture.invalid';
+const principalId = '11111111-1111-4111-8111-111111111111';
+const sessionId = '22222222-2222-4222-8222-222222222222';
+const expiresAt = new Date(Date.now() + 3600000).toISOString();
+const token = Buffer.alloc(32, 7).toString('base64');
+const metadata = { endpoint, realm: 'fixture', principalId, sessionId, expiresAt };
+const temporary = mkdtempSync(path.join(os.tmpdir(), 'sfx-auth-'));
+const secret = new Map(), calls = [];
+let mode = 'ok', deniedStorage = false, releaseRequest;
+const store = sessionStore(temporary, { check() {}, read: key => secret.get(key), write(key, value) { if (deniedStorage) throw new Error(); secret.set(key, value); }, delete: key => secret.delete(key) });
+const configuration = ({ endpoint }) => ({ endpoint, token: store.read(endpoint).token, authentication: 'user' });
+const request = async (url, init) => {
+  calls.push({ url, method: init.method });
+  if (url.endsWith('/login')) assert.deepEqual(JSON.parse(init.body), { identifier: 'fixture', password: 'fixture' }, 'Existing identity API login contract');
+  if (mode === 'network') throw new TypeError('private network response');
+  if (mode === 'pending') await new Promise(resolve => { releaseRequest = resolve; });
+  if (url.endsWith('/login')) return new Response(JSON.stringify({ token, tokenType: 'Bearer', ...metadata }), { status: mode === 'bad-login' ? 401 : 200, headers: { 'x-sfx-identity-realm': 'fixture' } });
+  if (url.endsWith('/session')) return new Response(JSON.stringify({ ...metadata, ...(mode === 'scope' ? { principalId: sessionId } : {}) }), { status: mode === 'rejected' ? 401 : 200, headers: { 'x-sfx-identity-realm': 'fixture' } });
+  if (url.endsWith('/logout')) return new Response('{}');
+  return new Response('{}', { status: mode === 'forbidden' ? 403 : mode === 'unauthorized' ? 401 : 200 });
+};
+const identity = createSessionLifecycle({ store, endpoint, configuration, authenticate, authEndpoint, request });
+try {
+  assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
+  await identity.login({ username: 'fixture', password: 'fixture' });
+  assert.equal(identity.status().state, 'session-available');
+  assert.throws(identity.connection, /VERIFICATION_REQUIRED/, 'Login does not authorize protected transport');
+  const safe = await identity.verify(); assert(!JSON.stringify(safe).includes(token));
+  assert.equal(identity.connection().token, token);
+  mode = 'scope'; await assert.rejects(identity.verify(), /SCOPE_INVALID/); assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
+  mode = 'network'; await assert.rejects(identity.verify(), /IDENTITY_UNAVAILABLE/); assert.equal(store.read(endpoint).token, token);
+  mode = 'rejected'; await assert.rejects(identity.verify(), /SESSION_REJECTED/);
+  mode = 'ok'; await identity.verify();
+  const headers = { authorization: `Bearer ${token}` };
+  const transport = () => identity.transport(endpoint + '/api/circuit/v1/capabilities', { headers, desktopEpoch: identity.connection().epoch });
+  const events = []; identity.onInvalidated(e => events.push(e));
+  mode = 'forbidden'; assert.equal((await transport()).status, 403); assert.equal(events.length, 0);
+  mode = 'unauthorized'; await transport(); assert.equal(events.at(-1).reason, 'SESSION_CHECK_REQUIRED'); assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
+  mode = 'ok'; await identity.verify();
+  const oldEpoch = identity.connection().epoch; await identity.verify();
+  await assert.rejects(identity.transport(endpoint + '/api/circuit/v1/runs', { headers, method: 'POST', desktopEpoch: oldEpoch }), /SCOPE_INVALID/, 'A paused job cannot resume admission after revalidation, even with the same token');
+  mode = 'pending'; const pending = transport();
+  identity.connect('https://another-fixture.invalid'); releaseRequest(); await assert.rejects(pending, /SCOPE_INVALID/);
+  assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
+  identity.connect(endpoint); mode = 'pending'; const verifying = identity.verify();
+  assert.throws(() => identity.connect('https://another-fixture.invalid'), /IN_PROGRESS/);
+  await assert.rejects(identity.login({ username: 'fixture', password: 'fixture' }), /IN_PROGRESS/);
+  releaseRequest(); await verifying;
+  mode = 'network'; const result = await identity.logout(); assert.equal(result.remoteRevocationConfirmed, false); assert.equal(secret.size, 0);
+  mode = 'bad-login'; await assert.rejects(identity.login({ username: 'fixture', password: 'fixture' }), /AUTHENTICATION_REJECTED/);
+  mode = 'network'; await assert.rejects(identity.login({ username: 'fixture', password: 'fixture' }), /^Error: IDENTITY_UNAVAILABLE$/);
+  mode = 'ok'; deniedStorage = true; const before = calls.length;
+  await assert.rejects(identity.login({ username: 'fixture', password: 'fixture' }), /SECURE_SESSION_STORE_UNAVAILABLE/);
+  assert(calls.slice(before).some(c => c.url.endsWith('/logout')), 'Failed save revokes the newly issued session');
+  assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
+  deniedStorage = false; metadata.expiresAt = new Date(Date.now() + 500).toISOString();
+  await identity.login({ username: 'fixture', password: 'fixture' }); await identity.verify();
+  await new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Expiry was not enforced')), 3000);
+    identity.onInvalidated(e => { if (e.reason === 'SESSION_EXPIRED') { clearTimeout(timeout); resolve(); } });
+  });
+  assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
+} finally { identity.dispose(); rmSync(temporary, { recursive: true, force: true }); }
+
+let phase, entered = [], cleared = 0, locks = 0, loginCalls = 0, verifyCalls = 0, failCode, waitLogin;
+let saved = false, currentPrincipal = principalId, currentEndpoint = endpoint;
+const bridge = async (method, value) => {
+  if (method === 'status') return { state: saved ? 'session-available' : 'disconnected', endpoint: currentEndpoint };
+  if (method === 'connect') { currentEndpoint = value; saved = false; return { state: 'disconnected', endpoint: value }; }
+  if (method === 'login') { loginCalls++; if (waitLogin) await new Promise(resolve => { waitLogin = resolve; }); if (failCode) throw new Error(failCode); saved = true; return metadata; }
+  if (method === 'verify') { verifyCalls++; if (failCode) throw new Error(failCode); return { ...metadata, endpoint: currentEndpoint, principalId: currentPrincipal }; }
+  if (method === 'logout') { saved = false; return { remoteRevocationConfirmed: false }; }
+};
+const model = createAuthState({ native: bridge, render: s => { phase = s; }, lock: () => locks++, enter: (s, same, refused) => entered.push({ s, same, refused }), clearContext: () => cleared++ });
+await model.start(); assert.equal(phase.phase, 'signin'); assert.equal(entered.length, 0);
+waitLogin = true; const credentials = { username: 'fixture', password: 'fixture' }; const signing = model.login(credentials);
+assert.equal(phase.phase, 'signing'); await model.login({ username: 'duplicate', password: 'fixture' }); assert.equal(loginCalls, 1);
+waitLogin(); waitLogin = null; await signing;
+assert.equal(verifyCalls, 1); assert.equal(credentials.password, ''); assert.equal(entered.length, 1); assert.equal(cleared, 1);
+await model.requireSession('SESSION_EXPIRED'); assert.equal(phase.contextual, true); assert.match(phase.message, /expired/);
+failCode = 'AUTHENTICATION_REJECTED'; await model.login({ username: 'fixture', password: 'fixture' }); assert.equal(phase.phase, 'signin'); assert.equal(entered.length, 1);
+failCode = null; await model.login({ username: 'fixture', password: 'fixture' }); assert.equal(entered.at(-1).same, true); assert.equal(cleared, 1);
+failCode = 'IDENTITY_UNAVAILABLE'; await model.requireSession('SESSION_CHECK_REQUIRED'); assert.equal(phase.phase, 'unavailable'); assert.equal(saved, true);
+failCode = null; const loginCount = loginCalls; await model.retry(); assert.equal(loginCalls, loginCount, 'Retry verifies a saved session without a new login');
+await model.requireSession('SESSION_REJECTED'); assert(!phase.message.includes('expired')); currentPrincipal = sessionId;
+await model.login({ username: 'other', password: 'fixture' }); assert.equal(entered.at(-1).same, false); assert.equal(cleared, 2);
+await model.requireSession('SESSION_CHECK_REQUIRED'); assert.equal(entered.at(-1).refused, true);
+model.change(); await model.select('https://another-fixture.invalid'); assert.equal(cleared, 3); assert.equal(phase.contextual, false);
+failCode = 'IDENTITY_UNAVAILABLE'; await model.login({ username: 'fixture', password: 'fixture' }); assert.equal(phase.phase, 'signin', 'A fresh failure needs password re-entry');
+failCode = null; await model.logout(); assert.match(phase.message, /revocation could not be confirmed/);
+assert(locks > 0);
+console.log('PASS: native verification gate, scope/race isolation, failed-save revocation, no plaintext/renderer tokens, explicit auth states, duplicate guard, recovery and no action replay (fixture services).');

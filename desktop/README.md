@@ -50,6 +50,10 @@ The app hosts packaged files on an ephemeral authenticated loopback listener. It
 
 ## Available workflows
 
+The [desktop sign-in guide](../docs/desktop-sign-in.md) covers the new onboarding,
+remote verification gate, saved-session recovery, reauthentication, context
+isolation and qualification. Local session metadata alone never opens the estate.
+
 - Connected Explorer: existing capability/scenario navigation, declarations, live Run, retained evidence and replay. Linear and Combined remain the existing defaults. The frame stays mounted across desktop tabs, preserving run, selection, nested invocation and replay state.
 - Provider workspace: generic form projection from a proposed `provider-configuration-contract` local profile. Import an open provider kind; unknown field widgets fail explicitly. Five example contracts are samples, not installed providers. Model instructions and model references can be drafted and compared locally. Secret values are not supported; only references.
 - Circuit authoring: local Input → Event → Outcome with ordered execution operations and provider references. Scaffold synthetic fixture placeholders, edit responses/outcomes and export through an explicit file dialog. There is no local orchestration engine or simulation execution.

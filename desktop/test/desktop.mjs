@@ -14,6 +14,7 @@ const app = await electron.launch({ ...(executablePath ? { executablePath } : {}
 const errors = [];
 try {
   const page = await app.firstWindow(); page.on('pageerror', e => errors.push(e.message));
+  await page.getByRole('button', { name: 'Continue with local drafts' }).click();
   await page.locator('#workspace-status').filter({ hasText: 'Disconnected' }).waitFor();
   assert.deepEqual(await page.evaluate(() => [typeof require, typeof process]), ['undefined', 'undefined']);
   const preferences = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences());

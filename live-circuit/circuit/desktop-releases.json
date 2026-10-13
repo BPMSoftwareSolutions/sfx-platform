@@ -1,7 +1,7 @@
 {
   "schema": "desktop-release-catalog.v1",
   "defaultReleases": {
-    "preview": "desktop-0.2.0-preview"
+    "preview": "desktop-0.2.2-preview"
   },
   "releases": [
     {
@@ -238,13 +238,227 @@
           }
         }
       ]
+    },
+    {
+      "releaseId": "desktop-0.2.2-preview",
+      "version": "0.2.2",
+      "channel": "preview",
+      "publicationState": "published",
+      "publishedAt": "2026-10-13T21:27:55.865Z",
+      "qualificationDate": "2026-10-13",
+      "releaseNotes": [
+        "New navy/cyan desktop sign-in with original SFX branding",
+        "Remote verification before workspace access; encrypted saved-session recovery",
+        "Same-account draft retention without replaying writes or Run",
+        "Fresh native Windows, Linux and Apple silicon/Intel Mac installers"
+      ],
+      "limitations": "Human-observed live execution and manual screen-reader review remain pending by user choice. Unsigned Windows/Linux; Mac ad-hoc signatures without Developer ID or notarization. Gatekeeper public-distribution usability is unqualified. Real Linux/Mac API sign-in, wider OS coverage, older-release upgrades and automatic updates are unqualified. Linux CI has no encrypted secret-service backend: secure-storage refusal passed; successful Linux persistence is unqualified. AppImage FUSE qualification uses the installed deb Chromium sandbox helper. Standalone AppImage sandbox configuration remains environment-dependent.",
+      "evidence": [
+        "docs/desktop-0.2.2-qualification.json",
+        "docs/desktop-sign-in.md",
+        "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+      ],
+      "artifacts": [
+        {
+          "artifactId": "desktop-0.2.2-macos-arm64-dmg",
+          "os": "macos",
+          "architecture": "arm64",
+          "packageFormat": "dmg",
+          "fileName": "SideFX-0.2.2-darwin-arm64.dmg",
+          "bytes": 135626192,
+          "sha256": "feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6",
+          "immutableDownloadUrl": "/download/files/feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6/SideFX-0.2.2-darwin-arm64.dmg",
+          "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6/SideFX-0.2.2-darwin-arm64.dmg",
+          "availability": "available",
+          "availabilityReason": "Published package. Review signing and qualification before installing.",
+          "signatureStatus": "ad-hoc",
+          "notarizationStatus": "not-notarized",
+          "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+          "qualificationEvidence": {
+            "path": "docs/desktop-0.2.2-qualification.json",
+            "sha256": "5aa54baeb7c069dbb771fb8cd5c9b62950e197961b87943311feaaea5c32f1c3",
+            "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+          },
+          "qualifiedEnvironments": [
+            "macOS 15.7.9 (24G830), native arm64: DMG install/reinstall, sign-in fixtures, encrypted storage, Projects and provider/circuit workflows."
+          ],
+          "systemRequirements": [
+            "Apple silicon Mac",
+            "Runtime declares macOS 13 or newer; SideFX tested only on macOS 15.7.9",
+            "Development package: no Developer ID, not notarized; Gatekeeper usability is not established",
+            "A SideFX estate connection; fresh live Mac sign-in is not yet qualified"
+          ],
+          "installationGuide": "/download/install?platform=macos&arch=arm64&format=dmg&release=desktop-0.2.2-preview",
+          "publicationVerification": {
+            "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6/SideFX-0.2.2-darwin-arm64.dmg",
+            "bytes": 135626192,
+            "sha256": "feb7d51c39b91ae78d9522dee3bb27554dc400e054fc6dac3621e1f579d71bb6",
+            "checkedAt": "2026-10-13T21:27:48.057Z",
+            "sourceContentType": "application/x-apple-diskimage",
+            "sourceContentDisposition": null
+          }
+        },
+        {
+          "artifactId": "desktop-0.2.2-macos-x64-dmg",
+          "os": "macos",
+          "architecture": "x64",
+          "packageFormat": "dmg",
+          "fileName": "SideFX-0.2.2-darwin-x64.dmg",
+          "bytes": 141193221,
+          "sha256": "a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83",
+          "immutableDownloadUrl": "/download/files/a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83/SideFX-0.2.2-darwin-x64.dmg",
+          "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83/SideFX-0.2.2-darwin-x64.dmg",
+          "availability": "available",
+          "availabilityReason": "Published package. Review signing and qualification before installing.",
+          "signatureStatus": "ad-hoc",
+          "notarizationStatus": "not-notarized",
+          "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+          "qualificationEvidence": {
+            "path": "docs/desktop-0.2.2-qualification.json",
+            "sha256": "8a4a4756ef71ae699ba87ce99fa6c919649d08a09a2b3a1c8233cf98363cd15f",
+            "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+          },
+          "qualifiedEnvironments": [
+            "macOS 15.7.9 (24G830), native x64: DMG install/reinstall, sign-in fixtures, encrypted storage, Projects and provider/circuit workflows."
+          ],
+          "systemRequirements": [
+            "Intel Mac",
+            "Runtime declares macOS 13 or newer; SideFX tested only on macOS 15.7.9",
+            "Development package: no Developer ID, not notarized; Gatekeeper usability is not established",
+            "A SideFX estate connection; fresh live Mac sign-in is not yet qualified"
+          ],
+          "installationGuide": "/download/install?platform=macos&arch=x64&format=dmg&release=desktop-0.2.2-preview",
+          "publicationVerification": {
+            "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83/SideFX-0.2.2-darwin-x64.dmg",
+            "bytes": 141193221,
+            "sha256": "a7102c2c191844ce260117b6f904aa3c86c188d2a4e2d9b4c85b1f51a8077f83",
+            "checkedAt": "2026-10-13T21:27:55.865Z",
+            "sourceContentType": "application/x-apple-diskimage",
+            "sourceContentDisposition": null
+          }
+        },
+        {
+          "artifactId": "desktop-0.2.2-linux-x64-deb",
+          "os": "linux",
+          "architecture": "x64",
+          "packageFormat": "deb",
+          "fileName": "SideFX-0.2.2-linux-amd64.deb",
+          "bytes": 102135876,
+          "sha256": "f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565",
+          "immutableDownloadUrl": "/download/files/f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565/SideFX-0.2.2-linux-amd64.deb",
+          "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565/SideFX-0.2.2-linux-amd64.deb",
+          "availability": "available",
+          "availabilityReason": "Published package. Review signing and qualification before installing.",
+          "signatureStatus": "unsigned",
+          "notarizationStatus": "not-applicable",
+          "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+          "qualificationEvidence": {
+            "path": "docs/desktop-0.2.2-qualification.json",
+            "sha256": "a50edbbbb77a274b74741acfe2ce4a42e5343330f8506654343bfd23bae78b76",
+            "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+          },
+          "qualifiedEnvironments": [
+            "Ubuntu 24.04 (6.17.0-1022-azure): actual deb installation and FUSE AppImage with installed Chromium sandbox helper; sign-in/Projects/provider/circuit fixtures. Unavailable secret storage correctly refuses login; persistence not qualified."
+          ],
+          "systemRequirements": [
+            "Intel / AMD 64-bit Debian-compatible Linux with a desktop session",
+            "Package manager installs declared GUI dependencies",
+            "An OS secret-service session is required for sign-in; fresh Linux sign-in is not yet qualified"
+          ],
+          "installationGuide": "/download/install?platform=linux&arch=x64&format=deb&release=desktop-0.2.2-preview",
+          "publicationVerification": {
+            "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565/SideFX-0.2.2-linux-amd64.deb",
+            "bytes": 102135876,
+            "sha256": "f7596d4ca6b5e827ac1522f5e7b87d2838df82e6b57c5a05952936f3cf25f565",
+            "checkedAt": "2026-10-13T21:29:08.584Z",
+            "sourceContentType": "application/vnd.debian.binary",
+            "sourceContentDisposition": null
+          }
+        },
+        {
+          "artifactId": "desktop-0.2.2-linux-x64-appimage",
+          "os": "linux",
+          "architecture": "x64",
+          "packageFormat": "appimage",
+          "fileName": "SideFX-0.2.2-linux-x86_64.AppImage",
+          "bytes": 129236361,
+          "sha256": "68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c",
+          "immutableDownloadUrl": "/download/files/68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c/SideFX-0.2.2-linux-x86_64.AppImage",
+          "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c/SideFX-0.2.2-linux-x86_64.AppImage",
+          "availability": "available",
+          "availabilityReason": "Published package. Review signing and qualification before installing.",
+          "signatureStatus": "unsigned",
+          "notarizationStatus": "not-applicable",
+          "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+          "qualificationEvidence": {
+            "path": "docs/desktop-0.2.2-qualification.json",
+            "sha256": "a50edbbbb77a274b74741acfe2ce4a42e5343330f8506654343bfd23bae78b76",
+            "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+          },
+          "qualifiedEnvironments": [
+            "Ubuntu 24.04 (6.17.0-1022-azure): actual deb installation and FUSE AppImage with installed Chromium sandbox helper; sign-in/Projects/provider/circuit fixtures. Unavailable secret storage correctly refuses login; persistence not qualified."
+          ],
+          "systemRequirements": [
+            "Intel / AMD 64-bit Linux with a desktop session",
+            "Compatible FUSE runtime and Electron GUI libraries, including libx11-xcb1 and libxcb-randr0",
+            "An OS secret-service session is required for sign-in; fresh Linux sign-in is not yet qualified"
+          ],
+          "installationGuide": "/download/install?platform=linux&arch=x64&format=appimage&release=desktop-0.2.2-preview",
+          "publicationVerification": {
+            "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c/SideFX-0.2.2-linux-x86_64.AppImage",
+            "bytes": 129236361,
+            "sha256": "68dce817178804131ddeccc723c16538facf76afa2760968202407819ac1180c",
+            "checkedAt": "2026-10-13T21:30:13.656Z",
+            "sourceContentType": "application/vnd.appimage",
+            "sourceContentDisposition": null
+          }
+        },
+        {
+          "artifactId": "desktop-0.2.2-windows-x64-nsis",
+          "os": "windows",
+          "architecture": "x64",
+          "packageFormat": "nsis-exe",
+          "fileName": "SideFX-0.2.2-win-x64.exe",
+          "bytes": 113628479,
+          "sha256": "f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998",
+          "immutableDownloadUrl": "/download/files/f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998/SideFX-0.2.2-win-x64.exe",
+          "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998/SideFX-0.2.2-win-x64.exe",
+          "availability": "available",
+          "availabilityReason": "Published package. Review signing and qualification before installing.",
+          "signatureStatus": "unsigned",
+          "notarizationStatus": "not-applicable",
+          "sourceCommit": "5b7415f00decb76103d55f8fc692f76659daf693",
+          "qualificationEvidence": {
+            "path": "docs/desktop-0.2.2-qualification.json",
+            "sha256": "b86482573a7a7f072869c9ba3bee99dc00d6368263b27b191963097ca6ce1668",
+            "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416"
+          },
+          "qualifiedEnvironments": [
+            "Windows Server 2025 Datacenter (10.0.26100): actual NSIS installation, sign-in fixtures and DPAPI, Projects and provider/circuit workflows. Real API authentication separately verified on Windows 11."
+          ],
+          "systemRequirements": [
+            "Intel / AMD 64-bit Windows",
+            "A user account and access to your SideFX estate",
+            "Broader Windows version compatibility has not been qualified"
+          ],
+          "installationGuide": "/download/install?platform=windows&arch=x64&format=nsis-exe&release=desktop-0.2.2-preview",
+          "publicationVerification": {
+            "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.2/f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998/SideFX-0.2.2-win-x64.exe",
+            "bytes": 113628479,
+            "sha256": "f196840bf97820d33183993a2832e9df8c47e70d2731d716b8192a9579085998",
+            "checkedAt": "2026-10-13T21:31:01.468Z",
+            "sourceContentType": "application/vnd.microsoft.portable-executable",
+            "sourceContentDisposition": null
+          }
+        }
+      ]
     }
   ],
   "defaultPlatformReleases": {
     "preview": {
-      "windows": "desktop-0.2.0-preview",
-      "linux": "desktop-0.2.0-preview",
-      "macos": "desktop-0.2.1-preview"
+      "windows": "desktop-0.2.2-preview",
+      "linux": "desktop-0.2.2-preview",
+      "macos": "desktop-0.2.2-preview"
     }
   }
 }

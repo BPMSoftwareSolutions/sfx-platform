@@ -42,6 +42,7 @@ const app=await electron.launch({...(executablePath?{executablePath}:{}),args:ex
 const errors=[];let page;
 try{
   page=await app.firstWindow();page.on('pageerror',e=>errors.push(e.message));
+  await page.getByRole('button',{name:'Continue with local drafts'}).click();
   await page.locator('#workspace-status').filter({hasText:'Disconnected'}).waitFor();
   await page.route('**/api/desktop/projects/**',async route=>{
     const req=route.request();let status,body;
@@ -129,20 +130,36 @@ try{
   await pm.getByRole('button',{name:'+ New project',exact:true}).click();
   assert.equal(await pm.getByRole('button',{name:'Review changes',exact:true}).isDisabled(),true);
   // Exercise an identity transition without real credentials or remote writes.
-  const fakeIdentity=async principalId=>app.evaluate(({ipcMain},principalId)=>{ipcMain.removeHandler('desktop:status');ipcMain.handle('desktop:status',()=>({ok:true,value:{state:'session-available',endpoint:'https://fixture.invalid',principalId,platform:process.platform}}));},principalId);
+  const fakeIdentity=async principalId=>app.evaluate(({ipcMain},principalId)=>{for(const method of ['status','connect','verify']){ipcMain.removeHandler('desktop:'+method);ipcMain.handle('desktop:'+method,()=>({ok:true,value:{state:'session-available',endpoint:'https://fixture.invalid',principalId,expiresAt:new Date(Date.now()+3600000).toISOString(),platform:process.platform}}));}},principalId);
   await fakeIdentity('fixture-a');
   await page.locator('[data-view=connection]').click();
+  await page.locator('#open-signin').click();
   await page.locator('#endpoint').fill('https://fixture.invalid');
   await page.getByRole('button',{name:'Use workspace',exact:true}).click();
-  await page.locator('#workspace-status').filter({hasText:'User session available'}).waitFor();
+  await page.locator('#workspace-status').filter({hasText:'Session verified'}).waitFor();
   assert.equal(await page.locator('#explorer iframe[id^=project-circuit]').count(),0,'Identity switch clears project-owned circuit sessions');
+  await page.locator('[data-view=projects]').click();
+  await pm.getByRole('button',{name:'Objective-agent full reliance',exact:true}).first().waitFor();
+  await pm.getByRole('button',{name:'Objective-agent full reliance',exact:true}).first().click();
+  await pm.getByRole('button',{name:'Edit project',exact:true}).click();
+  await pm.getByLabel('Goal',{exact:true}).fill('Keep this local draft through verification');
+  const readsBeforePause=reads,writesBeforePause=writes;
+  await page.locator('[data-view=connection]').click();await page.locator('#verify-session').click();
+  await page.locator('#workspace-status').filter({hasText:'Session verified'}).waitFor();
+  await page.locator('[data-view=projects]').click();
+  await pm.getByRole('heading',{name:'Reopen your projects',exact:true}).waitFor();
+  assert.equal(reads,readsBeforePause,'Reauthentication cannot automatically invoke the project reader');
+  assert.equal(writes,writesBeforePause,'Reauthentication cannot replay a write');
+  assert.equal(await pm.getByRole('button',{name:'Objective-agent full reliance',exact:true}).count(),0,'Protected project names stay hidden until an access recheck');
+  await pm.getByRole('button',{name:'Refresh live',exact:true}).click();
+  await pm.getByLabel('Goal',{exact:true}).waitFor();
+  assert.equal(await pm.getByLabel('Goal',{exact:true}).inputValue(),'Keep this local draft through verification');
   await page.locator('#explorer-frame').evaluate(n=>n.src='/circuit/explorer?view=paged');
   await fakeIdentity('fixture-b');
-  // Native connect intentionally resets frameStarted too. Invoke verification
-  // with a test-only native result so refreshStatus alone handles this switch.
-  await app.evaluate(({ipcMain})=>{ipcMain.removeHandler('desktop:verify');ipcMain.handle('desktop:verify',()=>({ok:true,value:'verified fixture'}));});
+  // Verification itself must isolate a changed remote principal.
+  await page.locator('[data-view=connection]').click();
   await page.locator('#verify-session').click();
-  await page.waitForFunction(()=>document.querySelector('#explorer-frame').getAttribute('src')==='/circuit/explorer?view=linear');
+  await page.waitForFunction(()=>document.querySelector('#explorer-frame').getAttribute('src')==='/circuit/explorer?view=linear&nestedLayout=combined');
   assert.deepEqual(errors,[]);
   const result={result:'PASS',platform:process.platform,packaged:!!executablePath,fixtureWrites:writes,liveEstateWrites:0,reads,checks:['portfolio counts','board','canonical evidence and null actor','unresolved run without admission','task attempt and retained circuit frame','stale draft and explicit rebase','semantic receipt/readback and export','create project with initial OPEN task','native snapshot import without write authority','identity switch clears project state and reloads Explorer']};
   await writeFile(path.join(output,'projects-desktop-verification.json'),JSON.stringify(result,null,2)+'\n');console.log(result);

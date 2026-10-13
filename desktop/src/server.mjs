@@ -69,7 +69,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       try { connection = getConnection(); } catch { return send(res, 401, { error: 'DESKTOP_SIGN_IN_REQUIRED' }); }
       // No retries for admission; preserve run identity and upstream failure/stream.
       const response = await request(connection.endpoint + url.pathname + url.search, {
-        method: req.method, body, redirect: 'error', signal: abort.signal,
+        method: req.method, body, redirect: 'error', signal: abort.signal, desktopEpoch: connection.epoch,
         headers: { authorization: `Bearer ${connection.token}`, cookie: `__Host-sfx-session=${connection.token}`,
           ...(body ? { origin: new URL(connection.endpoint).origin, 'content-type': 'application/json',
             ...(req.headers['idempotency-key'] ? { 'idempotency-key': req.headers['idempotency-key'] } : {}) } : {}) }
