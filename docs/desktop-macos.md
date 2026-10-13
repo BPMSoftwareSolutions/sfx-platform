@@ -5,6 +5,39 @@ mounted live Explorer. Version 0.2.1 introduces separate native Apple silicon
 (darwin/arm64) and Intel (darwin/x64) DMGs. It does not create a universal package
 or change the estate, SDA, identity schema, or staging release transaction.
 
+## Verified artifacts — October 13, 2026
+
+[Desktop packages run 38457857693](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38457857693)
+passed all four jobs for source commit
+`c3ecab82363df36f56d27c7ea74e3507fb0a294d`. Both Mac jobs ran natively on
+macOS 15.7.9 (24G830), without Rosetta. Windows and Ubuntu offline/GUI regressions
+and NSIS/deb/AppImage packaging also passed.
+
+| Package | Exact bytes | Native qualification |
+| --- | ---: | --- |
+| SideFX-0.2.1-darwin-arm64.dmg | 135296067 | PASS — Apple silicon |
+| SideFX-0.2.1-darwin-x64.dmg | 140901991 | PASS — Intel |
+
+Both DMGs passed mounting, installation to Applications, complete Mach-O
+architecture inspection, bundle/signature checks, desktop and Projects workflows,
+close/reopen lifecycle, and same-version reinstall. OS-backed encrypted session
+storage survived replacement and process restart, logout removed its ciphertext,
+and unavailable storage refused login. Bundle hashes were unchanged by execution.
+Dialog file operations used test-selected paths and identity calls used a fixture.
+
+The [immutable artifact records](desktop-macos-verification-0.2.1.json) include
+full hashes, source/build identity, tested OS, evidence digests and authenticated
+Actions download references. Downloaded DMG bytes and evidence digests were
+independently rechecked on the Windows host. These are ad-hoc signed development
+packages with hardened runtime, no Developer ID, no notarization, and no public
+publication. The remaining acceptance below still applies.
+
+Failed runs demonstrated the gate: Mac CLI path canonicalization and the initial
+native storage harness failed before package retention; Linux refused a wrongly
+configured sandbox helper. The fixes canonicalize temporary paths, use Node's
+supported module loader in the test, and configure the pinned Linux sandbox helper
+as root-owned mode 4755. No sandbox or Gatekeeper policy was disabled.
+
 ## Build and qualify
 
 On the matching native Mac, with Node 24 and pnpm 11.25.0:
