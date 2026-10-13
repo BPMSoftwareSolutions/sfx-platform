@@ -20,7 +20,9 @@ else app.whenReady().then(async () => {
   isolated.setPermissionCheckHandler(() => false);
   isolated.on('will-download', event => event.preventDefault());
   await isolated.cookies.set(host.cookie);
-  // Packaged assets and same-origin services only. Providers get no Node or IPC.
+  // Packaged assets and same-origin services only. No renderer gets Node.
+  // The same-origin Explorer is trusted packaged code; hosted executable UI
+  // would require a separate origin/native boundary before it could be enabled.
   isolated.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !details.url.startsWith(host.origin + '/') }));
   const window = new BrowserWindow({ width: 1600, height: 1000, minWidth: 1000, minHeight: 680, title: 'SideFX · Agent IDE',
     backgroundColor: '#06111f', icon: path.join(desktopRoot, 'resources/sidefx.png'), show: false,

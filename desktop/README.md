@@ -20,6 +20,8 @@ pnpm dist:linux
 
 `pnpm setup` explicitly downloads the pinned Electron runtime. Its current package no longer installs a runtime as an implicit lifecycle script. Build scripts for the unused Squirrel installer dependency are disabled. NSIS is the Windows installer.
 
+On Linux, install the GUI libraries listed in `build.deb.depends` in `package.json` before running from source or an AppImage. The `.deb` declares these dependencies for the package manager. This includes `libx11-xcb1` and `libxcb-randr0`, which Chromium loads dynamically and which a basic `ldd` check can miss. Renderer sandboxing stays enabled.
+
 Windows reuses the installed `sfx-api` user session and DPAPI store. Select the service endpoint under Workspace or pass `--endpoint=https://…` to the executable. The fixed desktop login adapter calls the existing identity service. Linux uses the same identity lifecycle with Electron safeStorage and refuses `basic_text` or an unavailable OS secret store. A Linux secret-service session is required for sign-in; it never falls back to a machine credential or plaintext.
 
 The app hosts packaged files on an ephemeral authenticated loopback listener. Its random HttpOnly cookie is scoped to an in-memory Electron session. The renderer has no Node integration, runs in the sandbox with context isolation, and receives only fixed native operations. Tokens stay in the main process. Remote navigation, popups, downloads and permission requests are denied. The proxy preserves upstream errors and streaming events, never retries admission, and forwards only existing circuit reads and Run. No database or local kernel is bundled.
