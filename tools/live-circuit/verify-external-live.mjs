@@ -1,6 +1,7 @@
 // Watch a selected circuit while an external acceptance command executes.
 // No events, API responses, renderer, or timing are substituted. The command
-// owns invocation and cleanup; this observer is an anonymous browser.
+// owns invocation and cleanup. A separately authenticated observer receives
+// its credentials over stdin and never persists them.
 // node verify-external-live.mjs <origin> <capability> <expected-variant> <evidence> <command> [...args]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -9,15 +10,26 @@ import { pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
 
 const [origin, capability, variant, evidence, command, ...args] = process.argv.slice(2);
+let input = ''; for await (const chunk of process.stdin) input += chunk;
+const fixture = JSON.parse(input); input = '';
 assert(origin && capability && variant && evidence && command, 'Supply origin, capability, variant, evidence and command');
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
 fs.mkdirSync(evidence, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.SFX_BROWSER_EXECUTABLE, headless: true });
+let cookie;
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1200 } });
+  await page.goto(origin + '/circuit/login');
+  await page.locator('#identifier').fill(fixture.identifier);
+  await page.locator('#password').fill(fixture.password);
+  const login = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST', { timeout: 145000 });
+  await page.locator('#submit').click(); assert.equal((await login).status(), 200);
+  await page.waitForURL(url => url.pathname === '/circuit/explorer');
+  const session = (await page.context().cookies()).find(c => c.name === '__Host-sfx-session'); assert(session);
+  cookie = `${session.name}=${session.value}`;
   const errors = []; page.on('pageerror', e => errors.push(e.message));
   const selection = new URLSearchParams({ capabilityId: capability, namespaceId: 'sidefx:capabilities', scenarioId: capability });
-  const response = await fetch(origin + '/api/circuit/v1/scenario?' + selection);
+  const response = await fetch(origin + '/api/circuit/v1/scenario?' + selection, { headers: { cookie } });
   assert.equal(response.status, 200); const scene = await response.json();
   fs.writeFileSync(path.join(evidence, 'scene.json'), JSON.stringify(scene));
   await page.goto(origin + '/circuit/explorer?' + new URLSearchParams({ capability, namespace: scene.namespaceId, scenario: capability, page: 'scenario-1' }));
@@ -90,4 +102,7 @@ try {
   assert(terminalObserved, 'Browser must receive run-end and paint the exact outcome within 90 seconds');
   assert(outcomes.some(id => id.endsWith(':' + variant)), 'Expected exact outcome must be painted');
   console.log(JSON.stringify(receipt));
-} finally { await browser.close(); }
+} finally {
+  if (cookie) await fetch(origin + '/api/circuit/v1/session/logout', { method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
+  await browser.close();
+}

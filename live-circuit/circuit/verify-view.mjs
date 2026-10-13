@@ -20,7 +20,7 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { startFixtureObserver } from './fixture-observer.mjs';
+import { startAuthenticatedFixtureObserver as startFixtureObserver, fixtureFetch as fetch } from './fixture-observer.mjs';
 import { VIEW_CONTRACT, DEFAULT_VIEW_ID, bindViewSelection, viewPath, viewSelection, validateView, readView, createViewRuntime } from './view-runtime.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));

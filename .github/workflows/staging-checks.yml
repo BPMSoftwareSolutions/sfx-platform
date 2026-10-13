@@ -92,6 +92,8 @@ jobs:
         run: node tools/live-circuit/verify-nested-execution-browser.mjs artifacts/candidate/nested
       - name: Verify desktop download pages and accessible selection
         run: node tools/live-circuit/verify-downloads-browser.mjs artifacts/candidate/downloads
+      - name: Verify public website, circuit access and operator enrollment
+        run: node tools/live-circuit/verify-website-browser.mjs artifacts/candidate/website
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

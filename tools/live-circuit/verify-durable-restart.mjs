@@ -22,12 +22,11 @@ try {
   const selected = origin + '/circuit/explorer?' + new URLSearchParams({ capability: request.subject, namespace: request.namespace,
     scenario: request.subject, page: 'scenario-1', run: before.runId });
   await page.goto(selected);
-  await page.waitForFunction(() => document.querySelector('#observe-status')?.textContent.includes('Your session is missing or has ended'), null, { timeout: 145000 });
-  assert.equal(await page.locator('#observe-resume').isVisible(), false);
-  assert.equal(await page.locator('#observe').isEnabled(), false);
-  const loginUrl = new URL(await page.locator('#observe-sign-in').getAttribute('href'), origin);
+  await page.waitForURL(url => url.pathname === '/circuit/login', { timeout: 145000 });
+  assert.equal(await page.locator('#observe-resume').count(), 0);
+  assert.equal(await page.locator('#observe').count(), 0);
+  const loginUrl = new URL(page.url());
   assert.equal(new URL(loginUrl.searchParams.get('return'), origin).searchParams.get('run'), before.runId);
-  await page.locator('#observe-sign-in').click();
   await page.locator('#identifier').fill(fixture.identifier);
   await page.locator('#password').fill(fixture.password);
   const login = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST', { timeout: 145000 });

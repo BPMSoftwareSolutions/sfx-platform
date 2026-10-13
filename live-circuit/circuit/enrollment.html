@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enroll a SideFX user · SideFX</title>
+<meta name="description" content="Connect intent, capability authority and execution evidence in one workspace.">
+<link rel="icon" href="/circuit/assets/sfx-emblem.png">
+<link rel="stylesheet" href="/circuit/website.css">
+<script type="module" src="/circuit/website.js"></script></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="web-header">
+<div class="nav-wrap"><a class="brand" href="/" aria-label="SideFX home"><img src="/circuit/assets/sfx-logo-original.png" width="164" height="58" alt="SFX"></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="web-nav">Menu</button>
+<nav id="web-nav" aria-label="Main navigation"><a href="/#platform">Platform</a><a href="/#solutions">Solutions</a><a href="/#ecosystem">Ecosystem</a><a href="/#resources">Resources</a><span class="nav-spacer"></span><a href="/circuit/login">Operator workspace</a><a class="button secondary small" href="/download">Download</a></nav></div></header>
+<main id="main" class="wrap">
+<p class="breadcrumb"><a href="/">Home</a> / Enrollment</p>
+<div class="access-grid">
+<section class="intro">
+<p class="eyebrow">Operator-assisted setup</p>
+<h1>Enroll a SideFX user.</h1>
+<p class="lead">Create access to your workspace.<br>The user signs in after enrollment.</p><svg class="circuit-art" viewBox="0 0 540 180" fill="none" aria-hidden="true"><g stroke="currentColor"><path d="M12 64h115l24-25h70l25 26h138l28 28h95M10 126h130l41-45h40l24 24h150M14 128h108l37-25h27l48 41h109"/><circle cx="12" cy="64" r="4" fill="currentColor"/><circle cx="508" cy="93" r="5" fill="currentColor"/><circle cx="140" cy="126" r="9"/><circle cx="395" cy="105" r="9"/><circle cx="343" cy="144" r="5" fill="currentColor"/></g></svg>
+<p>Enrollment is performed through the declared SideFX capability.</p><a class="text-link" href="/circuit/explorer?capability=enroll-ide-user&amp;namespace=sidefx%3Acapabilities&amp;scenario=enroll-ide-user&amp;page=scenario-1">View enrollment circuit ↗</a></section>
+<section class="form-panel" aria-labelledby="enrollment-title">
+<p class="eyebrow context">● Authorized operator context</p>
+<h2 id="enrollment-title" tabindex="-1">User details</h2>
+<div class="workspace"><span>Workspace</span><strong data-workspace>Current host</strong></div>
+<form id="enrollment-form">
+<div class="field">
+<label for="identifier">Username</label>
+<div>
+<input id="identifier" name="username" autocomplete="off" maxlength="254" required aria-describedby="identifier-help">
+<p class="fine" id="identifier-help">Used as the sign-in identifier.</p></div></div>
+<div class="field">
+<label for="password">Password</label>
+<div class="password-control">
+<input id="password" name="password" type="password" autocomplete="new-password" required maxlength="1024" minlength="12">
+<button type="button" class="reveal" data-reveal="password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
+<p class="fine password-hint">At least 12 characters.</p>
+<div class="field">
+<label for="confirmation">Confirm password</label>
+<div class="password-control">
+<input id="confirmation" name="confirmation" type="password" autocomplete="new-password" required maxlength="1024" minlength="12">
+<button type="button" class="reveal" data-reveal="confirmation" aria-label="Show confirm password" aria-pressed="false">Show</button></div></div>
+<button id="enroll" class="button full" type="submit">Enroll user</button></form>
+<div id="pending" hidden>
+<p>Username: <strong id="pending-identifier"></strong></p>
+<div class="waiting"><span class="spinner" aria-hidden="true"></span>
+<p>Waiting for the enrollment result.</p>
+<p class="fine">Please keep this page open.</p></div>
+<button class="button full" type="button" disabled>Enrolling…</button></div>
+<div id="result" hidden>
+<p id="result-summary"></p>
+<div class="workspace"><span>Username</span><strong id="result-identifier"></strong></div>
+<p id="result-detail" class="notice"></p>
+<button class="button full" id="copy-sign-in" type="button">Copy sign-in link</button>
+<label class="fine" for="sign-in-url">Workspace sign-in URL</label>
+<input id="sign-in-url" readonly type="url">
+<button class="button secondary full" id="another" type="button">Enroll another user</button></div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<a id="authorize-operator" class="text-link" href="/operator" hidden>Authorize operator access →</a>
+<p class="fine panel-foot">Enrollment does not sign the user in.</p>
+<button class="text-button" id="end-operator" type="button">End operator access</button></section></div></main>
+<script type="module" src="/circuit/enrollment.js"></script>
+<footer class="web-footer"><a href="/">SideFX</a>
+<nav aria-label="Footer"><a href="/get-started">Access &amp; sign-in help</a><a href="/releases/desktop">Releases</a></nav></footer></body></html>

@@ -97,3 +97,11 @@ the external acceptance executable plus its arguments. Set
 `SFX_BROWSER_EXECUTABLE` to Chromium. It opens the live circuit before starting
 the CLI test, follows pages, and samples rendered frames without replay or a
 reduced-motion override. Test tooling is not shipped as a CLI dependency.
+
+As of October 13, all circuit observation requires login. Supply an existing
+observer's `{identifier,password}` as private stdin to `verify-enrollment-live.mjs`;
+the harness signs in before opening the circuit and revokes its session in
+cleanup. These observer credentials are separate from the operator credential
+used by the enrollment command. The new
+[website enrollment adapter](../../docs/website-home-enrollment.md) preserves
+that same separation through explicit operator admission.

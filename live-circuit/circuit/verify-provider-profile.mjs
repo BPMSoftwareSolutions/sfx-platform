@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { providerReader } from './live-store.mjs';
 import { bindViewSelection } from './view-runtime.js';
-import { startFixtureObserver } from './fixture-observer.mjs';
+import { startAuthenticatedFixtureObserver as startFixtureObserver, fixtureFetch as fetch } from './fixture-observer.mjs';
 
 const here = new URL('./', import.meta.url);
 const host = JSON.parse(await readFile(new URL('circuit-host.json', here), 'utf8'));
