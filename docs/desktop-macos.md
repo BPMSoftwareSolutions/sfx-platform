@@ -89,7 +89,7 @@ by the account owner; none were present in the inspected repository on
 
 The build refuses missing inputs. electron-builder imports the signing identity
 into its temporary keychain, signs with hardened runtime, notarizes/staples the
-app, and creates the DMG. The script also submits/staples the final DMG.
+app, and signs the DMG. The script also submits/staples the final DMG.
 Qualification requires Developer ID authority, hardened runtime, valid staples
 on app and DMG, and Gatekeeper acceptance. The temporary API key is mode 0600 and
 removed on exit. Secrets are never included in package metadata.

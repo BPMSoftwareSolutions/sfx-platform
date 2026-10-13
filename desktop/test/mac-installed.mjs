@@ -90,11 +90,16 @@ try {
   assert(signed || adhoc, 'UNKNOWN_SIGNATURE');
   if (build.distribution === 'developer-id') {
     assert(signed); assert(/flags=.*runtime/.test(description.stderr));
+    run('codesign', ['--verify', '--strict', '--verbose=2', dmg]);
     run('xcrun', ['stapler', 'validate', app]);
     run('xcrun', ['stapler', 'validate', dmg]);
     run('spctl', ['--assess', '--type', 'execute', '--verbose=4', app]);
+    run('spctl', ['--assess', '--type', 'open', '--context', 'context:primary-signature', '--verbose=4', dmg]);
   } else assert(adhoc, 'DEVELOPMENT_BUILD_MUST_BE_IDENTIFIED_AS_ADHOC');
   report.checks.signing = { state: signed ? 'developer-id' : 'ad-hoc', developerId: signed,
+    authority: description.stderr.match(/^Authority=(.*)$/m)?.[1] || null,
+    teamId: description.stderr.match(/^TeamIdentifier=(.*)$/m)?.[1] || null,
+    hardenedRuntime: /flags=.*runtime/.test(description.stderr),
     notarization: signed ? 'accepted-and-stapled' : 'not-notarized',
     gatekeeper: signed ? 'accepted' : 'not-qualified-for-public-distribution' };
   const before = await bundleDigest();
@@ -137,7 +142,7 @@ const record = {
   platform: 'darwin', arch, filename: build.filename, bytes: bytes.length, sha256,
   sourceCommit: build.sourceCommit, build: build.build, runtime: { electron: build.electron, minimumMacOS: build.minimumSystemVersion },
   qualification: { result: report.result, nativeArch: arch, osVersion: build.osVersion, osBuild: build.osBuild,
-    evidenceFile, evidenceSha256: digest(await readFile(path.join(output, evidenceFile))),
+    evidenceFile, evidencePath: '.test-output/' + evidenceFile, evidenceSha256: digest(await readFile(path.join(output, evidenceFile))),
     liveNestedRun: 'not-qualified', limitations: report.limitations },
   signing: report.checks.signing, distribution: build.distribution,
   publication: { state: 'unpublished', url: null }, available: false
