@@ -36,9 +36,11 @@ try {
   assert.equal(await page.locator('#explorer-frame').getAttribute('data-mac-retained'), 'same-frame');
   assert.equal(await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible()), true);
   const storage = await application.evaluate(async ({ app, safeStorage }, phase) => {
-    const { pathToFileURL } = await import('node:url');
-    const path = await import('node:path');
-    const module = await import(pathToFileURL(path.join(app.getAppPath(), 'src/session.mjs')).href);
+    // Playwright's main-process eval has no dynamic-import callback. Node's
+    // createRequire loads the same packaged ES module (as the real entry does).
+    const path = process.getBuiltinModule('node:path');
+    const require = process.getBuiltinModule('node:module').createRequire(path.join(app.getAppPath(), 'package.json'));
+    const module = require(path.join(app.getAppPath(), 'src/session.mjs'));
     const identity = await module.createIdentity(path.join(process.resourcesPath, 'platform'), app.getPath('userData'), safeStorage);
     const endpoint = 'https://mac-qualification.invalid';
     const token = Buffer.alloc(32, 7).toString('base64');
