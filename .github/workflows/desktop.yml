@@ -26,9 +26,16 @@ jobs:
       - run: npm install --global pnpm@11.25.0
       - run: node desktop/scripts/cli.mjs desktop install
       - run: node desktop/scripts/cli.mjs desktop setup
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-0t64 libnss3 libnspr4 libgbm1 libasound2t64 libx11-xcb1 libxcb-randr0 libxss1 libxtst6 libatspi2.0-0t64 libuuid1 libsecret-1-0 xvfb
       - run: node desktop/scripts/cli.mjs desktop verify
       - if: runner.os == 'Linux'
         run: xvfb-run -a node desktop/scripts/cli.mjs desktop verify --desktop
+        env:
+          DEBUG: pw:browser
       - if: runner.os == 'Windows'
         run: node desktop/scripts/cli.mjs desktop verify --desktop
       - if: runner.os == 'Windows'

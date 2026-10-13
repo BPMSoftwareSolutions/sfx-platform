@@ -12,6 +12,7 @@ assert.equal(process.arch, arch);
 assert(['arm64', 'x64'].includes(arch));
 const dist = path.join(desktopRoot, 'dist'), output = path.join(desktopRoot, '.test-output');
 await mkdir(output, { recursive: true });
+await rm(path.join(dist, 'artifact-darwin-' + arch + '.json'), { force: true });
 const run = (file, args, options = {}) => execFileSync(file, args, {
   cwd: desktopRoot, encoding: 'utf8', timeout: 240000, ...options
 })?.trim() || '';

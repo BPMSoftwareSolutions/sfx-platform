@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx commands '));
+const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sfx commands ')));
 const root = path.join(temporary, 'source checkout'), bin = path.join(temporary, 'command bin');
 const desktop = path.join(root, 'desktop'), entry = path.join(desktop, 'scripts/cli.mjs');
 const output = path.join(temporary, 'received.json');

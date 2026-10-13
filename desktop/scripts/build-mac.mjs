@@ -30,7 +30,7 @@ const files = await build({
   projectDir: desktopRoot,
   targets: Platform.MAC.createTarget(['dmg'], arch === 'arm64' ? Arch.arm64 : Arch.x64),
   publish: 'never',
-  config: { forceCodeSigning: release, mac: { identity: release ? process.env.CSC_NAME : '-', notarize: release } }
+  config: { forceCodeSigning: release, mac: { identity: release ? process.env.CSC_NAME.replace(/^Developer ID Application:\s*/, '') : '-', notarize: release } }
 });
 const dmg = files.find(file => file.endsWith('.dmg'));
 assert(dmg, 'DMG_NOT_BUILT');
