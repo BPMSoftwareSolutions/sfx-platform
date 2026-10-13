@@ -16,6 +16,19 @@ the Windows CLI checks — and rolls back on a failed gate.
 > historical records and are marked as such. See the
 > [revamp plan](docs/live-circuit-platform-revamp.md) for decisions D2–D3 and phases P0–P6.
 
+## Open the desktop
+
+```powershell
+sfx start
+```
+
+For a fresh checkout, run `.\sfx desktop register` from this directory first
+(`./sfx desktop register` on Linux). This adds desktop commands to your existing
+`sfx` launcher. Then use `sfx desktop install`, `sfx desktop setup`, and `sfx start`.
+You can also use `.\sfx start` directly from this directory once the runtime is ready.
+See [desktop commands and packaging](desktop/README.md) for prerequisites,
+verification, Windows/Linux packaging, and explicit tool selection.
+
 ## Current surface
 
 - **Home** — `/` serves the platform home page from the circuit host; `/circuit/home` is the same page.
@@ -42,6 +55,7 @@ the Windows CLI checks — and rolls back on a failed gate.
 
 | Path | Holds |
 | --- | --- |
+| `desktop/` | SideFX desktop, `sfx` desktop commands, verification and native packages |
 | `live-circuit/` | Explorer, circuit host/observer, run API, browser session transport, evidence store |
 | `deploy/sda-kernel/` | gateway, composite packaging, host identity/retrieval policy, identity-login contract |
 | `deploy/staging/` | release, acceptance, finish and rollback tooling |

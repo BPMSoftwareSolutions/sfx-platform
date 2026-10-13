@@ -1,0 +1,12 @@
+#!/bin/sh
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd) || exit 1
+runtime=${SFX_DESKTOP_NODE:-node}
+if ! command -v "$runtime" >/dev/null 2>&1; then
+  runtime="$root/desktop/node_modules/electron/dist/electron"
+  if [ ! -x "$runtime" ]; then
+    echo 'sfx: Install Node 22.12 or newer, then run ./sfx desktop install and ./sfx desktop setup.' >&2
+    exit 1
+  fi
+  export ELECTRON_RUN_AS_NODE=1
+fi
+exec "$runtime" "$root/desktop/scripts/cli.mjs" "$@"

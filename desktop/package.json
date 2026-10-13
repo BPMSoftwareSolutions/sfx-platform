@@ -17,7 +17,7 @@
     "start": "electron .",
     "setup": "node node_modules/electron/install.js",
     "prepare:app": "node scripts/prepare.mjs",
-    "verify": "node test/verify.mjs && node test/projects.mjs",
+    "verify": "node test/cli.mjs && node test/verify.mjs && node test/projects.mjs",
     "verify:desktop": "node test/desktop.mjs && node test/projects-desktop.mjs",
     "pack": "node scripts/prepare.mjs && electron-builder --dir",
     "dist:windows": "node scripts/prepare.mjs && electron-builder --win nsis --x64",

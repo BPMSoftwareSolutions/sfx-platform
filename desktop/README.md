@@ -4,21 +4,40 @@ Electron hosts the existing dependency-free Explorer, its live nested execution 
 
 ## Run and package
 
-Use Node 22.12 or newer and pnpm 11.25 or newer:
+Open SideFX with `sfx start`. Desktop development uses the same `sfx` command as
+login and capability operations. Run these commands from any directory after the
+one-time registration below:
 
 ```sh
-cd desktop
-pnpm install --frozen-lockfile
-pnpm setup
-pnpm verify
-pnpm start
-pnpm verify:desktop
-pnpm dist:windows
+sfx desktop install
+sfx desktop setup
+sfx desktop verify
+sfx start
+sfx desktop verify --desktop
+sfx desktop dist windows
 # On Linux:
-pnpm dist:linux
+sfx desktop dist linux
 ```
 
-`pnpm setup` explicitly downloads the pinned Electron runtime. Its current package no longer installs a runtime as an implicit lifecycle script. Build scripts for the unused Squirrel installer dependency are disabled. NSIS is the Windows installer.
+From the repository root, register with `.\sfx desktop register` in PowerShell or
+`./sfx desktop register` on Linux. This extends the existing `sfx` launcher and
+preserves its other commands. If none exists, it creates a user launcher and tells
+you which directory to add to PATH. Before registration, use `.\sfx` or `./sfx`
+instead of `sfx` in the commands above. `sfx desktop help` lists the commands.
+
+Development requires Node 22.12 or newer and pnpm 11.25 or newer. Registration can
+select explicit tools with `--node <node executable> --pnpm <pnpm.cjs>` when PATH
+contains an older or broken installation. Startup uses the downloaded Electron
+runtime directly and does not invoke npm or pnpm. `sfx start` prefers this checkout,
+then a standard installed app; `--installed` and `--source` select one explicitly.
+The command stays open until the app closes. Registration binds the development
+commands to this checkout; register again if you move it.
+
+`sfx desktop install` uses the frozen lockfile and a repository-local pnpm store.
+`sfx desktop setup` explicitly runs the project setup script to download the pinned
+Electron runtime; it does not invoke pnpm's global shell setup command. Build
+scripts for the unused Squirrel installer dependency are disabled. NSIS is the
+Windows installer. Build Windows packages on Windows and Linux packages on Linux.
 
 On Linux, install the GUI libraries listed in `build.deb.depends` in `package.json` before running from source or an AppImage. The `.deb` declares these dependencies for the package manager. This includes `libx11-xcb1` and `libxcb-randr0`, which Chromium loads dynamically and which a basic `ldd` check can miss. Renderer sandboxing stays enabled.
 

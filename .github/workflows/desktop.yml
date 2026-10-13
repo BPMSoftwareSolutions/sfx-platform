@@ -2,7 +2,7 @@ name: Desktop packages
 on:
   workflow_dispatch:
   pull_request:
-    paths: ['desktop/**', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'sfx', 'sfx.ps1', 'sfx.cmd', '.github/workflows/desktop.yml']
 permissions:
   contents: read
 jobs:
@@ -17,24 +17,17 @@ jobs:
         with:
           node-version: '24'
       - run: npm install --global pnpm@11.25.0
-      - run: pnpm install --frozen-lockfile
-        working-directory: desktop
-      - run: pnpm setup
-        working-directory: desktop
-      - run: pnpm verify
-        working-directory: desktop
+      - run: node desktop/scripts/cli.mjs desktop install
+      - run: node desktop/scripts/cli.mjs desktop setup
+      - run: node desktop/scripts/cli.mjs desktop verify
       - if: runner.os == 'Linux'
-        run: xvfb-run -a pnpm verify:desktop
-        working-directory: desktop
+        run: xvfb-run -a node desktop/scripts/cli.mjs desktop verify --desktop
       - if: runner.os == 'Windows'
-        run: pnpm verify:desktop
-        working-directory: desktop
+        run: node desktop/scripts/cli.mjs desktop verify --desktop
       - if: runner.os == 'Windows'
-        run: pnpm dist:windows
-        working-directory: desktop
+        run: node desktop/scripts/cli.mjs desktop dist windows
       - if: runner.os == 'Linux'
-        run: pnpm dist:linux
-        working-directory: desktop
+        run: node desktop/scripts/cli.mjs desktop dist linux
       - uses: actions/upload-artifact@v4
         with:
           name: SideFX-${{ runner.os }}

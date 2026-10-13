@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx commands '));
+const root = path.join(temporary, 'source checkout'), bin = path.join(temporary, 'command bin');
+const desktop = path.join(root, 'desktop'), entry = path.join(desktop, 'scripts/cli.mjs');
+const output = path.join(temporary, 'received.json');
+const windows = process.platform === 'win32';
+try {
+  fs.mkdirSync(path.dirname(entry), { recursive: true }); fs.mkdirSync(bin);
+  fs.copyFileSync(path.join(source, 'desktop/scripts/cli.mjs'), entry);
+  for (const file of ['sfx', 'sfx.ps1', 'sfx.cmd']) fs.copyFileSync(path.join(source, file), path.join(root, file));
+  fs.chmodSync(path.join(root, 'sfx'), 0o755);
+  const pm = path.join(temporary, 'pnpm fixture.cjs');
+  fs.writeFileSync(pm, `const fs = require('node:fs');
+if (process.argv.includes('--version')) console.log('11.25.0');
+else { fs.writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd() })); process.exitCode = Number(process.env.SFX_TEST_EXIT || 0); }
+`);
+  const env = { ...process.env, SFX_DESKTOP_PNPM: pm, SFX_TEST_OUTPUT: output };
+  delete env.SFX_DESKTOP_ARGV_B64;
+  const run = (args, extra = {}) => spawnSync(process.execPath, [entry, ...args], { cwd: temporary, encoding: 'utf8', env: { ...env, ...extra } });
+  const ok = result => { assert.equal(result.status, 0, result.stdout + result.stderr); return result; };
+  assert.match(ok(run(['desktop', 'help'])).stdout, /sfx start/);
+  assert.match(ok(run(['start', '--help'])).stdout, /sfx start/);
+  assert.notEqual(run(['desktop', 'instal']).status, 0);
+  assert.match(run(['desktop', 'setup']).stderr, /dependencies are missing/);
+  assert.match(run(['start', '--source']).stderr, /runtime is missing/);
+  assert.notEqual(run(['start', '--source', '--installed']).status, 0);
+  assert.notEqual(run(['start', '--no-sandbox']).status, 0);
+  ok(run(['desktop', 'install']));
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)), { args: ['install', '--frozen-lockfile', '--store-dir', '.pnpm-store'], cwd: desktop });
+  fs.mkdirSync(path.join(desktop, 'node_modules/electron'), { recursive: true });
+  fs.writeFileSync(path.join(desktop, 'node_modules/electron/package.json'), '{}');
+  ok(run(['desktop', 'setup']));
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)).args, ['run', 'setup'], 'setup must run the project script, never pnpm built-in setup');
+  assert.equal(run(['desktop', 'verify'], { SFX_TEST_EXIT: '17' }).status, 17);
+  assert.match(run(['desktop', 'verify', '--desktop']).stderr, /runtime is missing/);
+  assert.notEqual(run(['desktop', 'dist', windows ? 'linux' : 'windows']).status, 0);
+
+  // Exercise the real spawn boundary without opening a GUI: the fixture executable
+  // records the startup environment and receives the checkout path as an argument.
+  const executable = path.join(desktop, 'node_modules/electron/dist', windows ? 'electron.exe' : 'electron');
+  fs.mkdirSync(path.dirname(executable), { recursive: true });
+  fs.copyFileSync(process.execPath, executable); fs.chmodSync(executable, 0o755);
+  fs.writeFileSync(path.join(desktop, 'package.json'), JSON.stringify({ main: 'capture.cjs' }));
+  fs.writeFileSync(path.join(desktop, 'capture.cjs'), `require('node:fs').writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ argv: process.argv.slice(1), asNode: process.env.ELECTRON_RUN_AS_NODE || null, noSandbox: process.env.ELECTRON_DISABLE_SANDBOX || null }));`);
+  ok(run(['start', '--source'], { ELECTRON_RUN_AS_NODE: '1', ELECTRON_DISABLE_SANDBOX: '1' }));
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)), { argv: [desktop], asNode: null, noSandbox: null });
+  ok(run(['desktop', 'verify', '--desktop']));
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)).args, ['run', 'verify:desktop']);
+  ok(run(['desktop', 'dist', windows ? 'windows' : 'linux']));
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)).args, ['run', windows ? 'dist:windows' : 'dist:linux']);
+
+  // Registration must preserve an existing launcher, its arguments, and exit codes.
+  const legacy = windows ? `param([Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)\n[IO.File]::WriteAllText($env:SFX_TEST_OUTPUT, (ConvertTo-Json -InputObject @($rest) -Compress))\nexit 23\n` : `#!/bin/sh\nprintf '%s\\n' "$@" > "$SFX_TEST_OUTPUT"\nexit 23\n`;
+  const launcher = path.join(bin, windows ? 'sfx.ps1' : 'sfx');
+  fs.writeFileSync(launcher, legacy, { mode: 0o755 });
+  ok(run(['desktop', 'register', '--bin', bin, '--node', process.execPath, '--pnpm', pm]));
+  const first = JSON.parse(fs.readFileSync(path.join(bin, 'sfx-desktop.json')));
+  assert.equal(fs.readFileSync(first.delegate, 'utf8'), legacy);
+  ok(run(['desktop', 'register', '--bin', bin, '--node', process.execPath, '--pnpm', pm]));
+  assert.equal(JSON.parse(fs.readFileSync(path.join(bin, 'sfx-desktop.json'))).delegate, first.delegate);
+  const invoke = args => spawnSync(windows ? 'powershell.exe' : launcher,
+    windows ? ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', launcher, ...args] : args,
+    { cwd: temporary, encoding: 'utf8', env, windowsHide: true });
+  ok(invoke(['desktop', 'setup']));
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)).args, ['run', 'setup']);
+  const legacyArgs = ['capability', 'observe', 'example', '--input', 'spaces & quotes "hello" $dollar; value'];
+  assert.equal(invoke(legacyArgs).status, 23);
+  assert.deepEqual(windows ? JSON.parse(fs.readFileSync(output, 'utf8')) : fs.readFileSync(output, 'utf8').trimEnd().split('\n'), legacyArgs);
+  assert.equal(invoke(['whoami', '--json']).status, 23);
+  fs.appendFileSync(launcher, '\n# external edit\n');
+  assert.match(run(['desktop', 'register', '--bin', bin]).stderr, /refusing to overwrite/);
+  console.log('PASS: sfx command dispatch, frozen install, explicit setup, GUI runtime checks, sandbox environment, exit codes, paths with spaces, legacy delegation, and idempotent registration.');
+} finally {
+  fs.rmSync(temporary, { recursive: true, force: true });
+}
