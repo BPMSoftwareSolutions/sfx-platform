@@ -7,12 +7,19 @@ import { serveCircuitApi } from '../circuit/live-store.mjs';
 import { serveRegionApi } from '../circuit/region-host.mjs';
 import { serveRunApi } from '../circuit/run-api.mjs';
 import { serveSessionApi } from '../circuit/identity-session.mjs';
+import { createDownloadHandler } from '../circuit/download-host.mjs';
+
+const serveDownloads = createDownloadHandler({ catalogFile: process.env.SFX_DESKTOP_CATALOG || new URL('../circuit/desktop-releases.json', import.meta.url) });
 
 const port = Number.parseInt(process.env.OBSERVER_PORT ?? '8787', 10);
 
 // The circuit consumes database scenes or historical exports and declared observation identities.
 const CIRCUIT_DIR = new URL('../circuit/', import.meta.url);
 const CIRCUIT_FILES = new Map([
+  ['/circuit/download.js', ['download.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/download-catalog.mjs', ['download-catalog.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/download.css', ['download.css', 'text/css; charset=utf-8']],
+  ['/circuit/assets/desktop-projects.png', ['assets/desktop-projects.png', 'image/png']],
   ['/circuit/run-context.js', ['run-context.js', 'text/javascript; charset=utf-8']],
   ['/circuit/run-evidence.mjs', ['run-evidence.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/run-evidence.css', ['run-evidence.css', 'text/css; charset=utf-8']],
@@ -453,6 +460,7 @@ const page = `<!doctype html>
 const handleRequest = async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);
+    if (await serveDownloads(req, res, url)) return;
     if (await serveSessionApi(req, res, url)) return;
     if (req.method === 'GET' && url.pathname === '/api/circuit/v1/home') {
       sendJson(res, 200, homeConfig());

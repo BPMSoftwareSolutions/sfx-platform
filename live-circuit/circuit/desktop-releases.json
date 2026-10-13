@@ -1,0 +1,62 @@
+{
+  "schema": "desktop-release-catalog.v1",
+  "defaultReleases": { "preview": "desktop-0.2.0-preview" },
+  "releases": [{
+    "releaseId": "desktop-0.2.0-preview",
+    "version": "0.2.0",
+    "channel": "preview",
+    "publicationState": "unpublished",
+    "publishedAt": null,
+    "qualificationDate": "2026-10-13",
+    "releaseNotes": ["Project portfolio and task drilldowns", "Reviewed project changes with receipts", "Live parent and child circuit execution", "Provider contract drafts and local circuit authoring"],
+    "limitations": "Unsigned development packages. Fresh Linux sign-in, broader OS qualification and automatic updates are not established.",
+    "evidence": ["desktop/dist/verification-0.2.0.json", "docs/desktop-project-management.md", "docs/desktop-ide-milestone.md"],
+    "artifacts": [
+      {
+        "artifactId": "desktop-0.2.0-windows-x64-nsis", "os": "windows", "architecture": "x64", "packageFormat": "nsis-exe",
+        "fileName": "SideFX-0.2.0-win-x64.exe", "bytes": 114291302,
+        "sha256": "4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51",
+        "immutableDownloadUrl": null, "sourceUrl": null, "availability": "unpublished",
+        "availabilityReason": "Verified locally; this Windows installer has not been published for public download.",
+        "signatureStatus": "unsigned", "notarizationStatus": "not-applicable",
+        "qualifiedEnvironments": ["Local Windows x64: per-user NSIS install, upgrade and installed desktop GUI checks"],
+        "systemRequirements": ["Intel / AMD 64-bit Windows", "A user account and access to your SideFX estate", "Broader Windows version compatibility has not been qualified"],
+        "installationGuide": "/download/install?platform=windows&arch=x64&format=nsis-exe&release=desktop-0.2.0-preview"
+      },
+      {
+        "artifactId": "desktop-0.2.0-linux-x64-deb", "os": "linux", "architecture": "x64", "packageFormat": "deb",
+        "fileName": "SideFX-0.2.0-linux-amd64.deb", "bytes": 101561032,
+        "sha256": "6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262",
+        "immutableDownloadUrl": null, "sourceUrl": null, "availability": "unpublished",
+        "availabilityReason": "Verified locally; this Debian package has not been published for public download.",
+        "signatureStatus": "unsigned", "notarizationStatus": "not-applicable",
+        "qualifiedEnvironments": ["Ubuntu 22.04.3 under WSLg: package-manager upgrade and installed desktop GUI checks"],
+        "systemRequirements": ["Intel / AMD 64-bit Debian-compatible Linux with a desktop session", "Package manager installs declared GUI dependencies", "An OS secret-service session is required for sign-in; fresh Linux sign-in is not yet qualified"],
+        "installationGuide": "/download/install?platform=linux&arch=x64&format=deb&release=desktop-0.2.0-preview"
+      },
+      {
+        "artifactId": "desktop-0.2.0-linux-x64-appimage", "os": "linux", "architecture": "x64", "packageFormat": "appimage",
+        "fileName": "SideFX-0.2.0-linux-x86_64.AppImage", "bytes": 128924806,
+        "sha256": "f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c",
+        "immutableDownloadUrl": null, "sourceUrl": null, "availability": "unpublished",
+        "availabilityReason": "Verified locally; this AppImage has not been published for public download.",
+        "signatureStatus": "unsigned", "notarizationStatus": "not-applicable",
+        "qualifiedEnvironments": ["Ubuntu 22.04.3 under WSLg: actual FUSE AppImage launch with renderer sandbox enabled"],
+        "systemRequirements": ["Intel / AMD 64-bit Linux with a desktop session", "Compatible FUSE runtime and Electron GUI libraries, including libx11-xcb1 and libxcb-randr0", "An OS secret-service session is required for sign-in; fresh Linux sign-in is not yet qualified"],
+        "installationGuide": "/download/install?platform=linux&arch=x64&format=appimage&release=desktop-0.2.0-preview"
+      },
+      {
+        "artifactId": "planned-macos-arm64-dmg", "os": "macos", "architecture": "arm64", "packageFormat": "dmg",
+        "fileName": null, "bytes": null, "sha256": null, "immutableDownloadUrl": null, "sourceUrl": null,
+        "availability": "planned", "availabilityReason": "Apple silicon installer planned. No qualified, published package is recorded yet.",
+        "signatureStatus": "unknown", "notarizationStatus": "unknown", "qualifiedEnvironments": [], "systemRequirements": [], "installationGuide": null
+      },
+      {
+        "artifactId": "planned-macos-x64-dmg", "os": "macos", "architecture": "x64", "packageFormat": "dmg",
+        "fileName": null, "bytes": null, "sha256": null, "immutableDownloadUrl": null, "sourceUrl": null,
+        "availability": "planned", "availabilityReason": "Intel Mac installer planned. No qualified, published package is recorded yet.",
+        "signatureStatus": "unknown", "notarizationStatus": "unknown", "qualifiedEnvironments": [], "systemRequirements": [], "installationGuide": null
+      }
+    ]
+  }]
+}

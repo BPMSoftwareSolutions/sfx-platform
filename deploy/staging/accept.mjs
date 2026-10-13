@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { config, evidence, run, write, token, privateFixture, logAccess, json, gate, pool, classified } from './common.mjs';
+import { verifyPublicDownloads } from '../../tools/live-circuit/verify-downloads-public.mjs';
 const mode = process.argv[2];
 const READ_CONCURRENCY = 6;
 const fetchPublic = (route, init = {}) => fetch(config.origin + route, { redirect: 'error', signal: AbortSignal.timeout(90000), ...init });
@@ -44,6 +45,12 @@ async function smoke() {
   // inspections were observed to fail with CIRCUIT_READER_UNAVAILABLE, so that
   // lane stays sequential. The lanes run alongside each other.
   const staticLane = pool([
+    read('desktop downloads and binary custody', async () => {
+      const expected = JSON.parse(fs.readFileSync(new URL('../../live-circuit/circuit/desktop-releases.json', import.meta.url), 'utf8'));
+      const result = await verifyPublicDownloads(config.origin, expected);
+      write('desktop-downloads.json', result);
+      return result;
+    }),
     route('/', 'GET', 200, text => assert(text.includes('<title>SFX Live Circuit Platform</title>'), 'The platform home page must be served at /')),
     route('/robots.txt', 'GET', 200, text => assert.equal(text, 'User-agent: *\nDisallow: /\n', 'Staging must disallow indexing')),
     ...['/circuit/home', '/circuit/healthcare-solutions', '/circuit/login', '/circuit/explorer', '/circuit/circuit-runtime.js', '/circuit/explorer-model.mjs',

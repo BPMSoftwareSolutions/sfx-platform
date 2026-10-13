@@ -175,7 +175,10 @@ http.createServer((request, response) => {
   }
   // "/" is the platform home page and /favicon.ico its emblem, both served by the circuit host.
   const home = url.pathname === '/' && read, icon = url.pathname === '/favicon.ico' && read;
-  const port = identity ? 8793 : retrieval ? 8791 : userRun ? 8787 : api ? 8799 : (circuit || home || icon) ? 8787 : 0;
+  const downloads = url.pathname === '/download' || url.pathname.startsWith('/download/') ||
+    url.pathname === '/releases/desktop' || url.pathname.startsWith('/releases/desktop/') || url.pathname === '/api/desktop/releases';
+  if (downloads && !read) { response.writeHead(405, { allow: 'GET, HEAD' }); response.end(); return; }
+  const port = identity ? 8793 : retrieval ? 8791 : userRun ? 8787 : api ? 8799 : (circuit || home || icon || downloads) ? 8787 : 0;
   if (!port) {
     response.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' });
     response.end(request.method === 'HEAD' ? undefined : notFound); return;

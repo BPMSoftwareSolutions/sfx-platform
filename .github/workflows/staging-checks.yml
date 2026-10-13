@@ -90,6 +90,8 @@ jobs:
         run: node tools/live-circuit/verify-replay-candidate.mjs artifacts/candidate/replay
       - name: Verify nested circuit interaction and replay isolation
         run: node tools/live-circuit/verify-nested-execution-browser.mjs artifacts/candidate/nested
+      - name: Verify desktop download pages and accessible selection
+        run: node tools/live-circuit/verify-downloads-browser.mjs artifacts/candidate/downloads
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
