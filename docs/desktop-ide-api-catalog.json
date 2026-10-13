@@ -1,6 +1,6 @@
 {
   "documentKind": "sidefx.desktop-screen-api-catalog",
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
   "createdOn": "2026-10-10",
   "title": "SideFX desktop IDE screen taxonomy and API endpoint catalog",
   "status": "north-star design inventory; not a deployed API or an OpenAPI implementation contract",
@@ -45,9 +45,9 @@
       "Linux"
     ],
     "providerTaxonomy": "Open and contract-driven. API, database, model, UI and cloud-native are examples, not exhaustive runtime enums.",
-    "screenCount": 32,
+    "screenCount": 43,
     "sourceSlideCount": 40,
-    "currentImplementation": "All endpoint paths in this catalog are proposed public IDE routes. Existing readers, session adapters, run services and UI loaders are foundations, not proof these routes exist.",
+    "currentImplementation": "Original /api/ide/v1 endpoints remain proposed. projects.* endpoints are implemented local desktop routes over existing capability authority; see projectManagement for their narrower guarantees.",
     "exclusions": [
       {
         "item": "Arbitrary SQL, procedure, shell or filesystem execution",
@@ -73,7 +73,8 @@
         "item": "Server write for every keystroke, tab or viewport change",
         "reason": "Local UI actions are explicitly cataloged."
       }
-    ]
+    ],
+    "sourceProjectManagementSlideCount": 12
   },
   "conventions": {
     "authentication": "Use the qualified platform identity integration. Actor identity is server-derived. Native browser handoff is an explicit unresolved implementation binding, not an assumed OAuth deployment.",
@@ -228,6 +229,20 @@
         "export.read",
         "export.content"
       ]
+    },
+    {
+      "id": "desktop-projects",
+      "endpointIds": [
+        "projects.read",
+        "projects.job",
+        "projects.review",
+        "projects.submit",
+        "projects.resolveRun",
+        "projects.attempt"
+      ],
+      "transport": "authenticated-loopback",
+      "basePath": "/",
+      "authority": "Existing capability invocation under the current user session"
     }
   ],
   "screenTaxonomy": [
@@ -297,6 +312,23 @@
         "simulation.fixtures",
         "simulation.scaffold",
         "simulation.runner"
+      ]
+    },
+    {
+      "id": "projects",
+      "name": "Project management",
+      "screenIds": [
+        "projects.portfolio",
+        "projects.overview",
+        "projects.tasks",
+        "projects.task",
+        "projects.findings",
+        "projects.finding",
+        "projects.create",
+        "projects.execution",
+        "projects.completion",
+        "projects.changes",
+        "projects.snapshot"
       ]
     }
   ],
@@ -2724,6 +2756,697 @@
           ]
         }
       ]
+    },
+    {
+      "id": "projects.portfolio",
+      "name": "Projects portfolio",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        1
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "read",
+          "label": "Live project totals and status distribution",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Read-project-tracker projection; counts recomputed from returned rows and partial coverage disclosed."
+          }
+        },
+        {
+          "id": "select",
+          "label": "Select project and local search",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.navigate"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Retain selected source while filtering and navigating."
+          }
+        },
+        {
+          "id": "create",
+          "label": "Open project creation",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.navigate"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Draft remains local until review and submit."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.overview",
+      "name": "Project overview and readiness",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        2
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "read",
+          "label": "Goal, benefit, sponsor, role, plan and acceptance",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Preserve reader null/absent fields and approval dates."
+          }
+        },
+        {
+          "id": "edit",
+          "label": "Edit declared project fields",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "project.update"
+          ],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard."
+          }
+        },
+        {
+          "id": "plan",
+          "label": "Inspect project plan",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.navigate"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Read the selected project plan text and acceptance criteria."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.tasks",
+      "name": "Task board and list",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        3
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "read",
+          "label": "Tasks, status and declared dependencies",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Board/list and task filters over one selected reading."
+          }
+        },
+        {
+          "id": "select",
+          "label": "Select task",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.navigate"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Preserve project/task identity and raw actor values."
+          }
+        },
+        {
+          "id": "create",
+          "label": "Add task",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "task.create"
+          ],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.task",
+      "name": "Task contract and inspector",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        4
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "read",
+          "label": "Required outcome, responsibility, references and evidence",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Raw task actor remains null; reader effective_actor is separately labeled."
+          }
+        },
+        {
+          "id": "edit",
+          "label": "Edit task contract",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "task.update"
+          ],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard."
+          }
+        },
+        {
+          "id": "dependencies",
+          "label": "Inspect declared dependencies and impact",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.navigate"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Use dependency_refs only; do not infer causal edges."
+          }
+        },
+        {
+          "id": "close",
+          "label": "Close task with accepted evidence",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.gaps"
+          ],
+          "desktopBinding": {
+            "status": "unavailable",
+            "implementation": "New DONE is refused: no independent evaluation-receipt resolver is exposed by the inspected writer."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.findings",
+      "name": "Issues and findings",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        5
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "derive",
+          "label": "Review derived findings",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.findings"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Derive blockers, absent evidence, unresolved references and deferral attribution from the selected reading. No persisted issue identities."
+          }
+        },
+        {
+          "id": "create",
+          "label": "Create persisted issue",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.gaps"
+          ],
+          "desktopBinding": {
+            "status": "unavailable",
+            "implementation": "No issue authoring contract was established; derived findings are explicitly labeled."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.finding",
+      "name": "Finding evidence and dependency impact",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        6
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "inspect",
+          "label": "Inspect source task and evidence",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.findings"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Show exact evidence and declared dependents."
+          }
+        },
+        {
+          "id": "source",
+          "label": "Review source task correction",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "task.update"
+          ],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard."
+          }
+        },
+        {
+          "id": "assign",
+          "label": "Assign or dispose persisted issue",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.gaps"
+          ],
+          "desktopBinding": {
+            "status": "unavailable",
+            "implementation": "Requires an issue authority; task edits do not silently create issues."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.create",
+      "name": "Create project and initial tasks",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        7
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "create",
+          "label": "Review new project and OPEN initial tasks",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "project.create"
+          ],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard."
+          }
+        },
+        {
+          "id": "draft",
+          "label": "Edit local draft",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.draft"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Capture project intent and initial task requirements without estate writes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.execution",
+      "name": "Task attempts and live circuits",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        8
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "start",
+          "label": "Start exact task capability",
+          "endpointIds": [
+            "projects.attempt"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Only exact declared references found in the current catalog; runtime validates invocation input. Preserve request key on uncertain admission."
+          }
+        },
+        {
+          "id": "open",
+          "label": "Resolve historical run",
+          "endpointIds": [
+            "projects.resolveRun"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "partial",
+            "implementation": "Read run UUIDs. No read-only idempotency-key resolver was established; no substitute run is created."
+          }
+        },
+        {
+          "id": "follow",
+          "label": "Keep circuit sessions open while navigating",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.navigate"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Mount the existing Explorer for each owning run; no task DONE or evidence mutation follows execution."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.completion",
+      "name": "Project completion and open scope",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        9
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "read",
+          "label": "Completion, deferral and approval evidence",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Separate status, completion disposition, runtime outcome, evaluation and approval. Null approval dates mean unavailable evidence."
+          }
+        },
+        {
+          "id": "scope",
+          "label": "Review project scope change",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "project.update"
+          ],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard."
+          }
+        },
+        {
+          "id": "approve",
+          "label": "Record owner approval",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.gaps"
+          ],
+          "desktopBinding": {
+            "status": "unavailable",
+            "implementation": "Approval dates remain read-only because authorized approval decisions are not established by the inspected writer contract."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.changes",
+      "name": "Change review, receipt and semantic readback",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        10
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "review",
+          "label": "Review field diff and writer authority",
+          "endpointIds": [
+            "projects.review"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Validate against freshly read project-tracking-change.v1 schema; inspect exact declared envelope."
+          }
+        },
+        {
+          "id": "submit",
+          "label": "Submit and inspect receipt/readback",
+          "endpointIds": [
+            "projects.submit",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "One write admission per review. Require COMMITTED install receipt and matching readback; preserve uncertain run references."
+          }
+        },
+        {
+          "id": "rebase",
+          "label": "Rebase stale draft explicitly",
+          "endpointIds": [],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [
+            "client.projects.draft"
+          ],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Keep only user edits and compare with a newly selected live reading."
+          }
+        },
+        {
+          "id": "export",
+          "label": "Export command receipt",
+          "endpointIds": [],
+          "nativeOperationIds": [
+            "native.projects.export"
+          ],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Export observed receipt and readback without credentials."
+          }
+        }
+      ]
+    },
+    {
+      "id": "projects.snapshot",
+      "name": "Project snapshot and provenance",
+      "familyId": "projects",
+      "kind": "screen",
+      "sourceSlides": [],
+      "sourceDeck": "SideFX-Desktop-IDE-Project-Management.pptx",
+      "projectManagementSlides": [
+        11
+      ],
+      "scopeBasis": "2026-10-13 project-management handoff and current estate read",
+      "workspaceModes": [
+        "connected",
+        "imported-inspection"
+      ],
+      "requirements": [
+        {
+          "id": "read",
+          "label": "Inspect read source and coverage",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "nativeOperationIds": [],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Record owning read run, endpoint, timestamp and inspection digest, which is not an estate version token."
+          }
+        },
+        {
+          "id": "import",
+          "label": "Open JSON or positional SQL tracker export",
+          "endpointIds": [],
+          "nativeOperationIds": [
+            "native.projects.import"
+          ],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Validate tracker contract, duplicate headers and identities; imported data grants no write authority."
+          }
+        },
+        {
+          "id": "export",
+          "label": "Export selected snapshot",
+          "endpointIds": [],
+          "nativeOperationIds": [
+            "native.projects.export"
+          ],
+          "semanticOperationIds": [],
+          "clientActionIds": [],
+          "desktopBinding": {
+            "status": "available",
+            "implementation": "Keep source provenance and raw tracker document."
+          }
+        }
+      ]
     }
   ],
   "sharedRequirements": [
@@ -3344,6 +4067,80 @@
       "readbackStatusEndpointId": "change.readbackRead",
       "consumedBy": [
         "authoring.circuit/publish"
+      ]
+    },
+    {
+      "id": "project.create",
+      "targetKinds": [
+        "project"
+      ],
+      "authority": "Existing apply-declared-change/project-tracking registration",
+      "implementationStatus": "implemented_desktop_adapter",
+      "prepareEndpointId": "projects.review",
+      "submitEndpointId": "projects.submit",
+      "receiptEndpointId": "projects.job",
+      "readbackEndpointId": "projects.job",
+      "evaluateEndpointId": null,
+      "concurrency": "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+      "evaluation": "Payload schema validation only; no independent task acceptance authority. New DONE refused.",
+      "consumedBy": [
+        "projects.create/create"
+      ]
+    },
+    {
+      "id": "project.update",
+      "targetKinds": [
+        "project"
+      ],
+      "authority": "Existing apply-declared-change/project-tracking registration",
+      "implementationStatus": "implemented_desktop_adapter",
+      "prepareEndpointId": "projects.review",
+      "submitEndpointId": "projects.submit",
+      "receiptEndpointId": "projects.job",
+      "readbackEndpointId": "projects.job",
+      "evaluateEndpointId": null,
+      "concurrency": "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+      "evaluation": "Payload schema validation only; no independent task acceptance authority. New DONE refused.",
+      "consumedBy": [
+        "projects.overview/edit",
+        "projects.completion/scope"
+      ]
+    },
+    {
+      "id": "task.create",
+      "targetKinds": [
+        "task"
+      ],
+      "authority": "Existing apply-declared-change/project-tracking registration",
+      "implementationStatus": "implemented_desktop_adapter",
+      "prepareEndpointId": "projects.review",
+      "submitEndpointId": "projects.submit",
+      "receiptEndpointId": "projects.job",
+      "readbackEndpointId": "projects.job",
+      "evaluateEndpointId": null,
+      "concurrency": "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+      "evaluation": "Payload schema validation only; no independent task acceptance authority. New DONE refused.",
+      "consumedBy": [
+        "projects.tasks/create"
+      ]
+    },
+    {
+      "id": "task.update",
+      "targetKinds": [
+        "task"
+      ],
+      "authority": "Existing apply-declared-change/project-tracking registration",
+      "implementationStatus": "implemented_desktop_adapter",
+      "prepareEndpointId": "projects.review",
+      "submitEndpointId": "projects.submit",
+      "receiptEndpointId": "projects.job",
+      "readbackEndpointId": "projects.job",
+      "evaluateEndpointId": null,
+      "concurrency": "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+      "evaluation": "Payload schema validation only; no independent task acceptance authority. New DONE refused.",
+      "consumedBy": [
+        "projects.task/edit",
+        "projects.finding/source"
       ]
     }
   ],
@@ -7820,6 +8617,300 @@
         "simulation.runner/shared.export.export",
         "workspace.saved/export"
       ]
+    },
+    {
+      "id": "projects.read",
+      "transport": "authenticated-loopback",
+      "method": "POST",
+      "path": "/api/desktop/projects/read",
+      "basePath": "/",
+      "serviceId": "desktop-projects",
+      "purpose": "Read tracker, exact capability catalog and admitted writer registration",
+      "implementationStatus": "implemented_desktop_adapter",
+      "scope": "current authenticated connection",
+      "request": {
+        "fields": [],
+        "schemaSource": "desktop/src/project-service.mjs; typed payload schema from current estate authority"
+      },
+      "response": {
+        "successStatusCodes": [
+          202
+        ],
+        "contractSource": "See fixed adapter contract in desktop/src/project-service.mjs"
+      },
+      "errors": {
+        "codes": [
+          "PROJECT_BASIS_EXPIRED",
+          "PROJECT_BASIS_PARTIAL",
+          "PROJECT_STALE_BASIS",
+          "PROJECT_AUTHORITY_CHANGED",
+          "PROJECT_DECLARED_CONTRACT_INVALID",
+          "PROJECT_WRITE_NOT_COMMITTED",
+          "PROJECT_READBACK_MISMATCH",
+          "PROJECT_UPSTREAM_REFUSAL"
+        ]
+      },
+      "mutationBoundary": "snapshot_capture",
+      "externalEffect": "Recorded capability runs for reader operations",
+      "idempotency": {
+        "rule": "Review ID binds one write job. Attempt key binds one payload; never automatically retry unknown admission."
+      },
+      "consumedBy": [
+        "projects.portfolio/read",
+        "projects.overview/read",
+        "projects.tasks/read",
+        "projects.task/read",
+        "projects.completion/read",
+        "projects.snapshot/read"
+      ]
+    },
+    {
+      "id": "projects.job",
+      "transport": "authenticated-loopback",
+      "method": "GET",
+      "path": "/api/desktop/projects/jobs/{jobId}",
+      "basePath": "/",
+      "serviceId": "desktop-projects",
+      "purpose": "Observe local operation, owning runs, receipt and semantic readback",
+      "implementationStatus": "implemented_desktop_adapter",
+      "scope": "current authenticated connection",
+      "request": {
+        "fields": [
+          "jobId (path)"
+        ],
+        "schemaSource": "desktop/src/project-service.mjs; typed payload schema from current estate authority"
+      },
+      "response": {
+        "successStatusCodes": [
+          200
+        ],
+        "contractSource": "Job: state, owning runs, result or named error; write result contains receipt and readback"
+      },
+      "errors": {
+        "codes": [
+          "PROJECT_BASIS_EXPIRED",
+          "PROJECT_BASIS_PARTIAL",
+          "PROJECT_STALE_BASIS",
+          "PROJECT_AUTHORITY_CHANGED",
+          "PROJECT_DECLARED_CONTRACT_INVALID",
+          "PROJECT_WRITE_NOT_COMMITTED",
+          "PROJECT_READBACK_MISMATCH",
+          "PROJECT_UPSTREAM_REFUSAL"
+        ]
+      },
+      "mutationBoundary": "read",
+      "externalEffect": "Recorded capability runs for reader operations",
+      "idempotency": {
+        "rule": "Review ID binds one write job. Attempt key binds one payload; never automatically retry unknown admission."
+      },
+      "consumedBy": [
+        "projects.portfolio/read",
+        "projects.overview/read",
+        "projects.overview/edit",
+        "projects.tasks/read",
+        "projects.tasks/create",
+        "projects.task/read",
+        "projects.task/edit",
+        "projects.finding/source",
+        "projects.create/create",
+        "projects.completion/read",
+        "projects.completion/scope",
+        "projects.changes/submit",
+        "projects.snapshot/read"
+      ]
+    },
+    {
+      "id": "projects.review",
+      "transport": "authenticated-loopback",
+      "method": "POST",
+      "path": "/api/desktop/projects/review",
+      "basePath": "/",
+      "serviceId": "desktop-projects",
+      "purpose": "Prepare typed project/task intent against retained live reading",
+      "implementationStatus": "implemented_desktop_adapter",
+      "scope": "current authenticated connection",
+      "request": {
+        "fields": [
+          "snapshotId",
+          "intent: project.create|project.update|task.create|task.update",
+          "projectId",
+          "projectChanges",
+          "tasks: [{projectTaskId,changes}]"
+        ],
+        "schemaSource": "desktop/src/project-service.mjs; typed payload schema from current estate authority"
+      },
+      "response": {
+        "successStatusCodes": [
+          200
+        ],
+        "contractSource": "Retained review: id, diff, basisDigest, authorityDigest, payload and envelope"
+      },
+      "errors": {
+        "codes": [
+          "PROJECT_BASIS_EXPIRED",
+          "PROJECT_BASIS_PARTIAL",
+          "PROJECT_STALE_BASIS",
+          "PROJECT_AUTHORITY_CHANGED",
+          "PROJECT_DECLARED_CONTRACT_INVALID",
+          "PROJECT_WRITE_NOT_COMMITTED",
+          "PROJECT_READBACK_MISMATCH",
+          "PROJECT_UPSTREAM_REFUSAL"
+        ]
+      },
+      "mutationBoundary": "service_state",
+      "externalEffect": "Recorded capability runs for reader operations",
+      "idempotency": {
+        "rule": "Review ID binds one write job. Attempt key binds one payload; never automatically retry unknown admission."
+      },
+      "consumedBy": [
+        "projects.overview/edit",
+        "projects.tasks/create",
+        "projects.task/edit",
+        "projects.finding/source",
+        "projects.create/create",
+        "projects.completion/scope",
+        "projects.changes/review"
+      ]
+    },
+    {
+      "id": "projects.submit",
+      "transport": "authenticated-loopback",
+      "method": "POST",
+      "path": "/api/desktop/projects/submit",
+      "basePath": "/",
+      "serviceId": "desktop-projects",
+      "purpose": "Re-read basis and authority, invoke existing writer once, verify receipt and readback",
+      "implementationStatus": "implemented_desktop_adapter",
+      "scope": "current authenticated connection",
+      "request": {
+        "fields": [
+          "reviewId",
+          "acceptWriterLimitations: true"
+        ],
+        "schemaSource": "desktop/src/project-service.mjs; typed payload schema from current estate authority"
+      },
+      "response": {
+        "successStatusCodes": [
+          202
+        ],
+        "contractSource": "See fixed adapter contract in desktop/src/project-service.mjs"
+      },
+      "errors": {
+        "codes": [
+          "PROJECT_BASIS_EXPIRED",
+          "PROJECT_BASIS_PARTIAL",
+          "PROJECT_STALE_BASIS",
+          "PROJECT_AUTHORITY_CHANGED",
+          "PROJECT_DECLARED_CONTRACT_INVALID",
+          "PROJECT_WRITE_NOT_COMMITTED",
+          "PROJECT_READBACK_MISMATCH",
+          "PROJECT_UPSTREAM_REFUSAL"
+        ]
+      },
+      "mutationBoundary": "apply-declared-change project-tracking only",
+      "externalEffect": "Recorded capability runs for reader operations",
+      "idempotency": {
+        "rule": "Review ID binds one write job. Attempt key binds one payload; never automatically retry unknown admission."
+      },
+      "consumedBy": [
+        "projects.overview/edit",
+        "projects.tasks/create",
+        "projects.task/edit",
+        "projects.finding/source",
+        "projects.create/create",
+        "projects.completion/scope",
+        "projects.changes/submit"
+      ]
+    },
+    {
+      "id": "projects.resolveRun",
+      "transport": "authenticated-loopback",
+      "method": "POST",
+      "path": "/api/desktop/projects/resolve-run",
+      "basePath": "/",
+      "serviceId": "desktop-projects",
+      "purpose": "Read a retained run UUID; report other references unresolved without invocation",
+      "implementationStatus": "implemented_desktop_adapter",
+      "scope": "current authenticated connection",
+      "request": {
+        "fields": [
+          "runRef"
+        ],
+        "schemaSource": "desktop/src/project-service.mjs; typed payload schema from current estate authority"
+      },
+      "response": {
+        "successStatusCodes": [
+          200
+        ],
+        "contractSource": "See fixed adapter contract in desktop/src/project-service.mjs"
+      },
+      "errors": {
+        "codes": [
+          "PROJECT_BASIS_EXPIRED",
+          "PROJECT_BASIS_PARTIAL",
+          "PROJECT_STALE_BASIS",
+          "PROJECT_AUTHORITY_CHANGED",
+          "PROJECT_DECLARED_CONTRACT_INVALID",
+          "PROJECT_WRITE_NOT_COMMITTED",
+          "PROJECT_READBACK_MISMATCH",
+          "PROJECT_UPSTREAM_REFUSAL"
+        ]
+      },
+      "mutationBoundary": "read",
+      "externalEffect": "Recorded capability runs for reader operations",
+      "idempotency": {
+        "rule": "Review ID binds one write job. Attempt key binds one payload; never automatically retry unknown admission."
+      },
+      "consumedBy": [
+        "projects.execution/open"
+      ]
+    },
+    {
+      "id": "projects.attempt",
+      "transport": "authenticated-loopback",
+      "method": "POST",
+      "path": "/api/desktop/projects/attempt",
+      "basePath": "/",
+      "serviceId": "desktop-projects",
+      "purpose": "Invoke an exact currently cataloged task capability with explicit input and idempotency key",
+      "implementationStatus": "implemented_desktop_adapter",
+      "scope": "current authenticated connection",
+      "request": {
+        "fields": [
+          "snapshotId",
+          "taskId",
+          "capabilityId",
+          "input",
+          "idempotencyKey"
+        ],
+        "schemaSource": "desktop/src/project-service.mjs; typed payload schema from current estate authority"
+      },
+      "response": {
+        "successStatusCodes": [
+          202
+        ],
+        "contractSource": "See fixed adapter contract in desktop/src/project-service.mjs"
+      },
+      "errors": {
+        "codes": [
+          "PROJECT_BASIS_EXPIRED",
+          "PROJECT_BASIS_PARTIAL",
+          "PROJECT_STALE_BASIS",
+          "PROJECT_AUTHORITY_CHANGED",
+          "PROJECT_DECLARED_CONTRACT_INVALID",
+          "PROJECT_WRITE_NOT_COMMITTED",
+          "PROJECT_READBACK_MISMATCH",
+          "PROJECT_UPSTREAM_REFUSAL"
+        ]
+      },
+      "mutationBoundary": "execution",
+      "externalEffect": "Owning capability effects",
+      "idempotency": {
+        "rule": "Review ID binds one write job. Attempt key binds one payload; never automatically retry unknown admission."
+      },
+      "consumedBy": [
+        "projects.execution/start"
+      ]
     }
   ],
   "nativeOperations": [
@@ -8253,6 +9344,27 @@
       "consumedBy": [
         "workspace.appearance/preferences"
       ]
+    },
+    {
+      "id": "native.projects.import",
+      "transport": "typed-desktop-bridge",
+      "implementationStatus": "implemented_desktop_adapter",
+      "purpose": "Import JSON/34-column tracker export through file dialog",
+      "security": "Top-level trusted caller only; native file chooser and size/contract checks; no arbitrary filesystem bridge.",
+      "consumedBy": [
+        "projects.snapshot/import"
+      ]
+    },
+    {
+      "id": "native.projects.export",
+      "transport": "typed-desktop-bridge",
+      "implementationStatus": "implemented_desktop_adapter",
+      "purpose": "Export project snapshot, local draft or observed receipt through file dialog",
+      "security": "Top-level trusted caller only; native file chooser and size/contract checks; no arbitrary filesystem bridge.",
+      "consumedBy": [
+        "projects.changes/export",
+        "projects.snapshot/export"
+      ]
     }
   ],
   "clientActions": [
@@ -8340,6 +9452,52 @@
       "transport": "in-process",
       "consumedBy": [
         "workspace.saved/navigate"
+      ]
+    },
+    {
+      "id": "client.projects.navigate",
+      "purpose": "Project navigate",
+      "transport": "in-process",
+      "contract": "Operate on the selected projection or local draft.",
+      "consumedBy": [
+        "projects.portfolio/select",
+        "projects.portfolio/create",
+        "projects.overview/plan",
+        "projects.tasks/select",
+        "projects.task/dependencies",
+        "projects.execution/follow"
+      ]
+    },
+    {
+      "id": "client.projects.findings",
+      "purpose": "Project findings",
+      "transport": "in-process",
+      "contract": "Operate on the selected projection or local draft.",
+      "consumedBy": [
+        "projects.findings/derive",
+        "projects.finding/inspect"
+      ]
+    },
+    {
+      "id": "client.projects.draft",
+      "purpose": "Project draft",
+      "transport": "in-process",
+      "contract": "Operate on the selected projection or local draft.",
+      "consumedBy": [
+        "projects.create/draft",
+        "projects.changes/rebase"
+      ]
+    },
+    {
+      "id": "client.projects.gaps",
+      "purpose": "Project gaps",
+      "transport": "in-process",
+      "contract": "Display unavailable owned contracts without fake commands.",
+      "consumedBy": [
+        "projects.task/close",
+        "projects.findings/create",
+        "projects.finding/assign",
+        "projects.completion/approve"
       ]
     }
   ],
@@ -13760,7 +14918,7 @@
   ],
   "coverage": {
     "method": "Expand direct and shared screen requirements, validate all references, then compute reverse consumers from those requirements.",
-    "claimBoundary": "Completeness against the 40-slide design, referenced direction and explicit taxonomy. It does not assert unknown future screens or implemented endpoints.",
+    "claimBoundary": "Original 40-slide design plus 12-slide project-management handoff; counts are static inventory coverage, not deployment acceptance. Original checks apply to the original design only; desktop verification validates current references.",
     "rows": [
       {
         "screenId": "workspace.connect",
@@ -16451,9 +17609,382 @@
         "semanticOperationIds": [],
         "clientActionIds": [],
         "inheritedFrom": "shared.session"
+      },
+      {
+        "screenId": "projects.portfolio",
+        "requirementId": "read",
+        "endpointIds": [
+          "projects.read",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.portfolio",
+        "requirementId": "select",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.navigate"
+        ]
+      },
+      {
+        "screenId": "projects.portfolio",
+        "requirementId": "create",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.navigate"
+        ]
+      },
+      {
+        "screenId": "projects.overview",
+        "requirementId": "read",
+        "endpointIds": [
+          "projects.read",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.overview",
+        "requirementId": "edit",
+        "endpointIds": [
+          "projects.review",
+          "projects.submit",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [
+          "project.update"
+        ],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.overview",
+        "requirementId": "plan",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.navigate"
+        ]
+      },
+      {
+        "screenId": "projects.tasks",
+        "requirementId": "read",
+        "endpointIds": [
+          "projects.read",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.tasks",
+        "requirementId": "select",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.navigate"
+        ]
+      },
+      {
+        "screenId": "projects.tasks",
+        "requirementId": "create",
+        "endpointIds": [
+          "projects.review",
+          "projects.submit",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [
+          "task.create"
+        ],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.task",
+        "requirementId": "read",
+        "endpointIds": [
+          "projects.read",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.task",
+        "requirementId": "edit",
+        "endpointIds": [
+          "projects.review",
+          "projects.submit",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [
+          "task.update"
+        ],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.task",
+        "requirementId": "dependencies",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.navigate"
+        ]
+      },
+      {
+        "screenId": "projects.task",
+        "requirementId": "close",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.gaps"
+        ]
+      },
+      {
+        "screenId": "projects.findings",
+        "requirementId": "derive",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.findings"
+        ]
+      },
+      {
+        "screenId": "projects.findings",
+        "requirementId": "create",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.gaps"
+        ]
+      },
+      {
+        "screenId": "projects.finding",
+        "requirementId": "inspect",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.findings"
+        ]
+      },
+      {
+        "screenId": "projects.finding",
+        "requirementId": "source",
+        "endpointIds": [
+          "projects.review",
+          "projects.submit",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [
+          "task.update"
+        ],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.finding",
+        "requirementId": "assign",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.gaps"
+        ]
+      },
+      {
+        "screenId": "projects.create",
+        "requirementId": "create",
+        "endpointIds": [
+          "projects.review",
+          "projects.submit",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [
+          "project.create"
+        ],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.create",
+        "requirementId": "draft",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.draft"
+        ]
+      },
+      {
+        "screenId": "projects.execution",
+        "requirementId": "start",
+        "endpointIds": [
+          "projects.attempt"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.execution",
+        "requirementId": "open",
+        "endpointIds": [
+          "projects.resolveRun"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.execution",
+        "requirementId": "follow",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.navigate"
+        ]
+      },
+      {
+        "screenId": "projects.completion",
+        "requirementId": "read",
+        "endpointIds": [
+          "projects.read",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.completion",
+        "requirementId": "scope",
+        "endpointIds": [
+          "projects.review",
+          "projects.submit",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [
+          "project.update"
+        ],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.completion",
+        "requirementId": "approve",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.gaps"
+        ]
+      },
+      {
+        "screenId": "projects.changes",
+        "requirementId": "review",
+        "endpointIds": [
+          "projects.review"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.changes",
+        "requirementId": "submit",
+        "endpointIds": [
+          "projects.submit",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.changes",
+        "requirementId": "rebase",
+        "endpointIds": [],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": [
+          "client.projects.draft"
+        ]
+      },
+      {
+        "screenId": "projects.changes",
+        "requirementId": "export",
+        "endpointIds": [],
+        "nativeOperationIds": [
+          "native.projects.export"
+        ],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.snapshot",
+        "requirementId": "read",
+        "endpointIds": [
+          "projects.read",
+          "projects.job"
+        ],
+        "nativeOperationIds": [],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.snapshot",
+        "requirementId": "import",
+        "endpointIds": [],
+        "nativeOperationIds": [
+          "native.projects.import"
+        ],
+        "semanticOperationIds": [],
+        "clientActionIds": []
+      },
+      {
+        "screenId": "projects.snapshot",
+        "requirementId": "export",
+        "endpointIds": [],
+        "nativeOperationIds": [
+          "native.projects.export"
+        ],
+        "semanticOperationIds": [],
+        "clientActionIds": []
       }
     ],
-    "checks": {
+    "counts": {
+      "screenFamilies": 7,
+      "screens": 43,
+      "screenRequirements": 261,
+      "hostedEndpoints": 69,
+      "desktopAdapterEndpoints": 6,
+      "nativeOperations": 25,
+      "semanticWriteOperations": 16,
+      "clientOnlyActions": 12,
+      "readProfiles": 8,
+      "wireSchemas": 105
+    },
+    "originalDesignChecks": {
       "screens_unique_ids": {
         "passed": true
       },
@@ -16542,7 +18073,7 @@
         "passed": true
       }
     },
-    "counts": {
+    "originalDesignCounts": {
       "screenFamilies": 6,
       "screens": 32,
       "screenRequirements": 228,
@@ -16558,5 +18089,26 @@
       "orphanWriteOperations": 0,
       "unresolvedReferences": 0
     }
+  },
+  "projectManagement": {
+    "asOfDate": "2026-10-13",
+    "source": "docs/desktop-project-management.md",
+    "scope": "Fixed desktop adapter over existing capability transport. Does not implement the broader proposed semantic facade.",
+    "readCapability": "read-project-tracker",
+    "writeCapability": "apply-declared-change",
+    "changeKind": "project-tracking",
+    "writer": "model.apply_project_document",
+    "authorityReader": "read-harness-authoring-state",
+    "limits": [
+      "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+      "No independent evaluation receipt resolver for new task DONE.",
+      "Approval dates are observable; approval decision authorization is not exposed.",
+      "No persisted issue authoring contract.",
+      "No read-only lookup of historical idempotency-key run references.",
+      "No field clear or delete in the current upsert writer.",
+      "Job/review state and attempt links are desktop-session memory; export receipts for persistence.",
+      "Reader limit is 100 projects; incomplete coverage is disclosed and write preparation is refused."
+    ],
+    "implementationEvidence": "desktop/test/projects.mjs and desktop/test/projects-desktop.mjs; live write acceptance documented separately."
   }
 }

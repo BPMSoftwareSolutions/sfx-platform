@@ -1,5 +1,7 @@
 # SideFX desktop: first runnable milestone
 
+This records the 0.1.0 foundation and its original acceptance. The subsequent 0.2.0 Projects workspace, existing writer integration and current qualification are documented in [Desktop Project Management](desktop-project-management.md). The original 32-screen count and provider/circuit write limitations below describe that first milestone.
+
 Implemented October 13, 2026, from platform baseline `ed0bf2425ce7f23e58bdc7bc48ea0ec0f2c26412`. Desktop source is under [`desktop/`](../desktop/README.md), with the initial implementation recorded in `d7b0b44`. Existing staging runtime and gate files are unchanged. The pre-existing nested-release diagnostic was preserved without editing.
 
 ## Foundation and implementation sequence

@@ -1,14 +1,33 @@
 import { exampleContracts, validateContract, providerDraft } from './contracts.mjs';
 import { circuitDraft, scaffold, localDiff } from './drafts.mjs';
 import { serviceMap } from './service-map.mjs';
+import { createProjects } from './projects.mjs';
 const $ = id => document.getElementById(id);
 const node = (tag, text, className) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (className) n.className = className; return n; };
 const native = async (method, value) => { const r = await window.sidefx[method](value); if (!r.ok) throw new Error(r.error); return r.value; };
-let frameStarted = false, currentProvider, currentCircuit, baseValues = {}, contracts = [...exampleContracts];
-const views = ['explorer', 'providers', 'build', 'services', 'connection'];
+let frameStarted = false, currentProvider, currentCircuit, baseValues = {}, contracts = [...exampleContracts], projects, projectSessionKey;
+const views = ['explorer', 'projects', 'providers', 'build', 'services', 'connection'];
+const circuitSessions=new Map();
+function selectCircuit(frame) {
+  for(const f of $('explorer').querySelectorAll('iframe')) f.hidden=f!==frame;
+  for(const b of $('circuit-tabs').children) b.classList.toggle('active',b.dataset.frame===frame.id);
+  show('explorer');
+}
+function openProjectCircuit({capability,run,label}) {
+  const key=run || 'capability:'+capability;
+  if(!circuitSessions.has(key)) {
+    const frame=document.createElement('iframe');frame.id='project-circuit-'+crypto.randomUUID();frame.title='Project circuit '+(label || capability);
+    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');
+    frame.src='/circuit/explorer?'+new URLSearchParams({capability,view:'linear',nestedLayout:'combined',...(run?{run}:{})});
+    $('explorer').append(frame);circuitSessions.set(key,frame);
+    const button=node('button',(label || capability)+(run?' · '+run.slice(0,8):''));button.dataset.frame=frame.id;button.onclick=()=>selectCircuit(frame);$('circuit-tabs').append(button);
+  }
+  selectCircuit(circuitSessions.get(key));
+}
 function show(view) {
   for (const id of views) $(id).hidden = id !== view;
   document.querySelectorAll('[data-view]').forEach(b => { b.classList.toggle('selected', b.dataset.view === view); b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'); });
+  if(view==='projects') projects?.onShow();
 }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => show(b.dataset.view));
 $('connection-chip').onclick = () => show('connection');
@@ -16,6 +35,13 @@ document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.ke
 $('search').onkeydown = e => { if (e.key === 'Enter') { const text = $('search').value.toLowerCase(); const view = views.find(v => v.includes(text)) || (text.includes('circuit') ? 'explorer' : text.includes('fixture') ? 'build' : null); if (view) { show(view); $('search').value = ''; } } };
 async function refreshStatus() {
   const state = await native('status');
+  const key=state.state+'|'+state.endpoint+'|'+state.principalId;
+  if(projectSessionKey!==undefined && projectSessionKey!==key) {
+    projects?.reset();for(const frame of circuitSessions.values())frame.remove();circuitSessions.clear();
+    while($('circuit-tabs').children.length>1)$('circuit-tabs').lastChild.remove();$('explorer-frame').hidden=false;
+    frameStarted=false;
+  }
+  projectSessionKey=key;
   $('platform').textContent = state.platform === 'win32' ? 'Windows' : state.platform === 'linux' ? 'Linux' : state.platform;
   $('endpoint').value = state.endpoint;
   $('workspace-status').textContent = state.state === 'session-available' ? 'User session available · Connected service' : 'Disconnected · Local drafts available';
@@ -36,7 +62,7 @@ $('connect-form').onsubmit = e => { e.preventDefault(); void actionResult('conne
 $('verify-session').onclick = () => actionResult('connect-result', async () => { const r = await native('verify'); await refreshStatus(); return r; });
 $('login-form').onsubmit = e => { e.preventDefault(); const credentials = { username: $('username').value, password: $('password').value }; $('password').value = ''; void actionResult('login-result', async () => { try { const r = await native('login', credentials); await refreshStatus(); return r.disposition; } finally { credentials.password = ''; } }); };
 $('logout').onclick = () => actionResult('login-result', async () => { const r = await native('logout'); await refreshStatus(); return r; });
-$('reload-explorer').onclick = () => { if (frameStarted) $('explorer-frame').contentWindow.location.reload(); };
+$('reload-explorer').onclick = () => { const active=$('explorer').querySelector('iframe:not([hidden])'); if (active?.src) active.contentWindow.location.reload(); };
 function selectedContract() { return contracts[Number($('provider-contract').value)]; }
 function renderContract() {
   const contract = validateContract(selectedContract()); baseValues = {}; currentProvider = null;
@@ -102,4 +128,6 @@ async function renderServices() {
     details.append(table); $('service-map').append(details);
   }
 }
+projects=createProjects({root:$("projects"),native,openCircuit:openProjectCircuit});
+$("primary-circuit-tab").onclick=()=>selectCircuit($("explorer-frame"));
 await Promise.all([refreshStatus(), renderServices()]);

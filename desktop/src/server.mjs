@@ -5,6 +5,7 @@ import { readFile, realpath } from 'node:fs/promises';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { createProjectService } from './project-service.mjs';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 export function routeAllowed(method, pathname) {
@@ -12,6 +13,7 @@ export function routeAllowed(method, pathname) {
     || method === 'POST' && pathname === '/api/circuit/v1/runs';
 }
 export async function startDesktopHost({ platform, ui, getConnection, request = fetch }) {
+  const projects = createProjectService({getConnection,request});
   const secret = randomBytes(32).toString('hex');
   let origin;
   const send = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
@@ -46,9 +48,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
         if (file === 'explorer.html') body = Buffer.from(body.toString().replace('</head>', '<link rel="stylesheet" href="/desktop/explorer.css"></head>'));
         res.writeHead(200, { 'content-type': types[path.extname(file)], 'cache-control': 'no-store' }); res.end(body); return;
       }
-      if (!routeAllowed(req.method, url.pathname)) return send(res, 501, { error: 'SERVICE_NOT_IMPLEMENTED', detail: 'No semantic write or proposed IDE route is enabled by this host.' });
-      let connection;
-      try { connection = getConnection(); } catch { return send(res, 401, { error: 'DESKTOP_SIGN_IN_REQUIRED' }); }
+      if (!url.pathname.startsWith('/api/desktop/projects') && !routeAllowed(req.method,url.pathname)) return send(res,501,{error:'SERVICE_NOT_IMPLEMENTED'});
       let body;
       if (req.method === 'POST') {
         if (req.headers.origin !== origin || !/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 403, { error: 'SAME_ORIGIN_JSON_REQUIRED' });
@@ -58,6 +58,15 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
         }
         body = Buffer.concat(chunks);
       }
+      if (url.pathname.startsWith('/api/desktop/projects')) {
+        try { getConnection(); } catch { return send(res, 401, {error:'DESKTOP_SIGN_IN_REQUIRED'}); }
+        let parsed;
+        try { parsed=body ? JSON.parse(body.toString()) : {}; } catch { return send(res,400,{error:'PROJECT_JSON_INVALID'}); }
+        const result=await projects.handle(req.method,url,parsed);return send(res,result.status,result.body);
+      }
+      if (!routeAllowed(req.method, url.pathname)) return send(res, 501, { error: 'SERVICE_NOT_IMPLEMENTED', detail: 'No operation is enabled for this route.' });
+      let connection;
+      try { connection = getConnection(); } catch { return send(res, 401, { error: 'DESKTOP_SIGN_IN_REQUIRED' }); }
       // No retries for admission; preserve run identity and upstream failure/stream.
       const response = await request(connection.endpoint + url.pathname + url.search, {
         method: req.method, body, redirect: 'error', signal: abort.signal,
@@ -67,8 +76,9 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       });
       res.writeHead(response.status, { 'content-type': response.headers.get('content-type') || 'application/json', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
       if (response.body) await pipeline(Readable.fromWeb(response.body), res); else res.end();
-    } catch {
-      if (!res.headersSent && !res.destroyed) send(res, 502, { error: 'HOSTED_SERVICE_UNAVAILABLE', detail: 'Check the owning run before retrying admission.' });
+    } catch (error) {
+      if (!res.headersSent && !res.destroyed && /^(PROJECT|TASK)_/.test(error.message)) send(res,error.status || 422,{error:error.message,detail:error.detail});
+      else if (!res.headersSent && !res.destroyed) send(res, 502, { error: 'HOSTED_SERVICE_UNAVAILABLE', detail: 'Check the owning run before retrying admission.' });
       else res.destroy();
     }
   });

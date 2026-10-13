@@ -1,6 +1,6 @@
 {
   "documentType": "sfx.semantic-agent-ide.api-inventory",
-  "documentVersion": "1.0.0-draft",
+  "documentVersion": "1.1.0-draft",
   "asOfDate": "2026-10-10",
   "timezone": "America/New_York",
   "title": "Explorer screen taxonomy and read/write API inventory",
@@ -22,7 +22,8 @@
     "semanticWrites": "All semantic command orchestration, evaluation binding, durable command receipts and verified readback services below are proposed.",
     "existingTransport": "Session, circuit reads and run routes are evidenced in local code. Hosted UI routes are documented in sfx-providers. Neither is a fresh deployment acceptance claim.",
     "dirtyWorkspace": "Source hashes identify the working files inspected, including any pre-existing uncommitted edits. Existing files were not modified by this task.",
-    "precedence": "Latest direction and semantic README supersede historical capability-only statements and earlier no-browser-apply product scope. Existing read routes remain read-only until a separate guarded write service is admitted."
+    "precedence": "Latest direction and semantic README supersede historical capability-only statements and earlier no-browser-apply product scope. Existing read routes remain read-only until a separate guarded write service is admitted.",
+    "projectManagement": "2026-10-13: live read-project-tracker and admitted project-tracking writer registry inspected. Existing proposed /semantic/v1 APIs are unchanged; Projects consumes current capabilities through local desktop adapter."
   },
   "services": [
     {
@@ -68,6 +69,13 @@
       "owner": "sfx-providers",
       "authorityOwner": "Selected versioned UI provider package",
       "status": "existing_documented_api"
+    },
+    {
+      "id": "desktop-projects",
+      "basePath": "/",
+      "owner": "sfx-platform fixed Electron adapter",
+      "authorityOwner": "Existing sfx-embody project-tracking declarations and SDA execution",
+      "status": "implemented_desktop_adapter"
     }
   ],
   "effectClasses": {
@@ -5992,6 +6000,361 @@
       ],
       "workflowConsumerScreenIds": [],
       "workflowIds": []
+    },
+    {
+      "id": "projects.read",
+      "serviceId": "desktop-projects",
+      "method": "POST",
+      "path": "/api/desktop/projects/read",
+      "summary": "Read tracker, exact capability catalog and admitted writer registration",
+      "status": "implemented_desktop_adapter",
+      "effectClass": "snapshot_capture",
+      "request": {
+        "fields": [],
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "response": {
+        "successStatuses": [
+          202
+        ],
+        "contentType": "application/json",
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "authorization": "Existing current-user capability authorization; trusted loopback cookie plus same-origin JSON for POST.",
+      "implementation": {
+        "current": "Fixed Electron host adapter",
+        "backing": [
+          "read-project-tracker",
+          "read-harness-authoring-state",
+          "apply-declared-change"
+        ],
+        "gap": [
+          "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+          "No independent evaluation receipt resolver for new task DONE.",
+          "Approval dates are observable; approval decision authorization is not exposed.",
+          "No persisted issue authoring contract.",
+          "No read-only lookup of historical idempotency-key run references.",
+          "No field clear or delete in the current upsert writer.",
+          "Job/review state and attempt links are desktop-session memory; export receipts for persistence.",
+          "Reader limit is 100 projects; incomplete coverage is disclosed and write preparation is refused."
+        ]
+      },
+      "consumerActionIds": [
+        "projects.portfolio/read",
+        "projects.overview/read",
+        "projects.tasks/read",
+        "projects.task/read",
+        "projects.completion/read",
+        "projects.snapshot/read"
+      ],
+      "consumerScreenIds": [
+        "projects.portfolio",
+        "projects.overview",
+        "projects.tasks",
+        "projects.task",
+        "projects.completion",
+        "projects.snapshot"
+      ],
+      "workflowConsumerScreenIds": [],
+      "workflowIds": []
+    },
+    {
+      "id": "projects.job",
+      "serviceId": "desktop-projects",
+      "method": "GET",
+      "path": "/api/desktop/projects/jobs/{jobId}",
+      "summary": "Observe local operation, owning runs, receipt and semantic readback",
+      "status": "implemented_desktop_adapter",
+      "effectClass": "read",
+      "request": {
+        "fields": [
+          "jobId (path)"
+        ],
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "response": {
+        "successStatuses": [
+          200
+        ],
+        "contentType": "application/json",
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "authorization": "Existing current-user capability authorization; trusted loopback cookie plus same-origin JSON for POST.",
+      "implementation": {
+        "current": "Fixed Electron host adapter",
+        "backing": [
+          "read-project-tracker",
+          "read-harness-authoring-state",
+          "apply-declared-change"
+        ],
+        "gap": [
+          "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+          "No independent evaluation receipt resolver for new task DONE.",
+          "Approval dates are observable; approval decision authorization is not exposed.",
+          "No persisted issue authoring contract.",
+          "No read-only lookup of historical idempotency-key run references.",
+          "No field clear or delete in the current upsert writer.",
+          "Job/review state and attempt links are desktop-session memory; export receipts for persistence.",
+          "Reader limit is 100 projects; incomplete coverage is disclosed and write preparation is refused."
+        ]
+      },
+      "consumerActionIds": [
+        "projects.portfolio/read",
+        "projects.overview/read",
+        "projects.overview/edit",
+        "projects.tasks/read",
+        "projects.tasks/create",
+        "projects.task/read",
+        "projects.task/edit",
+        "projects.finding/source",
+        "projects.create/create",
+        "projects.completion/read",
+        "projects.completion/scope",
+        "projects.changes/submit",
+        "projects.snapshot/read"
+      ],
+      "consumerScreenIds": [
+        "projects.portfolio",
+        "projects.overview",
+        "projects.tasks",
+        "projects.task",
+        "projects.finding",
+        "projects.create",
+        "projects.completion",
+        "projects.changes",
+        "projects.snapshot"
+      ],
+      "workflowConsumerScreenIds": [],
+      "workflowIds": []
+    },
+    {
+      "id": "projects.review",
+      "serviceId": "desktop-projects",
+      "method": "POST",
+      "path": "/api/desktop/projects/review",
+      "summary": "Prepare typed project/task intent against retained live reading",
+      "status": "implemented_desktop_adapter",
+      "effectClass": "service_state",
+      "request": {
+        "fields": [
+          "snapshotId",
+          "intent: project.create|project.update|task.create|task.update",
+          "projectId",
+          "projectChanges",
+          "tasks: [{projectTaskId,changes}]"
+        ],
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "response": {
+        "successStatuses": [
+          200
+        ],
+        "contentType": "application/json",
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "authorization": "Existing current-user capability authorization; trusted loopback cookie plus same-origin JSON for POST.",
+      "implementation": {
+        "current": "Fixed Electron host adapter",
+        "backing": [
+          "read-project-tracker",
+          "read-harness-authoring-state",
+          "apply-declared-change"
+        ],
+        "gap": [
+          "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+          "No independent evaluation receipt resolver for new task DONE.",
+          "Approval dates are observable; approval decision authorization is not exposed.",
+          "No persisted issue authoring contract.",
+          "No read-only lookup of historical idempotency-key run references.",
+          "No field clear or delete in the current upsert writer.",
+          "Job/review state and attempt links are desktop-session memory; export receipts for persistence.",
+          "Reader limit is 100 projects; incomplete coverage is disclosed and write preparation is refused."
+        ]
+      },
+      "consumerActionIds": [
+        "projects.overview/edit",
+        "projects.tasks/create",
+        "projects.task/edit",
+        "projects.finding/source",
+        "projects.create/create",
+        "projects.completion/scope",
+        "projects.changes/review"
+      ],
+      "consumerScreenIds": [
+        "projects.overview",
+        "projects.tasks",
+        "projects.task",
+        "projects.finding",
+        "projects.create",
+        "projects.completion",
+        "projects.changes"
+      ],
+      "workflowConsumerScreenIds": [],
+      "workflowIds": []
+    },
+    {
+      "id": "projects.submit",
+      "serviceId": "desktop-projects",
+      "method": "POST",
+      "path": "/api/desktop/projects/submit",
+      "summary": "Re-read basis and authority, invoke existing writer once, verify receipt and readback",
+      "status": "implemented_desktop_adapter",
+      "effectClass": "estate_command",
+      "request": {
+        "fields": [
+          "reviewId",
+          "acceptWriterLimitations: true"
+        ],
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "response": {
+        "successStatuses": [
+          202
+        ],
+        "contentType": "application/json",
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "authorization": "Existing current-user capability authorization; trusted loopback cookie plus same-origin JSON for POST.",
+      "implementation": {
+        "current": "Fixed Electron host adapter",
+        "backing": [
+          "read-project-tracker",
+          "read-harness-authoring-state",
+          "apply-declared-change"
+        ],
+        "gap": [
+          "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+          "No independent evaluation receipt resolver for new task DONE.",
+          "Approval dates are observable; approval decision authorization is not exposed.",
+          "No persisted issue authoring contract.",
+          "No read-only lookup of historical idempotency-key run references.",
+          "No field clear or delete in the current upsert writer.",
+          "Job/review state and attempt links are desktop-session memory; export receipts for persistence.",
+          "Reader limit is 100 projects; incomplete coverage is disclosed and write preparation is refused."
+        ]
+      },
+      "consumerActionIds": [
+        "projects.overview/edit",
+        "projects.tasks/create",
+        "projects.task/edit",
+        "projects.finding/source",
+        "projects.create/create",
+        "projects.completion/scope",
+        "projects.changes/submit"
+      ],
+      "consumerScreenIds": [
+        "projects.overview",
+        "projects.tasks",
+        "projects.task",
+        "projects.finding",
+        "projects.create",
+        "projects.completion",
+        "projects.changes"
+      ],
+      "workflowConsumerScreenIds": [],
+      "workflowIds": []
+    },
+    {
+      "id": "projects.resolveRun",
+      "serviceId": "desktop-projects",
+      "method": "POST",
+      "path": "/api/desktop/projects/resolve-run",
+      "summary": "Read a retained run UUID; report other references unresolved without invocation",
+      "status": "implemented_desktop_adapter",
+      "effectClass": "read",
+      "request": {
+        "fields": [
+          "runRef"
+        ],
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "response": {
+        "successStatuses": [
+          200
+        ],
+        "contentType": "application/json",
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "authorization": "Existing current-user capability authorization; trusted loopback cookie plus same-origin JSON for POST.",
+      "implementation": {
+        "current": "Fixed Electron host adapter",
+        "backing": [
+          "read-project-tracker",
+          "read-harness-authoring-state",
+          "apply-declared-change"
+        ],
+        "gap": [
+          "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+          "No independent evaluation receipt resolver for new task DONE.",
+          "Approval dates are observable; approval decision authorization is not exposed.",
+          "No persisted issue authoring contract.",
+          "No read-only lookup of historical idempotency-key run references.",
+          "No field clear or delete in the current upsert writer.",
+          "Job/review state and attempt links are desktop-session memory; export receipts for persistence.",
+          "Reader limit is 100 projects; incomplete coverage is disclosed and write preparation is refused."
+        ]
+      },
+      "consumerActionIds": [
+        "projects.execution/open"
+      ],
+      "consumerScreenIds": [
+        "projects.execution"
+      ],
+      "workflowConsumerScreenIds": [],
+      "workflowIds": []
+    },
+    {
+      "id": "projects.attempt",
+      "serviceId": "desktop-projects",
+      "method": "POST",
+      "path": "/api/desktop/projects/attempt",
+      "summary": "Invoke an exact currently cataloged task capability with explicit input and idempotency key",
+      "status": "implemented_desktop_adapter",
+      "effectClass": "execution",
+      "request": {
+        "fields": [
+          "snapshotId",
+          "taskId",
+          "capabilityId",
+          "input",
+          "idempotencyKey"
+        ],
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "response": {
+        "successStatuses": [
+          202
+        ],
+        "contentType": "application/json",
+        "contractSource": "desktop/src/project-service.mjs"
+      },
+      "authorization": "Existing current-user capability authorization; trusted loopback cookie plus same-origin JSON for POST.",
+      "implementation": {
+        "current": "Fixed Electron host adapter",
+        "backing": [
+          "read-project-tracker",
+          "read-harness-authoring-state",
+          "apply-declared-change"
+        ],
+        "gap": [
+          "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+          "No independent evaluation receipt resolver for new task DONE.",
+          "Approval dates are observable; approval decision authorization is not exposed.",
+          "No persisted issue authoring contract.",
+          "No read-only lookup of historical idempotency-key run references.",
+          "No field clear or delete in the current upsert writer.",
+          "Job/review state and attempt links are desktop-session memory; export receipts for persistence.",
+          "Reader limit is 100 projects; incomplete coverage is disclosed and write preparation is refused."
+        ]
+      },
+      "consumerActionIds": [
+        "projects.execution/start"
+      ],
+      "consumerScreenIds": [
+        "projects.execution"
+      ],
+      "workflowConsumerScreenIds": [],
+      "workflowIds": []
     }
   ],
   "screenTaxonomy": [
@@ -9068,6 +9431,861 @@
         "ui.registry",
         "ui.selection"
       ]
+    },
+    {
+      "id": "projects.portfolio",
+      "groupId": "projects",
+      "label": "Projects portfolio",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        1
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "read",
+          "label": "Live project totals and status distribution",
+          "handling": "api",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Read-project-tracker projection; counts recomputed from returned rows and partial coverage disclosed.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "select",
+          "label": "Select project and local search",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Retain selected source while filtering and navigating.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "create",
+          "label": "Open project creation",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Draft remains local until review and submit.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.portfolio/read",
+        "projects.portfolio/select",
+        "projects.portfolio/create"
+      ],
+      "effectiveEndpointIds": [
+        "projects.read",
+        "projects.job"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.read",
+        "projects.job"
+      ]
+    },
+    {
+      "id": "projects.overview",
+      "groupId": "projects",
+      "label": "Project overview and readiness",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        2
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "read",
+          "label": "Goal, benefit, sponsor, role, plan and acceptance",
+          "handling": "api",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Preserve reader null/absent fields and approval dates.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "edit",
+          "label": "Edit declared project fields",
+          "handling": "api",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "project.update"
+          ]
+        },
+        {
+          "id": "plan",
+          "label": "Inspect project plan",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Read the selected project plan text and acceptance criteria.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.overview/read",
+        "projects.overview/edit",
+        "projects.overview/plan"
+      ],
+      "effectiveEndpointIds": [
+        "projects.read",
+        "projects.job",
+        "projects.review",
+        "projects.submit"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.read",
+        "projects.job",
+        "projects.review",
+        "projects.submit"
+      ]
+    },
+    {
+      "id": "projects.tasks",
+      "groupId": "projects",
+      "label": "Task board and list",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        3
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "read",
+          "label": "Tasks, status and declared dependencies",
+          "handling": "api",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Board/list and task filters over one selected reading.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "select",
+          "label": "Select task",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Preserve project/task identity and raw actor values.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "create",
+          "label": "Add task",
+          "handling": "api",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "task.create"
+          ]
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.tasks/read",
+        "projects.tasks/select",
+        "projects.tasks/create"
+      ],
+      "effectiveEndpointIds": [
+        "projects.read",
+        "projects.job",
+        "projects.review",
+        "projects.submit"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.read",
+        "projects.job",
+        "projects.review",
+        "projects.submit"
+      ]
+    },
+    {
+      "id": "projects.task",
+      "groupId": "projects",
+      "label": "Task contract and inspector",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        4
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "read",
+          "label": "Required outcome, responsibility, references and evidence",
+          "handling": "api",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Raw task actor remains null; reader effective_actor is separately labeled.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "edit",
+          "label": "Edit task contract",
+          "handling": "api",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "task.update"
+          ]
+        },
+        {
+          "id": "dependencies",
+          "label": "Inspect declared dependencies and impact",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Use dependency_refs only; do not infer causal edges.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "close",
+          "label": "Close task with accepted evidence",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "New DONE is refused: no independent evaluation-receipt resolver is exposed by the inspected writer.",
+          "implementationStatus": "unavailable",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.task/read",
+        "projects.task/edit",
+        "projects.task/dependencies",
+        "projects.task/close"
+      ],
+      "effectiveEndpointIds": [
+        "projects.read",
+        "projects.job",
+        "projects.review",
+        "projects.submit"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.read",
+        "projects.job",
+        "projects.review",
+        "projects.submit"
+      ]
+    },
+    {
+      "id": "projects.findings",
+      "groupId": "projects",
+      "label": "Issues and findings",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        5
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "derive",
+          "label": "Review derived findings",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Derive blockers, absent evidence, unresolved references and deferral attribution from the selected reading. No persisted issue identities.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "create",
+          "label": "Create persisted issue",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "No issue authoring contract was established; derived findings are explicitly labeled.",
+          "implementationStatus": "unavailable",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.findings/derive",
+        "projects.findings/create"
+      ],
+      "effectiveEndpointIds": [],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": []
+    },
+    {
+      "id": "projects.finding",
+      "groupId": "projects",
+      "label": "Finding evidence and dependency impact",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        6
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "inspect",
+          "label": "Inspect source task and evidence",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Show exact evidence and declared dependents.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "source",
+          "label": "Review source task correction",
+          "handling": "api",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "task.update"
+          ]
+        },
+        {
+          "id": "assign",
+          "label": "Assign or dispose persisted issue",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Requires an issue authority; task edits do not silently create issues.",
+          "implementationStatus": "unavailable",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.finding/inspect",
+        "projects.finding/source",
+        "projects.finding/assign"
+      ],
+      "effectiveEndpointIds": [
+        "projects.review",
+        "projects.submit",
+        "projects.job"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.review",
+        "projects.submit",
+        "projects.job"
+      ]
+    },
+    {
+      "id": "projects.create",
+      "groupId": "projects",
+      "label": "Create project and initial tasks",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        7
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "create",
+          "label": "Review new project and OPEN initial tasks",
+          "handling": "api",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "project.create"
+          ]
+        },
+        {
+          "id": "draft",
+          "label": "Edit local draft",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Capture project intent and initial task requirements without estate writes.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.create/create",
+        "projects.create/draft"
+      ],
+      "effectiveEndpointIds": [
+        "projects.review",
+        "projects.submit",
+        "projects.job"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.review",
+        "projects.submit",
+        "projects.job"
+      ]
+    },
+    {
+      "id": "projects.execution",
+      "groupId": "projects",
+      "label": "Task attempts and live circuits",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        8
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "start",
+          "label": "Start exact task capability",
+          "handling": "api",
+          "endpointIds": [
+            "projects.attempt"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Only exact declared references found in the current catalog; runtime validates invocation input. Preserve request key on uncertain admission.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "open",
+          "label": "Resolve historical run",
+          "handling": "api",
+          "endpointIds": [
+            "projects.resolveRun"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Read run UUIDs. No read-only idempotency-key resolver was established; no substitute run is created.",
+          "implementationStatus": "partial",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "follow",
+          "label": "Keep circuit sessions open while navigating",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Mount the existing Explorer for each owning run; no task DONE or evidence mutation follows execution.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.execution/start",
+        "projects.execution/open",
+        "projects.execution/follow"
+      ],
+      "effectiveEndpointIds": [
+        "projects.attempt",
+        "projects.resolveRun"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.attempt",
+        "projects.resolveRun"
+      ]
+    },
+    {
+      "id": "projects.completion",
+      "groupId": "projects",
+      "label": "Project completion and open scope",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        9
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "read",
+          "label": "Completion, deferral and approval evidence",
+          "handling": "api",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Separate status, completion disposition, runtime outcome, evaluation and approval. Null approval dates mean unavailable evidence.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "scope",
+          "label": "Review project scope change",
+          "handling": "api",
+          "endpointIds": [
+            "projects.review",
+            "projects.submit",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Typed declared project-tracking change, fresh-read comparison, writer receipt and exact-field readback; no atomic expected-version guard.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": [
+            "project.update"
+          ]
+        },
+        {
+          "id": "approve",
+          "label": "Record owner approval",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Approval dates remain read-only because authorized approval decisions are not established by the inspected writer contract.",
+          "implementationStatus": "unavailable",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.completion/read",
+        "projects.completion/scope",
+        "projects.completion/approve"
+      ],
+      "effectiveEndpointIds": [
+        "projects.read",
+        "projects.job",
+        "projects.review",
+        "projects.submit"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.read",
+        "projects.job",
+        "projects.review",
+        "projects.submit"
+      ]
+    },
+    {
+      "id": "projects.changes",
+      "groupId": "projects",
+      "label": "Change review, receipt and semantic readback",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        10
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "review",
+          "label": "Review field diff and writer authority",
+          "handling": "api",
+          "endpointIds": [
+            "projects.review"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Validate against freshly read project-tracking-change.v1 schema; inspect exact declared envelope.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "submit",
+          "label": "Submit and inspect receipt/readback",
+          "handling": "api",
+          "endpointIds": [
+            "projects.submit",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "One write admission per review. Require COMMITTED install receipt and matching readback; preserve uncertain run references.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "rebase",
+          "label": "Rebase stale draft explicitly",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Keep only user edits and compare with a newly selected live reading.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "export",
+          "label": "Export command receipt",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Export observed receipt and readback without credentials.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [
+            "native.projects.export"
+          ],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.changes/review",
+        "projects.changes/submit",
+        "projects.changes/rebase",
+        "projects.changes/export"
+      ],
+      "effectiveEndpointIds": [
+        "projects.review",
+        "projects.submit",
+        "projects.job"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.review",
+        "projects.submit",
+        "projects.job"
+      ]
+    },
+    {
+      "id": "projects.snapshot",
+      "groupId": "projects",
+      "label": "Project snapshot and provenance",
+      "representation": "desktop_screen",
+      "routeContext": "desktop Projects",
+      "deckSlideNumbers": [],
+      "projectManagementSlides": [
+        11
+      ],
+      "parentScreenId": null,
+      "inheritParentActions": false,
+      "sharedScreenIds": [],
+      "semanticContext": [
+        "selected tracker projection",
+        "project and task declared identity",
+        "current authenticated user"
+      ],
+      "dataRequirements": [],
+      "actions": [
+        {
+          "id": "read",
+          "label": "Inspect read source and coverage",
+          "handling": "api",
+          "endpointIds": [
+            "projects.read",
+            "projects.job"
+          ],
+          "workflowIds": [],
+          "localBehavior": "Record owning read run, endpoint, timestamp and inspection digest, which is not an estate version token.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "import",
+          "label": "Open JSON or positional SQL tracker export",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Validate tracker contract, duplicate headers and identities; imported data grants no write authority.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [
+            "native.projects.import"
+          ],
+          "semanticOperationIds": []
+        },
+        {
+          "id": "export",
+          "label": "Export selected snapshot",
+          "handling": "client_only",
+          "endpointIds": [],
+          "workflowIds": [],
+          "localBehavior": "Keep source provenance and raw tracker document.",
+          "implementationStatus": "available",
+          "nativeOperationIds": [
+            "native.projects.export"
+          ],
+          "semanticOperationIds": []
+        }
+      ],
+      "effectiveActionRefs": [
+        "projects.snapshot/read",
+        "projects.snapshot/import",
+        "projects.snapshot/export"
+      ],
+      "effectiveEndpointIds": [
+        "projects.read",
+        "projects.job"
+      ],
+      "sharedEndpointIds": [],
+      "workflowEndpointIds": [],
+      "reachableEndpointIds": [
+        "projects.read",
+        "projects.job"
+      ]
     }
   ],
   "workflows": [
@@ -10054,6 +11272,23 @@
     {
       "id": "execution",
       "label": "Run admission, observations and comparison"
+    },
+    {
+      "id": "projects",
+      "label": "Desktop project management",
+      "screenIds": [
+        "projects.portfolio",
+        "projects.overview",
+        "projects.tasks",
+        "projects.task",
+        "projects.findings",
+        "projects.finding",
+        "projects.create",
+        "projects.execution",
+        "projects.completion",
+        "projects.changes",
+        "projects.snapshot"
+      ]
     }
   ],
   "providerConfigurationProfiles": [
@@ -10441,21 +11676,21 @@
   ],
   "coverage": {
     "status": "internally_complete_for_declared_taxonomy",
-    "screenCount": 20,
+    "screenCount": 31,
     "providerVariantCount": 6,
-    "declaredActionCount": 99,
-    "apiActionCount": 87,
-    "clientOnlyActionCount": 12,
-    "endpointCount": 48,
+    "declaredActionCount": 132,
+    "apiActionCount": 103,
+    "clientOnlyActionCount": 29,
+    "endpointCount": 54,
     "proposedEndpointCount": 38,
     "existingDependencyEndpointCount": 10,
     "endpointCountsByEffect": {
-      "read": 36,
-      "snapshot_capture": 2,
-      "service_state": 5,
-      "estate_command": 1,
-      "execution": 1,
+      "read": 38,
       "identity_state": 2,
+      "snapshot_capture": 3,
+      "service_state": 6,
+      "estate_command": 2,
+      "execution": 2,
       "ui_read_invoke": 1
     },
     "workflowCount": 8,
@@ -10464,19 +11699,68 @@
     "unmappedActions": [],
     "orphanEndpoints": [],
     "danglingReferences": [],
-    "checks": [
-      "Unique method/path and endpoint IDs",
-      "Every action has endpoints or an explicit local behavior",
-      "Every endpoint has at least one screen/control consumer",
-      "Provider variants inherit shared configuration and typed-change preparation",
-      "Each workflow endpoint exists",
-      "Each screen data field exists in its response model",
-      "Request/response model and value-type references resolve",
-      "All 21 deck slides map to product responsibilities",
-      "Existing route and slide API crosswalks resolve",
-      "GET routes do not mutate estate configuration",
-      "Only change.submit is the IDE configuration mutation boundary"
+    "limitation": "Static taxonomy coverage. Original-design checks are retained separately. Projects implementation and authority limits are described in projectManagement; no broader semantic facade acceptance is asserted.",
+    "originalDesign": {
+      "status": "internally_complete_for_declared_taxonomy",
+      "screenCount": 20,
+      "providerVariantCount": 6,
+      "declaredActionCount": 99,
+      "apiActionCount": 87,
+      "clientOnlyActionCount": 12,
+      "endpointCount": 48,
+      "proposedEndpointCount": 38,
+      "existingDependencyEndpointCount": 10,
+      "endpointCountsByEffect": {
+        "read": 36,
+        "snapshot_capture": 2,
+        "service_state": 5,
+        "estate_command": 1,
+        "execution": 1,
+        "identity_state": 2,
+        "ui_read_invoke": 1
+      },
+      "workflowCount": 8,
+      "deckSlidesMapped": 21,
+      "currentCompatibilityRouteCount": 17,
+      "unmappedActions": [],
+      "orphanEndpoints": [],
+      "danglingReferences": [],
+      "checks": [
+        "Unique method/path and endpoint IDs",
+        "Every action has endpoints or an explicit local behavior",
+        "Every endpoint has at least one screen/control consumer",
+        "Provider variants inherit shared configuration and typed-change preparation",
+        "Each workflow endpoint exists",
+        "Each screen data field exists in its response model",
+        "Request/response model and value-type references resolve",
+        "All 21 deck slides map to product responsibilities",
+        "Existing route and slide API crosswalks resolve",
+        "GET routes do not mutate estate configuration",
+        "Only change.submit is the IDE configuration mutation boundary"
+      ],
+      "limitation": "Static documentation consistency only. Open implementation decisions remain visible in decisions. No live acceptance or deployed completeness claim."
+    },
+    "desktopAdapterEndpointCount": 6
+  },
+  "projectManagement": {
+    "asOfDate": "2026-10-13",
+    "source": "docs/desktop-project-management.md",
+    "scope": "Fixed desktop adapter over existing capability transport. Does not implement the broader proposed semantic facade.",
+    "readCapability": "read-project-tracker",
+    "writeCapability": "apply-declared-change",
+    "changeKind": "project-tracking",
+    "writer": "model.apply_project_document",
+    "authorityReader": "read-harness-authoring-state",
+    "limits": [
+      "No atomic expected-version/compare-and-swap parameter in the declared writer payload. Fresh-read comparison leaves a race window.",
+      "No independent evaluation receipt resolver for new task DONE.",
+      "Approval dates are observable; approval decision authorization is not exposed.",
+      "No persisted issue authoring contract.",
+      "No read-only lookup of historical idempotency-key run references.",
+      "No field clear or delete in the current upsert writer.",
+      "Job/review state and attempt links are desktop-session memory; export receipts for persistence.",
+      "Reader limit is 100 projects; incomplete coverage is disclosed and write preparation is refused."
     ],
-    "limitation": "Static documentation consistency only. Open implementation decisions remain visible in decisions. No live acceptance or deployed completeness claim."
+    "implementationEvidence": "desktop/test/projects.mjs and desktop/test/projects-desktop.mjs; live write acceptance documented separately."
   }
 }

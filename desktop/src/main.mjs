@@ -6,6 +6,7 @@ import { desktopRoot, platformRoot } from './paths.mjs';
 import { startDesktopHost } from './server.mjs';
 import { createIdentity } from './session.mjs';
 import { validateContract } from './ui/contracts.mjs';
+import { parseTrackerTsv, projection, digest } from './ui/project-model.mjs';
 app.setName('SideFX');
 if (process.env.SFX_DESKTOP_USER_DATA) { mkdirSync(process.env.SFX_DESKTOP_USER_DATA, { recursive: true }); app.setPath('userData', process.env.SFX_DESKTOP_USER_DATA); }
 app.enableSandbox();
@@ -49,8 +50,18 @@ else app.whenReady().then(async () => {
     if ((await stat(result.filePaths[0])).size > 1024 * 1024) throw new Error('CONTRACT_TOO_LARGE');
     const contract = JSON.parse(await readFile(result.filePaths[0], 'utf8')); validateContract(contract); return contract;
   });
+  handle('import-projects', async () => {
+    const result=await dialog.showOpenDialog(window,{title:'Open project tracker snapshot',properties:['openFile'],filters:[{name:'Tracker export',extensions:['json','tsv','txt']}]});
+    if(result.canceled)return null;
+    const file=result.filePaths[0];if((await stat(file)).size>2*1024*1024)throw new Error('PROJECT_IMPORT_TOO_LARGE');
+    const text=(await readFile(file,'utf8')).replace(/^\uFEFF/,'');let document,suppliedProvenance;
+    if(text.trimStart().startsWith('{')) {const data=JSON.parse(text);document=data.contract==='sidefx.project-snapshot.v1'?data.document:data;if(data.contract==='sidefx.project-snapshot.v1')suppliedProvenance=data.source;}
+    else document=parseTrackerTsv(text);
+    const view=projection(document);
+    return {document,view,catalog:[],authority:{unavailable:'IMPORTED_SNAPSHOT_HAS_NO_WRITE_AUTHORITY'},source:{kind:'imported',name:path.basename(file),importedAt:new Date().toISOString(),suppliedProvenance,projectionDigest:await digest(document),basisMeaning:'User-supplied snapshot and provenance; no live authority or actor inheritance is inferred.'}};
+  });
   handle('export-draft', async draft => {
-    if (!draft || typeof draft !== 'object' || !['sidefx.local-circuit-draft.v1', 'sidefx.local-provider-draft.v1'].includes(draft.contract)) throw new Error('DRAFT_CONTRACT_INVALID');
+    if (!draft || typeof draft !== 'object' || !['sidefx.local-circuit-draft.v1', 'sidefx.local-provider-draft.v1','sidefx.project-snapshot.v1','sidefx.project-change-draft.v1','sidefx.project-command-receipt.v1'].includes(draft.contract)) throw new Error('DRAFT_CONTRACT_INVALID');
     const data = JSON.stringify(draft, null, 2); if (data.length > 1024 * 1024) throw new Error('DRAFT_TOO_LARGE');
     const result = await dialog.showSaveDialog(window, { title: 'Export local draft', defaultPath: 'sidefx-draft.json', filters: [{ name: 'JSON draft', extensions: ['json'] }] });
     if (result.canceled) return null;

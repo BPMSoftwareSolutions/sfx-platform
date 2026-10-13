@@ -48,9 +48,9 @@ try {
   await page.locator('#circuit-feedback').filter({ hasText: 'fixture plan exported' }).waitFor();
   assert.equal(JSON.parse(await readFile(circuitFile, 'utf8')).fixtureSet.cases[0].evidenceKind, 'synthetic');
   await page.screenshot({ path: path.join(output, 'circuit-builder.png') });
-  await page.locator('[data-view=services]').click(); assert.equal(await page.locator('#service-map details').count(), 32);
+  await page.locator('[data-view=services]').click(); const screens=await page.locator('#service-map details').count(); assert.equal(screens,43);
   await page.locator('[data-view=connection]').click(); await page.screenshot({ path: path.join(output, 'desktop-workspace.png') });
   assert.deepEqual(errors, []);
-  const result = { result: 'PASS', platform: process.platform, packaged: !!executablePath, isolation: true, providerDraft: true, circuitScaffold: true, nativeImportExport: true, screens: 32, liveAcceptance: false };
+  const result = { result: 'PASS', platform: process.platform, packaged: !!executablePath, isolation: true, providerDraft: true, circuitScaffold: true, nativeImportExport: true, screens, liveAcceptance: false };
   await writeFile(path.join(output, 'desktop-verification.json'), JSON.stringify(result, null, 2)+'\n'); console.log(result);
 } finally { await app.close(); }

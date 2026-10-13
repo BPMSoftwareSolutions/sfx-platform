@@ -29,9 +29,18 @@ assert.equal(diff.eligibleWriter, null);
 assert.deepEqual(diff.fields, [{ field: 'instruction', before: 'original', after: 'changed' }]);
 const catalog = JSON.parse(await readFile(path.join(platformRoot(), 'docs/desktop-ide-api-catalog.json')));
 const map = serviceMap(catalog);
-assert.equal(map.length, 32);
+assert.equal(map.length, catalog.scope.screenCount);
 assert.equal(map.reduce((n, s) => n + s.interactions.length, 0), catalog.screens.reduce((n, s) => n + s.requirements.length, 0));
 assert(map.every(s => s.interactions.every(i => i.implementedFacadeEndpoint === null)));
+for(const [key,collection] of [['endpointIds','endpoints'],['nativeOperationIds','nativeOperations'],['semanticOperationIds','semanticWriteOperations'],['clientActionIds','clientActions']]){
+  const ids=new Set(catalog[collection].map(x=>x.id));assert.equal(ids.size,catalog[collection].length);
+  for(const row of catalog.coverage.rows)for(const id of row[key])assert(ids.has(id),`Unresolved ${key}: ${id}`);
+}
+assert.equal(catalog.coverage.counts.screens,map.length);
+const semantic=JSON.parse(await readFile(path.join(platformRoot(),'docs/semantic-agent-ide-api-inventory.json')));
+const endpointIds=new Set(semantic.endpoints.map(e=>e.id));
+for(const screen of semantic.screenTaxonomy)for(const action of screen.actions)for(const id of action.endpointIds)assert(endpointIds.has(id),`Unresolved semantic endpoint: ${id}`);
+assert.equal(semantic.coverage.screenCount,semantic.screenTaxonomy.length);
 
 const calls = [];
 const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'),
@@ -60,6 +69,10 @@ try {
   assert.equal((await fetch(host.origin + '/api/ide/v1/changes', { method: 'POST', headers })).status, 501);
   assert.equal((await fetch(host.origin + '/api/circuit/v1/session', { method: 'POST', headers })).status, 501);
   assert.equal(calls.length, 3, 'Unsupported mutations never reach upstream');
+  assert.equal((await fetch(host.origin+'/api/desktop/projects/read',{method:'POST',headers,body:'{}'})).status,403);
+  const invalid=await fetch(host.origin+'/api/desktop/projects/review',{method:'POST',headers:{...headers,origin:host.origin,'content-type':'application/json'},body:'{}'});
+  assert.equal(invalid.status,409);assert.equal((await invalid.json()).error,'PROJECT_BASIS_EXPIRED');
+  assert.equal(calls.length,3,'Untrusted and expired project requests must not reach upstream');
 } finally { await host.close(); }
 console.log(JSON.stringify({ result: 'PASS', screens: map.length, interactions: map.reduce((n,s) => n+s.interactions.length,0),
   checks: ['loopback authentication', 'cross-origin and path isolation', 'upstream error/SSE fidelity', 'admission idempotency/no retry', 'write refusal', 'open provider kinds', 'typed draft validation', 'synthetic fixture provenance', 'complete screen map'] }, null, 2));

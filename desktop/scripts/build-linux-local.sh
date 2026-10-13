@@ -11,5 +11,6 @@ cd "$build_root/source/desktop"
 npm exec --yes --package=pnpm@11.25.0 -- pnpm install --frozen-lockfile
 node node_modules/electron/install.js
 node test/verify.mjs
+node test/projects.mjs
 node scripts/prepare.mjs
 npm exec --yes --package=pnpm@11.25.0 -- pnpm exec electron-builder --linux deb AppImage --x64

@@ -14,5 +14,5 @@ for (const file of ['desktop-ide-api-catalog.json', 'semantic-agent-ide-api-inve
 const catalog = await readFile(path.join(source, 'docs/desktop-ide-api-catalog.json'));
 await writeFile(path.join(vendor, 'custody.json'), JSON.stringify({ kind: 'sidefx.desktop-packaged-platform.v1',
   catalogDigest: 'sha256:' + createHash('sha256').update(catalog).digest('hex'), uiDelivery: 'packaged-platform',
-  runtime: 'hosted', semanticFacade: 'not-implemented', databaseCredentials: false }, null, 2) + '\n');
+  runtime: 'hosted', semanticFacade: 'not-implemented', projectAdapter: 'existing-project-tracking-capabilities', databaseCredentials: false }, null, 2) + '\n');
 console.log('Packaged Explorer, session adapters and service inventories prepared.');

@@ -36,8 +36,9 @@ for (const s of ['generic', 'api', 'database', 'model', 'region', 'cloudNative']
 export function serviceMap(catalog) {
   return catalog.screens.map(screen => ({ id: screen.id, name: screen.name,
     interactions: screen.requirements.map(r => {
-      const found = implemented[`${screen.id}.${r.id}`];
+      const found = r.desktopBinding ? [r.desktopBinding.status,r.desktopBinding.implementation] : implemented[`${screen.id}.${r.id}`];
       return { ...r, status: found?.[0] || 'unavailable', implementation: found?.[1] || 'Proposed service or native contract; not implemented in this milestone.',
-        proposedEndpointIds: r.endpointIds, implementedFacadeEndpoint: null };
+        proposedEndpointIds: r.endpointIds.filter(id=>!id.startsWith('projects.')), implementedFacadeEndpoint: null,
+        implementedDesktopEndpoints: r.endpointIds.filter(id=>id.startsWith('projects.')).map(id=>catalog.endpoints.find(e=>e.id===id)?.path) };
     }) }));
 }
