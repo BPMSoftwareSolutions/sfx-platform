@@ -1,7 +1,7 @@
 {
   "name": "sidefx-desktop",
   "productName": "SideFX",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "SideFX semantic agent IDE desktop host",
   "homepage": "https://github.com/BPMSoftwareSolutions/sfx-platform",
