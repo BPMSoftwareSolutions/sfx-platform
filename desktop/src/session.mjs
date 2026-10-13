@@ -82,7 +82,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       if (typeof username !== 'string' || typeof password !== 'string' || !username || !password || username.length > 512 || password.length > 4096) throw new Error('LOGIN_ARGUMENT_INVALID');
       return await authenticate({ command: 'login', username }, endpoint, { store, request, acquire: async () => {
         let response;
-        try { response = await request(endpoint + '/auth/v1/login', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ username, password }) }); }
+        try { response = await request(endpoint + '/auth/v1/login', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: username, password }) }); }
         catch { throw new Error('IDENTITY_UNAVAILABLE'); }
         finally { password = ''; }
         if (!response.ok) throw new Error(response.status === 401 ? 'AUTHENTICATION_REJECTED' : 'IDENTITY_UNAVAILABLE');

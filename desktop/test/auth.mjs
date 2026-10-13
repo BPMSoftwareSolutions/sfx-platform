@@ -20,6 +20,7 @@ const store = sessionStore(temporary, { check() {}, read: key => secret.get(key)
 const configuration = ({ endpoint }) => ({ endpoint, token: store.read(endpoint).token, authentication: 'user' });
 const request = async (url, init) => {
   calls.push({ url, method: init.method });
+  if (url.endsWith('/login')) assert.deepEqual(JSON.parse(init.body), { identifier: 'fixture', password: 'fixture' }, 'Existing identity API login contract');
   if (mode === 'network') throw new TypeError('private network response');
   if (mode === 'pending') await new Promise(resolve => { releaseRequest = resolve; });
   if (url.endsWith('/login')) return new Response(JSON.stringify({ token, tokenType: 'Bearer', ...metadata }), { status: mode === 'bad-login' ? 401 : 200, headers: { 'x-sfx-identity-realm': 'fixture' } });

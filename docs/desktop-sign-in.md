@@ -100,3 +100,20 @@ Native Linux, macOS arm64 and macOS x64 execution, manual screen-reader review o
 all platforms, real API authentication, and human-observed live nested-run
 acceptance remain separate validation. Fixtures do not establish those results.
 The review package is an unsigned development build, not a public release.
+
+## 0.2.2 release qualification
+
+The release checks build new native NSIS, deb, AppImage and separate Mac DMGs.
+Windows/Linux installer tests run the packaged sign-in, Projects and provider/circuit
+suites after installation; Mac repeats them after same-version reinstall.
+`desktop/test/auth-live.mjs` separately tests a packaged Windows application against
+the real identity API using private stdin credentials and an isolated DPAPI profile.
+It checks credential rejection, verification ordering, same-account reauthentication,
+session restore and remote logout revocation without submitting a circuit run.
+
+The first live release check caught a request-shape mismatch that fixtures had
+missed: the existing API requires `identifier`, while the UI calls the field
+Username. The desktop adapter now maps that field to `identifier`; the policy
+fixture asserts the actual API request shape. Failed pre-fix artifacts are not
+publication candidates. Human-observed execution and manual screen-reader review
+remain explicitly pending for the development preview.
