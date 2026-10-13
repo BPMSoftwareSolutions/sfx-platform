@@ -10,7 +10,7 @@ export function createProjectService({getConnection,request=fetch,now=()=>Date.n
   const scope=c=>hash({endpoint:c.endpoint,token:c.token});
   const trim=map=>{while(map.size>80) {const first=[...map].find(([,v])=>v.state!=='working'); if(!first)break;map.delete(first[0]);}};
   const remote=async(c,route,body,key)=>{
-    const response=await request(c.endpoint+route,{method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(35000),headers:{authorization:`Bearer ${c.token}`,cookie:`__Host-sfx-session=${c.token}`,
+    const response=await request(c.endpoint+route,{method:body?'POST':'GET',redirect:'error',signal:AbortSignal.timeout(35000),desktopEpoch:c.epoch,headers:{authorization:`Bearer ${c.token}`,cookie:`__Host-sfx-session=${c.token}`,
       ...(body?{origin:new URL(c.endpoint).origin,'content-type':'application/json','idempotency-key':key}: {})},...(body?{body:JSON.stringify(body)}:{})});
     let value;try {value=await response.json();}catch{throw problem('PROJECT_UPSTREAM_NON_JSON',502);}
     if(!response.ok) throw problem('PROJECT_UPSTREAM_REFUSAL',response.status,{upstreamStatus:response.status,error:value.error || value});

@@ -26,7 +26,7 @@ try{
   });
   page.setDefaultTimeout(150000);
   page.on('response',async res=>{if(res.url().includes('/api/desktop/projects/') && res.status()>=400)console.log('PROJECT_HTTP_REFUSAL',res.status(),await res.text());});
-  await page.locator('#workspace-status').filter({hasText:'User session available'}).waitFor();
+  await page.locator('#workspace-status').filter({hasText:'Session verified'}).waitFor();
   await page.locator('[data-view=projects]').click();
   const pm=page.locator('#projects');
   await pm.getByRole('button',{name:'+ New project',exact:true}).waitFor();

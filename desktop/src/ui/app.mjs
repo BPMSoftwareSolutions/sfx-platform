@@ -2,10 +2,12 @@ import { exampleContracts, validateContract, providerDraft } from './contracts.m
 import { circuitDraft, scaffold, localDiff } from './drafts.mjs';
 import { serviceMap } from './service-map.mjs';
 import { createProjects } from './projects.mjs';
+import { createSignIn } from './sign-in.mjs';
 const $ = id => document.getElementById(id);
 const node = (tag, text, className) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (className) n.className = className; return n; };
-const native = async (method, value) => { const r = await window.sidefx[method](value); if (!r.ok) throw new Error(r.error); return r.value; };
-let frameStarted = false, currentProvider, currentCircuit, baseValues = {}, contracts = [...exampleContracts], projects, projectSessionKey;
+let contextGeneration = 0;
+const native = async (method, value) => { const generation = contextGeneration; const r = await window.sidefx[method](value); if (['importContract', 'importProjects', 'exportDraft'].includes(method) && generation !== contextGeneration) throw new Error('Workspace changed. Open or export this draft again.'); if (!r.ok) throw new Error(r.error); return r.value; };
+let currentProvider, currentCircuit, baseValues = {}, contracts = [...exampleContracts], projects, auth, activeView = 'explorer';
 const views = ['explorer', 'projects', 'providers', 'build', 'services', 'connection'];
 const circuitSessions=new Map();
 function selectCircuit(frame) {
@@ -25,44 +27,65 @@ function openProjectCircuit({capability,run,label}) {
   selectCircuit(circuitSessions.get(key));
 }
 function show(view) {
+  activeView = view;
   for (const id of views) $(id).hidden = id !== view;
   document.querySelectorAll('[data-view]').forEach(b => { b.classList.toggle('selected', b.dataset.view === view); b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'); });
   if(view==='projects') projects?.onShow();
 }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => show(b.dataset.view));
 $('connection-chip').onclick = () => show('connection');
-document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); $('search').focus(); } });
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); if (!$('auth-dialog').open) $('search').focus(); } });
 $('search').onkeydown = e => { if (e.key === 'Enter') { const text = $('search').value.toLowerCase(); const view = views.find(v => v.includes(text)) || (text.includes('circuit') ? 'explorer' : text.includes('fixture') ? 'build' : null); if (view) { show(view); $('search').value = ''; } } };
-async function refreshStatus() {
-  const state = await native('status');
-  const key=state.state+'|'+state.endpoint+'|'+state.principalId;
-  if(projectSessionKey!==undefined && projectSessionKey!==key) {
-    projects?.reset();for(const frame of circuitSessions.values())frame.remove();circuitSessions.clear();
-    while($('circuit-tabs').children.length>1)$('circuit-tabs').lastChild.remove();$('explorer-frame').hidden=false;
-    frameStarted=false;
+const pausedFrames = new Map();
+function lockWorkspace() {
+  contextGeneration++;
+  projects?.suspend();
+  for (const frame of $('explorer').querySelectorAll('iframe')) {
+    if (!frame.getAttribute('src')) continue;
+    let url = frame.src;
+    try { if (frame.contentWindow.location.pathname === '/circuit/explorer') url = frame.contentWindow.location.href; } catch {}
+    pausedFrames.set(frame.id, url); frame.removeAttribute('src');
   }
-  projectSessionKey=key;
-  $('platform').textContent = state.platform === 'win32' ? 'Windows' : state.platform === 'linux' ? 'Linux' : state.platform;
-  $('endpoint').value = state.endpoint;
-  $('workspace-status').textContent = state.state === 'session-available' ? 'User session available · Connected service' : 'Disconnected · Local drafts available';
+  $('workspace-status').textContent = 'Session verification required';
+}
+function clearWorkspace() {
+  contextGeneration++;
+  projects?.reset(); pausedFrames.clear();
+  for (const frame of circuitSessions.values()) frame.remove(); circuitSessions.clear();
+  while ($('circuit-tabs').children.length > 1) $('circuit-tabs').lastChild.remove();
+  $('explorer-frame').removeAttribute('src'); $('explorer-frame').hidden = false;
+  contracts = [...exampleContracts]; updateOptions(); renderContract();
+  $('circuit-form').reset(); $('operations').replaceChildren(); addOperation(); invalidateCircuit();
+  $('search').value = ''; activeView = 'explorer';
+}
+function updateConnection(state, verified = false) {
+  $('platform').textContent = state.platform === 'win32' ? 'Windows' : state.platform === 'darwin' ? 'macOS' : state.platform === 'linux' ? 'Linux' : 'Desktop';
+  $('connection-endpoint').textContent = state.endpoint || 'No workspace selected';
   $('connection-chip').textContent = state.endpoint ? new URL(state.endpoint).hostname : 'Connect workspace';
-  $('connection-chip').title = state.endpoint;
+  $('connection-chip').title = state.endpoint || '';
+  $('workspace-status').textContent = verified ? 'Session verified · Workspace services checked independently' : 'Disconnected · Local drafts available';
   $('session-details').replaceChildren();
-  for (const [key, value] of Object.entries(state)) { $('session-details').append(node('dt', key), node('dd', value)); }
-  $('connection-notice').textContent = state.state === 'session-available'
-    ? 'Packaged Explorer · Hosted execution · Each read and run reports its own availability.'
-    : 'Connect a workspace with an existing user session, or sign in. Provider and circuit drafts remain available locally.';
-  $('connection-notice').classList.toggle('warning', state.state !== 'session-available');
-  if (state.state === 'session-available' && !frameStarted) { $('explorer-frame').src = '/circuit/explorer?view=linear'; frameStarted = true; }
-  if (state.state !== 'session-available') { $('explorer-frame').removeAttribute('src'); frameStarted = false; }
-  return state;
+  for (const [key, value] of Object.entries({ endpoint: state.endpoint || 'Not selected', state: verified ? 'Remotely verified' : 'Not verified', ...(verified ? { principal: state.principalId, expires: state.expiresAt } : {}) })) $('session-details').append(node('dt', key), node('dd', value));
+  $('connection-notice').textContent = verified ? 'Session verified. Each project, circuit read and run reports its own permission and availability.' : 'Sign in to open your estate. Provider and circuit drafts are available locally.';
+  $('connection-notice').classList.toggle('warning', !verified);
+}
+function enterWorkspace(value, same, serviceRefused) {
+  updateConnection({ ...auth.state, ...value }, true);
+  if (serviceRefused) {
+    $('connection-notice').textContent = 'Your session is verified, but a workspace service refused access. Contact your administrator for permissions. Refresh explicitly to try that service again.';
+    $('connect-result').textContent = $('connection-notice').textContent;
+  } else {
+    if (same) for (const [id, url] of pausedFrames) { const frame = $(id); if (frame) frame.src = url; }
+    pausedFrames.clear();
+    if (!$('explorer-frame').getAttribute('src')) $('explorer-frame').src = '/circuit/explorer?view=linear&nestedLayout=combined';
+  }
+  show(activeView);
 }
 function actionResult(id, task) { $(id).textContent = 'Working…'; return task().then(result => { $(id).textContent = typeof result === 'string' ? result : JSON.stringify(result, null, 2); }).catch(e => { $(id).textContent = e.message; }); }
-$('connect-form').onsubmit = e => { e.preventDefault(); void actionResult('connect-result', async () => { await native('connect', $('endpoint').value.trim()); frameStarted = false; await refreshStatus(); return 'Workspace selected. Check session to verify service access.'; }); };
-$('verify-session').onclick = () => actionResult('connect-result', async () => { const r = await native('verify'); await refreshStatus(); return r; });
-$('login-form').onsubmit = e => { e.preventDefault(); const credentials = { username: $('username').value, password: $('password').value }; $('password').value = ''; void actionResult('login-result', async () => { try { const r = await native('login', credentials); await refreshStatus(); return r.disposition; } finally { credentials.password = ''; } }); };
-$('logout').onclick = () => actionResult('login-result', async () => { const r = await native('logout'); await refreshStatus(); return r; });
-$('reload-explorer').onclick = () => { const active=$('explorer').querySelector('iframe:not([hidden])'); if (active?.src) active.contentWindow.location.reload(); };
+$('open-signin').onclick = () => auth.change();
+$('verify-session').onclick = () => { lockWorkspace(); void auth.retry(); };
+$('logout').onclick = () => void auth.logout();
+$('reload-explorer').onclick = () => { const active=$('explorer').querySelector('iframe:not([hidden])'); if (!active || auth.state.phase !== 'ready') return; if (active.getAttribute('src')) active.contentWindow.location.reload(); else active.src = pausedFrames.get(active.id) || '/circuit/explorer?view=linear&nestedLayout=combined'; };
 function selectedContract() { return contracts[Number($('provider-contract').value)]; }
 function renderContract() {
   const contract = validateContract(selectedContract()); baseValues = {}; currentProvider = null;
@@ -130,4 +153,5 @@ async function renderServices() {
 }
 projects=createProjects({root:$("projects"),native,openCircuit:openProjectCircuit});
 $("primary-circuit-tab").onclick=()=>selectCircuit($("explorer-frame"));
-await Promise.all([refreshStatus(), renderServices()]);
+auth = createSignIn({ native, lock: lockWorkspace, enter: enterWorkspace, clearContext: clearWorkspace, onLocal: () => { updateConnection(auth.state); show('providers'); } });
+await Promise.all([auth.start(), renderServices()]);

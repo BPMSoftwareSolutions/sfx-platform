@@ -15,7 +15,7 @@ else app.whenReady().then(async () => {
   const identity = await createIdentity(platformRoot(), app.getPath('userData'), safeStorage);
   const endpointArg = process.argv.find(a => a.startsWith('--endpoint='));
   if (endpointArg) identity.connect(endpointArg.slice(11));
-  const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'), getConnection: identity.connection });
+  const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'), getConnection: identity.connection, request: identity.transport });
   const isolated = session.fromPartition(`sidefx-${process.pid}`);
   isolated.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
   isolated.setPermissionCheckHandler(() => false);
@@ -29,6 +29,7 @@ else app.whenReady().then(async () => {
     backgroundColor: '#06111f', icon: path.join(desktopRoot, 'resources/sidefx.png'), show: false,
     webPreferences: { preload: path.join(desktopRoot, 'src/preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, session: isolated } });
   let quitting = false;
+  identity.onInvalidated(state => { if (!window.isDestroyed()) window.webContents.send('desktop:session-required', state); });
   const showWindow = () => { if (window.isMinimized()) window.restore(); window.show(); window.focus(); };
   if (process.platform === 'darwin') {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
@@ -86,5 +87,5 @@ else app.whenReady().then(async () => {
   window.once('ready-to-show', () => window.show());
   await window.loadURL(host.origin + '/');
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-  app.on('before-quit', () => { quitting = true; void host.close(); });
+  app.on('before-quit', () => { quitting = true; identity.dispose(); void host.close(); });
 }).catch(error => { console.error('DESKTOP_START_FAILED', error.message); app.quit(); });

@@ -9,11 +9,13 @@ const panel=(title,...children)=>{const n=el('section',undefined,'panel');if(tit
 const raw=(title,value)=>{const d=el('details');d.append(el('summary',title),el('pre',text(value)));return d;};
 const labels={projectId:'Project ID',displayName:'Project name',capabilityId:'Project capability',planMd:'Plan / context',status:'Workflow status',projectSponsor:'Human sponsor',assignedActor:'Assigned actor',actorRole:'Actor role',goal:'Goal',benefit:'Benefit',agentUserStory:'Actor user story',acceptanceCriteria:'Acceptance criteria',completionEvidenceRef:'Completion evidence reference',projectTaskId:'Task ID',description:'Description',md:'Context / decision and attribution',requiredOutcome:'Required outcome',capabilityRef:'Capability reference(s)',dependencyRefs:'Declared dependency task IDs',executionEvidenceRef:'Execution evidence reference',completionDisposition:'Completion disposition'};
 export function createProjects({root,native,openCircuit}) {
-  const s={snapshot:null,screen:'portfolio',projectId:null,taskId:null,mode:'board',search:'',filter:'ALL',started:false,busy:false,error:null,jobs:[],attempts:[],attemptDrafts:{},draft:null,review:null,receipt:null,generation:0};
+  const s={snapshot:null,screen:'portfolio',projectId:null,taskId:null,mode:'board',search:'',filter:'ALL',started:false,busy:false,error:null,jobs:[],attempts:[],attemptDrafts:{},draft:null,review:null,receipt:null,generation:0,needsRead:false};
   const view=()=>s.snapshot?.view;
   const currentProject=()=>view()?.projects.find(p=>p.project_id===s.projectId);
   const currentTask=()=>view()?.tasks.find(t=>t.project_task_id===s.taskId);
-  const api=async(route,body)=>{const r=await fetch('/api/desktop/projects'+route,{method:body===undefined?'GET':'POST',...(body===undefined?{}:{headers:{'content-type':'application/json'},body:JSON.stringify(body)})});const v=await r.json();if(!r.ok)throw Object.assign(new Error(v.error || 'PROJECT_SERVICE_FAILED'),{detail:v.detail});return v;};
+  const callNative=native;
+  native=async(...args)=>{const generation=s.generation;const result=await callNative(...args);if(generation!==s.generation)throw new Error('PROJECT_SESSION_CHANGED');return result;};
+  const api=async(route,body)=>{const generation=s.generation;const r=await fetch('/api/desktop/projects'+route,{method:body===undefined?'GET':'POST',...(body===undefined?{}:{headers:{'content-type':'application/json'},body:JSON.stringify(body)})});const v=await r.json();if(generation!==s.generation)throw new Error('PROJECT_SESSION_CHANGED');if(r.status===401)throw new Error('Sign in to access this workspace. Open Workspace to sign in or select your service.');if(r.status===403)throw new Error('Workspace access denied. Contact your workspace administrator for project permissions.');if(!r.ok)throw Object.assign(new Error(v.error || 'PROJECT_SERVICE_FAILED'),{detail:v.detail});return v;};
   const act=async fn=>{const generation=s.generation;s.error=null;try{await fn();}catch(e){if(generation===s.generation)s.error={message:e.message,detail:e.detail};}if(generation===s.generation)render();};
   const go=(screen,projectId=s.projectId,taskId=null)=>{s.screen=screen;s.projectId=projectId;s.taskId=taskId;s.error=null;render();};
   const projectLink=p=>button(p.project_display_name || p.project_id,()=>go('project',p.project_id),'pm-link');
@@ -36,13 +38,13 @@ export function createProjects({root,native,openCircuit}) {
   }
   function updateOperation() {
     const area=root.querySelector('#pm-operation');if(!area)return;area.replaceChildren();
-    const j=s.jobs[0];if(!j)return;
+    const j=s.jobs[0];if(!j || s.needsRead)return;
     area.append(el('span',`${j.kind} · ${j.state}`));
     for(const run of j.runs.filter(r=>r.runId)) area.append(button(`${run.capability} · ${run.state}`,()=>act(()=>openRun(run.runId)),'pm-link'));
   }
   async function refresh() {
     if(s.busy)return;const generation=s.generation;s.busy=true;render();
-    try{const snapshot=await job(await api('/read',{}));if(generation===s.generation){s.snapshot=snapshot;s.snapshot.view=projection(snapshot.document);}}
+    try{const snapshot=await job(await api('/read',{}));if(generation===s.generation){s.snapshot=snapshot;s.snapshot.view=projection(snapshot.document);s.needsRead=false;}}
     finally{if(generation===s.generation)s.busy=false;}
   }
   function header(title,subtitle,actions=[]) {
@@ -180,15 +182,16 @@ export function createProjects({root,native,openCircuit}) {
     root.replaceChildren();
     const nav=el('nav',undefined,'pm-nav');nav.setAttribute('aria-label','Project navigation');nav.append(el('h2','Projects'),el('p','Work, scope and evidence'));
     for(const [id,label] of [['portfolio','▦  Portfolio'],['all-tasks','☷  All tasks'],['issues','⚠  Issues & findings'],['review','◇  Changes & receipts'],['snapshot','▤  Snapshot']]) {const b=button(label,()=>go(id,null));if(s.screen===id)b.classList.add('active');nav.append(b);}
-    if(view()) {nav.append(el('h3','PROJECTS'));for(const p of view().projects)nav.append(projectLink(p));}
+    if(view() && !s.needsRead) {nav.append(el('h3','PROJECTS'));for(const p of view().projects)nav.append(projectLink(p));}
     const main=el('div',undefined,'pm-main'),tools=el('div',undefined,'pm-toolbar'),search=el('input');search.placeholder='Search projects, tasks and findings';search.setAttribute('aria-label','Search projects');search.value=s.search;search.onchange=()=>{s.search=search.value;render();};
     const refreshButton=button(s.busy?'Reading…':'Refresh live',()=>act(refresh));refreshButton.disabled=s.busy;
-    const importButton=button('Open snapshot…',()=>act(async()=>{const snap=await native('importProjects');if(snap){s.snapshot=snap;s.screen='portfolio';}}));importButton.disabled=s.busy;
+    const importButton=button('Open snapshot…',()=>act(async()=>{const snap=await native('importProjects');if(snap){s.snapshot=snap;s.needsRead=false;s.screen='portfolio';}}));importButton.disabled=s.busy;
     tools.append(search,refreshButton,importButton);
     const operation=el('div',undefined,'pm-operation');operation.id='pm-operation';main.append(tools,operation);
     if(s.error)main.append(panel(s.error.message,el('pre',text(s.error.detail)),el('p','The draft and recorded run references remain available. No automatic submission retry was made.')));
-    if(view()?.gaps.length)main.append(panel('Partial projection',...view().gaps.map(x=>el('p',x,'warning'))));
-    if(!view())main.append(header('Projects','Read the connected tracker or open the latest supplied export.'),panel('Shared project authority',el('p','Projects, tasks and declared dependencies come from read-project-tracker. Edits use the registered project-tracking writer.')));
+    if(!s.needsRead && view()?.gaps.length)main.append(panel('Partial projection',...view().gaps.map(x=>el('p',x,'warning'))));
+    if(s.needsRead)main.append(header('Reopen your projects','Refresh live projects to recheck workspace access.'),panel('Your local draft is retained',el('p','Refresh the live reading before reopening protected project data. Rebase and review your changes before submitting; nothing is retried automatically.')));
+    else if(!view())main.append(header('Projects','Read the connected tracker or open the latest supplied export.'),panel('Shared project authority',el('p','Projects, tasks and declared dependencies come from read-project-tracker. Edits use the registered project-tracking writer.')));
     else if(s.screen==='portfolio')main.append(portfolio());
     else if(['project','tasks','plan','completion','project-evidence'].includes(s.screen))main.append(projectPage());
     else if(s.screen==='all-tasks')main.append(header('All tasks','Recorded task actors are preserved; no ownership is inferred from the current user.'),taskBoard(view().tasks));
@@ -200,5 +203,7 @@ export function createProjects({root,native,openCircuit}) {
     else if(s.screen==='snapshot')main.append(header('Project snapshot','An inspection export is evidence, not write authority.'),sourceBar(),projectTable(view().projects),raw('Current writer disclosure',s.snapshot.authority),button('Export snapshot…',()=>act(()=>native('exportDraft',{contract:'sidefx.project-snapshot.v1',document:s.snapshot.document,source:s.snapshot.source}))),raw('Exact tracker document',s.snapshot.document));
     root.append(nav,main);updateOperation();
   }
-  render();return {onShow(){if(!s.started){s.started=true;void act(refresh);}},reset(){s.generation++;Object.assign(s,{snapshot:null,started:false,review:null,draft:null,receipt:null,jobs:[],attempts:[],attemptDrafts:{},error:null,busy:false,screen:'portfolio'});render();}};
+  render();return {onShow(){if(!s.started){s.started=true;void act(refresh);}},
+    suspend(){s.generation++;s.needsRead=s.snapshot?.source.kind==='live';s.busy=false;s.review=null;if(s.screen==='review')s.screen=s.draft?.intent.startsWith('task.')?'edit-task':'edit-project';s.error=s.snapshot?{message:'Session paused',detail:'Your local draft is retained. Refresh live projects and review changes again before submitting. Check any recorded run before retrying.'}:null;render();},
+    reset(){s.generation++;Object.assign(s,{snapshot:null,started:false,review:null,draft:null,receipt:null,jobs:[],attempts:[],attemptDrafts:{},error:null,busy:false,screen:'portfolio',projectId:null,taskId:null,search:'',filter:'ALL',mode:'board',needsRead:false});render();}};
 }

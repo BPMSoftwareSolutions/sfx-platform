@@ -8,7 +8,7 @@ const app = await electron.launch({ args: [desktopRoot], env, chromiumSandbox: t
 const page = await app.firstWindow();
 page.on('pageerror', error => console.log('RENDERER_ERROR', error.message));
 const output = path.join(desktopRoot, '.test-output'); await mkdir(output, { recursive: true });
-await page.locator('#workspace-status').filter({ hasText: 'User session available' }).waitFor();
+await page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor();
 const frame = await page.locator('#explorer-frame').contentFrame();
 await frame.locator('#capability').waitFor({ timeout: 45000 });
 await page.screenshot({ path: path.join(output, 'connected-desktop.png') });
