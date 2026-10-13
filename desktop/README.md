@@ -43,4 +43,4 @@ Local drafts are versioned planning documents, not semantic snapshots or estate 
 4. Required failures remain visible: authentication, missing scene/graph, incomplete outcome, unavailable semantic writes and simulation.
 5. The user observes a fresh live run locally in the desktop. Automated fixtures, retained runs and screenshots do not establish this acceptance.
 
-Windows and Linux installers are development artifacts until signing, install/uninstall qualification and the relevant OS/session tests are complete. There is no automatic update feed. See `docs/desktop-ide-milestone.md` in the repository for decisions and actual verification evidence.
+Windows per-user NSIS and Ubuntu `.deb` install/uninstall/reinstall checks passed, as did launching the actual AppImage through FUSE. Both installed apps passed the desktop checks with sandboxing enabled. The packages remain unsigned development artifacts; fresh identity sign-in, wider OS qualification and automatic updates remain outstanding. See `docs/desktop-ide-milestone.md` in the repository for decisions and actual verification evidence.

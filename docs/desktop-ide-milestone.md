@@ -48,17 +48,23 @@ Remaining service-backed workflows include hosted semantic capture, operation-sp
 | --- | --- |
 | Windows source desktop | Pass: actual Electron window, sandbox/context isolation, provider validation/diff, circuit/fixture scaffolding, all 32 service screens |
 | Windows packaged executable | Pass: same smoke test against `dist/win-unpacked/SideFX.exe`, including final SFX branding build, native novel-contract import and actual provider/circuit draft file exports through test-selected dialogs |
-| Windows installer | NSIS per-user installer built. Unsigned. Full install/uninstall roundtrip not performed |
+| Windows installer | Pass: NSIS silent per-user install, installed-app GUI verification, uninstall cleanup, reinstall and repeated installed-app verification. Desktop/Start-menu shortcuts and uninstall registration verified. Unsigned |
 | Linux source/transport checks | Pass on Ubuntu 22.04.3 under WSL2: contract openness/negative cases, draft validation, all 153 interactions, proxy authentication/error/SSE/admission/refusal tests |
 | Linux packages | Native Ubuntu build produced `.deb` and AppImage, with declared GUI/secret-store dependencies |
 | Linux source GUI | Pass on Ubuntu 22.04.3 under WSLg: sandbox/context isolation, provider validation/diff, circuit/fixture scaffolding, all 32 service screens, native novel-contract import and actual provider/circuit exports |
-| Linux packaged executable | Pass: same complete sandboxed smoke test against `dist/linux-unpacked/sidefx-desktop` from the final package build. Full `.deb` install/uninstall and AppImage mount/launcher roundtrips not performed |
+| Linux packaged executable | Pass: same complete sandboxed smoke test against `dist/linux-unpacked/sidefx-desktop` from the final package build |
+| Linux installation | Pass on Ubuntu 22.04.3 under WSLg: actual `.deb` installation with package-manager dependencies, installed-app GUI verification, removal of executable/command/desktop entry, reinstall and verification through `/usr/bin/sidefx-desktop`. No private library-path override |
+| AppImage launcher | Pass: actual FUSE-mounted AppImage launcher and complete desktop checks, including confirmation that the launcher does not pass `--no-sandbox`. Ubuntu `libfuse2` installed for this check |
 | Shared nested projection verification | Pass: repeated invocation isolation, child-before-parent return, backward replay and served fixtures |
 | CI workflow | Separate Windows/Ubuntu desktop package workflow added; not dispatched during this work |
 
 The test harness explicitly enables the Chromium sandbox. Windows native launch needed a normalized application path without a trailing backslash. A restricted-sandbox attempt of the shared fixture test failed to reach its loopback observer; rerunning with permitted loopback access passed with its original timeout unchanged.
 
-Linux initially exited with SIGTRAP/133. A system-call trace identified a missing dynamically loaded `libX11-xcb.so.1` immediately before the crash. Supplying `libx11-xcb1` locally allowed the unchanged application to pass its full GUI test with sandboxing enabled. The package now explicitly declares that library and `libxcb-randr0`; a basic `ldd` check had missed this dynamically loaded dependency. Test dependencies were extracted in the isolated build directory, without a system-wide installation or sandbox-policy change.
+Linux initially exited with SIGTRAP/133. A system-call trace identified a missing dynamically loaded `libX11-xcb.so.1` immediately before the crash. Supplying `libx11-xcb1` locally allowed the unchanged application to pass its full GUI test with sandboxing enabled. The package now explicitly declares that library and `libxcb-randr0`; a basic `ldd` check had missed this dynamically loaded dependency. Initial tests used libraries extracted in the isolated build directory. The subsequent installation tests used dependencies installed by Ubuntu's package manager, with no library-path override or sandbox-policy change.
+
+The installation roundtrips leave SideFX 0.1.0 installed at `%LOCALAPPDATA%\Programs\SideFX` on Windows and `/opt/SideFX` in the existing Ubuntu environment. Windows desktop and Start-menu shortcuts point to `SideFX.exe`; Linux provides the `sidefx-desktop` command and desktop entry. Uninstallation removed the app's executables, registration and launch entries before reinstallation. Existing source-desktop windows were left running. The automated installed-app checks use isolated test profiles; they verify real native file writes with test-selected dialog paths. Interactive installer-page navigation, signing, automatic updates and Linux identity sign-in remain separate qualifications.
+
+A separate check launched the installed Windows executable with the existing user-session store. It reported an available session and loaded 387 actual capability entries from the connected service. That check submitted no new run and closed only its own verification window.
 
 ## Real connected execution and user observation
 

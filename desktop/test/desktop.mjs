@@ -8,7 +8,7 @@ const output = path.join(desktopRoot, '.test-output'); await mkdir(output, { rec
 // Linux singleton sockets have a short pathname limit; build paths can be deep.
 const profile = await mkdtemp(path.join(os.tmpdir(), 'sidefx-test-'));
 const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile, SFX_SESSION_HOME: path.join(profile, 'empty-session'), SFX_API_CONFIG: path.join(profile, 'no-api-profile.json') };
-delete env.ELECTRON_RUN_AS_NODE; delete env.SFX_API_ENDPOINT;
+delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX; delete env.SFX_API_ENDPOINT;
 const executablePath = process.env.SFX_DESKTOP_EXECUTABLE;
 const app = await electron.launch({ ...(executablePath ? { executablePath } : {}), args: executablePath ? [] : [desktopRoot], env, chromiumSandbox: true, timeout: 30000 });
 const errors = [];
@@ -18,6 +18,7 @@ try {
   assert.deepEqual(await page.evaluate(() => [typeof require, typeof process]), ['undefined', 'undefined']);
   const preferences = await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences());
   assert.equal(preferences.nodeIntegration, false); assert.equal(preferences.sandbox, true); assert.equal(preferences.contextIsolation, true);
+  assert.equal(await app.evaluate(({ app }) => app.commandLine.hasSwitch('no-sandbox')), false, 'The installed launcher must preserve the Chromium sandbox');
   await page.locator('[data-view=providers]').click();
   await page.locator('[data-field=model]').fill('declared-model-reference');
   await page.locator('[data-field=instructions]').fill('Use the declared response contract.');
