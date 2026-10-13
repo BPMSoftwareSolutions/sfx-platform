@@ -1,0 +1,172 @@
+{
+  "schema": "sidefx.mac-build-handoff.v1",
+  "asOf": "2026-10-13",
+  "version": "0.2.1",
+  "sourceCommit": "c3ecab82363df36f56d27c7ea74e3507fb0a294d",
+  "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38457857693",
+  "artifacts": [
+    {
+      "record": {
+        "schema": "sidefx.desktop-artifact.v1",
+        "artifactId": "sha256:cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14",
+        "version": "0.2.1",
+        "platform": "darwin",
+        "arch": "arm64",
+        "filename": "SideFX-0.2.1-darwin-arm64.dmg",
+        "bytes": 135296067,
+        "sha256": "cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14",
+        "sourceCommit": "c3ecab82363df36f56d27c7ea74e3507fb0a294d",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38457857693",
+          "attempt": "1",
+          "runnerImage": "macos15",
+          "runnerImageVersion": "20260907.0337.1"
+        },
+        "runtime": {
+          "electron": "44.7.0",
+          "minimumMacOS": "13.0.0"
+        },
+        "qualification": {
+          "result": "PASS",
+          "nativeArch": "arm64",
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "evidenceFile": "mac-qualification-arm64.json",
+          "evidencePath": ".test-output/mac-qualification-arm64.json",
+          "evidenceSha256": "4403fb7fe94821cb35fecd53e834baf1d4a7dcc61cc6fd6e0c8e8dd048bf085d",
+          "liveNestedRun": "not-qualified",
+          "limitations": [
+            "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+            "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+            "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+            "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+          ]
+        },
+        "signing": {
+          "state": "ad-hoc",
+          "developerId": false,
+          "authority": null,
+          "teamId": "not set",
+          "hardenedRuntime": true,
+          "notarization": "not-notarized",
+          "gatekeeper": "not-qualified-for-public-distribution"
+        },
+        "distribution": "development",
+        "publication": {
+          "state": "unpublished",
+          "url": null
+        },
+        "available": false
+      },
+      "recordSha256": "329007f8d09b94ece6d3b95cf20f045d242f4e8906b822d41c6b4b11afe9f832",
+      "custody": {
+        "provider": "github-actions",
+        "artifactId": 11844740941,
+        "archiveName": "SideFX-darwin-arm64-38457857693-1",
+        "archiveBytes": 135054300,
+        "archiveDigest": "sha256:d65024de78768ed37c22e70fbcda422f42695444aa414568f543c37b79323468",
+        "expiresAt": "2026-11-12T19:50:29Z",
+        "authenticatedDownloadUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38457857693/artifacts/11844740941",
+        "access": "repository-authorized; expiring CI custody, not public hosting"
+      }
+    },
+    {
+      "record": {
+        "schema": "sidefx.desktop-artifact.v1",
+        "artifactId": "sha256:ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070",
+        "version": "0.2.1",
+        "platform": "darwin",
+        "arch": "x64",
+        "filename": "SideFX-0.2.1-darwin-x64.dmg",
+        "bytes": 140901991,
+        "sha256": "ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070",
+        "sourceCommit": "c3ecab82363df36f56d27c7ea74e3507fb0a294d",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38457857693",
+          "attempt": "1",
+          "runnerImage": "macos15",
+          "runnerImageVersion": "20260824.0482.1"
+        },
+        "runtime": {
+          "electron": "44.7.0",
+          "minimumMacOS": "13.0.0"
+        },
+        "qualification": {
+          "result": "PASS",
+          "nativeArch": "x64",
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "evidenceFile": "mac-qualification-x64.json",
+          "evidencePath": ".test-output/mac-qualification-x64.json",
+          "evidenceSha256": "4d2e593da2348e1353c28025ea4eeb62864520ad1f52e8829c642208ad9ddc41",
+          "liveNestedRun": "not-qualified",
+          "limitations": [
+            "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+            "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+            "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+            "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+          ]
+        },
+        "signing": {
+          "state": "ad-hoc",
+          "developerId": false,
+          "authority": null,
+          "teamId": "not set",
+          "hardenedRuntime": true,
+          "notarization": "not-notarized",
+          "gatekeeper": "not-qualified-for-public-distribution"
+        },
+        "distribution": "development",
+        "publication": {
+          "state": "unpublished",
+          "url": null
+        },
+        "available": false
+      },
+      "recordSha256": "2d6ca4b45c790fb9ac652bf220dc71639beeae25de335156bd043da937b05ea9",
+      "custody": {
+        "provider": "github-actions",
+        "artifactId": 11844093267,
+        "archiveName": "SideFX-darwin-x64-38457857693-1",
+        "archiveBytes": 140661766,
+        "archiveDigest": "sha256:08d1b050b716a9083139d0aeb4a8bbf21393144bb706ac3262b1678bb30c7eb5",
+        "expiresAt": "2026-11-12T19:53:28Z",
+        "authenticatedDownloadUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38457857693/artifacts/11844093267",
+        "access": "repository-authorized; expiring CI custody, not public hosting"
+      }
+    }
+  ],
+  "regression": [
+    {
+      "name": "Mac x64 native install",
+      "result": "success",
+      "jobId": 115505107387
+    },
+    {
+      "name": "Mac arm64 native install",
+      "result": "success",
+      "jobId": 115505107847
+    },
+    {
+      "name": "desktop (ubuntu-24.04)",
+      "result": "success",
+      "jobId": 115505107896
+    },
+    {
+      "name": "desktop (windows-latest)",
+      "result": "success",
+      "jobId": 115505107948
+    }
+  ],
+  "publicAvailability": false,
+  "remainingAcceptance": [
+    "Developer ID credentials and signed/notarized Gatekeeper qualification",
+    "Public artifact hosting and a verified publication receipt",
+    "macOS 13 and broader OS coverage",
+    "Human native file-picker interaction",
+    "Fresh live Mac sign-in and user-observed real nested run",
+    "Upgrade from a prior signed Mac release"
+  ]
+}

@@ -21,6 +21,8 @@ const help = `SideFX desktop
   sfx desktop verify --desktop    Run desktop GUI checks
   sfx desktop dist windows        Build the Windows installer
   sfx desktop dist linux          Build the Linux .deb and AppImage
+  sfx desktop dist mac arm64      Build the Apple silicon .dmg on a native Mac
+  sfx desktop dist mac x64        Build the Intel .dmg on a native Mac
   sfx desktop register            Add these commands to the installed sfx launcher
   sfx desktop help                Show this help
 
@@ -75,6 +77,9 @@ function installedExecutable() {
   const candidates = windows ? [
     process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Programs/SideFX/SideFX.exe'),
     process.env.ProgramFiles && path.join(process.env.ProgramFiles, 'SideFX/SideFX.exe')
+  ] : process.platform === 'darwin' ? [
+    path.join(os.homedir(), 'Applications/SideFX.app/Contents/MacOS/SideFX'),
+    '/Applications/SideFX.app/Contents/MacOS/SideFX'
   ] : ['/usr/bin/sidefx-desktop', '/opt/SideFX/sidefx-desktop'];
   return candidates.find(isFile);
 }
@@ -162,10 +167,13 @@ async function main(argv) {
   else if (command === 'dist' && args.length === 1 && ['windows', 'linux'].includes(args[0])) {
     if ((args[0] === 'windows' && !windows) || (args[0] === 'linux' && process.platform !== 'linux')) fail(`Build ${args[0]} packages on ${args[0]}.`);
     operation = 'dist:' + args[0];
+  } else if (command === 'dist' && args.length === 2 && args[0] === 'mac' && ['arm64', 'x64'].includes(args[1])) {
+    if (process.platform !== 'darwin' || process.arch !== args[1]) fail('Build and qualify Mac packages on the matching native Mac architecture.');
+    operation = 'dist:mac:' + args[1];
   } else fail('Unknown desktop command or option. Use sfx desktop help.');
   if (!supported(process.versions.node, 22, 12)) fail(`Node ${process.versions.node} is too old for desktop development. Use Node 22.12 or newer; sfx start still works. Select Node with sfx desktop register --node <path>.`);
   if (operation !== 'install' && !isFile(path.join(desktop, 'node_modules/electron/package.json'))) fail('Desktop dependencies are missing. Run sfx desktop install first.');
-  if (['verify:desktop', 'dist:windows', 'dist:linux'].includes(operation) && !isFile(sourceExecutable())) fail('The Electron runtime is missing. Run sfx desktop setup first.');
+  if ((operation === 'verify:desktop' || operation.startsWith('dist:')) && !isFile(sourceExecutable())) fail('The Electron runtime is missing. Run sfx desktop setup first.');
   const pm = pnpm();
   checkedVersion(pm.executable, pm.args, 'pnpm', 11, 25);
   const env = { ...process.env, PATH: path.dirname(process.execPath) + path.delimiter + (process.env.PATH || '') };

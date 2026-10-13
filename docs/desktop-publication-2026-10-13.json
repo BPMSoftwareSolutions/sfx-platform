@@ -1,0 +1,167 @@
+{
+  "schema": "sidefx.desktop-publication.v1",
+  "recordedAt": "2026-10-13T20:28:50.050Z",
+  "scope": "Public development artifact hosting; web deployment acceptance is recorded separately",
+  "hosting": {
+    "provider": "Azure Blob Storage",
+    "resourceGroup": "sidefx_group",
+    "account": "sfxdesktop878efc24",
+    "container": "desktop",
+    "anonymousAccess": "individual blobs only; container listing refused",
+    "httpsOnly": true,
+    "minimumTls": "TLS1_2",
+    "objectPattern": "<version>/<sha256>/<exact-filename>",
+    "overwrite": false,
+    "immutabilityPolicy": {
+      "allowProtectedAppendWrites": null,
+      "allowProtectedAppendWritesAll": null,
+      "etag": "\"8df29683e7ea5a5\"",
+      "id": "/subscriptions/878efc24-f06f-4255-83c0-2d38e71dc51c/resourceGroups/sidefx_group/providers/Microsoft.Storage/storageAccounts/sfxdesktop878efc24/blobServices/default/containers/desktop/immutabilityPolicies/default",
+      "immutabilityPeriodSinceCreationInDays": 365,
+      "name": "default",
+      "resourceGroup": "sidefx_group",
+      "state": "Locked",
+      "type": "Microsoft.Storage/storageAccounts/blobServices/containers/immutabilityPolicies"
+    },
+    "lifecycleDeletion": false,
+    "withdrawal": "Same-origin catalogue eligibility is checked on every request, including cached files. Public immutable source copies remain accessible."
+  },
+  "versionDecision": "Windows/Linux 0.2.1 CI GUI receipts are unpackaged. Publish only installed-qualified 0.2.0 Windows/Linux and native-qualified 0.2.1 Macs; never relabel bytes.",
+  "nativeEvidence": {
+    "windowsLinux": {
+      "result": "PASS",
+      "at": "2026-10-13T17:52:22.180Z",
+      "version": "0.2.0",
+      "matchedSourceFiles": 20,
+      "packages": [
+        {
+          "name": "SideFX-0.2.0-win-x64.exe",
+          "bytes": 114291302,
+          "sha256": "4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51"
+        },
+        {
+          "name": "SideFX-0.2.0-linux-amd64.deb",
+          "bytes": 101561032,
+          "sha256": "6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262"
+        },
+        {
+          "name": "SideFX-0.2.0-linux-x86_64.AppImage",
+          "bytes": 128924806,
+          "sha256": "f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c"
+        }
+      ],
+      "receipts": [
+        "docs/desktop-project-management.md",
+        "docs/desktop-ide-milestone.md"
+      ]
+    },
+    "mac": "docs/desktop-macos-verification-0.2.1.json"
+  },
+  "artifacts": [
+    {
+      "releaseId": "desktop-0.2.0-preview",
+      "version": "0.2.0",
+      "channel": "preview",
+      "artifactId": "desktop-0.2.0-windows-x64-nsis",
+      "fileName": "SideFX-0.2.0-win-x64.exe",
+      "bytes": 114291302,
+      "sha256": "4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51",
+      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51/SideFX-0.2.0-win-x64.exe",
+      "immutableDownloadUrl": "/download/files/4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51/SideFX-0.2.0-win-x64.exe",
+      "publicationVerification": {
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51/SideFX-0.2.0-win-x64.exe",
+        "bytes": 114291302,
+        "sha256": "4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51",
+        "checkedAt": "2026-10-13T20:22:49.783Z",
+        "sourceContentType": "application/vnd.microsoft.portable-executable",
+        "sourceContentDisposition": null
+      },
+      "signatureStatus": "unsigned",
+      "notarizationStatus": "not-applicable"
+    },
+    {
+      "releaseId": "desktop-0.2.0-preview",
+      "version": "0.2.0",
+      "channel": "preview",
+      "artifactId": "desktop-0.2.0-linux-x64-deb",
+      "fileName": "SideFX-0.2.0-linux-amd64.deb",
+      "bytes": 101561032,
+      "sha256": "6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262",
+      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262/SideFX-0.2.0-linux-amd64.deb",
+      "immutableDownloadUrl": "/download/files/6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262/SideFX-0.2.0-linux-amd64.deb",
+      "publicationVerification": {
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262/SideFX-0.2.0-linux-amd64.deb",
+        "bytes": 101561032,
+        "sha256": "6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262",
+        "checkedAt": "2026-10-13T20:22:54.957Z",
+        "sourceContentType": "application/vnd.debian.binary",
+        "sourceContentDisposition": null
+      },
+      "signatureStatus": "unsigned",
+      "notarizationStatus": "not-applicable"
+    },
+    {
+      "releaseId": "desktop-0.2.0-preview",
+      "version": "0.2.0",
+      "channel": "preview",
+      "artifactId": "desktop-0.2.0-linux-x64-appimage",
+      "fileName": "SideFX-0.2.0-linux-x86_64.AppImage",
+      "bytes": 128924806,
+      "sha256": "f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c",
+      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c/SideFX-0.2.0-linux-x86_64.AppImage",
+      "immutableDownloadUrl": "/download/files/f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c/SideFX-0.2.0-linux-x86_64.AppImage",
+      "publicationVerification": {
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.0/f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c/SideFX-0.2.0-linux-x86_64.AppImage",
+        "bytes": 128924806,
+        "sha256": "f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c",
+        "checkedAt": "2026-10-13T20:23:03.113Z",
+        "sourceContentType": "application/octet-stream",
+        "sourceContentDisposition": null
+      },
+      "signatureStatus": "unsigned",
+      "notarizationStatus": "not-applicable"
+    },
+    {
+      "releaseId": "desktop-0.2.1-preview",
+      "version": "0.2.1",
+      "channel": "preview",
+      "artifactId": "desktop-0.2.1-macos-arm64-dmg",
+      "fileName": "SideFX-0.2.1-darwin-arm64.dmg",
+      "bytes": 135296067,
+      "sha256": "cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14",
+      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.1/cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14/SideFX-0.2.1-darwin-arm64.dmg",
+      "immutableDownloadUrl": "/download/files/cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14/SideFX-0.2.1-darwin-arm64.dmg",
+      "publicationVerification": {
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.1/cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14/SideFX-0.2.1-darwin-arm64.dmg",
+        "bytes": 135296067,
+        "sha256": "cea5e820c5c13b7cf1e93b3fb34879a607ab9d5611e1ce490e75f4add4438e14",
+        "checkedAt": "2026-10-13T20:25:50.381Z",
+        "sourceContentType": "application/x-apple-diskimage",
+        "sourceContentDisposition": null
+      },
+      "signatureStatus": "ad-hoc",
+      "notarizationStatus": "not-notarized"
+    },
+    {
+      "releaseId": "desktop-0.2.1-preview",
+      "version": "0.2.1",
+      "channel": "preview",
+      "artifactId": "desktop-0.2.1-macos-x64-dmg",
+      "fileName": "SideFX-0.2.1-darwin-x64.dmg",
+      "bytes": 140901991,
+      "sha256": "ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070",
+      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.1/ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070/SideFX-0.2.1-darwin-x64.dmg",
+      "immutableDownloadUrl": "/download/files/ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070/SideFX-0.2.1-darwin-x64.dmg",
+      "publicationVerification": {
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.1/ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070/SideFX-0.2.1-darwin-x64.dmg",
+        "bytes": 140901991,
+        "sha256": "ea1cfbb7c1c0fa7183956f4acdc06f90b0027544490e8de4d2a153c2d855f070",
+        "checkedAt": "2026-10-13T20:28:32.528Z",
+        "sourceContentType": "application/x-apple-diskimage",
+        "sourceContentDisposition": null
+      },
+      "signatureStatus": "ad-hoc",
+      "notarizationStatus": "not-notarized"
+    }
+  ]
+}

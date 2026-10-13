@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const source = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx commands '));
+const temporary = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'sfx commands ')));
 const root = path.join(temporary, 'source checkout'), bin = path.join(temporary, 'command bin');
 const desktop = path.join(root, 'desktop'), entry = path.join(desktop, 'scripts/cli.mjs');
 const output = path.join(temporary, 'received.json');
@@ -44,7 +44,7 @@ else { fs.writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ args: proc
 
   // Exercise the real spawn boundary without opening a GUI: the fixture executable
   // records the startup environment and receives the checkout path as an argument.
-  const executable = path.join(desktop, 'node_modules/electron/dist', windows ? 'electron.exe' : 'electron');
+  const executable = path.join(desktop, 'node_modules/electron/dist', windows ? 'electron.exe' : process.platform === 'darwin' ? 'Electron.app/Contents/MacOS/Electron' : 'electron');
   fs.mkdirSync(path.dirname(executable), { recursive: true });
   fs.copyFileSync(process.execPath, executable); fs.chmodSync(executable, 0o755);
   fs.writeFileSync(path.join(desktop, 'package.json'), JSON.stringify({ main: 'capture.cjs' }));
@@ -53,8 +53,11 @@ else { fs.writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ args: proc
   assert.deepEqual(JSON.parse(fs.readFileSync(output)), { argv: [desktop], asNode: null, noSandbox: null });
   ok(run(['desktop', 'verify', '--desktop']));
   assert.deepEqual(JSON.parse(fs.readFileSync(output)).args, ['run', 'verify:desktop']);
-  ok(run(['desktop', 'dist', windows ? 'windows' : 'linux']));
-  assert.deepEqual(JSON.parse(fs.readFileSync(output)).args, ['run', windows ? 'dist:windows' : 'dist:linux']);
+  const target = windows ? ['windows'] : process.platform === 'darwin' ? ['mac', process.arch] : ['linux'];
+  ok(run(['desktop', 'dist', ...target]));
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)).args, ['run', 'dist:' + target.join(':')]);
+  assert.notEqual(run(['desktop', 'dist', 'mac', 'universal']).status, 0);
+  assert.notEqual(run(['desktop', 'dist', 'mac', process.arch === 'arm64' ? 'x64' : 'arm64']).status, 0);
 
   // Registration must preserve an existing launcher, its arguments, and exit codes.
   const legacy = windows ? `param([Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)\n[IO.File]::WriteAllText($env:SFX_TEST_OUTPUT, (ConvertTo-Json -InputObject @($rest) -Compress))\nexit 23\n` : `#!/bin/sh\nprintf '%s\\n' "$@" > "$SFX_TEST_OUTPUT"\nexit 23\n`;

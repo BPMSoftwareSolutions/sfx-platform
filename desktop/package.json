@@ -1,7 +1,7 @@
 {
   "name": "sidefx-desktop",
   "productName": "SideFX",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "SideFX semantic agent IDE desktop host",
   "homepage": "https://github.com/BPMSoftwareSolutions/sfx-platform",
@@ -21,7 +21,10 @@
     "verify:desktop": "node test/desktop.mjs && node test/projects-desktop.mjs",
     "pack": "node scripts/prepare.mjs && electron-builder --dir",
     "dist:windows": "node scripts/prepare.mjs && electron-builder --win nsis --x64",
-    "dist:linux": "node scripts/prepare.mjs && electron-builder --linux deb AppImage --x64"
+    "dist:linux": "node scripts/prepare.mjs && electron-builder --linux deb AppImage --x64",
+    "dist:mac:arm64": "node scripts/build-mac.mjs arm64",
+    "dist:mac:x64": "node scripts/build-mac.mjs x64",
+    "verify:mac": "node test/mac-installed.mjs"
   },
   "devDependencies": {
     "electron": "44.7.0",
@@ -82,6 +85,25 @@
         "libatspi2.0-0 | libatspi2.0-0t64",
         "libuuid1",
         "libsecret-1-0"
+      ]
+    },
+    "mac": {
+      "target": [{ "target": "dmg", "arch": ["arm64", "x64"] }],
+      "artifactName": "SideFX-${version}-darwin-${arch}.${ext}",
+      "category": "public.app-category.developer-tools",
+      "icon": "resources/sidefx.png",
+      "minimumSystemVersion": "13.0.0",
+      "hardenedRuntime": true,
+      "entitlements": "resources/entitlements.mac.plist",
+      "entitlementsInherit": "resources/entitlements.mac.plist",
+      "identity": "-",
+      "notarize": false
+    },
+    "dmg": {
+      "sign": false,
+      "contents": [
+        { "x": 130, "y": 220 },
+        { "x": 410, "y": 220, "type": "link", "path": "/Applications" }
       ]
     },
     "publish": null

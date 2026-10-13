@@ -1,13 +1,20 @@
 name: Desktop packages
 on:
   workflow_dispatch:
+    inputs:
+      mac_sign:
+        description: 'Developer ID sign and notarize Mac packages (requires configured Apple secrets)'
+        type: boolean
+        default: false
   pull_request:
     paths: ['desktop/**', 'sfx', 'sfx.ps1', 'sfx.cmd', '.github/workflows/desktop.yml']
 permissions:
   contents: read
 jobs:
   desktop:
+    timeout-minutes: 30
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-24.04]
     runs-on: ${{ matrix.os }}
@@ -15,13 +22,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '24'
+          node-version: '24.19.0'
       - run: npm install --global pnpm@11.25.0
       - run: node desktop/scripts/cli.mjs desktop install
       - run: node desktop/scripts/cli.mjs desktop setup
+      - name: Install Linux GUI dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-0t64 libnss3 libnspr4 libgbm1 libasound2t64 libx11-xcb1 libxcb-randr0 libxss1 libxtst6 libatspi2.0-0t64 libuuid1 libsecret-1-0 xvfb
+          sudo chown root:root desktop/node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 desktop/node_modules/electron/dist/chrome-sandbox
       - run: node desktop/scripts/cli.mjs desktop verify
       - if: runner.os == 'Linux'
         run: xvfb-run -a node desktop/scripts/cli.mjs desktop verify --desktop
+        env:
+          DEBUG: pw:browser
       - if: runner.os == 'Windows'
         run: node desktop/scripts/cli.mjs desktop verify --desktop
       - if: runner.os == 'Windows'
@@ -31,8 +47,84 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: SideFX-${{ runner.os }}
+          include-hidden-files: true
           path: |
             desktop/dist/*.exe
             desktop/dist/*.deb
             desktop/dist/*.AppImage
             desktop/.test-output/*.json
+  mac:
+    name: Mac ${{ matrix.arch }} native install
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.19.0'
+          architecture: ${{ matrix.arch }}
+      - run: npm install --global pnpm@11.25.0
+      - run: node desktop/scripts/cli.mjs desktop install
+      - run: node desktop/scripts/cli.mjs desktop setup
+      - run: node desktop/scripts/cli.mjs desktop verify
+      - name: Build development DMG
+        if: ${{ !inputs.mac_sign }}
+        run: node desktop/scripts/cli.mjs desktop dist mac ${{ matrix.arch }}
+        env:
+          SFX_MAC_DISTRIBUTION: development
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # Ad-hoc identity only; this step receives no Apple credentials.
+          CSC_FOR_PULL_REQUEST: 'true'
+      - name: Build Developer ID DMG and notarize
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mac_sign }}
+        shell: bash
+        env:
+          SFX_MAC_DISTRIBUTION: developer-id
+          CSC_LINK: ${{ secrets.SFX_MAC_CERTIFICATE_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.SFX_MAC_CERTIFICATE_PASSWORD }}
+          CSC_NAME: ${{ secrets.SFX_MAC_SIGNING_IDENTITY }}
+          SFX_APPLE_API_KEY_P8: ${{ secrets.SFX_APPLE_API_KEY_P8 }}
+          APPLE_API_KEY_ID: ${{ secrets.SFX_APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER: ${{ secrets.SFX_APPLE_API_ISSUER }}
+        run: |
+          set -euo pipefail
+          test -n "$SFX_APPLE_API_KEY_P8" || { echo "Missing SFX_APPLE_API_KEY_P8"; exit 1; }
+          export APPLE_API_KEY="$RUNNER_TEMP/sidefx-notary.p8"
+          trap 'rm -f "$APPLE_API_KEY"' EXIT
+          umask 077
+          printf '%s' "$SFX_APPLE_API_KEY_P8" > "$APPLE_API_KEY"
+          unset SFX_APPLE_API_KEY_P8
+          node desktop/scripts/cli.mjs desktop dist mac ${{ matrix.arch }}
+      - name: Mount, install, launch, verify, replace, and reinstall
+        run: node desktop/test/mac-installed.mjs ${{ matrix.arch }}
+      - name: Retain qualification diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: SideFX-mac-${{ matrix.arch }}-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          include-hidden-files: true
+          path: |
+            desktop/.test-output/
+            desktop/dist/mac-build-*.json
+            desktop/dist/notarization-*.json
+          if-no-files-found: warn
+          retention-days: 30
+      - name: Retain qualified package and immutable byte metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: SideFX-darwin-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          include-hidden-files: true
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/artifact-darwin-*.json
+            desktop/.test-output/mac-qualification-*.json
+          if-no-files-found: error
+          retention-days: 30
