@@ -210,7 +210,7 @@ async function captureCrosswalkPage({ context, origin, outDir, check }) {
       await page.screenshot({ path: file, fullPage: true });
       captures.push({
         name: `healthcare-solutions-${viewport.name}`,
-        state: 'signed-out',
+        state: 'signed-in',
         viewport: { name: viewport.name, width: viewport.width, height: viewport.height },
         file: path.basename(file),
         sha256: sha256File(file),
@@ -244,7 +244,9 @@ async function captureSpecimens({ context, origin, outDir, check }) {
   try {
     const home = CAPTURE_VIEWPORTS[0];
     await page.setViewportSize({ width: home.width, height: home.height });
-    await page.goto(origin + HOME_PATH, { waitUntil: 'load' });
+    // Specimens require the authenticated declared-page renderer. The public
+    // home is editorial HTML and intentionally has no #page-root region.
+    await page.goto(origin + SECOND_PAGE_PATH, { waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelector('#page-root .page-region > section[id]') !== null, null, { timeout: 90000 });
     for (const specimen of SPECIMEN_PAGES) {
       const slug = specimen.path.split('/').filter(Boolean).pop();
@@ -299,7 +301,7 @@ async function captureSpecimens({ context, origin, outDir, check }) {
         await page.screenshot({ path: file, fullPage: true });
         captures.push({
           name: `${slug}-${viewport.name}`,
-          state: 'signed-out',
+          state: 'signed-in',
           page: specimen.path,
           kind: specimen.kind,
           viewport: { name: viewport.name, width: viewport.width, height: viewport.height },
@@ -403,7 +405,7 @@ export async function captureProviderViews({ context, origin, outDir, check }) {
       await page.screenshot({ path: file, fullPage: true });
       const record = { name: `${subject.name}-desktop`, subject: subject.name, providerId: subject.providerId, detailId: subject.detailId,
         viewPath: PROVIDER_VIEW_PATH, viewId: declared.viewId, viewContractId: declared.viewContractId, pageDigest: declared.pageDigest,
-        file: path.basename(file), sha256: sha256File(file), state: 'signed-out',
+        file: path.basename(file), sha256: sha256File(file), state: 'signed-in',
         viewport: { name: CAPTURE_VIEWPORTS[0].name, width: CAPTURE_VIEWPORTS[0].width, height: CAPTURE_VIEWPORTS[0].height },
         declaredSections: declared.sections.length, sections: rendered.map(({ text, ...section }) => section), reader: read };
       captures.push(record);
