@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Authorize enrollment · SideFX</title>
+<meta name="description" content="Connect intent, capability authority and execution evidence in one workspace.">
+<link rel="icon" href="/circuit/assets/sfx-emblem.png">
+<link rel="stylesheet" href="/circuit/website.css">
+<script type="module" src="/circuit/website.js"></script></head><body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="web-header">
+<div class="nav-wrap"><a class="brand" href="/" aria-label="SideFX home"><img src="/circuit/assets/sfx-logo-original.png" width="164" height="58" alt="SFX"></a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="web-nav">Menu</button>
+<nav id="web-nav" aria-label="Main navigation"><a href="/#platform">Platform</a><a href="/#solutions">Solutions</a><a href="/#ecosystem">Ecosystem</a><a href="/#resources">Resources</a><span class="nav-spacer"></span><a href="/circuit/login">Operator workspace</a><a class="button secondary small" href="/download">Download</a></nav></div></header>
+<main id="main" class="wrap">
+<p class="breadcrumb"><a href="/">Home</a> / <a href="/get-started">Get access</a> / Operator entry</p>
+<div class="access-grid">
+<section class="intro">
+<p class="eyebrow">Operator-assisted setup</p>
+<h1>Authorize this workspace.</h1>
+<p class="lead">Enrollment requires your existing operator authority.</p><svg class="circuit-art" viewBox="0 0 540 180" fill="none" aria-hidden="true"><g stroke="currentColor"><path d="M12 64h115l24-25h70l25 26h138l28 28h95M10 126h130l41-45h40l24 24h150M14 128h108l37-25h27l48 41h109"/><circle cx="12" cy="64" r="4" fill="currentColor"/><circle cx="508" cy="93" r="5" fill="currentColor"/><circle cx="140" cy="126" r="9"/><circle cx="395" cy="105" r="9"/><circle cx="343" cy="144" r="5" fill="currentColor"/></g></svg>
+<p>Signing in identifies this browser. An authorized operator must separately admit it for enrollment.</p></section>
+<section class="form-panel">
+<h2>Operator entry</h2>
+<div class="workspace"><span>Workspace</span><strong data-workspace>Current host</strong></div>
+<p>Use the operator CLI on your trusted machine to authorize this browser for ten minutes, or until your sign-in session ends.</p>
+<p>Only authorize a request you opened yourself on this workspace.</p>
+<button class="button full" id="request-admission" type="button">Create authorization request</button>
+<div id="admission-request" hidden>
+<label for="admission-command">Run in your operator terminal</label><textarea id="admission-command" rows="4" readonly spellcheck="false"></textarea>
+<p class="fine">Uses the endpoint’s existing configured machine credential. The request expires after five minutes.</p>
+<button class="button secondary full" id="check-admission" type="button">Check authorization</button></div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<p class="panel-foot"><a href="/get-started">Enrollment help</a></p></section></div></main>
+<script type="module" src="/circuit/operator.js"></script>
+<footer class="web-footer"><a href="/">SideFX</a>
+<nav aria-label="Footer"><a href="/get-started">Access &amp; sign-in help</a><a href="/releases/desktop">Releases</a></nav></footer></body></html>

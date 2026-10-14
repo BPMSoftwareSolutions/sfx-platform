@@ -14,6 +14,7 @@ const help = `Usage:
   sfx-api capability observe <identity> --input <text|JSON|@file.json> --json [--trace]
   sfx-api run <runId> --json [--trace]
   sfx-api login|whoami|logout [--endpoint <HTTPS URL>] [--json]
+  sfx-api authorize-enrollment --endpoint <HTTPS URL> --request <browser request ID>
 
 Options:
   --input-type text|json   Explicit input encoding; otherwise JSON is detected
@@ -105,6 +106,24 @@ export function configuredEndpoint(options, sessions = sessionStore()) {
   throw new Error('HTTPS_ENDPOINT_REQUIRED: Use --endpoint.');
 }
 
+export async function authorizeEnrollment(config, requestId, request = fetch) {
+  if (!/^[a-f0-9]{48}$/.test(requestId ?? '')) throw new Error('ADMISSION_REQUEST_INVALID');
+  const endpoint = normalizeEndpoint(config.endpoint);
+  if (new URL(endpoint).pathname !== '/') throw new Error('WORKSPACE_ORIGIN_REQUIRED');
+  let response;
+  try {
+    response = await request(endpoint + '/api/operator/v1/admission/authorize', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
+      headers: { authorization: `Bearer ${config.token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ requestId })
+    });
+  } catch { throw new Error('OPERATOR_ADMISSION_UNCONFIRMED: Check authorization in your browser.'); }
+  let result; try { result = await response.json(); } catch { /* no response echo */ }
+  if (!response.ok || result?.disposition !== 'OPERATOR_ADMITTED')
+    throw new Error(response.status === 401 ? 'OPERATOR_AUTHORIZATION_REQUIRED' : response.status === 409 ? 'ADMISSION_EXPIRED' : 'OPERATOR_ADMISSION_UNCONFIRMED');
+  return { disposition: 'OPERATOR_ADMITTED', expiresAt: result.expiresAt };
+}
+
 export async function execute(options, config, io = { out: value => process.stdout.write(value), err: value => process.stderr.write(value) }) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new Error('Client wait timed out; the remote run was not cancelled.')), options.timeout);
@@ -189,7 +208,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     // PowerShell 5.1 loses JSON quotes in native argv; the shim carries argv intact.
     const argv = process.env.SFX_API_ARGV_B64 ? JSON.parse(Buffer.from(process.env.SFX_API_ARGV_B64, 'base64').toString('utf8')) : process.argv.slice(2);
     delete process.env.SFX_API_ARGV_B64;
-    if (authCommands.has(argv[0])) {
+    if (argv[0] === 'authorize-enrollment') {
+      const { values, positionals } = parseArgs({ args: argv.slice(1), options: { endpoint: { type: 'string' }, request: { type: 'string' } } });
+      if (positionals.length || !values.endpoint || !values.request) throw new Error('Use: sfx-api authorize-enrollment --endpoint <URL> --request <browser request ID>');
+      const result = await authorizeEnrollment(configuration({ endpoint: values.endpoint, auth: 'machine' }), values.request);
+      process.stdout.write(`Operator access admitted until ${result.expiresAt}. Check authorization in your browser.\n`);
+    } else if (authCommands.has(argv[0])) {
       const options = parseAuth(argv);
       if (options.help) process.stdout.write(authHelp);
       else {

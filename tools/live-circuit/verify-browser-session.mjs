@@ -59,13 +59,16 @@ const stage = name => {
 };
 const record = name => { checks.push(name); stage(name); process.stderr.write('PASS ' + name + '\n'); };
 const streamController = new AbortController(); let captured = '', streamFailure;
-const stream = await fetch(origin + '/events', { signal: streamController.signal });
-assert.equal(stream.status, 200);
-const collect = (async () => {
+let collect;
+async function captureStream(cookie) {
+  const stream = await fetch(origin + '/events', { headers: { cookie }, signal: streamController.signal });
+  assert.equal(stream.status, 200);
+  collect = (async () => {
   const decoder = new TextDecoder();
   try { for await (const bytes of stream.body) captured += decoder.decode(bytes, { stream: true }); }
   catch (error) { if (!streamController.signal.aborted) streamFailure = error; }
-})();
+  })();
+}
 const post = async (route, body, cookie) => {
   const response = await fetch(origin + route, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(145000),
     headers: { origin, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
@@ -100,12 +103,12 @@ try {
   const loginCompleted = Date.now();
   assert.equal(accepted.status(), 200); assert.equal(login.disposition, 'AUTHENTICATED');
   assert(!Object.hasOwn(login, 'token'));
-  await page.locator('#signed-in').waitFor({ state: 'visible' });
-  assert.equal(await page.locator('#who').textContent(), fixture.identifier);
+  await page.waitForURL(url => url.pathname === '/circuit/explorer');
   const session = (await context.cookies()).find(c => c.name === '__Host-sfx-session');
   assert(session && session.httpOnly && session.secure && session.sameSite === 'Strict' && session.path === '/');
   assert(!session.domain.startsWith('.'));
   secrets.push(session.value); cookie = `${session.name}=${session.value}`;
+  await captureStream(cookie);
   if (fixture.sessionLifetimeSeconds !== undefined) {
     assert(Number.isInteger(fixture.sessionLifetimeSeconds) && fixture.sessionLifetimeSeconds > 0);
     const lifetime = fixture.sessionLifetimeSeconds * 1000, expiry = Date.parse(login.expiresAt);
@@ -120,7 +123,7 @@ try {
   record('Real browser sign-in; __Host-, HttpOnly, Secure, Strict cookie; no script bearer');
 
   const query = new URLSearchParams({ capabilityId: request.subject, namespaceId: request.namespace || 'sidefx:capabilities', scenarioId: request.subject });
-  const sceneResponse = await fetch(origin + '/api/circuit/v1/scenario?' + query);
+  const sceneResponse = await fetch(origin + '/api/circuit/v1/scenario?' + query, { headers: { cookie } });
   assert.equal(sceneResponse.status, 200); scene = await sceneResponse.json();
   fs.writeFileSync(path.join(evidence, 'scene.json'), JSON.stringify(scene));
   const expectedSnapshot = process.env.SFX_EXPECTED_SNAPSHOT_DIGEST;
@@ -193,7 +196,7 @@ try {
   // The page also has a long-lived SSE response; do not wait for network idle.
   await page.locator('#identity button').click({ timeout: 15000, noWaitAfter: true });
   stage('Sign-out click completed; awaiting signed-out UI');
-  await page.waitForFunction(() => document.querySelector('#identity a')?.textContent === 'Sign in', null, { timeout: 145000 });
+  await page.waitForURL(url => url.pathname === '/circuit/login', { timeout: 145000 });
   page.off('response', onLogout);
   assert.equal(logoutStatus, 200, 'Sign-out transport must confirm success');
   stage('Signed-out UI confirmed; checking cookie removal');

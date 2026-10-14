@@ -16,6 +16,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { observeRecord } from '../circuit/deck-trace.js';
+import { startAuthenticatedFixtureObserver, fixtureFetch as fetch } from '../circuit/fixture-observer.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const capturePath = process.argv[2] ?? path.join(here, 'observation-capture.v1.txt');
@@ -125,27 +126,20 @@ function openStream(base, query) {
   };
 }
 
-const observerPort = await sparePort();
-const server = spawn(process.execPath, [serverPath], {
-  env: { ...process.env, OBSERVER_PORT: String(observerPort) },
-  stdio: ['ignore', 'pipe', 'pipe'],
-});
-const base = `http://localhost:${observerPort}`;
-server.stdout.on('data', (chunk) => process.stdout.write(`[server] ${chunk}`));
-server.stderr.on('data', (chunk) => process.stderr.write(`[server] ${chunk}`));
+const observer = await startAuthenticatedFixtureObserver();
+const base = observer.base;
 let stopping = false;
 const stop = async () => {
   if (stopping) return;
   stopping = true;
-  server.kill('SIGTERM');
+  observer.stop();
 };
-process.on('exit', () => { if (!stopping) server.kill('SIGTERM'); });
+process.on('exit', () => { if (!stopping) observer.stop(); });
 process.on('SIGINT', () => { void stop().then(() => process.exit(130)); });
 
 async function serverReady(timeoutMs = 20000) {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (server.exitCode !== null) throw new Error(`observe-server exited early with code ${server.exitCode}`);
     try { if ((await fetch(`${base}/health`, { signal: AbortSignal.timeout(2000) })).ok) return; } catch { /* not listening yet */ }
     await new Promise((resolve) => setTimeout(resolve, 100));
   }

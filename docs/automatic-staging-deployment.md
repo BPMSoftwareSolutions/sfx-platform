@@ -241,7 +241,8 @@ kernel conformance or make historical SDA evidence items additional gates.
 7. Recheck the binding before PATCH. Refuse if another deployment changed it.
    Persist recovery state **before** PATCH, bind by digest, restart, and wait
    for the expected release. Match the running manifest and vault fingerprint.
-8. *Deployment contract smoke* — anonymous, execution-free reads: the platform
+8. *Deployment contract smoke* — authenticated circuit reads plus explicit
+   anonymous-access refusals and public-page checks: the platform
    home page at `/`, served pages and shell modules, retired website and
    circuit routes still 404, protected operations still 401/405, a
    disallow-all `robots.txt`, all five declared regions `AUTHORED` from the
@@ -265,7 +266,7 @@ kernel conformance or make historical SDA evidence items additional gates.
     and vault fingerprint. Sign in as the same owner, list and reopen that same
     run, and require all event identities and digests to match, with no new
     Observe submission and Linear still selected by default. Then invoke the
-    actual API CLI wrapper while an anonymous browser follows live, requiring
+    actual API CLI wrapper while an authenticated browser follows live, requiring
     provider and exact outcome visits.
 12. *Windows client gate*, only when the release scope changes the installed
     CLI, its login input or the identity contract (`clientScope` in
@@ -279,8 +280,8 @@ kernel conformance or make historical SDA evidence items additional gates.
     A build or successful PATCH alone is not acceptance. Any other outcome
     restores the prior exact image before the lock is released.
 14. *Presentation captures* (post-acceptance qualification, its own session):
-    the declared home signed out and signed in at each viewport, specimen pages,
-    provider views and DOM safety. A failure is reported on that job; it never
+    the public home signed out and signed in at each viewport; authenticated
+    declared pages, specimens, provider views and DOM safety. A failure is reported on that job; it never
     rolls back an accepted release.
 
 Every gate records its duration, result and — only when there is explicit

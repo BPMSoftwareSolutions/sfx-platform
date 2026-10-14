@@ -7,10 +7,29 @@ import net from 'node:net';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { startIdentityFixture } from './identity-fixture.mjs';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const observerModule = path.join(repoRoot, 'live-circuit', 'dispatch-pair', 'observe-server.mjs');
 const HOST_CONFIGURATION = /^(SFX_|SDA_|SIDEFX_|PROCEDURE_EXTRACT_|OBSERVER_|CIRCUIT_)/i;
+const fixtureCookies = new Map();
+// Explicit opt-in for conformance tests whose subject is behind the session
+// gate. The real host still validates every read against the identity fixture.
+export async function startAuthenticatedFixtureObserver(settings = {}, options) {
+  const identity = await startIdentityFixture(), session = identity.issue();
+  try {
+    const observer = await startFixtureObserver({ ...settings, SFX_IDENTITY_ENDPOINT: identity.endpoint }, options);
+    const cookie = `__Host-sfx-session=${session.token}`;
+    fixtureCookies.set(observer.base, cookie);
+    return { ...observer, cookie, session, identity, stop() { fixtureCookies.delete(observer.base); observer.stop(); identity.stop(); } };
+  } catch (error) { identity.stop(); throw error; }
+}
+export function fixtureFetch(input, init = {}) {
+  const origin = new URL(input).origin, cookie = fixtureCookies.get(origin);
+  const headers = new Headers(init.headers);
+  if (cookie && !headers.has('cookie') && !headers.has('authorization')) headers.set('cookie', cookie);
+  return fetch(input, { ...init, headers });
+}
 
 export function isolatedEnvironment(explicit = {}) {
   const inherited = Object.fromEntries(Object.entries(process.env).filter(([name]) => !HOST_CONFIGURATION.test(name)));
@@ -39,7 +58,7 @@ export async function startFixtureObserver(settings = {}, { timeoutMs = 20000 } 
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw new Error(`observe-server exited early with code ${child.exitCode}: ${output.trim().split('\n').at(-1) ?? ''}`);
-    try { if ((await fetch(`${base}/health`, { signal: AbortSignal.timeout(2000) })).ok) return { base, port, stop }; } catch { /* not listening yet */ }
+    try { if ((await fetch(`${base}/health`, { signal: AbortSignal.timeout(2000) })).ok) return { base, port, stop, output: () => output }; } catch { /* not listening yet */ }
     await new Promise(resolve => setTimeout(resolve, 100));
   }
   stop();

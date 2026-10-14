@@ -8,7 +8,7 @@
 // Inputs are the synthetic conformance providers in
 // tools/live-circuit/fixtures/ui-providers (v1, v2: one contract, different
 // content; v3: incompatible contract), never the real providers, whose own
-// behavior is tested in sfx-providers. --browser also proves the sign-in page's
+// behavior is tested in sfx-providers. --browser also proves a protected page's
 // projected footer follows the selection (needs SFX_BROWSER_TEST_MODULE).
 // Not proven here: selection through the estate's admitted binding (A14 B1).
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
+import { startAuthenticatedFixtureObserver as startFixtureObserver, fixtureFetch as fetch } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { providerConformance, packageModulePath, REGION_ROUTE } from '../../live-circuit/circuit/region-host.mjs';
 import { validateRegionContent, verifyRegionDigests } from '../../live-circuit/circuit/region-runtime.js';
 
@@ -65,16 +65,17 @@ async function serve(packageVersion, selectedVersion, browser) {
       result.conforms = shape.ok && digests.ok;
       result.refusals = [...shape.refusals, ...digests.refusals].map(refusal => refusal.code);
     }
-    if (browser) result.projected = await project(browser, observer.base);
+    if (browser) result.projected = await project(browser, observer);
     return result;
   } finally { observer.stop(); }
 }
-// The sign-in page mounts the footer slot through the unchanged browser runtime.
-async function project(browser, base) {
+// The protected generic page mounts the footer through the unchanged runtime.
+async function project(browser, { base, session }) {
   const page = await browser.newPage();
+  await page.context().addCookies([{ name: '__Host-sfx-session', value: session.token, domain: new URL(base).hostname, path: '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   try {
-    await page.goto(base + '/circuit/login');
+    await page.goto(base + '/circuit/page.html');
     await page.waitForFunction(() => { const node = document.getElementById('region-footer');
       return node?.dataset.regionSource === 'declared' || node?.dataset.regionFailure !== undefined; }, null, { timeout: 30000 });
     return await page.evaluate(() => { const node = document.getElementById('region-footer');

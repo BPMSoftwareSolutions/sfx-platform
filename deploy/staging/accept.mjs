@@ -4,7 +4,7 @@
 //   browser       real sign-in, live Observe, durable capture before restart, sign-out
 //   evidence      receipt prefixes and deterministic replay clocks on that fresh capture
 //   durable       same owner reopens the same retained run after the confirmed restart
-//   external      API CLI invocation followed live by an anonymous browser
+//   external      API CLI invocation followed live by an authenticated browser
 //   cli           installed Windows CLI login, DPAPI, whoami and revocation
 //   presentation  post-acceptance declared-home captures (qualification, not a release gate)
 import assert from 'node:assert/strict';
@@ -23,6 +23,18 @@ function childFailure(error, failedFile) {
 }
 
 async function smoke() {
+  const fixture = await privateFixture();
+  const login = await fetchPublic('/api/circuit/v1/session', { method: 'POST', headers: { origin: config.origin, 'content-type': 'application/json' },
+    body: JSON.stringify({ identifier: fixture.identifier, password: fixture.password }), signal: AbortSignal.timeout(145000) });
+  assert.equal(login.status, 200, 'Smoke reader sign-in required'); await login.body?.cancel();
+  const cookie = login.headers.get('set-cookie')?.split(';')[0]; assert(cookie, 'Smoke session cookie required');
+  try { await smokeAuthenticated(cookie); }
+  finally { await fetchPublic('/api/circuit/v1/session/logout', { method: 'POST', headers: { cookie, origin: config.origin, 'content-type': 'application/json' }, body: '{}' }); }
+}
+
+async function smokeAuthenticated(cookie) {
+  const fetchPublic = (route, init = {}) => fetch(config.origin + route, { redirect: 'error', signal: AbortSignal.timeout(90000), ...init, headers: { ...init.headers, cookie } });
+  const json = async url => { const response = await fetchPublic(new URL(url).pathname + new URL(url).search); assert.equal(response.status, 200, new URL(url).pathname); return response.json(); };
   const records = [];
   const read = (name, work) => async () => {
     const startedAt = Date.now();
@@ -39,7 +51,7 @@ async function smoke() {
   const expectedVariant = `variant:${config.observe.subject}:${config.expectedOutcome}`;
   let scene, secondPage;
   const inspections = [];
-  // Two lanes, both anonymous and execution-free. Static reads (routes, region
+  // Two authenticated read lanes. Static reads (routes, region
   // packages, registry) run with bounded concurrency. Reader-backed reads share
   // the host's two read slots and 30 s retrieval timeout: overlapped provider
   // inspections were observed to fail with CIRCUIT_READER_UNAVAILABLE, so that
@@ -51,7 +63,21 @@ async function smoke() {
       write('desktop-downloads.json', result);
       return result;
     }),
-    route('/', 'GET', 200, text => assert(text.includes('<title>SFX Live Circuit Platform</title>'), 'The platform home page must be served at /')),
+    route('/', 'GET', 200, text => assert(text.includes('Capability establishes authority'), 'The approved platform home must be served at /')),
+    read('anonymous access boundary', async () => {
+      for (const pathname of ['/api/circuit/v1/scenario', '/api/circuit/v1/capabilities', '/api/circuit/v1/page?path=/circuit/home',
+        '/api/circuit/v1/region', '/api/circuit/v1/runs/private/graph', '/api/circuit/v1/runs/private/output', '/api/circuit/v1/runs/private/events/stream', '/events?run=current']) {
+        const response = await fetch(config.origin + pathname, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
+        assert.equal(response.status, 401, pathname); await response.body?.cancel();
+      }
+      const deep = '/circuit/explorer?capability=' + encodeURIComponent(config.observe.subject);
+      const response = await fetch(config.origin + deep, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
+      assert.equal(response.status, 303); assert.equal(new URL(response.headers.get('location'), config.origin).searchParams.get('return'), deep);
+      for (const pathname of ['/', '/get-started', '/circuit/login', '/api/desktop/releases']) {
+        const response = await fetch(config.origin + pathname, { signal: AbortSignal.timeout(30000) }); assert.equal(response.status, 200); await response.body?.cancel();
+      }
+      return { authenticatedReads: true, anonymousRefused: true };
+    }),
     route('/robots.txt', 'GET', 200, text => assert.equal(text, 'User-agent: *\nDisallow: /\n', 'Staging must disallow indexing')),
     ...['/circuit/home', '/circuit/healthcare-solutions', '/circuit/login', '/circuit/explorer', '/circuit/circuit-runtime.js', '/circuit/explorer-model.mjs',
       '/circuit/pane-layout.js', '/circuit/objective-run.js', '/circuit/page.html', '/circuit/page.js', '/circuit/page-runtime.js', '/circuit/ui-components.js',
@@ -79,6 +105,11 @@ async function smoke() {
     read('ui registry', async () => {
       const registry = await json(config.origin + '/api/circuit/v1/ui-registry'); assert.equal(registry.contractId, 'ui-registry.v1');
       return { components: registry.components.length };
+    }),
+    read('execution namespace', async () => {
+      const execution = await json(config.origin + '/api/circuit/v1/execution');
+      assert.equal(execution.defaultNamespace, config.observe.namespace, 'Fixture must use the configured API default namespace');
+      return { defaultNamespace: execution.defaultNamespace };
     }),
   ], READ_CONCURRENCY, work => work());
   async function readerLane() {
@@ -199,14 +230,14 @@ async function main() {
     console.log('Durable run readback after container restart passed.');
   });
   if (mode === 'external') return gate('external', async () => {
+    const fixture = await privateFixture();
     await run(process.execPath, ['tools/live-circuit/verify-external-live.mjs', config.origin, config.observe.subject, config.expectedOutcome,
-      path.join(evidence, 'external'), process.execPath, 'deploy/staging/accept.mjs', 'api-command'], {publicDiagnostic:'external-process.json'});
+      path.join(evidence, 'external'), process.execPath, 'deploy/staging/accept.mjs', 'api-command'], { input: JSON.stringify(fixture), redactions: [fixture.password], publicDiagnostic:'external-process.json'});
     console.log('External API CLI command and live provider/outcome visibility passed.');
   });
   if (mode === 'api-command') {
     const machineToken = await token();
-    const execution = await json(config.origin + '/api/circuit/v1/execution');
-    assert.equal(execution.defaultNamespace, config.observe.namespace, 'Fixture must use the configured API default namespace');
+    // The authenticated smoke gate already binds the host's declared namespace.
     const output = await run(process.execPath, ['tools/sfx-api/sfx-api.mjs', 'capability', 'observe', config.observe.subject,
       '--input', JSON.stringify(config.observe.input), '--auth', 'machine', '--endpoint', config.origin, '--json', '--trace'],
       { env: { SFX_API_TOKEN: machineToken, SFX_API_TRACE_DIRECTORY: path.join(evidence, 'api-traces') }, publicDiagnostic:'api-command-process.json', redactions:[machineToken] });

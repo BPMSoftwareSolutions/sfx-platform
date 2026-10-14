@@ -1,5 +1,29 @@
 # Local Live Circuit development stack
 
+The Estate Execution Topology workspace is `/circuit/estate`. For a labelled,
+synthetic local review of all seven screen areas, run:
+
+```text
+node tools/live-circuit/preview-estate.mjs --fixtures --port=8792
+```
+
+Open `http://localhost:8792/`. This uses isolated fixture identity and captured
+example testimony; it never calls the installed runtime. The entry opens its
+retained fixture interval so old sample admissions do not age out of the view.
+Some fixture instances deliberately have unavailable detailed captures.
+The existing nested renderer is exercised through the Objective participant.
+
+For actual data, use the hosted launcher below, then open `/circuit/estate`.
+The hosted service needs an approved `SFX_ESTATE_PROJECTION_ENDPOINT`; without
+one the view names the unavailable read and shows no invented activity.
+See [the owner/PM handoff](../../docs/estate-execution-topology-handoff/frontend-requirements.md)
+for the proposed contract, source-declared bindings and remaining live acceptance.
+
+Verification: `node live-circuit/circuit/verify-estate.mjs` and, with the same
+browser environment as the existing candidate gates,
+`node tools/live-circuit/verify-estate-browser.mjs`. Both are registered in the
+release checks. Neither substitutes for a fresh user-observed live flow.
+
 For the checked-out Explorer with a hosted runtime, use:
 
 ```text

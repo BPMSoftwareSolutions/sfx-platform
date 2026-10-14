@@ -160,6 +160,7 @@ http.createServer((request, response) => {
     }
   }
   const circuit = url.pathname === '/circuit' || url.pathname.startsWith('/circuit/') || url.pathname.startsWith('/api/circuit/') || url.pathname === '/events';
+  const operator = url.pathname === '/operator' || url.pathname === '/operator/enrollment' || url.pathname.startsWith('/api/operator/');
   // Machine calls go directly to SDA. CLI user runs use the circuit host's
   // existing session validation, attribution and durable evidence transport.
   // The gateway forwards the caller's authorization unchanged in both cases.
@@ -175,10 +176,11 @@ http.createServer((request, response) => {
   }
   // "/" is the platform home page and /favicon.ico its emblem, both served by the circuit host.
   const home = url.pathname === '/' && read, icon = url.pathname === '/favicon.ico' && read;
+  const access = url.pathname === '/get-started' && read;
   const downloads = url.pathname === '/download' || url.pathname.startsWith('/download/') ||
     url.pathname === '/releases/desktop' || url.pathname.startsWith('/releases/desktop/') || url.pathname === '/api/desktop/releases';
   if (downloads && !read) { response.writeHead(405, { allow: 'GET, HEAD' }); response.end(); return; }
-  const port = identity ? 8793 : retrieval ? 8791 : userRun ? 8787 : api ? 8799 : (circuit || home || icon || downloads) ? 8787 : 0;
+  const port = identity ? 8793 : retrieval ? 8791 : userRun ? 8787 : api ? 8799 : (circuit || home || icon || downloads || access || operator) ? 8787 : 0;
   if (!port) {
     response.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' });
     response.end(request.method === 'HEAD' ? undefined : notFound); return;

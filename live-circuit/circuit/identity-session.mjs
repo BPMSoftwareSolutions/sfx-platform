@@ -7,6 +7,8 @@
 // Observe gate call the identity host with that bearer. Passwords and bearers
 // are never logged, echoed, stored on disk or sent to the SDA API.
 import { readFile } from 'node:fs/promises';
+import { EventEmitter } from 'node:events';
+import { createHash } from 'node:crypto';
 import { evidenceConfigured, evidenceRequest } from './evidence-store.mjs';
 
 const policy = JSON.parse(await readFile(new URL('./circuit-host.json', import.meta.url), 'utf8')).identity;
@@ -18,6 +20,13 @@ const bearerShape = /^[A-Za-z0-9+/]{43}=$/;
 const labels = new Map();
 // Runs admitted through Observe, attributed to the signed-in principal; bounded, in memory.
 const attributions = [];
+const ended = new EventEmitter();
+ended.setMaxListeners(0);
+const sessionKey = bearer => createHash('sha256').update(bearer ?? '').digest('hex');
+export function onSessionEnded(bearer, handler) {
+  const key = sessionKey(bearer); ended.on(key, handler);
+  return () => ended.off(key, handler);
+}
 
 const endpoint = () => (process.env.SFX_IDENTITY_ENDPOINT ?? '').replace(/\/+$/, '');
 const send = (res, status, body, headers = {}) => {
@@ -25,6 +34,7 @@ const send = (res, status, body, headers = {}) => {
   res.end(JSON.stringify(body));
 };
 const expired = () => `${cookieName}=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0`;
+export const expiredCookie = expired;
 
 export function sessionCookie(req) {
   for (const part of (req.headers.cookie ?? '').split(';')) {
@@ -40,9 +50,11 @@ export function sessionCookie(req) {
 // Same-origin JSON: the CSRF half of the contract (the cookie is SameSite=Strict).
 export function sameOriginJson(req) {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
-  let originHost;
-  try { originHost = new URL(req.headers.origin).host; } catch { /* Missing or invalid origins are refused. */ }
-  return Boolean(originHost) && originHost === host && /^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '');
+  const protocol = req.headers['x-forwarded-proto'] || (req.socket.encrypted ? 'https' : 'http');
+  let origin;
+  try { origin = new URL(req.headers.origin); } catch { /* Missing or invalid origins are refused. */ }
+  return Boolean(origin) && origin.origin === `${protocol}://${host}` && req.headers['sec-fetch-site'] !== 'cross-site' &&
+    /^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '');
 }
 
 async function readJson(req, limit) {
@@ -85,8 +97,9 @@ export async function validateSession(req, bearer = sessionCookie(req)) {
   const result = await identity('/auth/v1/session', { bearer });
   if (result.status === 401) return { refusal: { status: 401, disposition: 'SESSION_ENDED', clear: true } };
   const data = result.data;
-  if (result.status !== 200 || !uuid.test(data?.sessionId ?? '') || !uuid.test(data?.principalId ?? '') || !(Date.parse(data?.expiresAt) > Date.now()))
+  if (result.status !== 200 || !uuid.test(data?.sessionId ?? '') || !uuid.test(data?.principalId ?? '') || !Number.isFinite(Date.parse(data?.expiresAt)))
     return { refusal: { status: 503, disposition: result.data?.disposition === 'IDENTITY_NOT_CONFIGURED' ? 'IDENTITY_NOT_CONFIGURED' : 'IDENTITY_UNAVAILABLE' } };
+  if (Date.parse(data.expiresAt) <= Date.now()) return { refusal: { status: 401, disposition: 'SESSION_ENDED', clear: true } };
   return { session: { sessionId: data.sessionId, principalId: data.principalId, expiresAt: data.expiresAt, realm: result.realm ?? null,
     identifier: labels.get(data.sessionId) ?? null } };
 }
@@ -161,7 +174,7 @@ export async function serveSessionApi(req, res, url) {
       send(res, 502, { disposition: 'IDENTITY_RESPONSE_INVALID' }); return true;
     }
     // A new sign-in replaces the browser's previous session; revoke it server-side.
-    if (prior && prior !== s.token) await identity('/auth/v1/logout', { method: 'POST', bearer: prior });
+    if (prior && prior !== s.token) { ended.emit(sessionKey(prior)); await identity('/auth/v1/logout', { method: 'POST', bearer: prior }); }
     remember(labels, s.sessionId, value.identifier.slice(0, 254), policy.maximumSessionLabels);
     send(res, 200, { disposition: 'AUTHENTICATED', sessionId: s.sessionId, principalId: s.principalId, expiresAt: s.expiresAt,
       realm: result.realm ?? null, identifier: labels.get(s.sessionId) },
@@ -173,6 +186,7 @@ export async function serveSessionApi(req, res, url) {
     if (!sameOriginJson(req)) { send(res, 403, { disposition: 'SAME_ORIGIN_JSON_REQUIRED' }); return true; }
     const bearer = sessionCookie(req);
     if (!bearer) { send(res, 200, { disposition: 'NOT_SIGNED_IN' }, { 'set-cookie': expired() }); return true; }
+    ended.emit(sessionKey(bearer));
     const result = await identity('/auth/v1/logout', { method: 'POST', bearer });
     // Removing the cookie is not proof of server revocation; report which happened.
     const disposition = result.status === 200 && result.data?.disposition === 'REVOKED' ? 'REVOKED'

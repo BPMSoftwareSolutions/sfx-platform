@@ -6,16 +6,33 @@ import { listDecks, loadDeck, readSlide } from '../circuit/deck-store.mjs';
 import { serveCircuitApi } from '../circuit/live-store.mjs';
 import { serveRegionApi } from '../circuit/region-host.mjs';
 import { serveRunApi } from '../circuit/run-api.mjs';
-import { serveSessionApi } from '../circuit/identity-session.mjs';
+import { serveEstateApi } from '../circuit/estate-host.mjs';
+import { serveSessionApi, validateSession } from '../circuit/identity-session.mjs';
 import { createDownloadHandler } from '../circuit/download-host.mjs';
+import { requireCircuitSession, guardSessionStream } from '../circuit/access-gate.mjs';
+import { createEnrollmentHost } from '../circuit/enrollment-host.mjs';
 
 const serveDownloads = createDownloadHandler({ catalogFile: process.env.SFX_DESKTOP_CATALOG || new URL('../circuit/desktop-releases.json', import.meta.url) });
+const enrollment = createEnrollmentHost();
 
 const port = Number.parseInt(process.env.OBSERVER_PORT ?? '8787', 10);
 
 // The circuit consumes database scenes or historical exports and declared observation identities.
 const CIRCUIT_DIR = new URL('../circuit/', import.meta.url);
 const CIRCUIT_FILES = new Map([
+  ['/', ['home.html', 'text/html; charset=utf-8']],
+  ['/index.html', ['home.html', 'text/html; charset=utf-8']],
+  ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
+  ['/operator', ['operator.html', 'text/html; charset=utf-8']],
+  ['/operator/enrollment', ['enrollment.html', 'text/html; charset=utf-8']],
+  ['/circuit/website.css', ['website.css', 'text/css; charset=utf-8']],
+  ['/circuit/website.js', ['website.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/access-policy.mjs', ['access-policy.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/session-guard.js', ['session-guard.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/operator.js', ['operator.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/enrollment.js', ['enrollment.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/assets/recorded-nested-circuit.png', ['assets/recorded-nested-circuit.png', 'image/png']],
+  ['/circuit/assets/sfx-logo-original.png', ['assets/sfx-logo-original.png', 'image/png']],
   ['/circuit/download.js', ['download.js', 'text/javascript; charset=utf-8']],
   ['/circuit/download-catalog.mjs', ['download-catalog.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/download.css', ['download.css', 'text/css; charset=utf-8']],
@@ -35,6 +52,11 @@ const CIRCUIT_FILES = new Map([
   ['/circuit/home', ['home.html', 'text/html; charset=utf-8']],
   ['/circuit/home.js', ['home.js', 'text/javascript; charset=utf-8']],
   ['/circuit/explorer', ['explorer.html', 'text/html; charset=utf-8']],
+  ['/circuit/estate', ['estate.html', 'text/html; charset=utf-8']],
+  ['/circuit/estate.js', ['estate.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/estate.css', ['estate.css', 'text/css; charset=utf-8']],
+  ['/circuit/estate-model.mjs', ['estate-model.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/estate-evidence.js', ['estate-evidence.js', 'text/javascript; charset=utf-8']],
   ['/circuit/explorer.js', ['explorer.js', 'text/javascript; charset=utf-8']],
   ['/circuit/page.html', ['page.html', 'text/html; charset=utf-8']],
   ['/circuit/page.js', ['page.js', 'text/javascript; charset=utf-8']],
@@ -70,7 +92,7 @@ const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-const reservedCircuitSlugs = new Set(['login', 'home', 'explorer', 'deck', 'decks', 'deck-slide',
+const reservedCircuitSlugs = new Set(['login', 'home', 'explorer', 'estate', 'deck', 'decks', 'deck-slide',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);
 // Home and sign-in page configuration is host data (circuit-host.json); the
@@ -266,7 +288,7 @@ function admit(event) {
   for (const client of clients) {
     if (client.matcher !== null && !client.matcher(record)) continue;
     try {
-      client.res.write(frame);
+      client.enqueue(frame);
     } catch {
       clients.delete(client);
     }
@@ -279,6 +301,7 @@ function sendJson(res, status, body) {
   res.writeHead(status, {
     'content-type': 'application/json; charset=utf-8',
     'content-length': Buffer.byteLength(text),
+    'cache-control': 'no-store',
   });
   res.end(text);
 }
@@ -364,7 +387,7 @@ function createRunMatcher(selector, graphId = null) {
   };
 }
 
-function openStream(req, res, url) {
+function openStream(req, res, url, session) {
   const sinceRaw = url.searchParams.get('since');
   const selector = parseRunSelector(url.searchParams.get('run'));
   if (selector === undefined) {
@@ -384,7 +407,6 @@ function openStream(req, res, url) {
     'x-observer-instance': observerInstance,
     'cache-control': 'no-cache, no-transform',
     connection: 'keep-alive',
-    'access-control-allow-origin': '*',
   });
   res.write('retry: 3000\n\n');
   const matcher = selector === null ? null : createRunMatcher(selector, url.searchParams.get('graphId'));
@@ -402,71 +424,57 @@ function openStream(req, res, url) {
   // live delivery starts next. EventSource ignores comments; tests use it as an
   // explicit barrier instead of a quiet-period wait.
   res.write(': replay-complete\n\n');
-  const client = { res, matcher };
+  let validating = false;
+  const pending = [];
+  const client = { res, matcher, enqueue(frame) {
+    if (res.writableEnded || res.destroyed) return;
+    pending.push(frame);
+    if (pending.length > ringLimit) { res.end(); return; }
+    if (validating) return;
+    validating = true;
+    queueMicrotask(async () => {
+      try {
+        if (!(await validateSession(req)).session) { pending.length = 0; res.end(); return; }
+        if (!res.writableEnded && !res.destroyed) for (const next of pending.splice(0)) res.write(next);
+      } catch { res.end(); }
+      finally { validating = false; }
+    });
+  } };
   clients.add(client);
-  req.on('close', () => clients.delete(client));
+  guardSessionStream(req, res, session);
+  res.on('close', () => { pending.length = 0; clients.delete(client); });
 }
-
-const page = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SFX live observation timeline</title>
-<style>
-  body { font-family: ui-monospace, Consolas, "Courier New", monospace; background: #0b0e14; color: #d7dae0; margin: 0; padding: 16px; }
-  h1 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
-  #status { color: #8f98a8; font-size: 12px; margin-bottom: 12px; }
-  ol { list-style: none; padding: 0; margin: 0; }
-  li { padding: 2px 0; white-space: pre-wrap; word-break: break-all; border-bottom: 1px solid #161a22; font-size: 13px; }
-  .phase { color: #93c5fd; } .cell { color: #fbbf24; } .edge { color: #f472b6; }
-  .timing { color: #8f98a8; } .run { color: #6ee7b7; } .other { color: #d7dae0; }
-</style>
-</head>
-<body>
-<h1>SFX live observation timeline</h1>
-<div id="status">Connecting to live events; past events are not loaded.</div>
-<ol id="timeline"></ol>
-<script>
-  var statusLine = document.getElementById('status');
-  var timeline = document.getElementById('timeline');
-  var total = 0;
-  function stamp(iso) {
-    var at = new Date(iso);
-    return at.toLocaleTimeString('en-GB', { hour12: false }) + '.' + String(at.getMilliseconds()).padStart(3, '0');
-  }
-  function add(record) {
-    var li = document.createElement('li');
-    li.className = record.cls || 'other';
-    li.textContent = '[' + stamp(record.receivedAt) + '] ' + record.observationKey + ' ' + record.glyph + ' ' + record.kind + ' ' + record.text;
-    li.title = JSON.stringify(record.payload);
-    timeline.appendChild(li);
-    total += 1;
-    statusLine.textContent = 'Connected - ' + total + ' live events';
-    while (timeline.childNodes.length > 2000) timeline.removeChild(timeline.firstChild);
-    window.scrollTo(0, document.body.scrollHeight);
-  }
-  var source = new EventSource('/events');
-  source.onopen = function () { statusLine.textContent = total ? 'Connected - ' + total + ' live events' : 'Connected; waiting for live events.'; };
-  source.onerror = function () { statusLine.textContent = 'Event stream disconnected; reconnecting...'; };
-  source.onmessage = function (message) {
-    try { add(JSON.parse(message.data)); } catch (error) {}
-  };
-</script>
-</body>
-</html>
-`;
 
 const handleRequest = async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);
     if (await serveDownloads(req, res, url)) return;
     if (await serveSessionApi(req, res, url)) return;
+    if (await enrollment.handle(req, res, url)) return;
+    // Default-deny for circuit views and data; only explicitly mapped static
+    // assets and the editorial home/login pages are public. A new API inherits
+    // the gate even when its individual handler forgets to check a session.
+    const mapped = CIRCUIT_FILES.get(url.pathname);
+    const publicPage = ['/', '/index.html', '/circuit/home', '/circuit/login', '/get-started'].includes(url.pathname);
+    const asset = mapped && !mapped[1].startsWith('text/html');
+    const circuit = url.pathname === '/circuit' || url.pathname.startsWith('/circuit/') || url.pathname.startsWith('/api/circuit/');
+    const operator = url.pathname === '/operator' || url.pathname.startsWith('/operator/');
+    let session;
+    if ((circuit && !publicPage && !asset) || operator || url.pathname === '/events' && req.method !== 'POST') {
+      const page = operator || (circuit && !asset && !url.pathname.startsWith('/api/') &&
+        !['/circuit/deck', '/circuit/decks', '/circuit/deck-slide'].includes(url.pathname));
+      session = await requireCircuitSession(req, res, { page });
+      if (!session) return;
+    }
+    if (url.pathname === '/operator/enrollment' && !enrollment.authorized(session)) {
+      res.writeHead(303, { location: '/operator', 'cache-control': 'no-store' }).end(); return;
+    }
     if (req.method === 'GET' && url.pathname === '/api/circuit/v1/home') {
       sendJson(res, 200, homeConfig());
       return;
     }
     if (await serveRunApi(req, res, url)) return;
+    if (await serveEstateApi(req, res, url)) return;
     if (await serveRegionApi(req, res, url)) return;
     if (await serveCircuitApi(req, res, url)) return;
     if (req.method === 'GET' && url.pathname === '/circuit/decks') {
@@ -488,15 +496,13 @@ const handleRequest = async (req, res) => {
       return;
     }
     if (req.method === 'GET' && url.pathname === '/events') {
-      openStream(req, res, url);
-      return;
-    }
-    if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
-      res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-      res.end(page);
+      openStream(req, res, url, session);
       return;
     }
     if (req.method === 'POST' && (url.pathname === '/events' || url.pathname === '/events/batch')) {
+      // Private producer ingress is loopback-only; the gateway never routes
+      // these POSTs. Browser-originated writes cannot inject testimony.
+      if (req.headers.origin || req.headers['sec-fetch-site']) { sendJson(res, 403, { error: 'PRODUCER_REQUIRED' }); return; }
       await receive(req, res);
       return;
     }
@@ -506,18 +512,21 @@ const handleRequest = async (req, res) => {
       res.end();
       return;
     }
-    if (req.method === 'GET' && CIRCUIT_FILES.has(url.pathname)) {
+    if (['GET', 'HEAD'].includes(req.method) && CIRCUIT_FILES.has(url.pathname)) {
       const [file, type] = CIRCUIT_FILES.get(url.pathname);
-      const body = await readFile(new URL(file, CIRCUIT_DIR));
-      res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' });
-      res.end(body);
+      let body = await readFile(new URL(file, CIRCUIT_DIR));
+      if (type.startsWith('text/html') && !publicPage) body = body.toString('utf8').replace('</head>', '<script type="module" src="/circuit/session-guard.js"></script></head>');
+      const website = ['home.html', 'login.html', 'get-started.html', 'operator.html', 'enrollment.html'].includes(file);
+      res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
+        ...(website ? { 'referrer-policy': 'same-origin', 'content-security-policy': "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'" } : {}) });
+      res.end(req.method === 'HEAD' ? undefined : body);
       return;
     }
     // Declared pages resolve through the generic shell after every exact route.
     if (req.method === 'GET' && /^\/circuit\/[a-z][a-z0-9-]*$/.test(url.pathname) &&
         !reservedCircuitSlugs.has(url.pathname.slice('/circuit/'.length))) {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(await readFile(new URL('page.html', CIRCUIT_DIR)));
+      res.end((await readFile(new URL('page.html', CIRCUIT_DIR), 'utf8')).replace('</head>', '<script type="module" src="/circuit/session-guard.js"></script></head>'));
       return;
     }
     sendJson(res, 404, { error: 'not_found' });

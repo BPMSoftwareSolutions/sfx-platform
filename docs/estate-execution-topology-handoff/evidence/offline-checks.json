@@ -1,0 +1,189 @@
+{
+  "checkedAt": "2026-10-14T22:35:16.765Z",
+  "concurrency": 4,
+  "durationMilliseconds": 34540,
+  "passed": 20,
+  "failed": 0,
+  "results": [
+    {
+      "id": "estate-execution",
+      "prevents": "Unauthorized estate reads, inflated execution counts, invented parentage or future evidence in retained playback",
+      "command": "node live-circuit/circuit/verify-estate.mjs",
+      "startedAt": "2026-10-14T22:34:42.226Z",
+      "durationMilliseconds": 1865,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "web-access",
+      "prevents": "Anonymous circuit access, operator privilege escalation, enrollment credential disclosure or false outcome mapping",
+      "command": "node live-circuit/circuit/verify-web-access.mjs",
+      "startedAt": "2026-10-14T22:34:42.723Z",
+      "durationMilliseconds": 1822,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "desktop-downloads",
+      "prevents": "Wrong package selection, invented publication, unsafe binary delivery, digest drift or unavailable artifact fallback",
+      "command": "node live-circuit/circuit/verify-downloads.mjs",
+      "startedAt": "2026-10-14T22:34:43.166Z",
+      "durationMilliseconds": 1872,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "release-policy",
+      "prevents": "Wrong image, unpinned sources, unauthorized binary change, wrong client-gate scope or unsafe rollback ownership",
+      "command": "node --test deploy/staging/policy.test.mjs",
+      "startedAt": "2026-10-14T22:34:43.607Z",
+      "durationMilliseconds": 2053,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "composite-package",
+      "prevents": "Missing or misplaced release files and incorrect package inventory",
+      "command": "node deploy/sda-kernel/verify-composite-package.mjs",
+      "startedAt": "2026-10-14T22:34:44.091Z",
+      "durationMilliseconds": 18140,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "identity-session",
+      "prevents": "Broken cookie custody, origin checks, session forwarding, revocation or credential disclosure in host output",
+      "command": "node live-circuit/circuit/verify-identity-session.mjs",
+      "startedAt": "2026-10-14T22:34:44.546Z",
+      "durationMilliseconds": 2913,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "replay-clock",
+      "prevents": "Wrong receipt timing, rate scaling, pause/resume, sequencing or stalled-clock catch-up",
+      "command": "node live-circuit/circuit/verify-timing.mjs docs/replay-timing-fidelity/scene.json docs/replay-timing-fidelity/capture.sse",
+      "startedAt": "2026-10-14T22:34:45.038Z",
+      "durationMilliseconds": 20577,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "scenario-return",
+      "prevents": "Composed scenario calls staying dark despite admitted return receipts, or lighting without matching evidence",
+      "command": "node live-circuit/circuit/verify-scenario-return.mjs docs/ui-landing-acceptance/scene.json docs/ui-landing-acceptance/capture.sse",
+      "startedAt": "2026-10-14T22:34:45.660Z",
+      "durationMilliseconds": 14947,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "run-api",
+      "prevents": "Bad admission boundaries, credential forwarding, cursor routing or fragmented SSE handling",
+      "command": "node live-circuit/circuit/verify-run-api.mjs",
+      "startedAt": "2026-10-14T22:34:47.460Z",
+      "durationMilliseconds": 1450,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "objective",
+      "prevents": "Wrong objective admission or summary handling, or the module not being served",
+      "command": "node live-circuit/circuit/verify-objective.mjs",
+      "startedAt": "2026-10-14T22:34:48.910Z",
+      "durationMilliseconds": 2206,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "nested-execution",
+      "prevents": "Nested invocation identity or testimony leaking between circuits, future replay evidence, or missing client modules",
+      "command": "node live-circuit/circuit/verify-nested-execution.mjs",
+      "startedAt": "2026-10-14T22:34:51.116Z",
+      "durationMilliseconds": 2442,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "provider-view",
+      "prevents": "Wrong provider reader, unadmitted procedure, host selection not binding, or the retired renderer returning",
+      "command": "node live-circuit/circuit/verify-provider-profile.mjs",
+      "startedAt": "2026-10-14T22:34:53.558Z",
+      "durationMilliseconds": 1827,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "declared-view",
+      "prevents": "Wrong declared-view binding, host selection or refusal behavior",
+      "command": "node live-circuit/circuit/verify-view.mjs",
+      "startedAt": "2026-10-14T22:34:55.385Z",
+      "durationMilliseconds": 2150,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "declared-regions",
+      "prevents": "Missing or unsafe declared regions or incorrect provider responses",
+      "command": "node live-circuit/circuit/verify-region.mjs",
+      "startedAt": "2026-10-14T22:34:57.535Z",
+      "durationMilliseconds": 3907,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "declared-pages",
+      "prevents": "Invalid page declarations, unsafe values or incorrect digest/refusal handling",
+      "command": "node live-circuit/circuit/verify-pages.mjs --fixtures",
+      "startedAt": "2026-10-14T22:35:00.608Z",
+      "durationMilliseconds": 2372,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "component-kinds",
+      "prevents": "Declared component roles or properties silently ignored or rendered incorrectly",
+      "command": "node live-circuit/circuit/verify-components.mjs",
+      "startedAt": "2026-10-14T22:35:01.442Z",
+      "durationMilliseconds": 2378,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "claims",
+      "prevents": "Invalid claim vocabulary, provenance or freshness rules",
+      "command": "node live-circuit/circuit/verify-claims.mjs --fixtures",
+      "startedAt": "2026-10-14T22:35:02.232Z",
+      "durationMilliseconds": 2468,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "kind-tooling",
+      "prevents": "Broken component and reader scaffolding",
+      "command": "node tools/live-circuit/verify-kind-tooling.mjs",
+      "startedAt": "2026-10-14T22:35:02.981Z",
+      "durationMilliseconds": 13784,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "run-scoped-sse",
+      "prevents": "Cross-run leakage, wrong cursor replay or replay on live subscriptions",
+      "command": "node live-circuit/dispatch-pair/verify-run-scoped-sse.mjs",
+      "startedAt": "2026-10-14T22:35:03.820Z",
+      "durationMilliseconds": 2218,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "observer-bridge",
+      "prevents": "Overlapping runs mixed, or testimony altered by the bridge",
+      "command": "node deploy/sda-kernel/verify-observer-bridge.mjs",
+      "startedAt": "2026-10-14T22:35:04.701Z",
+      "durationMilliseconds": 3298,
+      "result": "passed",
+      "detail": null
+    }
+  ]
+}

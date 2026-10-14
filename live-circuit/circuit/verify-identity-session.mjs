@@ -69,19 +69,19 @@ const get = (target, path, cookie) => fetch(target.origin + path, { headers: coo
 let cookie = null, session = null;
 
 check('sign-in and home pages, scripts, styles and artwork are served', async () => {
-  for (const p of ['/circuit/login', '/circuit/login.js', '/circuit/explorer', '/circuit/explorer.js', '/circuit/circuit-runtime.js', '/circuit/home', '/circuit/home.js', '/circuit/site.js',
+  for (const p of ['/circuit/login', '/circuit/login.js', '/circuit/explorer.js', '/circuit/circuit-runtime.js', '/circuit/home', '/circuit/home.js', '/circuit/site.js',
     '/circuit/site.css', '/circuit/assets/optical-flow.webp', '/circuit/assets/optical-architecture-900.webp', '/circuit/assets/sfx-logo-wordmark.png'])
     assert.equal((await get(o, p)).status, 200, p);
 });
-check('Explorer has no default capability; the sign-in circuit remains configured', async () => {
-  const h = await (await get(o, '/api/circuit/v1/home')).json();
-  assert.equal(h.hero, null); assert.equal(h.signInCircuit.capabilityId, 'authenticate-ide-user');
-  assert.equal((h.featured ?? []).length, 0, 'featured is declaration authority, not host data (C1)');
+check('Explorer and its host configuration require sign-in', async () => {
+  const page = await fetch(o.origin + '/circuit/explorer', { redirect: 'manual' });
+  assert.equal(page.status, 303); assert(page.headers.get('location').startsWith('/circuit/login?return='));
+  assert.equal((await get(o, '/api/circuit/v1/home')).status, 401);
 });
 check('no cookie: not authenticated, Observe requires session', async () => {
   const s = await (await get(o, '/api/circuit/v1/session')).json();
   assert.deepEqual([s.authenticated, s.observeRequiresSession], [false, true]);
-  assert.equal((await (await get(o, '/api/circuit/v1/execution')).json()).observeRequiresSession, true);
+  assert.equal((await get(o, '/api/circuit/v1/execution')).status, 401);
 });
 check('cross-origin and non-JSON sign-in are refused before the identity host', async () => {
   const before = identityLog.length;

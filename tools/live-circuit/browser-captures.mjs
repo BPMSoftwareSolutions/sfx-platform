@@ -121,52 +121,25 @@ async function renderedPosture(page) {
 }
 
 async function captureState({ context, origin, outDir, state, check }) {
-  const page = await context.newPage();
-  const pageErrors = [];
+  const page = await context.newPage(), pageErrors = [], requests = [], captures = [];
   page.on('pageerror', error => pageErrors.push(error.message));
-  const captures = [];
-  let read = { revision: null, pageDigest: null, sections: [] };
+  page.on('request', request => requests.push(new URL(request.url()).pathname));
   try {
     for (const viewport of CAPTURE_VIEWPORTS) {
-      await page.setViewportSize({ width: viewport.width, height: viewport.height });
+      await page.setViewportSize(viewport);
       await page.goto(origin + HOME_PATH, { waitUntil: 'load' });
-      await page.waitForFunction(() => document.querySelector('#page-root .page-region > section[id]') !== null, null, { timeout: 90000 });
-      if (state === 'signed-in') {
-        await page.waitForSelector('#home-signed-in-runs', { state: 'attached', timeout: 90000 });
-        await page.waitForFunction(() => (document.getElementById('identity')?.textContent ?? '').includes('Signed in as'), null, { timeout: 90000 });
-      }
-      read = await readHome(page);
-      const rendered = await renderedSections(page);
-      const renderedIds = new Set(rendered.map(section => section.id));
-      const expected = expectedSectionIds({ sections: read.sections }, state);
-      const missing = expected.filter(id => !renderedIds.has(id));
-      check(`home-${state}-${viewport.name}-sections`, missing.length === 0, missing.length ? `missing ${missing.join(',')}` : `${rendered.length} sections`);
-      if (state === 'signed-out') {
-        check('home-signed-out-variant', renderedIds.has('home-signed-out') && !renderedIds.has('home-signed-in-runs') && !renderedIds.has('home-counts-session'),
-          `signed-out=${renderedIds.has('home-signed-out')} signed-in-runs=${renderedIds.has('home-signed-in-runs')}`);
-      } else {
-        check('home-signed-in-variant', renderedIds.has('home-signed-in-runs') && renderedIds.has('home-counts-session') && !renderedIds.has('home-signed-out'),
-          `signed-in-runs=${renderedIds.has('home-signed-in-runs')} signed-out=${renderedIds.has('home-signed-out')}`);
-      }
-      const file = path.join(outDir, `home-${state}-${viewport.name}.png`);
+      await page.locator('#platform h1').waitFor();
+      const rendered = await page.locator('main section[id]').evaluateAll(nodes => nodes.map(node => ({ id: node.id })));
+      check('home-' + state + '-' + viewport.name + '-sections', ['platform', 'operation', 'solutions', 'ecosystem', 'resources'].every(id => rendered.some(s => s.id === id)));
+      check('home-' + state + '-' + viewport.name + '-fits', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+      const file = path.join(outDir, 'home-' + state + '-' + viewport.name + '.png');
       await page.screenshot({ path: file, fullPage: true });
-      captures.push({
-        name: `home-${state}-${viewport.name}`,
-        state,
-        viewport: { name: viewport.name, width: viewport.width, height: viewport.height },
-        file: path.basename(file),
-        sha256: sha256File(file),
-        fullPage: true,
-        revision: read.revision,
-        pageDigest: read.pageDigest,
-        sections: rendered
-      });
+      captures.push({ name: 'home-' + state + '-' + viewport.name, state, viewport, file: path.basename(file), sha256: sha256File(file), fullPage: true, sections: rendered });
     }
-  } finally {
-    await page.close();
-  }
-  check(`home-${state}-no-page-errors`, pageErrors.length === 0, pageErrors.join(' | '));
-  return { captures, read };
+    check('home-' + state + '-public-data-boundary', !requests.some(p => p.startsWith('/api/circuit/') || p === '/events'));
+  } finally { await page.close(); }
+  check('home-' + state + '-no-page-errors', pageErrors.length === 0, pageErrors.join(' | '));
+  return { captures, read: { revision: null, pageDigest: null, source: 'packaged editorial website' } };
 }
 
 // The Phase-1 second declared page: same shell, declared sections, and the
@@ -493,14 +466,13 @@ function buildSafetyDeclaration(fixture) {
   return declaration;
 }
 
-async function proveDomSafety({ browser, origin, check }) {
-  const context = await browser.newContext();
+async function proveDomSafety({ context, origin, check }) {
   const page = await context.newPage();
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
   const safety = { fixtureServed: false, fixture: null, injected: null, pageErrors };
   try {
-    await page.goto(origin + HOME_PATH, { waitUntil: 'load' });
+    await page.goto(origin + SECOND_PAGE_PATH, { waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelector('#page-root .page-region > section[id]') !== null, null, { timeout: 90000 });
     const fixture = JSON.parse(fs.readFileSync(UNSAFE_FIXTURE, 'utf8'));
     const servedStatus = await page.evaluate(async () => (await fetch('/api/circuit/v1/page?path=%2Fcircuit%2Funsafe', { redirect: 'error' })).status);
@@ -519,7 +491,7 @@ async function proveDomSafety({ browser, origin, check }) {
       check('dom-safety-fixture-no-execution',
         safety.fixture.scriptElements === 0 && safety.fixture.refusedHrefCount === 0 && safety.fixture.actionControls >= 1,
         JSON.stringify(safety.fixture));
-      await page.goto(origin + HOME_PATH, { waitUntil: 'load' });
+      await page.goto(origin + SECOND_PAGE_PATH, { waitUntil: 'load' });
       await page.waitForFunction(() => document.querySelector('#page-root .page-region > section[id]') !== null, null, { timeout: 90000 });
     }
     const declaration = buildSafetyDeclaration(fixture);
@@ -570,7 +542,7 @@ async function proveDomSafety({ browser, origin, check }) {
     check('dom-safety-admitted-control', injected.admittedNavigations.includes('/circuit/explorer'), JSON.stringify(injected.admittedNavigations));
     check('dom-safety-probe-errors', injected.errors.length === 0, injected.errors.join(' | '));
   } finally {
-    await context.close();
+    await page.close();
   }
   check('dom-safety-no-page-errors', pageErrors.length === 0, pageErrors.join(' | '));
   return safety;
@@ -609,25 +581,23 @@ export async function captureDeclaredHome({ browser, origin, outDir, signedInCon
     receipt.revision = result.read.revision;
     receipt.pageDigest = result.read.pageDigest;
     check('home-signed-out-captured', result.captures.length === CAPTURE_VIEWPORTS.length, `${result.captures.length} captures`);
-    const second = await captureCrosswalkPage({ context: signedOutContext, origin, outDir, check });
+  } finally { await signedOutContext.close(); }
+
+  if (signedInContext) {
+    const second = await captureCrosswalkPage({ context: signedInContext, origin, outDir, check });
     receipt.captures.push(...second.captures);
     receipt.secondPage = { path: SECOND_PAGE_PATH, revision: second.read.revision, pageDigest: second.read.pageDigest, captures: second.captures };
-    check('healthcare-solutions-captured', second.captures.length === CAPTURE_VIEWPORTS.length, `${second.captures.length} captures`);
-    receipt.specimens = await captureSpecimens({ context: signedOutContext, origin, outDir, check });
-    const publishedSpecimens = receipt.specimens.pages.filter(page => !page.pending);
-    check('specimens-captured', receipt.specimens.captures.length === publishedSpecimens.length * CAPTURE_VIEWPORTS.length,
-      publishedSpecimens.length
-        ? `${receipt.specimens.captures.length} captures over ${publishedSpecimens.length}/${SPECIMEN_PAGES.length} published specimen pages`
-        : `all ${SPECIMEN_PAGES.length} specimen pages recorded pending on this host`);
-    receipt.providerViews = await captureProviderViews({ context: signedOutContext, origin, outDir, check });
+    check('healthcare-solutions-captured', second.captures.length === CAPTURE_VIEWPORTS.length);
+    receipt.specimens = await captureSpecimens({ context: signedInContext, origin, outDir, check });
+    const published = receipt.specimens.pages.filter(page => !page.pending);
+    check('specimens-captured', receipt.specimens.captures.length === published.length * CAPTURE_VIEWPORTS.length);
+    receipt.providerViews = await captureProviderViews({ context: signedInContext, origin, outDir, check });
     receipt.captures.push(...receipt.providerViews.captures);
-    check('provider-views-captured', receipt.providerViews.captures.length === PROVIDER_SUBJECTS.length,
-      `${receipt.providerViews.captures.length}/${PROVIDER_SUBJECTS.length} declared provider views captured`);
-  } finally {
-    await signedOutContext.close();
+    check('provider-views-captured', receipt.providerViews.captures.length === PROVIDER_SUBJECTS.length);
+    receipt.domSafety = await proveDomSafety({ context: signedInContext, origin, check });
+  } else {
+    check('protected-presentation-context', !requireSignedIn, 'Protected circuit, specimen and safety captures require authentication');
   }
-
-  receipt.domSafety = await proveDomSafety({ browser, origin, check });
 
   if (signedInContext) {
     const result = await captureState({ context: signedInContext, origin, outDir, state: 'signed-in', check });

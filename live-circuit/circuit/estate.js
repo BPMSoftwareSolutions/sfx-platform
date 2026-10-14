@@ -1,0 +1,248 @@
+import { el } from './circuit-viewer.js';
+import { validateSnapshot, projectEstate, selectionFromUrl, selectionUrl, instant } from './estate-model.mjs';
+import { createEstateCircuit, disclosure } from './estate-evidence.js';
+import { loginLocation } from './access-policy.mjs';
+const $ = id => document.getElementById(id);
+const state = selectionFromUrl(location.href);
+const titles = { estate: 'Estate execution topology', capability: 'Capability activity', execution: 'Execution blueprint', provenance: 'Invocation provenance', sessions: 'Session activity', coverage: 'Observation coverage', interval: 'Estate activity over time' };
+const labels = { 'outcome-unconfirmed': 'Outcome unconfirmed', 'observed-activity': 'Observed activity', returned: 'Returned', failed: 'Failure captured', connected: 'Connected', disconnected: 'Disconnected', restricted: 'Access limited', partial: 'Partial', 'not-captured': 'Not captured', 'unresolved-identity': 'Unresolved identity', 'revision-gap': 'Revision gap', 'missing-return': 'Missing return' };
+let snapshot, scopes = [], principalId, failure = '', busy = false, timer, request, serial = 0, pageIndex = 0, search = '';
+let declared = true, observed = true, grouping = false, circuit, circuitRoot, circuitKey;
+const button = (text, action, attrs = {}) => el('button', { type: 'button', text, onclick: action, ...attrs });
+const link = (text, patch) => el('a', { href: selectionUrl({ ...state, ...patch }), text, onclick: event => { event.preventDefault(); navigate(patch); } });
+const paragraph = (text, className = '') => el('p', { text, class: className });
+const panel = (title, children = []) => el('section', { class: 'panel' }, [el('h2', { text: title }), ...children]);
+const badge = value => el('span', { class: 'state' }, [el('i', { class: `dot ${value}`, 'aria-hidden': 'true' }), labels[value] ?? value]);
+const fields = rows => el('dl', { class: 'fields' }, rows.flatMap(([name, value]) => [el('dt', { text: name }), el('dd', { text: value ?? 'Not captured' })]));
+const table = (head, rows) => el('div', { class: 'table-scroll' }, [el('table', {}, [el('thead', {}, [el('tr', {}, head.map(text => el('th', { text, scope: 'col' })))]),
+  el('tbody', {}, rows.map(row => el('tr', {}, row.map(value => el('td', {}, [value ?? 'Not captured'])))))])]);
+function navigate(patch, push = true) {
+  Object.assign(state, patch); pageIndex = 0;
+  history[push ? 'pushState' : 'replaceState'](null, '', selectionUrl(state)); render();
+}
+function clearPrivate() { snapshot = null; circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; $('review-label').hidden = true; }
+async function read(path, signal) {
+  const response = await fetch(path, { signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) { const error = new Error(body.error ?? `Read unavailable (${response.status})`); error.status = response.status; throw error; }
+  return body;
+}
+function lostSession() { clearPrivate(); $('screen').replaceChildren(); location.replace(loginLocation(selectionUrl(state))); }
+async function refresh({ reset = false } = {}) {
+  clearTimeout(timer); request?.abort(); request = new AbortController(); const current = ++serial;
+  if (reset) clearPrivate(); busy = true; if (reset) render(); else renderConnection();
+  try {
+    const session = await read('/api/circuit/v1/session', request.signal);
+    if (current !== serial) return;
+    if (!session.authenticated) { lostSession(); return; }
+    if (principalId && session.principalId !== principalId) { clearPrivate(); scopes = []; }
+    principalId = session.principalId; $('identity').textContent = 'Signed in';
+    const result = await read('/api/circuit/v1/estate-execution/scopes', request.signal);
+    if (current !== serial) return;
+    if (result.contractId !== 'estate-scopes.v1' || result.principalId !== principalId || !Array.isArray(result.estates)) throw new Error('ESTATE_SCOPE_UNQUALIFIED');
+    scopes = result.estates;
+    if (!state.estate && scopes.length) state.estate = scopes[0].id;
+    if (!scopes.some(s => s.id === state.estate && s.read === true)) { clearPrivate(); throw new Error(scopes.length ? 'ESTATE_RESTRICTED' : 'NO_AUTHORIZED_ESTATES'); }
+    const end = state.mode === 'live' ? new Date().toISOString() : state.end;
+    const start = state.mode === 'live' ? new Date(instant(end) - Number($('window').value) * 60000).toISOString() : state.start;
+    const q = new URLSearchParams({ estate: state.estate, start, end });
+    if (snapshot && !reset) q.set('after', snapshot.cursor);
+    const doc = validateSnapshot(await read(`/api/circuit/v1/estate-execution/snapshot?${q}`, request.signal),
+      { principalId, estate: state.estate, start, end });
+    if (current !== serial) return;
+    snapshot = doc; failure = ''; Object.assign(state, { start, end });
+    if (state.mode === 'live') state.at = doc.asOf;
+    history.replaceState(null, '', selectionUrl(state));
+  } catch (error) {
+    if (current !== serial || error.name === 'AbortError') return;
+    if (error.status === 401) { lostSession(); return; }
+    // Denial and invalid contracts remove private data; connectivity failures
+    // preserve the last authorized snapshot with its original capture cutoff.
+    if ([403, 404].includes(error.status) || /MISMATCH|AUTHORIZATION|RESTRICTED|UNQUALIFIED/.test(error.message)) { clearPrivate(); scopes = []; }
+    failure = error.message;
+  } finally {
+    if (current === serial) {
+      busy = false; render();
+      if (state.mode === 'live') timer = setTimeout(() => refresh(), 5000);
+    }
+  }
+}
+function renderConnection() {
+  $('refresh').disabled = busy;
+  const node = $('connection'); node.className = `notice ${failure ? 'warn' : snapshot ? 'ok' : ''}`;
+  node.textContent = busy ? 'Reading authorized estate evidence…' : failure ?
+    `${failure.replaceAll('_', ' ')}.${snapshot ? ` Disconnected from updates. Last authorized capture: ${snapshot.asOf}. States remain unconfirmed beyond that capture.` : ' Estate activity is unavailable. No counts or circuit activity are inferred.'}` :
+    snapshot ? `${state.mode === 'live' ? 'Live observation' : 'Retained observation'} · ${snapshot.coverage.complete ? 'Source reports complete capture' : 'Partial capture'} · captured through ${snapshot.coverage.through ?? 'unknown'}.` : 'Choose an authorized estate to begin.';
+}
+function render() {
+  renderConnection();
+  $('title').textContent = titles[state.screen]; document.title = `${titles[state.screen]} · SideFX`;
+  $('navigation').replaceChildren(...[['estate', '▦', 'Estate'], ['sessions', '◎', 'Sessions'], ['coverage', '◌', 'Coverage'], ['interval', '◷', 'Intervals']].map(([screen, icon, name]) => {
+    const node = link('', { screen }); node.append(el('span', { class: 'nav-icon', text: icon, 'aria-hidden': 'true' }), name);
+    if (screen === state.screen || screen === 'estate' && ['capability', 'execution', 'provenance'].includes(state.screen)) node.setAttribute('aria-current', 'page');
+    return node;
+  }), el('a', { href: '/circuit/explorer' }, [el('span', { class: 'nav-icon', text: '⌕', 'aria-hidden': 'true' }), 'Explorer']));
+  $('estate').replaceChildren(...(scopes.length ? scopes.map(s => new Option(s.label, s.id)) : [new Option('No authorized scope available', '')])); $('estate').value = state.estate;
+  $('mode').value = state.mode; $('return-live').hidden = state.mode === 'live'; $('window-label').hidden = state.mode !== 'live'; $('retained-inputs').hidden = state.mode !== 'retained';
+  if (document.activeElement !== $('start')) $('start').value = state.start;
+  if (document.activeElement !== $('end')) $('end').value = state.end;
+  $('boundary').textContent = scopes.find(s => s.id === state.estate)?.label ?? 'No authorized estate selected';
+  $('breadcrumbs').replaceChildren(link('Estate', { screen: 'estate' }));
+  const screen = $('screen');
+  if (!snapshot) {
+    circuit?.destroy(); circuit = null; circuitRoot = null;
+    screen.replaceChildren(el('div', { class: 'panel' }, [el('div', { class: 'empty' }, [el('span', { class: 'empty-symbol', text: '◇' }),
+      el('h2', { text: busy ? 'Opening the estate workspace' : 'An authorized estate read is needed' }),
+      paragraph('Topology, execution activity and coverage appear here when the estate projection is available. Existing capability and run inspection remains available in Explorer.'),
+      el('a', { href: '/circuit/explorer', text: 'Open Capability Explorer →' })])]),
+      panel('Observation contract', [paragraph('Declared relationships identify their admitted revision. Observed calls require a parent, call site and child admission. Session references group independent executions without creating causal edges.', 'subtle')]));
+    $('basis').textContent = 'Estate read unavailable · Invocation authority is a separate resource decision · No execution is started by inspection';
+    $('source').replaceChildren(new Option('All authorized sources', '')); return;
+  }
+  const model = projectEstate(snapshot, { at: state.mode === 'live' ? snapshot.asOf : state.at, source: state.source });
+  const cap = model.capabilities.find(c => c.key === state.capability), execution = model.executions.find(e => e.key === state.execution);
+  $('source').replaceChildren(new Option('All authorized sources', ''), ...model.sources.map(s => new Option(s.label ?? s.id, s.id))); $('source').value = state.source;
+  if (cap) $('breadcrumbs').append(' / ', link(cap.label ?? cap.capabilityId, { screen: 'capability' }));
+  if (execution) $('breadcrumbs').append(' / ', link(execution.rootExecutionId, { screen: 'execution' }));
+  $('basis').replaceChildren(...[`${snapshot.estate.label ?? snapshot.estate.id} · current topology revision ${snapshot.estate.revision}`,
+    `Snapshot ${snapshot.snapshotId} · ${snapshot.authorization.scopeId}`, `${snapshot.interval.start} ≤ admission < ${snapshot.interval.end}`,
+    `Evidence visible through ${new Date(model.cutoff).toISOString()} · ${model.complete ? 'Complete interval' : 'Partial / bounded coverage'}`].map(text => el('span', { text })));
+  if (snapshot.reviewFixture === true) { $('review-label').hidden = false; $('review-label').textContent = 'LOCAL SYNTHETIC REVIEW · Simulated identity and captures. This is not live estate evidence or user acceptance.'; }
+  else $('review-label').hidden = true;
+  if (state.screen !== 'execution') { circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; }
+  const content = ({ estate: () => estate(model), capability: () => capability(model, cap), execution: () => executionView(model, execution),
+    provenance: () => provenance(model, execution), sessions: () => sessions(model), coverage: () => coverage(model), interval: () => interval(model) })[state.screen]();
+  screen.replaceChildren(content);
+  if (state.screen === 'execution' && execution && circuit) circuit.update({ execution, at: model.cutoff, mode: state.mode, view: state.view, layout: state.layout, cell: state.cell, snapshotId: snapshot.snapshotId });
+  if (state.screen === 'estate') requestAnimationFrame(() => drawEdges(model));
+}
+const metrics = counts => el('div', { class: 'metrics' }, Object.entries(counts).map(([label, value]) => el('div', { class: 'metric' }, [el('strong', { text: String(value) }), el('span', { text: label })])));
+const empty = text => el('div', { class: 'empty' }, [el('span', { class: 'empty-symbol', text: '◇' }), paragraph(text)]);
+const policy = () => disclosure('Counting and capture policy', { membership: 'Admissions in [start,end); executions admitted before this interval are outside these counts.',
+  distinctIdentity: '(runId, rootExecutionId)', deliveryDeduplication: 'eventId; conflicting event identity withheld', lateEvents: 'Visible no earlier than max(occurredAt, recordedAt); refreshed snapshots may add late facts.',
+  completeness: 'Bounded authorized capture only. Missing returns, restricted sources and disconnected reads never imply failure or inactivity.',
+  declarationBasis: 'Current topology at its source revision; historical execution authority stays on each instance.' });
+function estate(model) {
+  const root = el('div');
+  root.append(metrics({ 'visible capabilities': model.capabilities.length, 'distinct executions': model.counts.distinct, 'returns captured': model.counts.returned, 'outcomes unconfirmed': model.counts.unconfirmed }));
+  const filter = el('input', { class: 'search', type: 'search', 'aria-label': 'Filter capabilities', placeholder: 'Find a capability in this estate', value: search });
+  filter.oninput = () => { search = filter.value; const focused = document.activeElement === filter; render(); if (focused) { const next = document.querySelector('.search'); next.focus(); next.setSelectionRange(search.length, search.length); } };
+  const toggles = el('div', { class: 'graph-controls' });
+  for (const [label, checked, change] of [['Declared links', declared, v => declared = v], ['Observed calls', observed, v => observed = v], ['Session grouping', grouping, v => grouping = v]]) {
+    const input = el('input', { type: 'checkbox', 'aria-label': label }); input.checked = checked; input.onchange = () => { change(input.checked); render(); }; toggles.append(el('label', {}, [input, label]));
+  }
+  root.append(filter, toggles, el('div', { class: 'sources' }, model.sources.length ? model.sources.map(s => el('span', { class: 'source' }, [badge(s.state), ` ${s.label ?? s.id}`])) : [paragraph('Source coverage not reported.')]));
+  const cards = model.capabilities.filter(c => `${c.label} ${c.capabilityId}`.toLowerCase().includes(search.toLowerCase()));
+  root.append(el('div', { class: 'topology', id: 'topology' }, [el('div', { class: 'topology-nodes' }, cards.map(c => button('', () => navigate({ screen: 'capability', capability: c.key, execution: '', cell: '' }),
+    { class: `cap-card${c.executions.some(e => e.facts.some(f => ['activity', 'testimony', 'return', 'failure'].includes(f.kind) && f.evidenceRef)) ? ' observed' : ''}`, 'data-capability': c.key, 'aria-label': `Inspect ${c.label ?? c.capabilityId}` })).map((node, i) => {
+      const c = cards[i]; node.append(el('span', { class: 'cap-label', text: c.label ?? c.capabilityId }), el('span', { class: 'mini-circuit', 'aria-hidden': 'true' }, ['Input', 'Event', 'Outcome'].map(text => el('span', { text }))),
+        el('span', { class: 'cap-count', text: c.executions.length ? `${c.executions.length} distinct execution${c.executions.length === 1 ? '' : 's'}` : model.complete ? 'No matching observations' : 'No observations in available capture' })); return node;
+    })), ...(!cards.length ? [empty('No visible capabilities match this filter.')] : [])]));
+  root.append(el('div', { class: 'legend' }, [el('span', {}, [el('i'), 'Declared relationship']), el('span', {}, [el('i', { class: 'observed-line' }), 'Observed invocation']), el('span', {}, [el('i', { class: 'session-line' }), 'Session context'])]));
+  if (grouping) root.append(sessions(model));
+  root.append(policy()); return root;
+}
+function drawEdges(model) {
+  const graph = $('topology'); if (!graph) return;
+  graph.querySelector('.graph-lines')?.remove(); const bounds = graph.getBoundingClientRect();
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'graph-lines'); svg.setAttribute('aria-hidden', 'true');
+  const cards = new Map([...graph.querySelectorAll('[data-capability]')].map(n => [n.dataset.capability, n.getBoundingClientRect()]));
+  const lines = [...(declared ? model.relationships.map(r => ({ from: r.from, to: r.to, color: '#47687e' })) : []),
+    ...(observed ? model.calls.map(c => ({ from: c.parent.capabilityKey, to: c.child.capabilityKey, color: '#60d9f1', call: true })) : [])];
+  for (const edge of lines) {
+    const from = cards.get(edge.from), to = cards.get(edge.to); if (!from || !to || edge.from === edge.to) continue;
+    const down = to.top > from.top + from.height / 2, right = to.left > from.left;
+    const x1 = (down ? from.left + from.width / 2 : right ? from.right + 5 : from.left - 5) - bounds.left, y1 = (down ? from.bottom + 5 : from.top + from.height / 2) - bounds.top;
+    const x2 = (down ? to.left + to.width / 2 : right ? to.left - 5 : to.right + 5) - bounds.left, y2 = (down ? to.top - 5 : to.top + to.height / 2) - bounds.top;
+    const path = document.createElementNS(svg.namespaceURI, 'path'); path.setAttribute('d', `M${x1},${y1} L${x1},${(y1 + y2) / 2} L${x2},${(y1 + y2) / 2} L${x2},${y2}`);
+    path.setAttribute('stroke', edge.color); path.setAttribute('fill', 'none'); path.setAttribute('stroke-width', edge.call ? '2' : '1'); svg.append(path);
+    if (edge.call) { const arrow = document.createElementNS(svg.namespaceURI, 'path'); arrow.setAttribute('d', down ? `M${x2 - 5},${y2 - 8} L${x2},${y2} L${x2 + 5},${y2 - 8}` : `M${x2 + (right ? -8 : 8)},${y2 - 5} L${x2},${y2} L${x2 + (right ? -8 : 8)},${y2 + 5}`); arrow.setAttribute('stroke', edge.color); arrow.setAttribute('fill', 'none'); svg.append(arrow); }
+  }
+  graph.prepend(svg);
+}
+function openExecution(e, screen = 'execution') { navigate({ screen, execution: e.key, capability: e.capabilityKey, cell: '' }); }
+function instanceTable(items) {
+  return items.length ? table(['Execution instance', 'Captured source', 'State', ''], items.map(e => [button(e.rootExecutionId, () => openExecution(e)), e.sourceId ?? 'Not captured', badge(e.state), button('Provenance →', () => openExecution(e, 'provenance'))])) : empty('No matching executions in the available capture. Missing telemetry does not establish inactivity.');
+}
+function capability(model, cap) {
+  if (!cap) return empty('The selected capability is unavailable in this authorized snapshot. Return to Estate to choose a visible capability.');
+  $('title').textContent = cap.label ?? cap.capabilityId;
+  const items = cap.executions, consumers = new Map();
+  for (const e of items) { const client = e.ingress?.authenticatedClientRef; if (client) consumers.set(client, (consumers.get(client) ?? 0) + 1); }
+  return el('div', {}, [metrics({ 'distinct executions': items.length, 'authenticated consumers captured': consumers.size, 'outcomes unconfirmed': items.filter(e => !e.terminal).length }),
+    el('div', { class: 'grid-2' }, [el('div', { class: 'stack' }, [panel('One canonical capability', [fields([['Capability', cap.capabilityId], ['Namespace', cap.namespaceId], ['Current source revision', cap.revision]]), paragraph('Each execution keeps its captured authority revision and its own testimony.', 'subtle')]),
+      panel('Captured consumers', [consumers.size ? table(['Authenticated reference', 'Distinct executions'], [...consumers].map(([client, count]) => [client, String(count)])) : paragraph('Authenticated consumer attribution is not captured.', 'subtle')])]),
+      panel('Execution instances', [instanceTable(items.slice(pageIndex * 8, (pageIndex + 1) * 8)), el('div', { class: 'section-tail' }, [paragraph(`Showing ${Math.min(items.length, pageIndex * 8 + 1)}–${Math.min(items.length, (pageIndex + 1) * 8)} of ${items.length}`, 'subtle'),
+        button('Previous', () => { pageIndex--; render(); }, { ...(pageIndex === 0 ? { disabled: '' } : {}) }), button('Next', () => { pageIndex++; render(); }, { ...((pageIndex + 1) * 8 >= items.length ? { disabled: '' } : {}) })])])]), policy()]);
+}
+function executionView(model, execution) {
+  if (!execution) { circuit?.destroy(); circuit = null; circuitRoot = null; return empty('This execution has no visible admission at the selected instant or is outside the authorized interval.'); }
+  if (!circuitRoot || circuitKey !== execution.key) {
+    circuit?.destroy(); circuitRoot = el('div', { class: 'estate-circuit' }); circuitKey = execution.key;
+    circuit = createEstateCircuit(circuitRoot, cell => navigate({ cell: cell ?? '' }, false));
+  }
+  const controls = el('div', { class: 'actions' }, [button('← Back to capability', () => navigate({ screen: 'capability' })), button('Provenance', () => navigate({ screen: 'provenance' })),
+    ...['linear', 'paged'].map(view => button(view === 'linear' ? 'Linear' : 'Paged', () => navigate({ view }, false), { 'aria-pressed': String(state.view === view) })),
+    ...['combined', 'separate'].map(layout => button(layout === 'combined' ? 'Combined' : 'Separate', () => navigate({ layout }, false), { 'aria-pressed': String(state.layout === layout) }))]);
+  return el('div', {}, [controls, panel('Selected execution', [fields([['Root execution', execution.rootExecutionId], ['Owning run', execution.runId], ['Captured authority', execution.authorityRevision], ['State', labels[execution.state]], ['Scene basis', 'Current declaration; historical scene unavailable']])]), circuitRoot,
+    disclosure('Captured instance facts at this instant', execution.facts), paragraph('Inspection performs reads only. Permission to read this execution does not grant permission to invoke a capability.', 'subtle')]);
+}
+function provenance(model, execution) {
+  if (!execution) return empty('Select an execution with a visible admission to inspect its provenance.');
+  const ingress = execution.ingress ?? {}, calls = model.calls.filter(c => c.parent.key === execution.key), parent = model.calls.find(c => c.child.key === execution.key);
+  return el('div', {}, [el('div', { class: 'actions' }, [button('← Execution blueprint', () => navigate({ screen: 'execution' }))]), el('div', { class: 'grid-2' }, [panel('Execution boundary', [el('div', { class: 'provenance-boundary' }, [
+    el('div', { class: 'outside' }, [paragraph('Outside SideFX'), paragraph('External-only activity is not observed.', 'subtle'), el('div', { class: 'provenance-node' }, [ingress.authenticatedClientRef ?? 'Caller attribution unavailable', el('small', { text: ingress.callerSuppliedLabel ? `Caller-supplied label: ${ingress.callerSuppliedLabel}` : 'No inferred external agent internals' })])]),
+    el('div', { class: 'inside' }, [paragraph('Captured inside the selected estate', 'subtle'), el('div', { class: 'provenance-node' }, [execution.capabilityId, el('small', { text: execution.rootExecutionId })]),
+      ...calls.flatMap(c => [el('div', { class: 'call-arrow', text: '↓ Observed invocation' }), button(c.child.capabilityId, () => openExecution(c.child), { class: 'provenance-node' })])])])]),
+    panel('Recorded provenance', [fields([['Entry surface', ingress.surface], ['Ingress receipt', ingress.receiptRef], ['Authenticated client', ingress.authenticatedClientRef], ['Caller classification', ingress.classificationBasis],
+      ['Parent execution', parent?.parent.rootExecutionId ?? (execution.parent ? 'Recorded parent unavailable in this interval' : execution.rootKind === 'independent' ? 'Independent root recorded at ingress' : 'Not captured')],
+      ['Call-site cell', execution.parent?.invokingCellId], ['Call-site execution', execution.parent?.invokingCellExecutionId], ['Session correlation', execution.correlation ?? 'Not captured'], ['Child admission', execution.admissionRef]]),
+      disclosure('Ingress and admission evidence', { ingress, parent: execution.parent ?? null, admissionRef: execution.admissionRef }), paragraph('Correlation is context. It does not establish invocation parentage.', 'subtle')])])]);
+}
+function sessions(model) {
+  const groups = [...model.sessions].filter(([id]) => !state.session || state.session === id);
+  return panel('Correlated observations', [paragraph('Only captured correlation references group these executions. Each independent root remains distinct.', 'subtle'),
+    ...groups.map(([id, items]) => el('section', { class: 'session-group' }, [el('h3', { text: id }), table(['Execution', 'Evidence', 'Relationship'], items.map(e => [button(e.capabilityId + ' · ' + e.rootExecutionId, () => openExecution(e)), 'Capability admission captured', model.calls.some(c => c.child.key === e.key) ? 'Observed child (inspect call site)' : e.parent ? 'Parent evidence incomplete or outside interval' : e.rootKind === 'independent' ? 'Independent root recorded' : 'Parentage not captured']))])),
+    ...(!groups.length ? [empty('No authorized correlation references are captured at this instant.')] : []),
+    ...(model.interactions.length ? [el('h3', { text: 'Separately captured interaction events' }), table(['Interaction', 'Correlation', 'Evidence'], model.interactions.map(e => [e.label ?? e.eventId, e.correlationRef ?? 'Not captured', e.evidenceRef ?? 'Not captured']))] : []),
+    paragraph('Local UI navigation is not a capability invocation. Interaction events do not illuminate a circuit.', 'subtle')]);
+}
+function coverage(model) {
+  return el('div', { class: 'grid-2 coverage-grid' }, [panel('Coverage by source', [el('div', { class: `notice ${model.complete ? 'ok' : 'warn'}`, text: model.complete ? 'Complete captured interval for this authorized scope' : 'Partial capture coverage' }),
+    table(['Source', 'Capture state', 'Consequence'], model.sources.map(s => [s.label ?? s.id, badge(s.state), s.detail ?? 'Coverage detail not reported'])),
+    paragraph('External-only activity falls outside this observation boundary. Restricted information stays withheld.', 'subtle'), policy()]),
+    panel('Evidence gaps', [model.diagnostics.length ? table(['State', 'Detail'], model.diagnostics.map(d => [labels[d.state] ?? d.state, d.detail])) : paragraph('No additional gap records in this bounded snapshot. This alone does not certify complete capture.', 'subtle'),
+      disclosure('Capture basis', snapshot.coverage)])]);
+}
+function interval(model) {
+  const slider = el('input', { class: 'scrubber', type: 'range', 'aria-label': 'Selected instant', min: String(instant(snapshot.interval.start)), max: String(Math.min(instant(snapshot.interval.end), instant(snapshot.asOf))), step: '1', value: String(model.cutoff) });
+  slider.oninput = () => { clearTimeout(timer); state.mode = 'retained'; state.at = new Date(Number(slider.value)).toISOString(); navigate({}, false); $('screen').querySelector('.scrubber')?.focus(); };
+  const range = instant(snapshot.interval.end) - instant(snapshot.interval.start);
+  return el('div', { class: 'grid-2' }, [panel('Captured execution timeline', [paragraph('Only evidence available at the selected instant is displayed.', 'subtle'), slider,
+    paragraph(new Date(model.cutoff).toISOString(), 'timestamp'), el('div', { class: 'timeline' }, model.executions.map(e => {
+      const left = (instant(e.occurredAt) - instant(snapshot.interval.start)) / range * 100;
+      const right = ((e.terminal ? Math.max(instant(e.terminal.occurredAt), instant(e.terminal.recordedAt)) : model.cutoff) - instant(snapshot.interval.start)) / range * 100;
+      const inspect = button(e.capabilityId, () => openExecution(e)); inspect.append(el('small', { text: e.rootExecutionId }));
+      return el('div', { class: 'time-row' }, [inspect, el('div', { class: 'time-track', 'aria-label': `${e.rootExecutionId}: ${labels[e.state]}` }, [el('span', { class: 'time-bar', style: `left:${Math.max(0, left)}%;width:${Math.max(.3, right - left)}%` })])]); })),
+    ...(!model.executions.length ? [empty('No admissions captured at this instant.')] : [])]), panel('At the selected instant', [metrics({ 'distinct executions': model.counts.distinct, 'returns captured': model.counts.returned }),
+      fields([['Mode', state.mode === 'live' ? 'Live observation' : 'Retained interval'], ['Capture basis', snapshot.coverage.basis ?? 'Not reported'], ['Completeness', model.complete ? 'Complete' : 'Partial / bounded'], ['Resume cursor', snapshot.cursor]]),
+      paragraph('Later admissions and outcomes remain hidden. Returning to live refreshes authorization and coverage.', 'subtle'), button('Return to live', returnLive, { class: 'primary' })])]);
+}
+function returnLive() { navigate({ mode: 'live' }); void refresh({ reset: true }); }
+$('return-live').onclick = returnLive;
+$('refresh').onclick = () => refresh({ reset: /CURSOR|RETENTION/.test(failure) });
+$('estate').onchange = () => { navigate({ estate: $('estate').value, capability: '', execution: '', cell: '', session: '' }); void refresh({ reset: true }); };
+$('mode').onchange = () => { state.mode = $('mode').value; clearTimeout(timer); navigate({}); if (state.mode === 'live') void refresh({ reset: true }); };
+$('window').onchange = () => refresh({ reset: true });
+$('source').onchange = () => navigate({ source: $('source').value });
+$('scope-controls').onsubmit = event => {
+  event.preventDefault(); const start = $('start').value, end = $('end').value;
+  if (!Number.isFinite(instant(start)) || !(instant(end) > instant(start)) || instant(end) - instant(start) > 86400000) { failure = 'Choose a valid interval of at most 24 hours using ISO timestamps.'; renderConnection(); return; }
+  navigate({ start: new Date(instant(start)).toISOString(), end: new Date(instant(end)).toISOString(), at: new Date(instant(end)).toISOString(), mode: 'retained' }); void refresh({ reset: true });
+};
+window.addEventListener('popstate', () => { const old = `${state.estate}|${state.start}|${state.end}`; Object.assign(state, selectionFromUrl(location.href));
+  if (old !== `${state.estate}|${state.start}|${state.end}`) void refresh({ reset: true }); else render(); });
+window.addEventListener('resize', () => { if (snapshot && state.screen === 'estate') drawEdges(projectEstate(snapshot, { at: state.mode === 'live' ? snapshot.asOf : state.at, source: state.source })); });
+window.addEventListener('pagehide', () => { ++serial; request?.abort(); clearTimeout(timer); circuit?.destroy(); });
+window.addEventListener('pageshow', event => { if (event.persisted) void refresh({ reset: true }); });
+render(); await refresh();

@@ -1,8 +1,9 @@
 // Sign-in page: posts { identifier, password } to the same-origin session
 // transport, which runs authenticate-ide-user through the identity host. The
 // session bearer never reaches this script; it lives in an HttpOnly cookie.
-import { $, home, release, circuitPreview, footerRelease } from './site.js';
-import { mountFooter } from './footer.js';
+import { $ } from './site.js';
+import { safeReturn } from './access-policy.mjs';
+import { clearSecrets } from './website.js';
 const session = '/api/circuit/v1/session';
 const messages = {
   AUTHENTICATION_REJECTED: 'The identifier or password was not accepted.',
@@ -22,12 +23,11 @@ const signedOut = {
 };
 
 // Only same-origin circuit paths are accepted as a return target.
-const target = (() => {
-  const value = new URLSearchParams(location.search).get('return');
-  return value && value.startsWith('/circuit') && !value.startsWith('//') && !value.includes('\\') ? value : '/circuit/explorer';
-})();
+const target = safeReturn(new URLSearchParams(location.search).get('return'));
+$('destination').textContent = target.startsWith('/operator') ? 'Operator workspace' : target === '/circuit/explorer' ? 'Circuit Explorer' : 'Your requested circuit view';
+$('continue').textContent = target.startsWith('/operator') ? 'Continue to operator workspace' : 'Continue to Explorer';
 
-function status(text, kind = '') { $('status').textContent = text; $('status').className = kind; }
+function status(text, kind = '') { $('status').textContent = text; $('status').className = 'status ' + kind; }
 
 async function call(path, options = {}) {
   const response = await fetch(path, { credentials: 'same-origin', redirect: 'error', ...options,
@@ -41,12 +41,12 @@ function render(state) {
   const signedIn = state?.authenticated === true || state?.disposition === 'AUTHENTICATED';
   $('sign-in').hidden = signedIn;
   $('signed-in').hidden = !signedIn;
-  $('form-title').textContent = signedIn ? 'You are signed in' : 'Welcome';
+  $('form-title').textContent = signedIn ? 'You are signed in' : 'Sign in to Explorer';
   $('form-hint').hidden = signedIn;
   if (signedIn) {
     $('who').textContent = state.identifier ?? `principal ${state.principalId}`;
     const expires = new Date(state.expiresAt);
-    $('session-detail').textContent = `Realm ${state.realm ?? '(not reported)'} · session ${state.sessionId.slice(0, 8)} · expires ${expires.toLocaleTimeString()}`;
+    $('session-detail').textContent = `Session expires ${expires.toLocaleTimeString()}.`;
   } else {
     $('identifier').focus();
   }
@@ -62,16 +62,16 @@ async function refresh() {
 $('sign-in').addEventListener('submit', async event => {
   event.preventDefault();
   const identifier = $('identifier').value.trim(), password = $('password').value;
-  $('password').value = '';
+  clearSecrets();
   if (!identifier || !password) { status(messages.LOGIN_INPUT_INVALID, 'error'); return; }
   $('submit').disabled = true;
-  status('Signing in. authenticate-ide-user is running…');
+  status('Signing in…');
   try {
     const result = await call(session, { method: 'POST', body: JSON.stringify({ identifier, password }) });
     if (result.ok && result.body?.disposition === 'AUTHENTICATED') {
       status('Signed in.', 'ok');
       render(result.body);
-      if (new URLSearchParams(location.search).has('return')) location.assign(target);
+      location.assign(target);
       return;
     }
     status(messages[result.body?.disposition] ?? `Sign-in failed (${result.status}).`, 'error');
@@ -99,13 +99,4 @@ $('sign-out').addEventListener('click', async () => {
 $('continue').addEventListener('click', () => location.assign(target));
 refresh().catch(() => { $('sign-in').hidden = false; status('Session status is unavailable.', 'error'); });
 
-// Page context: environment label, the sign-in circuit from the database, release.
-home().then(r => {
-  const config = r.ok ? r.body : null;
-  if (config?.environment) { $('env').textContent = config.environment; $('env').hidden = false; }
-  const circuit = config?.signInCircuit;
-  if (circuit) circuitPreview({ figure: $('circuit-figure'), caption: $('circuit-caption'), link: $('circuit-link'), label: $('circuit-label') }, circuit);
-  else $('circuit-figure').querySelector('.state').textContent = 'Host configuration could not be read.';
-});
-await mountFooter();
-release().then(health => footerRelease($('release'), health));
+// This public gate intentionally reads no estate, scene, region or event data.

@@ -29,6 +29,7 @@ export function middleSlots() {
   const title = el('h1', { id: 'title', text: 'Capability Explorer' });
   const actionButton = (id, label) => el('button', { class: 'button secondary small drawer-toggle', type: 'button', id, text: label });
   const actions = el('div', { class: 'actions' }, [
+    el('a', { class: 'button secondary small', href: '/circuit/estate', text: 'Estate' }),
     actionButton('toggle-tree', 'Sections'),
     actionButton('toggle-context', 'Observe & details'),
     actionButton('refresh', 'Refresh from database'),

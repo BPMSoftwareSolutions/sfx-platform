@@ -3,6 +3,7 @@
 // node verify-enrollment-live.mjs <HTTPS-origin> <evidence-dir> <command> [...args]
 // SFX_BROWSER_TEST_MODULE: installed Playwright module path
 // SFX_BROWSER_EXECUTABLE: installed Chromium executable path
+// Existing observer login fixture {identifier,password} arrives on stdin.
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -11,13 +12,27 @@ import { spawn } from 'node:child_process';
 const [endpoint, evidence, command, ...args] = process.argv.slice(2);
 if (!endpoint || !evidence || !command || new URL(endpoint).protocol !== 'https:')
   throw new Error('Expected HTTPS origin, evidence directory and acceptance command');
+let privateInput = ''; for await (const chunk of process.stdin) privateInput += chunk;
+const observerIdentity = JSON.parse(privateInput); privateInput = '';
+if (!observerIdentity.identifier || !observerIdentity.password) throw new Error('OBSERVER_LOGIN_REQUIRED');
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
 const browser = await chromium.launch({ executablePath: process.env.SFX_BROWSER_EXECUTABLE, headless: true });
 fs.mkdirSync(evidence, { recursive: true });
+let cookie;
 try {
   const page = await browser.newPage({ viewport: { width: 1600, height: 1200 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
+  await page.goto(endpoint + '/circuit/login');
+  await page.locator('#identifier').fill(observerIdentity.identifier);
+  await page.locator('#password').fill(observerIdentity.password);
+  const login = page.waitForResponse(r => r.url() === endpoint + '/api/circuit/v1/session' && r.request().method() === 'POST', { timeout: 145000 });
+  await page.locator('#submit').click();
+  if ((await login).status() !== 200) throw new Error('OBSERVER_LOGIN_REJECTED');
+  await page.waitForURL(url => url.pathname === '/circuit/explorer');
+  const session = (await page.context().cookies()).find(c => c.name === '__Host-sfx-session');
+  if (!session) throw new Error('OBSERVER_SESSION_REQUIRED');
+  cookie = session.name + '=' + session.value;
   await page.goto(endpoint + '/circuit/explorer?capability=enroll-ide-user&namespace=sidefx%3Acapabilities&scenario=enroll-ide-user&page=scenario-1');
   await page.waitForSelector('.component-hit', { timeout: 90000 });
   await page.locator('#follow').check();
@@ -62,4 +77,7 @@ try {
   await page.screenshot({ path: path.join(evidence, 'live-enrolled.png'), fullPage: true });
   console.log(JSON.stringify(receipt));
   if (cliCode !== 0 || errors.length || receipt.providers.length !== 2 || !receipt.liveThroughout) process.exitCode = 1;
-} finally { await browser.close(); }
+} finally {
+  if (cookie) await fetch(endpoint + '/api/circuit/v1/session/logout', { method: 'POST', headers: { cookie, origin: endpoint, 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
+  await browser.close();
+}
