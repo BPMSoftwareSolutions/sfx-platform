@@ -124,28 +124,31 @@ development packages, without an Apple developer identity or notarization.
 Gatekeeper is never disabled, and the workflow never strips quarantine.
 
 The workflow's manual mac_sign input enables Developer ID signing and
-notarization. These proposed repository secret references must first be enrolled
-by the account owner; none were present in the inspected repository on
-2026-10-13:
+notarization. The signing credentials were enrolled on 2026-10-13. Signed
+Mac jobs select the staging GitHub environment to access its certificate password;
+its existing branch policy requires the signing dispatch to run from main.
+Development and pull-request Mac jobs do not select that environment.
 
 | Secret | Value |
 | --- | --- |
 | SFX_MAC_CERTIFICATE_P12 | Base64 Developer ID Application certificate and private key export |
-| SFX_MAC_CERTIFICATE_PASSWORD | Export password |
+| SFX_APPLE_CERT_PWD | Export password; staging environment secret |
 | SFX_MAC_SIGNING_IDENTITY | Full Developer ID Application certificate common name |
 | SFX_APPLE_API_KEY_P8 | App Store Connect team API private key for notarization |
 | SFX_APPLE_API_KEY_ID | API key ID |
 | SFX_APPLE_API_ISSUER | Team API issuer ID |
 
-The build refuses missing inputs. electron-builder imports the signing identity
+All other signing secrets in the table are repository Actions secrets. The build
+refuses missing inputs. electron-builder imports the signing identity
 into its temporary keychain, signs with hardened runtime, notarizes/staples the
 app, and signs the DMG. The script also submits/staples the final DMG.
 Qualification requires Developer ID authority, hardened runtime, valid staples
 on app and DMG, and Gatekeeper acceptance. The temporary API key is mode 0600 and
 removed on exit. Secrets are never included in package metadata.
 
-No Apple account purchase, certificate creation or secret enrollment is performed.
-Until credentials exist, the signed path is implemented but unqualified.
+The workflow uses the enrolled credentials without creating Apple accounts or
+certificates. Signed distribution remains unqualified until a signing run passes
+the native installation, notarization and Gatekeeper checks.
 Consistent signing is also required to qualify Keychain continuity between
 different releases; ad-hoc same-version reinstall does not establish that.
 See [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage).

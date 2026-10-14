@@ -34,7 +34,7 @@ const launch = async () => {
   page.setDefaultTimeout(60000);
   assert.equal(await app.evaluate(({ app }) => app.isPackaged), true);
   report.version = await app.evaluate(({ app }) => app.getVersion());
-  assert.equal(report.version, '0.2.2');
+  assert.equal(report.version, JSON.parse(await readFile(path.join(desktopRoot, 'package.json'))).version);
 };
 const ready = () => page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor();
 try {

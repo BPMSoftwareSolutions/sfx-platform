@@ -71,6 +71,8 @@ jobs:
             desktop/.test-output/sign-in/
   mac:
     name: Mac ${{ matrix.arch }} native install
+    # Only explicit signing dispatches use the environment containing the P12 password.
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.mac_sign && 'staging' || '' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -105,13 +107,14 @@ jobs:
         env:
           SFX_MAC_DISTRIBUTION: developer-id
           CSC_LINK: ${{ secrets.SFX_MAC_CERTIFICATE_P12 }}
-          CSC_KEY_PASSWORD: ${{ secrets.SFX_MAC_CERTIFICATE_PASSWORD }}
+          CSC_KEY_PASSWORD: ${{ secrets.SFX_APPLE_CERT_PWD }}
           CSC_NAME: ${{ secrets.SFX_MAC_SIGNING_IDENTITY }}
           SFX_APPLE_API_KEY_P8: ${{ secrets.SFX_APPLE_API_KEY_P8 }}
           APPLE_API_KEY_ID: ${{ secrets.SFX_APPLE_API_KEY_ID }}
           APPLE_API_ISSUER: ${{ secrets.SFX_APPLE_API_ISSUER }}
         run: |
           set -euo pipefail
+          test -n "$CSC_KEY_PASSWORD" || { echo "Missing staging environment secret SFX_APPLE_CERT_PWD"; exit 1; }
           test -n "$SFX_APPLE_API_KEY_P8" || { echo "Missing SFX_APPLE_API_KEY_P8"; exit 1; }
           export APPLE_API_KEY="$RUNNER_TEMP/sidefx-notary.p8"
           trap 'rm -f "$APPLE_API_KEY"' EXIT
