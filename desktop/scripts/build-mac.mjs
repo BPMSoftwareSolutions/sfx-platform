@@ -42,9 +42,12 @@ if (release) {
   const result = JSON.parse(command('xcrun', ['notarytool', 'submit', dmg, '--key', process.env.APPLE_API_KEY,
     '--key-id', process.env.APPLE_API_KEY_ID, '--issuer', process.env.APPLE_API_ISSUER, '--wait', '--output-format', 'json']));
   assert.equal(result.status, 'Accepted', 'DMG_NOTARIZATION_FAILED');
-  command('xcrun', ['stapler', 'staple', dmg]);
-  command('xcrun', ['stapler', 'validate', dmg]);
+  // Retain Apple's decision even if ticket stapling/validation subsequently fails.
   await writeFile(path.join(desktopRoot, 'dist', 'notarization-' + arch + '.json'), JSON.stringify(result, null, 2) + '\n');
+  for (const operation of ['staple', 'validate']) {
+    // These commands contain no credentials. Keep their diagnostics visible in CI.
+    execFileSync('xcrun', ['stapler', operation, dmg], { cwd: desktopRoot, stdio: 'inherit' });
+  }
 }
 await mkdir(path.join(desktopRoot, 'dist'), { recursive: true });
 await writeFile(path.join(desktopRoot, 'dist', 'mac-build-' + arch + '.json'), JSON.stringify({

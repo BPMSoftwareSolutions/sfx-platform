@@ -19,12 +19,15 @@ assert.equal(selectedArtifact(r, p(`artifact=${windows.artifactId}&os=macos`)), 
 assert.equal(selectRelease(catalog, p('release=missing')), undefined, 'No silent release downgrade');
 assert.equal(selectRelease(catalog, p('channel=stable')), undefined, 'Do not invent stable releases');
 assert.equal(selectRelease(catalog, p(`release=${r.releaseId}&version=99.0.0`)), undefined);
-for (const os of ['macos', 'windows', 'linux']) assert.equal(selectRelease(actualCatalog, p('os=' + os)).version, '0.2.2');
+for (const os of ['windows', 'linux']) assert.equal(selectRelease(actualCatalog, p('os=' + os)).version, '0.2.2');
+assert.equal(selectRelease(actualCatalog, p('os=macos')).version, '0.2.3');
 assert.equal(selectedArtifact(selectRelease(actualCatalog, p('release=desktop-0.2.0-preview&os=macos')), p('os=macos&arch=arm64&format=dmg')), undefined, 'Explicit 0.2.0 selection never switches to Mac 0.2.1');
 assert.equal(selectedArtifact(selectRelease(actualCatalog, p('release=desktop-0.2.1-preview&os=windows')), p('os=windows&arch=x64&format=nsis-exe')), undefined, 'Explicit 0.2.1 selection never falls back to Windows 0.2.0');
 for (const arch of ['arm64', 'x64']) {
   const html = renderDownloadPage(actualCatalog, new URL(`http://localhost/download/install?os=macos&arch=${arch}&format=dmg`));
-  assert(html.includes(`SideFX-0.2.2-darwin-${arch}.dmg`) && html.includes('Ad-hoc') && html.includes('not notarized'));
+  assert(html.includes(`SideFX-0.2.3-darwin-${arch}.dmg`) && html.includes('Publisher signed') && html.includes('Notarization: notarized'));
+  const previous = renderDownloadPage(actualCatalog, new URL(`http://localhost/download/install?release=desktop-0.2.2-preview&os=macos&arch=${arch}&format=dmg`));
+  assert(previous.includes(`SideFX-0.2.2-darwin-${arch}.dmg`) && previous.includes('Ad-hoc') && previous.includes('not notarized'));
 }
 for (const [userAgent, platform, maxTouchPoints] of [['Android Linux', 'Linux', 0], ['iPhone Mac OS X', 'iPhone', 1], ['Macintosh', 'MacIntel', 5]]) {
   assert.equal(detectPlatform({ userAgent, platform, maxTouchPoints }).mobile, true, 'Mobile before desktop hint');

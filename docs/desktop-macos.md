@@ -5,7 +5,16 @@ mounted live Explorer. Version 0.2.1 introduces separate native Apple silicon
 (darwin/arm64) and Intel (darwin/x64) DMGs. It does not create a universal package
 or change the estate, SDA, identity schema, or staging release transaction.
 
-## Current preview — 0.2.2
+## Current Mac preview — 0.2.3
+
+Both native DMGs are now Developer ID signed, notarized and stapled. The
+[signing run](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38487621521)
+passed native Gatekeeper, installation/reinstallation, packaged GUI and encrypted
+storage checks on macOS 15.7.9. Exact artifacts and limits are recorded in
+[0.2.3 qualification](desktop-0.2.3-macos-qualification.json) and
+[0.2.3 publication](desktop-0.2.3-macos-publication.json).
+
+## Earlier preview — 0.2.2
 
 The sign-in release rebuilds both native DMGs from the corrected desktop login
 adapter. [Native qualification run 38468945416](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38468945416)
@@ -147,8 +156,8 @@ on app and DMG, and Gatekeeper acceptance. The temporary API key is mode 0600 an
 removed on exit. Secrets are never included in package metadata.
 
 The workflow uses the enrolled credentials without creating Apple accounts or
-certificates. Signed distribution remains unqualified until a signing run passes
-the native installation, notarization and Gatekeeper checks.
+certificates. The 0.2.3 signing run passed
+the native installation, notarization and Gatekeeper checks on both architectures.
 Consistent signing is also required to qualify Keychain continuity between
 different releases; ad-hoc same-version reinstall does not establish that.
 See [Electron safeStorage](https://www.electronjs.org/docs/latest/api/safe-storage).

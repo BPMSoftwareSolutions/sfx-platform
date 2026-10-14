@@ -1,0 +1,92 @@
+{
+  "schema": "sidefx.desktop-publication.v1",
+  "version": "0.2.3",
+  "recordedAt": "2026-10-14T00:35:03.073Z",
+  "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+  "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38487621521",
+  "hosting": {
+    "account": "sfxdesktop878efc24",
+    "container": "desktop",
+    "overwrite": false,
+    "anonymousAccess": "individual blobs only",
+    "immutabilityDays": 365
+  },
+  "artifacts": [
+    {
+      "artifactId": "desktop-0.2.3-macos-arm64-dmg",
+      "os": "macos",
+      "architecture": "arm64",
+      "packageFormat": "dmg",
+      "fileName": "SideFX-0.2.3-darwin-arm64.dmg",
+      "bytes": 136217467,
+      "sha256": "190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5",
+      "immutableDownloadUrl": "/download/files/190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5/SideFX-0.2.3-darwin-arm64.dmg",
+      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.3/190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5/SideFX-0.2.3-darwin-arm64.dmg",
+      "availability": "available",
+      "availabilityReason": "Published package. Review signing and qualification before installing.",
+      "signatureStatus": "signed",
+      "notarizationStatus": "notarized",
+      "qualifiedEnvironments": [
+        "Native Apple silicon macOS 15.7.9 (24G830): Developer ID, hardened runtime, notarization, Gatekeeper, installation/reinstallation and encrypted persistence passed"
+      ],
+      "systemRequirements": [
+        "Mac with an Apple silicon processor",
+        "macOS 13 or newer is the runtime minimum; only the recorded hosted macOS version is qualified",
+        "An enrolled SideFX account and access to your SideFX estate"
+      ],
+      "installationGuide": "/download/install?platform=macos&arch=arm64&format=dmg&release=desktop-0.2.3-preview",
+      "publicationVerification": {
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.3/190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5/SideFX-0.2.3-darwin-arm64.dmg",
+        "bytes": 136217467,
+        "sha256": "190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5",
+        "checkedAt": "2026-10-14T00:34:56.025Z",
+        "sourceContentType": "application/x-apple-diskimage",
+        "sourceContentDisposition": null
+      },
+      "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+      "qualificationEvidence": {
+        "path": "docs/desktop-0.2.3-macos-qualification.json",
+        "sha256": "17cd541053f5e2a21b0431428873b6439831e055f6edc2d216ad7e90430b0632",
+        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38487621521"
+      }
+    },
+    {
+      "artifactId": "desktop-0.2.3-macos-x64-dmg",
+      "os": "macos",
+      "architecture": "x64",
+      "packageFormat": "dmg",
+      "fileName": "SideFX-0.2.3-darwin-x64.dmg",
+      "bytes": 141837815,
+      "sha256": "b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20",
+      "immutableDownloadUrl": "/download/files/b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20/SideFX-0.2.3-darwin-x64.dmg",
+      "sourceUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.3/b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20/SideFX-0.2.3-darwin-x64.dmg",
+      "availability": "available",
+      "availabilityReason": "Published package. Review signing and qualification before installing.",
+      "signatureStatus": "signed",
+      "notarizationStatus": "notarized",
+      "qualifiedEnvironments": [
+        "Native Intel macOS 15.7.9 (24G830): Developer ID, hardened runtime, notarization, Gatekeeper, installation/reinstallation and encrypted persistence passed"
+      ],
+      "systemRequirements": [
+        "Mac with an Intel processor",
+        "macOS 13 or newer is the runtime minimum; only the recorded hosted macOS version is qualified",
+        "An enrolled SideFX account and access to your SideFX estate"
+      ],
+      "installationGuide": "/download/install?platform=macos&arch=x64&format=dmg&release=desktop-0.2.3-preview",
+      "publicationVerification": {
+        "url": "https://sfxdesktop878efc24.blob.core.windows.net/desktop/0.2.3/b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20/SideFX-0.2.3-darwin-x64.dmg",
+        "bytes": 141837815,
+        "sha256": "b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20",
+        "checkedAt": "2026-10-14T00:35:02.652Z",
+        "sourceContentType": "application/x-apple-diskimage",
+        "sourceContentDisposition": null
+      },
+      "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+      "qualificationEvidence": {
+        "path": "docs/desktop-0.2.3-macos-qualification.json",
+        "sha256": "17cd541053f5e2a21b0431428873b6439831e055f6edc2d216ad7e90430b0632",
+        "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38487621521"
+      }
+    }
+  ]
+}
