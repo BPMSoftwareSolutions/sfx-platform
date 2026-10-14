@@ -22,7 +22,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { REGION_OPERATION, REGION_REQUEST_CONTRACT, REGION_CONTENT_CONTRACT, validateRegionContent, verifyRegionDigests, readingFailure } from './region-runtime.js';
 import { readSelection } from './region-host.mjs';
-import { startFixtureObserver } from './fixture-observer.mjs';
+import { startAuthenticatedFixtureObserver as startFixtureObserver, fixtureFetch as fetch } from './fixture-observer.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..', '..');

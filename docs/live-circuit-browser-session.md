@@ -1,5 +1,11 @@
 # Live Circuit browser session: cookie and CSRF contract
 
+**October 13, 2026 update:** All circuit pages, backing reads and observation
+streams now require a verified session. Public home, login, access guidance and
+downloads remain public. [Website and enrollment](website-home-enrollment.md)
+documents the current access gate and separate machine-approved operator
+admission. The original October 5 acceptance status below is historical.
+
 Status: **implemented and verified locally (2026-10-05); not yet released to
 `sidefx/staging`.** It reaches staging with the next image that carries
 `live-circuit/` and the updated gateway (see
@@ -16,7 +22,7 @@ that contract. Sign-in runs the same declared capability as `sfx login`:
 | Party | Holds | Never holds |
 | --- | --- | --- |
 | Browser | `__Host-sfx-session` cookie (HttpOnly, so script cannot read it) | Password after submit; bearer value |
-| Observer (`live-circuit/`, loopback 8787) | Bearer only for the duration of a request; display labels (identifier by session ID) and run attributions, in memory and bounded | Passwords at rest; bearers at rest |
+| Observer (`live-circuit/`, loopback 8787) | Bearer in request/stream context and bounded, expiring operator admission context; bounded display labels and run attributions in memory | Passwords at rest; bearers at rest |
 | Identity host (loopback 8793) | Sessions, verifier store, audit; runs `authenticate-ide-user` | — |
 | SDA Run API (loopback 8799) | The host's machine credential | User bearer, cookie, password |
 
@@ -51,7 +57,7 @@ Three controls apply together on every state-changing request (sign-in, sign-out
 Observe):
 
 1. `SameSite=Strict`: cross-site requests carry no cookie.
-2. The `Origin` header must be present and equal the forwarded host.
+2. The `Origin` header must be present and match the forwarded protocol and host.
 3. `Content-Type: application/json` is required, which a cross-site form cannot
    send without a CORS preflight. The observer answers no preflight.
 
@@ -68,9 +74,10 @@ before the identity host is called.
 - **The SDA Run API still executes under the host's machine credential.** Per-user
   authority inside the API (allowed capabilities, run ownership on read/stream) is
   estate plan package **L5**, owned by the API. It is not established here.
-- **Public reads stay public.** That covers scene inspection, run reads and
-  `/events`. The plan's audience rules for private authentication traces are also
-  outside this change.
+- **Circuit reads require login.** Scene inspection, declared pages, run reads
+  and `/events` are gated on the server. Run reads retain principal ownership
+  checks. Open streams end on logout and expiry; the global stream validates
+  each new delivery batch.
 
 ## 6. Configuration
 

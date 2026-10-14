@@ -30,6 +30,7 @@ try {
     await page.goto(actual.base + a.installationGuide);
     assert((await page.locator('main').innerText()).includes(a.fileName), 'Actual catalogue filename is visible');
     assert.equal(await page.locator(`[data-download][data-artifact="${a.artifactId}"]`).count(), a.availability === 'available' && release.publicationState === 'published' ? 1 : 0);
+    if (a.os === 'macos' && a.signatureStatus === 'signed') assert.match(await page.locator('main').innerText(), /Publisher signed[\s\S]*Notarization: notarized/);
     if (a.signatureStatus === 'ad-hoc') assert.match(await page.locator('main').innerText(), /Ad-hoc.*not notarized/i);
   }
   for (const width of [390, 768, 1440]) {
@@ -45,9 +46,9 @@ try {
   await actualPicker.getByRole('radio', { name: 'macOS', exact: true }).check();
   await actualPicker.getByRole('radio', { name: 'Apple silicon / ARM64', exact: true }).check();
   await actualPicker.getByLabel('Package', { exact: true }).selectOption('dmg');
-  await actualPicker.locator('[data-picker-summary]').getByText('.dmg · 0.2.2', { exact: true }).waitFor();
+  await actualPicker.locator('[data-picker-summary]').getByText('.dmg · 0.2.3', { exact: true }).waitFor();
   await actualPicker.getByRole('button', { name: 'Use this selection' }).click();
-  await page.locator('.package.selected').getByText('SideFX-0.2.2-darwin-arm64.dmg', { exact: true }).waitFor();
+  await page.locator('.package.selected').getByText('SideFX-0.2.3-darwin-arm64.dmg', { exact: true }).waitFor();
   await page.goto(actual.base + '/download?release=desktop-0.2.0-preview&os=macos&arch=arm64&format=dmg');
   assert.match(await page.locator('.recovery').innerText(), /No build is recorded/);
   checks.push('actual catalogue guides, both Mac architectures and development restrictions, responsive Mac cards');

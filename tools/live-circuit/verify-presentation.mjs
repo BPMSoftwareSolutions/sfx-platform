@@ -26,7 +26,7 @@ try {
   const login = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST');
   await page.locator('#submit').click();
   if ((await login).status() !== 200) throw new Error('PRESENTATION_SIGN_IN_REJECTED');
-  await page.locator('#signed-in').waitFor({ state: 'visible' });
+  await page.waitForURL(url => url.pathname === '/circuit/explorer');
   const session = (await context.cookies()).find(c => c.name === '__Host-sfx-session');
   if (session) cookie = `${session.name}=${session.value}`;
   await page.close();

@@ -1,0 +1,734 @@
+{
+  "schema": "sidefx.desktop-release-qualification.v1",
+  "version": "0.2.3",
+  "at": "2026-10-14T00:22:15.202Z",
+  "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+  "runUrl": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38487621521",
+  "nativeArtifacts": [
+    {
+      "record": {
+        "schema": "sidefx.desktop-artifact.v1",
+        "artifactId": "sha256:190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5",
+        "version": "0.2.3",
+        "platform": "darwin",
+        "arch": "arm64",
+        "filename": "SideFX-0.2.3-darwin-arm64.dmg",
+        "bytes": 136217467,
+        "sha256": "190f2f5dddc0865bc12e3b7ca3aa2d7eb806951b413a15c33c3598db4d5bb4d5",
+        "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38487621521",
+          "attempt": "1",
+          "runnerImage": "macos15",
+          "runnerImageVersion": "20260907.0337.1"
+        },
+        "runtime": {
+          "electron": "44.7.0",
+          "minimumMacOS": "13.0.0"
+        },
+        "qualification": {
+          "result": "PASS",
+          "nativeArch": "arm64",
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "evidenceFile": "mac-qualification-arm64.json",
+          "evidencePath": ".test-output/mac-qualification-arm64.json",
+          "evidenceSha256": "0a8dba462257e4e7dacf0d922cefb8256182c92bdaf139d9ade3a236decd2059",
+          "liveNestedRun": "not-qualified",
+          "limitations": [
+            "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+            "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+            "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+            "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+          ]
+        },
+        "signing": {
+          "state": "developer-id",
+          "developerId": true,
+          "authority": "Developer ID Application: Sidney Jones (C9U3P28CZ4)",
+          "teamId": "C9U3P28CZ4",
+          "hardenedRuntime": true,
+          "notarization": "accepted-and-stapled",
+          "gatekeeper": "accepted"
+        },
+        "distribution": "developer-id",
+        "publication": {
+          "state": "unpublished",
+          "url": null
+        },
+        "available": false
+      },
+      "qualification": {
+        "schema": "sidefx.mac-qualification.v1",
+        "result": "PASS",
+        "build": {
+          "schema": "sidefx.mac-build.v1",
+          "version": "0.2.3",
+          "platform": "darwin",
+          "arch": "arm64",
+          "filename": "SideFX-0.2.3-darwin-arm64.dmg",
+          "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+          "electron": "44.7.0",
+          "electronBuilder": "26.15.3",
+          "minimumSystemVersion": "13.0.0",
+          "distribution": "developer-id",
+          "hardware": "arm64",
+          "translated": false,
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "build": {
+            "repository": "BPMSoftwareSolutions/sfx-platform",
+            "runId": "38487621521",
+            "attempt": "1",
+            "runnerImage": "macos15",
+            "runnerImageVersion": "20260907.0337.1"
+          }
+        },
+        "checks": {
+          "dmgMountAndApplicationsInstall": true,
+          "bundle": {
+            "identifier": "com.bpmsoftware.sidefx.ide",
+            "minimumSystemVersion": "13.0.0",
+            "binaries": [
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Mantle.framework/Versions/A/Mantle",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/ReactiveObjC.framework/Versions/A/ReactiveObjC",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (GPU).app/Contents/MacOS/SideFX Helper (GPU)",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (Plugin).app/Contents/MacOS/SideFX Helper (Plugin)",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (Renderer).app/Contents/MacOS/SideFX Helper (Renderer)",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper.app/Contents/MacOS/SideFX Helper",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel",
+                "architecture": "arm64"
+              },
+              {
+                "path": "Contents/MacOS/SideFX",
+                "architecture": "arm64"
+              }
+            ]
+          },
+          "signing": {
+            "state": "developer-id",
+            "developerId": true,
+            "authority": "Developer ID Application: Sidney Jones (C9U3P28CZ4)",
+            "teamId": "C9U3P28CZ4",
+            "hardenedRuntime": true,
+            "notarization": "accepted-and-stapled",
+            "gatekeeper": "accepted"
+          },
+          "desktop-verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "isolation": true,
+            "providerDraft": true,
+            "circuitScaffold": true,
+            "nativeImportExport": true,
+            "screens": 43,
+            "liveAcceptance": false
+          },
+          "projects-desktop-verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "fixtureWrites": 2,
+            "liveEstateWrites": 0,
+            "reads": 11,
+            "checks": [
+              "portfolio counts",
+              "board",
+              "canonical evidence and null actor",
+              "unresolved run without admission",
+              "task attempt and retained circuit frame",
+              "stale draft and explicit rebase",
+              "semantic receipt/readback and export",
+              "create project with initial OPEN task",
+              "native snapshot import without write authority",
+              "identity switch clears project state and reloads Explorer"
+            ]
+          },
+          "sign-in/verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "services": "fixtures",
+            "nativeCheck": {
+              "result": "PASS",
+              "store": "Electron safeStorage",
+              "identityService": "fixture"
+            },
+            "realApiAuthentication": false,
+            "humanAcceptance": false,
+            "screenshots": 7,
+            "checks": [
+              "first run",
+              "endpoint validation",
+              "password visibility",
+              "duplicate suppression",
+              "verification before entry",
+              "generic rejection",
+              "same-principal draft",
+              "different-principal isolation",
+              "saved-session retry",
+              "focus trap",
+              "local logout disclosure",
+              "storage failure",
+              "minimum window",
+              "saved-session restore"
+            ]
+          },
+          "mac-runtime-write.json": {
+            "result": "PASS",
+            "phase": "write",
+            "runtime": {
+              "packaged": true,
+              "arch": "arm64",
+              "resources": "/Applications/SideFX.app/Contents/Resources",
+              "userData": "/var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/sfx-mac-session-iMLzxl",
+              "sandbox": true,
+              "secureStorage": true,
+              "roles": [
+                "appmenu",
+                "about",
+                null,
+                "services",
+                null,
+                "hide",
+                "hideothers",
+                "unhide",
+                null,
+                "quit",
+                null,
+                null,
+                "close",
+                "editmenu",
+                "undo",
+                "redo",
+                null,
+                "cut",
+                "copy",
+                "paste",
+                "pasteandmatchstyle",
+                "delete",
+                "selectall",
+                null,
+                null,
+                null,
+                "windowmenu",
+                "minimize",
+                "zoom",
+                null,
+                "front"
+              ]
+            },
+            "lifecycle": "close hides; activate restores same mounted frame; quit exits",
+            "storage": {
+              "restored": true,
+              "unavailableStoreRefused": true
+            },
+            "identityService": "fixture",
+            "liveAuthentication": false
+          },
+          "mac-runtime-read.json": {
+            "result": "PASS",
+            "phase": "read",
+            "runtime": {
+              "packaged": true,
+              "arch": "arm64",
+              "resources": "/Applications/SideFX.app/Contents/Resources",
+              "userData": "/var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/sfx-mac-session-iMLzxl",
+              "sandbox": true,
+              "secureStorage": true,
+              "roles": [
+                "appmenu",
+                "about",
+                null,
+                "services",
+                null,
+                "hide",
+                "hideothers",
+                "unhide",
+                null,
+                "quit",
+                null,
+                null,
+                "close",
+                "editmenu",
+                "undo",
+                "redo",
+                null,
+                "cut",
+                "copy",
+                "paste",
+                "pasteandmatchstyle",
+                "delete",
+                "selectall",
+                null,
+                null,
+                null,
+                "windowmenu",
+                "minimize",
+                "zoom",
+                null,
+                "front"
+              ]
+            },
+            "lifecycle": "close hides; activate restores same mounted frame; quit exits",
+            "storage": {
+              "restored": true,
+              "unavailableStoreRefused": true
+            },
+            "identityService": "fixture",
+            "liveAuthentication": false
+          },
+          "reinstall": "same-version; application-data preserved; encrypted session restored; logout removed it",
+          "bundleUnchanged": "285b67b6fb445d29667a0de888f5765e9b79fae0b00c9c4b9f834094b4002e28"
+        },
+        "limitations": [
+          "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+          "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+          "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+          "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+        ]
+      }
+    },
+    {
+      "record": {
+        "schema": "sidefx.desktop-artifact.v1",
+        "artifactId": "sha256:b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20",
+        "version": "0.2.3",
+        "platform": "darwin",
+        "arch": "x64",
+        "filename": "SideFX-0.2.3-darwin-x64.dmg",
+        "bytes": 141837815,
+        "sha256": "b2f4b49e473011a479cabc36187bfd23a6829273d5741f6fd8fdf0e0a3e89b20",
+        "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+        "build": {
+          "repository": "BPMSoftwareSolutions/sfx-platform",
+          "runId": "38487621521",
+          "attempt": "2",
+          "runnerImage": "macos15",
+          "runnerImageVersion": "20260824.0482.1"
+        },
+        "runtime": {
+          "electron": "44.7.0",
+          "minimumMacOS": "13.0.0"
+        },
+        "qualification": {
+          "result": "PASS",
+          "nativeArch": "x64",
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "evidenceFile": "mac-qualification-x64.json",
+          "evidencePath": ".test-output/mac-qualification-x64.json",
+          "evidenceSha256": "ebf90dd317b3b43d99e47ba41e644c6d7ba9ff239b47a0ca37abd8df790cc9fa",
+          "liveNestedRun": "not-qualified",
+          "limitations": [
+            "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+            "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+            "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+            "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+          ]
+        },
+        "signing": {
+          "state": "developer-id",
+          "developerId": true,
+          "authority": "Developer ID Application: Sidney Jones (C9U3P28CZ4)",
+          "teamId": "C9U3P28CZ4",
+          "hardenedRuntime": true,
+          "notarization": "accepted-and-stapled",
+          "gatekeeper": "accepted"
+        },
+        "distribution": "developer-id",
+        "publication": {
+          "state": "unpublished",
+          "url": null
+        },
+        "available": false
+      },
+      "qualification": {
+        "schema": "sidefx.mac-qualification.v1",
+        "result": "PASS",
+        "build": {
+          "schema": "sidefx.mac-build.v1",
+          "version": "0.2.3",
+          "platform": "darwin",
+          "arch": "x64",
+          "filename": "SideFX-0.2.3-darwin-x64.dmg",
+          "sourceCommit": "bb60a077d98c2e86ce4b4322bce8b790e6e677d6",
+          "electron": "44.7.0",
+          "electronBuilder": "26.15.3",
+          "minimumSystemVersion": "13.0.0",
+          "distribution": "developer-id",
+          "hardware": "x86_64",
+          "translated": false,
+          "osVersion": "15.7.9",
+          "osBuild": "24G830",
+          "build": {
+            "repository": "BPMSoftwareSolutions/sfx-platform",
+            "runId": "38487621521",
+            "attempt": "2",
+            "runnerImage": "macos15",
+            "runnerImageVersion": "20260824.0482.1"
+          }
+        },
+        "checks": {
+          "dmgMountAndApplicationsInstall": true,
+          "bundle": {
+            "identifier": "com.bpmsoftware.sidefx.ide",
+            "minimumSystemVersion": "13.0.0",
+            "binaries": [
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Electron Framework",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Helpers/chrome_crashpad_handler",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libffmpeg.dylib",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Electron Framework.framework/Versions/A/Libraries/libvk_swiftshader.dylib",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Mantle.framework/Versions/A/Mantle",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/ReactiveObjC.framework/Versions/A/ReactiveObjC",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (GPU).app/Contents/MacOS/SideFX Helper (GPU)",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (Plugin).app/Contents/MacOS/SideFX Helper (Plugin)",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper (Renderer).app/Contents/MacOS/SideFX Helper (Renderer)",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/SideFX Helper.app/Contents/MacOS/SideFX Helper",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Resources/ShipIt",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/Frameworks/Squirrel.framework/Versions/A/Squirrel",
+                "architecture": "x86_64"
+              },
+              {
+                "path": "Contents/MacOS/SideFX",
+                "architecture": "x86_64"
+              }
+            ]
+          },
+          "signing": {
+            "state": "developer-id",
+            "developerId": true,
+            "authority": "Developer ID Application: Sidney Jones (C9U3P28CZ4)",
+            "teamId": "C9U3P28CZ4",
+            "hardenedRuntime": true,
+            "notarization": "accepted-and-stapled",
+            "gatekeeper": "accepted"
+          },
+          "desktop-verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "isolation": true,
+            "providerDraft": true,
+            "circuitScaffold": true,
+            "nativeImportExport": true,
+            "screens": 43,
+            "liveAcceptance": false
+          },
+          "projects-desktop-verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "fixtureWrites": 2,
+            "liveEstateWrites": 0,
+            "reads": 11,
+            "checks": [
+              "portfolio counts",
+              "board",
+              "canonical evidence and null actor",
+              "unresolved run without admission",
+              "task attempt and retained circuit frame",
+              "stale draft and explicit rebase",
+              "semantic receipt/readback and export",
+              "create project with initial OPEN task",
+              "native snapshot import without write authority",
+              "identity switch clears project state and reloads Explorer"
+            ]
+          },
+          "sign-in/verification.json": {
+            "result": "PASS",
+            "platform": "darwin",
+            "packaged": true,
+            "services": "fixtures",
+            "nativeCheck": {
+              "result": "PASS",
+              "store": "Electron safeStorage",
+              "identityService": "fixture"
+            },
+            "realApiAuthentication": false,
+            "humanAcceptance": false,
+            "screenshots": 7,
+            "checks": [
+              "first run",
+              "endpoint validation",
+              "password visibility",
+              "duplicate suppression",
+              "verification before entry",
+              "generic rejection",
+              "same-principal draft",
+              "different-principal isolation",
+              "saved-session retry",
+              "focus trap",
+              "local logout disclosure",
+              "storage failure",
+              "minimum window",
+              "saved-session restore"
+            ]
+          },
+          "mac-runtime-write.json": {
+            "result": "PASS",
+            "phase": "write",
+            "runtime": {
+              "packaged": true,
+              "arch": "x64",
+              "resources": "/Applications/SideFX.app/Contents/Resources",
+              "userData": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/sfx-mac-session-eBjjNF",
+              "sandbox": true,
+              "secureStorage": true,
+              "roles": [
+                "appmenu",
+                "about",
+                null,
+                "services",
+                null,
+                "hide",
+                "hideothers",
+                "unhide",
+                null,
+                "quit",
+                null,
+                null,
+                "close",
+                "editmenu",
+                "undo",
+                "redo",
+                null,
+                "cut",
+                "copy",
+                "paste",
+                "pasteandmatchstyle",
+                "delete",
+                "selectall",
+                null,
+                null,
+                null,
+                "windowmenu",
+                "minimize",
+                "zoom",
+                null,
+                "front"
+              ]
+            },
+            "lifecycle": "close hides; activate restores same mounted frame; quit exits",
+            "storage": {
+              "restored": true,
+              "unavailableStoreRefused": true
+            },
+            "identityService": "fixture",
+            "liveAuthentication": false
+          },
+          "mac-runtime-read.json": {
+            "result": "PASS",
+            "phase": "read",
+            "runtime": {
+              "packaged": true,
+              "arch": "x64",
+              "resources": "/Applications/SideFX.app/Contents/Resources",
+              "userData": "/var/folders/20/jp1_0n3n7kndh6rnbqb5344m0000gn/T/sfx-mac-session-eBjjNF",
+              "sandbox": true,
+              "secureStorage": true,
+              "roles": [
+                "appmenu",
+                "about",
+                null,
+                "services",
+                null,
+                "hide",
+                "hideothers",
+                "unhide",
+                null,
+                "quit",
+                null,
+                null,
+                "close",
+                "editmenu",
+                "undo",
+                "redo",
+                null,
+                "cut",
+                "copy",
+                "paste",
+                "pasteandmatchstyle",
+                "delete",
+                "selectall",
+                null,
+                null,
+                null,
+                "windowmenu",
+                "minimize",
+                "zoom",
+                null,
+                "front"
+              ]
+            },
+            "lifecycle": "close hides; activate restores same mounted frame; quit exits",
+            "storage": {
+              "restored": true,
+              "unavailableStoreRefused": true
+            },
+            "identityService": "fixture",
+            "liveAuthentication": false
+          },
+          "reinstall": "same-version; application-data preserved; encrypted session restored; logout removed it",
+          "bundleUnchanged": "b527a866348518baec9b793eb2357332ad4ae668b563e04d3d5f8e1180e6d35a"
+        },
+        "limitations": [
+          "Hosted runner OS only; macOS 13 and other versions have not been qualified.",
+          "Native dialog file operations use test-selected paths; human picker interaction remains unqualified.",
+          "Identity service is a fixture; fresh live sign-in and user-observed nested run remain required.",
+          "Replacement/reinstall uses this same version; migration from an older signed release remains unqualified."
+        ]
+      }
+    }
+  ],
+  "localVerification": {
+    "result": "PASS",
+    "checkedAt": "2026-10-14T00:22:15.202Z",
+    "checks": [
+      "Downloaded DMG byte lengths and full SHA-256 match immutable records",
+      "Qualification evidence SHA-256 matches its record",
+      "Both native architectures passed Developer ID, notarization, staple, Gatekeeper and install/reinstall checks"
+    ]
+  },
+  "notarizationAttempts": [
+    {
+      "arch": "arm64",
+      "attempt": 1,
+      "qualified": true,
+      "app": {
+        "submissionId": "7207b264-a36b-4b9e-99b8-4c786d57bb38",
+        "status": "Accepted",
+        "issues": null,
+        "archiveFilename": "SideFX.zip",
+        "submittedSha256": "edd5d8d657354e13ce9d3b5d7302141ad2974c8dba2c8e8b5fc870d93de949c9",
+        "logSha256": "b9a437cdc75cfa69a52d25a625be4405cb2cdba8e3856a09af75fe9a498c21e4"
+      },
+      "dmg": {
+        "submissionId": "84d02562-9881-46ff-a5b0-813cc67a6e19",
+        "status": "Accepted",
+        "issues": null,
+        "archiveFilename": "SideFX-0.2.3-darwin-arm64.dmg",
+        "submittedSha256": "3c74b8e73589d308230391209d0158bc251e447b6f27a356ed082186992c3aec",
+        "logSha256": "f65b4064dbbe39005fc5fc3084f9245cce978cd2d2aa0886212a7b8890e84582"
+      }
+    },
+    {
+      "arch": "x64",
+      "attempt": 1,
+      "qualified": false,
+      "app": {
+        "submissionId": "95f628a0-72bc-4ef3-8447-5e0c13758521",
+        "status": "Accepted",
+        "issues": null,
+        "archiveFilename": "SideFX.zip",
+        "submittedSha256": "508633028e983b834d25a8b0ae7c25c41b66419e2fbebf9b8031cfa45d5edb79",
+        "logSha256": "e39c62cf50f107f68b7e0ee561028953827cd8cccff054c6b0eb8680e5685975"
+      },
+      "dmg": {
+        "submissionId": "11e860b8-142a-4167-82b2-0c64b4bad38d",
+        "status": "Accepted",
+        "issues": null,
+        "archiveFilename": "SideFX-0.2.3-darwin-x64.dmg",
+        "submittedSha256": "086da01a0e07f205a354c702e4c8a16cfdb0a25530b885ed28965992fab16ef4",
+        "logSha256": "acd1526ad78414b80c79899710536b9774a0168e14ce226fbc45f80541942d73"
+      },
+      "failure": "DMG stapler validation failed after Apple acceptance; no qualified package was retained. The original command output did not retain the detailed cause."
+    },
+    {
+      "arch": "x64",
+      "attempt": 2,
+      "qualified": true,
+      "app": {
+        "submissionId": "d564ef21-3d52-4531-a756-ec9023007617",
+        "status": "Accepted",
+        "issues": null,
+        "archiveFilename": "SideFX.zip",
+        "submittedSha256": "1009e9098d88e28eef80c0238fca9ca5a16f66399dbaddb8ab3de2ec849a825a",
+        "logSha256": "7894720ca0a44cb8158708fa21d4989de05358cabe1c9d52409ee21532d66830"
+      },
+      "dmg": {
+        "submissionId": "3f7d06cc-3d6b-4f35-a4ab-c4a44a2a3888",
+        "status": "Accepted",
+        "issues": null,
+        "archiveFilename": "SideFX-0.2.3-darwin-x64.dmg",
+        "submittedSha256": "5cbd8210f354e734461137d2a6a8741657b1efd78a8fa01adc428172a2887e92",
+        "logSha256": "f52214ff6be459b61f70ce3a1a721364ce8e993f172c36c8bb88725ad5e436ec"
+      }
+    }
+  ]
+}

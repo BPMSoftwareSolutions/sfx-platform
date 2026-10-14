@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { validatePage } from './page-runtime.js';
-import { startFixtureObserver as startObserver } from './fixture-observer.mjs';
+import { startAuthenticatedFixtureObserver as startObserver, fixtureFetch as fetch } from './fixture-observer.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..', '..');

@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { validateSession, observeRequiresSession, attributeRun, ownsRun, sessionCookie } from './identity-session.mjs';
 import { evidenceConfigured, captureRun, captureStatus, storedRun, serveStoredRun } from './evidence-store.mjs';
+import { guardSessionStream } from './access-gate.mjs';
 
 const policy = JSON.parse(await readFile(new URL('./circuit-host.json', import.meta.url), 'utf8')).api;
 const prefix = '/api/circuit/v1/runs';
@@ -34,6 +35,8 @@ export async function serveRunApi(req, res, url, configuration = {}) {
     if (req.method === 'GET' && requireSession) {
       const checked = await validateSession(req, bearer);
       if (!checked.session) { send(res, checked.refusal.status, { disposition: checked.refusal.disposition, error: 'Sign in to read your runs.' }); return true; }
+      session = checked.session;
+      if (suffix.endsWith('/events/stream')) guardSessionStream(req, res, session, bearer);
       const runId = suffix.split('/')[1];
       let stored = null;
       if (evidenceConfigured()) {

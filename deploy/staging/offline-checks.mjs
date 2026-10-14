@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
+  { id: 'web-access', prevents: 'Anonymous circuit access, operator privilege escalation, enrollment credential disclosure or false outcome mapping',
+    args: ['live-circuit/circuit/verify-web-access.mjs'] },
   { id: 'desktop-downloads', prevents: 'Wrong package selection, invented publication, unsafe binary delivery, digest drift or unavailable artifact fallback',
     args: ['live-circuit/circuit/verify-downloads.mjs'] },
   { id: 'release-policy', prevents: 'Wrong image, unpinned sources, unauthorized binary change, wrong client-gate scope or unsafe rollback ownership',
