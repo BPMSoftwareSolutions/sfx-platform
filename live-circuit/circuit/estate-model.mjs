@@ -117,6 +117,41 @@ export function projectEstate(doc, { at = doc.asOf, source = '', capability = ''
       failed: visible.filter(e => e.state === 'failed').length, unconfirmed: visible.filter(e => !e.terminal).length } };
 }
 
+// Focus by execution identity before collapsing to canonical capability nodes.
+// Only evidenced invocation edges extend a running tree; declared dependencies,
+// shared sessions and other invocations of the same capability cannot extend it.
+export function filterEstateActivity(model, activity = 'running') {
+  if (activity === 'all') return model;
+  const finished = e => !!(e.terminal || e.ownerOutcome) || ['returned', 'failed', 'reader-returned', 'reader-failed'].includes(e.state);
+  const visible = new Set(model.executions.map(e => e.key));
+  const selected = new Set(model.executions.filter(e => activity === 'invoked' || !finished(e)).map(e => e.key));
+  const neighbors = new Map();
+  for (const { parent, child } of model.calls) {
+    if (!visible.has(parent.key) || !visible.has(child.key)) continue;
+    for (const [from, to] of [[parent.key, child.key], [child.key, parent.key]]) {
+      if (!neighbors.has(from)) neighbors.set(from, []);
+      neighbors.get(from).push(to);
+    }
+  }
+  const queue = [...selected];
+  for (let i = 0; i < queue.length; i++) for (const next of neighbors.get(queue[i]) ?? []) {
+    if (!selected.has(next)) { selected.add(next); queue.push(next); }
+  }
+  const executions = model.executions.filter(e => selected.has(e.key));
+  const byCapability = new Map();
+  for (const e of executions) {
+    if (!byCapability.has(e.capabilityKey)) byCapability.set(e.capabilityKey, []);
+    byCapability.get(e.capabilityKey).push(e);
+  }
+  const capabilities = model.capabilities.filter(c => byCapability.has(c.key)).map(c => ({ ...c, executions: byCapability.get(c.key) }));
+  return { ...model, capabilities, executions,
+    calls: model.calls.filter(c => selected.has(c.parent.key) && selected.has(c.child.key)),
+    relationships: model.relationships.filter(r => byCapability.has(r.from) && byCapability.has(r.to)),
+    sessions: new Map([...model.sessions].map(([id, items]) => [id, items.filter(e => selected.has(e.key))]).filter(([, items]) => items.length)),
+    counts: { distinct: executions.length, returned: executions.filter(e => ['returned', 'reader-returned'].includes(e.state)).length,
+      failed: executions.filter(e => ['failed', 'reader-failed'].includes(e.state)).length, unconfirmed: executions.filter(e => !finished(e)).length } };
+}
+
 export function selectionFromUrl(url, now = Date.now()) {
   const q = new URL(url, 'https://local.invalid').searchParams;
   const end = Number.isFinite(instant(q.get('end'))) ? q.get('end') : new Date(now).toISOString();
@@ -124,6 +159,7 @@ export function selectionFromUrl(url, now = Date.now()) {
   const screen = ['estate', 'capability', 'execution', 'provenance', 'sessions', 'coverage', 'interval'].includes(q.get('screen')) ? q.get('screen') : 'estate';
   return { screen, estate: q.get('estate') ?? '', capability: q.get('capability') ?? '', execution: q.get('execution') ?? '',
     cell: q.get('cell') ?? '', source: q.get('source') ?? '', session: q.get('session') ?? '', start, end,
+    activity: ['running', 'invoked', 'all'].includes(q.get('activity')) ? q.get('activity') : 'running',
     mode: q.get('mode') === 'retained' ? 'retained' : 'live', at: Number.isFinite(instant(q.get('at'))) ? q.get('at') : end,
     view: q.get('view') === 'paged' ? 'paged' : 'linear', layout: q.get('layout') === 'separate' ? 'separate' : 'combined' };
 }

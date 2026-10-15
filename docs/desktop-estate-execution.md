@@ -1,66 +1,100 @@
 # Estate Execution Topology in the desktop
 
-The desktop now exposes **Estate** in its workspace rail and action search. It hosts
-the same seven views as `/circuit/estate`: topology, capability activity, execution,
-provenance, sessions, coverage and intervals. The source implementation begins at
-platform commit `6070c67`; the desktop integration is an uncommitted follow-up.
+**Estate** in the desktop rail now connects to the five completed, declared
+`sidefx:capabilities/read-estate-execution-*` readers. The native host runs these
+reads through the existing Run API under the signed-in user's protected session.
+The renderer receives bounded results; it cannot select an arbitrary reader or
+receive session credentials. No inspected target is invoked and no semantic write
+is performed by this adapter.
 
-Open this checkout with `sfx start --source`, sign in, and select **Estate**. Its
-first read requires a remotely verified session. If the connected workspace has
-no configured estate projection, the view reports the service's refusal without
-inventing counts. The standalone browser fixture preview is separate from the
-desktop's real connection; pointing at that preview does not configure an owner.
+Open this checkout with `sfx start --source`, sign in, and select **Estate**. The
+local Windows preview is `desktop/dist/estate-preview/win-unpacked/SideFX.exe`.
+It is a locally qualified package, not an installed or published update.
 
-## Desktop behavior
+The topology opens with **Running** selected. It shows invocations without a
+recorded terminal outcome and their evidenced invocation trees, including completed
+parents, siblings and nested descendants needed for context. Independent completed
+invocations of the same capability do not expand that tree. Declared dependencies
+and shared session labels never pull uninvoked capabilities into this view.
+**Invoked** includes completed invocations in the selected interval; **All
+capabilities** restores the full catalog. The selection survives URL navigation,
+desktop tab switches and refreshes. Source and playback bounds still apply.
+Missing outcomes remain unconfirmed rather than proof of liveness. If no running
+invocation is visible, the view stays empty and offers the other filters.
 
-- Estate mounts on first opening and stays mounted across workspace tabs. Explorer
-  links switch to its existing tab; the original Explorer and project circuit frames
-  retain their own run and selection.
-- Execution, cell, source, interval, selected instant and Linear/Combined presentation
-  use the shared URL state and canonical nested circuit renderer.
-- Session locking unloads both Estate and Explorer. The same verified account can
-  reopen their captured URLs. Changing account/workspace or signing out clears the
-  previous selections and snapshots. Browser login redirects use the native form.
-- A disconnected estate read retains only its last authorized capture and cutoff.
-  Resource denial clears private evidence. Service refusal does not automatically
-  reload frames or retry a run; **Refresh Estate** is an explicit read retry.
-- Existing sandbox, context isolation, loopback cookie and main-process credentials
-  apply unchanged. Inspection submits no capability invocation or estate mutation.
+See [the running-filter verification](desktop-estate-running-filter.json) for
+the focused desktop and packaged checks.
 
-## Read and ownership map
+## Connected behavior
 
-| Desktop action | Binding | Owner / remaining qualification |
+| Desktop read | Declared owner capability | Interpretation |
 | --- | --- | --- |
-| Open and authorize Estate | Native verified session; GET `/api/circuit/v1/session` and `/estate-execution/scopes` under the same API prefix | Existing identity lifecycle; estate scope reader still requires owner implementation |
-| Topology, instances, provenance, sessions, coverage, intervals | GET `/api/circuit/v1/estate-execution/snapshot` with selected estate, interval and resume cursor | Proposed shared projection contract; sfx-embody readers and sfx-dal / SFX.Semantics projection |
-| Selected execution/cell/provider/receipt | Existing scenario, run-event, captured graph and provider-inspection reads | Current platform transport and renderer; resource-owner authorization and evidence availability |
-| Switch desktop tabs or reauthenticate | Local mounted frames and captured URL state | Desktop host; no semantic write |
-| Invoke from Estate | No action enabled | Separate resource-specific invocation eligibility remains pending |
+| Authorized scope and current topology | `read-estate-execution-topology` | Current owner estate selection and capability definition revisions |
+| Interval and selected instant | `read-estate-execution-activity` | Distinct admissions available in `[start,end)`; state at `asOf` |
+| Source coverage and gaps | `read-estate-execution-coverage` | Current source summary; timed gaps are bounded by the activity cutoff |
+| Ingress and parentage | `read-estate-execution-provenance` | Current admission provenance for visible instances, with retained reader references |
+| Captured versus current authority | `read-estate-execution-revision` | Admission authority stays separate from the current definition digest |
 
-The [shared projection contract](estate-execution-topology-handoff/projection-contract.md)
-and [requirement map](estate-execution-topology-handoff/frontend-requirements.md) remain
-the service handoff. No installed capability ref, schema, SDA behavior or hosted
-`ui-page-landing` activation is introduced by this desktop work.
+The local GET routes are `/api/circuit/v1/estate-execution/scopes` and `snapshot`.
+The latter accepts only estate, start, end and at; intervals are bounded to 24 hours.
+Each refresh starts one topology read and four result reads. Each read is admitted
+once, then its existing run is polled to completion. No uncertain read admission
+is retried. Live refresh occurs 30 seconds after completion. Seeking debounces a
+replacement read and immediately withholds the previous cutoff's outcomes and
+provenance. Cancelled or stale responses cannot replace a newer selection.
 
-## Verification
+The desktop bundle contract is `estate-declared-readers.v1`. It retains each
+owner result and its reader run ID. It does **not** translate aggregate states
+into the raw event receipts of the earlier `estate-execution.v1` candidate.
+The earlier browser projection remains supported separately; this work does not
+configure or deploy its hosted service.
 
-`sfx desktop verify` includes `desktop/test/estate.mjs`: packaged routes/assets,
-verified-session gate, native credential custody, cursor fidelity, owner refusal
-statuses and write rejection. `sfx desktop verify --desktop` includes
-`desktop/test/estate-desktop.mjs`, which opens real sandboxed Electron with explicit
-synthetic identity and read fixtures. It checks all seven views, canonical nested
-evidence, tab/selection retention, authentication changes, unavailable services,
-minimum window layout and zero inspection writes. The source and native-package
-qualification paths both run it; Windows/Linux/macOS installer checks include it.
+## Evidence boundaries
 
-Shared Estate model checks and existing desktop CLI, transport, Projects, drafts and
-sign-in regressions remain applicable. Package preparation records the hashes of
-the five shared Estate assets in `vendor/custody.json`. Local screenshots and test
-receipts are under `desktop/.test-output/estate/`; the local Windows package is
-`desktop/dist/estate-preview/win-unpacked/SideFX.exe` and is not a published release.
+- `ACTIVE` means outcome unconfirmed; it does not prove continued execution.
+  `RETURNED` and `FAILED` are labeled reader reports. The activity reader does
+  not supply individual outcome timestamps or receipts, so timeline bars end at
+  the selected cutoff and never imply an exact duration.
+- The activity cursor is a watermark. Refreshes replace the full bounded read;
+  no resumable delta is claimed.
+- The five reads are independent, not an atomic snapshot. Current source summaries
+  have no historical status timing. Provenance fields have no individual capture
+  times and are labeled current reader context. Untimed correlations are withheld
+  from playback/session grouping. Missing or bounded context stays explicit.
+- Source selection such as `estate:34` is an owner model reference, not an invented
+  immutable revision. Capability digests and captured execution authority remain
+  distinct. The canonical circuit renderer still requires owning run testimony;
+  an aggregate reader report cannot illuminate a circuit.
+- Session lock unloads private frames; same-account reauthentication restores
+  selection. Account/workspace changes clear it. Resource refusal clears private
+  evidence; connectivity failure preserves only the last authorized capture.
 
-See [the desktop qualification receipt](desktop-estate-qualification.json) for the
-actual checks run and source hashes. Synthetic qualification does not establish
-live owner integration, other operating systems, a published update, PM/skill
-registration, or Sidney's observation of a fresh live estate flow. These remain
-pending. This work does not replace the installed application or deploy staging.
+## Verification and current live evidence
+
+The backend completion is recorded by sfx-embody commit `de2fc38`, including the
+11 completed tasks, registered `estate-execution-topology-implementation@1`, and
+six PASS plus one GRADED conformance results. Platform qualification independently
+read all five installed capabilities and opened the real native desktop against
+staging with its protected user session, without route or identity fixtures.
+
+For October 14 UTC, the live service returned 420 capabilities, no declared
+relationships, and three ingested acceptance instances: one reported return,
+two unconfirmed outcomes, and one reported parent/child call. The source identifies
+itself as an acceptance batch with partial coverage. These are backend acceptance
+records, not proof of a newly captured user execution. Fresh user-observed capture
+acceptance remains pending, as does the owner's deferred runtime-carrier work.
+
+`desktop/test/estate.mjs` checks the fixed reader adapter, user scope, credential
+custody, malformed results, refusal handling and temporal projection. The native
+suite includes both `estate-desktop.mjs` (existing seven-view and identity checks)
+and `estate-readers-desktop.mjs` (declared result playback and evidence limits).
+Installer qualification includes both. Package custody hashes all six shared
+Estate assets, including the new reader model.
+
+Opt-in live verification is available through `desktop/test/estate-live.mjs --live`
+and `desktop/test/estate-live-desktop.mjs --live`; both accept `--start` and `--end`.
+They use user authentication and never invoke a selected target. See
+[the integration receipt](desktop-estate-backend-integration.json) for source
+hashes, actual read runs and checks. The earlier
+[desktop qualification receipt](desktop-estate-qualification.json) remains a
+historical record of the original desktop shell integration.

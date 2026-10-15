@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { validateSnapshot, projectEstate, capabilityKey, executionKey, selectionFromUrl, selectionUrl } from './estate-model.mjs';
+import { validateSnapshot, projectEstate, filterEstateActivity, capabilityKey, executionKey, selectionFromUrl, selectionUrl } from './estate-model.mjs';
 import { estateFixture, startEstateFixtureService } from './estate-fixture.mjs';
 import { startFixtureObserver } from './fixture-observer.mjs';
 import { startIdentityFixture } from './identity-fixture.mjs';
@@ -64,6 +64,38 @@ check('source history reports the state known at the selected instant', () => {
 check('selection, time, execution and cell survive navigation URLs', () => {
   const state = { ...selectionFromUrl('https://local/circuit/estate'), screen: 'execution', estate: doc.estate.id, capability: capabilityKey(doc.capabilities[0]), execution: all.executions[0].key, cell: 'operation:cell', mode: 'retained', at: doc.asOf };
   assert.deepEqual(selectionFromUrl(selectionUrl(state)), state);
+  assert.equal(state.activity, 'running');
+  for (const activity of ['running', 'invoked', 'all']) assert.equal(selectionFromUrl(selectionUrl({ ...state, activity })).activity, activity);
+  assert.equal(selectionFromUrl('/circuit/estate?activity=unknown').activity, 'running');
+});
+check('running keeps invocation trees without uninvoked capabilities or completed independent work', () => {
+  const doc2 = structuredClone(doc), admitted = doc2.events.find(e => e.kind === 'admission' && e.parent);
+  doc2.events.push({ eventId: 'finished-child', kind: 'return', runId: admitted.runId, rootExecutionId: admitted.rootExecutionId,
+    occurredAt: doc2.asOf, recordedAt: doc2.asOf, evidenceRef: 'finished-child-receipt' });
+  const running = filterEstateActivity(projectEstate(doc2));
+  assert.equal(running.capabilities.length, 2);
+  assert(running.executions.some(e => e.rootExecutionId === admitted.rootExecutionId && e.terminal), 'Completed child remains in its running tree');
+  assert(!running.executions.some(e => e.rootExecutionId === 'fixture-independent-0'), 'Completed independent root stays out even with same capability and session');
+  assert(!running.capabilities.some(c => c.capabilityId === 'fixture-authentication'));
+  const invoked = filterEstateActivity(all, 'invoked'); assert.equal(invoked.capabilities.length, 3); assert.equal(invoked.executions.length, all.executions.length);
+  assert.equal(filterEstateActivity(all, 'all').capabilities.length, 6);
+  assert.equal(all.capabilities.length, 6, 'Filtering never mutates the projection');
+});
+check('running follows deep invocation context, excludes declaration/session links and respects source and time', () => {
+  const e = (key, capabilityKey, state = 'returned') => ({ key, capabilityKey, state });
+  const parent = e('parent', 'p'), child = e('child', 'c'), deep = e('deep', 'd', 'outcome-unconfirmed'), sibling = e('sibling', 's'), independent = e('independent', 'p');
+  const unrelated = e('unrelated', 'u');
+  const model = { ...all, executions: [parent, child, deep, sibling, independent, unrelated],
+    capabilities: ['p', 'c', 'd', 's', 'u', 'uninvoked'].map(key => ({ key, executions: [] })),
+    calls: [{ parent, child }, { parent: child, child: deep }, { parent, child: sibling }, { parent: independent, child: unrelated }],
+    relationships: [{ from: 'd', to: 'uninvoked' }], sessions: new Map([['same-session', [deep, independent, unrelated]]]) };
+  const running = filterEstateActivity(model);
+  assert.deepEqual(running.executions.map(e => e.key), ['parent', 'child', 'deep', 'sibling']);
+  assert.equal(running.calls.length, 3); assert.equal(running.relationships.length, 0); assert.deepEqual(running.sessions.get('same-session'), [deep]);
+  assert.equal(filterEstateActivity({ ...model, executions: model.executions.map(e => ({ ...e, state: 'returned' })) }).capabilities.length, 0);
+  const source = filterEstateActivity(projectEstate(doc, { source: 'mcp' })); assert(source.executions.every(e => e.sourceId === 'mcp'));
+  const early = filterEstateActivity(projectEstate(doc, { at: new Date(fixture.start + 1).toISOString() }));
+  assert.equal(early.capabilities.length, 1); assert.equal(early.calls.length, 0);
 });
 check('foreign authorization and scope cannot qualify', () => {
   assert.throws(() => validateSnapshot(doc, { principalId: 'other' }), /ACTOR_MISMATCH/);

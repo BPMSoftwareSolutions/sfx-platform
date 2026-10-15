@@ -6,7 +6,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { desktopRoot } from '../src/paths.mjs';
 import { estateFixture } from '../../live-circuit/circuit/estate-fixture.mjs';
-const output = path.join(desktopRoot, '.test-output/estate'); await mkdir(output, { recursive: true });
+const output = process.env.SFX_ESTATE_EVIDENCE_DIR ? path.join(process.env.SFX_ESTATE_EVIDENCE_DIR, 'event-fixture') : path.join(desktopRoot, '.test-output/estate'); await mkdir(output, { recursive: true });
 const profile = await mkdtemp(path.join(os.tmpdir(), 'sfx-estate-'));
 const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile, SFX_SESSION_HOME: path.join(profile, 'empty'), SFX_API_CONFIG: path.join(profile, 'empty.json') };
 delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX; delete env.SFX_API_ENDPOINT;
@@ -65,7 +65,10 @@ try {
   const frameUrl = () => page.locator('#estate-frame').evaluate(f => f.contentWindow.location.href);
   const shot = name => page.screenshot({ path: path.join(output, name + '.png') });
   await estate.getByRole('button', { name: 'Inspect Market evidence', exact: true }).waitFor();
-  assert.equal(await estate.locator('.cap-card').count(), 6);
+  assert.equal(await estate.locator('.cap-card').count(), 2);
+  assert.equal(await estate.getByRole('button', { name: 'Running', exact: true }).getAttribute('aria-pressed'), 'true');
+  await estate.getByRole('button', { name: 'Invoked', exact: true }).click(); assert.equal(await estate.locator('.cap-card').count(), 3);
+  await estate.getByRole('button', { name: 'All capabilities', exact: true }).click(); assert.equal(await estate.locator('.cap-card').count(), 6);
   assert.equal(await estate.locator('.masthead').isVisible(), false);
   assert.match(await estate.locator('#review-label').innerText(), /SYNTHETIC/);
   assert.deepEqual(await estate.locator('body').evaluate(() => [typeof require, typeof process, typeof window.sidefx]), ['undefined', 'undefined', 'undefined']);
@@ -127,7 +130,7 @@ try {
   refusal = 0; await estate.locator('#refresh').click(); await estate.locator('.time-track').first().waitFor();
   // Shared browser login navigation must reopen native identity, never a nested web form.
   await app.evaluate(() => { globalThis.estateIdentity.rejected = true; });
-  await estate.locator('body').evaluate(() => { location.href = '/login?returnTo=%2Fcircuit%2Festate'; });
+  await estate.locator('body').evaluate(() => { location.href = '/circuit/login?return=%2Fcircuit%2Festate'; });
   await page.getByRole('heading', { name: 'Sign in again', exact: true }).waitFor();
   assert.equal(await page.locator('#estate-frame').getAttribute('src'), null);
   principalId = 'fixture-other-principal';

@@ -50,7 +50,7 @@ else app.whenReady().then(async () => {
   window.webContents.on('will-navigate', (event, url) => { if (url !== host.origin + '/') event.preventDefault(); });
   window.webContents.on('will-frame-navigate', (event, url) => {
     if (!url.startsWith(host.origin + '/')) event.preventDefault();
-    else if (new URL(url).pathname === '/login') {
+    else if (['/login', '/circuit/login'].includes(new URL(url).pathname)) {
       // Shared browser screens request reauthentication; the desktop owns the
       // identity form and preserves frame selections through its normal lock.
       event.preventDefault(); window.webContents.send('desktop:session-required', { reason: 'SESSION_CHECK_REQUIRED' });

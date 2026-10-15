@@ -38,9 +38,12 @@ try {
   const nav = name => page.getByRole('navigation', { name: 'Workspace' }).getByRole('link', { name, exact: true }).click();
   await page.goto(observer.base + '/circuit/estate');
   await page.getByRole('button', { name: 'Inspect Market evidence', exact: true }).waitFor();
-  assert.equal(await page.locator('.cap-card').count(), 6);
+  assert.equal(await page.locator('.cap-card').count(), 2);
+  assert.equal(await page.getByRole('button', { name: 'Running', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: 'Invoked', exact: true }).click(); assert.equal(await page.locator('.cap-card').count(), 3);
+  await page.getByRole('button', { name: 'All capabilities', exact: true }).click(); assert.equal(await page.locator('.cap-card').count(), 6);
   assert.match(await page.locator('#review-label').innerText(), /SYNTHETIC/);
-  await shot('01-estate'); checks.push('Six canonical capability nodes with independent captured surfaces and fixture disclosure');
+  await shot('01-estate'); checks.push('Running defaults to invoked trees; Invoked and All expose three and six canonical nodes, with fixture disclosure');
   await page.getByRole('button', { name: 'Inspect Market evidence', exact: true }).click();
   await page.getByRole('heading', { name: 'Execution instances' }).waitFor();
   assert.match(await page.locator('.metrics').innerText(), /13/);

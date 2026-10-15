@@ -1,0 +1,200 @@
+{
+  "schema": "sidefx.desktop-estate-running-filter.v1",
+  "result": "PASS",
+  "checkedAt": "2026-10-15T10:05:24.069Z",
+  "behavior": {
+    "default": "running",
+    "options": [
+      "running",
+      "invoked",
+      "all"
+    ],
+    "membership": "Visible invocations without a terminal outcome, plus their connected invocation trees by execution identity",
+    "context": "Completed parents, siblings and descendants are retained only within those invocation trees",
+    "exclusions": [
+      "Uninvoked declarations",
+      "Completed independent executions",
+      "Expansion by shared capability or correlation"
+    ],
+    "state": "activity URL parameter survives refresh, navigation and desktop tab switches",
+    "bounds": "Source and interval/cutoff authorization bounds remain in force",
+    "uncertainty": "Missing outcomes stay unconfirmed; not proof of liveness"
+  },
+  "sourceSha256": {
+    "live-circuit/circuit/estate-model.mjs": "sha256:ccc277ea1fcedea1e4a4840d4d0aacff282ae521a668f5bc764e9c3bb8a038a9",
+    "live-circuit/circuit/estate.js": "sha256:36cb905c3749ca9136978f82a68b173a23eaac960dc194a109cf37588c69dbf1",
+    "live-circuit/circuit/verify-estate.mjs": "sha256:aae3e8b92e4667aaf4293af98ce0c60ea4b3defb7b1949155f9b6954f3422f95",
+    "tools/live-circuit/verify-estate-browser.mjs": "sha256:77bb36e2492214d81505f59490361346cc3bab65464f0f91fa4df9df6ec1b69c",
+    "desktop/test/estate-desktop.mjs": "sha256:27f1649b355d81139b4956b8005775441c527689ce409aefd9df838ec1d25ccb",
+    "desktop/test/estate-readers-desktop.mjs": "sha256:c903b71862677e3c583ba5b7354c654a0383d2a455fba64d52ebddc100cd79d1",
+    "desktop/test/estate-reader-fixture.mjs": "sha256:c63e558a1638a8d9f5db3c9e287ff2d3349608a430d07d19de8f2dfe50dedfe3",
+    "desktop/test/estate-live-desktop.mjs": "sha256:cf08fe0c23d4aefd4176babbccb9f654a93d10f69e804b4ae6be60f65e34e803"
+  },
+  "verification": {
+    "model": {
+      "result": "PASS",
+      "command": "node live-circuit/circuit/verify-estate.mjs",
+      "checks": 18
+    },
+    "adapter": {
+      "result": "PASS",
+      "command": "node desktop/test/estate.mjs"
+    },
+    "browser": {
+      "checkedAt": "2026-10-15T10:02:30.995Z",
+      "checks": [
+        "Running defaults to invoked trees; Invoked and All expose three and six canonical nodes, with fixture disclosure",
+        "Concurrent instances counted once and pageable by execution identity",
+        "Captured correlation groups independent roots without arrows",
+        "Slow circuit read survives faster snapshot refresh; subsequent evidence reads resume by cursor",
+        "Canonical nested renderer, Linear/Combined defaults, own evidence and component selection",
+        "Browser back and drill-down retain execution, component and time selection",
+        "Retained cutoff hides future admissions and outcomes; return to live restores covered capture",
+        "Disconnected read retains bounded snapshot; authorization denial clears private evidence",
+        "Mobile layout and keyboard focus"
+      ],
+      "errors": [],
+      "writes": []
+    },
+    "sourceReaders": {
+      "result": "PASS",
+      "checkedAt": "2026-10-15T10:01:09.749Z",
+      "packaged": false,
+      "checks": [
+        "Running default excludes idle capabilities, retains nested context, refreshes after completion, and persists across tabs; Invoked and All remain available",
+        "Declared topology, reported outcomes, admission provenance and explicit untimed coverage/correlation limits",
+        "Moving cutoff fetches fresh activity; later admissions and outcomes hidden before new owner read",
+        "Selected execution exposes retained reader references without fabricated circuit receipts",
+        "Tab retention and resource denial clears private reader evidence"
+      ],
+      "errors": [],
+      "rendererWrites": [],
+      "basis": "Synthetic declared reader contracts; not live acceptance"
+    },
+    "packagedReaders": {
+      "result": "PASS",
+      "checkedAt": "2026-10-15T10:03:34.747Z",
+      "packaged": true,
+      "checks": [
+        "Running default excludes idle capabilities, retains nested context, refreshes after completion, and persists across tabs; Invoked and All remain available",
+        "Declared topology, reported outcomes, admission provenance and explicit untimed coverage/correlation limits",
+        "Moving cutoff fetches fresh activity; later admissions and outcomes hidden before new owner read",
+        "Selected execution exposes retained reader references without fabricated circuit receipts",
+        "Tab retention and resource denial clears private reader evidence"
+      ],
+      "errors": [],
+      "rendererWrites": [],
+      "basis": "Synthetic declared reader contracts; not live acceptance"
+    },
+    "packagedEstate": {
+      "result": "PASS",
+      "checkedAt": "2026-10-15T10:03:29.715Z",
+      "platform": "win32",
+      "packaged": true,
+      "checks": [
+        "Estate stays unloaded until remote session verification",
+        "Packaged Estate route and assets in sandboxed native workspace, synthetic disclosure",
+        "Distinct concurrent instances, provenance, independent session grouping",
+        "Nested renderer, cell/interval/Linear/Combined preserved across Explorer links and workspace tabs",
+        "Session lock removes private frame and same-account reauthentication restores selected retained URL",
+        "Verified identity with service refusal waits for explicit Estate refresh, preserving the selected URL",
+        "Coverage and retained playback with no future evidence, return to live",
+        "Disconnected bounded capture, resource denial clearing, unconfigured owner service",
+        "Browser login redirect uses native reauthentication; changed account clears estate selection and capture",
+        "Minimum window fits; zero inspection writes or renderer exceptions"
+      ],
+      "writes": [],
+      "errors": [],
+      "basis": "synthetic Electron qualification",
+      "liveAcceptance": false,
+      "userObservedLiveFlow": "pending"
+    },
+    "live": {
+      "result": "PASS",
+      "checkedAt": "2026-10-15T10:04:37.246Z",
+      "packaged": true,
+      "basis": "Authenticated native desktop; no route or IPC fixtures",
+      "estate": {
+        "id": "estate:34",
+        "label": "selected estate",
+        "revision": "estate:34"
+      },
+      "interval": {
+        "start": "2026-10-14T00:00:00.000Z",
+        "end": "2026-10-15T00:00:00.000Z"
+      },
+      "asOf": "2026-10-15T00:00:00.000Z",
+      "capabilities": 420,
+      "runningCapabilitiesDisplayed": 2,
+      "relationships": 0,
+      "counts": {
+        "distinct": 3,
+        "returned": 1,
+        "failed": 0,
+        "unconfirmed": 2
+      },
+      "calls": 1,
+      "sources": [
+        {
+          "id": "estate-acceptance-2026-10-14",
+          "label": "acceptance batch: API + direct-CLI + nested + gap facts (2018-10-14)",
+          "state": "not-captured",
+          "detail": "Current reader reports partial; watermark 2026-10-14T12:05:00Z. Historical source status is unavailable."
+        }
+      ],
+      "partial": true,
+      "reads": {
+        "topology": {
+          "capability": "read-estate-execution-topology",
+          "runId": "051cb961-c8de-4ba4-ae12-f0ddff81ca9e",
+          "readAt": "2026-10-15T10:04:19.009Z"
+        },
+        "activity": {
+          "capability": "read-estate-execution-activity",
+          "runId": "1e544c27-d6bb-4d7d-8bc1-f38c7b0a2495",
+          "readAt": "2026-10-15T10:04:35.809Z"
+        },
+        "coverage": {
+          "capability": "read-estate-execution-coverage",
+          "runId": "c17b8c9b-436d-4d9b-a9aa-01a5a4260808",
+          "readAt": "2026-10-15T10:04:36.155Z"
+        },
+        "provenance": {
+          "capability": "read-estate-execution-provenance",
+          "runId": "34a1e1ed-0ddc-4982-b21b-4bdf1d48ed29",
+          "readAt": "2026-10-15T10:04:36.506Z"
+        },
+        "revision": {
+          "capability": "read-estate-execution-revision",
+          "runId": "948bc90d-3b7a-4e27-960e-476dcd694042",
+          "readAt": "2026-10-15T10:04:33.356Z"
+        }
+      },
+      "rendererWrites": [],
+      "errors": [],
+      "selectedTargetInvocations": 0,
+      "semanticWrites": 0,
+      "userObservedFreshLiveFlow": "pending"
+    }
+  },
+  "package": {
+    "path": "desktop/dist/estate-preview/win-unpacked/SideFX.exe",
+    "executableSha256": "sha256:9009efb2a729dca9ab921cc1795b370e876f9479b83dffbabe2379c4152dd9c1",
+    "applicationSha256": "sha256:abfa60ff4bad61ecac8812dcb99953c80e1fc251ceb1aa37f313014323bd03eb",
+    "assets": {
+      "estate.html": "sha256:4bb7ac7f21e411b8ea29c817845a89d1de0d872e42e318534351e79f547fd148",
+      "estate.js": "sha256:36cb905c3749ca9136978f82a68b173a23eaac960dc194a109cf37588c69dbf1",
+      "estate.css": "sha256:dde440a471caa92fc1ee9c6b3f0155cca0866836e3a763eeb573bd96b2c7030d",
+      "estate-model.mjs": "sha256:ccc277ea1fcedea1e4a4840d4d0aacff282ae521a668f5bc764e9c3bb8a038a9",
+      "estate-readers-model.mjs": "sha256:8fe03bd80abd15102927ca6cf2e1bb722e25c8edc377888b4465b23d80cc76a3",
+      "estate-evidence.js": "sha256:a599e26459e3e21e0b7c6928ce37d4cb3ae5f86b4008b86e258e46b0f13a2bd3"
+    },
+    "installed": false,
+    "published": false
+  },
+  "limits": [
+    "Live check uses the backend retained acceptance batch with partial coverage; fresh capture acceptance is separate.",
+    "Running is bounded by available admissions and outcomes in the selected interval.",
+    "Qualified on Windows source and unpacked preview; installer and other operating systems not rerun."
+  ]
+}
