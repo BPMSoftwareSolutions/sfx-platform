@@ -32,6 +32,8 @@ else { fs.writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ args: proc
   assert.match(run(['start', '--source']).stderr, /runtime is missing/);
   assert.notEqual(run(['start', '--source', '--installed']).status, 0);
   assert.notEqual(run(['start', '--no-sandbox']).status, 0);
+  for (const endpoint of ['http://example.test', 'http://192.168.0.5:8792', 'http://127.0.0.1:8792/path', 'http://user:secret@127.0.0.1:8792', 'http://127.0.0.1:8792?token=x'])
+    assert.match(run(['start', '--source', '--endpoint=' + endpoint]).stderr, /HTTPS_OR_LOOPBACK_ENDPOINT_REQUIRED/);
   ok(run(['desktop', 'install']));
   assert.deepEqual(JSON.parse(fs.readFileSync(output)), { args: ['install', '--frozen-lockfile', '--store-dir', '.pnpm-store'], cwd: desktop });
   fs.mkdirSync(path.join(desktop, 'node_modules/electron'), { recursive: true });
@@ -51,6 +53,10 @@ else { fs.writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ args: proc
   fs.writeFileSync(path.join(desktop, 'capture.cjs'), `require('node:fs').writeFileSync(process.env.SFX_TEST_OUTPUT, JSON.stringify({ argv: process.argv.slice(1), asNode: process.env.ELECTRON_RUN_AS_NODE || null, noSandbox: process.env.ELECTRON_DISABLE_SANDBOX || null }));`);
   ok(run(['start', '--source'], { ELECTRON_RUN_AS_NODE: '1', ELECTRON_DISABLE_SANDBOX: '1' }));
   assert.deepEqual(JSON.parse(fs.readFileSync(output)), { argv: [desktop], asNode: null, noSandbox: null });
+  ok(run(['start', '--source', '--endpoint=http://127.0.0.1:8792']));
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)).argv, [desktop, '--endpoint=http://127.0.0.1:8792']);
+  ok(run(['start', '--source', '--endpoint', 'https://workspace.example/']));
+  assert.deepEqual(JSON.parse(fs.readFileSync(output)).argv, [desktop, '--endpoint=https://workspace.example']);
   ok(run(['desktop', 'verify', '--desktop']));
   assert.deepEqual(JSON.parse(fs.readFileSync(output)).args, ['run', 'verify:desktop']);
   const target = windows ? ['windows'] : process.platform === 'darwin' ? ['mac', process.arch] : ['linux'];

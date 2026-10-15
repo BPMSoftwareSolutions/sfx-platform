@@ -15,6 +15,8 @@ const help = `SideFX desktop
 
   sfx start                       Open SideFX (this checkout, or installed app)
   sfx start --installed           Open the installed app
+  sfx start --source --endpoint=http://127.0.0.1:8792
+                                  Connect this checkout to an explicit local host
   sfx desktop install             Install locked desktop dependencies
   sfx desktop setup               Download the pinned Electron runtime
   sfx desktop verify              Run offline checks
@@ -85,8 +87,15 @@ function installedExecutable() {
 }
 async function start(args) {
   if (args.length === 1 && ['-h', '--help'].includes(args[0])) { console.log(help); return 0; }
-  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { installed: { type: 'boolean' }, source: { type: 'boolean' } } });
+  const { values, positionals } = parseArgs({ args, allowPositionals: true, options: { installed: { type: 'boolean' }, source: { type: 'boolean' }, endpoint: { type: 'string' } } });
   if (positionals.length || (values.installed && values.source)) fail('Use sfx start [--installed | --source].');
+  let endpoint;
+  if (values.endpoint !== undefined) {
+    let url; try { url = new URL(values.endpoint); } catch { fail('HTTPS_OR_LOOPBACK_ENDPOINT_REQUIRED'); }
+    if (url.username || url.password || url.pathname !== '/' || url.search || url.hash ||
+        !(url.protocol === 'https:' || url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname))) fail('HTTPS_OR_LOOPBACK_ENDPOINT_REQUIRED');
+    endpoint = url.origin;
+  }
   const source = sourceExecutable();
   const useSource = !values.installed && isFile(source);
   const executable = useSource ? source : !values.source && installedExecutable();
@@ -95,7 +104,7 @@ async function start(args) {
   delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX; delete env.SFX_DESKTOP_ARGV_B64;
   console.log(`Opening SideFX ${useSource ? 'from this checkout' : '(installed app)'}: ${executable}`);
   // Hiding a Windows GUI process also hides its first window, even after show().
-  return run(executable, useSource ? [desktop] : [], env, desktop, false);
+  return run(executable, [...(useSource ? [desktop] : []), ...(endpoint ? ['--endpoint=' + endpoint] : [])], env, desktop, false);
 }
 
 const ps = value => "'" + value.replaceAll("'", "''") + "'";

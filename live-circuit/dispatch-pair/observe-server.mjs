@@ -8,7 +8,7 @@ import { serveRegionApi } from '../circuit/region-host.mjs';
 import { serveRunApi } from '../circuit/run-api.mjs';
 import { serveEstateApi } from '../circuit/estate-host.mjs';
 import { startEstateCapture } from '../circuit/estate-fact-capture.mjs';
-import { serveSessionApi, validateSession } from '../circuit/identity-session.mjs';
+import { serveSessionApi, serveLocalIdentityApi, validateSession } from '../circuit/identity-session.mjs';
 import { createDownloadHandler } from '../circuit/download-host.mjs';
 import { requireCircuitSession, guardSessionStream } from '../circuit/access-gate.mjs';
 import { createEnrollmentHost } from '../circuit/enrollment-host.mjs';
@@ -452,6 +452,7 @@ const handleRequest = async (req, res) => {
   try {
     const url = new URL(req.url ?? '/', `http://localhost:${port}`);
     if (await serveDownloads(req, res, url)) return;
+    if (await serveLocalIdentityApi(req, res, url)) return;
     if (await serveSessionApi(req, res, url)) return;
     if (await enrollment.handle(req, res, url)) return;
     // Default-deny for circuit views and data; only explicitly mapped static

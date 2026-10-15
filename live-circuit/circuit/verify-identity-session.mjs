@@ -60,6 +60,7 @@ await new Promise(r => identity.listen(identityPort, '127.0.0.1', r));
 await new Promise(r => api.listen(apiPort, '127.0.0.1', r));
 const o = await start({ SFX_IDENTITY_ENDPOINT: `http://127.0.0.1:${identityPort}`, SDA_API_ENDPOINT: `http://127.0.0.1:${apiPort}`, SDA_API_TOKEN: MACHINE });
 const bare = await start({ SFX_IDENTITY_ENDPOINT: '', SDA_API_ENDPOINT: `http://127.0.0.1:${apiPort}`, SDA_API_TOKEN: MACHINE });
+const local = await start({ SFX_LOCAL_DESKTOP_AUTH: '1', SFX_IDENTITY_ENDPOINT: `http://127.0.0.1:${identityPort}` });
 const checks = [];
 const check = (name, fn) => checks.push([name, fn]);
 const post = (target, path, value, { origin = target.origin, type = 'application/json', cookie, idempotency } = {}) =>
@@ -67,6 +68,25 @@ const post = (target, path, value, { origin = target.origin, type = 'application
     headers: { ...(origin ? { origin } : {}), 'content-type': type, ...(cookie ? { cookie } : {}), ...(idempotency ? { 'idempotency-key': idempotency } : {}) } });
 const get = (target, path, cookie) => fetch(target.origin + path, { headers: cookie ? { cookie } : {} });
 let cookie = null, session = null;
+
+check('native identity forwarding is opt-in, local, bounded and separate from browser cookies', async () => {
+  const before = identityLog.length;
+  assert.equal((await get(o, '/auth/v1/session')).status, 404);
+  assert.equal((await post(local, '/auth/v1/login', { identifier: IDENTIFIER, password: PASSWORD })).status, 403, 'Browser Origin refused');
+  assert.equal((await post(local, '/auth/v1/login', 'text', { origin: null, type: 'text/plain' })).status, 400);
+  assert.equal((await get(local, '/auth/v1/session')).status, 401);
+  assert.equal(identityLog.length, before);
+  const response = await post(local, '/auth/v1/login', { identifier: IDENTIFIER, password: PASSWORD }, { origin: null });
+  assert.equal(response.status, 200); assert.equal(response.headers.get('set-cookie'), null);
+  assert.equal(response.headers.get('x-sfx-identity-realm'), 'sfx-ide-local');
+  const native = await response.json(); assert(sessions.has(native.token));
+  const headers = { authorization: 'Bearer ' + native.token };
+  assert.equal((await fetch(local.origin + '/auth/v1/session', { headers })).status, 200);
+  assert.equal((await fetch(local.origin + '/auth/v1/session', { headers: { ...headers, 'sec-fetch-site': 'same-origin' } })).status, 403);
+  assert.equal((await fetch(local.origin + '/auth/v1/logout', { method: 'POST', headers })).status, 200);
+  assert.equal((await fetch(local.origin + '/auth/v1/session', { headers })).status, 401);
+  assert(!local.output().includes(native.token)); assert(!local.output().includes(PASSWORD));
+});
 
 check('sign-in and home pages, scripts, styles and artwork are served', async () => {
   for (const p of ['/circuit/login', '/circuit/login.js', '/circuit/explorer.js', '/circuit/circuit-runtime.js', '/circuit/home', '/circuit/home.js', '/circuit/site.js',
@@ -220,6 +240,6 @@ for (const [name, fn] of checks) {
   try { await fn(); console.log(`ok   ${name}`); }
   catch (error) { failed++; console.log(`FAIL ${name}: ${error.message}`); }
 }
-o.child.kill(); bare.child.kill(); identity.close(); api.close();
+o.child.kill(); bare.child.kill(); local.child.kill(); identity.close(); api.close();
 console.log(JSON.stringify({ checks: checks.length, failed }));
 process.exit(failed ? 1 : 0);

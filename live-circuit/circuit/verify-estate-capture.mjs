@@ -25,6 +25,7 @@ assert.throws(() => estateFacts(runId, subject, [event(2, 'nested-capability-inv
 const ownReturn = estateFacts(runId, subject, [event(5, 'declared-result', { kind: 'return', rootExecutionId: 'opaque-child' })]);
 assert.equal(ownReturn[0].kind, 'return'); assert.equal(ownReturn[0].rootExecutionId, 'opaque-child');
 assert.equal(ingestionRequest(facts).input.changeKind, 'execution-fact-ingestion');
+assert.equal('namespace' in ingestionRequest(facts), false, 'the SDA API applies its default namespace');
 
 const directory = await mkdtemp(path.join(os.tmpdir(), 'estate-capture-'));
 const bodies = [], keys = []; let writesUnavailable = true, completed = false, rejectReceipt = false;

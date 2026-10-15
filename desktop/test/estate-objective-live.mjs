@@ -5,19 +5,27 @@ import { _electron as electron } from 'playwright';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
+import { parseArgs } from 'node:util';
 import { desktopRoot } from '../src/paths.mjs';
 import { configuration } from '../../tools/sfx-api/sfx-api.mjs';
 import { acceptEstateObjective } from '../../tools/live-circuit/estate-live-acceptance.mjs';
 
-assert(process.argv.includes('--live'), 'Pass --live to submit the real MSFT objective once');
-const connection = configuration({ auth: 'user' });
+const { values } = parseArgs({ options: { live: { type: 'boolean' }, endpoint: { type: 'string' } } });
+assert(values.live, 'Pass --live to submit the real MSFT objective once');
+const endpoint = values.endpoint;
+const connection = configuration({ auth: 'user', ...(endpoint ? { endpoint, loopbackEndpoint: endpoint } : {}) });
 const directory = path.resolve(process.env.SFX_ESTATE_EVIDENCE_DIR ?? path.join(desktopRoot, '.test-output/estate-live'));
 await mkdir(directory, { recursive: true });
 const profile = await mkdtemp(path.join(os.tmpdir(), 'sfx-estate-live-'));
 const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile };
 delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX;
 const executablePath = process.env.SFX_DESKTOP_EXECUTABLE;
-const app = await electron.launch({ ...(executablePath ? { executablePath } : {}), args: executablePath ? [] : [desktopRoot], env, chromiumSandbox: true, timeout: 60000 });
+const app = await electron.launch({ ...(executablePath ? { executablePath } : {}), args: [...(executablePath ? [] : [desktopRoot]), ...(endpoint ? ['--endpoint=' + endpoint] : [])], env, chromiumSandbox: true, timeout: 60000 });
+const transport = []; let stderr = '';
+app.process().stderr.on('data', chunk => {
+  stderr += chunk; const lines = stderr.split('\n'); stderr = lines.pop();
+  for (const line of lines) { try { const value = JSON.parse(line); if (value.event === 'desktop.transport') transport.push(value); } catch {} }
+});
 let page; const errors = [];
 try {
   page = await app.firstWindow(); page.on('pageerror', error => errors.push(error.message));
@@ -33,4 +41,4 @@ try {
 } catch (error) {
   await page?.screenshot({ path: path.join(directory, 'failed-desktop.png') }).catch(() => {});
   throw error;
-} finally { await app.close(); }
+} finally { await app.close(); await writeFile(path.join(directory, 'native-transport.json'), JSON.stringify(transport, null, 2) + '\n'); }

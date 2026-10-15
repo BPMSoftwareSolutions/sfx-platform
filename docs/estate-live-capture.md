@@ -5,8 +5,8 @@ session. Online and desktop Observe requests share the hosted Run API, so captur
 belongs at that admission boundary. Updating desktop rendering alone cannot make
 an online execution appear in the reader's activity store.
 
-The deployed SDA pin is `b1cdd02bb22637b3cd6cbd9ad6b114e808411ae1`, accepted by
-[SDA's native conformance run](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/38708206458).
+The candidate SDA pin is `d00371694886b44e463f0d7d46500c30e193baed`, accepted by
+[SDA's native conformance run](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/38813663882).
 Its API package includes the declared fact-kind mapping and envelope authority.
 Platform gates verify packaging and integration; they do not replace SDA conformance.
 
@@ -33,10 +33,10 @@ is outside this source. Full testimony remains in the existing replay store;
 Estate receives the facts needed for invocation membership and provenance.
 Unresolved schema or identity gaps hold delivery and remain in the journal.
 
-The accepted SDA revision emits no declared return carrier. Process completion,
-exit zero and an idle stream do not become return facts. Such instances remain
-outcome-unconfirmed in Running and are also available in Invoked. Closing them
-requires an SDA-owned declared outcome fact; the platform must not invent one.
+The accepted SDA revision adds `execution-outcome-returned.v1` for root and nested
+instances. Only that producer-declared return closes its instance. Process
+completion, exit zero and an idle stream do not become return facts. An instance
+without a captured return remains outcome-unconfirmed in Running and Invoked.
 
 Live Estate refreshes five seconds after each completed read, reusing authorized
 topology for up to thirty seconds. A capture watermark older than the selected

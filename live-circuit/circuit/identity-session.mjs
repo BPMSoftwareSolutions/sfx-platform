@@ -106,6 +106,35 @@ export async function validateSession(req, bearer = sessionCookie(req)) {
 
 export const observeRequiresSession = () => policy.observeRequiresSession === true;
 
+// Opt-in standalone development host: native desktop credentials use the same
+// identity service, while browser session responses still never expose a token.
+export async function serveLocalIdentityApi(req, res, url) {
+  if (process.env.SFX_LOCAL_DESKTOP_AUTH !== '1' || !url.pathname.startsWith('/auth/v1/')) return false;
+  const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
+  const host = new URL('http://' + req.headers.host);
+  if (!local || !['localhost', '127.0.0.1', '[::1]'].includes(host.hostname) || req.headers.origin || req.headers['sec-fetch-site']) {
+    send(res, 403, { disposition: 'NATIVE_LOOPBACK_REQUIRED' }); return true;
+  }
+  const allowed = { '/auth/v1/login': 'POST', '/auth/v1/session': 'GET', '/auth/v1/logout': 'POST' };
+  if (allowed[url.pathname] !== req.method || url.search) { send(res, 405, { disposition: 'UNSUPPORTED_IDENTITY_OPERATION' }); return true; }
+  let body, bearer;
+  if (url.pathname === '/auth/v1/login') {
+    if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? '')) { send(res, 400, { disposition: 'LOGIN_INPUT_INVALID' }); return true; }
+    const input = await readJson(req, policy.maximumBodyBytes), value = input.value;
+    if (input.tooLarge || input.invalid || !value || Array.isArray(value) || Object.keys(value).length !== 2 ||
+        typeof value.identifier !== 'string' || typeof value.password !== 'string' || !value.identifier || !value.password) {
+      send(res, 400, { disposition: 'LOGIN_INPUT_INVALID' }); return true;
+    }
+    body = JSON.stringify(value);
+  } else {
+    const auth = req.headers.authorization ?? ''; bearer = auth.startsWith('Bearer ') ? auth.slice(7) : null;
+    if (!bearerShape.test(bearer ?? '')) { send(res, 401, { disposition: 'SIGN_IN_REQUIRED' }); return true; }
+  }
+  const result = await identity(url.pathname, { method: req.method, body, bearer });
+  send(res, result.status, result.data, result.realm ? { 'x-sfx-identity-realm': result.realm } : {});
+  return true;
+}
+
 export function attributeRun(runId, session, subject = {}) {
   if (typeof runId !== 'string' || !runId) return false;
   const existing = attributions.find(a => a.runId === runId);

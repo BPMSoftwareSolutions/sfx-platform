@@ -49,8 +49,10 @@ export function estateFacts(runId, subject, events) {
   return facts;
 }
 
+// Written straight to the SDA API, which rejects `sidefx:capabilities` as a
+// namespace identity. Like the Run API, omit the default and let the API apply it.
 export function ingestionRequest(facts) {
-  return { object: 'capability', operation: 'observe', subject: 'apply-declared-change', namespace: 'sidefx:capabilities',
+  return { object: 'capability', operation: 'observe', subject: 'apply-declared-change',
     input: { contractId: 'declared-change.v1', changeKind: 'execution-fact-ingestion', payload: {
       contractId: 'execution-fact-ingestion-change.v1',
       source: { sourceId: 'platform-hosted-execution-v1', label: 'Hosted execution admissions and outcomes', state: 'partial' },
