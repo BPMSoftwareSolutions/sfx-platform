@@ -149,6 +149,7 @@ try {
   if (process.env.SFX_REQUIRE_ESTATE_CAPTURE === '1') {
     stage('Opening Estate before the fresh online execution');
     estateWatch = await watchEstateExecution({ context: page.context(), origin, cookie, directory: evidence });
+    await page.bringToFront();
   }
   stage('Starting signed-in live Observe');
   const admittedResponse = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/runs' && r.request().method() === 'POST', { timeout: 90000 });

@@ -54,6 +54,11 @@ export async function watchEstateExecution({ context, origin, cookie, directory 
       await writeFile(path.join(directory, 'estate-fresh-run.json'), JSON.stringify(report, null, 2) + '\n');
       return report;
     },
-    async close() { page.off('response', onResponse); await pending; await page.close(); }
+    async close() {
+      page.off('response', onResponse); await pending;
+      await page.screenshot({ path: path.join(directory, 'estate-final.png'), fullPage: true }).catch(() => {});
+      await writeFile(path.join(directory, 'estate-samples.json'), JSON.stringify(samples, null, 2) + '\n');
+      await page.close();
+    }
   };
 }
