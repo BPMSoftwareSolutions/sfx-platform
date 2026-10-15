@@ -66,14 +66,14 @@ if (windows) {
   const ps = value => "'" + value.replaceAll("'", "''") + "'";
   const common = `param([Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)\n# SFX_AUTH_WRAPPER\n$ErrorActionPreference = 'Stop'\nif ($null -eq $rest) { $rest = @() }\n`;
   const run = `$savedArgs = $env:SFX_API_ARGV_B64\n$savedConfig = $env:SFX_API_CONFIG\ntry {\n    $env:SFX_API_ARGV_B64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject @($rest) -Compress)))\n    if (-not $env:SFX_API_CONFIG) { $env:SFX_API_CONFIG = ${ps(userConfig)} }\n    & ${ps(process.execPath)} ${ps(entry)}\n    $result = $LASTEXITCODE\n} finally {\n    $env:SFX_API_ARGV_B64 = $savedArgs\n    $env:SFX_API_CONFIG = $savedConfig\n}\nexit $result\n`;
-  const dispatch = `if ($rest.Count -eq 0 -or $rest[0] -notin @('login','whoami','logout')) {\n    & ${ps(local)} @rest\n    exit $LASTEXITCODE\n}\n`;
+  const dispatch = `$handled = $rest[0] -in @('login','whoami','logout') -or ($rest.Count -ge 2 -and $rest[0] -eq 'capability' -and $rest[1] -eq 'author')\nif ($rest.Count -eq 0 -or -not $handled) {\n    & ${ps(local)} @rest\n    exit $LASTEXITCODE\n}\n`;
   fs.writeFileSync(path.join(bin, 'sfx.ps1'), '\uFEFF' + common + dispatch + run);
   // The API retains the original machine profile for explicit --auth machine.
   fs.writeFileSync(path.join(bin, 'sfx-api.ps1'), '\uFEFF' + common + run.replace(ps(userConfig), ps(config)));
   for (const name of ['sfx', 'sfx-api']) fs.writeFileSync(path.join(bin, name + '.cmd'), `@echo off\r\nsetlocal\r\nset "SFX_CLI_START_TIME=%TIME%"\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0${name}.ps1" %*\r\nexit /b %ERRORLEVEL%\r\n`);
 } else {
   const sh = value => "'" + value.replaceAll("'", "'\\''") + "'";
-  fs.writeFileSync(path.join(bin, 'sfx'), `#!/bin/sh\n# SFX_AUTH_WRAPPER\ncase "$1" in\n login|whoami|logout) [ -n "\${SFX_API_CONFIG:-}" ] || export SFX_API_CONFIG=${sh(userConfig)}; exec ${sh(process.execPath)} ${sh(entry)} "$@" ;;\n *) exec ${sh(local)} "$@" ;;\nesac\n`, { mode: 0o755 });
+  fs.writeFileSync(path.join(bin, 'sfx'), `#!/bin/sh\n# SFX_AUTH_WRAPPER\ncase "$1" in\n login|whoami|logout) : ;;\n *) if [ "$1" = 'capability' ] && [ "$2" = 'author' ]; then :; else exec ${sh(local)} "$@"; fi ;;\nesac\n[ -n "\${SFX_API_CONFIG:-}" ] || export SFX_API_CONFIG=${sh(userConfig)}\nexec ${sh(process.execPath)} ${sh(entry)} "$@"\n`, { mode: 0o755 });
   fs.writeFileSync(path.join(bin, 'sfx-api'), `#!/bin/sh\n# SFX_AUTH_WRAPPER\n[ -n "\${SFX_API_CONFIG:-}" ] || export SFX_API_CONFIG=${sh(config)}\nexec ${sh(process.execPath)} ${sh(entry)} "$@"\n`, { mode: 0o755 });
 }
 fs.writeFileSync(previousPath, JSON.stringify({ version, destination, localLauncher: local, localLauncherDigest: `sha256:${localHash}`, bin, endpoint, installedAt: new Date().toISOString() }, null, 2) + '\n');

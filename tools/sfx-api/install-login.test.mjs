@@ -28,6 +28,11 @@ test('Windows installation preserves local launcher through junction paths and r
   const help = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(alias, 'sfx.ps1'), 'login', '--help'],
     { encoding: 'utf8', cwd: os.tmpdir(), stdio: 'pipe' });
   assert.ok(help.includes('hidden interactive prompt'));
+  // capability author is handled by the transport CLI (like login), while every
+  // other capability command keeps delegating to the local launcher.
+  const authorHelp = execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(alias, 'sfx.ps1'), 'capability', 'author', '--help'],
+    { encoding: 'utf8', cwd: os.tmpdir(), stdio: 'pipe' });
+  assert.ok(authorHelp.includes('capability author --dsl <file.dsl>'));
 
   // An explicit launcher upgrade is copied into the installation. Dispatch
   // must keep working after the supplied source is changed or removed.

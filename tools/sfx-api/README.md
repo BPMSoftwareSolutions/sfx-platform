@@ -1,9 +1,18 @@
 # sfx-api
 
-The wrapper also supplies `sfx login`, `sfx whoami`, and `sfx logout`.
-See [CLI login client](../../docs/cli-login-client.md) for source, secure session
-storage, installation, live verification and remaining Azure/authorization work.
-Local `sfx capability` commands still use the existing local launcher.
+The wrapper also supplies `sfx login`, `sfx whoami`, `sfx logout` and
+`sfx capability author`. See [CLI login client](../../docs/cli-login-client.md)
+for source, secure session storage, installation, live verification and
+remaining Azure/authorization work. Other local `sfx capability` commands still
+use the existing local launcher.
+
+`sfx capability author --dsl <file.dsl>` (or `--dsl-text <text>`, `--mcp`)
+submits the DSL source as the governed `capability-from-dsl` declared change,
+prints `[sfx-api] Run <runId>` to stderr and the unchanged change receipt to
+stdout, and reads back with `sfx-api run <runId>`. Refusals arrive as the
+receipt's named code (for example `DSL_PROVIDER_UNKNOWN`); re-authoring an
+unchanged source reports `UNCHANGED`/`EXISTING` rows and retains the source in
+`capability_dsl_source`.
 
 `sfx-api enroll --endpoint <HTTPS origin> --username <identifier> --json`
 enrolls through the real observed circuit using hidden password confirmation and

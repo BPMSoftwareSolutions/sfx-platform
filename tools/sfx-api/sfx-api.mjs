@@ -12,12 +12,18 @@ import { authenticate, authCommands, authHelp, parseAuth, privateLogin, authEndp
 
 const help = `Usage:
   sfx-api capability observe <identity> --input <text|JSON|@file.json> --json [--trace]
+  sfx-api capability author --dsl <file.dsl> [--dsl-text <text>] [--mcp] [--json] [--trace]
   sfx-api run <runId> --json [--trace]
   sfx-api login|whoami|logout [--endpoint <HTTPS URL>] [--json]
   sfx-api authorize-enrollment --endpoint <HTTPS URL> --request <browser request ID>
 
 Options:
   --input-type text|json   Explicit input encoding; otherwise JSON is detected
+  --dsl <file.dsl>         Author from a DSL file: submits the governed
+                           capability-from-dsl declared change and prints the
+                           retained run ID and the unchanged change receipt
+  --dsl-text <text>        Author from inline DSL text instead of a file
+  --mcp                    Declare the authored capability as MCP tooling
   --namespace <name>      Optional namespace accepted by the SDA API
   --endpoint <URL>        Override SFX_API_ENDPOINT or the installed profile
   --auth user|machine    Explicit credential profile (selected user session wins by default)
@@ -39,28 +45,48 @@ export function parseCommand(argv) {
     input: { type: 'string' }, 'input-type': { type: 'string' }, namespace: { type: 'string' },
     endpoint: { type: 'string' }, auth: { type: 'string' }, timeout: { type: 'string', default: '630' },
     'idempotency-key': { type: 'string' }, json: { type: 'boolean' }, trace: { type: 'boolean' }, events: { type: 'boolean' },
+    dsl: { type: 'string' }, 'dsl-text': { type: 'string' }, mcp: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' }
   } });
   if (values.help) return { help: true };
   if (values.auth && !['user', 'machine'].includes(values.auth)) throw new Error('--auth must be user or machine.');
   const resume = positionals[0] === 'run' && positionals.length === 2;
-  if (!resume && !(positionals.length === 3 && positionals[0] === 'capability' && positionals[1] === 'observe'))
-    throw new Error('Use: sfx-api capability observe <identity> --input <text> --json [--trace]');
-  if (resume && ['input', 'input-type', 'namespace', 'idempotency-key'].some(key => values[key] !== undefined))
+  const author = positionals.length === 2 && positionals[0] === 'capability' && positionals[1] === 'author';
+  if (!resume && !author && !(positionals.length === 3 && positionals[0] === 'capability' && positionals[1] === 'observe'))
+    throw new Error('Use: sfx-api capability observe <identity> --input <text> --json [--trace], or: sfx-api capability author --dsl <file.dsl>');
+  if (resume && ['input', 'input-type', 'namespace', 'idempotency-key', 'dsl', 'dsl-text', 'mcp'].some(key => values[key] !== undefined))
     throw new Error('The run command reads an existing run; submission options are not accepted.');
   const timeout = Number(values.timeout) * 1000;
   if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 86400000) throw new Error('--timeout must be between 0 and 86400 seconds.');
   const inputType = values['input-type'];
   if (inputType && !['text', 'json'].includes(inputType)) throw new Error('--input-type must be text or json.');
+  if (!author && ['dsl', 'dsl-text', 'mcp'].some(key => values[key] !== undefined))
+    throw new Error('--dsl, --dsl-text and --mcp apply to capability author only.');
   let input = {};
-  if (values.input !== undefined) {
+  if (author) {
+    if ((values.dsl === undefined) === (values['dsl-text'] === undefined)) throw new Error('Provide exactly one of --dsl <file.dsl> or --dsl-text <text>.');
+    if (values.input !== undefined || values['input-type'] !== undefined) throw new Error('capability author reads its source from --dsl or --dsl-text.');
+    let source;
+    if (values.dsl !== undefined) {
+      let stat;
+      try { stat = fs.statSync(values.dsl); } catch { throw new Error('DSL_FILE_UNREADABLE: ' + values.dsl); }
+      if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error('The DSL file must be a regular file of at most 1 MiB.');
+      source = fs.readFileSync(values.dsl, 'utf8').replace(/^\uFEFF/, '');
+    } else source = String(values['dsl-text']);
+    if (!source.trim().length) throw new Error('DSL_SOURCE_EMPTY');
+    input = { contractId: 'declared-change.v1', changeKind: 'capability-from-dsl',
+      payload: { contractId: 'capability-from-dsl-change.v1', source, isMcpTooling: values.mcp === true,
+        verificationCapabilityId: 'read-capability-dsl-specification',
+        preflight: { input: {}, expected: { disposition: 'terminated' } },
+        route: { resolvedDisposition: 'terminated' } } };
+  } else if (values.input !== undefined) {
     const file = values.input.startsWith('@') && inputType !== 'text';
     const raw = file ? fs.readFileSync(values.input.slice(1), 'utf8').replace(/^\uFEFF/, '') : values.input;
     if (inputType === 'text') input = raw;
     else { try { input = JSON.parse(raw); } catch { if (file || inputType === 'json') throw new Error('Input is not valid JSON.'); input = raw; } }
   }
-  return { ...values, timeout, resume, runId: resume ? positionals[1] : undefined,
-    submission: resume ? undefined : { object: 'capability', operation: 'observe', subject: positionals[2],
+  return { ...values, timeout, resume, author, runId: resume ? positionals[1] : undefined,
+    submission: resume ? undefined : { object: 'capability', operation: 'observe', subject: author ? 'apply-declared-change' : positionals[2],
       ...(values.namespace ? { namespace: values.namespace } : {}), input } };
 }
 
