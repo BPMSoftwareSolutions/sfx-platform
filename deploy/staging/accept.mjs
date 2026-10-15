@@ -34,7 +34,8 @@ async function smoke() {
 }
 
 async function smokeAuthenticated(cookie) {
-  const fetchPublic = (route, init = {}) => fetch(config.origin + route, { redirect: 'error', signal: AbortSignal.timeout(90000), ...init, headers: { ...init.headers, cookie } });
+  // Leave transport headroom beyond the bounded 90-second inspection readers.
+  const fetchPublic = (route, init = {}) => fetch(config.origin + route, { redirect: 'error', signal: AbortSignal.timeout(120000), ...init, headers: { ...init.headers, cookie } });
   const json = async url => { const response = await fetchPublic(new URL(url).pathname + new URL(url).search); assert.equal(response.status, 200, new URL(url).pathname); return response.json(); };
   const records = [];
   const read = (name, work) => async () => {

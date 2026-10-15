@@ -99,7 +99,7 @@ function residentWrite(state, delivery, envelope, reader) {
   if (!state.child) residentStart(state, delivery);
   const child = state.child;
   return new Promise((resolve, reject) => {
-    const timeout = setTimeout(() => residentReject(state, 'CIRCUIT_READ_TIMEOUT'), policy.timeoutMilliseconds);
+    const timeout = setTimeout(() => residentReject(state, 'CIRCUIT_READ_TIMEOUT'), reader.timeoutMilliseconds ?? policy.timeoutMilliseconds);
     state.pending = { resolve, reject, reader, timeout };
     child.stdin.write(JSON.stringify(envelope) + '\n', error => { if (error) residentReject(state, 'INSTALLED_KERNEL_UNAVAILABLE', child); });
   });
@@ -131,7 +131,7 @@ async function deliver(reader, payload) {
         shell: false, stdio: ['pipe', 'pipe', 'pipe'] });
       let bytes = 0, chunks = [], failure = null;
       const stop = code => { failure ??= new CircuitReadError(code); child.kill(); };
-      const timeout = setTimeout(() => stop('CIRCUIT_READ_TIMEOUT'), policy.timeoutMilliseconds);
+      const timeout = setTimeout(() => stop('CIRCUIT_READ_TIMEOUT'), reader.timeoutMilliseconds ?? policy.timeoutMilliseconds);
       child.stdout.on('data', chunk => { bytes += chunk.length; if (bytes > policy.maximumResponseBytes) stop('CIRCUIT_RESPONSE_TOO_LARGE'); else chunks.push(chunk); });
       // Reader diagnostics stay off the observed subject's stream. They cannot
       // replace its latest run or interleave with a captured execution.
@@ -363,7 +363,7 @@ async function readProviderInspection(selection) {
         ...(process.env.SDA_API_TOKEN ? { authorization: `Bearer ${process.env.SDA_API_TOKEN}` } : {}) },
       body: JSON.stringify({ procedure: reader.procedure,
         parameters: { provider_id: providerId, estate_model_pk: Number(scene.identity.estateModelId) } }),
-      signal: AbortSignal.timeout(policy.timeoutMilliseconds)
+      signal: AbortSignal.timeout(reader.timeoutMilliseconds ?? policy.timeoutMilliseconds)
     });
     if (!response.ok) { await response.body?.cancel(); throw new CircuitReadError('PROCEDURE_RETRIEVAL_FAILED', 502); }
     let bytes = 0; const chunks = [];

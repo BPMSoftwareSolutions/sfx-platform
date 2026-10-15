@@ -1,0 +1,37 @@
+{
+  "schema": "sidefx.inspection-deadline-evidence.v1",
+  "failedRelease": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38725445838",
+  "failedSourceCommit": "93c60c0a6b40253eb82d2d95b13f0f676a73ef62",
+  "rollback": "Previous exact image restored; release was not accepted",
+  "estateReaders": {
+    "result": "PASS",
+    "capabilities": 422,
+    "receipt": "staging-release artifact 11967673622 / estate-readers.json"
+  },
+  "failedSmokeReads": ["capability details", "provider:google/gemini-select", "provider:google/gemini-summary", "provider retrieval acceptance"],
+  "baselineReproduction": {
+    "release": "composite-42388b56d862-38493972661-1",
+    "checkedAt": "2026-10-15T11:22:44.269Z",
+    "status": 502,
+    "error": "CIRCUIT_READ_TIMEOUT",
+    "durationMs": 30216
+  },
+  "directDeclaredRead": {
+    "runId": "3cb3b18a-0d41-42a4-b29b-3aa4ca9d9511",
+    "reader": "read-capability-details",
+    "checkedAt": "2026-10-15T11:25:09.211Z",
+    "durationMs": 60380,
+    "state": "completed",
+    "exitCode": 0,
+    "contractId": "capability-details.v1",
+    "status": "READ",
+    "setCount": 45
+  },
+  "change": {
+    "capabilityDetailsTimeoutMs": 90000,
+    "providerDetailsRetrievalTimeoutMs": 90000,
+    "defaultReaderTimeoutMs": 30000,
+    "smokeTransportTimeoutMs": 120000,
+    "basis": "Capability-details exceeded the host deadline while returning a valid complete reading. Provider inspection also exhausted its retrieval deadline; its larger budget still requires deployed acceptance. No gate, result validation, concurrency bound or reader semantics are removed."
+  }
+}
