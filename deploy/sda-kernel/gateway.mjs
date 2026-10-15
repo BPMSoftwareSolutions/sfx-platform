@@ -76,7 +76,7 @@ launch('/opt/sfx/procedure-extract/procedure-extract', ['--serve', '--url', 'htt
 }, ['SDA_API_TOKEN', 'IDENTITY_HEADER', 'MSI_SECRET']);
 launch(process.execPath, ['demo/dispatch-pair/observe-server.mjs'], '/opt/sfx/estate',
   { SDA_API_ENDPOINT: 'http://127.0.0.1:8799', PROCEDURE_EXTRACT_ENDPOINT: 'http://127.0.0.1:8791',
-    SFX_ESTATE_CAPTURE_DIR: '/home/sfx/estate-capture',
+    SFX_ESTATE_CAPTURE_DIR: path.join(data, 'sfx/estate-capture'),
     // Browser sign-in and the Observe session gate call the identity host on loopback.
     SFX_IDENTITY_ENDPOINT: 'http://127.0.0.1:8793', ...(evidenceServiceKey ? { SFX_EVIDENCE_SERVICE_KEY: evidenceServiceKey } : {}) }, ['IDENTITY_HEADER', 'MSI_SECRET']);
 async function waitFor(url, headers = {}, expected = 200) {
