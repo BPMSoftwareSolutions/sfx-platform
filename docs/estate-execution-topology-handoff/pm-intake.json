@@ -1,0 +1,104 @@
+{
+  "status": "prepared-for-owner-intake-not-written",
+  "proposedProjectId": "estate-execution-topology",
+  "proposedTaskId": "estate-execution-topology-ui",
+  "title": "Implement authorized Estate Execution Topology and qualify live evidence across independent consumers",
+  "owner": "sfx-platform",
+  "requiredOutcome": "Seven navigable topology/activity/provenance/session/evidence/coverage/time areas driven by authorized captured estate testimony, preserving exact execution and time selection, independently qualified read and invoke permissions, and a fresh user-observed live flow.",
+  "skill": {
+    "proposedSkillId": "estate-execution-topology-implementation",
+    "skill_md_source": "docs/estate-execution-topology-handoff/estate-execution-topology-implementation/SKILL.md",
+    "skill_md_selection": "Markdown body following YAML frontmatter",
+    "actualSkillRef": null,
+    "actualRevision": null,
+    "registrationOwner": "sfx-embody / PM using the eligible skill writer",
+    "registrationStatus": "pending-owner-write-and-readback"
+  },
+  "bindings": [
+    {
+      "requirements": ["ETO-05"],
+      "role": "semantic-read",
+      "sourceDeclaredCapabilityId": "read-live-scenario-circuit",
+      "sourceDeclaredContract": "live-scenario-circuit.v1",
+      "actualInstalledCapabilityRef": null,
+      "evidence": "live-circuit/circuit/circuit-host.json readers.scenario",
+      "integration": "existing scene transport and renderer reused; synthetic browser-qualified; task live integration pending"
+    },
+    {
+      "requirements": ["ETO-01", "ETO-02"],
+      "role": "semantic-read-foundation",
+      "sourceDeclaredCapabilityId": "read-capability-details",
+      "sourceDeclaredContract": "capability-details.v1",
+      "actualInstalledCapabilityRef": null,
+      "evidence": "live-circuit/circuit/circuit-host.json readers.details",
+      "integration": "capability-local foundation only; not used as an estate-wide authorization or activity substitute"
+    },
+    {
+      "requirements": ["ETO-05", "ETO-07"],
+      "role": "resource-read-transport",
+      "sourceDeclaredCapabilityId": null,
+      "actualInstalledCapabilityRef": null,
+      "existingService": "GET /api/circuit/v1/runs/{runId}/events and /graph?rootExecutionId",
+      "evidence": "live-circuit/circuit/run-api.mjs and evidence-store.mjs",
+      "integration": "reused exact cursor and root identity, resource refusal retained; no current output/status used in earlier playback"
+    },
+    {
+      "requirements": ["ETO-01"],
+      "role": "semantic-read",
+      "proposedCapabilityName": "read-estate-execution-topology",
+      "actualInstalledCapabilityRef": null,
+      "owner": "sfx-embody; sfx-dal / SFX.Semantics",
+      "gap": "authorized selected-estate scope, bounded canonical graph, admitted relationship refs and immutable revision/visibility basis"
+    },
+    {
+      "requirements": ["ETO-02", "ETO-03", "ETO-06", "ETO-07"],
+      "role": "semantic-read",
+      "proposedCapabilityName": "read-estate-execution-activity",
+      "actualInstalledCapabilityRef": null,
+      "owner": "sfx-embody; sfx-dal / SFX.Semantics; platform ingress",
+      "gap": "cross-consumer captured admissions, attribution, distinct-instance lifecycle, bounded interval/cursor/late-event/coverage semantics"
+    },
+    {
+      "requirements": ["ETO-04"],
+      "role": "semantic-read",
+      "proposedCapabilityName": "read-estate-session-activity",
+      "actualInstalledCapabilityRef": null,
+      "owner": "sfx-embody; sfx-dal / SFX.Semantics",
+      "gap": "authorized captured context and separate interaction evidence; may compose into activity instead of a new capability"
+    },
+    {
+      "requirements": ["ETO-08"],
+      "role": "invoke",
+      "sourceDeclaredCapabilityId": null,
+      "actualInstalledCapabilityRef": null,
+      "existingService": "POST /api/circuit/v1/runs with explicit capability observe request",
+      "gap": "qualify separate actor/resource invoke permission before exposing an estate invocation action",
+      "integration": "intentionally absent from inspection; no action submitted"
+    },
+    {
+      "requirements": ["ETO-09"],
+      "role": "write-and-readback",
+      "actualInstalledCapabilityRef": null,
+      "owner": "PM / sfx-embody",
+      "gap": "resolve existing tracker evidence-association and skill registration writers; register actual pins and separately attach before/after evidence"
+    }
+  ],
+  "dependencies": [
+    { "proposedTaskId": "eto-authorized-projection", "owner": "sfx-embody + sfx-dal / SFX.Semantics", "requirements": ["ETO-01", "ETO-02", "ETO-06", "ETO-07"], "requiredOutcome": "Admitted readers and generated projection; owner-qualified snapshot service with exact contracts, authorization, retention/cursor semantics, bounded reads and installed readback evidence", "blocks": "production estate data integration" },
+    { "proposedTaskId": "eto-ingress-correlation", "owner": "sfx-platform + sfx-embody + sfx-dal", "requirements": ["ETO-03", "ETO-04"], "requiredOutcome": "Recorded authoritative source/client attribution and permitted context across two independent ingress surfaces; identity changes only through owner migrations/regeneration", "blocks": "live multi-consumer provenance and session acceptance" },
+    { "proposedTaskId": "eto-provider-evidence", "owner": "sfx-providers", "requirements": ["ETO-05"], "requiredOutcome": "Selected execution provider receipt/response references and current contract reads qualified with explicit availability and authority basis", "blocks": "complete deployed evidence drill-down" },
+    { "proposedTaskId": "eto-invocation-authority", "owner": "sfx-embody + sfx-platform", "requirements": ["ETO-08"], "requiredOutcome": "Separate read and invoke authorization proof, explicit safe invocation and response reconciliation", "blocks": "fresh invocation acceptance and any estate invoke control" },
+    { "proposedTaskId": "eto-live-acceptance", "owner": "sfx-platform + user", "requirements": ["ETO-01", "ETO-02", "ETO-03", "ETO-04", "ETO-05", "ETO-06", "ETO-07", "ETO-08"], "requiredOutcome": "Fresh authorized two-surface, concurrent, nested and same-session observations; replay and coverage checks; user observes the actual live flow", "blocks": "final acceptance" }
+  ],
+  "evidenceRequirements": {
+    "before": { "localSource": "docs/estate-execution-topology-handoff/evidence/before.json", "actualTrackerEvidenceRef": null, "required": ["exact source commit and dirty-state disclosure", "observed baseline and missing services", "scope, actor visibility and actual retained before-run refs when owner captures them"] },
+    "after": { "localSource": "docs/estate-execution-topology-handoff/evidence/after.json", "actualTrackerEvidenceRef": null, "required": ["exact implementation hashes/revision", "model/browser/release gate results and synthetic scope disclosure", "fresh ingress/admission/return and provider evidence refs", "independent read and invoke authorization proof", "separate user-observed live flow record"] },
+    "association": { "status": "not-written", "required": ["eligible task/evidence writer", "current authorization and task revision", "durable write receipt", "readback of both phase references and actual skill pin", "do not mark DONE from automated checks alone"] }
+  },
+  "runtimeChangeRequest": null,
+  "runtimeChangeReason": "No demonstrated SDA runtime gap: current nested admission identities and run evidence are reusable. Request changes only after an owner-qualified reproducer proves a missing runtime fact.",
+  "userObservedLiveFlow": "pending",
+  "trackerWrites": [],
+  "skillWrites": [],
+  "deployment": "not-requested-or-performed"
+}

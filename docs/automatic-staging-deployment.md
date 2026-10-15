@@ -196,7 +196,7 @@ the selected packages. Identity uses its separate `identity-sources.json` pins
 and arrives in the release as the qualified publish artifact.
 
 1. *Offline contract gates* — `node deploy/staging/offline-checks.mjs` runs the
-   fifteen gates listed in that file as separate processes on spare ports with
+   gates listed in that file as separate processes on spare ports with
    an isolated host environment, four at a time, and records each gate's result
    and duration in `artifacts/checks/offline-checks.json`. The region gate
    requires the release-pinned providers (`SFX_UI_PROVIDER_DIR`); a missing
@@ -253,6 +253,12 @@ kernel conformance or make historical SDA evidence items additional gates.
    `smoke.json`, and the scenario snapshot is pinned in `snapshot.json`.
    Refusal matrices for page digests, unknown crosswalks and unknown regions
    are fixture gates (step 1), not deployed reads.
+   Estate also requires authenticated scope and all five declared-reader results
+   through the deployed host, plus anonymous API refusals and its shared assets.
+   `estate-readers.json` retains the reader run IDs, selected interval and partial
+   coverage. This checks the deployed integration without asserting fresh nested
+   execution capture. Candidate browser qualification separately checks Running,
+   completed trees, retained playback and resource refusal with controlled fixtures.
 9. Use the real sign-in UI: wrong-password refusal, Secure/HttpOnly/SameSite
    Strict host cookie, anonymous Observe refusal, signed-in live Observe with
    provider/owning-step/call/exact-outcome visibility, principal attribution,

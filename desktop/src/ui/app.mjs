@@ -7,9 +7,34 @@ const $ = id => document.getElementById(id);
 const node = (tag, text, className) => { const n = document.createElement(tag); if (text !== undefined) n.textContent = text; if (className) n.className = className; return n; };
 let contextGeneration = 0;
 const native = async (method, value) => { const generation = contextGeneration; const r = await window.sidefx[method](value); if (['importContract', 'importProjects', 'exportDraft'].includes(method) && generation !== contextGeneration) throw new Error('Workspace changed. Open or export this draft again.'); if (!r.ok) throw new Error(r.error); return r.value; };
-let currentProvider, currentCircuit, baseValues = {}, contracts = [...exampleContracts], projects, auth, activeView = 'explorer';
-const views = ['explorer', 'projects', 'providers', 'build', 'services', 'connection'];
+let currentProvider, currentCircuit, baseValues = {}, contracts = [...exampleContracts], projects, auth, activeView = 'explorer', workspaceReady = false;
+const views = ['explorer', 'estate', 'projects', 'providers', 'build', 'services', 'connection'];
 const circuitSessions=new Map();
+const estateUrl = '/circuit/estate?view=linear&layout=combined';
+const workspaceFrames = () => document.querySelectorAll('#explorer iframe, #estate iframe');
+function openEstate() {
+  if (!workspaceReady || $('estate-frame').getAttribute('src')) return;
+  $('estate-frame').src = estateUrl;
+  $('estate-locked').hidden = true;
+}
+// Keep cross-workspace links in their mounted desktop tab, including links in
+// project circuit frames. Only packaged, same-origin workspace links participate.
+function bindWorkspaceFrame(frame) {
+  frame.addEventListener('load', () => {
+    const doc = frame.contentDocument;
+    if (!doc || !['/circuit/explorer', '/circuit/estate'].includes(frame.contentWindow.location.pathname)) return;
+    doc.addEventListener('click', event => {
+      const anchor = event.target.closest?.('a[href]');
+      if (!anchor || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const url = new URL(anchor.href);
+      if (url.origin !== location.origin || url.search || url.hash) return;
+      const view = url.pathname === '/circuit/estate' ? 'estate' : url.pathname === '/circuit/explorer' ? 'explorer' : null;
+      if (!view || frame.closest('section.view')?.id === view) return;
+      event.preventDefault(); show(view);
+    });
+  });
+}
+for (const frame of workspaceFrames()) bindWorkspaceFrame(frame);
 function selectCircuit(frame) {
   for(const f of $('explorer').querySelectorAll('iframe')) f.hidden=f!==frame;
   for(const b of $('circuit-tabs').children) b.classList.toggle('active',b.dataset.frame===frame.id);
@@ -20,6 +45,7 @@ function openProjectCircuit({capability,run,label}) {
   if(!circuitSessions.has(key)) {
     const frame=document.createElement('iframe');frame.id='project-circuit-'+crypto.randomUUID();frame.title='Project circuit '+(label || capability);
     frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');
+    bindWorkspaceFrame(frame);
     frame.src='/circuit/explorer?'+new URLSearchParams({capability,view:'linear',nestedLayout:'combined',...(run?{run}:{})});
     $('explorer').append(frame);circuitSessions.set(key,frame);
     const button=node('button',(label || capability)+(run?' · '+run.slice(0,8):''));button.dataset.frame=frame.id;button.onclick=()=>selectCircuit(frame);$('circuit-tabs').append(button);
@@ -31,6 +57,7 @@ function show(view) {
   for (const id of views) $(id).hidden = id !== view;
   document.querySelectorAll('[data-view]').forEach(b => { b.classList.toggle('selected', b.dataset.view === view); b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'); });
   if(view==='projects') projects?.onShow();
+  if(view==='estate') openEstate();
 }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => show(b.dataset.view));
 $('connection-chip').onclick = () => show('connection');
@@ -39,21 +66,27 @@ $('search').onkeydown = e => { if (e.key === 'Enter') { const text = $('search')
 const pausedFrames = new Map();
 function lockWorkspace() {
   contextGeneration++;
+  workspaceReady = false;
   projects?.suspend();
-  for (const frame of $('explorer').querySelectorAll('iframe')) {
+  for (const frame of workspaceFrames()) {
     if (!frame.getAttribute('src')) continue;
     let url = frame.src;
-    try { if (frame.contentWindow.location.pathname === '/circuit/explorer') url = frame.contentWindow.location.href; } catch {}
+    try { if (['/circuit/explorer', '/circuit/estate'].includes(frame.contentWindow.location.pathname)) url = frame.contentWindow.location.href; } catch {}
     pausedFrames.set(frame.id, url); frame.removeAttribute('src');
   }
+  $('estate-locked').hidden = false;
+  $('estate-lock-message').textContent = 'Session verification required. Your selection can reopen after this account is verified.';
   $('workspace-status').textContent = 'Session verification required';
 }
 function clearWorkspace() {
   contextGeneration++;
+  workspaceReady = false;
   projects?.reset(); pausedFrames.clear();
   for (const frame of circuitSessions.values()) frame.remove(); circuitSessions.clear();
   while ($('circuit-tabs').children.length > 1) $('circuit-tabs').lastChild.remove();
   $('explorer-frame').removeAttribute('src'); $('explorer-frame').hidden = false;
+  $('estate-frame').removeAttribute('src'); $('estate-locked').hidden = false;
+  $('estate-lock-message').textContent = 'Sign in to read the estates authorized for your account.';
   contracts = [...exampleContracts]; updateOptions(); renderContract();
   $('circuit-form').reset(); $('operations').replaceChildren(); addOperation(); invalidateCircuit();
   $('search').value = ''; activeView = 'explorer';
@@ -70,14 +103,17 @@ function updateConnection(state, verified = false) {
   $('connection-notice').classList.toggle('warning', !verified);
 }
 function enterWorkspace(value, same, serviceRefused) {
+  workspaceReady = !serviceRefused;
   updateConnection({ ...auth.state, ...value }, true);
   if (serviceRefused) {
     $('connection-notice').textContent = 'Your session is verified, but a workspace service refused access. Contact your administrator for permissions. Refresh explicitly to try that service again.';
     $('connect-result').textContent = $('connection-notice').textContent;
+    $('estate-lock-message').textContent = 'A workspace service refused access. Refresh Estate explicitly to check its availability and permissions.';
   } else {
     if (same) for (const [id, url] of pausedFrames) { const frame = $(id); if (frame) frame.src = url; }
     pausedFrames.clear();
     if (!$('explorer-frame').getAttribute('src')) $('explorer-frame').src = '/circuit/explorer?view=linear&nestedLayout=combined';
+    $('estate-locked').hidden = !!$('estate-frame').getAttribute('src');
   }
   show(activeView);
 }
@@ -85,6 +121,14 @@ function actionResult(id, task) { $(id).textContent = 'Working…'; return task(
 $('open-signin').onclick = () => auth.change();
 $('verify-session').onclick = () => { lockWorkspace(); void auth.retry(); };
 $('logout').onclick = () => void auth.logout();
+$('estate-signin').onclick = () => auth.change();
+$('reload-estate').onclick = () => {
+  if (auth.state.phase !== 'ready') return;
+  const frame = $('estate-frame');
+  if (frame.getAttribute('src')) frame.contentWindow.location.reload();
+  else frame.src = pausedFrames.get(frame.id) || estateUrl;
+  pausedFrames.delete(frame.id); $('estate-locked').hidden = true;
+};
 $('reload-explorer').onclick = () => { const active=$('explorer').querySelector('iframe:not([hidden])'); if (!active || auth.state.phase !== 'ready') return; if (active.getAttribute('src')) active.contentWindow.location.reload(); else active.src = pausedFrames.get(active.id) || '/circuit/explorer?view=linear&nestedLayout=combined'; };
 function selectedContract() { return contracts[Number($('provider-contract').value)]; }
 function renderContract() {

@@ -6,6 +6,7 @@ import { listDecks, loadDeck, readSlide } from '../circuit/deck-store.mjs';
 import { serveCircuitApi } from '../circuit/live-store.mjs';
 import { serveRegionApi } from '../circuit/region-host.mjs';
 import { serveRunApi } from '../circuit/run-api.mjs';
+import { serveEstateApi } from '../circuit/estate-host.mjs';
 import { serveSessionApi, validateSession } from '../circuit/identity-session.mjs';
 import { createDownloadHandler } from '../circuit/download-host.mjs';
 import { requireCircuitSession, guardSessionStream } from '../circuit/access-gate.mjs';
@@ -51,6 +52,12 @@ const CIRCUIT_FILES = new Map([
   ['/circuit/home', ['home.html', 'text/html; charset=utf-8']],
   ['/circuit/home.js', ['home.js', 'text/javascript; charset=utf-8']],
   ['/circuit/explorer', ['explorer.html', 'text/html; charset=utf-8']],
+  ['/circuit/estate', ['estate.html', 'text/html; charset=utf-8']],
+  ['/circuit/estate.js', ['estate.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/estate.css', ['estate.css', 'text/css; charset=utf-8']],
+  ['/circuit/estate-model.mjs', ['estate-model.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/estate-readers-model.mjs', ['estate-readers-model.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/estate-evidence.js', ['estate-evidence.js', 'text/javascript; charset=utf-8']],
   ['/circuit/explorer.js', ['explorer.js', 'text/javascript; charset=utf-8']],
   ['/circuit/page.html', ['page.html', 'text/html; charset=utf-8']],
   ['/circuit/page.js', ['page.js', 'text/javascript; charset=utf-8']],
@@ -86,7 +93,7 @@ const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-const reservedCircuitSlugs = new Set(['login', 'home', 'explorer', 'deck', 'decks', 'deck-slide',
+const reservedCircuitSlugs = new Set(['login', 'home', 'explorer', 'estate', 'deck', 'decks', 'deck-slide',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);
 // Home and sign-in page configuration is host data (circuit-host.json); the
@@ -468,6 +475,7 @@ const handleRequest = async (req, res) => {
       return;
     }
     if (await serveRunApi(req, res, url)) return;
+    if (await serveEstateApi(req, res, url)) return;
     if (await serveRegionApi(req, res, url)) return;
     if (await serveCircuitApi(req, res, url)) return;
     if (req.method === 'GET' && url.pathname === '/circuit/decks') {
