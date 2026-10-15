@@ -12,7 +12,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { durableSnapshot } from './durable-snapshot.mjs';
-import { watchEstateExecution } from './estate-live-acceptance.mjs';
+import { watchEstateExecution, acceptEstateObjective } from './estate-live-acceptance.mjs';
 
 let input = ''; for await (const chunk of process.stdin) input += chunk;
 const fixture = JSON.parse(input); input = '';
@@ -192,6 +192,9 @@ try {
     stage('Checking fresh live Estate parent/child membership');
     await estateWatch.verify(run); await estateWatch.close(); estateWatch = null;
     record('Fresh online parent and nested child appear in Estate, including observed visibility while executing');
+    stage('Submitting the exact MSFT objective from Estate and verifying its NodePlatform nested circuit');
+    await acceptEstateObjective({ context, origin, cookie, directory: path.join(evidence, 'estate-objective') });
+    record('Estate MSFT objective invokes resolve-equity-market-price-evidence-v2 through the captured NodePlatform mechanic and renders both circuits');
   }
 
   if (process.env.SFX_REQUIRE_DURABLE_RUNS === '1') {

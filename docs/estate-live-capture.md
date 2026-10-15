@@ -41,6 +41,10 @@ requires an SDA-owned declared outcome fact; the platform must not invent one.
 Live Estate refreshes five seconds after each completed read, reusing authorized
 topology for up to thirty seconds. A capture watermark older than the selected
 live interval produces a warning instead of implying current execution coverage.
+The Estate objective form uses the same fixed `request-capability-from-objective-v3`
+admission as Explorer. Explicit Run switches to live Running, retains the draft,
+and exposes the execution circuit only once that exact run appears in Estate.
+Inspection and refresh never submit the objective.
 
 Verification includes `verify-estate-capture.mjs` for exact identity, absent
 outcomes, immutable retries, restart recovery and rejected writer receipts;
@@ -49,3 +53,17 @@ release browser check against the newly admitted online run. That check requires
 an Estate instance while the run is executing, the exact parent and nested child,
 a reported parent edge, and no duplicate instances. It saves screenshots and
 `estate-fresh-run.json`. Stored acceptance fixtures cannot satisfy that gate.
+An additional required case submits exactly `What's MSFT price today?` from the
+Estate form. It requires `resolve-equity-market-price-evidence-v2` as the retained
+nested admission, joins its invoking mechanic to the declared
+`ScenarioKernel.NodePlatform` binding, and captures the nested circuit and provider
+inspector inside Estate. The same harness runs against the native desktop frame.
+This proves the invocation and provider binding; the retained transport does not
+claim to contain a network-level MCP trace.
+
+After signing in with the desktop/CLI user session, run
+`node desktop/test/estate-objective-live.mjs --live` for this real acceptance.
+It submits one objective and writes the run identity, assertions and screenshots
+under `desktop/.test-output/estate-live`. Set `SFX_DESKTOP_EXECUTABLE` to test a
+packaged executable and `SFX_ESTATE_EVIDENCE_DIR` to retain evidence elsewhere.
+The older `estate-live.mjs` remains a read-only reader diagnostic.

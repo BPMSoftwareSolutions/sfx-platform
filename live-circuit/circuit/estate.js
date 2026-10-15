@@ -3,6 +3,7 @@ import { validateSnapshot, projectEstate, filterEstateActivity, selectionFromUrl
 import { READER_CONTRACT, validateReaderSnapshot, projectReaderEstate } from './estate-readers-model.mjs';
 import { createEstateCircuit, disclosure } from './estate-evidence.js';
 import { loginLocation } from './access-policy.mjs';
+import { admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
 const $ = id => document.getElementById(id);
 const state = selectionFromUrl(location.href);
 const titles = { estate: 'Estate execution topology', capability: 'Capability activity', execution: 'Execution blueprint', provenance: 'Invocation provenance', sessions: 'Session activity', coverage: 'Observation coverage', interval: 'Estate activity over time' };
@@ -12,6 +13,36 @@ Object.assign(labels, { 'reader-returned': 'Returned (reader report)', 'reader-f
 const readerSnapshot = () => snapshot?.contractId === READER_CONTRACT;
 const projection = (doc, options) => doc.contractId === READER_CONTRACT ? projectReaderEstate(doc, options) : projectEstate(doc, options);
 let declared = true, observed = true, grouping = false, circuit, circuitRoot, circuitKey;
+let objectivePending = false, followedRunId = null, followedExecution = null;
+function objectiveButtons() {
+  $('estate-objective-run').disabled = objectivePending || !principalId || !scopes.some(s => s.id === state.estate && s.read) || !$('estate-objective-input').value.trim();
+  $('estate-open-run').hidden = !followedRunId;
+  $('estate-open-run').disabled = !followedExecution;
+}
+$('estate-objective-input').addEventListener('input', objectiveButtons);
+$('estate-objective-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if ($('estate-objective-run').disabled) return;
+  const submittingPrincipal = principalId;
+  objectivePending = true; objectiveButtons();
+  const status = $('estate-objective-status'); status.textContent = 'Submitting objective…';
+  try {
+    const response = await fetch('/api/circuit/v1/runs', { method: 'POST', credentials: 'same-origin', redirect: 'error',
+      headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
+      body: JSON.stringify(admissionBody($('estate-objective-input').value)) });
+    const body = await response.json();
+    if (principalId !== submittingPrincipal) return;
+    if (response.status === 401) { lostSession(); return; }
+    if (!response.ok) throw new Error(typeof body.error === 'string' ? body.error : body.error?.message ?? `Admission unavailable (${response.status})`);
+    if (!/^[0-9a-f-]{36}$/i.test(body.runId ?? '')) throw new Error('Admission returned no usable run identity');
+    followedRunId = body.runId; followedExecution = null;
+    status.textContent = `Run ${followedRunId} admitted. Watching its execution in Estate.`;
+    search = ''; navigate({ screen: 'estate', mode: 'live', activity: 'running', source: '', capability: '', execution: '', cell: '', session: '' });
+    void refresh({ reset: true });
+  } catch (error) { status.textContent = `${error.message}. Check the run before submitting again.`; }
+  finally { objectivePending = false; objectiveButtons(); }
+});
+$('estate-open-run').addEventListener('click', () => { if (followedExecution) openExecution(followedExecution); });
 const button = (text, action, attrs = {}) => el('button', { type: 'button', text, onclick: action, ...attrs });
 const link = (text, patch) => el('a', { href: selectionUrl({ ...state, ...patch }), text, onclick: event => { event.preventDefault(); navigate(patch); } });
 const paragraph = (text, className = '') => el('p', { text, class: className });
@@ -24,14 +55,14 @@ function navigate(patch, push = true) {
   Object.assign(state, patch); pageIndex = 0;
   history[push ? 'pushState' : 'replaceState'](null, '', selectionUrl(state)); render();
 }
-function clearPrivate() { snapshot = null; circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; $('review-label').hidden = true; }
+function clearPrivate() { snapshot = null; followedExecution = null; circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; $('review-label').hidden = true; }
 async function read(path, signal) {
   const response = await fetch(path, { signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) { const error = new Error(body.error ?? `Read unavailable (${response.status})`); error.status = response.status; throw error; }
   return body;
 }
-function lostSession() { clearPrivate(); $('screen').replaceChildren(); location.replace(loginLocation(selectionUrl(state))); }
+function lostSession() { clearPrivate(); principalId = null; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; $('screen').replaceChildren(); location.replace(loginLocation(selectionUrl(state))); }
 async function refresh({ reset = false } = {}) {
   clearTimeout(timer); clearTimeout(seekTimer); request?.abort(); request = new AbortController(); const current = ++serial;
   if (reset) clearPrivate(); busy = true; if (reset) render(); else renderConnection();
@@ -39,7 +70,7 @@ async function refresh({ reset = false } = {}) {
     const session = await read('/api/circuit/v1/session', request.signal);
     if (current !== serial) return;
     if (!session.authenticated) { lostSession(); return; }
-    if (principalId && session.principalId !== principalId) { clearPrivate(); scopes = []; }
+    if (principalId && session.principalId !== principalId) { clearPrivate(); scopes = []; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
     principalId = session.principalId; $('identity').textContent = 'Signed in';
     const result = await read('/api/circuit/v1/estate-execution/scopes', request.signal);
     if (current !== serial) return;
@@ -84,6 +115,7 @@ function renderConnection() {
     snapshot ? `${state.mode === 'live' ? 'Live observation' : 'Retained observation'} · ${snapshot.coverage.complete ? 'Source reports complete capture' : 'Partial capture'} · captured through ${snapshot.coverage.through ?? 'unknown'}.${stale ? ' No capture in this live window; this does not prove that nothing is executing.' : ''}` : 'Choose an authorized estate to begin.';
 }
 function render() {
+  objectiveButtons();
   renderConnection();
   $('title').textContent = titles[state.screen]; document.title = `${titles[state.screen]} · SideFX`;
   $('navigation').replaceChildren(...[['estate', '▦', 'Estate'], ['sessions', '◎', 'Sessions'], ['coverage', '◌', 'Coverage'], ['interval', '◷', 'Intervals']].map(([screen, icon, name]) => {
@@ -109,6 +141,8 @@ function render() {
     $('source').replaceChildren(new Option('All authorized sources', '')); return;
   }
   const model = projection(snapshot, { at: state.mode === 'live' ? snapshot.asOf : state.at, source: state.source });
+  followedExecution = model.executions.find(e => e.runId === followedRunId && e.capabilityId === OBJECTIVE_CAPABILITY && !e.parent) ?? null;
+  objectiveButtons();
   const cap = model.capabilities.find(c => c.key === state.capability), execution = model.executions.find(e => e.key === state.execution);
   $('source').replaceChildren(new Option('All authorized sources', ''), ...model.sources.map(s => new Option(s.label ?? s.id, s.id))); $('source').value = state.source;
   if (cap) $('breadcrumbs').append(' / ', link(cap.label ?? cap.capabilityId, { screen: 'capability' }));
@@ -116,7 +150,7 @@ function render() {
   $('basis').replaceChildren(...[`${snapshot.estate.label ?? snapshot.estate.id} · ${readerSnapshot() ? 'owner estate selection' : 'current topology revision'} ${snapshot.estate.revision}`,
     `Snapshot ${snapshot.snapshotId} · ${snapshot.authorization.scopeId}`, `${snapshot.interval.start} ≤ admission${readerSnapshot() ? ' available' : ''} < ${snapshot.interval.end}`,
     `${readerSnapshot() ? 'Activity cutoff' : 'Evidence visible through'} ${new Date(model.cutoff).toISOString()} · ${model.complete ? 'Complete interval' : 'Partial / bounded coverage'}`,
-    ...(readerSnapshot() ? ['Declared readers · ACTIVE is not proof of liveness · outcomes are reader reports, not individual receipts · full reads every 30 seconds'] : [])].map(text => el('span', { text })));
+    ...(readerSnapshot() ? ['Declared readers · ACTIVE is not proof of liveness · outcomes are reader reports, not individual receipts · refresh five seconds after each read'] : [])].map(text => el('span', { text })));
   if (snapshot.reviewFixture === true) { $('review-label').hidden = false; $('review-label').textContent = 'LOCAL SYNTHETIC REVIEW · Simulated identity and captures. This is not live estate evidence or user acceptance.'; }
   else $('review-label').hidden = true;
   if (state.screen !== 'execution') { circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; }

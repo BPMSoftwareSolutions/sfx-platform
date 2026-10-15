@@ -19,7 +19,7 @@
     </aside>
     <main id="content" tabindex="-1">
       <div id="review-label" hidden></div>
-      <div class="page-heading"><div><div id="breadcrumbs" class="breadcrumbs"></div><h1 id="title">Estate execution topology</h1></div><span class="read-badge">◉ Read-only inspection</span></div>
+      <div class="page-heading"><div><div id="breadcrumbs" class="breadcrumbs"></div><h1 id="title">Estate execution topology</h1></div><span class="read-badge">◉ Authorized estate</span></div>
       <form id="scope-controls" class="toolbar" aria-label="Observation scope">
         <label>Estate<select id="estate"><option value="">Loading authorized estates…</option></select></label>
         <label>Observation<select id="mode"><option value="live">Live</option><option value="retained">Retained interval</option></select></label>
@@ -27,6 +27,11 @@
         <label>Source<select id="source"><option value="">All authorized sources</option></select></label>
         <button type="button" id="refresh">Refresh</button><button type="button" id="return-live" hidden>Return to live</button>
         <div class="retained-inputs" id="retained-inputs" hidden><label>From (UTC)<input id="start" type="text" placeholder="ISO 8601 timestamp"></label><label>Until (UTC)<input id="end" type="text" placeholder="ISO 8601 timestamp"></label><button type="submit">Read interval</button></div>
+      </form>
+      <form id="estate-objective-form" class="estate-objective" aria-label="Run an objective from Estate">
+        <label for="estate-objective-input">Run an objective</label>
+        <div class="estate-objective-row"><textarea id="estate-objective-input" rows="2" placeholder="What's MSFT price today?" maxlength="10000"></textarea><button id="estate-objective-run" type="submit" disabled>Run</button></div>
+        <div class="estate-objective-status"><span id="estate-objective-status" role="status" aria-live="polite">Watch the invoked capabilities and their nested calls appear below.</span><button id="estate-open-run" type="button" hidden disabled>Open execution circuit</button></div>
       </form>
       <div id="connection" class="notice" role="status" aria-live="polite">Reading authorized scope…</div>
       <section id="screen" aria-label="Estate view"></section>
