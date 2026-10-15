@@ -29,7 +29,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(302, { location: '/circuit/explorer?view=linear' }).end(); return;
     }
     if (req.method === 'GET' && url.pathname.startsWith('/circuit/')) {
-      const file = url.pathname === '/circuit/explorer' ? 'explorer.html' : decodeURIComponent(url.pathname.slice(9));
+      const file = url.pathname === '/circuit/explorer' ? 'explorer.html' : url.pathname === '/circuit/estate' ? 'estate.html' : decodeURIComponent(url.pathname.slice(9));
       const absolute = path.resolve(circuit, file), relative = path.relative(circuit, absolute);
       if (!relative || relative.startsWith('..') || path.isAbsolute(relative)) return send(res, 404, 'File not found');
       const mime = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.html': 'text/html', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' }[path.extname(file)];

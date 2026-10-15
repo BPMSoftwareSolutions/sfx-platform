@@ -1,0 +1,17 @@
+PASS one canonical capability and distinct concurrent instances
+PASS duplicate receipts and admissions do not inflate counts
+PASS conflicting immutable identities are held
+PASS actual nesting and same-session independent roots remain distinct
+PASS unadmitted structural relationships never render
+PASS playback hides future admissions, outcomes, provenance and interactions
+PASS late events wait for capture time; missing returns do not imply failure
+PASS interval membership is admissions in half-open interval
+PASS coverage includes restricted, disconnected, unresolved and revision gaps
+PASS source history reports the state known at the selected instant
+PASS selection, time, execution and cell survive navigation URLs
+PASS foreign authorization and scope cannot qualify
+PASS canonical nested evidence prefix withholds future child admission and receipts
+PASS selected execution reads resume at exact cursor without duplicating testimony
+PASS authenticated reads, separate estate authorization, write refusal, retention gap, unavailable service and session revocation
+PASS production host has a named unavailable state and no synthetic fallback
+16 estate checks passed. Synthetic contracts; live owner integration and user observation remain pending.

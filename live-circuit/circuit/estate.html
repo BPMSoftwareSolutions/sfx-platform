@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Estate Execution Topology · SideFX</title>
+  <link rel="icon" href="/circuit/assets/sfx-emblem.png">
+  <link rel="stylesheet" href="/circuit/circuit-canvas.css">
+  <link rel="stylesheet" href="/circuit/estate.css">
+  <script type="module" src="/circuit/estate.js"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to estate workspace</a>
+  <header class="masthead"><a class="brand" href="/" aria-label="SideFX home"><img src="/circuit/assets/sfx-logo-original.png" alt="SFX"></a>
+    <span class="product">SideFX <span>Capability Data Center</span></span><span id="identity" class="muted">Checking session…</span>
+  </header>
+  <div class="workspace">
+    <aside class="sidebar"><div class="nav-label">WORKSPACE</div><nav id="navigation" aria-label="Workspace"></nav>
+      <div class="sidebar-note"><span class="eyebrow">OBSERVATION BOUNDARY</span><p id="boundary">Select an authorized estate.</p><p>Independent consumers.<br>Shared capability circuits.</p></div>
+    </aside>
+    <main id="content" tabindex="-1">
+      <div id="review-label" hidden></div>
+      <div class="page-heading"><div><div id="breadcrumbs" class="breadcrumbs"></div><h1 id="title">Estate execution topology</h1></div><span class="read-badge">◉ Read-only inspection</span></div>
+      <form id="scope-controls" class="toolbar" aria-label="Observation scope">
+        <label>Estate<select id="estate"><option value="">Loading authorized estates…</option></select></label>
+        <label>Observation<select id="mode"><option value="live">Live</option><option value="retained">Retained interval</option></select></label>
+        <label id="window-label">Window<select id="window"><option value="15">Last 15 minutes</option><option value="60">Last hour</option></select></label>
+        <label>Source<select id="source"><option value="">All authorized sources</option></select></label>
+        <button type="button" id="refresh">Refresh</button><button type="button" id="return-live" hidden>Return to live</button>
+        <div class="retained-inputs" id="retained-inputs" hidden><label>From (UTC)<input id="start" type="text" placeholder="ISO 8601 timestamp"></label><label>Until (UTC)<input id="end" type="text" placeholder="ISO 8601 timestamp"></label><button type="submit">Read interval</button></div>
+      </form>
+      <div id="connection" class="notice" role="status" aria-live="polite">Reading authorized scope…</div>
+      <section id="screen" aria-label="Estate view"></section>
+      <footer id="basis" class="basis"></footer>
+    </main>
+  </div>
+</body>
+</html>

@@ -24,6 +24,7 @@ Options:
   --timeout <seconds>     Client wait limit (default 630); does not cancel the server
   --idempotency-key <key> Reuse a retained API admission instead of starting another
   --trace                 Save received API events to a per-run NDJSON file
+  --events                Print retained events, gaps, state and output as one JSON envelope
   --json                  Print the unchanged scenario JSON (default output)
   --help                  Show this help
 
@@ -37,7 +38,7 @@ export function parseCommand(argv) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
     input: { type: 'string' }, 'input-type': { type: 'string' }, namespace: { type: 'string' },
     endpoint: { type: 'string' }, auth: { type: 'string' }, timeout: { type: 'string', default: '630' },
-    'idempotency-key': { type: 'string' }, json: { type: 'boolean' }, trace: { type: 'boolean' },
+    'idempotency-key': { type: 'string' }, json: { type: 'boolean' }, trace: { type: 'boolean' }, events: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' }
   } });
   if (values.help) return { help: true };
@@ -156,19 +157,22 @@ export async function execute(options, config, io = { out: value => process.stdo
       io.err(`[sfx-api] Run ${runId}; trace: ${tracePath}\n`);
     }
     let cursor = 0, terminal = false;
+    const events = [], gaps = [];
     // Read the API's event cursor; receipt timestamps stay exactly as captured.
     // Only reads repeat. No synthetic events, local invocation or domain interpretation.
     while (!terminal) {
-      if (options.trace) {
+      if (options.trace || options.events) {
         let page;
         do {
           page = await request(`${runPath}/events?after=${cursor}&limit=500`);
           if (!Array.isArray(page.events) || !Number.isSafeInteger(page.nextCursor)) throw new Error('Invalid API event page.');
           if (page.gap) {
-            fs.writeSync(trace, JSON.stringify({ kind: 'sfx-api.trace-gap', runId, gap: page.gap }) + '\n');
+            if (options.trace) fs.writeSync(trace, JSON.stringify({ kind: 'sfx-api.trace-gap', runId, gap: page.gap }) + '\n');
+            if (options.events) gaps.push(page.gap);
             io.err(`[sfx-api] Trace gap: requested ${page.gap.requestedAfter}, oldest ${page.gap.oldestCursor}.\n`);
           }
-          for (const event of page.events) fs.writeSync(trace, JSON.stringify(event) + '\n');
+          if (options.trace) for (const event of page.events) fs.writeSync(trace, JSON.stringify(event) + '\n');
+          if (options.events) events.push(...page.events);
           if (page.hasMore && page.nextCursor <= cursor) throw new Error('API event cursor did not advance.');
           cursor = page.nextCursor;
           terminal = page.terminal === true;
@@ -180,10 +184,10 @@ export async function execute(options, config, io = { out: value => process.stdo
       if (!terminal) await new Promise(resolve => setTimeout(resolve, 250));
     }
     const state = await request(runPath);
-    if (state.output?.available) {
-      const output = await request(runPath + '/output');
-      io.out(JSON.stringify(output) + '\n');
-    } else throw new Error(state.failure?.message || 'Remote run ended without an available scenario output.');
+    const output = state.output?.available ? await request(runPath + '/output') : null;
+    if (options.events) io.out(JSON.stringify({ contractId: 'sfx-api-run-evidence.v1', runId, state, events, gaps, nextCursor: cursor, output }) + '\n');
+    else if (state.output?.available) io.out(JSON.stringify(output) + '\n');
+    if (!state.output?.available) throw new Error(state.failure?.message || 'Remote run ended without an available scenario output.');
     if (state.state === 'failed' || state.exitCode !== 0) {
       io.err(`[sfx-api] Remote run ${runId} failed${state.failure?.code ? ': ' + state.failure.code : ''}.\n`);
       return { runId, tracePath, exitCode: Number.isInteger(state.exitCode) && state.exitCode > 0 && state.exitCode < 256 ? state.exitCode : 1 };
@@ -191,7 +195,7 @@ export async function execute(options, config, io = { out: value => process.stdo
     return { runId, tracePath, exitCode: 0 };
   } catch (error) {
     const message = String(error.message).split(config.token).join('[redacted]');
-    throw new Error(message + (runId ? ` Resume with: sfx-api run ${runId} --json${options.trace ? ' --trace' : ''}` : ''));
+    throw new Error(message + (runId ? ` Resume with: sfx-api run ${runId} --json${options.trace ? ' --trace' : ''}${options.events ? ' --events' : ''}` : ''));
   } finally {
     clearTimeout(timer);
     process.removeListener('SIGINT', interrupt);

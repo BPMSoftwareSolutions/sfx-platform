@@ -41,10 +41,10 @@ try {
     const env = { ...process.env, SFX_DESKTOP_EXECUTABLE: entry };
     // The immutable AppImage uses the installed, root-owned Chromium sandbox helper.
     if (!windows) env.CHROME_DEVEL_SANDBOX = '/opt/SideFX/chrome-sandbox';
-    for (const test of ['desktop.mjs', 'projects-desktop.mjs', 'auth-desktop.mjs'])
+    for (const test of ['desktop.mjs', 'projects-desktop.mjs', 'auth-desktop.mjs', 'estate-desktop.mjs', 'estate-readers-desktop.mjs'])
       run(process.execPath, ['test/' + test], { env, stdio: 'inherit' });
     const checks = {};
-    for (const file of ['desktop-verification.json', 'projects-desktop-verification.json', 'sign-in/verification.json']) {
+    for (const file of ['desktop-verification.json', 'projects-desktop-verification.json', 'sign-in/verification.json', 'estate/result.json', 'estate-readers/result.json']) {
       checks[file] = JSON.parse(await readFile(path.join(output, file)));
       assert.equal(checks[file].result, 'PASS');
       assert.equal(checks[file].packaged, true);

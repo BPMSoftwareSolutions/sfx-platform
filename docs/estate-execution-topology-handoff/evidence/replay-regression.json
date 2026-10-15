@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2026-10-14T22:38:06.106Z",
+  "basis": "Candidate Explorer from this checkout; pinned retained scene and capture; fixture host",
+  "circuit": "live-circuit\\circuit",
+  "scene": "docs\\replay-timing-fidelity\\scene.json",
+  "capture": "docs\\replay-timing-fidelity\\capture.sse",
+  "runId": "sfx-observer:511e8fd553a566b7035f0f81:849",
+  "records": 1893,
+  "delayed": {
+    "chunks": 8,
+    "intervalMilliseconds": 500
+  },
+  "results": [
+    {
+      "delivery": "prompt",
+      "passed": true,
+      "durationMilliseconds": 17685,
+      "failure": null,
+      "evidence": "C:\\lab\\repos\\sfx-platform\\artifacts\\estate-execution-verification\\regression-replay\\prompt"
+    },
+    {
+      "delivery": "delayed",
+      "passed": true,
+      "durationMilliseconds": 21054,
+      "failure": null,
+      "evidence": "C:\\lab\\repos\\sfx-platform\\artifacts\\estate-execution-verification\\regression-replay\\delayed"
+    }
+  ]
+}

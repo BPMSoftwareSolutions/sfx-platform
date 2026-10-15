@@ -1,0 +1,160 @@
+{
+  "taskId": "estate-execution-topology-ui (proposed; not registered)",
+  "phase": "after",
+  "recordedAt": "2026-10-14T22:44:32.6745489Z",
+  "baseCommit": "53b0320d1fd4e5819b77d465157576db62c9e954",
+  "implementationState": "uncommitted candidate in shared working tree",
+  "beforeEvidence": "docs/estate-execution-topology-handoff/evidence/before.json",
+  "files": [
+    {
+      "path": "live-circuit/circuit/estate.html",
+      "sha256": "4bb7ac7f21e411b8ea29c817845a89d1de0d872e42e318534351e79f547fd148"
+    },
+    {
+      "path": "live-circuit/circuit/estate.css",
+      "sha256": "dde440a471caa92fc1ee9c6b3f0155cca0866836e3a763eeb573bd96b2c7030d"
+    },
+    {
+      "path": "live-circuit/circuit/estate.js",
+      "sha256": "09afb8c7f07b2a2badc471a0e61dc4d6c9ef0ee620bb8e39733523325544f713"
+    },
+    {
+      "path": "live-circuit/circuit/estate-model.mjs",
+      "sha256": "69e65856695603d4a5855872ce3aedceca3722462fcc8b9d1e63e155450f7751"
+    },
+    {
+      "path": "live-circuit/circuit/estate-host.mjs",
+      "sha256": "863d07b103fc04ddcf3c7294eeaab9437bfc46675ced63ee140137e13bae2ff9"
+    },
+    {
+      "path": "live-circuit/circuit/estate-evidence.js",
+      "sha256": "a599e26459e3e21e0b7c6928ce37d4cb3ae5f86b4008b86e258e46b0f13a2bd3"
+    },
+    {
+      "path": "live-circuit/circuit/estate-fixture.mjs",
+      "sha256": "ae477fde30c16598f8321a6899cd1ec6cc82c04adb90169ade828109206903d4"
+    },
+    {
+      "path": "live-circuit/circuit/verify-estate.mjs",
+      "sha256": "be8e210ddf8d236109b59f9f7058d316652335cb0975686e66df60fa9b2365aa"
+    },
+    {
+      "path": "tools/live-circuit/preview-estate.mjs",
+      "sha256": "8dddb3f84644208a3eba22fb453263348c2c3a76d79034466208817208cda587"
+    },
+    {
+      "path": "tools/live-circuit/verify-estate-browser.mjs",
+      "sha256": "9f07c47a055591b9507d7ce34e82404a962501d550957d7ca6cceb62a29c0790"
+    },
+    {
+      "path": "live-circuit/circuit/explorer-shell.js",
+      "sha256": "366d6663f7061faa5d400b9cd966b776c577f66e9e0dc213eb1a49bf0860f814"
+    },
+    {
+      "path": "live-circuit/dispatch-pair/observe-server.mjs",
+      "sha256": "9d5584a39e26b9d31252f27d19fabc25e09ece7c3f1bb7fb10edb4f19770b973"
+    },
+    {
+      "path": "tools/live-circuit/start-explorer.mjs",
+      "sha256": "03dcb8f7f52eb677fae17e98b6036ef286edb392645a0e875a3b74c6d70ee60a"
+    },
+    {
+      "path": "deploy/staging/offline-checks.mjs",
+      "sha256": "dfde8bdb0513bf0f89ffb36e63c7e7436d51dfc80a809b25994b4b81a5993e11"
+    },
+    {
+      "path": ".github/workflows/staging-checks.yml",
+      "sha256": "8ba56dde651b460d0eb744aa56ad4e60cd09fdae973d321df1a6d9b0d6487f68"
+    },
+    {
+      "path": "docs/estate-execution-topology-handoff/pm-intake.json",
+      "sha256": "1a36f3d6f1cfa285cd6df347e6c3ea53c9337f5c0cd52f635f40b47d241b9eea"
+    },
+    {
+      "path": "docs/estate-execution-topology-handoff/estate-execution-topology-implementation/SKILL.md",
+      "sha256": "c4697f573ec28875717fbc7813e9aa92120f9cdd7e355128a7925977c3873b99"
+    }
+  ],
+  "checks": [
+    {
+      "name": "estate contract and authenticated transport",
+      "result": "passed",
+      "count": 16,
+      "evidence": "model-checks.txt",
+      "basis": "synthetic isolated fixtures"
+    },
+    {
+      "name": "estate browser",
+      "result": "passed",
+      "count": 9,
+      "evidence": "browser-checks.json",
+      "invocationWrites": 0,
+      "browserErrors": 0,
+      "basis": "synthetic fixture and composed existing captures"
+    },
+    {
+      "name": "full offline release gates",
+      "result": "passed",
+      "count": 20,
+      "evidence": "offline-checks.json",
+      "providerCommit": "a33b4428ab74d5910f6ea69947bdda5122a7d33f",
+      "note": "Full suite preceded final estate-only refinements; the affected contract/browser gates were rerun afterward."
+    },
+    {
+      "name": "existing nested browser regression",
+      "result": "passed",
+      "evidenceDirectory": "artifacts/estate-execution-verification/regression-nested",
+      "coverage": [
+        "Combined/Linear rendering",
+        "repeated invocation identity",
+        "independent returns",
+        "descendants",
+        "replay",
+        "focus",
+        "retry",
+        "read-only inspection"
+      ]
+    },
+    {
+      "name": "existing candidate replay browser",
+      "result": "passed",
+      "evidence": "replay-regression.json",
+      "cases": [
+        "prompt",
+        "delayed"
+      ]
+    },
+    {
+      "name": "skill, workflow and syntax",
+      "result": "passed",
+      "checks": [
+        "skill-creator quick_validate.py",
+        "workflow YAML parse",
+        "node --check",
+        "git diff --check"
+      ]
+    }
+  ],
+  "screenshotDirectory": "artifacts/estate-execution-verification",
+  "acceptance": {
+    "localFrontend": "implemented and verified",
+    "installedOwnerProjection": "pending",
+    "freshIndependentLiveInvocations": "pending",
+    "liveConcurrentAndNestedEvidence": "pending",
+    "resourceInvokeAuthorityProof": "pending",
+    "userObservedLiveFlow": "pending",
+    "deployment": "not-performed",
+    "trackerEvidenceAssociation": "not-written",
+    "skillRegistrationAndPin": "not-written"
+  },
+  "limitations": [
+    "The production host has no estate projection endpoint configured by this task and fails closed with a named unavailable state.",
+    "Proposed capability names and proposed skill ID/revision are not installed references.",
+    "The selected scene is a current declaration; historical scene recovery is unavailable.",
+    "The browser projection uses bounded replacement snapshots and five-second resumable read polling; live owner integration remains unqualified.",
+    "Some synthetic concurrent instances deliberately lack detailed run capture.",
+    "Pre-existing website/access/enrollment edits are preserved and are dependencies of this shared candidate.",
+    "User-observed acceptance cannot be established by automation or screenshots."
+  ],
+  "externalMutations": []
+}

@@ -1,0 +1,185 @@
+{
+  "schema": "sidefx.desktop-estate-qualification.v1",
+  "checkedAt": "2026-10-14T23:09:52.0839836Z",
+  "result": "PASS",
+  "platform": "win32-x64",
+  "source": {
+    "baseCommit": "6070c6740a6418db1cfdbf81fbf3562713e37c4f",
+    "beforeTrackedChanges": [],
+    "state": "uncommitted desktop follow-up",
+    "sha256": {
+      "desktop/package.json": "sha256:5c45fa600a47e0e48b9e71ab09846ab402ec48271a71c8a5a86a3765b1595f6c",
+      "desktop/scripts/prepare.mjs": "sha256:726137d44c8d8831c3e0eacfb020f72ff3ae7488e0f5a853f5efd5dda3c384ab",
+      "desktop/src/main.mjs": "sha256:f3c2a75d88f192e93189058f53d8a91050106e549bfa5c66600adbbf0abd7b38",
+      "desktop/src/server.mjs": "sha256:94b37fadeaa050bbce793c751df4ba0866aec7d90f6a8d7503b5ec7ebee56296",
+      "desktop/src/ui/app.mjs": "sha256:a8f10c5919924c0c608c0243ff764a829865225268d69ab85ffbd88be90b9016",
+      "desktop/src/ui/index.html": "sha256:37bfc531e4d23df97ffa84d77fc6195abcfc16b3017463d319801e52b102dc86",
+      "desktop/src/ui/shell.css": "sha256:24ce04644b1fa0ab8cdd2a78ada0c842d12effcf7df5d61a136dd79de54dd029",
+      "desktop/src/ui/estate.css": "sha256:d146b59f851408be13529e9b364ebeaf06a5003783f63322c16cd99b449e9cf9",
+      "desktop/test/estate.mjs": "sha256:1c4ff256ac463a08e4cef7f387476245f9b3cd3493ea5b0bb0647e6482f27638",
+      "desktop/test/estate-desktop.mjs": "sha256:f855cd02414b036bddb021c9c243da70f4c68f07ce142815e468920498d6f897",
+      "desktop/test/installed.mjs": "sha256:6132692d20c7a102b89f70f6b711b573151bc1e09ea26604e529021ae28706bf",
+      "desktop/test/mac-installed.mjs": "sha256:4a55ffc14baf96fd5b2f5cd2b019a47d002e9caa6fe9a3f2370ef42e8f12db9c"
+    }
+  },
+  "qualification": {
+    "sourceEstate": {
+      "result": "PASS",
+      "checkedAt": "2026-10-14T23:04:28.439Z",
+      "platform": "win32",
+      "packaged": false,
+      "checks": [
+        "Estate stays unloaded until remote session verification",
+        "Packaged Estate route and assets in sandboxed native workspace, synthetic disclosure",
+        "Distinct concurrent instances, provenance, independent session grouping",
+        "Nested renderer, cell/interval/Linear/Combined preserved across Explorer links and workspace tabs",
+        "Session lock removes private frame and same-account reauthentication restores selected retained URL",
+        "Coverage and retained playback with no future evidence, return to live",
+        "Disconnected bounded capture, resource denial clearing, unconfigured owner service",
+        "Browser login redirect uses native reauthentication; changed account clears estate selection and capture",
+        "Minimum window fits; zero inspection writes or renderer exceptions"
+      ],
+      "writes": [],
+      "errors": [],
+      "basis": "synthetic Electron qualification",
+      "liveAcceptance": false,
+      "userObservedLiveFlow": "pending"
+    },
+    "packagedEstate": {
+      "result": "PASS",
+      "checkedAt": "2026-10-14T23:08:36.425Z",
+      "platform": "win32",
+      "packaged": true,
+      "checks": [
+        "Estate stays unloaded until remote session verification",
+        "Packaged Estate route and assets in sandboxed native workspace, synthetic disclosure",
+        "Distinct concurrent instances, provenance, independent session grouping",
+        "Nested renderer, cell/interval/Linear/Combined preserved across Explorer links and workspace tabs",
+        "Session lock removes private frame and same-account reauthentication restores selected retained URL",
+        "Verified identity with service refusal waits for explicit Estate refresh, preserving the selected URL",
+        "Coverage and retained playback with no future evidence, return to live",
+        "Disconnected bounded capture, resource denial clearing, unconfigured owner service",
+        "Browser login redirect uses native reauthentication; changed account clears estate selection and capture",
+        "Minimum window fits; zero inspection writes or renderer exceptions"
+      ],
+      "writes": [],
+      "errors": [],
+      "basis": "synthetic Electron qualification",
+      "liveAcceptance": false,
+      "userObservedLiveFlow": "pending"
+    },
+    "desktop": {
+      "result": "PASS",
+      "platform": "win32",
+      "packaged": false,
+      "isolation": true,
+      "providerDraft": true,
+      "circuitScaffold": true,
+      "nativeImportExport": true,
+      "screens": 43,
+      "liveAcceptance": false
+    },
+    "projects": {
+      "result": "PASS",
+      "platform": "win32",
+      "packaged": false,
+      "fixtureWrites": 2,
+      "liveEstateWrites": 0,
+      "reads": 11,
+      "checks": [
+        "portfolio counts",
+        "board",
+        "canonical evidence and null actor",
+        "unresolved run without admission",
+        "task attempt and retained circuit frame",
+        "stale draft and explicit rebase",
+        "semantic receipt/readback and export",
+        "create project with initial OPEN task",
+        "native snapshot import without write authority",
+        "identity switch clears project state and reloads Explorer"
+      ]
+    },
+    "signIn": {
+      "result": "PASS",
+      "platform": "win32",
+      "packaged": false,
+      "services": "fixtures",
+      "nativeCheck": {
+        "result": "PASS",
+        "store": "Windows DPAPI",
+        "identityService": "fixture"
+      },
+      "realApiAuthentication": false,
+      "humanAcceptance": false,
+      "screenshots": 7,
+      "checks": [
+        "first run",
+        "endpoint validation",
+        "password visibility",
+        "duplicate suppression",
+        "verification before entry",
+        "generic rejection",
+        "same-principal draft",
+        "different-principal isolation",
+        "saved-session retry",
+        "focus trap",
+        "local logout disclosure",
+        "storage failure",
+        "minimum window",
+        "saved-session restore"
+      ]
+    },
+    "cli": "PASS with Node 24.19.0",
+    "transportAndDrafts": "PASS: desktop/test/verify.mjs",
+    "projectsModelAndAdapter": "PASS: desktop/test/projects.mjs",
+    "sessionLifecycle": "PASS: desktop/test/auth.mjs",
+    "estateTransport": "PASS: desktop/test/estate.mjs",
+    "sharedEstate": "PASS: all 16 live-circuit/circuit/verify-estate.mjs checks",
+    "syntaxAndDiff": "PASS",
+    "packagedAssetCustody": "PASS: five assets match source and package custody hashes"
+  },
+  "package": {
+    "path": "desktop/dist/estate-preview/win-unpacked/SideFX.exe",
+    "kind": "local Windows unpacked development preview",
+    "version": "0.2.2",
+    "published": false,
+    "installed": false,
+    "signed": false,
+    "appAsarSha256": "sha256:66f7ab30349a034e7cbe1be74146000048c7f95cb36109e3672b36ea99bbf8e8",
+    "executableSha256": "sha256:e53205004d7e8ddf702fed53a05ad4202e95688a82fe6b665347a4c6e801a327",
+    "custody": {
+      "kind": "sidefx.desktop-packaged-platform.v1",
+      "catalogDigest": "sha256:1003103ecb4ba34648e21451ab97bd8e70e81a0d94b50e21226d4b1e74bb1ec5",
+      "uiDelivery": "packaged-platform",
+      "runtime": "hosted",
+      "semanticFacade": "not-implemented",
+      "projectAdapter": "existing-project-tracking-capabilities",
+      "databaseCredentials": false,
+      "estate": {
+        "delivery": "shared-packaged-ui",
+        "reads": "/api/circuit/v1/estate-execution",
+        "ownerQualification": "pending",
+        "assets": {
+          "estate.html": "sha256:4bb7ac7f21e411b8ea29c817845a89d1de0d872e42e318534351e79f547fd148",
+          "estate.js": "sha256:09afb8c7f07b2a2badc471a0e61dc4d6c9ef0ee620bb8e39733523325544f713",
+          "estate.css": "sha256:dde440a471caa92fc1ee9c6b3f0155cca0866836e3a763eeb573bd96b2c7030d",
+          "estate-model.mjs": "sha256:69e65856695603d4a5855872ce3aedceca3722462fcc8b9d1e63e155450f7751",
+          "estate-evidence.js": "sha256:a599e26459e3e21e0b7c6928ce37d4cb3ae5f86b4008b86e258e46b0f13a2bd3"
+        }
+      }
+    }
+  },
+  "harnessNotes": [
+    "Source Estate receipt contains the original nine checks. Packaged qualification additionally verifies explicit service-refusal recovery.",
+    "Initial CLI verification used unsupported default Node 20; rerun with installed Node 24 passed.",
+    "Initial package collection used a broken global pnpm shim; process-local runtime PATH selected installed Node 24 and pnpm 11.25.0, then build passed."
+  ],
+  "limits": [
+    "Synthetic identity/read fixtures, not live owner qualification.",
+    "Linux and macOS are wired into qualification but were not run here.",
+    "No installed-app replacement, installer roundtrip, public release or staging deployment.",
+    "PM evidence association and skill registration remain unperformed.",
+    "Live estate projection, ingress correlation and resource-specific invocation eligibility remain owner dependencies.",
+    "Fresh user-observed live Estate flow remains pending."
+  ]
+}

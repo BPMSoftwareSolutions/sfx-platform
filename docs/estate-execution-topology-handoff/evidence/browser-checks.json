@@ -1,0 +1,21 @@
+{
+  "phase": "after",
+  "taskId": "estate-execution-topology (proposed)",
+  "basis": "synthetic-contract-browser-qualification",
+  "checks": [
+    "Six canonical capability nodes with independent captured surfaces and fixture disclosure",
+    "Concurrent instances counted once and pageable by execution identity",
+    "Captured correlation groups independent roots without arrows",
+    "Slow circuit read survives faster snapshot refresh; subsequent evidence reads resume by cursor",
+    "Canonical nested renderer, Linear/Combined defaults, own evidence and component selection",
+    "Browser back and drill-down retain execution, component and time selection",
+    "Retained cutoff hides future admissions and outcomes; return to live restores covered capture",
+    "Disconnected read retains bounded snapshot; authorization denial clears private evidence",
+    "Mobile layout and keyboard focus"
+  ],
+  "writes": [],
+  "errors": [],
+  "liveIntegration": "pending-owner-services",
+  "userObservedLiveFlow": "pending",
+  "checkedAt": "2026-10-14T22:42:14.570Z"
+}

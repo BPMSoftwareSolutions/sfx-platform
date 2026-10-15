@@ -13,6 +13,10 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
+  { id: 'estate-readers', prevents: 'Hosted Estate missing its declared readers, leaking sessions, crossing run ownership or accepting arbitrary capability reads',
+    args: ['live-circuit/circuit/verify-estate-readers.mjs'] },
+  { id: 'estate-execution', prevents: 'Unauthorized estate reads, inflated execution counts, invented parentage or future evidence in retained playback',
+    args: ['live-circuit/circuit/verify-estate.mjs'] },
   { id: 'web-access', prevents: 'Anonymous circuit access, operator privilege escalation, enrollment credential disclosure or false outcome mapping',
     args: ['live-circuit/circuit/verify-web-access.mjs'] },
   { id: 'desktop-downloads', prevents: 'Wrong package selection, invented publication, unsafe binary delivery, digest drift or unavailable artifact fallback',
