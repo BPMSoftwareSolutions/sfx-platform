@@ -220,7 +220,7 @@ async function main() {
     try {
       await run(process.execPath, ['tools/live-circuit/verify-browser-session.mjs'], {
         input: JSON.stringify(fixture), env: { SFX_BROWSER_ORIGIN: config.origin, SFX_BROWSER_EVIDENCE: path.join(evidence, 'browser'),
-          SFX_BROWSER_OBSERVE_REQUEST: request, SFX_EXPECTED_OUTCOME: config.expectedOutcome, SFX_REQUIRE_DURABLE_RUNS: '1',
+          SFX_BROWSER_OBSERVE_REQUEST: request, SFX_EXPECTED_OUTCOME: config.expectedOutcome, SFX_REQUIRE_DURABLE_RUNS: '1', SFX_REQUIRE_ESTATE_CAPTURE: '1',
           SFX_EXPECTED_SNAPSHOT_DIGEST: snapshot?.snapshotDigest ?? '' }, timeout: 900000 });
     } catch (error) {
       console.error('Browser gate diagnostics: staging-release artifact, browser/failed.json (stage, classification, redacted assertion), browser/progress.json (last phase), browser/run.json (actual execution).');

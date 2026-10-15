@@ -7,6 +7,7 @@ import { serveCircuitApi } from '../circuit/live-store.mjs';
 import { serveRegionApi } from '../circuit/region-host.mjs';
 import { serveRunApi } from '../circuit/run-api.mjs';
 import { serveEstateApi } from '../circuit/estate-host.mjs';
+import { startEstateCapture } from '../circuit/estate-fact-capture.mjs';
 import { serveSessionApi, validateSession } from '../circuit/identity-session.mjs';
 import { createDownloadHandler } from '../circuit/download-host.mjs';
 import { requireCircuitSession, guardSessionStream } from '../circuit/access-gate.mjs';
@@ -14,6 +15,7 @@ import { createEnrollmentHost } from '../circuit/enrollment-host.mjs';
 
 const serveDownloads = createDownloadHandler({ catalogFile: process.env.SFX_DESKTOP_CATALOG || new URL('../circuit/desktop-releases.json', import.meta.url) });
 const enrollment = createEnrollmentHost();
+startEstateCapture()?.catch(() => console.error('ESTATE_CAPTURE_START_UNAVAILABLE'));
 
 const port = Number.parseInt(process.env.OBSERVER_PORT ?? '8787', 10);
 

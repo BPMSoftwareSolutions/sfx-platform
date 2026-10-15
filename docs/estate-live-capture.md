@@ -1,0 +1,51 @@
+# Hosted execution in desktop Estate
+
+The desktop consumes the five declared Estate readers using the signed-in user's
+session. Online and desktop Observe requests share the hosted Run API, so capture
+belongs at that admission boundary. Updating desktop rendering alone cannot make
+an online execution appear in the reader's activity store.
+
+The deployed SDA pin is `b1cdd02bb22637b3cd6cbd9ad6b114e808411ae1`, accepted by
+[SDA's native conformance run](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/38708206458).
+Its API package includes the declared fact-kind mapping and envelope authority.
+Platform gates verify packaging and integration; they do not replace SDA conformance.
+
+`estate-fact-capture.mjs` follows each authenticated, hosted admission independently
+of the browser connection. It transports producer-declared admissions, outcomes,
+correlations, interactions and gaps through the installed `execution-fact-ingestion`
+change kind. It does not write SQL or alter capability meaning. The root-only
+process admission is bound to that run's admitted capability request. Nested
+capability identity and parent/call-site identity come directly from the producer.
+The host admission without a root is not inserted as a second execution instance.
+
+Pending facts and source cursors are journaled on the persistent `/home` mount.
+No input, output or credential enters that journal. A transport retry reuses the
+same bytes and idempotency key; the installed writer deduplicates immutable event
+identities. The journal advances past a write only after the declared change
+reports `COMMITTED` and the ingestion receipt confirms no withheld conflicts.
+Restart resumes pending writes. Loss of an upstream retained interval holds the
+cursor with an explicit diagnostic rather than silently skipping evidence.
+
+Coverage remains partial. This source covers user runs admitted through the
+platform, excludes its five Estate collection readers, and does not recursively
+capture its own internal ingestion invocations. Other direct kernel/API ingress
+is outside this source. Full testimony remains in the existing replay store;
+Estate receives the facts needed for invocation membership and provenance.
+Unresolved schema or identity gaps hold delivery and remain in the journal.
+
+The accepted SDA revision emits no declared return carrier. Process completion,
+exit zero and an idle stream do not become return facts. Such instances remain
+outcome-unconfirmed in Running and are also available in Invoked. Closing them
+requires an SDA-owned declared outcome fact; the platform must not invent one.
+
+Live Estate refreshes five seconds after each completed read, reusing authorized
+topology for up to thirty seconds. A capture watermark older than the selected
+live interval produces a warning instead of implying current execution coverage.
+
+Verification includes `verify-estate-capture.mjs` for exact identity, absent
+outcomes, immutable retries, restart recovery and rejected writer receipts;
+host/desktop reader tests for authorization and projection; and a mandatory
+release browser check against the newly admitted online run. That check requires
+an Estate instance while the run is executing, the exact parent and nested child,
+a reported parent edge, and no duplicate instances. It saves screenshots and
+`estate-fresh-run.json`. Stored acceptance fixtures cannot satisfy that gate.

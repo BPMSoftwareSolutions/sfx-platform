@@ -49,8 +49,8 @@ try {
   const completed = projectReaderEstate(validateReaderSnapshot(await (await get('snapshot?' + q)).json()));
   assert.equal(filterEstateActivity(completed).capabilities.length, 0);
   assert.equal(filterEstateActivity(completed, 'invoked').capabilities.length, 2);
-  api.state.malformed = true; assert.equal((await get('scopes')).status, 502); api.state.malformed = false;
-  api.state.status = 403; assert.equal((await get('scopes')).status, 403); api.state.status = 0;
+  api.state.malformed = true; assert.equal((await get('snapshot?' + q)).status, 502); api.state.malformed = false;
+  api.state.status = 403; assert.equal((await get('snapshot?' + q)).status, 403); api.state.status = 0;
   count = admissions().length; identity.sessions.delete(first.token);
   assert.equal((await get('scopes')).status, 401); assert.equal(admissions().length, count);
   console.log('PASS hosted Estate declared readers: real session and Run API, fixed admissions, credential custody, user isolation, query/refusal boundaries, nested Running context, completed trees and retained cutoff.');

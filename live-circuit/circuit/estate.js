@@ -71,16 +71,17 @@ async function refresh({ reset = false } = {}) {
   } finally {
     if (current === serial) {
       busy = false; render();
-      if (state.mode === 'live') timer = setTimeout(() => refresh(), readerDelivery ? 30000 : 5000);
+      if (state.mode === 'live') timer = setTimeout(() => refresh(), 5000);
     }
   }
 }
 function renderConnection() {
   $('refresh').disabled = busy;
-  const node = $('connection'); node.className = `notice ${failure ? 'warn' : snapshot ? 'ok' : ''}`;
+  const stale = snapshot && state.mode === 'live' && (!snapshot.coverage.through || instant(snapshot.coverage.through) < instant(snapshot.interval.start));
+  const node = $('connection'); node.className = `notice ${failure || stale ? 'warn' : snapshot ? 'ok' : ''}`;
   node.textContent = busy ? 'Reading authorized estate evidence…' : failure ?
     `${failure.replaceAll('_', ' ')}.${snapshot ? ` Disconnected from updates. Last authorized capture: ${snapshot.asOf}. States remain unconfirmed beyond that capture.` : ' Estate activity is unavailable. No counts or circuit activity are inferred.'}` :
-    snapshot ? `${state.mode === 'live' ? 'Live observation' : 'Retained observation'} · ${snapshot.coverage.complete ? 'Source reports complete capture' : 'Partial capture'} · captured through ${snapshot.coverage.through ?? 'unknown'}.` : 'Choose an authorized estate to begin.';
+    snapshot ? `${state.mode === 'live' ? 'Live observation' : 'Retained observation'} · ${snapshot.coverage.complete ? 'Source reports complete capture' : 'Partial capture'} · captured through ${snapshot.coverage.through ?? 'unknown'}.${stale ? ' No capture in this live window; this does not prove that nothing is executing.' : ''}` : 'Choose an authorized estate to begin.';
 }
 function render() {
   renderConnection();

@@ -12,6 +12,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { durableSnapshot } from './durable-snapshot.mjs';
+import { watchEstateExecution } from './estate-live-acceptance.mjs';
 
 let input = ''; for await (const chunk of process.stdin) input += chunk;
 const fixture = JSON.parse(input); input = '';
@@ -74,7 +75,7 @@ const post = async (route, body, cookie) => {
     headers: { origin, 'content-type': 'application/json', ...(cookie ? { cookie } : {}) }, body: JSON.stringify(body) });
   return { status: response.status, body: await response.json(), cookie: response.headers.get('set-cookie') };
 };
-let cookie, runId, scene, samples = [], output;
+let cookie, runId, scene, samples = [], output, estateWatch;
 try {
   const anonymous = await post('/api/circuit/v1/runs', request);
   assert.equal(anonymous.status, 401); assert.equal(anonymous.body.disposition, 'SIGN_IN_REQUIRED');
@@ -145,12 +146,17 @@ try {
       window.acceptanceFrame = requestAnimationFrame(sample);
     }; window.acceptanceFrame = requestAnimationFrame(sample);
   });
+  if (process.env.SFX_REQUIRE_ESTATE_CAPTURE === '1') {
+    stage('Opening Estate before the fresh online execution');
+    estateWatch = await watchEstateExecution({ context: page.context(), origin, cookie, directory: evidence });
+  }
   stage('Starting signed-in live Observe');
   const admittedResponse = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/runs' && r.request().method() === 'POST', { timeout: 90000 });
   await page.locator('#observe').click();
   const admitted = await admittedResponse;
   assert.equal(admitted.status(), 202); runId = (await admitted.json()).runId;
   assert(runId);
+  estateWatch?.admit(runId);
   stage('Waiting for live Observe completion');
   await page.waitForFunction(() => /API run .* · (completed|failed|cancelled|timed-out)/.test(document.querySelector('#observe-status').textContent), null, { timeout: 360000 });
   samples = await page.evaluate(() => { cancelAnimationFrame(window.acceptanceFrame); return window.acceptanceFrames; });
@@ -181,6 +187,11 @@ try {
   });
   assert(attributed.principalId === login.principalId && attributed.runs.some(r => r.runId === runId));
   record('Signed-in browser Observe completes with live operation/provider/outcome visits and principal attribution');
+  if (estateWatch) {
+    stage('Checking fresh live Estate parent/child membership');
+    await estateWatch.verify(run); await estateWatch.close(); estateWatch = null;
+    record('Fresh online parent and nested child appear in Estate, including observed visibility while executing');
+  }
 
   if (process.env.SFX_REQUIRE_DURABLE_RUNS === '1') {
     stage('Waiting for complete SQL capture before restart');
@@ -248,6 +259,7 @@ try {
   process.stderr.write(`BROWSER_ACCEPTANCE_FAILED after ${checks.length} checks (${error.name}); private diagnostic retained\n`);
   process.exitCode = 1;
 } finally {
+  await estateWatch?.close().catch(() => {});
   if (cookie) try { await post('/api/circuit/v1/session/logout', {}, cookie); } catch {}
   logProcess?.kill();
   streamController.abort(); await collect;

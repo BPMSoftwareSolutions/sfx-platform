@@ -59,7 +59,7 @@ try {
   for (const action of ['scopes', 'snapshot']) for (const method of ['POST', 'PUT', 'DELETE']) assert.equal((await fetch(host.origin + base + action, { method, headers: { ...headers, origin: host.origin, 'content-type': 'application/json' }, body: '{}' })).status, 501);
   assert.equal(calls.length, count);
   for (const status of [401, 403, 404, 409, 410, 503]) { state.status = status; assert.equal((await get('snapshot?' + query)).status, status); }
-  state.status = 0; state.malformed = true; assert.equal((await get('scopes')).status, 502); state.malformed = false;
+  state.status = 0; state.malformed = true; assert.equal((await get('snapshot?' + query)).status, 502); state.malformed = false;
   count = calls.length; verified = false; assert.equal((await get('snapshot?' + query)).status, 401); assert.equal(calls.length, count);
   verified = true;
   const changed = createEstateService({ getConnection, request: async (...args) => { const r = await fixture.request(...args); epoch++; return r; } });

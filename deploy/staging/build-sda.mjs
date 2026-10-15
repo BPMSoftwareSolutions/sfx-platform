@@ -36,7 +36,9 @@ assert.equal(verified.status, 'VERIFIED');
 await run('npm', ['ci', '--prefix', path.join(sda, 'languages/typescript')], { publicDiagnostic: 'sda-api-dependencies.json' });
 await run('npm', ['run', 'build', '--prefix', path.join(sda, 'services/sda-api')], { publicDiagnostic: 'sda-api-build.json' });
 for (const relative of ['services/sda-api/dist/src', 'services/sda-api/package.json',
-  'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json']) {
+  'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json',
+  'conformance/corpus/runtime-facts/execution-fact-kinds.v1.json',
+  'kernel/semantic-authority/execution/execution-fact-envelope.semantic-authority.json']) {
   const target = path.join(published, 'api', relative);
   fs.mkdirSync(path.dirname(target), { recursive: true });
   fs.cpSync(path.join(sda, relative), target, { recursive: true });

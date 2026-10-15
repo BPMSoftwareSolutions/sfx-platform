@@ -27,7 +27,9 @@ fs.writeFileSync(path.join(runtime, 'estate/sfx.config.json'), JSON.stringify({
   } }
 }, null, 2));
 for (const relative of ['services/sda-api/dist/src', 'services/sda-api/package.json',
-  'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json']) {
+  'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json',
+  'conformance/corpus/runtime-facts/execution-fact-kinds.v1.json',
+  'kernel/semantic-authority/execution/execution-fact-envelope.semantic-authority.json']) {
   fs.cpSync(path.join(apiSource, relative), path.join(runtime, 'api', relative), { recursive: true });
 }
 const here = path.dirname(fileURLToPath(import.meta.url));

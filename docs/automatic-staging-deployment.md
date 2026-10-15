@@ -256,8 +256,9 @@ kernel conformance or make historical SDA evidence items additional gates.
    Estate also requires authenticated scope and all five declared-reader results
    through the deployed host, plus anonymous API refusals and its shared assets.
    `estate-readers.json` retains the reader run IDs, selected interval and partial
-   coverage. This checks the deployed integration without asserting fresh nested
-   execution capture. Candidate browser qualification separately checks Running,
+   coverage. The subsequent live browser gate requires the fresh online run to
+   appear in Estate while executing, followed by its exact parent/child identities
+   and parent edge; it retains `estate-fresh-run.json` and screenshots. Candidate browser qualification separately checks Running,
    completed trees, retained playback and resource refusal with controlled fixtures.
 9. Use the real sign-in UI: wrong-password refusal, Secure/HttpOnly/SameSite
    Strict host cookie, anonymous Observe refusal, signed-in live Observe with
