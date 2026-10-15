@@ -4,6 +4,10 @@ The seven screen areas are implemented at `/circuit/estate`, with an Estate link
 Capability Explorer. They use the original SFX logo, navy/cyan theme and the existing
 canonical nested circuit renderer. Linear and Combined remain the defaults.
 
+The same screens are now integrated into the desktop's **Estate** workspace tab.
+See [desktop integration and qualification](../desktop-estate-execution.md) for
+native navigation, authentication, package custody and the remaining owner service gap.
+
 ## Local review
 
 ```text

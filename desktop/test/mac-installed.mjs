@@ -104,7 +104,7 @@ try {
     gatekeeper: signed ? 'accepted' : 'not-qualified-for-public-distribution' };
   const before = await bundleDigest();
   const env = { ...process.env, SFX_DESKTOP_EXECUTABLE: path.join(app, 'Contents/MacOS/SideFX'), SFX_MAC_TEST_PROFILE: profile };
-  for (const test of ['desktop.mjs', 'projects-desktop.mjs', 'auth-desktop.mjs']) run(process.execPath, ['test/' + test], { env, stdio: 'inherit' });
+  for (const test of ['desktop.mjs', 'projects-desktop.mjs', 'auth-desktop.mjs', 'estate-desktop.mjs']) run(process.execPath, ['test/' + test], { env, stdio: 'inherit' });
   // Real encrypted storage survives process restart and same-version replacement.
   run(process.execPath, ['test/mac-runtime.mjs', 'write'], { env, stdio: 'inherit' });
   assert.equal(await bundleDigest(), before, 'READ_ONLY_BUNDLE_MUTATED');
@@ -115,9 +115,9 @@ try {
   run('hdiutil', ['detach', mount]); mounted = false;
   assert.equal(await bundleDigest(), before, 'REINSTALL_BYTES_CHANGED');
   run(process.execPath, ['test/mac-runtime.mjs', 'read'], { env, stdio: 'inherit' });
-  for (const test of ['desktop.mjs', 'projects-desktop.mjs', 'auth-desktop.mjs']) run(process.execPath, ['test/' + test], { env, stdio: 'inherit' });
+  for (const test of ['desktop.mjs', 'projects-desktop.mjs', 'auth-desktop.mjs', 'estate-desktop.mjs']) run(process.execPath, ['test/' + test], { env, stdio: 'inherit' });
   assert.equal(await bundleDigest(), before, 'READ_ONLY_BUNDLE_MUTATED');
-  for (const file of ['desktop-verification.json', 'projects-desktop-verification.json', 'sign-in/verification.json', 'mac-runtime-write.json', 'mac-runtime-read.json']) {
+  for (const file of ['desktop-verification.json', 'projects-desktop-verification.json', 'sign-in/verification.json', 'estate/result.json', 'mac-runtime-write.json', 'mac-runtime-read.json']) {
     const evidence = JSON.parse(await readFile(path.join(output, file)));
     assert.equal(evidence.result, 'PASS');
     report.checks[file] = evidence;

@@ -30,7 +30,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       let root, file;
       if (url.pathname.startsWith('/circuit/')) {
         root = path.join(platform, 'live-circuit/circuit');
-        file = url.pathname === '/circuit/explorer' ? 'explorer.html' : decodeURIComponent(url.pathname.slice(9));
+        file = ({ '/circuit/explorer': 'explorer.html', '/circuit/estate': 'estate.html' })[url.pathname] ?? decodeURIComponent(url.pathname.slice(9));
       } else if (url.pathname === '/desktop/catalog.json') {
         root = path.join(platform, 'docs'); file = 'desktop-ide-api-catalog.json';
       } else if (url.pathname.startsWith('/desktop/') || url.pathname === '/') {
@@ -46,6 +46,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
           body = await readFile(actual);
         } catch { return send(res, 404, { error: 'NOT_FOUND' }); }
         if (file === 'explorer.html') body = Buffer.from(body.toString().replace('</head>', '<link rel="stylesheet" href="/desktop/explorer.css"></head>'));
+        if (file === 'estate.html') body = Buffer.from(body.toString().replace('</head>', '<link rel="stylesheet" href="/desktop/estate.css"></head>'));
         res.writeHead(200, { 'content-type': types[path.extname(file)], 'cache-control': 'no-store' }); res.end(body); return;
       }
       if (!url.pathname.startsWith('/api/desktop/projects') && !routeAllowed(req.method,url.pathname)) return send(res,501,{error:'SERVICE_NOT_IMPLEMENTED'});

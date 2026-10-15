@@ -48,7 +48,14 @@ else app.whenReady().then(async () => {
   }
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event, url) => { if (url !== host.origin + '/') event.preventDefault(); });
-  window.webContents.on('will-frame-navigate', (event, url) => { if (!url.startsWith(host.origin + '/')) event.preventDefault(); });
+  window.webContents.on('will-frame-navigate', (event, url) => {
+    if (!url.startsWith(host.origin + '/')) event.preventDefault();
+    else if (new URL(url).pathname === '/login') {
+      // Shared browser screens request reauthentication; the desktop owns the
+      // identity form and preserves frame selections through its normal lock.
+      event.preventDefault(); window.webContents.send('desktop:session-required', { reason: 'SESSION_CHECK_REQUIRED' });
+    }
+  });
   window.webContents.on('will-attach-webview', event => event.preventDefault());
   const handle = (name, fn) => ipcMain.handle(`desktop:${name}`, async (event, arg) => {
     if (event.sender !== window.webContents || event.senderFrame !== window.webContents.mainFrame || event.senderFrame.url !== host.origin + '/') throw new Error('NATIVE_CALLER_REJECTED');

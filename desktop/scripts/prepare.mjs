@@ -12,7 +12,12 @@ for (const file of ['sfx-api.mjs', 'session-store.mjs', 'session-store.ps1', 'au
 await mkdir(path.join(vendor, 'docs'), { recursive: true });
 for (const file of ['desktop-ide-api-catalog.json', 'semantic-agent-ide-api-inventory.json']) await cp(path.join(source, 'docs', file), path.join(vendor, 'docs', file));
 const catalog = await readFile(path.join(source, 'docs/desktop-ide-api-catalog.json'));
+const estateAssets = {};
+for (const file of ['estate.html', 'estate.js', 'estate.css', 'estate-model.mjs', 'estate-evidence.js']) {
+  estateAssets[file] = 'sha256:' + createHash('sha256').update(await readFile(path.join(vendor, 'live-circuit/circuit', file))).digest('hex');
+}
 await writeFile(path.join(vendor, 'custody.json'), JSON.stringify({ kind: 'sidefx.desktop-packaged-platform.v1',
   catalogDigest: 'sha256:' + createHash('sha256').update(catalog).digest('hex'), uiDelivery: 'packaged-platform',
-  runtime: 'hosted', semanticFacade: 'not-implemented', projectAdapter: 'existing-project-tracking-capabilities', databaseCredentials: false }, null, 2) + '\n');
-console.log('Packaged Explorer, session adapters and service inventories prepared.');
+  runtime: 'hosted', semanticFacade: 'not-implemented', projectAdapter: 'existing-project-tracking-capabilities', databaseCredentials: false,
+  estate: { delivery: 'shared-packaged-ui', reads: '/api/circuit/v1/estate-execution', ownerQualification: 'pending', assets: estateAssets } }, null, 2) + '\n');
+console.log('Packaged Explorer, Estate, session adapters and service inventories prepared.');
