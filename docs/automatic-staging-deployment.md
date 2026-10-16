@@ -258,11 +258,17 @@ kernel conformance or make historical SDA evidence items additional gates.
    home page at `/`, served pages and shell modules, retired website and
    circuit routes still 404, protected operations still 401/405, a
    disallow-all `robots.txt`, all five declared regions `AUTHORED` from the
-   pinned packages, catalog, capability details, declared pages and crosswalk,
-   the fixture's declared outcome, and provider drill-down digests with
-   stale-selection refusal. Static reads run six at a time; reader-backed reads
+   pinned packages, catalog, declared pages and crosswalk, and the Observe
+   fixture's declared outcome. Capability details and provider drill-down
+   digests with stale-selection refusal are read on the small **read fixture**
+   (`readFixture` in `config.json`: the `authenticate-ide-user` sign-in circuit),
+   not on the Observe capability; see *Estate read qualification* below.
+   Static reads run six at a time; reader-backed reads
    run one at a time (see *Read concurrency* below). Every read is recorded in
-   `smoke.json`, and the scenario snapshot is pinned in `snapshot.json`.
+   `smoke.json`, and the Observe scenario snapshot is pinned in `snapshot.json`.
+   A read that does not return 200 keeps the host's error code
+   (`PROCEDURE_RETRIEVAL_FAILED: … returned HTTP 502`); only a code naming a
+   dependency classifies it, and another 5xx stays `unclassified`.
    Refusal matrices for page digests, unknown crosswalks and unknown regions
    are fixture gates (step 1), not deployed reads.
    Estate also requires authenticated scope and all five declared-reader results
@@ -416,6 +422,32 @@ return matching database digests; catalog/executor authorities without a
 On the r15 baseline this applies to the Node Platform catalog, while both Gemini
 provider entities retrieve successfully. Receipts record that held inspection;
 they do not call it successful provider retrieval.
+
+### Estate read qualification
+
+Release gates prove reader routes and contracts on a small, stable read fixture.
+Reads whose cost follows the estate's declarations run in
+`.github/workflows/estate-qualification.yml` instead: after every staging
+release, every six hours and on demand, outside the staging lock. It reads the
+Observe capability's details, its scenario and every provider that scenario
+names, times each against `estateQualification.budgetMilliseconds` in
+`config.json` (half of each read's effective limit), and retains
+`estate-qualification.json`. A failed read or one over budget fails that
+workflow and names the read; it never gates or rolls back a release.
+
+Release [38836666501](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38836666501)
+bound and verified its image, then failed the smoke gate: both Gemini provider
+inspections of the Observe capability returned `502` after about 34 s and were
+recorded as `product`. Measured read-only against the estate on 2026-10-16,
+`analysis.read_provider_details` took 79 s for each. Its reference relation
+(`analysis.fv_provider_reference_evidence`) scanned and converted all of
+`source.content_object` (985 MB) three times to find 1.6 MB of port bodies
+(about 60 s), and the remainder walked the Observe capability's two model-port
+definitions of 13 MB each. The retrieval service's SQL command limit is the
+30 s default, so retrieval failed for every provider, not only Gemini; the
+release itself did not change that path. The same smoke read the Observe
+capability's details in 58 s (5.9 s in the accepted release of 2026-10-15).
+On 2026-10-15 the Gemini inspections already took 26.7 s each.
 
 ## Credentials and one-time setup
 
