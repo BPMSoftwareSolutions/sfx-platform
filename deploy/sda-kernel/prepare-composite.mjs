@@ -14,6 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { copyLiveCircuit } from './live-circuit.mjs';
 import { parseSelection, providerConformance, packageModulePath } from '../../live-circuit/circuit/region-host.mjs';
 import { verifySdaPublish, updateKernelDelivery } from '../staging/sda-publish.mjs';
+import { packagedBase } from '../staging/base-image.mjs';
 
 const [previousFile, destination, id, componentsImage, publishedIdentity, identitySourcesFile, uiProviders, uiSelectionFile,
   publishedSda, sdaSourcesFile, previousDeliveryFile, extra] = process.argv.slice(2);
@@ -33,8 +34,7 @@ if (!previous.id || previous.id === id || !previous.kernelLanguage) throw new Er
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const dockerfile = fs.readFileSync(path.join(here, 'Dockerfile.composite'), 'utf8').replaceAll('\r\n', '\n');
-const base = dockerfile.match(/^FROM (node:[^\s@]+@sha256:[a-f0-9]{64})\s*$/m)?.[1];
-if (!base) throw new Error('PINNED_NODE_BASE_REQUIRED');
+const { mirror: base, source: baseSource } = packagedBase(dockerfile);
 const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: here, encoding: 'utf8' }).trim();
 const runtime = path.join(destination, 'runtime');
 fs.mkdirSync(path.join(runtime, 'host'), { recursive: true });
@@ -99,7 +99,7 @@ const release = {
   identity: { ...(identitySources ? { executable: files['identity/sfx-identity-host.dll'], dal: files['identity/SFX.Identity.DAL.dll'], sources: identitySources } : previous.identity), policy: files['host/identity-policy.json'] },
   circuit: { runtime: files['estate/demo/circuit/circuit-runtime.js'], traversal: files['estate/demo/circuit/traversal.js'], sourceCommit, files },
   ...(uiSelection ? { uiProviders: { selection: files['estate/ui-providers/selection.json'], status: uiSelection.status ?? null, source: uiSelection.source ?? null, slots: uiSelection.slots } } : {}),
-  composite: { kind: 'composite', base, componentsImage, componentsRelease: previous.id, previousManifest: sha(previousFile), website: false }
+  composite: { kind: 'composite', base, baseSource, componentsImage, componentsRelease: previous.id, previousManifest: sha(previousFile), website: false }
 };
 fs.writeFileSync(path.join(runtime, 'release.json'), JSON.stringify(release, null, 2) + '\n');
 fs.writeFileSync(path.join(destination, 'Dockerfile'), dockerfile);

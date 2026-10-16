@@ -12,6 +12,8 @@ import { exactImage, composite, identityUpdate, rollbackAllowed, releaseChanges,
 import { verifyIdentityPublish } from './identity-publish.mjs';
 import { verifySdaPublish } from './sda-publish.mjs';
 import { desiredEvidenceSettings, evidenceSettings, applyEvidenceSettings } from './evidence-settings.mjs';
+import { buildCompositeImage } from './acr-build.mjs';
+import { validateBaseImage } from './base-image.mjs';
 const mode = process.argv[2];
 const binding = async () => (await rest('get', '/config/web')).properties.linuxFxVersion.replace(/^DOCKER\|/, '');
 const validate = image => exactImage(image, azure.registryServer, azure.imageRepository);
@@ -137,8 +139,16 @@ async function deploy() {
   // Which owner's files this release changes. A release changing only UI
   // provider packages and their selection is the host-unchanged (L09) case.
   write('delta.json', releaseDelta(previous, next));
+  const base = validateBaseImage();
+  assert.equal(next.composite.base, base.mirror);
+  const mirrored = await az(['acr', 'repository', 'show', '-n', azure.registryName,
+    '--image', base.mirror.slice(azure.registryServer.length + 1)]);
+  assert.equal(mirrored.digest, base.source.split('@')[1], 'The mirrored Node bytes must match the selected source');
+  assert.equal(mirrored.changeableAttributes.writeEnabled, false, 'The base manifest must be immutable');
+  assert.equal(mirrored.changeableAttributes.deleteEnabled, false, 'The base manifest must be protected from deletion');
+  write('base-image.json', { ...base, digest: mirrored.digest, attributes: mirrored.changeableAttributes });
   console.log('Building composite image ' + id);
-  await az(['acr', 'build', '-r', azure.registryName, '-t', azure.imageRepository + ':' + id, '--platform', 'linux/amd64', '--build-arg', 'COMPONENTS_IMAGE=' + previousImage, '--no-logs', context]);
+  await buildCompositeImage({ registry: azure.registryName, image: azure.imageRepository + ':' + id, componentsImage: previousImage, context });
   const metadata = await az(['acr', 'repository', 'show', '-n', azure.registryName, '--image', azure.imageRepository + ':' + id]);
   state.candidateImage = validate(azure.registryServer + '/' + azure.imageRepository + '@' + metadata.digest);
   state.candidateRelease = id; write('state.json', state);

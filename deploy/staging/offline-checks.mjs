@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
+  { id: 'acr-build', prevents: 'Unidentified builds, missing diagnostics, changed base bytes or retries of deterministic/uncertain builds',
+    args: ['--test', 'deploy/staging/acr-build.test.mjs'] },
   { id: 'estate-capture', prevents: 'Lost hosted admissions, invented outcomes, changed retry bytes or ingestion recursively observing itself',
     args: ['live-circuit/circuit/verify-estate-capture.mjs'] },
   { id: 'estate-readers', prevents: 'Hosted Estate missing its declared readers, leaking sessions, crossing run ownership or accepting arbitrary capability reads',

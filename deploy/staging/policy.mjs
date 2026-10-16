@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { validateSdaSources } from './sda-publish.mjs';
+import { pinnedNodeBase } from './base-image.mjs';
 export function exactImage(image, registry, repository) {
   assert(image.startsWith(`${registry}/${repository}@sha256:`), 'Expected this staging repository by digest');
   assert(/@sha256:[a-f0-9]{64}$/.test(image), 'Mutable image references cannot deploy');
@@ -62,7 +63,7 @@ export function releaseChanges(files) {
 export function websiteRetired(release) {
   assert.equal(release.composite?.kind, 'composite', 'Composite release manifest required');
   assert.equal(release.composite?.website, false, 'The Next.js website must not be part of the release');
-  assert(/^node:[^\s@]+@sha256:[a-f0-9]{64}$/.test(release.composite?.base ?? ''), 'Pinned Node base required');
+  assert(pinnedNodeBase(release.composite?.base), 'Pinned Node base required');
 }
 // The live Windows client gate runs when a release can change the installed CLI,
 // its login input, or the identity contract it authenticates against. Other
