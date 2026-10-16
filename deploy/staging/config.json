@@ -20,11 +20,7 @@
     "capabilityId": "authenticate-ide-user",
     "namespaceId": "sidefx:capabilities",
     "scenarioId": "authenticate-ide-user",
-    "basis": "The platform sign-in circuit: three ports and three declared provider entities, required for staging to work and changed only deliberately. The smoke gate proves the scenario, capability-details and provider-inspection routes against it. The Observe capability's estate-scale reads run in estate-qualification.yml, outside the release."
-  },
-  "estateQualification": {
-    "basis": "Half of each read's effective limit, so growth is reported before reads fail: the 30 s scenario reader timeout, the 30 s SQL command default inside procedure-extract, and the 90 s capability-details reader timeout.",
-    "budgetMilliseconds": { "scenario": 15000, "providerInspection": 15000, "capabilityDetails": 45000 }
+    "basis": "The platform sign-in circuit: three ports and three declared provider entities, required for staging to work and changed only deliberately. The smoke gate proves the scenario, capability-details and provider-inspection routes against it. The Observe capability's estate-scale reads stay out of the release."
   },
   "executionFixture": {
     "deterministic": false,

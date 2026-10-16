@@ -30,8 +30,7 @@ test('a failed deployed read keeps the host code and is classified only from it'
   assert.equal(readFailure(inspection, 404, 'CAPABILITY_NOT_FOUND').classification, 'product');
   assert.equal(readFailure(inspection, 502, 'not a code <script>').code, 'HTTP_502');
 });
-test('release reads use a declared read fixture that is not the Observe capability, with estate read budgets', () => {
+test('release reads use a declared read fixture that is not the Observe capability', () => {
   for (const key of ['capabilityId', 'namespaceId', 'scenarioId']) assert.match(config.readFixture[key], /^[a-z][a-z0-9:-]+$/, key);
   assert.notEqual(config.readFixture.capabilityId, config.observe.subject);
-  for (const kind of ['scenario', 'providerInspection', 'capabilityDetails']) assert(config.estateQualification.budgetMilliseconds[kind] > 0, kind);
 });
