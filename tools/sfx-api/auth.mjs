@@ -22,10 +22,12 @@ export function parseAuth(argv) {
     throw new Error('LOGIN_ARGUMENT_INVALID');
   return { ...values, command: positionals[0] };
 }
-export function authEndpoint(value) {
+export function authEndpoint(value, { loopbackEndpoint } = {}) {
   let url;
   try { url = new URL(value); } catch { throw new Error('HTTPS_ENDPOINT_REQUIRED'); }
-  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) throw new Error('HTTPS_ENDPOINT_REQUIRED');
+  const explicitLocal = url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)
+    && url.pathname === '/' && url.origin === loopbackEndpoint;
+  if (!(url.protocol === 'https:' || explicitLocal) || url.username || url.password || url.search || url.hash) throw new Error('HTTPS_ENDPOINT_REQUIRED');
   return url.href.replace(/\/+$/, '');
 }
 export async function privateLogin(endpoint, username, enrollmentToken) {
@@ -61,13 +63,13 @@ export async function privateRequest(endpoint, route, token, method = 'GET', req
 }
 export async function authenticate(options, endpointValue, dependencies = {}) {
   const store = dependencies.store || sessionStore();
-  const endpoint = authEndpoint(endpointValue);
+  const endpoint = authEndpoint(endpointValue, dependencies);
   const release = options.command === 'whoami' ? () => {} : store.lock(endpoint);
   try { return await performAuthentication(options, endpoint, { ...dependencies, store }); }
   finally { release(); }
 }
-async function performAuthentication(options, endpointValue, { store, acquire = privateLogin, request = fetch }) {
-  const endpoint = authEndpoint(endpointValue);
+async function performAuthentication(options, endpointValue, { store, acquire = privateLogin, request = fetch, loopbackEndpoint }) {
+  const endpoint = authEndpoint(endpointValue, { loopbackEndpoint });
   const remote = (route, token, method) => privateRequest(endpoint, route, token, method, request);
   if (options.command === 'login') {
     // A deliberate user login selects user authentication even if it fails.

@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
+  { id: 'estate-capture', prevents: 'Lost hosted admissions, invented outcomes, changed retry bytes or ingestion recursively observing itself',
+    args: ['live-circuit/circuit/verify-estate-capture.mjs'] },
   { id: 'estate-readers', prevents: 'Hosted Estate missing its declared readers, leaking sessions, crossing run ownership or accepting arbitrary capability reads',
     args: ['live-circuit/circuit/verify-estate-readers.mjs'] },
   { id: 'estate-execution', prevents: 'Unauthorized estate reads, inflated execution counts, invented parentage or future evidence in retained playback',

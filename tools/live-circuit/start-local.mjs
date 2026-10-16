@@ -8,9 +8,10 @@ import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline';
 import { readSelection, readRegion } from '../../live-circuit/circuit/region-host.mjs';
 
-const [apiArgument, estateArgument, identityArgument, observerArgument = '8788', apiPortArgument = '8799', extra] = process.argv.slice(2);
+const estateOnly = process.argv.includes('--estate');
+const [apiArgument, estateArgument, identityArgument, observerArgument = '8788', apiPortArgument = '8799', extra] = process.argv.slice(2).filter(arg => arg !== '--estate');
 if (!apiArgument || !estateArgument || !identityArgument || extra !== undefined)
-  throw new Error('Expected built-api-src-directory estate-directory identity-origin [observer-port=8788] [api-port=8799]');
+  throw new Error('Expected built-api-src-directory estate-directory identity-origin [observer-port=8788] [api-port=8799] [--estate]');
 const api = path.resolve(apiArgument), estate = path.resolve(estateArgument);
 const origin = new URL(identityArgument);
 if (origin.username || origin.password || origin.pathname !== '/' || origin.search || origin.hash ||
@@ -25,12 +26,15 @@ const config = JSON.parse(fs.readFileSync(path.join(estate, 'sfx.config.json'), 
 if (!config.deliveries?.['database-memory']?.args?.includes('--stdin-envelope')) throw new Error('INSTALLED_KERNEL_DELIVERY_REQUIRED');
 // A listening observer and a readable estate do not prove its UI can load.
 // Validate the explicit selection before starting either child process.
-const uiSelection = readSelection();
-for (const regionId of uiSelection.slots.keys()) {
-  const region = await readRegion({ regionId });
-  if (region.disposition !== 'AUTHORED' || region.shapeConforms !== true)
-    throw new Error(`LOCAL_UI_PROVIDER_NOT_READY: ${regionId}: ${region.findings?.[0]?.code ?? region.disposition}`);
+if (!estateOnly) {
+  const uiSelection = readSelection();
+  for (const regionId of uiSelection.slots.keys()) {
+    const region = await readRegion({ regionId });
+    if (region.disposition !== 'AUTHORED' || region.shapeConforms !== true)
+      throw new Error(`LOCAL_UI_PROVIDER_NOT_READY: ${regionId}: ${region.findings?.[0]?.code ?? region.disposition}`);
+  }
 }
+if (estateOnly && !process.env.SFX_ESTATE_CAPTURE_DIR) throw new Error('SFX_ESTATE_CAPTURE_DIR_REQUIRED');
 for (const port of [observerPort, apiPort]) await new Promise((resolve, reject) => {
   const probe = net.createServer(); probe.once('error', reject);
   probe.listen(port, '127.0.0.1', () => probe.close(resolve));
@@ -70,7 +74,8 @@ async function ready(url, status, headers = {}) {
 for (const signal of ['SIGINT', 'SIGTERM']) process.on(signal, () => stop());
 try {
   start('observer', path.join(platform, 'live-circuit/dispatch-pair/observe-server.mjs'), [], {
-    OBSERVER_PORT: String(observerPort), SDA_API_ENDPOINT: `http://127.0.0.1:${apiPort}`, SFX_IDENTITY_ENDPOINT: origin.origin
+    OBSERVER_PORT: String(observerPort), SDA_API_ENDPOINT: `http://127.0.0.1:${apiPort}`, SFX_IDENTITY_ENDPOINT: origin.origin,
+    ...(estateOnly ? { SFX_LOCAL_DESKTOP_AUTH: '1' } : {})
   });
   await ready(`http://127.0.0.1:${observerPort}/health`, 200);
   start('api', fileURLToPath(new URL('./api-host.mjs', import.meta.url)), [api], {
@@ -79,5 +84,6 @@ try {
     SDA_RUN_EVENT_RETENTION: '20000', SDA_OUTPUT_BYTE_CAP: '16777216'
   });
   await ready(`http://127.0.0.1:${apiPort}/v1/runs/ready`, 404, { authorization: `Bearer ${token}` });
-  console.log(`LOCAL_CIRCUIT_READY http://localhost:${observerPort}/circuit (API ${apiPort}; Ctrl+C stops owned processes)`);
+  console.log(`LOCAL_CIRCUIT_READY http://127.0.0.1:${observerPort}/circuit/${estateOnly ? 'estate' : 'explorer'} (API ${apiPort}; Ctrl+C stops owned processes)`);
+  if (estateOnly) console.log(`ESTATE_CAPTURE ${path.resolve(process.env.SFX_ESTATE_CAPTURE_DIR)}`);
 } catch (error) { console.error(error.code ?? error.message); stop(1); }

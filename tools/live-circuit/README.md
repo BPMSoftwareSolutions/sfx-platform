@@ -14,8 +14,10 @@ Some fixture instances deliberately have unavailable detailed captures.
 The existing nested renderer is exercised through the Objective participant.
 
 For actual data, use the hosted launcher below, then open `/circuit/estate`.
-The hosted service needs an approved `SFX_ESTATE_PROJECTION_ENDPOINT`; without
-one the view names the unavailable read and shows no invented activity.
+Without `SFX_ESTATE_PROJECTION_ENDPOINT`, the configured Run API invokes the
+five declared Estate readers under the signed-in user's session. An explicit
+projection endpoint remains supported. See [local desktop Estate](../../docs/local-desktop-estate.md)
+for the local API/capture setup and enabling Explorer alongside Estate.
 See [the owner/PM handoff](../../docs/estate-execution-topology-handoff/frontend-requirements.md)
 for the proposed contract, source-declared bindings and remaining live acceptance.
 

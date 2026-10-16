@@ -108,7 +108,9 @@ try {
     sdaRevision: sdaSources.sda, sourceState: 'clean', rid: 'linux-x64', kernelLanguage: 'csharp', entryPoint: 'sfx-kernel',
     entryArgs: ['--stdin-envelope', '--config', 'kernel-host.json'], manifestDigest: 'sha256:' + 'c'.repeat(64) }));
   for (const name of ['services/sda-api/dist/src/server.js', 'services/sda-api/dist/src/supervisor.js',
-    'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json']) {
+    'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json',
+    'conformance/corpus/runtime-facts/execution-fact-kinds.v1.json',
+    'kernel/semantic-authority/execution/execution-fact-envelope.semantic-authority.json']) {
     const file = path.join(sdaPublish, 'api', name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, 'fixture ' + name);
   }
   const sdaManifest = sdaPublishManifest(sdaPublish, sdaSources);

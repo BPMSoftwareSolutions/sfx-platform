@@ -82,7 +82,7 @@ export function configuration(options, sessions = sessionStore()) {
   const endpoint = normalizeEndpoint(endpointValue);
   const authentication = options.auth || (selected?.authentication === 'user' ? 'user' : 'machine');
   if (authentication === 'user') {
-    if (!endpoint.startsWith('https:')) throw new Error('HTTPS_ENDPOINT_REQUIRED');
+    authEndpoint(endpoint, { loopbackEndpoint: options.loopbackEndpoint });
     const session = sessions.read(endpoint);
     return { endpoint, token: session.token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
   }

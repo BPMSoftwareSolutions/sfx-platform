@@ -44,7 +44,9 @@ export function sdaPublishManifest(directory, sources) {
   const files = sdaFiles(directory);
   assert(files[`kernel/${digest}/${manifest.entryPoint}`], 'Installed entry missing');
   for (const required of ['api/services/sda-api/dist/src/server.js', 'api/services/sda-api/dist/src/supervisor.js',
-    'api/interfaces/sda-api/sda-api-v1.authority.json', 'api/kernel/schemas/execution-graph-captured.v1.schema.json'])
+    'api/interfaces/sda-api/sda-api-v1.authority.json', 'api/kernel/schemas/execution-graph-captured.v1.schema.json',
+    'api/conformance/corpus/runtime-facts/execution-fact-kinds.v1.json',
+    'api/kernel/semantic-authority/execution/execution-fact-envelope.semantic-authority.json'])
     assert(files[required], `SDA API file missing: ${required}`);
   assert(Object.keys(files).every(name => name.startsWith(`kernel/${digest}/`) || name.startsWith('api/')), 'Only kernel and API files belong in the SDA publish');
   return { sources, kernel: { artifactDigest: manifest.artifactDigest, manifestDigest: manifest.manifestDigest,

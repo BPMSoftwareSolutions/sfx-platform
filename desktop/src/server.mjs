@@ -2,7 +2,7 @@
 import http from 'node:http';
 import path from 'node:path';
 import { readFile, realpath } from 'node:fs/promises';
-import { randomBytes, timingSafeEqual } from 'node:crypto';
+import { randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createProjectService } from './project-service.mjs';
@@ -13,7 +13,7 @@ export function routeAllowed(method, pathname) {
   return method === 'GET' && (pathname.startsWith('/api/circuit/v1/') || ['/healthz', '/events'].includes(pathname))
     || method === 'POST' && pathname === '/api/circuit/v1/runs';
 }
-export async function startDesktopHost({ platform, ui, getConnection, request = fetch }) {
+export async function startDesktopHost({ platform, ui, getConnection, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
   const projects = createProjectService({getConnection,request});
   const estate = createEstateService({getConnection,request});
   const secret = randomBytes(32).toString('hex');
@@ -24,11 +24,16 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
     res.setHeader('x-content-type-options', 'nosniff');
     res.setHeader('referrer-policy', 'no-referrer');
     const abort = new AbortController(); res.on('close', () => abort.abort());
+    const began = Date.now(), requestId = randomUUID(); let route, phase = 'authorization';
+    // Only route/timing/error codes leave the native transport: never headers,
+    // query strings, request bodies, credentials or upstream error messages.
+    const report = fields => { try { diagnostic({ event: 'desktop.transport', requestId, method: req.method, route, phase, elapsedMs: Date.now() - began, ...fields }); } catch { /* Diagnostics cannot alter delivery. */ } };
     try {
       const cookie = /(?:^|;\s*)sidefx-desktop=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1] || '';
       if (req.headers.host !== new URL(origin).host || req.headers['sec-fetch-site'] === 'cross-site' || cookie.length !== secret.length
         || !timingSafeEqual(Buffer.from(cookie), Buffer.from(secret))) return send(res, 403, { error: 'DESKTOP_SESSION_REQUIRED' });
       const url = new URL(req.url, origin);
+      route = url.pathname;
       let root, file;
       if (url.pathname.startsWith('/circuit/')) {
         root = path.join(platform, 'live-circuit/circuit');
@@ -71,18 +76,27 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       let connection;
       try { connection = getConnection(); } catch { return send(res, 401, { error: 'DESKTOP_SIGN_IN_REQUIRED' }); }
       if (req.method === 'GET' && url.pathname.startsWith('/api/circuit/v1/estate-execution/')) {
+        phase = 'estate-read';
         return send(res, 200, await estate.handle(url, abort.signal));
       }
       // No retries for admission; preserve run identity and upstream failure/stream.
+      phase = 'upstream-request';
+      const admission = req.method === 'POST' && route === '/api/circuit/v1/runs';
+      if (admission) report({ outcome: 'forwarding', keyDigest: createHash('sha256').update(String(req.headers['idempotency-key'] ?? '')).digest('hex') });
       const response = await request(connection.endpoint + url.pathname + url.search, {
         method: req.method, body, redirect: 'error', signal: abort.signal, desktopEpoch: connection.epoch,
         headers: { authorization: `Bearer ${connection.token}`, cookie: `__Host-sfx-session=${connection.token}`,
           ...(body ? { origin: new URL(connection.endpoint).origin, 'content-type': 'application/json',
             ...(req.headers['idempotency-key'] ? { 'idempotency-key': req.headers['idempotency-key'] } : {}) } : {}) }
       });
+      if (admission) report({ outcome: 'response', status: response.status });
+      phase = 'response-body';
       res.writeHead(response.status, { 'content-type': response.headers.get('content-type') || 'application/json', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
       if (response.body) await pipeline(Readable.fromWeb(response.body), res); else res.end();
     } catch (error) {
+      const code = value => typeof value === 'string' && /^(?:E[A-Z0-9_]+|UND_ERR_[A-Z_]+|SESSION_[A-Z_]+)$/.test(value) ? value : undefined;
+      report({ outcome: 'failed', errorName: ['Error', 'TypeError', 'AbortError', 'TimeoutError'].includes(error.name) ? error.name : 'Error',
+        errorCode: code(error.code) ?? code(error.message), causeCode: code(error.cause?.code), aborted: abort.signal.aborted, headersSent: res.headersSent });
       if (!res.headersSent && !res.destroyed && /^(PROJECT|TASK|ESTATE)_/.test(error.message)) send(res,error.status || 422,{error:error.message,detail:error.detail});
       else if (!res.headersSent && !res.destroyed) send(res, 502, { error: 'HOSTED_SERVICE_UNAVAILABLE', detail: 'Check the owning run before retrying admission.' });
       else res.destroy();

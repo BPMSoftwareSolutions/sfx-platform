@@ -3,7 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 // Reuse the installed identity lifecycle. macOS and Linux supply an OS-backed storage
 // adapter to the same session contract; basic_text is never a credential store.
-export async function createIdentity(platformRoot, userData, safeStorage) {
+export async function createIdentity(platformRoot, userData, safeStorage, { loopbackEndpoint } = {}) {
   const { sessionStore } = await import(pathToFileURL(path.join(platformRoot, 'tools/sfx-api/session-store.mjs')));
   const { configuration, configuredEndpoint } = await import(pathToFileURL(path.join(platformRoot, 'tools/sfx-api/sfx-api.mjs')));
   const { authenticate, authEndpoint } = await import(pathToFileURL(path.join(platformRoot, 'tools/sfx-api/auth.mjs')));
@@ -17,13 +17,23 @@ export async function createIdentity(platformRoot, userData, safeStorage) {
     delete: key => fs.rmSync(file(key), { force: true })
   });
   let endpoint = '';
-  try { endpoint = authEndpoint(configuredEndpoint({}, store)); } catch { /* Honest empty first run. */ }
-  return createSessionLifecycle({ store, endpoint, configuration, authenticate, authEndpoint });
+  const policy = { loopbackEndpoint };
+  const validateEndpoint = value => authEndpoint(value, policy);
+  try { endpoint = validateEndpoint(configuredEndpoint({}, store)); } catch { /* Honest empty first run. */ }
+  return createSessionLifecycle({ store, endpoint,
+    configuration: (options, sessions) => configuration({ ...options, ...policy }, sessions),
+    authenticate: (options, value, dependencies) => authenticate(options, value, { ...dependencies, ...policy }),
+    authEndpoint: validateEndpoint });
 }
 
 // Desktop policy around the shared identity lifecycle, not a second identity system.
 export function createSessionLifecycle({ store, endpoint = '', configuration, authenticate, authEndpoint, request = (...args) => fetch(...args), platform = process.platform }) {
   let verified, busy = false, epoch = 0, timer;
+  // A verified session already holds its credential in native memory. Reopening
+  // OS credential storage on every poll blocks Electron (DPAPI uses a helper).
+  // Recheck the public profile on every access so another process's logout or
+  // session replacement still invalidates this verified connection immediately.
+  const profileIdentity = profile => JSON.stringify(['state', 'endpoint', 'realm', 'principalId', 'sessionId', 'expiresAt', 'key'].map(key => profile?.[key]));
   const listeners = new Set(), requests = new Set();
   const invalidate = (reason, announce = false) => {
     verified = undefined; epoch++; clearTimeout(timer);
@@ -43,10 +53,9 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
   const connection = () => {
     if (!verified) throw new Error('SESSION_VERIFICATION_REQUIRED');
     try {
-      const c = configuration({ endpoint, auth: 'user' }, store);
-      if (c.endpoint !== verified.endpoint || c.token !== verified.token) throw new Error('SESSION_REJECTED');
+      if (endpoint !== verified.connection.endpoint || profileIdentity(store.profile(endpoint)) !== verified.profile) throw new Error('SESSION_REJECTED');
       if (!(verified.until > Date.now())) throw new Error('SESSION_EXPIRED');
-      return { ...c, epoch };
+      return { ...verified.connection, epoch };
     } catch (error) { invalidate(error.message.split(':')[0], true); throw error; }
   };
   const api = {
@@ -67,7 +76,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       if (value.sessionId !== p.sessionId || value.principalId !== p.principalId || value.realm !== p.realm) throw new Error('SESSION_SCOPE_INVALID');
       const until = Math.min(Date.parse(value.expiresAt), Date.parse(p.expiresAt));
       if (!(until > Date.now())) throw new Error('SESSION_EXPIRED');
-      verified = { endpoint, token: c.token, until };
+      verified = { connection: c, profile: profileIdentity(p), until };
       const expire = () => {
         const remaining = until - Date.now();
         if (remaining <= 0) invalidate('SESSION_EXPIRED', true);
@@ -109,7 +118,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
         return new Response(new ReadableStream({
           async pull(out) {
             try { const value = await reader.read(); if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID'); if (value.done) { requests.delete(controller); out.close(); } else out.enqueue(value.value); }
-            catch { requests.delete(controller); out.error(new Error('SESSION_CHECK_REQUIRED')); }
+            catch (error) { requests.delete(controller); out.error(error); }
           },
           cancel() { requests.delete(controller); controller.abort(); return reader.cancel(); }
         }), { status: response.status, statusText: response.statusText, headers: response.headers });

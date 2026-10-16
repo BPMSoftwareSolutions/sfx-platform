@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import { validateSession, observeRequiresSession, attributeRun, ownsRun, sessionCookie } from './identity-session.mjs';
 import { evidenceConfigured, captureRun, captureStatus, storedRun, serveStoredRun } from './evidence-store.mjs';
 import { guardSessionStream } from './access-gate.mjs';
+import { captureEstateRun } from './estate-fact-capture.mjs';
 
 const policy = JSON.parse(await readFile(new URL('./circuit-host.json', import.meta.url), 'utf8')).api;
 const prefix = '/api/circuit/v1/runs';
@@ -107,7 +108,9 @@ export async function serveRunApi(req, res, url, configuration = {}) {
         if (!attributed) { send(res, 502, { error: 'Run attribution unavailable. Check your runs before submitting again.' }); return true; }
         const runId = JSON.parse(text).runId;
         captureRun(runId, subject, bearer, { endpoint, token });
-        send(res, upstream.status, { ...JSON.parse(text), evidencePersistence: evidenceConfigured() ? captureStatus(runId) : 'not-configured' });
+        let estateCapture = process.env.SFX_ESTATE_CAPTURE_DIR ? 'queued' : 'not-configured';
+        try { await captureEstateRun(runId, subject); } catch { estateCapture = 'unconfirmed'; }
+        send(res, upstream.status, { ...JSON.parse(text), evidencePersistence: evidenceConfigured() ? captureStatus(runId) : 'not-configured', estateCapture });
         return true;
       }
       res.writeHead(upstream.status, { 'content-type': upstream.headers.get('content-type') || 'application/json', 'cache-control': 'no-store' });

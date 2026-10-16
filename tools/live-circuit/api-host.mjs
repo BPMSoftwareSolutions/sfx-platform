@@ -1,6 +1,7 @@
 // Transport host for the packaged SDA API. The installed kernel owns execution.
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { mkdirSync, appendFileSync, writeFileSync } from 'node:fs';
 const [built, extra] = process.argv.slice(2);
 if (!built || extra !== undefined) throw new Error('Expected built-api-src-directory');
 const moduleUrl = name => pathToFileURL(path.resolve(built, name)).href;
@@ -9,6 +10,8 @@ const { createHost } = await import(moduleUrl('server.js'));
 const { RunSupervisor } = await import(moduleUrl('supervisor.js'));
 
 const config = resolveHostConfig();
+const logDirectory = process.env.SFX_LOCAL_RUN_LOG_DIR;
+if (logDirectory) mkdirSync(logDirectory, { recursive: true, mode: 0o700 });
 const childEnvironment = { ...process.env };
 for (const name of Object.keys(childEnvironment)) {
   if (/^(SDA_API_TOKEN|SFX_VAULT_UNLOCK|IDENTITY_HEADER|MSI_SECRET)$/i.test(name)) delete childEnvironment[name];
@@ -32,6 +35,14 @@ class ObservedRuns extends RunSupervisor {
     // Transport attribution belongs on every frame, outside kernel testimony.
     const publishRun = event => publish({ ...event, runId: `sda-api:${record.runId}` });
     const receive = event => {
+      if (logDirectory) {
+        if (!/^[a-f0-9-]{36}$/i.test(record.runId)) throw new Error('LOCAL_RUN_LOG_IDENTITY_INVALID');
+        appendFileSync(path.join(logDirectory, record.runId + '.ndjson'), JSON.stringify({ ...event, runId: record.runId }) + '\n', { mode: 0o600 });
+        if (event.kind === 'graph.captured') {
+          const graph = record.graphs?.get(event.payload?.rootExecutionId) ?? record.graph;
+          if (graph) writeFileSync(path.join(logDirectory, `${record.runId}-graph-${event.cursor}.json`), JSON.stringify(graph), { mode: 0o600 });
+        }
+      }
       if (event.kind === 'run.started') publishRun({ kind: 'run-start', at: event.at, pid: record.pid, apiRunId: record.runId });
       else if (event.kind === 'graph.captured') {
         const rootExecutionId = event.payload?.rootExecutionId;

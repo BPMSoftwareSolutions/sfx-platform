@@ -15,8 +15,8 @@ const token = Buffer.alloc(32, 7).toString('base64');
 const metadata = { endpoint, realm: 'fixture', principalId, sessionId, expiresAt };
 const temporary = mkdtempSync(path.join(os.tmpdir(), 'sfx-auth-'));
 const secret = new Map(), calls = [];
-let mode = 'ok', deniedStorage = false, releaseRequest;
-const store = sessionStore(temporary, { check() {}, read: key => secret.get(key), write(key, value) { if (deniedStorage) throw new Error(); secret.set(key, value); }, delete: key => secret.delete(key) });
+let mode = 'ok', deniedStorage = false, releaseRequest, secureReads = 0;
+const store = sessionStore(temporary, { check() {}, read: key => { secureReads++; return secret.get(key); }, write(key, value) { if (deniedStorage) throw new Error(); secret.set(key, value); }, delete: key => secret.delete(key) });
 const configuration = ({ endpoint }) => ({ endpoint, token: store.read(endpoint).token, authentication: 'user' });
 const request = async (url, init) => {
   calls.push({ url, method: init.method });
@@ -36,6 +36,16 @@ try {
   assert.throws(identity.connection, /VERIFICATION_REQUIRED/, 'Login does not authorize protected transport');
   const safe = await identity.verify(); assert(!JSON.stringify(safe).includes(token));
   assert.equal(identity.connection().token, token);
+  const readsAfterVerification = secureReads;
+  for (let i = 0; i < 100; i++) identity.connection();
+  assert.equal(secureReads, readsAfterVerification, 'Polling never reopens native credential storage');
+  store.clear(endpoint);
+  assert.throws(identity.connection, /SESSION_REJECTED/, 'External logout immediately invalidates a verified connection');
+  store.save(endpoint, 'fixture', { ...metadata, token }); await identity.verify();
+  store.save(endpoint, 'fixture', { ...metadata, sessionId: '33333333-3333-4333-8333-333333333333', token: 'replacement' });
+  assert.throws(identity.connection, /SESSION_REJECTED/, 'External session replacement cannot inherit verification');
+  store.clear(endpoint);
+  store.save(endpoint, 'fixture', { ...metadata, token }); await identity.verify();
   mode = 'scope'; await assert.rejects(identity.verify(), /SCOPE_INVALID/); assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
   mode = 'network'; await assert.rejects(identity.verify(), /IDENTITY_UNAVAILABLE/); assert.equal(store.read(endpoint).token, token);
   mode = 'rejected'; await assert.rejects(identity.verify(), /SESSION_REJECTED/);

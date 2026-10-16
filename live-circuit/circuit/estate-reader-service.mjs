@@ -50,7 +50,7 @@ export function createEstateService({ getConnection, request = fetch, now = Date
     if (session.authenticated !== true || typeof session.principalId !== 'string') throw fail('ESTATE_AUTHORIZATION_REQUIRED', 401);
     if (route === 'snapshot' && (!q.get('estate') || !Number.isFinite(Date.parse(q.get('start'))) || !(Date.parse(q.get('end')) > Date.parse(q.get('start'))) || Date.parse(q.get('end')) - Date.parse(q.get('start')) > 86400000 ||
       q.has('at') && (!Number.isFinite(Date.parse(q.get('at'))) || Date.parse(q.get('at')) < Date.parse(q.get('start')) || Date.parse(q.get('at')) > Date.parse(q.get('end'))))) throw fail('ESTATE_INTERVAL_INVALID', 400);
-    if (route === 'scopes' || !topology || topology.scope !== scope(c) || now() - topology.at > 30000) {
+    if (!topology || topology.scope !== scope(c) || now() - topology.at > 30000) {
       const result = await read(c, 'topology', { capabilityLimit: 500, relationshipLimit: 2000 }, signal);
       if (result.output.scope?.read !== true || typeof result.output.scope.namespaceId !== 'string' || typeof result.output.estate?.id !== 'string') throw fail('ESTATE_AUTHORIZATION_REQUIRED', 403);
       topology = { scope: scope(c), at: now(), result };
@@ -68,7 +68,7 @@ export function createEstateService({ getConnection, request = fetch, now = Date
     const doc = { contractId: 'estate-declared-readers.v1', snapshotId: 'reader-bundle:' + digest(reads), reads, asOf,
       readAt: new Date(now()).toISOString(), interval: { start: q.get('start'), end: q.get('end') }, estate: selected.output.estate,
       authorization: { principalId: session.principalId, scopeId: selected.output.scope.namespaceId, read: true, basis: 'Successful user-scoped declared reads; selected topology scope' },
-      cursor: reads.activity.output.cursor ?? null, resumeMode: 'full-read', refreshMs: 30000,
+      cursor: reads.activity.output.cursor ?? null, resumeMode: 'full-read', refreshMs: 5000,
       coverage: { complete: false, through: reads.activity.output.coverage?.through ?? null,
         basis: 'Declared reader results; independent reads, not an atomic snapshot. Current coverage/provenance summaries have no historical correlation or source-status timing. Activity state honors the requested asOf. No resumable delta is advertised.' } };
     if (Buffer.byteLength(JSON.stringify(doc)) > 4 * 1024 * 1024) throw fail('ESTATE_READ_UNQUALIFIED');

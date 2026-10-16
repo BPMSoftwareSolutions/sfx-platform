@@ -35,6 +35,22 @@ test('noninteractive login has no secret input fallback', async () => {
   if (!process.stdin.isTTY || !process.stderr.isTTY) await assert.rejects(privateLogin(endpoint), /INTERACTIVE_LOGIN_REQUIRED/);
   if (!process.stdin.isTTY || !process.stderr.isTTY) await assert.rejects(privateLogin(endpoint, 'pilot', 'operator-fixture'), /INTERACTIVE_LOGIN_REQUIRED/);
 });
+
+test('desktop loopback exception is explicit, exact-origin and endpoint-scoped', async t => {
+  const { store } = fixture(t), local = 'http://127.0.0.1:8792', policy = { loopbackEndpoint: local }, value = issued();
+  assert.equal(authEndpoint(local, policy), local);
+  for (const url of ['http://example.test:8792', 'http://192.168.1.2:8792', 'http://localhost:8792', 'http://127.0.0.1:8793', local + '/path', local + '?token=x', 'http://user:secret@127.0.0.1:8792'])
+    assert.throws(() => authEndpoint(url, policy), /HTTPS_ENDPOINT_REQUIRED/);
+  assert.throws(() => authEndpoint('http://example.test', { loopbackEndpoint: 'http://example.test' }), /HTTPS_ENDPOINT_REQUIRED/);
+  await authenticate({ command: 'login' }, local, { ...policy, store, acquire: async () => value });
+  assert.equal(configuration({ endpoint: local, auth: 'user', ...policy }, store).token, value.session.token);
+  assert.throws(() => configuration({ endpoint: local, auth: 'user' }, store), /HTTPS_ENDPOINT_REQUIRED/);
+  assert.throws(() => store.read(endpoint), /LOGIN_REQUIRED/, 'A local session cannot replace or borrow the staging endpoint session');
+  const verified = await authenticate({ command: 'whoami' }, local, { ...policy, store, request: async url => {
+    assert.equal(url, local + '/auth/v1/session'); return response(value.session);
+  } });
+  assert.equal(verified.principalId, value.session.principalId);
+});
 test('login saves metadata-only profile, scopes secret to endpoint/realm/principal/session', async t => {
   const { root, store, data } = fixture(t); const value = issued();
   const result = await authenticate({ command: 'login' }, endpoint, { store, acquire: async () => value });

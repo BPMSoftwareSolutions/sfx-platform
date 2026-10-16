@@ -42,10 +42,12 @@ const endpointIds=new Set(semantic.endpoints.map(e=>e.id));
 for(const screen of semantic.screenTaxonomy)for(const action of screen.actions)for(const id of action.endpointIds)assert(endpointIds.has(id),`Unresolved semantic endpoint: ${id}`);
 assert.equal(semantic.coverage.screenCount,semantic.screenTaxonomy.length);
 
-const calls = [];
+const calls = [], diagnostics = []; let transportFailure = false;
 const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'),
+  diagnostic: value => diagnostics.push(value),
   getConnection: () => ({ endpoint: 'https://example.invalid', token: 'server-only-secret' }),
   request: async (url, options) => { calls.push({ url, options });
+    if (transportFailure) throw new TypeError('private server-only-secret response', { cause: Object.assign(new Error('private cause'), { code: 'ECONNRESET' }) });
     return new Response(url.endsWith('/events') ? 'event: observation\ndata: {"owningRun":"run-a"}\n\n' : '{"error":"CIRCUIT_READ_TIMEOUT"}',
       { status: url.endsWith('/events') ? 200 : 502, headers: { 'content-type': url.endsWith('/events') ? 'text/event-stream' : 'application/json' } }); }
 });
@@ -73,6 +75,11 @@ try {
   const invalid=await fetch(host.origin+'/api/desktop/projects/review',{method:'POST',headers:{...headers,origin:host.origin,'content-type':'application/json'},body:'{}'});
   assert.equal(invalid.status,409);assert.equal((await invalid.json()).error,'PROJECT_BASIS_EXPIRED');
   assert.equal(calls.length,3,'Untrusted and expired project requests must not reach upstream');
+  transportFailure = true;
+  const failed = await fetch(host.origin + '/api/circuit/v1/runs', { method: 'POST', headers: { ...headers, origin: host.origin, 'content-type': 'application/json', 'idempotency-key': 'private-test-key' }, body: '{"private":"objective"}' });
+  assert.equal(failed.status, 502); assert.equal(calls.length, 4, 'A thrown transport error is never retried');
+  assert.equal(diagnostics.at(-1).causeCode, 'ECONNRESET'); assert.equal(diagnostics.at(-1).phase, 'upstream-request');
+  assert(!/server-only-secret|private|"authorization":|"cookie":/i.test(JSON.stringify(diagnostics)), 'Diagnostics exclude private input, headers and exception messages');
 } finally { await host.close(); }
 console.log(JSON.stringify({ result: 'PASS', screens: map.length, interactions: map.reduce((n,s) => n+s.interactions.length,0),
   checks: ['loopback authentication', 'cross-origin and path isolation', 'upstream error/SSE fidelity', 'admission idempotency/no retry', 'write refusal', 'open provider kinds', 'typed draft validation', 'synthetic fixture provenance', 'complete screen map'] }, null, 2));

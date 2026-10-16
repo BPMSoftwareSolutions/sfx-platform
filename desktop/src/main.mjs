@@ -8,12 +8,24 @@ import { createIdentity } from './session.mjs';
 import { validateContract } from './ui/contracts.mjs';
 import { parseTrackerTsv, projection, digest } from './ui/project-model.mjs';
 app.setName('SideFX');
+const endpointArg = process.argv.find(a => a.startsWith('--endpoint='));
+let loopbackEndpoint;
+try {
+  const url = new URL(endpointArg?.slice(11));
+  if (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname) && !url.username && !url.password && url.pathname === '/' && !url.search && !url.hash) loopbackEndpoint = url.origin;
+} catch { /* Invalid explicit endpoints are rejected by the identity policy below. */ }
+// A local development connection must not be swallowed by the normal app's
+// single-instance lock or replace the user's mounted remote workspace.
+if (loopbackEndpoint && !process.env.SFX_DESKTOP_USER_DATA) {
+  const url = new URL(loopbackEndpoint);
+  const localProfile = path.join(app.getPath('userData'), `local-${url.hostname}-${url.port || '80'}`);
+  mkdirSync(localProfile, { recursive: true }); app.setPath('userData', localProfile);
+}
 if (process.env.SFX_DESKTOP_USER_DATA) { mkdirSync(process.env.SFX_DESKTOP_USER_DATA, { recursive: true }); app.setPath('userData', process.env.SFX_DESKTOP_USER_DATA); }
 app.enableSandbox();
 if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(async () => {
-  const identity = await createIdentity(platformRoot(), app.getPath('userData'), safeStorage);
-  const endpointArg = process.argv.find(a => a.startsWith('--endpoint='));
+  const identity = await createIdentity(platformRoot(), app.getPath('userData'), safeStorage, { loopbackEndpoint });
   if (endpointArg) identity.connect(endpointArg.slice(11));
   const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'), getConnection: identity.connection, request: identity.transport });
   const isolated = session.fromPartition(`sidefx-${process.pid}`);
