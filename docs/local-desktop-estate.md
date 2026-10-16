@@ -71,6 +71,30 @@ the exact `resolve-equity-market-price-evidence-v2` nested admission and capture
 NodePlatform invoking mechanic, and saves screenshots and identity-based assertions.
 No routes, IPC handlers or replies are replaced with fixtures.
 
+To enable Explorer alongside Estate, configure the selected UI providers before
+starting the stack and omit `--estate`. Use a checkout of the commit named in
+`deploy/staging/ui-provider-selection.json`, rather than an arbitrary provider
+checkout. For example, if that checkout is at `C:/lab/providers-pinned`:
+
+```powershell
+$env:SFX_UI_PROVIDER_SELECTION = "$PWD/deploy/staging/ui-provider-selection.json"
+$env:SFX_UI_PROVIDER_DIR = 'C:/lab/providers-pinned/providers'
+$env:SFX_LOCAL_DESKTOP_AUTH = '1'
+# Keep SFX_ESTATE_CAPTURE_DIR and SFX_LOCAL_RUN_LOG_DIR from above.
+node tools/live-circuit/start-local.mjs `
+  C:/lab/repos/scenario-driven-architecture/services/sda-api/dist/src `
+  C:/lab/repos/sfx-embody `
+  https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net `
+  8792 8799
+```
+
+This validates all five Explorer regions before starting either service. Open
+`http://localhost:8792/circuit/explorer` in a browser, or use Explorer in the
+desktop connected to `http://127.0.0.1:8792`. `--estate` skips this provider
+preflight; it does not supply Explorer's missing provider configuration. A local
+stack restart resets its in-memory Run API history; saved diagnostic files and
+ingested Estate facts remain available.
+
 `objective-input.json` records the actual click/submit events, request-key digests
 and admitted run IDs. `native-transport.json` records admission forwarding and
 native transport error codes/timing, without credentials, request bodies or
