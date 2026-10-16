@@ -40,11 +40,33 @@ if (!fs.existsSync(installedInput) || fs.realpathSync(installedInput) !== inputD
 const localArgument = fs.realpathSync(values['local-launcher']);
 const previousPath = path.join(root, 'login-install.json');
 const previous = fs.existsSync(previousPath) ? JSON.parse(fs.readFileSync(previousPath, 'utf8')) : null;
-let local = localArgument;
-if (fs.readFileSync(localArgument, 'utf8').includes('SFX_AUTH_WRAPPER')) {
+// `sfx desktop register` (desktop/scripts/cli.mjs) wraps the installed launcher
+// for `start` and `desktop` and records the launcher it wrapped as its delegate.
+const launcherName = windows ? 'sfx.ps1' : 'sfx';
+const desktopDelegate = file => {
+  const receiptPath = path.join(path.dirname(file), 'sfx-desktop.json');
+  const receipt = fs.existsSync(receiptPath) ? JSON.parse(fs.readFileSync(receiptPath, 'utf8')) : null;
+  if (receipt?.launcherDigest !== createHash('sha256').update(fs.readFileSync(file)).digest('hex'))
+    throw new Error('DESKTOP_LAUNCHER_CHANGED: the desktop wrapper does not match its registration; run sfx desktop register again.');
+  if (!receipt.delegate || !fs.existsSync(receipt.delegate))
+    throw new Error(`DESKTOP_LAUNCHER_DELEGATE_UNAVAILABLE: remove ${file}, install, then run sfx desktop register.`);
+  return receipt.delegate;
+};
+// Both wrappers dispatch to installed delegates. Preserve the launcher beneath
+// them, never a wrapper: a wrapper delegating to a wrapper of itself would loop.
+const underlying = file => {
+  const text = fs.readFileSync(file, 'utf8');
+  if (text.includes('# SFX_DESKTOP_WRAPPER')) return underlying(desktopDelegate(file));
+  if (!text.includes('SFX_AUTH_WRAPPER')) return file;
   if (!previous?.localLauncher || !fs.existsSync(previous.localLauncher)) throw new Error('Previous local delegate unavailable.');
-  local = previous.localLauncher;
-}
+  return previous.localLauncher;
+};
+let local = underlying(localArgument);
+// A desktop-registered launcher stays in place; this installation becomes its
+// delegate, so a CLI reinstall keeps `sfx start` and `sfx desktop`.
+const installedLauncher = path.join(bin, launcherName);
+const launcher = fs.existsSync(installedLauncher) && fs.readFileSync(installedLauncher, 'utf8').includes('# SFX_DESKTOP_WRAPPER')
+  ? desktopDelegate(installedLauncher) : installedLauncher;
 // Always install the delegate by content, including an explicitly supplied
 // launcher update. Never leave dispatch pointing into a checkout/build folder.
 // Reinstalling through the auth wrapper retains its current installed delegate.
@@ -67,14 +89,14 @@ if (windows) {
   const common = `param([Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)\n# SFX_AUTH_WRAPPER\n$ErrorActionPreference = 'Stop'\nif ($null -eq $rest) { $rest = @() }\n`;
   const run = `$savedArgs = $env:SFX_API_ARGV_B64\n$savedConfig = $env:SFX_API_CONFIG\ntry {\n    $env:SFX_API_ARGV_B64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject @($rest) -Compress)))\n    if (-not $env:SFX_API_CONFIG) { $env:SFX_API_CONFIG = ${ps(userConfig)} }\n    & ${ps(process.execPath)} ${ps(entry)}\n    $result = $LASTEXITCODE\n} finally {\n    $env:SFX_API_ARGV_B64 = $savedArgs\n    $env:SFX_API_CONFIG = $savedConfig\n}\nexit $result\n`;
   const dispatch = `$handled = $rest[0] -in @('login','whoami','logout') -or ($rest.Count -ge 2 -and $rest[0] -eq 'capability' -and $rest[1] -eq 'author')\nif ($rest.Count -eq 0 -or -not $handled) {\n    & ${ps(local)} @rest\n    exit $LASTEXITCODE\n}\n`;
-  fs.writeFileSync(path.join(bin, 'sfx.ps1'), '\uFEFF' + common + dispatch + run);
+  fs.writeFileSync(launcher, '\uFEFF' + common + dispatch + run);
   // The API retains the original machine profile for explicit --auth machine.
   fs.writeFileSync(path.join(bin, 'sfx-api.ps1'), '\uFEFF' + common + run.replace(ps(userConfig), ps(config)));
   for (const name of ['sfx', 'sfx-api']) fs.writeFileSync(path.join(bin, name + '.cmd'), `@echo off\r\nsetlocal\r\nset "SFX_CLI_START_TIME=%TIME%"\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0${name}.ps1" %*\r\nexit /b %ERRORLEVEL%\r\n`);
 } else {
   const sh = value => "'" + value.replaceAll("'", "'\\''") + "'";
-  fs.writeFileSync(path.join(bin, 'sfx'), `#!/bin/sh\n# SFX_AUTH_WRAPPER\ncase "$1" in\n login|whoami|logout) : ;;\n *) if [ "$1" = 'capability' ] && [ "$2" = 'author' ]; then :; else exec ${sh(local)} "$@"; fi ;;\nesac\n[ -n "\${SFX_API_CONFIG:-}" ] || export SFX_API_CONFIG=${sh(userConfig)}\nexec ${sh(process.execPath)} ${sh(entry)} "$@"\n`, { mode: 0o755 });
+  fs.writeFileSync(launcher, `#!/bin/sh\n# SFX_AUTH_WRAPPER\ncase "$1" in\n login|whoami|logout) : ;;\n *) if [ "$1" = 'capability' ] && [ "$2" = 'author' ]; then :; else exec ${sh(local)} "$@"; fi ;;\nesac\n[ -n "\${SFX_API_CONFIG:-}" ] || export SFX_API_CONFIG=${sh(userConfig)}\nexec ${sh(process.execPath)} ${sh(entry)} "$@"\n`, { mode: 0o755 });
   fs.writeFileSync(path.join(bin, 'sfx-api'), `#!/bin/sh\n# SFX_AUTH_WRAPPER\n[ -n "\${SFX_API_CONFIG:-}" ] || export SFX_API_CONFIG=${sh(config)}\nexec ${sh(process.execPath)} ${sh(entry)} "$@"\n`, { mode: 0o755 });
 }
-fs.writeFileSync(previousPath, JSON.stringify({ version, destination, localLauncher: local, localLauncherDigest: `sha256:${localHash}`, bin, endpoint, installedAt: new Date().toISOString() }, null, 2) + '\n');
-console.log(`Installed sfx login/whoami/logout and sfx-api in ${bin}; local commands delegate to ${local}.`);
+fs.writeFileSync(previousPath, JSON.stringify({ version, destination, launcher, localLauncher: local, localLauncherDigest: `sha256:${localHash}`, bin, endpoint, installedAt: new Date().toISOString() }, null, 2) + '\n');
+console.log(`Installed sfx login/whoami/logout and sfx-api in ${bin}${launcher === installedLauncher ? '' : ` beneath the desktop launcher (${launcher})`}; local commands delegate to ${local}.`);

@@ -57,3 +57,37 @@ test('Windows installation preserves local launcher through junction paths and r
     assert.deepEqual(JSON.parse(output), { revision: 2, arguments: ['capability', 'list'] });
   }
 });
+
+// A CLI reinstall once replaced a desktop-registered launcher and removed
+// `sfx start`. It now installs beneath the desktop wrapper, as its delegate.
+test('Windows reinstall keeps a desktop-registered launcher and installs beneath it', { skip: process.platform !== 'win32' }, t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-install-desktop-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const bin = path.join(root, 'bin'), input = path.join(root, 'input'), install = path.join(root, 'install'), launcher = path.join(bin, 'sfx.ps1');
+  fs.mkdirSync(bin); fs.mkdirSync(input);
+  fs.writeFileSync(path.join(input, 'sfx-login-input.exe'), 'installer fixture');
+  const local = "param([Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)\nConvertTo-Json -InputObject @($rest) -Compress\nexit 0\n";
+  fs.writeFileSync(launcher, local);
+  const installer = fileURLToPath(new URL('./install-login.mjs', import.meta.url));
+  const desktop = fileURLToPath(new URL('../../desktop/scripts/cli.mjs', import.meta.url));
+  const installCli = () => execFileSync(process.execPath, [installer, '--endpoint', 'https://example.test', '--input-directory', input,
+    '--bin', bin, '--root', install, '--local-launcher', launcher], { stdio: 'pipe' });
+  const sfx = (...args) => execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', launcher, ...args],
+    { encoding: 'utf8', cwd: os.tmpdir(), stdio: 'pipe' });
+  installCli();
+  execFileSync(process.execPath, [desktop, 'desktop', 'register', '--bin', bin], { stdio: 'pipe' });
+  const registered = fs.readFileSync(launcher);
+  for (let i = 0; i < 2; i++) installCli();
+  assert.deepEqual(fs.readFileSync(launcher), registered, 'the desktop wrapper stays in place');
+  const receipt = JSON.parse(fs.readFileSync(path.join(bin, 'sfx-desktop.json')));
+  const manifest = JSON.parse(fs.readFileSync(path.join(install, 'login-install.json')));
+  assert.equal(manifest.launcher, receipt.delegate);
+  assert.match(fs.readFileSync(receipt.delegate, 'utf8'), /SFX_AUTH_WRAPPER/);
+  assert.equal(fs.readFileSync(manifest.localLauncher, 'utf8'), local, 'the local launcher, never a wrapper, stays the delegate');
+  assert.deepEqual(JSON.parse(sfx('capability', 'list')), ['capability', 'list']);
+  assert.ok(sfx('login', '--help').includes('hidden interactive prompt'));
+  assert.ok(sfx('desktop', 'help').includes('sfx desktop register'));
+  // A desktop wrapper changed since registration is refused, not overwritten.
+  fs.appendFileSync(launcher, '# edited\n');
+  assert.throws(installCli, /DESKTOP_LAUNCHER_CHANGED/);
+});

@@ -125,6 +125,13 @@ digest-addressed launcher rather than to that source path. The old installed
 copy is preserved. Reinstalling with the existing authentication wrapper keeps
 its current delegate; running `sfx login` alone does not update the launcher.
 
+When `sfx desktop register` has wrapped the launcher, a reinstall leaves that
+desktop wrapper in place and writes the authentication wrapper to the delegate
+its `sfx-desktop.json` records, so `sfx start` and `sfx desktop` keep working.
+`login-install.json` names the file it wrote as `launcher`. A desktop wrapper
+that no longer matches its registration is refused (`DESKTOP_LAUNCHER_CHANGED`),
+never overwritten.
+
 On a Mac, build for its architecture and place the wrapper directory on PATH:
 
 ```sh
