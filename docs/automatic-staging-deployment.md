@@ -175,6 +175,14 @@ in platform Actions secrets `SFX_SDA_SOURCE_SSH_KEY` and
 neither key is included in the artifact or deployment image.
 The initial automated update selects SDA `8d791d9`, accepted by
 [SDA native conformance run 38143215021](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/38143215021).
+The 2026-10-16 source update selects `0e9b6d2a0a8ec8228cc003bb7b0fc6350997a1f2`,
+accepted by [SDA native conformance run 38850721360](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/38850721360).
+It includes the address-selection transport correction from `e2c952e` and its
+Python/Node follow-up. The estate's `69de4428` kernel is the Windows installation
+of `e2c952e`; staging builds a fresh Linux installation and matching API from
+the selected source and records its own artifact digest. The estate source pin
+still supplies only vault reference names; those inputs did not change in the
+estate's `f1f6e10` concurrency closure.
 `declaredChangeMode` now selects `install` under the owner's 2026-10-11 SFX-driven
 development ruling. This explicit host-mode change enables retained declared
 changes; it does not alter the SDA source pin. Its deployed status is established
