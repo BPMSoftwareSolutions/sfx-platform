@@ -8,8 +8,6 @@
 //   external      API CLI invocation followed live by an authenticated browser
 //   cli           installed Windows CLI login, DPAPI, whoami and revocation
 //   presentation  post-acceptance declared-home captures (qualification, not a release gate)
-//   estate-qualification  estate-scale reads of the Observe capability against their
-//                 budgets (estate-qualification.yml; never part of a release)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,8 +52,7 @@ function sessionReads(cookie) {
   return { fetchSession, json };
 }
 
-// Reader-backed reads shared by the smoke gate (on the small read fixture) and
-// estate qualification (on the Observe capability).
+// Reader-backed reads of the smoke gate, made on the small read fixture.
 const sceneQuery = ({ capabilityId, namespaceId, scenarioId }) => new URLSearchParams({ capabilityId, namespaceId, scenarioId });
 async function readCapabilityDetails(json, { capabilityId, namespaceId }) {
   const details = await json(config.origin + '/api/circuit/v1/capability-details?' + new URLSearchParams({ capabilityId, namespaceId }));
@@ -115,7 +112,7 @@ async function smokeAuthenticated(cookie) {
   // lane stays sequential. The lanes run alongside each other.
   // Capability details and provider inspection are proven on the small read
   // fixture. Their cost on the Observe capability grows with the estate's
-  // declarations (release 38836666501); estate-qualification.yml measures it.
+  // declarations (release 38836666501), so those reads stay out of the release.
   const staticLane = pool([
     read('desktop downloads and binary custody', async () => {
       const expected = JSON.parse(fs.readFileSync(new URL('../../live-circuit/circuit/desktop-releases.json', import.meta.url), 'utf8'));
@@ -249,53 +246,8 @@ async function smokeAuthenticated(cookie) {
   console.log(`Deployment contract smoke passed: ${records.length} reads, ${inspections.length} provider inspections.`);
 }
 
-// Estate-scale reads of the Observe capability, run by estate-qualification.yml
-// outside the release transaction. Their cost follows the estate's declarations,
-// which sfx-embody changes independently of releases, so they never gate one.
-// Each read is timed against config.estateQualification; a failed read or one
-// over its budget fails this qualification and is named in its record.
-async function estateQualification(cookie) {
-  const { fetchSession, json } = sessionReads(cookie);
-  const budgets = config.estateQualification.budgetMilliseconds;
-  const selection = { capabilityId: config.observe.subject, namespaceId: config.observe.namespace, scenarioId: config.observe.subject };
-  const records = [];
-  const timed = async (name, kind, work) => {
-    const startedAt = Date.now();
-    try {
-      const { value, summary, milliseconds = Date.now() - startedAt } = await work();
-      records.push({ name, kind, ok: milliseconds <= budgets[kind], milliseconds, budgetMilliseconds: budgets[kind], ...summary });
-      return value;
-    } catch (error) {
-      records.push({ name, kind, ok: false, milliseconds: Date.now() - startedAt, budgetMilliseconds: budgets[kind],
-        error: error.message.slice(0, 400), classification: error.classification ?? (error.code === 'ERR_ASSERTION' ? 'product' : 'unclassified') });
-    }
-  };
-  await timed('capability details', 'capabilityDetails', async () => ({ summary: await readCapabilityDetails(json, selection) }));
-  const scene = await timed('scenario', 'scenario', async () => {
-    const value = await json(config.origin + '/api/circuit/v1/scenario?' + sceneQuery(selection));
-    return { value, summary: { snapshotDigest: value.snapshotDigest } };
-  });
-  for (const provider of scene?.navigation.items.filter(item => item.kind === 'provider') ?? [])
-    await timed(`provider ${provider.id}`, 'providerInspection', async () => {
-      const summary = await inspectProvider(json, fetchSession, scene, provider);
-      return { summary, milliseconds: summary.inspectionMilliseconds };
-    });
-  write('estate-qualification.json', { checkedAt: new Date().toISOString(), capabilityId: selection.capabilityId,
-    budgetBasis: config.estateQualification.basis, records });
-  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, ['| Read | Seconds | Budget | Result |', '| --- | ---: | ---: | --- |',
-    ...records.map(r => `| ${r.name} | ${(r.milliseconds / 1000).toFixed(1)} | ${(r.budgetMilliseconds / 1000).toFixed(0)} | ${r.error ? r.error.slice(0, 160).replaceAll('|', '/') : r.ok ? 'within budget' : 'over budget'} |`), ''].join('\n') + '\n');
-  const exceeded = records.filter(r => !r.ok);
-  if (exceeded.length) {
-    const first = exceeded[0], reason = first.error ?? `${first.milliseconds} ms over its ${first.budgetMilliseconds} ms budget`;
-    throw Object.assign(new Error(`${exceeded.length} estate read(s) failed or exceeded their budget; first: ${first.name}: ${reason}`),
-      { classification: exceeded.every(r => r.classification && r.classification === first.classification) ? first.classification : 'unclassified' });
-  }
-  console.log(`Estate reads within budget: ${records.map(r => `${r.name} ${(r.milliseconds / 1000).toFixed(1)} s`).join(', ')}.`);
-}
-
 async function main() {
   if (mode === 'smoke') return gate('smoke', smoke);
-  if (mode === 'estate-qualification') return gate('estate-qualification', () => withSession(estateQualification));
   if (mode === 'browser') return gate('browser', async () => {
     const fixture = await privateFixture();
     if (process.env.SFX_VERIFY_LOGS === '1') {

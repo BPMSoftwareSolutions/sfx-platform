@@ -270,7 +270,7 @@ kernel conformance or make historical SDA evidence items additional gates.
    fixture's declared outcome. Capability details and provider drill-down
    digests with stale-selection refusal are read on the small **read fixture**
    (`readFixture` in `config.json`: the `authenticate-ide-user` sign-in circuit),
-   not on the Observe capability; see *Estate read qualification* below.
+   not on the Observe capability; see *Estate-scale reads* below.
    Static reads run six at a time; reader-backed reads
    run one at a time (see *Read concurrency* below). Every read is recorded in
    `smoke.json`, and the Observe scenario snapshot is pinned in `snapshot.json`.
@@ -431,17 +431,13 @@ On the r15 baseline this applies to the Node Platform catalog, while both Gemini
 provider entities retrieve successfully. Receipts record that held inspection;
 they do not call it successful provider retrieval.
 
-### Estate read qualification
+### Estate-scale reads
 
 Release gates prove reader routes and contracts on a small, stable read fixture.
-Reads whose cost follows the estate's declarations run in
-`.github/workflows/estate-qualification.yml` instead: after every staging
-release, every six hours and on demand, outside the staging lock. It reads the
-Observe capability's details, its scenario and every provider that scenario
-names, times each against `estateQualification.budgetMilliseconds` in
-`config.json` (half of each read's effective limit), and retains
-`estate-qualification.json`. A failed read or one over budget fails that
-workflow and names the read; it never gates or rolls back a release.
+Reads whose cost follows the estate's declarations, such as the Observe
+capability's provider inspections, are not part of any workflow. A scheduled
+qualification for them was added and removed on 2026-10-16: it re-ran the
+heaviest reads several times a day for a cost that is already known.
 
 Release [38836666501](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38836666501)
 bound and verified its image, then failed the smoke gate: both Gemini provider

@@ -16,9 +16,8 @@ for releases.
   through acceptance or rollback. Keep acceptance evidence real: a failed required gate rolls the
   slot back. A gate needs a demonstrated failure signal and explicit ordering, never a sleep.
 - Keep reads whose cost follows estate size out of the release transaction. Release gates prove
-  reader routes on the small `readFixture` in `deploy/staging/config.json`; the Observe
-  capability's estate-scale reads run in `.github/workflows/estate-qualification.yml` against
-  budgets and never gate a release.
+  reader routes on the small `readFixture` in `deploy/staging/config.json`, not on the Observe
+  capability.
 - SDA's green CI is the kernel acceptance boundary. To update the deployed kernel and SDA API,
   pin the accepted SDA commit in `deploy/staging/sda-sources.json` and use the same staging
   pipeline. Platform checks cover artifact custody and deployment integration, not SDA reconformance.
