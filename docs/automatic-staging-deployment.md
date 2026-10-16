@@ -240,7 +240,12 @@ kernel conformance or make historical SDA evidence items additional gates.
    write/delete, and lock the rollback manifest.
    The Node base comes from the locked ACR mirror in `base-image.json`, with
    exactly the upstream version and digest; releases do not pull it from Docker
-   Hub. Verify its digest and manifest locks before submitting a build. Retain
+   Hub. Before reading the slot, read the mirror by tag and by digest (ACR
+   resolves neither from a `tag@digest` operand), require the tag to name the
+   selected digest, and require write/delete disabled on both. A missing,
+   repointed or changeable mirror refuses as `changed-input`
+   (`BASE_MIRROR_MISSING`, `BASE_MIRROR_CHANGED`, `BASE_MIRROR_UNLOCKED`) with
+   `base-image.json` retained on success. Retain
    the exact ACR run ID, terminal status and build log for every attempt in
    `acr-build.json` and `acr-build-<attempt>-*.json`. Only a confirmed failed
    `FROM` pull with a recognized transport error gets one retry. Code failures,
@@ -332,7 +337,19 @@ For a browser-gate failure, inspect `browser/failed.json` (phase,
 classification and redacted assertion), `browser/progress.json` (last phase), and `browser/run.json` (actual
 execution, when available) in the `staging-release` artifact. The parent command
 withholds raw child output because authentication material can be present;
-`COMMAND_FAILED: node (1)` alone does not identify which assertion failed.
+`COMMAND_FAILED: node <script> (1)` names the script but not which assertion failed.
+
+A failed command names its operation and exit code, never its output, which can
+carry credentials: for example `COMMAND_FAILED: az acr repository show (3: not found)`,
+`az rest get staging/config/web (1)` or `docker pull (1)`. Azure CLI exit 3
+means the named resource does not exist. Release
+[38832631556](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38832631556)
+failed one minute in as an unclassified `COMMAND_FAILED: az (3)`: the new base
+mirror check read `sidefx/base/node:<version>@sha256:…`, which ACR never
+resolves, although the mirror was imported and locked correctly. Reproduced on
+2026-10-16 against `bpmaiengineacr`: tag-only and digest-only reads succeeded,
+`tag@digest` exited 3. The check now reads both forms before the slot is read,
+and the `acr-build` gate models that registry behavior.
 
 `verify-timing.mjs` checks every declared rate (including 0.1x), each receipt
 timestamp, pause/resume, stepping, speed changes and delayed-scheduler catch-up

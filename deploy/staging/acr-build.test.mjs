@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { buildCompositeImage, pullTransportFailure, submittedRunId } from './acr-build.mjs';
-import { baseImage, validateBaseImage, packagedBase, pinnedNodeBase } from './base-image.mjs';
+import { baseImage, validateBaseImage, packagedBase, pinnedNodeBase, mirrorReferences, verifyBaseMirror } from './base-image.mjs';
 
 // The failure observed in ACR ca7t, before any source-code build command ran.
 const timeout = 'Step 6/23 : FROM node:24.20.0-bookworm-slim@sha256:' + 'a'.repeat(64) + '\n'
@@ -44,6 +44,39 @@ test('base mirror preserves source bytes and version; package uses the selected 
   assert.deepEqual(packagedBase(dockerfile), baseImage);
   assert(pinnedNodeBase(baseImage.mirror)); assert(pinnedNodeBase(baseImage.source.replace('docker.io/library/', '')));
   assert(!pinnedNodeBase(baseImage.mirror.split('@')[0])); assert(!pinnedNodeBase(baseImage.mirror.replace('bpmaiengineacr', 'foreign')));
+});
+// ACR as observed against bpmaiengineacr for release 38832631556: a tag or a
+// digest resolves; tag@digest exits 3 although both exist.
+function mirrorRegistry(state = {}) {
+  const digest = baseImage.mirror.split('@')[1], images = [];
+  const locked = { deleteEnabled: false, listEnabled: true, readEnabled: true, writeEnabled: false };
+  return { images, az: async args => {
+    const image = args[args.indexOf('--image') + 1]; images.push(image);
+    if (state.fault) throw Object.assign(Error('COMMAND_FAILED: az acr repository show (1)'), { exitCode: 1 });
+    if (state.missing || /^[^@]*:[^@]*@/.test(image)) throw Object.assign(Error('COMMAND_FAILED: az acr repository show (3: not found)'), { exitCode: 3 });
+    return image.includes('@')
+      ? { digest, tags: [image.split('@')[0]], changeableAttributes: { ...locked, ...state.manifest } }
+      : { digest: state.tagDigest ?? digest, name: image.split(':')[1], changeableAttributes: { ...locked, ...state.tag } };
+  } };
+}
+test('base mirror is verified by tag and by digest, the operands ACR resolves', async () => {
+  const digest = baseImage.mirror.split('@')[1], references = mirrorReferences();
+  assert.match(references.tag, /^sidefx\/base\/node:[^@:]+$/);
+  assert.equal(references.manifest, 'sidefx/base/node@' + digest);
+  const acr = mirrorRegistry();
+  await assert.rejects(acr.az(['acr', 'repository', 'show', '--image', baseImage.mirror.split('/').slice(1).join('/')]), { exitCode: 3 });
+  const verified = await verifyBaseMirror(mirrorRegistry().az, 'fixture');
+  assert.equal(verified.digest, digest);
+  assert.deepEqual([verified.tag.reference, verified.manifest.reference], [references.tag, references.manifest]);
+  assert.equal(verified.manifest.attributes.writeEnabled, false);
+});
+test('a missing, repointed or changeable mirror refuses as changed input; other read failures stay unclassified', async () => {
+  for (const [state, code] of [[{ missing: true }, 'BASE_MIRROR_MISSING'], [{ tagDigest: 'sha256:' + '0'.repeat(64) }, 'BASE_MIRROR_CHANGED'],
+    [{ tag: { writeEnabled: true } }, 'BASE_MIRROR_UNLOCKED'], [{ manifest: { deleteEnabled: true } }, 'BASE_MIRROR_UNLOCKED']]) {
+    await assert.rejects(verifyBaseMirror(mirrorRegistry(state).az, 'fixture'), { classification: 'changed-input', code });
+  }
+  await assert.rejects(verifyBaseMirror(mirrorRegistry({ fault: true }).az, 'fixture'),
+    error => error.classification === undefined && error.message === 'COMMAND_FAILED: az acr repository show (1)');
 });
 test('waits for the exact build completion and retains per-attempt log diagnostics', async () => {
   const h = harness([{ states: ['Queued', 'Running', 'Succeeded'] }]);

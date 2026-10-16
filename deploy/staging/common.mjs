@@ -9,13 +9,21 @@ export const slotUrl = `https://management.azure.com/subscriptions/${azure.subsc
 export const evidence = path.resolve(process.env.SFX_RELEASE_EVIDENCE || path.join(root, 'artifacts/staging'));
 export function write(name, data) { fs.mkdirSync(evidence, { recursive: true }); fs.writeFileSync(path.join(evidence, name), JSON.stringify(data, null, 2) + '\n'); }
 export function read(name) { return JSON.parse(fs.readFileSync(path.join(evidence, name))); }
-export async function run(command, args, { input, env = {}, cwd = root, timeout = 900000, publicDiagnostic, redactions = [] } = {}) {
+// The tool and its leading subcommand words or script path, never argument
+// values, so a failure names its operation without carrying its output.
+export function operationName(command, args) {
+  const words = [];
+  for (const arg of args) { if (words.length === 3 || !/^(?:[a-z][a-z-]*|[\w./-]+\.m?js)$/.test(arg)) break; words.push(arg); }
+  return [path.basename(command).replace(/\.exe$/i, ''), ...words].join(' ');
+}
+export async function run(command, args, { input, env = {}, cwd = root, timeout = 900000, publicDiagnostic, redactions = [],
+  operation = operationName(command, args), exitMeanings = {} } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { cwd, windowsHide: true, env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '', stderr = '', timedOut = false;
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeout);
     child.stdout.on('data', b => stdout += b); child.stderr.on('data', b => stderr += b);
-    child.on('error', () => { clearTimeout(timer); reject(new Error('COMMAND_START_FAILED: ' + path.basename(command))); });
+    child.on('error', () => { clearTimeout(timer); reject(Object.assign(new Error('COMMAND_START_FAILED: ' + operation), { operation })); });
     child.on('close', code => {
       clearTimeout(timer);
       // Explicit test diagnostics only; callers register any private input.
@@ -23,7 +31,8 @@ export async function run(command, args, { input, env = {}, cwd = root, timeout 
         .replace(/Bearer\s+[A-Za-z0-9+/_=-]+/g,'Bearer [private]');
       if (publicDiagnostic) write(publicDiagnostic, { code, timedOut, stdout:clean(stdout), stderr:clean(stderr) });
       // Captured output may contain tokens. Never attach it to thrown errors.
-      if (code || timedOut) reject(new Error(`COMMAND_FAILED: ${path.basename(command)} (${timedOut ? 'timeout' : code})`));
+      if (code || timedOut) reject(Object.assign(new Error(`COMMAND_FAILED: ${operation} (${timedOut ? 'timeout' : code}${exitMeanings[code] ? ': ' + exitMeanings[code] : ''})`),
+        { operation, exitCode: timedOut ? null : code }));
       else resolve(stdout);
     });
     child.stdin.end(input);
@@ -32,13 +41,16 @@ export async function run(command, args, { input, env = {}, cwd = root, timeout 
 export async function az(args, { showWarnings = false, ...options } = {}) {
   const windows = process.platform === 'win32';
   const executable = windows ? (process.env.SFX_AZURE_CLI_PYTHON || 'C:/Program Files/Microsoft SDKs/Azure/CLI2/python.exe') : 'az';
+  // Azure CLI exits 3 when the resource a show command names does not exist.
   const result = await run(executable, [...(windows ? ['-IBm', 'azure.cli'] : []), ...args,
     ...(showWarnings ? [] : ['--only-show-errors']), '--output', 'json'],
-  { ...options, env: { ...options.env, ...(showWarnings ? { AZURE_CORE_ONLY_SHOW_ERRORS: 'false' } : {}) } });
+  { operation: operationName('az', args), exitMeanings: { 3: 'not found' }, ...options,
+    env: { ...options.env, ...(showWarnings ? { AZURE_CORE_ONLY_SHOW_ERRORS: 'false' } : {}) } });
   if (!result.trim()) return null;
   try { return JSON.parse(result); } catch { return result.trim(); } // ACR login/build can return plain status text.
 }
-export const rest = (method, suffix, body) => az(['rest', '--method', method, '--url', `${slotUrl}${suffix}?api-version=${azure.appServiceApiVersion}`, ...(body ? ['--body', JSON.stringify(body)] : [])]);
+export const rest = (method, suffix, body) => az(['rest', '--method', method, '--url', `${slotUrl}${suffix}?api-version=${azure.appServiceApiVersion}`, ...(body ? ['--body', JSON.stringify(body)] : [])],
+  { operation: `az rest ${method} ${azure.stagingSlot}${suffix}` });
 export async function token() {
   const settings = await rest('post', '/config/appsettings/list');
   const value = settings.properties.SDA_API_TOKEN;
