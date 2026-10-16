@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { run, operationName } from './common.mjs';
+import { run, operationName, readFailure, config } from './common.mjs';
 
 test('operation names keep subcommands and script paths, never argument values', () => {
   assert.equal(operationName('az', ['acr', 'repository', 'show', '-n', 'registry', '--image', 'repository:tag']), 'az acr repository show');
@@ -17,4 +17,21 @@ test('a failed command names its operation and exit code without its output', as
   await assert.rejects(run(process.execPath, ['-e', 'process.exit(2)']), { message: 'COMMAND_FAILED: node (2)', exitCode: 2 });
   await assert.rejects(run(process.execPath, ['-e', 'setTimeout(() => {}, 10000)'], { timeout: 200 }),
     { message: 'COMMAND_FAILED: node (timeout)', exitCode: null });
+});
+// Release 38836666501 recorded a 502 PROCEDURE_RETRIEVAL_FAILED provider inspection
+// as '502 !== 200 [product]'.
+test('a failed deployed read keeps the host code and is classified only from it', () => {
+  const inspection = '/api/circuit/v1/provider-inspection';
+  assert.deepEqual({ ...readFailure(inspection, 502, 'PROCEDURE_RETRIEVAL_FAILED') }, { classification: 'dependency-unavailable', code: 'PROCEDURE_RETRIEVAL_FAILED' });
+  assert.equal(readFailure(inspection, 502, 'PROCEDURE_RETRIEVAL_FAILED').message, `PROCEDURE_RETRIEVAL_FAILED: ${inspection} returned HTTP 502; expected 200`);
+  assert.equal(readFailure(inspection, 502, 'CIRCUIT_READER_UNAVAILABLE').classification, 'unclassified');
+  assert.equal(readFailure(inspection, 503).code, 'HTTP_503');
+  assert.equal(readFailure(inspection, 503).classification, 'unclassified');
+  assert.equal(readFailure(inspection, 404, 'CAPABILITY_NOT_FOUND').classification, 'product');
+  assert.equal(readFailure(inspection, 502, 'not a code <script>').code, 'HTTP_502');
+});
+test('release reads use a declared read fixture that is not the Observe capability, with estate read budgets', () => {
+  for (const key of ['capabilityId', 'namespaceId', 'scenarioId']) assert.match(config.readFixture[key], /^[a-z][a-z0-9:-]+$/, key);
+  assert.notEqual(config.readFixture.capabilityId, config.observe.subject);
+  for (const kind of ['scenario', 'providerInspection', 'capabilityDetails']) assert(config.estateQualification.budgetMilliseconds[kind] > 0, kind);
 });

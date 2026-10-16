@@ -86,6 +86,16 @@ export async function sleep(ms) { await new Promise(resolve => setTimeout(resolv
 export function classified(classification, code, message = code) {
   return Object.assign(new Error(`${code}: ${message}`), { classification, code });
 }
+// A deployed read that did not return 200 keeps the host's error code. Only a
+// code naming a dependency classifies it: PROCEDURE_RETRIEVAL_FAILED is the
+// SQL retrieval service refusing or timing out. Another 5xx stays unclassified;
+// any other status contradicts the deployed contract.
+export const DEPENDENCY_READ_CODES = new Set(['PROCEDURE_RETRIEVAL_FAILED']);
+export function readFailure(pathname, status, code) {
+  const named = /^[A-Z0-9_]+$/.test(code ?? '') ? code : null;
+  const classification = DEPENDENCY_READ_CODES.has(named) ? 'dependency-unavailable' : status >= 500 ? 'unclassified' : 'product';
+  return classified(classification, named ?? `HTTP_${status}`, `${pathname} returned HTTP ${status}; expected 200`);
+}
 // Gate ledger: one record per gate in gates/<id>.json with its duration and
 // result. Classification is reported only from explicit evidence; anything
 // else is 'unclassified', never guessed.

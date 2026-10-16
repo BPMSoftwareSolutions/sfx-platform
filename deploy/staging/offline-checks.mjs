@@ -15,7 +15,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
   { id: 'acr-build', prevents: 'Unidentified builds, missing diagnostics, changed base bytes, unresolvable mirror reads or retries of deterministic/uncertain builds',
     args: ['--test', 'deploy/staging/acr-build.test.mjs'] },
-  { id: 'release-commands', prevents: 'Failed Azure, Docker or git commands that hide which operation failed, or that carry their captured output',
+  { id: 'release-commands', prevents: 'Failed commands or deployed reads that hide which operation failed, carry captured output or guess a classification; an undeclared read fixture',
     args: ['--test', 'deploy/staging/common.test.mjs'] },
   { id: 'estate-capture', prevents: 'Lost hosted admissions, invented outcomes, changed retry bytes or ingestion recursively observing itself',
     args: ['live-circuit/circuit/verify-estate-capture.mjs'] },

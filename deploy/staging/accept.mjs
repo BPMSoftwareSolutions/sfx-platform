@@ -1,16 +1,19 @@
 // Credentials are acquired privately with the workflow's OIDC identity.
 // Each mode is one gate in the release ledger (gates/<mode>.json):
-//   smoke         deployment contract reads (bounded concurrency, pinned scene snapshot)
+//   smoke         deployment contract reads (bounded concurrency, pinned scene snapshot);
+//                 reader routes are proven on the small read fixture (config.json readFixture)
 //   browser       real sign-in, live Observe, durable capture before restart, sign-out
 //   evidence      receipt prefixes and deterministic replay clocks on that fresh capture
 //   durable       same owner reopens the same retained run after the confirmed restart
 //   external      API CLI invocation followed live by an authenticated browser
 //   cli           installed Windows CLI login, DPAPI, whoami and revocation
 //   presentation  post-acceptance declared-home captures (qualification, not a release gate)
+//   estate-qualification  estate-scale reads of the Observe capability against their
+//                 budgets (estate-qualification.yml; never part of a release)
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { config, evidence, run, write, token, privateFixture, logAccess, json, gate, pool, classified } from './common.mjs';
+import { config, evidence, run, write, token, privateFixture, logAccess, json, gate, pool, classified, readFailure } from './common.mjs';
 import { verifyPublicDownloads } from '../../tools/live-circuit/verify-downloads-public.mjs';
 import { validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
 const mode = process.argv[2];
@@ -23,20 +26,72 @@ function childFailure(error, failedFile) {
   catch { return error; }
 }
 
-async function smoke() {
+// One signed-in reader session for authenticated deployed reads, always signed out.
+async function withSession(work) {
   const fixture = await privateFixture();
   const login = await fetchPublic('/api/circuit/v1/session', { method: 'POST', headers: { origin: config.origin, 'content-type': 'application/json' },
     body: JSON.stringify({ identifier: fixture.identifier, password: fixture.password }), signal: AbortSignal.timeout(145000) });
-  assert.equal(login.status, 200, 'Smoke reader sign-in required'); await login.body?.cancel();
-  const cookie = login.headers.get('set-cookie')?.split(';')[0]; assert(cookie, 'Smoke session cookie required');
-  try { await smokeAuthenticated(cookie); }
+  assert.equal(login.status, 200, 'Reader sign-in required'); await login.body?.cancel();
+  const cookie = login.headers.get('set-cookie')?.split(';')[0]; assert(cookie, 'Reader session cookie required');
+  try { return await work(cookie); }
   finally { await fetchPublic('/api/circuit/v1/session/logout', { method: 'POST', headers: { cookie, origin: config.origin, 'content-type': 'application/json' }, body: '{}' }); }
+}
+const smoke = () => withSession(smokeAuthenticated);
+
+// Authenticated reads for one session. A read that does not return 200 keeps
+// the host's error code and is classified only from it (readFailure).
+function sessionReads(cookie) {
+  // Leave transport headroom beyond the bounded 90-second inspection readers.
+  const fetchSession = (route, init = {}) => fetch(config.origin + route, { redirect: 'error', signal: AbortSignal.timeout(120000), ...init, headers: { ...init.headers, cookie } });
+  const json = async url => {
+    const { pathname, search } = new URL(url);
+    const response = await fetchSession(pathname + search);
+    if (response.status === 200) return response.json();
+    let code;
+    try { const body = await response.json(); code = typeof body.error === 'string' ? body.error : body.error?.code; } catch {}
+    throw readFailure(pathname, response.status, code);
+  };
+  return { fetchSession, json };
+}
+
+// Reader-backed reads shared by the smoke gate (on the small read fixture) and
+// estate qualification (on the Observe capability).
+const sceneQuery = ({ capabilityId, namespaceId, scenarioId }) => new URLSearchParams({ capabilityId, namespaceId, scenarioId });
+async function readCapabilityDetails(json, { capabilityId, namespaceId }) {
+  const details = await json(config.origin + '/api/circuit/v1/capability-details?' + new URLSearchParams({ capabilityId, namespaceId }));
+  assert.equal(details.contractId, 'capability-details.v1'); assert.equal(details.status, 'READ'); assert.equal(details.capabilityId, capabilityId);
+  const navigation = details.sets?.capability_navigation; assert(Array.isArray(navigation) && navigation.length, 'Navigation rows required');
+  assert.equal(navigation.find(r => r.row_kind === 'POLICY')?.state, 'RESOLVED'); assert(!navigation.some(r => r.row_kind === 'COVERAGE'), 'No coverage violations');
+  return { capabilityId, sets: Object.keys(details.sets).length, navigationRows: navigation.length, readingDefinitionSha256: details.readingDefinitionSha256 };
+}
+// One provider of a scene: its detail, then retrieval of its declared entity or
+// the explicit refusal, then the stale-selection refusal.
+async function inspectProvider(json, fetchSession, scene, provider) {
+  const query = new URLSearchParams({ capabilityId: scene.capabilityId, namespaceId: scene.namespaceId, scenarioId: scene.scenarioId, detailId: provider.id, expectedSnapshotDigest: scene.snapshotDigest });
+  const detail = await json(config.origin + '/api/circuit/v1/scenario?' + query);
+  assert.equal(detail.detail.id, provider.id);
+  if (detail.snapshotDigest !== scene.snapshotDigest) throw classified('changed-input', 'DECLARATION_SNAPSHOT_CHANGED', 'The estate changed during the reads');
+  let inspection;
+  const startedAt = Date.now();
+  if (detail.detail.status === 'DECLARED' && detail.detail.body?.providerId) {
+    const inspected = await json(config.origin + '/api/circuit/v1/provider-inspection?' + query);
+    assert.equal(inspected.definitionDigest, provider.definitionDigest); assert.equal(inspected.snapshotDigest, scene.snapshotDigest);
+    inspection = { id: provider.id, status: 'retrieved', resultSets: inspected.resultSets.length };
+  } else {
+    // Catalog/executor authority can be a circuit provider without a provider
+    // entity. Preserve the explicit refusal; never pretend it was retrieved.
+    const refused = await fetchSession('/api/circuit/v1/provider-inspection?' + query);
+    assert.equal(refused.status, 422); assert.equal((await refused.json()).error, 'DECLARED_PROVIDER_REQUIRED');
+    inspection = { id: provider.id, status: 'held', reason: 'DECLARED_PROVIDER_REQUIRED' };
+  }
+  inspection.inspectionMilliseconds = Date.now() - startedAt;
+  query.set('expectedSnapshotDigest', '0'.repeat(64));
+  const stale = await fetchSession('/api/circuit/v1/provider-inspection?' + query); await stale.body?.cancel(); assert.equal(stale.status, 409);
+  return inspection;
 }
 
 async function smokeAuthenticated(cookie) {
-  // Leave transport headroom beyond the bounded 90-second inspection readers.
-  const fetchPublic = (route, init = {}) => fetch(config.origin + route, { redirect: 'error', signal: AbortSignal.timeout(120000), ...init, headers: { ...init.headers, cookie } });
-  const json = async url => { const response = await fetchPublic(new URL(url).pathname + new URL(url).search); assert.equal(response.status, 200, new URL(url).pathname); return response.json(); };
+  const { fetchSession: fetchPublic, json } = sessionReads(cookie);
   const records = [];
   const read = (name, work) => async () => {
     const startedAt = Date.now();
@@ -51,13 +106,16 @@ async function smokeAuthenticated(cookie) {
     return { status: response.status };
   });
   const expectedVariant = `variant:${config.observe.subject}:${config.expectedOutcome}`;
-  let scene, secondPage;
+  let scene, fixtureScene, secondPage;
   const inspections = [];
   // Two authenticated read lanes. Static reads (routes, region
   // packages, registry) run with bounded concurrency. Reader-backed reads share
   // the host's two read slots and 30 s retrieval timeout: overlapped provider
   // inspections were observed to fail with CIRCUIT_READER_UNAVAILABLE, so that
   // lane stays sequential. The lanes run alongside each other.
+  // Capability details and provider inspection are proven on the small read
+  // fixture. Their cost on the Observe capability grows with the estate's
+  // declarations (release 38836666501); estate-qualification.yml measures it.
   const staticLane = pool([
     read('desktop downloads and binary custody', async () => {
       const expected = JSON.parse(fs.readFileSync(new URL('../../live-circuit/circuit/desktop-releases.json', import.meta.url), 'utf8'));
@@ -138,13 +196,10 @@ async function smokeAuthenticated(cookie) {
         return { capabilities: catalog.capabilities.length };
       }),
       read('capability details', async () => {
-        const details = await json(config.origin + '/api/circuit/v1/capability-details?' + new URLSearchParams({ capabilityId: config.observe.subject, namespaceId: config.observe.namespace }));
-        assert.equal(details.contractId, 'capability-details.v1'); assert.equal(details.status, 'READ'); assert.equal(details.capabilityId, config.observe.subject);
-        const navigation = details.sets?.capability_navigation; assert(Array.isArray(navigation) && navigation.length, 'Navigation rows required');
-        assert.equal(navigation.find(r => r.row_kind === 'POLICY')?.state, 'RESOLVED'); assert(!navigation.some(r => r.row_kind === 'COVERAGE'), 'No coverage violations');
+        const result = await readCapabilityDetails(json, config.readFixture);
         const unknown = await fetchPublic('/api/circuit/v1/capability-details?capabilityId=no-such-capability-for-details');
         assert.equal(unknown.status, 404); assert.equal((await unknown.json()).error, 'CAPABILITY_NOT_FOUND');
-        return { sets: Object.keys(details.sets).length, navigationRows: navigation.length, readingDefinitionSha256: details.readingDefinitionSha256 };
+        return result;
       }),
       read('declared home page', async () => {
         const page = await json(config.origin + '/api/circuit/v1/page?path=' + encodeURIComponent('/circuit/home'));
@@ -163,6 +218,10 @@ async function smokeAuthenticated(cookie) {
           throw classified('changed-input', 'ACCEPTANCE_FIXTURE_OUTCOME_UNDECLARED', `${config.observe.subject} no longer declares ${config.expectedOutcome}; reconcile deploy/staging/config.json with the capability contract before live Observe`);
         return { snapshotDigest: scene.snapshotDigest, expectedOutcome: config.expectedOutcome };
       }),
+      read('read fixture scenario', async () => {
+        fixtureScene = await json(config.origin + '/api/circuit/v1/scenario?' + sceneQuery(config.readFixture));
+        return { capabilityId: fixtureScene.capabilityId, snapshotDigest: fixtureScene.snapshotDigest };
+      }),
     ]) await work();
     if (secondPage) await read('declared crosswalk', async () => {
       const binding = (secondPage.sections ?? []).flatMap(section => Object.values(section.bindings ?? {})).find(b => b?.reader === 'crosswalk' || b?.source === 'crosswalk');
@@ -170,33 +229,17 @@ async function smokeAuthenticated(cookie) {
       assert.equal((await json(config.origin + '/api/circuit/v1/crosswalk?' + new URLSearchParams({ crosswalkId }))).contractId, 'standards-crosswalk.v1');
       return { crosswalkId };
     })();
-    if (scene) for (const provider of scene.navigation.items.filter(item => item.kind === 'provider')) await read(`provider ${provider.id}`, async () => {
-      const query = new URLSearchParams({ capabilityId: scene.capabilityId, namespaceId: scene.namespaceId, scenarioId: scene.scenarioId, detailId: provider.id, expectedSnapshotDigest: scene.snapshotDigest });
-      const detail = await json(config.origin + '/api/circuit/v1/scenario?' + query);
-      assert.equal(detail.detail.id, provider.id);
-      if (detail.snapshotDigest !== scene.snapshotDigest) throw classified('changed-input', 'DECLARATION_SNAPSHOT_CHANGED', 'The estate changed during the smoke reads');
-      let inspection;
-      if (detail.detail.status === 'DECLARED' && detail.detail.body?.providerId) {
-        const inspected = await json(config.origin + '/api/circuit/v1/provider-inspection?' + query);
-        assert.equal(inspected.definitionDigest, provider.definitionDigest); assert.equal(inspected.snapshotDigest, scene.snapshotDigest);
-        inspection = { id: provider.id, status: 'retrieved', resultSets: inspected.resultSets.length };
-      } else {
-        // Catalog/executor authority can be a circuit provider without a provider
-        // entity. Preserve the explicit refusal; never pretend it was retrieved.
-        const refused = await fetchPublic('/api/circuit/v1/provider-inspection?' + query);
-        assert.equal(refused.status, 422); assert.equal((await refused.json()).error, 'DECLARED_PROVIDER_REQUIRED');
-        inspection = { id: provider.id, status: 'held', reason: 'DECLARED_PROVIDER_REQUIRED' };
-      }
-      query.set('expectedSnapshotDigest', '0'.repeat(64));
-      const stale = await fetchPublic('/api/circuit/v1/provider-inspection?' + query); await stale.body?.cancel(); assert.equal(stale.status, 409);
+    if (fixtureScene) for (const provider of fixtureScene.navigation.items.filter(item => item.kind === 'provider')) await read(`provider ${provider.id}`, async () => {
+      const inspection = await inspectProvider(json, fetchPublic, fixtureScene, provider);
       inspections.push(inspection); return inspection;
     })();
   }
   await Promise.all([staticLane, readerLane()]);
   const failures = records.filter(record => !record.ok);
-  if (scene && !inspections.some(i => i.status === 'retrieved'))
+  if (fixtureScene && !inspections.some(i => i.status === 'retrieved'))
     failures.push({ name: 'provider retrieval', error: 'Acceptance requires a real retrieved provider entity', classification: 'product' });
-  write('smoke.json', { checkedAt: new Date().toISOString(), staticConcurrency: READ_CONCURRENCY, readerConcurrency: 1, snapshotDigest: scene?.snapshotDigest ?? null, records, inspections, failures });
+  write('smoke.json', { checkedAt: new Date().toISOString(), staticConcurrency: READ_CONCURRENCY, readerConcurrency: 1, snapshotDigest: scene?.snapshotDigest ?? null,
+    readFixture: { capabilityId: config.readFixture.capabilityId, snapshotDigest: fixtureScene?.snapshotDigest ?? null }, records, inspections, failures });
   if (scene) write('snapshot.json', { capabilityId: scene.capabilityId, namespaceId: scene.namespaceId, snapshotDigest: scene.snapshotDigest });
   if (failures.length) {
     const first = failures[0];
@@ -206,8 +249,53 @@ async function smokeAuthenticated(cookie) {
   console.log(`Deployment contract smoke passed: ${records.length} reads, ${inspections.length} provider inspections.`);
 }
 
+// Estate-scale reads of the Observe capability, run by estate-qualification.yml
+// outside the release transaction. Their cost follows the estate's declarations,
+// which sfx-embody changes independently of releases, so they never gate one.
+// Each read is timed against config.estateQualification; a failed read or one
+// over its budget fails this qualification and is named in its record.
+async function estateQualification(cookie) {
+  const { fetchSession, json } = sessionReads(cookie);
+  const budgets = config.estateQualification.budgetMilliseconds;
+  const selection = { capabilityId: config.observe.subject, namespaceId: config.observe.namespace, scenarioId: config.observe.subject };
+  const records = [];
+  const timed = async (name, kind, work) => {
+    const startedAt = Date.now();
+    try {
+      const { value, summary, milliseconds = Date.now() - startedAt } = await work();
+      records.push({ name, kind, ok: milliseconds <= budgets[kind], milliseconds, budgetMilliseconds: budgets[kind], ...summary });
+      return value;
+    } catch (error) {
+      records.push({ name, kind, ok: false, milliseconds: Date.now() - startedAt, budgetMilliseconds: budgets[kind],
+        error: error.message.slice(0, 400), classification: error.classification ?? (error.code === 'ERR_ASSERTION' ? 'product' : 'unclassified') });
+    }
+  };
+  await timed('capability details', 'capabilityDetails', async () => ({ summary: await readCapabilityDetails(json, selection) }));
+  const scene = await timed('scenario', 'scenario', async () => {
+    const value = await json(config.origin + '/api/circuit/v1/scenario?' + sceneQuery(selection));
+    return { value, summary: { snapshotDigest: value.snapshotDigest } };
+  });
+  for (const provider of scene?.navigation.items.filter(item => item.kind === 'provider') ?? [])
+    await timed(`provider ${provider.id}`, 'providerInspection', async () => {
+      const summary = await inspectProvider(json, fetchSession, scene, provider);
+      return { summary, milliseconds: summary.inspectionMilliseconds };
+    });
+  write('estate-qualification.json', { checkedAt: new Date().toISOString(), capabilityId: selection.capabilityId,
+    budgetBasis: config.estateQualification.basis, records });
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, ['| Read | Seconds | Budget | Result |', '| --- | ---: | ---: | --- |',
+    ...records.map(r => `| ${r.name} | ${(r.milliseconds / 1000).toFixed(1)} | ${(r.budgetMilliseconds / 1000).toFixed(0)} | ${r.error ? r.error.slice(0, 160).replaceAll('|', '/') : r.ok ? 'within budget' : 'over budget'} |`), ''].join('\n') + '\n');
+  const exceeded = records.filter(r => !r.ok);
+  if (exceeded.length) {
+    const first = exceeded[0], reason = first.error ?? `${first.milliseconds} ms over its ${first.budgetMilliseconds} ms budget`;
+    throw Object.assign(new Error(`${exceeded.length} estate read(s) failed or exceeded their budget; first: ${first.name}: ${reason}`),
+      { classification: exceeded.every(r => r.classification && r.classification === first.classification) ? first.classification : 'unclassified' });
+  }
+  console.log(`Estate reads within budget: ${records.map(r => `${r.name} ${(r.milliseconds / 1000).toFixed(1)} s`).join(', ')}.`);
+}
+
 async function main() {
   if (mode === 'smoke') return gate('smoke', smoke);
+  if (mode === 'estate-qualification') return gate('estate-qualification', () => withSession(estateQualification));
   if (mode === 'browser') return gate('browser', async () => {
     const fixture = await privateFixture();
     if (process.env.SFX_VERIFY_LOGS === '1') {
