@@ -5,6 +5,7 @@ import path from 'node:path';
 import assert from 'node:assert/strict';
 import { sdaPublishManifest, verifySdaPublish, updateKernelDelivery } from '../staging/sda-publish.mjs';
 import { identityUpdate } from '../staging/policy.mjs';
+import { baseImage } from '../staging/base-image.mjs';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,7 @@ try {
   assert.equal(next.identity.executable, previous.identity.executable); assert.equal(next.identity.dal, previous.identity.dal);
   assert.equal(next.identity.policy, next.circuit.files['host/identity-policy.json'], 'Identity policy is the placed repository file');
   const dockerfile = fs.readFileSync(path.join(here, 'Dockerfile.composite'), 'utf8').replaceAll('\r\n', '\n');
-  assert.deepEqual(next.composite, { kind: 'composite', base: dockerfile.match(/^FROM (node:\S+@sha256:[a-f0-9]{64})$/m)[1],
+  assert.deepEqual(next.composite, { kind: 'composite', base: baseImage.mirror, baseSource: baseImage.source,
     componentsImage: components, componentsRelease: previous.id, previousManifest: sha(previousFile), website: false });
   const actual = fs.readdirSync(runtime, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
     .map(entry => path.relative(runtime, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/')).sort();

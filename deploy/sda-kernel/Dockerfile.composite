@@ -13,7 +13,7 @@ USER root
 COPY component-fingerprint.sh /tmp/component-fingerprint.sh
 RUN sh /tmp/component-fingerprint.sh /tmp/components
 
-FROM node:24.20.0-bookworm-slim@sha256:6642ef280aebc09c4541bee0b15c9f89f0f3f3c247ddee79ae1d37eddfdcbbaa
+FROM bpmaiengineacr.azurecr.io/sidefx/base/node:24.20.0-bookworm-slim@sha256:6642ef280aebc09c4541bee0b15c9f89f0f3f3c247ddee79ae1d37eddfdcbbaa
 USER root
 RUN apt-get update && apt-get install -y --no-install-recommends dbus gnome-keyring libsecret-tools ca-certificates libicu72 libssl3 util-linux \
  && rm -rf /var/lib/apt/lists/*

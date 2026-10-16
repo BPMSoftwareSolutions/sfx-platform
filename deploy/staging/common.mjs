@@ -29,10 +29,12 @@ export async function run(command, args, { input, env = {}, cwd = root, timeout 
     child.stdin.end(input);
   });
 }
-export async function az(args) {
+export async function az(args, { showWarnings = false, ...options } = {}) {
   const windows = process.platform === 'win32';
   const executable = windows ? (process.env.SFX_AZURE_CLI_PYTHON || 'C:/Program Files/Microsoft SDKs/Azure/CLI2/python.exe') : 'az';
-  const result = await run(executable, [...(windows ? ['-IBm', 'azure.cli'] : []), ...args, '--only-show-errors', '--output', 'json']);
+  const result = await run(executable, [...(windows ? ['-IBm', 'azure.cli'] : []), ...args,
+    ...(showWarnings ? [] : ['--only-show-errors']), '--output', 'json'],
+  { ...options, env: { ...options.env, ...(showWarnings ? { AZURE_CORE_ONLY_SHOW_ERRORS: 'false' } : {}) } });
   if (!result.trim()) return null;
   try { return JSON.parse(result); } catch { return result.trim(); } // ACR login/build can return plain status text.
 }

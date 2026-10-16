@@ -238,6 +238,13 @@ kernel conformance or make historical SDA evidence items additional gates.
    release scope from that source commit (`scope.json`). Build in ACR with a
    unique commit/run/attempt tag. Lock both tag and manifest against
    write/delete, and lock the rollback manifest.
+   The Node base comes from the locked ACR mirror in `base-image.json`, with
+   exactly the upstream version and digest; releases do not pull it from Docker
+   Hub. Verify its digest and manifest locks before submitting a build. Retain
+   the exact ACR run ID, terminal status and build log for every attempt in
+   `acr-build.json` and `acr-build-<attempt>-*.json`. Only a confirmed failed
+   `FROM` pull with a recognized transport error gets one retry. Code failures,
+   authentication failures and uncertain submission/completion never resubmit.
 7. Recheck the binding before PATCH. Refuse if another deployment changed it.
    Persist recovery state **before** PATCH, bind by digest, restart, and wait
    for the expected release. Match the running manifest and vault fingerprint.
@@ -412,6 +419,13 @@ Contributor on that registry and Key Vault Secrets User on exactly
 `aiengine-kv-20260406/secrets/sfx-staging-release-acceptance`. It does not run the
 old website bootstrap, alter storage settings or grant production access.
 
+When updating Node, import the selected upstream digest into
+`sidefx/base/node:<version>` in the existing registry, verify that its digest
+matches, and disable write/delete on both the tag and manifest. Update
+`deploy/staging/base-image.json` and `deploy/sda-kernel/Dockerfile.composite`
+together. Import is an operator preparation step, outside the release
+transaction; a release only consumes and verifies that immutable mirror.
+
 `deploy/staging/enroll-acceptance.mjs` bootstraps the dedicated
 `staging-release-acceptance` identity through the enrollment API, generates a
 random password, stores it in that Key Vault secret, and verifies login/logout.
@@ -469,7 +483,9 @@ receipts, scene, captured events, sampled frames and screenshots;
 `offline-checks`, `candidate-browser` and `identity-publish` come from the checks
 run, `staging-release`, `staging-final` and `staging-presentation` from the
 release run. No fixture password, session bearer, publishing
-credential, raw Azure logs or vault bytes are retained. Detailed evidence lasts
+credential, private service logs or vault bytes are retained. ACR build logs
+are retained only for these builds, which use no secret build arguments.
+Detailed evidence lasts
 30 days; accepted/rollback receipts last 90 days. Locked ACR manifests retain
 source and previous-image lineage.
 
