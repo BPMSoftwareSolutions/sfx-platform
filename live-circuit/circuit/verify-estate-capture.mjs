@@ -63,7 +63,10 @@ try {
   await until(async () => JSON.parse(await readFile(path.join(directory, runId + '.json'), 'utf8')).lastError === 'ESTATE_INGESTION_OUTCOME_UNCONFIRMED');
   assert.equal(JSON.parse(await readFile(path.join(directory, runId + '.json'), 'utf8')).pending.length, 2, 'Rejected writes retain their pending facts');
   rejectReceipt = false; completed = true;
-  await until(async () => (await readdir(directory)).filter(n => n.endsWith('.json')).length === 0);
+  // File removal can be visible before the worker resumes from await unlink.
+  // Wait for worker completion, then verify its durable cleanup.
+  await until(() => capture.active.size === 0);
+  assert.equal((await readdir(directory)).filter(n => n.endsWith('.json')).length, 0);
   assert(bodies.every(body => body === bodies[0]), 'Restart preserves exactly the same fact bytes');
   assert.equal(capture.active.size, 0);
   console.log('PASS Estate capture: explicit parent/child identities, no inferred returns, immutable retries, persisted cursor, restart recovery and declared committed receipt required.');
