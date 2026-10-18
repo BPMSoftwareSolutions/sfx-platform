@@ -4,13 +4,13 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { desktopInputs, qualifiedPackages, mergeDesktopPublication } from './desktop-publication.mjs';
+import { desktopInputs, qualifiedPackages, mergeDesktopPublication, reusePublication } from './desktop-publication.mjs';
 import { releaseVersion } from '../../desktop/scripts/release-version.mjs';
 const sha = b => createHash('sha256').update(b).digest('hex'), commit = 'a'.repeat(40), version = '0.2.999';
 
 test('desktop input changes require packaging; unrelated host changes do not', () => {
-  for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/estate.js', 'tools/sfx-api/auth.mjs', 'deploy/staging/desktop-publication.mjs', '.github/workflows/desktop.yml']) assert(desktopInputs(f), f);
-  for (const f of ['deploy/staging/sda-sources.json', 'live-circuit/dispatch-pair/observe-server.mjs', 'README.md']) assert(!desktopInputs(f), f);
+  for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/estate.js', 'tools/sfx-api/auth.mjs', '.github/workflows/desktop.yml']) assert(desktopInputs(f), f);
+  for (const f of ['deploy/staging/sda-sources.json', 'live-circuit/dispatch-pair/observe-server.mjs', 'README.md', 'deploy/staging/desktop-publication.mjs', '.github/workflows/staging-checks.yml']) assert(!desktopInputs(f), f);
   assert.equal(releaseVersion({ version: '0.2.3' }, version), version);
   assert.throws(() => releaseVersion({ version: '0.2.3' }, '../bad'));
 });
@@ -63,4 +63,11 @@ test('catalogue advances all defaults atomically, preserves history and refuses 
   assert.throws(() => mergeDesktopPublication(result, publication, commit), /MUST_ADVANCE/);
   assert.throws(() => mergeDesktopPublication(previous, publication, 'b'.repeat(40)), /SOURCE_MISMATCH/);
   assert.equal(previous.defaultPlatformReleases.preview.windows, 'desktop-0.2.2-preview');
+  const nextCommit = 'b'.repeat(40), recovery = reusePublication(publication, nextCommit, ['deploy/staging/accept.mjs']);
+  const recovered = mergeDesktopPublication(previous, recovery, nextCommit);
+  assert.deepEqual(recovered.releases.at(-1), release, 'Reuse preserves the exact qualified package identities and bytes');
+  assert.equal(recovered.automaticPublication.sourceCommit, commit, 'Desktop provenance remains its qualified source');
+  assert.equal(reusePublication(recovery, 'c'.repeat(40), ['deploy/staging/accept.mjs']).reuse.sourceCommit, commit);
+  assert.throws(() => reusePublication(publication, nextCommit, ['live-circuit/circuit/estate.js']), /DESKTOP_INPUTS_CHANGED/);
+  assert.throws(() => mergeDesktopPublication(previous, { ...recovery, reuse: undefined }, nextCommit), /QUALIFIED_PUBLICATION_REQUIRED/);
 });

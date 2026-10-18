@@ -11,12 +11,16 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { config, evidence, run, read, write, token, privateFixture, logAccess, json, gate, pool, classified, readFailure } from './common.mjs';
+import { pathToFileURL } from 'node:url';
+import { config, evidence, run, write, token, privateFixture, logAccess, json, gate, pool, classified, readFailure } from './common.mjs';
 import { verifyPublicDownloads } from '../../tools/live-circuit/verify-downloads-public.mjs';
 import { validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
 const mode = process.argv[2];
 const READ_CONCURRENCY = 6;
 const fetchPublic = (route, init = {}) => fetch(config.origin + route, { redirect: 'error', signal: AbortSignal.timeout(90000), ...init });
+export async function verifyDesktopDownloads(origin, file = path.join(evidence, 'desktop-catalog.json'), verify = verifyPublicDownloads) {
+  return verify(origin, JSON.parse(fs.readFileSync(file, 'utf8')));
+}
 // A child gate retains <directory>/failed.json with its stage and, when known,
 // its classification; carry that classification into this gate's record.
 function childFailure(error, failedFile) {
@@ -115,8 +119,7 @@ async function smokeAuthenticated(cookie) {
   // declarations (release 38836666501), so those reads stay out of the release.
   const staticLane = pool([
     read('desktop downloads and binary custody', async () => {
-      const expected = read('desktop-catalog.json');
-      const result = await verifyPublicDownloads(config.origin, expected);
+      const result = await verifyDesktopDownloads(config.origin);
       write('desktop-downloads.json', result);
       return result;
     }),
@@ -321,5 +324,5 @@ async function main() {
   });
   throw new Error('Unknown acceptance mode');
 }
-try { await main(); }
+try { if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) await main(); }
 catch (error) { console.error('ACCEPTANCE_FAILED: ' + error.message + (error.classification ? ` [${error.classification}]` : '')); process.exitCode = 1; }

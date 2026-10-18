@@ -50,6 +50,10 @@ A successful main release now advances the desktop downloads automatically.
 The existing Live Circuit checks workflow compares desktop inputs with the
 last published desktop source commit. Unchanged inputs reuse the installed
 catalogue; changed inputs call the existing native desktop workflow once.
+If web acceptance rolled back after installer publication, the next run reuses
+the exact main publication artifact when Git proves the packaged desktop inputs
+are unchanged. It retains the original version, source and qualification receipt;
+it does not rebuild or relabel those installers for a release-only correction.
 Windows, Linux and both Mac architectures must pass native installed-package
 qualification. Automatic Mac packages require Developer ID signing,
 notarization and Gatekeeper acceptance.

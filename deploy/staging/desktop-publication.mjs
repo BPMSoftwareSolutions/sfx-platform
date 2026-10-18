@@ -7,9 +7,20 @@ import { pathToFileURL } from 'node:url';
 import { validateCatalog, downloadPath } from '../../live-circuit/circuit/download-catalog.mjs';
 import { verifySource, mimeType } from '../../live-circuit/circuit/download-delivery.mjs';
 
-export const desktopInputs = file => /^(desktop\/|live-circuit\/circuit\/|tools\/sfx-api\/|docs\/(desktop-ide-api-catalog|semantic-agent-ide-api-inventory)\.json$|deploy\/staging\/desktop-|\.github\/workflows\/(desktop|staging-checks)\.yml$)/.test(file);
+export const desktopInputs = file => /^(desktop\/|live-circuit\/circuit\/|tools\/sfx-api\/|docs\/(desktop-ide-api-catalog|semantic-agent-ide-api-inventory)\.json$|\.github\/workflows\/desktop\.yml$)/.test(file);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = async file => JSON.parse(await fs.readFile(file, 'utf8'));
+const changesSince = (source, commit) => {
+  execFileSync('git', ['merge-base', '--is-ancestor', source, commit]);
+  return execFileSync('git', ['diff', '--name-only', source, commit], { encoding: 'utf8' }).trim().split(/\r?\n/).filter(Boolean);
+};
+export function reusePublication(receipt, commit, changedFiles) {
+  assert.equal(receipt.schema, 'sidefx.desktop-publication.v2');
+  assert(receipt.release && (receipt.release.sourceCommit === receipt.sourceCommit ||
+    receipt.reuse?.sourceCommit === receipt.release.sourceCommit && Array.isArray(receipt.reuse.changedFiles) && !receipt.reuse.changedFiles.some(desktopInputs)), 'QUALIFIED_PUBLICATION_REQUIRED');
+  assert(!changedFiles.some(desktopInputs), 'DESKTOP_INPUTS_CHANGED');
+  return { ...structuredClone(receipt), sourceCommit: commit, reuse: { sourceCommit: receipt.release.sourceCommit, changedFiles } };
+}
 const compare = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 const tuples = ['darwin/arm64/dmg', 'darwin/x64/dmg', 'linux/x64/appimage', 'linux/x64/deb', 'win32/x64/nsis-exe'];
 const format = name => name.endsWith('.AppImage') ? 'appimage' : name.endsWith('.exe') ? 'nsis-exe' : name.split('.').at(-1);
@@ -58,7 +69,10 @@ export function mergeDesktopPublication(previous, publication, commit) {
   assert.equal(publication.sourceCommit, commit, 'PUBLICATION_SOURCE_MISMATCH');
   if (!publication.release) return catalog;
   const release = publication.release;
-  assert.equal(release.sourceCommit, commit);
+  if (release.sourceCommit !== commit) {
+    assert.equal(publication.reuse?.sourceCommit, release.sourceCommit, 'QUALIFIED_PUBLICATION_REQUIRED');
+    assert(Array.isArray(publication.reuse.changedFiles) && !publication.reuse.changedFiles.some(desktopInputs), 'DESKTOP_INPUTS_CHANGED');
+  }
   for (const id of Object.values(catalog.defaultPlatformReleases?.preview ?? {})) {
     const current = catalog.releases.find(r => r.releaseId === id);
     assert(compare(release.version, current.version) > 0, 'DESKTOP_VERSION_MUST_ADVANCE');
@@ -67,7 +81,7 @@ export function mergeDesktopPublication(previous, publication, commit) {
   catalog.releases.push(release);
   catalog.defaultReleases = { ...catalog.defaultReleases, preview: release.releaseId };
   catalog.defaultPlatformReleases = { ...catalog.defaultPlatformReleases, preview: Object.fromEntries(['windows', 'linux', 'macos'].map(os => [os, release.releaseId])) };
-  catalog.automaticPublication = { sourceCommit: commit, version: release.version, runUrl: publication.runUrl };
+  catalog.automaticPublication = { sourceCommit: release.sourceCommit, version: release.version, runUrl: publication.runUrl };
   return validateCatalog(catalog);
 }
 
@@ -81,20 +95,48 @@ async function main() {
     const response = await fetch(origin + '/api/desktop/releases', { signal: AbortSignal.timeout(30000), redirect: 'error' });
     assert.equal(response.status, 200, 'PUBLISHED_DESKTOP_CATALOG_REQUIRED');
     const catalog = validateCatalog(await response.json()), prior = catalog.automaticPublication?.sourceCommit;
-    const files = prior ? execFileSync('git', ['diff', '--name-only', prior, commit], { encoding: 'utf8' }).trim().split(/\r?\n/) : ['desktop/first-automatic-release'];
-    const required = files.some(desktopInputs);
+    const files = prior ? changesSince(prior, commit) : ['desktop/first-automatic-release'];
+    let reuse = null;
+    // A web acceptance rollback does not invalidate installers already qualified
+    // and published from main. Recover that exact receipt by artifact ID.
+    const repository = process.env.GITHUB_REPOSITORY;
+    const artifacts = JSON.parse(execFileSync('gh', ['api', `repos/${repository}/actions/artifacts?name=desktop-publication&per_page=20`], { encoding: 'utf8' })).artifacts;
+    for (const artifact of artifacts) {
+      const owner = artifact.workflow_run;
+      if (artifact.expired || owner?.head_branch !== 'main' || owner.head_repository_id !== owner.repository_id) continue;
+      let changedFiles;
+      try { changedFiles = changesSince(owner.head_sha, commit); } catch { continue; }
+      if (changedFiles.some(desktopInputs)) continue;
+      const zip = path.join(directory, 'qualified-publication.zip');
+      await fs.writeFile(zip, execFileSync('gh', ['api', `repos/${repository}/actions/artifacts/${artifact.id}/zip`]));
+      const receipt = JSON.parse(execFileSync('unzip', ['-p', zip, 'publication.json'], { encoding: 'utf8' }));
+      assert.equal(receipt.sourceCommit, owner.head_sha, 'PUBLICATION_ARTIFACT_SOURCE_MISMATCH');
+      if (!receipt.release || catalog.releases.some(r => compare(r.version, receipt.release.version) >= 0)) continue;
+      changedFiles = changesSince(receipt.release.sourceCommit, commit);
+      if (changedFiles.some(desktopInputs)) continue;
+      reuse = reusePublication(receipt, commit, changedFiles); break;
+    }
+    const required = !reuse && files.some(desktopInputs);
     const pkg = await read('desktop/package.json'), parts = pkg.version.split('.').map(Number);
     parts[2] += Number(process.env.GITHUB_RUN_NUMBER);
     assert(parts.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 65535));
     const version = parts.join('.');
-    await fs.writeFile(path.join(directory, 'scope.json'), JSON.stringify({ sourceCommit: commit, required, version, changedInputs: files.filter(desktopInputs) }, null, 2));
-    await fs.appendFile(process.env.GITHUB_OUTPUT, `required=${required}\nversion=${version}\n`);
+    await fs.writeFile(path.join(directory, 'scope.json'), JSON.stringify({ sourceCommit: commit, required, version: reuse?.release.version ?? version, changedInputs: files.filter(desktopInputs), reuse }, null, 2));
+    await fs.appendFile(process.env.GITHUB_OUTPUT, `required=${required}\nversion=${reuse?.release.version ?? version}\n`);
     return;
   }
   assert.equal(mode, 'publish');
   const scope = await read(path.join(directory, 'scope.json')); assert.equal(scope.sourceCommit, commit);
   const runUrl = `https://github.com/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
-  const publication = { schema: 'sidefx.desktop-publication.v2', sourceCommit: commit, runUrl, release: null };
+  const publication = scope.reuse ?? { schema: 'sidefx.desktop-publication.v2', sourceCommit: commit, runUrl, release: null };
+  if (scope.reuse) {
+    assert(!changesSince(publication.release.sourceCommit, commit).some(desktopInputs), 'DESKTOP_INPUTS_CHANGED');
+    mergeDesktopPublication({ schema: 'desktop-release-catalog.v1', releases: [], defaultReleases: {} }, publication, commit);
+    for (const artifact of publication.release.artifacts) {
+      const source = await fetch(artifact.sourceUrl, { method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(30000) });
+      assert.equal(source.status, 200); assert.equal(source.headers.get('content-length'), String(artifact.bytes));
+    }
+  }
   if (scope.required) {
     const packages = await qualifiedPackages('artifacts/desktop-packages', commit, scope.version), now = new Date().toISOString();
     const releaseId = `desktop-${scope.version}-preview`;
@@ -125,6 +167,6 @@ async function main() {
     mergeDesktopPublication({ schema: 'desktop-release-catalog.v1', releases: [], defaultReleases: {} }, publication, commit);
   }
   await fs.writeFile(path.join(directory, 'publication.json'), JSON.stringify(publication, null, 2) + '\n');
-  console.log(scope.required ? `Published verified ${scope.version} packages; catalogue promotion awaits staging acceptance.` : 'Desktop inputs unchanged; retain the installed catalogue.');
+  console.log(scope.required ? `Published verified ${scope.version} packages; catalogue promotion awaits staging acceptance.` : scope.reuse ? `Reused qualified ${scope.version} publication; no native rebuild.` : 'Desktop inputs unchanged; retain the installed catalogue.');
 }
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) await main();
