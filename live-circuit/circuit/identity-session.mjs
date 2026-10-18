@@ -165,6 +165,16 @@ export async function serveSessionApi(req, res, url) {
   if (req.method === 'GET' && route === '/runs') {
     const checked = await validateSession(req);
     if (!checked.session) { const r = checked.refusal; send(res, r.status, { disposition: r.disposition }, r.clear ? { 'set-cookie': expired() } : {}); return true; }
+    // Explicit bounded admission scope: proof of this host's observed admissions,
+    // independent of historical capture storage. Never presented as full history.
+    const scope = url.searchParams.get('scope');
+    if (scope && scope !== 'admitted') { send(res, 400, { disposition: 'INVALID_RUN_SCOPE' }); return true; }
+    if (scope === 'admitted') {
+      send(res, 200, { principalId: checked.session.principalId, storage: 'current-process', scope,
+        runs: attributions.filter(a => a.principalId === checked.session.principalId)
+          .map(({ runId, admittedAt, sessionId, capabilityId, namespaceId }) => ({ runId, admittedAt, sessionId, capabilityId, namespaceId })) });
+      return true;
+    }
     if (evidenceConfigured()) {
       try {
         const stored = await evidenceRequest('/runs', { bearer: sessionCookie(req) });

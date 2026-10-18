@@ -59,6 +59,7 @@ const CIRCUIT_FILES = new Map([
   ['/circuit/estate.css', ['estate.css', 'text/css; charset=utf-8']],
   ['/circuit/estate-model.mjs', ['estate-model.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/estate-canvas.js', ['estate-canvas.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/estate-session-view.mjs', ['estate-session-view.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/estate-live.mjs', ['estate-live.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/estate-readers-model.mjs', ['estate-readers-model.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/estate-evidence.js', ['estate-evidence.js', 'text/javascript; charset=utf-8']],

@@ -3,9 +3,11 @@ import { createEstateCircuit } from './estate-evidence.js';
 import { executionPhase } from './estate-live.mjs';
 
 // One persistent canvas: live receipts never reset its camera or chip choices.
-export function createEstateCanvas({ inspect }) {
-  const cards = new Map(), choices = new Map();
-  let input, scale = 1, x = 16, y = 24, fitted = true, drag, suppressClick = false;
+export function createEstateCanvas({ inspect, initialView = {}, changed = () => {} }) {
+  const cards = new Map(), choices = new Map(initialView.choices ?? []);
+  let input, scale = initialView.camera?.scale ?? 1, x = initialView.camera?.x ?? 16, y = initialView.camera?.y ?? 24,
+    fitted = initialView.camera?.fitted !== false, drag, suppressClick = false;
+  const view = () => ({ camera: fitted ? { fitted: true } : { fitted, scale, x, y }, choices: [...choices] });
   const world = el('div', { class: 'topology-world', id: 'topology' });
   const nodes = el('div', { class: 'topology-nodes' }); world.append(nodes);
   const viewport = el('div', { class: 'estate-canvas', tabindex: '0', role: 'region', 'aria-label': 'Session canvas' }, [world]);
@@ -22,6 +24,7 @@ export function createEstateCanvas({ inspect }) {
     world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
     viewport.dataset.zoom = String(scale); viewport.dataset.pan = JSON.stringify({ x, y });
     percent.textContent = `${Math.round(scale * 100)}%`;
+    changed(view());
   }
   function fit() {
     if (!viewport.clientWidth) return;
@@ -125,5 +128,5 @@ export function createEstateCanvas({ inspect }) {
     if (fitted) fit(); else paint();
   }
   const resize = new ResizeObserver(() => { if (fitted) fit(); input?.layoutChanged?.(); }); resize.observe(viewport); resize.observe(world);
-  return { element, world, update, destroy() { for (const card of cards.values()) card.renderer?.destroy(); resize.disconnect(); } };
+  return { element, world, update, view, destroy() { for (const card of cards.values()) card.renderer?.destroy(); resize.disconnect(); } };
 }

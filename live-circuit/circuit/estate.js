@@ -6,6 +6,7 @@ import { loginLocation } from './access-policy.mjs';
 import { admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { createLiveEstate, followLiveEstate } from './estate-live.mjs';
 import { createEstateCanvas } from './estate-canvas.js';
+import { readEstateView, writeEstateView, clearEstateView, sessionViewScope, normalizeEstateView } from './estate-session-view.mjs';
 const $ = id => document.getElementById(id);
 const state = selectionFromUrl(location.href);
 const titles = { estate: 'Estate execution topology', capability: 'Capability activity', execution: 'Execution blueprint', provenance: 'Invocation provenance', sessions: 'Session activity', coverage: 'Observation coverage', interval: 'Estate activity over time' };
@@ -18,6 +19,20 @@ const readerSnapshot = () => snapshot?.contractId === READER_CONTRACT;
 const projection = (doc, options) => doc.contractId === READER_CONTRACT ? projectReaderEstate(doc, options) : projectEstate(doc, options);
 let declared = true, observed = true, grouping = false, circuit, circuitRoot, circuitKey;
 let estateCanvas, estateRoot;
+let viewSession, canvasView;
+function saveView() {
+  if (!viewSession) return;
+  writeEstateView(sessionStorage, viewSession, { activity: state.activity, search, declared, observed, grouping,
+    window: $('window').value, view: state.view, layout: state.layout, canvas: canvasView });
+}
+function bindView(session) {
+  if (viewSession && sessionViewScope(session) === sessionViewScope(viewSession)) return;
+  const saved = readEstateView(sessionStorage, session) ?? normalizeEstateView();
+  const explicit = new URL(location.href).searchParams;
+  for (const key of ['activity', 'view', 'layout']) if (!explicit.has(key)) state[key] = saved[key];
+  ({ search, declared, observed, grouping } = saved); $('window').value = saved.window;
+  canvasView = saved.canvas; viewSession = session;
+}
 let objectivePending = false, followedRunId = null, followedExecution = null;
 function objectiveButtons() {
   $('estate-objective-run').disabled = objectivePending || !principalId || !scopes.some(s => s.id === state.estate && s.read) || !$('estate-objective-input').value.trim();
@@ -70,7 +85,7 @@ async function read(path, signal) {
   if (!response.ok) { const error = new Error(body.error ?? `Read unavailable (${response.status})`); error.status = response.status; throw error; }
   return body;
 }
-function lostSession() { clearPrivate(); principalId = null; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; $('screen').replaceChildren(); location.replace(loginLocation(selectionUrl(state))); }
+function lostSession() { clearPrivate(); clearEstateView(sessionStorage); viewSession = null; canvasView = null; principalId = null; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; $('screen').replaceChildren(); location.replace(loginLocation(selectionUrl(state))); }
 function renderLive() {
   if (!live || state.mode !== 'live' || !principalId) return;
   snapshot = live.snapshot({ principalId, namespaceId: scopes[0].namespaceId, estateId: state.estate, minutes: Number($('window').value) });
@@ -104,7 +119,7 @@ async function openLive() {
     if (current !== serial) return;
     if (!session.authenticated) { lostSession(); return; }
     if (principalId && session.principalId !== principalId) { followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
-    principalId = session.principalId; $('identity').textContent = 'Signed in';
+    bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
     const config = await read('/api/circuit/v1/execution', request.signal);
     if (current !== serial) return;
     if (!config.configured || typeof config.defaultNamespace !== 'string') throw new Error('REMOTE_EXECUTION_FEED_UNAVAILABLE');
@@ -134,7 +149,7 @@ async function refresh({ reset = false } = {}) {
     if (current !== serial) return;
     if (!session.authenticated) { lostSession(); return; }
     if (principalId && session.principalId !== principalId) { clearPrivate(); scopes = []; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
-    principalId = session.principalId; $('identity').textContent = 'Signed in';
+    bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
     const result = await read('/api/circuit/v1/estate-execution/scopes', request.signal);
     if (current !== serial) return;
     if (result.contractId !== 'estate-scopes.v1' || result.principalId !== principalId || !Array.isArray(result.estates)) throw new Error('ESTATE_SCOPE_UNQUALIFIED');
@@ -225,8 +240,13 @@ function render() {
   const content = ({ estate: () => estate(model), capability: () => capability(model, cap), execution: () => executionView(model, execution),
     provenance: () => provenance(model, execution), sessions: () => sessions(model), coverage: () => coverage(model), interval: () => interval(model) })[state.screen]();
   if (screen.firstElementChild !== content) screen.replaceChildren(content);
-  if (state.screen === 'execution' && execution && circuit) circuit.update({ execution, at: model.cutoff, mode: state.mode, view: state.view, layout: state.layout, cell: state.cell, snapshotId: snapshot.snapshotId });
+  if (state.screen === 'execution' && execution && circuit) {
+    const trace = liveSnapshot() ? live?.trace(execution.runId) : null;
+    circuit.update({ execution, at: model.cutoff, mode: state.mode, view: state.view, layout: state.layout, cell: state.cell, snapshotId: snapshot.snapshotId,
+      ...(trace && !trace.gap ? { streamCapture: trace } : {}) });
+  }
   if (state.screen === 'estate') requestAnimationFrame(() => drawEdges(model));
+  saveView();
 }
 const metrics = counts => el('div', { class: 'metrics' }, Object.entries(counts).map(([label, value]) => el('div', { class: 'metric' }, [el('strong', { text: String(value) }), el('span', { text: label })])));
 const empty = text => el('div', { class: 'empty' }, [el('span', { class: 'empty-symbol', text: '◇' }), paragraph(text)]);
@@ -261,7 +281,8 @@ function estate(model) {
   }
   root.append(filter, toggles, el('div', { class: 'sources' }, model.sources.length ? model.sources.map(s => el('span', { class: 'source' }, [badge(s.state), ` ${s.label ?? s.id}`])) : [paragraph('Source coverage not reported.')]));
   const cards = model.capabilities.filter(c => `${c.label} ${c.capabilityId}`.toLowerCase().includes(search.toLowerCase()));
-  estateCanvas ??= createEstateCanvas({ inspect: c => navigate({ screen: 'capability', capability: c.key, execution: '', cell: '' }) });
+  estateCanvas ??= createEstateCanvas({ inspect: c => navigate({ screen: 'capability', capability: c.key, execution: '', cell: '' }),
+    initialView: canvasView, changed: view => { canvasView = view; saveView(); } });
   estateCanvas.update({ capabilities: cards, live: liveSnapshot() ? live : null, mode: state.mode, at: model.cutoff, snapshotId: snapshot.snapshotId, layoutChanged: () => drawEdges(model) });
   const footer = el('div');
   if (!cards.length) footer.append(empty(search ? 'No capabilities match this search within the selected activity filter.' : state.activity === 'running' ?

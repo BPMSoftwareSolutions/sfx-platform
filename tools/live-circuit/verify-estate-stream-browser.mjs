@@ -161,6 +161,20 @@ try {
   await estate.getByText('short-root', { exact: true }).waitFor();
   await page.screenshot({ path: path.join(output, '03-short-execution.png'), fullPage: true });
   assert(!requests.some(r => r.path.startsWith('/api/circuit/v1/estate-execution/')), 'Live must not request database activity');
+  // Presentation defaults survive returning to Estate within this login.
+  await estate.getByRole('button', { name: 'Invoked', exact: true }).click();
+  await child.locator('.cap-label').click();
+  await child.locator('.cap-trace .deck-image').waitFor();
+  await estate.getByRole('button', { name: 'Zoom in on canvas' }).click();
+  const rememberedZoom = await canvas.getAttribute('data-zoom'), rememberedPan = await canvas.getAttribute('data-pan');
+  await estate.locator('body').evaluate(() => { location.href = '/circuit/estate'; });
+  await estate.locator('#connection').filter({ hasText: 'Connected to remote execution feed' }).waitFor();
+  await child.locator('.cap-trace .deck-image').waitFor();
+  assert.equal(await estate.getByRole('button', { name: 'Invoked', exact: true }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await canvas.getAttribute('data-zoom'), rememberedZoom, 'Same login restores zoom');
+  assert.equal(await canvas.getAttribute('data-pan'), rememberedPan, 'Same login restores pan');
+  await page.screenshot({ path: path.join(output, '07-session-default.png'), fullPage: true });
+  await estate.getByRole('button', { name: 'Running', exact: true }).click();
   // Explicitly enter history, then return to the independent live subscription.
   await estate.locator('#mode').selectOption('retained');
   await estate.locator('#return-live').click();
@@ -169,7 +183,7 @@ try {
   assert(requests.some(r => r.path.startsWith('/api/circuit/v1/estate-execution/')), 'The explicit history selection attempted its separate reader');
   assert(!requests.some(r => r.method === 'POST'), 'Observing live events never invokes a reader or target from the renderer');
   assert.deepEqual(errors, []);
-  const result = { result: 'PASS', desktop, storage, basis: 'Synthetic producer; real observer SSE, session and application UI', checks: ['live parent/child without database', 'Input/Event/Outcome receipts', 'independent inline trace toggle and keyboard activation', 'zoom/pan survives live receipts', 'one declaration read; no run polling', 'terminal receipts', 'short run visible', 'replay after return to live'], requests, errors };
+  const result = { result: 'PASS', desktop, storage, basis: 'Synthetic producer; real observer SSE, session and application UI', checks: ['live parent/child without database', 'Input/Event/Outcome receipts', 'independent inline trace toggle and keyboard activation', 'zoom/pan survives live receipts', 'same login restores filter, chip views and camera', 'one declaration read; no run polling', 'terminal receipts', 'short run visible', 'replay after return to live'], requests, errors };
   await fs.writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify({ ...result, requests: requests.length, output }));
 } catch (error) {

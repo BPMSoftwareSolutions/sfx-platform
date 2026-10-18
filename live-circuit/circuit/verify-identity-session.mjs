@@ -11,6 +11,7 @@ import { spawn } from 'node:child_process';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { isolatedEnvironment } from './fixture-observer.mjs';
+import { attributeRun, serveSessionApi } from './identity-session.mjs';
 import { execute, parseCommand } from '../../tools/sfx-api/sfx-api.mjs';
 
 const server = fileURLToPath(new URL('../dispatch-pair/observe-server.mjs', import.meta.url));
@@ -146,6 +147,33 @@ check('Observe with a session reaches the API with the machine credential only a
   assert.equal(forwarded.authorization, `Bearer ${MACHINE}`); assert.equal(forwarded.cookie, null);
   const runs = await (await get(o, '/api/circuit/v1/session/runs', cookie)).json();
   assert.equal(runs.principalId, session.principalId); assert.deepEqual(runs.runs.map(x => [x.runId, x.capabilityId]), [[admitted.runId, 'say-hello-world']]);
+});
+check('bounded admission scope is principal isolated and independent of unavailable history', async () => {
+  const saved = { SFX_IDENTITY_ENDPOINT: process.env.SFX_IDENTITY_ENDPOINT, SFX_EVIDENCE_SERVICE_KEY: process.env.SFX_EVIDENCE_SERVICE_KEY };
+  process.env.SFX_IDENTITY_ENDPOINT = 'http://127.0.0.1:' + identityPort;
+  process.env.SFX_EVIDENCE_SERVICE_KEY = 'fixture-unavailable-evidence';
+  attributeRun('admission-fixture', session, { capabilityId: 'say-hello-world' });
+  const call = async (query, c = cookie) => {
+    let status, value;
+    await serveSessionApi({ method: 'GET', headers: { cookie: c } },
+      { writeHead(code) { status = code; }, end(body) { value = JSON.parse(body); } },
+      new URL('http://fixture/api/circuit/v1/session/runs' + query));
+    return { status, value };
+  };
+  try {
+    assert.equal((await call('')).status, 503, 'Unavailable history remains an explicit failure');
+    const before = identityLog.filter(s => s.includes('/evidence/')).length;
+    const own = await call('?scope=admitted');
+    assert.equal(own.status, 200); assert.equal(own.value.storage, 'current-process');
+    assert.equal(own.value.runs[0].runId, 'admission-fixture');
+    const other = await post(o, '/api/circuit/v1/session', { identifier: IDENTIFIER, password: PASSWORD });
+    assert.deepEqual((await call('?scope=admitted', other.headers.get('set-cookie').split(';')[0])).value.runs, []);
+    assert.equal((await call('?scope=admitted', '')).status, 401);
+    assert.equal((await call('?scope=invalid')).status, 400);
+    assert.equal(identityLog.filter(s => s.includes('/evidence/')).length, before, 'Admission scope never reads history');
+  } finally {
+    for (const [key, value] of Object.entries(saved)) if (value === undefined) delete process.env[key]; else process.env[key] = value;
+  }
 });
 check('CLI admission, completion and resume use the user session and appear in browser YOUR RUNS', async () => {
   const bearer = randomBytes(32).toString('base64');

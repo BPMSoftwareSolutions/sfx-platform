@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createLiveEstate, followLiveEstate, executionPhase } from './estate-live.mjs';
 import { projectEstate, filterEstateActivity } from './estate-model.mjs';
 import { observerRecord } from './observer-record.mjs';
+import { readEstateView, writeEstateView } from './estate-session-view.mjs';
 const now = Date.parse('2026-10-18T18:00:00Z');
 const store = createLiveEstate({ now: () => now });
 store.begin('fixture-instance'); store.connection('connected');
@@ -63,10 +64,10 @@ const startTrace = record('trace', null, 'unrelated'); startTrace.kind = 'run-st
 bounded.accept(record('trace', 'trace-root', 'admission'));
 bounded.accept(record('trace', 'trace-root', 'testimony', { testimonyType: 'cell-execution-testimony.v1' }));
 assert.equal(bounded.trace('trace').gap, false);
-assert.equal(bounded.trace('trace').records[1].observationKey, bounded.trace('trace').records[1].api.eventId);
-const repeated = structuredClone(bounded.trace('trace').records[1]); repeated.seq = ++sequence;
+assert.equal(bounded.trace('trace').records[2].observationKey, bounded.trace('trace').records[2].api.eventId);
+const repeated = structuredClone(bounded.trace('trace').records[2]); repeated.seq = ++sequence;
 bounded.accept(repeated);
-assert.equal(bounded.trace('trace').records.length, 2, 'Bridge redelivery with the same API identity is deduplicated');
+assert.equal(bounded.trace('trace').records.length, 3, 'Bridge redelivery with the same API identity is deduplicated');
 bounded.accept(record('trace', 'trace-root', 'testimony', { testimonyType: 'cell-execution-testimony.v1', output: 'x'.repeat(5000) }));
 assert.equal(bounded.trace('trace').gap, true, 'A bounded trace never pretends to be complete');
 assert.equal(projectEstate(bounded.snapshot(args)).executions.length, 1, 'Trace overflow cannot remove the live lifecycle');
@@ -84,6 +85,15 @@ for (const runId of ['sized-a', 'sized-b']) {
 }
 assert.equal(sized.trace('sized-a').gap, false); assert.equal(sized.trace('sized-b').gap, false);
 assert.equal(sized.trace('sized-a').records.length, 161);
+
+const preferences = new Map(), storage = { getItem: key => preferences.get(key), setItem: (key, value) => preferences.set(key, value), removeItem: key => preferences.delete(key) };
+const login = { principalId: 'person', sessionId: 'login-one' };
+writeEstateView(storage, login, { activity: 'invoked', search: 'market', canvas: { camera: { fitted: false, scale: 2, x: -100, y: 20 }, choices: [['cap', { expanded: true }]] }, token: 'must-not-store', objective: 'must-not-store' });
+assert.equal(readEstateView(storage, login).canvas.camera.scale, 2);
+assert.equal(readEstateView(storage, login).activity, 'invoked');
+assert(!JSON.stringify([...preferences]).includes('must-not-store'));
+assert.equal(readEstateView(storage, { ...login, sessionId: 'login-two' }), null, 'Same user, new login does not inherit the old view');
+assert.equal(preferences.size, 0);
 
 // Real streaming parser: fragmented bytes, replay barrier, disconnection and
 // cursor resume. The only requested route is the remote feed, never readers.

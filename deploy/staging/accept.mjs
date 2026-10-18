@@ -140,7 +140,7 @@ async function smokeAuthenticated(cookie) {
     }),
     route('/robots.txt', 'GET', 200, text => assert.equal(text, 'User-agent: *\nDisallow: /\n', 'Staging must disallow indexing')),
     ...['/circuit/home', '/circuit/healthcare-solutions', '/circuit/login', '/circuit/explorer', '/circuit/circuit-runtime.js', '/circuit/explorer-model.mjs',
-      '/circuit/estate', '/circuit/estate.js', '/circuit/estate.css', '/circuit/estate-model.mjs', '/circuit/estate-live.mjs', '/circuit/estate-canvas.js', '/circuit/estate-readers-model.mjs', '/circuit/estate-evidence.js',
+      '/circuit/estate', '/circuit/estate.js', '/circuit/estate.css', '/circuit/estate-model.mjs', '/circuit/estate-live.mjs', '/circuit/estate-session-view.mjs', '/circuit/estate-canvas.js', '/circuit/estate-readers-model.mjs', '/circuit/estate-evidence.js',
       '/circuit/pane-layout.js', '/circuit/objective-run.js', '/circuit/page.html', '/circuit/page.js', '/circuit/page-runtime.js', '/circuit/ui-components.js',
       '/circuit/view-runtime.js', '/circuit/region-runtime.js', '/circuit/explorer-shell.js', '/circuit/footer.js', '/healthz', '/readyz', '/favicon.ico']
       .map(path => route(path, 'GET', 200)),

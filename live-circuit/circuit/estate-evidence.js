@@ -1,7 +1,8 @@
 // Read-only adapter over the existing run API and canonical circuit renderer.
 import { el, renderCircuitViewer, surface } from './circuit-viewer.js';
 import { apiRecord } from './observe-panel.js';
-import { newRun, applyRecord } from './deck-trace.js';
+import { newRun, applyRecord, replayTimeline } from './deck-trace.js';
+import { PlaybackClock } from './playback-clock.js';
 import { executionGraph, scopeExecution, completeGraph } from './nested-execution.js';
 import { createNestedCircuit } from './nested-circuit.js';
 import { buildTraversal, traversalState } from './traversal.js';
@@ -60,8 +61,23 @@ export function evidencePrefix(capture, at) {
   return run;
 }
 
+let replaySequence = 0;
+// The same captured scenario clock and traversal used by Live Explorer.
+export function createEstatePlayback(deck, capture, execution, at, changed, clockOptions) {
+  const allSource = evidencePrefix(capture, at);
+  const source = scopeExecution(allSource, executionGraph(allSource, execution.capabilityId, execution.rootExecutionId));
+  const timeline = replayTimeline(deck, source);
+  const playback = { id: `estate:${++replaySequence}`, source, allSource, timeline, model: buildTraversal(deck, source, timeline) };
+  const reset = () => { playback.run = newRun(source.startRecord); playback.run.graph = source.graph; };
+  reset();
+  playback.clock = new PlaybackClock(timeline, frame => { for (const record of frame.records) applyRecord(playback.run, record); }, changed, clockOptions);
+  playback.seek = position => playback.clock.seek(position, reset);
+  return playback;
+}
+
 export function createEstateCircuit(root, onSelection, { compact = false } = {}) {
   let input, deck, capture, failure, abort, generation = 0, node = '', page = '', renderFrame, loading = false;
+  let playback, replayError, playbackView;
   const authority = new Map();
   const viewer = el('div', { class: 'estate-circuit-viewer' });
   const message = el('p', { class: 'notice', role: 'status' });
@@ -70,11 +86,35 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
   const inspector = el('section', { class: 'panel estate-inspector' });
   const pages = el('select', { 'aria-label': 'Circuit page' });
   pages.onchange = () => { page = pages.value; render(); };
-  root.append(message, pages, viewport, nestedRoot, inspector);
+  const control = (label, action) => el('button', { type: 'button', text: label, onclick: action });
+  const stopPlayback = () => { playback?.clock.cancel(); playback = null; replayError = null; };
+  const replay = control('Replay run', () => {
+    stopPlayback();
+    try {
+      playback = createEstatePlayback(viewDeck(), capture, input.execution, input.at, schedule);
+      playbackView = input.view; playback.clock.rate = Number(speed.value); render(); playback.clock.resume();
+    } catch (error) { replayError = error.message; render(); }
+  });
+  const pause = control('Pause replay', () => { if (playback?.clock.paused) playback.clock.resume(); else playback?.clock.pause(); });
+  const step = control('Step', () => playback?.clock.next());
+  const latest = control('Return to latest receipts', () => { stopPlayback(); render(); });
+  const speed = el('select', { 'aria-label': 'Playback speed' });
+  speed.onchange = () => playback?.clock.speed(Number(speed.value));
+  const scrubber = el('input', { type: 'range', min: '0', max: '0', value: '0', step: '1', 'aria-label': 'Playback position' });
+  scrubber.oninput = () => playback?.seek(Number(scrubber.value));
+  const replayStatus = el('span', { class: 'estate-playback-status', role: 'status' });
+  const playbackControls = el('div', { class: 'estate-playback', 'aria-label': 'Execution playback' }, [replay, pause, step,
+    el('label', { text: 'Speed ' }, [speed]), latest, replayStatus, scrubber]);
+  playbackControls.hidden = compact;
+  root.append(message, playbackControls, pages, viewport, nestedRoot, inspector);
   const schedule = () => { if (!renderFrame) renderFrame = requestAnimationFrame(() => { renderFrame = null; if (root.isConnected) render(); }); };
   const nested = createNestedCircuit(nestedRoot, { schedule, location: () => {}, surface: root,
     focus: id => { node = id; onSelection(id); render(); } });
   const resize = new ResizeObserver(schedule); resize.observe(viewport);
+  function viewDeck() {
+    const linear = input.view !== 'paged' && deck.slides.some(s => s.blueprint?.role === 'scenario-linear');
+    return { ...deck, linear, slides: deck.slides.filter(s => s.blueprint?.role !== (linear ? 'scenario-blueprint' : 'scenario-linear')) };
+  }
   function render() {
     if (!input) return;
     if (input.streamCapture) capture = input.streamCapture;
@@ -82,19 +122,28 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
       `Current declaration scene · ${deck.snapshotDigest ?? 'revision not reported'}. Execution authority · ${input.execution.authorityRevision}. Historical scene recovery is unavailable.`);
     viewport.hidden = !deck || !capture || Boolean(failure); pages.hidden = compact || viewport.hidden;
     nestedRoot.hidden = true; inspector.replaceChildren();
+    const clock = playback?.clock;
+    replay.disabled = viewport.hidden || capture?.gap || !evidencePrefix(capture, input.at)?.ended;
+    pause.disabled = step.disabled = !clock || clock.done; latest.disabled = !clock;
+    pause.textContent = clock?.paused ? 'Resume replay' : 'Pause replay';
+    scrubber.disabled = !clock; scrubber.max = String(playback?.timeline.duration ?? 0); scrubber.value = String(clock?.position ?? 0);
+    replayStatus.textContent = replayError ? `Replay held: ${replayError}` : clock ?
+      `REPLAY · ${clock.rate}× · ${clock.done ? 'Finished' : clock.paused ? 'Paused' : 'Playing'} · ${(clock.position / 1000).toFixed(2)} / ${(playback.timeline.duration / 1000).toFixed(2)} s` :
+      replay.disabled ? 'Playback needs a complete captured run.' : 'Captured run · playback available';
+    Object.assign(root.dataset, { playback: String(!!playback), replayPosition: String(clock?.position ?? ''), replayDuration: String(playback?.timeline.duration ?? ''), replayPaused: String(clock?.paused ?? false) });
     if (viewport.hidden) return;
     if (capture.gap) {
       viewport.hidden = true; message.textContent = 'The live trace is incomplete or outside the buffer. Inspect this execution for captured evidence.'; nested.reset(); return;
     }
-    const prefix = evidencePrefix(capture, input.at), graph = executionGraph(prefix, input.execution.capabilityId, input.execution.rootExecutionId);
-    const run = graph && scopeExecution(prefix, graph);
+    const prefix = playback?.allSource ?? evidencePrefix(capture, input.at), graph = executionGraph(prefix, input.execution.capabilityId, input.execution.rootExecutionId);
+    const run = playback?.run ?? (graph && scopeExecution(prefix, graph));
     if (!run || !completeGraph(graph) || run.ambiguous) {
       viewport.hidden = true; message.textContent += ' Execution graph or complete testimony is unavailable at the selected instant. Overlay held.'; nested.reset(); return;
     }
-    const linear = input.view !== 'paged' && deck.slides.some(s => s.blueprint?.role === 'scenario-linear');
-    const shown = { ...deck, linear, slides: deck.slides.filter(s => s.blueprint?.role !== (linear ? 'scenario-blueprint' : 'scenario-linear')) };
+    const shown = viewDeck(), linear = shown.linear;
     try {
-      const model = buildTraversal(shown, run), view = traversalState(model, { run });
+      if (playback && playbackView !== input.view) { playback.model = buildTraversal(shown, playback.source, playback.timeline); playbackView = input.view; }
+      const model = playback?.model ?? buildTraversal(shown, run), view = traversalState(model, { run, ...(clock ? { position: clock.position } : {}) });
       const slide = shown.slides.find(s => s.id === page) ?? shown.slides.find(s => ['scenario-linear', 'scenario-blueprint'].includes(s.blueprint?.role)) ?? shown.slides[0];
       if (!slide) throw new Error('No circuit scene available.');
       pages.replaceChildren(...shown.slides.map(s => new Option(s.title, s.id))); pages.value = slide.id;
@@ -102,12 +151,12 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
       Object.assign(viewer.style, { width: `${width}px`, height: `${width * size.h / size.w}px` });
       renderCircuitViewer(viewer, shown, slide, view, { run, overlay: true, selectedNode: node,
         selectNode: id => { if (!compact) { node = id; onSelection(id); render(); } }, selectSlide: id => { if (!compact) { page = id; render(); } },
-        selectTarget: target => { if (!compact) { node = target.id; onSelection(node); render(); } }, mode: input.mode === 'retained' ? 'Retained instant' : 'Live capture', paused: true,
-        playbackId: String(input.at), executionState: input.execution.state });
+        selectTarget: target => { if (!compact) { node = target.id; onSelection(node); render(); } }, mode: clock ? `Replay ${clock.rate}×` : input.mode === 'retained' ? 'Retained instant' : 'Live capture', paused: clock?.paused ?? true,
+        playbackId: playback?.id ?? String(input.at), scenarioComplete: clock?.done, executionState: input.execution.state });
       if (compact) { message.textContent = 'Execution trace · zoom the canvas for detail'; inspector.hidden = true; return; }
-      nested.update({ deck, source: prefix, observedRun: prefix, runId: input.execution.runId, parentGraph: graph, parentTerminal: view.terminal,
+      nested.update({ deck, source: prefix, ...(!playback ? { observedRun: prefix } : {}), runId: input.execution.runId, parentGraph: graph, parentTerminal: view.terminal,
         layout: input.layout, view: input.view, overlay: true,
-        ...(input.mode === 'retained' ? { playback: { id: String(input.at), allSource: prefix, timeline: { start: 0 }, clock: { position: input.at, paused: true, done: prefix.ended, rate: 1 } } } : {}) });
+        ...(playback ? { playback } : input.mode === 'retained' ? { playback: { id: String(input.at), allSource: prefix, timeline: { start: 0 }, clock: { position: input.at, paused: true, done: prefix.ended, rate: 1 } } } : {}) });
       inspector.append(el('h3', { text: node ? 'Selected component' : 'Execution evidence' }),
         el('p', { text: node || 'Select a scenario cell or provider to inspect its own receipts.' }),
         el('p', { class: 'muted', text: `${run.cells.size} cell receipts · ${run.edges.size} edge receipts · root ${graph.rootExecutionId}` }));
@@ -145,16 +194,21 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
       if (current !== generation) return;
       if (deck?.snapshotDigest !== scene.snapshotDigest) authority.clear();
       deck = scene; capture = evidence;
+      if (!speed.options.length) {
+        const rates = deck.observationMap?.flowPolicy?.replayRates ?? { normal: 1 };
+        speed.replaceChildren(...Object.entries(rates).map(([name, rate]) => new Option(`${name} · ${rate}×`, String(rate), rate === 1, rate === 1)));
+      }
     } catch (error) { if (current !== generation) return; failure = error.message; }
     loading = false;
     render();
   }
   return { update(next) {
     const changed = input?.execution.key !== next.execution.key, refreshed = input?.snapshotId !== next.snapshotId;
+    if (changed || next.mode === 'retained' && input?.at !== next.at) stopPlayback();
     input = next; node = next.cell || '';
-    if (changed) { deck = null; capture = null; page = ''; authority.clear(); nested.reset(); }
+    if (changed) { deck = null; capture = null; page = ''; speed.replaceChildren(); authority.clear(); nested.reset(); }
     // A slow authorized read must finish; a faster snapshot poll must not
     // repeatedly abort it. Subsequent refreshes resume at the retained cursor.
     if (changed || !next.streamCapture && refreshed && !loading) void load(); else render();
-  }, destroy() { ++generation; abort?.abort(); nested.reset(); resize.disconnect(); cancelAnimationFrame(renderFrame); } };
+  }, destroy() { ++generation; stopPlayback(); abort?.abort(); nested.reset(); resize.disconnect(); cancelAnimationFrame(renderFrame); } };
 }

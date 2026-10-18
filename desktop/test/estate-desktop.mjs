@@ -1,5 +1,6 @@
 // Real sandboxed Electron; explicit IPC/read fixtures, never live acceptance.
 import assert from 'node:assert/strict';
+import { verifyEstatePlayback } from '../../tools/live-circuit/estate-playback-browser-check.mjs';
 import { _electron as electron } from 'playwright';
 import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -92,6 +93,8 @@ try {
   await estate.locator('.estate-circuit > .nested-execution .deck-image').first().waitFor({ timeout: 30000 });
   assert.equal(await estate.getByRole('button', { name: 'Linear', exact: true }).getAttribute('aria-pressed'), 'true');
   assert.equal(await estate.getByRole('button', { name: 'Combined', exact: true }).getAttribute('aria-pressed'), 'true');
+  await verifyEstatePlayback(estate, name => page.screenshot({ path: path.join(output, name + '.png'), fullPage: true }));
+  checks.push('Estate replay, pause/resume, speed, step and bidirectional seeking; future nested evidence withheld');
   await estate.locator('#mode').selectOption('retained');
   await estate.locator('.estate-circuit-viewer .slide-link[aria-label="Open google/gemini-select"]').click();
   const retainedUrl = await frameUrl(); assert(new URL(retainedUrl).searchParams.get('cell'));
