@@ -29,6 +29,12 @@ You can also use `.\sfx start` directly from this directory once the runtime is 
 See [desktop commands and packaging](desktop/README.md) for prerequisites,
 verification, Windows/Linux packaging, and explicit tool selection.
 
+**Estate monitoring:** the current Estate view polls declared database readers;
+it does not subscribe to the observer event stream. Opening desktop does not
+start the local observation receiver. See [the monitoring architecture and
+verified gaps](docs/desktop-estate-monitoring.md) for publishers, ports, capture
+boundaries and the work required for estate-wide live delivery.
+
 ## Current surface
 
 - **Home** — `/` serves the platform home page from the circuit host; `/circuit/home` is the same page.

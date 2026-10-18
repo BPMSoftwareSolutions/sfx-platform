@@ -1,5 +1,9 @@
 # Estate Execution Topology in the desktop
 
+For the intended estate-wide behavior, actual publisher/receiver paths and
+verified implementation gaps, start with [Desktop Estate monitoring](desktop-estate-monitoring.md).
+This reader integration is not a live pub/sub subscription.
+
 **Estate** in the desktop rail now connects to the five completed, declared
 `sidefx:capabilities/read-estate-execution-*` readers. The native host runs these
 reads through the existing Run API under the signed-in user's protected session.
@@ -37,9 +41,10 @@ the focused desktop and packaged checks.
 
 The local GET routes are `/api/circuit/v1/estate-execution/scopes` and `snapshot`.
 The latter accepts only estate, start, end and at; intervals are bounded to 24 hours.
-Each refresh starts one topology read and four result reads. Each read is admitted
-once, then its existing run is polled to completion. No uncertain read admission
-is retried. Live refresh occurs 30 seconds after completion. Seeking debounces a
+Topology is reused for up to 30 seconds; a snapshot starts four result reads.
+Each read is admitted once, then its existing run is polled to completion. No
+uncertain read admission is retried. Live refresh occurs five seconds after
+completion, not every five seconds regardless of read duration. Seeking debounces a
 replacement read and immediately withholds the previous cutoff's outcomes and
 provenance. Cancelled or stale responses cannot replace a newer selection.
 
@@ -78,7 +83,7 @@ completion, retained playback and refusal behavior. Both are required CI gates.
   selection. Account/workspace changes clear it. Resource refusal clears private
   evidence; connectivity failure preserves only the last authorized capture.
 
-## Verification and current live evidence
+## Historical verification and live evidence (2026-10-14)
 
 The backend completion is recorded by sfx-embody commit `de2fc38`, including the
 11 completed tasks, registered `estate-execution-topology-implementation@1`, and
