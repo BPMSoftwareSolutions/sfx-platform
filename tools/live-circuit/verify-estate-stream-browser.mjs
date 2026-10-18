@@ -9,6 +9,7 @@ import { startIdentityFixture } from '../../live-circuit/circuit/identity-fixtur
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { observerRecord } from '../../live-circuit/circuit/observer-record.mjs';
 import { watchEstateExecution } from './estate-live-acceptance.mjs';
+import { nestedFixture } from '../../live-circuit/circuit/nested-execution-fixture.mjs';
 const desktop = process.argv.includes('--desktop');
 const output = path.resolve(process.env.SFX_ESTATE_EVIDENCE_DIR ?? (desktop
   ? fileURLToPath(new URL('../../desktop/.test-output/estate-stream/', import.meta.url))
@@ -25,6 +26,11 @@ const publish = async records => {
   assert.equal(response.status, 202);
 };
 const runId = '11111111-1111-4111-8111-111111111111'; let cursor = 0;
+const fixture = await nestedFixture();
+const childGraph = structuredClone(fixture.run.graphs.get('fixture:child:1'));
+childGraph.rootExecutionId = 'child'; childGraph.graphId = 'graph:nested-reader';
+const cellReceipt = structuredClone(fixture.records.find(r => r.payload?.testimonyType === 'cell-execution-testimony.v1' && r.payload.rootExecutionId === 'fixture:child:1').payload);
+cellReceipt.rootExecutionId = 'child';
 function event(root, kind, extra = {}) {
   const id = ++cursor, now = new Date().toISOString();
   return observerRecord({ kind: kind === 'admission' && !extra.parentRootExecutionId ? 'execution-ingress-capture.v1' : 'execution-fact', cursor: id,
@@ -63,18 +69,75 @@ try {
   }
   page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => requests.push({ method: r.method(), path: new URL(r.url()).pathname }));
+  // Only declaration reads are stubbed. Execution graphs and receipts travel
+  // over the real shared SSE endpoint; no per-run polling can make this pass.
+  await page.route('**/api/circuit/v1/scenario?*', route => {
+    const q = new URL(route.request().url()).searchParams;
+    return route.fulfill({ json: { ...fixture.child, capabilityId: q.get('capabilityId'), namespaceId: q.get('namespaceId') } });
+  });
   await page.setViewportSize({ width: 1500, height: 1100 });
   if (desktop) await page.locator('[data-view=estate]').click(); else await page.goto(observer.base + '/circuit/estate');
   await estate.locator('#connection').filter({ hasText: 'Connected to remote execution feed' }).waitFor();
   const watch = await watchEstateExecution({ page, estate, origin: observer.base, directory: output, open: async () => {} });
   watch.admit(runId);
-  await publish([event('parent', 'admission')]);
+  const start = event(null, 'unrelated'); start.kind = 'run-start';
+  await publish([start, event('parent', 'admission')]);
   await estate.getByRole('button', { name: 'Inspect read-law-registry', exact: true }).waitFor();
   await publish([event('child', 'admission', { capabilityId: 'nested-reader', parentRootExecutionId: 'parent', invokingCellId: 'mcp', invokingCellExecutionId: 'mcp-call' })]);
   await estate.getByRole('button', { name: 'Inspect nested-reader', exact: true }).waitFor();
   assert.equal(await estate.locator('.cap-card').count(), 2);
+  const parent = estate.locator('.cap-card').filter({ has: estate.getByRole('button', { name: 'Inspect read-law-registry', exact: true }) });
+  const child = estate.locator('.cap-card').filter({ has: estate.getByRole('button', { name: 'Inspect nested-reader', exact: true }) });
+  assert.equal(await parent.getAttribute('data-phase'), 'input');
+  assert.equal(await child.locator('[data-phase=input].phase-current').count(), 1);
   await page.screenshot({ path: path.join(output, '01-live-parent-child.png'), fullPage: true });
-  await publish([event('child', 'return'), event('parent', 'return')]);
+  const now = new Date().toISOString();
+  await publish([event('child', 'graph', childGraph), event('child', 'testimony', { ...cellReceipt, observedAt: now, startedAt: now, completedAt: now })]);
+  await child.locator('[data-phase=event].phase-current').waitFor();
+  assert.equal(await parent.getAttribute('data-phase'), 'input', 'Child testimony never illuminates its parent as own activity');
+  await publish([event('parent', 'testimony', { testimonyType: 'cell-execution-testimony.v1', cellId: 'fixture-parent-cell' })]);
+  await parent.locator('[data-phase=event].phase-current').waitFor();
+  const toggle = child.getByRole('button', { name: 'Toggle execution trace for nested-reader' });
+  await toggle.click();
+  await child.locator('.cap-trace .deck-image').waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+  assert.equal(await parent.getAttribute('data-view'), 'compact', 'Each chip toggles independently');
+  assert.equal(await estate.locator('#title').textContent(), 'Estate execution topology', 'Toggle stays on the canvas');
+  await page.screenshot({ path: path.join(output, '04-inline-trace.png'), fullPage: true });
+  await estate.locator('.estate-canvas-section').screenshot({ path: path.join(output, 'canvas-inline-trace.png') });
+  const canvas = estate.getByRole('region', { name: 'Session canvas', exact: true });
+  await estate.getByRole('button', { name: 'Zoom in on canvas' }).click();
+  const zoom = await canvas.getAttribute('data-zoom');
+  await canvas.focus(); await canvas.press('ArrowLeft');
+  const pan = await canvas.getAttribute('data-pan');
+  await publish([event('child', 'testimony', { ...cellReceipt, observedAt: new Date().toISOString() })]);
+  await estate.locator('#connection').filter({ hasText: `event cursor ${cursor}` }).waitFor();
+  assert.equal(await canvas.getAttribute('data-zoom'), zoom, 'Live receipts preserve zoom');
+  assert.equal(await canvas.getAttribute('data-pan'), pan, 'Live receipts preserve pan');
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true', 'Live receipts preserve chip view');
+  await canvas.scrollIntoViewIfNeeded();
+  const bounds = await canvas.boundingBox();
+  await page.mouse.move(bounds.x + 10, bounds.y + bounds.height - 10); await page.mouse.down();
+  await page.mouse.move(bounds.x + 45, bounds.y + bounds.height - 30); await page.mouse.up();
+  assert.notEqual(await canvas.getAttribute('data-pan'), pan, 'Dragging the background pans without toggling a chip');
+  await toggle.focus(); await toggle.press('Enter');
+  await child.locator('[data-phase=event].phase-current').waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false', 'Second activation restores compact view');
+  await child.locator('.cap-label').click();
+  await child.locator('.cap-trace .deck-image').waitFor();
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'true', 'Clicking the chip body opens its trace');
+  await page.screenshot({ path: path.join(output, '06-zoomed-trace.png'), fullPage: true });
+  await child.locator('.cap-label').click();
+  await canvas.dispatchEvent('wheel', { deltaY: -100, clientX: 100, clientY: 100 });
+  assert(Number(await canvas.getAttribute('data-zoom')) > Number(zoom), 'Wheel zooms the canvas');
+  await estate.getByRole('button', { name: 'Fit session canvas' }).click();
+  await publish([event('child', 'return')]);
+  await child.locator('[data-phase=outcome].phase-current').waitFor();
+  assert.equal(await parent.getAttribute('data-phase'), 'event');
+  await page.screenshot({ path: path.join(output, '05-child-outcome.png'), fullPage: true });
+  assert.equal(requests.filter(r => r.path === '/api/circuit/v1/scenario').length, 1, 'Live trace reads its declaration once');
+  assert(!requests.some(r => r.path.startsWith('/api/circuit/v1/runs/')), 'Inline trace comes from the shared feed, not run polling');
+  await publish([event('parent', 'return')]);
   await estate.getByRole('heading', { name: 'Recently completed', exact: true }).waitFor();
   await assert.rejects(watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'missing-child' }] }), /ESTATE_FRESH_RUN_MISSING/);
   await watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'child' }] });
@@ -83,6 +146,14 @@ try {
   await estate.getByRole('button', { name: 'Invoked', exact: true }).click();
   assert.equal(await estate.locator('.cap-card').count(), 2);
   await page.screenshot({ path: path.join(output, '02-completed-parent-child.png'), fullPage: true });
+  await publish([event('second-parent', 'admission')]);
+  await parent.locator('[data-phase=input].phase-current').waitFor();
+  await parent.getByRole('combobox').selectOption(JSON.stringify([runId, 'parent']));
+  await parent.locator('[data-phase=outcome].phase-current').waitFor();
+  await publish([event('second-parent', 'failure')]);
+  await parent.getByRole('combobox').selectOption(JSON.stringify([runId, 'second-parent']));
+  await parent.locator('.cap-phase').filter({ hasText: 'Failure received' }).waitFor();
+  assert.equal(await parent.getAttribute('data-phase'), 'failed', 'Concurrent roots keep distinct selected outcomes');
   await estate.getByRole('button', { name: 'Running', exact: true }).click();
   assert.equal(await estate.locator('.cap-card').count(), 0);
   // A whole short execution arrives in one transport batch and remains visible.
@@ -98,7 +169,7 @@ try {
   assert(requests.some(r => r.path.startsWith('/api/circuit/v1/estate-execution/')), 'The explicit history selection attempted its separate reader');
   assert(!requests.some(r => r.method === 'POST'), 'Observing live events never invokes a reader or target from the renderer');
   assert.deepEqual(errors, []);
-  const result = { result: 'PASS', desktop, storage, basis: 'Synthetic producer; real observer SSE, session and application UI', checks: ['live parent/child without database', 'terminal receipts', 'short run visible', 'replay after return to live'], requests, errors };
+  const result = { result: 'PASS', desktop, storage, basis: 'Synthetic producer; real observer SSE, session and application UI', checks: ['live parent/child without database', 'Input/Event/Outcome receipts', 'independent inline trace toggle and keyboard activation', 'zoom/pan survives live receipts', 'one declaration read; no run polling', 'terminal receipts', 'short run visible', 'replay after return to live'], requests, errors };
   await fs.writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify({ ...result, requests: requests.length, output }));
 } catch (error) {

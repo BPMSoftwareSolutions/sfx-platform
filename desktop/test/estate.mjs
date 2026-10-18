@@ -21,7 +21,7 @@ try {
     assert.equal(response.status, 200); assert.match(response.headers.get('content-security-policy'), /frame-ancestors 'self'/);
     const body = await response.text(); assert.match(body, /desktop\/estate.css/); assert.match(body, /circuit\/estate.js/); assert(!body.includes('native-only-estate-token'));
   }
-  for (const asset of ['estate.js', 'estate.css', 'estate-model.mjs', 'estate-readers-model.mjs', 'estate-evidence.js']) assert.equal((await fetch(host.origin + '/circuit/' + asset, { headers })).status, 200);
+  for (const asset of ['estate.js', 'estate.css', 'estate-model.mjs', 'estate-live.mjs', 'estate-canvas.js', 'estate-readers-model.mjs', 'estate-evidence.js']) assert.equal((await fetch(host.origin + '/circuit/' + asset, { headers })).status, 200);
   assert.equal((await get('scopes')).status, 401); assert.equal(calls.length, 0);
   verified = true;
   const scopes = await (await get('scopes')).json(); assert.equal(scopes.delivery, 'declared-readers');

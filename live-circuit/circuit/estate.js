@@ -5,6 +5,7 @@ import { createEstateCircuit, disclosure } from './estate-evidence.js';
 import { loginLocation } from './access-policy.mjs';
 import { admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { createLiveEstate, followLiveEstate } from './estate-live.mjs';
+import { createEstateCanvas } from './estate-canvas.js';
 const $ = id => document.getElementById(id);
 const state = selectionFromUrl(location.href);
 const titles = { estate: 'Estate execution topology', capability: 'Capability activity', execution: 'Execution blueprint', provenance: 'Invocation provenance', sessions: 'Session activity', coverage: 'Observation coverage', interval: 'Estate activity over time' };
@@ -16,6 +17,7 @@ Object.assign(labels, { 'reader-returned': 'Returned (reader report)', 'reader-f
 const readerSnapshot = () => snapshot?.contractId === READER_CONTRACT;
 const projection = (doc, options) => doc.contractId === READER_CONTRACT ? projectReaderEstate(doc, options) : projectEstate(doc, options);
 let declared = true, observed = true, grouping = false, circuit, circuitRoot, circuitKey;
+let estateCanvas, estateRoot;
 let objectivePending = false, followedRunId = null, followedExecution = null;
 function objectiveButtons() {
   $('estate-objective-run').disabled = objectivePending || !principalId || !scopes.some(s => s.id === state.estate && s.read) || !$('estate-objective-input').value.trim();
@@ -60,6 +62,7 @@ function navigate(patch, push = true) {
   if (state.mode === 'live' && state.activity === 'all') void readCatalog();
 }
 function clearPrivate() { liveRequest?.abort(); liveRequest = null; live = null; catalog = []; cancelAnimationFrame(liveFrame); liveFrame = null;
+  estateCanvas?.destroy(); estateCanvas = null; estateRoot = null;
   snapshot = null; followedExecution = null; circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; $('review-label').hidden = true; }
 async function read(path, signal) {
   const response = await fetch(path, { signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
@@ -221,7 +224,7 @@ function render() {
   if (state.screen !== 'execution') { circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; }
   const content = ({ estate: () => estate(model), capability: () => capability(model, cap), execution: () => executionView(model, execution),
     provenance: () => provenance(model, execution), sessions: () => sessions(model), coverage: () => coverage(model), interval: () => interval(model) })[state.screen]();
-  screen.replaceChildren(content);
+  if (screen.firstElementChild !== content) screen.replaceChildren(content);
   if (state.screen === 'execution' && execution && circuit) circuit.update({ execution, at: model.cutoff, mode: state.mode, view: state.view, layout: state.layout, cell: state.cell, snapshotId: snapshot.snapshotId });
   if (state.screen === 'estate') requestAnimationFrame(() => drawEdges(model));
 }
@@ -258,32 +261,32 @@ function estate(model) {
   }
   root.append(filter, toggles, el('div', { class: 'sources' }, model.sources.length ? model.sources.map(s => el('span', { class: 'source' }, [badge(s.state), ` ${s.label ?? s.id}`])) : [paragraph('Source coverage not reported.')]));
   const cards = model.capabilities.filter(c => `${c.label} ${c.capabilityId}`.toLowerCase().includes(search.toLowerCase()));
-  root.append(el('div', { class: 'topology', id: 'topology' }, [el('div', { class: 'topology-nodes' }, cards.map(c => button('', () => navigate({ screen: 'capability', capability: c.key, execution: '', cell: '' }),
-    { class: `cap-card${c.executions.some(e => e.facts.some(f => ['activity', 'testimony', 'return', 'failure'].includes(f.kind) && f.evidenceRef)) ? ' observed' : ''}`, 'data-capability': c.key, 'aria-label': `Inspect ${c.label ?? c.capabilityId}` })).map((node, i) => {
-      const c = cards[i];
-      node.dataset.executions = JSON.stringify(c.executions.map(({ runId, rootExecutionId, capabilityId, state, parent }) => ({ runId, rootExecutionId, capabilityId, state, parent })));
-      node.append(el('span', { class: 'cap-label', text: c.label ?? c.capabilityId }), el('span', { class: 'mini-circuit', 'aria-hidden': 'true' }, ['Input', 'Event', 'Outcome'].map(text => el('span', { text }))),
-        el('span', { class: 'cap-count', text: c.executions.length ? `${c.executions.length} distinct execution${c.executions.length === 1 ? '' : 's'}` : model.complete ? 'No matching observations' : 'No observations in available capture' })); return node;
-    })), ...(!cards.length ? [empty(search ? 'No capabilities match this search within the selected activity filter.' : state.activity === 'running' ?
-      'No running invocations are visible in the available capture. Use Invoked to review completed work, or All capabilities to browse the estate.' : state.activity === 'invoked' ?
-      'No invocations are visible in the selected interval. Missing telemetry does not establish inactivity.' : 'No visible capabilities match this filter.')] : [])]));
-  root.append(el('div', { class: 'legend' }, [el('span', {}, [el('i'), 'Declared relationship']), el('span', {}, [el('i', { class: 'observed-line' }), readerSnapshot() ? 'Reported invocation (current provenance)' : 'Observed invocation']), el('span', {}, [el('i', { class: 'session-line' }), 'Session context'])]));
-  if (grouping) root.append(sessions(model));
-  root.append(policy()); return root;
+  estateCanvas ??= createEstateCanvas({ inspect: c => navigate({ screen: 'capability', capability: c.key, execution: '', cell: '' }) });
+  estateCanvas.update({ capabilities: cards, live: liveSnapshot() ? live : null, mode: state.mode, at: model.cutoff, snapshotId: snapshot.snapshotId, layoutChanged: () => drawEdges(model) });
+  const footer = el('div');
+  if (!cards.length) footer.append(empty(search ? 'No capabilities match this search within the selected activity filter.' : state.activity === 'running' ?
+    'No running invocations are visible in the available capture. Use Invoked to review completed work, or All capabilities to browse the estate.' :
+    'No invocations are visible in the selected interval.'));
+  footer.append(el('div', { class: 'legend' }, [el('span', {}, [el('i'), 'Declared relationship']), el('span', {}, [el('i', { class: 'observed-line' }), readerSnapshot() ? 'Reported invocation (current provenance)' : 'Observed invocation']), el('span', {}, [el('i', { class: 'session-line' }), 'Session context'])]));
+  if (grouping) footer.append(sessions(model));
+  footer.append(policy());
+  if (!estateRoot) estateRoot = el('div', {}, [root, estateCanvas.element, footer]);
+  else { estateRoot.firstElementChild.replaceWith(root); estateRoot.lastElementChild.replaceWith(footer); }
+  return estateRoot;
 }
 function drawEdges(model) {
   model = filterEstateActivity(model, state.activity);
   const graph = $('topology'); if (!graph) return;
-  graph.querySelector('.graph-lines')?.remove(); const bounds = graph.getBoundingClientRect();
+  graph.querySelector('.graph-lines')?.remove(); const bounds = graph.getBoundingClientRect(), scale = bounds.width / graph.offsetWidth || 1;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('class', 'graph-lines'); svg.setAttribute('aria-hidden', 'true');
-  const cards = new Map([...graph.querySelectorAll('[data-capability]')].map(n => [n.dataset.capability, n.getBoundingClientRect()]));
+  const cards = new Map([...graph.querySelectorAll('[data-capability]')].map(n => [n.dataset.capability, (() => { const b = n.getBoundingClientRect(); return { left: (b.left - bounds.left) / scale, right: (b.right - bounds.left) / scale, top: (b.top - bounds.top) / scale, bottom: (b.bottom - bounds.top) / scale, width: b.width / scale, height: b.height / scale }; })()]));
   const lines = [...(declared ? model.relationships.map(r => ({ from: r.from, to: r.to, color: '#47687e' })) : []),
     ...(observed ? model.calls.map(c => ({ from: c.parent.capabilityKey, to: c.child.capabilityKey, color: '#60d9f1', call: true })) : [])];
   for (const edge of lines) {
     const from = cards.get(edge.from), to = cards.get(edge.to); if (!from || !to || edge.from === edge.to) continue;
     const down = to.top > from.top + from.height / 2, right = to.left > from.left;
-    const x1 = (down ? from.left + from.width / 2 : right ? from.right + 5 : from.left - 5) - bounds.left, y1 = (down ? from.bottom + 5 : from.top + from.height / 2) - bounds.top;
-    const x2 = (down ? to.left + to.width / 2 : right ? to.left - 5 : to.right + 5) - bounds.left, y2 = (down ? to.top - 5 : to.top + to.height / 2) - bounds.top;
+    const x1 = (down ? from.left + from.width / 2 : right ? from.right + 5 : from.left - 5), y1 = (down ? from.bottom + 5 : from.top + from.height / 2);
+    const x2 = (down ? to.left + to.width / 2 : right ? to.left - 5 : to.right + 5), y2 = (down ? to.top - 5 : to.top + to.height / 2);
     const path = document.createElementNS(svg.namespaceURI, 'path'); path.setAttribute('d', `M${x1},${y1} L${x1},${(y1 + y2) / 2} L${x2},${(y1 + y2) / 2} L${x2},${y2}`);
     path.setAttribute('stroke', edge.color); path.setAttribute('fill', 'none'); path.setAttribute('stroke-width', edge.call ? '2' : '1'); svg.append(path);
     if (edge.call) { const arrow = document.createElementNS(svg.namespaceURI, 'path'); arrow.setAttribute('d', down ? `M${x2 - 5},${y2 - 8} L${x2},${y2} L${x2 + 5},${y2 - 8}` : `M${x2 + (right ? -8 : 8)},${y2 - 5} L${x2},${y2} L${x2 + (right ? -8 : 8)},${y2 + 5}`); arrow.setAttribute('stroke', edge.color); arrow.setAttribute('fill', 'none'); svg.append(arrow); }
@@ -374,6 +377,6 @@ $('scope-controls').onsubmit = event => {
 window.addEventListener('popstate', () => { const old = `${state.mode}|${state.estate}|${state.start}|${state.end}`, oldAt = state.at; Object.assign(state, selectionFromUrl(location.href));
   if (old !== `${state.mode}|${state.estate}|${state.start}|${state.end}`) void refresh({ reset: true }); else if (readerSnapshot() && oldAt !== state.at) void refresh(); else render(); });
 window.addEventListener('resize', () => { if (snapshot && state.screen === 'estate') drawEdges(projection(snapshot, { at: state.mode === 'live' ? snapshot.asOf : state.at, source: state.source })); });
-window.addEventListener('pagehide', () => { ++serial; request?.abort(); liveRequest?.abort(); clearTimeout(seekTimer); circuit?.destroy(); });
+window.addEventListener('pagehide', () => { ++serial; request?.abort(); liveRequest?.abort(); clearTimeout(seekTimer); circuit?.destroy(); estateCanvas?.destroy(); });
 window.addEventListener('pageshow', event => { if (event.persisted) void refresh({ reset: true }); });
 render(); await refresh();

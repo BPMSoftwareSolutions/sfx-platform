@@ -42,9 +42,9 @@ instances. Only that producer-declared return closes its instance. Process
 completion, exit zero and an idle stream do not become return facts. An instance
 without a captured return remains outcome-unconfirmed in Running and Invoked.
 
-Live Estate refreshes five seconds after each completed read, reusing authorized
-topology for up to thirty seconds. A capture watermark older than the selected
-live interval produces a warning instead of implying current execution coverage.
+Live Estate subscribes to the remote event feed independently of this persistence
+path. Retained inspection explicitly reads historical activity; it is not a live
+polling fallback. See the [monitoring architecture](desktop-estate-monitoring.md).
 The Estate objective form uses the same fixed `request-capability-from-objective-v3`
 admission as Explorer. Explicit Run switches to live Running, retains the draft,
 and exposes the execution circuit only once that exact run appears in Estate.

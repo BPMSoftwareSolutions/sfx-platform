@@ -21,7 +21,39 @@ Both clients subscribe to the same feed. The desktop's private UI listener only 
 - Retained is an explicit historical inspection mode through the declared reader API. Live never falls back to it. The browser has no direct database access.
 - Refresh reconnects to the feed. It does not invoke Estate reader capabilities or resubmit objectives.
 
-The subscription starts with bounded recent replay, then follows new events. Reconnect resumes its cursor; sequence gaps, publisher restarts and missing execution identity are visible. Duplicates do not create another execution. A run-end or quiet connection cannot manufacture a capability return. Cell/model testimony remains in the individual circuit stream and cannot exhaust Estate's lifecycle buffer.
+The subscription starts with bounded recent replay, then follows new events. Reconnect resumes its cursor; sequence gaps, publisher restarts and missing execution identity are visible. Duplicates do not create another execution. A run-end or quiet connection cannot manufacture a capability return. Trace testimony has a separate memory bound and cannot exhaust Estate's lifecycle buffer.
+
+## Live chips and canvas
+
+Each chip starts with Input, Event and Outcome. The selected execution's own
+admission highlights Input; its cell or edge testimony highlights Event; its
+explicit return highlights Outcome. A failure receipt highlights Outcome in red.
+Late activity cannot reverse a terminal outcome. These are the latest observed
+phases, not a timer-based claim that a disconnected execution is still running.
+Child receipts never become a parent's own activity. When a capability has
+multiple instances, its selector identifies the exact run and root; by default
+the most recently admitted open instance is shown.
+
+Click the chip (or focus its toggle and press Enter/Space) to switch that chip
+between the phase view and its execution trace. The trace uses the canonical
+circuit renderer, the current declaration and that root's captured graph and
+testimony. Other chips keep their views. Inspect opens the existing interactive
+execution/evidence navigation. Completed trees still follow the Running filter's
+membership rules; Invoked keeps their Outcome highlights available.
+
+Scroll over the session canvas or use +/− to zoom around the pointer or canvas
+center. Drag the background (or middle-drag anywhere) to pan. Fit shows the full
+canvas; 100% resets its scale. A focused canvas accepts arrow keys to pan, +/− to
+zoom and 0 to fit. Zoom, pan and chip choices survive incoming receipts.
+
+The inline trace uses the same `/events` subscription as the compact chips.
+Opening a trace reads its declaration once; toggling it again reuses that read.
+No run-event polling, database reads, invocation or secondary subscription is
+added. Graph/cell/edge receipts are held in a separate bounded cache (64 MiB of
+serialized UTF-16 data, at most 200 runs). Eviction, oversized records, sequence
+gaps or missing run starts withhold an incomplete overlay explicitly; they do
+not remove lifecycle membership. Session changes and feed restarts clear private
+trace data. Retained inspection continues to use its existing evidence API.
 
 ## Acceptance for this defect
 
@@ -36,7 +68,8 @@ Regression scripts qualify projection, bridge custody and UI behavior, including
 
 ## Implementation
 
-- `live-circuit/circuit/estate-live.mjs`: lifecycle projection and resumable subscription.
+- `live-circuit/circuit/estate-live.mjs`: lifecycle/phase projection, bounded trace and resumable subscription.
+- `live-circuit/circuit/estate-canvas.js`: persistent per-chip views, execution selection and canvas camera.
 - `live-circuit/circuit/estate.js`: shared web/desktop screen; no live snapshot-polling timer.
 - `live-circuit/circuit/observer-record.mjs`: producer identity beside unchanged testimony.
 - `deploy/sda-kernel/api.mjs`: remote publication adapter.
@@ -44,3 +77,9 @@ Regression scripts qualify projection, bridge custody and UI behavior, including
 - `desktop/src/server.mjs`: native proxy preserves stream instance identity.
 
 The former five-reader live polling path is removed. Persistence remains separately documented in [hosted capture](estate-live-capture.md); explicit history reads are described in [retained inspection](desktop-estate-execution.md).
+
+`verify-estate-live.mjs` checks phase identity, terminal precedence and independent
+trace bounds. `tools/live-circuit/verify-estate-stream-browser.mjs` (also with
+`--desktop`) checks actual SSE-to-DOM phases, inline rendering, keyboard toggling,
+zoom/pan persistence, a single declaration read and absence of run/database
+polling. Its screenshots are explicitly synthetic regression evidence.

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createLiveEstate, followLiveEstate } from './estate-live.mjs';
+import { createLiveEstate, followLiveEstate, executionPhase } from './estate-live.mjs';
 import { projectEstate, filterEstateActivity } from './estate-model.mjs';
 import { observerRecord } from './observer-record.mjs';
 const now = Date.parse('2026-10-18T18:00:00Z');
@@ -19,6 +19,9 @@ function record(runId, rootExecutionId, kind, extra = {}) {
 const args = { principalId: 'fixture-principal', namespaceId: 'test-estate', estateId: 'remote:test-estate' };
 const model = () => projectEstate(store.snapshot(args));
 const parent = record('a', 'parent-a', 'admission'); store.accept(parent);
+assert.equal(executionPhase(model().executions[0]), 'input');
+store.accept(record('a', 'parent-a', 'testimony', { testimonyType: 'cell-execution-testimony.v1' }));
+assert.equal(executionPhase(model().executions[0]), 'event');
 store.accept(record('b', 'parent-b', 'admission'));
 store.accept(record('a', 'child-a', 'admission', { capabilityId: 'child-capability', parentRootExecutionId: 'parent-a', invokingCellId: 'mcp', invokingCellExecutionId: 'call-a' }));
 assert.equal(model().executions.length, 3);
@@ -27,12 +30,16 @@ assert.equal(model().calls[0].parent.runId, 'a');
 assert.equal(filterEstateActivity(model()).capabilities.length, 2);
 assert.equal(store.accept(parent), false, 'Replayed records do not create duplicate executions');
 store.accept(record('a', 'parent-a', 'return'));
+assert.equal(executionPhase(model().executions.find(e => e.rootExecutionId === 'parent-a')), 'outcome');
+store.accept(record('a', 'parent-a', 'testimony', { testimonyType: 'cell-execution-testimony.v1' }));
+assert.equal(executionPhase(model().executions.find(e => e.rootExecutionId === 'parent-a')), 'outcome', 'Late activity cannot reverse an outcome');
 assert.equal(filterEstateActivity(model()).executions.length, 3, 'Completed parent remains while its actual child is active');
 store.accept(record('a', 'child-a', 'return'));
 assert.equal(filterEstateActivity(model()).executions.length, 1, 'Concurrent independent root stays active');
 assert.equal(filterEstateActivity(model(), 'invoked').executions.length, 3, 'Completed short runs remain inspectable');
 const exit = record('b', 'parent-b', 'unrelated'); exit.kind = 'run-end'; store.accept(exit);
 assert.equal(filterEstateActivity(model()).executions.length, 1, 'Process exit does not invent an execution return');
+assert.equal(executionPhase(model().executions.find(e => e.runId === 'b')), 'input', 'Another run’s activity cannot illuminate this execution');
 for (let i = 0; i < 6000; i++) store.accept(record('b', 'parent-b', 'testimony'));
 assert.equal(model().executions.length, 3, 'Verbose model testimony cannot evict lifecycle evidence');
 store.accept({ ...record('b', 'parent-b', 'return'), seq: sequence + 2 }); sequence += 2;
@@ -50,6 +57,33 @@ const frame = observerRecord({ payload, eventId: 'producer-id', kind: 'testimony
   { object: 'capability', operation: 'observe', subject: 'read-law-registry', input: { password: 'must-not-copy' } });
 assert.equal(frame.payload, payload);
 assert.equal(frame.api.eventId, 'producer-id'); assert(!JSON.stringify(frame.api).includes('must-not-copy'));
+
+const bounded = createLiveEstate({ now: () => now, maximumTraceBytes: 4000 }); bounded.begin('bounded');
+const startTrace = record('trace', null, 'unrelated'); startTrace.kind = 'run-start'; bounded.accept(startTrace);
+bounded.accept(record('trace', 'trace-root', 'admission'));
+bounded.accept(record('trace', 'trace-root', 'testimony', { testimonyType: 'cell-execution-testimony.v1' }));
+assert.equal(bounded.trace('trace').gap, false);
+assert.equal(bounded.trace('trace').records[1].observationKey, bounded.trace('trace').records[1].api.eventId);
+const repeated = structuredClone(bounded.trace('trace').records[1]); repeated.seq = ++sequence;
+bounded.accept(repeated);
+assert.equal(bounded.trace('trace').records.length, 2, 'Bridge redelivery with the same API identity is deduplicated');
+bounded.accept(record('trace', 'trace-root', 'testimony', { testimonyType: 'cell-execution-testimony.v1', output: 'x'.repeat(5000) }));
+assert.equal(bounded.trace('trace').gap, true, 'A bounded trace never pretends to be complete');
+assert.equal(projectEstate(bounded.snapshot(args)).executions.length, 1, 'Trace overflow cannot remove the live lifecycle');
+bounded.accept(record('trace', 'trace-root', 'failure'));
+assert.equal(executionPhase(projectEstate(bounded.snapshot(args)).executions[0]), 'failed');
+bounded.begin('restarted'); assert.equal(bounded.trace('trace').records.length, 0);
+
+// The real OV3 acceptance tree is ~15.5 MB as retained trace data. Several
+// concurrent trees of that size must fit; a tiny fixture must not qualify a
+// budget that discards the graph before its outcome can be displayed.
+const sized = createLiveEstate({ now: () => now }); sized.begin('sized');
+for (const runId of ['sized-a', 'sized-b']) {
+  const start = record(runId, null, 'unrelated'); start.kind = 'run-start'; sized.accept(start);
+  for (let i = 0; i < 160; i++) sized.accept(record(runId, runId, 'testimony', { testimonyType: 'cell-execution-testimony.v1', display: 'x'.repeat(50000) }));
+}
+assert.equal(sized.trace('sized-a').gap, false); assert.equal(sized.trace('sized-b').gap, false);
+assert.equal(sized.trace('sized-a').records.length, 161);
 
 // Real streaming parser: fragmented bytes, replay barrier, disconnection and
 // cursor resume. The only requested route is the remote feed, never readers.
