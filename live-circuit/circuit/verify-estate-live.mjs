@@ -74,6 +74,17 @@ bounded.accept(record('trace', 'trace-root', 'failure'));
 assert.equal(executionPhase(projectEstate(bounded.snapshot(args)).executions[0]), 'failed');
 bounded.begin('restarted'); assert.equal(bounded.trace('trace').records.length, 0);
 
+// The real OV3 acceptance tree is ~15.5 MB as retained trace data. Several
+// concurrent trees of that size must fit; a tiny fixture must not qualify a
+// budget that discards the graph before its outcome can be displayed.
+const sized = createLiveEstate({ now: () => now }); sized.begin('sized');
+for (const runId of ['sized-a', 'sized-b']) {
+  const start = record(runId, null, 'unrelated'); start.kind = 'run-start'; sized.accept(start);
+  for (let i = 0; i < 160; i++) sized.accept(record(runId, runId, 'testimony', { testimonyType: 'cell-execution-testimony.v1', display: 'x'.repeat(50000) }));
+}
+assert.equal(sized.trace('sized-a').gap, false); assert.equal(sized.trace('sized-b').gap, false);
+assert.equal(sized.trace('sized-a').records.length, 161);
+
 // Real streaming parser: fragmented bytes, replay barrier, disconnection and
 // cursor resume. The only requested route is the remote feed, never readers.
 const streaming = createLiveEstate({ now: () => now }), abort = new AbortController(), routes = [];

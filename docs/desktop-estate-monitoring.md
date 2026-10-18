@@ -49,7 +49,7 @@ zoom and 0 to fit. Zoom, pan and chip choices survive incoming receipts.
 The inline trace uses the same `/events` subscription as the compact chips.
 Opening a trace reads its declaration once; toggling it again reuses that read.
 No run-event polling, database reads, invocation or secondary subscription is
-added. Graph/cell/edge receipts are held in a separate bounded cache (12 MiB of
+added. Graph/cell/edge receipts are held in a separate bounded cache (64 MiB of
 serialized UTF-16 data, at most 200 runs). Eviction, oversized records, sequence
 gaps or missing run starts withhold an incomplete overlay explicitly; they do
 not remove lifecycle membership. Session changes and feed restarts clear private

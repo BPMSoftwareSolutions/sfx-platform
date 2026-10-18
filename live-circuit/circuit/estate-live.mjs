@@ -10,7 +10,9 @@ export function executionPhase(execution) {
   if (execution?.facts?.some(f => f.kind === 'activity' && f.evidenceRef)) return 'event';
   return execution?.admissionRef && !execution.ownerOutcome ? 'input' : null;
 }
-export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximumTraceBytes = 12 * 1024 * 1024 } = {}) {
+// A captured OV3 + market-price tree is about 15.5 MB in this representation.
+// Keep several concurrent trees without letting trace retention grow unbounded.
+export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximumTraceBytes = 64 * 1024 * 1024 } = {}) {
   let instance, cursor = 0, connection = 'disconnected', lastReceivedAt = null, gap = '', unsupported = false;
   const facts = new Map();
   const traces = new Map(), activity = new Map(); let traceBytes = 0, traceRevision = 0;
