@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { createHash } from 'node:crypto';
+import { desktopInputs, qualifiedPackages, mergeDesktopPublication } from './desktop-publication.mjs';
+import { releaseVersion } from '../../desktop/scripts/release-version.mjs';
+const sha = b => createHash('sha256').update(b).digest('hex'), commit = 'a'.repeat(40), version = '0.2.999';
+
+test('desktop input changes require packaging; unrelated host changes do not', () => {
+  for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/estate.js', 'tools/sfx-api/auth.mjs', 'deploy/staging/desktop-publication.mjs', '.github/workflows/desktop.yml']) assert(desktopInputs(f), f);
+  for (const f of ['deploy/staging/sda-sources.json', 'live-circuit/dispatch-pair/observe-server.mjs', 'README.md']) assert(!desktopInputs(f), f);
+  assert.equal(releaseVersion({ version: '0.2.3' }, version), version);
+  assert.throws(() => releaseVersion({ version: '0.2.3' }, '../bad'));
+});
+
+test('publication requires exact binaries, matching native evidence, every platform and signed Macs', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-publication-test-'));
+  try {
+    for (const [platform, arch, extensions] of [['win32', 'x64', ['exe']], ['linux', 'x64', ['deb', 'AppImage']], ['darwin', 'arm64', ['dmg']], ['darwin', 'x64', ['dmg']]]) {
+      const folder = path.join(root, platform + '-' + arch), dist = path.join(folder, 'dist');
+      await fs.mkdir(dist, { recursive: true }); await fs.mkdir(path.join(folder, '.test-output'));
+      const evidence = JSON.stringify({ result: 'PASS', version, sourceCommit: commit });
+      await fs.writeFile(path.join(folder, '.test-output', 'proof.json'), evidence);
+      const records = [];
+      for (const extension of extensions) {
+        const filename = `fixture-${platform}-${arch}.${extension}`, bytes = Buffer.from(filename);
+        await fs.writeFile(path.join(dist, filename), bytes);
+        records.push({ schema: 'sidefx.desktop-artifact.v1', version, sourceCommit: commit, platform, arch, filename, bytes: bytes.length, sha256: sha(bytes),
+          qualification: { result: 'PASS', evidenceFile: 'proof.json', evidenceSha256: sha(evidence) },
+          signing: { state: 'developer-id', notarization: 'accepted-and-stapled', gatekeeper: 'accepted' } });
+      }
+      await fs.writeFile(path.join(dist, `artifact-${platform}-${arch}.json`), JSON.stringify(records));
+    }
+    assert.equal((await qualifiedPackages(root, commit, version)).length, 5);
+    await assert.rejects(qualifiedPackages(root, 'b'.repeat(40), version), /SOURCE_MISMATCH/);
+    await assert.rejects(qualifiedPackages(root, commit, '0.2.998'), /VERSION_MISMATCH/);
+    const file = path.join(root, 'darwin-arm64/dist/artifact-darwin-arm64.json'), saved = await fs.readFile(file, 'utf8'), records = JSON.parse(saved);
+    records[0].signing.state = 'ad-hoc'; await fs.writeFile(file, JSON.stringify(records));
+    await assert.rejects(qualifiedPackages(root, commit, version), /REQUIRES_SIGNING/);
+    await fs.writeFile(file, saved);
+    await fs.appendFile(path.join(root, 'win32-x64/dist/fixture-win32-x64.exe'), 'corrupt');
+    await assert.rejects(qualifiedPackages(root, commit, version));
+  } finally { await fs.rm(root, { recursive: true, force: true }); }
+});
+
+test('catalogue advances all defaults atomically, preserves history and refuses downgrade or wrong source', async () => {
+  const previous = JSON.parse(await fs.readFile(new URL('../../live-circuit/circuit/desktop-releases.json', import.meta.url)));
+  const release = structuredClone(previous.releases.find(r => r.version === '0.2.2'));
+  release.version = version; release.releaseId = `desktop-${version}-preview`; release.sourceCommit = commit;
+  for (const a of release.artifacts) {
+    a.artifactId = a.artifactId.replace('0.2.2', version);
+    a.fileName = a.fileName.replace('0.2.2', version);
+    a.immutableDownloadUrl = `/download/files/${a.sha256}/${a.fileName}`;
+    a.sourceUrl = a.sourceUrl.replaceAll('0.2.2', version); a.publicationVerification.url = a.sourceUrl;
+  }
+  const publication = { schema: 'sidefx.desktop-publication.v2', sourceCommit: commit, release };
+  const result = mergeDesktopPublication(previous, publication, commit);
+  assert.equal(result.releases.length, previous.releases.length + 1);
+  for (const id of Object.values(result.defaultPlatformReleases.preview)) assert.equal(id, release.releaseId);
+  assert.deepEqual(mergeDesktopPublication(result, { ...publication, release: null }, commit), result);
+  assert.throws(() => mergeDesktopPublication(result, publication, commit), /MUST_ADVANCE/);
+  assert.throws(() => mergeDesktopPublication(previous, publication, 'b'.repeat(40)), /SOURCE_MISMATCH/);
+  assert.equal(previous.defaultPlatformReleases.preview.windows, 'desktop-0.2.2-preview');
+});

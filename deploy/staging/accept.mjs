@@ -11,7 +11,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { config, evidence, run, write, token, privateFixture, logAccess, json, gate, pool, classified, readFailure } from './common.mjs';
+import { config, evidence, run, read, write, token, privateFixture, logAccess, json, gate, pool, classified, readFailure } from './common.mjs';
 import { verifyPublicDownloads } from '../../tools/live-circuit/verify-downloads-public.mjs';
 import { validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
 const mode = process.argv[2];
@@ -115,7 +115,7 @@ async function smokeAuthenticated(cookie) {
   // declarations (release 38836666501), so those reads stay out of the release.
   const staticLane = pool([
     read('desktop downloads and binary custody', async () => {
-      const expected = JSON.parse(fs.readFileSync(new URL('../../live-circuit/circuit/desktop-releases.json', import.meta.url), 'utf8'));
+      const expected = read('desktop-catalog.json');
       const result = await verifyPublicDownloads(config.origin, expected);
       write('desktop-downloads.json', result);
       return result;

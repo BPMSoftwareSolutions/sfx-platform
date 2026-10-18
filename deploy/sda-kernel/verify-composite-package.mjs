@@ -128,10 +128,13 @@ try {
   assert.equal(switched.deliveries['database-memory'].maximumPending, 4);
   assert.equal(switched.deliveries['database-memory'].args[0], '--resident-envelopes');
   const sdaOut = path.join(root, 'sda-candidate');
+  const desktopCatalog = selectionFile('desktop-catalog', { schema: 'desktop-release-catalog.v1', releases: [], defaultReleases: {}, automaticPublication: { sourceCommit: 'fixture' } });
   const sdaUpdate = spawnSync(process.execPath, [packager, previousFile, sdaOut, 'fixture-sda', components,
-    published, sourcesFile, uiProviders, selected, sdaPublish, sdaSourcesFile, previousDelivery], { encoding: 'utf8' });
+    published, sourcesFile, uiProviders, selected, sdaPublish, sdaSourcesFile, previousDelivery, desktopCatalog], { encoding: 'utf8' });
   assert.equal(sdaUpdate.status, 0, sdaUpdate.stderr);
   const sdaRelease = JSON.parse(fs.readFileSync(path.join(sdaOut, 'runtime/release.json')));
+  assert.equal(sdaRelease.circuit.files['estate/demo/circuit/desktop-releases.json'], sha(path.join(sdaOut, 'runtime/estate/demo/circuit/desktop-releases.json')));
+  assert.deepEqual(JSON.parse(fs.readFileSync(path.join(sdaOut, 'runtime/estate/demo/circuit/desktop-releases.json'))), JSON.parse(fs.readFileSync(desktopCatalog)), 'Qualified desktop catalogue must be carried into the image');
   assert.equal(sdaRelease.kernelDigest, sdaManifest.kernel.artifactDigest);
   assert.deepEqual(sdaRelease.retrieval, previous.retrieval);
   assert.deepEqual(sdaRelease.sda, sdaManifest);

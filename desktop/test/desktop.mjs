@@ -52,6 +52,6 @@ try {
   await page.locator('[data-view=services]').click(); const screens=await page.locator('#service-map details').count(); assert.equal(screens,43);
   await page.locator('[data-view=connection]').click(); await page.screenshot({ path: path.join(output, 'desktop-workspace.png') });
   assert.deepEqual(errors, []);
-  const result = { result: 'PASS', platform: process.platform, packaged: !!executablePath, isolation: true, providerDraft: true, circuitScaffold: true, nativeImportExport: true, screens, liveAcceptance: false };
+  const result = { result: 'PASS', version: await app.evaluate(({ app }) => app.getVersion()), platform: process.platform, packaged: !!executablePath, isolation: true, providerDraft: true, circuitScaffold: true, nativeImportExport: true, screens, liveAcceptance: false };
   await writeFile(path.join(output, 'desktop-verification.json'), JSON.stringify(result, null, 2)+'\n'); console.log(result);
 } finally { await app.close(); }

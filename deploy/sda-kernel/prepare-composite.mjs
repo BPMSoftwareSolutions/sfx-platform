@@ -15,9 +15,10 @@ import { copyLiveCircuit } from './live-circuit.mjs';
 import { parseSelection, providerConformance, packageModulePath } from '../../live-circuit/circuit/region-host.mjs';
 import { verifySdaPublish, updateKernelDelivery } from '../staging/sda-publish.mjs';
 import { packagedBase } from '../staging/base-image.mjs';
+import { validateCatalog } from '../../live-circuit/circuit/download-catalog.mjs';
 
 const [previousFile, destination, id, componentsImage, publishedIdentity, identitySourcesFile, uiProviders, uiSelectionFile,
-  publishedSda, sdaSourcesFile, previousDeliveryFile, extra] = process.argv.slice(2);
+  publishedSda, sdaSourcesFile, previousDeliveryFile, desktopCatalogFile, extra] = process.argv.slice(2);
 if (!previousFile || !destination || !id || !componentsImage || extra !== undefined)
   throw new Error('Expected previous-release.json fresh-destination release-id exact-components-image');
 if (Boolean(publishedIdentity) !== Boolean(identitySourcesFile)) throw new Error('IDENTITY_PUBLISH_AND_SOURCES_REQUIRED');
@@ -41,6 +42,10 @@ fs.mkdirSync(path.join(runtime, 'host'), { recursive: true });
 for (const name of ['gateway.mjs', 'api.mjs', 'initialize.sh', 'identity-policy.json', 'retrieval-policy.json'])
   fs.writeFileSync(path.join(runtime, 'host', name), fs.readFileSync(path.join(here, name), 'utf8').replaceAll('\r\n', '\n'));
 copyLiveCircuit(runtime);
+if (desktopCatalogFile) {
+  const catalog = validateCatalog(JSON.parse(fs.readFileSync(desktopCatalogFile, 'utf8')));
+  fs.writeFileSync(path.join(runtime, 'estate/demo/circuit/desktop-releases.json'), JSON.stringify(catalog, null, 2) + '\n');
+}
 let identitySources, uiSelection, sda;
 if (publishedSda) {
   const sources = JSON.parse(fs.readFileSync(sdaSourcesFile));

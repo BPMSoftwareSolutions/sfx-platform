@@ -6,8 +6,10 @@ No manual start or approval is required. Since 2026-10-09 (per the
 workflows:
 
 - `.github/workflows/staging-checks.yml` (**Live Circuit checks**) runs on every
-  watched push, every PR and `workflow_dispatch`. It never touches Azure or
-  waits for the staging lock; its jobs run in parallel.
+  watched push, every PR and `workflow_dispatch`. Qualification runs outside
+  the staging lock. On main, changed desktop inputs also build and qualify
+  native installers and publish immutable blobs; the download catalogue only
+  advances with the staging transaction. See [desktop publication](desktop-web-downloads.md).
 - `.github/workflows/staging.yml` (**Live Circuit staging**) is the release
   transaction. It starts only from a successful checks run on `main` and
   releases exactly that run's commit and identity publish. Its workflow

@@ -14,6 +14,7 @@ import { verifySdaPublish } from './sda-publish.mjs';
 import { desiredEvidenceSettings, evidenceSettings, applyEvidenceSettings } from './evidence-settings.mjs';
 import { buildCompositeImage } from './acr-build.mjs';
 import { baseImage, verifyBaseMirror } from './base-image.mjs';
+import { mergeDesktopPublication } from './desktop-publication.mjs';
 const mode = process.argv[2];
 const binding = async () => (await rest('get', '/config/web')).properties.linuxFxVersion.replace(/^DOCKER\|/, '');
 const validate = image => exactImage(image, azure.registryServer, azure.imageRepository);
@@ -92,9 +93,15 @@ async function deploy() {
   try {
     await run('docker', ['cp', container + ':/opt/sfx/release.json', path.join(evidence, 'previous-release.json')]);
     await run('docker', ['cp', container + ':/opt/sfx/estate/sfx.config.json', previousDelivery]);
+    await run('docker', ['cp', container + ':/opt/sfx/estate/demo/circuit/desktop-releases.json', path.join(evidence, 'previous-desktop-catalog.json')]);
   }
   finally { await run('docker', ['rm', container]); }
   const previous = read('previous-release.json'); composite(previous);
+  const priorCatalog = read('previous-desktop-catalog.json');
+  const priorCatalogBytes = fs.readFileSync(path.join(evidence, 'previous-desktop-catalog.json'));
+  assert.equal('sha256:' + createHash('sha256').update(priorCatalogBytes).digest('hex'), previous.circuit.files['estate/demo/circuit/desktop-releases.json'], 'Installed desktop catalogue custody');
+  const desktopPublication = JSON.parse(fs.readFileSync(path.join(root, 'artifacts/desktop-publication/publication.json')));
+  write('desktop-catalog.json', mergeDesktopPublication(priorCatalog, desktopPublication, commit));
   console.log('Checking current readiness and release scope.');
   const baseline = await json(config.origin + '/healthz');
   assert.equal(baseline.release, previous.id); assert.equal(baseline.kernelDigest, previous.kernelDigest);
@@ -130,7 +137,7 @@ async function deploy() {
   try {
     await run(process.execPath, ['deploy/sda-kernel/prepare-composite.mjs', path.join(evidence, 'previous-release.json'), context, id, previousImage,
       path.join(root, 'artifacts/identity-publish'), sourcesFile, path.join(uiCheckout, 'providers'), selectionFile,
-      sdaDirectory, sdaSourcesFile, previousDelivery], { publicDiagnostic: 'prepare-composite.json' });
+      sdaDirectory, sdaSourcesFile, previousDelivery, path.join(evidence, 'desktop-catalog.json')], { publicDiagnostic: 'prepare-composite.json' });
   } catch (error) {
     // A selection naming a package that is not the selected version, or not the
     // region contract, refuses the release before any image is built or bound.

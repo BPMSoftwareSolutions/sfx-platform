@@ -6,6 +6,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import path from 'node:path';
 import os from 'node:os';
 import { desktopRoot } from '../src/paths.mjs';
+import { releaseVersion } from '../scripts/release-version.mjs';
 
 const executablePath = process.env.SFX_DESKTOP_EXECUTABLE;
 assert.equal(process.platform, 'win32', 'WINDOWS_LIVE_AUTH_QUALIFICATION');
@@ -34,7 +35,7 @@ const launch = async () => {
   page.setDefaultTimeout(60000);
   assert.equal(await app.evaluate(({ app }) => app.isPackaged), true);
   report.version = await app.evaluate(({ app }) => app.getVersion());
-  assert.equal(report.version, JSON.parse(await readFile(path.join(desktopRoot, 'package.json'))).version);
+  assert.equal(report.version, releaseVersion(JSON.parse(await readFile(path.join(desktopRoot, 'package.json')))));
 };
 const ready = () => page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor();
 try {
