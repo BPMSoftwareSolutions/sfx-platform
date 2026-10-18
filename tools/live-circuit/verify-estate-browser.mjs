@@ -1,5 +1,6 @@
 // Browser qualification of synthetic contracts, not deployed/live acceptance.
 import assert from 'node:assert/strict';
+import { verifyEstatePlayback } from './estate-playback-browser-check.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -71,6 +72,8 @@ try {
   await page.locator('.estate-circuit > .nested-execution .deck-image').first().waitFor({ timeout: 30000 });
   assert.equal(await page.getByRole('button', { name: 'Linear', exact: true }).getAttribute('aria-pressed'), 'true');
   assert.equal(await page.getByRole('button', { name: 'Combined', exact: true }).getAttribute('aria-pressed'), 'true');
+  await verifyEstatePlayback(page, name => page.screenshot({ path: path.join(output, name + '.png'), fullPage: true }));
+  checks.push('Estate replay, pause/resume, speed, step and bidirectional seeking; future nested evidence withheld');
   const selectedUrl = page.url();
   await page.locator('.estate-circuit-viewer .slide-link[aria-label="Open google/gemini-select"]').click();
   assert(new URL(page.url()).searchParams.get('cell'));

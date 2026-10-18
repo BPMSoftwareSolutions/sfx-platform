@@ -57,7 +57,8 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
       if (!api) { if (p.kind === 'admission') unsupported = true; return true; }
       if (!validText(api.runId) || api.eventId !== `urn:sda-api:run-event:${api.runId}:${api.cursor}`) throw new Error('LIVE_EVENT_IDENTITY_INVALID');
       const testimony = ['cell-execution-testimony.v1', 'edge-execution-testimony.v1'].includes(p.testimonyType);
-      if (testimony || p.observationType === 'execution-graph-captured.v1' || ['run-start', 'run-end'].includes(record.kind)) retainTrace(record);
+      if (testimony || ['admission', 'return', 'failure'].includes(p.kind) && (api.rootExecutionId || p.rootExecutionId) ||
+          p.observationType === 'execution-graph-captured.v1' || ['run-start', 'run-end'].includes(record.kind)) retainTrace(record);
       if (!lifecycle.has(p.kind) && !testimony) return true;
       const rootExecutionId = api.rootExecutionId ?? p.rootExecutionId;
       // API admission precedes root allocation; only the producer's execution

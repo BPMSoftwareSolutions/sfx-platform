@@ -3,7 +3,7 @@ import { validateSnapshot, projectEstate, filterEstateActivity, capabilityKey, e
 import { estateFixture, startEstateFixtureService } from './estate-fixture.mjs';
 import { startFixtureObserver } from './fixture-observer.mjs';
 import { startIdentityFixture } from './identity-fixture.mjs';
-import { evidencePrefix, readExecution } from './estate-evidence.js';
+import { evidencePrefix, readExecution, createEstatePlayback } from './estate-evidence.js';
 import { nestedInvocations } from './nested-execution.js';
 const fixture = await estateFixture(), doc = fixture.template;
 let checks = 0;
@@ -111,6 +111,19 @@ check('canonical nested evidence prefix withholds future child admission and rec
   assert(!prefix.ended);
   const later = evidencePrefix({ records: fixture.records, gap: false }, fixture.now);
   assert(nestedInvocations(later, fixture.root).length >= 2);
+});
+check('Estate playback uses captured timing, supports seeking and keeps nested evidence behind its clock', () => {
+  const execution = all.executions.find(e => e.rootExecutionId === fixture.root);
+  const playback = createEstatePlayback(fixture.parent, { records: fixture.records, gap: false }, execution, fixture.now, () => {},
+    { now: () => 0, set: () => 1, clear: () => {} });
+  assert(playback.timeline.duration > 0); assert.equal(playback.run.cells.size, 0);
+  playback.clock.next(); assert.equal(playback.clock.paused, true);
+  playback.seek(playback.timeline.duration); assert.equal(playback.clock.done, true); assert(playback.run.cells.size > 0);
+  playback.seek(0); assert.equal(playback.clock.done, false);
+  const first = fixture.records.find(r => r.payload?.observationType === 'nested-capability-invocation.v1');
+  assert.equal(nestedInvocations(evidencePrefix({ records: fixture.records }, Date.parse(first.payload.observedAt) - 1), fixture.root).length, 0);
+  playback.clock.speed(2); assert.equal(playback.clock.rate, 2); playback.clock.cancel();
+  assert.throws(() => createEstatePlayback(fixture.parent, { records: fixture.records, gap: true }, execution, fixture.now, () => {}), /complete, unambiguous/);
 });
 const realFetch = globalThis.fetch, cursors = [];
 try {

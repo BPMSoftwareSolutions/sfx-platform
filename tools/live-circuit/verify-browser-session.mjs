@@ -182,11 +182,17 @@ try {
   assert(current.some(n => n.kind === 'variant'), 'An exact declared outcome must receive the dot');
   assert(samples.every(s => !s.mode.includes('REPLAY')), 'Live acceptance cannot use replay');
   stage('Checking browser run attribution');
-  const attributed = await page.evaluate(async () => {
-    const response = await fetch('/api/circuit/v1/session/runs', { signal: AbortSignal.timeout(145000) });
-    return response.json();
+  const attribution = await page.evaluate(async () => {
+    const response = await fetch('/api/circuit/v1/session/runs?scope=admitted', { signal: AbortSignal.timeout(145000) });
+    return { status: response.status, body: await response.json() };
   });
-  assert(attributed.principalId === login.principalId && attributed.runs.some(r => r.runId === runId));
+  const attributionEvidence = { status: attribution.status, disposition: attribution.body?.disposition ?? null,
+    principalMatched: attribution.body?.principalId === login.principalId,
+    runMatched: attribution.body?.runs?.some(r => r.runId === runId) === true };
+  fs.writeFileSync(path.join(evidence, 'run-attribution.json'), JSON.stringify(attributionEvidence, null, 2));
+  if (attribution.status !== 200) throw Object.assign(new Error('Admission attribution unavailable: ' + JSON.stringify(attributionEvidence)),
+    { classification: [502, 503, 504].includes(attribution.status) ? 'dependency-unavailable' : 'product' });
+  assert(attributionEvidence.principalMatched && attributionEvidence.runMatched, JSON.stringify(attributionEvidence));
   record('Signed-in browser Observe completes with live operation/provider/outcome visits and principal attribution');
   if (estateWatch) {
     stage('Checking fresh live Estate parent/child membership');

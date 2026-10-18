@@ -118,3 +118,19 @@ the default gate refuses an anonymous Observe.
 `authenticate-ide-user` and needs an enrolled account; the deployed gateway path;
 and browser rendering of the page. Retain those as an acceptance receipt when this
 is released.
+
+### Current admission attribution
+
+GET /api/circuit/v1/session/runs?scope=admitted returns the signed-in principal's
+bounded admissions known to this host process, marked storage=current-process.
+It does not query retained history and does not claim restart durability. The
+unqualified route retains its durable-history semantics and explicit failure
+when that service is unavailable. Unknown scopes are rejected.
+
+Browser release acceptance checks fresh Observe attribution using admitted
+scope and records HTTP status, disposition and identity matches. Separate
+required capture and restart checks still prove durable evidence. This removes
+the unrelated all-history read from the live-attribution assertion; it does not
+relax durable acceptance. The prior release 39171516499 failed that assertion
+after approximately ten seconds without recording its HTTP response, so an
+upstream timeout remains an inference rather than a confirmed diagnosis.

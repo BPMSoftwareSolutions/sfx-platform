@@ -83,3 +83,27 @@ trace bounds. `tools/live-circuit/verify-estate-stream-browser.mjs` (also with
 `--desktop`) checks actual SSE-to-DOM phases, inline rendering, keyboard toggling,
 zoom/pan persistence, a single declaration read and absence of run/database
 polling. Its screenshots are explicitly synthetic regression evidence.
+
+## Session view and captured playback
+
+Web and desktop ship the same Estate modules. A fresh login starts in Live,
+Running, Linear/Combined with a fitted canvas. Within that login and client tab,
+Estate remembers activity/search filters, link toggles, interval window, chip
+expansion/selected execution and zoom/pan in sessionStorage. Explicit URL view
+options win. Preferences are keyed to the verified principal and login session;
+a different login starts fresh. No captured receipts or credentials are saved.
+This presentation scope does not limit the remote feed to executions submitted
+by that login: activity from another machine still appears.
+
+Opening a completed execution exposes Replay run, pause/resume, Step, speed and
+a seek bar. Playback uses Explorer's captured scenario clock and canonical nested
+renderer. Seeking backwards removes future testimony and child invocations.
+Return to latest receipts leaves replay; it never submits a new execution.
+The shared live trace supplies already-observed runs; otherwise the existing
+run evidence API supplies capture. A partial or missing capture cannot replay.
+Current declaration scenes and historical execution authority remain separate.
+
+The web Estate browser check and native Estate check exercise those controls.
+The shared SSE browser/native check reopens Estate and verifies restoration of
+the filter, expanded chip and camera. These are fixture qualifications, not a
+claim of deployed remote acceptance.
