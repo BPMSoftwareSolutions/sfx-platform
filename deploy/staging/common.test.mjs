@@ -1,6 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { run, operationName, readFailure, config } from './common.mjs';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { verifyDesktopDownloads } from './accept.mjs';
+
+test('deployed download acceptance passes the loaded catalogue to the verifier', async () => {
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-catalog-gate-'));
+  try {
+    const file = path.join(directory, 'desktop-catalog.json'), expected = { schema: 'catalogue-fixture', version: 'qualified' };
+    await fs.writeFile(file, JSON.stringify(expected));
+    assert.equal(await verifyDesktopDownloads('https://fixture.invalid', file, async (origin, actual) => {
+      assert.equal(origin, 'https://fixture.invalid'); assert.deepEqual(actual, expected); return 'verified';
+    }), 'verified');
+    await assert.rejects(verifyDesktopDownloads('https://fixture.invalid', file, async (_, actual) => {
+      assert.deepEqual(actual, { ...expected, version: 'wrong' });
+    }), /qualified/);
+  } finally { await fs.rm(directory, { recursive: true, force: true }); }
+});
 
 test('operation names keep subcommands and script paths, never argument values', () => {
   assert.equal(operationName('az', ['acr', 'repository', 'show', '-n', 'registry', '--image', 'repository:tag']), 'az acr repository show');

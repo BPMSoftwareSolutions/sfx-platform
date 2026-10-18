@@ -35,6 +35,9 @@ jobs:
   desktop-scope:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
     outputs:
       required: ${{ steps.scope.outputs.required }}
       version: ${{ steps.scope.outputs.version }}
@@ -46,6 +49,8 @@ jobs:
         with:
           node-version: '24.20.0'
       - id: scope
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: node deploy/staging/desktop-publication.mjs scope
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
@@ -75,6 +80,8 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.20.0'
