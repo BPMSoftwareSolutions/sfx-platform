@@ -260,7 +260,9 @@ function estate(model) {
   const cards = model.capabilities.filter(c => `${c.label} ${c.capabilityId}`.toLowerCase().includes(search.toLowerCase()));
   root.append(el('div', { class: 'topology', id: 'topology' }, [el('div', { class: 'topology-nodes' }, cards.map(c => button('', () => navigate({ screen: 'capability', capability: c.key, execution: '', cell: '' }),
     { class: `cap-card${c.executions.some(e => e.facts.some(f => ['activity', 'testimony', 'return', 'failure'].includes(f.kind) && f.evidenceRef)) ? ' observed' : ''}`, 'data-capability': c.key, 'aria-label': `Inspect ${c.label ?? c.capabilityId}` })).map((node, i) => {
-      const c = cards[i]; node.append(el('span', { class: 'cap-label', text: c.label ?? c.capabilityId }), el('span', { class: 'mini-circuit', 'aria-hidden': 'true' }, ['Input', 'Event', 'Outcome'].map(text => el('span', { text }))),
+      const c = cards[i];
+      node.dataset.executions = JSON.stringify(c.executions.map(({ runId, rootExecutionId, capabilityId, state, parent }) => ({ runId, rootExecutionId, capabilityId, state, parent })));
+      node.append(el('span', { class: 'cap-label', text: c.label ?? c.capabilityId }), el('span', { class: 'mini-circuit', 'aria-hidden': 'true' }, ['Input', 'Event', 'Outcome'].map(text => el('span', { text }))),
         el('span', { class: 'cap-count', text: c.executions.length ? `${c.executions.length} distinct execution${c.executions.length === 1 ? '' : 's'}` : model.complete ? 'No matching observations' : 'No observations in available capture' })); return node;
     })), ...(!cards.length ? [empty(search ? 'No capabilities match this search within the selected activity filter.' : state.activity === 'running' ?
       'No running invocations are visible in the available capture. Use Invoked to review completed work, or All capabilities to browse the estate.' : state.activity === 'invoked' ?

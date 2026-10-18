@@ -8,6 +8,7 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { startIdentityFixture } from '../../live-circuit/circuit/identity-fixture.mjs';
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { observerRecord } from '../../live-circuit/circuit/observer-record.mjs';
+import { watchEstateExecution } from './estate-live-acceptance.mjs';
 const desktop = process.argv.includes('--desktop');
 const output = path.resolve(process.env.SFX_ESTATE_EVIDENCE_DIR ?? (desktop
   ? fileURLToPath(new URL('../../desktop/.test-output/estate-stream/', import.meta.url))
@@ -65,6 +66,8 @@ try {
   await page.setViewportSize({ width: 1500, height: 1100 });
   if (desktop) await page.locator('[data-view=estate]').click(); else await page.goto(observer.base + '/circuit/estate');
   await estate.locator('#connection').filter({ hasText: 'Connected to remote execution feed' }).waitFor();
+  const watch = await watchEstateExecution({ page, estate, origin: observer.base, directory: output, open: async () => {} });
+  watch.admit(runId);
   await publish([event('parent', 'admission')]);
   await estate.getByRole('button', { name: 'Inspect read-law-registry', exact: true }).waitFor();
   await publish([event('child', 'admission', { capabilityId: 'nested-reader', parentRootExecutionId: 'parent', invokingCellId: 'mcp', invokingCellExecutionId: 'mcp-call' })]);
@@ -73,6 +76,10 @@ try {
   await page.screenshot({ path: path.join(output, '01-live-parent-child.png'), fullPage: true });
   await publish([event('child', 'return'), event('parent', 'return')]);
   await estate.getByRole('heading', { name: 'Recently completed', exact: true }).waitFor();
+  await assert.rejects(watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'missing-child' }] }), /ESTATE_FRESH_RUN_MISSING/);
+  await watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'child' }] });
+  assert(watch.instances.every(e => e.state === 'returned'));
+  await watch.close();
   await estate.getByRole('button', { name: 'Invoked', exact: true }).click();
   assert.equal(await estate.locator('.cap-card').count(), 2);
   await page.screenshot({ path: path.join(output, '02-completed-parent-child.png'), fullPage: true });

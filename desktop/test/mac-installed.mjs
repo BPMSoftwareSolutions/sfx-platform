@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { access, mkdir, mkdtemp, readFile, readdir, readlink, rm, writeFile, open } from 'node:fs/promises';
 import { desktopRoot } from '../src/paths.mjs';
+import { appleTicket } from '../scripts/apple-ticket.mjs';
 
 assert.equal(process.platform, 'darwin', 'NATIVE_MAC_REQUIRED');
 const arch = process.argv[2] || process.arch;
@@ -91,8 +92,8 @@ try {
   if (build.distribution === 'developer-id') {
     assert(signed); assert(/flags=.*runtime/.test(description.stderr));
     run('codesign', ['--verify', '--strict', '--verbose=2', dmg]);
-    run('xcrun', ['stapler', 'validate', app]);
-    run('xcrun', ['stapler', 'validate', dmg]);
+    await appleTicket('validate', app);
+    await appleTicket('validate', dmg);
     run('spctl', ['--assess', '--type', 'execute', '--verbose=4', app]);
     run('spctl', ['--assess', '--type', 'open', '--context', 'context:primary-signature', '--verbose=4', dmg]);
   } else assert(adhoc, 'DEVELOPMENT_BUILD_MUST_BE_IDENTIFIED_AS_ADHOC');
