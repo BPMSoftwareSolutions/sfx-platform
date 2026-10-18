@@ -2,32 +2,61 @@
 import { CONTRACT, capabilityKey, executionKey, availableAt } from './estate-model.mjs';
 const validText = value => typeof value === 'string' && value.length > 0 && value.length <= 1024;
 const validTime = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
-// Cell/model testimony stays in the run's circuit stream. Estate needs only
-// lifecycle facts; verbose model output must not evict an active invocation.
+// Lifecycle and trace have separate bounds: verbose testimony must never
+// evict an active invocation. Both are projections of the same subscription.
 const lifecycle = new Set(['admission', 'return', 'failure', 'correlation', 'interaction', 'gap']);
-export function createLiveEstate({ now = Date.now, maximumEvents = 5000 } = {}) {
+export function executionPhase(execution) {
+  if (execution?.terminal) return execution.terminal.kind === 'failure' ? 'failed' : 'outcome';
+  if (execution?.facts?.some(f => f.kind === 'activity' && f.evidenceRef)) return 'event';
+  return execution?.admissionRef && !execution.ownerOutcome ? 'input' : null;
+}
+export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximumTraceBytes = 12 * 1024 * 1024 } = {}) {
   let instance, cursor = 0, connection = 'disconnected', lastReceivedAt = null, gap = '', unsupported = false;
   const facts = new Map();
+  const traces = new Map(), activity = new Map(); let traceBytes = 0, traceRevision = 0;
+  function retainTrace(record) {
+    const id = record.api.runId;
+    let trace = traces.get(id);
+    if (!trace) { trace = { records: [], identities: new Map(), gap: record.kind !== 'run-start', bytes: 0, version: 0 }; traces.set(id, trace); }
+    const value = { ...record, runId: id, observationKey: record.api.eventId };
+    // A bridge may redeliver an API event with a fresh observer sequence.
+    const prior = trace.identities.get(value.observationKey);
+    if (prior) {
+      if (JSON.stringify(prior.payload) !== JSON.stringify(value.payload) || prior.kind !== value.kind) { trace.gap = true; trace.version = ++traceRevision; }
+      return;
+    }
+    const bytes = JSON.stringify(value).length * 2;
+    if (bytes > maximumTraceBytes) { traceBytes -= trace.bytes; trace.records = []; trace.identities.clear(); trace.bytes = 0; trace.gap = true; trace.version = ++traceRevision; return; }
+    trace.records.push(value); trace.identities.set(value.observationKey, value); trace.bytes += bytes; traceBytes += bytes; trace.version = ++traceRevision;
+    while (traceBytes > maximumTraceBytes || traces.size > 200) {
+      const oldest = traces.keys().next().value;
+      traceBytes -= traces.get(oldest).bytes; traces.delete(oldest);
+    }
+  }
   const status = () => ({ instance, cursor, connection, lastReceivedAt, gap, unsupported });
   return {
     status,
+    trace(runId) { return traces.get(runId) ?? { records: [], gap: true, version: 0 }; },
     connection(value) { connection = value; },
     failed(message) { connection = 'disconnected'; gap = message; },
     begin(nextInstance) {
       if (!validText(nextInstance)) throw new Error('LIVE_FEED_IDENTITY_REQUIRED');
       const restarted = !!instance && nextInstance !== instance;
-      if (restarted) { facts.clear(); cursor = 0; unsupported = false; gap = 'The remote feed restarted; earlier live evidence is unavailable.'; }
+      if (restarted) { facts.clear(); traces.clear(); activity.clear(); traceBytes = 0; cursor = 0; unsupported = false; gap = 'The remote feed restarted; earlier live evidence is unavailable.'; }
       instance = nextInstance;
       return restarted;
     },
     accept(record) {
       if (!Number.isSafeInteger(record.seq) || record.seq < 1 || !validTime(record.receivedAt)) throw new Error('LIVE_EVENT_INVALID');
       if (record.seq <= cursor) return false;
-      if (cursor && record.seq !== cursor + 1) gap = 'A remote event sequence gap was detected; this view is incomplete.';
+      if (cursor && record.seq !== cursor + 1) { gap = 'A remote event sequence gap was detected; this view is incomplete.'; for (const trace of traces.values()) { trace.gap = true; trace.version = ++traceRevision; } }
       cursor = record.seq; lastReceivedAt = record.receivedAt;
       const p = record.payload ?? {}, api = record.api;
       if (!api) { if (p.kind === 'admission') unsupported = true; return true; }
-      if (!lifecycle.has(p.kind)) return true;
+      if (!validText(api.runId) || api.eventId !== `urn:sda-api:run-event:${api.runId}:${api.cursor}`) throw new Error('LIVE_EVENT_IDENTITY_INVALID');
+      const testimony = ['cell-execution-testimony.v1', 'edge-execution-testimony.v1'].includes(p.testimonyType);
+      if (testimony || p.observationType === 'execution-graph-captured.v1' || ['run-start', 'run-end'].includes(record.kind)) retainTrace(record);
+      if (!lifecycle.has(p.kind) && !testimony) return true;
       const rootExecutionId = api.rootExecutionId ?? p.rootExecutionId;
       // API admission precedes root allocation; only the producer's execution
       // admission creates a circuit instance. Run exit does not invent an outcome.
@@ -37,7 +66,7 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000 } = {}) 
         if (api[key] && p[key] && api[key] !== p[key]) throw new Error('LIVE_EVENT_IDENTITY_CONFLICT');
       const occurredAt = api.occurredAt ?? p.occurredAt ?? p.observedAt;
       if (!validTime(occurredAt) || !validTime(api.recordedAt)) throw new Error('LIVE_EVENT_TIME_REQUIRED');
-      const fact = { eventId: api.eventId, evidenceRef: api.eventId, kind: p.kind, runId: api.runId,
+      const fact = { eventId: api.eventId, evidenceRef: api.eventId, kind: testimony ? 'activity' : p.kind, runId: api.runId,
         rootExecutionId, occurredAt, recordedAt: api.recordedAt, sourceId: 'remote-execution-stream' };
       for (const key of ['capabilityId', 'authorityRevision', 'admissionRef', 'correlationRef']) {
         const value = api[key] ?? p[key]; if (validText(value)) fact[key] = value;
@@ -61,12 +90,17 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000 } = {}) 
       }
       const previous = facts.get(fact.eventId);
       if (previous && JSON.stringify(previous) !== JSON.stringify(fact)) throw new Error('LIVE_EVENT_CONFLICT');
+      if (testimony) {
+        const key = executionKey(fact), prior = activity.get(key);
+        if (prior) facts.delete(prior);
+        activity.set(key, fact.eventId);
+      }
       facts.set(fact.eventId, fact);
       // Evict a whole oldest run, never an arbitrary admission from
       // the middle of its invocation tree. Report a bound instead of inventing completeness.
       if (facts.size > maximumEvents) {
         const oldestRun = facts.values().next().value.runId;
-        for (const [id, value] of facts) if (value.runId === oldestRun) facts.delete(id);
+        for (const [id, value] of facts) if (value.runId === oldestRun) { facts.delete(id); activity.delete(executionKey(value)); }
         gap = 'The live event buffer reached its bound; earlier executions are available only in retained history.';
       }
       return true;

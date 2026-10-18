@@ -60,7 +60,7 @@ export function evidencePrefix(capture, at) {
   return run;
 }
 
-export function createEstateCircuit(root, onSelection) {
+export function createEstateCircuit(root, onSelection, { compact = false } = {}) {
   let input, deck, capture, failure, abort, generation = 0, node = '', page = '', renderFrame, loading = false;
   const authority = new Map();
   const viewer = el('div', { class: 'estate-circuit-viewer' });
@@ -77,11 +77,15 @@ export function createEstateCircuit(root, onSelection) {
   const resize = new ResizeObserver(schedule); resize.observe(viewport);
   function render() {
     if (!input) return;
+    if (input.streamCapture) capture = input.streamCapture;
     message.textContent = failure ?? (!deck ? 'Reading the current declaration and this execution’s captured evidence…' :
       `Current declaration scene · ${deck.snapshotDigest ?? 'revision not reported'}. Execution authority · ${input.execution.authorityRevision}. Historical scene recovery is unavailable.`);
-    viewport.hidden = !deck || !capture || Boolean(failure); pages.hidden = viewport.hidden;
+    viewport.hidden = !deck || !capture || Boolean(failure); pages.hidden = compact || viewport.hidden;
     nestedRoot.hidden = true; inspector.replaceChildren();
     if (viewport.hidden) return;
+    if (capture.gap) {
+      viewport.hidden = true; message.textContent = 'The live trace is incomplete or outside the buffer. Inspect this execution for captured evidence.'; nested.reset(); return;
+    }
     const prefix = evidencePrefix(capture, input.at), graph = executionGraph(prefix, input.execution.capabilityId, input.execution.rootExecutionId);
     const run = graph && scopeExecution(prefix, graph);
     if (!run || !completeGraph(graph) || run.ambiguous) {
@@ -94,12 +98,13 @@ export function createEstateCircuit(root, onSelection) {
       const slide = shown.slides.find(s => s.id === page) ?? shown.slides.find(s => ['scenario-linear', 'scenario-blueprint'].includes(s.blueprint?.role)) ?? shown.slides[0];
       if (!slide) throw new Error('No circuit scene available.');
       pages.replaceChildren(...shown.slides.map(s => new Option(s.title, s.id))); pages.value = slide.id;
-      const size = surface(slide), width = Math.max(viewport.clientWidth || 900, linear ? 1200 : 0);
+      const size = surface(slide), width = compact ? viewport.clientWidth || 320 : Math.max(viewport.clientWidth || 900, linear ? 1200 : 0);
       Object.assign(viewer.style, { width: `${width}px`, height: `${width * size.h / size.w}px` });
       renderCircuitViewer(viewer, shown, slide, view, { run, overlay: true, selectedNode: node,
-        selectNode: id => { node = id; onSelection(id); render(); }, selectSlide: id => { page = id; render(); },
-        selectTarget: target => { node = target.id; onSelection(node); render(); }, mode: input.mode === 'retained' ? 'Retained instant' : 'Live capture', paused: true,
+        selectNode: id => { if (!compact) { node = id; onSelection(id); render(); } }, selectSlide: id => { if (!compact) { page = id; render(); } },
+        selectTarget: target => { if (!compact) { node = target.id; onSelection(node); render(); } }, mode: input.mode === 'retained' ? 'Retained instant' : 'Live capture', paused: true,
         playbackId: String(input.at), executionState: input.execution.state });
+      if (compact) { message.textContent = 'Execution trace · zoom the canvas for detail'; inspector.hidden = true; return; }
       nested.update({ deck, source: prefix, observedRun: prefix, runId: input.execution.runId, parentGraph: graph, parentTerminal: view.terminal,
         layout: input.layout, view: input.view, overlay: true,
         ...(input.mode === 'retained' ? { playback: { id: String(input.at), allSource: prefix, timeline: { start: 0 }, clock: { position: input.at, paused: true, done: prefix.ended, rate: 1 } } } : {}) });
@@ -136,7 +141,7 @@ export function createEstateCircuit(root, onSelection) {
       const q = new URLSearchParams({ capabilityId: execution.capabilityId, namespaceId: execution.namespaceId });
       const scene = deck ?? await read(`/api/circuit/v1/scenario?${q}`, abort.signal);
       if (scene.capabilityId !== execution.capabilityId || scene.namespaceId !== execution.namespaceId) throw new Error('Scene identity mismatch.');
-      const evidence = await readExecution(execution, abort.signal, capture);
+      const evidence = input.streamCapture ?? await readExecution(execution, abort.signal, capture);
       if (current !== generation) return;
       if (deck?.snapshotDigest !== scene.snapshotDigest) authority.clear();
       deck = scene; capture = evidence;
@@ -150,6 +155,6 @@ export function createEstateCircuit(root, onSelection) {
     if (changed) { deck = null; capture = null; page = ''; authority.clear(); nested.reset(); }
     // A slow authorized read must finish; a faster snapshot poll must not
     // repeatedly abort it. Subsequent refreshes resume at the retained cursor.
-    if (changed || refreshed && !loading) void load(); else render();
+    if (changed || !next.streamCapture && refreshed && !loading) void load(); else render();
   }, destroy() { ++generation; abort?.abort(); nested.reset(); resize.disconnect(); cancelAnimationFrame(renderFrame); } };
 }
