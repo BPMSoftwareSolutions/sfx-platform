@@ -9,13 +9,15 @@ import { startIdentityFixture } from '../../live-circuit/circuit/identity-fixtur
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { observerRecord } from '../../live-circuit/circuit/observer-record.mjs';
 const desktop = process.argv.includes('--desktop');
-const output = path.resolve(process.env.SFX_ESTATE_EVIDENCE_DIR ?? `artifacts/estate-stream-${desktop ? 'desktop' : 'browser'}`);
+const output = path.resolve(process.env.SFX_ESTATE_EVIDENCE_DIR ?? (desktop
+  ? fileURLToPath(new URL('../../desktop/.test-output/estate-stream/', import.meta.url))
+  : 'artifacts/estate-stream-browser'));
 await fs.mkdir(output, { recursive: true });
 const playwright = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE || fileURLToPath(new URL('../../desktop/node_modules/playwright/index.mjs', import.meta.url))).href);
 const identity = await startIdentityFixture(), session = identity.issue();
 identity.accounts.set('fixture-user', 'fixture-password');
 const observer = await startFixtureObserver({ SFX_IDENTITY_ENDPOINT: identity.endpoint, SFX_LOCAL_DESKTOP_AUTH: '1', SDA_API_ENDPOINT: 'http://127.0.0.1:1', SDA_API_TOKEN: 'fixture-no-run-service' });
-let browser, app, page, estate;
+let browser, app, page, estate, storage = 'browser session cookie';
 const requests = [], errors = [];
 const publish = async records => {
   const response = await fetch(observer.base + '/events/batch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(records) });
@@ -36,6 +38,18 @@ try {
     const desktopRoot = path.resolve(fileURLToPath(new URL('../../desktop/', import.meta.url)));
     app = await playwright._electron.launch({ args: [desktopRoot, '--endpoint=' + observer.base], env, chromiumSandbox: true, timeout: 60000 });
     page = await app.firstWindow();
+    storage = await app.evaluate(({ safeStorage }) => {
+      if (process.platform === 'win32' || (safeStorage.isEncryptionAvailable() && safeStorage.getSelectedStorageBackend?.() !== 'basic_text')) return 'OS protected storage';
+      // Headless Linux has no credential service. This isolated fixture keeps
+      // its synthetic token only in process memory; disk holds opaque handles.
+      // auth-desktop.mjs separately proves production refuses an unsafe store.
+      const values = new Map(), { randomUUID } = process.getBuiltinModule('node:crypto');
+      safeStorage.isEncryptionAvailable = () => true;
+      safeStorage.getSelectedStorageBackend = () => 'test-memory';
+      safeStorage.encryptString = value => { const key = randomUUID(); values.set(key, value); return Buffer.from(key); };
+      safeStorage.decryptString = value => { const key = value.toString(); if (!values.has(key)) throw new Error('FIXTURE_SESSION_NOT_FOUND'); return values.get(key); };
+      return 'test-only process memory; no persistence qualification';
+    });
     await page.locator('#username').fill('fixture-user'); await page.locator('#password').fill('fixture-password');
     await page.locator('#auth-submit').click();
     await page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor({ timeout: 30000 });
@@ -77,8 +91,13 @@ try {
   assert(requests.some(r => r.path.startsWith('/api/circuit/v1/estate-execution/')), 'The explicit history selection attempted its separate reader');
   assert(!requests.some(r => r.method === 'POST'), 'Observing live events never invokes a reader or target from the renderer');
   assert.deepEqual(errors, []);
-  const result = { result: 'PASS', desktop, basis: 'Synthetic producer; real observer SSE, session and application UI', checks: ['live parent/child without database', 'terminal receipts', 'short run visible', 'replay after return to live'], requests, errors };
+  const result = { result: 'PASS', desktop, storage, basis: 'Synthetic producer; real observer SSE, session and application UI', checks: ['live parent/child without database', 'terminal receipts', 'short run visible', 'replay after return to live'], requests, errors };
   await fs.writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify({ ...result, requests: requests.length, output }));
-} catch (error) { await page?.screenshot({ path: path.join(output, 'failed.png'), fullPage: true }).catch(() => {}); throw error; }
+} catch (error) {
+  await page?.screenshot({ path: path.join(output, 'failed.png'), fullPage: true }).catch(() => {});
+  const authError = await page?.locator('#auth-error').textContent({ timeout: 1000 }).catch(() => null);
+  await fs.writeFile(path.join(output, 'result.json'), JSON.stringify({ result: 'FAIL', desktop, storage, error: error.message, authError, requests, errors }, null, 2));
+  throw error;
+}
 finally { await app?.close(); await browser?.close(); observer.stop(); identity.stop(); }
