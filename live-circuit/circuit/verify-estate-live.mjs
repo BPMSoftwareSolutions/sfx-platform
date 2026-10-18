@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { createLiveEstate, followLiveEstate } from './estate-live.mjs';
+import { projectEstate, filterEstateActivity } from './estate-model.mjs';
+import { observerRecord } from './observer-record.mjs';
+const now = Date.parse('2026-10-18T18:00:00Z');
+const store = createLiveEstate({ now: () => now });
+store.begin('fixture-instance'); store.connection('connected');
+let sequence = 0;
+const cursors = new Map();
+function record(runId, rootExecutionId, kind, extra = {}) {
+  const cursor = (cursors.get(runId) ?? 0) + 1; cursors.set(runId, cursor);
+  const event = { kind: kind === 'admission' && !extra.parentRootExecutionId ? 'execution-ingress-capture.v1' : 'execution-fact',
+    eventId: `urn:sda-api:run-event:${runId}:${cursor}`, cursor, occurredAt: new Date(now - 1000).toISOString(),
+    recordedAt: new Date(now - 500).toISOString(), rootExecutionId,
+    payload: { kind, rootExecutionId, ...extra } };
+  const frame = observerRecord(event, { runId }, { object: 'capability', operation: 'observe', subject: 'root-capability', namespace: 'test-estate' });
+  return { ...frame, seq: ++sequence, receivedAt: new Date(now).toISOString() };
+}
+const args = { principalId: 'fixture-principal', namespaceId: 'test-estate', estateId: 'remote:test-estate' };
+const model = () => projectEstate(store.snapshot(args));
+const parent = record('a', 'parent-a', 'admission'); store.accept(parent);
+store.accept(record('b', 'parent-b', 'admission'));
+store.accept(record('a', 'child-a', 'admission', { capabilityId: 'child-capability', parentRootExecutionId: 'parent-a', invokingCellId: 'mcp', invokingCellExecutionId: 'call-a' }));
+assert.equal(model().executions.length, 3);
+assert.equal(model().calls.length, 1);
+assert.equal(model().calls[0].parent.runId, 'a');
+assert.equal(filterEstateActivity(model()).capabilities.length, 2);
+assert.equal(store.accept(parent), false, 'Replayed records do not create duplicate executions');
+store.accept(record('a', 'parent-a', 'return'));
+assert.equal(filterEstateActivity(model()).executions.length, 3, 'Completed parent remains while its actual child is active');
+store.accept(record('a', 'child-a', 'return'));
+assert.equal(filterEstateActivity(model()).executions.length, 1, 'Concurrent independent root stays active');
+assert.equal(filterEstateActivity(model(), 'invoked').executions.length, 3, 'Completed short runs remain inspectable');
+const exit = record('b', 'parent-b', 'unrelated'); exit.kind = 'run-end'; store.accept(exit);
+assert.equal(filterEstateActivity(model()).executions.length, 1, 'Process exit does not invent an execution return');
+for (let i = 0; i < 6000; i++) store.accept(record('b', 'parent-b', 'testimony'));
+assert.equal(model().executions.length, 3, 'Verbose model testimony cannot evict lifecycle evidence');
+store.accept({ ...record('b', 'parent-b', 'return'), seq: sequence + 2 }); sequence += 2;
+assert.match(store.status().gap, /sequence gap/);
+assert.equal(model().counts.returned, 3);
+store.begin('new-instance'); assert.equal(model().executions.length, 0); assert.equal(store.status().cursor, 0);
+assert.match(store.status().gap, /restarted/);
+const unbound = record('c', 'unknown', 'admission'); delete unbound.api;
+store.accept(unbound); assert.equal(model().executions.length, 0); assert.equal(store.status().unsupported, true);
+
+// Root identity, capability and parentage come from producer/admission fields,
+// never from parsing graph names or a caller-supplied label.
+const payload = { kind: 'testimony', rootExecutionId: 'child-a', input: { secret: 'payload-stays-verbatim' } };
+const frame = observerRecord({ payload, eventId: 'producer-id', kind: 'testimony' }, { runId: 'a' },
+  { object: 'capability', operation: 'observe', subject: 'read-law-registry', input: { password: 'must-not-copy' } });
+assert.equal(frame.payload, payload);
+assert.equal(frame.api.eventId, 'producer-id'); assert(!JSON.stringify(frame.api).includes('must-not-copy'));
+
+// Real streaming parser: fragmented bytes, replay barrier, disconnection and
+// cursor resume. The only requested route is the remote feed, never readers.
+const streaming = createLiveEstate({ now: () => now }), abort = new AbortController(), routes = [];
+const shortAdmission = record('short', 'short-root', 'admission'), shortReturn = record('short', 'short-root', 'return');
+let calls = 0, connected = 0;
+await followLiveEstate({ store: streaming, signal: abort.signal, retryMs: 0, expired: () => assert.fail('Unexpected expiry'),
+  changed: () => { if (streaming.status().connection === 'connected') connected++; if (streaming.status().cursor === shortReturn.seq) abort.abort(); },
+  request: async route => {
+    routes.push(route); calls++;
+    const text = calls === 1 ? `data: ${JSON.stringify(shortAdmission)}\n\n: replay-complete\n\n` : `: replay-complete\n\ndata: ${JSON.stringify(shortReturn)}\n\n`;
+    const encoded = new TextEncoder().encode(text);
+    return new Response(new ReadableStream({ start(controller) { controller.enqueue(encoded.slice(0, 23)); controller.enqueue(encoded.slice(23)); controller.close(); } }),
+      { headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'streaming-fixture' } });
+  } });
+assert.deepEqual(routes, ['/events?since=0', '/events?since=' + shortAdmission.seq]);
+assert(connected > 0);
+assert.equal(projectEstate(streaming.snapshot(args)).counts.returned, 1);
+console.log('PASS: live Estate parent/child identity, concurrent roots, short runs, deduplication, gaps, restart and streaming reconnect without database reads');

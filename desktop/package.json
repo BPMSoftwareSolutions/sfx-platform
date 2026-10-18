@@ -18,7 +18,7 @@
     "setup": "node node_modules/electron/install.js",
     "prepare:app": "node scripts/prepare.mjs",
     "verify": "node test/cli.mjs && node test/verify.mjs && node test/projects.mjs && node test/auth.mjs && node test/estate.mjs",
-    "verify:desktop": "node test/desktop.mjs && node test/projects-desktop.mjs && node test/auth-desktop.mjs && node test/estate-desktop.mjs && node test/estate-readers-desktop.mjs",
+    "verify:desktop": "node test/desktop.mjs && node test/projects-desktop.mjs && node test/auth-desktop.mjs && node test/estate-desktop.mjs && node test/estate-readers-desktop.mjs && node ../tools/live-circuit/verify-estate-stream-browser.mjs --desktop",
     "pack": "node scripts/prepare.mjs && electron-builder --dir",
     "dist:windows": "node scripts/prepare.mjs && electron-builder --win nsis --x64",
     "dist:linux": "node scripts/prepare.mjs && electron-builder --linux deb AppImage --x64",

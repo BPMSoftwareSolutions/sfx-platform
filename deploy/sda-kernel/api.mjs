@@ -2,6 +2,7 @@
 import { resolveHostConfig } from '../api/services/sda-api/dist/src/config.js';
 import { createHost } from '../api/services/sda-api/dist/src/server.js';
 import { RunSupervisor } from '../api/services/sda-api/dist/src/supervisor.js';
+import { observerRecord } from '../estate/demo/circuit/observer-record.mjs';
 
 const config = resolveHostConfig();
 const childEnvironment = { ...process.env };
@@ -24,18 +25,7 @@ class ObservedRuns extends RunSupervisor {
     const result = super.admit(request, idempotencyKey);
     if (result.replayed) return result;
     const { record } = result;
-    // Transport attribution belongs on every frame, outside kernel testimony.
-    const publishRun = event => publish({ ...event, runId: `sda-api:${record.runId}` });
-    const receive = event => {
-      if (event.kind === 'run.started') publishRun({ kind: 'run-start', at: event.at, pid: record.pid, apiRunId: record.runId });
-      else if (event.kind === 'graph.captured') {
-        const rootExecutionId = event.payload?.rootExecutionId;
-        const projection = (rootExecutionId && record.graphs?.get(rootExecutionId)) || record.graph;
-        publishRun({ kind: 'observation', payload: projection ?? event.payload });
-      }
-      else if (event.kind === 'run.exited') publishRun({ kind: 'run-end', at: event.at, exitCode: record.exitCode, apiRunId: record.runId });
-      else if (event.kind !== 'run.admitted') publishRun({ kind: 'observation', payload: event.payload });
-    };
+    const receive = event => publish(observerRecord(event, record, request));
     for (const event of record.buffer.after(0, { limit: config.maxEvents }).events) receive(event);
     const unsubscribe = record.buffer.subscribe(event => {
       receive(event);

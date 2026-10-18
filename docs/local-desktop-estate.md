@@ -1,5 +1,9 @@
 # Local desktop Estate
 
+This runbook starts a local hosted execution stack. It does not provide automatic
+estate-wide discovery of direct CLI/MCP executions. See [the monitoring path and
+gaps](desktop-estate-monitoring.md) before treating it as a global live receiver.
+
 This starts the platform observer directly, a local installed SDA API/kernel, and
 the source desktop. The Estate-only launcher does not qualify Explorer UI providers.
 Identity still comes from the configured identity origin; each local endpoint has

@@ -25,7 +25,7 @@ try {
     await page.screenshot({ path: path.join(output, name + '.png') });
     screenshots.push({ file: name + '.png', expected, at: new Date().toISOString(), url: page.url() });
   };
-  await page.goto(observer.base + '/circuit/estate'); await settled();
+  await page.goto(observer.base + '/circuit/estate?mode=retained'); await settled();
   assert.equal(await page.getByRole('button', { name: 'Running', exact: true }).getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('.cap-card').count(), 0);
   await capture('01-current-empty', 'Running default has no current fixture admissions.');

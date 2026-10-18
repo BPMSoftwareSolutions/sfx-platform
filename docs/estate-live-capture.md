@@ -1,6 +1,10 @@
 # Hosted execution in desktop Estate
 
-The desktop consumes the five declared Estate readers using the signed-in user's
+This is the persistence path. Live Estate subscribes directly to the remote
+event feed and does not wait for this writer or invoke its database readers.
+See the [monitoring architecture](desktop-estate-monitoring.md).
+
+Retained inspection consumes the five declared Estate readers using the signed-in user's
 session. Online and desktop Observe requests share the hosted Run API, so capture
 belongs at that admission boundary. Updating desktop rendering alone cannot make
 an online execution appear in the reader's activity store.

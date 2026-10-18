@@ -1,6 +1,12 @@
 # Estate Execution Topology in the desktop
 
-**Estate** in the desktop rail now connects to the five completed, declared
+Live Estate in web and desktop subscribes to the selected remote workspace's
+authenticated `/events` feed. It does not call the reader adapter described below.
+See [Estate monitoring](desktop-estate-monitoring.md) for that live path.
+
+## Retained history reader integration
+
+Explicit **Retained** inspection connects to the five completed, declared
 `sidefx:capabilities/read-estate-execution-*` readers. The native host runs these
 reads through the existing Run API under the signed-in user's protected session.
 The renderer receives bounded results; it cannot select an arbitrary reader or
@@ -19,8 +25,8 @@ and shared session labels never pull uninvoked capabilities into this view.
 **Invoked** includes completed invocations in the selected interval; **All
 capabilities** restores the full catalog. The selection survives URL navigation,
 desktop tab switches and refreshes. Source and playback bounds still apply.
-Missing outcomes remain unconfirmed rather than proof of liveness. If no running
-invocation is visible, the view stays empty and offers the other filters.
+Missing outcomes remain unconfirmed rather than proof of liveness. In Live,
+short executions remain in **Recently completed** after returning.
 
 See [the running-filter verification](desktop-estate-running-filter.json) for
 the focused desktop and packaged checks.
@@ -37,9 +43,9 @@ the focused desktop and packaged checks.
 
 The local GET routes are `/api/circuit/v1/estate-execution/scopes` and `snapshot`.
 The latter accepts only estate, start, end and at; intervals are bounded to 24 hours.
-Each refresh starts one topology read and four result reads. Each read is admitted
-once, then its existing run is polled to completion. No uncertain read admission
-is retried. Live refresh occurs 30 seconds after completion. Seeking debounces a
+Topology is reused for up to 30 seconds; a snapshot starts four result reads.
+Each read is admitted once, then its existing run is polled to completion. No
+uncertain read admission is retried. History refresh is explicit. Seeking debounces a
 replacement read and immediately withholds the previous cutoff's outcomes and
 provenance. Cancelled or stale responses cannot replace a newer selection.
 
@@ -78,7 +84,7 @@ completion, retained playback and refusal behavior. Both are required CI gates.
   selection. Account/workspace changes clear it. Resource refusal clears private
   evidence; connectivity failure preserves only the last authorized capture.
 
-## Verification and current live evidence
+## Historical verification and live evidence (2026-10-14)
 
 The backend completion is recorded by sfx-embody commit `de2fc38`, including the
 11 completed tasks, registered `estate-execution-topology-implementation@1`, and

@@ -13,6 +13,11 @@ const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-observer-bridge-'));
 const modules = path.join(temp, 'api/services/sda-api/dist/src');
 await fs.mkdir(modules, { recursive: true });
 await fs.mkdir(path.join(temp, 'host'));
+for (const target of ['estate/demo/circuit', 'live-circuit/circuit']) {
+  await fs.mkdir(path.join(temp, target), { recursive: true });
+  await fs.copyFile(new URL('../../live-circuit/circuit/observer-record.mjs', import.meta.url), path.join(temp, target, 'observer-record.mjs'));
+}
+await fs.mkdir(path.join(temp, 'tools/live-circuit'), { recursive: true });
 await fs.writeFile(path.join(temp, 'package.json'), '{"type":"module"}');
 await fs.writeFile(path.join(modules, 'config.js'), 'export const resolveHostConfig = () => ({ maxEvents: 100 });');
 await fs.writeFile(path.join(modules, 'server.js'), `export const createHost = (_, supervisor) => ({server: {
@@ -46,7 +51,7 @@ server.listen(0, '127.0.0.1'); await once(server, 'listening');
 try {
   for (const name of ['packaged', 'local']) {
     received.length = 0;
-    const entry = path.join(temp, 'host', name + '.mjs');
+    const entry = path.join(temp, name === 'packaged' ? 'host' : 'tools/live-circuit', name + '.mjs');
     await fs.copyFile(new URL(name === 'packaged' ? './api.mjs' : '../../tools/live-circuit/api-host.mjs', import.meta.url), entry);
     const child = spawn(process.execPath, [entry, ...(name === 'local' ? [modules] : [])], {
       windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'],
@@ -56,11 +61,13 @@ try {
     let error = ''; child.stderr.on('data', chunk => error += chunk);
     try {
       const deadline = Date.now() + 10000;
-      while (received.length < 14 && Date.now() < deadline && child.exitCode === null) await new Promise(resolve => setTimeout(resolve, 20));
-      assert.equal(received.length, 14, name + ': all events delivered; ' + error);
-      assert.deepEqual(received.slice(0, 4).map(r => r.runId), ['sda-api:a', 'sda-api:a', 'sda-api:b', 'sda-api:b']);
+      while (received.length < 16 && Date.now() < deadline && child.exitCode === null) await new Promise(resolve => setTimeout(resolve, 20));
+      assert.equal(received.length, 16, name + ': all events delivered, including API admissions; ' + error);
+      assert.deepEqual(received.slice(0, 6).map(r => r.runId), ['sda-api:a', 'sda-api:a', 'sda-api:a', 'sda-api:b', 'sda-api:b', 'sda-api:b']);
       for (const id of ['a', 'b']) {
-        const frames = received.filter(r => r.runId === 'sda-api:' + id);
+        const all = received.filter(r => r.runId === 'sda-api:' + id);
+        assert.equal(all[0].api.kind, 'run.admitted');
+        const frames = all.slice(1);
         assert.deepEqual(frames.map(r => r.kind), ['run-start', 'observation', 'observation', 'observation', 'observation', 'observation', 'run-end']);
         assert.equal(frames[0].apiRunId, id); assert.equal(frames[6].apiRunId, id);
         assert.deepEqual(frames.slice(1, 4).map(r => [r.payload.graphId, r.payload.rootExecutionId]), [

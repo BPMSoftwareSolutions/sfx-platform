@@ -29,6 +29,11 @@ try {
     }
   });
   await page.route('**/circuit/explorer?**', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Explorer fixture</title>' }));
+  // This suite qualifies retained reader inspection. Live is independently
+  // exercised through the event-stream suite, never a reader fixture.
+  await page.route('**/circuit/estate?view=linear&layout=combined', route => route.fulfill({ status: 302, headers: { location: '/circuit/estate?mode=retained&view=linear&layout=combined' } }));
+  await page.route('**/api/circuit/v1/execution', route => route.fulfill(refusal ? { status: refusal, json: { error: 'ESTATE_RESTRICTED' } } : { json: { configured: true, defaultNamespace: 'sidefx:capabilities' } }));
+  await page.route('**/events?**', route => route.fulfill({ headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'reader-fixture-empty-feed' }, body: ': replay-complete\n\n' }));
   await page.route('**/api/circuit/v1/session', route => route.fulfill({ json: { authenticated: true, principalId: fixture.state.principalId } }));
   await page.route('**/api/circuit/v1/estate-execution/**', async route => {
     try { if (refusal) throw Object.assign(new Error('ESTATE_RESTRICTED'), { status: refusal });
@@ -126,9 +131,9 @@ try {
   assert.equal(await estate.locator('#mode').inputValue(), 'live', 'Explicit Run leaves retained review and watches live');
   await estate.getByRole('button', { name: 'Running', exact: true }).waitFor();
   assert.equal(await estate.getByRole('button', { name: 'Running', exact: true }).getAttribute('aria-pressed'), 'true');
-  await estate.locator('#connection').filter({ hasText: 'Live observation' }).waitFor();
+  await estate.locator('#connection').filter({ hasText: 'remote execution feed' }).waitFor();
   assert.equal(await estate.locator('#estate-open-run').isDisabled(), true, 'Missing Estate admission cannot open an invented execution');
-  await estate.locator('#refresh').click(); await estate.locator('#connection').filter({ hasText: 'Live observation' }).waitFor();
+  await estate.locator('#refresh').click(); await estate.locator('#connection').filter({ hasText: 'remote execution feed' }).waitFor();
   assert.equal(await estate.locator('#estate-objective-input').inputValue(), "What's MSFT price today?");
   assert.equal(admissions.length, 1, 'Refresh preserves the draft without resubmission');
   await evidence.capture('14-objective-admitted', 'Exact objective-v3 request submitted once; live Running selected; no invented fixture membership.', '#estate-objective-form');
