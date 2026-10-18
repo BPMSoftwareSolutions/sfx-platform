@@ -81,7 +81,7 @@ jobs:
             desktop/.test-output/sign-in/
   mac:
     name: Mac ${{ matrix.arch }} native install
-    # Only explicit signing dispatches use the environment containing the P12 password.
+    # Main publication and explicit signing dispatches use the signing environment.
     environment: ${{ inputs.mac_sign && 'staging' || '' }}
     timeout-minutes: 45
     strategy:

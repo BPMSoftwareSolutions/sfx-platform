@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, unlink } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { build, Platform, Arch } from 'electron-builder';
 import { desktopRoot } from '../src/paths.mjs';
 import { releaseVersion } from './release-version.mjs';
+import { appleTicket } from './apple-ticket.mjs';
 
 const arch = process.argv[2];
 assert.equal(process.platform, 'darwin', 'MAC_BUILD_REQUIRES_MACOS');
@@ -28,28 +29,39 @@ if (process.env.GITHUB_SHA) assert.equal(sourceCommit, process.env.GITHUB_SHA);
 command(process.execPath, ['scripts/prepare.mjs']);
 const pkg = JSON.parse(await readFile(path.join(desktopRoot, 'package.json')));
 const version = releaseVersion(pkg);
+async function notarize(file, receipt) {
+  const result = JSON.parse(command('xcrun', ['notarytool', 'submit', file, '--key', process.env.APPLE_API_KEY,
+    '--key-id', process.env.APPLE_API_KEY_ID, '--issuer', process.env.APPLE_API_ISSUER, '--wait', '--output-format', 'json']));
+  await writeFile(path.join(desktopRoot, 'dist', receipt), JSON.stringify(result, null, 2) + '\n');
+  assert.equal(result.status, 'Accepted', 'NOTARIZATION_FAILED');
+}
 const files = await build({
   projectDir: desktopRoot,
   targets: Platform.MAC.createTarget(['dmg'], arch === 'arm64' ? Arch.arm64 : Arch.x64),
   publish: 'never',
   config: { extraMetadata: { version }, forceCodeSigning: release,
-    mac: { identity: release ? process.env.CSC_NAME.replace(/^Developer ID Application:\s*/, '') : '-', notarize: release },
+    mac: { identity: release ? process.env.CSC_NAME.replace(/^Developer ID Application:\s*/, '') : '-', notarize: false },
+    // Own ticket retrieval so an Apple network failure retries that operation,
+    // not the build or notarization submission. Signing remains mandatory.
+    afterSign: release ? async ({ appOutDir, packager }) => {
+      const app = path.join(appOutDir, packager.appInfo.productFilename + '.app');
+      const zip = path.join(desktopRoot, 'dist', 'notary-app-' + arch + '.zip');
+      try {
+        command('ditto', ['-c', '-k', '--sequesterRsrc', '--keepParent', app, zip]);
+        await notarize(zip, 'notarization-app-' + arch + '.json');
+        await appleTicket('staple', app);
+        await appleTicket('validate', app);
+      } finally { await unlink(zip).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
+    } : undefined,
     dmg: { sign: release } }
 });
 const dmg = files.find(file => file.endsWith('.dmg'));
 assert(dmg, 'DMG_NOT_BUILT');
 if (release) {
-  // electron-builder notarizes/staples the app before DMG creation. Submit and
+  // The afterSign hook notarizes/staples the app before DMG creation. Submit and
   // staple the final container as well; no credential is embedded in an artifact.
-  const result = JSON.parse(command('xcrun', ['notarytool', 'submit', dmg, '--key', process.env.APPLE_API_KEY,
-    '--key-id', process.env.APPLE_API_KEY_ID, '--issuer', process.env.APPLE_API_ISSUER, '--wait', '--output-format', 'json']));
-  assert.equal(result.status, 'Accepted', 'DMG_NOTARIZATION_FAILED');
-  // Retain Apple's decision even if ticket stapling/validation subsequently fails.
-  await writeFile(path.join(desktopRoot, 'dist', 'notarization-' + arch + '.json'), JSON.stringify(result, null, 2) + '\n');
-  for (const operation of ['staple', 'validate']) {
-    // These commands contain no credentials. Keep their diagnostics visible in CI.
-    execFileSync('xcrun', ['stapler', operation, dmg], { cwd: desktopRoot, stdio: 'inherit' });
-  }
+  await notarize(dmg, 'notarization-' + arch + '.json');
+  for (const operation of ['staple', 'validate']) await appleTicket(operation, dmg);
 }
 await mkdir(path.join(desktopRoot, 'dist'), { recursive: true });
 await writeFile(path.join(desktopRoot, 'dist', 'mac-build-' + arch + '.json'), JSON.stringify({

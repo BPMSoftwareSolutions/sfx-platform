@@ -54,6 +54,12 @@ Windows, Linux and both Mac architectures must pass native installed-package
 qualification. Automatic Mac packages require Developer ID signing,
 notarization and Gatekeeper acceptance.
 
+App and DMG notarization submissions are made once. Ticket stapling/validation
+retries only Apple's observed network failures (stapler 68 with NSURLErrorDomain
+-1001, -1005 or -1009), at most twice in the same job. Invalid signatures,
+missing tickets, unknown failures and exhausted transport retries fail the job;
+no unsigned package or unvalidated ticket can be promoted.
+
 The package version uses the package.json major/minor and its patch plus the
 checks workflow run number. Electron Builder writes that exact version into
 the application and installer; native qualification checks it. This avoids

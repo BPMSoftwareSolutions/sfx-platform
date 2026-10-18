@@ -29,6 +29,13 @@ README do not restart staging. All changes under the watched directories,
 including their local documentation, trigger the release. No release label or
 operator command is needed for runtime changes under those paths.
 
+The live Estate acceptance waits for the remote event subscription and samples
+the rendered cards' exact run/root membership as it changes. It requires the
+fresh parent and child while executing, checks the invoked membership after
+completion, and refuses any live Estate database-reader request. Its shared
+watcher is exercised in candidate browser qualification, including a missing
+child failure control; it must never wait for a retained snapshot in live mode.
+
 The target is `sidefx/staging` in `sidefx_group`. Production is never swapped or
 rebound. The website-only `container.yml` was removed on 2026-10-07; it had been
 build/test only. Its `AZURE_STAGING_ENABLED=false` switch stays false; the new
