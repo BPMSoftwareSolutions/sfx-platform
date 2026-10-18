@@ -1,5 +1,13 @@
 name: Desktop packages
 on:
+  workflow_call:
+    inputs:
+      release_version:
+        type: string
+        required: true
+      mac_sign:
+        type: boolean
+        default: true
   workflow_dispatch:
     inputs:
       mac_sign:
@@ -10,6 +18,8 @@ on:
     paths: ['desktop/**', 'sfx', 'sfx.ps1', 'sfx.cmd', '.github/workflows/desktop.yml']
 permissions:
   contents: read
+env:
+  SFX_DESKTOP_RELEASE_VERSION: ${{ inputs.release_version || '' }}
 jobs:
   desktop:
     timeout-minutes: 30
@@ -60,7 +70,7 @@ jobs:
           if-no-files-found: warn
       - uses: actions/upload-artifact@v4
         with:
-          name: SideFX-${{ runner.os }}
+          name: desktop-qualified-${{ runner.os }}
           include-hidden-files: true
           path: |
             desktop/dist/*.exe
@@ -72,7 +82,7 @@ jobs:
   mac:
     name: Mac ${{ matrix.arch }} native install
     # Only explicit signing dispatches use the environment containing the P12 password.
-    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.mac_sign && 'staging' || '' }}
+    environment: ${{ inputs.mac_sign && 'staging' || '' }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
@@ -102,7 +112,7 @@ jobs:
           # Ad-hoc identity only; this step receives no Apple credentials.
           CSC_FOR_PULL_REQUEST: 'true'
       - name: Build Developer ID DMG and notarize
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.mac_sign }}
+        if: ${{ inputs.mac_sign }}
         shell: bash
         env:
           SFX_MAC_DISTRIBUTION: developer-id
@@ -139,7 +149,7 @@ jobs:
       - name: Retain qualified package and immutable byte metadata
         uses: actions/upload-artifact@v4
         with:
-          name: SideFX-darwin-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: desktop-qualified-darwin-${{ matrix.arch }}
           include-hidden-files: true
           path: |
             desktop/dist/*.dmg

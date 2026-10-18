@@ -4,6 +4,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { build, Platform, Arch } from 'electron-builder';
 import { desktopRoot } from '../src/paths.mjs';
+import { releaseVersion } from './release-version.mjs';
 
 const arch = process.argv[2];
 assert.equal(process.platform, 'darwin', 'MAC_BUILD_REQUIRES_MACOS');
@@ -26,11 +27,12 @@ assert.equal(command('git', ['status', '--porcelain', '--untracked-files=no']), 
 if (process.env.GITHUB_SHA) assert.equal(sourceCommit, process.env.GITHUB_SHA);
 command(process.execPath, ['scripts/prepare.mjs']);
 const pkg = JSON.parse(await readFile(path.join(desktopRoot, 'package.json')));
+const version = releaseVersion(pkg);
 const files = await build({
   projectDir: desktopRoot,
   targets: Platform.MAC.createTarget(['dmg'], arch === 'arm64' ? Arch.arm64 : Arch.x64),
   publish: 'never',
-  config: { forceCodeSigning: release,
+  config: { extraMetadata: { version }, forceCodeSigning: release,
     mac: { identity: release ? process.env.CSC_NAME.replace(/^Developer ID Application:\s*/, '') : '-', notarize: release },
     dmg: { sign: release } }
 });
@@ -51,7 +53,7 @@ if (release) {
 }
 await mkdir(path.join(desktopRoot, 'dist'), { recursive: true });
 await writeFile(path.join(desktopRoot, 'dist', 'mac-build-' + arch + '.json'), JSON.stringify({
-  schema: 'sidefx.mac-build.v1', version: pkg.version, platform: 'darwin', arch,
+  schema: 'sidefx.mac-build.v1', version, platform: 'darwin', arch,
   filename: path.basename(dmg), sourceCommit, electron: pkg.devDependencies.electron,
   electronBuilder: pkg.devDependencies['electron-builder'], minimumSystemVersion: pkg.build.mac.minimumSystemVersion,
   distribution: release ? 'developer-id' : 'development', hardware, translated: false,

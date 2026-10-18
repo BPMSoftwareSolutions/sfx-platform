@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { desktopRoot } from '../src/paths.mjs';
+import { releaseVersion } from '../scripts/release-version.mjs';
 
 assert.equal(process.env.GITHUB_ACTIONS, 'true', 'DISPOSABLE_CI_RUNNER_REQUIRED');
 assert(['win32', 'linux'].includes(process.platform));
@@ -14,6 +15,7 @@ const windows = process.platform === 'win32';
 const output = path.join(desktopRoot, '.test-output');
 const dist = path.join(desktopRoot, 'dist');
 const pkg = JSON.parse(await readFile(path.join(desktopRoot, 'package.json')));
+pkg.version = releaseVersion(pkg);
 const run = (file, args, options = {}) => execFileSync(file, args, {
   cwd: desktopRoot, encoding: 'utf8', windowsHide: true, timeout: 240000, ...options
 })?.trim() || '';
@@ -48,6 +50,7 @@ try {
       checks[file] = JSON.parse(await readFile(path.join(output, file)));
       assert.equal(checks[file].result, 'PASS');
       assert.equal(checks[file].packaged, true);
+      if (file === 'desktop-verification.json') assert.equal(checks[file].version, pkg.version, 'INSTALLED_VERSION_MISMATCH');
     }
     report.checks[key] = checks;
   };
