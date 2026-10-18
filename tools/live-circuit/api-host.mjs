@@ -2,6 +2,7 @@
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mkdirSync, appendFileSync, writeFileSync } from 'node:fs';
+import { observerRecord } from '../../live-circuit/circuit/observer-record.mjs';
 const [built, extra] = process.argv.slice(2);
 if (!built || extra !== undefined) throw new Error('Expected built-api-src-directory');
 const moduleUrl = name => pathToFileURL(path.resolve(built, name)).href;
@@ -32,8 +33,6 @@ class ObservedRuns extends RunSupervisor {
     const result = super.admit(request, idempotencyKey);
     if (result.replayed) return result;
     const { record } = result;
-    // Transport attribution belongs on every frame, outside kernel testimony.
-    const publishRun = event => publish({ ...event, runId: `sda-api:${record.runId}` });
     const receive = event => {
       if (logDirectory) {
         if (!/^[a-f0-9-]{36}$/i.test(record.runId)) throw new Error('LOCAL_RUN_LOG_IDENTITY_INVALID');
@@ -43,14 +42,7 @@ class ObservedRuns extends RunSupervisor {
           if (graph) writeFileSync(path.join(logDirectory, `${record.runId}-graph-${event.cursor}.json`), JSON.stringify(graph), { mode: 0o600 });
         }
       }
-      if (event.kind === 'run.started') publishRun({ kind: 'run-start', at: event.at, pid: record.pid, apiRunId: record.runId });
-      else if (event.kind === 'graph.captured') {
-        const rootExecutionId = event.payload?.rootExecutionId;
-        const projection = (rootExecutionId && record.graphs?.get(rootExecutionId)) || record.graph;
-        publishRun({ kind: 'observation', payload: projection ?? event.payload });
-      }
-      else if (event.kind === 'run.exited') publishRun({ kind: 'run-end', at: event.at, exitCode: record.exitCode, apiRunId: record.runId });
-      else if (event.kind !== 'run.admitted') publishRun({ kind: 'observation', payload: event.payload });
+      publish(observerRecord(event, record, request));
     };
     for (const event of record.buffer.after(0, { limit: config.maxEvents }).events) receive(event);
     const unsubscribe = record.buffer.subscribe(event => {

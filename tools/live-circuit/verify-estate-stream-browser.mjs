@@ -1,0 +1,84 @@
+// Actual observer SSE and shared Estate UI; fixture producer and identity only.
+// The database activity route is not configured, and any attempted read fails.
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import { startIdentityFixture } from '../../live-circuit/circuit/identity-fixture.mjs';
+import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
+import { observerRecord } from '../../live-circuit/circuit/observer-record.mjs';
+const desktop = process.argv.includes('--desktop');
+const output = path.resolve(process.env.SFX_ESTATE_EVIDENCE_DIR ?? `artifacts/estate-stream-${desktop ? 'desktop' : 'browser'}`);
+await fs.mkdir(output, { recursive: true });
+const playwright = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE || fileURLToPath(new URL('../../desktop/node_modules/playwright/index.mjs', import.meta.url))).href);
+const identity = await startIdentityFixture(), session = identity.issue();
+identity.accounts.set('fixture-user', 'fixture-password');
+const observer = await startFixtureObserver({ SFX_IDENTITY_ENDPOINT: identity.endpoint, SFX_LOCAL_DESKTOP_AUTH: '1', SDA_API_ENDPOINT: 'http://127.0.0.1:1', SDA_API_TOKEN: 'fixture-no-run-service' });
+let browser, app, page, estate;
+const requests = [], errors = [];
+const publish = async records => {
+  const response = await fetch(observer.base + '/events/batch', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(records) });
+  assert.equal(response.status, 202);
+};
+const runId = '11111111-1111-4111-8111-111111111111'; let cursor = 0;
+function event(root, kind, extra = {}) {
+  const id = ++cursor, now = new Date().toISOString();
+  return observerRecord({ kind: kind === 'admission' && !extra.parentRootExecutionId ? 'execution-ingress-capture.v1' : 'execution-fact', cursor: id,
+    eventId: `urn:sda-api:run-event:${runId}:${id}`, occurredAt: now, recordedAt: now, rootExecutionId: root,
+    payload: { kind, rootExecutionId: root, ...extra } }, { runId }, { object: 'capability', operation: 'observe', subject: 'read-law-registry' });
+}
+try {
+  if (desktop) {
+    const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-estate-stream-'));
+    const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile, SFX_SESSION_HOME: path.join(profile, 'sessions'), SFX_API_CONFIG: path.join(profile, 'empty.json') };
+    delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX; delete env.SFX_API_ENDPOINT;
+    const desktopRoot = path.resolve(fileURLToPath(new URL('../../desktop/', import.meta.url)));
+    app = await playwright._electron.launch({ args: [desktopRoot, '--endpoint=' + observer.base], env, chromiumSandbox: true, timeout: 60000 });
+    page = await app.firstWindow();
+    await page.locator('#username').fill('fixture-user'); await page.locator('#password').fill('fixture-password');
+    await page.locator('#auth-submit').click();
+    await page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor({ timeout: 30000 });
+    estate = page.frameLocator('#estate-frame');
+  } else {
+    browser = await playwright.chromium.launch({ headless: true, executablePath: process.env.SFX_BROWSER_EXECUTABLE });
+    const context = await browser.newContext();
+    await context.addCookies([{ name: '__Host-sfx-session', value: session.token, domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
+    page = await context.newPage(); estate = page;
+  }
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('request', r => requests.push({ method: r.method(), path: new URL(r.url()).pathname }));
+  await page.setViewportSize({ width: 1500, height: 1100 });
+  if (desktop) await page.locator('[data-view=estate]').click(); else await page.goto(observer.base + '/circuit/estate');
+  await estate.locator('#connection').filter({ hasText: 'Connected to remote execution feed' }).waitFor();
+  await publish([event('parent', 'admission')]);
+  await estate.getByRole('button', { name: 'Inspect read-law-registry', exact: true }).waitFor();
+  await publish([event('child', 'admission', { capabilityId: 'nested-reader', parentRootExecutionId: 'parent', invokingCellId: 'mcp', invokingCellExecutionId: 'mcp-call' })]);
+  await estate.getByRole('button', { name: 'Inspect nested-reader', exact: true }).waitFor();
+  assert.equal(await estate.locator('.cap-card').count(), 2);
+  await page.screenshot({ path: path.join(output, '01-live-parent-child.png'), fullPage: true });
+  await publish([event('child', 'return'), event('parent', 'return')]);
+  await estate.getByRole('heading', { name: 'Recently completed', exact: true }).waitFor();
+  await estate.getByRole('button', { name: 'Invoked', exact: true }).click();
+  assert.equal(await estate.locator('.cap-card').count(), 2);
+  await page.screenshot({ path: path.join(output, '02-completed-parent-child.png'), fullPage: true });
+  await estate.getByRole('button', { name: 'Running', exact: true }).click();
+  assert.equal(await estate.locator('.cap-card').count(), 0);
+  // A whole short execution arrives in one transport batch and remains visible.
+  await publish([event('short-root', 'admission'), event('short-root', 'return')]);
+  await estate.getByText('short-root', { exact: true }).waitFor();
+  await page.screenshot({ path: path.join(output, '03-short-execution.png'), fullPage: true });
+  assert(!requests.some(r => r.path.startsWith('/api/circuit/v1/estate-execution/')), 'Live must not request database activity');
+  // Explicitly enter history, then return to the independent live subscription.
+  await estate.locator('#mode').selectOption('retained');
+  await estate.locator('#return-live').click();
+  await estate.locator('#connection').filter({ hasText: 'Connected to remote execution feed' }).waitFor();
+  await estate.getByText('short-root', { exact: true }).waitFor();
+  assert(requests.some(r => r.path.startsWith('/api/circuit/v1/estate-execution/')), 'The explicit history selection attempted its separate reader');
+  assert(!requests.some(r => r.method === 'POST'), 'Observing live events never invokes a reader or target from the renderer');
+  assert.deepEqual(errors, []);
+  const result = { result: 'PASS', desktop, basis: 'Synthetic producer; real observer SSE, session and application UI', checks: ['live parent/child without database', 'terminal receipts', 'short run visible', 'replay after return to live'], requests, errors };
+  await fs.writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2));
+  console.log(JSON.stringify({ ...result, requests: requests.length, output }));
+} catch (error) { await page?.screenshot({ path: path.join(output, 'failed.png'), fullPage: true }).catch(() => {}); throw error; }
+finally { await app?.close(); await browser?.close(); observer.stop(); identity.stop(); }

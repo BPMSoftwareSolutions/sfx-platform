@@ -36,7 +36,7 @@ try {
   });
   const shot = name => page.screenshot({ path: path.join(output, name + '.png'), fullPage: true });
   const nav = name => page.getByRole('navigation', { name: 'Workspace' }).getByRole('link', { name, exact: true }).click();
-  await page.goto(observer.base + '/circuit/estate');
+  await page.goto(observer.base + '/circuit/estate?mode=retained');
   await page.getByRole('button', { name: 'Inspect Market evidence', exact: true }).waitFor();
   assert.equal(await page.locator('.cap-card').count(), 2);
   assert.equal(await page.getByRole('button', { name: 'Running', exact: true }).getAttribute('aria-pressed'), 'true');
@@ -60,10 +60,12 @@ try {
   await nav('Estate'); await page.getByRole('button', { name: 'Inspect Objective participant', exact: true }).click();
   await page.getByRole('button', { name: fixture.root, exact: true }).click();
   await sceneStarted;
-  const refreshed = await page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/estate-execution/snapshot') && r.ok());
+  const refreshing = page.waitForResponse(r => new URL(r.url()).pathname.endsWith('/estate-execution/snapshot') && r.ok());
+  await page.getByRole('button', { name: 'Refresh', exact: true }).click();
+  const refreshed = await refreshing;
   const refreshedSnapshot = (await refreshed.json()).snapshotId;
   await page.waitForFunction(id => document.getElementById('basis').textContent.includes(id), refreshedSnapshot);
-  assert.equal(sceneRequests, 1, 'A live snapshot refresh must not abort a slower circuit read'); releaseScene();
+  assert.equal(sceneRequests, 1, 'An explicit retained refresh must not abort a slower circuit read'); releaseScene();
   checks.push('Slow circuit read survives faster snapshot refresh; subsequent evidence reads resume by cursor');
   await page.locator('.estate-circuit-viewer .deck-image').waitFor({ timeout: 30000 });
   await page.locator('.estate-circuit > .nested-execution .deck-image').first().waitFor({ timeout: 30000 });
@@ -88,10 +90,9 @@ try {
   assert(!await page.locator('.time-track[aria-label*="fixture-independent-9"]').count());
   const first = page.locator('.time-track[aria-label*="fixture-independent-0"]'); assert.match(await first.getAttribute('aria-label'), /Outcome unconfirmed/);
   await shot('07-interval');
-  await page.getByRole('button', { name: 'Return to live', exact: true }).first().click();
-  await page.waitForFunction(() => !document.getElementById('refresh').disabled && document.getElementById('connection').textContent.startsWith('Live observation'));
+  await page.getByRole('slider', { name: 'Selected instant' }).fill(String(Date.parse(fixture.template.asOf)));
   await page.locator('.time-track[aria-label*="fixture-independent-9"]').waitFor();
-  checks.push('Retained cutoff hides future admissions and outcomes; return to live restores covered capture');
+  checks.push('Retained cutoff hides future admissions and outcomes; later cutoff restores retained evidence');
   projection.refuse(503); await page.getByRole('button', { name: 'Refresh', exact: true }).click();
   await page.getByRole('status').filter({ hasText: 'Disconnected from updates' }).waitFor();
   assert(await page.locator('.time-track').count());

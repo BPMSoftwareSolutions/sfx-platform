@@ -58,6 +58,7 @@ const CIRCUIT_FILES = new Map([
   ['/circuit/estate.js', ['estate.js', 'text/javascript; charset=utf-8']],
   ['/circuit/estate.css', ['estate.css', 'text/css; charset=utf-8']],
   ['/circuit/estate-model.mjs', ['estate-model.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/estate-live.mjs', ['estate-live.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/estate-readers-model.mjs', ['estate-readers-model.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/estate-evidence.js', ['estate-evidence.js', 'text/javascript; charset=utf-8']],
   ['/circuit/explorer.js', ['explorer.js', 'text/javascript; charset=utf-8']],
@@ -134,6 +135,9 @@ function normalizeEvent(input) {
   if (!isRecord(input)) return null;
   const kind = asText(input.kind);
   const attribution = typeof input.runId === 'string' && input.runId.length ? { runId: input.runId } : {};
+  if (isRecord(input.api)) attribution.api = { ...input.api, ...(isRecord(input.api.subject) ? {
+    subject: { ...input.api.subject, namespaceId: input.api.subject.namespaceId ?? hostPolicy.api.defaultNamespace }
+  } : {}) };
   if (kind === 'observation') {
     return { kind, ...attribution, payload: isRecord(input.payload) ? input.payload : {} };
   }
@@ -268,6 +272,7 @@ function admit(event) {
     receivedAt: receivedAt.toISOString(),
     kind: event.kind,
     ...(event.runId ? { runId: event.runId } : {}),
+    ...(event.api ? { api: event.api } : {}),
     glyph: summary.glyph,
     cls: summary.cls,
     text: summary.text,

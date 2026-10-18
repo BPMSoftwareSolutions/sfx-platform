@@ -61,6 +61,8 @@ export const OFFLINE_CHECKS = [
     args: ['live-circuit/dispatch-pair/verify-run-scoped-sse.mjs'] },
   { id: 'observer-bridge', prevents: 'Overlapping runs mixed, or testimony altered by the bridge',
     args: ['deploy/sda-kernel/verify-observer-bridge.mjs'] },
+  { id: 'estate-live', prevents: 'Live Estate depending on database polling, losing short runs, or mixing execution identities',
+    args: ['live-circuit/circuit/verify-estate-live.mjs'] },
 ];
 
 function runCheck(check, logDirectory) {

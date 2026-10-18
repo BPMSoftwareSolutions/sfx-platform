@@ -1,10 +1,10 @@
 # Hosted execution in desktop Estate
 
-This is the hosted capture path, not full estate-wide monitoring. The current
-[monitoring architecture](desktop-estate-monitoring.md) identifies the separate
-event stream, polled reader path, ports and missing source connections.
+This is the persistence path. Live Estate subscribes directly to the remote
+event feed and does not wait for this writer or invoke its database readers.
+See the [monitoring architecture](desktop-estate-monitoring.md).
 
-The desktop consumes the five declared Estate readers using the signed-in user's
+Retained inspection consumes the five declared Estate readers using the signed-in user's
 session. Online and desktop Observe requests share the hosted Run API, so capture
 belongs at that admission boundary. Updating desktop rendering alone cannot make
 an online execution appear in the reader's activity store.

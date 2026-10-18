@@ -1,0 +1,127 @@
+// Live Estate is a projection of remote events. No database reader participates.
+import { CONTRACT, capabilityKey, executionKey, availableAt } from './estate-model.mjs';
+const validText = value => typeof value === 'string' && value.length > 0 && value.length <= 1024;
+const validTime = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
+// Cell/model testimony stays in the run's circuit stream. Estate needs only
+// lifecycle facts; verbose model output must not evict an active invocation.
+const lifecycle = new Set(['admission', 'return', 'failure', 'correlation', 'interaction', 'gap']);
+export function createLiveEstate({ now = Date.now, maximumEvents = 5000 } = {}) {
+  let instance, cursor = 0, connection = 'disconnected', lastReceivedAt = null, gap = '', unsupported = false;
+  const facts = new Map();
+  const status = () => ({ instance, cursor, connection, lastReceivedAt, gap, unsupported });
+  return {
+    status,
+    connection(value) { connection = value; },
+    failed(message) { connection = 'disconnected'; gap = message; },
+    begin(nextInstance) {
+      if (!validText(nextInstance)) throw new Error('LIVE_FEED_IDENTITY_REQUIRED');
+      const restarted = !!instance && nextInstance !== instance;
+      if (restarted) { facts.clear(); cursor = 0; unsupported = false; gap = 'The remote feed restarted; earlier live evidence is unavailable.'; }
+      instance = nextInstance;
+      return restarted;
+    },
+    accept(record) {
+      if (!Number.isSafeInteger(record.seq) || record.seq < 1 || !validTime(record.receivedAt)) throw new Error('LIVE_EVENT_INVALID');
+      if (record.seq <= cursor) return false;
+      if (cursor && record.seq !== cursor + 1) gap = 'A remote event sequence gap was detected; this view is incomplete.';
+      cursor = record.seq; lastReceivedAt = record.receivedAt;
+      const p = record.payload ?? {}, api = record.api;
+      if (!api) { if (p.kind === 'admission') unsupported = true; return true; }
+      if (!lifecycle.has(p.kind)) return true;
+      const rootExecutionId = api.rootExecutionId ?? p.rootExecutionId;
+      // API admission precedes root allocation; only the producer's execution
+      // admission creates a circuit instance. Run exit does not invent an outcome.
+      if (!validText(rootExecutionId)) return true;
+      if (!validText(api.runId) || api.eventId !== `urn:sda-api:run-event:${api.runId}:${api.cursor}`) throw new Error('LIVE_EVENT_IDENTITY_INVALID');
+      for (const key of ['rootExecutionId', 'parentRootExecutionId', 'invokingCellId', 'invokingCellExecutionId', 'capabilityId', 'authorityRevision', 'admissionRef'])
+        if (api[key] && p[key] && api[key] !== p[key]) throw new Error('LIVE_EVENT_IDENTITY_CONFLICT');
+      const occurredAt = api.occurredAt ?? p.occurredAt ?? p.observedAt;
+      if (!validTime(occurredAt) || !validTime(api.recordedAt)) throw new Error('LIVE_EVENT_TIME_REQUIRED');
+      const fact = { eventId: api.eventId, evidenceRef: api.eventId, kind: p.kind, runId: api.runId,
+        rootExecutionId, occurredAt, recordedAt: api.recordedAt, sourceId: 'remote-execution-stream' };
+      for (const key of ['capabilityId', 'authorityRevision', 'admissionRef', 'correlationRef']) {
+        const value = api[key] ?? p[key]; if (validText(value)) fact[key] = value;
+      }
+      if (p.kind === 'admission') {
+        const parentRoot = api.parentRootExecutionId ?? p.parentRootExecutionId;
+        if (api.kind === 'execution-ingress-capture.v1') {
+          if (parentRoot || fact.capabilityId && fact.capabilityId !== api.subject?.capabilityId) throw new Error('LIVE_ROOT_BINDING_CONFLICT');
+          fact.capabilityId = api.subject?.capabilityId;
+        }
+        fact.namespaceId = p.namespaceId ?? api.subject?.namespaceId;
+        if (!validText(fact.capabilityId) || !validText(fact.namespaceId)) { unsupported = true; return true; }
+        fact.admissionRef ??= api.eventId;
+        fact.authorityRevision ??= 'Revision not reported';
+        fact.rootKind = parentRoot ? 'child' : 'independent';
+        if (parentRoot) fact.parent = { runId: api.runId, rootExecutionId: parentRoot,
+          invokingCellId: api.invokingCellId ?? p.invokingCellId,
+          invokingCellExecutionId: api.invokingCellExecutionId ?? p.invokingCellExecutionId, evidenceRef: api.eventId };
+        if (p.surface) fact.ingress = Object.fromEntries(['surface', 'receiptRef', 'authenticatedClientRef', 'classification', 'classificationBasis', 'callerSuppliedLabel']
+          .filter(key => p[key] === null || typeof p[key] === 'string').map(key => [key, p[key]]));
+      }
+      const previous = facts.get(fact.eventId);
+      if (previous && JSON.stringify(previous) !== JSON.stringify(fact)) throw new Error('LIVE_EVENT_CONFLICT');
+      facts.set(fact.eventId, fact);
+      // Evict a whole oldest run, never an arbitrary admission from
+      // the middle of its invocation tree. Report a bound instead of inventing completeness.
+      if (facts.size > maximumEvents) {
+        const oldestRun = facts.values().next().value.runId;
+        for (const [id, value] of facts) if (value.runId === oldestRun) facts.delete(id);
+        gap = 'The live event buffer reached its bound; earlier executions are available only in retained history.';
+      }
+      return true;
+    },
+    snapshot({ principalId, namespaceId, estateId, minutes = 15 }) {
+      const at = now(), end = new Date(at + 1).toISOString(), start = new Date(at - minutes * 60000).toISOString();
+      const admissions = [...facts.values()].filter(e => e.kind === 'admission' && e.namespaceId === namespaceId);
+      const terminals = new Set([...facts.values()].filter(e => ['return', 'failure'].includes(e.kind)).map(executionKey));
+      // Keep still-open runs admitted before the window. Expand the interval to
+      // their actual admission instead of silently dropping ongoing execution.
+      const activeRuns = new Set(admissions.filter(e => !terminals.has(executionKey(e))).map(e => e.runId));
+      const activeStart = Math.min(Date.parse(start), ...admissions.filter(e => activeRuns.has(e.runId)).map(e => Date.parse(e.occurredAt)));
+      const identities = new Set(admissions.filter(e => Date.parse(e.occurredAt) >= activeStart).map(executionKey));
+      const events = [...facts.values()].filter(e => identities.has(executionKey(e)) && availableAt(e) <= at);
+      const capabilities = [...new Map(admissions.filter(e => identities.has(executionKey(e))).map(e => [capabilityKey(e),
+        { capabilityId: e.capabilityId, namespaceId: e.namespaceId, label: e.capabilityId, revision: e.authorityRevision }])).values()];
+      const asOf = new Date(at).toISOString();
+      return { contractId: CONTRACT, delivery: 'remote-event-stream', snapshotId: `${instance ?? 'connecting'}:${cursor}`, cursor: String(cursor),
+        estate: { id: estateId, label: namespaceId, revision: 'Live execution evidence' },
+        authorization: { principalId, scopeId: namespaceId, read: true, basis: 'Authenticated remote event stream' },
+        interval: { start: new Date(activeStart).toISOString(), end }, asOf, capabilities, events, relationships: [],
+        sources: [{ id: 'remote-execution-stream', label: 'Remote execution feed', state: connection,
+          occurredAt: asOf, recordedAt: asOf, detail: gap || (unsupported ? 'The publisher did not provide execution identity for some events.' : 'Direct remote event delivery; no database activity reads.') }],
+        coverage: { complete: false, through: lastReceivedAt, basis: gap || 'Recent remote event replay and live subscription; not complete retained history.' } };
+    }
+  };
+}
+
+// Fetch streaming exposes the observer instance and explicit replay boundary;
+// reconnect resumes the sequence without requiring a database catch-up query.
+export async function followLiveEstate({ store, signal, changed, expired, request = fetch, retryMs = 1000 }) {
+  while (!signal.aborted) {
+    try {
+      store.connection('disconnected'); changed();
+      const response = await request('/events?since=' + store.status().cursor, { credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal });
+      if (response.status === 401 || response.status === 403) { expired(); return; }
+      if (!response.ok || !response.headers.get('content-type')?.startsWith('text/event-stream')) throw new Error('LIVE_FEED_UNAVAILABLE');
+      if (store.begin(response.headers.get('x-observer-instance'))) { await response.body.cancel(); changed(); continue; }
+      let buffer = ''; const decoder = new TextDecoder();
+      for await (const chunk of response.body) {
+        buffer += decoder.decode(chunk, { stream: true });
+        if (buffer.length > 20 * 1024 * 1024) throw new Error('LIVE_FRAME_TOO_LARGE');
+        let index;
+        while ((index = buffer.indexOf('\n\n')) >= 0) {
+          const frame = buffer.slice(0, index); buffer = buffer.slice(index + 2);
+          if (frame.includes(': replay-complete')) store.connection('connected');
+          const data = frame.split('\n').filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n');
+          if (data) store.accept(JSON.parse(data));
+        }
+        changed();
+      }
+    } catch (error) { if (!signal.aborted) store.failed('Remote event delivery interrupted: ' + error.message); }
+    if (signal.aborted) return;
+    store.connection('disconnected'); changed();
+    await new Promise(resolve => { const done = () => { clearTimeout(timer); signal.removeEventListener('abort', done); resolve(); };
+      const timer = setTimeout(done, retryMs); signal.addEventListener('abort', done, { once: true }); });
+  }
+}

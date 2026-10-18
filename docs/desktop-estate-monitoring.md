@@ -1,145 +1,46 @@
-# Desktop Estate monitoring: intent, actual wiring and gaps
+# Estate live monitoring
 
-Audited 2026-10-18 against platform `f1c9c917b83b15afdf39b0174179e8972ce0f13f`.
-This describes the current implementation, not a claim of completed monitoring.
+Live Estate in web and desktop consumes the selected remote workspace's authenticated `GET /events` stream. Execution happens in the remote API. No workstation kernel, local observation service, SQL connection, database activity read, or ingestion acknowledgement participates in live delivery.
 
-## Intended behavior
+## Delivery
 
-Estate observes executions across the authorized estate, regardless of whether
-they originate in desktop, web, CLI, or MCP. It displays each invoked capability
-and its actual nested calls as execution facts arrive. The user should not have
-to choose a particular invocation surface to make monitoring work.
+Remote execution publisher → remote SDA API bridge → remote observer → workspace HTTPS `/events` → Estate projection.
 
-The live path should be execution publisher → estate event feed → desktop
-subscription → circuit state. Retention and database readers support history,
-recovery and inspection; they should not gate delivery of a live admission.
+The API bridge preserves the producer event ID, occurrence/recording times, run ID, root execution ID and parent/call-site identity. Root capability identity comes from the admitted request; nested capability identity comes from its admission. The observer supplies the configured namespace when the admitted request uses the default. No capability identity is guessed from a graph name.
 
-## What is implemented
+Both clients subscribe to the same feed. The desktop's private UI listener only proxies the selected HTTPS workspace; it is not an execution endpoint. For staging, the public feed is:
 
-The estate is hosted in the remote API. The desktop connects to the selected
-HTTPS workspace; it does not require a workstation observation server. There
-are two separate paths inside that deployment. The Estate screen uses the
-second one.
+`https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net/events` (HTTPS port 443).
 
-```mermaid
-flowchart LR
-  K[Remote kernel observations] --> B[Remote SDA API bridge]
-  B --> O[Remote observer]
-  O --> S[Workspace HTTPS GET /events SSE]
-  S --> X[Explorer live circuit]
-  H[Hosted Run API admission] --> C[Per-run capture worker]
-  C --> I[Declared fact ingestion]
-  I --> D[Estate database]
-  D --> R[Five declared reader capabilities]
-  R --> P[Desktop replacement snapshot]
-  P --> E[Estate Running filter]
-```
+## Screen behavior
 
-There is **no subscription from Estate to the observer SSE feed**. Loading the
-capability catalog or showing a verified session does not establish live capture.
+- Opening Live establishes the event subscription. Its connection state, last receipt and cursor are visible.
+- Running shows admitted executions without a terminal receipt, plus their actual invocation trees. Nested calls use producer parent and call-site IDs.
+- Returned short runs remain visible in Recently completed with their run IDs. Invoked displays completed invocation trees.
+- All capabilities explicitly reads the catalog through the platform API. It does not drive live activity.
+- Retained is an explicit historical inspection mode through the declared reader API. Live never falls back to it. The browser has no direct database access.
+- Refresh reconnects to the feed. It does not invoke Estate reader capabilities or resubmit objectives.
 
-| Boundary | Address / route | Role |
-| --- | --- | --- |
-| Desktop → selected remote workspace | Endpoint shown in Workspace; HTTPS port 443 | User-authenticated remote API requests |
-| Remote live feed → desktop proxy | `GET /events` on that same HTTPS workspace | SSE route supported by the proxy, but not subscribed to by Estate |
-| Remote SDA API bridge → remote observer | Private container port 8787, `POST /events` | Publishes API run observations inside the remote deployment |
-| Remote capture worker → remote SDA API | Private container port 8799, `/v1/runs/<id>/events` | Reads retained event pages for enrolled runs |
-| Remote capture worker → estate writer | Declared `execution-fact-ingestion` change | Persists selected lifecycle facts |
-| Desktop Estate adapter → hosted Run API | `POST /api/circuit/v1/runs`, then run status/output reads | Executes the five fixed Estate readers |
+The subscription starts with bounded recent replay, then follows new events. Reconnect resumes its cursor; sequence gaps, publisher restarts and missing execution identity are visible. Duplicates do not create another execution. A run-end or quiet connection cannot manufacture a capability return. Cell/model testimony remains in the individual circuit stream and cannot exhaust Estate's lifecycle buffer.
 
-The private ports above are inside the remote deployment, not on the user's
-computer. The desktop's embedded UI host is an implementation detail; it proxies
-the selected remote workspace. The optional [local-stack runbook](local-desktop-estate.md)
-describes a different development setup and is not a prerequisite for remote
-estate monitoring. A local checkout's `observability.url` does not establish
-the remote deployment's publisher configuration or health.
+## Acceptance for this defect
 
-## Why active work can be absent
+1. Open Estate in Live on one client (`sfx start` → Estate, or the staging web `/circuit/estate`).
+2. Independently open staging Explorer with `read-law-registry` and click Observe, or submit OV3 through staging `sfx-api` with `What's MSFT price today?` from another machine.
+3. Correlate the admitted run ID with the remote stream and Estate. Admission must appear without a refresh or a database reader request. For OV3, the `resolve-equity-market-price-evidence-v2` admission must appear under its actual parent, and its return must update that same execution.
+4. The parent's return closes its execution. Short executions remain inspectable after completion.
 
-1. **Estate does not subscribe to the remote live feed.** `estate.js` requests
-   replacement database snapshots. Its native adapter intercepts those requests
-   and executes readers through the selected remote workspace. The proxy's
-   support for `GET /events` does not connect Estate to that feed.
-2. **Hosted capture is partial by construction.** `captureEstateRun` is called
-   after an authenticated platform Run API admission. It enrolls that run, reads
-   its event pages, and waits for committed ingestion receipts. It does not
-   enumerate or enroll arbitrary direct kernel, MCP or direct SDA API runs.
-   Merely receiving a frame at the observer does not enroll it in this writer.
-3. **Live Estate is snapshot polling.** The native adapter reads topology
-   (cached for up to 30 seconds), then activity, coverage, provenance and revision.
-   Those four independent reads must all succeed before a snapshot is returned.
-   Each reader is a separate admitted run polled every 250 ms. The adapter's
-   request deadline is 60 seconds; the UI refreshes five seconds after completion.
-4. **Running filters the returned snapshot.** A completed independent invocation
-   is absent from Running. If an invocation starts and returns between available
-   snapshots, it can be missed by Running entirely even when eventually retained
-   under Invoked. An active invocation admitted before the selected interval is
-   also excluded by the current admission-window query.
+On 2026-10-18, the original staging implementation reproduced the failure: the browser run completed while desktop Estate remained empty. The independent remote listener then received OV3 parent admission, nested equity admission, child return and parent return from another machine. That proves the publisher path; it does not by itself prove this UI fix has deployed.
 
-The reducer is deterministic for a given snapshot. Whether a snapshot ever
-contains an in-flight invocation depends on capture, ingestion and read timing.
-That is not deterministic live event delivery. Faster polling does not remove
-the database dependency or provide missing source coverage.
+Regression scripts qualify projection, bridge custody and UI behavior, including the absence of live database-reader requests. Their synthetic runs are not remote acceptance evidence. The deployed acceptance result must be reported separately.
 
-The source badges also need care: the reader projection currently labels sources
-`not-captured` because historical source-status timestamps are absent, retaining
-the reader's current state in the detail text. That badge is not a socket-health
-check. Neither an empty Running view nor a connected Explorer stream proves
-estate-wide completeness.
+## Implementation
 
-## Verified desktop and remote-feed findings
+- `live-circuit/circuit/estate-live.mjs`: lifecycle projection and resumable subscription.
+- `live-circuit/circuit/estate.js`: shared web/desktop screen; no live snapshot-polling timer.
+- `live-circuit/circuit/observer-record.mjs`: producer identity beside unchanged testimony.
+- `deploy/sda-kernel/api.mjs`: remote publication adapter.
+- `live-circuit/dispatch-pair/observe-server.mjs`: authenticated workspace stream.
+- `desktop/src/server.mjs`: native proxy preserves stream instance identity.
 
-On 2026-10-18, the source desktop was opened and its existing session verified
-against staging. Its UI listener was `127.0.0.1:58611` (a launch-specific port).
-The desktop reported release `composite-f1c9c917b83b-38996086165-1`, loaded 469
-capabilities, and showed zero Running executions at the sampled cutoff.
-
-The selected remote endpoint was
-`https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net`.
-At 17:12:28–17:12:53 UTC, a read-only probe using the existing user session
-received HTTP 200 and `text/event-stream` from that endpoint's `/events?since=0`:
-
-- 2,000 replayed records, followed by the explicit `replay-complete` boundary.
-- 171 new records after that boundary, including nine admissions and nine returns.
-- Observer sequences 651146–653316 with no discontinuity in the collected sample.
-- The live admissions were Estate reader executions; this probe submitted no
-  executions. The detailed event metadata is retained locally, outside this
-  document and pull request.
-
-This proves the remote observer was publishing and delivering live events to an
-authenticated subscriber. It does not yet prove the requested MSFT parent/child
-journey. No fresh objective was submitted in this audit. The missing Estate
-subscription is established by the source trace above; local port probes are
-not evidence about this remote path.
-
-## Repair boundary and acceptance
-
-Connect all supported execution publishers to an explicit, authorized estate
-feed at the selected remote workspace, and have Estate consume that feed. Opening
-Estate must establish its subscription or display a concrete disconnected state.
-Display the selected feed, connection state, last received event/cursor and any
-delivery gap. Database
-ingestion remains useful for history but must not delay the live circuit.
-
-Preserve producer execution and parent/call-site identities, deduplicate event
-IDs, and make replay/reconnect boundaries explicit. Do not invent outcomes from
-process exit or a quiet connection. Existing scope and resource authorization
-must remain in force; exposing the private producer endpoint publicly is not a fix.
-
-Acceptance must prove remote estate executions initiated independently through
-desktop, web, CLI and MCP;
-concurrent roots; nested calls; short executions; duplicate delivery; and
-disconnect/reconnect without missing or mixing identities. A hosted objective
-test alone proves only its own path. The same ordered facts must produce the
-same circuit state, regardless of reader speed or invocation surface.
-
-## Implementation map
-
-- [Desktop startup](../desktop/src/main.mjs) and [native transport](../desktop/src/server.mjs): ephemeral listener, selected endpoint, route allowlist.
-- [Estate reader adapter](../live-circuit/circuit/estate-reader-service.mjs): five readers, caching, deadlines and snapshot assembly.
-- [Estate screen](../live-circuit/circuit/estate.js) and [activity filter](../live-circuit/circuit/estate-model.mjs): refresh cycle and Running membership.
-- [Reader projection](../live-circuit/circuit/estate-readers-model.mjs): aggregate state and source-status limits.
-- [Hosted admission](../live-circuit/circuit/run-api.mjs) and [capture worker](../live-circuit/circuit/estate-fact-capture.mjs): enrollment, durable pending batches and ingestion.
-- [Observer](../live-circuit/dispatch-pair/observe-server.mjs), [API bridge](../deploy/sda-kernel/api.mjs), [gateway](../deploy/sda-kernel/gateway.mjs): producer ingress, SSE and deployed ports.
-- [Explorer runtime](../live-circuit/circuit/circuit-runtime.js): the existing EventSource subscriber, distinct from Estate.
-- [Local-stack setup](local-desktop-estate.md) and [hosted capture scope](estate-live-capture.md): current operational paths, not complete estate-wide coverage.
+The former five-reader live polling path is removed. Persistence remains separately documented in [hosted capture](estate-live-capture.md); explicit history reads are described in [retained inspection](desktop-estate-execution.md).

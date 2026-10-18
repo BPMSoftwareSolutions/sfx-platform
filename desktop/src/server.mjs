@@ -91,7 +91,8 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       });
       if (admission) report({ outcome: 'response', status: response.status });
       phase = 'response-body';
-      res.writeHead(response.status, { 'content-type': response.headers.get('content-type') || 'application/json', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
+      res.writeHead(response.status, { 'content-type': response.headers.get('content-type') || 'application/json', 'cache-control': 'no-store', 'x-accel-buffering': 'no',
+        ...(response.headers.get('x-observer-instance') ? { 'x-observer-instance': response.headers.get('x-observer-instance') } : {}) });
       if (response.body) await pipeline(Readable.fromWeb(response.body), res); else res.end();
     } catch (error) {
       const code = value => typeof value === 'string' && /^(?:E[A-Z0-9_]+|UND_ERR_[A-Z_]+|SESSION_[A-Z_]+)$/.test(value) ? value : undefined;

@@ -4,11 +4,14 @@ import { READER_CONTRACT, validateReaderSnapshot, projectReaderEstate } from './
 import { createEstateCircuit, disclosure } from './estate-evidence.js';
 import { loginLocation } from './access-policy.mjs';
 import { admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
+import { createLiveEstate, followLiveEstate } from './estate-live.mjs';
 const $ = id => document.getElementById(id);
 const state = selectionFromUrl(location.href);
 const titles = { estate: 'Estate execution topology', capability: 'Capability activity', execution: 'Execution blueprint', provenance: 'Invocation provenance', sessions: 'Session activity', coverage: 'Observation coverage', interval: 'Estate activity over time' };
 const labels = { 'outcome-unconfirmed': 'Outcome unconfirmed', 'observed-activity': 'Observed activity', returned: 'Returned', failed: 'Failure captured', connected: 'Connected', disconnected: 'Disconnected', restricted: 'Access limited', partial: 'Partial', 'not-captured': 'Not captured', 'unresolved-identity': 'Unresolved identity', 'revision-gap': 'Revision gap', 'missing-return': 'Missing return' };
-let snapshot, scopes = [], principalId, failure = '', busy = false, timer, seekTimer, request, serial = 0, pageIndex = 0, search = '', readerDelivery = false;
+let snapshot, scopes = [], principalId, failure = '', busy = false, seekTimer, request, serial = 0, pageIndex = 0, search = '', readerDelivery = false;
+let live, liveRequest, liveFrame, catalog = [], catalogPending = false;
+const liveSnapshot = () => snapshot?.delivery === 'remote-event-stream';
 Object.assign(labels, { 'reader-returned': 'Returned (reader report)', 'reader-failed': 'Failed (reader report)' });
 const readerSnapshot = () => snapshot?.contractId === READER_CONTRACT;
 const projection = (doc, options) => doc.contractId === READER_CONTRACT ? projectReaderEstate(doc, options) : projectEstate(doc, options);
@@ -54,8 +57,10 @@ const table = (head, rows) => el('div', { class: 'table-scroll' }, [el('table', 
 function navigate(patch, push = true) {
   Object.assign(state, patch); pageIndex = 0;
   history[push ? 'pushState' : 'replaceState'](null, '', selectionUrl(state)); render();
+  if (state.mode === 'live' && state.activity === 'all') void readCatalog();
 }
-function clearPrivate() { snapshot = null; followedExecution = null; circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; $('review-label').hidden = true; }
+function clearPrivate() { liveRequest?.abort(); liveRequest = null; live = null; catalog = []; cancelAnimationFrame(liveFrame); liveFrame = null;
+  snapshot = null; followedExecution = null; circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; $('review-label').hidden = true; }
 async function read(path, signal) {
   const response = await fetch(path, { signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
   const body = await response.json().catch(() => ({}));
@@ -63,8 +68,63 @@ async function read(path, signal) {
   return body;
 }
 function lostSession() { clearPrivate(); principalId = null; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; $('screen').replaceChildren(); location.replace(loginLocation(selectionUrl(state))); }
+function renderLive() {
+  if (!live || state.mode !== 'live' || !principalId) return;
+  snapshot = live.snapshot({ principalId, namespaceId: scopes[0].namespaceId, estateId: state.estate, minutes: Number($('window').value) });
+  if (catalog.length) {
+    const seen = new Set(snapshot.capabilities.map(c => JSON.stringify([c.namespaceId, c.capabilityId])));
+    snapshot.capabilities.push(...catalog.filter(c => !seen.has(JSON.stringify([c.namespaceId, c.capabilityId]))));
+  }
+  Object.assign(state, { ...snapshot.interval, at: snapshot.asOf });
+  render();
+}
+function scheduleLive() { if (!liveFrame) liveFrame = requestAnimationFrame(() => { liveFrame = null; renderLive(); }); }
+async function readCatalog() {
+  if (catalog.length || catalogPending || !liveRequest) return;
+  const selected = liveRequest; catalogPending = true;
+  try {
+    const result = await read('/api/circuit/v1/capabilities', selected.signal);
+    if (selected !== liveRequest) return;
+    catalog = (result.capabilities ?? []).filter(c => c.namespaceId === scopes[0].namespaceId)
+      .map(c => ({ ...c, revision: c.revision ?? 'Current catalog' }));
+    scheduleLive();
+  } catch (error) { if (selected === liveRequest && error.name !== 'AbortError') { failure = `Catalog unavailable: ${error.message}`; renderConnection(); } }
+  finally { catalogPending = false; }
+}
+async function openLive() {
+  clearPrivate(); request?.abort(); clearTimeout(seekTimer);
+  scopes = [];
+  request = new AbortController(); const current = ++serial;
+  busy = true; failure = ''; readerDelivery = false; render();
+  try {
+    const session = await read('/api/circuit/v1/session', request.signal);
+    if (current !== serial) return;
+    if (!session.authenticated) { lostSession(); return; }
+    if (principalId && session.principalId !== principalId) { followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
+    principalId = session.principalId; $('identity').textContent = 'Signed in';
+    const config = await read('/api/circuit/v1/execution', request.signal);
+    if (current !== serial) return;
+    if (!config.configured || typeof config.defaultNamespace !== 'string') throw new Error('REMOTE_EXECUTION_FEED_UNAVAILABLE');
+    const namespaceId = config.defaultNamespace;
+    // Authorization is the existing remote event-feed session, not a successful
+    // database reader invocation. Live never falls back to retained snapshots.
+    scopes = [{ id: 'remote:' + namespaceId, namespaceId, label: namespaceId, read: true }];
+    state.estate = scopes[0].id;
+    if (state.source && state.source !== 'remote-execution-stream') state.source = '';
+    live = createLiveEstate(); liveRequest = new AbortController(); busy = false;
+    renderLive();
+    void followLiveEstate({ store: live, signal: liveRequest.signal, changed: scheduleLive, expired: lostSession });
+    if (state.activity === 'all') void readCatalog();
+  } catch (error) {
+    if (current !== serial || error.name === 'AbortError') return;
+    if (error.status === 401) { lostSession(); return; }
+    failure = error.message; busy = false; render();
+  }
+}
 async function refresh({ reset = false } = {}) {
-  clearTimeout(timer); clearTimeout(seekTimer); request?.abort(); request = new AbortController(); const current = ++serial;
+  if (state.mode === 'live') return openLive();
+  liveRequest?.abort(); liveRequest = null; live = null;
+  clearTimeout(seekTimer); request?.abort(); request = new AbortController(); const current = ++serial;
   if (reset) clearPrivate(); busy = true; if (reset) render(); else renderConnection();
   try {
     const session = await read('/api/circuit/v1/session', request.signal);
@@ -77,20 +137,19 @@ async function refresh({ reset = false } = {}) {
     if (result.contractId !== 'estate-scopes.v1' || result.principalId !== principalId || !Array.isArray(result.estates)) throw new Error('ESTATE_SCOPE_UNQUALIFIED');
     scopes = result.estates;
     readerDelivery = result.delivery === 'declared-readers';
-    if (!state.estate && scopes.length) state.estate = scopes[0].id;
+    if ((!state.estate || state.estate.startsWith('remote:')) && scopes.length) state.estate = scopes[0].id;
     if (!scopes.some(s => s.id === state.estate && s.read === true)) { clearPrivate(); throw new Error(scopes.length ? 'ESTATE_RESTRICTED' : 'NO_AUTHORIZED_ESTATES'); }
-    const end = state.mode === 'live' ? new Date().toISOString() : state.end;
-    const start = state.mode === 'live' ? new Date(instant(end) - Number($('window').value) * 60000).toISOString() : state.start;
+    const { start, end } = state;
     const q = new URLSearchParams({ estate: state.estate, start, end });
     if (snapshot && !reset && !readerDelivery) q.set('after', snapshot.cursor);
-    const at = state.mode === 'live' ? end : new Date(Math.max(instant(start), Math.min(instant(state.at), instant(end), Date.now()))).toISOString();
+    const at = new Date(Math.max(instant(start), Math.min(instant(state.at), instant(end), Date.now()))).toISOString();
     if (readerDelivery) q.set('at', at);
     const value = await read(`/api/circuit/v1/estate-execution/snapshot?${q}`, request.signal);
     const doc = (value.contractId === READER_CONTRACT ? validateReaderSnapshot : validateSnapshot)(value,
       { principalId, estate: state.estate, start, end, ...(readerDelivery ? { at } : {}) });
     if (current !== serial) return;
     snapshot = doc; failure = ''; Object.assign(state, { start, end });
-    if (state.mode === 'live' || readerDelivery) state.at = doc.asOf;
+    if (readerDelivery) state.at = doc.asOf;
     history.replaceState(null, '', selectionUrl(state));
   } catch (error) {
     if (current !== serial || error.name === 'AbortError') return;
@@ -102,12 +161,18 @@ async function refresh({ reset = false } = {}) {
   } finally {
     if (current === serial) {
       busy = false; render();
-      if (state.mode === 'live') timer = setTimeout(() => refresh(), 5000);
     }
   }
 }
 function renderConnection() {
   $('refresh').disabled = busy;
+  if (state.mode === 'live' && live) {
+    const status = live.status(), connected = status.connection === 'connected';
+    const node = $('connection'); node.className = `notice ${connected && !status.gap && !status.unsupported ? 'ok' : 'warn'}`;
+    node.textContent = `${connected ? 'Connected' : 'Disconnected; reconnecting'} to remote execution feed · event cursor ${status.cursor} · last event ${status.lastReceivedAt ?? 'awaiting first event'}.` +
+      (status.gap ? ' ' + status.gap : '') + (status.unsupported ? ' The remote publisher is missing execution identity metadata; those circuits cannot be resolved.' : '') + (failure ? ' ' + failure : '');
+    return;
+  }
   const stale = snapshot && state.mode === 'live' && (!snapshot.coverage.through || instant(snapshot.coverage.through) < instant(snapshot.interval.start));
   const node = $('connection'); node.className = `notice ${failure || stale ? 'warn' : snapshot ? 'ok' : ''}`;
   node.textContent = busy ? 'Reading authorized estate evidence…' : failure ?
@@ -150,7 +215,7 @@ function render() {
   $('basis').replaceChildren(...[`${snapshot.estate.label ?? snapshot.estate.id} · ${readerSnapshot() ? 'owner estate selection' : 'current topology revision'} ${snapshot.estate.revision}`,
     `Snapshot ${snapshot.snapshotId} · ${snapshot.authorization.scopeId}`, `${snapshot.interval.start} ≤ admission${readerSnapshot() ? ' available' : ''} < ${snapshot.interval.end}`,
     `${readerSnapshot() ? 'Activity cutoff' : 'Evidence visible through'} ${new Date(model.cutoff).toISOString()} · ${model.complete ? 'Complete interval' : 'Partial / bounded coverage'}`,
-    ...(readerSnapshot() ? ['Declared readers · ACTIVE is not proof of liveness · outcomes are reader reports, not individual receipts · refresh five seconds after each read'] : [])].map(text => el('span', { text })));
+    ...(readerSnapshot() ? ['Retained declared reads · ACTIVE is not proof of liveness · outcomes are reader reports, not individual receipts'] : [])].map(text => el('span', { text })));
   if (snapshot.reviewFixture === true) { $('review-label').hidden = false; $('review-label').textContent = 'LOCAL SYNTHETIC REVIEW · Simulated identity and captures. This is not live estate evidence or user acceptance.'; }
   else $('review-label').hidden = true;
   if (state.screen !== 'execution') { circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; }
@@ -178,8 +243,13 @@ function estate(model) {
     [['running', 'Running'], ['invoked', 'Invoked'], ['all', 'All capabilities']].map(([value, label]) => button(label, () => navigate({ activity: value }), { 'aria-pressed': String(state.activity === value) }))));
   root.append(paragraph(state.activity === 'running' ? 'Invocations awaiting an outcome, with their nested invocation trees. Completed parents and children stay for context; missing outcomes do not prove continued activity.' :
     state.activity === 'invoked' ? 'Capabilities invoked in the selected interval, including completed invocations and their nested children.' : 'All capabilities declared in this estate.', 'subtle'));
-  root.append(paragraph(`Showing ${model.capabilities.length} of ${total} capabilities`, 'activity-summary subtle'));
+  root.append(paragraph(liveSnapshot() && !catalog.length ? `Showing ${model.capabilities.length} invoked capabilities` : `Showing ${model.capabilities.length} of ${total} capabilities`, 'activity-summary subtle'));
   root.append(metrics({ 'visible capabilities': model.capabilities.length, 'distinct executions': model.counts.distinct, [readerSnapshot() ? 'returns reported' : 'returns captured']: model.counts.returned, 'outcomes unconfirmed': model.counts.unconfirmed }));
+  if (liveSnapshot() && state.activity === 'running') {
+    const recent = projection(snapshot).executions.filter(e => e.terminal).sort((a, b) => availableTime(b.terminal) - availableTime(a.terminal)).slice(0, 12);
+    if (recent.length) root.append(panel('Recently completed', [paragraph('Short executions remain available here after they finish.', 'subtle'),
+      table(['Capability', 'Outcome', 'Run / execution'], recent.map(e => [button(e.capabilityId, () => openExecution(e)), labels[e.state], el('div', {}, [el('div', { text: e.runId }), el('small', { text: e.rootExecutionId })])]))]));
+  }
   const filter = el('input', { class: 'search', type: 'search', 'aria-label': 'Filter capabilities', placeholder: 'Find a capability in this estate', value: search });
   filter.oninput = () => { search = filter.value; const focused = document.activeElement === filter; render(); if (focused) { const next = document.querySelector('.search'); next.focus(); next.setSelectionRange(search.length, search.length); } };
   const toggles = el('div', { class: 'graph-controls' });
@@ -272,9 +342,10 @@ function coverage(model) {
     panel('Evidence gaps', [model.diagnostics.length ? table(['State', 'Detail'], model.diagnostics.map(d => [labels[d.state] ?? d.state, d.detail])) : paragraph('No additional gap records in this bounded snapshot. This alone does not certify complete capture.', 'subtle'),
       disclosure('Capture basis', snapshot.coverage)])]);
 }
+const availableTime = fact => Math.max(instant(fact.occurredAt), instant(fact.recordedAt));
 function interval(model) {
   const slider = el('input', { class: 'scrubber', type: 'range', 'aria-label': 'Selected instant', min: String(instant(snapshot.interval.start)), max: String(readerSnapshot() ? instant(snapshot.interval.end) : Math.min(instant(snapshot.interval.end), instant(snapshot.asOf))), step: '1', value: String(model.cutoff) });
-  slider.oninput = () => { clearTimeout(timer); clearTimeout(seekTimer); if (readerSnapshot()) { ++serial; request?.abort(); busy = false; } state.mode = 'retained'; state.at = new Date(Number(slider.value)).toISOString(); navigate({}, false); $('screen').querySelector('.scrubber')?.focus(); if (readerSnapshot()) seekTimer = setTimeout(() => refresh(), 250); };
+  slider.oninput = () => { clearTimeout(seekTimer); liveRequest?.abort(); if (readerSnapshot()) { ++serial; request?.abort(); busy = false; } state.mode = 'retained'; state.at = new Date(Number(slider.value)).toISOString(); navigate({}, false); $('screen').querySelector('.scrubber')?.focus(); if (readerSnapshot()) seekTimer = setTimeout(() => refresh(), 250); };
   const range = instant(snapshot.interval.end) - instant(snapshot.interval.start);
   return el('div', { class: 'grid-2' }, [panel('Captured execution timeline', [paragraph(readerSnapshot() ? 'Selecting an instant reads the owner again. Bars end at the selected cutoff; the reader does not return exact outcome times.' : 'Only evidence available at the selected instant is displayed.', 'subtle'), slider,
     paragraph(new Date(model.cutoff).toISOString(), 'timestamp'), el('div', { class: 'timeline' }, model.executions.map(e => {
@@ -290,7 +361,7 @@ function returnLive() { navigate({ mode: 'live' }); void refresh({ reset: true }
 $('return-live').onclick = returnLive;
 $('refresh').onclick = () => refresh({ reset: /CURSOR|RETENTION/.test(failure) });
 $('estate').onchange = () => { navigate({ estate: $('estate').value, capability: '', execution: '', cell: '', session: '' }); void refresh({ reset: true }); };
-$('mode').onchange = () => { state.mode = $('mode').value; clearTimeout(timer); navigate({}); if (state.mode === 'live') void refresh({ reset: true }); };
+$('mode').onchange = () => { state.mode = $('mode').value; navigate({}); void refresh({ reset: true }); };
 $('window').onchange = () => refresh({ reset: true });
 $('source').onchange = () => navigate({ source: $('source').value });
 $('scope-controls').onsubmit = event => {
@@ -298,9 +369,9 @@ $('scope-controls').onsubmit = event => {
   if (!Number.isFinite(instant(start)) || !(instant(end) > instant(start)) || instant(end) - instant(start) > 86400000) { failure = 'Choose a valid interval of at most 24 hours using ISO timestamps.'; renderConnection(); return; }
   navigate({ start: new Date(instant(start)).toISOString(), end: new Date(instant(end)).toISOString(), at: new Date(instant(end)).toISOString(), mode: 'retained' }); void refresh({ reset: true });
 };
-window.addEventListener('popstate', () => { const old = `${state.estate}|${state.start}|${state.end}`, oldAt = state.at; Object.assign(state, selectionFromUrl(location.href));
-  if (old !== `${state.estate}|${state.start}|${state.end}`) void refresh({ reset: true }); else if (readerSnapshot() && oldAt !== state.at) void refresh(); else render(); });
+window.addEventListener('popstate', () => { const old = `${state.mode}|${state.estate}|${state.start}|${state.end}`, oldAt = state.at; Object.assign(state, selectionFromUrl(location.href));
+  if (old !== `${state.mode}|${state.estate}|${state.start}|${state.end}`) void refresh({ reset: true }); else if (readerSnapshot() && oldAt !== state.at) void refresh(); else render(); });
 window.addEventListener('resize', () => { if (snapshot && state.screen === 'estate') drawEdges(projection(snapshot, { at: state.mode === 'live' ? snapshot.asOf : state.at, source: state.source })); });
-window.addEventListener('pagehide', () => { ++serial; request?.abort(); clearTimeout(timer); clearTimeout(seekTimer); circuit?.destroy(); });
+window.addEventListener('pagehide', () => { ++serial; request?.abort(); liveRequest?.abort(); clearTimeout(seekTimer); circuit?.destroy(); });
 window.addEventListener('pageshow', event => { if (event.persisted) void refresh({ reset: true }); });
 render(); await refresh();

@@ -36,6 +36,9 @@ try {
   });
   await page.route('**/circuit/explorer?**', route => { explorerLoads++; return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Explicit Explorer navigation fixture</title><a href="/circuit/estate">Estate</a><input aria-label="Retained Explorer selection" value="owning-run" />' }); });
   await page.route('**/api/circuit/v1/session', route => route.fulfill({ json: { authenticated: true, principalId } }));
+  // Retained contract/rendering qualification; live streaming has its own suite.
+  await page.route('**/circuit/estate', route => route.fulfill({ status: 302, headers: { location: '/circuit/estate?mode=retained' } }));
+  await page.route('**/circuit/estate?view=linear&layout=combined', route => route.fulfill({ status: 302, headers: { location: '/circuit/estate?mode=retained&view=linear&layout=combined' } }));
   await page.route('**/api/circuit/v1/estate-execution/**', route => {
     const url = new URL(route.request().url());
     if (refusal) return route.fulfill({ status: refusal, json: { error: refusal === 503 ? 'ESTATE_PROJECTION_NOT_CONFIGURED' : 'ESTATE_RESTRICTED' } });
@@ -119,8 +122,8 @@ try {
   assert.equal(await estate.locator('.time-track[aria-label*="fixture-independent-9"]').count(), 0);
   assert.match(await estate.locator('.time-track[aria-label*="fixture-independent-0"]').getAttribute('aria-label'), /Outcome unconfirmed/);
   await shot('07-interval');
-  await estate.getByRole('button', { name: 'Return to live', exact: true }).first().click();
-  await estate.locator('.time-track[aria-label*="fixture-independent-9"]').waitFor(); checks.push('Coverage and retained playback with no future evidence, return to live');
+  await estate.getByRole('slider', { name: 'Selected instant' }).fill(String(Date.parse(fixture.template.asOf)));
+  await estate.locator('.time-track[aria-label*="fixture-independent-9"]').waitFor(); checks.push('Coverage and retained playback with no future evidence');
   refusal = 503; await estate.locator('#refresh').click(); await estate.getByRole('status').filter({ hasText: 'Disconnected from updates' }).waitFor();
   assert(await estate.locator('.time-track').count());
   refusal = 403; await estate.locator('#refresh').click(); await estate.getByRole('heading', { name: 'An authorized estate read is needed' }).waitFor();
