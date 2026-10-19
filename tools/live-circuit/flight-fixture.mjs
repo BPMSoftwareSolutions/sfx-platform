@@ -1,59 +1,87 @@
-// Isolated qualification owner. Never imported by production or called live evidence.
-import http from 'node:http';
+// Test-only capability runtime. Uses generated-DAL result shapes, no flight HTTP service.
+import { randomUUID } from 'node:crypto';
 import { estateFixture } from '../../live-circuit/circuit/estate-fixture.mjs';
 import { projectEstate } from '../../live-circuit/circuit/estate-model.mjs';
+import { flightCapabilities } from '../../live-circuit/circuit/flight-client.mjs';
 export async function startFlightFixture(identity) {
   const fixture = await estateFixture(), executions = projectEstate(fixture.template).executions;
   const start = new Date(fixture.start - 1000).toISOString();
-  const plan = { planId: 'qualification-plan', agentId: 'frontier-fixture', revision: 7, digest: 'sha256:qualification-plan-7', objective: 'Review, correct and verify the scenario', savedAt: start, savedBy: 'Fixture agent', permittedActions: ['flight.record'], steps: [
-    { occurrenceId: '01', capabilityId: 'fixture-objective', namespaceId: 'sidefx:capabilities', purpose: 'Inspect the result', allowedChildren: [{ capabilityId: 'fixture-evidence', namespaceId: 'sidefx:capabilities' }] },
-    { occurrenceId: '02', capabilityId: 'fixture-evidence', namespaceId: 'sidefx:capabilities', purpose: 'Apply correction' },
-    { occurrenceId: '03', capabilityId: 'fixture-objective', namespaceId: 'sidefx:capabilities', purpose: 'Verify after-state', repeat: 'Repeat if needed' }] };
-  let flight, observed = false, revisions = 0, reviewRevision = 0;
-  const receipts = new Map(), reviews = [], requests = [];
-  const member = e => ({ flightId: 'qualification-flight', runId: e.runId, rootExecutionId: e.rootExecutionId, receiptId: 'association:' + e.key, recordedAt: start, ...(e.runId === fixture.runId && !e.parent ? { stepOccurrenceId: '01' } : {}) });
-  function detail() {
-    return { ...structuredClone(flight), memberships: observed ? executions.filter(e => !e.parent).slice(0,3).map(member) : [],
-      coverage: { complete: false, through: fixture.template.asOf, gaps: [{ start, end: new Date(fixture.start + 100).toISOString(), reason: 'Known synthetic gap' }] },
-      claim: observed ? { text: 'MSFT evidence resolved', recordedAt: fixture.template.asOf } : null,
-      outputs: observed ? [{ runId: fixture.runId, rootExecutionId: fixture.root, observedAt: fixture.template.asOf, output: { objectiveFulfillment: 'NOT_ESTABLISHED', childDisposition: 'EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED' } }] : [] };
+  const plan = { agent_id: 'frontier-fixture', plan_revision: 7, plan_digest: 'qualification-plan-7',
+    objective: 'Review, correct and verify the scenario', updated_at: start,
+    steps_json: JSON.stringify([
+      { capabilityId: 'fixture-objective', purpose: 'Inspect the result' },
+      { capabilityId: 'fixture-evidence', purpose: 'Apply correction' },
+      { capabilityId: 'fixture-objective', purpose: 'Verify after-state', loop: { maxIterations: 3 } }
+    ]) };
+  let flight, observed = false;
+  const receipts = new Map(), requests = [], runs = new Map();
+  const operationByCapability = Object.fromEntries(Object.entries(flightCapabilities).map(([operation, capability]) => [capability, operation]));
+  const events = new Map();
+  const rootRuns = [...new Set(executions.filter(e => !e.parent).slice(0,3).map(e => e.runId))];
+  for (const runId of rootRuns) {
+    const facts = fixture.template.events.filter(e => e.runId === runId);
+    const material = [
+      ...facts.filter(f => ['admission','return','failure'].includes(f.kind)).map(f => ({
+        at: f.recordedAt, occurredAt: f.occurredAt, recordedAt: f.recordedAt, kind: 'testimony',
+        rootExecutionId: f.rootExecutionId, capabilityId: f.capabilityId,
+        payload: { ...f, parentRootExecutionId: f.parent?.rootExecutionId,
+          invokingCellId: f.parent?.invokingCellId, invokingCellExecutionId: f.parent?.invokingCellExecutionId }
+      })),
+      ...(runId === fixture.runId ? fixture.apiEvents : [])
+    ].sort((a,b) => Date.parse(a.at) - Date.parse(b.at));
+    events.set(runId, material.map((e,i) => ({ ...e, runId, cursor: i+1, eventId: 'urn:sda-api:run-event:' + runId + ':' + (i+1) })));
   }
-  const server = http.createServer(async (req,res) => {
-    const url = new URL(req.url,'http://fixture');
-    if (!url.pathname.startsWith('/evidence/v1/flights/')) {
-      const chunks = []; for await (const c of req) chunks.push(c);
-      const response = await fetch(identity.endpoint + req.url, { method:req.method, headers:{authorization:req.headers.authorization ?? '', 'content-type':'application/json'}, ...(req.method !== 'GET' ? {body:Buffer.concat(chunks)} : {}) });
-      res.writeHead(response.status,{'content-type':'application/json',...(response.headers.get('x-sfx-identity-realm') ? {'x-sfx-identity-realm':response.headers.get('x-sfx-identity-realm')} : {})}); res.end(await response.text()); return;
+  function detail(principalId) {
+    return { ...structuredClone(flight), principal_id: principalId,
+      runs: observed ? rootRuns.map(runId => {
+        const root = executions.find(e => e.runId === runId && !e.parent);
+        return { run_id: runId, flight_recording_id: flight.flight_recording_id,
+          capability_id: root.capabilityId, namespace_id: root.namespaceId,
+          admitted_at: root.occurredAt, output_json: { objectiveFulfillment: 'NOT_ESTABLISHED', childDisposition: 'EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED' } };
+      }) : [],
+      frontier_response: observed ? 'MSFT evidence resolved' : null,
+      response_recorded_at: observed ? fixture.template.asOf : null };
+  }
+  function handle(url, init = {}, principalId = 'fixture-principal') {
+    const u = new URL(url, 'http://fixture'), path = u.pathname.replace('/api/circuit/v1/runs', '');
+    if (!path && init.method === 'POST') {
+      const body = JSON.parse(init.body), operation = operationByCapability[body.subject], input = body.input;
+      requests.push({ operation, method: 'POST', body: input, capability: body.subject });
+      const runId = randomUUID(); let output, failure;
+      if (operation === 'plan.current') output = plan;
+      else if (operation === 'flight.list') output = { recordings: flight ? [detail(principalId)] : [] };
+      else if (operation === 'flight.detail') {
+        if (flight?.flight_recording_id === input.flightRecordingId) output = detail(principalId);
+        else failure = 'NOT_FOUND';
+      } else if (operation === 'flight.record') {
+        observed = false;
+        flight = { flight_recording_id: input.flightRecordingId, agent_id: plan.agent_id,
+          plan_revision: plan.plan_revision, plan_digest: plan.plan_digest,
+          objective_snapshot: plan.objective, steps_snapshot: plan.steps_json, started_at: start };
+        output = { flight_recording_id: input.flightRecordingId, plan_revision: plan.plan_revision, plan_digest: plan.plan_digest, started_at: start };
+        receipts.set(input.flightRecordingId, output);
+      } else failure = 'CAPABILITY_NOT_FOUND';
+      runs.set(runId, { output: structuredClone(output), failure });
+      return { status: 202, body: { runId } };
     }
-    const session = identity.sessions.get(req.headers['x-sfx-session']);
-    const operation = url.pathname.split('/').at(-1);
-    const send = (status,data) => { res.writeHead(status,{'content-type':'application/json'}); res.end(JSON.stringify(status === 200 ? {contractId:'flight-service.v1',principalId:session.principalId,operation,data} : {error:data})); };
-    if (!session) return send(401,'UNAUTHORIZED');
-    let body; if(req.method==='POST') { const chunks=[]; for await(const c of req)chunks.push(c); body=JSON.parse(Buffer.concat(chunks)); }
-    requests.push({operation,method:req.method,body});
-    if (operation === 'capabilities') return send(200,{reviewFixture:true,operations:['plan.current','plan.revisions','flight.list','flight.detail','flight.observe','flight.record','review.history','review.save','evaluation.read','task.linkEvidence','write.status']});
-    if (operation === 'plan.current') return send(200,{...plan,revision:plan.revision+revisions});
-    if (operation === 'plan.revisions') return send(200,{revisions:[plan]});
-    if (operation === 'flight.list') return send(200,{flights:flight ? [{...detail(),objective:plan.objective,planRevision:7}] : [],nextCursor:null});
-    if (operation === 'write.status') { const receipt=receipts.get(url.searchParams.get('idempotencyKey')); return send(200,receipt ? {status:'committed',receipt} : {status:'unknown'}); }
-    if (req.method==='POST') {
-      const key=body.idempotencyKey;
-      if (receipts.has(key)) return send(200,receipts.get(key));
-      if (operation==='flight.record') {
-        if (body.reviewedPlanRevision!==plan.revision+revisions || body.reviewedPlanDigest!==plan.digest) return send(409,'STALE_PLAN');
-        flight={flightId:'qualification-flight',planSnapshot:structuredClone(plan),startedAt:start,recordedBy:session.principalId};
-      }
-      if (operation==='review.save') { if(body.expectedRevision!==reviewRevision)return send(409,'STALE_REVIEW'); reviewRevision++; reviews.push({...body,reviewer:session.principalId,revision:reviewRevision}); }
-      const receipt={operation,idempotencyKey:key,status:'committed',receiptId:'receipt:'+key,...(operation==='flight.record' ? {flightId:flight.flightId,snapshotRevision:plan.revision,snapshotDigest:plan.digest,agentId:plan.agentId,planId:plan.planId} : {})};
-      receipts.set(key,receipt); return send(200,receipt);
+    const [,runId,part] = path.split('/');
+    if (runs.has(runId)) {
+      const run = runs.get(runId);
+      return { status: 200, body: part === 'output' ? run.output : {
+        runId, state: run.failure ? 'failed' : 'completed', exitCode: run.failure ? 1 : 0,
+        output: { available: !run.failure }, failure: run.failure ? { code: run.failure } : null } };
     }
-    if (!flight || url.searchParams.get('flightId')!==flight.flightId) return send(404,'NOT_FOUND');
-    if (operation==='flight.detail') return send(200,detail());
-    if (operation==='flight.observe') return send(200,{snapshot:{...fixture.template,authorization:{...fixture.template.authorization,principalId:session.principalId},events:observed ? fixture.template.events : []}});
-    if (operation==='evaluation.read') return send(200,{revision:1,ruleVersion:'synthetic-rule-1',assessments:[{claim:'Objective fulfilled',verdict:'Unsubstantiated',basis:'Outer objectiveFulfillment is NOT_ESTABLISHED; child resolved.'}],beforeRefs:[{runId:fixture.runId,rootExecutionId:fixture.root,label:'Before-state inspection'}],afterRefs:[]});
-    if (operation==='review.history') return send(200,{revision:reviewRevision,reviews,taskLinks:[]});
-    send(404,'NOT_FOUND');
-  });
-  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
-  return {fixture,plan,requests,receipts,endpoint:`http://127.0.0.1:${server.address().port}`,advance(){observed=true;},stale(){revisions++;},stop(){server.closeAllConnections();server.close();}};
+    if (part === 'events' && events.has(runId)) {
+      const all = events.get(runId);
+      return { status: 200, body: { runId, events: observed ? all.filter(e => e.cursor > Number(u.searchParams.get('after') ?? 0)).slice(0,128) : [],
+        latestCursor: observed ? all.length : 0, gap: null } };
+    }
+    if (part === 'graph') {
+      const graph = fixture.graphs.get(u.searchParams.get('rootExecutionId'));
+      return { status: graph ? 200 : 409, body: graph ?? { error: 'Synthetic graph unavailable' } };
+    }
+    return { status: 404, body: { error: 'NOT_FOUND' } };
+  }
+  return { fixture, plan, requests, receipts, handle, get flightId() { return flight?.flight_recording_id; },
+    advance() { observed = true; }, stale() { plan.plan_revision++; plan.plan_digest += '-updated'; }, stop() {} };
 }

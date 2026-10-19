@@ -4,6 +4,31 @@ import { executionKey, executionTiming, instant } from './estate-model.mjs';
 
 const require = (ok, message) => { if (!ok) throw new Error(message); };
 const text = x => typeof x === 'string' && x.length > 0 && x.length <= 4096;
+const json = value => typeof value === 'string' ? JSON.parse(value) : value;
+// Presentation aliases for the generated DAL's existing results. Ordinal step
+// keys are local display identities, never evidence of which step a run executed.
+export function flightPlan(value, namespaceId = 'sidefx:capabilities') {
+  if (value?.planId) return validatePlan(value);
+  const steps = json(value.steps_snapshot ?? value.steps_json ?? value.steps);
+  return validatePlan({ planId: value.agent_id, agentId: value.agent_id,
+    revision: value.plan_revision ?? value.revision, digest: value.plan_digest,
+    objective: value.objective_snapshot ?? value.objective, savedAt: value.updated_at,
+    steps: steps?.map((step, index) => ({ ...step, occurrenceId: step.occurrenceId ?? String(index + 1),
+      presentationOccurrence: !step.occurrenceId, namespaceId: step.namespaceId ?? namespaceId,
+      repeat: step.repeat ?? (step.loop ? JSON.stringify(step.loop) : undefined) })) });
+}
+export function flightRecording(value, principalId, namespaceId = 'sidefx:capabilities') {
+  require(value?.principal_id?.toLowerCase() === principalId?.toLowerCase(), 'FLIGHT_PRINCIPAL_MISMATCH');
+  const runs = json(value.runs) ?? [], flightId = value.flight_recording_id;
+  return validateFlight({ flightId, planSnapshot: flightPlan(value, namespaceId),
+    startedAt: value.started_at, closedAt: value.completed_at, recordedBy: value.principal_id,
+    memberships: runs.map(run => {
+      require(run.flight_recording_id?.toLowerCase() === flightId?.toLowerCase(), 'FLIGHT_MEMBERSHIP_MISMATCH');
+      return { flightId, runId: run.run_id, associationBasis: 'evidence.run.flight_recording_id' };
+    }), runs, claim: value.frontier_response == null ? null : { text: value.frontier_response, recordedAt: value.response_recorded_at },
+    outputs: runs.filter(run => run.output_json != null).map(run => ({ runId: run.run_id, output: json(run.output_json) })),
+    coverage: { complete: false, detail: 'Associated retained runs; capture completeness is reported separately by each run.' } });
+}
 export function validatePlan(plan) {
   require(plan && text(plan.planId) && text(plan.agentId) && text(plan.digest) && Number.isSafeInteger(plan.revision) && plan.revision > 0, 'FLIGHT_PLAN_IDENTITY_REQUIRED');
   require(text(plan.objective) && Array.isArray(plan.steps) && plan.steps.length <= 200, 'FLIGHT_PLAN_STEPS_INVALID');
@@ -16,24 +41,27 @@ export function validatePlan(plan) {
   return plan;
 }
 export function validateFlight(flight, expectedId) {
-  require(flight && text(flight.flightId) && (!expectedId || expectedId === flight.flightId), 'FLIGHT_IDENTITY_MISMATCH');
+  require(flight && text(flight.flightId) && (!expectedId || expectedId.toLowerCase() === flight.flightId.toLowerCase()), 'FLIGHT_IDENTITY_MISMATCH');
   validatePlan(flight.planSnapshot);
   require(Number.isFinite(instant(flight.startedAt)) && Array.isArray(flight.memberships) && flight.memberships.length <= 5000, 'FLIGHT_MEMBERSHIP_REQUIRED');
-  for (const member of flight.memberships) require(member.flightId === flight.flightId && text(member.runId) && text(member.receiptId) && Number.isFinite(instant(member.recordedAt)) &&
+  for (const member of flight.memberships) require(member.flightId === flight.flightId && text(member.runId) &&
+    (member.associationBasis === 'evidence.run.flight_recording_id' || text(member.receiptId) && Number.isFinite(instant(member.recordedAt))) &&
     (member.rootExecutionId == null || text(member.rootExecutionId)) && (member.stepOccurrenceId == null || text(member.stepOccurrenceId)), 'FLIGHT_MEMBERSHIP_PROOF_REQUIRED');
   return flight;
 }
 export function validateReceipt(receipt, operation, key, reviewed) {
   require(receipt?.operation === operation && receipt.idempotencyKey === key && receipt.status === 'committed' && text(receipt.receiptId), 'FLIGHT_WRITE_UNCONFIRMED');
   if (operation === 'flight.record') {
-    require(text(receipt.flightId) && receipt.snapshotRevision === reviewed.revision && receipt.snapshotDigest === reviewed.digest && receipt.agentId === reviewed.agentId && receipt.planId === reviewed.planId, 'FLIGHT_SNAPSHOT_MISMATCH');
+    require(text(receipt.flightId) && Number.isSafeInteger(receipt.snapshotRevision) && text(receipt.snapshotDigest) && receipt.agentId === reviewed.agentId, 'FLIGHT_SNAPSHOT_MISMATCH');
   }
   return receipt;
 }
 export function projectFlight(flight, estate, at = Infinity) {
   validateFlight(flight);
   const cutoff = typeof at === 'number' ? at : instant(at);
-  const memberships = flight.memberships.filter(m => instant(m.recordedAt) <= cutoff);
+  // DAL association has no historical attachment timestamp. Use it as current
+  // selection of runs; never fabricate a receipt time for historical playback.
+  const memberships = flight.memberships.filter(m => m.associationBasis === 'evidence.run.flight_recording_id' || instant(m.recordedAt) <= cutoff);
   const executions = (estate?.executions ?? []).filter(e => Math.max(instant(e.occurredAt), instant(e.recordedAt ?? e.occurredAt)) <= cutoff);
   const selected = new Map();
   for (const e of executions) {

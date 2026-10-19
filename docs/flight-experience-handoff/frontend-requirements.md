@@ -3,9 +3,16 @@
 ## User workflow
 
 Initially, the Frontier agent saves a plan on the backend. The user reviews that saved
-revision in the frontend and clicks **Record**. Circuit Host initiates recording and
-Identity Host persists the immutable snapshot through owned writers. Existing capture
+revision in the frontend and clicks **Record**. The frontend invokes declared flight
+capabilities through the existing estate runtime; their generated DAL persists the snapshot. Existing capture
 infrastructure retains actual execution evidence.
+
+The owner's 2026-10-19 correction supersedes the original transport proposal and
+full-feature prerequisites. See [current integration](../flight-service-integration.md).
+The first flight needs plan, Record, attached runs and claim. Reviews, assessments,
+task links, richer step identities and atomic reviewed-revision checks are later
+enhancements, not prerequisites. No bespoke Identity Host flight API or SDA change
+is required. The tables below retain the broader feature direction.
 
 Later, the agent may submit plans through OV3 (`request-capability-from-objective-v3`).
 That change to plan submission does not silently replace the human Record action.
@@ -45,10 +52,10 @@ can be backend lifecycle operations, not browser buttons.
 | R09 review.history | Human review history with actor, basis and evidence links |
 | R10 write.status | Reconcile unknown write outcomes before retry |
 
-Writes require server-derived identity, explicit authorization, applicable expected
-revision checks, idempotency and durable receipts. Record must bind the exact reviewed
-revision/digest. Changed plans need renewed review. Request dispatch alone cannot put
-the frontend into a successful Recording state.
+Writes require authenticated identity and authorized capability results. Record uses
+the installed writer's recording UUID and reads back the actual immutable snapshot.
+The writer snapshots the current plan; do not claim it atomically checks an earlier
+reviewed revision. Request dispatch alone cannot establish a saved recording.
 
 ## Backend reconciliation on 2026-10-19
 
@@ -66,9 +73,9 @@ the explicit-column repair to `evidence.register_run`, plan/recording tables and
 | Logical need | Owner procedure available in reported installed schema | Integration still to prove |
 | --- | --- | --- |
 | W01 Save plan | evidence.upsert_flight_plan | Authenticated host exposure, revision/digest behavior and readback |
-| W02 Record | evidence.begin_flight_recording | Human Record before execution, atomic reviewed revision, idempotency and receipt |
-| W03 Associate run | evidence.attach_run_to_recording | Circuit Host membership proof across independent roots/concurrent flights |
-| W04 Close and retain claim | evidence.complete_flight_recording | Host lifecycle integration, closure reasons and claim retention |
+| W02 Record | evidence.begin_flight_recording | Declared capability, caller recording UUID and actual snapshot readback |
+| W03 Associate run | evidence.attach_run_to_recording | Declared capability and existing run foreign-key association |
+| W04 Close and retain claim | evidence.complete_flight_recording | Declared capability and retained claim readback |
 | R05 Recording detail | evidence.read_flight_recording | Hosted generated DAL, authorized transport and UI projection |
 | Other proposed operations | Reconcile against these procedures and existing services | No assumption that every logical read/write needs a new procedure or already exists |
 
@@ -82,8 +89,8 @@ Platform builds its pinned provider/DAL sources using
 commits; do not assume the current pins contain the new generated assembly.
 
 The UI consumers are `desktop/src/ui/` and `live-circuit/circuit/estate*`.
-sfx-providers owns identity-host transport, sfx-dal schema/DAL, sfx-embody semantic
-meaning, and sfx-platform UI/delivery. Request kernel changes through SDA ownership.
+sfx-providers owns provider bindings, sfx-dal schema/DAL, sfx-embody semantic
+meaning, and sfx-platform UI/delivery. No kernel change is required for this workflow.
 
 ## Retained discrepancy and fresh acceptance
 
@@ -96,7 +103,12 @@ A successful child or process exit cannot establish outer objective fulfillment.
 This recording was attached after the run completed. It proves the owner
 persistence/read surface, not a pre-run controlled flight.
 
-Fresh live acceptance must include:
+The first live acceptance uses the existing pre-run recording
+`F6C69DEC-3EB2-4219-8D31-00050CE92858`: execute its actual plan through the estate,
+attach the resulting retained run IDs, save an evidence-backed claim, and inspect
+planned/observed/claimed. It does not wait on review or assessment enhancements.
+
+Broader feature qualification additionally includes:
 
 1. Frontier saves a plan. The user reviews its revision and preloads relevant circuits.
 2. The user clicks Record before execution and receives a durable snapshot/context.
@@ -108,7 +120,7 @@ Fresh live acceptance must include:
 6. Reopening retains the plan/review basis. A newer current plan does not rewrite history.
    Replay shows only the captured prefix and discloses a known gap.
 
-Prove stale revision, duplicate Record, unknown write reconciliation, unauthorized access
+Qualify stale revision behavior honestly, duplicate Record, unknown write reconciliation, unauthorized access
 and concurrent/ambiguous flight membership. Record automated checks and human live
 acceptance separately. Screenshots and replay alone do not satisfy the user's live acceptance.
 
@@ -124,7 +136,7 @@ Keep feed connection, run liveness, run outcome, flight closure, capture coverag
 assessment and human review separate.
 
 Missing or restricted evidence remains unknown or bounded. A returned correction alone
-does not verify the after-state. Historical captured scenes and current-definition fallback
+does not verify the after-state. Historical captured scenes and current declarations
 must remain distinguishable. W08 reuse proposals are future work and confer no execution
 or publication authority.
 

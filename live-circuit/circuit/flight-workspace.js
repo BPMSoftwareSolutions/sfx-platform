@@ -78,13 +78,13 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
   }
   async function mutate(operation, body, reviewed) {
     if (pendingWrite) return;
-    pendingWrite = true; error = ''; notice = 'Waiting for the owner’s durable receipt…'; draw();
+    pendingWrite = true; error = ''; notice = 'Waiting for the capability result and saved recording…'; draw();
     try { const receipt = await client.write(operation, body, reviewed); await afterWrite(receipt); }
     catch (e) { error = e.message; notice = client.pending() ? 'Write outcome unconfirmed. Check its status before any retry.' : ''; }
     finally { pendingWrite = false; draw(); }
   }
   async function afterWrite(receipt) {
-    notice = `Saved · receipt ${receipt.receiptId}`;
+    notice = `Saved · ${receipt.receiptId}`;
     if (receipt.operation === 'flight.record') { flightGo(receipt.flightId); return; }
     await load();
   }
@@ -110,11 +110,10 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
     const shown = selectedRevision ?? plan;
     nodes.push(el('h2', { text: shown.objective }), planIdentity(shown), planTable(shown));
     nodes.push(el('div', { class: 'flight-actions' }, [button('Record', () => mutate('flight.record', { planId: plan.planId, agentId: plan.agentId, reviewedPlanRevision: plan.revision, reviewedPlanDigest: plan.digest }, plan),
-      loading || pendingWrite || !!client.pending() || !can('flight.record') || !plan.permittedActions?.includes('flight.record') || !!selectedRevision),
+      loading || pendingWrite || !!client.pending() || !can('flight.record') || !!selectedRevision),
       button('Compare revisions', async () => {
         try { historyRows = await client.read('plan.revisions', { planId: plan.planId }); draw(); } catch (e) { error = e.message; draw(); }
-      }, !can('plan.revisions')), p('Record snapshots this reviewed plan. It does not run the capabilities.')]));
-    if (!can('flight.record')) nodes.push(p('Recording is unavailable until the hosted owner supports atomic recording of the reviewed revision.', 'notice warn'));
+      }, !can('plan.revisions')), p('Record snapshots the current saved plan. The recording shows the revision actually saved. It does not run the planned capabilities.')]));
     if (historyRows) nodes.push(panel('Saved revisions', [table(['Revision', 'Saved (UTC)', 'Digest', ''], (historyRows.revisions ?? []).map(r => [r.revision, formatTime(r.savedAt), r.digest, button('Review revision', () => { selectedRevision = validatePlan(r); draw(); })])), button('Return to current plan', () => { selectedRevision = null; draw(); })]));
     const cards = shown.steps.map(s => ({ ...s, key: 'step:' + s.occurrenceId, label: s.capabilityId, annotation: `Step ${s.occurrenceId}`, declaration: true, executions: [] }));
     nodes.push(canvasElement(cards, [], Date.now()));
@@ -124,7 +123,9 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
     const input = textInput('Find a flight recording', search), agent = textInput('Filter by agent', context.state.agent);
     const form = el('form', { class: 'flight-search', onsubmit: event => { event.preventDefault(); search = input.value; nextCursor = ''; const previous = route; go({ screen: 'recordings', agent: agent.value.trim() }); if (previous === route) void load(); } }, [field('Find a flight recording', input), field('Agent', agent), el('button', { text: 'Search', type: 'submit' })]);
     const list = (listing?.flights ?? []).filter(f => `${f.flightId} ${f.objective}`.toLowerCase().includes(search.toLowerCase()));
-    return [form, table(['Flight', 'Objective', 'Plan', 'Flight closure', 'Capture', 'Started (UTC)', 'Finished (UTC)'], list.map(f => [button(f.flightId, () => flightGo(f.flightId)), f.objective, f.planRevision, f.closedAt ? f.closureReason ?? 'Closed' : 'Open', f.coverage?.complete === true ? 'Reported complete' : 'Partial / unknown', formatTime(f.startedAt), formatTime(f.closedAt)])),
+    const recordingId = textInput('Open recording ID');
+    const direct = el('form', { class: 'flight-search', onsubmit: event => { event.preventDefault(); if (recordingId.value.trim()) flightGo(recordingId.value.trim()); } }, [field('Recording ID', recordingId), el('button', { type: 'submit', text: 'Open recording' })]);
+    return [direct, form, table(['Flight', 'Objective', 'Plan', 'Flight closure', 'Capture', 'Started (UTC)', 'Finished (UTC)'], list.map(f => [button(f.flightId, () => flightGo(f.flightId)), f.objective, f.planRevision, f.closedAt ? f.closureReason ?? 'Closed' : 'Open', f.coverage?.complete === true ? 'Reported complete' : 'Partial / unknown', formatTime(f.startedAt), formatTime(f.closedAt)])),
       ...(!list.length && listing ? [p('No recordings match this authorized page.')] : []), button('Next recordings', () => { nextCursor = listing.nextCursor; void load(); }, !listing?.nextCursor)];
   }
   function basis() {
@@ -184,6 +185,7 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
       ...(!model.executions.length ? [p('Waiting for associated admissions. Planned circuits have not been invoked.')] : []),
       ...(differences.length ? [el('div', { class: 'notice warn' }, [p('Plan differences are advisory; recording continues.'), ...differences.map(d => p(`${d.execution.capabilityId}: ${d.classification}${d.candidates.length ? ' · candidate occurrences ' + d.candidates.join(', ') : ''}`))])] : []),
       ...((flight.coverage?.gaps ?? []).map(g => p(`Capture gap: ${formatTime(g.start)} — ${formatTime(g.end)} · ${g.reason ?? 'Missing testimony limits conclusions.'}`, 'notice warn'))),
+      ...(observation?.snapshot?.coverage?.basis ? [p(observation.snapshot.coverage.basis)] : []),
       canvasElement(model.cards, model.calls, at),
       panel('Executions', [table(['Capability', 'Step / scope', 'Outcome', 'Started (UTC)', 'Finished (UTC)', 'Duration', 'Run / execution'], model.executions.map(e => [button(e.capabilityId, () => go({ flightTab: 'evidence', execution: e.key })), e.stepOccurrenceId ?? e.flightClassification, e.state, ...timingCells(e), el('div', {}, [p(e.runId), p(e.rootExecutionId)])]))]),
       p('Independent roots have no causal arrows. Only observed parent and call-site admissions connect circuits. Other estate traffic stays outside this flight.')];
@@ -253,9 +255,9 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
     }
     else if (flight && next.state.flightTab !== 'evaluation' && next.state.flightTab !== 'plan') draw();
   }, accept(record) {
-    // New membership arrives from the authenticated host feed. It is re-read
-    // through the owner, never inferred from arbitrary execution metadata.
-    if (record.payload?.observationType === 'flight-membership.v1' && record.payload.flightId === flight?.flightId && !refreshQueued) {
+    // Existing capability completion on the shared feed prompts an association
+    // read. No new publisher, membership event or SDA context is required.
+    if (flight && record.kind === 'run-end' && ['attach-run-to-recording','complete-flight-recording'].includes(record.api?.subject?.capabilityId) && !refreshQueued) {
       refreshQueued = true; queueMicrotask(() => { refreshQueued = false; void load(); });
     }
   }, destroy() { generation++; reset(); root.remove(); } };

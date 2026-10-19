@@ -11,7 +11,7 @@ const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 export function routeAllowed(method, pathname) {
   return method === 'GET' && (pathname.startsWith('/api/circuit/v1/') || ['/healthz', '/events'].includes(pathname))
-    || method === 'POST' && (pathname === '/api/circuit/v1/runs' || ['/api/circuit/v1/flights/flight.record', '/api/circuit/v1/flights/review.save', '/api/circuit/v1/flights/task.linkEvidence'].includes(pathname));
+    || method === 'POST' && pathname === '/api/circuit/v1/runs';
 }
 export async function startDesktopHost({ platform, ui, getConnection, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
   const projects = createProjectService({getConnection,request});

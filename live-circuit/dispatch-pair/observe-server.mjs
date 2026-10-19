@@ -5,7 +5,6 @@ import { randomBytes } from 'node:crypto';
 import { listDecks, loadDeck, readSlide } from '../circuit/deck-store.mjs';
 import { serveCircuitApi } from '../circuit/live-store.mjs';
 import { serveRegionApi } from '../circuit/region-host.mjs';
-import { serveFlightApi } from '../circuit/flight-api.mjs';
 import { serveRunApi } from '../circuit/run-api.mjs';
 import { serveEstateApi } from '../circuit/estate-host.mjs';
 import { startEstateCapture } from '../circuit/estate-fact-capture.mjs';
@@ -23,7 +22,7 @@ const port = Number.parseInt(process.env.OBSERVER_PORT ?? '8787', 10);
 // The circuit consumes database scenes or historical exports and declared observation identities.
 const CIRCUIT_DIR = new URL('../circuit/', import.meta.url);
 const CIRCUIT_FILES = new Map([
-  ...['flight-model.mjs','flight-client.mjs','flight-workspace.js'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
+  ...['flight-model.mjs','flight-client.mjs','flight-workspace.js','observer-record.mjs'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
@@ -486,7 +485,6 @@ const handleRequest = async (req, res) => {
       sendJson(res, 200, homeConfig());
       return;
     }
-    if (await serveFlightApi(req, res, url)) return;
     if (await serveRunApi(req, res, url)) return;
     if (await serveEstateApi(req, res, url)) return;
     if (await serveRegionApi(req, res, url)) return;

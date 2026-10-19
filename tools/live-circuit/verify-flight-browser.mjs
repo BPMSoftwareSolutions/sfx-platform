@@ -1,4 +1,4 @@
-// Test owner is isolated HTTP; real Circuit Host, desktop proxy and shared UI.
+// Synthetic capability responses; actual Circuit Host, desktop proxy and shared UI.
 // Synthetic qualification, never a claim of deployed owner/live acceptance.
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
@@ -8,12 +8,13 @@ import { pathToFileURL, fileURLToPath } from 'node:url';
 import { startIdentityFixture } from '../../live-circuit/circuit/identity-fixture.mjs';
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { startFlightFixture } from './flight-fixture.mjs';
+import { flightCapabilities } from '../../live-circuit/circuit/flight-client.mjs';
 const desktop = process.argv.includes('--desktop'), output=path.resolve(process.env.SFX_FLIGHT_EVIDENCE_DIR ?? 'artifacts/flight-qualification/'+(desktop?'desktop':'web'));
 await fs.mkdir(output,{recursive:true});
 const playwright=await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE || fileURLToPath(new URL('../../desktop/node_modules/playwright/index.mjs',import.meta.url))).href);
 const identity=await startIdentityFixture(), session=identity.issue(), owner=await startFlightFixture(identity);
 identity.accounts.set('fixture-user','fixture-password');
-const observer=await startFixtureObserver({SFX_IDENTITY_ENDPOINT:owner.endpoint,SFX_EVIDENCE_SERVICE_KEY:'synthetic-service-key',SFX_LOCAL_DESKTOP_AUTH:'1',SDA_API_ENDPOINT:'http://127.0.0.1:1',SDA_API_TOKEN:'synthetic-no-invocation'});
+const observer=await startFixtureObserver({SFX_IDENTITY_ENDPOINT:identity.endpoint,SFX_LOCAL_DESKTOP_AUTH:'1',SDA_API_ENDPOINT:'http://127.0.0.1:1',SDA_API_TOKEN:'synthetic-no-invocation'});
 let browser,app,page,estate; const errors=[],invocations=[];
 try {
   if(desktop){
@@ -47,17 +48,16 @@ try {
     const id=new URL(route.request().url()).searchParams.get('capabilityId');const scene=[owner.fixture.parent,owner.fixture.child].find(d=>d.capabilityId===id);
     return route.fulfill({status:scene?200:404,json:scene??{error:'Synthetic declaration unavailable'}});
   });
-  await page.route('**/api/circuit/v1/runs/**',route=>{
-    const u=new URL(route.request().url()),f=owner.fixture;
-    if(u.pathname.endsWith('/events'))return route.fulfill({json:{runId:f.runId,events:f.apiEvents.filter(e=>e.cursor>Number(u.searchParams.get('after')??0)).slice(0,128),latestCursor:f.apiEvents.length,gap:null}});
-    const graph=f.graphs.get(u.searchParams.get('rootExecutionId'));return route.fulfill({status:graph?200:409,json:graph??{error:'Synthetic graph unavailable'}});
+  await page.route('**/api/circuit/v1/runs**',route=>{
+    const request=route.request(), result=owner.handle(request.url(),{method:request.method(),body:request.postData()},[...identity.sessions.values()].at(-1).principalId);
+    return route.fulfill({status:result.status,json:result.body});
   });
   if(desktop){await page.locator('[data-view="estate"]').click();}
   else await page.goto(observer.base+'/circuit/estate');
   await estate.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name:'Flight plans',exact:true}).click();
   await estate.getByLabel('Stable agent ID',{exact:true}).fill('frontier-fixture');await estate.getByRole('button',{name:'Load saved plan',exact:true}).click();
   await estate.getByRole('button',{name:'Record',exact:true}).waitFor();
-  assert.equal(owner.requests.filter(r=>r.method==='POST').length,0);assert.equal(invocations.length,0);
+  assert(owner.requests.every(r=>r.operation==='plan.current'),'Opening the plan invokes only its reader');
   assert.equal(await estate.locator('.cap-card').count(),3);
   assert.equal(await estate.locator('.phase-current').count(),0);
   await estate.getByRole('button',{name:'Execution trace',exact:true}).click();
@@ -81,12 +81,12 @@ try {
   await estate.getByRole('button',{name:'Record',exact:true}).click({clickCount:2});
   await estate.getByText('Waiting for associated admissions. Planned circuits have not been invoked.',{exact:true}).waitFor();
   assert.equal(owner.requests.filter(r=>r.operation==='flight.record').length,1);
-  assert.equal(await estate.locator('.phase-current').count(),0);assert.equal(invocations.length,0);
+  assert.equal(await estate.locator('.phase-current').count(),0);
   await page.screenshot({path:path.join(output,'02-recording-ready.png'),fullPage:true});
   await estate.getByRole('button',{name:'Expand canvas to full screen',exact:true}).click();
   await estate.locator('[data-fullscreen="true"]').waitFor();
   owner.advance();
-  const association = await fetch(observer.base+'/events/batch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify([{kind:'observation',payload:{observationType:'flight-membership.v1',flightId:'qualification-flight'}}])});
+  const association = await fetch(observer.base+'/events/batch',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify([{kind:'run-end',api:{runId:'attachment-fixture',eventId:'urn:sda-api:run-event:attachment-fixture:1',cursor:1,subject:{capabilityId:'attach-run-to-recording'}},payload:{}}])});
   assert.equal(association.status,202);
   assert.equal((await association.json()).accepted,1);
   await estate.getByText('Plan differences are advisory; recording continues.',{exact:true}).waitFor();
@@ -95,7 +95,7 @@ try {
   await estate.locator('[data-fullscreen="false"]').waitFor();
   await estate.getByRole('button',{name:'Input / Event / Outcome',exact:true}).click();
   await page.screenshot({path:path.join(output,'03-flight-monitor.png'),fullPage:true});
-  await estate.locator('.cap-card').first().getByRole('button',{name:'Inspect fixture-objective',exact:true}).click();
+  await estate.locator('.cap-card').filter({hasText:'unmapped'}).getByRole('button',{name:'Inspect fixture-objective',exact:true}).first().click();
   await estate.getByRole('button',{name:'Back to flight',exact:true}).waitFor();
   await estate.locator('.estate-circuit-viewer .deck-image').waitFor();
   await estate.getByRole('button',{name:'Back to flight',exact:true}).click();
@@ -108,33 +108,21 @@ try {
   await page.screenshot({path:path.join(output,'04-prefix-and-gap.png'),fullPage:true});
   await estate.getByRole('button',{name:'Return to latest receipts',exact:true}).click();
   await estate.getByRole('button',{name:'Evaluation',exact:true}).click();
-  await estate.getByLabel('Review reason',{exact:true}).fill('Outer objective is NOT_ESTABLISHED; a resolved child does not verify it.');
-  await estate.getByRole('button',{name:'Save review',exact:true}).click();
-  await estate.getByText(/Saved · receipt/).waitFor();
-  assert.equal(owner.requests.filter(r=>r.operation==='review.save').length,1);
-  await estate.getByRole('button',{name:'Link evidence to task',exact:true}).waitFor({state:'visible'});
-  await estate.getByLabel('Project task ID',{exact:true}).fill('qualification-task');
-  await Promise.all([page.waitForResponse(r=>r.url().includes('/flights/task.linkEvidence')&&r.request().method()==='POST'),estate.getByRole('button',{name:'Link evidence to task',exact:true}).click()]);
-  await estate.getByText(/Saved · receipt/).waitFor();
-  const taskWrite=owner.requests.find(r=>r.operation==='task.linkEvidence');assert(taskWrite);assert(!('status' in taskWrite.body));assert(!('done' in taskWrite.body));
-  await estate.getByRole('button',{name:'Refresh flight data',exact:true}).waitFor();
+  assert(await estate.getByRole('button',{name:'Save review',exact:true}).isDisabled(),'Optional review is not a prerequisite');
   await estate.getByText('Retained agent response',{exact:true}).click();
-  await estate.getByText(/Captured output ·/).click();
+  await estate.getByText(/Captured output ·/).first().click();
   await page.screenshot({path:path.join(output,'05-evaluation.png'),fullPage:true});
-  await estate.getByRole('button',{name:'Before-state inspection',exact:true}).click();
-  await estate.locator('.estate-circuit-viewer .deck-image').waitFor();
-  assert(await estate.getByRole('button',{name:'Back to flight',exact:true}).isVisible());
-  await page.screenshot({path:path.join(output,'05b-canonical-evidence.png'),fullPage:true});
   await estate.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name:'Recordings',exact:true}).click();
-  await estate.getByRole('button',{name:'qualification-flight',exact:true}).waitFor();
+  await estate.getByRole('button',{name:owner.flightId,exact:true}).waitFor();
   await page.screenshot({path:path.join(output,'06-recordings.png'),fullPage:true});
   await estate.getByRole('navigation',{name:'Workspace'}).getByRole('link',{name:'Flight plans',exact:true}).click();
   await estate.getByRole('button',{name:'Record',exact:true}).waitFor();
   owner.stale();
   await estate.getByRole('button',{name:'Record',exact:true}).click();
-  await estate.getByText('The owner refused this operation. Refresh the saved revision before retrying.',{exact:true}).waitFor();
-  assert.equal([...owner.receipts.values()].filter(r=>r.operation==='flight.record').length,1,'Stale plan cannot create another recording');
-  assert.equal(invocations.length,0);assert.deepEqual(errors,[]);
-  const result={result:'PASS',desktop,basis:'Synthetic owner over HTTP; actual Circuit Host and shared UI; no live acceptance',checks:['read-only plan preload','manual Record once','stale Record refusal','zero execution before admission','distinct repeated steps','independent roots and observed nested calls','advisory difference','whole-flight prefix and gap','review readback','canonical evidence drilldown','separate evidence links without DONE','shared default-view controls','fullscreen, Escape and zoom preservation','fullscreen survives membership receipt','replay slider retains focus'],humanLiveAcceptance:'pending'};
+  await estate.getByText('Waiting for associated admissions. Planned circuits have not been invoked.',{exact:true}).waitFor();
+  assert.equal(owner.receipts.size,2,'Existing writer records the current revision');
+  assert.deepEqual(errors,[]);
+  assert(owner.requests.every(r=>Object.values(flightCapabilities).includes(r.capability)));
+  const result={result:'PASS',desktop,basis:'Synthetic capability runtime with generated-DAL shapes; actual shared UI; not live acceptance',checks:['DAL plan preload','manual Record once','actual snapshot revision','zero planned execution before admission','ambiguous repeated steps','explicit attached runs','observed nested calls','retained playback','intended/observed/claimed','optional reviews do not gate','fullscreen, Escape and zoom preservation','fullscreen survives refresh','replay focus'],humanLiveAcceptance:'pending'};
   await fs.writeFile(path.join(output,'result.json'),JSON.stringify(result,null,2)+'\n');console.log(JSON.stringify(result));
 } catch(error) { if(page) { await page.screenshot({path:path.join(output,'failure.png'),fullPage:true}).catch(()=>{}); console.error(JSON.stringify({errors,requests:owner.requests.map(r=>({operation:r.operation,method:r.method})),ui:await (estate ?? page).locator('body').innerText().catch(()=> 'unavailable')})); } throw error; } finally {await app?.close();await browser?.close();observer.stop();owner.stop();identity.stop();}

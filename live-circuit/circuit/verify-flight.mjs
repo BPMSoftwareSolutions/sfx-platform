@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import http from 'node:http';
 import { projectEstate } from './estate-model.mjs';
-import { projectFlight, validatePlan, validateFlight, validateReceipt } from './flight-model.mjs';
+import { projectFlight, validatePlan, validateFlight, validateReceipt, flightPlan, flightRecording } from './flight-model.mjs';
 import { estateFixture } from './estate-fixture.mjs';
 import { createFlightClient } from './flight-client.mjs';
-import { serveFlightApi } from './flight-api.mjs';
+import { startFlightFixture } from '../../tools/live-circuit/flight-fixture.mjs';
 import { routeAllowed } from '../../desktop/src/server.mjs';
 const fixture = await estateFixture(), estate = projectEstate(fixture.template), root = estate.executions[0];
 const plan = { planId:'p',agentId:'a',revision:1,digest:'d',objective:'Inspect and verify',steps:[{occurrenceId:'before',namespaceId:root.namespaceId,capabilityId:root.capabilityId},{occurrenceId:'after',namespaceId:root.namespaceId,capabilityId:root.capabilityId}] };
@@ -33,26 +32,54 @@ const prefix=projectFlight(flight,{executions:[delayed],calls:[]},Date.parse(roo
 assert.equal(prefix.terminal,null,'A late recorded outcome is unavailable before its receipt');
 assert.notEqual(prefix.state,'returned');
 assert.throws(()=>validatePlan({...plan,steps:[plan.steps[0],plan.steps[0]]}),/STEP_IDENTITY/);
-assert.throws(()=>validateReceipt({operation:'flight.record',status:'committed',receiptId:'r',idempotencyKey:'k',flightId:'f',snapshotRevision:2,snapshotDigest:'d',agentId:'a',planId:'p'},'flight.record','k',plan),/SNAPSHOT_MISMATCH/);
+// Existing DAL fields are sufficient; display keys are not execution mappings.
+const dalPlan = { agent_id:'a', plan_revision:2, plan_digest:'d', objective:'Inspect', steps_json:JSON.stringify([{capabilityId:root.capabilityId},{capabilityId:root.capabilityId}]) };
+const adapted = flightPlan(dalPlan);
+assert.equal(adapted.steps.length,2);assert.notEqual(adapted.steps[0].occurrenceId,adapted.steps[1].occurrenceId);
+assert(adapted.steps.every(s=>s.presentationOccurrence));
+const dalFlight = { ...dalPlan, principal_id:'p', flight_recording_id:'f', objective_snapshot:'Inspect', steps_snapshot:dalPlan.steps_json,
+  started_at:root.occurredAt, runs:[{run_id:root.runId,flight_recording_id:'f'}], frontier_response:'Agent claim' };
+const adaptedFlight = flightRecording(dalFlight,'p');
+assert(projectFlight(adaptedFlight,estate).executions.length>0);
+assert(projectFlight(adaptedFlight,estate).differences.some(d=>d.classification==='unmapped'),'Ordinal display IDs cannot claim run-step correspondence');
+assert.throws(()=>flightRecording(dalFlight,'another'),/PRINCIPAL/);
+assert.throws(()=>flightRecording({...dalFlight,runs:[{run_id:root.runId,flight_recording_id:'other'}]},'p'),/MEMBERSHIP/);
+assert.equal(adaptedFlight.memberships[0].recordedAt,undefined,'Do not invent attachment timestamps');
+validateReceipt({operation:'flight.record',status:'committed',receiptId:'r',idempotencyKey:'k',flightId:'f',snapshotRevision:2,snapshotDigest:'changed',agentId:'a'},'flight.record','k',plan);
+const owner=await startFlightFixture();
 const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
-let writes=0, pendingReceipt;
+let loseAdmission=false, failCapability=false;
 const request=async(url,init)=>{
-  if(init.method==='POST'){writes++;const key=init.headers['idempotency-key'];pendingReceipt={operation:'review.save',status:'committed',receiptId:'retained',idempotencyKey:key};throw Error('Lost response after commit');}
-  return new Response(JSON.stringify({contractId:'flight-service.v1',principalId:'p',operation:'write.status',data:{status:'committed',receipt:pendingReceipt}}));
+  assert(url.startsWith('/api/circuit/v1/runs'),'Every operation uses the existing Run API');
+  const result=owner.handle(url,init,'p');
+  if(failCapability && init.method==='GET' && !url.endsWith('/output'))return new Response(JSON.stringify({state:'failed',exitCode:1,failure:{code:'CAPABILITY_NOT_FOUND'}}));
+  if(loseAdmission && init.method==='POST' && JSON.parse(init.body).subject==='begin-flight-recording')throw Error('Lost admission response');
+  return new Response(JSON.stringify(result.body),{status:result.status});
 };
-let client=createFlightClient({principalId:'p',storage,request});
-await assert.rejects(client.write('review.save',{finding:'Needs follow-up'}),/Lost response/);
-await assert.rejects(client.write('review.save',{}),/pending write/);assert.equal(writes,1);
-client=createFlightClient({principalId:'p',storage,request});assert(client.pending());assert.equal((await client.reconcile()).receiptId,'retained');assert(!client.pending());assert.equal(writes,1);
-let ownerCalls=0;
-const server=http.createServer((req,res)=>serveFlightApi(req,res,new URL(req.url,'http://fixture'),{session:async()=>({session:{principalId:'p'}}),request:async(path,{body})=>{ownerCalls++;return{contractId:'flight-service.v1',principalId:'p',operation:path.split('/').at(-1),data:body};}}));
-await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
-try {
-  assert.equal((await fetch(base+'/api/circuit/v1/flights/run.associate',{method:'POST'})).status,405);
-  assert.equal((await fetch(base+'/api/circuit/v1/flights/flight.record',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).status,403);
-  const headers={origin:base,'content-type':'application/json','idempotency-key':'qualification-key-1234'};
-  assert.equal((await fetch(base+'/api/circuit/v1/flights/flight.record',{method:'POST',headers,body:JSON.stringify({principalId:'forged'})})).status,400);assert.equal(ownerCalls,0);
-  assert.equal((await fetch(base+'/api/circuit/v1/flights/flight.record',{method:'POST',headers,body:JSON.stringify({planId:'p',reviewedPlanRevision:1,reviewedPlanDigest:'d',agentId:'a'})})).status,200);assert.equal(ownerCalls,1);
-} finally {server.closeAllConnections();server.close();}
-assert(routeAllowed('POST','/api/circuit/v1/flights/flight.record'));assert(!routeAllowed('POST','/api/circuit/v1/flights/run.associate'));
-console.log('PASS flight occurrence identity, explicit membership, nested edges, advisory deviation, prefix, immutable receipt, unknown-write reconciliation, authentication boundary and desktop route policy.');
+let client=createFlightClient({principalId:'p',storage,request,pollMs:0});
+const saved=await client.read('plan.current',{agentId:'frontier-fixture'});
+assert.equal(saved.steps.length,3);
+const operations=(await client.read('capabilities')).operations;
+assert(!operations.includes('review.save'));assert(!operations.includes('write.status'));
+loseAdmission=true;
+await assert.rejects(client.write('flight.record',{agentId:saved.agentId},saved),/Lost admission/);
+await assert.rejects(client.write('flight.record',{},saved),/pending write/);
+assert.equal(owner.receipts.size,1);
+client=createFlightClient({principalId:'p',storage,request,pollMs:0});
+loseAdmission=false;
+const receipt=await client.reconcile();assert.equal(receipt.flightId,owner.flightId);assert(!client.pending());
+assert.equal(owner.requests.filter(r=>r.operation==='flight.record').length,1,'Reconciliation never resubmits Record');
+const detail=await client.read('flight.detail',{flightId:receipt.flightId});
+assert.equal(detail.memberships.length,0);
+owner.advance();
+await client.read('flight.detail',{flightId:receipt.flightId});
+const observed=await client.read('flight.observe',{flightId:receipt.flightId});
+assert(projectEstate(observed.snapshot).executions.length>1,'Saved associations load actual retained API event identities');
+owner.stale();
+const changed=await client.write('flight.record',{agentId:saved.agentId},saved);
+assert(changed.planChanged);assert.equal(changed.snapshotRevision,saved.revision+1,'Show what the existing writer actually snapshotted');
+failCapability=true;
+await assert.rejects(client.read('plan.current',{agentId:'a'}),/CAPABILITY_NOT_FOUND/);
+assert(!routeAllowed('POST','/api/circuit/v1/flights/flight.record'));
+assert(routeAllowed('POST','/api/circuit/v1/runs'));
+console.log('PASS flight DAL shapes, explicit association, ambiguous occurrences, retained events, Run API transport, Record readback, lost admission reconciliation and runtime failure evidence.');
