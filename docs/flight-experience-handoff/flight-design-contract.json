@@ -1,0 +1,664 @@
+{
+  "contract": "sidefx.flight-experience.design-handoff.v2",
+  "date": "2026-10-18",
+  "status": "design-proposal-not-implementation",
+  "supersedes": "Initial standalone Flights mockups",
+  "deck": {
+    "pageId": "page_5ffad364ae8c819181f1032bdd42e85a",
+    "artifactRef": "artifact_external_1caba648-776f-426c-a459-c613568c7b02"
+  },
+  "screens": [
+    {
+      "id": "FR01",
+      "title": "Review the saved plan, then click Record",
+      "asset": "assets/current-desktop/01-review.png",
+      "status": "proposed",
+      "notes": "Proposed flight plan screen inside the inspected desktop Estate workspace. Frontier saves the plan on the backend first. Human reviews the exact revision and clicks Record. Record initiates Circuit Host lifecycle and Identity Host snapshot persistence, not capability execution. Three required steps, optional declared repetition after verification. Capability names and preview internals are illustrative. Implementation must use authorized declaration scenes.",
+      "operations": [
+        "R01",
+        "R02",
+        "R03",
+        "R10",
+        "W01",
+        "W02"
+      ]
+    },
+    {
+      "id": "FR02",
+      "title": "Recording starts with the planned circuits already loaded",
+      "asset": "assets/current-desktop/02-recording-ready.png",
+      "status": "proposed",
+      "notes": "Proposed manual recording start. Started by Sidney follows a durable begin receipt for reviewed plan7. All cards are preloaded declaration previews, zero admitted executions and no fabricated testimony. Connection and capture status remain distinct. Existing Input/Event/Outcome and Execution trace controls are reused. Preload remains visible irrespective of the existing Running filter.",
+      "operations": [
+        "R03",
+        "R05",
+        "R06",
+        "R10",
+        "W02"
+      ]
+    },
+    {
+      "id": "FR03",
+      "title": "One flight follows independent runs and their observed children",
+      "asset": "assets/current-desktop/03-live-monitor.png",
+      "status": "proposed",
+      "notes": "Design example. Root runs R-101 and R-102 share a host-established flight association, without a causal arrow between them. Only an actual parent/call-site/admission connects child R-102.1. One definition may serve inspect and verify steps. The UI must not infer which step from a capability name alone. Reuse actual createEstateCanvas and canonical renderer; visual circuit internals in mockups are illustrative, not declared estate authority.",
+      "operations": [
+        "R03",
+        "R05",
+        "R06",
+        "R07",
+        "W03"
+      ]
+    },
+    {
+      "id": "FR04",
+      "title": "Outside-plan execution remains visible while recording continues",
+      "asset": "assets/current-desktop/04-outside-plan.png",
+      "status": "proposed",
+      "notes": "Alternate early-deviation example, not the next timestamp of slide3. R-104 has a verified host association to this flight but is absent from the pinned plan. This justifies an advisory deviation. Unassociated estate traffic must not be labelled a plan violation. Planned cards remain visible even with no admission. No automatic stop, cancellation, or authorization change.",
+      "operations": [
+        "R03",
+        "R05",
+        "R06",
+        "R07",
+        "W03"
+      ]
+    },
+    {
+      "id": "FR05",
+      "title": "The evidence drill-down reuses the implemented circuit renderer",
+      "asset": "assets/current-desktop/05-existing-renderer.jpg",
+      "status": "existing-component-inspected",
+      "notes": "Actual app inspected during this design session via Windows Computer Use, 2026-10-18 local time. User-triggered objective run234d0467-9a9d-4a05-a85b-e2b0c0139ef2 showed request-capability-from-objective-v3 and nested resolve-equity-market-price-evidence-v2. This is current implementation, not a fabricated flight recording. Flight navigation will link to this same canonical evidence view with run, root execution, plan step and return-to-flight context. Preserve Linear and Combined defaults in full evidence drilldown. Use captured authority provenance; current declaration alone cannot prove historical parity. Before/after evidence links live in evaluation and task views.",
+      "operations": [
+        "R07",
+        "W03"
+      ]
+    },
+    {
+      "id": "FR06",
+      "title": "Evaluation compares the plan, captured execution and the agent’s claim",
+      "asset": "assets/current-desktop/06-evaluation.png",
+      "status": "proposed",
+      "notes": "Design example. Human review remains distinct from machine assessment. The correction receipt must actually substantiate the correction claim; a generic returned event does not prove success. Missing after-state verification is unsubstantiated within a bounded capture, not proof that it never occurred. Save review retains actor, plan revision, evaluation basis, evidence refs and coverage. Linking a review to a task does not set task DONE.",
+      "operations": [
+        "R05",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08"
+      ]
+    },
+    {
+      "id": "FR07",
+      "title": "Recordings retain the original plan and disclose evidence gaps",
+      "asset": "assets/current-desktop/07-recordings-final.png",
+      "status": "proposed",
+      "notes": "Separate partial-capture example F-205. Current agent plan8 does not rewrite immutable plan7. Replay may show total known timeline bounds, but selected circuit state and outcomes only reflect the captured evidence prefix at the cursor. Highlight gaps and restricted evidence. Actual run completion, flight closure, capture completeness and review status remain separate fields even if the compact table summarizes them.",
+      "operations": [
+        "R02",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R09",
+        "W04"
+      ]
+    }
+  ],
+  "reads": [
+    {
+      "id": "R01",
+      "operation": "plan.current",
+      "kind": "read",
+      "screens": [
+        "FR01"
+      ],
+      "purpose": "Read the current saved plan for authorized principal and stable agent.",
+      "input": [
+        "agentId"
+      ],
+      "output": [
+        "planId",
+        "revision",
+        "digest",
+        "steps",
+        "savedBy",
+        "savedAt",
+        "permittedActions"
+      ],
+      "status": "proposed-contract",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    },
+    {
+      "id": "R02",
+      "operation": "plan.revisions",
+      "kind": "read",
+      "screens": [
+        "FR01",
+        "FR07"
+      ],
+      "purpose": "Read a bounded revision history and the exact reviewed or snapshotted plan.",
+      "input": [
+        "planId",
+        "revision?",
+        "cursor?"
+      ],
+      "output": [
+        "revisions",
+        "selectedRevision",
+        "diff",
+        "nextCursor"
+      ],
+      "status": "proposed-contract",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    },
+    {
+      "id": "R03",
+      "operation": "plan.preload",
+      "kind": "read",
+      "screens": [
+        "FR01",
+        "FR02",
+        "FR03",
+        "FR04"
+      ],
+      "purpose": "Resolve the unique planned capabilities/scenarios and bounded declared child scope without invocation.",
+      "input": [
+        "planId",
+        "revision",
+        "stepIds?"
+      ],
+      "output": [
+        "definitions",
+        "sceneRevision",
+        "stepOccurrences",
+        "perNodeStatus",
+        "scopeBasis"
+      ],
+      "status": "proposed-contract",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    },
+    {
+      "id": "R04",
+      "operation": "flight.list",
+      "kind": "read",
+      "screens": [
+        "FR07"
+      ],
+      "purpose": "Page through authorized flight recordings.",
+      "input": [
+        "agentId?",
+        "status?",
+        "cursor?",
+        "limit"
+      ],
+      "output": [
+        "flights",
+        "nextCursor",
+        "coverageSummary"
+      ],
+      "status": "proposed-contract",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    },
+    {
+      "id": "R05",
+      "operation": "flight.detail",
+      "kind": "read",
+      "screens": [
+        "FR02",
+        "FR03",
+        "FR04",
+        "FR06",
+        "FR07"
+      ],
+      "purpose": "Read immutable plan snapshot, host membership, lifecycle and final agent claim.",
+      "input": [
+        "flightId"
+      ],
+      "output": [
+        "planSnapshot",
+        "recordedBy",
+        "startedAt",
+        "contextRef",
+        "runMembership",
+        "claim",
+        "closure",
+        "captureCoverage"
+      ],
+      "status": "proposed-contract",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    },
+    {
+      "id": "R06",
+      "operation": "flight.observe",
+      "kind": "read",
+      "screens": [
+        "FR02",
+        "FR03",
+        "FR04",
+        "FR07"
+      ],
+      "purpose": "Filter the existing execution feed by proven flight membership; support cursor recovery and retained prefix.",
+      "input": [
+        "flightId",
+        "cursor?",
+        "observedThrough?"
+      ],
+      "output": [
+        "executions",
+        "receipts",
+        "associations",
+        "observedEdges",
+        "planDifferences",
+        "captureWatermark",
+        "gaps",
+        "resumeCursor"
+      ],
+      "status": "proposed-contract",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    },
+    {
+      "id": "R07",
+      "operation": "execution.evidence",
+      "kind": "read",
+      "screens": [
+        "FR03",
+        "FR04",
+        "FR05",
+        "FR06",
+        "FR07"
+      ],
+      "purpose": "Use existing run/graph/receipt services and canonical circuit viewer.",
+      "input": [
+        "flightId",
+        "runId",
+        "rootExecutionId",
+        "observedThrough?"
+      ],
+      "output": [
+        "owner",
+        "callSite",
+        "graph",
+        "receipts",
+        "outputs",
+        "timing",
+        "authorityRevision",
+        "currentSceneRevision",
+        "historicalSceneAvailability"
+      ],
+      "status": "reuse-existing-readers-with-flight-context",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    },
+    {
+      "id": "R08",
+      "operation": "evaluation.read",
+      "kind": "read",
+      "screens": [
+        "FR06"
+      ],
+      "purpose": "Read a retained assessment with its plan, claim, evidence and rule basis.",
+      "input": [
+        "flightId",
+        "evaluationRevision?"
+      ],
+      "output": [
+        "claims",
+        "assessments",
+        "planDifferences",
+        "beforeRefs",
+        "afterRefs",
+        "coverage",
+        "ruleVersion",
+        "evaluationRevision"
+      ],
+      "status": "proposed-contract",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    },
+    {
+      "id": "R09",
+      "operation": "review.history",
+      "kind": "read",
+      "screens": [
+        "FR06",
+        "FR07"
+      ],
+      "purpose": "Read human review revisions and links.",
+      "input": [
+        "flightId",
+        "cursor?"
+      ],
+      "output": [
+        "reviews",
+        "reviewer",
+        "assessmentBasis",
+        "taskLinks",
+        "nextCursor"
+      ],
+      "status": "proposed-contract",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    },
+    {
+      "id": "R10",
+      "operation": "write.status",
+      "kind": "read",
+      "screens": [
+        "FR01",
+        "FR02",
+        "FR06"
+      ],
+      "purpose": "Reconcile an unknown mutation outcome by the caller-scoped idempotency key.",
+      "input": [
+        "operationId",
+        "idempotencyKey"
+      ],
+      "output": [
+        "receiptStatus",
+        "receipt?",
+        "resourceRef?",
+        "revision?"
+      ],
+      "status": "proposed-contract",
+      "owner": "sfx-embody defines meaning; sfx-dal projects persisted objects; sfx-platform exposes and consumes authorized services",
+      "transport": "Owner mapping pending. Logical contract identifier, not an installed endpoint or capability."
+    }
+  ],
+  "writes": [
+    {
+      "id": "W01",
+      "operation": "plan.save",
+      "kind": "write",
+      "actor": "Frontier agent (initial); OV3-mediated agent (future)",
+      "screens": [
+        "FR01"
+      ],
+      "purpose": "Save a new current plan revision for the authenticated principal and stable agent.",
+      "input": [
+        "agentId",
+        "objective",
+        "steps",
+        "expectedRevision",
+        "idempotencyKey"
+      ],
+      "output": [
+        "planId",
+        "revision",
+        "digest"
+      ],
+      "ownership": "SideFX API to Identity Host writer. Never agent-owned flight telemetry.",
+      "status": "proposed-contract",
+      "transport": "Owner mapping pending. Internal host operations are not public arbitrary-write endpoints."
+    },
+    {
+      "id": "W02",
+      "operation": "flight.record",
+      "kind": "write",
+      "actor": "Authenticated human via Record",
+      "screens": [
+        "FR01",
+        "FR02"
+      ],
+      "purpose": "Request Circuit Host to begin a flight and persist the exact reviewed plan snapshot before acknowledging recording.",
+      "input": [
+        "planId",
+        "reviewedPlanRevision",
+        "reviewedPlanDigest",
+        "agentId",
+        "workContextRef",
+        "idempotencyKey"
+      ],
+      "output": [
+        "flightId",
+        "snapshotRevision",
+        "snapshotDigest",
+        "startedAt",
+        "recordedBy",
+        "recordingContextRef"
+      ],
+      "ownership": "Circuit Host initiates; Identity Host atomically persists. Repeated click/key returns the same flight. Opening the monitor does not call this.",
+      "status": "proposed-contract",
+      "transport": "Owner mapping pending. Internal host operations are not public arbitrary-write endpoints."
+    },
+    {
+      "id": "W03",
+      "operation": "run.associate",
+      "kind": "write",
+      "actor": "Circuit Host internal",
+      "screens": [
+        "FR03",
+        "FR04",
+        "FR05"
+      ],
+      "purpose": "Associate an actually admitted run/execution with the host-established flight context.",
+      "input": [
+        "flightId",
+        "runId",
+        "rootExecutionId",
+        "workContextRef",
+        "stepOccurrenceId?",
+        "parentAdmissionRef?",
+        "idempotencyKey"
+      ],
+      "output": [
+        "associationReceipt",
+        "classificationBasis"
+      ],
+      "ownership": "Extend existing admission/register-run path. Validate principal, context, owner and parent. Never infer membership from time adjacency or agent-supplied arbitrary ids.",
+      "status": "proposed-contract",
+      "transport": "Owner mapping pending. Internal host operations are not public arbitrary-write endpoints."
+    },
+    {
+      "id": "W04",
+      "operation": "flight.complete",
+      "kind": "write",
+      "actor": "Circuit Host internal",
+      "screens": [
+        "FR06",
+        "FR07"
+      ],
+      "purpose": "Retain the Frontier final response as a claim and close the flight lifecycle.",
+      "input": [
+        "flightId",
+        "expectedRevision",
+        "agentResponse",
+        "responseProvenance",
+        "closureReason",
+        "idempotencyKey"
+      ],
+      "output": [
+        "flightRevision",
+        "claimRef",
+        "closedAt",
+        "captureState"
+      ],
+      "ownership": "Identity Host persists. Flight closure does not imply all runs returned, complete capture or successful outcome.",
+      "status": "proposed-contract",
+      "transport": "Owner mapping pending. Internal host operations are not public arbitrary-write endpoints."
+    },
+    {
+      "id": "W05",
+      "operation": "evaluation.assess",
+      "kind": "write",
+      "actor": "Authorized human request or declared assessment service",
+      "screens": [
+        "FR06"
+      ],
+      "purpose": "Persist a versioned evaluation against exact plan, claim and captured evidence basis.",
+      "input": [
+        "flightId",
+        "planSnapshotDigest",
+        "claimRef",
+        "evidenceRefs",
+        "captureWatermark",
+        "ruleVersion",
+        "idempotencyKey"
+      ],
+      "output": [
+        "evaluationId",
+        "evaluationRevision",
+        "verdicts",
+        "refusals"
+      ],
+      "ownership": "sfx-embody owns the assessment semantics; sfx-dal persists. UI-only derived hints must remain labelled as such.",
+      "status": "proposed-contract",
+      "transport": "Owner mapping pending. Internal host operations are not public arbitrary-write endpoints."
+    },
+    {
+      "id": "W06",
+      "operation": "review.save",
+      "kind": "write",
+      "actor": "Authenticated human",
+      "screens": [
+        "FR06"
+      ],
+      "purpose": "Save a human finding and reason with the assessed evidence set.",
+      "input": [
+        "flightId",
+        "evaluationRevision",
+        "finding",
+        "reason",
+        "beforeRefs",
+        "afterRefs",
+        "expectedRevision",
+        "idempotencyKey"
+      ],
+      "output": [
+        "reviewId",
+        "reviewRevision",
+        "reviewer",
+        "savedAt"
+      ],
+      "ownership": "Actor comes from authenticated session. Reviewer field is read-only. Append/revise history without overwriting referenced evidence.",
+      "status": "proposed-contract",
+      "transport": "Owner mapping pending. Internal host operations are not public arbitrary-write endpoints."
+    },
+    {
+      "id": "W07",
+      "operation": "task.linkEvidence",
+      "kind": "write",
+      "actor": "Authorized task editor",
+      "screens": [
+        "FR06"
+      ],
+      "purpose": "Link before-state and after-state evidence/review to a task through its existing eligible writer.",
+      "input": [
+        "taskRef",
+        "phase",
+        "evidenceRefs",
+        "reviewRef?",
+        "expectedRevision",
+        "idempotencyKey"
+      ],
+      "output": [
+        "taskRevision",
+        "linkReceipt"
+      ],
+      "ownership": "Use the task owner contract. Link creation does not set task DONE or establish acceptance.",
+      "status": "proposed-contract",
+      "transport": "Owner mapping pending. Internal host operations are not public arbitrary-write endpoints."
+    },
+    {
+      "id": "W08",
+      "operation": "reuse.propose",
+      "kind": "write",
+      "actor": "Authorized reviewer, later phase",
+      "screens": [
+        "FR06"
+      ],
+      "purpose": "Create a governed automation candidate from a verified recording.",
+      "input": [
+        "flightId",
+        "reviewRef",
+        "verifiedEvidenceRefs",
+        "idempotencyKey"
+      ],
+      "output": [
+        "candidateRef",
+        "proposalReceipt"
+      ],
+      "ownership": "Future scope only. Does not publish, promote or execute automation.",
+      "status": "future-proposal",
+      "transport": "Owner mapping pending. Internal host operations are not public arbitrary-write endpoints."
+    }
+  ],
+  "invariants": [
+    "Latest user direction overrides automatic work-admission start: human reviews the backend plan then explicitly clicks Record.",
+    "Initial plan save is an authorized backend operation. Future OV3 request-capability-from-objective-v3 can mediate that same plan save; no change to recording evidence ownership.",
+    "One current replaceable plan per principal and stable agent. One immutable snapshot per flight, containing many independent root runs and their evidenced descendants.",
+    "Record binds the exact reviewed revision and digest. A changed plan causes an explicit conflict and renewed review, never silently records a different revision.",
+    "Record does not execute the plan. It arms capture and establishes a host-owned work context for subsequent executions. Before recording succeeds, no UI claims it is recording.",
+    "Reusing one capability in two plan steps preserves two step occurrences. A repeated capability id or timestamp alone cannot classify inspect versus verify.",
+    "Preloaded definition scenes remain visible with zero invocations. Full current canonical renderer in trace mode; generated mockup circuitry is illustrative only.",
+    "Deviations are advisory and need proven flight association plus pinned plan comparison. No automatic cancellation, authorization changes or silent filtering.",
+    "Independent runs sharing a flight do not get causal arrows. Descendant arrows require observed parent admission/call-site evidence.",
+    "Expected child execution is assessed against declared plan scope and captured parent binding. Unknown/dynamic children remain explicit until classified.",
+    "Connection, liveness, lifecycle closure, run outcome, capture coverage, machine assessment and human review are distinct fields.",
+    "Before-state and after-state evidence remain independent. A returned correction cannot substantiate an after-state verification claim by itself.",
+    "Replay state uses the captured prefix at the selected time. Historical plan snapshots remain immutable when current plan changes.",
+    "Capture gaps, restricted reads, unavailable scenes and ambiguous associations produce visible incomplete/unknown states, not fabricated compliance.",
+    "No flight table, stored procedure, endpoint, skill or capability in this handoff is claimed to be installed.",
+    "Preserve the current desktop shell and Estate pane. Web hosts the same Estate content using its existing website masthead, not an Electron-like new web shell."
+  ],
+  "writeEnvelope": {
+    "actor": "server-derived authenticated identity; delegated agent identity verified",
+    "concurrency": "atomic expected revision or explicit owner-documented limitation; Record requires atomic reviewed revision binding",
+    "idempotency": "principal+operation scoped key; same payload retry returns original receipt; changed payload refuses",
+    "receipt": [
+      "operationId",
+      "status",
+      "actor",
+      "resourceRef",
+      "priorRevision?",
+      "newRevision?",
+      "evidenceRefs",
+      "recordedAt"
+    ],
+    "unknownOutcome": "Reconcile via write.status before retry; never display success from request dispatch"
+  },
+  "proposedRefusalCases": [
+    "PLAN_REVISION_CHANGED",
+    "PLAN_SCOPE_UNAVAILABLE",
+    "RECORDING_CONTEXT_AMBIGUOUS",
+    "FLIGHT_NOT_AUTHORIZED",
+    "EVIDENCE_UNAVAILABLE",
+    "EVIDENCE_SCOPE_MISMATCH",
+    "CAPTURE_INCOMPLETE",
+    "WRITE_CONFLICT",
+    "IDEMPOTENCY_PAYLOAD_MISMATCH"
+  ],
+  "implementationQuestions": [
+    "Owner-chosen operation/capability names and transport routes must be resolved by the backend inventory before frontend binding.",
+    "Choose and prove the host work-context propagation for several independent runs and concurrent flights. Do not guess the active flight by agent id alone.",
+    "Agree how a manually armed recording closes if no Frontier final response arrives; expose closure reason and pending capture without synthesizing success.",
+    "Confirm schema/DAL availability and which task evidence-link writer can provide atomic revision handling."
+  ],
+  "sourceBasis": [
+    {
+      "source": "Latest user clarification",
+      "authority": "Human reviews then clicks Record; future OV3 plan submission"
+    },
+    {
+      "source": "User attachment 2fac5f92-90dc-4234-9d58-69da0ae8ce81",
+      "authority": "Circuit Host initiates, Identity Host persists, existing run capture owns actual telemetry"
+    },
+    {
+      "source": "Running SideFX desktop from current checkout inspected via Computer Use",
+      "authority": "Observed actual shell, Estate live circuit renderer, Projects layout. No flight functionality claimed."
+    }
+  ]
+}

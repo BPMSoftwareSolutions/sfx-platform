@@ -32,3 +32,8 @@ for releases.
   and a thin platform consumer. That document separates implemented reads from the remaining IDE work.
 - Website-era documents under `docs/` are historical records, marked as such; do not treat them
   as current behavior.
+- Durable implementation skills live in the [implementation skill index](docs/implementation-skills/README.md).
+  For Estate or flight UI work, read the applicable skill and the live-app inspection workflow.
+  Keep skill Markdown and required contracts under `docs/`; ignored `artifacts/` are optional
+  visual references, not the sole implementation authority. Repository skill source does not
+  establish estate registration or a pinned skill revision.

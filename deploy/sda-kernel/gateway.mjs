@@ -111,6 +111,9 @@ await waitFor('http://127.0.0.1:8793/health');
 launch(process.execPath, ['/opt/sfx/host/api.mjs'], '/opt/sfx', {
   SDA_ESTATE_DIR: '/opt/sfx/estate', SDA_API_HOST: '127.0.0.1', SDA_API_PORT: '8799',
   SDA_API_AUTHORITY: '/opt/sfx/api/interfaces/sda-api/sda-api-v1.authority.json', SDA_RUN_EVENT_RETENTION: '20000',
+  // Azure Key Vault supplies the private provider credential to the execution
+  // host. Declared bindings reference its name; clients never receive its value.
+  ...(evidenceServiceKey ? { SFX_EVIDENCE_SERVICE_KEY: evidenceServiceKey } : {}),
   SDA_OUTPUT_BYTE_CAP: '16777216'
 });
 await waitFor('http://127.0.0.1:8799/v1/runs/ready', { authorization: `Bearer ${token}` }, 404);
@@ -144,7 +147,7 @@ http.createServer((request, response) => {
   const machine = timingSafeEqual(createHash('sha256').update(suppliedBearer).digest(),
     createHash('sha256').update(token).digest());
   const userRun = runApi && !machine;
-  const identity = url.pathname.startsWith('/auth/');
+  const identity = url.pathname.startsWith('/auth/') || url.pathname.startsWith('/evidence/v1/flights/');
   if (identity && !identityPolicy.routes.some(route => route.method === request.method && route.path === url.pathname)) {
     response.writeHead(404, { 'cache-control': 'no-store' }); response.end(); return;
   }

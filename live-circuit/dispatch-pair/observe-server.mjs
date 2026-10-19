@@ -22,6 +22,7 @@ const port = Number.parseInt(process.env.OBSERVER_PORT ?? '8787', 10);
 // The circuit consumes database scenes or historical exports and declared observation identities.
 const CIRCUIT_DIR = new URL('../circuit/', import.meta.url);
 const CIRCUIT_FILES = new Map([
+  ...['flight-model.mjs','flight-client.mjs','flight-workspace.js','observer-record.mjs'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],

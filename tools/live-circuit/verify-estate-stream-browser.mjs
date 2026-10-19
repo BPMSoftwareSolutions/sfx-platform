@@ -110,8 +110,13 @@ try {
   const zoom = await canvas.getAttribute('data-zoom');
   await canvas.focus(); await canvas.press('ArrowLeft');
   const pan = await canvas.getAttribute('data-pan');
+  await estate.getByRole('button', { name: 'Expand canvas to full screen', exact: true }).click();
+  await estate.locator('[data-fullscreen="true"]').waitFor();
   await publish([event('child', 'testimony', { ...cellReceipt, observedAt: new Date().toISOString() })]);
   await estate.locator('#connection').filter({ hasText: `event cursor ${cursor}` }).waitFor();
+  assert.equal(await estate.locator('[data-fullscreen="true"]').count(),1,'Live receipts preserve fullscreen');
+  await page.keyboard.press('Escape');
+  await estate.locator('[data-fullscreen="false"]').waitFor();
   assert.equal(await canvas.getAttribute('data-zoom'), zoom, 'Live receipts preserve zoom');
   assert.equal(await canvas.getAttribute('data-pan'), pan, 'Live receipts preserve pan');
   assert.equal(await toggle.getAttribute('aria-expanded'), 'true', 'Live receipts preserve chip view');

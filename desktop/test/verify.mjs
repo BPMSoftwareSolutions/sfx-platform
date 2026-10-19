@@ -7,6 +7,13 @@ import { startDesktopHost } from '../src/server.mjs';
 import { validateContract, providerDraft, exampleContracts } from '../src/ui/contracts.mjs';
 import { circuitDraft, scaffold, localDiff } from '../src/ui/drafts.mjs';
 import { serviceMap } from '../src/ui/service-map.mjs';
+import { permitsFullscreen } from '../src/permissions.mjs';
+
+const permissionOrigin = 'http://127.0.0.1:8792';
+assert(permitsFullscreen(permissionOrigin, permissionOrigin + '/', 'fullscreen', permissionOrigin + '/circuit/estate'));
+for (const permission of ['automatic-fullscreen','media','display-capture','clipboard-read','geolocation','unknown']) assert(!permitsFullscreen(permissionOrigin, permissionOrigin + '/', permission, permissionOrigin));
+for (const requestingUrl of ['https://evil.invalid',permissionOrigin + '.evil.invalid','http://127.0.0.1:8793','about:blank',undefined]) assert(!permitsFullscreen(permissionOrigin, permissionOrigin + '/', 'fullscreen', requestingUrl));
+assert(!permitsFullscreen(permissionOrigin, 'https://evil.invalid/', 'fullscreen', permissionOrigin));
 
 const contract = { contract: 'provider-configuration-contract', version: 1, id: 'novel.quantum-service', title: 'An extension', kind: 'a-kind-not-known-to-the-host',
   fields: [{ id: 'temperature', label: 'Temperature', widget: 'number', required: true }] };

@@ -10,6 +10,13 @@
   },
   "providerOrigin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
   "routes": [
+    { "method": "POST", "path": "/evidence/v1/flights/read-recording" },
+    { "method": "POST", "path": "/evidence/v1/flights/read-plan" },
+    { "method": "POST", "path": "/evidence/v1/flights/record-plan" },
+    { "method": "POST", "path": "/evidence/v1/flights/begin-recording" },
+    { "method": "POST", "path": "/evidence/v1/flights/attach-run" },
+    { "method": "POST", "path": "/evidence/v1/flights/complete-recording" },
+    { "method": "POST", "path": "/evidence/v1/flights/list-recordings" },
     { "method": "POST", "path": "/auth/v1/enroll" },
     { "method": "POST", "path": "/auth/v1/enrollment-provider/hash" },
     { "method": "POST", "path": "/auth/v1/enrollment-provider/provision" },
