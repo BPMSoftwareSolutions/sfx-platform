@@ -241,3 +241,20 @@ brief. The flight speed control includes `0.1×` and `0.25×`. Screenshots and r
 marker measurements are retained locally in `artifacts/flight-replay-fix/`.
 This source qualification does not establish deployment or replacement of an
 installed desktop package.
+
+Deployment subsequently passed: source `4abd04d7b43dadddfb55413071021cb9788b0bd3`,
+[qualified checks 39265925185](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39265925185),
+and [accepted release 39267583679](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39267583679).
+The release and finalization jobs succeeded; Windows CLI and presentation jobs
+were excluded by the existing path scope. All four native package qualification
+jobs passed in the checks run. The deployed `/api/desktop/releases` publication
+identifies that exact source and version `0.2.91`, with Windows, Linux and macOS
+defaults advancing together.
+
+The deployed web app passed the same real-recording marker and rewind checks.
+Clicking **Replay flight** at `0.1×` also moved the actual marker under the running
+clock; **Pause flight replay** stopped it. The measured scenario cursor advanced
+from `3.587 ms` to `20.097 ms` (past its `17.937 ms` completion). Evidence is in
+`artifacts/flight-replay-fix/deployed-result.json` and `deployed-web-*.png`.
+The user's locally installed desktop was not replaced; `0.2.91` is the qualified
+download containing this correction.
