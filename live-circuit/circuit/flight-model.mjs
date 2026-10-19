@@ -5,14 +5,16 @@ import { executionKey, executionTiming, instant } from './estate-model.mjs';
 const require = (ok, message) => { if (!ok) throw new Error(message); };
 const text = x => typeof x === 'string' && x.length > 0 && x.length <= 4096;
 const json = value => typeof value === 'string' ? JSON.parse(value) : value;
+const planDigest = value => /^[A-Za-z0-9+/]{43}=$/.test(value ?? '')
+  ? Array.from(atob(value), ch => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('') : value;
 // Presentation aliases for the generated DAL's existing results. Ordinal step
 // keys are local display identities, never evidence of which step a run executed.
 export function flightPlan(value, namespaceId = 'sidefx:capabilities') {
   if (value?.planId) return validatePlan(value);
-  const steps = json(value.steps_snapshot ?? value.steps_json ?? value.steps);
-  return validatePlan({ planId: value.agent_id, agentId: value.agent_id,
-    revision: value.plan_revision ?? value.revision, digest: value.plan_digest,
-    objective: value.objective_snapshot ?? value.objective, savedAt: value.updated_at,
+  const steps = json(value.steps_snapshot ?? value.steps_json ?? value.stepsJson ?? value.steps);
+  return validatePlan({ planId: value.agent_id ?? value.agentId, agentId: value.agent_id ?? value.agentId,
+    revision: value.plan_revision ?? value.planRevision ?? value.revision, digest: planDigest(value.plan_digest ?? value.planDigest),
+    objective: value.objective_snapshot ?? value.objective, savedAt: value.updated_at ?? value.updatedAt,
     steps: steps?.map((step, index) => ({ ...step, occurrenceId: step.occurrenceId ?? String(index + 1),
       presentationOccurrence: !step.occurrenceId, namespaceId: step.namespaceId ?? namespaceId,
       repeat: step.repeat ?? (step.loop ? JSON.stringify(step.loop) : undefined) })) });

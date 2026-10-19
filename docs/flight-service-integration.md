@@ -1,8 +1,9 @@
 # Flight capability integration
 
 The shared desktop/web flight UI consumes the estate through the existing
-authenticated Run API. There is no bespoke flight HTTP service, direct database
-access, new SDA behavior, or alternate telemetry store.
+authenticated Run API. Declared capabilities call the private identity provider;
+only that provider uses the generated identity DAL. The platform has no direct
+database access, SDA changes, or alternate telemetry store.
 
 ## Architectural correction — 2026-10-19
 
@@ -23,35 +24,48 @@ sfx-embody. The platform calls declared capabilities, rather than SQL or DAL cod
 
 ## Adapter bindings
 
-These are concrete consumer bindings, **not a claim that the capabilities have
-been declared or deployed**. Inputs use the capability-facing names below;
-results expose the existing DAL fields (or its JSON `value`).
+The capability declarations are maintained under
+`sfx-embody/examples/flight-recording/*.dsl` and installed through
+`sfx-api capability author`. Runtime readiness requires both those declarations
+and the pinned identity provider release. All inputs include `principalId`;
+the UI supplies its current sign-in principal.
 
 | UI operation | Capability | Input |
 | --- | --- | --- |
 | Current plan | read-flight-plan | agentId |
 | Recordings | list-flight-recordings | agentId?, cursor?, limit |
 | Recording detail | read-flight-recording | flightRecordingId |
-| Save plan | upsert-flight-plan | agentId, objective, steps |
+| Save plan | upsert-flight-plan | agentId, objective, stepsJson |
 | Record | begin-flight-recording | agentId, flightRecordingId |
 | Associate run | attach-run-to-recording | flightRecordingId, runId |
 | Save final claim | complete-flight-recording | flightRecordingId, frontierResponse |
 
-Read/list capabilities return owner-authorized data. The capability/provider
-boundary must derive the authenticated principal from trusted invocation
-context, rather than accepting a browser-supplied principal. Recording detail
-also checks its returned `principal_id` against the current UI session.
+The owner's 2026-10-19 direction is to use the completed provider's existing
+service authentication and add no new ownership restriction or authorization
+gate. The private provider authenticates the admitted service credential and
+passes the supplied principal to the generated DAL. Recording detail retains
+the UI's existing returned-principal consistency check. This service-caller
+model must not be described as end-user authorization enforced by the provider.
+
+Azure Key Vault supplies `SFX_EVIDENCE_SERVICE_KEY` to the execution host and
+the matching `SFX_EVIDENCE_CALLERS` registry to identity. The declared external
+credential binding resolves the host environment reference and the governed
+HTTPS exchange injects the bearer. Credentials never enter capability inputs,
+browser state, declarations, or outputs. The gateway forwards only the seven
+named POST routes under `/evidence/v1/flights/` to the existing identity host.
 
 The list result is `{recordings: [...], nextCursor?}`; each summary uses the
-recording table's existing field names. Plan reads return `agent_id`,
-`plan_revision`, `plan_digest`, `objective`, `steps_json` and optional
-`updated_at`. Recording detail uses the installed `read_flight_recording`
+recording table's existing field names. Plan reads return `agentId`,
+`planRevision`, `planDigest`, `objective`, `stepsJson` and `updatedAt`;
+the adapter also accepts generated SQL JSON field names. Hex and base64 plan
+digests normalize to the same value. Recording detail uses `read_flight_recording`
 result unchanged. No extra owner service envelope is needed.
 
 All operations use `POST /api/circuit/v1/runs`, then its existing run status and
 output reads. The desktop already proxies that route. The old
-`/api/circuit/v1/flights/*` facade and proposed private flight endpoints were
-removed. Runtime errors retain the failure code and run ID.
+`/api/circuit/v1/flights/*` frontend facade was removed. Private provider routes
+are the capability implementation, not a second UI transport. Runtime errors
+retain the failure code and run ID.
 
 ## First-flight behavior
 
@@ -110,11 +124,18 @@ not a fresh remote recording read. No planned steps were executed or associated,
 and no final claim was recorded by this implementation turn. The older 2A11
 recording remains a retrospective persistence example, not pre-run acceptance.
 
-The remaining live integration is the declared flight capabilities and their
-generated-DAL provider bindings. No Identity Host flight API or SDA architecture
-change is requested. Once those bindings are available, acceptance is: read F6C6,
-execute its actual plan through the estate, attach the resulting retained run
-IDs, record an evidence-backed claim, and inspect planned/observed/claimed.
+That earlier missing-capability result is historical. A later declared read,
+run `7637afb6-50c5-456b-bec3-f75e1fa7ad7e`, found the reader installed with a
+cross-database SQL binding. The current DSL replaces that binding with the
+completed identity provider. Provider source `9cd7d386652c1bedeadd42df79fad61cb405c745`
+and generated DAL `4569556d530c9ec5808b499b2803a8663dab6bc0` are pinned for release.
+Both staging evidence credential settings are already configured.
+
+The backend has since completed F6C6 and reports recording
+`6D83B066-D4FE-487E-B7D6-93B18088E914`, revision 6, with three reads attached.
+Live qualification must read the actual recording through the remote capability,
+then prove Record, retained-run attachment, claim and readback through that same
+route. Existing immutable recordings are not reopened or overwritten.
 
 ## Local verification
 

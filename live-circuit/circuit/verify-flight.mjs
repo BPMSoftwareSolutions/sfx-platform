@@ -35,6 +35,11 @@ assert.throws(()=>validatePlan({...plan,steps:[plan.steps[0],plan.steps[0]]}),/S
 // Existing DAL fields are sufficient; display keys are not execution mappings.
 const dalPlan = { agent_id:'a', plan_revision:2, plan_digest:'d', objective:'Inspect', steps_json:JSON.stringify([{capabilityId:root.capabilityId},{capabilityId:root.capabilityId}]) };
 const adapted = flightPlan(dalPlan);
+const digestBytes = Buffer.alloc(32, 17);
+const providerPlan = { agentId:dalPlan.agent_id, planRevision:dalPlan.plan_revision,
+  planDigest:digestBytes.toString('hex'), objective:dalPlan.objective, stepsJson:dalPlan.steps_json };
+assert.deepEqual(flightPlan(providerPlan),flightPlan({...dalPlan,plan_digest:digestBytes.toString('base64')}),
+  'Provider hex and SQL JSON base64 represent the same immutable plan digest');
 assert.equal(adapted.steps.length,2);assert.notEqual(adapted.steps[0].occurrenceId,adapted.steps[1].occurrenceId);
 assert(adapted.steps.every(s=>s.presentationOccurrence));
 const dalFlight = { ...dalPlan, principal_id:'p', flight_recording_id:'f', objective_snapshot:'Inspect', steps_snapshot:dalPlan.steps_json,

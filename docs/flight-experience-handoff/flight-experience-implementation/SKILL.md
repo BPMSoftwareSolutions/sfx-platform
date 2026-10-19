@@ -34,7 +34,7 @@ and `deploy/staging/build-identity.mjs`. A local generated DAL build does not pr
 
 Frontier saves a scoped current plan first. The frontend reviews its revision and digest. Opening or preloading invokes readers only, not the planned steps. Record calls the declared begin capability and reads back its immutable snapshot through the declared reader.
 
-Derive the actor from authenticated context. Use the installed writer's stable agent scope and optional caller recording UUID. Display the revision actually snapshotted; do not claim an atomic reviewed-revision check that the writer does not implement. Reconcile an unknown outcome using the known run or recording ID without automatically resubmitting. Show Recording only after successful readback.
+Use the UI's current sign-in principal with the existing service-authenticated identity provider. The owner's 2026-10-19 direction is to add no new ownership restriction or authorization gate to this delivery; see the current integration document for the service-caller boundary. Use the installed writer's stable agent scope and optional caller recording UUID. Display the revision actually snapshotted; do not claim an atomic reviewed-revision check that the writer does not implement. Reconcile an unknown outcome using the known run or recording ID without automatically resubmitting. Show Recording only after successful readback.
 
 Future OV3 submission uses the same owned plan semantics and does not silently start recording.
 

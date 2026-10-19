@@ -53,7 +53,7 @@ export function createFlightClient({ principalId, namespaceId = 'sidefx:capabili
     if (!capability) throw new Error('Flight operation is not supported by the capability adapter: ' + operation);
     signal = AbortSignal.any([signal ?? new AbortController().signal, AbortSignal.timeout(waitMs)]);
     const admitted = await api('', { signal, key: writing ? pending.key : crypto.randomUUID(),
-      body: { object: 'capability', operation: 'observe', subject: capability, namespace: namespaceId, input } });
+      body: { object: 'capability', operation: 'observe', subject: capability, namespace: namespaceId, input: { ...input, principalId } } });
     if (writing) { pending.runId = admitted.runId; save(); }
     return output(admitted.runId, signal);
   }
@@ -118,7 +118,7 @@ export function createFlightClient({ principalId, namespaceId = 'sidefx:capabili
     } else if (operation === 'flight.complete') {
       if (result.flight_recording_id?.toLowerCase() !== pending.body.flightRecordingId?.toLowerCase() || !result.completed_at) throw new Error('Flight completion is unconfirmed.');
     } else if (operation === 'plan.upsert') {
-      flightPlan(result, namespaceId);
+      if (!Number.isSafeInteger(result.planRevision ?? result.plan_revision)) throw new Error('Saved plan revision is unconfirmed.');
     }
     validateReceipt(receipt, operation, pending.key, pending.reviewed);
     clear(); return receipt;
@@ -131,7 +131,8 @@ export function createFlightClient({ principalId, namespaceId = 'sidefx:capabili
       try { save(); } catch (error) { pending = null; throw error; }
       sending = true;
       try {
-        const input = operation === 'flight.record' ? { agentId: body.agentId, flightRecordingId: pending.key } : body;
+        const input = operation === 'flight.record' ? { agentId: body.agentId, flightRecordingId: pending.key }
+          : operation === 'plan.upsert' ? { agentId: body.agentId, objective: body.objective, stepsJson: JSON.stringify(body.steps) } : body;
         return await committed(await invoke(operation, input, undefined, true));
       } catch (error) { if (error.terminal || [400,401,403,422].includes(error.status)) clear(); throw error; }
       finally { sending = false; }
