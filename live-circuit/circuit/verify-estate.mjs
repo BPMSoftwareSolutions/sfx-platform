@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { validateSnapshot, projectEstate, filterEstateActivity, capabilityKey, executionKey, selectionFromUrl, selectionUrl } from './estate-model.mjs';
+import { validateSnapshot, projectEstate, filterEstateActivity, capabilityKey, executionKey, selectionFromUrl, selectionUrl, executionTiming } from './estate-model.mjs';
 import { estateFixture, startEstateFixtureService } from './estate-fixture.mjs';
 import { startFixtureObserver } from './fixture-observer.mjs';
 import { startIdentityFixture } from './identity-fixture.mjs';
@@ -9,6 +9,14 @@ const fixture = await estateFixture(), doc = fixture.template;
 let checks = 0;
 const check = (name, fn) => { fn(); checks++; console.log('PASS ' + name); };
 const all = projectEstate(doc);
+check('run timing uses own occurrence timestamps and never invents missing outcomes', () => {
+  const e = { occurredAt: '2026-10-18T12:00:00.000Z', recordedAt: '2026-10-18T12:01:00.000Z',
+    terminal: { occurredAt: '2026-10-18T12:00:02.345Z', recordedAt: '2026-10-18T12:02:00.000Z' } };
+  assert.equal(executionTiming(e).durationMs, 2345);
+  assert.equal(executionTiming({ ...e, terminal: null, ownerOutcome: true }).durationMs, null);
+  assert.equal(executionTiming({ ...e, terminal: { occurredAt: '2026-10-18T11:59:59Z' } }).durationMs, null);
+  assert.equal(executionTiming({}).startedAt, null);
+});
 check('one canonical capability and distinct concurrent instances', () => {
   assert.equal(all.capabilities.filter(c => c.capabilityId === 'fixture-evidence').length, 1);
   assert.equal(all.executions.filter(e => e.capabilityId === 'fixture-evidence').length, 13);

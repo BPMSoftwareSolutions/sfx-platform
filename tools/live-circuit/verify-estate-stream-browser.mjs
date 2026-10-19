@@ -161,9 +161,23 @@ try {
   await estate.getByText('short-root', { exact: true }).waitFor();
   await page.screenshot({ path: path.join(output, '03-short-execution.png'), fullPage: true });
   assert(!requests.some(r => r.path.startsWith('/api/circuit/v1/estate-execution/')), 'Live must not request database activity');
-  // Presentation defaults survive returning to Estate within this login.
+  const recentRow = estate.getByRole('row').filter({ has: estate.getByText('short-root', { exact: true }) });
+  assert.equal(await recentRow.locator('time').count(), 2, 'Completed runs expose admission and outcome time');
+  assert(await recentRow.locator('time').first().getAttribute('datetime'));
+  assert.match(await recentRow.locator('.run-duration').textContent(), /ms|s/);
+  await estate.getByRole('columnheader', { name: 'Started (UTC)', exact: true }).waitFor();
+  await page.screenshot({ path: path.join(output, '08-run-timing.png'), fullPage: true });
+  // The user explicitly selects the default; later chip clicks remain independent.
   await estate.getByRole('button', { name: 'Invoked', exact: true }).click();
-  await child.locator('.cap-label').click();
+  const defaultView = estate.getByRole('group', { name: 'Default view for this session' });
+  await defaultView.getByRole('button', { name: 'Execution trace', exact: true }).click();
+  assert.equal(await estate.locator('.cap-card[data-view=compact]').count(), 0);
+  await parent.locator('.cap-label').click();
+  assert.equal(await parent.getAttribute('data-view'), 'compact', 'A chip click overrides only its own view');
+  await publish([event('future-root', 'admission', { capabilityId: 'future-reader', parentRootExecutionId: 'parent', invokingCellId: 'mcp', invokingCellExecutionId: 'future-call' })]);
+  const future = estate.locator('.cap-card').filter({ has: estate.getByRole('button', { name: 'Inspect future-reader', exact: true }) });
+  await future.waitFor();
+  assert.equal(await future.getAttribute('data-view'), 'trace', 'New chips inherit the chosen default');
   await child.locator('.cap-trace .deck-image').waitFor();
   await estate.getByRole('button', { name: 'Zoom in on canvas' }).click();
   const rememberedZoom = await canvas.getAttribute('data-zoom'), rememberedPan = await canvas.getAttribute('data-pan');
@@ -173,7 +187,13 @@ try {
   assert.equal(await estate.getByRole('button', { name: 'Invoked', exact: true }).getAttribute('aria-pressed'), 'true');
   assert.equal(await canvas.getAttribute('data-zoom'), rememberedZoom, 'Same login restores zoom');
   assert.equal(await canvas.getAttribute('data-pan'), rememberedPan, 'Same login restores pan');
+  assert.equal(await defaultView.getByRole('button', { name: 'Execution trace', exact: true }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await future.getAttribute('data-view'), 'trace', 'Saved default applies after reopening Estate');
+  assert.equal(await parent.getAttribute('data-view'), 'compact', 'Saved per-chip override survives reopening');
   await page.screenshot({ path: path.join(output, '07-session-default.png'), fullPage: true });
+  await estate.locator('.canvas-controls').screenshot({ path: path.join(output, 'default-view-toolbar.png') });
+  await defaultView.getByRole('button', { name: 'Input / Event / Outcome', exact: true }).click();
+  assert.equal(await estate.locator('.cap-card[data-view=trace]').count(), 0, 'Switch back applies compact view to every chip');
   await estate.getByRole('button', { name: 'Running', exact: true }).click();
   // Explicitly enter history, then return to the independent live subscription.
   await estate.locator('#mode').selectOption('retained');
@@ -183,7 +203,7 @@ try {
   assert(requests.some(r => r.path.startsWith('/api/circuit/v1/estate-execution/')), 'The explicit history selection attempted its separate reader');
   assert(!requests.some(r => r.method === 'POST'), 'Observing live events never invokes a reader or target from the renderer');
   assert.deepEqual(errors, []);
-  const result = { result: 'PASS', desktop, storage, basis: 'Synthetic producer; real observer SSE, session and application UI', checks: ['live parent/child without database', 'Input/Event/Outcome receipts', 'independent inline trace toggle and keyboard activation', 'zoom/pan survives live receipts', 'same login restores filter, chip views and camera', 'one declaration read; no run polling', 'terminal receipts', 'short run visible', 'replay after return to live'], requests, errors };
+  const result = { result: 'PASS', desktop, storage, basis: 'Synthetic producer; real observer SSE, session and application UI', checks: ['live parent/child without database', 'Input/Event/Outcome receipts', 'independent inline trace toggle and keyboard activation', 'zoom/pan survives live receipts', 'same login restores filter, chip views and camera', 'explicit default-view switch applies to existing and future chips', 'completed run timestamps and duration', 'one declaration read; no run polling', 'terminal receipts', 'short run visible', 'replay after return to live'], requests, errors };
   await fs.writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2));
   console.log(JSON.stringify({ ...result, requests: requests.length, output }));
 } catch (error) {

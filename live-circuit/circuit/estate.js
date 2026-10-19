@@ -1,5 +1,5 @@
 import { el } from './circuit-viewer.js';
-import { validateSnapshot, projectEstate, filterEstateActivity, selectionFromUrl, selectionUrl, instant } from './estate-model.mjs';
+import { validateSnapshot, projectEstate, filterEstateActivity, selectionFromUrl, selectionUrl, instant, executionTiming } from './estate-model.mjs';
 import { READER_CONTRACT, validateReaderSnapshot, projectReaderEstate } from './estate-readers-model.mjs';
 import { createEstateCircuit, disclosure } from './estate-evidence.js';
 import { loginLocation } from './access-policy.mjs';
@@ -249,6 +249,16 @@ function render() {
   saveView();
 }
 const metrics = counts => el('div', { class: 'metrics' }, Object.entries(counts).map(([label, value]) => el('div', { class: 'metric' }, [el('strong', { text: String(value) }), el('span', { text: label })])));
+function runTimes(execution) {
+  const timing = executionTiming(execution);
+  const timestamp = value => value ? el('time', { class: 'run-time', datetime: value, title: value },
+    [value.slice(0, 10), el('br'), value.slice(11, 23) + ' UTC']) : el('span', { class: 'subtle', text: 'Not captured' });
+  const ms = timing.durationMs;
+  const duration = ms === null ? 'Not captured' : ms < 1000 ? ms + ' ms' : ms < 60000 ? (ms / 1000).toFixed(3) + ' s' :
+    (ms >= 3600000 ? Math.floor(ms / 3600000) + 'h ' : '') + Math.floor(ms % 3600000 / 60000) + 'm ' + (ms % 60000 / 1000).toFixed(1) + 's';
+  return [timestamp(timing.startedAt), timestamp(timing.finishedAt), el('span', { class: 'run-duration', text: duration,
+    title: ms === null ? 'Both admission and outcome timestamps are required.' : ms + ' ms from admission to outcome' })];
+}
 const empty = text => el('div', { class: 'empty' }, [el('span', { class: 'empty-symbol', text: '◇' }), paragraph(text)]);
 const policy = () => disclosure('Counting and capture policy', readerSnapshot() ? { membership: 'Owner counts distinct instances by admission availability in [start,end).',
   outcome: 'ACTIVE remains unconfirmed; RETURNED/FAILED are owner reports at the requested cutoff, without per-outcome timestamps or receipts.',
@@ -271,7 +281,7 @@ function estate(model) {
   if (liveSnapshot() && state.activity === 'running') {
     const recent = projection(snapshot).executions.filter(e => e.terminal).sort((a, b) => availableTime(b.terminal) - availableTime(a.terminal)).slice(0, 12);
     if (recent.length) root.append(panel('Recently completed', [paragraph('Short executions remain available here after they finish.', 'subtle'),
-      table(['Capability', 'Outcome', 'Run / execution'], recent.map(e => [button(e.capabilityId, () => openExecution(e)), labels[e.state], el('div', {}, [el('div', { text: e.runId }), el('small', { text: e.rootExecutionId })])]))]));
+      table(['Capability', 'Outcome', 'Started (UTC)', 'Finished (UTC)', 'Duration', 'Run / execution'], recent.map(e => [button(e.capabilityId, () => openExecution(e)), labels[e.state], ...runTimes(e), el('div', {}, [el('div', { text: e.runId }), el('small', { text: e.rootExecutionId })])]))]));
   }
   const filter = el('input', { class: 'search', type: 'search', 'aria-label': 'Filter capabilities', placeholder: 'Find a capability in this estate', value: search });
   filter.oninput = () => { search = filter.value; const focused = document.activeElement === filter; render(); if (focused) { const next = document.querySelector('.search'); next.focus(); next.setSelectionRange(search.length, search.length); } };
@@ -316,7 +326,7 @@ function drawEdges(model) {
 }
 function openExecution(e, screen = 'execution') { navigate({ screen, execution: e.key, capability: e.capabilityKey, cell: '' }); }
 function instanceTable(items) {
-  return items.length ? table(['Execution instance', 'Captured source', 'State', ''], items.map(e => [button(e.rootExecutionId, () => openExecution(e)), e.sourceId ?? 'Not captured', badge(e.state), button('Provenance →', () => openExecution(e, 'provenance'))])) : empty('No matching executions in the available capture. Missing telemetry does not establish inactivity.');
+  return items.length ? table(['Execution instance', 'Captured source', 'State', 'Started (UTC)', 'Finished (UTC)', 'Duration', ''], items.map(e => [button(e.rootExecutionId, () => openExecution(e)), e.sourceId ?? 'Not captured', badge(e.state), ...runTimes(e), button('Provenance →', () => openExecution(e, 'provenance'))])) : empty('No matching executions in the available capture. Missing telemetry does not establish inactivity.');
 }
 function capability(model, cap) {
   if (!cap) return empty('The selected capability is unavailable in this authorized snapshot. Return to Estate to choose a visible capability.');
@@ -338,7 +348,7 @@ function executionView(model, execution) {
   const controls = el('div', { class: 'actions' }, [button('← Back to capability', () => navigate({ screen: 'capability' })), button('Provenance', () => navigate({ screen: 'provenance' })),
     ...['linear', 'paged'].map(view => button(view === 'linear' ? 'Linear' : 'Paged', () => navigate({ view }, false), { 'aria-pressed': String(state.view === view) })),
     ...['combined', 'separate'].map(layout => button(layout === 'combined' ? 'Combined' : 'Separate', () => navigate({ layout }, false), { 'aria-pressed': String(state.layout === layout) }))]);
-  return el('div', {}, [controls, panel('Selected execution', [fields([['Root execution', execution.rootExecutionId], ['Owning run', execution.runId], ['Captured authority', execution.authorityRevision], ['State', labels[execution.state]], ['Scene basis', 'Current declaration; historical scene unavailable']])]), circuitRoot,
+  return el('div', {}, [controls, panel('Selected execution', [fields([['Root execution', execution.rootExecutionId], ['Owning run', execution.runId], ['Captured authority', execution.authorityRevision], ['State', labels[execution.state]], ...runTimes(execution).map((value, i) => [['Started (UTC)', 'Finished (UTC)', 'Duration'][i], value]), ['Scene basis', 'Current declaration; historical scene unavailable']])]), circuitRoot,
     disclosure(readerSnapshot() ? 'Declared reader evidence for this instance' : 'Captured instance facts at this instant', execution.readerEvidence ?? execution.facts), paragraph('Inspection performs reads only. Permission to read this execution does not grant permission to invoke a capability.', 'subtle')]);
 }
 function provenance(model, execution) {

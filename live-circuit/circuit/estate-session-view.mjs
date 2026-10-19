@@ -12,10 +12,11 @@ export function normalizeEstateView(value = {}) {
     window: ['15', '60'].includes(value.window) ? value.window : '15',
     view: value.view === 'paged' ? 'paged' : 'linear', layout: value.layout === 'separate' ? 'separate' : 'combined',
     canvas: {
+      defaultView: value.canvas?.defaultView === 'trace' ? 'trace' : 'compact',
       camera: { fitted: camera.fitted !== false, scale: Number.isFinite(camera.scale) ? Math.max(.05, Math.min(8, camera.scale)) : 1,
         x: Number.isFinite(camera.x) ? Math.max(-1e6, Math.min(1e6, camera.x)) : 16, y: Number.isFinite(camera.y) ? Math.max(-1e6, Math.min(1e6, camera.y)) : 24 },
       choices: Array.isArray(value.canvas?.choices) ? value.canvas.choices.slice(0, 500).filter(v => Array.isArray(v) && text(v[0])).map(([id, choice]) =>
-        [text(id), { expanded: choice?.expanded === true, execution: text(choice?.execution) }]) : []
+        [text(id), { ...(typeof choice?.expanded === 'boolean' ? { expanded: choice.expanded } : {}), execution: text(choice?.execution) }]) : []
     }
   };
 }

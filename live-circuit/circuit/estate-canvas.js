@@ -7,18 +7,32 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
   const cards = new Map(), choices = new Map(initialView.choices ?? []);
   let input, scale = initialView.camera?.scale ?? 1, x = initialView.camera?.x ?? 16, y = initialView.camera?.y ?? 24,
     fitted = initialView.camera?.fitted !== false, drag, suppressClick = false;
-  const view = () => ({ camera: fitted ? { fitted: true } : { fitted, scale, x, y }, choices: [...choices] });
+  let defaultView = initialView.defaultView === 'trace' ? 'trace' : 'compact';
+  const expandedView = choice => choice?.expanded ?? (defaultView === 'trace');
+  const view = () => ({ defaultView, camera: fitted ? { fitted: true } : { fitted, scale, x, y }, choices: [...choices] });
   const world = el('div', { class: 'topology-world', id: 'topology' });
   const nodes = el('div', { class: 'topology-nodes' }); world.append(nodes);
   const viewport = el('div', { class: 'estate-canvas', tabindex: '0', role: 'region', 'aria-label': 'Session canvas' }, [world]);
   const percent = el('output', { 'aria-label': 'Canvas zoom' });
   const control = (label, text, action) => el('button', { type: 'button', 'aria-label': label, text, onclick: action });
+  const viewOptions = [['compact', 'Input / Event / Outcome'], ['trace', 'Execution trace']].map(([value, label]) =>
+    el('button', { type: 'button', text: label, 'aria-pressed': String(defaultView === value), 'data-default-view': value,
+      onclick: () => {
+        defaultView = value;
+        // The default applies to existing and future chips. A later chip click
+        // overrides only that chip.
+        for (const choice of choices.values()) delete choice.expanded;
+        for (const option of viewOptions) option.setAttribute('aria-pressed', String(option.dataset.defaultView === value));
+        changed(view()); if (input) update(input);
+      } }));
+  const defaults = el('div', { class: 'canvas-default-view', role: 'group', 'aria-label': 'Default view for this session' },
+    [el('span', { text: 'Default view', class: 'canvas-default-label' }), ...viewOptions]);
   const controls = el('div', { class: 'canvas-controls' }, [
     control('Zoom out on canvas', '−', () => zoom(scale / 1.25)), percent,
     control('Zoom in on canvas', '+', () => zoom(scale * 1.25)),
     control('Fit session canvas', 'Fit', () => { fitted = true; fit(); }),
     control('Reset canvas zoom', '100%', () => { fitted = false; scale = 1; x = 16; y = 24; paint(); }),
-    el('span', { class: 'subtle', text: 'Click a chip to switch views · scroll to zoom · drag the background to pan' })]);
+    defaults, el('span', { class: 'subtle', text: 'Click a chip to switch views · scroll to zoom · drag the background to pan' })]);
   const element = el('section', { class: 'estate-canvas-section', 'aria-label': 'Estate circuit canvas' }, [controls, viewport]);
   function paint() {
     world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
@@ -78,7 +92,7 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
     // Native button supplies keyboard activation without nesting trace controls.
     // The inert trace is a visual preview; Inspect opens its interactive evidence.
     const toggle = control(`Toggle execution trace for ${label}`, '', () => {
-      const choice = choices.get(cap.key) ?? {}; choice.expanded = !choice.expanded; choices.set(cap.key, choice); update(input);
+      const choice = choices.get(cap.key) ?? {}; choice.expanded = !expandedView(choice); choices.set(cap.key, choice); update(input);
     });
     toggle.className = 'cap-toggle'; toggle.append(compact, trace, status);
     node.append(toggle, count);
@@ -96,7 +110,7 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
       if (!card) { card = makeCard(cap); cards.set(cap.key, card); nodes.append(card.node); }
       const choice = choices.get(cap.key) ?? {};
       const execution = cap.executions.find(e => e.key === choice.execution) ?? cap.executions.findLast(e => !e.terminal && !e.ownerOutcome) ?? cap.executions.at(-1);
-      const phase = executionPhase(execution), expanded = !!choice.expanded;
+      const phase = executionPhase(execution), expanded = expandedView(choice);
       card.node.dataset.executions = JSON.stringify(cap.executions.map(({ runId, rootExecutionId, capabilityId, state, parent }) => ({ runId, rootExecutionId, capabilityId, state, parent })));
       card.node.dataset.phase = phase ?? 'unknown'; card.node.dataset.view = expanded ? 'trace' : 'compact';
       card.toggle.setAttribute('aria-expanded', String(expanded));

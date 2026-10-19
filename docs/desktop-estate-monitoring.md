@@ -88,7 +88,10 @@ polling. Its screenshots are explicitly synthetic regression evidence.
 
 Web and desktop ship the same Estate modules. A fresh login starts in Live,
 Running, Linear/Combined with a fitted canvas. Within that login and client tab,
-Estate remembers activity/search filters, link toggles, interval window, chip
+The canvas toolbar has a **Default view** switch beside zoom: **Input / Event / Outcome**
+or **Execution trace**. Selecting it immediately sets existing and future chips;
+clicking an individual chip then overrides only that chip. The selection lasts
+for this login. Estate also remembers activity/search filters, link toggles, interval window, chip
 expansion/selected execution and zoom/pan in sessionStorage. Explicit URL view
 options win. Preferences are keyed to the verified principal and login session;
 a different login starts fresh. No captured receipts or credentials are saved.
@@ -107,3 +110,9 @@ The web Estate browser check and native Estate check exercise those controls.
 The shared SSE browser/native check reopens Estate and verifies restoration of
 the filter, expanded chip and camera. These are fixture qualifications, not a
 claim of deployed remote acceptance.
+
+Recently completed runs, execution instance lists and execution details show
+Started, Finished and Duration. Timestamps are explicitly UTC and retain
+millisecond precision. Duration uses the owning execution admission and outcome
+occurrence times, excluding transport delay; missing or contradictory timestamps
+remain unavailable rather than using the current clock or another circuit.
