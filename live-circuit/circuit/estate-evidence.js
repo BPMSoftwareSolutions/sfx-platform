@@ -38,13 +38,13 @@ async function read(url, signal) {
   return response.json();
 }
 
-export async function readExecution(execution, signal, previous = null) {
+export async function readExecution(execution, signal, previous = null, request = read) {
   if (!/^[a-zA-Z0-9-]+$/.test(execution.runId)) throw new Error('Run reference is not supported by the current run transport.');
   const base = `/api/circuit/v1/runs/${encodeURIComponent(execution.runId)}`;
   const records = [...(previous?.records ?? [])], graphs = new Map(previous?.graphs ?? []);
   let cursor = previous?.cursor ?? 0, gap = previous?.gap ?? false;
   for (let page = 0; page < 80; page++) {
-    const batch = await read(`${base}/events?after=${cursor}`, signal);
+    const batch = await request(`${base}/events?after=${cursor}`, signal);
     if (batch.runId !== execution.runId || !Array.isArray(batch.events) || !Number.isSafeInteger(batch.latestCursor) || batch.latestCursor < cursor) throw new Error('Run evidence identity mismatch.');
     gap ||= Boolean(batch.gap);
     for (const event of batch.events) {
@@ -56,7 +56,7 @@ export async function readExecution(execution, signal, previous = null) {
         if (!root) { gap = true; continue; }
         if (!graphs.has(root)) {
           try {
-            const value = await read(`${base}/graph?rootExecutionId=${encodeURIComponent(root)}`, signal);
+            const value = await request(`${base}/graph?rootExecutionId=${encodeURIComponent(root)}`, signal);
             if (value.rootExecutionId !== root) throw new Error('Graph identity mismatch.');
             graphs.set(root, value);
           } catch (error) { if (error.status !== 409) throw error; graphs.set(root, event.payload); }
@@ -66,7 +66,7 @@ export async function readExecution(execution, signal, previous = null) {
       const record = apiRecord(event, graph);
       if (record) records.push(record);
     }
-    if (cursor >= batch.latestCursor) return { records, graphs, cursor, gap };
+    if (cursor >= batch.latestCursor) return { records, graphs, cursor, gap, version: cursor };
     if (!batch.events.length) throw new Error('Run evidence page is missing before its reported cursor.');
   }
   throw new Error('Evidence page limit reached. The capture is incomplete.');
@@ -97,6 +97,17 @@ export function createEstatePlayback(deck, capture, execution, at, changed, cloc
   reset();
   playback.clock = new PlaybackClock(timeline, frame => { for (const record of frame.records) applyRecord(playback.run, record); }, changed, clockOptions);
   playback.seek = position => playback.clock.seek(position, reset);
+  // A whole-flight clock drives every circuit at the same captured UTC instant.
+  // Reuse the Explorer timeline/traversal, without starting a timer per chip.
+  playback.follow = ({ id, at, paused, rate = 1 }) => {
+    const clock = playback.clock, position = at - timeline.start;
+    clock.cancel();
+    if (position < clock.position) { reset(); clock.index = 0; }
+    while (clock.index < timeline.frames.length && timeline.frames[clock.index].at <= position)
+      for (const record of timeline.frames[clock.index++].records) applyRecord(playback.run, record);
+    Object.assign(clock, { position, paused, rate, done: position >= timeline.duration });
+    playback.id = id + ':' + execution.key;
+  };
   return playback;
 }
 
@@ -143,11 +154,22 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
   function render() {
     if (!input) return;
     if (input.streamCapture) capture = input.streamCapture;
+    if (input.replay && deck && capture && !capture.gap) {
+      try {
+        if (!playback?.external || playback.capture !== capture || playback.captureVersion !== capture.version || playbackView !== input.view) {
+          stopPlayback();
+          playback = createEstatePlayback(viewDeck(), capture, input.execution, Infinity, () => {});
+          Object.assign(playback, { external: true, capture, captureVersion: capture.version }); playbackView = input.view;
+        }
+        playback.follow(input.replay);
+      } catch (error) { stopPlayback(); replayError = error.message; }
+    } else if (playback?.external) stopPlayback();
     message.textContent = failure ?? (!deck ? 'Reading the current declaration and this execution’s captured evidence…' :
       `Current declaration scene · ${deck.snapshotDigest ?? 'revision not reported'}. Execution authority · ${input.execution.authorityRevision}. Historical scene recovery is unavailable.`);
     viewport.hidden = !deck || !capture || Boolean(failure); pages.hidden = compact || viewport.hidden;
     nestedRoot.hidden = true; inspector.replaceChildren();
     const clock = playback?.clock;
+    playbackControls.hidden = compact || Boolean(input.replay);
     replay.disabled = viewport.hidden || capture?.gap || !evidencePrefix(capture, input.at)?.ended;
     pause.disabled = step.disabled = !clock || clock.done; latest.disabled = !clock;
     pause.textContent = clock?.paused ? 'Resume replay' : 'Pause replay';
@@ -157,6 +179,9 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
       replay.disabled ? 'Playback needs a complete captured run.' : 'Captured run · playback available';
     Object.assign(root.dataset, { playback: String(!!playback), replayPosition: String(clock?.position ?? ''), replayDuration: String(playback?.timeline.duration ?? ''), replayPaused: String(clock?.paused ?? false) });
     if (viewport.hidden) return;
+    if (input.replay && replayError) {
+      viewport.hidden = true; message.textContent = `Replay held: ${replayError}`; nested.reset(); return;
+    }
     if (capture.gap) {
       viewport.hidden = true; message.textContent = 'The live trace is incomplete or outside the buffer. Inspect this execution for captured evidence.'; nested.reset(); return;
     }
@@ -229,7 +254,7 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
   }
   return { update(next) {
     const changed = input?.execution.key !== next.execution.key, refreshed = input?.snapshotId !== next.snapshotId;
-    if (changed || next.mode === 'retained' && input?.at !== next.at) stopPlayback();
+    if (changed || !next.replay && next.mode === 'retained' && input?.at !== next.at) stopPlayback();
     input = next; node = next.cell || '';
     if (changed) { deck = null; capture = null; page = ''; speed.replaceChildren(); authority.clear(); nested.reset(); }
     // A slow authorized read must finish; a faster snapshot poll must not

@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { projectEstate } from './estate-model.mjs';
-import { projectFlight, validatePlan, validateFlight, validateReceipt, flightPlan, flightRecording } from './flight-model.mjs';
+import { projectFlight, validatePlan, validateFlight, validateReceipt, flightPlan, flightRecording, flightReplayTimeline } from './flight-model.mjs';
+import { createEstatePlayback } from './estate-evidence.js';
+import { traversalState } from './traversal.js';
 import { estateFixture } from './estate-fixture.mjs';
 import { createFlightClient } from './flight-client.mjs';
 import { startFlightFixture } from '../../tools/live-circuit/flight-fixture.mjs';
@@ -80,6 +82,31 @@ owner.advance();
 await client.read('flight.detail',{flightId:receipt.flightId});
 const observed=await client.read('flight.observe',{flightId:receipt.flightId});
 assert(projectEstate(observed.snapshot).executions.length>1,'Saved associations load actual retained API event identities');
+const retained = observed.traces.get(owner.fixture.runId);
+assert(retained.records.some(r=>r.kind==='run-end') && retained.graphs.size>1,'Flight retains complete root and nested circuit traces');
+assert.equal(observed.snapshot.events.filter(e=>e.kind==='activity' && e.rootExecutionId===owner.fixture.root).length,2,'First and last activity preserve replay phases without overflowing the lifecycle projection');
+const bounded = flightReplayTimeline({...detail,memberships:[{runId:owner.fixture.runId}],closedAt:new Date(owner.fixture.start+20000).toISOString()},observed.snapshot);
+assert.equal(bounded.start+bounded.duration,owner.fixture.start+20000,'Other attached-independent traffic and current snapshot time cannot extend this flight');
+const circuits = [owner.fixture.root,'fixture:child:1'].map((rootExecutionId,i)=>{
+  const execution=projectEstate(observed.snapshot).executions.find(e=>e.rootExecutionId===rootExecutionId);
+  return createEstatePlayback(i?owner.fixture.child:owner.fixture.parent,retained,execution,Infinity,()=>{});
+});
+const sample=at=>circuits.map(playback=>{
+  playback.follow({id:'shared-flight',at,paused:true});
+  assert.equal(playback.clock.timer,null,'A circuit follows the flight clock without starting its own timer');
+  assert.equal(playback.timeline.start+playback.clock.position,at,'Parent and child share the exact captured instant');
+  return traversalState(playback.model,{run:playback.run,position:playback.clock.position});
+});
+const earlyAt=owner.fixture.start+owner.fixture.nested.timeline.duration*.2;
+const early=sample(earlyAt), later=sample(owner.fixture.start+owner.fixture.nested.timeline.duration*.24);
+for(let i=0;i<2;i++){
+  assert(early[i].tokens.length && later[i].tokens.length,'Parent and child have visible traversal markers');
+  assert.notDeepEqual(early[i].tokens[0].point,later[i].tokens[0].point,'Markers move through captured operation intervals');
+  assert.equal(later[i].terminal,null,'No future outcome at an intermediate replay instant');
+}
+sample(owner.fixture.start+owner.fixture.nested.timeline.duration+100);
+assert.deepEqual(sample(earlyAt).map(s=>s.tokens[0].point),early.map(s=>s.tokens[0].point),'Rewind resets accumulated evidence and traversal');
+assert(sample(owner.fixture.start-100).every(s=>s.tokens.length===0 && !s.terminal),'No future traversal before invocation');
 owner.stale();
 const changed=await client.write('flight.record',{agentId:saved.agentId},saved);
 assert(changed.planChanged);assert.equal(changed.snapshotRevision,saved.revision+1,'Show what the existing writer actually snapshotted');
@@ -87,4 +114,4 @@ failCapability=true;
 await assert.rejects(client.read('plan.current',{agentId:'a'}),/CAPABILITY_NOT_FOUND/);
 assert(!routeAllowed('POST','/api/circuit/v1/flights/flight.record'));
 assert(routeAllowed('POST','/api/circuit/v1/runs'));
-console.log('PASS flight DAL shapes, explicit association, ambiguous occurrences, retained events, Run API transport, Record readback, lost admission reconciliation and runtime failure evidence.');
+console.log('PASS flight DAL shapes, explicit association, retained traces, synchronized parent/child replay, rewind, bounded timeline, Run API transport, Record readback and lost admission reconciliation.');

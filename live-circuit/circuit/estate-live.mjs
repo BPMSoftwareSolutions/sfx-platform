@@ -12,7 +12,7 @@ export function executionPhase(execution) {
 }
 // A captured OV3 + market-price tree is about 15.5 MB in this representation.
 // Keep several concurrent trees without letting trace retention grow unbounded.
-export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximumTraceBytes = 64 * 1024 * 1024 } = {}) {
+export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximumTraceBytes = 64 * 1024 * 1024, retainFirstActivity = false } = {}) {
   let instance, cursor = 0, connection = 'disconnected', lastReceivedAt = null, gap = '', unsupported = false;
   const facts = new Map();
   const traces = new Map(), activity = new Map(); let traceBytes = 0, traceRevision = 0;
@@ -95,8 +95,11 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
       if (previous && JSON.stringify(previous) !== JSON.stringify(fact)) throw new Error('LIVE_EVENT_CONFLICT');
       if (testimony) {
         const key = executionKey(fact), prior = activity.get(key);
-        if (prior) facts.delete(prior);
-        activity.set(key, fact.eventId);
+        // Replay needs the first activity to recover Input -> Event, plus the
+        // latest for liveness. Full testimony lives in the separate run trace;
+        // keeping it all here would evict whole runs from a verbose flight.
+        if (prior && (!retainFirstActivity || prior.last !== prior.first)) facts.delete(prior.last);
+        activity.set(key, { first: prior?.first ?? fact.eventId, last: fact.eventId });
       }
       facts.set(fact.eventId, fact);
       // Evict a whole oldest run, never an arbitrary admission from

@@ -1,6 +1,7 @@
 import { flightPlan, flightRecording, validateReceipt } from './flight-model.mjs';
 import { createLiveEstate } from './estate-live.mjs';
 import { observerRecord } from './observer-record.mjs';
+import { readExecution } from './estate-evidence.js';
 
 // Declared capability bindings, not a second flight API or a database client.
 // Registration status is established by the runtime, not by this list.
@@ -73,27 +74,20 @@ export function createFlightClient({ principalId, namespaceId = 'sidefx:capabili
     return result;
   }
   async function observe(flight, signal) {
-    const store = createLiveEstate(), gaps = []; let sequence = 0;
+    const store = createLiveEstate({ retainFirstActivity: true }), gaps = [], traces = new Map(); let sequence = 0;
     store.begin('flight:' + flight.flightId);
     // Select runs by their saved association, then reuse existing retained events.
     for (const member of flight.memberships) {
-      let cursor = 0;
       try {
-        for (let page = 0; page < 80; page++) {
-          const batch = await api('/' + encodeURIComponent(member.runId) + '/events?after=' + cursor, { signal });
-          if (batch.runId !== member.runId || !Array.isArray(batch.events)) throw new Error('Run evidence identity mismatch');
-          if (batch.gap) gaps.push(member.runId + ': retained event gap');
-          for (const event of batch.events) {
-            if (event.runId && event.runId !== member.runId || event.cursor <= cursor) throw new Error('Run event identity or cursor mismatch');
-            const saved = flight.runs?.find(run => run.run_id === member.runId);
-            const record = observerRecord(event, { runId: member.runId }, saved ? {
-              object: 'capability', operation: 'observe', subject: saved.capability_id, namespace: saved.namespace_id
-            } : undefined);
-            store.accept({ ...record, seq: ++sequence, receivedAt: event.recordedAt ?? event.at });
-            cursor = event.cursor;
-          }
-          if (cursor >= batch.latestCursor) break;
-          if (!batch.events.length || page === 79) throw new Error('Retained event page incomplete');
+        const capture = await readExecution(member, signal, null, (url, signal) => api(url.slice('/api/circuit/v1/runs'.length), { signal }));
+        traces.set(member.runId, capture);
+        if (capture.gap) gaps.push(member.runId + ': retained event gap');
+        const saved = flight.runs?.find(run => run.run_id === member.runId);
+        for (const { apiEvent: event } of capture.records) {
+          const record = observerRecord(event, { runId: member.runId }, saved ? {
+            object: 'capability', operation: 'observe', subject: saved.capability_id, namespace: saved.namespace_id
+          } : undefined);
+          store.accept({ ...record, seq: ++sequence, receivedAt: event.recordedAt ?? event.at });
         }
       } catch (error) { if (signal?.aborted || [401,403].includes(error.status)) throw error; gaps.push(member.runId + ': ' + error.message); }
     }
@@ -101,7 +95,7 @@ export function createFlightClient({ principalId, namespaceId = 'sidefx:capabili
       minutes: Math.max(15, (Date.now() - Date.parse(flight.startedAt)) / 60000 + 1) });
     snapshot.delivery = 'retained-flight-runs';
     snapshot.coverage = { complete: false, basis: gaps.join('; ') || 'Retained event pages for explicitly associated runs.' };
-    return { snapshot };
+    return { snapshot, traces };
   }
   async function committed(result) {
     const operation = pending.operation;

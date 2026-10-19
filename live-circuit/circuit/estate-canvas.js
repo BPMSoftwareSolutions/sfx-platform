@@ -157,10 +157,10 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
         if (!card.renderer) card.renderer = createEstateCircuit(card.trace, () => {}, { compact: true });
         const traceCapture = next.live?.trace(execution.runId);
         const streamCapture = next.retainedEvidence && traceCapture?.gap ? undefined : traceCapture;
-        const revision = JSON.stringify([execution.key, execution.state, streamCapture?.version, next.mode, next.mode === 'retained' || !next.live ? next.at : null]);
+        const revision = JSON.stringify([execution.key, execution.state, streamCapture?.version, next.mode, next.mode === 'retained' || !next.live ? next.at : null, next.replay?.paused, next.replay?.rate]);
         if (revision !== card.revision) {
           card.revision = revision;
-          card.renderer.update({ execution, at: next.at, mode: next.mode, view: 'linear', layout: 'separate', snapshotId: next.snapshotId, streamCapture });
+          card.renderer.update({ execution, at: next.at, mode: next.mode, view: 'linear', layout: 'separate', snapshotId: next.snapshotId, streamCapture, replay: next.replay });
         }
       } else if (!execution && card.renderer) { card.renderer.destroy(); card.renderer = null; card.revision = null; card.trace.replaceChildren(); }
       if (expanded && !execution && cap.declaration) {

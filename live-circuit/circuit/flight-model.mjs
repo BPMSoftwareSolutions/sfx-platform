@@ -1,6 +1,6 @@
 // Presentation over owner-authorized flight membership and existing Estate facts.
 // This module never admits runs, assesses capability meaning, or infers membership.
-import { executionKey, executionTiming, instant } from './estate-model.mjs';
+import { executionKey, executionTiming, instant, availableAt } from './estate-model.mjs';
 
 const require = (ok, message) => { if (!ok) throw new Error(message); };
 const text = x => typeof x === 'string' && x.length > 0 && x.length <= 4096;
@@ -107,6 +107,13 @@ export function projectFlight(flight, estate, at = Infinity) {
     coverage: flight.coverage ?? { complete: false, detail: 'Capture coverage not reported' } };
 }
 export function formatTime(value) { return Number.isFinite(instant(value)) ? new Date(value).toISOString().replace('T', ' ').replace('Z', ' UTC') : 'Not captured'; }
+export function flightReplayTimeline(flight, snapshot) {
+  const start = instant(flight.startedAt), runIds = new Set(flight.memberships.map(m => m.runId));
+  const times = [...new Set([start, instant(flight.closedAt), ...(snapshot?.events ?? [])
+    .filter(event => runIds.has(event.runId)).map(availableAt)].filter(time => Number.isFinite(time) && time >= start))].sort((a,b) => a-b);
+  // Other live estate traffic and the browser's current time cannot extend a recording.
+  return { start, duration: times.at(-1) - start, frames: times.map(time => ({ at: time-start, records: [] })) };
+}
 export function timingCells(e) {
   const t = executionTiming(e);
   return [formatTime(t.startedAt), formatTime(t.finishedAt), t.durationMs == null ? 'Not captured' : t.durationMs < 1000 ? `${t.durationMs} ms` : `${(t.durationMs / 1000).toFixed(3)} s`];

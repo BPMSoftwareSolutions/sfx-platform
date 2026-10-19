@@ -2,8 +2,9 @@ import { el } from './circuit-viewer.js';
 import { createEstateCanvas } from './estate-canvas.js';
 import { createEstateCircuit, createEstateDeclaration, disclosure } from './estate-evidence.js';
 import { validateSnapshot, projectEstate } from './estate-model.mjs';
-import { validatePlan, validateFlight, projectFlight, formatTime, timingCells } from './flight-model.mjs';
+import { validatePlan, validateFlight, projectFlight, formatTime, timingCells, flightReplayTimeline } from './flight-model.mjs';
 import { createFlightClient } from './flight-client.mjs';
+import { PlaybackClock } from './playback-clock.js';
 
 const p = (text, className = 'subtle') => el('p', { text, class: className });
 const button = (text, action, disabled = false) => el('button', { type: 'button', text, onclick: action, ...(disabled ? { disabled: '' } : {}) });
@@ -16,7 +17,7 @@ const textInput = (label, value = '', multiline = false) => el(multiline ? 'text
 export function createFlightWorkspace({ navigate, expired, initialView, viewChanged }) {
   const root = el('section', { class: 'flight-workspace', 'aria-label': 'Flight workspace' });
   let context, client, principal, route, controller, generation = 0, capabilities = [], plan, flight, listing, observation, evaluation, reviews;
-  let error = '', notice = '', loading = false, pendingWrite = false, canvas, renderer, declaration, cutoff = null, playing = false, frame, lastFrame, refreshQueued = false, reviewFixture = false;
+  let error = '', notice = '', loading = false, pendingWrite = false, canvas, renderer, declaration, cutoff = null, clock, replaySequence = 0, refreshQueued = false, reviewFixture = false;
   let canvasView = initialView ?? {}, search = '', nextCursor = '', historyRows, selectedRevision, resourceKey, agentDraft = '', evidenceSection, playbackControls;
   const declarations = new Map(); let shownCalls = [], reviewDraft = { finding: 'Needs follow-up', reason: '', task: '' };
   const content = el('div'); root.append(content);
@@ -24,7 +25,7 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
   const go = patch => navigate({ ...patch, mode: 'live' });
   const flightGo = flightId => go({ screen: 'flight', flight: flightId, flightTab: 'monitor', execution: '', cell: '' });
   function clearRenderers() { canvas?.destroy(); canvas = null; renderer?.destroy(); renderer = null; evidenceSection = playbackControls = null; declaration?.destroy(); declaration = null; }
-  function reset() { generation++; loading = false; clearRenderers(); stop(); controller?.abort(); plan = flight = listing = observation = evaluation = reviews = historyRows = null; cutoff = null; error = notice = ''; selectedRevision = null; }
+  function reset() { generation++; loading = false; clearRenderers(); stop(); clock = null; controller?.abort(); plan = flight = listing = observation = evaluation = reviews = historyRows = null; cutoff = null; error = notice = ''; selectedRevision = null; }
   async function preload(value, signal) {
     const unique = [...new Map(value.steps.map(s => [JSON.stringify([s.namespaceId,s.capabilityId]),s])).entries()];
     let index = 0;
@@ -141,6 +142,11 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
     const snapshot = basis(), at = cutoff ?? (snapshot ? Date.parse(snapshot.asOf) : Date.now());
     return { at, model: projectFlight(flight, snapshot ? projectEstate(snapshot, { at }) : { executions: [], calls: [] }, at) };
   }
+  function trace(runId) {
+    const retained = observation?.traces?.get(runId), current = context.live?.trace(runId);
+    return !current?.gap && (current?.records.at(-1)?.api?.cursor ?? 0) > (retained?.cursor ?? 0) ? current : retained ?? current;
+  }
+  const replayFrame = () => cutoff == null ? undefined : { id: `flight:${flight.flightId}:${replaySequence}`, at: cutoff, paused: clock?.paused ?? true, rate: clock?.rate ?? 1 };
   function canvasElement(cards, calls, at) {
     canvas ??= createEstateCanvas({ initialView: canvasView, changed: view => { canvasView = view; viewChanged?.(view); }, inspect: cap => {
       const e = cap.executions[0];
@@ -149,33 +155,39 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
     } });
     shownCalls = calls;
     const edges = () => drawFlightEdges(canvas?.world, shownCalls);
-    canvas.update({ capabilities: cards.map(c => ({ ...c, ...declarations.get(JSON.stringify([c.namespaceId,c.capabilityId])) })), live: context.live, retainedEvidence: true, at, mode: cutoff == null ? 'live' : 'retained', snapshotId: flight?.flightId ?? plan?.digest, layoutChanged: edges });
+    canvas.update({ capabilities: cards.map(c => ({ ...c, ...declarations.get(JSON.stringify([c.namespaceId,c.capabilityId])) })), live: { trace }, retainedEvidence: true, at, mode: cutoff == null ? 'live' : 'retained', replay: replayFrame(), snapshotId: flight?.flightId ?? plan?.digest, layoutChanged: edges });
     return canvas.element;
   }
-  function stop() { playing = false; cancelAnimationFrame(frame); frame = null; lastFrame = null; }
+  function stop() { if (clock) { clock.cancel(); clock.paused = true; } }
+  function ensureClock(restart = false) {
+    if (!clock || restart) {
+      stop(); replaySequence++;
+      clock = new PlaybackClock(flightReplayTimeline(flight, basis()), () => {}, () => { cutoff = clock.timeline.start + clock.position; draw(); });
+      clock.rate = Number(playbackControls?.speed.value ?? 1);
+    }
+    return clock;
+  }
   function playback() {
-    const snapshot = basis(), start = Date.parse(flight.startedAt), end = snapshot ? Date.parse(snapshot.asOf) : start;
+    const snapshot = basis(), timeline = clock?.timeline ?? flightReplayTimeline(flight, snapshot), start = timeline.start, end = start + timeline.duration;
     playbackControls ??= {
-      seek: el('input', { type: 'range', step: '1', 'aria-label': 'Flight playback position' }),
+      seek: el('input', { type: 'range', step: 'any', 'aria-label': 'Flight playback position' }),
+      speed: el('select', { 'aria-label': 'Flight playback speed' }, [.1,.25,1,2,4].map(rate => el('option', { value: String(rate), text: `${rate}×`, ...(rate === 1 ? { selected: '' } : {}) }))),
       play: button('Replay flight'), step: button('Step flight'), latest: button('Return to latest receipts'), time: p('')
     };
     const { seek } = playbackControls;
     seek.min = String(start); seek.max = String(Math.max(start,end)); seek.value = String(cutoff ?? end);
-    seek.oninput = () => { stop(); cutoff = Number(seek.value); draw(); };
+    if (clock) playbackControls.speed.value = String(clock.rate);
+    seek.oninput = () => { ensureClock().seek(Number(seek.value)-start, () => {}); };
     const play = () => {
-      if (playing) { stop(); draw(); return; }
-      cutoff ??= start; if (cutoff >= end) cutoff = start;
-      playing = true;
-      let lastDraw = 0;
-      const tick = now => { if (!playing) return; if (lastFrame != null) cutoff = Math.min(end, cutoff + now-lastFrame); lastFrame = now; if (cutoff >= end) stop(); if (!playing || now-lastDraw >= 80) { lastDraw = now; draw(); } if (playing) frame = requestAnimationFrame(tick); };
-      frame = requestAnimationFrame(tick); draw();
+      if (clock && !clock.paused && !clock.done) { clock.pause(); return; }
+      ensureClock(clock?.done).resume();
     };
-    const step = () => { stop(); const times = (snapshot?.events ?? []).map(e => Math.max(Date.parse(e.occurredAt),Date.parse(e.recordedAt))).filter(t => t > (cutoff ?? start)).sort((a,b) => a-b); cutoff = times[0] ?? end; draw(); };
-    playbackControls.play.textContent = playing ? 'Pause flight replay' : 'Replay flight'; playbackControls.play.onclick = play; playbackControls.play.disabled = !snapshot;
-    playbackControls.step.onclick = step; playbackControls.step.disabled = !snapshot;
-    playbackControls.latest.onclick = () => { stop(); cutoff = null; draw(); };
+    playbackControls.play.textContent = clock && !clock.paused && !clock.done ? 'Pause flight replay' : 'Replay flight'; playbackControls.play.onclick = play; playbackControls.play.disabled = !snapshot;
+    playbackControls.step.onclick = () => ensureClock().next(); playbackControls.step.disabled = !snapshot;
+    playbackControls.speed.onchange = () => { clock?.speed(Number(playbackControls.speed.value)); };
+    playbackControls.latest.onclick = () => { stop(); clock = null; cutoff = null; draw(); };
     playbackControls.time.textContent = cutoff == null ? 'Latest captured receipts' : `Replay: ${formatTime(new Date(cutoff).toISOString())}`;
-    playbackControls.element ??= el('div', { class: 'estate-playback flight-playback', 'aria-label': 'Whole flight playback' }, [playbackControls.play, playbackControls.step, playbackControls.latest, seek, playbackControls.time]);
+    playbackControls.element ??= el('div', { class: 'estate-playback flight-playback', 'aria-label': 'Whole flight playback' }, [playbackControls.play, playbackControls.step, playbackControls.speed, playbackControls.latest, seek, playbackControls.time]);
     return playbackControls.element;
   }
   function monitor() {
@@ -194,15 +206,15 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
     const { model, at } = projection(), execution = model.executions.find(e => e.key === context.state.execution);
     if (!execution) return [p('This execution is unavailable at the selected flight cursor.', 'notice warn'), button('Back to flight', () => go({ flightTab: 'monitor' }))];
     if (!renderer) { evidenceSection = el('section'); renderer = createEstateCircuit(evidenceSection, () => {}); }
-    const trace = context.live?.trace(execution.runId);
-    renderer.update({ execution, at, mode: cutoff == null ? 'live' : 'retained', view: 'linear', layout: 'combined', snapshotId: flight.flightId, ...(trace && !trace.gap ? { streamCapture: trace } : {}) });
-    return [button('Back to flight', () => go({ flightTab: 'monitor' })), table(['Run', 'Root execution', 'Started (UTC)', 'Finished (UTC)', 'Duration'], [[execution.runId, execution.rootExecutionId, ...timingCells(execution)]]), evidenceSection];
+    const capture = trace(execution.runId);
+    renderer.update({ execution, at, mode: cutoff == null ? 'live' : 'retained', replay: replayFrame(), view: 'linear', layout: 'combined', snapshotId: flight.flightId, ...(capture && !capture.gap ? { streamCapture: capture } : {}) });
+    return [button('Back to flight', () => go({ flightTab: 'monitor' })), ...(cutoff == null ? [] : [playback()]), table(['Run', 'Root execution', 'Started (UTC)', 'Finished (UTC)', 'Duration'], [[execution.runId, execution.rootExecutionId, ...timingCells(execution)]]), evidenceSection];
   }
   function evidenceLinks(label, refs = []) {
     return panel(label, refs.length ? refs.map(ref => button(ref.label ?? `${ref.runId} · ${ref.rootExecutionId}`, () => go({ flightTab: 'evidence', execution: JSON.stringify([ref.runId, ref.rootExecutionId]) }))) : [p('No evidence linked.')]);
   }
   function evaluationView() {
-    if (cutoff != null) return [p('Evaluation uses the retained claim and review basis. Return to latest receipts to inspect those later records.', 'notice'), button('Return to latest receipts', () => { stop(); cutoff = null; draw(); })];
+    if (cutoff != null) return [p('Evaluation uses the retained claim and review basis. Return to latest receipts to inspect those later records.', 'notice'), button('Return to latest receipts', () => { stop(); clock = null; cutoff = null; draw(); })];
     const { model } = projection(), basisData = { flightId: flight.flightId, planSnapshotDigest: flight.planSnapshot.digest, captureWatermark: flight.coverage?.through ?? null, evaluationRevision: evaluation?.revision ?? null };
     const finding = el('select', { 'aria-label': 'Finding' }, ['Needs follow-up','Supported','Unsubstantiated','Contradicted'].map(value => el('option', { value, text: value })));
     const reason = textInput('Review reason', '', true), task = textInput('Project task ID');

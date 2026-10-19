@@ -206,3 +206,38 @@ machine assessment or persisted human review is inferred. Some unrelated live
 feed messages lacked execution identity metadata during inspection; the UI
 reported that separately while the associated retained execution remained
 available. The separate listener change is not part of this release.
+
+## Flight replay correction — 2026-10-19
+
+The first qualification above checked that replay hid future executions. It did
+not establish animated circuit traversal. The reported defect was real: flight
+playback advanced a wall-clock cutoff while circuit chips rendered static receipt
+prefixes. It neither supplied the retained full trace to the chips nor drove the
+Explorer traversal model with a replay position.
+
+Flight playback now uses `PlaybackClock` and drives each circuit's existing
+`createEstatePlayback` / `replayTimeline` / traversal renderer at one captured UTC
+instant. Child circuits subtract their own timeline start from that same instant;
+they do not start independent timers. Pause, seek, speed and rewind affect the
+whole flight. Retained run reads preserve full testimony and captured graphs;
+the compact lifecycle projection retains first and last activity to recover phase
+transitions without filling its bounded buffer with every cell receipt. A
+completed recording's playback extent uses associated evidence and closure, not
+the current time or unrelated live traffic. Incomplete circuit evidence displays
+a replay-held explanation. There are no new backend or database calls beyond
+the existing run event and graph readers.
+
+Qualification now asserts moving parent **and** child SVG markers, a stable
+circuit DOM during playback, pause, rewind, and absence of future outcomes. The
+same browser test passed in Chrome and source Electron. The six relevant offline
+gates and existing Estate browser playback regression also passed.
+
+Read-only inspection of the real retained flight linked above reproduced the old
+failure: no traversal markers at two instants inside its scenario. Updated source
+Chrome and Electron, both using remote staging evidence, showed the marker at
+`(398.921, 370)` at 20% and `(645.049, 370)` at 80%; rewinding restored the first
+position. The captured scenario lasted `17.937 ms`, so normal-speed traversal is
+brief. The flight speed control includes `0.1×` and `0.25×`. Screenshots and raw
+marker measurements are retained locally in `artifacts/flight-replay-fix/`.
+This source qualification does not establish deployment or replacement of an
+installed desktop package.
