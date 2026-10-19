@@ -164,8 +164,8 @@ export function selectionFromUrl(url, now = Date.now()) {
   const q = new URL(url, 'https://local.invalid').searchParams;
   const end = Number.isFinite(instant(q.get('end'))) ? q.get('end') : new Date(now).toISOString();
   const start = Number.isFinite(instant(q.get('start'))) && instant(q.get('start')) < instant(end) ? q.get('start') : new Date(instant(end) - 900000).toISOString();
-  const screen = ['estate', 'capability', 'execution', 'provenance', 'sessions', 'coverage', 'interval'].includes(q.get('screen')) ? q.get('screen') : 'estate';
-  return { screen, estate: q.get('estate') ?? '', capability: q.get('capability') ?? '', execution: q.get('execution') ?? '',
+  const screen = ['estate', 'capability', 'execution', 'provenance', 'sessions', 'coverage', 'interval', 'flight-plans', 'recordings', 'flight'].includes(q.get('screen')) ? q.get('screen') : 'estate';
+  return { screen, agent: q.get('agent') ?? '', flight: q.get('flight') ?? '', flightTab: ['monitor','plan','evaluation','evidence'].includes(q.get('flightTab')) ? q.get('flightTab') : 'monitor', estate: q.get('estate') ?? '', capability: q.get('capability') ?? '', execution: q.get('execution') ?? '',
     cell: q.get('cell') ?? '', source: q.get('source') ?? '', session: q.get('session') ?? '', start, end,
     activity: ['running', 'invoked', 'all'].includes(q.get('activity')) ? q.get('activity') : 'running',
     mode: q.get('mode') === 'retained' ? 'retained' : 'live', at: Number.isFinite(instant(q.get('at'))) ? q.get('at') : end,

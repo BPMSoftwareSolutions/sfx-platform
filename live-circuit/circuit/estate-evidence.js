@@ -7,6 +7,31 @@ import { executionGraph, scopeExecution, completeGraph } from './nested-executio
 import { createNestedCircuit } from './nested-circuit.js';
 import { buildTraversal, traversalState } from './traversal.js';
 export const disclosure = (title, value) => el('details', {}, [el('summary', { text: title }), el('pre', { text: JSON.stringify(value, null, 2) })]);
+// Declaration-only preview uses the same scene renderer, without a fabricated
+// admission, run, traversal or observed overlay.
+export function createEstateDeclaration(root, { compact = false } = {}) {
+  let abort, key, generation = 0;
+  return { update(capability) {
+    const next = JSON.stringify([capability.namespaceId, capability.capabilityId]);
+    if (next === key) return; key = next;
+    abort?.abort(); abort = new AbortController(); const current = ++generation;
+    root.replaceChildren(el('p', { text: 'Reading declaration · not invoked', class: 'subtle' }));
+    void (async () => {
+      try {
+        if (capability.declarationError) throw new Error(capability.declarationError);
+        const deck = capability.scene ?? await read('/api/circuit/v1/scenario?' + new URLSearchParams({ capabilityId: capability.capabilityId, namespaceId: capability.namespaceId }), abort.signal);
+        if (current !== generation) return;
+        if (deck.capabilityId !== capability.capabilityId || deck.namespaceId !== capability.namespaceId) throw new Error('Declaration identity mismatch.');
+        const slide = deck.slides.find(s => s.blueprint?.role === 'scenario-linear') ?? deck.slides[0];
+        if (!slide) throw new Error('Declaration scene unavailable.');
+        const canvas = el('div', { class: 'estate-circuit-viewer' }), size = surface(slide), width = compact ? 320 : 1000;
+        Object.assign(canvas.style, { width: width + 'px', height: width * size.h / size.w + 'px' });
+        renderCircuitViewer(canvas, deck, slide, { evidence: { nodes: new Map(), edges: new Map(), routes: new Map(), activity: new Map() }, liveRoutes: [] }, { overlay: false, selectedNode: '', mode: 'Declaration preview', paused: true, selectNode() {}, selectSlide() {}, selectTarget() {} });
+        root.replaceChildren(el('p', { class: 'subtle', title: deck.snapshotDigest ?? 'Revision unavailable', text: compact ? 'Preloaded · not invoked' : `Preloaded · not invoked · current declaration ${deck.snapshotDigest ?? 'revision unavailable'}` }), canvas);
+      } catch (error) { if (current === generation && error.name !== 'AbortError') root.replaceChildren(el('p', { class: 'notice warn', text: `Declaration unavailable or restricted: ${error.message}` })); }
+    })();
+  }, destroy() { generation++; abort?.abort(); } };
+}
 async function read(url, signal) {
   const response = await fetch(url, { signal, credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
   if (!response.ok) { const error = new Error(response.status === 403 || response.status === 404 ? 'Execution evidence is restricted or unavailable.' : `Evidence read unavailable (${response.status}).`); error.status = response.status; throw error; }

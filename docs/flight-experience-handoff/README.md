@@ -8,6 +8,7 @@ whole-flight monitoring and evaluation in the existing SideFX Estate workspace.
 - [Screen and read/write contracts](flight-design-contract.json)
 - [Proposed PM tasks and verification requirements](pm-intake.json)
 - [Shared live-app inspection skill](../implementation-skills/live-app-inspection/SKILL.md)
+- [Implemented consumer, verification and remaining owner integration](../flight-service-integration.md)
 
 The JSON files preserve the 2026-10-18 design proposal. Their logical R01–R10/W01–W08
 identifiers are not installed capabilityRefs or endpoint names. The 2026-10-19 backend

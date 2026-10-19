@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import http from 'node:http';
+import { projectEstate } from './estate-model.mjs';
+import { projectFlight, validatePlan, validateFlight, validateReceipt } from './flight-model.mjs';
+import { estateFixture } from './estate-fixture.mjs';
+import { createFlightClient } from './flight-client.mjs';
+import { serveFlightApi } from './flight-api.mjs';
+import { routeAllowed } from '../../desktop/src/server.mjs';
+const fixture = await estateFixture(), estate = projectEstate(fixture.template), root = estate.executions[0];
+const plan = { planId:'p',agentId:'a',revision:1,digest:'d',objective:'Inspect and verify',steps:[{occurrenceId:'before',namespaceId:root.namespaceId,capabilityId:root.capabilityId},{occurrenceId:'after',namespaceId:root.namespaceId,capabilityId:root.capabilityId}] };
+const flight = {flightId:'f',planSnapshot:plan,startedAt:fixture.template.interval.start,memberships:[]};
+assert.equal(projectFlight(flight,estate).executions.length,0,'Unassociated estate traffic must stay out');
+assert.equal(projectFlight(flight,estate).cards.length,2,'Repeated capability steps retain occurrences');
+flight.memberships.push({flightId:'f',runId:root.runId,rootExecutionId:root.rootExecutionId,receiptId:'host-proof',recordedAt:root.occurredAt});
+let result=projectFlight(flight,estate);
+assert(result.executions.length>1,'Observed nested children inherit explicit host membership');
+assert.equal(result.calls.length,estate.calls.length);
+assert(result.differences.some(d=>d.candidates.length===2 && d.classification==='unmapped'),'Repeated occurrences remain ambiguous without mapping');
+flight.memberships[0].stepOccurrenceId='before'; result=projectFlight(flight,estate);
+assert.equal(result.cards[0].executions.length,1); assert.equal(result.cards[1].executions.length,0);
+const independent=estate.executions.find(e=>!e.parent&&e.runId!==root.runId);
+flight.memberships.push({flightId:'f',runId:independent.runId,receiptId:'other-root',recordedAt:independent.occurredAt});
+result=projectFlight(flight,estate);
+assert(result.differences.some(d=>d.classification==='outside plan'));
+assert(!result.calls.some(c=>c.parent.runId!==c.child.runId),'Independent roots gain no causal arrows');
+assert.equal(projectFlight(flight,estate,Date.parse(root.occurredAt)-1).executions.length,0);
+assert.throws(()=>validateFlight({...flight,memberships:[{...flight.memberships[0],flightId:'another-flight'}]}),/MEMBERSHIP_PROOF/);
+assert.throws(()=>validateFlight({...flight,memberships:[{...flight.memberships[0],rootExecutionId:''}]}),/MEMBERSHIP_PROOF/,'An empty root reference cannot silently grant whole-run membership');
+const otherFlight={...flight,flightId:'other',memberships:[{...flight.memberships[1],flightId:'other'}]};
+assert(!projectFlight(otherFlight,estate).executions.some(e=>e.runId===root.runId),'Concurrent flights cannot absorb each other by agent or time');
+const delayed={...root,terminal:{...root.terminal,occurredAt:new Date(Date.parse(root.occurredAt)+10000).toISOString(),recordedAt:new Date(Date.parse(root.occurredAt)+20000).toISOString()},state:'returned'};
+const prefix=projectFlight(flight,{executions:[delayed],calls:[]},Date.parse(root.occurredAt)+15000).executions[0];
+assert.equal(prefix.terminal,null,'A late recorded outcome is unavailable before its receipt');
+assert.notEqual(prefix.state,'returned');
+assert.throws(()=>validatePlan({...plan,steps:[plan.steps[0],plan.steps[0]]}),/STEP_IDENTITY/);
+assert.throws(()=>validateReceipt({operation:'flight.record',status:'committed',receiptId:'r',idempotencyKey:'k',flightId:'f',snapshotRevision:2,snapshotDigest:'d',agentId:'a',planId:'p'},'flight.record','k',plan),/SNAPSHOT_MISMATCH/);
+const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+let writes=0, pendingReceipt;
+const request=async(url,init)=>{
+  if(init.method==='POST'){writes++;const key=init.headers['idempotency-key'];pendingReceipt={operation:'review.save',status:'committed',receiptId:'retained',idempotencyKey:key};throw Error('Lost response after commit');}
+  return new Response(JSON.stringify({contractId:'flight-service.v1',principalId:'p',operation:'write.status',data:{status:'committed',receipt:pendingReceipt}}));
+};
+let client=createFlightClient({principalId:'p',storage,request});
+await assert.rejects(client.write('review.save',{finding:'Needs follow-up'}),/Lost response/);
+await assert.rejects(client.write('review.save',{}),/pending write/);assert.equal(writes,1);
+client=createFlightClient({principalId:'p',storage,request});assert(client.pending());assert.equal((await client.reconcile()).receiptId,'retained');assert(!client.pending());assert.equal(writes,1);
+let ownerCalls=0;
+const server=http.createServer((req,res)=>serveFlightApi(req,res,new URL(req.url,'http://fixture'),{session:async()=>({session:{principalId:'p'}}),request:async(path,{body})=>{ownerCalls++;return{contractId:'flight-service.v1',principalId:'p',operation:path.split('/').at(-1),data:body};}}));
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
+try {
+  assert.equal((await fetch(base+'/api/circuit/v1/flights/run.associate',{method:'POST'})).status,405);
+  assert.equal((await fetch(base+'/api/circuit/v1/flights/flight.record',{method:'POST',headers:{'content-type':'application/json'},body:'{}'})).status,403);
+  const headers={origin:base,'content-type':'application/json','idempotency-key':'qualification-key-1234'};
+  assert.equal((await fetch(base+'/api/circuit/v1/flights/flight.record',{method:'POST',headers,body:JSON.stringify({principalId:'forged'})})).status,400);assert.equal(ownerCalls,0);
+  assert.equal((await fetch(base+'/api/circuit/v1/flights/flight.record',{method:'POST',headers,body:JSON.stringify({planId:'p',reviewedPlanRevision:1,reviewedPlanDigest:'d',agentId:'a'})})).status,200);assert.equal(ownerCalls,1);
+} finally {server.closeAllConnections();server.close();}
+assert(routeAllowed('POST','/api/circuit/v1/flights/flight.record'));assert(!routeAllowed('POST','/api/circuit/v1/flights/run.associate'));
+console.log('PASS flight occurrence identity, explicit membership, nested edges, advisory deviation, prefix, immutable receipt, unknown-write reconciliation, authentication boundary and desktop route policy.');

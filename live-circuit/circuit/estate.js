@@ -1,3 +1,4 @@
+import { createFlightWorkspace } from './flight-workspace.js';
 import { el } from './circuit-viewer.js';
 import { validateSnapshot, projectEstate, filterEstateActivity, selectionFromUrl, selectionUrl, instant, executionTiming } from './estate-model.mjs';
 import { READER_CONTRACT, validateReaderSnapshot, projectReaderEstate } from './estate-readers-model.mjs';
@@ -9,7 +10,7 @@ import { createEstateCanvas } from './estate-canvas.js';
 import { readEstateView, writeEstateView, clearEstateView, sessionViewScope, normalizeEstateView } from './estate-session-view.mjs';
 const $ = id => document.getElementById(id);
 const state = selectionFromUrl(location.href);
-const titles = { estate: 'Estate execution topology', capability: 'Capability activity', execution: 'Execution blueprint', provenance: 'Invocation provenance', sessions: 'Session activity', coverage: 'Observation coverage', interval: 'Estate activity over time' };
+const titles = { 'flight-plans': 'Flight plans', recordings: 'Flight recordings', flight: 'Flight recording', estate: 'Estate execution topology', capability: 'Capability activity', execution: 'Execution blueprint', provenance: 'Invocation provenance', sessions: 'Session activity', coverage: 'Observation coverage', interval: 'Estate activity over time' };
 const labels = { 'outcome-unconfirmed': 'Outcome unconfirmed', 'observed-activity': 'Observed activity', returned: 'Returned', failed: 'Failure captured', connected: 'Connected', disconnected: 'Disconnected', restricted: 'Access limited', partial: 'Partial', 'not-captured': 'Not captured', 'unresolved-identity': 'Unresolved identity', 'revision-gap': 'Revision gap', 'missing-return': 'Missing return' };
 let snapshot, scopes = [], principalId, failure = '', busy = false, seekTimer, request, serial = 0, pageIndex = 0, search = '', readerDelivery = false;
 let live, liveRequest, liveFrame, catalog = [], catalogPending = false;
@@ -18,7 +19,7 @@ Object.assign(labels, { 'reader-returned': 'Returned (reader report)', 'reader-f
 const readerSnapshot = () => snapshot?.contractId === READER_CONTRACT;
 const projection = (doc, options) => doc.contractId === READER_CONTRACT ? projectReaderEstate(doc, options) : projectEstate(doc, options);
 let declared = true, observed = true, grouping = false, circuit, circuitRoot, circuitKey;
-let estateCanvas, estateRoot;
+let estateCanvas, estateRoot, flightWorkspace;
 let viewSession, canvasView;
 function saveView() {
   if (!viewSession) return;
@@ -76,7 +77,7 @@ function navigate(patch, push = true) {
   history[push ? 'pushState' : 'replaceState'](null, '', selectionUrl(state)); render();
   if (state.mode === 'live' && state.activity === 'all') void readCatalog();
 }
-function clearPrivate() { liveRequest?.abort(); liveRequest = null; live = null; catalog = []; cancelAnimationFrame(liveFrame); liveFrame = null;
+function clearPrivate() { flightWorkspace?.destroy(); flightWorkspace = null; liveRequest?.abort(); liveRequest = null; live = null; catalog = []; cancelAnimationFrame(liveFrame); liveFrame = null;
   estateCanvas?.destroy(); estateCanvas = null; estateRoot = null;
   snapshot = null; followedExecution = null; circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; $('review-label').hidden = true; }
 async function read(path, signal) {
@@ -131,7 +132,7 @@ async function openLive() {
     if (state.source && state.source !== 'remote-execution-stream') state.source = '';
     live = createLiveEstate(); liveRequest = new AbortController(); busy = false;
     renderLive();
-    void followLiveEstate({ store: live, signal: liveRequest.signal, changed: scheduleLive, expired: lostSession });
+    void followLiveEstate({ store: live, signal: liveRequest.signal, changed: scheduleLive, expired: lostSession, record: value => flightWorkspace?.accept(value) });
     if (state.activity === 'all') void readCatalog();
   } catch (error) {
     if (current !== serial || error.name === 'AbortError') return;
@@ -201,9 +202,9 @@ function render() {
   objectiveButtons();
   renderConnection();
   $('title').textContent = titles[state.screen]; document.title = `${titles[state.screen]} · SideFX`;
-  $('navigation').replaceChildren(...[['estate', '▦', 'Estate'], ['sessions', '◎', 'Sessions'], ['coverage', '◌', 'Coverage'], ['interval', '◷', 'Intervals']].map(([screen, icon, name]) => {
+  $('navigation').replaceChildren(...[['estate', '▦', 'Estate'], ['flight-plans', '◇', 'Flight plans'], ['recordings', '◉', 'Recordings'], ['sessions', '◎', 'Sessions'], ['coverage', '◌', 'Coverage'], ['interval', '◷', 'Intervals']].map(([screen, icon, name]) => {
     const node = link('', { screen }); node.append(el('span', { class: 'nav-icon', text: icon, 'aria-hidden': 'true' }), name);
-    if (screen === state.screen || screen === 'estate' && ['capability', 'execution', 'provenance'].includes(state.screen)) node.setAttribute('aria-current', 'page');
+    if (screen === state.screen || screen === 'recordings' && state.screen === 'flight' || screen === 'estate' && ['capability', 'execution', 'provenance'].includes(state.screen)) node.setAttribute('aria-current', 'page');
     return node;
   }), el('a', { href: '/circuit/explorer' }, [el('span', { class: 'nav-icon', text: '⌕', 'aria-hidden': 'true' }), 'Explorer']));
   $('estate').replaceChildren(...(scopes.length ? scopes.map(s => new Option(s.label, s.id)) : [new Option('No authorized scope available', '')])); $('estate').value = state.estate;
@@ -213,6 +214,18 @@ function render() {
   $('boundary').textContent = scopes.find(s => s.id === state.estate)?.label ?? 'No authorized estate selected';
   $('breadcrumbs').replaceChildren(link('Estate', { screen: 'estate' }));
   const screen = $('screen');
+  const isFlight = ['flight-plans', 'recordings', 'flight'].includes(state.screen);
+  $('scope-controls').hidden = isFlight; $('estate-objective-form').hidden = isFlight; $('connection').hidden = isFlight && state.screen !== 'flight';
+  if (isFlight) {
+    circuit?.destroy(); circuit = null; circuitRoot = null;
+    flightWorkspace ??= createFlightWorkspace({ navigate, expired: lostSession, initialView: canvasView,
+      viewChanged: view => { canvasView = view; saveView(); } });
+    flightWorkspace.update({ state: { ...state }, principalId, snapshot, live });
+    if (screen.firstElementChild !== flightWorkspace.element) screen.replaceChildren(flightWorkspace.element);
+    $('basis').textContent = 'Flight membership is established by the host. Recording, run outcome, capture coverage, assessment and human review remain separate.';
+    return;
+  }
+  if (flightWorkspace) { flightWorkspace.destroy(); flightWorkspace = null; }
   if (!snapshot) {
     circuit?.destroy(); circuit = null; circuitRoot = null;
     screen.replaceChildren(el('div', { class: 'panel' }, [el('div', { class: 'empty' }, [el('span', { class: 'empty-symbol', text: '◇' }),

@@ -179,6 +179,10 @@ jobs:
         env:
           SFX_ESTATE_EVIDENCE_DIR: artifacts/candidate/estate-stream
         run: node tools/live-circuit/verify-estate-stream-browser.mjs
+      - name: Verify Estate flight review, recording and fullscreen with isolated owner
+        env:
+          SFX_FLIGHT_EVIDENCE_DIR: artifacts/candidate/flights
+        run: node tools/live-circuit/verify-flight-browser.mjs
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

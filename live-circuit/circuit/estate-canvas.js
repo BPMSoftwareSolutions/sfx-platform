@@ -1,5 +1,5 @@
 import { el } from './circuit-viewer.js';
-import { createEstateCircuit } from './estate-evidence.js';
+import { createEstateCircuit, createEstateDeclaration } from './estate-evidence.js';
 import { executionPhase } from './estate-live.mjs';
 
 // One persistent canvas: live receipts never reset its camera or chip choices.
@@ -34,6 +34,32 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
     control('Reset canvas zoom', '100%', () => { fitted = false; scale = 1; x = 16; y = 24; paint(); }),
     defaults, el('span', { class: 'subtle', text: 'Click a chip to switch views · scroll to zoom · drag the background to pan' })]);
   const element = el('section', { class: 'estate-canvas-section', 'aria-label': 'Estate circuit canvas' }, [controls, viewport]);
+  const fullscreenStatus = el('span', { class: 'canvas-fullscreen-status', role: 'status' });
+  const expand = control('Expand canvas to full screen', '⛶', async () => {
+    fullscreenStatus.textContent = '';
+    try {
+      if (document.fullscreenElement === element) await document.exitFullscreen();
+      else await element.requestFullscreen();
+    } catch { fullscreenStatus.textContent = 'Full screen is unavailable in this window.'; }
+  });
+  expand.className = 'canvas-expand'; expand.title = 'Expand canvas · Escape to return';
+  expand.setAttribute('aria-pressed', 'false');
+  viewport.append(expand); controls.append(fullscreenStatus);
+  const fullscreenChanged = () => {
+    const expanded = document.fullscreenElement === element;
+    expand.setAttribute('aria-pressed', String(expanded));
+    expand.setAttribute('aria-label', expanded ? 'Exit canvas full screen' : 'Expand canvas to full screen');
+    expand.title = expanded ? 'Exit full screen · Escape' : 'Expand canvas · Escape to return';
+    element.dataset.fullscreen = String(expanded);
+    if (!expanded && element.isConnected) expand.focus({ preventScroll: true });
+  };
+  document.addEventListener('fullscreenchange', fullscreenChanged);
+  const escapeFullscreen = event => {
+    if (event.key === 'Escape' && document.fullscreenElement === element) {
+      event.preventDefault(); void document.exitFullscreen().catch(() => {});
+    }
+  };
+  document.addEventListener('keydown', escapeFullscreen);
   function paint() {
     world.style.transform = `translate(${x}px,${y}px) scale(${scale})`;
     viewport.dataset.zoom = String(scale); viewport.dataset.pan = JSON.stringify({ x, y });
@@ -55,7 +81,7 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
     zoom(scale * Math.exp(-Math.max(-100, Math.min(100, event.deltaY)) * .003), event.clientX - rect.left, event.clientY - rect.top);
   }, { passive: false });
   viewport.addEventListener('pointerdown', event => {
-    if (event.button !== 1 && (event.button !== 0 || event.target.closest('.cap-card'))) return;
+    if (event.target.closest('button') || event.button !== 1 && (event.button !== 0 || event.target.closest('.cap-card'))) return;
     event.preventDefault(); fitted = false; suppressClick = false;
     drag = { id: event.pointerId, cx: event.clientX, cy: event.clientY, x, y };
     viewport.setPointerCapture(event.pointerId); viewport.classList.add('panning');
@@ -88,7 +114,7 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
     const count = el('span', { class: 'cap-count' }), status = el('span', { class: 'cap-phase' });
     const select = el('select', { class: 'cap-executions', 'aria-label': `Execution for ${label}` });
     const node = el('article', { class: 'cap-card', 'data-capability': cap.key }, [
-      el('div', { class: 'cap-heading' }, [title, inspectButton]), select]);
+      el('div', { class: 'cap-heading' }, [title, inspectButton]), ...(cap.annotation ? [el('small', { class: 'subtle', text: cap.annotation })] : []), select]);
     // Native button supplies keyboard activation without nesting trace controls.
     // The inert trace is a visual preview; Inspect opens its interactive evidence.
     const toggle = control(`Toggle execution trace for ${label}`, '', () => {
@@ -99,17 +125,18 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
     select.onchange = () => { const choice = choices.get(cap.key) ?? {}; choice.execution = select.value; choices.set(cap.key, choice); update(input); };
     // The chip body also toggles; explicit inspection and instance selection stay separate.
     node.onclick = event => { if (!event.target.closest('button,select,option,a')) toggle.click(); };
-    return { node, toggle, compact, trace, count, status, select, renderer: null, revision: null };
+    return { node, toggle, compact, trace, count, status, select, inspectButton, renderer: null, preview: null, revision: null };
   }
   function update(next) {
     input = next;
     const visible = new Set(next.capabilities.map(c => c.key));
-    for (const [key, card] of cards) if (!visible.has(key)) { card.renderer?.destroy(); card.node.remove(); cards.delete(key); }
+    for (const [key, card] of cards) if (!visible.has(key)) { card.renderer?.destroy(); card.preview?.destroy(); card.node.remove(); cards.delete(key); }
     for (const cap of next.capabilities) {
       let card = cards.get(cap.key);
       if (!card) { card = makeCard(cap); cards.set(cap.key, card); nodes.append(card.node); }
       const choice = choices.get(cap.key) ?? {};
       const execution = cap.executions.find(e => e.key === choice.execution) ?? cap.executions.findLast(e => !e.terminal && !e.ownerOutcome) ?? cap.executions.at(-1);
+      card.inspectButton.onclick = () => inspect({ ...cap, executions: execution ? [execution, ...cap.executions.filter(e => e !== execution)] : [] });
       const phase = executionPhase(execution), expanded = expandedView(choice);
       card.node.dataset.executions = JSON.stringify(cap.executions.map(({ runId, rootExecutionId, capabilityId, state, parent }) => ({ runId, rootExecutionId, capabilityId, state, parent })));
       card.node.dataset.phase = phase ?? 'unknown'; card.node.dataset.view = expanded ? 'trace' : 'compact';
@@ -126,15 +153,20 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
       }
       card.select.value = execution?.key ?? '';
       if (expanded && execution) {
+        if (card.preview) { card.preview.destroy(); card.preview = null; card.trace.replaceChildren(); }
         if (!card.renderer) card.renderer = createEstateCircuit(card.trace, () => {}, { compact: true });
-        const streamCapture = next.live?.trace(execution.runId);
-        const revision = JSON.stringify([execution.key, execution.state, streamCapture?.version, next.mode, next.live ? null : next.at]);
+        const traceCapture = next.live?.trace(execution.runId);
+        const streamCapture = next.retainedEvidence && traceCapture?.gap ? undefined : traceCapture;
+        const revision = JSON.stringify([execution.key, execution.state, streamCapture?.version, next.mode, next.mode === 'retained' || !next.live ? next.at : null]);
         if (revision !== card.revision) {
           card.revision = revision;
           card.renderer.update({ execution, at: next.at, mode: next.mode, view: 'linear', layout: 'separate', snapshotId: next.snapshotId, streamCapture });
         }
       } else if (!execution && card.renderer) { card.renderer.destroy(); card.renderer = null; card.revision = null; card.trace.replaceChildren(); }
-      if (expanded && !execution) card.trace.textContent = 'No captured execution to display.';
+      if (expanded && !execution && cap.declaration) {
+        card.preview ??= createEstateDeclaration(card.trace, { compact: true }); card.preview.update(cap);
+      } else if (expanded && !execution) card.trace.textContent = 'No captured execution to display.';
+      if (!execution && cap.declaration) card.status.textContent = 'Planned · not invoked';
     }
     world.style.width = `${Math.max(1, Math.min(3, next.capabilities.length)) * 380 + 40}px`;
     nodes.style.gridTemplateColumns = `repeat(${Math.max(1, Math.min(3, next.capabilities.length))}, minmax(0,1fr))`;
@@ -142,5 +174,5 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
     if (fitted) fit(); else paint();
   }
   const resize = new ResizeObserver(() => { if (fitted) fit(); input?.layoutChanged?.(); }); resize.observe(viewport); resize.observe(world);
-  return { element, world, update, view, destroy() { for (const card of cards.values()) card.renderer?.destroy(); resize.disconnect(); } };
+  return { element, world, update, view, destroy() { document.removeEventListener('fullscreenchange', fullscreenChanged); document.removeEventListener('keydown', escapeFullscreen); if (document.fullscreenElement === element) void document.exitFullscreen().catch(() => {}); for (const card of cards.values()) { card.renderer?.destroy(); card.preview?.destroy(); } resize.disconnect(); } };
 }

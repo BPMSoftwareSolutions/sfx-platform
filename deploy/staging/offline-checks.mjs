@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
+  { id: 'flight', prevents: 'Invented flight membership, ambiguous step collapse, future replay evidence, duplicate unconfirmed writes or browser-owned association',
+    args: ['live-circuit/circuit/verify-flight.mjs'] },
   { id: 'apple-ticket', prevents: 'Rebuilding accepted Mac packages after transient ticket transport failures or accepting unvalidated tickets',
     args: ['--test', 'desktop/test/apple-ticket.mjs'] },
   { id: 'acr-build', prevents: 'Unidentified builds, missing diagnostics, changed base bytes, unresolvable mirror reads or retries of deterministic/uncertain builds',

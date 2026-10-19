@@ -134,7 +134,7 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
 
 // Fetch streaming exposes the observer instance and explicit replay boundary;
 // reconnect resumes the sequence without requiring a database catch-up query.
-export async function followLiveEstate({ store, signal, changed, expired, request = fetch, retryMs = 1000 }) {
+export async function followLiveEstate({ store, signal, changed, expired, request = fetch, retryMs = 1000, record = () => {} }) {
   while (!signal.aborted) {
     try {
       store.connection('disconnected'); changed();
@@ -151,7 +151,7 @@ export async function followLiveEstate({ store, signal, changed, expired, reques
           const frame = buffer.slice(0, index); buffer = buffer.slice(index + 2);
           if (frame.includes(': replay-complete')) store.connection('connected');
           const data = frame.split('\n').filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n');
-          if (data) store.accept(JSON.parse(data));
+          if (data) { const value = JSON.parse(data); store.accept(value); record(value); }
         }
         changed();
       }

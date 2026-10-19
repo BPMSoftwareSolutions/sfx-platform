@@ -5,6 +5,7 @@ import { readFile, writeFile, stat } from 'node:fs/promises';
 import { desktopRoot, platformRoot } from './paths.mjs';
 import { startDesktopHost } from './server.mjs';
 import { createIdentity } from './session.mjs';
+import { permitsFullscreen } from './permissions.mjs';
 import { validateContract } from './ui/contracts.mjs';
 import { parseTrackerTsv, projection, digest } from './ui/project-model.mjs';
 app.setName('SideFX');
@@ -29,8 +30,8 @@ else app.whenReady().then(async () => {
   if (endpointArg) identity.connect(endpointArg.slice(11));
   const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'), getConnection: identity.connection, request: identity.transport });
   const isolated = session.fromPartition(`sidefx-${process.pid}`);
-  isolated.setPermissionRequestHandler((_wc, _permission, callback) => callback(false));
-  isolated.setPermissionCheckHandler(() => false);
+  isolated.setPermissionRequestHandler((wc, permission, callback, details) => callback(permitsFullscreen(host.origin, wc?.getURL(), permission, details.requestingUrl)));
+  isolated.setPermissionCheckHandler((wc, permission, requestingOrigin) => permitsFullscreen(host.origin, wc?.getURL(), permission, requestingOrigin));
   isolated.on('will-download', event => event.preventDefault());
   await isolated.cookies.set(host.cookie);
   // Packaged assets and same-origin services only. No renderer gets Node.
