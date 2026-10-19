@@ -3,6 +3,14 @@
 export const CONTRACT = 'estate-execution.v1';
 export const LIMITS = { capabilities: 500, events: 5000, relationships: 2000, sources: 100 };
 export const instant = value => typeof value === 'string' ? Date.parse(value) : NaN;
+// Timing belongs to the execution's own admission and terminal facts, never
+// transport arrival times or another root's completion.
+export function executionTiming(execution) {
+  const start = instant(execution?.occurredAt), end = instant(execution?.terminal?.occurredAt);
+  return { startedAt: Number.isFinite(start) ? new Date(start).toISOString() : null,
+    finishedAt: Number.isFinite(end) ? new Date(end).toISOString() : null,
+    durationMs: Number.isFinite(start) && Number.isFinite(end) && end >= start ? end - start : null };
+}
 export const capabilityKey = value => JSON.stringify([value.namespaceId, value.capabilityId]);
 export const executionKey = value => JSON.stringify([value.runId, value.rootExecutionId]);
 const text = value => typeof value === 'string' && value.length > 0 && value.length <= 1024;

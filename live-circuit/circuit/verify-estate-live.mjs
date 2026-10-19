@@ -88,9 +88,11 @@ assert.equal(sized.trace('sized-a').records.length, 161);
 
 const preferences = new Map(), storage = { getItem: key => preferences.get(key), setItem: (key, value) => preferences.set(key, value), removeItem: key => preferences.delete(key) };
 const login = { principalId: 'person', sessionId: 'login-one' };
-writeEstateView(storage, login, { activity: 'invoked', search: 'market', canvas: { camera: { fitted: false, scale: 2, x: -100, y: 20 }, choices: [['cap', { expanded: true }]] }, token: 'must-not-store', objective: 'must-not-store' });
+writeEstateView(storage, login, { activity: 'invoked', search: 'market', canvas: { defaultView: 'trace', camera: { fitted: false, scale: 2, x: -100, y: 20 }, choices: [['cap', { expanded: true }], ['selected', { execution: 'own-root' }]] }, token: 'must-not-store', objective: 'must-not-store' });
 assert.equal(readEstateView(storage, login).canvas.camera.scale, 2);
 assert.equal(readEstateView(storage, login).activity, 'invoked');
+assert.equal(readEstateView(storage, login).canvas.defaultView, 'trace');
+assert.equal(readEstateView(storage, login).canvas.choices[1][1].expanded, undefined, 'Selecting an execution does not override the default view');
 assert(!JSON.stringify([...preferences]).includes('must-not-store'));
 assert.equal(readEstateView(storage, { ...login, sessionId: 'login-two' }), null, 'Same user, new login does not inherit the old view');
 assert.equal(preferences.size, 0);
