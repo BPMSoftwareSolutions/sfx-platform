@@ -93,6 +93,8 @@ Receipts are retained in `artifacts/staging/` and [`docs/releases/`](docs/releas
 
 ## Documentation
 
+- [Implementation skills](docs/implementation-skills/README.md) — durable Markdown for live-app
+  inspection, Estate implementation and the flight review/recording/evaluation workflow
 - [Agent framework and semantic IDE direction](docs/semantic-agent-ide-direction.md) — estate-defined
   programs, shared semantic objects, provider ownership and the first live IDE slice
 - [Revamp plan](docs/live-circuit-platform-revamp.md) — what the platform is, phases P0–P6 and the

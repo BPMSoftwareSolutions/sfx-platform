@@ -14,6 +14,12 @@ handoff at `artifacts/estate-execution-topology-design-2026-10-14`, and this ski
 `../frontend-requirements.md` and `../projection-contract.md`. Use the composed slide previews
 and selected manifest assets as the visual reference; their identities/counts are illustrative.
 
+Before UI changes, follow the [live-app inspection skill](../../implementation-skills/live-app-inspection/SKILL.md)
+and inspect the running desktop and web surfaces. The artifact images are supplemental;
+the durable requirements above and the running implementation remain available without them.
+For plan review, manual recording and evaluation, also use the
+[flight implementation skill](../../flight-experience-handoff/flight-experience-implementation/SKILL.md).
+
 ## Implementation sequence
 
 1. Record a task-linked before-state with source commit, existing dirty files, observed behavior

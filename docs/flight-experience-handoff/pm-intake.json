@@ -1,0 +1,330 @@
+{
+  "schema": "sidefx.flight-experience.pm-intake.v1",
+  "status": "proposed-not-logged",
+  "date": "2026-10-18",
+  "capabilityRefPolicy": "Null until the owning team maps the logical requirements to registered capabilities. Required contract IDs are design references, not installed capabilityRefs.",
+  "skillRefPolicy": "Proposed skill source is included. No skill revision is registered or pinned by this design task.",
+  "tasks": [
+    {
+      "id": "flight-contract-inventory",
+      "title": "Map flight objects and services to owned capabilities",
+      "owners": [
+        "sfx-embody",
+        "sfx-dal"
+      ],
+      "requires": [],
+      "contracts": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07",
+        "W08"
+      ],
+      "doneWhen": "Each logical operation has an owner, installed or proposed capabilityRef, authority boundary, projection shape and explicit readiness status.",
+      "capabilityRef": null,
+      "skill_md": "flight-experience-implementation/SKILL.md",
+      "skill_refs": [],
+      "verification": {
+        "before": {
+          "requirement": "Read current capability/identity schema inventory and record actual gaps.",
+          "evidenceRefs": []
+        },
+        "after": {
+          "requirement": "Verify mappings against estate reads and apply evidence, preserving future-only W08.",
+          "evidenceRefs": []
+        }
+      }
+    },
+    {
+      "id": "flight-plan-storage",
+      "title": "Persist a current plan and immutable revisions",
+      "owners": [
+        "sfx-dal",
+        "sfx-embody"
+      ],
+      "requires": [
+        "flight-contract-inventory"
+      ],
+      "contracts": [
+        "R01",
+        "R02",
+        "W01",
+        "R10"
+      ],
+      "doneWhen": "Authenticated Frontier can save a scoped current plan revision, read it back, and detect concurrency/idempotency conflicts.",
+      "capabilityRef": null,
+      "skill_md": "flight-experience-implementation/SKILL.md",
+      "skill_refs": [],
+      "verification": {
+        "before": {
+          "requirement": "Record existing identity tables/writers and authorized agent identity behavior.",
+          "evidenceRefs": []
+        },
+        "after": {
+          "requirement": "Read back saved plan/digest, prove cross-principal refusal and stale-revision/idempotency cases.",
+          "evidenceRefs": []
+        }
+      }
+    },
+    {
+      "id": "flight-record-lifecycle",
+      "title": "Start recording from the reviewed plan",
+      "owners": [
+        "sfx-platform",
+        "sfx-dal",
+        "sfx-embody"
+      ],
+      "requires": [
+        "flight-plan-storage"
+      ],
+      "contracts": [
+        "R05",
+        "R10",
+        "W02",
+        "W03",
+        "W04"
+      ],
+      "doneWhen": "User Record pins the reviewed revision once, Circuit Host associates admissions with proof and closes the flight with explicit outcome/coverage.",
+      "capabilityRef": null,
+      "skill_md": "flight-experience-implementation/SKILL.md",
+      "skill_refs": [],
+      "verification": {
+        "before": {
+          "requirement": "Observe existing Circuit Host admission and capture pipeline.",
+          "evidenceRefs": []
+        },
+        "after": {
+          "requirement": "Live manual Record across multiple roots, nested child, concurrent flights, unknown write result and changed plan. Prove no cross-flight contamination.",
+          "evidenceRefs": []
+        }
+      }
+    },
+    {
+      "id": "flight-plan-review-preload",
+      "title": "Add plan review and declaration preload inside Estate",
+      "owners": [
+        "sfx-platform"
+      ],
+      "requires": [
+        "flight-plan-storage"
+      ],
+      "contracts": [
+        "R01",
+        "R02",
+        "R03",
+        "R05",
+        "R10",
+        "W02"
+      ],
+      "doneWhen": "Existing desktop/web shell shows plan steps, readiness and Record. Definitions preload in the existing canvas with zero executions.",
+      "capabilityRef": null,
+      "skill_md": "flight-experience-implementation/SKILL.md",
+      "skill_refs": [],
+      "verification": {
+        "before": {
+          "requirement": "Load current desktop and web Estate and retain existing navigation and rendering behaviors.",
+          "evidenceRefs": []
+        },
+        "after": {
+          "requirement": "User opens saved plan, inspects declarations, clicks Record and sees the same snapshot. Opening/preloading causes no capability execution.",
+          "evidenceRefs": []
+        }
+      }
+    },
+    {
+      "id": "flight-live-monitor",
+      "title": "Monitor flight runs and evidence-based plan differences",
+      "owners": [
+        "sfx-platform",
+        "sfx-embody"
+      ],
+      "requires": [
+        "flight-record-lifecycle",
+        "flight-plan-review-preload"
+      ],
+      "contracts": [
+        "R03",
+        "R05",
+        "R06",
+        "R07",
+        "W03"
+      ],
+      "doneWhen": "Live plan-scoped topology includes independent roots and proven children, explicit step occurrences, advisory differences and unknown membership states.",
+      "capabilityRef": null,
+      "skill_md": "flight-experience-implementation/SKILL.md",
+      "skill_refs": [],
+      "verification": {
+        "before": {
+          "requirement": "Document existing feed, renderer and provenance interfaces.",
+          "evidenceRefs": []
+        },
+        "after": {
+          "requirement": "User watches planned root/child runs and an associated unplanned run. Unassociated estate traffic stays outside classification; recording continues.",
+          "evidenceRefs": []
+        }
+      }
+    },
+    {
+      "id": "flight-evaluation-task-evidence",
+      "title": "Evaluate claims and link before and after verification",
+      "owners": [
+        "sfx-embody",
+        "sfx-dal",
+        "sfx-platform"
+      ],
+      "requires": [
+        "flight-live-monitor"
+      ],
+      "contracts": [
+        "R05",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "W05",
+        "W06",
+        "W07"
+      ],
+      "doneWhen": "Assessment and human review retain their exact basis. Authorized task links preserve separate before/after evidence and do not mark the task DONE.",
+      "capabilityRef": null,
+      "skill_md": "flight-experience-implementation/SKILL.md",
+      "skill_refs": [],
+      "verification": {
+        "before": {
+          "requirement": "Read task verification and skillRefs contracts; identify reusable evidence writers.",
+          "evidenceRefs": []
+        },
+        "after": {
+          "requirement": "Prove supported, contradicted, unsubstantiated and inconclusive cases; reopen review and both evidence sets with revision/coverage provenance.",
+          "evidenceRefs": []
+        }
+      }
+    },
+    {
+      "id": "flight-recordings-replay",
+      "title": "Retain recordings and replay their captured evidence",
+      "owners": [
+        "sfx-platform",
+        "sfx-dal"
+      ],
+      "requires": [
+        "flight-record-lifecycle"
+      ],
+      "contracts": [
+        "R02",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R09",
+        "W04"
+      ],
+      "doneWhen": "Paged recordings preserve snapshots, distinguish closure/capture/review, and replay only the selected evidence prefix.",
+      "capabilityRef": null,
+      "skill_md": "flight-experience-implementation/SKILL.md",
+      "skill_refs": [],
+      "verification": {
+        "before": {
+          "requirement": "Inspect current interval/replay readers and retention rules.",
+          "evidenceRefs": []
+        },
+        "after": {
+          "requirement": "Change current plan after recording, introduce a known gap and scrub before a return. Historical plan remains unchanged and later outcomes stay hidden.",
+          "evidenceRefs": []
+        }
+      }
+    },
+    {
+      "id": "flight-live-acceptance",
+      "title": "Qualify the whole workflow with user-observed execution",
+      "owners": [
+        "sfx-platform",
+        "sfx-embody",
+        "sfx-dal"
+      ],
+      "requires": [
+        "flight-live-monitor",
+        "flight-evaluation-task-evidence",
+        "flight-recordings-replay"
+      ],
+      "contracts": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "W01",
+        "W02",
+        "W03",
+        "W04",
+        "W05",
+        "W06",
+        "W07"
+      ],
+      "doneWhen": "Sidney observes the slide13 workflow on the existing desktop/web Estate; technical evidence includes real runs and persisted receipts.",
+      "capabilityRef": null,
+      "skill_md": "flight-experience-implementation/SKILL.md",
+      "skill_refs": [],
+      "verification": {
+        "before": {
+          "requirement": "Record exact installed revisions and current implementation gaps.",
+          "evidenceRefs": []
+        },
+        "after": {
+          "requirement": "Retain human-observed live acceptance, failure-case results and before/after evidence links.",
+          "evidenceRefs": []
+        }
+      }
+    },
+    {
+      "id": "flight-ov3-plan-entry",
+      "title": "Submit future flight plans through OV3",
+      "phase": "future",
+      "owners": [
+        "sfx-embody",
+        "sfx-platform"
+      ],
+      "requires": [
+        "flight-live-acceptance"
+      ],
+      "contracts": [
+        "W01",
+        "R01",
+        "R02",
+        "R10"
+      ],
+      "doneWhen": "OV3 submits through the same owned plan contract; human review and Record remain the entry to recording.",
+      "capabilityRef": null,
+      "skill_md": "flight-experience-implementation/SKILL.md",
+      "skill_refs": [],
+      "verification": {
+        "before": {
+          "requirement": "Read current plan submission path and OV3 authority.",
+          "evidenceRefs": []
+        },
+        "after": {
+          "requirement": "Prove equivalent plan semantics and authorization without implicit recording or execution.",
+          "evidenceRefs": []
+        }
+      }
+    }
+  ]
+}
