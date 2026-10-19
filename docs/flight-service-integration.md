@@ -148,3 +148,61 @@ the shared UI with synthetic capability responses, including fullscreen,
 zoom preservation, nested circuits, replay and planned/observed/claimed.
 Screenshots are explicitly local qualification, never evidence of deployed
 flight capabilities. No release workflow is triggered by these local checks.
+
+## Live qualification — 2026-10-19
+
+The hosted provider connection and first-flight lifecycle are now proven on
+remote staging. Platform PR #27 merged as
+`94a73add804f3fb5041eae742638e0affdd53478`. Qualified checks run
+`39246681785` passed. Release run `39248178918`, attempt 2, deployed
+`composite-94a73add804f-39248178918-2` and passed its required release,
+Windows CLI and acceptance-receipt jobs. Attempt 1 never bound the slot: its
+Azure CLI status process timed out after returning success for ACR build
+`ca8c`. Only the release jobs were retried; qualification and installer builds
+were reused.
+
+Remote `read-flight-recording` run `4ecad316-76b2-40ec-ac0c-ec062344bc23`
+returned the existing `6D83B066-D4FE-487E-B7D6-93B18088E914` recording,
+revision 6, with its three attached runs and complete retained traces. Its eight
+plan steps parse in the shared flight model. That engineering recording remains
+open and was not modified by this qualification.
+
+A separate one-step read-only plan under agent
+`sidefx-flight-live-acceptance-20261019` proved the complete transport:
+
+1. `upsert-flight-plan` saved revision 1, run
+   `b15bf8b6-57c4-4b60-a9a8-e4a23f06f747`.
+2. The source desktop loaded that plan and its real declaration. Clicking
+   **Record** created `E0D68DC9-6490-4D50-97B0-B7581DD4B9D3` at
+   `2026-10-19T12:13:26.5278097Z`. Read run
+   `77185b94-a80c-474e-a438-f5966dd90b78` confirmed an open snapshot with zero
+   attached runs before the planned capability was submitted.
+3. Real remote `read-law-registry` run
+   `3d16c0ce-9675-43c8-a374-832d94387a07` returned `READ`.
+4. `attach-run-to-recording` associated that retained run, invocation
+   `6609f0de-380b-45e5-a502-990f621d11b7`.
+5. `complete-flight-recording` retained the truthful qualification claim,
+   invocation `7a0985bd-39e4-4915-a7cf-1d4169cf2ef8`.
+6. Readback `dfd26f73-ff80-4d22-b9e1-017abb373508` confirmed closure at
+   `2026-10-19T12:13:51.4683561Z`, the unchanged plan revision/digest and exactly
+   that one associated run. List invocation
+   `1949d56a-b03c-4388-883e-b4e9737d9293` also returned the recording.
+
+[Open the retained flight on staging](https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net/circuit/estate?screen=flight&flight=e0d68dc9-6490-4d50-97b0-b7581dd4b9d3&flightTab=monitor).
+
+Actual source-desktop inspection verified the pre-run state, retained execution,
+fullscreen and replay back to zero executions before admission. The deployed
+web view displayed the same recording and its intended/observed/claimed panels.
+These checks used real remote capability responses without fixture interception.
+Supporting screenshots and a reference-only result file are in local ignored
+`artifacts/flight-live-20261019/`; the durable authority is the retained run and
+recording IDs above. This does not claim Sidney's personal observation or that
+his installed desktop package was replaced.
+
+The existing DAL does not associate a run with a specific plan occurrence, so
+the observed run remains explicitly unmapped alongside its candidate planned
+step. Coverage remains partial/unknown; no complete-flight capture guarantee,
+machine assessment or persisted human review is inferred. Some unrelated live
+feed messages lacked execution identity metadata during inspection; the UI
+reported that separately while the associated retained execution remained
+available. The separate listener change is not part of this release.
