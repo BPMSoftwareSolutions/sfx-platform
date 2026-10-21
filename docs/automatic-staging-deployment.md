@@ -152,6 +152,18 @@ observer served `/circuit/home`, `/circuit/login`, its assets and the home API.
 
 ## Release sequence and gates
 
+The Observe fixture still requires the final disposition `RETURNED`. Since the
+[OV3 optional-summary change](https://github.com/BPMSoftwareSolutions/sfx-embody/blob/5e758ec/docs/research/ov3-efficiency/README.md),
+its entry scenario declares `DETERMINISTIC` and `MODEL_SUMMARY` routing variants;
+the two owned summary scenarios declare `RETURNED`. `expectedOutcomeScenarios`
+in `config.json` names those two continuations explicitly. Smoke verifies their
+membership, unchanged selected definitions and outcome declarations before live
+Observe; browser and CLI acceptance still require an actual `RETURNED` result.
+This corrects the root-only assumption that rejected
+[release 39542837070](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39542837070),
+which restored the previous exact image. Reader-route qualification remains on
+the small `readFixture`; these two targeted scene reads verify the execution fixture.
+
 ### Updating sfx-providers
 
 Source selection is manual; build, deployment and acceptance are automatic after

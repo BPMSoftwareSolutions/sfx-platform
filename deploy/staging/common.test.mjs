@@ -4,7 +4,30 @@ import { run, operationName, readFailure, config } from './common.mjs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { verifyDesktopDownloads } from './accept.mjs';
+import { verifyDesktopDownloads, verifyAcceptanceOutcomes } from './accept.mjs';
+
+test('acceptance checks the terminal declarations of explicit owned continuations before live execution', async () => {
+  const fixture = { observe: { subject: 'objective' }, expectedOutcome: 'RETURNED', expectedOutcomeScenarios: ['deterministic', 'model'] };
+  const scenarios = ['objective', 'deterministic', 'model', 'foreign-child'].map(id => ({ id, owned: id !== 'foreign-child', versionPk: '1', definitionDigest: id + '-digest' }));
+  const scene = (scenarioId, labels) => ({ capabilityId: 'objective', namespaceId: 'capabilities', scenarioId, scenarios,
+    snapshotDigest: scenarioId + '-snapshot', nodes: labels.map(label => ({ kind: 'variant', id: `variant:${scenarioId}:${label}` })) });
+  const root = scene('objective', ['DETERMINISTIC', 'MODEL_SUMMARY']), reads = [];
+  const read = async id => { reads.push(id); return scene(id, ['RETURNED', 'REFUSED']); };
+  assert.deepEqual((await verifyAcceptanceOutcomes(root, read, fixture)).map(d => d.scenarioId), fixture.expectedOutcomeScenarios);
+  assert.deepEqual(reads, ['deterministic', 'model']);
+  // Matching a successful label on a called capability is not sufficient.
+  await assert.rejects(verifyAcceptanceOutcomes(root, read, { ...fixture, expectedOutcomeScenarios: ['foreign-child'] }),
+    { code: 'ACCEPTANCE_FIXTURE_SCENARIO_UNDECLARED', classification: 'changed-input' });
+  await assert.rejects(verifyAcceptanceOutcomes(root, async id => scene(id, ['REFUSED']), fixture),
+    { code: 'ACCEPTANCE_FIXTURE_OUTCOME_UNDECLARED', classification: 'changed-input' });
+  await assert.rejects(verifyAcceptanceOutcomes(root, async id => ({ ...scene(id, ['RETURNED']), scenarios: scenarios.map(s => ({ ...s, versionPk: '2' })) }), fixture),
+    { code: 'DECLARATION_SNAPSHOT_CHANGED', classification: 'changed-input' });
+  await assert.rejects(verifyAcceptanceOutcomes(root, read, { ...fixture, expectedOutcomeScenarios: [] }), /nonempty unique list/);
+  // A single-scenario fixture retains the original declaration requirement.
+  const single = { observe: fixture.observe, expectedOutcome: 'RETURNED' };
+  assert.equal((await verifyAcceptanceOutcomes(scene('objective', ['RETURNED']), read, single)).length, 1);
+  await assert.rejects(verifyAcceptanceOutcomes(root, read, single), { code: 'ACCEPTANCE_FIXTURE_OUTCOME_UNDECLARED' });
+});
 
 test('deployed download acceptance passes the loaded catalogue to the verifier', async () => {
   const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-catalog-gate-'));
