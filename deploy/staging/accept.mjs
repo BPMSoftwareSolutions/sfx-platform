@@ -58,6 +58,27 @@ function sessionReads(cookie) {
 
 // Reader-backed reads of the smoke gate, made on the small read fixture.
 const sceneQuery = ({ capabilityId, namespaceId, scenarioId }) => new URLSearchParams({ capabilityId, namespaceId, scenarioId });
+// A routed capability can declare its final result on an owned continuation,
+// while its entry scenario declares only the route selection. Check the explicit
+// fixture scenarios, not arbitrary child capabilities with a matching label.
+export async function verifyAcceptanceOutcomes(rootScene, readScene, fixture = config) {
+  const scenarios = fixture.expectedOutcomeScenarios ?? [fixture.observe.subject];
+  assert(Array.isArray(scenarios) && scenarios.length && new Set(scenarios).size === scenarios.length, 'Expected outcome scenarios must be a nonempty unique list');
+  const declarations = [];
+  for (const scenarioId of scenarios) {
+    const selected = rootScene.scenarios.find(scenario => scenario.id === scenarioId && scenario.owned);
+    if (!selected) throw classified('changed-input', 'ACCEPTANCE_FIXTURE_SCENARIO_UNDECLARED', `${scenarioId} is not owned by ${fixture.observe.subject}`);
+    const scene = scenarioId === rootScene.scenarioId ? rootScene : await readScene(scenarioId);
+    const actual = scene.scenarios.find(scenario => scenario.id === scenarioId);
+    assert.equal(scene.capabilityId, rootScene.capabilityId); assert.equal(scene.namespaceId, rootScene.namespaceId); assert.equal(scene.scenarioId, scenarioId);
+    if (!actual || actual.versionPk !== selected.versionPk || actual.definitionDigest !== selected.definitionDigest)
+      throw classified('changed-input', 'DECLARATION_SNAPSHOT_CHANGED', `${scenarioId} changed during the reads`);
+    if (!scene.nodes.some(node => node.kind === 'variant' && node.id === `variant:${scenarioId}:${fixture.expectedOutcome}`))
+      throw classified('changed-input', 'ACCEPTANCE_FIXTURE_OUTCOME_UNDECLARED', `${scenarioId} no longer declares ${fixture.expectedOutcome}; reconcile deploy/staging/config.json with the capability contract before live Observe`);
+    declarations.push({ scenarioId, snapshotDigest: scene.snapshotDigest, definitionDigest: actual.definitionDigest, expectedOutcome: fixture.expectedOutcome });
+  }
+  return declarations;
+}
 async function readCapabilityDetails(json, { capabilityId, namespaceId }) {
   const details = await json(config.origin + '/api/circuit/v1/capability-details?' + new URLSearchParams({ capabilityId, namespaceId }));
   assert.equal(details.contractId, 'capability-details.v1'); assert.equal(details.status, 'READ'); assert.equal(details.capabilityId, capabilityId);
@@ -106,7 +127,6 @@ async function smokeAuthenticated(cookie) {
     if (content) await content(await response.text()); else await response.body?.cancel();
     return { status: response.status };
   });
-  const expectedVariant = `variant:${config.observe.subject}:${config.expectedOutcome}`;
   let scene, fixtureScene, secondPage;
   const inspections = [];
   // Two authenticated read lanes. Static reads (routes, region
@@ -214,9 +234,9 @@ async function smokeAuthenticated(cookie) {
       }),
       read('acceptance scenario', async () => {
         scene = await json(config.origin + '/api/circuit/v1/scenario?' + new URLSearchParams({ capabilityId: config.observe.subject, namespaceId: config.observe.namespace, scenarioId: config.observe.subject }));
-        if (!scene.nodes.some(node => node.kind === 'variant' && node.id === expectedVariant))
-          throw classified('changed-input', 'ACCEPTANCE_FIXTURE_OUTCOME_UNDECLARED', `${config.observe.subject} no longer declares ${config.expectedOutcome}; reconcile deploy/staging/config.json with the capability contract before live Observe`);
-        return { snapshotDigest: scene.snapshotDigest, expectedOutcome: config.expectedOutcome };
+        const outcomeDeclarations = await verifyAcceptanceOutcomes(scene, scenarioId => json(config.origin + '/api/circuit/v1/scenario?' +
+          sceneQuery({ capabilityId: config.observe.subject, namespaceId: config.observe.namespace, scenarioId })));
+        return { snapshotDigest: scene.snapshotDigest, expectedOutcome: config.expectedOutcome, outcomeDeclarations };
       }),
       read('read fixture scenario', async () => {
         fixtureScene = await json(config.origin + '/api/circuit/v1/scenario?' + sceneQuery(config.readFixture));
