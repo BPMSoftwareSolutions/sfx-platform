@@ -192,6 +192,12 @@ of `e2c952e`; staging builds a fresh Linux installation and matching API from
 the selected source and records its own artifact digest. The estate source pin
 still supplies only vault reference names; those inputs did not change in the
 estate's `f1f6e10` concurrency closure.
+The 2026-10-21 source update selects `e0a9cad3e26fe5513287c2d3fecb5becd26bc6ec`,
+accepted by [SDA native conformance run 39539880255](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/39539880255).
+It advances the prior `c5f204b` pin through safe-integer arithmetic mechanics and
+compiled `for-each` operation naming using the kernel fold authority. The estate,
+SDK, runtime and declared-change mode pins remain unchanged. Deployment acceptance
+is established by the platform release receipt, not by this source selection.
 `declaredChangeMode` now selects `install` under the owner's 2026-10-11 SFX-driven
 development ruling. This explicit host-mode change enables retained declared
 changes; it does not alter the SDA source pin. Its deployed status is established
