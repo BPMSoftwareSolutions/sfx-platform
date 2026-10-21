@@ -12,10 +12,15 @@ const planDigest = value => /^[A-Za-z0-9+/]{43}=$/.test(value ?? '')
 export function flightPlan(value, namespaceId = 'sidefx:capabilities') {
   if (value?.planId) return validatePlan(value);
   const steps = json(value.steps_snapshot ?? value.steps_json ?? value.stepsJson ?? value.steps);
+  // The estate's plan array may start with a metadata header. It is retained
+  // with the snapshot, but is not a capability to preload or an execution step.
+  const header = steps?.[0]?.contractId === 'estate-flight-plan.v1' ? steps[0] : null;
+  const occurrences = header ? steps.slice(1) : steps;
   return validatePlan({ planId: value.agent_id ?? value.agentId, agentId: value.agent_id ?? value.agentId,
     revision: value.plan_revision ?? value.planRevision ?? value.revision, digest: planDigest(value.plan_digest ?? value.planDigest),
     objective: value.objective_snapshot ?? value.objective, savedAt: value.updated_at ?? value.updatedAt,
-    steps: steps?.map((step, index) => ({ ...step, occurrenceId: step.occurrenceId ?? String(index + 1),
+    ...(header ? { header } : {}),
+    steps: occurrences?.map((step, index) => ({ ...step, occurrenceId: step.occurrenceId ?? String(index + 1),
       presentationOccurrence: !step.occurrenceId, namespaceId: step.namespaceId ?? namespaceId,
       repeat: step.repeat ?? (step.loop ? JSON.stringify(step.loop) : undefined) })) });
 }

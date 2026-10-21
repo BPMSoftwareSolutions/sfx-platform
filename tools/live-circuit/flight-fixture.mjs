@@ -9,7 +9,8 @@ export async function startFlightFixture(identity) {
   const plan = { agent_id: 'frontier-fixture', plan_revision: 7, plan_digest: 'qualification-plan-7',
     objective: 'Review, correct and verify the scenario', updated_at: start,
     steps_json: JSON.stringify([
-      { capabilityId: 'fixture-objective', purpose: 'Inspect the result' },
+      { contractId: 'estate-flight-plan.v1', stepId: 'plan-header', flightType: 'execution', promiseId: 'fixture-promise', workClass: 'fixture', unknowns: [] },
+      { stepId: 'inspect-result', capabilityId: 'fixture-objective', purpose: 'Inspect the result' },
       { capabilityId: 'fixture-evidence', purpose: 'Apply correction' },
       { capabilityId: 'fixture-objective', purpose: 'Verify after-state', loop: { maxIterations: 3 } }
     ]) };

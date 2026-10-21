@@ -59,6 +59,9 @@ try {
   await estate.getByRole('button',{name:'Record',exact:true}).waitFor();
   assert(owner.requests.every(r=>r.operation==='plan.current'),'Opening the plan invokes only its reader');
   assert.equal(await estate.locator('.cap-card').count(),3);
+  assert(await estate.getByText('inspect-result',{exact:true}).isVisible(),'Show the owner step label');
+  await estate.getByText('Saved plan metadata',{exact:true}).click();
+  assert(await estate.getByText(/"promiseId": "fixture-promise"/).isVisible(),'Retain the header outside executable steps');
   assert.equal(await estate.locator('.phase-current').count(),0);
   await estate.getByRole('button',{name:'Execution trace',exact:true}).click();
   await estate.locator('.cap-trace .deck-image').first().waitFor();

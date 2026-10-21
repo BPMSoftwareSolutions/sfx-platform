@@ -97,10 +97,10 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
     }, pendingWrite)])];
   }
   function planTable(value) {
-    return table(['Step', 'Capability / scenario', 'Purpose', 'Repeat', 'Readiness'], value.steps.map(s => [s.occurrenceId, s.capabilityId, s.purpose ?? 'Not specified', s.repeat ?? 'Once', declarations.get(JSON.stringify([s.namespaceId,s.capabilityId]))?.readiness ?? 'Not loaded']));
+    return table(['Step', 'Capability / scenario', 'Purpose', 'Repeat', 'Readiness'], value.steps.map(s => [s.stepId ?? s.occurrenceId, s.capabilityId, s.purpose ?? 'Not specified', s.repeat ?? 'Once', declarations.get(JSON.stringify([s.namespaceId,s.capabilityId]))?.readiness ?? 'Not loaded']));
   }
   function planIdentity(value, immutable = false) {
-    return el('div', { class: 'flight-summary' }, [p(`Agent: ${value.agentId}`), p(`${immutable ? 'Pinned plan' : 'Saved plan'}: ${value.planId} · revision ${value.revision}`), p(`Saved: ${formatTime(value.savedAt)}`), p(`Digest: ${value.digest}`, 'flight-digest')]);
+    return el('div', { class: 'flight-summary' }, [p(`Agent: ${value.agentId}`), p(`${immutable ? 'Pinned plan' : 'Saved plan'}: ${value.planId} · revision ${value.revision}`), p(`Saved: ${formatTime(value.savedAt)}`), p(`Digest: ${value.digest}`, 'flight-digest'), ...(value.header ? [disclosure('Saved plan metadata', value.header)] : [])]);
   }
   function planView() {
     const agent = textInput('Stable agent ID', agentDraft);
