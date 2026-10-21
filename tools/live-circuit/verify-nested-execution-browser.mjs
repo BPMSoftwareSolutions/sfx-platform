@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { nestedFixture } from '../../live-circuit/circuit/nested-execution-fixture.mjs';
+import { verifyDefaultSceneView } from './acceptance-scene.mjs';
 
 assert(process.env.SFX_BROWSER_TEST_MODULE, 'SFX_BROWSER_TEST_MODULE_REQUIRED');
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
@@ -163,12 +164,21 @@ try {
   await page.evaluate(() => { window.runtime.state.apiRun = null; window.runtime.render(); });
   assert(!await panel.isVisible(), 'No declaration and no admission means no nested panel');
   assert(!await page.getByRole('group', { name: 'Nested circuit layout' }).isVisible(), 'No nested circuit means no layout toggle');
+  // The live OV3 fixture now has only a paged projection. Qualify both supported
+  // declarations and prove the acceptance check still rejects a wrong view.
+  await page.evaluate(() => window.runtime.install(window.fixture.parent, { view: 'linear' }));
+  assert.equal(await verifyDefaultSceneView(page, fixture.parent), 'paged');
+  const linearScene = JSON.parse(await readFile(new URL('../../docs/ui-landing-acceptance/scene.json', import.meta.url), 'utf8'));
+  await page.evaluate(scene => window.runtime.install(scene, { view: 'linear' }), linearScene);
+  assert.equal(await verifyDefaultSceneView(page, linearScene), 'linear');
+  await page.getByRole('button', { name: 'Paged', exact: true }).click();
+  await assert.rejects(verifyDefaultSceneView(page, linearScene), /Default view/);
   assert.deepEqual(mutations, [], 'Inspection never admits another run or sends a write');
   assert.deepEqual(errors, [], 'No browser exceptions');
   assert(reads.includes(fixture.child.capabilityId));
   assert(reads.every(capability => [fixture.child.capabilityId, fixture.parent.capabilityId].includes(capability)));
   console.log(JSON.stringify({ checked: 'nested browser integration', stacked: true, repeatedInvocations: true, independentReturn: true,
-    combinedDefault: true, layoutPreservesLiveAndReplay: true,
+    combinedDefault: true, layoutPreservesLiveAndReplay: true, declaredDefaultView: true, wrongViewRejected: true,
     focus: true, inspector: true, replay: true, descendants: true, providerIndependent: true, retry: true, narrowLayout: true, readOnly: true, output,
     fixture: 'synthetic composition; no staging acceptance claim' }));
 } catch (error) {

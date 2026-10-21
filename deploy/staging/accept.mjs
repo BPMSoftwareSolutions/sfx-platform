@@ -14,6 +14,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { config, evidence, run, write, token, privateFixture, logAccess, json, gate, pool, classified, readFailure } from './common.mjs';
 import { verifyPublicDownloads } from '../../tools/live-circuit/verify-downloads-public.mjs';
+import { visibleOutcomeIds } from '../../tools/live-circuit/acceptance-scene.mjs';
 import { validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
 const mode = process.argv[2];
 const READ_CONCURRENCY = 6;
@@ -62,6 +63,7 @@ const sceneQuery = ({ capabilityId, namespaceId, scenarioId }) => new URLSearchP
 // while its entry scenario declares only the route selection. Check the explicit
 // fixture scenarios, not arbitrary child capabilities with a matching label.
 export async function verifyAcceptanceOutcomes(rootScene, readScene, fixture = config) {
+  if (fixture.expectedVisibleOutcomes) visibleOutcomeIds(rootScene, fixture.expectedVisibleOutcomes);
   const scenarios = fixture.expectedOutcomeScenarios ?? [fixture.observe.subject];
   assert(Array.isArray(scenarios) && scenarios.length && new Set(scenarios).size === scenarios.length, 'Expected outcome scenarios must be a nonempty unique list');
   const declarations = [];
@@ -313,7 +315,7 @@ async function main() {
   });
   if (mode === 'external') return gate('external', async () => {
     const fixture = await privateFixture();
-    await run(process.execPath, ['tools/live-circuit/verify-external-live.mjs', config.origin, config.observe.subject, config.expectedOutcome,
+    await run(process.execPath, ['tools/live-circuit/verify-external-live.mjs', config.origin, config.observe.subject, (config.expectedVisibleOutcomes ?? [config.expectedOutcome]).join(','),
       path.join(evidence, 'external'), process.execPath, 'deploy/staging/accept.mjs', 'api-command'], { input: JSON.stringify(fixture), redactions: [fixture.password], publicDiagnostic:'external-process.json'});
     console.log('External API CLI command and live provider/outcome visibility passed.');
   });

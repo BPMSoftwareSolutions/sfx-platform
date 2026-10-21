@@ -5,6 +5,17 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { verifyDesktopDownloads, verifyAcceptanceOutcomes } from './accept.mjs';
+import { visibleOutcomeIds } from '../../tools/live-circuit/acceptance-scene.mjs';
+
+test('visible outcome acceptance binds exact displayed scenario IDs, not child labels', () => {
+  const scene = { scenarioId: 'objective', nodes: [
+    { kind: 'variant', id: 'variant:objective:MODEL_SUMMARY' },
+    { kind: 'variant', id: 'variant:child:RETURNED' }
+  ] };
+  assert.deepEqual(visibleOutcomeIds(scene, ['MODEL_SUMMARY']), ['variant:objective:MODEL_SUMMARY']);
+  assert.throws(() => visibleOutcomeIds(scene, ['RETURNED']), /undeclared/);
+  assert.throws(() => visibleOutcomeIds(scene, []), /required/);
+});
 
 test('acceptance checks the terminal declarations of explicit owned continuations before live execution', async () => {
   const fixture = { observe: { subject: 'objective' }, expectedOutcome: 'RETURNED', expectedOutcomeScenarios: ['deterministic', 'model'] };
