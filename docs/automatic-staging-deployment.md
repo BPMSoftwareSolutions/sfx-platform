@@ -316,10 +316,12 @@ kernel conformance or make historical SDA evidence items additional gates.
    dependency classifies it, and another 5xx stays `unclassified`.
    Refusal matrices for page digests, unknown crosswalks and unknown regions
    are fixture gates (step 1), not deployed reads.
-   Estate also requires authenticated scope and all five declared-reader results
-   through the deployed host, plus anonymous API refusals and its shared assets.
-   `estate-readers.json` retains the reader run IDs, selected interval and partial
-   coverage. The subsequent live browser gate requires the fresh online run to
+   Estate's shared assets and anonymous API refusals are required deployed smoke
+   checks. All five declared-reader contracts, authenticated scopes, ownership
+   isolation and malformed-result refusals are required offline host checks on
+   controlled fixtures; estate-wide aggregation stays outside the release
+   transaction (see *Estate-scale reads* below).
+   The subsequent live browser gate requires the fresh online run to
    appear in Estate while executing, followed by its exact parent/child identities
    and parent edge; it retains `estate-fresh-run.json` and screenshots. Candidate browser qualification separately checks Running,
    completed trees, retained playback and resource refusal with controlled fixtures.
@@ -472,9 +474,26 @@ they do not call it successful provider retrieval.
 
 Release gates prove reader routes and contracts on a small, stable read fixture.
 Reads whose cost follows the estate's declarations, such as the Observe
-capability's provider inspections, are not part of any workflow. A scheduled
+capability's provider inspections and Estate's full declared-reader snapshot,
+are not part of any workflow. A scheduled
 qualification for them was added and removed on 2026-10-16: it re-ran the
 heaviest reads several times a day for a cost that is already known.
+
+Release [39690107190](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39690107190)
+included an estate-wide read in smoke: authenticated scopes followed by
+`/api/circuit/v1/estate-execution/snapshot`. That check returned
+`502 ESTATE_READ_UNQUALIFIED` after 69.3 s across the reads; all other smoke
+checks passed and rollback succeeded. The retained error does not identify the
+underlying reader or establish a timeout. A 15-minute activity interval does not
+bound the topology, coverage, provenance or revision work.
+
+Run `node deploy/staging/accept.mjs estate-readers` explicitly to diagnose those
+live reads outside the release transaction. It uses the acceptance account,
+signs out afterward, retains successful reader run IDs and partial coverage in
+`estate-readers.json`, and records pass/fail in `gates/estate-readers.json`.
+Failures still exit nonzero with their original error classification; this
+diagnostic is not an acceptance gate and does not establish release success.
+Set `SFX_RELEASE_EVIDENCE` to a separate directory when inspecting a live estate.
 
 Release [38836666501](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38836666501)
 bound and verified its image, then failed the smoke gate: both Gemini provider

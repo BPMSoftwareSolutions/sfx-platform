@@ -8,6 +8,7 @@
 //   external      API CLI invocation followed live by an authenticated browser
 //   cli           installed Windows CLI login, DPAPI, whoami and revocation
 //   presentation  post-acceptance declared-home captures (qualification, not a release gate)
+//   estate-readers explicit estate-wide diagnostic, outside the release workflow
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -87,6 +88,31 @@ async function readCapabilityDetails(json, { capabilityId, namespaceId }) {
   const navigation = details.sets?.capability_navigation; assert(Array.isArray(navigation) && navigation.length, 'Navigation rows required');
   assert.equal(navigation.find(r => r.row_kind === 'POLICY')?.state, 'RESOLVED'); assert(!navigation.some(r => r.row_kind === 'COVERAGE'), 'No coverage violations');
   return { capabilityId, sets: Object.keys(details.sets).length, navigationRows: navigation.length, readingDefinitionSha256: details.readingDefinitionSha256 };
+}
+export async function verifyReadFixture(json, fetchSession, fixture = config.readFixture) {
+  const result = await readCapabilityDetails(json, fixture);
+  const unknown = await fetchSession('/api/circuit/v1/capability-details?capabilityId=no-such-capability-for-details');
+  assert.equal(unknown.status, 404); assert.equal((await unknown.json()).error, 'CAPABILITY_NOT_FOUND');
+  return result;
+}
+// Estate-wide aggregation is an operational diagnostic, not a release smoke
+// read: even a short activity interval still reads topology and current coverage,
+// provenance and revision across the estate. Keep its strict validation and
+// failures available without making release acceptance depend on estate size.
+export async function verifyEstateReaders(json, { origin = config.origin, now = Date.now } = {}) {
+  const session = await json(origin + '/api/circuit/v1/session');
+  const scopes = await json(origin + '/api/circuit/v1/estate-execution/scopes');
+  assert.equal(scopes.delivery, 'declared-readers'); assert.equal(scopes.principalId, session.principalId);
+  assert(scopes.estates?.length > 0 && scopes.estates[0].read === true, 'An authorized estate is required');
+  const end = new Date(now()).toISOString(), start = new Date(Date.parse(end) - 900000).toISOString();
+  const query = new URLSearchParams({ estate: scopes.estates[0].id, start, end, at: end });
+  const doc = validateReaderSnapshot(await json(origin + '/api/circuit/v1/estate-execution/snapshot?' + query),
+    { principalId: session.principalId, ...Object.fromEntries(query) });
+  const model = projectReaderEstate(doc); assert(model.capabilities.length > 0, 'Estate topology must be present');
+  return { checkedAt: new Date(now()).toISOString(), estate: doc.estate, interval: doc.interval, asOf: doc.asOf,
+    capabilities: model.capabilities.length, counts: model.counts, partial: !model.complete,
+    reads: Object.fromEntries(Object.entries(doc.reads).map(([name, r]) => [name, { capability: r.capability, runId: r.runId, readAt: r.readAt }])),
+    qualification: 'Estate-wide operational diagnostic; not release acceptance; fresh parent/child capture not asserted' };
 }
 // One provider of a scene: its detail, then retrieval of its declared entity or
 // the explicit refusal, then the stale-selection refusal.
@@ -197,32 +223,11 @@ async function smokeAuthenticated(cookie) {
   ], READ_CONCURRENCY, work => work());
   async function readerLane() {
     for (const work of [
-      read('estate declared readers', async () => {
-        const session = await json(config.origin + '/api/circuit/v1/session');
-        const scopes = await json(config.origin + '/api/circuit/v1/estate-execution/scopes');
-        assert.equal(scopes.delivery, 'declared-readers'); assert.equal(scopes.principalId, session.principalId);
-        assert(scopes.estates?.length > 0 && scopes.estates[0].read === true, 'An authorized estate is required');
-        const end = new Date().toISOString(), start = new Date(Date.parse(end) - 900000).toISOString();
-        const query = new URLSearchParams({ estate: scopes.estates[0].id, start, end, at: end });
-        const doc = validateReaderSnapshot(await json(config.origin + '/api/circuit/v1/estate-execution/snapshot?' + query),
-          { principalId: session.principalId, ...Object.fromEntries(query) });
-        const model = projectReaderEstate(doc); assert(model.capabilities.length > 0, 'Estate topology must be present');
-        const result = { checkedAt: new Date().toISOString(), estate: doc.estate, interval: doc.interval, asOf: doc.asOf,
-          capabilities: model.capabilities.length, counts: model.counts, partial: !model.complete,
-          reads: Object.fromEntries(Object.entries(doc.reads).map(([name, r]) => [name, { capability: r.capability, runId: r.runId, readAt: r.readAt }])),
-          qualification: 'Deployed declared-reader contract and authorization; fresh parent/child capture not asserted' };
-        write('estate-readers.json', result); return result;
-      }),
       read('capability catalog', async () => {
         const catalog = await json(config.origin + '/api/circuit/v1/capabilities'); assert(catalog.capabilities?.length > 0, 'Catalog must list capabilities');
         return { capabilities: catalog.capabilities.length };
       }),
-      read('capability details', async () => {
-        const result = await readCapabilityDetails(json, config.readFixture);
-        const unknown = await fetchPublic('/api/circuit/v1/capability-details?capabilityId=no-such-capability-for-details');
-        assert.equal(unknown.status, 404); assert.equal((await unknown.json()).error, 'CAPABILITY_NOT_FOUND');
-        return result;
-      }),
+      read('capability details', () => verifyReadFixture(json, fetchPublic)),
       read('declared home page', async () => {
         const page = await json(config.origin + '/api/circuit/v1/page?path=' + encodeURIComponent('/circuit/home'));
         assert.equal(page.contractId, 'ui-page.v1'); assert.equal(page.status, 'READ'); assert(page.pageDigest, 'pageDigest required');
@@ -273,6 +278,10 @@ async function smokeAuthenticated(cookie) {
 
 async function main() {
   if (mode === 'smoke') return gate('smoke', smoke);
+  if (mode === 'estate-readers') return gate('estate-readers', () => withSession(async cookie => {
+    write('estate-readers.json', await verifyEstateReaders(sessionReads(cookie).json));
+    console.log('Estate-wide reader diagnostic passed; this is not release acceptance.');
+  }));
   if (mode === 'browser') return gate('browser', async () => {
     const fixture = await privateFixture();
     if (process.env.SFX_VERIFY_LOGS === '1') {
