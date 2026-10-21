@@ -4,8 +4,10 @@ import { run, operationName, readFailure, config } from './common.mjs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { verifyDesktopDownloads, verifyAcceptanceOutcomes } from './accept.mjs';
+import { verifyDesktopDownloads, verifyAcceptanceOutcomes, verifyReadFixture, verifyEstateReaders } from './accept.mjs';
 import { visibleOutcomeIds } from '../../tools/live-circuit/acceptance-scene.mjs';
+import { readerFixture } from '../../live-circuit/circuit/estate-reader-fixture.mjs';
+import { createEstateService } from '../../live-circuit/circuit/estate-reader-service.mjs';
 
 test('visible outcome acceptance binds exact displayed scenario IDs, not child labels', () => {
   const scene = { scenarioId: 'objective', nodes: [
@@ -85,4 +87,44 @@ test('a failed deployed read keeps the host code and is classified only from it'
 test('release reads use a declared read fixture that is not the Observe capability', () => {
   for (const key of ['capabilityId', 'namespaceId', 'scenarioId']) assert.match(config.readFixture[key], /^[a-z][a-z0-9:-]+$/, key);
   assert.notEqual(config.readFixture.capabilityId, config.observe.subject);
+});
+
+test('smoke proves the configured small capability and requires its unknown-capability refusal', async () => {
+  const calls = [], fixture = config.readFixture;
+  const details = { contractId: 'capability-details.v1', status: 'READ', capabilityId: fixture.capabilityId,
+    sets: { capability_navigation: [{ row_kind: 'POLICY', state: 'RESOLVED' }] } };
+  const json = async url => { calls.push(new URL(url)); return details; };
+  const unknown = async route => { calls.push(new URL(route, config.origin)); return Response.json({ error: 'CAPABILITY_NOT_FOUND' }, { status: 404 }); };
+  assert.equal((await verifyReadFixture(json, unknown)).capabilityId, fixture.capabilityId);
+  assert.deepEqual(calls.map(url => url.pathname), Array(2).fill('/api/circuit/v1/capability-details'));
+  assert.deepEqual(Object.fromEntries(calls[0].searchParams), { capabilityId: fixture.capabilityId, namespaceId: fixture.namespaceId });
+  assert.equal(calls[1].searchParams.get('capabilityId'), 'no-such-capability-for-details');
+  await assert.rejects(verifyReadFixture(json, async () => Response.json({})), /200 !== 404/);
+  await assert.rejects(verifyReadFixture(async () => ({ ...details, capabilityId: config.observe.subject }), unknown), { code: 'ERR_ASSERTION' });
+  details.sets.capability_navigation.push({ row_kind: 'COVERAGE' });
+  await assert.rejects(verifyReadFixture(json, unknown), /No coverage violations/);
+  const failure = readFailure('/api/circuit/v1/capability-details', 502, 'PROCEDURE_RETRIEVAL_FAILED');
+  await assert.rejects(verifyReadFixture(async () => { throw failure; }, unknown), error => error === failure);
+});
+
+test('explicit Estate diagnostic retains all five reader identities and fails on malformed or unavailable reads', async () => {
+  const fixture = readerFixture(), origin = 'https://fixture.invalid', now = () => Date.parse('2026-10-14T12:06:00Z');
+  const service = createEstateService({ getConnection: () => ({ endpoint: origin, token: 'fixture-session' }), request: fixture.request, now });
+  const json = async url => new URL(url).pathname.endsWith('/session')
+    ? { principalId: fixture.state.principalId } : service.handle(new URL(url));
+  const result = await verifyEstateReaders(json, { origin, now });
+  assert.equal(result.capabilities, 3);
+  assert.equal(result.partial, true);
+  assert.deepEqual(Object.keys(result.reads).sort(), ['activity', 'coverage', 'provenance', 'revision', 'topology']);
+  assert.equal(new Set(Object.values(result.reads).map(read => read.runId)).size, 5);
+  assert.equal(fixture.calls.filter(call => call.options.method === 'POST').length, 5);
+  fixture.state.malformed = true;
+  await assert.rejects(verifyEstateReaders(json, { origin, now }), /ESTATE_READ_UNQUALIFIED/);
+  const failure = readFailure('/api/circuit/v1/estate-execution/snapshot', 502, 'ESTATE_READ_UNQUALIFIED');
+  let requests = 0;
+  await assert.rejects(verifyEstateReaders(async url => {
+    if (new URL(url).pathname.endsWith('/snapshot')) { requests++; throw failure; }
+    return json(url);
+  }, { origin, now }), error => error === failure && error.classification === 'unclassified');
+  assert.equal(requests, 1, 'A failed aggregate read is not retried or converted into success');
 });
