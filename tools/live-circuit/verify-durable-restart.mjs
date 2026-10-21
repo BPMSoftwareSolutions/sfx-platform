@@ -4,10 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { durableSnapshot } from './durable-snapshot.mjs';
+import { verifyDefaultSceneView } from './acceptance-scene.mjs';
 let input = ''; for await (const chunk of process.stdin) input += chunk;
 const fixture = JSON.parse(input); input = '';
 const directory = process.env.SFX_BROWSER_EVIDENCE, origin = fixture.endpoint;
 const before = JSON.parse(fs.readFileSync(path.join(directory, 'browser/durable-before.json')));
+const scene = JSON.parse(fs.readFileSync(path.join(directory, 'browser/scene.json')));
 const restart = JSON.parse(fs.readFileSync(path.join(directory, 'restart.json')));
 const request = JSON.parse(fs.readFileSync(path.join(directory, 'observe-request.json')));
 assert(restart.bootId && restart.previousBoot && restart.bootId !== restart.previousBoot);
@@ -42,14 +44,15 @@ try {
   assert.deepEqual(after, before, 'Every captured event, graph and output must survive the restart');
   await page.waitForFunction(() => document.querySelector('#run-report')?.textContent.includes('Evidence persistence: complete.') &&
     !document.querySelector('#run-report')?.textContent.includes('No retained API output'), null, { timeout: 90000 });
-  assert.equal(await page.locator('#view-linear').getAttribute('aria-pressed'), 'true', 'Linear circuit remains the default');
+  const defaultView = await verifyDefaultSceneView(page, scene);
   assert.equal(await page.locator('#observe-resume').isVisible(), false);
   assert.equal(admissions, 0, 'Reopening retained evidence must not re-execute');
   assert.deepEqual(errors, []);
   await page.screenshot({ path: path.join(directory, 'durable-after-restart.png'), fullPage: true });
   fs.writeFileSync(path.join(directory, 'durable-restart.json'), JSON.stringify({ checkedAt: new Date().toISOString(),
     ...after, previousBoot: restart.previousBoot, bootId: restart.bootId, admissions, browserErrors: errors,
-    checks: ['401 offers sign-in instead of Resume', 'sign-in returns to original run', 'same owner lists run', 'complete SQL capture', 'all event identities and bytes match', 'graph and output match', 'browser displays retained output', 'Linear is the default', 'no new execution'] }, null, 2));
+    defaultView, sceneDigest: scene.snapshotDigest,
+    checks: ['401 offers sign-in instead of Resume', 'sign-in returns to original run', 'same owner lists run', 'complete SQL capture', 'all event identities and bytes match', 'graph and output match', 'browser displays retained output', 'default view matches declared projections', 'no new execution'] }, null, 2));
   console.log('Same owner reopened the same SQL run after restart; events, graph and output identical; no new execution.');
 } finally {
   if (cookie) await fetch(origin + '/api/circuit/v1/session/logout', { method: 'POST', headers: { origin, cookie, 'content-type': 'application/json' }, body: '{}', signal: AbortSignal.timeout(90000) }).catch(() => {});

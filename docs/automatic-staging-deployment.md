@@ -164,6 +164,16 @@ This corrects the root-only assumption that rejected
 which restored the previous exact image. Reader-route qualification remains on
 the small `readFixture`; these two targeted scene reads verify the execution fixture.
 
+The external-follow gate distinguishes the displayed entry scenario's routing
+variants (`expectedVisibleOutcomes`) from the final CLI disposition (`RETURNED`).
+It requires an exact scenario/variant identity to be painted during that run;
+a child with the same label cannot satisfy the check. Restart acceptance compares
+all retained bytes and verifies the default view against the captured scene:
+Linear when declared, otherwise Paged with the view switch hidden. OV3's current
+root supplies only a paged projection. The previous unconditional Linear check
+rejected [release 39544807550](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39544807550)
+after the retained events, graphs and output had already compared equal.
+
 ### Updating sfx-providers
 
 Source selection is manual; build, deployment and acceptance are automatic after
