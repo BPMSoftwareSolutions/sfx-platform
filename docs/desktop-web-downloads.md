@@ -57,6 +57,10 @@ it does not rebuild or relabel those installers for a release-only correction.
 Windows, Linux and both Mac architectures must pass native installed-package
 qualification. Automatic Mac packages require Developer ID signing,
 notarization and Gatekeeper acceptance.
+Automatic Windows packages require Azure Artifact Signing and valid, timestamped
+signatures from the expected publisher on the installer, application and
+uninstaller. See [Windows signing](desktop-windows-signing.md) for setup and the
+separate antivirus acceptance check.
 
 App and DMG notarization submissions are made once. Ticket stapling/validation
 retries only Apple's observed network failures (stapler 68 with NSURLErrorDomain

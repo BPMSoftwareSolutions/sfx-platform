@@ -32,7 +32,7 @@ export const OFFLINE_CHECKS = [
   { id: 'desktop-downloads', prevents: 'Wrong package selection, invented publication, unsafe binary delivery, digest drift or unavailable artifact fallback',
     args: ['live-circuit/circuit/verify-downloads.mjs'] },
   { id: 'desktop-publication', prevents: 'Publishing unqualified or altered installers, mismatched source versions, or moving downloads backwards',
-    args: ['--test', 'deploy/staging/desktop-publication.test.mjs'] },
+    args: ['--test', 'deploy/staging/desktop-publication.test.mjs', 'desktop/test/windows-signing.test.mjs'] },
   { id: 'release-policy', prevents: 'Wrong image, unpinned sources, unauthorized binary change, wrong client-gate scope or unsafe rollback ownership',
     args: ['--test', 'deploy/staging/policy.test.mjs'] },
   { id: 'composite-package', prevents: 'Missing or misplaced release files and incorrect package inventory',

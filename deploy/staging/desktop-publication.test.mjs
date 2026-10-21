@@ -7,6 +7,13 @@ import { createHash } from 'node:crypto';
 import { desktopInputs, qualifiedPackages, mergeDesktopPublication, reusePublication } from './desktop-publication.mjs';
 import { releaseVersion } from '../../desktop/scripts/release-version.mjs';
 const sha = b => createHash('sha256').update(b).digest('hex'), commit = 'a'.repeat(40), version = '0.2.999';
+function windowsProof(filename, digest) {
+  const publisher = 'Fixture publisher';
+  const proof = name => ({ filename: name, sha256: digest, status: 'Valid', publisher,
+    signerThumbprint: '1'.repeat(40), timestampThumbprint: '2'.repeat(40) });
+  return { state: 'authenticode', publisher, files: { installer: proof(filename),
+    application: proof('SideFX.exe'), uninstaller: proof('Uninstall SideFX.exe') } };
+}
 
 test('desktop input changes require packaging; unrelated host changes do not', () => {
   for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/estate.js', 'tools/sfx-api/auth.mjs', '.github/workflows/desktop.yml']) assert(desktopInputs(f), f);
@@ -15,21 +22,23 @@ test('desktop input changes require packaging; unrelated host changes do not', (
   assert.throws(() => releaseVersion({ version: '0.2.3' }, '../bad'));
 });
 
-test('publication requires exact binaries, matching native evidence, every platform and signed Macs', async () => {
+test('publication requires exact binaries, matching native evidence, every platform and signed Windows/Mac packages', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-publication-test-'));
   try {
     for (const [platform, arch, extensions] of [['win32', 'x64', ['exe']], ['linux', 'x64', ['deb', 'AppImage']], ['darwin', 'arm64', ['dmg']], ['darwin', 'x64', ['dmg']]]) {
       const folder = path.join(root, platform + '-' + arch), dist = path.join(folder, 'dist');
       await fs.mkdir(dist, { recursive: true }); await fs.mkdir(path.join(folder, '.test-output'));
-      const evidence = JSON.stringify({ result: 'PASS', version, sourceCommit: commit });
-      await fs.writeFile(path.join(folder, '.test-output', 'proof.json'), evidence);
       const records = [];
       for (const extension of extensions) {
         const filename = `fixture-${platform}-${arch}.${extension}`, bytes = Buffer.from(filename);
+        const signing = platform === 'win32' ? windowsProof(filename, sha(bytes)) : platform === 'darwin'
+          ? { state: 'developer-id', notarization: 'accepted-and-stapled', gatekeeper: 'accepted' } : { state: 'unsigned' };
+        const evidence = JSON.stringify({ result: 'PASS', version, sourceCommit: commit, signing });
+        await fs.writeFile(path.join(folder, '.test-output', 'proof.json'), evidence);
         await fs.writeFile(path.join(dist, filename), bytes);
         records.push({ schema: 'sidefx.desktop-artifact.v1', version, sourceCommit: commit, platform, arch, filename, bytes: bytes.length, sha256: sha(bytes),
           qualification: { result: 'PASS', evidenceFile: 'proof.json', evidenceSha256: sha(evidence) },
-          signing: { state: 'developer-id', notarization: 'accepted-and-stapled', gatekeeper: 'accepted' } });
+          signing });
       }
       await fs.writeFile(path.join(dist, `artifact-${platform}-${arch}.json`), JSON.stringify(records));
     }
@@ -40,6 +49,21 @@ test('publication requires exact binaries, matching native evidence, every platf
     records[0].signing.state = 'ad-hoc'; await fs.writeFile(file, JSON.stringify(records));
     await assert.rejects(qualifiedPackages(root, commit, version), /REQUIRES_SIGNING/);
     await fs.writeFile(file, saved);
+    const windowsFile = path.join(root, 'win32-x64/dist/artifact-win32-x64.json');
+    const windowsSaved = await fs.readFile(windowsFile, 'utf8');
+    for (const [mutate, error] of [
+      [r => { r.signing = { state: 'unsigned' }; }, /REQUIRES_SIGNING/],
+      [r => { r.signing.files.application.status = 'NotSigned'; }, /SIGNATURE_INVALID/],
+      [r => { delete r.signing.files.uninstaller.timestampThumbprint; }, /TIMESTAMP_REQUIRED/],
+      [r => { r.signing.files.application.publisher = 'Wrong publisher'; }, /PUBLISHER_MISMATCH/],
+      [r => { r.signing.files.installer.sha256 = '0'.repeat(64); }, /INSTALLER_DIGEST_MISMATCH/],
+      [r => { r.signing.files.application.sha256 = '0'.repeat(64); }, /EVIDENCE_MISMATCH/],
+    ]) {
+      const changed = JSON.parse(windowsSaved); mutate(changed[0]);
+      await fs.writeFile(windowsFile, JSON.stringify(changed));
+      await assert.rejects(qualifiedPackages(root, commit, version), error);
+    }
+    await fs.writeFile(windowsFile, windowsSaved);
     await fs.appendFile(path.join(root, 'win32-x64/dist/fixture-win32-x64.exe'), 'corrupt');
     await assert.rejects(qualifiedPackages(root, commit, version));
   } finally { await fs.rm(root, { recursive: true, force: true }); }

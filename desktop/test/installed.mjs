@@ -7,6 +7,7 @@ import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { desktopRoot } from '../src/paths.mjs';
 import { releaseVersion } from '../scripts/release-version.mjs';
+import { windowsSigningConfig, verifyWindowsSignature, assertWindowsSigningEvidence } from '../scripts/windows-signing.mjs';
 
 assert.equal(process.env.GITHUB_ACTIONS, 'true', 'DISPOSABLE_CI_RUNNER_REQUIRED');
 assert(['win32', 'linux'].includes(process.platform));
@@ -36,9 +37,21 @@ const report = { schema: 'sidefx.installed-qualification.v1', result: 'FAIL', ve
     'Human-observed live execution and manual screen-reader acceptance are not qualified.',
     'Fresh install on this runner OS only; upgrade, uninstall and broader OS coverage are not qualified.'] };
 try {
+  const signingConfig = windows ? windowsSigningConfig() : null;
+  const publisher = signingConfig?.win.azureSignOptions?.publisherName;
+  if (publisher) {
+    report.signing = { state: 'authenticode', publisher, files: {
+      installer: verifyWindowsSignature(path.join(dist, files[0]), publisher),
+    } };
+  }
   if (windows) run(path.join(dist, files[0]), ['/S']);
   else run('sudo', ['dpkg', '-i', path.join(dist, files[0])], { stdio: 'inherit' });
   await access(executable);
+  if (publisher) {
+    report.signing.files.application = verifyWindowsSignature(executable, publisher);
+    report.signing.files.uninstaller = verifyWindowsSignature(path.join(path.dirname(executable), 'Uninstall SideFX.exe'), publisher);
+    assertWindowsSigningEvidence(report.signing, { filename: files[0], sha256: sha256(await readFile(path.join(dist, files[0]))) });
+  }
   const qualify = async (entry, key) => {
     const env = { ...process.env, SFX_DESKTOP_EXECUTABLE: entry };
     // The immutable AppImage uses the installed, root-owned Chromium sandbox helper.
@@ -76,7 +89,7 @@ for (const filename of files) {
     build: report.build, runtime: { electron: pkg.devDependencies.electron },
     qualification: { result: 'PASS', osVersion: report.osVersion, osRelease: report.osRelease,
       evidenceFile: 'installed-qualification.json', evidenceSha256: sha256(evidence), limitations: report.limitations },
-    signing: { state: 'unsigned' }, publication: { state: 'unpublished', url: null }, available: false });
+    signing: report.signing ?? { state: 'unsigned' }, publication: { state: 'unpublished', url: null }, available: false });
 }
 await writeFile(path.join(dist, 'artifact-' + process.platform + '-x64.json'), JSON.stringify(records, null, 2) + '\n');
 console.log('PASS: native installer and packaged sign-in/provider/circuit/Projects qualification.');
