@@ -4,6 +4,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { startOtelCollector } from './otel-supervisor.mjs';
 
 const release = JSON.parse(fs.readFileSync('/opt/sfx/release.json', 'utf8'));
 const bootId = randomUUID();
@@ -14,6 +15,12 @@ const identityConnection = process.env.SFX_IDENTITY_CONNECTION_STRING;
 const identityServiceKey = process.env.SFX_IDENTITY_SERVICE_KEY;
 const evidenceServiceKey = process.env.SFX_EVIDENCE_SERVICE_KEY;
 const evidenceCallers = process.env.SFX_EVIDENCE_CALLERS;
+const telemetryConnection = process.env.APPLICATIONINSIGHTS_CONNECTION_STRING;
+if (telemetryConnection?.startsWith('@Microsoft.KeyVault(')) console.error('OTEL_BACKEND_REFERENCE_UNRESOLVED');
+delete process.env.APPLICATIONINSIGHTS_CONNECTION_STRING;
+// Only the observer sends OTLP. Child kernels never inherit exporter settings.
+for (const name of Object.keys(process.env)) if (name.startsWith('OTEL_')) delete process.env[name];
+const stopTelemetry = startOtelCollector(telemetryConnection?.startsWith('@Microsoft.KeyVault(') ? undefined : telemetryConnection);
 delete process.env.PROCEDURE_EXTRACT_CONNECTION_STRING;
 delete process.env.SFX_IDENTITY_CONNECTION_STRING;
 delete process.env.SFX_IDENTITY_SERVICE_KEY;
@@ -38,7 +45,9 @@ function stop(code = 0) {
   if (stopping) return;
   stopping = true;
   for (const child of children) child.kill('SIGTERM');
-  setTimeout(() => process.exit(code), 1000).unref();
+  // Let the observer flush its bounded final batch before closing the collector.
+  setTimeout(stopTelemetry, 2500);
+  setTimeout(() => process.exit(code), 4000).unref();
 }
 function launch(command, args, cwd, additions = {}, omit = []) {
   const environment = { ...process.env, ...additions };
@@ -77,6 +86,10 @@ launch('/opt/sfx/procedure-extract/procedure-extract', ['--serve', '--url', 'htt
 launch(process.execPath, ['demo/dispatch-pair/observe-server.mjs'], '/opt/sfx/estate',
   { SDA_API_ENDPOINT: 'http://127.0.0.1:8799', PROCEDURE_EXTRACT_ENDPOINT: 'http://127.0.0.1:8791',
     SFX_ESTATE_CAPTURE_DIR: path.join(data, 'sfx/estate-capture'),
+    ...(telemetryConnection && !telemetryConnection.startsWith('@Microsoft.KeyVault(') ? {
+      OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318', OTEL_EXPORTER_OTLP_PROTOCOL: 'http/json',
+      OTEL_SERVICE_NAME: 'sidefx-staging', SFX_DEPLOYMENT_ENVIRONMENT: 'staging', SFX_RELEASE_ID: release.id
+    } : {}),
     // Browser sign-in and the Observe session gate call the identity host on loopback.
     SFX_IDENTITY_ENDPOINT: 'http://127.0.0.1:8793', ...(evidenceServiceKey ? { SFX_EVIDENCE_SERVICE_KEY: evidenceServiceKey } : {}) }, ['IDENTITY_HEADER', 'MSI_SECRET']);
 async function waitFor(url, headers = {}, expected = 200) {

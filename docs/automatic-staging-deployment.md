@@ -325,6 +325,10 @@ kernel conformance or make historical SDA evidence items additional gates.
    appear in Estate while executing, followed by its exact parent/child identities
    and parent edge; it retains `estate-fresh-run.json` and screenshots. Candidate browser qualification separately checks Running,
    completed trees, retained playback and resource refusal with controlled fixtures.
+   Before browser acceptance, the required **observability** gate verifies that
+   the smoke fixture's successful and failed reads, plus reader metrics, reached
+   Azure Monitor under this exact release ID. It retains `observability.json`;
+   missing telemetry fails acceptance. See [Azure staging OpenTelemetry](staging-opentelemetry.md).
 9. Use the real sign-in UI: wrong-password refusal, Secure/HttpOnly/SameSite
    Strict host cookie, anonymous Observe refusal, signed-in live Observe with
    provider/owning-step/call/exact-outcome visibility, principal attribution,

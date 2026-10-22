@@ -8,6 +8,7 @@ import { verifyDesktopDownloads, verifyAcceptanceOutcomes, verifyReadFixture, ve
 import { visibleOutcomeIds } from '../../tools/live-circuit/acceptance-scene.mjs';
 import { readerFixture } from '../../live-circuit/circuit/estate-reader-fixture.mjs';
 import { createEstateService } from '../../live-circuit/circuit/estate-reader-service.mjs';
+import { telemetryQuery, telemetryObserved } from './verify-observability.mjs';
 
 test('visible outcome acceptance binds exact displayed scenario IDs, not child labels', () => {
   const scene = { scenarioId: 'objective', nodes: [
@@ -87,6 +88,20 @@ test('a failed deployed read keeps the host code and is classified only from it'
 test('release reads use a declared read fixture that is not the Observe capability', () => {
   for (const key of ['capabilityId', 'namespaceId', 'scenarioId']) assert.match(config.readFixture[key], /^[a-z][a-z0-9:-]+$/, key);
   assert.notEqual(config.readFixture.capabilityId, config.observe.subject);
+});
+
+test('Azure telemetry acceptance requires both reader outcomes and metrics from the exact release', () => {
+  const query = telemetryQuery('composite-qualified-1');
+  assert.match(query, /AppVersion == 'composite-qualified-1'/);
+  assert.match(query, /Name == 'circuit.capability-details'/);
+  assert.throws(() => telemetryQuery("bad' or true"));
+  const columns = [{ name: 'signal' }, { name: 'value' }];
+  const rows = [['successful-reads', 1], ['failed-reads', 1], ['metrics', 1]];
+  assert(telemetryObserved({ tables: [{ columns, rows }] }));
+  for (let missing = 0; missing < 3; missing++)
+    assert(!telemetryObserved({ tables: [{ columns, rows: rows.filter((_, i) => i !== missing) }] }));
+  assert(!telemetryObserved({ tables: [{ columns, rows: rows.map(([name]) => [name, 0]) }] }));
+  assert(!telemetryObserved({}));
 });
 
 test('smoke proves the configured small capability and requires its unknown-capability refusal', async () => {

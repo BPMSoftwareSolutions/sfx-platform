@@ -6,6 +6,7 @@ import { createHash } from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { UI_COMPONENT_ROLES } from './ui-components.js';
+import { readerTelemetry } from './reader-telemetry.mjs';
 
 // The estate directory holds the delivery configuration (sfx.config.json) that
 // selects the installed kernel. The image places it two levels up; development
@@ -81,6 +82,7 @@ function residentClosed(state, child) {
 }
 function residentStart(state, delivery) {
   const env = { ...process.env }; delete env.SDA_API_TOKEN; delete env.SFX_API_TOKEN;
+  for (const name of Object.keys(env)) if (name.startsWith('OTEL_')) delete env[name];
   delete env.SFX_EVIDENCE_SERVICE_KEY; delete env.SFX_EVIDENCE_CALLERS;
   const child = spawn(delivery.command, delivery.args, { env, cwd: path.resolve(root, delivery.cwd ?? '.'), windowsHide: true,
     shell: false, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -126,6 +128,7 @@ async function deliver(reader, payload) {
     const envelope = { deliveryType: 'sfx-command-delivery.v1', operation: reader.operation, request };
     const output = await (resident ? deliverResident(delivery, envelope, reader) : new Promise((resolve, reject) => {
       const env = { ...process.env }; delete env.SDA_API_TOKEN; delete env.SFX_API_TOKEN;
+      for (const name of Object.keys(env)) if (name.startsWith('OTEL_')) delete env[name];
       delete env.SFX_EVIDENCE_SERVICE_KEY; delete env.SFX_EVIDENCE_CALLERS;
       const child = spawn(delivery.command, delivery.args, { env, cwd: path.resolve(root, delivery.cwd ?? '.'), windowsHide: true,
         shell: false, stdio: ['pipe', 'pipe', 'pipe'] });
@@ -444,6 +447,8 @@ export async function serveCircuitApi(req, res, url) {
     res.end(JSON.stringify({ error: 'CIRCUIT_METHOD_NOT_ALLOWED' }));
     return true;
   }
+  const span = readerTelemetry.start('circuit.' + url.pathname.slice('/api/circuit/v1/'.length));
+  let failure;
   try {
     const refresh = url.searchParams.get('refresh') === '1';
     let data;
@@ -460,8 +465,9 @@ export async function serveCircuitApi(req, res, url) {
     res.writeHead(req.headers['if-none-match'] === etag ? 304 : 200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-cache', etag });
     res.end(req.headers['if-none-match'] === etag ? undefined : body);
   } catch (error) {
+    failure = error;
     if (!res.destroyed) { res.writeHead(error.status ?? 502, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
       res.end(JSON.stringify({ error: error instanceof CircuitReadError ? error.code : 'CIRCUIT_READER_UNAVAILABLE' })); }
-  }
+  } finally { span?.end(failure); }
   return true;
 }

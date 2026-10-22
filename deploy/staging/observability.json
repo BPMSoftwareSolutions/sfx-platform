@@ -1,0 +1,8 @@
+{
+  "workspace": "sidefx-staging-monitor",
+  "applicationInsights": "sidefx-staging",
+  "connectionSecret": "sidefx-staging-applicationinsights",
+  "diagnosticSetting": "sidefx-staging-monitor",
+  "retentionDays": 30,
+  "dailyQuotaGb": 1
+}
