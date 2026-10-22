@@ -418,6 +418,16 @@ using a deterministic scheduler over the unchanged real capture, both offline on
 the pinned evidence and in the release on the fresh capture.
 `replay-timing.json` labels these as virtual-clock measurements.
 
+Sequence checks bind each recorded admission to its source execution and the
+destination's own receipt in the same root execution. They cover repeated visits
+and interleaved roots without assuming one visit per operation. Release
+[39778530787](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39778530787)
+exposed the old single-visit assumption when OV3 made two passes: all seven
+sequence edges were skipped and the check falsely failed. The unchanged capture
+now proves all 14 occurrences; overlaps, missing receipts and ambiguous
+destinations still fail. A route with no recorded admissions is explicitly
+reported as unexercised, rather than counted as verified.
+
 Browser replay rendering is qualified on the candidate, not inside the staging
 lock. Release [37919308588](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/37919308588)
 timed out waiting for 1x replay to finish and rolled back. Reproduced on

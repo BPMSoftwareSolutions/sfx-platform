@@ -6,9 +6,47 @@ import os from 'node:os';
 import path from 'node:path';
 import { verifyDesktopDownloads, verifyAcceptanceOutcomes, verifyReadFixture, verifyEstateReaders } from './accept.mjs';
 import { visibleOutcomeIds } from '../../tools/live-circuit/acceptance-scene.mjs';
+import { verifySequenceIntervals } from '../../tools/live-circuit/acceptance-sequences.mjs';
 import { readerFixture } from '../../live-circuit/circuit/estate-reader-fixture.mjs';
 import { createEstateService } from '../../live-circuit/circuit/estate-reader-service.mjs';
 import { telemetryQuery, telemetryObserved } from './verify-observability.mjs';
+
+test('replay sequences bind recorded occurrences across loops and interleaved roots', () => {
+  const deck = { edges: [{ id: 'A-B', kind: 'sequence', from: 'A', to: 'B' }], observationMap: {
+    bindings: ['A', 'B'].map(nodeId => ({ nodeId, semanticAddress: nodeId, altitude: 'mechanic' })),
+    flowPolicy: { admittedDispositions: ['admitted'] } } };
+  const graph = { cells: ['A', 'B'].map(id => ({ cellId: id, semanticAddress: id, altitude: 'mechanic' })),
+    edges: [{ edgeId: 'edge', kind: 'sequence', from: { cellId: 'A' }, to: { cellId: 'B' } }] };
+  function fixture() {
+    const run = { graph, events: [] }, intervals = [];
+    return { run, intervals,
+      cell(nodeId, root, occurrence, from, to) {
+        const fact = { cellId: nodeId, cellExecutionId: `${root}:${nodeId}:${occurrence}`, rootExecutionId: root };
+        const record = { payload: fact }; run.events.push({ record }); intervals.push({ nodeId, fact, record, from, to });
+      },
+      edge(root, occurrence) { run.events.push({ record: { payload: { testimonyType: 'edge-execution-testimony.v1', edgeId: 'edge',
+        sourceCellExecutionId: `${root}:A:${occurrence}`, destinationCellId: 'B', semanticAddress: 'B', admissionDisposition: 'admitted' } } }); },
+      verify() { return verifySequenceIntervals(deck, run, intervals); } };
+  }
+  const repeated = fixture();
+  for (let n = 1; n <= 2; n++) { repeated.cell('A', 'root', n, n * 10, n * 10 + 1); repeated.edge('root', n); repeated.cell('B', 'root', n, n * 10 + 2, n * 10 + 3); }
+  assert.equal(repeated.verify().sequenceChecks, 2);
+  repeated.intervals.at(-1).from = 20.5;
+  assert.throws(() => repeated.verify(), /Sequential operations overlap/);
+  const interleaved = fixture();
+  interleaved.cell('A', 'one', 1, 0, 1); interleaved.edge('one', 1);
+  interleaved.cell('A', 'two', 1, 0.5, 2); interleaved.edge('two', 1);
+  interleaved.cell('B', 'two', 1, 3, 4); interleaved.cell('B', 'one', 1, 2, 5);
+  assert.equal(interleaved.verify().sequenceChecks, 2, 'Distinct roots must not be paired by array position');
+  const missing = fixture(); missing.cell('A', 'root', 1, 0, 1); missing.edge('root', 1);
+  assert.throws(() => missing.verify(), /destination has no own operation receipt/);
+  missing.edge('root', 1); assert.throws(() => missing.verify(), /occurrence is ambiguous/);
+  const foreign = fixture(); foreign.cell('A', 'root', 1, 0, 1); foreign.edge('different-root', 1);
+  assert.throws(() => foreign.verify(), /no own source receipt/);
+  const unvisited = fixture(); unvisited.cell('A', 'root', 1, 0, 1);
+  assert.equal(unvisited.verify().sequenceScope, 'no-recorded-sequence-admissions');
+  assert.equal(verifySequenceIntervals({ ...deck, edges: [] }, unvisited.run, unvisited.intervals).sequenceScope, 'no-declared-sequence-edges');
+});
 
 test('visible outcome acceptance binds exact displayed scenario IDs, not child labels', () => {
   const scene = { scenarioId: 'objective', nodes: [
