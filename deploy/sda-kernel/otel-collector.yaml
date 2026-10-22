@@ -18,6 +18,17 @@ processors:
     send_batch_size: 256
     send_batch_max_size: 512
 exporters:
+  otlp_http/live:
+    endpoint: http://127.0.0.1:4319
+    encoding: json
+    compression: none
+    timeout: 2s
+    retry_on_failure:
+      enabled: false
+    sending_queue:
+      enabled: true
+      num_consumers: 1
+      queue_size: 128
   azuremonitor:
     connection_string: ${env:APPLICATIONINSIGHTS_CONNECTION_STRING}
     maxbatchinterval: 5s
@@ -30,6 +41,10 @@ service:
     logs:
       level: warn
   pipelines:
+    traces/live:
+      receivers: [otlp]
+      processors: [memory_limiter]
+      exporters: [otlp_http/live]
     traces:
       receivers: [otlp]
       processors: [memory_limiter, batch]

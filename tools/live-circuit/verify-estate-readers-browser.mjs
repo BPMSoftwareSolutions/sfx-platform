@@ -29,7 +29,10 @@ try {
   assert.equal(await page.getByRole('button', { name: 'Running', exact: true }).getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('.cap-card').count(), 0);
   await capture('01-current-empty', 'Running default has no current fixture admissions.');
-  await page.locator('#mode').selectOption('retained'); await page.locator('#start').fill(api.start); await page.locator('#end').fill('2026-10-14T12:10:00.000Z');
+  // The URL already selected retained mode. Re-selecting it starts another read
+  // whose render can overwrite the interval while this test is editing it.
+  assert.equal(await page.locator('#mode').inputValue(), 'retained');
+  await page.locator('#start').fill(api.start); await page.locator('#end').fill('2026-10-14T12:10:00.000Z');
   const selected = page.waitForResponse(r => r.url().includes('/estate-execution/snapshot?') && new URL(r.url()).searchParams.get('start') === api.start);
   await page.getByRole('button', { name: 'Read interval', exact: true }).click(); await selected; await settled();
   assert.equal(await page.locator('.cap-card').count(), 2); assert.match(await page.locator('.activity-summary').innerText(), /Showing 2 of 3/);

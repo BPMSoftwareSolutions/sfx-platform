@@ -7,6 +7,10 @@ import { spawn } from 'node:child_process';
 import { gunzipSync } from 'node:zlib';
 import path from 'node:path';
 import { createReaderTelemetry } from '../../live-circuit/circuit/reader-telemetry.mjs';
+import { startGrafanaLive } from '../sda-kernel/grafana-live.mjs';
+const liveRecords = [];
+const live = await startGrafanaLive({ origin:'https://grafana.example', token:'qualification-only',
+  request: async (_url, options) => { liveRecords.push(options.body); return new Response('',{status:200}); } });
 const records = []; let notify = () => {};
 function waitForRecords(predicate) {
   if (predicate()) return Promise.resolve();
@@ -64,5 +68,7 @@ try {
   assert(points.every(m => m.name === 'sfx.reader.duration'));
   assert.equal(points.reduce((total, point) => total + point.count, 0), 2, 'Repeated exports must count each reader operation once');
   assert(records.every(r => r.tags['ai.application.ver'] === 'collector-qualification' && r.tags['ai.cloud.role'] === 'sidefx-staging'));
+  assert.equal(liveRecords.join('\n').split('\n').length, 2, 'Collector must also deliver both real OTLP spans to the live stream');
+  assert(liveRecords.every(r => r.includes('release="collector-qualification"') && r.includes('outcome="timeout"')));
   console.log('PASS pinned collector: correlated traces, exact release tags and nonduplicated interval counts delivered to Application Insights.');
-} finally { await telemetry?.shutdown(); collector.kill('SIGTERM'); backend.closeAllConnections(); backend.close(); }
+} finally { await telemetry?.shutdown(); collector.kill('SIGTERM'); await live.close(); backend.closeAllConnections(); backend.close(); }

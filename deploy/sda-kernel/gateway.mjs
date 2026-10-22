@@ -5,6 +5,7 @@ import os from 'node:os';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { startOtelCollector } from './otel-supervisor.mjs';
+import { startGrafanaLive } from './grafana-live.mjs';
 
 const release = JSON.parse(fs.readFileSync('/opt/sfx/release.json', 'utf8'));
 const bootId = randomUUID();
@@ -16,6 +17,10 @@ const identityServiceKey = process.env.SFX_IDENTITY_SERVICE_KEY;
 const evidenceServiceKey = process.env.SFX_EVIDENCE_SERVICE_KEY;
 const evidenceCallers = process.env.SFX_EVIDENCE_CALLERS;
 const telemetryConnection = process.env.APPLICATIONINSIGHTS_CONNECTION_STRING;
+const grafanaToken = process.env.SFX_GRAFANA_LIVE_TOKEN;
+delete process.env.SFX_GRAFANA_LIVE_TOKEN;
+const grafanaLive = await startGrafanaLive({ origin: 'https://sidefx-grafana-878efc24.azurewebsites.net', token: grafanaToken })
+  .catch(() => { console.error('GRAFANA_LIVE_UNAVAILABLE'); return null; });
 if (telemetryConnection?.startsWith('@Microsoft.KeyVault(')) console.error('OTEL_BACKEND_REFERENCE_UNRESOLVED');
 delete process.env.APPLICATIONINSIGHTS_CONNECTION_STRING;
 // Only the observer sends OTLP. Child kernels never inherit exporter settings.
@@ -46,7 +51,7 @@ function stop(code = 0) {
   stopping = true;
   for (const child of children) child.kill('SIGTERM');
   // Let the observer flush its bounded final batch before closing the collector.
-  setTimeout(stopTelemetry, 2500);
+  setTimeout(() => { stopTelemetry(); void grafanaLive?.close(); }, 2500);
   setTimeout(() => process.exit(code), 4000).unref();
 }
 function launch(command, args, cwd, additions = {}, omit = []) {
