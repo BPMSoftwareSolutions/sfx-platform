@@ -34,6 +34,13 @@ test('host and circuit files ship; infrastructure changes do not', () => {
     'deploy/sda-kernel/identity-policy.json', 'infra/azure.json']);
   assert.throws(() => releaseChanges(['infra/main.bicep']));
 });
+test('separately deployed Grafana files may coexist with an API release without exempting other infrastructure', () => {
+  const changes = ['deploy/sda-kernel/grafana-live.mjs', 'infra/grafana/Dockerfile',
+    'infra/grafana/provision.mjs', 'infra/grafana/live-dashboard.mjs'];
+  assert.doesNotThrow(() => releaseChanges(changes));
+  for (const file of ['infra/main.bicep', 'infra/grafana-other/main.bicep', 'infra/grafana.bicep'])
+    assert.throws(() => releaseChanges([...changes, file]), /Staging release cannot ship infrastructure changes/);
+});
 test('composite releases are website-free with a pinned base', () => {
   const release = { composite: { kind: 'composite', website: false, base: 'node:24.20.0-bookworm-slim@sha256:' + 'd'.repeat(64) } };
   websiteRetired(release);

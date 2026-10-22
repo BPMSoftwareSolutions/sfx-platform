@@ -142,8 +142,10 @@ restore by the workflow. The packager inventories every new identity file; the
 image replaces the complete identity directory and proves every other installed
 component unchanged. The release policy refuses unpinned sources or binary
 digests that do not match that inventory. Changes
-under `infra/` other than `azure.json` and `authorize-staging-release.ps1` are
-refused before building; they are separate infrastructure operations.
+under `infra/` other than `azure.json`, `authorize-staging-release.ps1`, and the
+separately deployed `grafana/` directory are refused before building. Grafana
+files can coexist in the commit range but are not delivered by this API release;
+its image and provisioning command remain a separate operation.
 
 The first composite release was preflighted in ACR (build only, no push) against
 `circuit-b8f15c889fb6-37399599577-1`: components identical, no `/app`, no missing
