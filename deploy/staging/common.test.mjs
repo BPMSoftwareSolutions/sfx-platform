@@ -29,6 +29,8 @@ test('acceptance checks the terminal declarations of explicit owned continuation
   const read = async id => { reads.push(id); return scene(id, ['RETURNED', 'REFUSED']); };
   assert.deepEqual((await verifyAcceptanceOutcomes(root, read, fixture)).map(d => d.scenarioId), fixture.expectedOutcomeScenarios);
   assert.deepEqual(reads, ['deterministic', 'model']);
+  await assert.rejects(verifyAcceptanceOutcomes(root, read, { ...fixture, expectedVisibleOutcomes: ['CONTINUE', 'STOP'] }),
+    { code: 'ACCEPTANCE_FIXTURE_VISIBLE_OUTCOME_UNDECLARED', classification: 'changed-input' });
   // Matching a successful label on a called capability is not sufficient.
   await assert.rejects(verifyAcceptanceOutcomes(root, read, { ...fixture, expectedOutcomeScenarios: ['foreign-child'] }),
     { code: 'ACCEPTANCE_FIXTURE_SCENARIO_UNDECLARED', classification: 'changed-input' });

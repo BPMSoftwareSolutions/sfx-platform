@@ -64,7 +64,11 @@ const sceneQuery = ({ capabilityId, namespaceId, scenarioId }) => new URLSearchP
 // while its entry scenario declares only the route selection. Check the explicit
 // fixture scenarios, not arbitrary child capabilities with a matching label.
 export async function verifyAcceptanceOutcomes(rootScene, readScene, fixture = config) {
-  if (fixture.expectedVisibleOutcomes) visibleOutcomeIds(rootScene, fixture.expectedVisibleOutcomes);
+  if (fixture.expectedVisibleOutcomes) {
+    try { visibleOutcomeIds(rootScene, fixture.expectedVisibleOutcomes); }
+    catch (error) { throw classified('changed-input', 'ACCEPTANCE_FIXTURE_VISIBLE_OUTCOME_UNDECLARED',
+      `${error.message}; reconcile deploy/staging/config.json with the capability contract before live Observe`); }
+  }
   const scenarios = fixture.expectedOutcomeScenarios ?? [fixture.observe.subject];
   assert(Array.isArray(scenarios) && scenarios.length && new Set(scenarios).size === scenarios.length, 'Expected outcome scenarios must be a nonempty unique list');
   const declarations = [];
