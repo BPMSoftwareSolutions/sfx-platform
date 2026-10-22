@@ -7,8 +7,16 @@ import { spawn } from 'node:child_process';
 import { gunzipSync } from 'node:zlib';
 import path from 'node:path';
 import { createReaderTelemetry } from '../../live-circuit/circuit/reader-telemetry.mjs';
-const records = []; let complete;
-const observed = new Promise(resolve => { complete = resolve; });
+const records = []; let notify = () => {};
+function waitForRecords(predicate) {
+  if (predicate()) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { notify = () => {}; reject(new Error('Collector did not deliver expected signals: ' + errorText)); }, 20000);
+    notify = () => { if (predicate()) { clearTimeout(timer); notify = () => {}; resolve(); } };
+  });
+}
+const dependencies = () => records.filter(r => r.data?.baseType === 'RemoteDependencyData');
+const metrics = () => records.filter(r => r.data?.baseType === 'MetricData');
 const backend = http.createServer(async (req, res) => {
   const buffers = []; for await (const b of req) buffers.push(b);
   const bytes = Buffer.concat(buffers), text = (req.headers['content-encoding'] === 'gzip' ? gunzipSync(bytes) : bytes).toString();
@@ -16,14 +24,14 @@ const backend = http.createServer(async (req, res) => {
   records.push(...batch);
   res.writeHead(200, { 'content-type': 'application/json' });
   res.end(JSON.stringify({ itemsReceived: batch.length, itemsAccepted: batch.length, errors: [] }));
-  if (records.some(r => r.data?.baseType === 'RemoteDependencyData') && records.some(r => r.data?.baseType === 'MetricData')) complete();
+  notify();
 });
 backend.listen(0, '127.0.0.1'); await once(backend, 'listening');
 const collector = spawn(path.resolve(process.argv[2], 'otelcol-contrib'), ['--config', 'deploy/sda-kernel/otel-collector.yaml'], {
   env: { PATH: process.env.PATH, APPLICATIONINSIGHTS_CONNECTION_STRING: `InstrumentationKey=00000000-0000-0000-0000-000000000001;IngestionEndpoint=http://127.0.0.1:${backend.address().port}/` },
   stdio: ['ignore', 'ignore', 'pipe'] });
 let errorText = ''; collector.stderr.on('data', b => { errorText = (errorText + b).slice(-4000); });
-const telemetry = createReaderTelemetry({ env: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318', OTEL_SERVICE_NAME: 'sidefx-staging' }, intervalMs: 60000 });
+let telemetry;
 try {
   // Readiness requires a successful OTLP response.
   const deadline = Date.now() + 15000;
@@ -36,16 +44,25 @@ try {
     assert(Date.now() < deadline, 'Collector did not become ready');
     await new Promise(resolve => setTimeout(resolve, 100));
   }
-  const span = telemetry.start('estate.activity');
-  span.setRunId('12345678-1234-1234-1234-123456789abc'); span.setPhase('poll');
-  span.end(new DOMException('private test text', 'TimeoutError')); await telemetry.flush();
-  const timer = setTimeout(() => complete(new Error('Collector did not deliver both signals: ' + errorText)), 20000);
-  const result = await observed; clearTimeout(timer); if (result instanceof Error) throw result;
-  const dependency = records.find(r => r.data?.baseType === 'RemoteDependencyData').data.baseData;
+  let timestamp = Date.now();
+  telemetry = createReaderTelemetry({ env: { OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318',
+    OTEL_SERVICE_NAME: 'sidefx-staging', SFX_RELEASE_ID: 'collector-qualification' }, intervalMs: 60000,
+    // Distinct boot/export times even when the synthetic operation takes <1 ms.
+    clock: () => timestamp = Math.max(Date.now(), timestamp + 1) });
+  for (let count = 1; count <= 2; count++) {
+    const span = telemetry.start('estate.activity');
+    span.setRunId('12345678-1234-1234-1234-123456789abc'); span.setPhase('poll');
+    span.end(new DOMException('private test text', 'TimeoutError')); await telemetry.flush();
+    await waitForRecords(() => dependencies().length >= count && metrics().length >= count);
+  }
+  const dependency = dependencies()[0].data.baseData;
   assert.equal(dependency.name, 'estate.activity'); assert.equal(dependency.success, false);
   assert.equal(dependency.properties['sfx.run.id'], '12345678-1234-1234-1234-123456789abc');
   assert.equal(dependency.properties['error.type'], 'READ_TIMEOUT');
   assert(!JSON.stringify(records).includes('private test text'));
-  assert(records.some(r => r.data?.baseData?.metrics?.some(m => m.name === 'sfx.reader.duration')));
-  console.log('PASS pinned collector: OTLP traces and metrics accepted and translated to Application Insights with run correlation.');
-} finally { await telemetry.shutdown(); collector.kill('SIGTERM'); backend.closeAllConnections(); backend.close(); }
+  const points = metrics().flatMap(r => r.data.baseData.metrics);
+  assert(points.every(m => m.name === 'sfx.reader.duration'));
+  assert.equal(points.reduce((total, point) => total + point.count, 0), 2, 'Repeated exports must count each reader operation once');
+  assert(records.every(r => r.tags['ai.application.ver'] === 'collector-qualification' && r.tags['ai.cloud.role'] === 'sidefx-staging'));
+  console.log('PASS pinned collector: correlated traces, exact release tags and nonduplicated interval counts delivered to Application Insights.');
+} finally { await telemetry?.shutdown(); collector.kill('SIGTERM'); backend.closeAllConnections(); backend.close(); }

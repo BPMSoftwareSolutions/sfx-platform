@@ -25,6 +25,10 @@ a community component with beta stability for traces and metrics.
 - `sfx.reader.duration` is a cumulative histogram in seconds, partitioned only by
   the fixed reader name and success/error/timeout/cancelled outcome. Its count
   supplies operation and failure counts. Run IDs are trace attributes, not metric labels.
+  The collector converts cumulative histograms to interval values before Azure
+  export so repeated exports do not count earlier reads again. A collector restart
+  establishes a new baseline for an existing process, which can lose counts during
+  that interruption but does not recount the process's earlier work.
 - Resource attributes name `sidefx-staging`, the exact release ID, staging, and
   a fresh process instance ID. No input/output bodies, session/principal IDs,
   arbitrary exception text or credentials are exported.
