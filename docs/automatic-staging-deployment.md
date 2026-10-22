@@ -152,17 +152,21 @@ observer served `/circuit/home`, `/circuit/login`, its assets and the home API.
 
 ## Release sequence and gates
 
-The Observe fixture still requires the final disposition `RETURNED`. Since the
-[OV3 optional-summary change](https://github.com/BPMSoftwareSolutions/sfx-embody/blob/5e758ec/docs/research/ov3-efficiency/README.md),
-its entry scenario declares `DETERMINISTIC` and `MODEL_SUMMARY` routing variants;
-the two owned summary scenarios declare `RETURNED`. `expectedOutcomeScenarios`
-in `config.json` names those two continuations explicitly. Smoke verifies their
-membership, unchanged selected definitions and outcome declarations before live
-Observe; browser and CLI acceptance still require an actual `RETURNED` result.
-This corrects the root-only assumption that rejected
-[release 39542837070](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39542837070),
-which restored the previous exact image. Reader-route qualification remains on
-the small `readFixture`; these two targeted scene reads verify the execution fixture.
+The Observe fixture still requires the final disposition `RETURNED`. The live
+OV3 declaration read on 2026-10-22 has entry variants `CONTINUE` and `STOP`
+(root scenario version `113986`) and an owned `request-capability-from-objective-v3-finish`
+scenario declaring `RETURNED` (version `113987`). The two owned summary scenarios
+also still declare `RETURNED`. `expectedOutcomeScenarios` in `config.json` names
+all three continuations explicitly. Smoke verifies their membership, unchanged
+selected definitions and outcome declarations before live Observe; browser and
+CLI acceptance still require an actual `RETURNED` result.
+The older `DETERMINISTIC`/`MODEL_SUMMARY` entry expectation rejected
+[release 39775330003](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39775330003).
+The restored previous image returned the same snapshot and current variants,
+confirming fixture drift independently of that release's telemetry changes.
+Reader-route qualification remains on the small `readFixture`; these targeted
+scene reads verify the execution fixture. Missing configured entry or terminal
+variants fail as `changed-input`; they are never silently accepted.
 
 The external-follow gate distinguishes the displayed entry scenario's routing
 variants (`expectedVisibleOutcomes`) from the final CLI disposition (`RETURNED`).
