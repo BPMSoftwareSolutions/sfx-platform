@@ -6,6 +6,7 @@ import { loadDeck } from './deck-store.mjs';
 import { newRun, applyRecord, replayTimeline, capturedTimestamp } from './deck-trace.js';
 import { buildTraversal, traversalState } from './traversal.js';
 import { PlaybackClock } from './playback-clock.js';
+import { verifySequenceIntervals } from '../../tools/live-circuit/acceptance-sequences.mjs';
 const [id, capture, observerRunId] = process.argv.slice(2);
 assert(id && capture, 'Supply an exported deck ID and real SSE capture');
 const deck = id.endsWith('.json') ? JSON.parse(await readFile(id,'utf8')) : await loadDeck(id);
@@ -116,13 +117,7 @@ assert(busyChecks>0);
 const intervals=[...timeline.intervals].sort((a,b)=>a.from-b.from);
 let overlaps=0;
 for (let i=1;i<intervals.length;i++) if(intervals[i].from<intervals[i-1].to) overlaps++;
-// Verify each declared sequence edge against the actual mapped operation spans.
-let sequenceChecks=0;
-for (const edge of deck.edges.filter(e=>e.kind==='sequence')) {
-  const a=intervals.filter(i=>i.nodeId===edge.from), b=intervals.filter(i=>i.nodeId===edge.to);
-  if(a.length===1 && b.length===1) { assert(a[0].to<=b[0].from,'Sequential operations must not overlap');sequenceChecks++; }
-}
-assert(sequenceChecks>0);
+const sequences = verifySequenceIntervals(deck, run, intervals);
 for (const damaged of [{...run,ended:false},{...run,ambiguous:true},{...run,startedAt:null},{...run,graph:{...run.graph,graphId:'wrong'}}])
   assert.throws(()=>replayTimeline(deck,damaged));
 assert.throws(()=>replayTimeline({...deck,snapshotDigest:'stale'},run));
@@ -134,5 +129,5 @@ for (const patch of [{completedAt:null,observedAt:null},{completedAt:run.started
 console.log(JSON.stringify({capture,runId:run.id,clockBasis:'deterministic scheduler over unchanged captured execution timestamps; clock measurements are virtual milliseconds',recordedDurationMs:timeline.duration,window:timeline.window,
   scenarioRecords:scenarioRecords.length,outsideRecords:timeline.outsideRecords.length,recordsRetained:run.events.length,
   timestampedFrames:timeline.frames.length,operationIntervals:intervals.map(i=>({nodeId:i.nodeId,startMs:i.from,endMs:i.to})),
-  sequentialOverlapCount:overlaps,sequenceChecks,clockChecks:measurements,pauseResume:true,step:true,speedChange:true,
+  sequentialOverlapCount:overlaps,...sequences,clockChecks:measurements,pauseResume:true,step:true,speedChange:true,
   stalledBrowserCatchup:true,exactOutcomeFrames:[...outcomeAt],busyOwnershipFrames:busyChecks,negativeChecks:10},null,2));
