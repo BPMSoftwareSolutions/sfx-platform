@@ -8,8 +8,10 @@ No workstation service or public OTLP port participates in this deployment.
 
 The [SideFX staging dashboard](https://sidefx-grafana-878efc24.azurewebsites.net/d/sidefx-staging)
 runs on Grafana OSS in the existing Azure App Service plan. Select **Sign in with
-Microsoft** using the assigned organization account. Its Azure Monitor data source
-uses the Grafana app's managed identity to read the staging resources. Deployment,
+Microsoft** using the assigned organization account. The main view subscribes to
+Grafana Live over WebSocket, with no scheduled data queries. The collector sends
+reader spans through an unbatched loopback adapter to that stream. The History
+view uses the Grafana app's managed identity to query Azure Monitor. Deployment,
 access and verification are documented in [Grafana OSS](grafana-oss.md).
 
 ## Signals and scope
@@ -57,11 +59,14 @@ identity. The API/identity/kernel children never receive the backend connection.
 Collector failure cannot stop the API; the supervisor retries startup with bounded
 backoff. Its sanitized warnings appear in App Service console logs.
 
-The host sends batches every five seconds with a two-second export timeout and
-a 512-span queue. It drops overflow/failed trace batches with a rate-limited warning;
+The host exports completed spans at the end of the current event-loop turn and
+exports cumulative metrics every five seconds, with a two-second export timeout
+and a 512-span queue. It drops overflow/failed trace batches with a rate-limited warning;
 cumulative metric counts survive a failed export during that process's lifetime.
-No execution waits for telemetry delivery. The collector uses bounded memory,
-batching and a 128-batch memory queue. Telemetry is best-effort operational data;
+No execution waits for telemetry delivery. The Azure Monitor pipeline uses
+batching and a bounded queue; a separate unbatched live pipeline delivers the
+same spans through the credential-isolated Grafana adapter. Its publishing token
+is a slot-sticky Key Vault reference restored on rollback. Telemetry is best-effort operational data;
 it does not provide the durability guarantees of SDA evidence.
 
 Initial retention is 30 days, with a 1 GB/day workspace ingestion cap. Hitting the
