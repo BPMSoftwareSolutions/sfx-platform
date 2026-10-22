@@ -106,6 +106,8 @@ jobs:
         run: node deploy/staging/release.mjs deploy
       - name: Deployment contract smoke
         run: node deploy/staging/accept.mjs smoke
+      - name: Verify this release's reader traces and metrics in Azure Monitor
+        run: node deploy/staging/verify-observability.mjs
       - name: Real sign-in, live Observe, durable capture and sign-out
         run: node deploy/staging/accept.mjs browser
       - name: Receipt prefixes and deterministic replay clocks on the fresh capture

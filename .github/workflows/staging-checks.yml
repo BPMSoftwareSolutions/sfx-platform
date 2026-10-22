@@ -129,6 +129,10 @@ jobs:
         env:
           SFX_UI_PROVIDER_DIR: ${{ github.workspace }}/.release-sources/ui-providers/providers
         run: node deploy/staging/offline-checks.mjs --concurrency=4
+      - name: Validate the pinned Azure OpenTelemetry collector and both export signals
+        run: |
+          node deploy/sda-kernel/prepare-otel-collector.mjs artifacts/otel
+          node deploy/staging/verify-otel-collector.mjs artifacts/otel
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

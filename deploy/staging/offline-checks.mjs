@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
+  { id: 'reader-telemetry', prevents: 'Lost reader failure/correlation, unbounded telemetry, credential export or monitoring changing reader results',
+    args: ['live-circuit/circuit/verify-reader-telemetry.mjs'] },
   { id: 'flight', prevents: 'Invented flight membership, ambiguous step collapse, future replay evidence, duplicate unconfirmed writes or browser-owned association',
     args: ['live-circuit/circuit/verify-flight.mjs'] },
   { id: 'apple-ticket', prevents: 'Rebuilding accepted Mac packages after transient ticket transport failures or accepting unvalidated tickets',

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import {config, rest, read, write, json, evidence} from './common.mjs';
 const state = read('state.json'), scope = read('scope.json');
-const required = ['deploy', 'smoke', 'browser', 'evidence', 'restart', 'durable', 'external', ...(scope.clientGateRequired ? ['cli'] : [])];
+const required = ['deploy', 'smoke', 'observability', 'browser', 'evidence', 'restart', 'durable', 'external', ...(scope.clientGateRequired ? ['cli'] : [])];
 const gatesDirectory = path.join(evidence, 'gates');
 const ledger = Object.fromEntries((fs.existsSync(gatesDirectory) ? fs.readdirSync(gatesDirectory) : [])
   .filter(name => name.endsWith('.json')).map(name => JSON.parse(fs.readFileSync(path.join(gatesDirectory, name)))).map(record => [record.id, record]));
@@ -30,7 +30,7 @@ const digest = file => {
   assert(fs.existsSync(full), `Required acceptance evidence is missing: ${file}`);
   return 'sha256:' + createHash('sha256').update(fs.readFileSync(full)).digest('hex');
 };
-const retained = ['release.json', 'deployed.json', 'scope.json', 'smoke.json', 'browser/browser-receipt.json', 'browser/run.json', 'browser/durable-before.json',
+const retained = ['release.json', 'deployed.json', 'scope.json', 'smoke.json', 'observability.json', 'browser/browser-receipt.json', 'browser/run.json', 'browser/durable-before.json',
   'replay-timing.json', 'restart.json', 'durable-restart.json', 'external/receipt.json', 'api-command.json', ...(scope.clientGateRequired ? ['cli.json'] : [])];
 const receipt = {acceptedAt:new Date().toISOString(),release:state.candidateRelease,image:state.candidateImage,sourceCommit:state.sourceCommit,
   sda: { sources: release.sda.sources, kernelDigest: release.kernelDigest, manifestDigest: release.sda.kernel.manifestDigest },
