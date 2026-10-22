@@ -50,8 +50,12 @@ export async function verifyLive() {
   // Attach rejection handling immediately while authenticated reads are in flight.
   observed.catch(()=>{});
   const subscription=subscribeLive({token:token.value,onFrame:(rows,receivedAt)=>{
-    for(const row of rows) if(row.release===health.release && row.reader==='circuit.capability-details' && Number(row.time)>=triggerAt) {
-      events.push({traceId:row.trace_id,runId:row.run_id,outcome:row.outcome,completedAt:row.time,receivedAt,deliveryMilliseconds:receivedAt-Number(row.time)});
+    // Only fresh publications reach this callback; the cached subscribe frame
+    // is excluded. Compare local receipt time with the local request start,
+    // because the staging host and verifier clocks need not be synchronized.
+    for(const row of rows) if(row.release===health.release && row.reader==='circuit.capability-details' && receivedAt>=triggerAt) {
+      events.push({traceId:row.trace_id,runId:row.run_id,outcome:row.outcome,completedAtServer:row.time,receivedAt,
+        millisecondsSinceRequestsStarted:receivedAt-triggerAt});
     }
     if(events.some(e=>e.outcome==='success') && events.some(e=>e.outcome==='error')) resolveObserved();
   }});
@@ -66,7 +70,8 @@ export async function verifyLive() {
     const refusal=await fetch(staging.origin+'/api/circuit/v1/capability-details?capabilityId=no-such-capability-for-details',{headers:{cookie},signal:AbortSignal.timeout(120000)});
     assert.equal(refusal.status,404);await refusal.body?.cancel();
     await observed;
-    const receipt={verifiedAt:new Date().toISOString(),release:health.release,transport:'Grafana Live WebSocket subscription',scheduledQueries:0,events};
+    const receipt={verifiedAt:new Date().toISOString(),release:health.release,transport:'Grafana Live WebSocket subscription',scheduledQueries:0,
+      timing:'Local elapsed time includes API execution and delivery; server timestamps are not subtracted from client timestamps.',events};
     fs.mkdirSync('artifacts/grafana',{recursive:true});fs.writeFileSync('artifacts/grafana/live-verified.json',JSON.stringify(receipt,null,2)+'\n');
     console.log(JSON.stringify(receipt));
   } finally {
