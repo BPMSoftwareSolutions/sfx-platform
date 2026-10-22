@@ -6,9 +6,11 @@ inside the Azure App Service container. Its OTLP HTTP receiver listens only on
 and Log Analytics workspace **sidefx-staging-monitor** in `sidefx_group`, East US 2.
 No workstation service or public OTLP port participates in this deployment.
 
-Grafana's built-in Azure Monitor data source can query this Application Insights
-resource and workspace once its identity has read access. Provisioning these
-Azure resources does not create a Grafana instance or configure an existing one.
+The [SideFX staging dashboard](https://sidefx-grafana-878efc24.azurewebsites.net/d/sidefx-staging)
+runs on Grafana OSS in the existing Azure App Service plan. Select **Sign in with
+Microsoft** using the assigned organization account. Its Azure Monitor data source
+uses the Grafana app's managed identity to read the staging resources. Deployment,
+access and verification are documented in [Grafana OSS](grafana-oss.md).
 
 ## Signals and scope
 
