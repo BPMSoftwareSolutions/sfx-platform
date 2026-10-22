@@ -59,7 +59,8 @@ const receiver = http.createServer(async (req, res) => {
   assert.equal(req.headers['content-type'], 'application/json');
   const body = JSON.parse(raw); received.push({ route: req.url, body });
   res.writeHead(200, { 'content-type': 'application/json' }); res.end('{}');
-  if (req.url === '/v1/traces') receivedTrace();
+  const spans = received.filter(r => r.route === '/v1/traces').flatMap(r => r.body.resourceSpans[0].scopeSpans[0].spans);
+  if (['estate.scopes', 'estate.topology'].every(name => spans.some(s => s.name === name))) receivedTrace();
 });
 receiver.listen(0, '127.0.0.1'); await once(receiver, 'listening');
 const api = await startReaderApiFixture();

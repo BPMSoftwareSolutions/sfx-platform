@@ -5,6 +5,7 @@
   "imageRepository": "sidefx/grafana",
   "dataSourceUid": "sidefx-azure-monitor",
   "dashboardUid": "sidefx-staging",
+  "historyDashboardUid": "sidefx-staging-history",
   "adminPasswordSecret": "sidefx-grafana-admin-password",
   "oauthSecret": "sidefx-grafana-oauth"
 }

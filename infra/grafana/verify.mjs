@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { az, config as staging } from '../../deploy/staging/common.mjs';
-import { config, dashboard } from './dashboard.mjs';
+import { config, dashboard, historyDashboard } from './dashboard.mjs';
 const origin = 'https://' + config.appName + '.azurewebsites.net';
 const health = await fetch(origin+'/api/health',{signal:AbortSignal.timeout(30000)});
 assert.equal(health.status,200,'Grafana must be healthy');
@@ -21,10 +21,15 @@ async function api(route,body) {
 }
 const saved=await api('/api/dashboards/uid/'+config.dashboardUid);
 assert.equal(saved.dashboard.panels.length,dashboard.panels.length);
+assert.equal(saved.dashboard.refresh,'');
+assert(saved.dashboard.panels.every(p=>p.targets.every(t=>t.queryType==='measurements' && t.channel==='stream/sidefx-staging/readers')));
+const history=await api('/api/dashboards/uid/'+config.historyDashboardUid);
+assert.equal(history.dashboard.refresh,'');
+assert.equal(history.dashboard.panels.length,historyDashboard.panels.length);
 const source=await api('/api/datasources/uid/'+config.dataSourceUid);
 assert.equal(source.jsonData.azureAuthType,'msi');
 const checked=[];let traceId='';
-for(const panel of dashboard.panels) {
+for(const panel of historyDashboard.panels) {
   const queries=structuredClone(panel.targets).map(q=>({...q,intervalMs:60000,maxDataPoints:1000}));
   for(const q of queries) if(q.azureLogAnalytics) q.azureLogAnalytics.query=q.azureLogAnalytics.query
     .replaceAll('${release:singlequote}',"'*'").replaceAll('${reader:singlequote}',"'*'").replaceAll('${trace:singlequote}',"'"+traceId+"'");

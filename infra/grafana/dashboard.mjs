@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { azure, config as staging } from '../../deploy/staging/common.mjs';
+import { liveDashboard } from './live-dashboard.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const config = JSON.parse(fs.readFileSync(path.join(here, 'config.json')));
 const group = `/subscriptions/${azure.subscriptionId}/resourceGroups/${azure.resourceGroup}`;
@@ -57,14 +58,16 @@ panel('Staging HTTP requests and 5xx', 'timeseries', logTarget(queries.http,'tim
 panel('Staging CPU time', 'timeseries', metric('CpuTime','Total'), 8,29,8,8,'s');
 panel('Staging memory working set', 'timeseries', metric('AverageMemoryWorkingSet','Average'), 16,29,8,8,'bytes');
 panel('Trace inspection', 'table', logTarget(queries.trace), 0,37,24,9,'short','Enter a TraceId in the trace filter. This shows the instrumented platform reader spans, not full kernel/provider tracing.');
-export const dashboard = { uid:config.dashboardUid, title:'SideFX · Azure staging', schemaVersion:39, version:1, editable:true,
-  tags:['sidefx','staging','opentelemetry'], timezone:'browser', refresh:'1m', time:{from:'now-6h',to:'now'},
-  description:'Live Azure staging: OpenTelemetry reader traces and metrics, plus App Service infrastructure. Received telemetry is best effort; no synthetic demonstration data.',
-  links:[{title:'Staging application',url:staging.origin,type:'link',targetBlank:true}],
+export const historyDashboard = { uid:config.historyDashboardUid, title:'SideFX · Staging history', schemaVersion:39, version:2, editable:true,
+  tags:['sidefx','staging','opentelemetry'], timezone:'browser', refresh:'', time:{from:'now-6h',to:'now'},
+  description:'Retained Azure Monitor reader traces, metrics and infrastructure. Query on opening or manual refresh; Azure ingestion has its own collection delay.',
+  links:[{title:'Live staging',url:'/d/'+config.dashboardUid,type:'link'},{title:'Staging application',url:staging.origin,type:'link',targetBlank:true}],
   templating:{list:[['release','Release','*'],['reader','Reader','*'],['trace','Trace ID','']].map(([name,label,value])=>({name,label,type:'textbox',query:value,current:{text:value,value},options:[{text:value,value,selected:true}],hide:0,skipUrlSync:false}))}, panels };
+export const dashboard = liveDashboard(config, staging.origin);
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const out=path.resolve(process.argv[2] || path.join(here,'generated'));fs.mkdirSync(out,{recursive:true});
   fs.writeFileSync(path.join(out,'staging.json'),JSON.stringify(dashboard,null,2)+'\n');
+  fs.writeFileSync(path.join(out,'history.json'),JSON.stringify(historyDashboard,null,2)+'\n');
   fs.writeFileSync(path.join(out,'datasources.yaml'),`apiVersion: 1\ndatasources:\n  - name: SideFX Azure Monitor\n    uid: ${config.dataSourceUid}\n    type: grafana-azure-monitor-datasource\n    access: proxy\n    isDefault: true\n    editable: false\n    jsonData:\n      azureAuthType: msi\n      cloudName: azuremonitor\n      subscriptionId: ${azure.subscriptionId}\n`);
   fs.writeFileSync(path.join(out,'dashboards.yaml'),`apiVersion: 1\nproviders:\n  - name: SideFX staging\n    orgId: 1\n    folder: SideFX\n    type: file\n    disableDeletion: true\n    allowUiUpdates: true\n    updateIntervalSeconds: 60\n    options:\n      path: /opt/sidefx-dashboards\n`);
   console.log('Generated staging dashboard and Azure managed-identity data source.');

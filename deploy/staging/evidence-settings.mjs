@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { az, config, slotUrl, azure } from './common.mjs';
 const observability = JSON.parse(fs.readFileSync(new URL('./observability.json', import.meta.url)));
-const managedSecrets = { ...config.evidenceSecrets, APPLICATIONINSIGHTS_CONNECTION_STRING: observability.connectionSecret };
+const managedSecrets = { ...config.evidenceSecrets, APPLICATIONINSIGHTS_CONNECTION_STRING: observability.connectionSecret,
+  SFX_GRAFANA_LIVE_TOKEN: observability.liveTokenSecret };
 export const desiredEvidenceSettings = () => Object.fromEntries(Object.entries(managedSecrets).map(([name, secret]) =>
   [name, `@Microsoft.KeyVault(SecretUri=https://${config.keyVault}.vault.azure.net/secrets/${secret}/)`]));
 async function settingsRequest(method, suffix, body) {

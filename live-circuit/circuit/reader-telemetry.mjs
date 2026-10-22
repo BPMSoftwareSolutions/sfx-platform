@@ -36,7 +36,7 @@ export function createReaderTelemetry({ env = process.env, request = fetch, cloc
   const resource = { attributes: attributes({ 'service.name': env.OTEL_SERVICE_NAME || 'sidefx-platform',
     'service.version': env.SFX_RELEASE_ID || 'unversioned', 'service.instance.id': instance,
     'deployment.environment.name': env.SFX_DEPLOYMENT_ENVIRONMENT || 'unspecified' }) };
-  let queue = [], sending, stopped = false;
+  let queue = [], sending, spanSending, scheduled = false, stopped = false;
   const metrics = new Map();
   let lastWarning = -Infinity;
   const warn = code => { if (clock() - lastWarning >= 60000) { lastWarning = clock(); diagnostic(code); } };
@@ -50,14 +50,26 @@ export function createReaderTelemetry({ env = process.env, request = fetch, cloc
       if (Object.values(result.partialSuccess ?? {}).some(value => value !== '' && value !== 0 && value !== '0')) warn('OTEL_EXPORT_PARTIAL');
     } catch { warn('OTEL_EXPORT_FAILED'); }
   }
-  function flush() {
-    if (sending) return sending;
+  function flushSpans() {
+    if (spanSending) return spanSending;
     const spans = queue; queue = [];
+    if (!spans.length) return Promise.resolve();
+    spanSending = send('traces', { resourceSpans: [{ resource, scopeSpans: [{ scope, spans }] }] })
+      .finally(() => { spanSending = null; if (queue.length && !stopped) scheduleSpans(); });
+    return spanSending;
+  }
+  function scheduleSpans() {
+    if (scheduled || spanSending || stopped) return;
+    scheduled = true;
+    // Coalesce only the current turn. Completed spans never wait for a timer.
+    queueMicrotask(() => { scheduled = false; void flushSpans(); });
+  }
+  function flush() {
+    const traces = flushSpans();
+    if (sending) return Promise.all([traces, sending]);
     const end = ns(clock()), points = [...metrics.values()].map(m => ({ ...m, startTimeUnixNano: boot, timeUnixNano: end,
       count: String(m.count), bucketCounts: m.bucketCounts.map(String) }));
-    if (!spans.length && !points.length) return Promise.resolve();
-    const work = [];
-    if (spans.length) work.push(send('traces', { resourceSpans: [{ resource, scopeSpans: [{ scope, spans }] }] }));
+    const work = [traces];
     if (points.length) work.push(send('metrics', { resourceMetrics: [{ resource, scopeMetrics: [{ scope, metrics: [{
       name: 'sfx.reader.duration', description: 'Reader operations by reader and outcome; includes queueing and transport', unit: 's',
       histogram: { aggregationTemporality: 2, dataPoints: points }
@@ -88,6 +100,7 @@ export function createReaderTelemetry({ env = process.env, request = fetch, cloc
             startTimeUnixNano: ns(start), endTimeUnixNano: ns(start + seconds * 1000),
             attributes: attributes({ ...labels, ...(runId ? { 'sfx.run.id': runId } : {}), ...(phase ? { 'sfx.reader.phase': phase } : {}),
               ...(failure.type ? { 'error.type': failure.type } : {}) }), status: { code: error ? 2 : 1 } });
+          scheduleSpans();
         }
       };
     },
