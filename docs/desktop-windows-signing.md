@@ -12,27 +12,24 @@ artifacts and are ineligible for public publication.
 
 The Basic account `sfxdesktop878efc24` is in `sidefx_group`, East US, subscription
 `878efc24-f06f-4255-83c0-2d38e71dc51c`. The endpoint is
-`https://eus.codesigning.azure.net/`. Microsoft identity validation must complete
-before creating a **Public Trust** certificate profile named `sidefx-windows`.
+`https://eus.codesigning.azure.net/`. The **Public Trust** certificate profile is `sidefx-windows`.
 Use the verified certificate common name as the expected publisher; do not guess it
 from an app name or subscription label.
 
-The account was created on 2026-10-21 UTC. Identity validation and the first signed
-release are pending; this document does not establish a published signed package.
+The account was created on 2026-10-21 UTC. Identity validation completed and the Public Trust profile became Active on 2026-10-24 UTC. The verified publisher is **BPM Software Solutions LLC**. The first signed release still requires native qualification and publication; configuration alone does not establish a published signed package.
 
-After validation, grant **Artifact Signing Certificate Profile Signer** to the
-existing `sfx-platform-github-staging` managed identity at the certificate profile
+**Artifact Signing Certificate Profile Signer** is assigned to the existing `sfx-platform-github-staging` managed identity at the certificate profile
 scope. GitHub authenticates with the existing staging environment OIDC federation;
 no signing certificate or client-secret export is needed.
 
-Set these GitHub `staging` environment variables:
+The GitHub `staging` environment has these variables:
 
 | Variable | Value |
 | --- | --- |
 | `SFX_WINDOWS_SIGNING_ENDPOINT` | `https://eus.codesigning.azure.net/` |
 | `SFX_WINDOWS_SIGNING_ACCOUNT` | `sfxdesktop878efc24` |
 | `SFX_WINDOWS_SIGNING_PROFILE` | `sidefx-windows` |
-| `SFX_WINDOWS_SIGNING_PUBLISHER` | Exact validated certificate common name |
+| `SFX_WINDOWS_SIGNING_PUBLISHER` | `BPM Software Solutions LLC` |
 
 The reusable desktop workflow enables signing for automatic releases. For an
 explicit qualification run, enable `windows_sign` in workflow dispatch. The build
