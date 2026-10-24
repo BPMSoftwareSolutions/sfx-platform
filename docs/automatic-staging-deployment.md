@@ -202,10 +202,36 @@ for scope, evidence and the disposition of the UI changes.
 
 ### Updating SDA
 
-After SDA CI is green for the intended commit, change `sda` in
-`deploy/staging/sda-sources.json` and push the platform change to `main`. That file
-also pins the .NET SDK and the estate commit supplying only
+SDA updates are hands-free. A push to SDA `main` runs **SDA native conformance**.
+When that run succeeds, SDA's
+[`Promote accepted SDA to platform` workflow](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/blob/main/.github/workflows/promote-platform.yml)
+checks out platform `main` and runs `tools/sda-promotion/promote.mjs`. It verifies
+the exact successful main run and commit ancestry, updates only `sda` in
+`deploy/staging/sda-sources.json`, and pushes a commit containing the conformance
+run link. That push starts **Live Circuit checks**, then the existing serialized
+staging release, required acceptance gates and rollback. No manual pin, PR or
+release dispatch is needed for normal SDA updates.
+
+Failed SDA conformance leaves the current pin alone. Duplicate events are no-ops;
+a late older completion cannot downgrade a newer pin. Concurrent platform edits
+are fetched and preserved before a bounded retry of an ordinary fast-forward
+push. Diverged source history, authorization failures and exhausted retries fail
+visibly in the promotion workflow. Platform qualification or acceptance failures
+keep the existing deployment protections; a newer source pin is not itself a
+claim that staging accepted the release.
+
+The handoff uses a platform-only **write deploy key**, with the private key stored
+only in SDA Actions secret `SFX_PLATFORM_PROMOTION_SSH_KEY`. This makes the pin
+commit trigger platform push workflows; the SDA workflow's `GITHUB_TOKEN` has only
+read access to source and conformance evidence. No personal token or local
+credential is required. For recovery after an infrastructure failure, dispatch
+the SDA promotion workflow with a successful main `conformance_run_id`; it repeats
+all evidence and ancestry checks. Re-run failed platform checks or the failed
+release only after resolving their reported failure.
+
+The pin file also fixes the .NET SDK and the estate commit supplying only
 `config/kernel-vault-references.json` (reference names, never credential values).
+Automatic SDA promotion preserves those inputs and the runtime/change-mode pins.
 The private source checkouts use repository-scoped, read-only deploy keys held
 in platform Actions secrets `SFX_SDA_SOURCE_SSH_KEY` and
 `SFX_ESTATE_SOURCE_SSH_KEY`. Checkout removes its credentials before packaging;
