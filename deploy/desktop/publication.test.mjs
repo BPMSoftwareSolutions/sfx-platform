@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createHash } from 'node:crypto';
-import { desktopInputs, qualifiedPackages, mergeDesktopPublication, reusePublication } from './desktop-publication.mjs';
+import { desktopInputs, nextDesktopVersion, qualifiedPackages, mergeDesktopPublication, reusePublication } from './publication.mjs';
 import { releaseVersion } from '../../desktop/scripts/release-version.mjs';
 const sha = b => createHash('sha256').update(b).digest('hex'), commit = 'a'.repeat(40), version = '0.2.999';
 function windowsProof(filename, digest) {
@@ -16,8 +16,8 @@ function windowsProof(filename, digest) {
 }
 
 test('desktop input changes require packaging; unrelated host changes do not', () => {
-  for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/estate.js', 'tools/sfx-api/auth.mjs', '.github/workflows/desktop.yml']) assert(desktopInputs(f), f);
-  for (const f of ['deploy/staging/sda-sources.json', 'live-circuit/dispatch-pair/observe-server.mjs', 'README.md', 'deploy/staging/desktop-publication.mjs', '.github/workflows/staging-checks.yml']) assert(!desktopInputs(f), f);
+  for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/estate.js', 'tools/sfx-api/auth.mjs', '.github/workflows/desktop.yml', '.github/workflows/desktop-release.yml', 'deploy/desktop/publication.mjs']) assert(desktopInputs(f), f);
+  for (const f of ['deploy/staging/sda-sources.json', 'live-circuit/dispatch-pair/observe-server.mjs', 'README.md', '.github/workflows/staging-checks.yml']) assert(!desktopInputs(f), f);
   assert.equal(releaseVersion({ version: '0.2.3' }, version), version);
   assert.throws(() => releaseVersion({ version: '0.2.3' }, '../bad'));
 });
@@ -94,4 +94,12 @@ test('catalogue advances all defaults atomically, preserves history and refuses 
   assert.equal(reusePublication(recovery, 'c'.repeat(40), ['deploy/staging/accept.mjs']).reuse.sourceCommit, commit);
   assert.throws(() => reusePublication(publication, nextCommit, ['live-circuit/circuit/estate.js']), /DESKTOP_INPUTS_CHANGED/);
   assert.throws(() => mergeDesktopPublication(previous, { ...recovery, reuse: undefined }, nextCommit), /QUALIFIED_PUBLICATION_REQUIRED/);
+});
+
+test('a new desktop workflow counter still advances beyond already published versions', () => {
+  const catalog = { releases: [{ version: '0.2.123' }, { version: '0.1.999' }] };
+  assert.equal(nextDesktopVersion('0.2.3', 1, catalog), '0.2.124');
+  assert.equal(nextDesktopVersion('0.2.3', 200, catalog), '0.2.203');
+  assert.throws(() => nextDesktopVersion('0.2.3', NaN, catalog), /RUN_NUMBER_REQUIRED/);
+  assert.throws(() => nextDesktopVersion('0.2.3', 65535, catalog), /VERSION_INVALID/);
 });

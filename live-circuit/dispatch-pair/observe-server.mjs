@@ -14,7 +14,7 @@ import { requireCircuitSession, guardSessionStream } from '../circuit/access-gat
 import { createEnrollmentHost } from '../circuit/enrollment-host.mjs';
 import { readerTelemetry } from '../circuit/reader-telemetry.mjs';
 
-const serveDownloads = createDownloadHandler({ catalogFile: process.env.SFX_DESKTOP_CATALOG || new URL('../circuit/desktop-releases.json', import.meta.url) });
+const serveDownloads = createDownloadHandler({ catalogUrl: process.env.SFX_DESKTOP_CATALOG_URL, catalogFile: process.env.SFX_DESKTOP_CATALOG || new URL('../circuit/desktop-releases.json', import.meta.url) });
 const enrollment = createEnrollmentHost();
 startEstateCapture()?.catch(() => console.error('ESTATE_CAPTURE_START_UNAVAILABLE'));
 

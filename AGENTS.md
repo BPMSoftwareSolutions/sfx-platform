@@ -7,17 +7,17 @@ for releases.
 
 - The Explorer and circuit host are dependency-free ES modules under `live-circuit/`. There is
   no build step: verification scripts (`verify-*.mjs`) run with plain `node` and are the tests.
-- Staging deploys automatically on watched paths (`live-circuit/**`, `deploy/sda-kernel/**`,
-  `deploy/staging/**`, `tools/live-circuit/**`, `tools/sfx-api/**`, `desktop/**`, `infra/azure.json`,
-  `infra/authorize-staging-release.ps1`, and the staging/desktop workflows). `.github/workflows/staging-checks.yml`
-  runs the offline gates (`deploy/staging/offline-checks.mjs`), candidate browser qualification,
-  Windows client tests and pinned identity/SDA builds outside the staging lock; its success on
-  `main` starts the release transaction in `.github/workflows/staging.yml`, which holds the lock
-  through acceptance or rollback. Keep acceptance evidence real: a failed required gate rolls the
-  slot back. A gate needs a demonstrated failure signal and explicit ordering, never a sleep.
-- Main releases automatically publish native-qualified desktop packages when desktop inputs
-  change. The release carries their verified catalogue into the image; never hand-pin the
-  latest download to the historical bootstrap catalogue or publish unqualified installers.
+- The critical release is SDA + API + webapp. `.github/workflows/staging-checks.yml`
+  qualifies the host/browser and pinned identity/SDA builds; its successful main run starts
+  `.github/workflows/staging.yml`. The staging lock covers deployment, all eight critical
+  acceptance gates, and acceptance or rollback. Failed critical gates still roll back.
+- Desktop installers promote independently through `.github/workflows/desktop-release.yml`.
+  Native qualification and signing remain mandatory, but desktop failures cannot block or
+  roll back the critical release. The web host reads the independently promoted catalogue;
+  never reset its latest downloads to the historical checked-in bootstrap catalogue.
+- Windows client checks and post-release Windows login/presentation qualification have
+  separate workflows and no staging release lock. Keep all noncritical job and artifact
+  dependencies out of critical qualification and finalization.
 - Keep reads whose cost follows estate size out of the release transaction. Release gates prove
   reader routes on the small `readFixture` in `deploy/staging/config.json`, not on the Observe
   capability.

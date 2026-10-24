@@ -1,5 +1,5 @@
 // Deployed delivery integration gate; consumes actual response bytes. Imported
-// by smoke acceptance, so failure participates in the existing rollback gate.
+// by independent desktop promotion; failure rolls back only its catalogue.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
@@ -28,7 +28,7 @@ export async function verifyPublicDownloads(origin, expected = null, { verifyBin
       if (a.sha256 && route.startsWith('/releases/')) assert(body.includes(a.sha256), 'Complete checksum exposed');
       if (a.signatureStatus === 'ad-hoc') assert(body.includes('Ad-hoc') && body.includes('not notarized'), 'Mac development restrictions visible');
     }
-    if (!verifyBinaries) continue; // Offline routes only; deployed smoke always uses the default true.
+    if (!verifyBinaries) continue; // Offline routes only; desktop promotion uses the default true.
     if (!a.immutableDownloadUrl) { assert(!eligible(release, a)); continue; }
     if (verifySources && eligible(release, a)) {
       const source = await fetch(a.sourceUrl, { method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(30000) });

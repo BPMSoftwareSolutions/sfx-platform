@@ -6,9 +6,10 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { validateCatalog, downloadPath } from '../../live-circuit/circuit/download-catalog.mjs';
 import { verifySource, mimeType } from '../../live-circuit/circuit/download-delivery.mjs';
+import { desktopCatalogUrl } from '../../live-circuit/circuit/published-desktop-catalog.mjs';
 import { assertWindowsSigningEvidence } from '../../desktop/scripts/windows-signing.mjs';
 
-export const desktopInputs = file => /^(desktop\/|live-circuit\/circuit\/|tools\/sfx-api\/|docs\/(desktop-ide-api-catalog|semantic-agent-ide-api-inventory)\.json$|\.github\/workflows\/desktop\.yml$)/.test(file);
+export const desktopInputs = file => /^(desktop\/|live-circuit\/circuit\/|tools\/sfx-api\/|docs\/(desktop-ide-api-catalog|semantic-agent-ide-api-inventory)\.json$|deploy\/desktop\/|\.github\/workflows\/desktop(?:-release)?\.yml$)/.test(file);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 const changesSince = (source, commit) => {
@@ -23,6 +24,15 @@ export function reusePublication(receipt, commit, changedFiles) {
   return { ...structuredClone(receipt), sourceCommit: commit, reuse: { sourceCommit: receipt.release.sourceCommit, changedFiles } };
 }
 const compare = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+export function nextDesktopVersion(base, runNumber, catalog) {
+  const parts = base.split('.').map(Number);
+  assert(Number.isSafeInteger(runNumber) && runNumber > 0, 'PUBLICATION_RUN_NUMBER_REQUIRED');
+  const published = catalog.releases.map(r => r.version.split('.').map(Number))
+    .filter(v => v[0] === parts[0] && v[1] === parts[1]).map(v => v[2] + 1);
+  parts[2] = Math.max(parts[2] + runNumber, ...published);
+  assert(parts.length === 3 && parts.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 65535), 'DESKTOP_VERSION_INVALID');
+  return parts.join('.');
+}
 const tuples = ['darwin/arm64/dmg', 'darwin/x64/dmg', 'linux/x64/appimage', 'linux/x64/deb', 'win32/x64/nsis-exe'];
 const format = name => name.endsWith('.AppImage') ? 'appimage' : name.endsWith('.exe') ? 'nsis-exe' : name.split('.').at(-1);
 const walk = async dir => (await Promise.all((await fs.readdir(dir, { withFileTypes: true })).map(async entry => {
@@ -96,14 +106,13 @@ async function main() {
   assert.equal(process.env.GITHUB_REF, 'refs/heads/main', 'MAIN_PUBLICATION_ONLY');
   const directory = 'artifacts/desktop-publication'; await fs.mkdir(directory, { recursive: true });
   if (mode === 'scope') {
-    const { origin } = await read('deploy/staging/config.json');
-    const response = await fetch(origin + '/api/desktop/releases', { signal: AbortSignal.timeout(30000), redirect: 'error' });
+    const response = await fetch(desktopCatalogUrl, { signal: AbortSignal.timeout(30000), redirect: 'error' });
     assert.equal(response.status, 200, 'PUBLISHED_DESKTOP_CATALOG_REQUIRED');
     const catalog = validateCatalog(await response.json()), prior = catalog.automaticPublication?.sourceCommit;
     const files = prior ? changesSince(prior, commit) : ['desktop/first-automatic-release'];
     let reuse = null;
-    // A web acceptance rollback does not invalidate installers already qualified
-    // and published from main. Recover that exact receipt by artifact ID.
+    // A failed catalogue promotion does not invalidate qualified immutable
+    // installers. Recover their exact receipt by artifact ID.
     const repository = process.env.GITHUB_REPOSITORY;
     const artifacts = JSON.parse(execFileSync('gh', ['api', `repos/${repository}/actions/artifacts?name=desktop-publication&per_page=20`], { encoding: 'utf8' })).artifacts;
     for (const artifact of artifacts) {
@@ -122,10 +131,8 @@ async function main() {
       reuse = reusePublication(receipt, commit, changedFiles); break;
     }
     const required = !reuse && files.some(desktopInputs);
-    const pkg = await read('desktop/package.json'), parts = pkg.version.split('.').map(Number);
-    parts[2] += Number(process.env.GITHUB_RUN_NUMBER);
-    assert(parts.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 65535));
-    const version = parts.join('.');
+    const pkg = await read('desktop/package.json');
+    const version = nextDesktopVersion(pkg.version, Number(process.env.GITHUB_RUN_NUMBER), catalog);
     await fs.writeFile(path.join(directory, 'scope.json'), JSON.stringify({ sourceCommit: commit, required, version: reuse?.release.version ?? version, changedInputs: files.filter(desktopInputs), reuse }, null, 2));
     await fs.appendFile(process.env.GITHUB_OUTPUT, `required=${required}\nversion=${reuse?.release.version ?? version}\n`);
     return;
@@ -168,10 +175,10 @@ async function main() {
       release.artifacts.push(a);
     }
     publication.release = release;
-    // Validate before exporting; this does not advance a website's catalogue.
+    // Validate before exporting; catalogue promotion runs separately after every native package is qualified.
     mergeDesktopPublication({ schema: 'desktop-release-catalog.v1', releases: [], defaultReleases: {} }, publication, commit);
   }
   await fs.writeFile(path.join(directory, 'publication.json'), JSON.stringify(publication, null, 2) + '\n');
-  console.log(scope.required ? `Published verified ${scope.version} packages; catalogue promotion awaits staging acceptance.` : scope.reuse ? `Reused qualified ${scope.version} publication; no native rebuild.` : 'Desktop inputs unchanged; retain the installed catalogue.');
+  console.log(scope.required ? `Published verified ${scope.version} packages; ready for independent catalogue promotion.` : scope.reuse ? `Reused qualified ${scope.version} publication; no native rebuild.` : 'Desktop inputs unchanged; retain the installed catalogue.');
 }
 if (process.argv[1] && pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url) await main();

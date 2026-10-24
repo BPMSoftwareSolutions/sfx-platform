@@ -1,7 +1,6 @@
 name: Live Circuit checks
 
-# Qualification for every watched change, outside the staging lock. Desktop
-# publication on main writes only immutable qualified installer blobs. A successful run on
+# Critical SDA/API/webapp qualification, outside the staging lock. A successful run on
 # main starts the release transaction in staging.yml, which releases exactly the
 # commit qualified here and the identity publish built here.
 on:
@@ -11,10 +10,8 @@ on:
       - 'live-circuit/**'
       - 'deploy/sda-kernel/**'
       - 'deploy/staging/**'
+      - '!deploy/staging/client-sources.json'
       - 'tools/live-circuit/**'
-      - 'tools/sfx-api/**'
-      - 'desktop/**'
-      - '.github/workflows/desktop.yml'
       - 'infra/azure.json'
       - 'infra/authorize-staging-release.ps1'
       - '.github/workflows/staging-checks.yml'
@@ -32,85 +29,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  desktop-scope:
-    if: github.event_name != 'pull_request'
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      actions: read
-    outputs:
-      required: ${{ steps.scope.outputs.required }}
-      version: ${{ steps.scope.outputs.version }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24.20.0'
-      - id: scope
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: node deploy/staging/desktop-publication.mjs scope
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: desktop-publication-scope
-          path: artifacts/desktop-publication/scope.json
-
-  desktop-packages:
-    needs: desktop-scope
-    if: needs.desktop-scope.outputs.required == 'true'
-    permissions:
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/desktop.yml
-    with:
-      release_version: ${{ needs.desktop-scope.outputs.version }}
-      mac_sign: true
-      windows_sign: true
-    secrets: inherit
-
-  desktop-publication:
-    needs: [desktop-scope, desktop-packages, contracts, candidate-browser, windows-client]
-    if: >-
-      always() && needs.desktop-scope.result == 'success' &&
-      contains(fromJSON('["success","skipped"]'), needs.desktop-packages.result) &&
-      needs.contracts.result == 'success' && needs.candidate-browser.result == 'success' && needs.windows-client.result == 'success'
-    runs-on: ubuntu-24.04
-    environment: staging
-    permissions:
-      contents: read
-      actions: read
-      id-token: write
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24.20.0'
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          name: desktop-publication-scope
-          path: artifacts/desktop-publication
-      - if: needs.desktop-scope.outputs.required == 'true'
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
-        with:
-          pattern: desktop-qualified-*
-          path: artifacts/desktop-packages
-      - if: needs.desktop-scope.outputs.required == 'true'
-        uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      - run: node deploy/staging/desktop-publication.mjs publish
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        with:
-          name: desktop-publication
-          path: artifacts/desktop-publication/publication.json
-          retention-days: 30
-
   contracts:
     name: Offline contract gates
     runs-on: ubuntu-24.04
@@ -198,45 +116,6 @@ jobs:
           path: artifacts/candidate/
           retention-days: 30
           if-no-files-found: ignore
-
-  windows-client:
-    name: Windows client build and local tests
-    runs-on: windows-2022
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
-        with:
-          node-version: '24.20.0'
-      - id: pins
-        name: Read pinned input provider commit
-        shell: pwsh
-        run: node -e "console.log('input='+require('./deploy/staging/client-sources.json').cliInputProvider)" >> $env:GITHUB_OUTPUT
-      # Input provider test build only; it is never shipped in the release image.
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: BPMSoftwareSolutions/sfx-providers
-          ref: ${{ steps.pins.outputs.input }}
-          path: .acceptance-providers
-          sparse-checkout: |
-            providers/cli-login-input-provider
-            providers/cli-login/Contracts.cs
-            providers/cli-login/IIdentityDal.cs
-          sparse-checkout-cone-mode: false
-      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
-        with:
-          dotnet-version: '8.0.408'
-      - name: Build the hidden input helper and run the client tests
-        shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          npm ci --prefix deploy/staging/test-tools
-          if ($LASTEXITCODE) { throw 'Acceptance tooling installation failed' }
-          $providerProject = Join-Path $PWD '.acceptance-providers/providers/cli-login-input-provider/CliLoginInputProvider.csproj'
-          dotnet publish tools/sfx-api/login-input/LoginInput.csproj -c Release -r win-x64 --self-contained true -p:LoginInputProviderProject="$providerProject" -o (Join-Path $env:RUNNER_TEMP 'sfx-cli/input')
-          if ($LASTEXITCODE) { throw 'Input provider publish failed' }
-          node --test tools/sfx-api/auth.test.mjs tools/sfx-api/install-login.test.mjs
-          if ($LASTEXITCODE) { throw 'Client tests failed' }
 
   sda:
     name: Pinned SDA kernel and API

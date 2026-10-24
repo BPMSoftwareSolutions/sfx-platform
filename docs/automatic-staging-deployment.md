@@ -1,30 +1,34 @@
 # Automatic Live Circuit staging releases
 
-The user decision on 2026-10-05 is **automatic deployment on pushes to `main`**.
-No manual start or approval is required. Since 2026-10-09 (per the
-[staging verification audit](staging-verification-audit.md)) the path is two
-workflows:
+The critical release boundary is **SDA + API + webapp** (2026-10-24).
+Pushes to `main` promote it automatically after qualification, without waiting
+for desktop packages, installed Windows client checks, or presentation captures.
 
-- `.github/workflows/staging-checks.yml` (**Live Circuit checks**) runs on every
-  watched push, every PR and `workflow_dispatch`. Qualification runs outside
-  the staging lock. On main, changed desktop inputs also build and qualify
-  native installers and publish immutable blobs; the download catalogue only
-  advances with the staging transaction. See [desktop publication](desktop-web-downloads.md).
-- `.github/workflows/staging.yml` (**Live Circuit staging**) is the release
-  transaction. It starts only from a successful checks run on `main` and
-  releases exactly that run's commit and identity publish. Its workflow
-  concurrency group is the staging lock.
+- `staging-checks.yml` (**Live Circuit checks**) runs offline contracts, candidate
+  browser checks and pinned identity/SDA builds outside the staging lock.
+- `staging.yml` (**Live Circuit staging**) deploys that exact qualified commit,
+  runs all eight critical gates, and records acceptance or restores the prior
+  image. Only these jobs hold the staging release lock.
+- `desktop-release.yml` (**Desktop release**) builds, signs and natively qualifies
+  installers, then promotes their independent download catalogue. A failure
+  preserves the previous desktop publication and does not affect staging.
+- `client-checks.yml` (**Windows client checks**) qualifies client changes separately.
+- `post-release-qualification.yml` (**Post-release qualification**) runs installed
+  Windows login and presentation checks after critical acceptance. It binds its
+  evidence to the accepted release and refuses a superseded deployment; it never
+  locks or rolls back staging.
 
 To release or recover manually, dispatch Live Circuit checks on `main`, or
 re-run the release run. Only `main` can bind the slot.
 
-The release and Windows jobs pass their uploaded evidence artifact IDs to
+The critical release job passes its uploaded evidence artifact ID to
 finalization. Artifact names are not unique across workflow attempts; downloading
 by name can select an earlier failed attempt. IDs also allow a finish-only rerun
 to consume the exact successful producer jobs without deleting earlier evidence.
 
-Push paths cover the circuit, host/packagers, release tools, CLI and acceptance
-tools, Azure binding and both workflows. Changes confined to `docs/` or the root
+Critical push paths cover the circuit, host/packagers, critical release and acceptance
+tools, Azure binding and the two critical workflows. Desktop and client inputs
+have their own workflow triggers. Changes confined to `docs/` or the root
 README do not restart staging. All changes under the watched directories,
 including their local documentation, trigger the release. No release label or
 operator command is needed for runtime changes under those paths.
@@ -285,8 +289,9 @@ and arrives in the release as the qualified publish artifact.
    it does not contact the stopped Azure UI-provider app. The run-history, retry,
    drill-down and objective-controls gate and its harness were removed at the owner's
    request on 2026-10-11. Those interactions are no longer candidate release gates.
-3. *Windows client* — build the pinned hidden-input helper and run the CLI
-   client tests (`auth.test.mjs`, `install-login.test.mjs`).
+3. Windows client qualification runs independently in `client-checks.yml`; it is
+   not a prerequisite of critical promotion.
+
 4. *Pinned identity transport* (not on PRs) — publish the identity host from the
    commits in `identity-sources.json` with a locked restore, and record every
    file's SHA-256 in `identity-publish.json` beside it.
@@ -376,21 +381,15 @@ kernel conformance or make historical SDA evidence items additional gates.
     Observe submission and Linear still selected by default. Then invoke the
     actual API CLI wrapper while an authenticated browser follows live, requiring
     provider and exact outcome visits.
-12. *Windows client gate*, only when the release scope changes the installed
-    CLI, its login input or the identity contract (`clientScope` in
-    `policy.mjs`): build the pinned input provider, install the actual wrapper,
-    and test hidden terminal login, cancellation, DPAPI persistence,
-    whoami/logout/revocation and redirected-input refusal. Otherwise the
-    receipt records the gate as omitted with its reason.
-13. Reconfirm the slot binding and health and require a passing ledger record
-    (`gates/<id>.json`) for every required gate, then publish `accepted.json`
-    listing each gate's duration, every omitted scope and the evidence digests.
-    A build or successful PATCH alone is not acceptance. Any other outcome
-    restores the prior exact image before the lock is released.
-14. *Presentation captures* (post-acceptance qualification, its own session):
-    the public home signed out and signed in at each viewport; authenticated
-    declared pages, specimens, provider views and DOM safety. A failure is reported on that job; it never
-    rolls back an accepted release.
+12. Reconfirm the slot binding and health and require passing ledger records for
+    deploy, smoke, observability, browser, evidence, restart, durable and external.
+    Publish `accepted.json` with gate durations and evidence digests, recording
+    desktop, Windows CLI and presentation as independent qualifications. Any
+    failed critical gate restores the prior exact image before releasing the lock.
+
+Installed Windows CLI login and presentation captures run afterward in
+`post-release-qualification.yml`, outside the staging lock. Their failures remain
+visible in that workflow and cannot change critical acceptance.
 
 Every gate records its duration, result and — only when there is explicit
 evidence — a classification: `product`, `changed-input`,
@@ -561,8 +560,8 @@ The managed identity `sfx-platform-github-staging` uses the environment's
 `AZURE_CLIENT_ID`, `AZURE_TENANT_ID` and `AZURE_SUBSCRIPTION_ID`. The existing
 staging environment allows `main` without reviewer approval. The release
 workflow's concurrency group (`live-circuit-staging-release`) is the staging
-lock: binding, acceptance, the Windows client gate, the receipt or rollback and
-presentation captures all run inside one workflow run, so there is no gap
+lock: binding, critical acceptance and the receipt or rollback
+run inside one workflow run, so there is no gap
 between jobs for another release to bind or restart the slot. Newer pushes
 never cancel a running release. The checks workflow's jobs never take the lock
 and never receive Azure credentials. The release job additionally needs
@@ -627,17 +626,17 @@ requires the same run and retained output afterward with zero new submissions.
 
 `state.json` retains previous/candidate digests and a flag persisted before
 binding. A failed deploy, smoke, browser, evidence, restart, durable or external
-gate, a failed required Windows client gate, or a ledger missing any required
+gate, or a ledger missing any required critical
 gate restores the prior exact digest and waits for readiness. A failed
-presentation capture after acceptance does not. Rollback acts
+desktop, Windows client or presentation qualification does not. Rollback acts
 only while the slot still points at this workflow's candidate; it preserves and
 reports another deployment's binding.
 
 Artifacts contain manifests, fingerprints, the gate ledger (`gates/*.json`),
 receipts, scene, captured events, sampled frames and screenshots;
 `offline-checks`, `candidate-browser` and `identity-publish` come from the checks
-run, `staging-release`, `staging-final` and `staging-presentation` from the
-release run. No fixture password, session bearer, publishing
+run; `staging-release` and `staging-final` come from the critical
+release run. Desktop and post-release workflows retain their own evidence. No fixture password, session bearer, publishing
 credential, private service logs or vault bytes are retained. ACR build logs
 are retained only for these builds, which use no secret build arguments.
 Detailed evidence lasts

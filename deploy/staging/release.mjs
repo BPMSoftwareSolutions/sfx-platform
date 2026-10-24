@@ -8,13 +8,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { azure, config, root, evidence, az, rest, run, read, write, token, json, sleep, gate, classified } from './common.mjs';
-import { exactImage, composite, identityUpdate, rollbackAllowed, releaseChanges, websiteRetired, clientScope, releaseDelta } from './policy.mjs';
+import { exactImage, composite, identityUpdate, rollbackAllowed, releaseChanges, websiteRetired, releaseDelta } from './policy.mjs';
 import { verifyIdentityPublish } from './identity-publish.mjs';
 import { verifySdaPublish } from './sda-publish.mjs';
 import { desiredEvidenceSettings, evidenceSettings, applyEvidenceSettings } from './evidence-settings.mjs';
 import { buildCompositeImage } from './acr-build.mjs';
 import { baseImage, verifyBaseMirror } from './base-image.mjs';
-import { mergeDesktopPublication } from './desktop-publication.mjs';
 const mode = process.argv[2];
 const binding = async () => (await rest('get', '/config/web')).properties.linuxFxVersion.replace(/^DOCKER\|/, '');
 const validate = image => exactImage(image, azure.registryServer, azure.imageRepository);
@@ -93,15 +92,9 @@ async function deploy() {
   try {
     await run('docker', ['cp', container + ':/opt/sfx/release.json', path.join(evidence, 'previous-release.json')]);
     await run('docker', ['cp', container + ':/opt/sfx/estate/sfx.config.json', previousDelivery]);
-    await run('docker', ['cp', container + ':/opt/sfx/estate/demo/circuit/desktop-releases.json', path.join(evidence, 'previous-desktop-catalog.json')]);
   }
   finally { await run('docker', ['rm', container]); }
   const previous = read('previous-release.json'); composite(previous);
-  const priorCatalog = read('previous-desktop-catalog.json');
-  const priorCatalogBytes = fs.readFileSync(path.join(evidence, 'previous-desktop-catalog.json'));
-  assert.equal('sha256:' + createHash('sha256').update(priorCatalogBytes).digest('hex'), previous.circuit.files['estate/demo/circuit/desktop-releases.json'], 'Installed desktop catalogue custody');
-  const desktopPublication = JSON.parse(fs.readFileSync(path.join(root, 'artifacts/desktop-publication/publication.json')));
-  write('desktop-catalog.json', mergeDesktopPublication(priorCatalog, desktopPublication, commit));
   console.log('Checking current readiness and release scope.');
   const baseline = await json(config.origin + '/healthz');
   assert.equal(baseline.release, previous.id); assert.equal(baseline.kernelDigest, previous.kernelDigest);
@@ -110,11 +103,8 @@ async function deploy() {
   catch { throw classified('changed-input', 'RELEASE_OUT_OF_ORDER', `${commit} does not descend from the installed source ${previous.circuit.sourceCommit}`); }
   const changed = (await run('git', ['diff', '--name-only', previous.circuit.sourceCommit, commit])).trim().split(/\r?\n/).filter(Boolean);
   releaseChanges(changed);
-  // The live Windows client gate is required only when this release can change
-  // the installed CLI or the identity contract it authenticates against.
-  const client = clientScope(changed);
-  write('scope.json', { previousSource: previous.circuit.sourceCommit, changedFiles: changed.length, clientGateRequired: client.length > 0, clientChanges: client });
-  if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `client-gate=${client.length > 0}\n`);
+  write('scope.json', { previousSource: previous.circuit.sourceCommit, changedFiles: changed.length,
+    releaseTrack: 'SDA/API/webapp', independentQualifications: ['desktop', 'windows-cli', 'presentation'] });
   const bearer = await token();
   console.log('Fingerprinting existing encrypted vault.');
   const vault = baseline.bootId ? (await privateRead(bearer)).vault : await oldVault();
@@ -137,7 +127,7 @@ async function deploy() {
   try {
     await run(process.execPath, ['deploy/sda-kernel/prepare-composite.mjs', path.join(evidence, 'previous-release.json'), context, id, previousImage,
       path.join(root, 'artifacts/identity-publish'), sourcesFile, path.join(uiCheckout, 'providers'), selectionFile,
-      sdaDirectory, sdaSourcesFile, previousDelivery, path.join(evidence, 'desktop-catalog.json')], { publicDiagnostic: 'prepare-composite.json' });
+      sdaDirectory, sdaSourcesFile, previousDelivery], { publicDiagnostic: 'prepare-composite.json' });
   } catch (error) {
     // A selection naming a package that is not the selected version, or not the
     // region contract, refuses the release before any image is built or bound.

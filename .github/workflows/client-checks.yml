@@ -1,0 +1,56 @@
+name: Windows client checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tools/sfx-api/**'
+      - 'deploy/staging/client-sources.json'
+      - '.github/workflows/client-checks.yml'
+  pull_request:
+    paths:
+      - 'tools/sfx-api/**'
+      - 'deploy/staging/client-sources.json'
+      - '.github/workflows/client-checks.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-client:
+    name: Windows client build and local tests
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.20.0'
+      - id: pins
+        name: Read pinned input provider commit
+        shell: pwsh
+        run: node -e "console.log('input='+require('./deploy/staging/client-sources.json').cliInputProvider)" >> $env:GITHUB_OUTPUT
+      # Input provider test build only; it is never shipped in the release image.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: BPMSoftwareSolutions/sfx-providers
+          ref: ${{ steps.pins.outputs.input }}
+          path: .acceptance-providers
+          sparse-checkout: |
+            providers/cli-login-input-provider
+            providers/cli-login/Contracts.cs
+            providers/cli-login/IIdentityDal.cs
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
+        with:
+          dotnet-version: '8.0.408'
+      - name: Build the hidden input helper and run the client tests
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          npm ci --prefix deploy/staging/test-tools
+          if ($LASTEXITCODE) { throw 'Acceptance tooling installation failed' }
+          $providerProject = Join-Path $PWD '.acceptance-providers/providers/cli-login-input-provider/CliLoginInputProvider.csproj'
+          dotnet publish tools/sfx-api/login-input/LoginInput.csproj -c Release -r win-x64 --self-contained true -p:LoginInputProviderProject="$providerProject" -o (Join-Path $env:RUNNER_TEMP 'sfx-cli/input')
+          if ($LASTEXITCODE) { throw 'Input provider publish failed' }
+          node --test tools/sfx-api/auth.test.mjs tools/sfx-api/install-login.test.mjs
+          if ($LASTEXITCODE) { throw 'Client tests failed' }
+

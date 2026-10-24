@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
+  { id: 'release-independence', prevents: 'Desktop, client or presentation failures blocking or rolling back the critical SDA/API/webapp release',
+    args: ['--test', 'deploy/staging/release-independence.test.mjs'] },
   { id: 'evidence-transport', prevents: 'Parallel retained reads or capture writes overflowing identity evidence capacity, leaked slots, or silently retried writes',
     args: ['--test', 'live-circuit/circuit/verify-evidence-transport.mjs'] },
   { id: 'grafana-live', prevents: 'Timer-delayed reader delivery, leaked telemetry fields or Grafana backpressure blocking readers',
@@ -21,8 +23,6 @@ export const OFFLINE_CHECKS = [
     args: ['live-circuit/circuit/verify-reader-telemetry.mjs'] },
   { id: 'flight', prevents: 'Invented flight membership, ambiguous step collapse, future replay evidence, duplicate unconfirmed writes or browser-owned association',
     args: ['live-circuit/circuit/verify-flight.mjs'] },
-  { id: 'apple-ticket', prevents: 'Rebuilding accepted Mac packages after transient ticket transport failures or accepting unvalidated tickets',
-    args: ['--test', 'desktop/test/apple-ticket.mjs'] },
   { id: 'acr-build', prevents: 'Unidentified builds, missing diagnostics, changed base bytes, unresolvable mirror reads or retries of deterministic/uncertain builds',
     args: ['--test', 'deploy/staging/acr-build.test.mjs'] },
   { id: 'release-commands', prevents: 'Failed commands or deployed reads that hide which operation failed, carry captured output or guess a classification; an undeclared read fixture',
@@ -37,9 +37,7 @@ export const OFFLINE_CHECKS = [
     args: ['live-circuit/circuit/verify-web-access.mjs'] },
   { id: 'desktop-downloads', prevents: 'Wrong package selection, invented publication, unsafe binary delivery, digest drift or unavailable artifact fallback',
     args: ['live-circuit/circuit/verify-downloads.mjs'] },
-  { id: 'desktop-publication', prevents: 'Publishing unqualified or altered installers, mismatched source versions, or moving downloads backwards',
-    args: ['--test', 'deploy/staging/desktop-publication.test.mjs', 'desktop/test/windows-signing.test.mjs'] },
-  { id: 'release-policy', prevents: 'Wrong image, unpinned sources, unauthorized binary change, wrong client-gate scope or unsafe rollback ownership',
+  { id: 'release-policy', prevents: 'Wrong image, unpinned sources, unauthorized binary change, missing critical evidence or unsafe rollback ownership',
     args: ['--test', 'deploy/staging/policy.test.mjs'] },
   { id: 'composite-package', prevents: 'Missing or misplaced release files and incorrect package inventory',
     args: ['deploy/sda-kernel/verify-composite-package.mjs'] },

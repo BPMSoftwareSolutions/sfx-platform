@@ -14,15 +14,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { config, evidence, run, write, token, privateFixture, logAccess, json, gate, pool, classified, readFailure } from './common.mjs';
-import { verifyPublicDownloads } from '../../tools/live-circuit/verify-downloads-public.mjs';
 import { visibleOutcomeIds } from '../../tools/live-circuit/acceptance-scene.mjs';
 import { validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
 const mode = process.argv[2];
 const READ_CONCURRENCY = 6;
 const fetchPublic = (route, init = {}) => fetch(config.origin + route, { redirect: 'error', signal: AbortSignal.timeout(90000), ...init });
-export async function verifyDesktopDownloads(origin, file = path.join(evidence, 'desktop-catalog.json'), verify = verifyPublicDownloads) {
-  return verify(origin, JSON.parse(fs.readFileSync(file, 'utf8')));
-}
 // A child gate retains <directory>/failed.json with its stage and, when known,
 // its classification; carry that classification into this gate's record.
 function childFailure(error, failedFile) {
@@ -170,11 +166,6 @@ async function smokeAuthenticated(cookie) {
   // fixture. Their cost on the Observe capability grows with the estate's
   // declarations (release 38836666501), so those reads stay out of the release.
   const staticLane = pool([
-    read('desktop downloads and binary custody', async () => {
-      const result = await verifyDesktopDownloads(config.origin);
-      write('desktop-downloads.json', result);
-      return result;
-    }),
     route('/', 'GET', 200, text => assert(text.includes('Capability establishes authority'), 'The approved platform home must be served at /')),
     read('anonymous access boundary', async () => {
       for (const pathname of ['/api/circuit/v1/scenario', '/api/circuit/v1/capabilities', '/api/circuit/v1/page?path=/circuit/home',
@@ -185,7 +176,7 @@ async function smokeAuthenticated(cookie) {
       const deep = '/circuit/explorer?capability=' + encodeURIComponent(config.observe.subject);
       const response = await fetch(config.origin + deep, { redirect: 'manual', signal: AbortSignal.timeout(30000) });
       assert.equal(response.status, 303); assert.equal(new URL(response.headers.get('location'), config.origin).searchParams.get('return'), deep);
-      for (const pathname of ['/', '/get-started', '/circuit/login', '/api/desktop/releases']) {
+      for (const pathname of ['/', '/get-started', '/circuit/login']) {
         const response = await fetch(config.origin + pathname, { signal: AbortSignal.timeout(30000) }); assert.equal(response.status, 200); await response.body?.cancel();
       }
       return { authenticatedReads: true, anonymousRefused: true };

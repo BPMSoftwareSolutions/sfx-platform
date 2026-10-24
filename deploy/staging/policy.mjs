@@ -68,15 +68,6 @@ export function websiteRetired(release) {
   assert.equal(release.composite?.website, false, 'The Next.js website must not be part of the release');
   assert(pinnedNodeBase(release.composite?.base), 'Pinned Node base required');
 }
-// The live Windows client gate runs when a release can change the installed CLI,
-// its login input, or the identity contract it authenticates against. Other
-// releases record that gate as out of scope rather than implying it ran.
-const CLIENT_SCOPE = [/^tools\/sfx-api\/(?!verify-circuit-replay\.mjs$)/, /^deploy\/staging\/(sda-sources\.json|identity-sources\.json|client-sources\.json|test-tools\/)/,
-  /^deploy\/sda-kernel\/(gateway\.mjs|identity-policy\.json|initialize\.sh)$/, /^live-circuit\/circuit\/identity-session\.mjs$/,
-  /^\.github\/workflows\/staging\.yml$/];
-export function clientScope(files) {
-  return files.filter(file => CLIENT_SCOPE.some(pattern => pattern.test(file)));
-}
 // What a release changes against the installed one, by owner: host and circuit
 // files (this repository), the identity publish, and the selected UI provider
 // packages with their selection. A release whose host files are unchanged while
@@ -92,4 +83,10 @@ export function releaseDelta(previous, next) {
     hostUnchanged: owned.host.length === 0,
     ...(next.sda ? { sda: { source: next.sda.sources.sda, kernelDigest: next.kernelDigest,
       changed: previous.kernelDigest !== next.kernelDigest || JSON.stringify(previous.sda?.sources) !== JSON.stringify(next.sda.sources), files: owned.sda.length } } : {}) };
+}
+
+// Only this product boundary can accept or roll back the critical release.
+export const criticalGates = Object.freeze(['deploy', 'smoke', 'observability', 'browser', 'evidence', 'restart', 'durable', 'external']);
+export function assertCriticalLedger(ledger) {
+  for (const id of criticalGates) assert.equal(ledger[id]?.result, 'passed', `Required gate ${id} has no passing record in this run`);
 }

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { exactImage, composite, unchangedRuntime, identityUpdate, rollbackAllowed, releaseChanges, websiteRetired, clientScope, releaseDelta } from './policy.mjs';
+import { exactImage, composite, unchangedRuntime, identityUpdate, rollbackAllowed, releaseChanges, websiteRetired, releaseDelta } from './policy.mjs';
 const digest = 'sha256:' + 'a'.repeat(64), image = 'registry/repository@' + digest;
 const previous = { id: 'r15', kernelDigest: digest, kernelLanguage: 'csharp', retrieval: { executable: digest, dal: digest }, identity: { executable: digest, dal: digest, policy: digest }, circuit: { sourceCommit: 'abc' } };
 test('website-only, mutable and foreign images cannot qualify', () => {
@@ -47,12 +47,6 @@ test('composite releases are website-free with a pinned base', () => {
   assert.throws(() => websiteRetired({ composite: { ...release.composite, website: true } }));
   assert.throws(() => websiteRetired({ composite: { ...release.composite, base: 'node:24' } }));
   assert.throws(() => websiteRetired(previous));
-});
-test('the live Windows client gate is scoped to client and identity changes', () => {
-  assert.deepEqual(clientScope(['live-circuit/circuit/explorer.js', 'live-circuit/circuit/site.css', 'tools/sfx-api/verify-circuit-replay.mjs', 'deploy/staging/accept.mjs']), []);
-  for (const file of ['tools/sfx-api/auth.mjs', 'tools/sfx-api/login-input/LoginInput.csproj', 'deploy/staging/identity-sources.json', 'deploy/staging/client-sources.json',
-    'deploy/staging/sda-sources.json', 'deploy/sda-kernel/gateway.mjs', 'deploy/sda-kernel/identity-policy.json', 'live-circuit/circuit/identity-session.mjs', '.github/workflows/staging.yml'])
-    assert.deepEqual(clientScope(['live-circuit/circuit/explorer.js', file]), [file], file);
 });
 test('a downloaded identity publish must match its build manifest and this commit\'s pins', async () => {
   const { identityPublishManifest, verifyIdentityPublish } = await import('./identity-publish.mjs');

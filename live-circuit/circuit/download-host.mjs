@@ -2,9 +2,10 @@ import { readFile } from 'node:fs/promises';
 import { validateCatalog, eligible, selectedArtifact, selectRelease } from './download-catalog.mjs';
 import { renderDownloadPage } from './download-page.mjs';
 import { createDelivery } from './download-delivery.mjs';
+import { readPublishedDesktopCatalog } from './published-desktop-catalog.mjs';
 
 const empty = { schema: 'desktop-release-catalog.v1', releases: [], defaultReleases: {} };
-export function createDownloadHandler({ catalogFile = new URL('./desktop-releases.json', import.meta.url), delivery = createDelivery() } = {}) {
+export function createDownloadHandler({ catalogFile = new URL('./desktop-releases.json', import.meta.url), catalogUrl, fetchCatalog = readPublishedDesktopCatalog, delivery = createDelivery() } = {}) {
   const failures = new Map();
   return async function serveDownloads(req, res, url) {
     const api = url.pathname === '/api/desktop/releases';
@@ -18,7 +19,7 @@ export function createDownloadHandler({ catalogFile = new URL('./desktop-release
       res.end(req.method === 'HEAD' ? undefined : body);
     };
     let catalog;
-    try { catalog = validateCatalog(JSON.parse(await readFile(catalogFile, 'utf8'))); }
+    try { catalog = catalogUrl ? (await fetchCatalog(catalogUrl)).catalog : validateCatalog(JSON.parse(await readFile(catalogFile, 'utf8'))); }
     catch {
       send(503, page ? renderDownloadPage(empty, url, 'CATALOG_UNAVAILABLE') : JSON.stringify({ error: 'CATALOG_UNAVAILABLE' }), page ? 'text/html; charset=utf-8' : undefined);
       return true;

@@ -8,12 +8,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import {config, rest, read, write, json, evidence} from './common.mjs';
-const state = read('state.json'), scope = read('scope.json');
-const required = ['deploy', 'smoke', 'observability', 'browser', 'evidence', 'restart', 'durable', 'external', ...(scope.clientGateRequired ? ['cli'] : [])];
+import { criticalGates, assertCriticalLedger } from './policy.mjs';
+const state = read('state.json');
+const required = criticalGates;
 const gatesDirectory = path.join(evidence, 'gates');
 const ledger = Object.fromEntries((fs.existsSync(gatesDirectory) ? fs.readdirSync(gatesDirectory) : [])
   .filter(name => name.endsWith('.json')).map(name => JSON.parse(fs.readFileSync(path.join(gatesDirectory, name)))).map(record => [record.id, record]));
-for (const id of required) assert.equal(ledger[id]?.result, 'passed', `Required gate ${id} has no passing record in this run`);
+assertCriticalLedger(ledger);
 assert.equal((await rest('get','/config/web')).properties.linuxFxVersion, 'DOCKER|'+state.candidateImage);
 assert.equal((await json(config.origin+'/healthz')).release,state.candidateRelease);
 const durable = read('durable-restart.json');
@@ -22,7 +23,7 @@ assert.notEqual(durable.previousBoot, durable.bootId); assert.equal(durable.admi
 const browser = read('browser/browser-receipt.json');
 const release = read('release.json');
 const omitted = [
-  ...(scope.clientGateRequired ? [] : [{ gate: 'cli', reason: `No CLI, login-input or identity-contract change since ${scope.previousSource.slice(0, 12)}` }]),
+  ...['desktop', 'cli', 'presentation'].map(gate => ({ gate, reason: 'Independent workflow; does not gate SDA/API/webapp promotion or rollback' })),
   ...(browser.serverLogCheck?.omitted ? [{ gate: 'live-log-disclosure-scan', reason: browser.serverLogCheck.omitted }] : []),
 ];
 const digest = file => {
@@ -31,7 +32,7 @@ const digest = file => {
   return 'sha256:' + createHash('sha256').update(fs.readFileSync(full)).digest('hex');
 };
 const retained = ['release.json', 'deployed.json', 'scope.json', 'smoke.json', 'observability.json', 'browser/browser-receipt.json', 'browser/run.json', 'browser/durable-before.json',
-  'replay-timing.json', 'restart.json', 'durable-restart.json', 'external/receipt.json', 'api-command.json', ...(scope.clientGateRequired ? ['cli.json'] : [])];
+  'replay-timing.json', 'restart.json', 'durable-restart.json', 'external/receipt.json', 'api-command.json'];
 const receipt = {acceptedAt:new Date().toISOString(),release:state.candidateRelease,image:state.candidateImage,sourceCommit:state.sourceCommit,
   sda: { sources: release.sda.sources, kernelDigest: release.kernelDigest, manifestDigest: release.sda.kernel.manifestDigest },
   checksRun: process.env.SFX_CHECKS_RUN ?? null,

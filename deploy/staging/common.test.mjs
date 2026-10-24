@@ -4,7 +4,7 @@ import { run, operationName, readFailure, config } from './common.mjs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { verifyDesktopDownloads, verifyAcceptanceOutcomes, verifyReadFixture, verifyEstateReaders } from './accept.mjs';
+import { verifyAcceptanceOutcomes, verifyReadFixture, verifyEstateReaders } from './accept.mjs';
 import { visibleOutcomeIds } from '../../tools/live-circuit/acceptance-scene.mjs';
 import { verifySequenceIntervals } from '../../tools/live-circuit/acceptance-sequences.mjs';
 import { readerFixture } from '../../live-circuit/circuit/estate-reader-fixture.mjs';
@@ -83,19 +83,6 @@ test('acceptance checks the terminal declarations of explicit owned continuation
   await assert.rejects(verifyAcceptanceOutcomes(root, read, single), { code: 'ACCEPTANCE_FIXTURE_OUTCOME_UNDECLARED' });
 });
 
-test('deployed download acceptance passes the loaded catalogue to the verifier', async () => {
-  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-catalog-gate-'));
-  try {
-    const file = path.join(directory, 'desktop-catalog.json'), expected = { schema: 'catalogue-fixture', version: 'qualified' };
-    await fs.writeFile(file, JSON.stringify(expected));
-    assert.equal(await verifyDesktopDownloads('https://fixture.invalid', file, async (origin, actual) => {
-      assert.equal(origin, 'https://fixture.invalid'); assert.deepEqual(actual, expected); return 'verified';
-    }), 'verified');
-    await assert.rejects(verifyDesktopDownloads('https://fixture.invalid', file, async (_, actual) => {
-      assert.deepEqual(actual, { ...expected, version: 'wrong' });
-    }), /qualified/);
-  } finally { await fs.rm(directory, { recursive: true, force: true }); }
-});
 
 test('operation names keep subcommands and script paths, never argument values', () => {
   assert.equal(operationName('az', ['acr', 'repository', 'show', '-n', 'registry', '--image', 'repository:tag']), 'az acr repository show');

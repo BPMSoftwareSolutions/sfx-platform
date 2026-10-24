@@ -46,14 +46,14 @@ Material differences from the slides are deliberate:
 
 ## Automatic publication and delivery
 
-A successful main release now advances the desktop downloads automatically.
-The existing Live Circuit checks workflow compares desktop inputs with the
-last published desktop source commit. Unchanged inputs reuse the installed
-catalogue; changed inputs call the existing native desktop workflow once.
-If web acceptance rolled back after installer publication, the next run reuses
-the exact main publication artifact when Git proves the packaged desktop inputs
-are unchanged. It retains the original version, source and qualification receipt;
-it does not rebuild or relabel those installers for a release-only correction.
+Desktop publication is independent of SDA/API/webapp deployment.
+`.github/workflows/desktop-release.yml` runs for changed desktop inputs and
+uses its own concurrency group. Its scope compares against the independently
+published catalogue, builds changed packages through the native desktop workflow,
+and promotes downloads only after every native package has qualified.
+A desktop failure preserves the previous publication; it cannot block or roll
+back the critical release. Unchanged packaged inputs can reuse a qualified
+publication receipt with its original version, source and evidence.
 Windows, Linux and both Mac architectures must pass native installed-package
 qualification. Automatic Mac packages require Developer ID signing,
 notarization and Gatekeeper acceptance.
@@ -69,7 +69,8 @@ missing tickets, unknown failures and exhausted transport retries fail the job;
 no unsigned package or unvalidated ticket can be promoted.
 
 The package version uses the package.json major/minor and its patch plus the
-checks workflow run number. Electron Builder writes that exact version into
+desktop workflow run number, with a floor one greater than the latest published
+patch. Moving to a new workflow cannot move the version backward. Electron Builder writes that exact version into
 the application and installer; native qualification checks it. This avoids
 manual version bumps and publishing different builds under one version.
 Source files stay unchanged, and every artifact records the main source commit.
@@ -80,17 +81,25 @@ Azure account sfxdesktop878efc24, container desktop. The release identity needs
 Storage Blob Data Contributor at that container only. Uploads refuse overwrite;
 paths remain <version>/<sha256>/<filename>. The existing 365-day immutability
 policy applies. Full anonymous downloads are checked before a publication
-receipt is exported from the qualifying checks run.
+receipt is exported from the independent desktop run.
 
-The staging transaction consumes that receipt from the same checks run. Under
-the staging lock it reads the installed catalogue from the previous immutable
-image, checks its manifest digest, preserves history, adds the new release and
-advances all platform defaults together. A skipped desktop build carries the
-installed catalogue forward. A source mismatch or version downgrade fails.
-The generated catalogue is included in the new image's file inventory. Public
-download acceptance compares against that exact generated catalogue and checks
-binary delivery. Failure rolls the slot and its catalogue back together.
-There is no second scheduled publication workflow or catalogue-only Git commit.
+Catalogue metadata lives separately in the same storage account's mutable,
+public-read `desktop-catalog/current.json` blob. Installer bytes remain in the
+immutable `desktop` container. The existing release identity has Blob Data
+Contributor on these two containers only. No installer retention policy changes.
+
+The desktop workflow validates qualification and source custody, merges the new
+release into catalogue history, and conditionally advances all defaults using
+the previous blob ETag. It then verifies public catalogue and binary delivery.
+Failed delivery restores the previous catalogue only if the failed write still
+owns the ETag; it never rolls back the SDA/API/webapp image or overwrites a newer
+desktop promotion.
+
+The deployed host reads this catalogue only for download routes. A catalogue
+outage returns an explicit downloads error while the core host continues serving.
+There is no fallback to the historical image catalogue and no web deployment or
+restart is required for a desktop promotion. The first cutover copies the actual
+deployed qualified catalogue once, using create-only blob semantics.
 
 The checked-in desktop-releases.json is the historical bootstrap catalogue,
 not a manually maintained latest-version pointer. The deployed
@@ -137,15 +146,15 @@ keyboard focus/trapping/restoration, no-JavaScript selection and overflow at
 Failure injection checks bad hashes, wrong lengths, refused sources, withdrawn
 and temporarily unavailable artifacts; cached bytes cannot bypass withdrawal.
 
-The `desktop-downloads` gate is part of the existing offline gate runner.
-Candidate browser qualification now includes the download suite. Deployed smoke
-acceptance imports `verify-downloads-public.mjs`, compares the deployed catalogue
-to the generated release catalogue and verifies actual HEAD/GET headers and full binary byte digests
-for every available artifact. It writes `desktop-downloads.json` into release
-evidence. A failed read, header or digest check fails the existing smoke gate and
-therefore the normal release transaction rolls back; no gate is skipped or
-replaced with a delay. Offline and candidate browser gates precede deployment;
-public delivery checks occur under the release lock before acceptance.
+The `desktop-downloads` offline gate and candidate browser download suite
+qualify the web interface using isolated fixtures. The independent `Desktop
+release` workflow imports `verify-downloads-public.mjs` after catalogue promotion
+to compare the published catalogue and verify actual HEAD/GET headers and full
+binary byte digests for every available artifact. It retains that delivery
+verification with the desktop publication evidence. A failed read, header or
+digest check fails desktop promotion and restores the previous catalogue only
+if the failed promotion still owns its ETag. Desktop delivery checks never hold
+the critical staging lock or trigger SDA/API/webapp rollback.
 
 All 18 offline staging gates passed locally during integration, along with the
 browser suite and exact local Windows/Linux binary delivery. Setting
