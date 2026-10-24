@@ -21,9 +21,11 @@ for releases.
 - Keep reads whose cost follows estate size out of the release transaction. Release gates prove
   reader routes on the small `readFixture` in `deploy/staging/config.json`, not on the Observe
   capability.
-- SDA's green CI is the kernel acceptance boundary. To update the deployed kernel and SDA API,
-  pin the accepted SDA commit in `deploy/staging/sda-sources.json` and use the same staging
-  pipeline. Platform checks cover artifact custody and deployment integration, not SDA reconformance.
+- SDA's green CI is the kernel acceptance boundary. Successful native conformance on SDA `main`
+  automatically pins that commit in `deploy/staging/sda-sources.json` and starts the staging
+  pipeline for the kernel and matching SDA API. See `tools/sda-promotion/` and the release doc
+  for the handoff and recovery. Platform checks cover artifact custody and deployment integration,
+  not SDA reconformance; routine SDA updates need no manual pin or release dispatch.
 - SDA behaviour changes only by request to `scenario-driven-architecture`; capability meaning
   only through `sfx-embody` migration pairs; identity schema only through `sfx-dal` migrations
   and DAL regeneration.
