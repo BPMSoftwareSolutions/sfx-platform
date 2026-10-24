@@ -11,7 +11,7 @@ import { startIdentityFixture } from './identity-fixture.mjs';
 
 const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const observerModule = path.join(repoRoot, 'live-circuit', 'dispatch-pair', 'observe-server.mjs');
-const HOST_CONFIGURATION = /^(SFX_|SDA_|SIDEFX_|PROCEDURE_EXTRACT_|OBSERVER_|CIRCUIT_)/i;
+const HOST_CONFIGURATION = /^(SFX_|SDA_|SIDEFX_|PROCEDURE_EXTRACT_|OBSERVER_|CIRCUIT_|OTEL_|APPLICATIONINSIGHTS_)/i;
 const fixtureCookies = new Map();
 // Explicit opt-in for conformance tests whose subject is behind the session
 // gate. The real host still validates every read against the identity fixture.

@@ -44,6 +44,16 @@ assert.deepEqual(flightPlan(providerPlan),flightPlan({...dalPlan,plan_digest:dig
   'Provider hex and SQL JSON base64 represent the same immutable plan digest');
 assert.equal(adapted.steps.length,2);assert.notEqual(adapted.steps[0].occurrenceId,adapted.steps[1].occurrenceId);
 assert(adapted.steps.every(s=>s.presentationOccurrence));
+const planHeader = { contractId:'estate-flight-plan.v1',stepId:'plan-header',flightType:'execution',promiseId:'fixture-promise',workClass:'fixture',unknowns:[] };
+const headedSteps = [planHeader,{stepId:'inspect',capabilityId:root.capabilityId},{stepId:'verify',capabilityId:root.capabilityId}];
+const headedPlan = flightPlan({...dalPlan,steps_json:JSON.stringify(headedSteps)});
+assert.deepEqual(headedPlan.header,planHeader,'Preserve the owner header without interpreting its claims');
+assert.equal(headedPlan.digest,dalPlan.plan_digest,'Presentation adaptation does not recompute the saved digest');
+assert.deepEqual(headedPlan.steps.map(s=>[s.stepId,s.occurrenceId,s.presentationOccurrence]),[['inspect','1',true],['verify','2',true]],'Step labels do not invent execution occurrence mappings');
+assert.deepEqual(flightPlan({...dalPlan,steps_snapshot:JSON.stringify(headedSteps)}),headedPlan,'Recording snapshots use the same header adaptation');
+assert.throws(()=>flightPlan({...dalPlan,steps_json:JSON.stringify([{stepId:'missing-capability'}])}),/STEP_IDENTITY/,'An unidentified step is not silently discarded');
+assert.throws(()=>flightPlan({...dalPlan,steps_json:JSON.stringify([headedSteps[1],planHeader])}),/STEP_IDENTITY/,'Only the leading declared header is metadata');
+assert.throws(()=>flightPlan({...dalPlan,steps_json:JSON.stringify([{...planHeader,contractId:'unknown-plan.v1'},headedSteps[1]])}),/STEP_IDENTITY/,'Unknown formats remain explicit failures');
 const dalFlight = { ...dalPlan, principal_id:'p', flight_recording_id:'f', objective_snapshot:'Inspect', steps_snapshot:dalPlan.steps_json,
   started_at:root.occurredAt, runs:[{run_id:root.runId,flight_recording_id:'f'}], frontier_response:'Agent claim' };
 const adaptedFlight = flightRecording(dalFlight,'p');

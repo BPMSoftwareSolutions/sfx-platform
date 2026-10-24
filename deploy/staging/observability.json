@@ -1,0 +1,9 @@
+{
+  "workspace": "sidefx-staging-monitor",
+  "applicationInsights": "sidefx-staging",
+  "connectionSecret": "sidefx-staging-applicationinsights",
+  "liveTokenSecret": "sidefx-grafana-live-token",
+  "diagnosticSetting": "sidefx-staging-monitor",
+  "retentionDays": 30,
+  "dailyQuotaGb": 1
+}

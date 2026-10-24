@@ -84,6 +84,13 @@ The agent identifies its current plan; steps receive ordinal display keys and
 the configured estate namespace. These presentation defaults do not prove which
 step an attached run executed. Repeated capabilities remain explicitly unmapped.
 
+The estate plan format may place an `estate-flight-plan.v1` metadata header first
+in `stepsJson`. The adapter retains that header separately for review and omits
+it from capability preload and execution cards. The remaining entries still
+require capability identities. Owner `stepId` labels are displayed without
+treating them as proven run-to-step mappings; saved revisions, digests and
+recording snapshots are unchanged.
+
 Association comes from the existing run foreign key. No receipt ID or attachment
 timestamp is invented. Replay selects the currently associated runs and applies
 their actual event timestamps; it does not reconstruct historical attachment

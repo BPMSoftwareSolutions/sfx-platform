@@ -6,7 +6,7 @@ const readers = { topology: 'estate-topology-result.v1', activity: 'estate-activ
   coverage: 'estate-coverage-result.v1', provenance: 'estate-provenance-result.v1', revision: 'estate-revision-result.v1' };
 const fail = (message, status = 502) => Object.assign(new Error(message), { status });
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-export function createEstateService({ getConnection, request = fetch, now = Date.now, pollMs = 250, waitMs = 60000 }) {
+export function createEstateService({ getConnection, request = fetch, now = Date.now, pollMs = 250, waitMs = 60000, telemetry }) {
   let topology;
   const scope = c => digest([c.endpoint, c.token, c.epoch]);
   const current = c => { if (scope(getConnection()) !== scope(c)) throw fail('ESTATE_ACTOR_MISMATCH', 401); };
@@ -22,25 +22,33 @@ export function createEstateService({ getConnection, request = fetch, now = Date
     current(c);
     try { return JSON.parse(raw + decoder.decode()); } catch { throw fail('ESTATE_READ_UNQUALIFIED'); }
   }
-  async function read(c, name, input, signal) {
-    const capability = 'read-estate-execution-' + name;
-    // Exactly one admission. Failed or uncertain reads are never re-admitted here.
-    const admission = await remote(c, '/api/circuit/v1/runs', signal, { object: 'capability', operation: 'observe', subject: capability, namespace: 'sidefx:capabilities', input });
-    if (!/^[0-9a-f-]{36}$/i.test(admission.runId ?? '')) throw fail('ESTATE_READ_UNQUALIFIED');
-    const runPath = '/api/circuit/v1/runs/' + admission.runId;
-    for (;;) {
-      signal.throwIfAborted();
-      const run = await remote(c, runPath, signal);
-      if (['failed', 'completed'].includes(run.state)) {
-        if (run.state !== 'completed' || run.exitCode !== 0 || !run.output?.available) throw fail('ESTATE_READER_FAILED');
-        const output = await remote(c, runPath + '/output', signal);
-        if (output.contractId !== readers[name] || !['READ', ...(name === 'activity' ? ['PARTIAL'] : [])].includes(output.status)) throw fail('ESTATE_READ_UNQUALIFIED');
-        return { capability, runId: admission.runId, readAt: new Date(now()).toISOString(), output };
+  async function read(c, name, input, signal, parent) {
+    const span = telemetry?.start('estate.' + name, parent);
+    let failure;
+    try {
+      span?.setPhase('admission');
+      const capability = 'read-estate-execution-' + name;
+      // Exactly one admission. Failed or uncertain reads are never re-admitted here.
+      const admission = await remote(c, '/api/circuit/v1/runs', signal, { object: 'capability', operation: 'observe', subject: capability, namespace: 'sidefx:capabilities', input });
+      if (!/^[0-9a-f-]{36}$/i.test(admission.runId ?? '')) throw fail('ESTATE_READ_UNQUALIFIED');
+      span?.setRunId(admission.runId); span?.setPhase('poll');
+      const runPath = '/api/circuit/v1/runs/' + admission.runId;
+      for (;;) {
+        signal.throwIfAborted();
+        const run = await remote(c, runPath, signal);
+        if (['failed', 'completed'].includes(run.state)) {
+          if (run.state !== 'completed' || run.exitCode !== 0 || !run.output?.available) throw fail('ESTATE_READER_FAILED');
+          span?.setPhase('output');
+          const output = await remote(c, runPath + '/output', signal);
+          if (output.contractId !== readers[name] || !['READ', ...(name === 'activity' ? ['PARTIAL'] : [])].includes(output.status)) throw fail('ESTATE_READ_UNQUALIFIED');
+          return { capability, runId: admission.runId, readAt: new Date(now()).toISOString(), output };
+        }
+        await new Promise(resolve => setTimeout(resolve, pollMs));
       }
-      await new Promise(resolve => setTimeout(resolve, pollMs));
-    }
+    } catch (error) { failure = error; throw error; }
+    finally { span?.end(failure); }
   }
-  return { async handle(url, callerSignal) {
+  return { async handle(url, callerSignal, parent) {
     const route = url.pathname.slice(prefix.length);
     if (!['scopes', 'snapshot'].includes(route)) throw fail('ESTATE_ROUTE_NOT_FOUND', 404);
     const q = url.searchParams, keys = [...q.keys()];
@@ -51,7 +59,7 @@ export function createEstateService({ getConnection, request = fetch, now = Date
     if (route === 'snapshot' && (!q.get('estate') || !Number.isFinite(Date.parse(q.get('start'))) || !(Date.parse(q.get('end')) > Date.parse(q.get('start'))) || Date.parse(q.get('end')) - Date.parse(q.get('start')) > 86400000 ||
       q.has('at') && (!Number.isFinite(Date.parse(q.get('at'))) || Date.parse(q.get('at')) < Date.parse(q.get('start')) || Date.parse(q.get('at')) > Date.parse(q.get('end'))))) throw fail('ESTATE_INTERVAL_INVALID', 400);
     if (!topology || topology.scope !== scope(c) || now() - topology.at > 30000) {
-      const result = await read(c, 'topology', { capabilityLimit: 500, relationshipLimit: 2000 }, signal);
+      const result = await read(c, 'topology', { capabilityLimit: 500, relationshipLimit: 2000 }, signal, parent);
       if (result.output.scope?.read !== true || typeof result.output.scope.namespaceId !== 'string' || typeof result.output.estate?.id !== 'string') throw fail('ESTATE_AUTHORIZATION_REQUIRED', 403);
       topology = { scope: scope(c), at: now(), result };
     }
@@ -62,7 +70,7 @@ export function createEstateService({ getConnection, request = fetch, now = Date
     const asOf = new Date(Math.min(now(), Date.parse(q.get('at') || q.get('end')))).toISOString();
     const activityInput = { start: q.get('start'), end: q.get('end'), asOf };
     const names = ['activity', 'coverage', 'provenance', 'revision'];
-    const results = await Promise.all(names.map(name => read(c, name, name === 'activity' ? activityInput : name === 'coverage' ? {} : { limit: 200 }, signal)));
+    const results = await Promise.all(names.map(name => read(c, name, name === 'activity' ? activityInput : name === 'coverage' ? {} : { limit: 200 }, signal, parent)));
     current(c);
     const reads = { topology: selected, ...Object.fromEntries(names.map((name, i) => [name, results[i]])) };
     const doc = { contractId: 'estate-declared-readers.v1', snapshotId: 'reader-bundle:' + digest(reads), reads, asOf,

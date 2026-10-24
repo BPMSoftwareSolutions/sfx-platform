@@ -8,12 +8,14 @@
 //   external      API CLI invocation followed live by an authenticated browser
 //   cli           installed Windows CLI login, DPAPI, whoami and revocation
 //   presentation  post-acceptance declared-home captures (qualification, not a release gate)
+//   estate-readers explicit estate-wide diagnostic, outside the release workflow
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { config, evidence, run, write, token, privateFixture, logAccess, json, gate, pool, classified, readFailure } from './common.mjs';
 import { verifyPublicDownloads } from '../../tools/live-circuit/verify-downloads-public.mjs';
+import { visibleOutcomeIds } from '../../tools/live-circuit/acceptance-scene.mjs';
 import { validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
 const mode = process.argv[2];
 const READ_CONCURRENCY = 6;
@@ -58,12 +60,63 @@ function sessionReads(cookie) {
 
 // Reader-backed reads of the smoke gate, made on the small read fixture.
 const sceneQuery = ({ capabilityId, namespaceId, scenarioId }) => new URLSearchParams({ capabilityId, namespaceId, scenarioId });
+// A routed capability can declare its final result on an owned continuation,
+// while its entry scenario declares only the route selection. Check the explicit
+// fixture scenarios, not arbitrary child capabilities with a matching label.
+export async function verifyAcceptanceOutcomes(rootScene, readScene, fixture = config) {
+  if (fixture.expectedVisibleOutcomes) {
+    try { visibleOutcomeIds(rootScene, fixture.expectedVisibleOutcomes); }
+    catch (error) { throw classified('changed-input', 'ACCEPTANCE_FIXTURE_VISIBLE_OUTCOME_UNDECLARED',
+      `${error.message}; reconcile deploy/staging/config.json with the capability contract before live Observe`); }
+  }
+  const scenarios = fixture.expectedOutcomeScenarios ?? [fixture.observe.subject];
+  assert(Array.isArray(scenarios) && scenarios.length && new Set(scenarios).size === scenarios.length, 'Expected outcome scenarios must be a nonempty unique list');
+  const declarations = [];
+  for (const scenarioId of scenarios) {
+    const selected = rootScene.scenarios.find(scenario => scenario.id === scenarioId && scenario.owned);
+    if (!selected) throw classified('changed-input', 'ACCEPTANCE_FIXTURE_SCENARIO_UNDECLARED', `${scenarioId} is not owned by ${fixture.observe.subject}`);
+    const scene = scenarioId === rootScene.scenarioId ? rootScene : await readScene(scenarioId);
+    const actual = scene.scenarios.find(scenario => scenario.id === scenarioId);
+    assert.equal(scene.capabilityId, rootScene.capabilityId); assert.equal(scene.namespaceId, rootScene.namespaceId); assert.equal(scene.scenarioId, scenarioId);
+    if (!actual || actual.versionPk !== selected.versionPk || actual.definitionDigest !== selected.definitionDigest)
+      throw classified('changed-input', 'DECLARATION_SNAPSHOT_CHANGED', `${scenarioId} changed during the reads`);
+    if (!scene.nodes.some(node => node.kind === 'variant' && node.id === `variant:${scenarioId}:${fixture.expectedOutcome}`))
+      throw classified('changed-input', 'ACCEPTANCE_FIXTURE_OUTCOME_UNDECLARED', `${scenarioId} no longer declares ${fixture.expectedOutcome}; reconcile deploy/staging/config.json with the capability contract before live Observe`);
+    declarations.push({ scenarioId, snapshotDigest: scene.snapshotDigest, definitionDigest: actual.definitionDigest, expectedOutcome: fixture.expectedOutcome });
+  }
+  return declarations;
+}
 async function readCapabilityDetails(json, { capabilityId, namespaceId }) {
   const details = await json(config.origin + '/api/circuit/v1/capability-details?' + new URLSearchParams({ capabilityId, namespaceId }));
   assert.equal(details.contractId, 'capability-details.v1'); assert.equal(details.status, 'READ'); assert.equal(details.capabilityId, capabilityId);
   const navigation = details.sets?.capability_navigation; assert(Array.isArray(navigation) && navigation.length, 'Navigation rows required');
   assert.equal(navigation.find(r => r.row_kind === 'POLICY')?.state, 'RESOLVED'); assert(!navigation.some(r => r.row_kind === 'COVERAGE'), 'No coverage violations');
   return { capabilityId, sets: Object.keys(details.sets).length, navigationRows: navigation.length, readingDefinitionSha256: details.readingDefinitionSha256 };
+}
+export async function verifyReadFixture(json, fetchSession, fixture = config.readFixture) {
+  const result = await readCapabilityDetails(json, fixture);
+  const unknown = await fetchSession('/api/circuit/v1/capability-details?capabilityId=no-such-capability-for-details');
+  assert.equal(unknown.status, 404); assert.equal((await unknown.json()).error, 'CAPABILITY_NOT_FOUND');
+  return result;
+}
+// Estate-wide aggregation is an operational diagnostic, not a release smoke
+// read: even a short activity interval still reads topology and current coverage,
+// provenance and revision across the estate. Keep its strict validation and
+// failures available without making release acceptance depend on estate size.
+export async function verifyEstateReaders(json, { origin = config.origin, now = Date.now } = {}) {
+  const session = await json(origin + '/api/circuit/v1/session');
+  const scopes = await json(origin + '/api/circuit/v1/estate-execution/scopes');
+  assert.equal(scopes.delivery, 'declared-readers'); assert.equal(scopes.principalId, session.principalId);
+  assert(scopes.estates?.length > 0 && scopes.estates[0].read === true, 'An authorized estate is required');
+  const end = new Date(now()).toISOString(), start = new Date(Date.parse(end) - 900000).toISOString();
+  const query = new URLSearchParams({ estate: scopes.estates[0].id, start, end, at: end });
+  const doc = validateReaderSnapshot(await json(origin + '/api/circuit/v1/estate-execution/snapshot?' + query),
+    { principalId: session.principalId, ...Object.fromEntries(query) });
+  const model = projectReaderEstate(doc); assert(model.capabilities.length > 0, 'Estate topology must be present');
+  return { checkedAt: new Date(now()).toISOString(), estate: doc.estate, interval: doc.interval, asOf: doc.asOf,
+    capabilities: model.capabilities.length, counts: model.counts, partial: !model.complete,
+    reads: Object.fromEntries(Object.entries(doc.reads).map(([name, r]) => [name, { capability: r.capability, runId: r.runId, readAt: r.readAt }])),
+    qualification: 'Estate-wide operational diagnostic; not release acceptance; fresh parent/child capture not asserted' };
 }
 // One provider of a scene: its detail, then retrieval of its declared entity or
 // the explicit refusal, then the stale-selection refusal.
@@ -106,7 +159,6 @@ async function smokeAuthenticated(cookie) {
     if (content) await content(await response.text()); else await response.body?.cancel();
     return { status: response.status };
   });
-  const expectedVariant = `variant:${config.observe.subject}:${config.expectedOutcome}`;
   let scene, fixtureScene, secondPage;
   const inspections = [];
   // Two authenticated read lanes. Static reads (routes, region
@@ -175,32 +227,11 @@ async function smokeAuthenticated(cookie) {
   ], READ_CONCURRENCY, work => work());
   async function readerLane() {
     for (const work of [
-      read('estate declared readers', async () => {
-        const session = await json(config.origin + '/api/circuit/v1/session');
-        const scopes = await json(config.origin + '/api/circuit/v1/estate-execution/scopes');
-        assert.equal(scopes.delivery, 'declared-readers'); assert.equal(scopes.principalId, session.principalId);
-        assert(scopes.estates?.length > 0 && scopes.estates[0].read === true, 'An authorized estate is required');
-        const end = new Date().toISOString(), start = new Date(Date.parse(end) - 900000).toISOString();
-        const query = new URLSearchParams({ estate: scopes.estates[0].id, start, end, at: end });
-        const doc = validateReaderSnapshot(await json(config.origin + '/api/circuit/v1/estate-execution/snapshot?' + query),
-          { principalId: session.principalId, ...Object.fromEntries(query) });
-        const model = projectReaderEstate(doc); assert(model.capabilities.length > 0, 'Estate topology must be present');
-        const result = { checkedAt: new Date().toISOString(), estate: doc.estate, interval: doc.interval, asOf: doc.asOf,
-          capabilities: model.capabilities.length, counts: model.counts, partial: !model.complete,
-          reads: Object.fromEntries(Object.entries(doc.reads).map(([name, r]) => [name, { capability: r.capability, runId: r.runId, readAt: r.readAt }])),
-          qualification: 'Deployed declared-reader contract and authorization; fresh parent/child capture not asserted' };
-        write('estate-readers.json', result); return result;
-      }),
       read('capability catalog', async () => {
         const catalog = await json(config.origin + '/api/circuit/v1/capabilities'); assert(catalog.capabilities?.length > 0, 'Catalog must list capabilities');
         return { capabilities: catalog.capabilities.length };
       }),
-      read('capability details', async () => {
-        const result = await readCapabilityDetails(json, config.readFixture);
-        const unknown = await fetchPublic('/api/circuit/v1/capability-details?capabilityId=no-such-capability-for-details');
-        assert.equal(unknown.status, 404); assert.equal((await unknown.json()).error, 'CAPABILITY_NOT_FOUND');
-        return result;
-      }),
+      read('capability details', () => verifyReadFixture(json, fetchPublic)),
       read('declared home page', async () => {
         const page = await json(config.origin + '/api/circuit/v1/page?path=' + encodeURIComponent('/circuit/home'));
         assert.equal(page.contractId, 'ui-page.v1'); assert.equal(page.status, 'READ'); assert(page.pageDigest, 'pageDigest required');
@@ -214,9 +245,9 @@ async function smokeAuthenticated(cookie) {
       }),
       read('acceptance scenario', async () => {
         scene = await json(config.origin + '/api/circuit/v1/scenario?' + new URLSearchParams({ capabilityId: config.observe.subject, namespaceId: config.observe.namespace, scenarioId: config.observe.subject }));
-        if (!scene.nodes.some(node => node.kind === 'variant' && node.id === expectedVariant))
-          throw classified('changed-input', 'ACCEPTANCE_FIXTURE_OUTCOME_UNDECLARED', `${config.observe.subject} no longer declares ${config.expectedOutcome}; reconcile deploy/staging/config.json with the capability contract before live Observe`);
-        return { snapshotDigest: scene.snapshotDigest, expectedOutcome: config.expectedOutcome };
+        const outcomeDeclarations = await verifyAcceptanceOutcomes(scene, scenarioId => json(config.origin + '/api/circuit/v1/scenario?' +
+          sceneQuery({ capabilityId: config.observe.subject, namespaceId: config.observe.namespace, scenarioId })));
+        return { snapshotDigest: scene.snapshotDigest, expectedOutcome: config.expectedOutcome, outcomeDeclarations };
       }),
       read('read fixture scenario', async () => {
         fixtureScene = await json(config.origin + '/api/circuit/v1/scenario?' + sceneQuery(config.readFixture));
@@ -251,6 +282,10 @@ async function smokeAuthenticated(cookie) {
 
 async function main() {
   if (mode === 'smoke') return gate('smoke', smoke);
+  if (mode === 'estate-readers') return gate('estate-readers', () => withSession(async cookie => {
+    write('estate-readers.json', await verifyEstateReaders(sessionReads(cookie).json));
+    console.log('Estate-wide reader diagnostic passed; this is not release acceptance.');
+  }));
   if (mode === 'browser') return gate('browser', async () => {
     const fixture = await privateFixture();
     if (process.env.SFX_VERIFY_LOGS === '1') {
@@ -293,7 +328,7 @@ async function main() {
   });
   if (mode === 'external') return gate('external', async () => {
     const fixture = await privateFixture();
-    await run(process.execPath, ['tools/live-circuit/verify-external-live.mjs', config.origin, config.observe.subject, config.expectedOutcome,
+    await run(process.execPath, ['tools/live-circuit/verify-external-live.mjs', config.origin, config.observe.subject, (config.expectedVisibleOutcomes ?? [config.expectedOutcome]).join(','),
       path.join(evidence, 'external'), process.execPath, 'deploy/staging/accept.mjs', 'api-command'], { input: JSON.stringify(fixture), redactions: [fixture.password], publicDiagnostic:'external-process.json'});
     console.log('External API CLI command and live provider/outcome visibility passed.');
   });

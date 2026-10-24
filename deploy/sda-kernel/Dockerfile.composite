@@ -57,6 +57,7 @@ if(v.status!=='VERIFIED' || v.artifactDigest!==r.kernelDigest) throw Error('INST
  && cp /tmp/components-final/* /opt/sfx/.components/ \
  && rm -rf /tmp/runtime /tmp/components-source /tmp/components-copied /tmp/components-final /tmp/component-fingerprint.sh \
  && chown -R node:node /opt/sfx
+RUN node /opt/sfx/host/prepare-otel-collector.mjs /opt/sfx/otel && chown -R node:node /opt/sfx/otel
 ENV NODE_ENV=production HOME=/home/sjones XDG_DATA_HOME=/home/sjones/.local/share PORT=3000 SFX_UI_PROVIDER_DIR=/opt/sfx/estate/ui-providers SFX_UI_PROVIDER_SELECTION=/opt/sfx/estate/ui-providers/selection.json
 WORKDIR /opt/sfx
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \

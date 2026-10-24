@@ -53,9 +53,12 @@ export function rollbackAllowed(state, current) {
 }
 // Everything under deploy/sda-kernel/ and live-circuit/ is delivered by the
 // composite build. Infrastructure changes are separate operations, except the
-// two files the release itself reads.
+// two files the release itself reads. Grafana has its own image and provisioning
+// command; its directory is not included in the API composite image. Those
+// changes may coexist in the commit range without blocking the API release.
 export function releaseChanges(files) {
-  const unsupported = files.filter(file => /^infra\//.test(file) && !/^infra\/(azure\.json|authorize-staging-release\.ps1)$/.test(file));
+  const unsupported = files.filter(file => /^infra\//.test(file) &&
+    !/^infra\/(azure\.json|authorize-staging-release\.ps1)$/.test(file) && !file.startsWith('infra/grafana/'));
   assert.equal(unsupported.length, 0, 'Staging release cannot ship infrastructure changes: ' + unsupported.join(', '));
 }
 // Composite releases never carry the retired Next.js website and always name

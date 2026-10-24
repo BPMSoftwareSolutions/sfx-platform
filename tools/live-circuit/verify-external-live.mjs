@@ -2,12 +2,13 @@
 // No events, API responses, renderer, or timing are substituted. The command
 // owns invocation and cleanup. A separately authenticated observer receives
 // its credentials over stdin and never persists them.
-// node verify-external-live.mjs <origin> <capability> <expected-variant> <evidence> <command> [...args]
+// node verify-external-live.mjs <origin> <capability> <visible-variants,comma-separated> <evidence> <command> [...args]
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { spawn } from 'node:child_process';
+import { visibleOutcomeIds } from './acceptance-scene.mjs';
 
 const [origin, capability, variant, evidence, command, ...args] = process.argv.slice(2);
 let input = ''; for await (const chunk of process.stdin) input += chunk;
@@ -31,6 +32,9 @@ try {
   const selection = new URLSearchParams({ capabilityId: capability, namespaceId: 'sidefx:capabilities', scenarioId: capability });
   const response = await fetch(origin + '/api/circuit/v1/scenario?' + selection, { headers: { cookie } });
   assert.equal(response.status, 200); const scene = await response.json();
+  // These are outcomes of the displayed scenario. The command independently
+  // requires the capability's final successful disposition after routing.
+  const expectedOutcomeIds = visibleOutcomeIds(scene, variant.split(','));
   fs.writeFileSync(path.join(evidence, 'scene.json'), JSON.stringify(scene));
   await page.goto(origin + '/circuit/explorer?' + new URLSearchParams({ capability, namespace: scene.namespaceId, scenario: capability, page: 'scenario-1' }));
   await page.waitForSelector('.component-hit', { timeout: 90000 });
@@ -72,10 +76,10 @@ try {
   let terminalObserved = false;
   if (exitCode === 0) {
     try {
-      await page.waitForFunction(({graph, variant}) =>
+      await page.waitForFunction(({graph, expectedOutcomeIds}) =>
         window.externalRun?.open === false &&
-        window.externalSamples.some(s => s.runId === window.externalRun.id && s.graph === graph && s.current.some(n => n.kind === 'variant' && n.id.endsWith(':' + variant))),
-        {graph:'graph:' + capability, variant}, {timeout:90000});
+        window.externalSamples.some(s => s.runId === window.externalRun.id && s.graph === graph && s.current.some(n => n.kind === 'variant' && expectedOutcomeIds.includes(n.id))),
+        {graph:'graph:' + capability, expectedOutcomeIds}, {timeout:90000});
       terminalObserved = true;
     } catch {} // Preserve the captured receipts and frames before refusing.
   }
@@ -93,14 +97,14 @@ try {
   const outcomes = [...new Set(selected.flatMap(s => s.current.filter(n => n.kind === 'variant').map(n => n.id)))];
   const receipt = { checkedAt: new Date().toISOString(), origin, capability, runId, exitCode, errors,
     frames: samples.length, liveFrames: live.length, providers, declaredProviders: declared,
-    pages: [...new Set(live.map(s => s.page))], outcomes, terminalObserved, commandCompletedAt,
-    outcomePaintedAt: selected.find(s => s.current.some(n => n.kind === 'variant' && n.id.endsWith(':' + variant)))?.at ?? null,
+    pages: [...new Set(live.map(s => s.page))], outcomes, expectedOutcomeIds, terminalObserved, commandCompletedAt,
+    outcomePaintedAt: selected.find(s => s.current.some(n => n.kind === 'variant' && expectedOutcomeIds.includes(n.id)))?.at ?? null,
     replayUsed: samples.some(s => s.mode.includes('REPLAY')) };
   fs.writeFileSync(path.join(evidence, 'receipt.json'), JSON.stringify(receipt, null, 2));
   assert.equal(exitCode, 0); assert.equal(errors.length, 0); assert(!receipt.replayUsed);
   assert(providers.length, 'Provider must be painted current while external run is open');
   assert(terminalObserved, 'Browser must receive run-end and paint the exact outcome within 90 seconds');
-  assert(outcomes.some(id => id.endsWith(':' + variant)), 'Expected exact outcome must be painted');
+  assert(outcomes.some(id => expectedOutcomeIds.includes(id)), 'Expected exact scenario outcome must be painted');
   console.log(JSON.stringify(receipt));
 } finally {
   if (cookie) await fetch(origin + '/api/circuit/v1/session/logout', { method: 'POST', headers: { cookie, origin, 'content-type': 'application/json' }, body: '{}' }).catch(() => {});

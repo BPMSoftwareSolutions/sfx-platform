@@ -5,6 +5,7 @@ import { validateSnapshot } from './estate-model.mjs';
 import { validateReaderSnapshot } from './estate-readers-model.mjs';
 import { createEstateService } from './estate-reader-service.mjs';
 import { createHash } from 'node:crypto';
+import { readerTelemetry } from './reader-telemetry.mjs';
 const prefix = '/api/circuit/v1/estate-execution';
 const send = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
 // Bounded, session-specific topology reuse. Every request and every Run API
@@ -21,21 +22,24 @@ async function serveDeclaredReaders(req, res, url, session) {
   for (const [id, entry] of readers) if (Date.now() - entry.createdAt > 30000) readers.delete(id);
   let entry = readers.get(key);
   if (!entry) {
-    entry = { createdAt: Date.now(), service: createEstateService({ getConnection: () => ({ endpoint, token, epoch: 0 }) }) };
+    entry = { createdAt: Date.now(), service: createEstateService({ getConnection: () => ({ endpoint, token, epoch: 0 }), telemetry: readerTelemetry }) };
     readers.set(key, entry);
     while (readers.size > 64) readers.delete(readers.keys().next().value);
   }
   const controller = new AbortController(), cancel = () => controller.abort();
   res.once('close', cancel);
+  const span = readerTelemetry.start('estate.' + url.pathname.split('/').at(-1));
+  let failure;
   try {
-    const body = await entry.service.handle(url, controller.signal);
+    const body = await entry.service.handle(url, controller.signal, span);
     if (url.pathname.endsWith('/snapshot')) validateReaderSnapshot(body, { principalId: session.principalId, ...Object.fromEntries(url.searchParams) });
     if (!res.destroyed) send(res, 200, body);
   } catch (error) {
+    failure = error;
     readers.delete(key);
     if (!res.destroyed) send(res, [400, 401, 403, 404, 409, 410, 503].includes(error.status) ? error.status : 502,
       { error: /^ESTATE_[A-Z_]+$/.test(error.message) ? error.message : 'ESTATE_READ_UNQUALIFIED' });
-  } finally { res.off('close', cancel); }
+  } finally { res.off('close', cancel); span?.end(failure); }
 }
 export async function serveEstateApi(req, res, url, options = {}) {
   if (url.pathname !== prefix && !url.pathname.startsWith(prefix + '/')) return false;

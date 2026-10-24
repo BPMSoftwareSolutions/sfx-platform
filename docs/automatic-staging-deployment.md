@@ -142,8 +142,10 @@ restore by the workflow. The packager inventories every new identity file; the
 image replaces the complete identity directory and proves every other installed
 component unchanged. The release policy refuses unpinned sources or binary
 digests that do not match that inventory. Changes
-under `infra/` other than `azure.json` and `authorize-staging-release.ps1` are
-refused before building; they are separate infrastructure operations.
+under `infra/` other than `azure.json`, `authorize-staging-release.ps1`, and the
+separately deployed `grafana/` directory are refused before building. Grafana
+files can coexist in the commit range but are not delivered by this API release;
+its image and provisioning command remain a separate operation.
 
 The first composite release was preflighted in ACR (build only, no push) against
 `circuit-b8f15c889fb6-37399599577-1`: components identical, no `/app`, no missing
@@ -151,6 +153,32 @@ shared libraries in the kernel, identity or retrieval executables, and the
 observer served `/circuit/home`, `/circuit/login`, its assets and the home API.
 
 ## Release sequence and gates
+
+The Observe fixture still requires the final disposition `RETURNED`. The live
+OV3 declaration read on 2026-10-22 has entry variants `CONTINUE` and `STOP`
+(root scenario version `113986`) and an owned `request-capability-from-objective-v3-finish`
+scenario declaring `RETURNED` (version `113987`). The two owned summary scenarios
+also still declare `RETURNED`. `expectedOutcomeScenarios` in `config.json` names
+all three continuations explicitly. Smoke verifies their membership, unchanged
+selected definitions and outcome declarations before live Observe; browser and
+CLI acceptance still require an actual `RETURNED` result.
+The older `DETERMINISTIC`/`MODEL_SUMMARY` entry expectation rejected
+[release 39775330003](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39775330003).
+The restored previous image returned the same snapshot and current variants,
+confirming fixture drift independently of that release's telemetry changes.
+Reader-route qualification remains on the small `readFixture`; these targeted
+scene reads verify the execution fixture. Missing configured entry or terminal
+variants fail as `changed-input`; they are never silently accepted.
+
+The external-follow gate distinguishes the displayed entry scenario's routing
+variants (`expectedVisibleOutcomes`) from the final CLI disposition (`RETURNED`).
+It requires an exact scenario/variant identity to be painted during that run;
+a child with the same label cannot satisfy the check. Restart acceptance compares
+all retained bytes and verifies the default view against the captured scene:
+Linear when declared, otherwise Paged with the view switch hidden. OV3's current
+root supplies only a paged projection. The previous unconditional Linear check
+rejected [release 39544807550](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39544807550)
+after the retained events, graphs and output had already compared equal.
 
 ### Updating sfx-providers
 
@@ -192,6 +220,12 @@ of `e2c952e`; staging builds a fresh Linux installation and matching API from
 the selected source and records its own artifact digest. The estate source pin
 still supplies only vault reference names; those inputs did not change in the
 estate's `f1f6e10` concurrency closure.
+The 2026-10-21 source update selects `e0a9cad3e26fe5513287c2d3fecb5becd26bc6ec`,
+accepted by [SDA native conformance run 39539880255](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture/actions/runs/39539880255).
+It advances the prior `c5f204b` pin through safe-integer arithmetic mechanics and
+compiled `for-each` operation naming using the kernel fold authority. The estate,
+SDK, runtime and declared-change mode pins remain unchanged. Deployment acceptance
+is established by the platform release receipt, not by this source selection.
 `declaredChangeMode` now selects `install` under the owner's 2026-10-11 SFX-driven
 development ruling. This explicit host-mode change enables retained declared
 changes; it does not alter the SDA source pin. Its deployed status is established
@@ -288,13 +322,19 @@ kernel conformance or make historical SDA evidence items additional gates.
    dependency classifies it, and another 5xx stays `unclassified`.
    Refusal matrices for page digests, unknown crosswalks and unknown regions
    are fixture gates (step 1), not deployed reads.
-   Estate also requires authenticated scope and all five declared-reader results
-   through the deployed host, plus anonymous API refusals and its shared assets.
-   `estate-readers.json` retains the reader run IDs, selected interval and partial
-   coverage. The subsequent live browser gate requires the fresh online run to
+   Estate's shared assets and anonymous API refusals are required deployed smoke
+   checks. All five declared-reader contracts, authenticated scopes, ownership
+   isolation and malformed-result refusals are required offline host checks on
+   controlled fixtures; estate-wide aggregation stays outside the release
+   transaction (see *Estate-scale reads* below).
+   The subsequent live browser gate requires the fresh online run to
    appear in Estate while executing, followed by its exact parent/child identities
    and parent edge; it retains `estate-fresh-run.json` and screenshots. Candidate browser qualification separately checks Running,
    completed trees, retained playback and resource refusal with controlled fixtures.
+   Before browser acceptance, the required **observability** gate verifies that
+   the smoke fixture's successful and failed reads, plus reader metrics, reached
+   Azure Monitor under this exact release ID. It retains `observability.json`;
+   missing telemetry fails acceptance. See [Azure staging OpenTelemetry](staging-opentelemetry.md).
 9. Use the real sign-in UI: wrong-password refusal, Secure/HttpOnly/SameSite
    Strict host cookie, anonymous Observe refusal, signed-in live Observe with
    provider/owning-step/call/exact-outcome visibility, principal attribution,
@@ -380,6 +420,16 @@ using a deterministic scheduler over the unchanged real capture, both offline on
 the pinned evidence and in the release on the fresh capture.
 `replay-timing.json` labels these as virtual-clock measurements.
 
+Sequence checks bind each recorded admission to its source execution and the
+destination's own receipt in the same root execution. They cover repeated visits
+and interleaved roots without assuming one visit per operation. Release
+[39778530787](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39778530787)
+exposed the old single-visit assumption when OV3 made two passes: all seven
+sequence edges were skipped and the check falsely failed. The unchanged capture
+now proves all 14 occurrences; overlaps, missing receipts and ambiguous
+destinations still fail. A route with no recorded admissions is explicitly
+reported as unexercised, rather than counted as verified.
+
 Browser replay rendering is qualified on the candidate, not inside the staging
 lock. Release [37919308588](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/37919308588)
 timed out waiting for 1x replay to finish and rolled back. Reproduced on
@@ -444,9 +494,26 @@ they do not call it successful provider retrieval.
 
 Release gates prove reader routes and contracts on a small, stable read fixture.
 Reads whose cost follows the estate's declarations, such as the Observe
-capability's provider inspections, are not part of any workflow. A scheduled
+capability's provider inspections and Estate's full declared-reader snapshot,
+are not part of any workflow. A scheduled
 qualification for them was added and removed on 2026-10-16: it re-ran the
 heaviest reads several times a day for a cost that is already known.
+
+Release [39690107190](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/39690107190)
+included an estate-wide read in smoke: authenticated scopes followed by
+`/api/circuit/v1/estate-execution/snapshot`. That check returned
+`502 ESTATE_READ_UNQUALIFIED` after 69.3 s across the reads; all other smoke
+checks passed and rollback succeeded. The retained error does not identify the
+underlying reader or establish a timeout. A 15-minute activity interval does not
+bound the topology, coverage, provenance or revision work.
+
+Run `node deploy/staging/accept.mjs estate-readers` explicitly to diagnose those
+live reads outside the release transaction. It uses the acceptance account,
+signs out afterward, retains successful reader run IDs and partial coverage in
+`estate-readers.json`, and records pass/fail in `gates/estate-readers.json`.
+Failures still exit nonzero with their original error classification; this
+diagnostic is not an acceptance gate and does not establish release success.
+Set `SFX_RELEASE_EVIDENCE` to a separate directory when inspecting a live estate.
 
 Release [38836666501](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38836666501)
 bound and verified its image, then failed the smoke gate: both Gemini provider

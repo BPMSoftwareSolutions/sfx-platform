@@ -12,6 +12,7 @@ import { serveSessionApi, serveLocalIdentityApi, validateSession } from '../circ
 import { createDownloadHandler } from '../circuit/download-host.mjs';
 import { requireCircuitSession, guardSessionStream } from '../circuit/access-gate.mjs';
 import { createEnrollmentHost } from '../circuit/enrollment-host.mjs';
+import { readerTelemetry } from '../circuit/reader-telemetry.mjs';
 
 const serveDownloads = createDownloadHandler({ catalogFile: process.env.SFX_DESKTOP_CATALOG || new URL('../circuit/desktop-releases.json', import.meta.url) });
 const enrollment = createEnrollmentHost();
@@ -595,7 +596,8 @@ const shutdown = () => {
       /* listener already closed */
     }
   }
-  setTimeout(() => process.exit(0), 500).unref();
+  const deadline = setTimeout(() => process.exit(0), 2500);
+  void readerTelemetry.shutdown().finally(() => { clearTimeout(deadline); process.exit(0); });
 };
 
 process.on('SIGINT', shutdown);
