@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { validateCatalog, downloadPath } from '../../live-circuit/circuit/download-catalog.mjs';
 import { verifySource, mimeType } from '../../live-circuit/circuit/download-delivery.mjs';
+import { assertWindowsSigningEvidence } from '../../desktop/scripts/windows-signing.mjs';
 
 export const desktopInputs = file => /^(desktop\/|live-circuit\/circuit\/|tools\/sfx-api\/|docs\/(desktop-ide-api-catalog|semantic-agent-ide-api-inventory)\.json$|\.github\/workflows\/desktop\.yml$)/.test(file);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
@@ -55,6 +56,10 @@ export async function qualifiedPackages(directory, commit, version) {
         assert.equal(record.signing.state, 'developer-id', 'AUTOMATIC_MAC_RELEASE_REQUIRES_SIGNING');
         assert.equal(record.signing.notarization, 'accepted-and-stapled');
         assert.equal(record.signing.gatekeeper, 'accepted');
+      }
+      if (record.platform === 'win32') {
+        assertWindowsSigningEvidence(record.signing, record);
+        assert.deepEqual(record.signing, evidence.signing, 'WINDOWS_SIGNING_EVIDENCE_MISMATCH');
       }
       packages.push({ record, binary, format: format(record.filename) });
     }
@@ -149,7 +154,7 @@ async function main() {
         fileName: r.filename, bytes: r.bytes, sha256: r.sha256, sourceCommit: commit,
         sourceUrl: `https://sfxdesktop878efc24.blob.core.windows.net/desktop/${blob}`,
         availability: 'available', availabilityReason: 'Latest qualified development preview.',
-        signatureStatus: os === 'macos' ? 'signed' : 'unsigned', notarizationStatus: os === 'macos' ? 'notarized' : 'not-applicable',
+        signatureStatus: os === 'linux' ? 'unsigned' : 'signed', notarizationStatus: os === 'macos' ? 'notarized' : 'not-applicable',
         qualifiedEnvironments: [`${r.qualification.osVersion}: native installation and packaged application checks passed.`],
         systemRequirements: [os === 'macos' ? `macOS ${r.runtime.minimumMacOS} or newer; ${r.arch} processor` : `${os === 'windows' ? 'Windows' : 'Linux'} x64; only the recorded CI operating system is qualified`, 'An enrolled SideFX account and access to your remote estate'],
         qualificationEvidence: { runUrl, sha256: r.qualification.evidenceSha256 },

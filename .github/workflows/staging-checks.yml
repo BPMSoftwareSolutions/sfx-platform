@@ -60,10 +60,14 @@ jobs:
   desktop-packages:
     needs: desktop-scope
     if: needs.desktop-scope.outputs.required == 'true'
+    permissions:
+      contents: read
+      id-token: write
     uses: ./.github/workflows/desktop.yml
     with:
       release_version: ${{ needs.desktop-scope.outputs.version }}
       mac_sign: true
+      windows_sign: true
     secrets: inherit
 
   desktop-publication:
