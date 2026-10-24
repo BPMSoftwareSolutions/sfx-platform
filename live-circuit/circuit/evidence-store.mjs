@@ -1,18 +1,52 @@
 // Private identity-host transport. SQL credentials never enter this process.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { brotliCompressSync, brotliDecompressSync, constants } from 'node:zlib';
 
 const tasks = new Map(), status = new Map();
 export const evidenceConfigured = () => Boolean(process.env.SFX_IDENTITY_ENDPOINT && process.env.SFX_EVIDENCE_SERVICE_KEY);
+// The pinned identity host shares four slots between evidence and ledger work.
+// Keep two for this transport; bound both its waiting work and its wait time.
+// Capture writes and all retained reads share this pool, including response bodies.
+const transport = JSON.parse(readFileSync(new URL('./circuit-host.json', import.meta.url))).evidence;
+let activeRequests = 0;
+const waitingRequests = [];
+const busy = code => Object.assign(new Error(code), { status: 503 });
+async function acquireRequest() {
+  if (activeRequests < transport.maximumConcurrentRequests) { activeRequests++; return; }
+  if (waitingRequests.length >= transport.maximumQueuedRequests) throw busy('EVIDENCE_BUSY');
+  await new Promise((resolve, reject) => {
+    const entry = { resolve };
+    entry.timer = setTimeout(() => {
+      const index = waitingRequests.indexOf(entry);
+      if (index >= 0) waitingRequests.splice(index, 1);
+      reject(busy('EVIDENCE_QUEUE_TIMEOUT'));
+    }, transport.queueTimeoutMilliseconds);
+    waitingRequests.push(entry);
+  });
+}
+function releaseRequest() {
+  const next = waitingRequests.shift();
+  if (next) { clearTimeout(next.timer); next.resolve(); }
+  else activeRequests--;
+}
 export async function evidenceRequest(path, { method = 'GET', body, bearer } = {}) {
   if (!evidenceConfigured()) throw new Error('EVIDENCE_NOT_CONFIGURED');
-  const response = await fetch(process.env.SFX_IDENTITY_ENDPOINT.replace(/\/+$/, '') + '/evidence/v1' + path, {
-    method, redirect: 'error', signal: AbortSignal.timeout(10000),
-    headers: { authorization: `Bearer ${process.env.SFX_EVIDENCE_SERVICE_KEY}`, ...(bearer ? { 'x-sfx-session': bearer } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  if (!response.ok) { const error = new Error(`EVIDENCE_HTTP_${response.status}`); error.status = response.status; throw error; }
-  return response.json();
+  const endpoint = process.env.SFX_IDENTITY_ENDPOINT.replace(/\/+$/, '');
+  const serviceKey = process.env.SFX_EVIDENCE_SERVICE_KEY;
+  await acquireRequest();
+  try {
+    const response = await fetch(endpoint + '/evidence/v1' + path, {
+      method, redirect: 'error', signal: AbortSignal.timeout(transport.timeoutMilliseconds),
+      headers: { authorization: `Bearer ${serviceKey}`, ...(bearer ? { 'x-sfx-session': bearer } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!response.ok) {
+      await response.body?.cancel();
+      const error = new Error(`EVIDENCE_HTTP_${response.status}`); error.status = response.status; throw error;
+    }
+    return await response.json();
+  } finally { releaseRequest(); }
 }
 export const captureStatus = runId => status.get(runId) ?? 'unconfirmed';
 const mark = (id, value) => { status.set(id, value); while (status.size > 2000) status.delete(status.keys().next().value); };

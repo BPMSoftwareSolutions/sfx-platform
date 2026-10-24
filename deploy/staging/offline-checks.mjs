@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
+  { id: 'evidence-transport', prevents: 'Parallel retained reads or capture writes overflowing identity evidence capacity, leaked slots, or silently retried writes',
+    args: ['--test', 'live-circuit/circuit/verify-evidence-transport.mjs'] },
   { id: 'grafana-live', prevents: 'Timer-delayed reader delivery, leaked telemetry fields or Grafana backpressure blocking readers',
     args: ['deploy/sda-kernel/verify-grafana-live.mjs'] },
   { id: 'reader-telemetry', prevents: 'Lost reader failure/correlation, unbounded telemetry, credential export or monitoring changing reader results',
