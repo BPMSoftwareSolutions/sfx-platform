@@ -1,14 +1,22 @@
 name: Live Circuit staging
 
-# The release transaction. It starts only from a successful Live Circuit checks
-# run on main (staging-checks.yml) and releases exactly the commit and identity
-# publish that run qualified. To release or recover manually, run Live Circuit
-# checks on main with workflow_dispatch, or re-run this workflow's run.
+# Called only after the parent run qualifies the same commit and publish artifacts.
+# This reusable workflow holds one lock across release AND its separate finalizer.
 on:
-  workflow_run:
-    workflows: ['Live Circuit checks']
-    types: [completed]
-    branches: [main]
+  workflow_call:
+    inputs:
+      source_commit:
+        type: string
+        required: true
+      sda_artifact_id:
+        type: string
+        required: true
+      identity_artifact_id:
+        type: string
+        required: true
+    outputs:
+      accepted-artifact-id:
+        value: ${{ jobs.finish.outputs.accepted-artifact-id }}
 
 permissions:
   contents: read
@@ -24,16 +32,12 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  SFX_RELEASE_COMMIT: ${{ github.event.workflow_run.head_sha }}
-  SFX_CHECKS_RUN: ${{ github.event.workflow_run.html_url }}
+  SFX_RELEASE_COMMIT: ${{ inputs.source_commit }}
+  SFX_CHECKS_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
 
 jobs:
   release:
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_branch == 'main' &&
-      github.event.workflow_run.head_repository.full_name == github.repository &&
-      contains(fromJSON('["push","workflow_dispatch"]'), github.event.workflow_run.event)
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && inputs.source_commit == github.sha
     runs-on: ubuntu-24.04
     timeout-minutes: 50
     environment:
@@ -54,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ inputs.source_commit }}
           fetch-depth: 0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
@@ -71,18 +75,16 @@ jobs:
       - name: Download the identity publish built by the qualifying checks run
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: identity-publish
+          artifact-ids: ${{ inputs.identity_artifact_id }}
+          merge-multiple: true
           path: artifacts
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ github.token }}
       - run: tar -xzf artifacts/identity-publish.tar.gz -C artifacts
       - name: Download the pinned SDA installation from the qualifying checks run
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          name: sda-publish
+          artifact-ids: ${{ inputs.sda_artifact_id }}
+          merge-multiple: true
           path: artifacts
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ github.token }}
       - run: tar -xzf artifacts/sda-publish.tar.gz -C artifacts
       - name: Install pinned acceptance browser
         run: |
@@ -128,6 +130,8 @@ jobs:
           if-no-files-found: ignore
 
   finish:
+    outputs:
+      accepted-artifact-id: ${{ steps.final-evidence.outputs.artifact-id }}
     needs: release
     if: always() && needs.release.result != 'skipped'
     runs-on: ubuntu-24.04
@@ -139,7 +143,7 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ inputs.source_commit }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.20.0'
@@ -167,7 +171,8 @@ jobs:
           if test -f artifacts/staging/state.json; then node deploy/staging/release.mjs rollback; fi
           echo 'Release rejected; inspect the gate ledger (gates/*.json), acceptance and rollback receipts.' >> "$GITHUB_STEP_SUMMARY"
           exit 1
-      - if: always()
+      - id: final-evidence
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: staging-final

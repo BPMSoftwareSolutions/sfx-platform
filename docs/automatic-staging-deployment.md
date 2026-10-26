@@ -4,22 +4,24 @@ The critical release boundary is **SDA + API + webapp** (2026-10-24).
 Pushes to `main` promote it automatically after qualification, without waiting
 for desktop packages, installed Windows client checks, or presentation captures.
 
-- `staging-checks.yml` (**Live Circuit checks**) runs offline contracts, candidate
-  browser checks and pinned identity/SDA builds outside the staging lock.
-- `staging.yml` (**Live Circuit staging**) deploys that exact qualified commit,
-  runs all eight critical gates, and records acceptance or restores the prior
-  image. Only these jobs hold the staging release lock.
-- `desktop-release.yml` (**Desktop release**) builds, signs and natively qualifies
-  installers, then promotes their independent download catalogue. A failure
-  preserves the previous desktop publication and does not affect staging.
-- `client-checks.yml` (**Windows client checks**) qualifies client changes separately.
-- `post-release-qualification.yml` (**Post-release qualification**) runs installed
-  Windows login and presentation checks after critical acceptance. It binds its
-  evidence to the accepted release and refuses a superseded deployment; it never
-  locks or rolls back staging.
+The automatically triggered parent is `staging-checks.yml` (**Live Circuit checks**).
+It qualifies the host/browser and pinned SDA/identity artifacts, calls the reusable
+`staging.yml` release transaction, then calls the reusable
+`post-release-qualification.yml` follow-up. These are **one Actions run**, not
+three chained workflow runs. See [shared verification](live-circuit-verification.md)
+for the local command, evidence boundaries and workflow diagram.
 
-To release or recover manually, dispatch Live Circuit checks on `main`, or
-re-run the release run. Only `main` can bind the slot.
+Only the reusable release workflow holds the staging lock. Its separate finalizer
+accepts all required gates or restores the previous image. Installed Windows login
+and presentation run afterward, outside that lock; they cannot roll back critical
+acceptance. Their failure can mark the parent run red even though the release's
+`accepted.json` remains authoritative.
+
+Desktop publication and client source checks stay independently scoped. To release
+or recover manually, dispatch **Live Circuit checks** on main, or rerun the needed
+jobs in that parent run. Only main can bind the slot. The parent has no cancellation
+group: newer pushes can cancel unfinished qualification jobs, never an active
+release/rollback transaction.
 
 The critical release job passes its uploaded evidence artifact ID to
 finalization. Artifact names are not unique across workflow attempts; downloading
@@ -27,7 +29,7 @@ by name can select an earlier failed attempt. IDs also allow a finish-only rerun
 to consume the exact successful producer jobs without deleting earlier evidence.
 
 Critical push paths cover the circuit, host/packagers, critical release and acceptance
-tools, Azure binding and the two critical workflows. Desktop and client inputs
+tools, Azure binding and the parent/reusable workflow files. Desktop and client inputs
 have their own workflow triggers. Changes confined to `docs/` or the root
 README do not restart staging. All changes under the watched directories,
 including their local documentation, trigger the release. No release label or

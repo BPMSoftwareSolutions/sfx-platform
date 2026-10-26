@@ -43,14 +43,6 @@ if (fixture.logs) {
   const retain = bytes => {if(logText.length+bytes.length<=4*1024*1024)logText+=bytes;else logTruncated=true;};
   logProcess.stdout.on('data',retain); logProcess.stderr.on('data',retain);
   logProcess.on('error',()=>{logTruncated=true;}); logProcess.on('close',code=>{logExit=code;});
-} else if (process.env.SFX_AZURE_CLI_PYTHON) {
-  for (const key of ['SFX_LOG_RESOURCE_GROUP', 'SFX_LOG_APP', 'SFX_LOG_SLOT']) assert(process.env[key], key);
-  logProcess = spawn(process.env.SFX_AZURE_CLI_PYTHON || 'az', [...(process.env.SFX_AZURE_CLI_PYTHON ? ['-IBm', 'azure.cli'] : []), 'webapp', 'log', 'tail',
-    '-g', process.env.SFX_LOG_RESOURCE_GROUP, '-n', process.env.SFX_LOG_APP, '--slot', process.env.SFX_LOG_SLOT],
-    { windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] });
-  const retain = bytes => { if (logText.length + bytes.length <= 4 * 1024 * 1024) logText += bytes; else logTruncated = true; };
-  logProcess.stdout.on('data', retain); logProcess.stderr.on('data', retain);
-  logProcess.on('error', () => { logTruncated = true; });
 }
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => consoleMessages.push(message.text()));

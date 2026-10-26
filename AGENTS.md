@@ -8,9 +8,12 @@ for releases.
 - The Explorer and circuit host are dependency-free ES modules under `live-circuit/`. There is
   no build step: verification scripts (`verify-*.mjs`) run with plain `node` and are the tests.
 - The critical release is SDA + API + webapp. `.github/workflows/staging-checks.yml`
-  qualifies the host/browser and pinned identity/SDA builds; its successful main run starts
-  `.github/workflows/staging.yml`. The staging lock covers deployment, all eight critical
-  acceptance gates, and acceptance or rollback. Failed critical gates still roll back.
+  qualifies the host/browser and pinned identity/SDA builds, then calls reusable
+  `.github/workflows/staging.yml` and independent post-release qualification in the same
+  Actions run. The release lock covers deployment, all eight critical acceptance gates,
+  and acceptance or rollback. Failed critical gates still roll back. Local and CI live
+  verification share `tools/live-circuit/acceptance.mjs`; see
+  `docs/live-circuit-verification.md` for the private-stdin local command.
 - Desktop installers promote independently through `.github/workflows/desktop-release.yml`.
   Native qualification and signing remain mandatory, but desktop failures cannot block or
   roll back the critical release. The web host reads the independently promoted catalogue;

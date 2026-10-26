@@ -82,3 +82,10 @@ The sign-in gate remains enabled. Signing in is separate from accepting local
 Observe: use a real contract payload, watch the run while live and retain its
 actual graph, outcome, provider visits and timestamps. API readiness alone does
 not prove a capability executes.
+
+## Run the same acceptance locally and in CI
+
+After preparing the real stack, use `node tools/live-circuit/verify-live.mjs --help`.
+The [shared verification guide](../../docs/live-circuit-verification.md) gives the
+private-stdin command, pinned dependencies, evidence ordering and limits. The
+Azure adapter invokes the same smoke, browser and fresh-capture verifier.

@@ -53,3 +53,13 @@ Six controlled browser cases passed against the actual login page and a syntheti
 ## Evidence custody
 
 The accompanying [manifest](browser-sign-in-2026-10-26/manifest.json) identifies the GitHub artifacts, Azure query, local probe, and SHA-256 of each retained file. The selected files are stored under `docs/` so the analysis does not depend on ignored local artifacts or GitHub retention. They contain no acceptance credentials, cookies, authorization headers, or request-body secrets. Original source artifacts remain linked to their runs; the manifest records which files were copied versus generated.
+
+## Follow-up: reproducible verification
+
+The original investigation did not run a matching local SDA/API/identity stack.
+The restored-release sign-in probe and the browser failure controls must not be
+represented as that reproduction. The [shared verifier](../live-circuit-verification.md)
+now lets the same live assertions run locally and through the CI Azure adapter.
+For comparison, first reproduce with this incident's pinned inputs, then change
+to a newly accepted SDA pin. This refactoring does not retroactively establish
+the root cause of run 40342933241.
