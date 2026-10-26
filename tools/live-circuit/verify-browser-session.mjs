@@ -12,6 +12,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { durableSnapshot } from './durable-snapshot.mjs';
+import { submitBrowserSession } from './browser-session-submission.mjs';
 import { watchEstateExecution, acceptEstateObjective } from './estate-live-acceptance.mjs';
 
 let input = ''; for await (const chunk of process.stdin) input += chunk;
@@ -53,7 +54,11 @@ if (fixture.logs) {
 }
 page.on('pageerror', error => errors.push(error.message));
 page.on('console', message => consoleMessages.push(message.text()));
-let currentStage;
+let currentStage, authentication;
+const authenticationProgress = state => {
+  authentication = state;
+  fs.writeFileSync(path.join(evidence, 'authentication.json'), JSON.stringify(state, null, 2));
+};
 const stage = name => {
   currentStage = name;
   fs.writeFileSync(path.join(evidence, 'progress.json'), JSON.stringify({ at: new Date().toISOString(), stage: name, checks }));
@@ -86,21 +91,18 @@ try {
   await page.locator('#identifier').fill(fixture.identifier);
   await page.locator('#password').fill(fixture.password + '-wrong');
   stage('Waiting for wrong-password sign-in response');
-  // Match the host's 130-second identity request bound plus transport overhead,
-  // as the retained-run sign-in harness already does. This waits for a response.
-  let loginResponse = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST', { timeout: 145000 });
-  await page.locator('#submit').click();
-  const rejected = await loginResponse;
+  // Keep the host's identity deadline; distinguish a missing submission and a
+  // failed transport from a POST that is still awaiting its response.
+  const rejected = await submitBrowserSession(page, origin, { phase: 'wrong-password', onProgress: authenticationProgress });
   assert.equal(rejected.status(), 401); assert.equal((await rejected.json()).disposition, 'AUTHENTICATION_REJECTED');
   assert(!(await context.cookies()).some(c => c.name === '__Host-sfx-session'));
   record('Real wrong password refused without a cookie');
 
   await page.locator('#password').fill(fixture.password);
   stage('Waiting for successful sign-in response');
-  loginResponse = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST', { timeout: 145000 });
   const loginStarted = Date.now();
-  await page.locator('#submit').click();
-  const accepted = await loginResponse, login = await accepted.json();
+  const accepted = await submitBrowserSession(page, origin, { phase: 'valid-password', onProgress: authenticationProgress });
+  const login = await accepted.json();
   const loginCompleted = Date.now();
   assert.equal(accepted.status(), 200); assert.equal(login.disposition, 'AUTHENTICATED');
   assert(!Object.hasOwn(login, 'token'));
@@ -265,7 +267,9 @@ try {
   process.stdout.write(JSON.stringify(receipt));
 } catch (error) {
   const classification = error.classification ?? (error.code === 'ERR_ASSERTION' ? 'product' : 'unclassified');
-  fs.writeFileSync(path.join(evidence, 'failed.json'), JSON.stringify({ stage: currentStage, classification, checks, runId, error: error.name, message: secrets.reduce((m,s) => m.replaceAll(s, '[private]'), error.message) }, null, 2));
+  const redact = value => [fixture.identifier, ...secrets].filter(Boolean).reduce((text, secret) => text.replaceAll(secret, '[private]'), String(value)).slice(0, 2000);
+  fs.writeFileSync(path.join(evidence, 'failed.json'), JSON.stringify({ stage: currentStage, classification, checks, runId,
+    error: error.name, message: redact(error.message), authentication, pageErrors: errors.slice(0, 10).map(redact) }, null, 2));
   process.stderr.write(`BROWSER_ACCEPTANCE_FAILED after ${checks.length} checks (${error.name}); private diagnostic retained\n`);
   process.exitCode = 1;
 } finally {

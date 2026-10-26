@@ -292,7 +292,15 @@ async function main() {
           SFX_BROWSER_OBSERVE_REQUEST: request, SFX_EXPECTED_OUTCOME: config.expectedOutcome, SFX_REQUIRE_DURABLE_RUNS: '1', SFX_REQUIRE_ESTATE_CAPTURE: '1',
           SFX_EXPECTED_SNAPSHOT_DIGEST: snapshot?.snapshotDigest ?? '' }, timeout: 900000 });
     } catch (error) {
-      console.error('Browser gate diagnostics: staging-release artifact, browser/failed.json (stage, classification, redacted assertion), browser/progress.json (last phase), browser/run.json (actual execution).');
+      console.error('Browser gate diagnostics: staging-release artifact, browser/failed.json (stage, classification, redacted assertion), browser/progress.json (last phase), browser/authentication.json (submission and transport), browser/run.json (only after Observe executes).');
+      // Only the helper's fixed failure codes go to the public job log. Raw
+      // browser errors remain in the credential-redacted diagnostic artifact.
+      try {
+        const failure = JSON.parse(fs.readFileSync(path.join(evidence, 'browser/failed.json'), 'utf8'));
+        const code = failure.authentication?.failure;
+        if (['SIGN_IN_REQUEST_NOT_SENT', 'SIGN_IN_RESPONSE_TIMEOUT', 'SIGN_IN_REQUEST_FAILED', 'SIGN_IN_PAGE_ERROR', 'SIGN_IN_PAGE_CLOSED'].includes(code))
+          console.error('Browser sign-in: ' + code + '; POST observed=' + (failure.authentication.requestSent === true));
+      } catch {}
       throw childFailure(error, path.join(evidence, 'browser/failed.json'));
     }
     console.log('Real browser sign-in, live Observe, durable capture, sign-out and disclosure checks passed.');
