@@ -78,7 +78,7 @@ try {
   await page.setViewportSize({ width: 1500, height: 1100 });
   if (desktop) await page.locator('[data-view=estate]').click(); else await page.goto(observer.base + '/circuit/estate');
   await estate.locator('#connection').filter({ hasText: 'Connected to remote execution feed' }).waitFor();
-  const watch = await watchEstateExecution({ page, estate, origin: observer.base, directory: output, open: async () => {}, membershipTimeoutMs: 1000 });
+  const watch = await watchEstateExecution({ page, estate, origin: observer.base, directory: output, open: async () => {} });
   watch.admit(runId);
   const start = event(null, 'unrelated'); start.kind = 'run-start';
   await publish([start, event('parent', 'admission')]);
@@ -148,7 +148,7 @@ try {
   assert(!requests.some(r => r.path.startsWith('/api/circuit/v1/runs/')), 'Inline trace comes from the shared feed, not run polling');
   await publish([event('parent', 'return')]);
   await estate.getByRole('heading', { name: 'Recently completed', exact: true }).waitFor();
-  await assert.rejects(watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'missing-child' }] }), /ESTATE_FRESH_RUN_MISSING/);
+  await assert.rejects(watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'missing-child' }] }, { membershipTimeoutMs: 100 }), /ESTATE_FRESH_RUN_MISSING/);
   await watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'child' }] });
   assert(watch.instances.every(e => e.state === 'returned'));
   await watch.close();

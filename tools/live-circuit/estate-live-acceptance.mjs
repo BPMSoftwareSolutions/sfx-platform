@@ -7,7 +7,7 @@ import { admissionBody, OBJECTIVE_CAPABILITY } from '../../live-circuit/circuit/
 import { invokingNode } from '../../live-circuit/circuit/nested-execution.js';
 import { observeObjectiveInput } from './objective-input-evidence.mjs';
 
-export async function watchEstateExecution({ context, origin, cookie, directory, page: suppliedPage, estate: suppliedEstate, open, membershipTimeoutMs = 30000 }) {
+export async function watchEstateExecution({ context, origin, cookie, directory, page: suppliedPage, estate: suppliedEstate, open }) {
   await mkdir(directory, { recursive: true });
   const page = suppliedPage ?? await context.newPage(), estate = suppliedEstate ?? page;
   let runId, instances = [], pending = Promise.resolve(), failure;
@@ -40,7 +40,7 @@ export async function watchEstateExecution({ context, origin, cookie, directory,
         await page.screenshot({ path: path.join(directory, 'estate-live-running.png'), fullPage: true });
       })().catch(error => { failure = error; });
     },
-    async verify(run) {
+    async verify(run, { membershipTimeoutMs = 30000 } = {}) {
       const roots = (run.graphs ?? []).map(g => g.rootExecutionId);
       assert(roots.length >= 2, 'ESTATE_NESTED_ACCEPTANCE_REQUIRES_PARENT_AND_CHILD');
       await pending; if (failure) throw failure;
