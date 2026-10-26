@@ -307,9 +307,16 @@ environment section holds only `JAVA_HOME`, `PATH`, `USERNAME`, `OS`,
 
 ---
 
-## X14 — SDA runtime target selection has no multi-language staging path (sfx-platform) — high
+## X14 — SDA runtime target selection has no multi-language staging path (sfx-platform) — closed
 
-**2026-10-26 deployment status: open.** PRs #45 and #46 package and start all
+**Closed 2026-10-26:** release `composite-aa24b3b6e867-40406245924-1` was accepted
+from platform `aa24b3b6e8676a6b26521cdf1f0b017b8e2f0aaf`. All eight critical gates
+passed, including C#, Node SATISFIED/NOT_SATISFIED, Python, and exact-run durability
+after restart. [Final receipt and actual run IDs](evidence/three-kernel-accepted-40406245924.json).
+The same accepted release is confirmed live with all three targets. X15 remains
+open independently.
+
+**Earlier 2026-10-26 deployment attempts.** PRs #45 and #46 package and start all
 three targets. Run 40389682851 reached live acceptance: C# passed, Python
 executed successfully but exposed a platform output-envelope assertion error,
 and both Node calls rejected duplicate provider authority before semver ran.

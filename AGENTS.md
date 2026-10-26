@@ -35,8 +35,8 @@ for releases.
   boots/APIs and route each invocation by its declared target, or expose per-target endpoints.
   Do not derive the supported language set from the current estate rows, do not add a
   capability-to-target map to `services/sda-api`, and do not ask a C# kernel to load a node or
-  Python provider. A missing target kernel is a host configuration failure; the current C#-only
-  staging pin is a deployment gap, not evidence that Python or Node is out of scope. See X14 in
+  Python provider. A missing target kernel is a host configuration failure; any C#-only
+  deployment is a gap, not evidence that Python or Node is out of scope. See the accepted X14 evidence in
   [`docs/cross-repository-open-items.md`](docs/cross-repository-open-items.md).
 - SDA behaviour changes only by request to `scenario-driven-architecture`; capability meaning
   only through `sfx-embody` migration pairs; identity schema only through `sfx-dal` migrations

@@ -1,5 +1,12 @@
 # Three kernel targets
 
+All three targets are deployed in accepted staging release
+`composite-aa24b3b6e867-40406245924-1` (2026-10-26).
+[The final receipt](evidence/three-kernel-accepted-40406245924.json) records all
+four passing live calls, completed provider testimony, and all eight release
+gates. Restart durability also passed: 2,514 events, 13 graphs and output retained
+unchanged, with zero new admissions.
+
 The host packages C#, Node and Python from the same accepted SDA commit.
 The set is fixed; estate rows do not determine which runtimes are deployed.
 Each API process selects one declared delivery with `SDA_DELIVERY_TARGET`.

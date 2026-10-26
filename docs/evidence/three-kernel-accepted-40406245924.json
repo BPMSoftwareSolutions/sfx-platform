@@ -1,0 +1,426 @@
+{
+  "accepted": {
+    "acceptedAt": "2026-10-26T21:59:10.082Z",
+    "release": "composite-aa24b3b6e867-40406245924-1",
+    "image": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:15bf5e3ae9f88f0e4ec2e7e68261ead666c1110e74927cc91c3720e129ec5138",
+    "sourceCommit": "aa24b3b6e8676a6b26521cdf1f0b017b8e2f0aaf",
+    "sda": {
+      "sources": {
+        "sda": "d0e6896e986eebeaee6dde62758c5d2b3b9e6eb4",
+        "estate": "9be8d5623f3fe78863fc749080c88625d8a1173b",
+        "dotnetSdk": "10.0.202",
+        "kernelLanguage": "csharp",
+        "rid": "linux-x64",
+        "declaredChangeMode": "install",
+        "kernelLanguages": [
+          "csharp",
+          "node",
+          "python"
+        ]
+      },
+      "kernelDigest": "sha256:8de40f85c164b6d0c06083df8bddd4949023a491756f5b69276de04e99db21ba",
+      "manifestDigest": "sha256:a81dbf447c0b659854e0b20f4bcabef9e09c1f245fd77f70dfe068312e8083d1",
+      "kernels": {
+        "python": {
+          "artifactDigest": "sha256:46ded57a03e8b7f05932b81175c0f368b7c4b6e3b835fb185e98d3815bbc2c75",
+          "manifestDigest": "sha256:15f330d3f36aa5aeebd5d36852ed84195eede33b85019fe031fd537deface4d7",
+          "entryPoint": "KernelEntry.py",
+          "entryArgs": [
+            "{installRoot}/KernelEntry.py",
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ],
+          "entryInterpreter": "/opt/hostedtoolcache/Python/3.11.17/x64/bin/python"
+        },
+        "node": {
+          "artifactDigest": "sha256:50b5e87ac219b8a972ac97b561c767331bec05f5fdb099bc504d3818c6d7e307",
+          "manifestDigest": "sha256:1c1f84509b6bb751855fa4b7aa6b66912ec81d6d228068826111b83f02f5b31b",
+          "entryPoint": "languages/typescript/src/kernel/bootstrap/entry.mjs",
+          "entryArgs": [
+            "--permission",
+            "--allow-addons",
+            "--allow-child-process",
+            "--allow-fs-read={installRoot}/languages",
+            "--allow-fs-read={installRoot}/node_modules",
+            "--allow-fs-read={installRoot}/kernel",
+            "--allow-fs-read={installRoot}/kernel-host.json",
+            "--allow-fs-read={installRoot}/package.json",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/vault",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/credential-vault-keys",
+            "--allow-fs-write=/home/sjones/.local/share/sfx/vault",
+            "{installRoot}/languages/typescript/src/kernel/bootstrap/entry.mjs",
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ],
+          "entryInterpreter": "/opt/hostedtoolcache/node/24.20.0/x64/bin/node"
+        },
+        "csharp": {
+          "artifactDigest": "sha256:8de40f85c164b6d0c06083df8bddd4949023a491756f5b69276de04e99db21ba",
+          "manifestDigest": "sha256:a81dbf447c0b659854e0b20f4bcabef9e09c1f245fd77f70dfe068312e8083d1",
+          "entryPoint": "KernelEntry",
+          "entryArgs": [
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ]
+        }
+      }
+    },
+    "checksRun": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40406245924",
+    "gates": [
+      {
+        "id": "deploy",
+        "result": "passed",
+        "durationMilliseconds": 345859
+      },
+      {
+        "id": "smoke",
+        "result": "passed",
+        "durationMilliseconds": 188074
+      },
+      {
+        "id": "observability",
+        "result": "passed",
+        "durationMilliseconds": 2514
+      },
+      {
+        "id": "browser",
+        "result": "passed",
+        "durationMilliseconds": 203694
+      },
+      {
+        "id": "evidence",
+        "result": "passed",
+        "durationMilliseconds": 3734
+      },
+      {
+        "id": "restart",
+        "result": "passed",
+        "durationMilliseconds": 50045
+      },
+      {
+        "id": "durable",
+        "result": "passed",
+        "durationMilliseconds": 45694
+      },
+      {
+        "id": "external",
+        "result": "passed",
+        "durationMilliseconds": 75576
+      }
+    ],
+    "omitted": [
+      {
+        "gate": "desktop",
+        "reason": "Independent workflow; does not gate SDA/API/webapp promotion or rollback"
+      },
+      {
+        "gate": "cli",
+        "reason": "Independent workflow; does not gate SDA/API/webapp promotion or rollback"
+      },
+      {
+        "gate": "presentation",
+        "reason": "Independent workflow; does not gate SDA/API/webapp promotion or rollback"
+      },
+      {
+        "gate": "live-log-disclosure-scan",
+        "reason": "sample exceeded its retention bound"
+      }
+    ],
+    "execution": {
+      "subject": "request-capability-from-objective-v3",
+      "expectedOutcome": "RETURNED",
+      "deterministic": false,
+      "dependencies": [
+        "Gemini model selection and summary",
+        "live equity market data",
+        "estate declarations read from SQL"
+      ]
+    },
+    "evidence": {
+      "browser-environment.json": "sha256:681ea64ef06c6adc254d35e8e7ae3d30f45c1665a30002d1b5ceb3cf4b42eb41",
+      "release.json": "sha256:bed4c8f9c1bcac493045446396b64f28644b44b3eb5d6f0825567a7ae5070b07",
+      "deployed.json": "sha256:1300c1483c230f1682af6c13536f99a634ee2e3323a3761142c9c868709408dc",
+      "scope.json": "sha256:3b84efe7bb85b9abad83f0c8d4290e2be28714a670656822c07349ae2c19bfdd",
+      "smoke.json": "sha256:db9c717794012d16eb5810b01c53a50caeb129565d519ebdcf0a7916f1c5d342",
+      "deployment-smoke.json": "sha256:08c46fe972e7ac760deeef466d4c355da43392aa7a7fce722131d45e525543de",
+      "verification-context.json": "sha256:0bff662bd31e2b71271d43b6371898ff27bb2133e564b7f70c0a8de000245079",
+      "verification-smoke.json": "sha256:586d5944906200d42ec0222116f2df7b5a9e3ee0b7f79f616799c91fa7102705",
+      "kernel-targets.json": "sha256:f65051cfd06e163922eef27ba38a57d560393a96376b5aa079232cf9cfd65446",
+      "kernel-csharp.json": "sha256:ebca7ecbca1e3d229119f3e761e0a61ed689dbd7ba99cc395e2b3c866b8e1cb8",
+      "kernel-node-satisfied.json": "sha256:0f56dce4eaaf7892f3f9ea0262ae2945b764b7e6f4c2a65b58c2fe7f7e4ce6cf",
+      "kernel-node-not-satisfied.json": "sha256:1e62faaa3092f77e0050e840340e6cfbb99c58a589e132f80d792b0dba62b097",
+      "kernel-python.json": "sha256:370d29ecdf08fe97af972a034978e9a6eab775bc8b9f8435301a26219bbcdb0b",
+      "verification-browser.json": "sha256:b44ec9ef7902048c07356d3fbebb6efa098ac138c9b20d8fb568b7c34c3ddf60",
+      "verification-evidence.json": "sha256:aa9535afd2e0e7ca802bfdfac333af480333c388f4b267a11d851edacf5562eb",
+      "observability.json": "sha256:afc90b9738c059747e099deb2117583954f10e0cf0971b7002c284ef17764d45",
+      "browser/browser-receipt.json": "sha256:78cff0f3ac6414cb70ec22087e390eb5f6f95aa2ac703a5a23b31352b3636b13",
+      "browser/run.json": "sha256:0429bbc38147014cc8773eabb3cf758e2ac77d1642ad0c29fb76867c83e136e1",
+      "browser/durable-before.json": "sha256:737c328161d14bfc2a6737a7f2dbe560000b8f862a139a15a1ec034538f58ba0",
+      "replay-timing.json": "sha256:a9148a7692450b4ddc842f8ece4b1590668d5d39c29ed0e5bf0b27f101001089",
+      "restart.json": "sha256:10dcc0ea57cb11a1e185b842fecbc6da71fedcafe4eff1c69323ed4e22fe7517",
+      "durable-restart.json": "sha256:9d75fa811330e56aa80477b354240292bcb541822d553539523964bd0d958645",
+      "external/receipt.json": "sha256:eef9575ccd5ee0ae32eb18d9bf78ad29c8fe8d449a816df5e47e9d5b591b30fd",
+      "api-command.json": "sha256:09d6003f4c6d33db6b2d4468931fc6d686f661afd4daa5f74b04f3070aae3aed"
+    },
+    "durableRun": {
+      "checkedAt": "2026-10-26T21:57:25.774Z",
+      "runId": "d9f422a7-1d29-4d90-bdf3-1bba4bbc9047",
+      "state": "completed",
+      "persistence": "complete",
+      "trust": "NOT_EVALUATED",
+      "outcome": "RETURNED",
+      "events": 2514,
+      "eventsSha256": "0c252d09ec3024a533eac1ab87c0a72947328ee2ccc153e7a17bc5333c977fd3",
+      "graphSha256": "406f56de354110e6b4ec1c984338bae4ebd5b64c1752bbf8c1f41353b058eed6",
+      "graphs": [
+        {
+          "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+          "graphId": "graph:request-capability-from-objective-v3",
+          "canonicalGraphDigest": "sha256:c918b22301fe308288a0e3a5d7e6d82f1068943498dd0c0647ca7eebbd6c04eb",
+          "projectionSha256": "406f56de354110e6b4ec1c984338bae4ebd5b64c1752bbf8c1f41353b058eed6"
+        },
+        {
+          "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1",
+          "graphId": "graph:resolve-equity-market-price-evidence-v2",
+          "canonicalGraphDigest": "sha256:c52fa7ba8e334cf6c31f22130b36f04de9ecd02d1c63e6c14688150f0b1fd09d",
+          "projectionSha256": "466545fb74c2525400b20ebca24ca0e355f344213e265ddbfba4c7c1d494ebdd"
+        },
+        {
+          "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.4:1",
+          "graphId": "graph:http-exchange",
+          "canonicalGraphDigest": "sha256:f8136741ad4150f0671148126bfe53deed0688d14758ee319ead5feb77c43e75",
+          "projectionSha256": "3e5bb96dfe5012ed1170046b7927b2a364220847159d3ebc2d5da783b3290f03"
+        },
+        {
+          "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.4:1:cell:mechanic:http-exchange.credential:1",
+          "graphId": "graph:read-vault-credential",
+          "canonicalGraphDigest": "sha256:8468dab84e4431cde0e11ff9e76392dc7b08f7f12095530bd74848119186b2cf",
+          "projectionSha256": "0620dabafb9a1c6b91ae1d37f9d00c1b4a9defe0fd8da2af63797b7911d34ef6"
+        },
+        {
+          "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.9:1",
+          "graphId": "graph:http-exchange",
+          "canonicalGraphDigest": "sha256:f8136741ad4150f0671148126bfe53deed0688d14758ee319ead5feb77c43e75",
+          "projectionSha256": "44d9c08b7612933a907afeb3933473be7842bf68a7466ef02d5b5b42b8111aed"
+        },
+        {
+          "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.9:1:cell:mechanic:http-exchange.credential:1",
+          "graphId": "graph:read-vault-credential",
+          "canonicalGraphDigest": "sha256:8468dab84e4431cde0e11ff9e76392dc7b08f7f12095530bd74848119186b2cf",
+          "projectionSha256": "3fb02257844b4779d091e877689951334bc036e969027bb011ef19b069c0514a"
+        },
+        {
+          "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.14:1",
+          "graphId": "graph:http-exchange",
+          "canonicalGraphDigest": "sha256:f8136741ad4150f0671148126bfe53deed0688d14758ee319ead5feb77c43e75",
+          "projectionSha256": "eb5790bc6e9e7a66061360c7647527903d98cf43065080728c2f304d54e225f4"
+        },
+        {
+          "rootExecutionId": "nested:nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.14:1:cell:mechanic:http-exchange.credential:1",
+          "graphId": "graph:read-vault-credential",
+          "canonicalGraphDigest": "sha256:8468dab84e4431cde0e11ff9e76392dc7b08f7f12095530bd74848119186b2cf",
+          "projectionSha256": "e0963ea87e5c5fd69abbcec8522604dc2f8975bfb542c4c7f6e234de718bd9c2"
+        },
+        {
+          "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:1",
+          "graphId": "graph:apply-declared-change",
+          "canonicalGraphDigest": "sha256:7d31e31c8d234ec9f3328accbdb6bddfa5719869d8b90e4bcd0d1e519e96b75a",
+          "projectionSha256": "64452b4ba637108c95ed482de8281415c963f01ba88ecb0d31a960eefef5382e"
+        },
+        {
+          "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:2",
+          "graphId": "graph:read-dsl-authoring-fingerprint",
+          "canonicalGraphDigest": "sha256:fa4257e3a5073203cabb5fdd847040bccd1b9c84f0d3752c20a50a23a68f63ac",
+          "projectionSha256": "eebd74a9c839966178210b8e7c52f2cb92f8a10608e67f8015fdd76cdb3d75f7"
+        },
+        {
+          "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:2",
+          "graphId": "graph:apply-declared-change",
+          "canonicalGraphDigest": "sha256:7d31e31c8d234ec9f3328accbdb6bddfa5719869d8b90e4bcd0d1e519e96b75a",
+          "projectionSha256": "96aeaaa9f124aefc559c93e2337698fc39a866f6a40e6fa1ce3f7b5079ccc4b0"
+        },
+        {
+          "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.remember:1",
+          "graphId": "graph:read-dsl-authoring-fingerprint",
+          "canonicalGraphDigest": "sha256:fa4257e3a5073203cabb5fdd847040bccd1b9c84f0d3752c20a50a23a68f63ac",
+          "projectionSha256": "ea2ae49d8e9a95ac4dfef1cc0fe29bc7246766539f68cb46a06f492673d89433"
+        },
+        {
+          "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.record:1",
+          "graphId": "graph:apply-declared-change",
+          "canonicalGraphDigest": "sha256:7d31e31c8d234ec9f3328accbdb6bddfa5719869d8b90e4bcd0d1e519e96b75a",
+          "projectionSha256": "309c13837088fad8cae22dfba68d03da025ecd748f3209b1f6d293a0415504c7"
+        }
+      ],
+      "outputSha256": "3bc47de53628d7808a681ad5d30d294407246bf869c067b2ec192a620ac33757",
+      "previousBoot": "e873091c-e4c8-4cf6-895c-87dc7bfa766c",
+      "bootId": "7f21a997-6387-433d-a784-61cba9f5182e",
+      "admissions": 0,
+      "browserErrors": [],
+      "defaultView": "linear",
+      "sceneDigest": "39963f922d5a7570b9dad3c42d5c96775a690a22aee20a61b7c07815b4914efd",
+      "checks": [
+        "401 offers sign-in instead of Resume",
+        "sign-in returns to original run",
+        "same owner reads the exact retained run",
+        "complete SQL capture",
+        "all event identities and bytes match",
+        "graph and output match",
+        "browser displays retained output",
+        "default view matches declared projections",
+        "no new execution"
+      ]
+    },
+    "rollbackImage": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:ca07ddc8945fa9a3144edc5ec955e163f1806e1e39874d4d9c2db9d355cc428e",
+    "workflow": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40406245924"
+  },
+  "kernelAcceptance": {
+    "checkedAt": "2026-10-26T21:52:19.889Z",
+    "release": "composite-aa24b3b6e867-40406245924-1",
+    "cases": [
+      {
+        "result": "passed",
+        "id": "csharp",
+        "target": "csharp",
+        "kernel": {
+          "artifactDigest": "sha256:8de40f85c164b6d0c06083df8bddd4949023a491756f5b69276de04e99db21ba",
+          "manifestDigest": "sha256:a81dbf447c0b659854e0b20f4bcabef9e09c1f245fd77f70dfe068312e8083d1",
+          "entryPoint": "KernelEntry",
+          "entryArgs": [
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ]
+        },
+        "runId": "5e807b72-15b7-4f8b-85f6-2075bf1afb9a",
+        "providerProfileId": "sda-semantic-value-graph-provider.v1",
+        "providerEvidence": "urn:sda-api:run-event:5e807b72-15b7-4f8b-85f6-2075bf1afb9a:10",
+        "outcome": "hello-world-greeting.v1"
+      },
+      {
+        "result": "passed",
+        "id": "node-satisfied",
+        "target": "node",
+        "kernel": {
+          "artifactDigest": "sha256:50b5e87ac219b8a972ac97b561c767331bec05f5fdb099bc504d3818c6d7e307",
+          "manifestDigest": "sha256:1c1f84509b6bb751855fa4b7aa6b66912ec81d6d228068826111b83f02f5b31b",
+          "entryPoint": "languages/typescript/src/kernel/bootstrap/entry.mjs",
+          "entryArgs": [
+            "--permission",
+            "--allow-addons",
+            "--allow-child-process",
+            "--allow-fs-read={installRoot}/languages",
+            "--allow-fs-read={installRoot}/node_modules",
+            "--allow-fs-read={installRoot}/kernel",
+            "--allow-fs-read={installRoot}/kernel-host.json",
+            "--allow-fs-read={installRoot}/package.json",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/vault",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/credential-vault-keys",
+            "--allow-fs-write=/home/sjones/.local/share/sfx/vault",
+            "{installRoot}/languages/typescript/src/kernel/bootstrap/entry.mjs",
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ],
+          "entryInterpreter": "/opt/hostedtoolcache/node/24.20.0/x64/bin/node"
+        },
+        "runId": "5e7858d3-5605-4184-a7ba-1bddbdb3836c",
+        "providerProfileId": "npm-semver",
+        "providerEvidence": "urn:sda-api:run-event:5e7858d3-5605-4184-a7ba-1bddbdb3836c:10",
+        "outcome": "SATISFIED"
+      },
+      {
+        "result": "passed",
+        "id": "node-not-satisfied",
+        "target": "node",
+        "kernel": {
+          "artifactDigest": "sha256:50b5e87ac219b8a972ac97b561c767331bec05f5fdb099bc504d3818c6d7e307",
+          "manifestDigest": "sha256:1c1f84509b6bb751855fa4b7aa6b66912ec81d6d228068826111b83f02f5b31b",
+          "entryPoint": "languages/typescript/src/kernel/bootstrap/entry.mjs",
+          "entryArgs": [
+            "--permission",
+            "--allow-addons",
+            "--allow-child-process",
+            "--allow-fs-read={installRoot}/languages",
+            "--allow-fs-read={installRoot}/node_modules",
+            "--allow-fs-read={installRoot}/kernel",
+            "--allow-fs-read={installRoot}/kernel-host.json",
+            "--allow-fs-read={installRoot}/package.json",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/vault",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/credential-vault-keys",
+            "--allow-fs-write=/home/sjones/.local/share/sfx/vault",
+            "{installRoot}/languages/typescript/src/kernel/bootstrap/entry.mjs",
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ],
+          "entryInterpreter": "/opt/hostedtoolcache/node/24.20.0/x64/bin/node"
+        },
+        "runId": "860d338c-7fdf-4226-95e2-6e4414b425d4",
+        "providerProfileId": "npm-semver",
+        "providerEvidence": "urn:sda-api:run-event:860d338c-7fdf-4226-95e2-6e4414b425d4:10",
+        "outcome": "NOT_SATISFIED"
+      },
+      {
+        "result": "passed",
+        "id": "python",
+        "target": "python",
+        "kernel": {
+          "artifactDigest": "sha256:46ded57a03e8b7f05932b81175c0f368b7c4b6e3b835fb185e98d3815bbc2c75",
+          "manifestDigest": "sha256:15f330d3f36aa5aeebd5d36852ed84195eede33b85019fe031fd537deface4d7",
+          "entryPoint": "KernelEntry.py",
+          "entryArgs": [
+            "{installRoot}/KernelEntry.py",
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ],
+          "entryInterpreter": "/opt/hostedtoolcache/Python/3.11.17/x64/bin/python"
+        },
+        "runId": "6815f79c-d1f4-4277-b9ba-9d47a75ec435",
+        "providerProfileId": "sda-semantic-value-graph-provider.v1",
+        "providerEvidence": "urn:sda-api:run-event:6815f79c-d1f4-4277-b9ba-9d47a75ec435:10",
+        "outcome": "hello-world-greeting.v1"
+      }
+    ]
+  },
+  "durable": {
+    "checkedAt": "2026-10-26T21:57:25.774Z",
+    "runId": "d9f422a7-1d29-4d90-bdf3-1bba4bbc9047",
+    "persistence": "complete",
+    "events": 2514,
+    "graphs": 13,
+    "eventsSha256": "0c252d09ec3024a533eac1ab87c0a72947328ee2ccc153e7a17bc5333c977fd3",
+    "graphSha256": "406f56de354110e6b4ec1c984338bae4ebd5b64c1752bbf8c1f41353b058eed6",
+    "outputSha256": "3bc47de53628d7808a681ad5d30d294407246bf869c067b2ec192a620ac33757",
+    "previousBoot": "e873091c-e4c8-4cf6-895c-87dc7bfa766c",
+    "bootId": "7f21a997-6387-433d-a784-61cba9f5182e",
+    "admissions": 0,
+    "browserErrors": [],
+    "checks": [
+      "401 offers sign-in instead of Resume",
+      "sign-in returns to original run",
+      "same owner reads the exact retained run",
+      "complete SQL capture",
+      "all event identities and bytes match",
+      "graph and output match",
+      "browser displays retained output",
+      "default view matches declared projections",
+      "no new execution"
+    ]
+  },
+  "health": {
+    "checkedAt": "2026-10-26T22:00:07.409Z",
+    "ready": true,
+    "release": "composite-aa24b3b6e867-40406245924-1",
+    "bootId": "7f21a997-6387-433d-a784-61cba9f5182e",
+    "targets": [
+      "python",
+      "node",
+      "csharp"
+    ]
+  }
+}

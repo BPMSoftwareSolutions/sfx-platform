@@ -1,5 +1,10 @@
 # Three-kernel acceptance: Node provider-authority collision
 
+**Platform acceptance complete:** accepted release
+`composite-aa24b3b6e867-40406245924-1` passes C#, both Node semver outcomes and
+Python through the live circuit. [Final evidence](evidence/three-kernel-accepted-40406245924.json).
+The earlier attempts below remain as the record of the cause and corrections.
+
 **Resolved in the live estate.** The estate reports Plan 331 completed removal
 of the three re-declared registry profiles (writer source `2a35077`). Platform
 [run 40397386849](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40397386849)
