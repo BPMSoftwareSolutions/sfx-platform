@@ -97,6 +97,7 @@ export function updateKernelDelivery(previous, kernels) {
     delivery.command = target === 'node' ? '/usr/local/bin/node' : target === 'python' ? '/usr/bin/python3' : installed + '/' + kernel.entryPoint;
     delivery.cwd = installed;
     delivery.args = kernel.entryArgs.map(arg => arg.replaceAll('{installRoot}', installed));
+    if (target === 'python') delivery.args = delivery.args.map(arg => arg === 'kernel-host.json' ? '/opt/sfx/host/python-kernel-host.json' : arg);
     if (delivery.type === 'resident') delivery.args = delivery.args.map(arg => arg === '--stdin-envelope' ? '--resident-envelopes' : arg);
     next.deliveries[target === 'csharp' ? 'database-memory' : 'database-memory-' + target] = delivery;
   }

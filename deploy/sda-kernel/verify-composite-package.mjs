@@ -121,10 +121,12 @@ try {
     fs.writeFileSync(path.join(directory, 'kernel-host.json'), '{}');
     fs.writeFileSync(path.join(directory, 'kernel-install-manifest.json'), JSON.stringify({ artifactDigest: digest(letter),
       sdaRevision: sdaSources.sda, sourceState: 'clean', rid: 'linux-x64', kernelLanguage: target, entryPoint: entry,
-      entryInterpreter: '/build/' + target, entryArgs: ['{installRoot}/' + entry, '--stdin-envelope', '--config', 'kernel-host.json'], manifestDigest: digest('c') }));
+      vaultRealization: { storeLocator: '/fixture/linux-vault' }, entryInterpreter: '/build/' + target, entryArgs: ['{installRoot}/' + entry, '--stdin-envelope', '--config', 'kernel-host.json'], manifestDigest: digest('c') }));
   }
   if (process.platform !== 'win32') {
     fs.symlinkSync('sfx-kernel', path.join(kernelDirectory, 'entry-link'));
+    fs.writeFileSync(path.join(kernelDirectory, 'fixture-dependency'), 'fixture dependency');
+    fs.chmodSync(path.join(kernelDirectory, 'fixture-dependency'), 0o666);
   }
   const sdaManifest = sdaPublishManifest(sdaPublish, sdaSources);
   if (process.platform !== 'win32') {
@@ -136,6 +138,19 @@ try {
   }
   fs.writeFileSync(sdaPublish + '.json', JSON.stringify(sdaManifest));
   verifySdaPublish(sdaPublish, sdaManifest, sdaSources);
+  if (process.platform !== 'win32') {
+    const archive = path.join(root, 'sda.tar.gz'), restored = path.join(root, 'restored'), masked = path.join(root, 'masked');
+    fs.mkdirSync(restored); fs.mkdirSync(masked);
+    const tar = args => { const result = spawnSync('tar', args, { encoding: 'utf8' }); assert.equal(result.status, 0, result.stderr); };
+    tar(['-czf', archive, '-C', sdaPublish, '.']);
+    const priorMask = process.umask(0o022);
+    try {
+      tar(['-xzf', archive, '--no-same-permissions', '-C', masked]);
+      assert.throws(() => verifySdaPublish(masked, sdaManifest, sdaSources), /differs/);
+      tar(['-xzpf', archive, '-C', restored]);
+      verifySdaPublish(restored, sdaManifest, sdaSources);
+    } finally { process.umask(priorMask); }
+  }
   assert.throws(() => verifySdaPublish(sdaPublish, sdaManifest, { ...sdaSources, sda: '5'.repeat(40) }));
   assert.throws(() => verifySdaPublish(sdaPublish, sdaManifest, { ...sdaSources, declaredChangeMode: 'install' }));
   const delivery = { configurationType: 'sfx-project.v1', deliveries: { 'database-memory': {
@@ -162,6 +177,12 @@ try {
   assert.deepEqual(sdaRelease.retrieval, previous.retrieval);
   assert.deepEqual(sdaRelease.sda, sdaManifest);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(sdaOut, 'runtime/estate/sfx.config.json'))), switched);
+  const pythonBoot = JSON.parse(fs.readFileSync(path.join(sdaOut, 'runtime/host/python-kernel-host.json')));
+  assert.equal(pythonBoot.credentialVaultStoreLocator, '/fixture/linux-vault');
+  assert.equal(pythonBoot.credentialVaultLocatorBindings['%LOCALAPPDATA%\\sfx\\vault'], '/fixture/linux-vault');
+  assert.equal(pythonBoot.sdaRoot, '/opt/sfx/kernel/' + sdaManifest.kernels.python.artifactDigest.slice(7));
+  assert(switched.deliveries['database-memory-python'].args.includes('/opt/sfx/host/python-kernel-host.json'));
+  assert.equal(sdaRelease.circuit.files['host/python-kernel-host.json'], sha(path.join(sdaOut, 'runtime/host/python-kernel-host.json')));
   identityUpdate(previous, sdaRelease, sources, sdaSources);
   assert.throws(() => identityUpdate(previous, sdaRelease, sources), 'Kernel replacement requires an explicit source pin');
   assert.throws(() => identityUpdate(previous, { ...sdaRelease, retrieval: { ...previous.retrieval, dal: 'changed' } }, sources, sdaSources));

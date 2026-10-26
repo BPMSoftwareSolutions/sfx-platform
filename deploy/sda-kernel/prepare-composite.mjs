@@ -54,6 +54,18 @@ if (publishedSda) {
   for (const name of ['kernel', 'api']) fs.cpSync(path.join(publishedSda, name), path.join(runtime, name), { recursive: true, verbatimSymlinks: true });
   fs.writeFileSync(path.join(runtime, 'estate/sfx.config.json'), JSON.stringify(
     updateKernelDelivery(JSON.parse(fs.readFileSync(previousDeliveryFile)), sda.kernels), null, 2) + '\n');
+  // The Python installer currently leaves its Windows vault default in the boot
+  // file. The host supplies non-secret Linux bindings through the existing boot
+  // schema; the admitted installation remains unchanged.
+  const pythonRoot = 'kernel/' + sda.kernels.python.artifactDigest.slice(7);
+  const pythonManifest = JSON.parse(fs.readFileSync(path.join(publishedSda, pythonRoot, 'kernel-install-manifest.json')));
+  const locator = pythonManifest.vaultRealization?.storeLocator;
+  if (typeof locator !== 'string' || !locator) throw new Error('HOST_PYTHON_VAULT_NOT_CONFIGURED');
+  const pythonBoot = JSON.parse(fs.readFileSync(path.join(publishedSda, pythonRoot, 'kernel-host.json')));
+  fs.writeFileSync(path.join(runtime, 'host/python-kernel-host.json'), JSON.stringify({ ...pythonBoot,
+    sdaRoot: '/opt/sfx/' + pythonRoot, credentialVaultStoreLocator: locator,
+    credentialVaultLocatorBindings: { ...pythonBoot.credentialVaultLocatorBindings, '%LOCALAPPDATA%\\sfx\\vault': locator }
+  }, null, 2) + '\n');
 }
 if (publishedIdentity) {
   identitySources = JSON.parse(fs.readFileSync(identitySourcesFile, 'utf8'));

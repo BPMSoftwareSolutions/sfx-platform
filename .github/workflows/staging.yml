@@ -80,14 +80,14 @@ jobs:
           artifact-ids: ${{ inputs.identity_artifact_id }}
           merge-multiple: true
           path: artifacts
-      - run: tar -xzf artifacts/identity-publish.tar.gz -C artifacts
+      - run: tar -xzpf artifacts/identity-publish.tar.gz -C artifacts
       - name: Download the pinned SDA installation from the qualifying checks run
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           artifact-ids: ${{ inputs.sda_artifact_id }}
           merge-multiple: true
           path: artifacts
-      - run: tar -xzf artifacts/sda-publish.tar.gz -C artifacts
+      - run: tar -xzpf artifacts/sda-publish.tar.gz -C artifacts
       - name: Download the browser environment qualified by this candidate
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
