@@ -1,0 +1,54 @@
+{
+  "case": "staging-node-delivery",
+  "checkedAt": "2026-10-26T22:57:33.713Z",
+  "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+  "client": "installed standalone CLI",
+  "authentication": "consumer machine credential",
+  "release": "composite-aa24b3b6e867-40406245924-1",
+  "cases": [
+    {
+      "result": "failed",
+      "id": "csharp",
+      "target": "csharp",
+      "error": "Host delivery record required",
+      "runId": "9cf605fb-18d6-4b44-833b-7f25ffe42046",
+      "state": "completed",
+      "eventCount": 28
+    },
+    {
+      "result": "failed",
+      "id": "node-satisfied",
+      "target": "node",
+      "error": "X14: staging host did not route the declared capability to node",
+      "runId": "e1d3bfc2-2a6c-4dc6-85ba-11496daffa65",
+      "state": "failed",
+      "failure": {
+        "code": "PROVIDER_LANGUAGE_UNAVAILABLE",
+        "message": "PROVIDER_LANGUAGE_UNAVAILABLE: 'npm-semver' is declared for 'node', not 'csharp'."
+      },
+      "eventCount": 14
+    },
+    {
+      "result": "failed",
+      "id": "node-not-satisfied",
+      "target": "node",
+      "error": "X14: staging host did not route the declared capability to node",
+      "runId": "58fc85a9-9be0-465b-b5e4-5d0ab36bc0ab",
+      "state": "failed",
+      "failure": {
+        "code": "PROVIDER_LANGUAGE_UNAVAILABLE",
+        "message": "PROVIDER_LANGUAGE_UNAVAILABLE: 'npm-semver' is declared for 'node', not 'csharp'."
+      },
+      "eventCount": 14
+    },
+    {
+      "result": "failed",
+      "id": "python",
+      "target": "python",
+      "error": "Same-endpoint run read: [sfx-api] Run 7ad4640b-dbec-4517-b801-fa2440294cfc\n[sfx-api] RUN_NOT_FOUND: No run '7ad4640b-dbec-4517-b801-fa2440294cfc' is retained by this host. Resume with: sfx-api run 7ad4640b-dbec-4517-b801-fa2440294cfc --json --events\n\n\n1 !== 0\n",
+      "runId": "7ad4640b-dbec-4517-b801-fa2440294cfc",
+      "state": "completed",
+      "eventCount": 23
+    }
+  ]
+}

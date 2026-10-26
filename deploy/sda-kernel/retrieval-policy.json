@@ -5,6 +5,7 @@
     "analysis.read_provider_bindings",
     "analysis.read_provider_ports",
     "analysis.read_capability_operations",
-    "analysis.read_capability_providers"
+    "analysis.read_capability_providers",
+    "analysis.read_definition_body"
   ]
 }

@@ -26,6 +26,7 @@ Options:
   --mcp                    Declare the authored capability as MCP tooling
   --namespace <name>      Optional namespace accepted by the SDA API
   --endpoint <URL>        Override SFX_API_ENDPOINT or the installed profile
+  --target csharp|node|python  Select the declared runtime using the same workspace login
   --auth user|machine    Explicit credential profile (selected user session wins by default)
   --timeout <seconds>     Client wait limit (default 630); does not cancel the server
   --idempotency-key <key> Reuse a retained API admission instead of starting another
@@ -43,13 +44,14 @@ The installed command has no checkout, database or local kernel dependency.
 export function parseCommand(argv) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
     input: { type: 'string' }, 'input-type': { type: 'string' }, namespace: { type: 'string' },
-    endpoint: { type: 'string' }, auth: { type: 'string' }, timeout: { type: 'string', default: '630' },
+    endpoint: { type: 'string' }, target: { type: 'string' }, auth: { type: 'string' }, timeout: { type: 'string', default: '630' },
     'idempotency-key': { type: 'string' }, json: { type: 'boolean' }, trace: { type: 'boolean' }, events: { type: 'boolean' },
     dsl: { type: 'string' }, 'dsl-text': { type: 'string' }, mcp: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' }
   } });
   if (values.help) return { help: true };
   if (values.auth && !['user', 'machine'].includes(values.auth)) throw new Error('--auth must be user or machine.');
+  if (values.target && !['csharp', 'node', 'python'].includes(values.target)) throw new Error('--target must be csharp, node or python.');
   const resume = positionals[0] === 'run' && positionals.length === 2;
   const author = positionals.length === 2 && positionals[0] === 'capability' && positionals[1] === 'author';
   if (!resume && !author && !(positionals.length === 3 && positionals[0] === 'capability' && positionals[1] === 'observe'))
@@ -98,6 +100,21 @@ export function normalizeEndpoint(value) {
   return url.href.replace(/\/+$/, '');
 }
 
+// Only the host's three target routes share workspace credentials. Arbitrary
+// paths, origins and ports retain their existing independent session scope.
+export function executionEndpoint(value, target) {
+  const endpoint = normalizeEndpoint(value), url = new URL(endpoint);
+  const match = /^\/targets\/([^/]+)$/.exec(url.pathname);
+  if (target !== undefined && !['csharp', 'node', 'python'].includes(target) ||
+      match && !['csharp', 'node', 'python'].includes(match[1])) throw new Error('HOST_TARGET_NOT_CONFIGURED');
+  if (target && match && target !== match[1]) throw new Error('TARGET_CONFLICT: --target differs from the endpoint target.');
+  if (target && !match && url.pathname !== '/') throw new Error('WORKSPACE_ORIGIN_REQUIRED: --target requires a workspace origin.');
+  const credentialEndpoint = match ? url.origin : endpoint;
+  const selectedTarget = target || match?.[1];
+  return { endpoint: selectedTarget ? url.origin + '/targets/' + selectedTarget : endpoint,
+    credentialEndpoint, target: selectedTarget };
+}
+
 export function configuration(options, sessions = sessionStore()) {
   const root = path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local/share'), 'sfx', 'api-client');
   const configPath = process.env.SFX_API_CONFIG || path.join(root, 'config.json');
@@ -105,21 +122,21 @@ export function configuration(options, sessions = sessionStore()) {
   const selected = sessions.selected();
   const endpointValue = options.endpoint || process.env.SFX_API_ENDPOINT || (options.auth !== 'machine' && selected?.endpoint) || profile.endpoint;
   if (!endpointValue) throw new Error('Set SFX_API_ENDPOINT or install an API profile.');
-  const endpoint = normalizeEndpoint(endpointValue);
+  const { endpoint, credentialEndpoint, target } = executionEndpoint(endpointValue, options.target);
   const authentication = options.auth || (selected?.authentication === 'user' ? 'user' : 'machine');
   if (authentication === 'user') {
-    authEndpoint(endpoint, { loopbackEndpoint: options.loopbackEndpoint });
-    const session = sessions.read(endpoint);
-    return { endpoint, token: session.token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
+    authEndpoint(credentialEndpoint, { loopbackEndpoint: options.loopbackEndpoint });
+    const session = sessions.read(credentialEndpoint);
+    return { endpoint, target, token: session.token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
   }
   let token = process.env.SFX_API_TOKEN || process.env.SDA_API_TOKEN;
-  if (!token && process.platform === 'win32' && profile.credentialFile && profile.endpoint && normalizeEndpoint(profile.endpoint) === endpoint) {
+  if (!token && process.platform === 'win32' && profile.credentialFile && profile.endpoint && normalizeEndpoint(profile.endpoint) === credentialEndpoint) {
     token = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
       fileURLToPath(new URL('./credential.ps1', import.meta.url)), '-Path', path.resolve(path.dirname(configPath), profile.credentialFile)],
       { encoding: 'utf8', windowsHide: true, env: { ...process.env, PSModulePath: undefined }, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   }
   if (!token) throw new Error('No API token for this endpoint. Set SFX_API_TOKEN or install its encrypted profile.');
-  return { endpoint, token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
+  return { endpoint, target, token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
 }
 
 export function configuredEndpoint(options, sessions = sessionStore()) {
@@ -221,7 +238,7 @@ export async function execute(options, config, io = { out: value => process.stdo
     return { runId, tracePath, exitCode: 0 };
   } catch (error) {
     const message = String(error.message).split(config.token).join('[redacted]');
-    throw new Error(message + (runId ? ` Resume with: sfx-api run ${runId} --json${options.trace ? ' --trace' : ''}${options.events ? ' --events' : ''}` : ''));
+    throw new Error(message + (runId ? ` Resume with: sfx-api run ${runId} --json${config.target ? ' --target ' + config.target : ''}${options.trace ? ' --trace' : ''}${options.events ? ' --events' : ''}` : ''));
   } finally {
     clearTimeout(timer);
     process.removeListener('SIGINT', interrupt);

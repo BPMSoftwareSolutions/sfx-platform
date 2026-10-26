@@ -307,9 +307,24 @@ environment section holds only `JAVA_HOME`, `PATH`, `USERNAME`, `OS`,
 
 ---
 
-## X14 — SDA runtime target selection has no multi-language staging path (sfx-platform) — closed
+## X14 — SDA runtime target selection and client integration (sfx-platform) — reopened
 
-**Closed 2026-10-26:** release `composite-aa24b3b6e867-40406245924-1` was accepted
+**Reopened 2026-10-26 for consumer integration:** all three kernels are deployed,
+but ordinary signed-in CLI calls still use the default C# route. Selecting the
+Node endpoint with the existing origin login produces `LOGIN_REQUIRED`; the
+four-call acceptance helper bypasses that configuration step. Fresh public
+staging calls with the same user bearer prove Node SATISFIED/NOT_SATISFIED.
+The platform must carry declared target selection through the ordinary client
+path with the existing workspace login, and verify it there. See the
+[review and live run evidence](estate-node-routing-review-20261026.md).
+
+**Correction implemented; fresh acceptance pending:** normal public-origin
+admissions now select from live native profiles, retain target/manifest provenance
+and machine-run snapshots, and use an installed-client smoke with same-origin
+readback. The [baseline is red](evidence/staging-node-delivery-red-20261026.json).
+Keep X14 open until the corrected staging release passes.
+
+**Deployment accepted 2026-10-26:** release `composite-aa24b3b6e867-40406245924-1` was accepted
 from platform `aa24b3b6e8676a6b26521cdf1f0b017b8e2f0aaf`. All eight critical gates
 passed, including C#, Node SATISFIED/NOT_SATISFIED, Python, and exact-run durability
 after restart. [Final receipt and actual run IDs](evidence/three-kernel-accepted-40406245924.json).
