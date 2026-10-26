@@ -1,0 +1,14 @@
+{
+  "stage": "Checking fresh live Estate parent/child membership",
+  "classification": "product",
+  "checks": [
+    "Anonymous Observe refused before admission",
+    "Real wrong password refused without a cookie",
+    "Browser session and cookie preserve 86400-second lifetime",
+    "Real browser sign-in; __Host-, HttpOnly, Secure, Strict cookie; no script bearer",
+    "Signed-in browser Observe completes with live operation/provider/outcome visits and principal attribution"
+  ],
+  "runId": "4c1643b7-36ef-46a0-98ec-2ea935d8a635",
+  "error": "AssertionError",
+  "message": "ESTATE_FRESH_RUN_MISSING: rendered parent/child call required"
+}

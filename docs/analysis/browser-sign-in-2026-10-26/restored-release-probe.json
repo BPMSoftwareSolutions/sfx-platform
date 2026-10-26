@@ -1,0 +1,43 @@
+[
+  {
+    "ms": 545,
+    "kind": "release",
+    "release": "composite-2e644af1826d-40103554097-1"
+  },
+  {
+    "ms": 9206,
+    "kind": "request",
+    "method": "GET"
+  },
+  {
+    "ms": 9306,
+    "kind": "response",
+    "method": "GET",
+    "status": 200
+  },
+  {
+    "ms": 9404,
+    "kind": "form",
+    "valid": true,
+    "identifierPresent": true,
+    "passwordPresent": true,
+    "disabled": false
+  },
+  {
+    "ms": 9435,
+    "kind": "request",
+    "method": "POST"
+  },
+  {
+    "ms": 13046,
+    "kind": "response",
+    "method": "POST",
+    "status": 401
+  },
+  {
+    "ms": 13049,
+    "kind": "result",
+    "status": 401,
+    "disposition": "AUTHENTICATION_REJECTED"
+  }
+]
