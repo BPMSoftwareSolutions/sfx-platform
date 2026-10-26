@@ -1,0 +1,197 @@
+{
+  "workflow": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40397386849",
+  "artifact": "staging-release",
+  "sourceCommit": "003759efc5086c12b58727cf798d0b247a0c313a",
+  "originalReceipt": {
+    "checkedAt": "2026-10-26T20:52:18.612Z",
+    "release": "composite-003759efc508-40397386849-1",
+    "cases": [
+      {
+        "result": "passed",
+        "id": "csharp",
+        "target": "csharp",
+        "kernel": {
+          "artifactDigest": "sha256:8de40f85c164b6d0c06083df8bddd4949023a491756f5b69276de04e99db21ba",
+          "manifestDigest": "sha256:a81dbf447c0b659854e0b20f4bcabef9e09c1f245fd77f70dfe068312e8083d1",
+          "entryPoint": "KernelEntry",
+          "entryArgs": [
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ]
+        },
+        "runId": "9d4451a3-bcca-441f-bda6-9234eef32123",
+        "providerProfileId": "sda-semantic-value-graph-provider.v1",
+        "providerEvidence": "urn:sda-api:run-event:9d4451a3-bcca-441f-bda6-9234eef32123:10",
+        "outcome": "hello-world-greeting.v1"
+      },
+      {
+        "result": "failed",
+        "id": "node-satisfied",
+        "target": "node",
+        "error": "node-satisfied\n+ actual - expected\n\n+ undefined\n- 'SATISFIED'\n"
+      },
+      {
+        "result": "failed",
+        "id": "node-not-satisfied",
+        "target": "node",
+        "error": "node-not-satisfied\n+ actual - expected\n\n+ undefined\n- 'NOT_SATISFIED'\n"
+      },
+      {
+        "result": "passed",
+        "id": "python",
+        "target": "python",
+        "kernel": {
+          "artifactDigest": "sha256:46ded57a03e8b7f05932b81175c0f368b7c4b6e3b835fb185e98d3815bbc2c75",
+          "manifestDigest": "sha256:15f330d3f36aa5aeebd5d36852ed84195eede33b85019fe031fd537deface4d7",
+          "entryPoint": "KernelEntry.py",
+          "entryArgs": [
+            "{installRoot}/KernelEntry.py",
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ],
+          "entryInterpreter": "/opt/hostedtoolcache/Python/3.11.17/x64/bin/python"
+        },
+        "runId": "695ca63b-2eeb-471b-9cf8-4012ff8a1348",
+        "providerProfileId": "sda-semantic-value-graph-provider.v1",
+        "providerEvidence": "urn:sda-api:run-event:695ca63b-2eeb-471b-9cf8-4012ff8a1348:10",
+        "outcome": "hello-world-greeting.v1"
+      }
+    ]
+  },
+  "observed": [
+    {
+      "id": "csharp",
+      "runId": "9d4451a3-bcca-441f-bda6-9234eef32123",
+      "state": "completed",
+      "exitCode": 0,
+      "gaps": [],
+      "outcome": {
+        "contractId": "hello-world-greeting.v1",
+        "payload": {
+          "message": "Hello, World!"
+        }
+      },
+      "providerEvidence": [
+        {
+          "eventId": "urn:sda-api:run-event:9d4451a3-bcca-441f-bda6-9234eef32123:10",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:9d4451a3-bcca-441f-bda6-9234eef32123:12",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:9d4451a3-bcca-441f-bda6-9234eef32123:14",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:9d4451a3-bcca-441f-bda6-9234eef32123:16",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:9d4451a3-bcca-441f-bda6-9234eef32123:18",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        }
+      ],
+      "file": "kernel-csharp.json",
+      "sha256": "fe4eb5cad9a8791fc06d0f088144cb11068e7faad0ec5a6c4d808bbd4b212625"
+    },
+    {
+      "id": "node-satisfied",
+      "runId": "30f54ce8-afc4-451a-be3e-35078739f139",
+      "state": "completed",
+      "exitCode": 0,
+      "gaps": [],
+      "outcome": {
+        "contractId": "version-range-satisfaction.v1",
+        "status": "SATISFIED",
+        "satisfied": true
+      },
+      "providerEvidence": [
+        {
+          "eventId": "urn:sda-api:run-event:30f54ce8-afc4-451a-be3e-35078739f139:10",
+          "providerProfileId": "npm-semver",
+          "disposition": "completed"
+        }
+      ],
+      "file": "kernel-node-satisfied.json",
+      "sha256": "2518054b057b18e589470612fab7aa84ecef763455ea4ee93ec7aadb379ad4ed"
+    },
+    {
+      "id": "node-not-satisfied",
+      "runId": "ab91aa60-a839-459c-a2ef-5bf579103189",
+      "state": "completed",
+      "exitCode": 0,
+      "gaps": [],
+      "outcome": {
+        "contractId": "version-range-satisfaction.v1",
+        "status": "NOT_SATISFIED",
+        "satisfied": false
+      },
+      "providerEvidence": [
+        {
+          "eventId": "urn:sda-api:run-event:ab91aa60-a839-459c-a2ef-5bf579103189:10",
+          "providerProfileId": "npm-semver",
+          "disposition": "completed"
+        }
+      ],
+      "file": "kernel-node-not-satisfied.json",
+      "sha256": "e9abf953ac8f63e1c3e726db487806d7a8a3cb31600060a7cfd2d6be4e8bbacd"
+    },
+    {
+      "id": "python",
+      "runId": "695ca63b-2eeb-471b-9cf8-4012ff8a1348",
+      "state": "completed",
+      "exitCode": 0,
+      "gaps": [],
+      "outcome": {
+        "contractId": "hello-world-greeting.v1",
+        "payload": {
+          "message": "Hello, World!"
+        }
+      },
+      "providerEvidence": [
+        {
+          "eventId": "urn:sda-api:run-event:695ca63b-2eeb-471b-9cf8-4012ff8a1348:10",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:695ca63b-2eeb-471b-9cf8-4012ff8a1348:12",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:695ca63b-2eeb-471b-9cf8-4012ff8a1348:14",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:695ca63b-2eeb-471b-9cf8-4012ff8a1348:16",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:695ca63b-2eeb-471b-9cf8-4012ff8a1348:18",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        }
+      ],
+      "file": "kernel-python.json",
+      "sha256": "f3f8914f89c9df827c8f15b2cf3b67401f28a4e48e0e6516df74c887ac7c5947"
+    }
+  ],
+  "rollback": {
+    "restoredAt": "2026-10-26T20:53:51.314Z",
+    "image": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:ca07ddc8945fa9a3144edc5ec955e163f1806e1e39874d4d9c2db9d355cc428e",
+    "release": "composite-a3e164cb24f0-40378152639-1"
+  },
+  "assessment": "All four kernels calls completed with expected provider testimony and declared outcomes. The old semver assertion read disposition instead of status. The corrected verifier passes all four retained real records. This replay is not a fresh live acceptance pass."
+}

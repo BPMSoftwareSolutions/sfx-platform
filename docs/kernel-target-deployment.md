@@ -31,8 +31,10 @@ delivery, completed provider testimony and the returned contract/outcome.
 It retains each run's actual API events and output, plus a compact receipt.
 The asserted outcome is read from the target's existing output envelope:
 Python returns a completed result containing the outcome; C# returns it directly.
-The first live attempt and remaining Node authority blocker are recorded in the
-[boundary request](request-sda-node-provider-authority-collision.md).
+The semver result contract is `version-range-satisfaction.v1`, with `status`
+(`SATISFIED` / `NOT_SATISFIED`) and a matching `satisfied` boolean.
+The initial authority failure and subsequent successful live executions are
+recorded in the [boundary request](request-sda-node-provider-authority-collision.md).
 
 | Target | Existing declaration | Expected result |
 | --- | --- | --- |

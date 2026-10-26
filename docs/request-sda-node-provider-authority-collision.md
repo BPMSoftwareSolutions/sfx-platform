@@ -1,5 +1,16 @@
 # Three-kernel acceptance: Node provider-authority collision
 
+**Resolved in the live estate.** The estate reports Plan 331 completed removal
+of the three re-declared registry profiles (writer source `2a35077`). Platform
+[run 40397386849](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40397386849)
+confirms both Node invocations now complete with `npm-semver` testimony and the
+expected `version-range-satisfaction.v1` outcomes. C# and Python also pass.
+[Retained evidence](evidence/kernel-targets-40397386849.json) records all four runs.
+That release still rolled back because the platform assertion read `disposition`
+instead of the contract's `status`. The corrected verifier accepts all four real
+retained records; a fresh accepted release remains required. The original cause
+and request below are preserved as history, not a current SDA blocker.
+
 The platform packaged and started C#, Node and Python from accepted SDA commit
 `d0e6896e986eebeaee6dde62758c5d2b3b9e6eb4`. The four live calls in
 [run 40389682851](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40389682851)

@@ -47,7 +47,11 @@ export async function verifyKernelTargets({ origin, token, write }) {
     const result = evidence.output.result;
     if (result) assert.equal(result.disposition, 'completed', fixture.id);
     const outcome = result ? result.outcome : evidence.output;
-    if (fixture.outcome) assert.equal(outcome.disposition, fixture.outcome, fixture.id);
+    if (fixture.outcome) {
+      assert.equal(outcome.contractId, 'version-range-satisfaction.v1', fixture.id);
+      assert.equal(outcome.status, fixture.outcome, fixture.id);
+      assert.equal(outcome.satisfied, fixture.outcome === 'SATISFIED', fixture.id);
+    }
     else {
       assert.equal(outcome.contractId, 'hello-world-greeting.v1');
       assert.equal(outcome.payload.message, 'Hello, World!');
