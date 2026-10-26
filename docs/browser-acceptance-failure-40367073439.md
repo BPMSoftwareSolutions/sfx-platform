@@ -25,7 +25,7 @@ has ZIP SHA-256 `00c5f5cf38000905d2e2412be3febd495feee28abf7e020a567fea76d73508d
   reported `Rollback restored the previous exact image.` Its deliberate exit 1
   marks the release rejected; it does not mean rollback failed.
 
-## Reproduction and limits
+## Initial reproduction attempts and limits
 
 The local comparison used the same platform/UI-provider sources, installed Edge
 and Playwright 1.64.0, not CI's pinned Linux Headless Shell/Playwright 1.63.0.
@@ -46,9 +46,51 @@ focused sign-in/navigation/sign-out attempts also produced no page exception;
 the sixth stopped on a login-navigation timeout. These are diagnostic attempts,
 not passing acceptance or proof that the original defect is resolved.
 
-A proposed session-guard teardown explanation was rejected: the actual Explorer
-does not have the `main` node that that guard clears. No speculative UI fix or
-weakened acceptance assertion is included.
+The initial teardown check looked only at Explorer's static HTML and a fixture
+that projected slots directly into a div. It missed the declared provider's
+`ui-explorer-region/assets/middle.html`, which supplies a `<main>`. The follow-up
+below supersedes that initial conclusion.
+
+## Confirmed session-expiry defect
+
+At 2026-10-26 18:17:33 UTC a real staging identity session was revoked, then the
+page's normal focus check detected the ended session. The production DOM
+contained `main.region-middle`. The session guard cleared it before redirecting.
+With only the replacement document delayed by 500 ms, the retiring page emitted:
+
+```text
+TypeError: Cannot read properties of null (reading 'setAttribute')
+    at render (.../circuit/circuit-runtime.js:298:20)
+    at .../circuit/circuit-runtime.js:389:86
+```
+
+The second frame is the queued render callback. That render dereferenced
+`#view-paged` after the session guard removed it. Further reconnects repeated the
+exception while navigation was pending. No capability invocation was fabricated
+or required for this reproduction. The browser was local Edge against live
+staging, with only navigation timing controlled; this is distinct from CI
+acceptance. The original artifact has no stack, so it cannot establish the
+original occurrence's exact source or time, but this demonstrates a matching
+product defect on the deployed UI.
+
+The renderer now checks its own mounted canvas before rendering or scheduling.
+When that canvas is detached it cancels the queued frame and replay clock,
+closes the observer stream, and disconnects its resize observer. It does not
+suppress errors while the canvas is mounted. The session guard still clears
+private content and redirects; server authorization and rollback are unchanged.
+
+The existing nested browser verifier now mounts the pinned provider's actual
+middle-region candidate through the region runtime. Its session-expiry case
+uses the real session guard with a refused fixture session. Mutation delivery
+forces a render after clearing and before navigation commits, without a sleep.
+It checks private content removal, redirect, and zero page exceptions. This
+case failed with the exact null/setAttribute exception before the fix and
+passed afterward, alongside the existing nested-circuit interaction checks.
+Local red/green evidence is retained under
+`artifacts/failure-40367073439/expiry-before` and `expiry-after`; the live
+reproduction's redacted stacks are in `live-expiry/result.json`. These ignored
+artifacts supplement this recorded analysis; pinned Linux CI and deployed
+acceptance remain separate verification steps.
 
 ## Diagnostic correction
 
@@ -60,6 +102,7 @@ phase name instead of borrowing the last successful check's name.
 
 The existing browser submission failure controls exercise this with a real page
 exception and verify phase/path/stack retention and password redaction. The
-zero-error requirement and rollback are unchanged. The original artifact cannot
-prove which source line failed or whether the browser-container change caused a
-regression; a pinned CI rerun with the additional evidence is needed.
+zero-error requirement and rollback are unchanged. The diagnostic correction
+landed in PR #43 before the live reproduction above identified the matching
+renderer defect. The original browser-environment optimization completed its
+restore successfully; there is no evidence that its startup caused this error.
