@@ -48,7 +48,7 @@ test('one automatic platform run keeps rollback locked and post-release failures
   assert(!release.includes('post-release-qualification.yml'), 'Independent follow-up cannot extend the release lock');
   const call = parent.slice(parent.indexOf('  release:'));
   assert.match(call, /needs: \[contracts, candidate-browser, sda, identity\]/);
-  assert.match(call, /qualification:\n    needs: release\n    if: needs.release.result == 'success'/);
+  assert.match(call, /qualification:\n    needs: \[release, candidate-browser\]\n    if: needs.release.result == 'success'/);
   assert.match(release, /inputs.source_commit == github.sha/);
   for (const kind of ['sda', 'identity']) {
     assert(release.includes('artifact-ids: ${{ inputs.' + kind + '_artifact_id }}'));

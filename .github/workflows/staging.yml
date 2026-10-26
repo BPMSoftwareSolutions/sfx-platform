@@ -14,6 +14,9 @@ on:
       identity_artifact_id:
         type: string
         required: true
+      browser_artifact_id:
+        type: string
+        required: true
     outputs:
       accepted-artifact-id:
         value: ${{ jobs.finish.outputs.accepted-artifact-id }}
@@ -50,7 +53,6 @@ jobs:
     outputs:
       evidence-artifact-id: ${{ steps.evidence.outputs.artifact-id }}
     env:
-      SFX_BROWSER_TEST_MODULE: ${{ github.workspace }}/deploy/staging/test-tools/node_modules/playwright/index.mjs
       SFX_VERIFY_LOGS: '1'
       SFX_LOG_RESOURCE_GROUP: sidefx_group
       SFX_LOG_APP: sidefx
@@ -86,10 +88,14 @@ jobs:
           merge-multiple: true
           path: artifacts
       - run: tar -xzf artifacts/sda-publish.tar.gz -C artifacts
-      - name: Install pinned acceptance browser
-        run: |
-          npm ci --prefix deploy/staging/test-tools
-          deploy/staging/test-tools/node_modules/.bin/playwright install --with-deps chromium
+      - name: Download the browser environment qualified by this candidate
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ inputs.browser_artifact_id }}
+          merge-multiple: true
+          path: artifacts/browser-environment
+      - name: Restore and start the qualified headless browser
+        run: node deploy/staging/browser-environment/prepare.mjs start
       - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
@@ -119,6 +125,9 @@ jobs:
         run: node deploy/staging/accept.mjs durable
       - name: Real API CLI call and live external follow after restart
         run: node deploy/staging/accept.mjs external
+      - name: Stop the prepared browser
+        if: always()
+        run: node deploy/staging/browser-environment/prepare.mjs stop
       - name: Retain release state and acceptance evidence
         id: evidence
         if: always()
