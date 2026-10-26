@@ -50,10 +50,10 @@ async function sha256(file) {
 function command(executable, args, { inherit = false } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(executable, args, { cwd: root, windowsHide: true, stdio: inherit ? 'inherit' : ['ignore', 'pipe', 'pipe'] });
-    let output = ''; child.stdout?.on('data', bytes => output += bytes);
-    child.stderr?.on('data', () => {});
+    let output = '', diagnostic = ''; child.stdout?.on('data', bytes => output += bytes);
+    child.stderr?.on('data', bytes => diagnostic = (diagnostic + bytes).slice(-8000));
     child.on('error', () => reject(new Error('BROWSER_ENVIRONMENT_COMMAND_START_FAILED: ' + executable)));
-    child.on('close', code => code === 0 ? resolve(output.trim()) : reject(new Error('BROWSER_ENVIRONMENT_COMMAND_FAILED: ' + executable + ' ' + args[0])));
+    child.on('close', code => code === 0 ? resolve(output.trim()) : reject(new Error('BROWSER_ENVIRONMENT_COMMAND_FAILED: ' + executable + ' ' + args[0] + '\n' + diagnostic)));
   });
 }
 export function validateManifest(manifest, expected = inputs()) {
@@ -117,21 +117,19 @@ async function start() {
   const started = Date.now(), manifest = await verifyBundle();
   assert(!fs.existsSync(stateFile), 'PREVIOUS_BROWSER_RUNTIME_MUST_BE_STOPPED');
   fs.mkdirSync(runtime, { recursive: true });
-  let existing;
-  try { existing = await command('docker', ['image', 'inspect', manifest.imageId, '--format', '{{.Id}}']); } catch {}
-  if (existing !== manifest.imageId) await command('docker', ['image', 'load', '-i', path.join(bundle, 'image.tar.gz')]);
+  // Qualify the archive restore path even immediately after a cold preparation.
+  await command('docker', ['image', 'load', '-i', path.join(bundle, 'image.tar.gz')]);
   assert.equal(await command('docker', ['image', 'inspect', manifest.imageId, '--format', '{{.Id}}']), manifest.imageId);
   const client = fs.mkdtempSync(path.join(runtime, 'client-'));
   await command('tar', ['-xzf', path.join(bundle, 'client.tar.gz'), '-C', client]);
   const container = await command('docker', ['run', '-d', '--init', '--shm-size=1g', '--label', 'sfx.acceptance-browser=' + manifest.inputsDigest,
-    '-p', '127.0.0.1::3000', manifest.imageId]);
+    '--network=host', manifest.imageId]);
   write(stateFile, { container, inputsDigest: manifest.inputsDigest });
   try {
     const observation = await ready(container);
     assert.equal(observation.playwright, manifest.playwright); assert.equal(observation.onlyShell, true);
-    const mapped = await command('docker', ['port', container, '3000/tcp']);
-    assert.match(mapped, /^127\.0\.0\.1:\d+$/);
-    const endpoint = new URL(observation.wsEndpoint); assert.equal(endpoint.protocol, 'ws:'); endpoint.host = mapped;
+    const endpoint = new URL(observation.wsEndpoint);
+    assert.equal(endpoint.protocol, 'ws:'); assert.equal(endpoint.hostname, '127.0.0.1');
     const variables = { SFX_BROWSER_WS_ENDPOINT: endpoint.href, SFX_BROWSER_TEST_MODULE: path.join(client, 'client.mjs') };
     if (process.env.GITHUB_ENV) {
       console.log('::add-mask::' + endpoint.href);

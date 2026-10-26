@@ -149,8 +149,9 @@ and start it; they never install npm, apt or browser packages. A cold cache may
 still take time to prepare, but preparation cannot hold the staging lock.
 
 Node verification scripts and Azure authentication stay on the Actions runner.
-The browser speaks the Playwright protocol through a loopback-only Docker port;
-Playwright forwards loopback fixture requests to the runner. No Azure credential
+The browser speaks the Playwright protocol through a loopback-only port.
+Linux host networking lets it reach the runner's existing localhost fixtures
+directly, with the same URLs and cookies used by the previous browser setup. No Azure credential
 directory is mounted in the container. Each consumer stops its owned browser
 even when a check fails. Local verification can continue using a directly
 installed browser with the same behavioral verifier.
