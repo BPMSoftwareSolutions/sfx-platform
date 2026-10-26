@@ -125,6 +125,8 @@ try {
   }
   if (process.platform !== 'win32') {
     fs.symlinkSync('sfx-kernel', path.join(kernelDirectory, 'entry-link'));
+    fs.writeFileSync(path.join(kernelDirectory, 'fixture-dependency'), 'fixture dependency');
+    fs.chmodSync(path.join(kernelDirectory, 'fixture-dependency'), 0o666);
   }
   const sdaManifest = sdaPublishManifest(sdaPublish, sdaSources);
   if (process.platform !== 'win32') {
@@ -136,6 +138,19 @@ try {
   }
   fs.writeFileSync(sdaPublish + '.json', JSON.stringify(sdaManifest));
   verifySdaPublish(sdaPublish, sdaManifest, sdaSources);
+  if (process.platform !== 'win32') {
+    const archive = path.join(root, 'sda.tar.gz'), restored = path.join(root, 'restored'), masked = path.join(root, 'masked');
+    fs.mkdirSync(restored); fs.mkdirSync(masked);
+    const tar = args => { const result = spawnSync('tar', args, { encoding: 'utf8' }); assert.equal(result.status, 0, result.stderr); };
+    tar(['-czf', archive, '-C', sdaPublish, '.']);
+    const priorMask = process.umask(0o022);
+    try {
+      tar(['-xzf', archive, '--no-same-permissions', '-C', masked]);
+      assert.throws(() => verifySdaPublish(masked, sdaManifest, sdaSources), /differs/);
+      tar(['-xzpf', archive, '-C', restored]);
+      verifySdaPublish(restored, sdaManifest, sdaSources);
+    } finally { process.umask(priorMask); }
+  }
   assert.throws(() => verifySdaPublish(sdaPublish, sdaManifest, { ...sdaSources, sda: '5'.repeat(40) }));
   assert.throws(() => verifySdaPublish(sdaPublish, sdaManifest, { ...sdaSources, declaredChangeMode: 'install' }));
   const delivery = { configurationType: 'sfx-project.v1', deliveries: { 'database-memory': {
