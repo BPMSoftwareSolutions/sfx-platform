@@ -314,8 +314,12 @@ executed successfully but exposed a platform output-envelope assertion error,
 and both Node calls rejected duplicate provider authority before semver ran.
 Rollback restored the prior accepted C# release. See the
 [evidence and SDA boundary request](request-sda-node-provider-authority-collision.md).
-The platform assertion is corrected separately; Node still requires resolution
-at the SDA/estate authority boundary. The deployment gap is not closed.
+The estate subsequently removed the duplicate declarations. Run 40397386849
+confirms all four live executions now produce the expected outcomes and provider
+testimony. Its release rolled back on a second platform assertion error: semver's
+contract uses `status`, not `disposition`. That assertion is corrected and passes
+a replay of all four retained real records. A fresh accepted release is still
+required before the deployment gap can close.
 
 **Original evidence.**
 

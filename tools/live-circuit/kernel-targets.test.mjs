@@ -24,7 +24,11 @@ test('a failed run retains its evidence, checks the other targets, and cannot ac
       payload: { providerProfileId: target === 'node' ? 'npm-semver' : 'sda-semantic-value-graph-provider.v1', disposition: 'completed' } }],
       nextCursor: 1, terminal: true, hasMore: false }, target);
     if (req.url.endsWith('/output')) return send(target === 'node'
-      ? { disposition: run.submission.input.version === '1.2.3' ? 'SATISFIED' : 'NOT_SATISFIED' }
+      ? { capabilityId: 'version-satisfies-range', scenarioId: 'version-satisfies-range', result: {
+        disposition: 'completed', outcome: { contractId: 'version-range-satisfaction.v1',
+          status: run.submission.input.version === '1.2.3' ? 'SATISFIED' : 'NOT_SATISFIED',
+          satisfied: run.submission.input.version === '1.2.3' }
+      } }
       : { capabilityId: 'say-hello-world', scenarioId: 'say-hello-world', result: {
         disposition: 'completed', outcome: { contractId: 'hello-world-greeting.v1', payload: { message: 'Hello, World!' } }
       } }, target);
@@ -39,7 +43,7 @@ test('a failed run retains its evidence, checks the other targets, and cannot ac
     assert.equal(saved.get('kernel-csharp.json').state.failure.code, 'FIXTURE_DEPENDENCY_MISSING');
     const records = saved.get('kernel-targets.json').cases;
     assert.deepEqual(records.map(record => record.result), ['failed', 'passed', 'passed', 'passed']);
-    assert.equal(saved.get('kernel-node-not-satisfied.json').output.disposition, 'NOT_SATISFIED');
+    assert.equal(saved.get('kernel-node-not-satisfied.json').output.result.outcome.status, 'NOT_SATISFIED');
     assert(!JSON.stringify([...saved]).includes('fixture-private-token'));
   } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); }
 });
