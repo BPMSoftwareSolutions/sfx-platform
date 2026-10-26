@@ -1,0 +1,75 @@
+{
+  "workflow": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40418478341",
+  "source": "69741689aa2761bef02622d1d2842652b83d5356",
+  "release": "composite-69741689aa27-40418478341-1",
+  "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+  "smokeCases": [
+    {
+      "id": "csharp",
+      "result": "passed",
+      "runId": "246d7e1f-9ec1-41c0-a7c8-bde97605aa78",
+      "target": "csharp",
+      "manifestDigest": "sha256:a81dbf447c0b659854e0b20f4bcabef9e09c1f245fd77f70dfe068312e8083d1"
+    },
+    {
+      "id": "node-satisfied",
+      "result": "passed",
+      "runId": "195b7c37-bb51-43da-a603-d20f3e7dc90e",
+      "target": "node",
+      "manifestDigest": "sha256:b8d831f5ef75e114f1065d2cdb23320497a614209411babf3d7d39c8ff297a0c"
+    },
+    {
+      "id": "node-not-satisfied",
+      "result": "passed",
+      "runId": "df37b366-ea99-4ca0-a638-069ba0f4e355",
+      "target": "node",
+      "manifestDigest": "sha256:b8d831f5ef75e114f1065d2cdb23320497a614209411babf3d7d39c8ff297a0c"
+    },
+    {
+      "id": "python",
+      "result": "passed",
+      "runId": "4010d288-516e-42f1-aed9-a58c94058dd8",
+      "target": "python",
+      "manifestDigest": "sha256:15f330d3f36aa5aeebd5d36852ed84195eede33b85019fe031fd537deface4d7"
+    }
+  ],
+  "browser": {
+    "runId": "dcaa365c-cb94-454b-930c-f041fbdbe076",
+    "state": "completed",
+    "totalEvents": 2514,
+    "graphCount": 13,
+    "renderedRoots": 9,
+    "missingRoots": [
+      "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:2",
+      "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:2",
+      "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.remember:1",
+      "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.record:1"
+    ],
+    "attribution": {
+      "status": 200,
+      "disposition": null,
+      "principalMatched": true,
+      "runMatched": true
+    },
+    "failure": "ESTATE_FRESH_RUN_MISSING: rendered parent/child call required",
+    "sharedFeed": {
+      "events": 1790,
+      "lastCursor": 1790,
+      "recordedAt": "2026-10-26T23:30:50.457Z",
+      "receivedAt": "2026-10-26T23:31:23.648Z",
+      "lagMs": 33191
+    }
+  },
+  "rollback": {
+    "restoredAt": "2026-10-26T23:33:12.509Z",
+    "image": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:15bf5e3ae9f88f0e4ec2e7e68261ead666c1110e74927cc91c3720e129ec5138",
+    "release": "composite-aa24b3b6e867-40406245924-1"
+  },
+  "artifactHashes": {
+    "kernel-targets.json": "sha256:549c4a5bb5cf42920526d9ca69ae8e96ac13f91e1be6a99e0adedbce048721cb",
+    "browser/run.json": "sha256:01a897318f6f93a5415435fb15d435c24357b15fcbf07bb9f390bec8b2304703",
+    "browser/capture.sse": "sha256:d351e34100bff7b65636cf9b98128fc5eb29fae05e4deae64e6e8637991bbe54",
+    "browser/estate-samples.json": "sha256:da3d838283c54f755aadff8e2faa9e70a8c9d19df47156b386b8670580744fb0",
+    "browser/failed.json": "sha256:0c9ffbd3f6db7e86f29642e0ee1d8bcac22e261a7776d352502d9beca5b36b03"
+  }
+}

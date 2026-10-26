@@ -78,12 +78,16 @@ try {
   await page.setViewportSize({ width: 1500, height: 1100 });
   if (desktop) await page.locator('[data-view=estate]').click(); else await page.goto(observer.base + '/circuit/estate');
   await estate.locator('#connection').filter({ hasText: 'Connected to remote execution feed' }).waitFor();
-  const watch = await watchEstateExecution({ page, estate, origin: observer.base, directory: output, open: async () => {} });
+  const watch = await watchEstateExecution({ page, estate, origin: observer.base, directory: output, open: async () => {}, membershipTimeoutMs: 1000 });
   watch.admit(runId);
   const start = event(null, 'unrelated'); start.kind = 'run-start';
   await publish([start, event('parent', 'admission')]);
   await estate.getByRole('button', { name: 'Inspect read-law-registry', exact: true }).waitFor();
+  const delivered = watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'child' }] });
+  await estate.locator('button[aria-pressed=true]').filter({ hasText: /^Invoked$/ }).waitFor();
   await publish([event('child', 'admission', { capabilityId: 'nested-reader', parentRootExecutionId: 'parent', invokingCellId: 'mcp', invokingCellExecutionId: 'mcp-call' })]);
+  await delivered;
+  await estate.getByRole('button', { name: 'Running', exact: true }).click();
   await estate.getByRole('button', { name: 'Inspect nested-reader', exact: true }).waitFor();
   assert.equal(await estate.locator('.cap-card').count(), 2);
   const parent = estate.locator('.cap-card').filter({ has: estate.getByRole('button', { name: 'Inspect read-law-registry', exact: true }) });

@@ -15,7 +15,8 @@ await fs.mkdir(modules, { recursive: true });
 await fs.mkdir(path.join(temp, 'host'));
 for (const target of ['estate/demo/circuit', 'live-circuit/circuit']) {
   await fs.mkdir(path.join(temp, target), { recursive: true });
-  await fs.copyFile(new URL('../../live-circuit/circuit/observer-record.mjs', import.meta.url), path.join(temp, target, 'observer-record.mjs'));
+  for (const file of ['observer-record.mjs', 'observer-publisher.mjs'])
+    await fs.copyFile(new URL('../../live-circuit/circuit/' + file, import.meta.url), path.join(temp, target, file));
 }
 await fs.mkdir(path.join(temp, 'tools/live-circuit'), { recursive: true });
 await fs.writeFile(path.join(temp, 'package.json'), '{"type":"module"}');
@@ -45,7 +46,9 @@ await fs.writeFile(path.join(modules, 'supervisor.js'), `export class RunSupervi
 const received = [];
 const server = http.createServer(async (req, res) => {
   let body = ''; for await (const chunk of req) body += chunk;
-  received.push(JSON.parse(body)); res.writeHead(202); res.end('{}');
+  const batch = JSON.parse(body);
+  assert(Array.isArray(batch), 'Both host entrypoints use the bounded batch publisher');
+  received.push(...batch); res.writeHead(202); res.end(JSON.stringify({ accepted: batch.length }));
 });
 server.listen(0, '127.0.0.1'); await once(server, 'listening');
 try {

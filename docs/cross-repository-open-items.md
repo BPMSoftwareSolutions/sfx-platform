@@ -322,7 +322,7 @@ path with the existing workspace login, and verify it there. See the
 admissions now select from live native profiles, retain target/manifest provenance
 and machine-run snapshots, and use an installed-client smoke with same-origin
 readback. The [baseline is red](evidence/staging-node-delivery-red-20261026.json).
-Keep X14 open until the corrected staging release passes.
+The deployed candidate in run 40418478341 passed all four installed-client cases, including both implicit Node outcomes and same-origin durable reads. A later Estate browser gate rejected the release and rollback restored the previous image; see [the live-delivery failure evidence](estate-delivery-failure-40418478341.md). Keep X14 open until the corrected staging release passes.
 
 **Deployment accepted 2026-10-26:** release `composite-aa24b3b6e867-40406245924-1` was accepted
 from platform `aa24b3b6e8676a6b26521cdf1f0b017b8e2f0aaf`. All eight critical gates

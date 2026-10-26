@@ -7,7 +7,7 @@ import { admissionBody, OBJECTIVE_CAPABILITY } from '../../live-circuit/circuit/
 import { invokingNode } from '../../live-circuit/circuit/nested-execution.js';
 import { observeObjectiveInput } from './objective-input-evidence.mjs';
 
-export async function watchEstateExecution({ context, origin, cookie, directory, page: suppliedPage, estate: suppliedEstate, open }) {
+export async function watchEstateExecution({ context, origin, cookie, directory, page: suppliedPage, estate: suppliedEstate, open, membershipTimeoutMs = 30000 }) {
   await mkdir(directory, { recursive: true });
   const page = suppliedPage ?? await context.newPage(), estate = suppliedEstate ?? page;
   let runId, instances = [], pending = Promise.resolve(), failure;
@@ -44,13 +44,32 @@ export async function watchEstateExecution({ context, origin, cookie, directory,
       const roots = (run.graphs ?? []).map(g => g.rootExecutionId);
       assert(roots.length >= 2, 'ESTATE_NESTED_ACCEPTANCE_REQUIRES_PARENT_AND_CHILD');
       await pending; if (failure) throw failure;
-      const liveSamples = (await samples()).map(s => ({ ...s, instances: s.instances.filter(e => e.runId === runId) }));
-      assert(liveSamples.some(s => roots.every(root => s.instances.some(e => e.rootExecutionId === root)) &&
-        s.instances.some(e => e.parent?.runId === runId && roots.includes(e.parent.rootExecutionId))), 'ESTATE_FRESH_RUN_MISSING: rendered parent/child call required');
-      assert(liveSamples.some(s => s.instances.some(e => !['returned', 'failed'].includes(e.state))), 'ESTATE_LIVE_VISIBILITY_MISSING');
-      assert(!requests.some(p => p.startsWith('/api/circuit/v1/estate-execution/')), 'LIVE_ESTATE_MUST_NOT_READ_DATABASE');
+      // Completion from the run API does not acknowledge the independent live
+      // stream. Select retained live instances and await their exact rendered
+      // membership; no database read, replay or fixed sleep supplies the proof.
       await estate.getByRole('button', { name: 'Invoked', exact: true }).click();
-      instances = (await estate.locator('.cap-card').evaluateAll(cards => cards.flatMap(c => JSON.parse(c.dataset.executions)))).filter(e => e.runId === runId);
+      const delivery = await estate.locator('#screen').evaluate((node, { runId, roots, timeout }) => new Promise(resolve => {
+        let observer, timer;
+        const inspect = () => {
+          const instances = [...node.querySelectorAll('.cap-card[data-executions]')].flatMap(card => JSON.parse(card.dataset.executions))
+            .filter(e => e.runId === runId);
+          const missingRoots = roots.filter(root => !instances.some(e => e.rootExecutionId === root));
+          const parentChild = instances.some(e => e.parent?.runId === runId && roots.includes(e.parent.rootExecutionId));
+          return { runId, expectedRoots: roots, missingRoots, parentChild, instances, observedAt: new Date().toISOString() };
+        };
+        const finish = value => { clearTimeout(timer); observer?.disconnect(); resolve(value); };
+        const check = () => { const value = inspect(); if (!value.missingRoots.length && value.parentChild) finish(value); };
+        observer = new MutationObserver(check); observer.observe(node, { childList: true, subtree: true, attributes: true });
+        timer = setTimeout(() => finish(inspect()), timeout); check();
+      }), { runId, roots, timeout: membershipTimeoutMs });
+      await writeFile(path.join(directory, 'estate-delivery.json'), JSON.stringify(delivery, null, 2) + '\n');
+      assert(!delivery.missingRoots.length && delivery.parentChild,
+        'ESTATE_FRESH_RUN_MISSING: rendered parent/child call required; missing roots: ' + JSON.stringify(delivery.missingRoots));
+      const liveSamples = (await samples()).map(s => ({ ...s, instances: s.instances.filter(e => e.runId === runId) }));
+      assert(liveSamples.some(s => (!run.endedAt || Date.parse(s.observedAt) < Date.parse(run.endedAt)) &&
+        s.instances.some(e => !['returned', 'failed'].includes(e.state))), 'ESTATE_LIVE_VISIBILITY_MISSING');
+      assert(!requests.some(p => p.startsWith('/api/circuit/v1/estate-execution/')), 'LIVE_ESTATE_MUST_NOT_READ_DATABASE');
+      instances = delivery.instances;
       assert(roots.every(root => instances.some(e => e.rootExecutionId === root)), 'ESTATE_TERMINAL_ROOT_MISSING');
       assert.equal(instances.length, roots.length, 'Exact instances without duplicates');
       await estate.locator('#screen').evaluate(node => node.scrollIntoView({ block: 'start' }));
