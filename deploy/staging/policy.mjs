@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { validateSdaSources } from './sda-publish.mjs';
+import { validateSdaSources, kernelTargets } from './sda-publish.mjs';
 import { pinnedNodeBase } from './base-image.mjs';
 export function exactImage(image, registry, repository) {
   assert(image.startsWith(`${registry}/${repository}@sha256:`), 'Expected this staging repository by digest');
@@ -40,8 +40,13 @@ export function sdaUpdate(next, sources) {
   assert.equal(next.kernelDigest, next.sda.kernel.artifactDigest);
   assert(/^sha256:[a-f0-9]{64}$/.test(next.kernelDigest));
   assert(Object.keys(next.sda.files).some(name => name.startsWith('api/')), 'SDA API inventory required');
-  const manifest = `kernel/${next.kernelDigest.slice(7)}/kernel-install-manifest.json`;
-  assert(next.sda.files[manifest], 'Installed SDA manifest must be inventoried');
+  assert.deepEqual(Object.keys(next.sda.kernels).sort(), kernelTargets, 'All kernel targets must be inventoried');
+  assert.deepEqual(next.sda.kernel, next.sda.kernels.csharp);
+  for (const target of kernelTargets) {
+    const kernel = next.sda.kernels[target];
+    assert(/^sha256:[a-f0-9]{64}$/.test(kernel.artifactDigest));
+    assert(next.sda.files[`kernel/${kernel.artifactDigest.slice(7)}/kernel-install-manifest.json`], 'Installed target manifest must be inventoried: ' + target);
+  }
   for (const [name, file] of Object.entries(next.sda.files)) {
     assert(name.startsWith('kernel/') || name.startsWith('api/'), 'SDA update cannot replace other components');
     assert.equal(next.circuit.files[name], file.sha256, 'SDA file must be inventoried: ' + name);

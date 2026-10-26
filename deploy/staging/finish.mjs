@@ -31,10 +31,10 @@ const digest = file => {
   assert(fs.existsSync(full), `Required acceptance evidence is missing: ${file}`);
   return 'sha256:' + createHash('sha256').update(fs.readFileSync(full)).digest('hex');
 };
-const retained = ['browser-environment.json', 'release.json', 'deployed.json', 'scope.json', 'smoke.json', 'deployment-smoke.json', 'verification-context.json', 'verification-smoke.json', 'verification-browser.json', 'verification-evidence.json', 'observability.json', 'browser/browser-receipt.json', 'browser/run.json', 'browser/durable-before.json',
+const retained = ['browser-environment.json', 'release.json', 'deployed.json', 'scope.json', 'smoke.json', 'deployment-smoke.json', 'verification-context.json', 'verification-smoke.json', 'kernel-targets.json', 'kernel-csharp.json', 'kernel-node-satisfied.json', 'kernel-node-not-satisfied.json', 'kernel-python.json', 'verification-browser.json', 'verification-evidence.json', 'observability.json', 'browser/browser-receipt.json', 'browser/run.json', 'browser/durable-before.json',
   'replay-timing.json', 'restart.json', 'durable-restart.json', 'external/receipt.json', 'api-command.json'];
 const receipt = {acceptedAt:new Date().toISOString(),release:state.candidateRelease,image:state.candidateImage,sourceCommit:state.sourceCommit,
-  sda: { sources: release.sda.sources, kernelDigest: release.kernelDigest, manifestDigest: release.sda.kernel.manifestDigest },
+  sda: { sources: release.sda.sources, kernelDigest: release.kernelDigest, manifestDigest: release.sda.kernel.manifestDigest, kernels: release.sda.kernels },
   checksRun: process.env.SFX_CHECKS_RUN ?? null,
   gates: required.map(id => ({ id, result: ledger[id].result, durationMilliseconds: ledger[id].durationMilliseconds })), omitted,
   execution: { subject: config.observe.subject, expectedOutcome: config.expectedOutcome, deterministic: config.executionFixture?.deterministic === true,

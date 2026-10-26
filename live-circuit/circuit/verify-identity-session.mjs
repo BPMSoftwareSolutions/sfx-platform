@@ -43,6 +43,7 @@ const apiLog = [];
 const api = http.createServer(async (req, res) => {
   const text = await body(req);
   apiLog.push({ method: req.method, url: req.url, authorization: req.headers.authorization, body: text, cookie: req.headers.cookie ?? null, idempotency: req.headers['idempotency-key'] });
+  req.url = req.url.replace(/^\/(csharp|node|python)(?=\/v1\/)/, '');
   if (req.method === 'GET' && req.url.endsWith('/output')) return json(res, 200, { contractId: 'transport-fixture.v1', value: false });
   if (req.method === 'GET' && /^\/v1\/runs\/run-\d+$/.test(req.url)) return json(res, 200, { state: 'completed', exitCode: 0, output: { available: true } });
   json(res, 202, { runId: `run-${apiLog.length}`, state: 'admitted' });
@@ -59,7 +60,8 @@ async function start(env) {
 const [identityPort, apiPort] = await Promise.all([spare(), spare()]);
 await new Promise(r => identity.listen(identityPort, '127.0.0.1', r));
 await new Promise(r => api.listen(apiPort, '127.0.0.1', r));
-const o = await start({ SFX_IDENTITY_ENDPOINT: `http://127.0.0.1:${identityPort}`, SDA_API_ENDPOINT: `http://127.0.0.1:${apiPort}`, SDA_API_TOKEN: MACHINE });
+const targets = Object.fromEntries(['csharp', 'node', 'python'].map(target => [target, `http://127.0.0.1:${apiPort}/${target}`]));
+const o = await start({ SDA_API_TARGETS: JSON.stringify(targets), SFX_IDENTITY_ENDPOINT: `http://127.0.0.1:${identityPort}`, SDA_API_ENDPOINT: `http://127.0.0.1:${apiPort}`, SDA_API_TOKEN: MACHINE });
 const bare = await start({ SFX_IDENTITY_ENDPOINT: '', SDA_API_ENDPOINT: `http://127.0.0.1:${apiPort}`, SDA_API_TOKEN: MACHINE });
 const local = await start({ SFX_LOCAL_DESKTOP_AUTH: '1', SFX_IDENTITY_ENDPOINT: `http://127.0.0.1:${identityPort}` });
 const checks = [];
@@ -196,6 +198,31 @@ check('CLI admission, completion and resume use the user session and appear in b
   }
   const resumed = await execute(parseCommand(['run', result.runId]), config, { out: value => out.push(value), err: value => err.push(value) });
   assert.equal(resumed.exitCode, 0); assert.equal(out[0], out[1]);
+});
+check('declared target routes retain session ownership and choose distinct configured deliveries', async () => {
+  const bearer = randomBytes(32).toString('base64');
+  sessions.set(bearer, { sessionId: randomUUID(), principalId: session.principalId, expiresAt: session.expiresAt, revoked: false });
+  for (const target of ['csharp', 'node', 'python']) {
+    const result = await execute(parseCommand(['capability', 'observe', 'target-fixture', '--input', '{}']),
+      { endpoint: o.origin + '/targets/' + target, token: bearer }, { out: () => {}, err: () => {} });
+    assert.equal(result.exitCode, 0);
+    const reads = apiLog.filter(row => row.url.startsWith('/' + target + '/'));
+    assert(reads.some(row => row.method === 'POST' && row.url === '/' + target + '/v1/runs'));
+    assert(reads.some(row => row.method === 'GET' && row.url.endsWith('/' + result.runId + '/output')));
+    assert(reads.every(row => row.authorization === 'Bearer ' + MACHINE && row.cookie === null));
+  }
+  const before = apiLog.length;
+  const body = JSON.stringify({ object: 'capability', operation: 'observe', subject: 'target-fixture', input: {} });
+  for (const target of ['csharp', 'node', 'python']) {
+    const denied = await fetch(o.origin + '/targets/' + target + '/v1/runs', { method: 'POST', headers: { 'content-type': 'application/json' }, body });
+    assert.equal(denied.status, 401);
+  }
+  for (const endpoint of [o.origin + '/targets/ruby', bare.origin + '/targets/python']) {
+    const missing = await fetch(endpoint + '/v1/runs', { method: 'POST', headers: { authorization: 'Bearer ' + bearer, 'content-type': 'application/json' }, body });
+    assert.equal(missing.status, 503);
+    assert.equal((await missing.json()).error, 'HOST_TARGET_NOT_CONFIGURED');
+  }
+  assert.equal(apiLog.length, before, 'Refused targets and anonymous calls must not execute on a fallback kernel');
 });
 check('CLI routes validate bearer sessions and do not borrow a browser cookie', async () => {
   const request = JSON.stringify({ object: 'capability', operation: 'observe', subject: 'cli-fixture', input: {} });

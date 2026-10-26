@@ -1,4 +1,5 @@
 // HTTP transport for the host's configured SDA API. No local capability execution.
+import { targetRoute, targetEndpoints } from './kernel-targets.mjs';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { readFile } from 'node:fs/promises';
@@ -14,7 +15,16 @@ const cliPrefix = '/v1/runs';
 const send = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
 
 export async function serveRunApi(req, res, url, configuration = {}) {
-  const endpoint = configuration.endpoint ?? process.env.SDA_API_ENDPOINT;
+  let route;
+  try { route = targetRoute(url.pathname); }
+  catch { send(res, 503, { error: 'HOST_TARGET_NOT_CONFIGURED' }); return true; }
+  const endpoints = configuration.targets ?? process.env.SDA_API_TARGETS;
+  let endpoint = configuration.endpoint ?? process.env.SDA_API_ENDPOINT;
+  if (route.explicit) {
+    try { endpoint = targetEndpoints(endpoints)[route.target]; }
+    catch { send(res, 503, { error: 'HOST_TARGET_NOT_CONFIGURED', target: route.target }); return true; }
+    url = new URL(url); url.pathname = route.pathname;
+  }
   const token = configuration.token ?? process.env.SDA_API_TOKEN;
   const defaultNamespace = configuration.defaultNamespace ?? policy.defaultNamespace;
   const cli = url.pathname === cliPrefix || url.pathname.startsWith(cliPrefix + '/');
@@ -99,6 +109,7 @@ export async function serveRunApi(req, res, url, configuration = {}) {
           ? createHash('sha256').update(JSON.stringify([session.principalId, req.headers['idempotency-key']])).digest('hex')
           : req.headers['idempotency-key'] } : {}) }
     });
+    if (upstream.headers.has('x-sfx-kernel-target')) res.setHeader('x-sfx-kernel-target', upstream.headers.get('x-sfx-kernel-target'));
     if (session && req.method === 'POST') {
       // Admission responses are small JSON; read it to attribute the run to the principal.
       const text = await upstream.text();

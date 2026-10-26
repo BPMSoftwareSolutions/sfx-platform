@@ -33,10 +33,44 @@ const manifest = JSON.parse(fs.readFileSync(installation.manifest));
 const verified = JSON.parse(await run(path.join(installation.installRoot, manifest.entryPoint), ['verify', '--install-root', installation.installRoot],
   { publicDiagnostic: 'sda-install-verify.json' }));
 assert.equal(verified.status, 'VERIFIED');
-await run('npm', ['ci', '--prefix', path.join(sda, 'languages/typescript')], { publicDiagnostic: 'sda-api-dependencies.json' });
+// Both upstream builds call typescript/bin/tsc directly. npm command shims are
+// not runtime dependencies and must not introduce host links into the install.
+await run('npm', ['ci', '--bin-links=false', '--prefix', path.join(sda, 'languages/typescript')], { publicDiagnostic: 'sda-api-dependencies.json' });
+// Host-supplied dependencies are pinned separately from SDA's own package set.
+// The SDA installer includes them in its immutable tree and integrity receipt.
+const nodeDependencies = path.join(root, 'deploy/sda-kernel/node-dependencies');
+await run('npm', ['ci', '--prefix', nodeDependencies, '--ignore-scripts'], { publicDiagnostic: 'sda-node-host-dependencies.json' });
+fs.cpSync(path.join(nodeDependencies, 'node_modules/semver'), path.join(sda, 'languages/typescript/node_modules/semver'), { recursive: true });
+const nodeInstaller = path.join(sda, 'languages/typescript/src/kernel/install/kernel-install.mjs');
+const nodeInstall = JSON.parse(await run(process.execPath, [nodeInstaller, 'install', '--source-root', sda,
+  '--estate', estate, '--rid', sources.rid, '--output-dir', path.join(published, 'kernel')], {
+    env: { HOME: '/home/sjones', XDG_DATA_HOME: '/home/sjones/.local/share' }, publicDiagnostic: 'sda-node-install.json' }));
+assert.equal(nodeInstall.status, 'INSTALLED');
+assert.equal(JSON.parse(await run(process.execPath, [nodeInstaller, 'verify', '--install-root', nodeInstall.installRoot],
+  { publicDiagnostic: 'sda-node-verify.json' })).status, 'VERIFIED');
+
+assert.match((await run('python', ['--version'])).trim(), /^Python 3[.]11[.]/, 'Python ABI must match the Debian 12 runtime');
+await run('python', ['-m', 'pip', 'install', '--only-binary=:all:', '-r', path.join(root, 'deploy/sda-kernel/python-requirements.txt')],
+  { publicDiagnostic: 'sda-python-dependencies.json' });
+const pythonEnvironment = { PYTHONPATH: path.join(sda, 'languages/python/src'), PYTHONDONTWRITEBYTECODE: '1' };
+const pythonInstaller = path.join(sda, 'languages/python/src/scenario_kernel/kernel/install/kernel_install.py');
+const pythonInstall = JSON.parse(await run('python', [pythonInstaller, 'install', '--source-root', sda,
+  '--estate', estate, '--rid', sources.rid, '--output-dir', path.join(published, 'kernel')],
+  { env: pythonEnvironment, publicDiagnostic: 'sda-python-install.json' }));
+assert.equal(pythonInstall.status, 'INSTALLED');
+assert.equal(JSON.parse(await run('python', [pythonInstaller, 'verify', '--install-root', pythonInstall.installRoot],
+  { env: pythonEnvironment, publicDiagnostic: 'sda-python-verify.json' })).status, 'VERIFIED');
+// Start the installed carriers with no source import path before handing off.
+for (const [target, installed, command] of [['node', nodeInstall, process.execPath], ['python', pythonInstall, 'python']]) {
+  const entry = JSON.parse(fs.readFileSync(installed.manifest));
+  const args = entry.entryArgs.filter(arg => arg !== '--stdin-envelope')
+    .map(arg => arg.replaceAll('{installRoot}', installed.installRoot));
+  await run(command, [...args, '--help'], { cwd: installed.installRoot,
+    env: { PYTHONPATH: '', PYTHONDONTWRITEBYTECODE: '1' }, publicDiagnostic: 'sda-' + target + '-carrier.json' });
+}
 await run('npm', ['run', 'build', '--prefix', path.join(sda, 'services/sda-api')], { publicDiagnostic: 'sda-api-build.json' });
 for (const relative of ['services/sda-api/dist/src', 'services/sda-api/package.json',
-  'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json',
+  'kernel/contracts/cli/cli-invocation-contract.v1.json', 'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json',
   'conformance/corpus/runtime-facts/execution-fact-kinds.v1.json',
   'kernel/semantic-authority/execution/execution-fact-envelope.semantic-authority.json']) {
   const target = path.join(published, 'api', relative);

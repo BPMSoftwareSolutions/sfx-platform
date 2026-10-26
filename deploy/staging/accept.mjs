@@ -15,6 +15,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { config, evidence, run, write, token, privateFixture, logAccess, json, gate } from './common.mjs';
 import { createAcceptance } from '../../tools/live-circuit/acceptance.mjs';
+import { verifyKernelTargets } from '../../tools/live-circuit/verify-kernel-targets.mjs';
 import { verifyDeploymentSmoke } from './deployment-smoke.mjs';
 const mode = process.argv[2];
 const shared = fixture => createAcceptance({ origin: config.origin, fixture, evidence });
@@ -28,6 +29,7 @@ async function main() {
   if (mode === 'smoke') return gate('smoke', async () => {
     await verifyDeploymentSmoke(config.origin, write);
     await shared(await privateFixture()).verify('smoke');
+    await verifyKernelTargets({ origin: config.origin, token: await token(), write });
   });
   if (mode === 'estate-readers') return gate('estate-readers', async () => {
     const verifier = shared(await privateFixture());
