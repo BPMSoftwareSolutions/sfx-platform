@@ -15,8 +15,13 @@ RUN sh /tmp/component-fingerprint.sh /tmp/components
 
 FROM bpmaiengineacr.azurecr.io/sidefx/base/node:24.20.0-bookworm-slim@sha256:6642ef280aebc09c4541bee0b15c9f89f0f3f3c247ddee79ae1d37eddfdcbbaa
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends dbus gnome-keyring libsecret-tools ca-certificates libicu72 libssl3 util-linux \
+RUN apt-get update && apt-get install -y --no-install-recommends dbus gnome-keyring libsecret-tools ca-certificates libicu72 libssl3 util-linux python3 libodbc2 \
  && rm -rf /var/lib/apt/lists/*
+# Python's admitted SQL dependency uses Microsoft's Debian 12 ODBC driver.
+RUN node -e "fetch('https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb').then(async r=>{if(!r.ok)throw Error('ODBC_REPOSITORY_DOWNLOAD');const b=Buffer.from(await r.arrayBuffer());if(require('node:crypto').createHash('sha256').update(b).digest('hex')!=='8434dcb8c346dc95fbd63dbece056c343704590b58b6a5c323d39acf52bf0b48')throw Error('ODBC_REPOSITORY_DIGEST');require('node:fs').writeFileSync('/tmp/microsoft-prod.deb',b)})" \
+ && dpkg -i /tmp/microsoft-prod.deb && apt-get update \
+ && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
+ && rm -rf /var/lib/apt/lists/* /tmp/microsoft-prod.deb
 COPY --from=components /opt/sfx/kernel /opt/sfx/kernel
 COPY --from=components /opt/sfx/api /opt/sfx/api
 COPY --from=components /opt/sfx/procedure-extract /opt/sfx/procedure-extract
@@ -42,15 +47,7 @@ fs.rmSync('/opt/sfx/kernel',{recursive:true}); fs.rmSync('/opt/sfx/api',{recursi
 if(fs.existsSync('/tmp/runtime/identity')) fs.rmSync('/opt/sfx/identity',{recursive:true});" \
  && cp -a /tmp/runtime/. /opt/sfx/ \
  && chmod +x /opt/sfx/identity/sfx-identity-host \
- && node -e "const fs=require('node:fs'),crypto=require('node:crypto'); const r=JSON.parse(fs.readFileSync('/opt/sfx/release.json')); \
-for (const [p,want] of Object.entries(r.circuit.files)) { const got='sha256:'+crypto.createHash('sha256').update(fs.readFileSync('/opt/sfx/'+p)).digest('hex'); if (got!==want) throw Error('RELEASE_FILE_MISMATCH: '+p); } \
-if (r.composite?.website !== false || fs.existsSync('/app')) throw Error('WEBSITE_PRESENT');" \
- && node -e "const fs=require('node:fs'),cp=require('node:child_process'); const r=JSON.parse(fs.readFileSync('/opt/sfx/release.json')); \
-if(fs.existsSync('/tmp/runtime/kernel')) { \
-for(const [p,want] of Object.entries(r.sda.files)) if((fs.statSync('/opt/sfx/'+p).mode & 511)!==want.mode) throw Error('SDA_FILE_MODE_MISMATCH: '+p); \
-const root='/opt/sfx/kernel/'+r.kernelDigest.slice(7); \
-const v=JSON.parse(cp.execFileSync(root+'/'+r.sda.kernel.entryPoint,['verify','--install-root',root],{encoding:'utf8'})); \
-if(v.status!=='VERIFIED' || v.artifactDigest!==r.kernelDigest) throw Error('INSTALLED_SDA_MISMATCH'); }" \
+ && node /opt/sfx/host/verify-installed-runtime.mjs \
  && sh /tmp/component-fingerprint.sh /tmp/components-final \
  && for component in procedure-extract vault-bootstrap.tar.gz; do cmp /tmp/components-source/$component /tmp/components-final/$component; done \
  && if [ ! -d /tmp/runtime/kernel ]; then for component in kernel api sfx.config.json; do cmp /tmp/components-source/$component /tmp/components-final/$component; done; fi \

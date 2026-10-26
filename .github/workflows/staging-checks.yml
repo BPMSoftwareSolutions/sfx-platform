@@ -182,7 +182,10 @@ jobs:
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9
         with:
           dotnet-version: ${{ steps.pins.outputs.dotnetSdk }}
-      - name: Package the SDA-accepted kernel and compiled API
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.11"
+      - name: Package all three SDA-accepted kernels and compiled API
         run: |
           node deploy/staging/build-sda.mjs
           tar -czf artifacts/sda-publish.tar.gz -C artifacts sda-publish sda-publish.json

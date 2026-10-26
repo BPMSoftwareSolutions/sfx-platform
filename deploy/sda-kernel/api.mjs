@@ -5,6 +5,7 @@ import { RunSupervisor } from '../api/services/sda-api/dist/src/supervisor.js';
 import { observerRecord } from '../estate/demo/circuit/observer-record.mjs';
 
 const config = resolveHostConfig();
+if (process.env.SDA_DELIVERY_TARGET && config.cli.target !== process.env.SDA_DELIVERY_TARGET) throw new Error('HOST_TARGET_NOT_CONFIGURED');
 const childEnvironment = { ...process.env };
 for (const name of Object.keys(childEnvironment)) {
   if (/^(SDA_API_TOKEN|SFX_VAULT_UNLOCK|IDENTITY_HEADER|MSI_SECRET)$/i.test(name)) delete childEnvironment[name];
@@ -39,6 +40,9 @@ const supervisor = new ObservedRuns({ cli: config.cli, runTimeoutMs: config.runT
   eventKeyPreservedFields: config.eventKeyPreservedFields, maxEvents: config.maxEvents, runRetention: config.runRetention,
   env: childEnvironment });
 const host = createHost(config, supervisor);
+host.server.prependListener('request', (_request, response) => {
+  if (config.cli.target) response.setHeader('x-sfx-kernel-target', config.cli.target);
+});
 host.server.listen(config.port, config.host, () => console.log('SDA_API_READY'));
 process.on('SIGTERM', () => { supervisor.close(); host.server.close(); });
 // A failed stream is visible to the process supervisor instead of silently

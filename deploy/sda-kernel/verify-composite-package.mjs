@@ -36,7 +36,7 @@ try {
   const actual = fs.readdirSync(runtime, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
     .map(entry => path.relative(runtime, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/')).sort();
   assert.deepEqual(actual, [...Object.keys(next.circuit.files), 'release.json'].sort(), 'Manifest must cover every placed file');
-  const host = ['host/api.mjs', 'host/gateway.mjs', 'host/identity-policy.json', 'host/initialize.sh', 'host/otel-collector.yaml', 'host/otel-supervisor.mjs', 'host/prepare-otel-collector.mjs', 'host/retrieval-policy.json', 'host/grafana-live.mjs'];
+  const host = ['host/api.mjs', 'host/gateway.mjs', 'host/identity-policy.json', 'host/initialize.sh', 'host/otel-collector.yaml', 'host/otel-supervisor.mjs', 'host/prepare-otel-collector.mjs', 'host/retrieval-policy.json', 'host/grafana-live.mjs', 'host/verify-installed-runtime.mjs'];
   assert.deepEqual(actual.filter(name => name.startsWith('host/')), host.sort());
   for (const [name, value] of Object.entries(next.circuit.files)) {
     assert(host.includes(name) || name.startsWith('estate/demo/') || name.startsWith('estate/ui-providers/'), 'Only host files, the circuit and UI providers are placed: ' + name);
@@ -99,7 +99,7 @@ try {
   // A synthetic installation proves source/byte/mode custody and replacement
   // boundaries without needing credentials or another kernel conformance run.
   const sdaPublish = path.join(root, 'sda-publish'), kernelDigest = 'b'.repeat(64);
-  const sdaSources = { sda: '3'.repeat(40), estate: '4'.repeat(40), dotnetSdk: '10.0.202', kernelLanguage: 'csharp', rid: 'linux-x64', declaredChangeMode: 'preflight' };
+  const sdaSources = { sda: '3'.repeat(40), estate: '4'.repeat(40), dotnetSdk: '10.0.202', kernelLanguage: 'csharp', kernelLanguages: ['csharp', 'node', 'python'], rid: 'linux-x64', declaredChangeMode: 'preflight' };
   const sdaSourcesFile = selectionFile('sda-sources', sdaSources);
   const kernelDirectory = path.join(sdaPublish, 'kernel', kernelDigest);
   fs.mkdirSync(kernelDirectory, { recursive: true });
@@ -109,12 +109,31 @@ try {
     sdaRevision: sdaSources.sda, sourceState: 'clean', rid: 'linux-x64', kernelLanguage: 'csharp', entryPoint: 'sfx-kernel',
     entryArgs: ['--stdin-envelope', '--config', 'kernel-host.json'], manifestDigest: 'sha256:' + 'c'.repeat(64) }));
   for (const name of ['services/sda-api/dist/src/server.js', 'services/sda-api/dist/src/supervisor.js',
-    'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json',
+    'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/contracts/cli/cli-invocation-contract.v1.json', 'kernel/schemas/execution-graph-captured.v1.schema.json',
     'conformance/corpus/runtime-facts/execution-fact-kinds.v1.json',
     'kernel/semantic-authority/execution/execution-fact-envelope.semantic-authority.json']) {
     const file = path.join(sdaPublish, 'api', name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, 'fixture ' + name);
   }
+  for (const [target, letter] of [['node', 'd'], ['python', 'e']]) {
+    const directory = path.join(sdaPublish, 'kernel', letter.repeat(64)); fs.mkdirSync(directory);
+    const entry = target === 'node' ? 'entry.mjs' : 'KernelEntry.py';
+    fs.writeFileSync(path.join(directory, entry), 'fixture ' + target);
+    fs.writeFileSync(path.join(directory, 'kernel-host.json'), '{}');
+    fs.writeFileSync(path.join(directory, 'kernel-install-manifest.json'), JSON.stringify({ artifactDigest: digest(letter),
+      sdaRevision: sdaSources.sda, sourceState: 'clean', rid: 'linux-x64', kernelLanguage: target, entryPoint: entry,
+      entryInterpreter: '/build/' + target, entryArgs: ['{installRoot}/' + entry, '--stdin-envelope', '--config', 'kernel-host.json'], manifestDigest: digest('c') }));
+  }
+  if (process.platform !== 'win32') {
+    fs.symlinkSync('sfx-kernel', path.join(kernelDirectory, 'entry-link'));
+  }
   const sdaManifest = sdaPublishManifest(sdaPublish, sdaSources);
+  if (process.platform !== 'win32') {
+    assert.equal(sdaManifest.files['kernel/' + kernelDigest + '/entry-link'].link, 'sfx-kernel');
+    const unsafe = path.join(kernelDirectory, 'unsafe-link');
+    fs.symlinkSync('../../api', unsafe);
+    assert.throws(() => sdaPublishManifest(sdaPublish, sdaSources), /Escaping SDA link/);
+    fs.unlinkSync(unsafe);
+  }
   fs.writeFileSync(sdaPublish + '.json', JSON.stringify(sdaManifest));
   verifySdaPublish(sdaPublish, sdaManifest, sdaSources);
   assert.throws(() => verifySdaPublish(sdaPublish, sdaManifest, { ...sdaSources, sda: '5'.repeat(40) }));
@@ -122,7 +141,11 @@ try {
   const delivery = { configurationType: 'sfx-project.v1', deliveries: { 'database-memory': {
     type: 'resident', command: '/old/kernel', cwd: '/old', args: ['--resident-envelopes'], maximumPending: 4 }, other: { type: 'unchanged' } } };
   const previousDelivery = selectionFile('previous-delivery', delivery);
-  const switched = updateKernelDelivery(delivery, sdaManifest.kernel);
+  const switched = updateKernelDelivery(delivery, sdaManifest.kernels);
+  assert.equal(switched.deliveries['database-memory-node'].command, '/usr/local/bin/node');
+  assert.equal(switched.deliveries['database-memory-python'].command, '/usr/bin/python3');
+  assert.equal(switched.deliveries['database-memory-python'].target, 'python');
+  assert.throws(() => updateKernelDelivery(delivery, { csharp: sdaManifest.kernel }), /HOST_TARGET_NOT_CONFIGURED/);
   assert.equal(delivery.deliveries['database-memory'].command, '/old/kernel', 'Input delivery remains unchanged');
   assert.deepEqual(switched.deliveries.other, delivery.deliveries.other);
   assert.equal(switched.deliveries['database-memory'].maximumPending, 4);

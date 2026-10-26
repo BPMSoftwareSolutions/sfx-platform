@@ -29,6 +29,15 @@ for releases.
   pipeline for the kernel and matching SDA API. See `tools/sda-promotion/` and the release doc
   for the handoff and recovery. Platform checks cover artifact custody and deployment integration,
   not SDA reconformance; routine SDA updates need no manual pin or release dispatch.
+- Runtime target selection is platform-owned deployment, not an SDA API resolver. The admissible
+  language set is the three conforming kernels: C#, Node and Python. SDA installs one kernel
+  language per publish; the platform must package and start all three target-specific kernel
+  boots/APIs and route each invocation by its declared target, or expose per-target endpoints.
+  Do not derive the supported language set from the current estate rows, do not add a
+  capability-to-target map to `services/sda-api`, and do not ask a C# kernel to load a node or
+  Python provider. A missing target kernel is a host configuration failure; the current C#-only
+  staging pin is a deployment gap, not evidence that Python or Node is out of scope. See X14 in
+  [`docs/cross-repository-open-items.md`](docs/cross-repository-open-items.md).
 - SDA behaviour changes only by request to `scenario-driven-architecture`; capability meaning
   only through `sfx-embody` migration pairs; identity schema only through `sfx-dal` migrations
   and DAL regeneration.

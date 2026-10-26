@@ -21,7 +21,7 @@ await fs.mkdir(path.join(temp, 'tools/live-circuit'), { recursive: true });
 await fs.writeFile(path.join(temp, 'package.json'), '{"type":"module"}');
 await fs.writeFile(path.join(modules, 'config.js'), 'export const resolveHostConfig = () => ({ maxEvents: 100 });');
 await fs.writeFile(path.join(modules, 'server.js'), `export const createHost = (_, supervisor) => ({server: {
-  listen: (_, __, ready) => { ready(); supervisor.admit('a'); supervisor.admit('b'); }, close() {}
+  listen: (_, __, ready) => { ready(); supervisor.admit('a'); supervisor.admit('b'); }, close() {}, prependListener() {}
 }});`);
 await fs.writeFile(path.join(modules, 'supervisor.js'), `export class RunSupervisor {
   admit(id) {

@@ -39,7 +39,7 @@ const { mirror: base, source: baseSource } = packagedBase(dockerfile);
 const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: here, encoding: 'utf8' }).trim();
 const runtime = path.join(destination, 'runtime');
 fs.mkdirSync(path.join(runtime, 'host'), { recursive: true });
-for (const name of ['gateway.mjs', 'api.mjs', 'initialize.sh', 'identity-policy.json', 'retrieval-policy.json', 'otel-supervisor.mjs', 'otel-collector.yaml', 'prepare-otel-collector.mjs', 'grafana-live.mjs'])
+for (const name of ['gateway.mjs', 'api.mjs', 'initialize.sh', 'identity-policy.json', 'retrieval-policy.json', 'otel-supervisor.mjs', 'otel-collector.yaml', 'prepare-otel-collector.mjs', 'grafana-live.mjs', 'verify-installed-runtime.mjs'])
   fs.writeFileSync(path.join(runtime, 'host', name), fs.readFileSync(path.join(here, name), 'utf8').replaceAll('\r\n', '\n'));
 copyLiveCircuit(runtime);
 if (desktopCatalogFile) {
@@ -51,9 +51,9 @@ if (publishedSda) {
   const sources = JSON.parse(fs.readFileSync(sdaSourcesFile));
   sda = JSON.parse(fs.readFileSync(publishedSda + '.json'));
   verifySdaPublish(publishedSda, sda, sources);
-  for (const name of ['kernel', 'api']) fs.cpSync(path.join(publishedSda, name), path.join(runtime, name), { recursive: true });
+  for (const name of ['kernel', 'api']) fs.cpSync(path.join(publishedSda, name), path.join(runtime, name), { recursive: true, verbatimSymlinks: true });
   fs.writeFileSync(path.join(runtime, 'estate/sfx.config.json'), JSON.stringify(
-    updateKernelDelivery(JSON.parse(fs.readFileSync(previousDeliveryFile)), sda.kernel), null, 2) + '\n');
+    updateKernelDelivery(JSON.parse(fs.readFileSync(previousDeliveryFile)), sda.kernels), null, 2) + '\n');
 }
 if (publishedIdentity) {
   identitySources = JSON.parse(fs.readFileSync(identitySourcesFile, 'utf8'));
@@ -91,6 +91,7 @@ const files = {};
     const file = path.join(directory, entry.name);
     if (entry.isDirectory()) inventory(file, key);
     else if (entry.isFile()) files[key] = sha(file);
+    else if (entry.isSymbolicLink() && sda?.files[key]?.link) files[key] = sda.files[key].sha256;
     else throw new Error(`UNSUPPORTED_RELEASE_ENTRY: ${key}`);
   }
 })(runtime);

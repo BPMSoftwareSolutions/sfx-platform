@@ -1,0 +1,5 @@
+# Installed by the host; copied and hashed by the SDA Python installer.
+pyodbc==5.2.0
+cryptography==45.0.7
+cffi==1.17.1
+pycparser==2.22

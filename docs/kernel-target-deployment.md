@@ -1,0 +1,63 @@
+# Three kernel targets
+
+The host packages C#, Node and Python from the same accepted SDA commit.
+The set is fixed; estate rows do not determine which runtimes are deployed.
+Each API process selects one declared delivery with `SDA_DELIVERY_TARGET`.
+The compiled API is shared, while installed kernels and API processes are separate.
+
+Requests and subsequent run reads use one of these endpoint bases:
+
+| Declared target | Endpoint base |
+| --- | --- |
+| C# | `/targets/csharp` |
+| Node | `/targets/node` |
+| Python | `/targets/python` |
+
+Append the normal SDA API path, for example `/targets/node/v1/runs`.
+Use the existing authenticated user bearer or machine bearer. User requests
+retain the platform's session, ownership and evidence capture checks.
+The original unqualified `/v1/runs` endpoint remains the C# endpoint.
+An unsupported or unconfigured target returns `HOST_TARGET_NOT_CONFIGURED`.
+A missing installation or failed target API prevents host readiness.
+
+This is explicit endpoint selection by the caller that holds the declared target.
+There is no capability-to-target resolver in SDA API, no inference from a
+capability name, and no cross-language loading inside a kernel.
+
+## Acceptance boundary
+
+The existing smoke gate makes four real calls. It checks the selected API
+delivery, completed provider testimony and the returned contract/outcome.
+It retains each run's actual API events and output, plus a compact receipt.
+
+| Target | Existing declaration | Expected result |
+| --- | --- | --- |
+| C# | `say-hello-world`, injected semantic value graph provider | `hello-world-greeting.v1`, Hello, World! |
+| Node | `version-satisfies-range`, injected `npm-semver`: 1.2.3 / ^1.0.0 | `SATISFIED` |
+| Node | Same profile, 2.0.0 / ^1.0.0 | `NOT_SATISFIED` |
+| Python | `say-hello-world`, injected semantic value graph provider | `hello-world-greeting.v1`, Hello, World! |
+
+This boundary does not rerun SDA's profile-schema conformance vectors.
+Missing dependencies, wrong bindings, incomplete execution evidence or a
+different outcome fail acceptance. The normal rollback remains in force.
+
+The same four-call verifier runs locally or in CI:
+`node tools/live-circuit/verify-kernel-targets.mjs <fresh-evidence-directory>`.
+Private stdin supplies `{"origin":"https://host","token":"..."}`; do not put the
+credential in command arguments or commit it. CI acquires credentials through
+its existing setup and calls this same function.
+
+## Packaging
+
+The SDA installers build and verify all three immutable installations outside
+the release lock. Node's injected semver dependency is pinned by the platform's
+npm lock. Python's dependencies are pinned in `python-requirements.txt` and
+copied into the installed tree by SDA. Python 3.11 matches the Debian 12 host ABI.
+The runtime carries the Microsoft SQL ODBC driver required by the Python
+kernel's existing SQL boundary, using Microsoft's
+[Debian installation instructions](https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16).
+
+The release inventories file bytes, modes and contained relative links.
+After relocation, the image verifies the inventory and starts each installed
+carrier's help command (C# also uses SDA's installed verifier), before deployment.
+These are artifact and host integration checks, not kernel reconformance.

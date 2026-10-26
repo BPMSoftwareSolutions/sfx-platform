@@ -47,6 +47,7 @@ noting the commit here.
 | X11 | Low | sfx-platform | Stale kernel digest in the run-evidence plan | Plan updated |
 | X12 | Low | sfx-platform | The observer bridge drops the event kind | Evidence records keep their kind |
 | X13 | Low | SDA | JVM crash logs in the repository root | Deleted |
+| X14 | High | sfx-platform | SDA has no C#/Node/Python staging target path | All three target routes live, with declared-target rejection when absent |
 
 X1 comes first. Until it is fixed, every push to sfx-platform `main` that touches
 `live-circuit/**`, `deploy/**` or `tools/**` deploys a release that is then
@@ -302,6 +303,56 @@ environment section holds only `JAVA_HOME`, `PATH`, `USERNAME`, `OS`,
 **Fix.** Delete both files.
 
 **Done when.** They are gone. Never commit them.
+
+---
+
+## X14 — SDA runtime target selection has no multi-language staging path (sfx-platform) — high
+
+**Evidence.**
+
+- `deploy/staging/sda-sources.json` pins `kernelLanguage: csharp`. `build-sda.mjs`
+  builds only that language, and `sda-publish.mjs` validates exactly one installed
+  kernel and one API.
+- `deploy/sda-kernel/prepare-composite.mjs` and `updateKernelDelivery` update only
+  the `database-memory` delivery. `deploy/sda-kernel/api.mjs` starts one
+  `RunSupervisor` from one `config.cli`; `gateway.mjs` proxies `/v1` to one API
+  port; `live-circuit/circuit/run-api.mjs` uses one `SDA_API_ENDPOINT`.
+- A capability bound to a node provider (for example `npm-semver`) cannot be
+  served by that deployment. The C# kernel correctly reports
+  `PROVIDER_LANGUAGE_UNAVAILABLE`; a consumer C# duplicate is not the fix.
+
+**Meaning.**
+
+- The SDA kernel and API are target-specific. The profile schema selects a
+  provider language; it does not authorize the C# kernel to interpret node or
+  Python code.
+- The admissible language set is the three conforming kernels (C#, Node and
+  Python). The platform owns runtime selection because it owns deployment.
+  Deployment must package and start all three target-specific kernel boots/APIs,
+  and route each invocation by its declared target, or expose per-target
+  endpoints. The supported language set is not derived from the current estate
+  rows; a future Python or Node declaration must already have a target path.
+- Routing must not belong in `services/sda-api` as a capability-to-target
+  resolver.
+
+**Fix.**
+
+1. Package a separately approved SDA installation and API for each of the three
+   kernel languages, start each as its own target-specific delivery, and add
+   platform routing by the invocation's declared target.
+2. Add live acceptance for the Node path (`npm-semver` returning
+   `SATISFIED`/`NOT_SATISFIED`) and the Python path. Keep the C# path in the same
+   acceptance set.
+3. If a target is unavailable, fail as host configuration. Never ask the consumer
+   for a C#/Node/Python duplicate and never make one kernel interpret another
+   language.
+
+**Done when.**
+
+- A pinned staging deployment has C#, Node and Python target paths available and
+  routes declared invocations to the matching kernel; the live Node and Python
+  acceptances return their outcomes through that route. A missing target fails as
+  a host configuration failure, not as provider-binding divergence.
 
 ---
 

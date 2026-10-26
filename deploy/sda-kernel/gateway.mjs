@@ -1,3 +1,4 @@
+import { kernelTargets, kernelPorts, targetRoute } from '../estate/demo/circuit/kernel-targets.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,6 +9,8 @@ import { startOtelCollector } from './otel-supervisor.mjs';
 import { startGrafanaLive } from './grafana-live.mjs';
 
 const release = JSON.parse(fs.readFileSync('/opt/sfx/release.json', 'utf8'));
+for (const target of kernelTargets) if (!release.sda?.kernels?.[target]) throw new Error('HOST_TARGET_NOT_CONFIGURED: ' + target);
+const endpoints = Object.fromEntries(kernelTargets.map(target => [target, 'http://127.0.0.1:' + kernelPorts[target]]));
 const bootId = randomUUID();
 const unlock = process.env.SFX_VAULT_UNLOCK;
 const token = process.env.SDA_API_TOKEN;
@@ -89,7 +92,7 @@ launch('/opt/sfx/procedure-extract/procedure-extract', ['--serve', '--url', 'htt
   PROCEDURE_EXTRACT_ALLOWED_PROCEDURES: retrievalPolicy.allowedProcedures.join(',')
 }, ['SDA_API_TOKEN', 'IDENTITY_HEADER', 'MSI_SECRET']);
 launch(process.execPath, ['demo/dispatch-pair/observe-server.mjs'], '/opt/sfx/estate',
-  { SDA_API_ENDPOINT: 'http://127.0.0.1:8799', PROCEDURE_EXTRACT_ENDPOINT: 'http://127.0.0.1:8791',
+  { SDA_API_ENDPOINT: endpoints.csharp, SDA_API_TARGETS: JSON.stringify(endpoints), PROCEDURE_EXTRACT_ENDPOINT: 'http://127.0.0.1:8791',
     SFX_ESTATE_CAPTURE_DIR: path.join(data, 'sfx/estate-capture'),
     ...(telemetryConnection && !telemetryConnection.startsWith('@Microsoft.KeyVault(') ? {
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318', OTEL_EXPORTER_OTLP_PROTOCOL: 'http/json',
@@ -126,15 +129,17 @@ launch('/opt/sfx/identity/sfx-identity-host', [], '/opt/sfx/identity', {
   ...(evidenceCallers ? { SFX_EVIDENCE_CALLERS: evidenceCallers } : {})
 }, ['SDA_API_TOKEN', 'IDENTITY_HEADER', 'MSI_SECRET']);
 await waitFor('http://127.0.0.1:8793/health');
+for (const target of kernelTargets) {
 launch(process.execPath, ['/opt/sfx/host/api.mjs'], '/opt/sfx', {
-  SDA_ESTATE_DIR: '/opt/sfx/estate', SDA_API_HOST: '127.0.0.1', SDA_API_PORT: '8799',
+  SDA_ESTATE_DIR: '/opt/sfx/estate', SDA_API_HOST: '127.0.0.1', SDA_API_PORT: String(kernelPorts[target]), SDA_DELIVERY_TARGET: target,
   SDA_API_AUTHORITY: '/opt/sfx/api/interfaces/sda-api/sda-api-v1.authority.json', SDA_RUN_EVENT_RETENTION: '20000',
   // Azure Key Vault supplies the private provider credential to the execution
   // host. Declared bindings reference its name; clients never receive its value.
   ...(evidenceServiceKey ? { SFX_EVIDENCE_SERVICE_KEY: evidenceServiceKey } : {}),
   SDA_OUTPUT_BYTE_CAP: '16777216'
 });
-await waitFor('http://127.0.0.1:8799/v1/runs/ready', { authorization: `Bearer ${token}` }, 404);
+await waitFor(endpoints[target] + '/v1/runs/ready', { authorization: `Bearer ${token}` }, 404);
+}
 // No website process: the platform home page is served by the circuit host
 // (revamp P2). Paths the retired Next.js website used now answer 404.
 const notFound = '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -145,7 +150,7 @@ http.createServer((request, response) => {
   const url = new URL(request.url, 'http://localhost');
   if (url.pathname === '/readyz' || url.pathname === '/healthz') {
     response.writeHead(stopping ? 503 : 200, { 'content-type': 'application/json', 'x-sidefx-release': release.id, 'cache-control': 'no-store' });
-    response.end(JSON.stringify({ ready: !stopping, release: release.id, bootId, kernelDigest: release.kernelDigest, kernelLanguage: release.kernelLanguage ?? null })); return;
+    response.end(JSON.stringify({ ready: !stopping, release: release.id, bootId, kernelDigest: release.kernelDigest, kernelLanguage: release.kernelLanguage ?? null, kernels: release.sda.kernels })); return;
   }
   // Deployment verification reads identity and ciphertext fingerprint only.
   // This is never a public vault read or a credential export.
@@ -159,6 +164,10 @@ http.createServer((request, response) => {
     response.end(JSON.stringify({ bootId, release, vault: { bytes: ciphertext.length,
       sha256: createHash('sha256').update(ciphertext).digest('hex') } })); return;
   }
+  let route;
+  try { route = targetRoute(url.pathname); }
+  catch { response.writeHead(503, { 'content-type': 'application/json' }); response.end(JSON.stringify({ error: 'HOST_TARGET_NOT_CONFIGURED' })); return; }
+  url.pathname = route.pathname;
   const api = url.pathname.startsWith('/v1/');
   const runApi = url.pathname === '/v1/runs' || url.pathname.startsWith('/v1/runs/');
   const suppliedBearer = /^Bearer\s+(\S+)$/i.exec(request.headers.authorization || '')?.[1] || '';
@@ -202,13 +211,13 @@ http.createServer((request, response) => {
   const downloads = url.pathname === '/download' || url.pathname.startsWith('/download/') ||
     url.pathname === '/releases/desktop' || url.pathname.startsWith('/releases/desktop/') || url.pathname === '/api/desktop/releases';
   if (downloads && !read) { response.writeHead(405, { allow: 'GET, HEAD' }); response.end(); return; }
-  const port = identity ? 8793 : retrieval ? 8791 : userRun ? 8787 : api ? 8799 : (circuit || home || icon || downloads || access || operator) ? 8787 : 0;
+  const port = identity ? 8793 : retrieval ? 8791 : userRun ? 8787 : api ? kernelPorts[route.target] : (circuit || home || icon || downloads || access || operator) ? 8787 : 0;
   if (!port) {
     response.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' });
     response.end(request.method === 'HEAD' ? undefined : notFound); return;
   }
   const upstreamPath = retrieval ? url.pathname.slice('/procedure-extract'.length)
-    : home ? '/circuit/home' + url.search : icon ? '/circuit/assets/sfx-emblem.png' : request.url;
+    : home ? '/circuit/home' + url.search : icon ? '/circuit/assets/sfx-emblem.png' : api && !userRun ? url.pathname + url.search : request.url;
   const upstream = http.request({ hostname: '127.0.0.1', port,
     path: upstreamPath, method: request.method, headers: { ...request.headers, host: 'localhost', 'x-forwarded-host': request.headers.host } }, incoming => {
     response.writeHead(incoming.statusCode, { ...incoming.headers, 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store' });
