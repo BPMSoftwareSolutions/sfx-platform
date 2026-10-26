@@ -25,7 +25,9 @@ test('a failed run retains its evidence, checks the other targets, and cannot ac
       nextCursor: 1, terminal: true, hasMore: false }, target);
     if (req.url.endsWith('/output')) return send(target === 'node'
       ? { disposition: run.submission.input.version === '1.2.3' ? 'SATISFIED' : 'NOT_SATISFIED' }
-      : { contractId: 'hello-world-greeting.v1', payload: { message: 'Hello, World!' } }, target);
+      : { capabilityId: 'say-hello-world', scenarioId: 'say-hello-world', result: {
+        disposition: 'completed', outcome: { contractId: 'hello-world-greeting.v1', payload: { message: 'Hello, World!' } }
+      } }, target);
     send({ state: run.failed ? 'failed' : 'completed', exitCode: run.failed ? 4 : 0,
       output: { available: !run.failed }, ...(run.failed ? { failure: { code: 'FIXTURE_DEPENDENCY_MISSING', message: 'Fixture dependency missing' } } : {}) }, target);
   });

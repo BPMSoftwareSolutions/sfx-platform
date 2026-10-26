@@ -42,13 +42,18 @@ export async function verifyKernelTargets({ origin, token, write }) {
     await response.body?.cancel();
     const provider = evidence.events.find(event => event.payload?.providerProfileId === fixture.profile && event.payload.disposition === 'completed');
     assert(provider, fixture.id + ': expected injected provider must complete in the live circuit');
-    if (fixture.outcome) assert.equal(evidence.output.disposition, fixture.outcome, fixture.id);
+    // The API retains target-native output: Python carries the declared outcome
+    // inside its completed execution result; C# returns the outcome directly.
+    const result = evidence.output.result;
+    if (result) assert.equal(result.disposition, 'completed', fixture.id);
+    const outcome = result ? result.outcome : evidence.output;
+    if (fixture.outcome) assert.equal(outcome.disposition, fixture.outcome, fixture.id);
     else {
-      assert.equal(evidence.output.contractId, 'hello-world-greeting.v1');
-      assert.equal(evidence.output.payload.message, 'Hello, World!');
+      assert.equal(outcome.contractId, 'hello-world-greeting.v1');
+      assert.equal(outcome.payload.message, 'Hello, World!');
     }
     receipts.push({ result: 'passed', id: fixture.id, target: fixture.target, kernel: health.kernels[fixture.target], runId: evidence.runId,
-      providerProfileId: fixture.profile, providerEvidence: provider.eventId, outcome: fixture.outcome ?? evidence.output.contractId });
+      providerProfileId: fixture.profile, providerEvidence: provider.eventId, outcome: fixture.outcome ?? outcome.contractId });
     } catch (error) {
       receipts.push({ result: 'failed', id: fixture.id, target: fixture.target,
         error: String(error.message).replaceAll(token, '[private]').slice(0, 2000) });
