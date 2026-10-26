@@ -52,13 +52,22 @@ assert.equal(JSON.parse(await run(process.execPath, [nodeInstaller, 'verify', '-
 assert.match((await run('python', ['--version'])).trim(), /^Python 3[.]11[.]/, 'Python ABI must match the Debian 12 runtime');
 await run('python', ['-m', 'pip', 'install', '--only-binary=:all:', '-r', path.join(root, 'deploy/sda-kernel/python-requirements.txt')],
   { publicDiagnostic: 'sda-python-dependencies.json' });
+const pythonEnvironment = { PYTHONPATH: path.join(sda, 'languages/python/src'), PYTHONDONTWRITEBYTECODE: '1' };
 const pythonInstaller = path.join(sda, 'languages/python/src/scenario_kernel/kernel/install/kernel_install.py');
 const pythonInstall = JSON.parse(await run('python', [pythonInstaller, 'install', '--source-root', sda,
   '--estate', estate, '--rid', sources.rid, '--output-dir', path.join(published, 'kernel')],
-  { publicDiagnostic: 'sda-python-install.json' }));
+  { env: pythonEnvironment, publicDiagnostic: 'sda-python-install.json' }));
 assert.equal(pythonInstall.status, 'INSTALLED');
 assert.equal(JSON.parse(await run('python', [pythonInstaller, 'verify', '--install-root', pythonInstall.installRoot],
-  { publicDiagnostic: 'sda-python-verify.json' })).status, 'VERIFIED');
+  { env: pythonEnvironment, publicDiagnostic: 'sda-python-verify.json' })).status, 'VERIFIED');
+// Start the installed carriers with no source import path before handing off.
+for (const [target, installed, command] of [['node', nodeInstall, process.execPath], ['python', pythonInstall, 'python']]) {
+  const entry = JSON.parse(fs.readFileSync(installed.manifest));
+  const args = entry.entryArgs.filter(arg => arg !== '--stdin-envelope')
+    .map(arg => arg.replaceAll('{installRoot}', installed.installRoot));
+  await run(command, [...args, '--help'], { cwd: installed.installRoot,
+    env: { PYTHONPATH: '', PYTHONDONTWRITEBYTECODE: '1' }, publicDiagnostic: 'sda-' + target + '-carrier.json' });
+}
 await run('npm', ['run', 'build', '--prefix', path.join(sda, 'services/sda-api')], { publicDiagnostic: 'sda-api-build.json' });
 for (const relative of ['services/sda-api/dist/src', 'services/sda-api/package.json',
   'kernel/contracts/cli/cli-invocation-contract.v1.json', 'interfaces/sda-api/sda-api-v1.authority.json', 'kernel/schemas/execution-graph-captured.v1.schema.json',
