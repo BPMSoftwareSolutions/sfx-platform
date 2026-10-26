@@ -5,6 +5,7 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import { once } from 'node:events';
 import { pathToFileURL } from 'node:url';
+import { recordBrowserPageErrors } from './browser-page-errors.mjs';
 import { submitBrowserSession } from './browser-session-submission.mjs';
 
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
@@ -30,6 +31,7 @@ try {
   for (const name of ['rejected', 'unavailable', 'network', 'missing', 'pending', 'script']) {
     mode = name;
     const page = await browser.newPage(), reports = [];
+    const pageErrors = recordBrowserPageErrors(page, () => name);
     await page.goto(origin + '/circuit/login');
     await page.locator('#identifier').fill('private-fixture-identifier');
     if (name !== 'missing') await page.locator('#password').fill('private-fixture-password');
@@ -50,6 +52,15 @@ try {
     }
     for (const [event, count] of Object.entries(before)) assert.equal(page.listenerCount(event), count, 'Listener leaked: ' + event);
     assert(!JSON.stringify(reports).includes('private-fixture'), 'Credentials leaked into authentication evidence');
+    if (name === 'script') {
+      const details = pageErrors.snapshot(value => String(value).replaceAll('private-fixture-password', '[private]'));
+      assert.equal(pageErrors.count, 1);
+      assert.equal(details[0].phase, 'script');
+      assert.equal(details[0].path, '/circuit/login');
+      assert(details[0].stack.includes('Error: [private]') && details[0].stack.includes('at '), 'Real page error must retain its source stack');
+      assert(!JSON.stringify(details).includes('private-fixture-password'), 'Private value leaked in browser error detail');
+      assert(Number.isFinite(Date.parse(details[0].at)));
+    } else assert.equal(pageErrors.count, 0);
     await page.close(); console.log('PASS: browser submission ' + name);
   }
 } finally {
