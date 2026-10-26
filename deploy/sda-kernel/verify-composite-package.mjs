@@ -121,7 +121,7 @@ try {
     fs.writeFileSync(path.join(directory, 'kernel-host.json'), '{}');
     fs.writeFileSync(path.join(directory, 'kernel-install-manifest.json'), JSON.stringify({ artifactDigest: digest(letter),
       sdaRevision: sdaSources.sda, sourceState: 'clean', rid: 'linux-x64', kernelLanguage: target, entryPoint: entry,
-      entryInterpreter: '/build/' + target, entryArgs: ['{installRoot}/' + entry, '--stdin-envelope', '--config', 'kernel-host.json'], manifestDigest: digest('c') }));
+      vaultRealization: { storeLocator: '/fixture/linux-vault' }, entryInterpreter: '/build/' + target, entryArgs: ['{installRoot}/' + entry, '--stdin-envelope', '--config', 'kernel-host.json'], manifestDigest: digest('c') }));
   }
   if (process.platform !== 'win32') {
     fs.symlinkSync('sfx-kernel', path.join(kernelDirectory, 'entry-link'));
@@ -177,6 +177,12 @@ try {
   assert.deepEqual(sdaRelease.retrieval, previous.retrieval);
   assert.deepEqual(sdaRelease.sda, sdaManifest);
   assert.deepEqual(JSON.parse(fs.readFileSync(path.join(sdaOut, 'runtime/estate/sfx.config.json'))), switched);
+  const pythonBoot = JSON.parse(fs.readFileSync(path.join(sdaOut, 'runtime/host/python-kernel-host.json')));
+  assert.equal(pythonBoot.credentialVaultStoreLocator, '/fixture/linux-vault');
+  assert.equal(pythonBoot.credentialVaultLocatorBindings['%LOCALAPPDATA%\\sfx\\vault'], '/fixture/linux-vault');
+  assert.equal(pythonBoot.sdaRoot, '/opt/sfx/kernel/' + sdaManifest.kernels.python.artifactDigest.slice(7));
+  assert(switched.deliveries['database-memory-python'].args.includes('/opt/sfx/host/python-kernel-host.json'));
+  assert.equal(sdaRelease.circuit.files['host/python-kernel-host.json'], sha(path.join(sdaOut, 'runtime/host/python-kernel-host.json')));
   identityUpdate(previous, sdaRelease, sources, sdaSources);
   assert.throws(() => identityUpdate(previous, sdaRelease, sources), 'Kernel replacement requires an explicit source pin');
   assert.throws(() => identityUpdate(previous, { ...sdaRelease, retrieval: { ...previous.retrieval, dal: 'changed' } }, sources, sdaSources));

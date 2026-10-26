@@ -58,6 +58,11 @@ The runtime carries the Microsoft SQL ODBC driver required by the Python
 kernel's existing SQL boundary, using Microsoft's
 [Debian installation instructions](https://learn.microsoft.com/en-us/sql/connect/odbc/linux-mac/installing-the-microsoft-odbc-driver-for-sql-server?view=sql-server-ver16).
 
+The host supplies Python's Linux vault locator and its declared locator binding
+through a separate boot file. Its installed default currently names the Windows
+locator. The native Python credential realization still owns key release;
+no credentials are embedded in the boot configuration or kernel package.
+
 The release inventories file bytes, modes and contained relative links.
 After relocation, the image verifies the inventory and starts each installed
 carrier's help command (C# also uses SDA's installed verifier), before deployment.
