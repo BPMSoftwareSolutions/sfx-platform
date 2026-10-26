@@ -33,7 +33,9 @@ const manifest = JSON.parse(fs.readFileSync(installation.manifest));
 const verified = JSON.parse(await run(path.join(installation.installRoot, manifest.entryPoint), ['verify', '--install-root', installation.installRoot],
   { publicDiagnostic: 'sda-install-verify.json' }));
 assert.equal(verified.status, 'VERIFIED');
-await run('npm', ['ci', '--prefix', path.join(sda, 'languages/typescript')], { publicDiagnostic: 'sda-api-dependencies.json' });
+// Both upstream builds call typescript/bin/tsc directly. npm command shims are
+// not runtime dependencies and must not introduce host links into the install.
+await run('npm', ['ci', '--bin-links=false', '--prefix', path.join(sda, 'languages/typescript')], { publicDiagnostic: 'sda-api-dependencies.json' });
 // Host-supplied dependencies are pinned separately from SDA's own package set.
 // The SDA installer includes them in its immutable tree and integrity receipt.
 const nodeDependencies = path.join(root, 'deploy/sda-kernel/node-dependencies');

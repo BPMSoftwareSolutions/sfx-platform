@@ -51,7 +51,8 @@ its existing setup and calls this same function.
 
 The SDA installers build and verify all three immutable installations outside
 the release lock. Node's injected semver dependency is pinned by the platform's
-npm lock. Python's dependencies are pinned in `python-requirements.txt` and
+npm lock. npm command shims are disabled; both upstream builds invoke their compiler directly.
+Python's dependencies are pinned in `python-requirements.txt` and
 copied into the installed tree by SDA. Python 3.11 matches the Debian 12 host ABI.
 The runtime carries the Microsoft SQL ODBC driver required by the Python
 kernel's existing SQL boundary, using Microsoft's
