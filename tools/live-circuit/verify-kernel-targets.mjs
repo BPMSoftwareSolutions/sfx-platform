@@ -21,11 +21,17 @@ export async function verifyKernelTargets({ origin, token, write }) {
   for (const fixture of cases) {
     const endpoint = origin + '/targets/' + fixture.target;
     let output = '';
-    const execution = await execute(parseCommand(['capability', 'observe', fixture.subject, '--input', JSON.stringify(fixture.input),
-      '--events', '--timeout', '90']), { endpoint, token }, { out: text => { output += text; }, err: () => {} });
-    assert(!output.includes(token), 'Credential must not enter evidence');
+    try {
+    let execution;
+    try { execution = await execute(parseCommand(['capability', 'observe', fixture.subject, '--input', JSON.stringify(fixture.input),
+      '--events', '--timeout', '90']), { endpoint, token }, { out: text => { output += text; }, err: () => {} }); }
+    finally {
+      // The CLI emits the actual failed run before throwing when no domain
+      // output exists. Retain that evidence before propagating the failure.
+      assert(!output.includes(token), 'Credential must not enter evidence');
+      if (output) write('kernel-' + fixture.id + '.json', JSON.parse(output));
+    }
     const evidence = JSON.parse(output);
-    write('kernel-' + fixture.id + '.json', evidence);
     assert.equal(execution.exitCode, 0, fixture.id + ': actual kernel execution must succeed');
     assert.deepEqual(evidence.gaps, [], fixture.id + ': complete execution evidence required');
     const response = await fetch(endpoint + '/v1/runs/' + encodeURIComponent(evidence.runId), {
@@ -41,11 +47,17 @@ export async function verifyKernelTargets({ origin, token, write }) {
       assert.equal(evidence.output.contractId, 'hello-world-greeting.v1');
       assert.equal(evidence.output.payload.message, 'Hello, World!');
     }
-    receipts.push({ id: fixture.id, target: fixture.target, kernel: health.kernels[fixture.target], runId: evidence.runId,
+    receipts.push({ result: 'passed', id: fixture.id, target: fixture.target, kernel: health.kernels[fixture.target], runId: evidence.runId,
       providerProfileId: fixture.profile, providerEvidence: provider.eventId, outcome: fixture.outcome ?? evidence.output.contractId });
+    } catch (error) {
+      receipts.push({ result: 'failed', id: fixture.id, target: fixture.target,
+        error: String(error.message).replaceAll(token, '[private]').slice(0, 2000) });
+    }
   }
   const receipt = { checkedAt: new Date().toISOString(), release: health.release, cases: receipts };
   write('kernel-targets.json', receipt);
+  const failures = receipts.filter(record => record.result === 'failed');
+  assert.equal(failures.length, 0, failures.map(record => record.id + ': ' + record.error).join('\n'));
   return receipt;
 }
 
