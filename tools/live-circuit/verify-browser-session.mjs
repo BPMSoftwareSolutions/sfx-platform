@@ -12,6 +12,7 @@ import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 import { durableSnapshot } from './durable-snapshot.mjs';
+import { recordBrowserPageErrors } from './browser-page-errors.mjs';
 import { submitBrowserSession } from './browser-session-submission.mjs';
 import { watchEstateExecution, acceptEstateObjective } from './estate-live-acceptance.mjs';
 
@@ -29,7 +30,8 @@ const context = await browser.newContext({ viewport: { width: 1600, height: 1200
 context.setDefaultTimeout(30000);
 context.setDefaultNavigationTimeout(90000);
 const page = await context.newPage();
-const checks = [], errors = [], consoleMessages = [], secrets = [fixture.password];
+const checks = [], consoleMessages = [], secrets = [fixture.password];
+const redact = value => [fixture.identifier, ...secrets].filter(Boolean).reduce((text, secret) => text.replaceAll(secret, '[private]'), String(value)).slice(0, 2000);
 let logProcess, logText = '', logTruncated = false;
 let logStatus, logExit;
 if (fixture.logs) {
@@ -44,7 +46,7 @@ if (fixture.logs) {
   logProcess.stdout.on('data',retain); logProcess.stderr.on('data',retain);
   logProcess.on('error',()=>{logTruncated=true;}); logProcess.on('close',code=>{logExit=code;});
 }
-page.on('pageerror', error => errors.push(error.message));
+const errors = recordBrowserPageErrors(page, () => currentStage);
 page.on('console', message => consoleMessages.push(message.text()));
 let currentStage, authentication;
 const authenticationProgress = state => {
@@ -233,7 +235,8 @@ try {
     fs.writeFileSync(path.join(evidence, 'cli.json'), stdout);
     record('Installed CLI login/whoami/logout regression passed');
   }
-  assert.equal(errors.length, 0, 'Browser JavaScript errors');
+  stage('Checking browser JavaScript errors collected during the session');
+  assert.equal(errors.count, 0, 'Browser JavaScript errors');
   for (const secret of secrets) assert(!(captured + consoleMessages.join('\n') + JSON.stringify(output)).includes(secret), 'Private value in observable material');
   record('No password or bearer in browser console, run output or observer testimony');
   // Disclosure in any host output obtained is a failure. Whether a complete live
@@ -252,16 +255,16 @@ try {
   }
   if (logOmitted) process.stderr.write(`OMITTED live Azure log disclosure scan: ${logOmitted}\n`);
   const receipt = { checkedAt: new Date().toISOString(), origin, runId, sceneDigest: scene.snapshotDigest,
-    checks, errors, sampleCount: samples.length, visited: [...new Set(samples.flatMap(s => s.current.map(n => n.id)))],
+    checks, errors: errors.snapshot(redact), sampleCount: samples.length, visited: [...new Set(samples.flatMap(s => s.current.map(n => n.id)))],
     serverLogCheck: { performed: !logOmitted, omitted: logOmitted, httpStatus:logStatus, actualHostOutput:logText.includes('STAGING_GATEWAY_READY'), sampledCharacters: logText.length, truncated: logTruncated, rawLogsRetained: false },
     basis: 'Real identity session and fresh capability execution through product browser UI; no response mocks or replay overrides' };
   fs.writeFileSync(path.join(evidence, 'browser-receipt.json'), JSON.stringify(receipt, null, 2));
   process.stdout.write(JSON.stringify(receipt));
 } catch (error) {
   const classification = error.classification ?? (error.code === 'ERR_ASSERTION' ? 'product' : 'unclassified');
-  const redact = value => [fixture.identifier, ...secrets].filter(Boolean).reduce((text, secret) => text.replaceAll(secret, '[private]'), String(value)).slice(0, 2000);
   fs.writeFileSync(path.join(evidence, 'failed.json'), JSON.stringify({ stage: currentStage, classification, checks, runId,
-    error: error.name, message: redact(error.message), authentication, pageErrors: errors.slice(0, 10).map(redact) }, null, 2));
+    error: error.name, message: redact(error.message), authentication, pageErrors: errors.snapshot(redact).map(detail => detail.message),
+    pageErrorCount: errors.count, pageErrorDetails: errors.snapshot(redact) }, null, 2));
   process.stderr.write(`BROWSER_ACCEPTANCE_FAILED after ${checks.length} checks (${error.name}); private diagnostic retained\n`);
   process.exitCode = 1;
 } finally {
