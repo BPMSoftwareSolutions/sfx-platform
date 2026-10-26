@@ -6,9 +6,12 @@ import path from 'node:path';
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { nestedFixture } from '../../live-circuit/circuit/nested-execution-fixture.mjs';
 import { verifyDefaultSceneView } from './acceptance-scene.mjs';
+import { readRegion } from '../../live-circuit/circuit/region-host.mjs';
 
 assert(process.env.SFX_BROWSER_TEST_MODULE, 'SFX_BROWSER_TEST_MODULE_REQUIRED');
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
+const middleRegion = await readRegion({ regionId: 'middle' });
+assert.equal(middleRegion.disposition, 'AUTHORED', 'Pinned middle region must be readable');
 const fixture = await nestedFixture({ deep: true }), observer = await startFixtureObserver();
 const browser = await chromium.launch({ headless: true, executablePath: process.env.SFX_BROWSER_EXECUTABLE })
   .catch(error => { observer.stop(); throw error; });
@@ -27,6 +30,8 @@ try {
   let failRead = false;
   await page.route('**/api/**', route => {
     const url = new URL(route.request().url());
+    if (url.pathname === '/api/circuit/v1/region') return route.fulfill({ json: middleRegion });
+    if (url.pathname === '/api/circuit/v1/session') return route.fulfill({ json: { authenticated: false } });
     if (url.pathname === '/api/circuit/v1/scenario') {
       const capability = url.searchParams.get('capabilityId'); reads.push(capability);
       if (capability === fixture.parent.capabilityId) return route.fulfill({ json: fixture.parent });
@@ -40,8 +45,10 @@ try {
     const { createCircuitRuntime } = await import('/circuit/circuit-runtime.js');
     const trace = await import('/circuit/deck-trace.js');
     const fixture = window.fixture = data;
-    for (const [id, slots] of [['region-middle', middleSlots()], ['context', rightSidebarSlots()]])
-      document.getElementById(id).replaceChildren(...Object.values(slots).flatMap(slot => slot()));
+    const { createRegionRuntime } = await import('/circuit/region-runtime.js');
+    const region = await createRegionRuntime({ root: document.getElementById('region-middle'), regionId: 'middle', slots: middleSlots() });
+    if (!region.ok) throw new Error(region.code);
+    document.getElementById('context').replaceChildren(...Object.values(rightSidebarSlots()).flatMap(slot => slot()));
     const runtime = window.runtime = createCircuitRuntime({ selection: () => ({ capabilityId: fixture.parent.capabilityId, namespaceId: fixture.parent.namespaceId }),
       location: () => {}, component: () => {}, scenario: () => {}, loadRoot: async () => {} });
     runtime.state.apiOwned = true; runtime.state.apiId = fixture.start.runId;
@@ -173,16 +180,40 @@ try {
   assert.equal(await verifyDefaultSceneView(page, linearScene), 'linear');
   await page.getByRole('button', { name: 'Paged', exact: true }).click();
   await assert.rejects(verifyDefaultSceneView(page, linearScene), /Default view/);
+  // Session expiry clears the declared <main> before navigation commits.
+  // Mutation delivery forces the pending-render ordering without a sleep.
+  let expiryEvidence;
+  await page.exposeFunction('recordExpiry', value => { expiryEvidence = value; });
+  await page.route(url => url.pathname === '/circuit/login', async route => {
+    await route.fulfill({ contentType: 'text/html', body: '<title>Signed out fixture</title>' });
+  });
+  await page.evaluate(() => {
+    const main = document.querySelector('main.region-middle');
+    if (!main) throw new Error('Declared middle region must own the protected canvas');
+    const observer = new MutationObserver(() => {
+      if (main.childNodes.length) return;
+      observer.disconnect();
+      // Force the render that an already queued receipt/frame would request.
+      // Mutation delivery runs before the replacement document can commit.
+      try { window.runtime.render(); }
+      finally { void window.recordExpiry({ cleared: main.childNodes.length === 0,
+        controlsRemoved: !document.getElementById('view-paged') }); }
+    });
+    observer.observe(main, { childList: true });
+    void import('/circuit/session-guard.js');
+  });
+  await page.waitForURL(url => url.pathname === '/circuit/login', { timeout: 15000 });
+  assert.deepEqual(expiryEvidence, { cleared: true, controlsRemoved: true }, 'Private canvas is cleared before redirect');
   assert.deepEqual(mutations, [], 'Inspection never admits another run or sends a write');
   assert.deepEqual(errors, [], 'No browser exceptions');
   assert(reads.includes(fixture.child.capabilityId));
   assert(reads.every(capability => [fixture.child.capabilityId, fixture.parent.capabilityId].includes(capability)));
   console.log(JSON.stringify({ checked: 'nested browser integration', stacked: true, repeatedInvocations: true, independentReturn: true,
-    combinedDefault: true, layoutPreservesLiveAndReplay: true, declaredDefaultView: true, wrongViewRejected: true,
+    combinedDefault: true, layoutPreservesLiveAndReplay: true, declaredDefaultView: true, wrongViewRejected: true, sessionExpiryRetiresCanvas: true,
     focus: true, inspector: true, replay: true, descendants: true, providerIndependent: true, retry: true, narrowLayout: true, readOnly: true, output,
     fixture: 'synthetic composition; no staging acceptance claim' }));
 } catch (error) {
   await page?.screenshot({ path: path.join(output, 'failure.png'), fullPage: true }).catch(() => {});
-  console.error(JSON.stringify({ browserErrors: errors, panel: await page?.locator('#nested-execution').innerText().catch(() => '') }));
+  console.error(JSON.stringify({ browserErrors: errors, panel: await page?.evaluate(() => document.getElementById('nested-execution')?.innerText ?? '').catch(() => '') }));
   throw error;
 } finally { await browser.close(); observer.stop(); }

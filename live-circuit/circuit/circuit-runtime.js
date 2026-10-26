@@ -37,7 +37,8 @@ export function createCircuitRuntime(shell) {
     runs: [], lastSeq: 0, instance: null, connection: 'connecting', playback: null,
     apiOwned: false, apiRun: null, apiGap: false, apiId: null, apiResult: null, output: undefined, outputError: null,
     replayError: null, view: storedView(), nestedLayout: 'combined', zoom: 'fit', scale: null };
-  let detailRequest, detailSerial = 0, replaySerial = 0, frame = 0, source, reconnect = 0;
+  const canvas = $('circuit-frame');
+  let detailRequest, detailSerial = 0, replaySerial = 0, frame = 0, source, reconnect = 0, resizeObserver;
   let liveTraversal = { key: null, model: null };
   const liveMotion = new LiveMotion();
   const capability = () => shell.selection().capabilityId;
@@ -290,7 +291,16 @@ export function createCircuitRuntime(shell) {
     if (terminal.code === 'OUTCOME_CONTRACT_MISMATCH') return `Outcome defect: returned contract “${terminal.reported ?? '(missing)'}” does not match declared “${terminal.declared}”. No declared outcome is lit.`;
     return `Outcome defect: returned variant “${terminal.reported ?? '(missing)'}” has no exact declared match (declared: ${(terminal.declared ?? []).join(', ')}). It is testimony, not a domain outcome; declared alternatives remain unlit.`;
   }
+  // Session expiry clears the declared middle region before redirecting. A
+  // queued receipt/resize/replay frame must retire with that mounted canvas.
+  function mounted() {
+    if (canvas?.isConnected) return true;
+    cancelAnimationFrame(frame); frame = 0;
+    disconnect(); stopReplay(); resizeObserver?.disconnect();
+    return false;
+  }
   function render() {
+    if (!mounted()) return;
     const expanded = new Set([...document.querySelectorAll('#verification details[open],#inspector details[open],#inventory details[open]')]
       .map(node => node.querySelector('summary').textContent.replace(/\(\d+\)/g, '')));
     const deck = viewDeck(), playback = state.playback, run = playback?.run ?? latestRun(), clock = playback?.clock;
@@ -386,11 +396,11 @@ export function createCircuitRuntime(shell) {
     for (const node of document.querySelectorAll('#verification details,#inspector details,#inventory details'))
       node.open = expanded.has(node.querySelector('summary').textContent.replace(/\(\d+\)/g, ''));
   }
-  function schedule() { if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); }); }
+  function schedule() { if (mounted() && !frame) frame = requestAnimationFrame(() => { frame = 0; render(); }); }
   function disconnect() { clearTimeout(reconnect); reconnect = 0; source?.close(); source = null; }
   function connect(replay = false) {
     disconnect();
-    if (state.apiOwned) return;
+    if (!mounted() || state.apiOwned) return;
     if (replay) { state.runs = []; state.lastSeq = 0; }
     // Replay the latest run of this circuit's graph; interleaved reader runs are skipped.
     // Each stream acts only while it is current: a superseded stream's end or an
@@ -466,7 +476,8 @@ export function createCircuitRuntime(shell) {
       if (!event.ctrlKey || !shownSlide()?.blueprint?.endCaps) return;
       event.preventDefault(); zoomBy(event.deltaY < 0 ? 1.15 : 1 / 1.15);
     }, { passive: false });
-    new ResizeObserver(() => { if (shownSlide()?.blueprint?.endCaps) schedule(); }).observe($('circuit-frame'));
+    resizeObserver = new ResizeObserver(() => { if (shownSlide()?.blueprint?.endCaps) schedule(); });
+    resizeObserver.observe(canvas);
     connect();
   }
   return {
