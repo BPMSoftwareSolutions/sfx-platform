@@ -1,3 +1,4 @@
+import { mergeHostNodeDependencies } from '../sda-kernel/host-node-dependencies.mjs';
 // Build the pinned Linux installation with SDA's installer, without estate
 // execution or secrets. SDA CI is the kernel acceptance boundary.
 import assert from 'node:assert/strict';
@@ -39,14 +40,9 @@ await run('npm', ['ci', '--bin-links=false', '--prefix', path.join(sda, 'languag
 // Host-supplied dependencies are pinned separately from SDA's own package set.
 // The SDA installer includes them in its immutable tree and integrity receipt.
 const nodeDependencies = path.join(root, 'deploy/sda-kernel/node-dependencies');
-await run('npm', ['ci', '--prefix', nodeDependencies, '--ignore-scripts'], { publicDiagnostic: 'sda-node-host-dependencies.json' });
-// Copy the complete locked host dependency closure, including scoped and transitive packages.
-// A collision with SDA's own dependencies must be reconciled instead of overwritten.
-for (const name of fs.readdirSync(path.join(nodeDependencies, 'node_modules')).filter(name => !name.startsWith('.'))) {
-  const destination = path.join(sda, 'languages/typescript/node_modules', name);
-  assert(!fs.existsSync(destination), 'Host dependency collides with SDA dependency: ' + name);
-  fs.cpSync(path.join(nodeDependencies, 'node_modules', name), destination, { recursive: true });
-}
+await run('npm', ['ci', '--prefix', nodeDependencies, '--ignore-scripts', '--bin-links=false'], { publicDiagnostic: 'sda-node-host-dependencies.json' });
+// Identical shared packages (semver) retain SDA bytes; conflicts fail before copying.
+mergeHostNodeDependencies(path.join(nodeDependencies, 'node_modules'), path.join(sda, 'languages/typescript/node_modules'));
 const nodeInstaller = path.join(sda, 'languages/typescript/src/kernel/install/kernel-install.mjs');
 const nodeInstall = JSON.parse(await run(process.execPath, [nodeInstaller, 'install', '--source-root', sda,
   '--estate', estate, '--rid', sources.rid, '--output-dir', path.join(published, 'kernel')], {

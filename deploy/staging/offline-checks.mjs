@@ -16,7 +16,7 @@ export const OFFLINE_CHECKS = [
   { id: 'browser-environment', prevents: 'Browser version or prepared archive drift, or installing test dependencies while holding the release lock',
     args: ['--test', 'deploy/staging/browser-environment/prepare.test.mjs'] },
   { id: 'portable-verification', prevents: 'Local and CI assertions diverging, wrong-host credential use, stale evidence acceptance or Azure setup leaking into local checks',
-    args: ['--test', 'tools/live-circuit/verification.test.mjs', 'tools/live-circuit/kernel-targets.test.mjs', 'tools/sfx-api/auth.test.mjs', 'live-circuit/circuit/run-delivery.test.mjs'] },
+    args: ['--test', 'tools/live-circuit/verification.test.mjs', 'tools/live-circuit/kernel-targets.test.mjs', 'tools/sfx-api/auth.test.mjs', 'live-circuit/circuit/run-delivery.test.mjs', 'deploy/sda-kernel/host-node-dependencies.test.mjs'] },
   { id: 'release-independence', prevents: 'Desktop, client or presentation failures blocking or rolling back the critical SDA/API/webapp release',
     args: ['--test', 'deploy/staging/release-independence.test.mjs'] },
   { id: 'evidence-transport', prevents: 'Parallel retained reads or capture writes overflowing identity evidence capacity, leaked slots, or silently retried writes',

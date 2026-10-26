@@ -93,7 +93,7 @@ The SDA installers build and verify all three immutable installations outside
 the release lock. Node's injected semver and validator dependencies are pinned by the platform's
 npm lock. Validator 13.15.35 is packaged for plan 332; that plan is not approved
 or flown by this platform change. The build copies the complete locked host
-dependency closure and refuses collisions with SDA's dependencies. npm command shims are disabled; both upstream builds invoke their compiler directly.
+dependency closure, reuses identical SDA package bytes, and refuses conflicting files. npm command shims are disabled; both upstream builds invoke their compiler directly.
 Python's dependencies are pinned in `python-requirements.txt` and
 copied into the installed tree by SDA. Python 3.11 matches the Debian 12 host ABI.
 The runtime carries the Microsoft SQL ODBC driver required by the Python
