@@ -30,3 +30,10 @@ failure recovery and verified behavior.
 ```powershell
 sfx-api capability observe request-capability-from-objective-v3 --input "What is Broadcom's current market price?" --json
 ```
+
+Runtime delivery is selected by the staging host from the declared provider profiles.
+Use the same endpoint for invocation and `sfx-api run <id> --json --events`.
+For explicit target diagnostics, `--target csharp|node|python` and known
+`/targets/<target>` endpoint URLs reuse that workspace's existing login.
+The host exposes each run's target and release manifest at
+`/v1/runs/<id>/delivery`; it never infers a language from a capability name.

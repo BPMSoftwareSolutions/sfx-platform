@@ -10,16 +10,21 @@ test('a failed run retains its evidence, checks the other targets, and cannot ac
   const server = http.createServer(async (req, res) => {
     const send = (value, target) => { res.writeHead(200, { 'content-type': 'application/json',
       ...(target ? { 'x-sfx-kernel-target': target } : {}) }); res.end(JSON.stringify(value)); };
-    if (req.url === '/healthz') return send({ release: 'fixture', kernels: { csharp: {}, node: {}, python: {} } });
-    const target = req.url.split('/')[2];
+    if (req.url === '/healthz') return send({ release: 'fixture', kernels: Object.fromEntries(['csharp','node','python'].map(t=>[t,{manifestDigest:'sha256:'+'1'.repeat(64)}])) });
+    const pathname = new URL(req.url, 'http://localhost').pathname;
+    let target = pathname.startsWith('/targets/') ? pathname.split('/')[2] : 'csharp';
     if (req.method === 'POST') {
       let body = ''; for await (const part of req) body += part;
       const submission = JSON.parse(body), runId = 'fixture-' + (runs.size + 1);
+      if (submission.subject === 'version-satisfies-range') target = 'node';
       runs.set(runId, { target, submission, failed: target === 'csharp' });
       return send({ runId });
     }
-    const runId = req.url.split('/')[5], run = runs.get(runId);
+    const parts = pathname.split('/');
+    const runId = parts[parts.indexOf('runs') + 1], run = runs.get(runId);
     assert(run, 'Only the admitted run may be read');
+    target = run.target;
+    if (pathname.endsWith('/delivery')) return send({ contractId: 'sfx-run-delivery.v1', runId, target, release: 'fixture', kernelManifestDigest: 'sha256:'+'1'.repeat(64) });
     if (req.url.includes('/events')) return send({ events: [{ eventId: 'fixture-provider', kind: 'observation',
       payload: { providerProfileId: target === 'node' ? 'npm-semver' : 'sda-semantic-value-graph-provider.v1', disposition: 'completed' } }],
       nextCursor: 1, terminal: true, hasMore: false }, target);
@@ -38,7 +43,7 @@ test('a failed run retains its evidence, checks the other targets, and cannot ac
   server.listen(0, '127.0.0.1'); await once(server, 'listening');
   try {
     await assert.rejects(verifyKernelTargets({ origin: 'http://127.0.0.1:' + server.address().port,
-      token: 'fixture-private-token', write: (name, document) => saved.set(name, document) }), /csharp: Fixture dependency missing/);
+      token: 'fixture-private-token', write: (name, document) => saved.set(name, document) }), /csharp:[\s\S]*Fixture dependency missing/);
     assert.equal(runs.size, 4);
     assert.equal(saved.get('kernel-csharp.json').state.failure.code, 'FIXTURE_DEPENDENCY_MISSING');
     const records = saved.get('kernel-targets.json').cases;

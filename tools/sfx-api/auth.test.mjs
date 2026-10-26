@@ -146,3 +146,21 @@ test('Windows DPAPI roundtrip contains no plaintext and deletes the protected cr
   assert.ok(!fs.readFileSync(path.join(root, key + '.dpapi.xml'), 'utf8').includes(secret));
   store.delete(key); assert.equal(fs.existsSync(path.join(root, key + '.dpapi.xml')), false);
 });
+
+test('all declared target routes reuse only their own workspace login', async t => {
+  const { store } = fixture(t), value = issued();
+  await authenticate({ command: 'login' }, endpoint, { store, acquire: async () => value });
+  for (const target of ['csharp','node','python']) {
+    const byFlag = configuration({ endpoint, target, auth: 'user' }, store);
+    const byPath = configuration({ endpoint: endpoint + '/targets/' + target, auth: 'user' }, store);
+    assert.equal(byFlag.endpoint, endpoint + '/targets/' + target);
+    assert.equal(byFlag.token, value.session.token); assert.equal(byPath.token, value.session.token);
+    assert.equal(byFlag.target, target);
+  }
+  assert.throws(() => configuration({ endpoint: 'https://another.example', target: 'node', auth: 'user' }, store), /LOGIN_REQUIRED/);
+  assert.throws(() => configuration({ endpoint: endpoint + '/other', auth: 'user' }, store), /LOGIN_REQUIRED/);
+  assert.throws(() => configuration({ endpoint: endpoint + '/targets/python', target: 'node', auth: 'user' }, store), /TARGET_CONFLICT/);
+  assert.throws(() => configuration({ endpoint, target: 'go', auth: 'user' }, store), /HOST_TARGET_NOT_CONFIGURED/);
+  await authenticate({ command: 'logout' }, endpoint, { store, request: async () => response({}) });
+  assert.throws(() => configuration({ endpoint, target: 'node', auth: 'user' }, store), /LOGIN_REQUIRED/);
+});

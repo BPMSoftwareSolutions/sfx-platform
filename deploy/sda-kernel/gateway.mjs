@@ -94,6 +94,8 @@ launch('/opt/sfx/procedure-extract/procedure-extract', ['--serve', '--url', 'htt
 launch(process.execPath, ['demo/dispatch-pair/observe-server.mjs'], '/opt/sfx/estate',
   { SDA_API_ENDPOINT: endpoints.csharp, SDA_API_TARGETS: JSON.stringify(endpoints), PROCEDURE_EXTRACT_ENDPOINT: 'http://127.0.0.1:8791',
     SFX_ESTATE_CAPTURE_DIR: path.join(data, 'sfx/estate-capture'),
+    SFX_RUN_DELIVERY_DIR: path.join(data, 'sfx/run-delivery'),
+    SFX_KERNEL_DELIVERIES: JSON.stringify({ release: release.id, kernels: release.sda.kernels }),
     ...(telemetryConnection && !telemetryConnection.startsWith('@Microsoft.KeyVault(') ? {
       OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318', OTEL_EXPORTER_OTLP_PROTOCOL: 'http/json',
       OTEL_SERVICE_NAME: 'sidefx-staging', SFX_DEPLOYMENT_ENVIRONMENT: 'staging', SFX_RELEASE_ID: release.id
@@ -173,7 +175,7 @@ http.createServer((request, response) => {
   const suppliedBearer = /^Bearer\s+(\S+)$/i.exec(request.headers.authorization || '')?.[1] || '';
   const machine = timingSafeEqual(createHash('sha256').update(suppliedBearer).digest(),
     createHash('sha256').update(token).digest());
-  const userRun = runApi && !machine;
+  const hostedRun = runApi;
   const identity = url.pathname.startsWith('/auth/') || url.pathname.startsWith('/evidence/v1/flights/');
   if (identity && !identityPolicy.routes.some(route => route.method === request.method && route.path === url.pathname)) {
     response.writeHead(404, { 'cache-control': 'no-store' }); response.end(); return;
@@ -192,9 +194,9 @@ http.createServer((request, response) => {
   }
   const circuit = url.pathname === '/circuit' || url.pathname.startsWith('/circuit/') || url.pathname.startsWith('/api/circuit/') || url.pathname === '/events';
   const operator = url.pathname === '/operator' || url.pathname === '/operator/enrollment' || url.pathname.startsWith('/api/operator/');
-  // Machine calls go directly to SDA. CLI user runs use the circuit host's
-  // existing session validation, attribution and durable evidence transport.
-  // The gateway forwards the caller's authorization unchanged in both cases.
+  // Both consumer authentication modes use platform dispatch and delivery custody.
+  // The observer validates the caller before reading declarations or admitting a run.
+  // Other SDA API routes remain target-specific.
   // Circuit POSTs are Observe and the browser session (sign-in, sign-out); the
   // observer applies the same-origin JSON and session checks to each.
   const circuitPost = request.method === 'POST' &&
@@ -211,13 +213,13 @@ http.createServer((request, response) => {
   const downloads = url.pathname === '/download' || url.pathname.startsWith('/download/') ||
     url.pathname === '/releases/desktop' || url.pathname.startsWith('/releases/desktop/') || url.pathname === '/api/desktop/releases';
   if (downloads && !read) { response.writeHead(405, { allow: 'GET, HEAD' }); response.end(); return; }
-  const port = identity ? 8793 : retrieval ? 8791 : userRun ? 8787 : api ? kernelPorts[route.target] : (circuit || home || icon || downloads || access || operator) ? 8787 : 0;
+  const port = identity ? 8793 : retrieval ? 8791 : hostedRun ? 8787 : api ? kernelPorts[route.target] : (circuit || home || icon || downloads || access || operator) ? 8787 : 0;
   if (!port) {
     response.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' });
     response.end(request.method === 'HEAD' ? undefined : notFound); return;
   }
   const upstreamPath = retrieval ? url.pathname.slice('/procedure-extract'.length)
-    : home ? '/circuit/home' + url.search : icon ? '/circuit/assets/sfx-emblem.png' : api && !userRun ? url.pathname + url.search : request.url;
+    : home ? '/circuit/home' + url.search : icon ? '/circuit/assets/sfx-emblem.png' : api && !hostedRun ? url.pathname + url.search : request.url;
   const upstream = http.request({ hostname: '127.0.0.1', port,
     path: upstreamPath, method: request.method, headers: { ...request.headers, host: 'localhost', 'x-forwarded-host': request.headers.host } }, incoming => {
     response.writeHead(incoming.statusCode, { ...incoming.headers, 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'no-store' });

@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-10-26T22:30:42.523Z",
+  "release": "composite-aa24b3b6e867-40406245924-1",
+  "origin": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+  "authentication": "existing signed-in user",
+  "diagnosticMethod": "CLI execute with explicitly supplied endpoint and existing origin-scoped bearer; not the ordinary configuration path",
+  "clientConfiguration": {
+    "defaultOriginCredentialAvailable": true,
+    "nodeEndpointWithOriginLogin": "LOGIN_REQUIRED: Run sfx login for this endpoint."
+  },
+  "runs": [
+    {
+      "target": "default (csharp)",
+      "runId": "2a5260e4-5693-40db-a95e-e5f8d0c1a1f6",
+      "state": "failed",
+      "failure": "PROVIDER_LANGUAGE_UNAVAILABLE: 'npm-semver' is declared for 'node', not 'csharp'.",
+      "exactReadHttp": 200,
+      "cliObservation": "Invalid API event page; actual failure recovered by exact-run GET"
+    },
+    {
+      "target": "node",
+      "runId": "9c1b1f04-e234-4224-b6e8-c95d2fbda77a",
+      "state": "completed",
+      "exitCode": 0,
+      "outcome": {
+        "contractId": "version-range-satisfaction.v1",
+        "status": "SATISFIED",
+        "satisfied": true
+      },
+      "eventCount": 35,
+      "gaps": [],
+      "providerEvidence": "urn:sda-api:run-event:9c1b1f04-e234-4224-b6e8-c95d2fbda77a:10",
+      "nodeReadHttp": 200,
+      "defaultUserReadHttp": 200
+    },
+    {
+      "target": "node",
+      "runId": "82c17c2b-792d-4904-85b6-1dad2f99f599",
+      "state": "completed",
+      "exitCode": 0,
+      "outcome": {
+        "contractId": "version-range-satisfaction.v1",
+        "status": "NOT_SATISFIED",
+        "satisfied": false
+      },
+      "eventCount": 35,
+      "gaps": [],
+      "providerEvidence": "urn:sda-api:run-event:82c17c2b-792d-4904-85b6-1dad2f99f599:10",
+      "nodeReadHttp": 200,
+      "targetResponseHeader": "node"
+    }
+  ],
+  "plan332": "Not approved or executed by this review"
+}
