@@ -48,6 +48,7 @@ noting the commit here.
 | X12 | Low | sfx-platform | The observer bridge drops the event kind | Evidence records keep their kind |
 | X13 | Low | SDA | JVM crash logs in the repository root | Deleted |
 | X14 | High | sfx-platform | SDA has no C#/Node/Python staging target path | All three target routes live, with declared-target rejection when absent |
+| X15 | High | sfx-dal / sfx-providers | Same-owner run history returns 503 at the evidence timeout | Bounded history reads pass with production-sized history and owner isolation |
 
 X1 comes first. Until it is fixed, every push to sfx-platform `main` that touches
 `live-circuit/**`, `deploy/**` or `tools/**` deploys a release that is then
@@ -321,6 +322,11 @@ contract uses `status`, not `disposition`. That assertion is corrected and passe
 a replay of all four retained real records. A fresh accepted release is still
 required before the deployment gap can close.
 
+Run 40400381823 subsequently passed all four kernel calls. Its later durability
+gate failed on the owner's unrelated full-history list (X15), while exact-run
+capture remained intact. The corrected bounded browser durability check passes
+against that retained run; see the [analysis](durable-acceptance-failure-40400381823.md).
+
 **Original evidence.**
 
 - `deploy/staging/sda-sources.json` pins `kernelLanguage: csharp`. `build-sda.mjs`
@@ -424,3 +430,23 @@ These follow from the items above.
 8. **Stage explicit paths.** Never sweep other work's pending files into a
    commit. Messages describe the commit's own content, with no chat summaries or
    local paths (X9, X10).
+
+---
+
+## X15 — Unbounded same-owner run history fails at the evidence timeout
+
+**Owner:** sfx-dal / sfx-providers; platform consumes the resulting bounded contract.
+
+The durable gate in run 40400381823 received HTTP 503 from the full history route.
+It reproduces on the restored accepted release in 10,249 ms. The exact owned run
+returns in 367 ms, and all 2,514 events, 13 graphs and output still match the
+pre-restart snapshot. The current procedure has no paging or row bound.
+
+Investigate the actual SQL execution/waits; supply bounded paging and an
+appropriate principal history access path through DAL migrations/regeneration.
+Retain owner isolation and useful nonsecret timeout diagnostics. This issue
+remains open independently of the bounded durability gate correction.
+
+**Evidence and done-when:** [failure analysis](durable-acceptance-failure-40400381823.md).
+Close after production-sized history reads succeed within their declared budget,
+with bounded responses and cross-owner denial verified.

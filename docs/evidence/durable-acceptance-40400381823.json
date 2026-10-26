@@ -1,0 +1,193 @@
+{
+  "workflow": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40400381823",
+  "kernelAcceptance": {
+    "checkedAt": "2026-10-26T21:09:51.766Z",
+    "release": "composite-ef97b861f225-40400381823-1",
+    "cases": [
+      {
+        "result": "passed",
+        "id": "csharp",
+        "target": "csharp",
+        "kernel": {
+          "artifactDigest": "sha256:8de40f85c164b6d0c06083df8bddd4949023a491756f5b69276de04e99db21ba",
+          "manifestDigest": "sha256:a81dbf447c0b659854e0b20f4bcabef9e09c1f245fd77f70dfe068312e8083d1",
+          "entryPoint": "KernelEntry",
+          "entryArgs": [
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ]
+        },
+        "runId": "2d0c450e-d78b-46d8-8ca1-3e1e91ff35a1",
+        "providerProfileId": "sda-semantic-value-graph-provider.v1",
+        "providerEvidence": "urn:sda-api:run-event:2d0c450e-d78b-46d8-8ca1-3e1e91ff35a1:10",
+        "outcome": "hello-world-greeting.v1"
+      },
+      {
+        "result": "passed",
+        "id": "node-satisfied",
+        "target": "node",
+        "kernel": {
+          "artifactDigest": "sha256:50b5e87ac219b8a972ac97b561c767331bec05f5fdb099bc504d3818c6d7e307",
+          "manifestDigest": "sha256:1c1f84509b6bb751855fa4b7aa6b66912ec81d6d228068826111b83f02f5b31b",
+          "entryPoint": "languages/typescript/src/kernel/bootstrap/entry.mjs",
+          "entryArgs": [
+            "--permission",
+            "--allow-addons",
+            "--allow-child-process",
+            "--allow-fs-read={installRoot}/languages",
+            "--allow-fs-read={installRoot}/node_modules",
+            "--allow-fs-read={installRoot}/kernel",
+            "--allow-fs-read={installRoot}/kernel-host.json",
+            "--allow-fs-read={installRoot}/package.json",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/vault",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/credential-vault-keys",
+            "--allow-fs-write=/home/sjones/.local/share/sfx/vault",
+            "{installRoot}/languages/typescript/src/kernel/bootstrap/entry.mjs",
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ],
+          "entryInterpreter": "/opt/hostedtoolcache/node/24.20.0/x64/bin/node"
+        },
+        "runId": "a4f69015-236e-4470-9a65-c7682ac7676c",
+        "providerProfileId": "npm-semver",
+        "providerEvidence": "urn:sda-api:run-event:a4f69015-236e-4470-9a65-c7682ac7676c:10",
+        "outcome": "SATISFIED"
+      },
+      {
+        "result": "passed",
+        "id": "node-not-satisfied",
+        "target": "node",
+        "kernel": {
+          "artifactDigest": "sha256:50b5e87ac219b8a972ac97b561c767331bec05f5fdb099bc504d3818c6d7e307",
+          "manifestDigest": "sha256:1c1f84509b6bb751855fa4b7aa6b66912ec81d6d228068826111b83f02f5b31b",
+          "entryPoint": "languages/typescript/src/kernel/bootstrap/entry.mjs",
+          "entryArgs": [
+            "--permission",
+            "--allow-addons",
+            "--allow-child-process",
+            "--allow-fs-read={installRoot}/languages",
+            "--allow-fs-read={installRoot}/node_modules",
+            "--allow-fs-read={installRoot}/kernel",
+            "--allow-fs-read={installRoot}/kernel-host.json",
+            "--allow-fs-read={installRoot}/package.json",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/vault",
+            "--allow-fs-read=/home/sjones/.local/share/sfx/credential-vault-keys",
+            "--allow-fs-write=/home/sjones/.local/share/sfx/vault",
+            "{installRoot}/languages/typescript/src/kernel/bootstrap/entry.mjs",
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ],
+          "entryInterpreter": "/opt/hostedtoolcache/node/24.20.0/x64/bin/node"
+        },
+        "runId": "7070dad9-1100-4cc9-b4bf-100735bf7c2a",
+        "providerProfileId": "npm-semver",
+        "providerEvidence": "urn:sda-api:run-event:7070dad9-1100-4cc9-b4bf-100735bf7c2a:10",
+        "outcome": "NOT_SATISFIED"
+      },
+      {
+        "result": "passed",
+        "id": "python",
+        "target": "python",
+        "kernel": {
+          "artifactDigest": "sha256:46ded57a03e8b7f05932b81175c0f368b7c4b6e3b835fb185e98d3815bbc2c75",
+          "manifestDigest": "sha256:15f330d3f36aa5aeebd5d36852ed84195eede33b85019fe031fd537deface4d7",
+          "entryPoint": "KernelEntry.py",
+          "entryArgs": [
+            "{installRoot}/KernelEntry.py",
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ],
+          "entryInterpreter": "/opt/hostedtoolcache/Python/3.11.17/x64/bin/python"
+        },
+        "runId": "88ae50b6-5168-4b3e-8ff3-0f229671de66",
+        "providerProfileId": "sda-semantic-value-graph-provider.v1",
+        "providerEvidence": "urn:sda-api:run-event:88ae50b6-5168-4b3e-8ff3-0f229671de66:10",
+        "outcome": "hello-world-greeting.v1"
+      }
+    ]
+  },
+  "failedGate": {
+    "id": "durable",
+    "startedAt": "2026-10-26T21:13:41.063Z",
+    "durationMilliseconds": 45725,
+    "result": "failed",
+    "classification": "unclassified",
+    "message": "COMMAND_FAILED: node tools/live-circuit/verify-durable-restart.mjs (1)"
+  },
+  "failedProcess": {
+    "code": 1,
+    "timedOut": false,
+    "stdout": "",
+    "stderr": "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n503 !== 200\n\n    at file:///home/runner/work/sfx-platform/sfx-platform/tools/live-circuit/verify-durable-restart.mjs:41:10\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 503,\n  expected: 200,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.20.0\n"
+  },
+  "rollback": {
+    "restoredAt": "2026-10-26T21:16:17.748Z",
+    "image": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:ca07ddc8945fa9a3144edc5ec955e163f1806e1e39874d4d9c2db9d355cc428e",
+    "release": "composite-a3e164cb24f0-40378152639-1"
+  },
+  "historyVsPointReads": {
+    "checkedAt": "2026-10-26T21:29:14.517Z",
+    "reads": [
+      {
+        "route": "/api/circuit/v1/session/runs",
+        "status": 503,
+        "milliseconds": 10249,
+        "disposition": "EVIDENCE_UNAVAILABLE"
+      },
+      {
+        "route": "/api/circuit/v1/runs/6b3ad127-dcc7-48c5-beb4-66bfd7cfe8d3",
+        "status": 200,
+        "milliseconds": 367,
+        "state": "completed",
+        "persistence": "complete"
+      }
+    ],
+    "loginStatus": 200
+  },
+  "completePointProof": {
+    "checkedAt": "2026-10-26T21:31:28.851Z",
+    "kind": "actual-retained-point-reads-after-rollback",
+    "runId": "6b3ad127-dcc7-48c5-beb4-66bfd7cfe8d3",
+    "milliseconds": 1914,
+    "persistence": "complete",
+    "events": 2514,
+    "graphs": 13,
+    "eventsSha256": "529c67585d73c696da0833f48c368002e8825e237629aba189be0697e61c6cb6",
+    "graphSha256": "406f56de354110e6b4ec1c984338bae4ebd5b64c1752bbf8c1f41353b058eed6",
+    "outputSha256": "7bb3ffd464c50b9f50fc85c7c3b0c4100174be12d8d7a8c7e3d412e77d89d0d6",
+    "matchesBeforeRestart": true,
+    "newExecutions": 0
+  },
+  "localBrowserProof": {
+    "basis": "Corrected verifier against the actual retained run on restored Azure; not a new candidate deployment or local full stack",
+    "playwright": "1.62.1",
+    "chromiumRevision": "1234",
+    "checkedAt": "2026-10-26T21:34:48.385Z",
+    "runId": "6b3ad127-dcc7-48c5-beb4-66bfd7cfe8d3",
+    "persistence": "complete",
+    "events": 2514,
+    "graphs": 13,
+    "eventsSha256": "529c67585d73c696da0833f48c368002e8825e237629aba189be0697e61c6cb6",
+    "graphSha256": "406f56de354110e6b4ec1c984338bae4ebd5b64c1752bbf8c1f41353b058eed6",
+    "outputSha256": "7bb3ffd464c50b9f50fc85c7c3b0c4100174be12d8d7a8c7e3d412e77d89d0d6",
+    "previousBoot": "b70b4816-3792-420b-b4ea-1b29153169e0",
+    "bootId": "3c64a95b-deeb-4d24-a06b-6f2d207b6844",
+    "admissions": 0,
+    "browserErrors": [],
+    "checks": [
+      "401 offers sign-in instead of Resume",
+      "sign-in returns to original run",
+      "same owner reads the exact retained run",
+      "complete SQL capture",
+      "all event identities and bytes match",
+      "graph and output match",
+      "browser displays retained output",
+      "default view matches declared projections",
+      "no new execution"
+    ]
+  }
+}

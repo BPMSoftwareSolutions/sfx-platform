@@ -65,6 +65,11 @@ environment setup must establish which runtime is installed. A local verifier
 pointed at restored Azure is evidence about that restored deployment, not proof
 of the failed candidate or of a matching local stack.
 
+The staging restart gate reopens the exact captured run with the same owner and
+compares every retained event, graph and output. It does not enumerate the
+owner's full history inside the release transaction. The history route remains
+a separate product surface; see the [durability failure analysis](durable-acceptance-failure-40400381823.md).
+
 ## Evidence and environment boundaries
 
 | Evidence | What it establishes |
