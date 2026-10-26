@@ -1,5 +1,13 @@
 # Durable acceptance failure 40400381823
 
+**Gate fix deployed and verified:** PR #49 was accepted in
+[run 40406245924](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40406245924).
+The fresh browser run retained 2,514 events, 13 graphs and its output across a
+confirmed restart, with identical digests, no browser errors and zero new
+admissions. All eight critical gates passed.
+[Final accepted receipt](evidence/three-kernel-accepted-40406245924.json).
+The history endpoint issue remains separately open as X15.
+
 The three-kernel acceptance passed in
 [run 40400381823](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40400381823):
 C#, Python, Node `SATISFIED`, and Node `NOT_SATISFIED`, all with completed
