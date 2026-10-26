@@ -308,7 +308,16 @@ environment section holds only `JAVA_HOME`, `PATH`, `USERNAME`, `OS`,
 
 ## X14 — SDA runtime target selection has no multi-language staging path (sfx-platform) — high
 
-**Evidence.**
+**2026-10-26 deployment status: open.** PRs #45 and #46 package and start all
+three targets. Run 40389682851 reached live acceptance: C# passed, Python
+executed successfully but exposed a platform output-envelope assertion error,
+and both Node calls rejected duplicate provider authority before semver ran.
+Rollback restored the prior accepted C# release. See the
+[evidence and SDA boundary request](request-sda-node-provider-authority-collision.md).
+The platform assertion is corrected separately; Node still requires resolution
+at the SDA/estate authority boundary. The deployment gap is not closed.
+
+**Original evidence.**
 
 - `deploy/staging/sda-sources.json` pins `kernelLanguage: csharp`. `build-sda.mjs`
   builds only that language, and `sda-publish.mjs` validates exactly one installed

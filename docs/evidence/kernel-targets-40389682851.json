@@ -1,0 +1,194 @@
+{
+  "workflow": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40389682851",
+  "artifact": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40389682851/artifacts/12684455581",
+  "sourceCommit": "6899f8b792b923ed04bb5e09e127c6209b780cef",
+  "sdaCommit": "d0e6896e986eebeaee6dde62758c5d2b3b9e6eb4",
+  "originalReceipt": {
+    "checkedAt": "2026-10-26T19:58:13.225Z",
+    "release": "composite-6899f8b792b9-40389682851-1",
+    "cases": [
+      {
+        "result": "passed",
+        "id": "csharp",
+        "target": "csharp",
+        "kernel": {
+          "artifactDigest": "sha256:8de40f85c164b6d0c06083df8bddd4949023a491756f5b69276de04e99db21ba",
+          "manifestDigest": "sha256:a81dbf447c0b659854e0b20f4bcabef9e09c1f245fd77f70dfe068312e8083d1",
+          "entryPoint": "KernelEntry",
+          "entryArgs": [
+            "--stdin-envelope",
+            "--config",
+            "kernel-host.json"
+          ]
+        },
+        "runId": "f483c64f-fe9a-4bc4-899d-cf3e61766939",
+        "providerProfileId": "sda-semantic-value-graph-provider.v1",
+        "providerEvidence": "urn:sda-api:run-event:f483c64f-fe9a-4bc4-899d-cf3e61766939:10",
+        "outcome": "hello-world-greeting.v1"
+      },
+      {
+        "result": "failed",
+        "id": "node-satisfied",
+        "target": "node",
+        "error": "PROVIDER_AUTHORITY_DUPLICATE:sda-semantic-value-graph-provider.v1 Resume with: sfx-api run 3aad4548-38c5-41ef-8063-d0275dd713d5 --json --events"
+      },
+      {
+        "result": "failed",
+        "id": "node-not-satisfied",
+        "target": "node",
+        "error": "PROVIDER_AUTHORITY_DUPLICATE:sda-semantic-value-graph-provider.v1 Resume with: sfx-api run 78684511-b8c1-466c-b9e8-f16122b1a466 --json --events"
+      },
+      {
+        "result": "failed",
+        "id": "python",
+        "target": "python",
+        "error": "Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'hello-world-greeting.v1'\n"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "file": "kernel-csharp.json",
+      "sha256": "f99794c94dc3163b453eb8f2c9c3bd015324df267d3a5e03e5af9ae29acf5a39",
+      "runId": "f483c64f-fe9a-4bc4-899d-cf3e61766939",
+      "state": "completed",
+      "exitCode": 0,
+      "startedAt": "2026-10-26T19:58:04.728Z",
+      "endedAt": "2026-10-26T19:58:06.218Z",
+      "gaps": [],
+      "failure": null,
+      "outcome": {
+        "contractId": "hello-world-greeting.v1",
+        "payload": {
+          "message": "Hello, World!"
+        }
+      },
+      "providerEvidence": [
+        {
+          "eventId": "urn:sda-api:run-event:f483c64f-fe9a-4bc4-899d-cf3e61766939:10",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:f483c64f-fe9a-4bc4-899d-cf3e61766939:12",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:f483c64f-fe9a-4bc4-899d-cf3e61766939:14",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:f483c64f-fe9a-4bc4-899d-cf3e61766939:16",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:f483c64f-fe9a-4bc4-899d-cf3e61766939:18",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        }
+      ],
+      "rawOutputShape": "direct outcome"
+    },
+    {
+      "file": "kernel-node-satisfied.json",
+      "sha256": "b5f117788c4395472c9bd2d446ee88a6ae1eb419cc5f3e60af208da5e189e97c",
+      "runId": "3aad4548-38c5-41ef-8063-d0275dd713d5",
+      "state": "failed",
+      "exitCode": 4,
+      "startedAt": "2026-10-26T19:58:06.559Z",
+      "endedAt": "2026-10-26T19:58:09.447Z",
+      "gaps": [],
+      "failure": {
+        "code": "PROVIDER_AUTHORITY_DUPLICATE",
+        "message": "PROVIDER_AUTHORITY_DUPLICATE:sda-semantic-value-graph-provider.v1"
+      },
+      "outcome": null,
+      "providerEvidence": [],
+      "rawOutputShape": "direct outcome"
+    },
+    {
+      "file": "kernel-node-not-satisfied.json",
+      "sha256": "6413c9ddcc3384bce86a546f0cec33ba42e44ec7cf9cdca0c119cda5cdf32248",
+      "runId": "78684511-b8c1-466c-b9e8-f16122b1a466",
+      "state": "failed",
+      "exitCode": 4,
+      "startedAt": "2026-10-26T19:58:09.804Z",
+      "endedAt": "2026-10-26T19:58:11.238Z",
+      "gaps": [],
+      "failure": {
+        "code": "PROVIDER_AUTHORITY_DUPLICATE",
+        "message": "PROVIDER_AUTHORITY_DUPLICATE:sda-semantic-value-graph-provider.v1"
+      },
+      "outcome": null,
+      "providerEvidence": [],
+      "rawOutputShape": "direct outcome"
+    },
+    {
+      "file": "kernel-python.json",
+      "sha256": "a96fbb7f0eb329a5e8f3a18228acc3128195aa2cfb823d34bb95c33dbe9377b0",
+      "runId": "8145a8c8-4dc0-48a7-a005-71a6595ec19d",
+      "state": "completed",
+      "exitCode": 0,
+      "startedAt": "2026-10-26T19:58:11.487Z",
+      "endedAt": "2026-10-26T19:58:12.994Z",
+      "gaps": [],
+      "failure": null,
+      "outcome": {
+        "contractId": "hello-world-greeting.v1",
+        "payload": {
+          "message": "Hello, World!"
+        }
+      },
+      "providerEvidence": [
+        {
+          "eventId": "urn:sda-api:run-event:8145a8c8-4dc0-48a7-a005-71a6595ec19d:10",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:8145a8c8-4dc0-48a7-a005-71a6595ec19d:12",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:8145a8c8-4dc0-48a7-a005-71a6595ec19d:14",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:8145a8c8-4dc0-48a7-a005-71a6595ec19d:16",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        },
+        {
+          "eventId": "urn:sda-api:run-event:8145a8c8-4dc0-48a7-a005-71a6595ec19d:18",
+          "providerProfileId": "sda-semantic-value-graph-provider.v1",
+          "disposition": "completed"
+        }
+      ],
+      "rawOutputShape": "capability/scenario execution result with result.outcome"
+    }
+  ],
+  "authorityReproduction": {
+    "kind": "authority-only-reproduction",
+    "source": "d0e6896e986eebeaee6dde62758c5d2b3b9e6eb4",
+    "registryPath": "kernel/semantic-authority/consumer/node-mechanic-registry.authority.v1.json",
+    "estateMigration": "sql/migrations/declare-run-declared-graph-capability.sql",
+    "overlappingProviderIds": [
+      "sda-semantic-value-graph-provider.v1",
+      "sda-declared-read-graph-provider.v1",
+      "sda-platform-effect-graph-provider.v1"
+    ],
+    "rejection": "PROVIDER_AUTHORITY_DUPLICATE:sda-semantic-value-graph-provider.v1",
+    "providerExecution": false
+  },
+  "rollback": {
+    "restoredAt": "2026-10-26T20:00:06.563Z",
+    "image": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:ca07ddc8945fa9a3144edc5ec955e163f1806e1e39874d4d9c2db9d355cc428e",
+    "release": "composite-a3e164cb24f0-40378152639-1"
+  },
+  "assessment": "Release rejected. C# passed. Python executed successfully; platform asserted the wrong output envelope. Both Node calls failed at duplicate provider authority before npm-semver execution."
+}

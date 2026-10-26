@@ -29,6 +29,10 @@ capability name, and no cross-language loading inside a kernel.
 The existing smoke gate makes four real calls. It checks the selected API
 delivery, completed provider testimony and the returned contract/outcome.
 It retains each run's actual API events and output, plus a compact receipt.
+The asserted outcome is read from the target's existing output envelope:
+Python returns a completed result containing the outcome; C# returns it directly.
+The first live attempt and remaining Node authority blocker are recorded in the
+[boundary request](request-sda-node-provider-authority-collision.md).
 
 | Target | Existing declaration | Expected result |
 | --- | --- | --- |
