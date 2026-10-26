@@ -31,7 +31,7 @@ it does not identify the cause of a sign-in failure.
 
    ```text
    npm ci --prefix deploy/staging/test-tools
-   deploy/staging/test-tools/node_modules/.bin/playwright install chromium
+   deploy/staging/test-tools/node_modules/.bin/playwright install --only-shell chromium
    ```
 
 4. Set `SFX_BROWSER_TEST_MODULE` to the absolute path of
@@ -112,7 +112,7 @@ accepted release. The parent run can therefore be red because an independent
 qualification failed while `release/finish` and `accepted.json` still establish
 an accepted critical release.
 
-SDA, identity and accepted-release artifacts are passed by the exact producer's
+SDA, identity, prepared-browser and accepted-release artifacts are passed by the exact producer's
 artifact ID, including reruns. No latest-name search chooses an older attempt.
 Desktop publication, Windows client source tests and SDA promotion tests keep
 their own change scopes and release responsibilities.
@@ -131,3 +131,38 @@ Workflow validation checks reusable-call inputs and the single parent chain.
 The complete matching local SDA stack and the newly structured main-branch
 deployment still require live execution; unit and PR checks cannot certify those
 environment-specific outcomes.
+
+## Prepared CI browser environment
+
+Candidate qualification prepares a browser-only Linux container before the
+release transaction. Its Node base is pinned by digest in `base-image.json`;
+Playwright and its client use the exact version and integrity from the existing
+`test-tools/package-lock.json`. Only Chromium Headless Shell and its required
+OS libraries are installed. A headless browser runs the real page, JavaScript,
+cookies and event streams without opening a window.
+
+An input-digest cache reuses the prepared image. The same candidate browser
+checks run against it before its image, matching JavaScript client and SHA-256
+manifest are uploaded. Release and post-release presentation consume that exact
+artifact ID. They verify the source inputs and archive hashes, restore the image
+and start it; they never install npm, apt or browser packages. A cold cache may
+still take time to prepare, but preparation cannot hold the staging lock.
+
+Node verification scripts and Azure authentication stay on the Actions runner.
+The browser speaks the Playwright protocol through a loopback-only Docker port;
+Playwright forwards loopback fixture requests to the runner. No Azure credential
+directory is mounted in the container. Each consumer stops its owned browser
+even when a check fails. Local verification can continue using a directly
+installed browser with the same behavioral verifier.
+
+`browser-environment.json` records browser version, base/image/input digests,
+archive hashes, preparation and restoration durations. It is retained with the
+release evidence and hashed in the acceptance receipt. Downloading/loading the
+prepared artifact still costs time; the release no longer depends on live
+package mirrors. Required live acceptance gates and rollback remain unchanged.
+
+The motivating [release step](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40359145363/job/121700866684)
+took 541 seconds: apt downloaded 25.9 MB in 508 seconds (94% of the step).
+Browser downloads/extraction took about 11 seconds, including the unused full
+Chrome download. The headless-only choice removes that unused binary; preparing
+and reusing the environment removes package installation from the release path.

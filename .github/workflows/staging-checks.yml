@@ -67,11 +67,12 @@ jobs:
     concurrency:
       group: platform-candidate-browser-${{ github.ref }}
       cancel-in-progress: true
+    outputs:
+      browser-artifact-id: ${{ steps.browser-bundle.outputs.artifact-id }}
     name: Candidate browser qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      SFX_BROWSER_TEST_MODULE: ${{ github.workspace }}/deploy/staging/test-tools/node_modules/playwright/index.mjs
       SFX_UI_PROVIDER_DIR: ${{ github.workspace }}/.release-sources/ui-providers/providers
       SFX_UI_PROVIDER_SELECTION: ${{ github.workspace }}/deploy/staging/ui-provider-selection.json
     steps:
@@ -88,10 +89,18 @@ jobs:
           ref: ${{ steps.pins.outputs.providers }}
           path: .release-sources/ui-providers
           sparse-checkout: providers
-      - name: Install pinned acceptance browser
-        run: |
-          npm ci --prefix deploy/staging/test-tools
-          deploy/staging/test-tools/node_modules/.bin/playwright install --with-deps chromium
+      - id: browser-key
+        name: Identify the pinned browser environment
+        run: node deploy/staging/browser-environment/prepare.mjs key >> "$GITHUB_OUTPUT"
+      - name: Restore prepared browser cache
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+        with:
+          path: artifacts/browser-environment
+          key: ${{ steps.browser-key.outputs.key }}
+      - name: Prepare the browser environment outside the release transaction
+        run: node deploy/staging/browser-environment/prepare.mjs prepare
+      - name: Start the candidate headless browser
+        run: node deploy/staging/browser-environment/prepare.mjs start
       - name: Verify sign-in submission and transport failure diagnostics
         run: node tools/live-circuit/verify-browser-session-submission.mjs
       - name: Replay pinned retained evidence with prompt and delayed delivery
@@ -114,11 +123,25 @@ jobs:
         env:
           SFX_FLIGHT_EVIDENCE_DIR: artifacts/candidate/flights
         run: node tools/live-circuit/verify-flight-browser.mjs
+      - name: Stop the prepared browser
+        if: always()
+        run: node deploy/staging/browser-environment/prepare.mjs stop
+      - id: browser-bundle
+        name: Publish the browser environment after candidate qualification
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qualified-browser-environment
+          path: artifacts/browser-environment/
+          compression-level: 0
+          retention-days: 14
+          if-no-files-found: error
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: candidate-browser
-          path: artifacts/candidate/
+          path: |
+            artifacts/candidate/
+            artifacts/staging/browser-environment.json
           retention-days: 30
           if-no-files-found: ignore
 
@@ -233,10 +256,11 @@ jobs:
       source_commit: ${{ github.sha }}
       sda_artifact_id: ${{ needs.sda.outputs.artifact-id }}
       identity_artifact_id: ${{ needs.identity.outputs.artifact-id }}
+      browser_artifact_id: ${{ needs.candidate-browser.outputs.browser-artifact-id }}
     secrets: inherit
 
   qualification:
-    needs: release
+    needs: [release, candidate-browser]
     if: needs.release.result == 'success'
     permissions:
       contents: read
@@ -245,4 +269,5 @@ jobs:
     uses: ./.github/workflows/post-release-qualification.yml
     with:
       accepted_artifact_id: ${{ needs.release.outputs.accepted-artifact-id }}
+      browser_artifact_id: ${{ needs.candidate-browser.outputs.browser-artifact-id }}
     secrets: inherit
