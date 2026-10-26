@@ -3,6 +3,7 @@ import { resolveHostConfig } from '../api/services/sda-api/dist/src/config.js';
 import { createHost } from '../api/services/sda-api/dist/src/server.js';
 import { RunSupervisor } from '../api/services/sda-api/dist/src/supervisor.js';
 import { observerRecord } from '../estate/demo/circuit/observer-record.mjs';
+import { createObserverPublisher } from '../estate/demo/circuit/observer-publisher.mjs';
 
 const config = resolveHostConfig();
 if (process.env.SDA_DELIVERY_TARGET && config.cli.target !== process.env.SDA_DELIVERY_TARGET) throw new Error('HOST_TARGET_NOT_CONFIGURED');
@@ -10,16 +11,10 @@ const childEnvironment = { ...process.env };
 for (const name of Object.keys(childEnvironment)) {
   if (/^(SDA_API_TOKEN|SFX_VAULT_UNLOCK|IDENTITY_HEADER|MSI_SECRET)$/i.test(name)) delete childEnvironment[name];
 }
-let pending = Promise.resolve(), bridgeError;
-function publish(event) {
-  pending = pending.then(async () => {
-    const response = await fetch(process.env.SFX_OBSERVER_ENDPOINT || 'http://127.0.0.1:8787/events', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(event), signal: AbortSignal.timeout(10000)
-    });
-    if (!response.ok) throw new Error(`Observer returned ${response.status}`);
-  }).catch(error => { bridgeError = error; console.error('OBSERVATION_DELIVERY_FAILED', error.message); });
-}
+let bridgeError;
+const { publish } = createObserverPublisher({ onError(error) {
+  bridgeError = error; console.error('OBSERVATION_DELIVERY_FAILED', error.message);
+} });
 
 class ObservedRuns extends RunSupervisor {
   admit(request, idempotencyKey) {

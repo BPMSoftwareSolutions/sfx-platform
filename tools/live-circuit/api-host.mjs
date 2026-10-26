@@ -3,6 +3,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mkdirSync, appendFileSync, writeFileSync } from 'node:fs';
 import { observerRecord } from '../../live-circuit/circuit/observer-record.mjs';
+import { createObserverPublisher } from '../../live-circuit/circuit/observer-publisher.mjs';
 const [built, extra] = process.argv.slice(2);
 if (!built || extra !== undefined) throw new Error('Expected built-api-src-directory');
 const moduleUrl = name => pathToFileURL(path.resolve(built, name)).href;
@@ -17,16 +18,10 @@ const childEnvironment = { ...process.env };
 for (const name of Object.keys(childEnvironment)) {
   if (/^(SDA_API_TOKEN|SFX_VAULT_UNLOCK|IDENTITY_HEADER|MSI_SECRET)$/i.test(name)) delete childEnvironment[name];
 }
-let pending = Promise.resolve(), bridgeError;
-function publish(event) {
-  pending = pending.then(async () => {
-    const response = await fetch(process.env.SFX_OBSERVER_ENDPOINT || 'http://127.0.0.1:8787/events', {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(event), signal: AbortSignal.timeout(10000)
-    });
-    if (!response.ok) throw new Error(`Observer returned ${response.status}`);
-  }).catch(error => { bridgeError = error; console.error('OBSERVATION_DELIVERY_FAILED', error.message); });
-}
+let bridgeError;
+const { publish } = createObserverPublisher({ onError(error) {
+  bridgeError = error; console.error('OBSERVATION_DELIVERY_FAILED', error.message);
+} });
 
 class ObservedRuns extends RunSupervisor {
   admit(request, idempotencyKey) {

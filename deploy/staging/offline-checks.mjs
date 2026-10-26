@@ -20,7 +20,7 @@ export const OFFLINE_CHECKS = [
   { id: 'release-independence', prevents: 'Desktop, client or presentation failures blocking or rolling back the critical SDA/API/webapp release',
     args: ['--test', 'deploy/staging/release-independence.test.mjs'] },
   { id: 'evidence-transport', prevents: 'Parallel retained reads or capture writes overflowing identity evidence capacity, leaked slots, or silently retried writes',
-    args: ['--test', 'live-circuit/circuit/verify-evidence-transport.mjs'] },
+    args: ['--test', 'live-circuit/circuit/verify-evidence-transport.mjs', 'live-circuit/circuit/observer-publisher.test.mjs'] },
   { id: 'grafana-live', prevents: 'Timer-delayed reader delivery, leaked telemetry fields or Grafana backpressure blocking readers',
     args: ['deploy/sda-kernel/verify-grafana-live.mjs'] },
   { id: 'reader-telemetry', prevents: 'Lost reader failure/correlation, unbounded telemetry, credential export or monitoring changing reader results',

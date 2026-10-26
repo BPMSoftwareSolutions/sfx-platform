@@ -83,7 +83,11 @@ try {
   const start = event(null, 'unrelated'); start.kind = 'run-start';
   await publish([start, event('parent', 'admission')]);
   await estate.getByRole('button', { name: 'Inspect read-law-registry', exact: true }).waitFor();
+  const delivered = watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'child' }] });
+  await estate.locator('button[aria-pressed=true]').filter({ hasText: /^Invoked$/ }).waitFor();
   await publish([event('child', 'admission', { capabilityId: 'nested-reader', parentRootExecutionId: 'parent', invokingCellId: 'mcp', invokingCellExecutionId: 'mcp-call' })]);
+  await delivered;
+  await estate.getByRole('button', { name: 'Running', exact: true }).click();
   await estate.getByRole('button', { name: 'Inspect nested-reader', exact: true }).waitFor();
   assert.equal(await estate.locator('.cap-card').count(), 2);
   const parent = estate.locator('.cap-card').filter({ has: estate.getByRole('button', { name: 'Inspect read-law-registry', exact: true }) });
@@ -144,7 +148,7 @@ try {
   assert(!requests.some(r => r.path.startsWith('/api/circuit/v1/runs/')), 'Inline trace comes from the shared feed, not run polling');
   await publish([event('parent', 'return')]);
   await estate.getByRole('heading', { name: 'Recently completed', exact: true }).waitFor();
-  await assert.rejects(watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'missing-child' }] }), /ESTATE_FRESH_RUN_MISSING/);
+  await assert.rejects(watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'missing-child' }] }, { membershipTimeoutMs: 100 }), /ESTATE_FRESH_RUN_MISSING/);
   await watch.verify({ graphs: [{ rootExecutionId: 'parent' }, { rootExecutionId: 'child' }] });
   assert(watch.instances.every(e => e.state === 'returned'));
   await watch.close();
