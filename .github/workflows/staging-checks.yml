@@ -1,8 +1,7 @@
 name: Live Circuit checks
 
-# Critical SDA/API/webapp qualification, outside the staging lock. A successful run on
-# main starts the release transaction in staging.yml, which releases exactly the
-# commit qualified here and the identity publish built here.
+# One platform run: qualify -> reusable release transaction -> independent follow-up.
+# Only the release transaction holds the staging lock. No workflow_run chain.
 on:
   push:
     branches: [main]
@@ -16,20 +15,21 @@ on:
       - 'infra/authorize-staging-release.ps1'
       - '.github/workflows/staging-checks.yml'
       - '.github/workflows/staging.yml'
+      - '.github/workflows/post-release-qualification.yml'
   pull_request:
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A newer push supersedes unfinished checks of an older one; its release then
-# carries both changes. Releases themselves are never cancelled (staging.yml).
-concurrency:
-  group: live-circuit-checks-${{ github.ref }}
-  cancel-in-progress: true
+# Cancellation is limited to qualification jobs. Never cancel the parent run:
+# it may already own the staging lock and need its separate rollback finalizer.
 
 jobs:
   contracts:
+    concurrency:
+      group: platform-contracts-${{ github.ref }}
+      cancel-in-progress: true
     name: Offline contract gates
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -64,6 +64,9 @@ jobs:
           if-no-files-found: ignore
 
   candidate-browser:
+    concurrency:
+      group: platform-candidate-browser-${{ github.ref }}
+      cancel-in-progress: true
     name: Candidate browser qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -89,6 +92,8 @@ jobs:
         run: |
           npm ci --prefix deploy/staging/test-tools
           deploy/staging/test-tools/node_modules/.bin/playwright install --with-deps chromium
+      - name: Verify sign-in submission and transport failure diagnostics
+        run: node tools/live-circuit/verify-browser-session-submission.mjs
       - name: Replay pinned retained evidence with prompt and delayed delivery
         run: node tools/live-circuit/verify-replay-candidate.mjs artifacts/candidate/replay
       - name: Verify nested circuit interaction and replay isolation
@@ -118,7 +123,12 @@ jobs:
           if-no-files-found: ignore
 
   sda:
+    concurrency:
+      group: platform-sda-${{ github.ref }}
+      cancel-in-progress: true
     name: Pinned SDA kernel and API
+    outputs:
+      artifact-id: ${{ steps.publish.outputs.artifact-id }}
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -153,7 +163,8 @@ jobs:
         run: |
           node deploy/staging/build-sda.mjs
           tar -czf artifacts/sda-publish.tar.gz -C artifacts sda-publish sda-publish.json
-      - if: always()
+      - id: publish
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: sda-publish
@@ -164,7 +175,12 @@ jobs:
           if-no-files-found: error
 
   identity:
+    concurrency:
+      group: platform-identity-${{ github.ref }}
+      cancel-in-progress: true
     name: Pinned identity transport
+    outputs:
+      artifact-id: ${{ steps.publish.outputs.artifact-id }}
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -195,7 +211,8 @@ jobs:
         run: |
           node deploy/staging/build-identity.mjs
           tar -czf artifacts/identity-publish.tar.gz -C artifacts identity-publish identity-publish.json
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - id: publish
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: identity-publish
           path: |
@@ -203,3 +220,29 @@ jobs:
             artifacts/staging/identity-build.json
           retention-days: 14
           if-no-files-found: error
+
+  release:
+    needs: [contracts, candidate-browser, sda, identity]
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: ./.github/workflows/staging.yml
+    with:
+      source_commit: ${{ github.sha }}
+      sda_artifact_id: ${{ needs.sda.outputs.artifact-id }}
+      identity_artifact_id: ${{ needs.identity.outputs.artifact-id }}
+    secrets: inherit
+
+  qualification:
+    needs: release
+    if: needs.release.result == 'success'
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    uses: ./.github/workflows/post-release-qualification.yml
+    with:
+      accepted_artifact_id: ${{ needs.release.outputs.accepted-artifact-id }}
+    secrets: inherit

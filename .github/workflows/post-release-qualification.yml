@@ -1,20 +1,16 @@
 name: Post-release qualification
 on:
-  workflow_run:
-    workflows: ['Live Circuit staging']
-    branches: [main]
-    types: [completed]
+  workflow_call:
+    inputs:
+      accepted_artifact_id:
+        type: string
+        required: true
 permissions:
   contents: read
 # No staging lock: these checks cannot block or roll back the critical release.
-concurrency:
-  group: post-release-qualification
-  cancel-in-progress: true
 jobs:
   context:
-    if: >-
-      github.event.workflow_run.conclusion == 'success' &&
-      github.event.workflow_run.head_repository.full_name == github.repository
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
       contents: read
@@ -24,27 +20,11 @@ jobs:
       commit: ${{ steps.context.outputs.commit }}
       release: ${{ steps.context.outputs.release }}
     steps:
-      - id: artifact
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          RELEASE_RUN: ${{ github.event.workflow_run.id }}
-        run: |
-          node --input-type=module <<'NODE'
-          import { execFileSync } from 'node:child_process';
-          import fs from 'node:fs';
-          const response = JSON.parse(execFileSync('gh', ['api', `repos/${process.env.REPOSITORY}/actions/runs/${process.env.RELEASE_RUN}/artifacts?name=staging-final`], { encoding: 'utf8' }));
-          const artifact = response.artifacts.filter(a => !a.expired).sort((a,b) => b.id-a.id)[0];
-          if (!artifact) throw new Error('ACCEPTED_RELEASE_ARTIFACT_REQUIRED');
-          fs.appendFileSync(process.env.GITHUB_OUTPUT, 'id=' + artifact.id + '\n');
-          NODE
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
-          artifact-ids: ${{ steps.artifact.outputs.id }}
+          artifact-ids: ${{ inputs.accepted_artifact_id }}
           merge-multiple: true
           path: accepted
-          run-id: ${{ github.event.workflow_run.id }}
-          github-token: ${{ github.token }}
       - id: context
         run: |
           node --input-type=module <<'NODE'

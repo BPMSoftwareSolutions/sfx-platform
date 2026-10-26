@@ -7,29 +7,5 @@
     "SFX_EVIDENCE_SERVICE_KEY": "sidefx-staging-evidence-service-key",
     "SFX_EVIDENCE_CALLERS": "sidefx-staging-evidence-callers"
   },
-  "vaultVfs": "/api/vfs/sjones/.local/share/sfx/vault/vault.json",
-  "observe": {
-    "object": "capability",
-    "operation": "observe",
-    "subject": "request-capability-from-objective-v3",
-    "namespace": "sidefx:capabilities",
-    "input": {"contractId":"agent-objective-request.v1","payload":{"objective":"Get Broadcom's current market price using resolve-equity-market-price-evidence with equity ticker symbol AVGO and market region US."}}
-  },
-  "expectedOutcome": "RETURNED",
-  "expectedVisibleOutcomes": ["CONTINUE", "STOP"],
-  "expectedOutcomeScenarios": [
-    "request-capability-from-objective-v3-deterministic-summary",
-    "request-capability-from-objective-v3-model-summary",
-    "request-capability-from-objective-v3-finish"
-  ],
-  "readFixture": {
-    "capabilityId": "authenticate-ide-user",
-    "namespaceId": "sidefx:capabilities",
-    "scenarioId": "authenticate-ide-user",
-    "basis": "The platform sign-in circuit: three ports and three declared provider entities, required for staging to work and changed only deliberately. The smoke gate proves the scenario, capability-details and provider-inspection routes against it. The Observe capability's estate-scale reads stay out of the release."
-  },
-  "executionFixture": {
-    "deterministic": false,
-    "dependencies": ["Gemini model selection and summary", "live equity market data", "estate declarations read from SQL"]
-  }
+  "vaultVfs": "/api/vfs/sjones/.local/share/sfx/vault/vault.json"
 }

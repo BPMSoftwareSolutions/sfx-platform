@@ -1,0 +1,9 @@
+{
+  "stage": "Waiting for wrong-password sign-in response",
+  "classification": "unclassified",
+  "checks": [
+    "Anonymous Observe refused before admission"
+  ],
+  "error": "TimeoutError",
+  "message": "page.waitForResponse: Timeout 145000ms exceeded while waiting for event \"response\""
+}

@@ -13,6 +13,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 export const OFFLINE_CHECKS = [
+  { id: 'portable-verification', prevents: 'Local and CI assertions diverging, wrong-host credential use, stale evidence acceptance or Azure setup leaking into local checks',
+    args: ['--test', 'tools/live-circuit/verification.test.mjs'] },
   { id: 'release-independence', prevents: 'Desktop, client or presentation failures blocking or rolling back the critical SDA/API/webapp release',
     args: ['--test', 'deploy/staging/release-independence.test.mjs'] },
   { id: 'evidence-transport', prevents: 'Parallel retained reads or capture writes overflowing identity evidence capacity, leaked slots, or silently retried writes',

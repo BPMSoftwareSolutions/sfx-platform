@@ -1,0 +1,100 @@
+{
+  "source": "Azure Log Analytics AppServiceHTTPLogs",
+  "workspaceId": "4813db5c-c43b-4e2c-a339-aebe1a9390f6",
+  "queriedAt": "2026-10-26T15:32:02.3137902+00:00",
+  "query": "AppServiceHTTPLogs\n| where TimeGenerated between (datetime(2026-10-26T14:54:00Z) .. datetime(2026-10-26T15:03:00Z))\n| where _ResourceId =~ '/subscriptions/878efc24-f06f-4255-83c0-2d38e71dc51c/resourcegroups/sidefx_group/providers/microsoft.web/sites/sidefx/slots/staging'\n| where (CsUriStem == '/api/circuit/v1/session' and CsMethod == 'POST') or CsUriStem in ('/circuit/login','/circuit/login.js','/circuit/website.js','/circuit/site.js','/circuit/access-policy.mjs')\n| project TimeGenerated,CsMethod,CsUriStem,ScStatus,TimeTaken\n| order by TimeGenerated asc",
+  "result": {
+    "tables": [
+      {
+        "columns": [
+          {
+            "name": "TimeGenerated",
+            "type": "datetime"
+          },
+          {
+            "name": "CsMethod",
+            "type": "string"
+          },
+          {
+            "name": "CsUriStem",
+            "type": "string"
+          },
+          {
+            "name": "ScStatus",
+            "type": "int"
+          },
+          {
+            "name": "TimeTaken",
+            "type": "int"
+          }
+        ],
+        "name": "PrimaryResult",
+        "rows": [
+          [
+            "2026-10-26T14:54:22.527444Z",
+            "POST",
+            "/api/circuit/v1/session",
+            200,
+            4665
+          ],
+          [
+            "2026-10-26T14:54:25.1297Z",
+            "GET",
+            "/circuit/login",
+            200,
+            2358
+          ],
+          [
+            "2026-10-26T14:54:27.075335Z",
+            "GET",
+            "/circuit/login",
+            200,
+            31
+          ],
+          [
+            "2026-10-26T14:57:13.984809Z",
+            "GET",
+            "/circuit/login",
+            200,
+            4731
+          ],
+          [
+            "2026-10-26T14:57:16.149197Z",
+            "GET",
+            "/circuit/website.js",
+            200,
+            2098
+          ],
+          [
+            "2026-10-26T14:57:16.149392Z",
+            "GET",
+            "/circuit/login.js",
+            200,
+            2097
+          ],
+          [
+            "2026-10-26T14:57:20.340192Z",
+            "GET",
+            "/circuit/access-policy.mjs",
+            200,
+            4114
+          ],
+          [
+            "2026-10-26T14:57:20.340956Z",
+            "GET",
+            "/circuit/site.js",
+            200,
+            4115
+          ],
+          [
+            "2026-10-26T14:59:44.811072Z",
+            "GET",
+            "/circuit/access-policy.mjs",
+            200,
+            966
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "id": "browser",
+  "startedAt": "2026-10-26T14:57:05.549Z",
+  "durationMilliseconds": 159931,
+  "result": "failed",
+  "classification": "unclassified",
+  "message": "COMMAND_FAILED: node tools/live-circuit/verify-browser-session.mjs (1)"
+}
