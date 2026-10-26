@@ -134,6 +134,8 @@ export async function serveRunApi(req, res, url, configuration = {}) {
       // Admission responses are small JSON; read it to attribute the run to the principal.
       const text = await upstream.text();
       if (upstream.ok) {
+        if (choice && upstream.headers.get('x-sfx-kernel-target') !== choice.target)
+          throw Object.assign(new Error('Configured API delivered a different target'), { code: 'HOST_DELIVERY_MISMATCH' });
         const admitted = JSON.parse(text);
         const delivery = choice ? deliveries.admit(admitted.runId, choice) : undefined;
         if (machine) {
