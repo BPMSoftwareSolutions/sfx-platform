@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { windowsSigningConfig } from '../scripts/windows-signing.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { windowsSigningConfig, prepareWindowsSigning } from '../scripts/windows-signing.mjs';
 
 const configured = {
   SFX_WINDOWS_DISTRIBUTION: 'azure-artifact-signing',
@@ -27,4 +31,35 @@ test('incomplete or invalid Azure signing configuration fails before packaging',
   }
   assert.throws(() => windowsSigningConfig({ ...configured, SFX_WINDOWS_SIGNING_ENDPOINT: 'https://untrusted.invalid' }), /INVALID_WINDOWS_SIGNING_ENDPOINT/);
   assert.throws(() => windowsSigningConfig({ ...configured, SFX_WINDOWS_DISTRIBUTION: 'typo' }), /UNKNOWN_WINDOWS_DISTRIBUTION/);
+});
+
+function signingModuleFixture(t, { version = '0.5.8', exportsCommand = true } = {}) {
+  const root = mkdtempSync(path.join(os.tmpdir(), 'sidefx-signing-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const directory = path.join(root, 'TrustedSigning', '0.5.8');
+  mkdirSync(directory, { recursive: true });
+  writeFileSync(path.join(directory, 'TrustedSigning.psd1'),
+    "@{ RootModule='TrustedSigning.psm1'; ModuleVersion='" + version + "'; FunctionsToExport=@('" + (exportsCommand ? 'Invoke-TrustedSigning' : 'Missing-Command') + "') }");
+  writeFileSync(path.join(directory, 'TrustedSigning.psm1'),
+    exportsCommand ? "function Invoke-TrustedSigning { throw 'TEST_MUST_NOT_SIGN' }" : "function Missing-Command {}");
+  return root;
+}
+
+test('pinned signing command is discovered by a fresh packaging subprocess', { skip: process.platform !== 'win32' }, t => {
+  const root = signingModuleFixture(t);
+  const env = { ...process.env };
+  prepareWindowsSigning(env, root);
+  const resolved = execFileSync('pwsh.exe', ['-NoProfile', '-NonInteractive', '-Command',
+    '(Get-Command Invoke-TrustedSigning -ErrorAction Stop).Module.Path'], { env, encoding: 'utf8', windowsHide: true }).trim();
+  assert.equal(realpathSync.native(resolved), realpathSync.native(path.join(root, 'TrustedSigning', '0.5.8', 'TrustedSigning.psm1')));
+});
+
+test('broken signing module fails before packaging and does not update the build environment', { skip: process.platform !== 'win32' }, t => {
+  for (const fixture of [{ exportsCommand: false }, { version: '0.5.7' }]) {
+    const root = signingModuleFixture(t, fixture);
+    const env = { ...process.env };
+    const originalPath = env.PSModulePath;
+    assert.throws(() => prepareWindowsSigning(env, root));
+    assert.equal(env.PSModulePath, originalPath);
+  }
 });
