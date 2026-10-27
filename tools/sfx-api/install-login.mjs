@@ -86,12 +86,13 @@ fs.writeFileSync(userConfig, JSON.stringify({ endpoint }) + '\n');
 const entry = path.join(destination, 'sfx-api.mjs');
 if (windows) {
   const ps = value => "'" + value.replaceAll("'", "''") + "'";
-  const common = `param([Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)\n# SFX_AUTH_WRAPPER\n$ErrorActionPreference = 'Stop'\nif ($null -eq $rest) { $rest = @() }\n`;
-  const run = `$savedArgs = $env:SFX_API_ARGV_B64\n$savedConfig = $env:SFX_API_CONFIG\ntry {\n    $env:SFX_API_ARGV_B64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json -InputObject @($rest) -Compress)))\n    if (-not $env:SFX_API_CONFIG) { $env:SFX_API_CONFIG = ${ps(userConfig)} }\n    & ${ps(process.execPath)} ${ps(entry)}\n    $result = $LASTEXITCODE\n} finally {\n    $env:SFX_API_ARGV_B64 = $savedArgs\n    $env:SFX_API_CONFIG = $savedConfig\n}\nexit $result\n`;
-  const dispatch = `$handled = $rest[0] -in @('login','whoami','logout') -or ($rest.Count -ge 2 -and $rest[0] -eq 'capability' -and $rest[1] -eq 'author')\nif ($rest.Count -eq 0 -or -not $handled) {\n    & ${ps(local)} @rest\n    exit $LASTEXITCODE\n}\n`;
-  fs.writeFileSync(launcher, '\uFEFF' + common + dispatch + run);
-  // The API retains the original machine profile for explicit --auth machine.
-  fs.writeFileSync(path.join(bin, 'sfx-api.ps1'), '\uFEFF' + common + run.replace(ps(userConfig), ps(config)));
+  const template = fs.readFileSync(path.join(source, 'windows-launcher.ps1'), 'utf8');
+  const dispatch = `$handled = $rest[0] -in @('login','whoami','logout') -or ($rest.Count -ge 2 -and $rest[0] -eq 'capability' -and $rest[1] -eq 'author')\n    if ($rest.Count -eq 0 -or -not $handled) {\n        & ${ps(local)} @rest\n        exit $LASTEXITCODE\n    }`;
+  const shim = (profile, dispatchCode = '') => '\uFEFF' + template.replace('# __DISPATCH__', dispatchCode)
+    .replaceAll('__CONFIG__', profile.replaceAll("'", "''")).replaceAll('__NODE__', process.execPath.replaceAll("'", "''"))
+    .replaceAll('__ENTRY__', entry.replaceAll("'", "''"));
+  fs.writeFileSync(launcher, shim(userConfig, dispatch));
+  fs.writeFileSync(path.join(bin, 'sfx-api.ps1'), shim(config));
   for (const name of ['sfx', 'sfx-api']) fs.writeFileSync(path.join(bin, name + '.cmd'), `@echo off\r\nsetlocal\r\nset "SFX_CLI_START_TIME=%TIME%"\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0${name}.ps1" %*\r\nexit /b %ERRORLEVEL%\r\n`);
 } else {
   const sh = value => "'" + value.replaceAll("'", "'\\''") + "'";

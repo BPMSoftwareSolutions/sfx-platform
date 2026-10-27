@@ -51,6 +51,6 @@ jobs:
           $providerProject = Join-Path $PWD '.acceptance-providers/providers/cli-login-input-provider/CliLoginInputProvider.csproj'
           dotnet publish tools/sfx-api/login-input/LoginInput.csproj -c Release -r win-x64 --self-contained true -p:LoginInputProviderProject="$providerProject" -o (Join-Path $env:RUNNER_TEMP 'sfx-cli/input')
           if ($LASTEXITCODE) { throw 'Input provider publish failed' }
-          node --test tools/sfx-api/auth.test.mjs tools/sfx-api/install-login.test.mjs
+          node --test tools/sfx-api/auth.test.mjs tools/sfx-api/install-login.test.mjs tools/sfx-api/input.test.mjs
           if ($LASTEXITCODE) { throw 'Client tests failed' }
 
