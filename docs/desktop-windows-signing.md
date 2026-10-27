@@ -37,6 +37,26 @@ uses `SFX_WINDOWS_DISTRIBUTION=azure-artifact-signing`; missing configuration fa
 instead of falling back to unsigned output. The normal release pipeline allocates
 a higher version and publishes only after all required native gates pass.
 
+## Signing runtime preparation
+
+Signed Windows builds prepare PowerShell Gallery's [TrustedSigning 0.5.8](https://www.powershellgallery.com/packages/TrustedSigning/0.5.8)
+in a build-owned module directory before electron-builder starts packaging. The
+same build entry point is used locally and in CI. Download errors terminate the
+build. A fresh noninteractive PowerShell process must resolve
+`Invoke-TrustedSigning` from that exact module and version; its module search path
+is inherited by the packaging subprocesses. This is compatible with the pinned
+electron-builder 26.15.3 Azure signing integration. Azure authentication, signing
+and installed-file signature qualification remain required separately.
+
+The [0.2.121 Windows job](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40504779170/job/122191391581)
+passed desktop tests and Azure login, then failed signing SideFX.exe at
+2026-10-27 12:37:21 UTC: "Invoke-TrustedSigning ... is not recognized."
+electron-builder had logged a module installation attempt, but had not established
+command availability before invoking it. The log does not establish why that
+implicit installation left the command unavailable; it does not show a certificate
+rejection. Publication was skipped. The explicit pinned preparation makes this
+boundary observable and fails before packaging if command discovery is broken.
+
 ## Antivirus acceptance
 
 McAfee quarantined the unsigned public 0.2.91 installer on 2026-10-20, with SHA-256

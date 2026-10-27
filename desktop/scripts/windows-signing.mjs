@@ -31,6 +31,18 @@ export function windowsSigningConfig(env = process.env) {
   };
 }
 
+// electron-builder v26 bootstraps an unpinned module and does not check command
+// discovery. Supply a pinned module path inherited by every signing subprocess.
+export function prepareWindowsSigning(env = process.env, moduleRoot = fileURLToPath(new URL('../node_modules/.cache/windows-signing/Modules', import.meta.url))) {
+  assert.equal(process.platform, 'win32', 'WINDOWS_SIGNING_REQUIRES_WINDOWS');
+  moduleRoot = path.resolve(moduleRoot);
+  const childEnv = { ...env, PSModulePath: [moduleRoot, env.PSModulePath].filter(Boolean).join(path.delimiter) };
+  const script = fileURLToPath(new URL('./prepare-windows-signing.ps1', import.meta.url));
+  execFileSync('pwsh.exe', ['-NoProfile', '-NonInteractive', '-File', script, '-ModuleRoot', moduleRoot],
+    { env: childEnv, stdio: 'inherit', windowsHide: true, timeout: 300000 });
+  env.PSModulePath = childEnv.PSModulePath;
+}
+
 export function verifyWindowsSignature(file, publisher) {
   assert.equal(process.platform, 'win32', 'WINDOWS_SIGNATURE_VERIFICATION_REQUIRES_WINDOWS');
   assert(publisher?.trim(), 'WINDOWS_SIGNING_PUBLISHER_REQUIRED');
