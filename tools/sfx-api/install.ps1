@@ -31,24 +31,7 @@ $profile = @{ endpoint = $normalizedEndpoint; credentialFile = 'token.dpapi.xml'
 $entryLiteral = (Join-Path $destination 'sfx-api.mjs').Replace("'", "''")
 $nodeLiteral = $nodeCommand.Replace("'", "''")
 $configLiteral = (Join-Path $InstallRoot 'config.json').Replace("'", "''")
-$shim = @'
-param([Parameter(ValueFromRemainingArguments=$true)][string[]]$rest)
-$ErrorActionPreference = 'Stop'
-$savedArgs = $env:SFX_API_ARGV_B64
-$savedConfig = $env:SFX_API_CONFIG
-try {
-    if ($null -eq $rest) { $rest = @() }
-    $jsonArgs = ConvertTo-Json -InputObject @($rest) -Compress
-    $env:SFX_API_ARGV_B64 = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($jsonArgs))
-    if (-not $env:SFX_API_CONFIG) { $env:SFX_API_CONFIG = '__CONFIG__' }
-    & '__NODE__' '__ENTRY__'
-    $result = $LASTEXITCODE
-} finally {
-    $env:SFX_API_ARGV_B64 = $savedArgs
-    $env:SFX_API_CONFIG = $savedConfig
-}
-exit $result
-'@
+$shim = [IO.File]::ReadAllText((Join-Path $PSScriptRoot 'windows-launcher.ps1')).Replace('# __DISPATCH__', '')
 $shim = $shim.Replace('__ENTRY__', $entryLiteral).Replace('__NODE__', $nodeLiteral).Replace('__CONFIG__', $configLiteral)
 [IO.File]::WriteAllText((Join-Path $BinDirectory 'sfx-api.ps1'), $shim, [Text.UTF8Encoding]::new($true))
 $cmd = "@echo off`r`nsetlocal`r`nset `"PSModulePath=`"`r`npowershell.exe -NoProfile -ExecutionPolicy Bypass -File `"%~dp0sfx-api.ps1`" %*`r`nexit /b %ERRORLEVEL%`r`n"

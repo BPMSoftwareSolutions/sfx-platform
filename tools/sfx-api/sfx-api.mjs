@@ -11,13 +11,14 @@ import { sessionStore } from './session-store.mjs';
 import { authenticate, authCommands, authHelp, parseAuth, privateLogin, authEndpoint } from './auth.mjs';
 
 const help = `Usage:
-  sfx-api capability observe <identity> --input <text|JSON|@file.json> --json [--trace]
+  sfx-api capability observe <identity> --input <text|JSON|@file.json|-> --json [--trace]
   sfx-api capability author --dsl <file.dsl> [--dsl-text <text>] [--mcp] [--json] [--trace]
   sfx-api run <runId> --json [--trace]
   sfx-api login|whoami|logout [--endpoint <HTTPS URL>] [--json]
   sfx-api authorize-enrollment --endpoint <HTTPS URL> --request <browser request ID>
 
 Options:
+  --input -              Read UTF-8 input from stdin (use --input-type json for strict JSON)
   --input-type text|json   Explicit input encoding; otherwise JSON is detected
   --dsl <file.dsl>         Author from a DSL file: submits the governed
                            capability-from-dsl declared change and prints the
@@ -41,7 +42,10 @@ SFX_API_CONFIG selects a profile; SFX_API_TRACE_DIRECTORY selects the trace fold
 The installed command has no checkout, database or local kernel dependency.
 `;
 
-export function parseCommand(argv) {
+export function parseCommand(argv, { readStdin = () => {
+  if (process.stdin.isTTY) throw new Error('INPUT_STDIN_REQUIRED: pipe text to --input -.');
+  return fs.readFileSync(0, 'utf8');
+} } = {}) {
   const { values, positionals } = parseArgs({ args: argv, allowPositionals: true, options: {
     input: { type: 'string' }, 'input-type': { type: 'string' }, namespace: { type: 'string' },
     endpoint: { type: 'string' }, target: { type: 'string' }, auth: { type: 'string' }, timeout: { type: 'string', default: '630' },
@@ -83,7 +87,8 @@ export function parseCommand(argv) {
         route: { resolvedDisposition: 'terminated' } } };
   } else if (values.input !== undefined) {
     const file = values.input.startsWith('@') && inputType !== 'text';
-    const raw = file ? fs.readFileSync(values.input.slice(1), 'utf8').replace(/^\uFEFF/, '') : values.input;
+    const fromStdin = values.input === '-';
+    const raw = fromStdin ? readStdin().replace(/^\uFEFF/, '') : file ? fs.readFileSync(values.input.slice(1), 'utf8').replace(/^\uFEFF/, '') : values.input;
     if (inputType === 'text') input = raw;
     else { try { input = JSON.parse(raw); } catch { if (file || inputType === 'json') throw new Error('Input is not valid JSON.'); input = raw; } }
   }
@@ -248,9 +253,19 @@ export async function execute(options, config, io = { out: value => process.stdo
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    // PowerShell 5.1 loses JSON quotes in native argv; the shim carries argv intact.
-    const argv = process.env.SFX_API_ARGV_B64 ? JSON.parse(Buffer.from(process.env.SFX_API_ARGV_B64, 'base64').toString('utf8')) : process.argv.slice(2);
-    delete process.env.SFX_API_ARGV_B64;
+    // Execution shims carry argv and optional input over UTF-8 stdin. Legacy
+    // argv envelopes remain for installed callers and interactive login only.
+    let argv = process.argv.slice(2), inputOptions;
+    const legacyArgs = process.env.SFX_API_ARGV_B64; delete process.env.SFX_API_ARGV_B64;
+    if (argv.length === 1 && argv[0] === '--argv-stdin') {
+      let packet;
+      try { packet = JSON.parse(fs.readFileSync(0, 'utf8').replace(/^\uFEFF/, '')); }
+      catch { throw new Error('LAUNCHER_INPUT_INVALID'); }
+      if (!Array.isArray(packet?.argv) || !packet.argv.every(arg => typeof arg === 'string') ||
+          !(packet.stdin === null || typeof packet.stdin === 'string')) throw new Error('LAUNCHER_INPUT_INVALID');
+      argv = packet.argv;
+      inputOptions = { readStdin() { if (packet.stdin === null) throw new Error('INPUT_STDIN_REQUIRED'); return packet.stdin; } };
+    } else if (legacyArgs) argv = JSON.parse(Buffer.from(legacyArgs, 'base64').toString('utf8'));
     if (argv[0] === 'authorize-enrollment') {
       const { values, positionals } = parseArgs({ args: argv.slice(1), options: { endpoint: { type: 'string' }, request: { type: 'string' } } });
       if (positionals.length || !values.endpoint || !values.request) throw new Error('Use: sfx-api authorize-enrollment --endpoint <URL> --request <browser request ID>');
@@ -275,7 +290,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
         process.exitCode = result.remoteRevocationConfirmed === false || (options.command === 'enroll' && result.disposition !== 'ENROLLED') ? 1 : 0;
       }
     } else {
-      const options = parseCommand(argv);
+      const options = parseCommand(argv, inputOptions);
       if (options.help) process.stdout.write(help);
       else process.exitCode = (await execute(options, configuration(options))).exitCode;
     }
