@@ -150,11 +150,44 @@ The `desktop-downloads` offline gate and candidate browser download suite
 qualify the web interface using isolated fixtures. The independent `Desktop
 release` workflow imports `verify-downloads-public.mjs` after catalogue promotion
 to compare the published catalogue and verify actual HEAD/GET headers and full
-binary byte digests for every available artifact. It retains that delivery
-verification with the desktop publication evidence. A failed read, header or
-digest check fails desktop promotion and restores the previous catalogue only
-if the failed promotion still owns its ETag. Desktop delivery checks never hold
-the critical staging lock or trigger SDA/API/webapp rollback.
+binary byte digests for the candidate release's five installers, sorted by artifact
+ID. Catalogue equality still includes all historical metadata, but promotion does
+not request historical release pages or installer bytes. An absent, empty or
+ineligible candidate fails; it never silently widens the verification scope.
+
+Verification has a ten-minute deadline covering all requests and response bodies.
+A stalled read, bad header, wrong digest or cancellation aborts outstanding reads
+and restores the previous catalogue only if the failed promotion still owns its
+ETag. Catalogue writes and rollback each have a separate two-minute command limit.
+The promotion step allows fifteen minutes, inside the thirty-minute job; immutable
+package publication has its own ten-minute step limit before catalogue mutation.
+No added sleep or retry is used. A process forcibly killed before recovery finishes
+cannot guarantee rollback; the saved checkpoints identify the write and ownership
+for recovery. Re-running an already-promoted candidate verifies it without another
+write and cannot roll back a catalogue it did not change.
+
+Evidence includes the exact artifact/byte scope, per-request start/completion/error,
+per-artifact digest results, and separate delivery and promotion progress files.
+The pre-promotion catalogue, owned ETag, rollback outcome and final failure or
+success are retained under artifacts/desktop-publication. The final delivery receipt
+is written only after every candidate artifact passes. Desktop delivery checks
+never hold the critical staging lock or trigger SDA/API/webapp rollback.
+
+Use the same read-only verifier locally with an explicit release ID:
+
+```powershell
+node tools/live-circuit/verify-downloads-public.mjs <origin> desktop-0.2.121-preview
+# Explicit historical audit; outside the publication transaction:
+node tools/live-circuit/verify-downloads-public.mjs <origin> --audit-history
+```
+
+The [2026-10-27 release](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40515108369)
+qualified and published all native 0.2.121 installers, then exceeded the promotion
+job's thirty-minute limit. Its verifier traversed 62 installers across 14 releases
+(7,825,940,550 bytes), versus the candidate's five installers (630,665,803 bytes).
+The catalogue had advanced before the process was killed; no delivery or promotion
+completion receipt was produced. The narrowed gate keeps full-byte verification
+of the changed release while making its cost independent of accumulated history.
 
 All 18 offline staging gates passed locally during integration, along with the
 browser suite and exact local Windows/Linux binary delivery. Setting

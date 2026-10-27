@@ -77,3 +77,30 @@ test('desktop catalogue failure is isolated from the core host and updates need 
   current = { ...previous, changedIndependently: true };
   assert.deepEqual(await (await fetch(origin + '/api/desktop/releases')).json(), current);
 });
+
+
+test('deadline bounds even a stuck verifier and rollback does not inherit its cancellation', async () => {
+  const store = storage(); let aborted = false;
+  await assert.rejects(promoteCatalog(publication(), commit, { ...store, timeoutMs: 20,
+    verify: async (_, { signal }) => { signal.addEventListener('abort', () => { aborted = true; }); return new Promise(() => {}); },
+  }), /PROMOTION_ROLLED_BACK: DESKTOP_VERIFICATION_DEADLINE_EXCEEDED/);
+  assert(aborted); assert.deepEqual((await store.read()).catalog, previous);
+});
+
+test('operator cancellation after the write restores only this promotion', async () => {
+  const store = storage(), cancellation = new AbortController();
+  await assert.rejects(promoteCatalog(publication(), commit, { ...store, signal: cancellation.signal,
+    verify: async () => { cancellation.abort(new Error('operator cancellation')); return new Promise(() => {}); },
+  }), /PROMOTION_ROLLED_BACK: operator cancellation/);
+  assert.deepEqual((await store.read()).catalog, previous);
+});
+
+
+test('failed progress recording cannot prevent ownership-checked rollback', async () => {
+  const store = storage();
+  await assert.rejects(promoteCatalog(publication(), commit, { ...store,
+    verify: async () => { throw new Error('bad delivery'); },
+    onProgress: event => { if (event.phase.startsWith('rollback')) throw new Error('diagnostic disk unavailable'); },
+  }), /PROMOTION_ROLLED_BACK: bad delivery/);
+  assert.deepEqual((await store.read()).catalog, previous);
+});

@@ -87,7 +87,7 @@ try {
   const error = await fetch(fixture.base + `/download?state=unavailable&release=${release.releaseId}&artifact=${a.artifactId}`);
   const text = await error.text(); assert(text.includes('DELIVERY_VERIFICATION_FAILED')); assert(text.includes(a.immutableDownloadUrl));
   fixture.failures.delete(a.sourceUrl);
-  const verified = await verifyPublicDownloads(fixture.base, fixture.catalog, { verifySources: false });
+  const verified = await verifyPublicDownloads(fixture.base, fixture.catalog, { verifySources: false, auditHistory: true });
   assert.equal(verified.servedArtifacts.length, 3);
   const requests = fixture.calls.length;
   a.availability = 'withdrawn'; await fixture.save();
