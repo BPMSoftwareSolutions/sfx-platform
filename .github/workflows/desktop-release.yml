@@ -98,8 +98,11 @@ jobs:
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       - name: Publish only natively qualified immutable installers
+        timeout-minutes: 10
         run: node deploy/desktop/publication.mjs publish
       - name: Promote and verify desktop downloads independently
+        # 10m verification + bounded 2m writes/rollback, below the 30m job limit.
+        timeout-minutes: 15
         run: node deploy/desktop/catalog.mjs promote
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

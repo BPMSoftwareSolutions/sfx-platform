@@ -40,7 +40,7 @@ export const OFFLINE_CHECKS = [
   { id: 'web-access', prevents: 'Anonymous circuit access, operator privilege escalation, enrollment credential disclosure or false outcome mapping',
     args: ['live-circuit/circuit/verify-web-access.mjs'] },
   { id: 'desktop-downloads', prevents: 'Wrong package selection, invented publication, unsafe binary delivery, digest drift or unavailable artifact fallback',
-    args: ['live-circuit/circuit/verify-downloads.mjs'] },
+    args: ['--test', 'live-circuit/circuit/verify-downloads.mjs', 'tools/live-circuit/verify-downloads-public.test.mjs', 'deploy/desktop/catalog.test.mjs'] },
   { id: 'release-policy', prevents: 'Wrong image, unpinned sources, unauthorized binary change, missing critical evidence or unsafe rollback ownership',
     args: ['--test', 'deploy/staging/policy.test.mjs'] },
   { id: 'composite-package', prevents: 'Missing or misplaced release files and incorrect package inventory',
