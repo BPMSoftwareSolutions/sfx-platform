@@ -6,6 +6,7 @@ import path from 'node:path';
 import { admissionBody, OBJECTIVE_CAPABILITY } from '../../live-circuit/circuit/objective-run.js';
 import { invokingNode } from '../../live-circuit/circuit/nested-execution.js';
 import { observeObjectiveInput } from './objective-input-evidence.mjs';
+import { acceptanceEvidence, observeExecution } from './acceptance-evidence.mjs';
 
 export async function watchEstateExecution({ context, origin, cookie, directory, page: suppliedPage, estate: suppliedEstate, open }) {
   await mkdir(directory, { recursive: true });
@@ -113,6 +114,7 @@ export async function captureEstateNestedCircuit({ page, estate, directory, chil
 // It submits the user's exact objective once; it never forces a child route.
 export async function acceptEstateObjective(options) {
   const { origin, cookie, directory } = options;
+  const proof = acceptanceEvidence(directory, { secrets: () => [cookie?.split('=').slice(1).join('=')] });
   const watch = await watchEstateExecution(options), { page, estate } = watch;
   const inputEvidence = await observeObjectiveInput({ page, estate, directory });
   const save = (name, value) => writeFile(path.join(directory, name), JSON.stringify(value, null, 2) + '\n');
@@ -120,52 +122,24 @@ export async function acceptEstateObjective(options) {
     const response = await fetch(origin + '/api/circuit/v1/' + route, { headers: { cookie }, signal: AbortSignal.timeout(45000) });
     assert.equal(response.status, 200, route); return response.json();
   };
-  let runId;
+  let runId, observed, pendingAdmission;
   try {
     await estate.locator('#estate-objective-input').fill(ESTATE_OBJECTIVE);
-    const admitted = page.waitForResponse(r => new URL(r.url()).pathname === '/api/circuit/v1/runs' && r.request().method() === 'POST', { timeout: 120000 });
-    await estate.locator('#estate-objective-run').click();
-    const response = await admitted;
+    pendingAdmission = page.waitForResponse(r => new URL(r.url()).pathname === '/api/circuit/v1/runs' && r.request().method() === 'POST', { timeout: 120000 }).then(async response => {
+      assert.equal(response.status(), 202); runId = (await response.json()).runId;
+      observed = observeExecution({ origin, runId, cookie, evidence: proof }); watch.admit(runId);
+      return response;
+    });
+    const [response] = await proof.check('admission', 'One Estate objective submission', () => Promise.all([pendingAdmission, estate.locator('#estate-objective-run').click()]));
     assert.equal(inputEvidence.records.filter(r => r.subject === OBJECTIVE_CAPABILITY).length, 1, 'ONE_OBJECTIVE_ADMISSION_REQUEST_REQUIRED');
     assert.deepEqual(response.request().postDataJSON(), admissionBody(ESTATE_OBJECTIVE));
-    assert.equal(response.status(), 202); runId = (await response.json()).runId; assert(runId);
-    watch.admit(runId);
-    await save('admission.json', { runId, objective: ESTATE_OBJECTIVE, request: admissionBody(ESTATE_OBJECTIVE), admittedAt: new Date().toISOString() });
-    await estate.locator('#estate-objective-status').filter({ hasText: runId }).waitFor();
-    assert.equal(await estate.locator('#mode').inputValue(), 'live');
-    assert.equal(await estate.getByRole('button', { name: 'Running', exact: true }).getAttribute('aria-pressed'), 'true');
-    await estate.locator('#estate-objective-form').evaluate(node => node.scrollIntoView({ block: 'start' }));
-    await page.screenshot({ path: path.join(directory, 'estate-objective-admitted.png'), fullPage: true });
-    let run; const deadline = Date.now() + 360000;
-    do {
-      run = await get('runs/' + runId);
-      if (!['accepted', 'admitted', 'queued', 'executing'].includes(run.state)) break;
-      assert(Date.now() < deadline, 'ESTATE_OBJECTIVE_COMPLETION_TIMEOUT');
-      await new Promise(resolve => setTimeout(resolve, 1000));
-    } while (true);
-    await save('run.json', run);
-    assert.equal(run.state, 'completed', 'Estate MSFT objective must complete');
-    const membership = await watch.verify(run);
-    const instances = watch.instances;
-    const parent = instances.find(e => e.capabilityId === OBJECTIVE_CAPABILITY && !e.parent);
-    const child = instances.find(e => e.capabilityId === ESTATE_CHILD && e.parent?.rootExecutionId === parent?.rootExecutionId);
-    assert(parent && child, 'EXACT_OBJECTIVE_AND_EQUITY_CHILD_REQUIRED');
-    const events = []; let cursor = 0;
-    for (let count = 0; count < 100; count++) {
-      const batch = await get(`runs/${runId}/events?after=${cursor}`);
-      assert.equal(batch.runId, runId); assert(!batch.gap);
-      for (const event of batch.events) {
-        assert.equal(event.cursor, cursor + 1); assert.equal(event.eventId, `urn:sda-api:run-event:${runId}:${event.cursor}`);
-        cursor = event.cursor; events.push(event);
-      }
-      if (cursor >= batch.latestCursor) break;
-      assert(batch.events.length && count < 99, 'NESTED_EVIDENCE_INCOMPLETE');
-    }
-    const nested = events.find(e => e.kind === 'nested-capability-invocation.v1' && e.payload?.rootExecutionId === child.rootExecutionId);
-    assert.equal(nested?.payload?.capabilityId, ESTATE_CHILD);
-    assert.equal(nested.payload.parentRootExecutionId, parent.rootExecutionId);
-    assert.equal(nested.payload.invokingCellExecutionId, child.parent.invokingCellExecutionId);
-    const graph = await get(`runs/${runId}/graph?rootExecutionId=${encodeURIComponent(parent.rootExecutionId)}`);
+    const { run, events } = await observed.require();
+    const nested = events.find(e => e.kind === 'nested-capability-invocation.v1' && e.payload?.capabilityId === ESTATE_CHILD);
+    await proof.check('execution', 'Captured objective child and invoking NodePlatform mechanic', async () => {
+      assert.equal(nested?.payload?.capabilityId, ESTATE_CHILD, 'EXACT_OBJECTIVE_AND_EQUITY_CHILD_REQUIRED');
+      assert(nested.payload.parentRootExecutionId && nested.payload.invokingCellExecutionId, 'NESTED_PARENT_IDENTITY_REQUIRED');
+    });
+    const graph = await get(`runs/${runId}/graph?rootExecutionId=${encodeURIComponent(nested.payload.parentRootExecutionId)}`);
     const scene = await get('scenario?' + new URLSearchParams({ capabilityId: OBJECTIVE_CAPABILITY, namespaceId: 'sidefx:capabilities' }));
     const mechanic = graph.cells.find(c => c.cellId === nested.payload.invokingCellId);
     assert.equal(mechanic?.authorityId, 'operation:sda-node-consumer-runtime.v1');
@@ -174,15 +148,35 @@ export async function acceptEstateObjective(options) {
     assert(binding, 'NESTED_CALL_MUST_JOIN_NODE_PLATFORM_BINDING');
     await save('nested-node-platform-evidence.json', { runId, nested, mechanic, binding, sceneDigest: scene.snapshotDigest,
       basis: 'Producer child admission and captured invoking mechanic joined to the current declared NodePlatform provider. This is not a network-level MCP trace.' });
-    await estate.locator('#estate-open-run').click();
-    await captureEstateNestedCircuit({ page, estate, directory, childRoot: child.rootExecutionId });
+    const membership = await proof.check('ui', 'Estate renders the observed parent, child and binding', async () => {
+      await estate.locator('#estate-objective-status').filter({ hasText: runId }).waitFor();
+      assert.equal(await estate.locator('#mode').inputValue(), 'live');
+      assert.equal(await estate.getByRole('button', { name: 'Running', exact: true }).getAttribute('aria-pressed'), 'true');
+      await estate.locator('#estate-objective-form').evaluate(node => node.scrollIntoView({ block: 'start' }));
+      await page.screenshot({ path: path.join(directory, 'estate-objective-admitted.png'), fullPage: true });
+      const membership = await watch.verify(run);
+      const instances = watch.instances;
+      const parent = instances.find(e => e.capabilityId === OBJECTIVE_CAPABILITY && !e.parent);
+      const child = instances.find(e => e.capabilityId === ESTATE_CHILD && e.parent?.rootExecutionId === parent?.rootExecutionId);
+      assert(parent && child, 'EXACT_OBJECTIVE_AND_EQUITY_CHILD_REQUIRED');
+      assert.equal(nested.payload.rootExecutionId, child.rootExecutionId);
+      assert.equal(nested.payload.parentRootExecutionId, parent.rootExecutionId);
+      assert.equal(nested.payload.invokingCellExecutionId, child.parent.invokingCellExecutionId);
+      await estate.locator('#estate-open-run').click();
+      await captureEstateNestedCircuit({ page, estate, directory, childRoot: child.rootExecutionId });
+      return membership;
+    });
     const result = { result: 'PASS', checkedAt: new Date().toISOString(), objective: ESTATE_OBJECTIVE, runId, membership,
-      childCapability: child.capabilityId, nestedEventId: nested.eventId, invokingCellId: mechanic.cellId, binding,
+      childCapability: ESTATE_CHILD, nestedEventId: nested.eventId, invokingCellId: mechanic.cellId, binding,
       basis: 'Fresh objective submitted from Estate; actual parent/child membership, live observation, retained nested admission, captured NodePlatform mechanic and rendered nested circuit; no synthetic routes.' };
     assert.equal(inputEvidence.records.filter(r => r.subject === OBJECTIVE_CAPABILITY).length, 1, 'ONE_OBJECTIVE_ADMISSION_REQUEST_REQUIRED');
     await save('result.json', result); return result;
-  } catch (error) { await save('failure.json', { runId, message: error.message }); throw error; }
+  } catch (error) {
+    await pendingAdmission?.catch(() => {}); await observed?.done;
+    proof.failure(error, { runId }); await save('failure.json', { runId, boundary: error.boundary, message: error.message }); throw error;
+  }
   finally {
+    await observed?.done;
     await inputEvidence.stop(); await watch.close();
   }
 }

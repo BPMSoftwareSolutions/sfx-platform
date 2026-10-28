@@ -68,7 +68,7 @@ export async function gate(id, work) {
     // An assertion may concern build inputs or the harness as well as product
     // behavior. Only the owning check can establish that cause.
     const classification = error.classification ?? 'unclassified';
-    record({ result: 'failed', classification, message: String(error.message).slice(0, 2000) });
+    record({ result: 'failed', classification, boundary: error.boundary, message: String(error.message).slice(0, 2000) });
     throw error;
   }
 }

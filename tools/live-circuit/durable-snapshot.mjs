@@ -1,22 +1,34 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-export async function durableSnapshot(origin, runId, cookie) {
+export async function durableSnapshot(origin, runId, cookie, { write = () => {} } = {}) {
   const base = origin + '/api/circuit/v1/runs/' + encodeURIComponent(runId);
+  const reads = [], retained = {};
   const get = async suffix => {
     const response = await fetch(base + suffix, { headers: { cookie }, redirect: 'error', signal: AbortSignal.timeout(90000) });
+    reads.push({ suffix, status: response.status }); write('retention-reads.json', { runId, reads });
     assert.equal(response.status, 200, 'Retained run read: ' + suffix); return response;
+  };
+  const json = async suffix => {
+    const value = await (await get(suffix)).json(); retained[suffix || 'state'] = value;
+    write('retention.json', { runId, ...retained }); return value;
+  };
+  const all = async jobs => {
+    const settled = await Promise.allSettled(jobs);
+    const failed = settled.find(result => result.status === 'rejected');
+    if (failed) throw failed.reason;
+    return settled.map(result => result.value);
   };
   let run;
   const deadline = Date.now() + 90000;
   do {
-    run = await (await get('')).json();
+    run = await json('');
     if (run.persistence === 'complete') break;
     await new Promise(resolve => setTimeout(resolve, 1000));
   } while (Date.now() < deadline);
   assert.equal(run.persistence, 'complete', 'Release requires a complete SQL capture before restarting');
-  const [graph, output, stream] = await Promise.all([
-    get('/graph').then(r => r.json()), get('/output').then(r => r.json()), get('/events/stream').then(r => r.text())
+  const [graph, output, stream] = await all([
+    json('/graph'), json('/output'), get('/events/stream').then(r => r.text()).then(stream => { write('retention-stream.json', { runId, stream }); return stream; })
   ]);
   const events = []; let end;
   for (const block of stream.replaceAll('\r\n', '\n').split('\n\n')) {
@@ -31,8 +43,8 @@ export async function durableSnapshot(origin, runId, cookie) {
     assert.equal(event.cursor, i + 1);
     assert.equal(event.eventId, `urn:sda-api:run-event:${runId}:${i + 1}`);
   }
-  const graphs = await Promise.all(run.graphs.map(async entry => {
-    const projection = await (await get('/graph?rootExecutionId=' + encodeURIComponent(entry.rootExecutionId))).json();
+  const graphs = await all(run.graphs.map(async entry => {
+    const projection = await json('/graph?rootExecutionId=' + encodeURIComponent(entry.rootExecutionId));
     assert.equal(projection.rootExecutionId, entry.rootExecutionId);
     assert.equal(projection.graphId, entry.graphId);
     assert.equal(projection.canonicalGraphDigest, entry.canonicalGraphDigest);

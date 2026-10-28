@@ -101,7 +101,7 @@ jobs:
         run: node deploy/staging/browser-environment/prepare.mjs prepare
       - name: Start the candidate headless browser
         run: node deploy/staging/browser-environment/prepare.mjs start
-      - name: Verify sign-in submission and transport failure diagnostics
+      - name: Verify sign-in diagnostics and execution evidence across browser failures
         run: node tools/live-circuit/verify-browser-session-submission.mjs
       - name: Replay pinned retained evidence with prompt and delayed delivery
         run: node tools/live-circuit/verify-replay-candidate.mjs artifacts/candidate/replay

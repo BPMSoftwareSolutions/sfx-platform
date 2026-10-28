@@ -25,9 +25,12 @@ test('a failed run retains its evidence, checks the other targets, and cannot ac
     assert(run, 'Only the admitted run may be read');
     target = run.target;
     if (pathname.endsWith('/delivery')) return send({ contractId: 'sfx-run-delivery.v1', runId, target, release: 'fixture', kernelManifestDigest: 'sha256:'+'1'.repeat(64) });
-    if (req.url.includes('/events')) return send({ events: [{ eventId: 'fixture-provider', kind: 'observation',
-      payload: { providerProfileId: target === 'node' ? 'npm-semver' : 'sda-semantic-value-graph-provider.v1', disposition: 'completed' } }],
-      nextCursor: 1, terminal: true, hasMore: false }, target);
+    if (req.url.includes('/events')) return send({ events: [
+      { cursor: 1, eventId: `urn:sda-api:run-event:${runId}:1`, kind: 'run.started' },
+      { cursor: 2, eventId: `urn:sda-api:run-event:${runId}:2`, kind: 'observation',
+        payload: { providerProfileId: target === 'node' ? 'npm-semver' : 'sda-semantic-value-graph-provider.v1', disposition: 'completed' } },
+      { cursor: 3, eventId: `urn:sda-api:run-event:${runId}:3`, kind: 'run.exited' }],
+      nextCursor: 3, terminal: true, hasMore: false }, target);
     if (req.url.endsWith('/output')) return send(target === 'node'
       ? { capabilityId: 'version-satisfies-range', scenarioId: 'version-satisfies-range', result: {
         disposition: 'completed', outcome: { contractId: 'version-range-satisfaction.v1',
