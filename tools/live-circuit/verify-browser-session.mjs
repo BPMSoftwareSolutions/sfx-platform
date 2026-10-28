@@ -52,14 +52,14 @@ if (fixture.logs) {
 }
 const errors = recordBrowserPageErrors(page, () => currentStage);
 page.on('console', message => consoleMessages.push(message.text()));
-let currentStage, authentication;
+let currentStage, authentication, currentBoundary = 'session';
 const authenticationProgress = state => {
   authentication = state;
   fs.writeFileSync(path.join(evidence, 'authentication.json'), JSON.stringify(state, null, 2));
 };
-const stage = name => {
-  currentStage = name;
-  fs.writeFileSync(path.join(evidence, 'progress.json'), JSON.stringify({ at: new Date().toISOString(), stage: name, checks }));
+const stage = (name, boundary = currentBoundary) => {
+  currentStage = name; currentBoundary = boundary;
+  fs.writeFileSync(path.join(evidence, 'progress.json'), JSON.stringify({ at: new Date().toISOString(), stage: name, boundary, checks }));
 };
 const record = name => { checks.push(name); stage(name); process.stderr.write('PASS ' + name + '\n'); };
 const post = async (route, body, cookie) => {
@@ -112,8 +112,9 @@ try {
     assert(!(await page.evaluate(() => document.cookie)).includes(session.value));
     record('Real browser sign-in; __Host-, HttpOnly, Secure, Strict cookie; no script bearer');
   });
-  delivery = await observeDelivery({ origin, cookie, evidence: proof });
+  delivery = await proof.check('delivery', 'Connect the independent observer', () => observeDelivery({ origin, cookie, evidence: proof }));
 
+  stage('Reading the execution declaration snapshot', 'contract-read');
   const query = new URLSearchParams({ capabilityId: request.subject, namespaceId: request.namespace || 'sidefx:capabilities', scenarioId: request.subject });
   const sceneResponse = await fetch(origin + '/api/circuit/v1/scenario?' + query, { headers: { cookie } });
   assert.equal(sceneResponse.status, 200); scene = await sceneResponse.json();
@@ -121,6 +122,7 @@ try {
   const expectedSnapshot = process.env.SFX_EXPECTED_SNAPSHOT_DIGEST;
   if (expectedSnapshot && scene.snapshotDigest !== expectedSnapshot) throw Object.assign(new Error(
     `DECLARATION_SNAPSHOT_CHANGED: the scenario snapshot changed from ${expectedSnapshot} to ${scene.snapshotDigest} during the release`), { classification: 'changed-input' });
+  stage('Preparing the live Explorer view', 'ui');
   await page.goto(origin + '/circuit/explorer?' + new URLSearchParams({ capability: request.subject, namespace: query.get('namespaceId'), scenario: request.subject, page: 'scenario-1' }));
   await page.locator('.component-hit').first().waitFor({ timeout: 90000 });
   await page.waitForFunction(() => document.querySelector('#identity')?.textContent.includes('Signed in as'));
@@ -140,7 +142,7 @@ try {
     estateWatch?.admit(runId);
   });
   await proof.check('admission', 'One browser Observe submission', () => Promise.all([pendingAdmission, page.locator('#observe').click()]));
-  stage('Observing the exact admitted run through its circuit event stream');
+  stage('Observing the exact admitted run through its circuit event stream', 'execution');
   const execution = await observed.require(), run = execution.run; output = execution.output;
   stage('Checking completed Observe output against the release fixture');
   await proof.check('execution', 'Declared outcome', async () => {
@@ -150,7 +152,7 @@ try {
     assert(!JSON.stringify(output).includes('CELL_EXECUTION_FAILED'), 'Technical failure is not successful Observe');
   });
   await delivery.requireRun(runId);
-  stage('Checking live operation, provider and outcome visibility');
+  stage('Checking live operation, provider and outcome visibility', 'ui');
   await proof.check('ui', 'Explorer renders this observed execution', async () => {
     sampler.assertMounted();
     await sampler.waitFor(frames => frames.some(frame => frame.status.includes(runId) && / · (completed|failed|cancelled|timed-out)/.test(frame.status)));
@@ -166,7 +168,7 @@ try {
     assert(current.some(n => n.kind === 'variant'), 'An exact declared outcome must receive the dot');
     assert(samples.every(s => !s.mode.includes('REPLAY')), 'Live acceptance cannot use replay');
   });
-  stage('Checking browser run attribution');
+  stage('Checking browser run attribution', 'session');
   await proof.check('session', 'Admission belongs to the signed-in principal', async () => {
     const attribution = await page.evaluate(async () => {
       const response = await fetch('/api/circuit/v1/session/runs?scope=admitted', { signal: AbortSignal.timeout(145000) });
@@ -182,7 +184,7 @@ try {
   });
   record('Signed-in browser Observe completes with live operation/provider/outcome visits and principal attribution');
   if (estateWatch) {
-    stage('Checking fresh live Estate parent/child membership');
+    stage('Checking fresh live Estate parent/child membership', 'ui');
     await proof.check('ui', 'Estate exact parent and child membership', () => estateWatch.verify(run)); await estateWatch.close(); estateWatch = null;
     record('Fresh online parent and nested child appear in Estate, including observed visibility while executing');
     stage('Submitting the exact MSFT objective from Estate and verifying its NodePlatform nested circuit');
@@ -191,13 +193,13 @@ try {
   }
 
   if (process.env.SFX_REQUIRE_DURABLE_RUNS === '1') {
-    stage('Waiting for complete SQL capture before restart');
+    stage('Waiting for complete SQL capture before restart', 'retention');
     const snapshot = await proof.check('retention', 'Complete exact-run capture before restart', () => durableSnapshot(origin, runId, cookie, { write: proof.write }));
     fs.writeFileSync(path.join(evidence, 'durable-before.json'), JSON.stringify(snapshot, null, 2));
     record('Complete SQL trace, graph and output retained before restart');
   }
 
-  stage('Checking browser sign-out');
+  stage('Checking browser sign-out', 'session');
   await proof.check('session', 'Sign-out and revoked cookie refusal', async () => {
     let logoutStatus;
     const onLogout = response => { if (response.url() === origin + '/api/circuit/v1/session/logout') logoutStatus = response.status(); };
@@ -255,6 +257,7 @@ try {
   fs.writeFileSync(path.join(evidence, 'browser-receipt.json'), JSON.stringify(receipt, null, 2));
   process.stdout.write(JSON.stringify(receipt));
 } catch (error) {
+  error.boundary ??= currentBoundary;
   await pendingAdmission?.catch(() => {});
   await observed?.done;
   proof.failure(error, { stage: currentStage, checks, runId,

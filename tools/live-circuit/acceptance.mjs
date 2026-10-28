@@ -328,6 +328,7 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
       await ({ smoke, browser, evidence: capture }[mode])();
       write('verification-' + mode + '.json', { mode, result: 'passed', startedAt, durationMilliseconds: Date.now() - startedAt.getTime(), origin, fixtureDigest: definition });
     } catch (error) {
+      error.boundary ??= mode === 'evidence' ? 'evidence' : mode === 'smoke' ? 'contract-read' : 'setup';
       write('verification-' + mode + '.json', { mode, result: 'failed', startedAt, durationMilliseconds: Date.now() - startedAt.getTime(), origin, boundary: error.boundary, classification: error.classification ?? 'unclassified', message: String(error.message).slice(0, 2000) });
       throw error;
     }
