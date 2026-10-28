@@ -20,7 +20,7 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
   // A child gate retains <directory>/failed.json with its stage and, when known,
   // its classification; carry that classification into this gate's record.
   function childFailure(error, failedFile) {
-    try { const failed = JSON.parse(fs.readFileSync(failedFile, 'utf8')); return Object.assign(error, { classification: failed.classification ?? error.classification }); }
+    try { const failed = JSON.parse(fs.readFileSync(failedFile, 'utf8')); return Object.assign(error, { classification: failed.classification ?? error.classification, boundary: failed.boundary ?? error.boundary }); }
     catch { return error; }
   }
 
@@ -279,7 +279,7 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
           SFX_BROWSER_OBSERVE_REQUEST: request, SFX_EXPECTED_OUTCOME: config.expectedOutcome, SFX_REQUIRE_DURABLE_RUNS: '1', SFX_REQUIRE_ESTATE_CAPTURE: '1',
           SFX_EXPECTED_SNAPSHOT_DIGEST: snapshot?.snapshotDigest ?? '' }, timeout: 900000 });
     } catch (error) {
-      console.error('Browser gate diagnostics: verification evidence, browser/failed.json (stage, classification, redacted assertion), browser/progress.json (last phase), browser/authentication.json (submission and transport), browser/run.json (only after Observe executes).');
+      console.error('Browser gate diagnostics: browser/failed.json (failed boundary), browser/boundaries.json (independent assertions), browser/execution.json and execution.sse (observed run), browser/run.json (exact-run reads, including failures), browser/session-checks.json (status and navigation).');
       // Only the helper's fixed failure codes go to the public job log. Raw
       // browser errors remain in the credential-redacted diagnostic artifact.
       try {
@@ -328,7 +328,8 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
       await ({ smoke, browser, evidence: capture }[mode])();
       write('verification-' + mode + '.json', { mode, result: 'passed', startedAt, durationMilliseconds: Date.now() - startedAt.getTime(), origin, fixtureDigest: definition });
     } catch (error) {
-      write('verification-' + mode + '.json', { mode, result: 'failed', startedAt, durationMilliseconds: Date.now() - startedAt.getTime(), origin, classification: error.classification ?? 'unclassified', message: String(error.message).slice(0, 2000) });
+      error.boundary ??= mode === 'evidence' ? 'evidence' : mode === 'smoke' ? 'contract-read' : 'setup';
+      write('verification-' + mode + '.json', { mode, result: 'failed', startedAt, durationMilliseconds: Date.now() - startedAt.getTime(), origin, boundary: error.boundary, classification: error.classification ?? 'unclassified', message: String(error.message).slice(0, 2000) });
       throw error;
     }
   }

@@ -11,7 +11,7 @@ export function operationName(command, args) {
   return [path.basename(command).replace(/\.exe$/i, ''), ...words].join(' ');
 }
 export async function run(command, args, { input, env = {}, cwd = root, timeout = 900000, publicDiagnostic, write, redactions = [],
-  operation = operationName(command, args), exitMeanings = {} } = {}) {
+  operation = operationName(command, args), exitMeanings = {}, onOutput } = {}) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, args, { cwd, windowsHide: true, env: { ...process.env, ...env }, stdio: ['pipe', 'pipe', 'pipe'] });
     let stdout = '', stderr = '', timedOut = false;
@@ -24,6 +24,10 @@ export async function run(command, args, { input, env = {}, cwd = root, timeout 
       const clean = text => redactions.reduce((value, secret) => secret ? value.replaceAll(secret,'[private]') : value, text)
         .replace(/Bearer\s+[A-Za-z0-9+/_=-]+/g,'Bearer [private]');
       if (publicDiagnostic) write(publicDiagnostic, { code, timedOut, stdout:clean(stdout), stderr:clean(stderr) });
+      // An explicit caller can retain structured run evidence even on nonzero
+      // exit. Raw output still never enters thrown errors or implicit logging.
+      try { onOutput?.({ code, timedOut, stdout, stderr }); }
+      catch (error) { reject(error); return; }
       // Captured output may contain tokens. Never attach it to thrown errors.
       if (code || timedOut) reject(Object.assign(new Error(`COMMAND_FAILED: ${operation} (${timedOut ? 'timeout' : code}${exitMeanings[code] ? ': ' + exitMeanings[code] : ''})`),
         { operation, exitCode: timedOut ? null : code }));

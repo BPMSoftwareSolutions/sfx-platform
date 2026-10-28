@@ -72,12 +72,60 @@ a separate product surface; see the [durability failure analysis](durable-accept
 
 ## Evidence and environment boundaries
 
+Every execution gate separates the following required assertions. A successful
+execution does not waive a failed delivery, session, rendering or retention check;
+the existing gate still exits nonzero and staging still rolls back.
+
+1. **Execution:** retain the admission immediately, consume that exact run's
+   circuit event stream independently of the browser, and check contiguous
+   producer identities, start/exit testimony, terminal state and expected output.
+   The installed CLI supplies its actual cursor-page evidence for kernel and
+   external acceptance. Another concurrent run cannot satisfy these checks.
+2. **Delivery:** independently require that the shared observer delivered the
+   admitted run, or that the host's delivery record identifies the declared target
+   and this release's kernel manifest. API completion does not acknowledge the
+   observer stream. These checks retain their own failures.
+3. **UI and session:** check the rendering and live provider/outcome visibility
+   against that execution, plus authentication, attribution and revocation.
+   Frame samples are retained by the verifier process across navigation. Sampling
+   stops when the view disappears. Session HTTP statuses and navigation paths are
+   retained without headers, credentials or raw response bodies; an evicted body
+   is explicitly marked unavailable.
+4. **Retention:** reopen only the same run after the confirmed restart, save the
+   exact state/events/graphs/output before UI assertions, then compare digests.
+   No history enumeration or new invocation supplies the proof.
+
+`boundaries.json` records each attempted assertion as running, passed or failed;
+unreached checks are not passes. `failed.json` and the outer release ledger retain
+the failed boundary separately from cause classification. `execution.json` can
+remain **unconfirmed**, even if a later point read says completed: absent or
+broken live testimony cannot be repaired by that read. The verifier never
+re-invokes a capability to fill an evidence gap.
+
+For browser and Estate admissions, `admission.json` is written as soon as the
+run ID is known, and `execution.sse` is appended as events arrive. A UI/session
+failure waits for that already-running, bounded observation and exact-run reads
+before cleanup revokes the session. Those reads use the original authorization;
+if it has ended, the refusal is retained rather than bypassed. Normal exception
+paths preserve evidence; a killed process can retain only what it already wrote.
+
+External acceptance chooses its run ID from the command's structured evidence,
+not the most recent matching circuit in the browser. `command-evidence.json`
+and `run.json` survive later UI/delivery failure. The installed CLI trace and
+command diagnostic remain available if the command cannot return a complete
+envelope. Each narrow C#/Node/Python case records execution, same-origin readback
+and kernel delivery separately. No new workflow or optional acceptance gate is
+introduced.
+
 | Evidence | What it establishes |
 | --- | --- |
 | `verification-context.json` | Explicit target, behavioral fixture digest and requested source pins |
 | `verification-smoke.json`, `smoke.json`, `snapshot.json` | Actual reader results and the declaration snapshot used for execution |
 | `browser/authentication.json`, `browser/failed.json`, `browser/progress.json` | Submission/transport observations and the first failed browser phase |
-| `browser/run.json`, `browser/browser-receipt.json`, `browser/capture.sse` | Actual admitted run, outcome, attribution and observed execution |
+| `browser/admission.json`, `browser/execution.json`, `browser/execution.sse`, `browser/run.json` | Exact admitted execution, live producer testimony, terminal status or explicit read/observation failure |
+| `browser/boundaries.json`, `browser/session-checks.json`, `browser/frames.json`, `browser/capture.sse` | Separate assertion results, session/navigation evidence, rendering and observer delivery |
+| `browser/browser-receipt.json` | All required browser assertions passed; its absence does not erase execution evidence |
+| `durable/retention.json`, `durable/retention-stream.json`, `durable/snapshot.json` | Exact retained data collected before rendering checks, including partial data on failure |
 | `verification-evidence.json`, `replay-timing.json` | Receipt-prefix and replay-clock checks on that fresh capture |
 
 The Azure adapter acquires its identity fixture privately, checks gateway
@@ -129,6 +177,14 @@ sign-in request, broken reader, nonzero exit, session cleanup, no credential
 disclosure, no Azure executable, and no deployment-only route calls. Wrong-host
 fixtures, stale evidence and missing predecessor results are refused.
 These controls validate the verifier; they are not a successful SDA execution.
+
+The acceptance evidence controls additionally exercise truncated streams, wrong
+run IDs, event gaps, failed terminals, unavailable reads, unrelated delivery,
+delayed delivery, failed commands and retained-data failures. Real-browser
+controls use the product session guard to cause session end, HTTP 503 navigation
+and DOM removal; an execution that finishes afterward is still retained, while
+the UI/session check stays failed. These controlled services do not qualify a
+live estate or certify a deployed candidate.
 
 Release-policy tests retain rejection for every missing/failed critical gate,
 rollback ownership, and isolation from desktop/client/presentation outcomes.

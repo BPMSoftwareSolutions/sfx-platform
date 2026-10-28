@@ -66,3 +66,5 @@ try {
 } finally {
   await browser?.close(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve));
 }
+// Same candidate gate also proves navigation/session failures retain run evidence.
+await import('./verify-acceptance-evidence-browser.mjs');

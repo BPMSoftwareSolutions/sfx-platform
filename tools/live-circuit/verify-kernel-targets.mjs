@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { acceptanceEvidence, requireCliExecution } from './acceptance-evidence.mjs';
 
 const cases = [
   { id: 'csharp', target: 'csharp', subject: 'say-hello-world', input: {}, profile: 'sda-semantic-value-graph-provider.v1' },
@@ -43,51 +44,63 @@ export async function verifyKernelTargets({ origin, token, write }) {
   const receipts = [];
   try {
     for (const fixture of cases) {
-      let output = '';
+      let output = '', evidence, provider, outcome, delivery;
+      const proof = acceptanceEvidence(null, { secrets: () => [token], write: (name, value) => write(`kernel-${fixture.id}-${name}`, value) });
       try {
         const targetArgs = fixture.explicit ? ['--target', fixture.target] : [];
         const execution = await command(['capability', 'observe', fixture.subject, '--input', JSON.stringify(fixture.input), '--json', '--events', ...targetArgs]);
         output = execution.out;
         assert(!output.includes(token) && !execution.err.includes(token), 'Credential must not enter evidence');
-        const evidence = output ? JSON.parse(output) : null;
+        evidence = output ? JSON.parse(output) : null;
         if (evidence) write('kernel-' + fixture.id + '.json', evidence);
-        if (execution.err.includes('PROVIDER_LANGUAGE_UNAVAILABLE') || evidence?.state?.failure?.code === 'PROVIDER_LANGUAGE_UNAVAILABLE')
-          throw new Error('X14: staging host did not route the declared capability to ' + fixture.target);
-        assert.equal(execution.code, 0, fixture.id + ': ' + execution.err.slice(0, 1500));
-        assert.equal(evidence.state.state, 'completed');
-        assert.deepEqual(evidence.gaps, [], 'Complete execution evidence required');
-        const provider = evidence.events.find(event => event.payload?.providerProfileId === fixture.profile && event.payload.disposition === 'completed');
-        assert(provider, fixture.id + ': expected injected provider must complete');
-        const result = evidence.output.result;
-        if (result) assert.equal(result.disposition, 'completed');
-        const outcome = result ? result.outcome : evidence.output;
-        if (fixture.outcome) {
-          assert.equal(outcome.contractId, 'version-range-satisfaction.v1');
-          assert.equal(outcome.status, fixture.outcome); assert.equal(outcome.satisfied, fixture.outcome === 'SATISFIED');
-        } else {
-          assert.equal(outcome.contractId, 'hello-world-greeting.v1'); assert.equal(outcome.payload.message, 'Hello, World!');
+        await proof.check('execution', 'Kernel outcome and injected provider', async () => {
+          if (execution.err.includes('PROVIDER_LANGUAGE_UNAVAILABLE') || evidence?.state?.failure?.code === 'PROVIDER_LANGUAGE_UNAVAILABLE')
+            throw new Error('X14: staging host did not route the declared capability to ' + fixture.target);
+          assert.equal(execution.code, 0, fixture.id + ': ' + execution.err.slice(0, 1500));
+          await requireCliExecution(evidence, proof);
+          assert.equal(evidence.state.state, 'completed');
+          assert.deepEqual(evidence.gaps, [], 'Complete execution evidence required');
+          provider = evidence.events.find(event => event.payload?.providerProfileId === fixture.profile && event.payload.disposition === 'completed');
+          assert(provider, fixture.id + ': expected injected provider must complete');
+          const result = evidence.output.result;
+          if (result) assert.equal(result.disposition, 'completed');
+          outcome = result ? result.outcome : evidence.output;
+          if (fixture.outcome) {
+            assert.equal(outcome.contractId, 'version-range-satisfaction.v1');
+            assert.equal(outcome.status, fixture.outcome); assert.equal(outcome.satisfied, fixture.outcome === 'SATISFIED');
+          } else {
+            assert.equal(outcome.contractId, 'hello-world-greeting.v1'); assert.equal(outcome.payload.message, 'Hello, World!');
         }
+        });
         // Read every run through the unchanged origin, without a target flag.
-        const reopened = await command(['run', evidence.runId, '--json', '--events']);
-        assert.equal(reopened.code, 0, 'Same-endpoint run read: ' + reopened.err.slice(0, 1000));
-        const retained = JSON.parse(reopened.out);
-        assert.equal(retained.runId, evidence.runId); assert.equal(retained.state.state, 'completed');
-        assert.deepEqual(retained.output, evidence.output);
-        assert.deepEqual(retained.events, evidence.events);
-        const response = await fetch(origin + '/v1/runs/' + encodeURIComponent(evidence.runId) + '/delivery', {
-          headers: { authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(30000) });
-        assert(response.ok, 'Host delivery record required');
-        const delivery = await response.json();
-        assert.equal(delivery.contractId, 'sfx-run-delivery.v1'); assert.equal(delivery.runId, evidence.runId);
-        assert.equal(delivery.target, fixture.target);
-        assert.match(delivery.kernelManifestDigest, /^sha256:[a-f0-9]{64}$/);
-        assert.equal(delivery.kernelManifestDigest, health.kernels[fixture.target].manifestDigest, 'This release must supply the delivered kernel');
-        assert.equal(delivery.release, health.release);
+        await proof.check('retention', 'Same-origin exact-run readback', async () => {
+          const reopened = await command(['run', evidence.runId, '--json', '--events']);
+          if (reopened.out.trim()) proof.write('readback.json', JSON.parse(reopened.out));
+          assert.equal(reopened.code, 0, 'Same-endpoint run read: ' + reopened.err.slice(0, 1000));
+          const retained = JSON.parse(reopened.out);
+          assert.equal(retained.runId, evidence.runId); assert.equal(retained.state.state, 'completed');
+          assert.deepEqual(retained.output, evidence.output);
+          assert.deepEqual(retained.events, evidence.events);
+        });
+        await proof.check('delivery', 'Declared target and release kernel manifest', async () => {
+          const response = await fetch(origin + '/v1/runs/' + encodeURIComponent(evidence.runId) + '/delivery', {
+            headers: { authorization: 'Bearer ' + token }, redirect: 'error', signal: AbortSignal.timeout(30000) });
+          delivery = await response.json(); proof.write('delivery.json', { status: response.status, delivery });
+          assert(response.ok, 'Host delivery record required');
+          assert.equal(delivery.contractId, 'sfx-run-delivery.v1'); assert.equal(delivery.runId, evidence.runId);
+          assert.equal(delivery.target, fixture.target);
+          assert.match(delivery.kernelManifestDigest, /^sha256:[a-f0-9]{64}$/);
+          assert.equal(delivery.kernelManifestDigest, health.kernels[fixture.target].manifestDigest, 'This release must supply the delivered kernel');
+          assert.equal(delivery.release, health.release);
+        });
         receipts.push({ result: 'passed', id: fixture.id, target: fixture.target, kernel: health.kernels[fixture.target],
           runId: evidence.runId, providerProfileId: fixture.profile, providerEvidence: provider.eventId,
           outcome: fixture.outcome ?? outcome.contractId, sameOriginRead: 'passed', delivery });
       } catch (error) {
+        proof.failure(error, { runId: evidence?.runId });
         receipts.push({ result: 'failed', id: fixture.id, target: fixture.target,
+          runId: evidence?.runId, boundary: error.boundary ?? 'setup',
+          classification: error.classification ?? (error.code === 'ERR_ASSERTION' ? 'product' : 'unclassified'),
           error: String(error.message).replaceAll(token, '[private]').slice(0, 2000) });
       }
     }
@@ -95,7 +108,10 @@ export async function verifyKernelTargets({ origin, token, write }) {
       authentication: 'consumer machine credential', release: health.release, cases: receipts };
     write('kernel-targets.json', receipt);
     const failures = receipts.filter(record => record.result === 'failed');
-    assert.equal(failures.length, 0, failures.map(record => record.id + ': ' + record.error).join('\n'));
+    if (failures.length) throw Object.assign(new Error(failures.map(record => record.id + ': ' + record.error).join('\n')), {
+      boundary: new Set(failures.map(record => record.boundary)).size === 1 ? failures[0].boundary : 'multiple',
+      classification: new Set(failures.map(record => record.classification)).size === 1 ? failures[0].classification : 'unclassified',
+    });
     return receipt;
   } finally { fs.rmSync(install, { recursive: true, force: true }); }
 }

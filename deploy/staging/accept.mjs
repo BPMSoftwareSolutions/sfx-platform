@@ -23,7 +23,7 @@ export const verifyAcceptanceOutcomes = (...args) => shared().verifyAcceptanceOu
 export const verifyReadFixture = (...args) => shared().verifyReadFixture(...args);
 export const verifyEstateReaders = (...args) => shared().verifyEstateReaders(...args);
 function childFailure(error, failedFile) {
-  try { return Object.assign(error, { classification: JSON.parse(fs.readFileSync(failedFile)).classification ?? error.classification }); } catch { return error; }
+  try { const failed = JSON.parse(fs.readFileSync(failedFile)); return Object.assign(error, { classification: failed.classification ?? error.classification, boundary: failed.boundary ?? error.boundary }); } catch { return error; }
 }
 async function main() {
   if (mode === 'smoke') return gate('smoke', async () => {
@@ -46,26 +46,35 @@ async function main() {
   if (mode === 'evidence') return gate('evidence', () => shared().verify('evidence'));
   if (mode === 'durable') return gate('durable', async () => {
     const fixture = await privateFixture();
+    try {
     await run(process.execPath, ['tools/live-circuit/verify-durable-restart.mjs'], {
       input: JSON.stringify(fixture), env: { SFX_BROWSER_EVIDENCE: evidence }, timeout: 600000,
       publicDiagnostic: 'durable-process.json', redactions: [fixture.password] });
+    } catch (error) { throw childFailure(error, path.join(evidence, 'durable/failed.json')); }
     console.log('Durable run readback after container restart passed.');
   });
   if (mode === 'external') return gate('external', async () => {
     const fixture = await privateFixture();
+    try {
     await run(process.execPath, ['tools/live-circuit/verify-external-live.mjs', config.origin, config.observe.subject, (config.expectedVisibleOutcomes ?? [config.expectedOutcome]).join(','),
       path.join(evidence, 'external'), process.execPath, 'deploy/staging/accept.mjs', 'api-command'], { input: JSON.stringify(fixture), redactions: [fixture.password], publicDiagnostic:'external-process.json'});
+    } catch (error) { throw childFailure(error, path.join(evidence, 'external/failed.json')); }
     console.log('External API CLI command and live provider/outcome visibility passed.');
   });
   if (mode === 'api-command') {
     const machineToken = await token();
     // The authenticated smoke gate already binds the host's declared namespace.
     const output = await run(process.execPath, ['tools/sfx-api/sfx-api.mjs', 'capability', 'observe', config.observe.subject,
-      '--input', JSON.stringify(config.observe.input), '--auth', 'machine', '--endpoint', config.origin, '--json', '--trace'],
-      { env: { SFX_API_TOKEN: machineToken, SFX_API_TRACE_DIRECTORY: path.join(evidence, 'api-traces') }, publicDiagnostic:'api-command-process.json', redactions:[machineToken] });
+      '--input', JSON.stringify(config.observe.input), '--auth', 'machine', '--endpoint', config.origin, '--json', '--events', '--trace'],
+      { env: { SFX_API_TOKEN: machineToken, SFX_API_TRACE_DIRECTORY: path.join(evidence, 'api-traces') }, publicDiagnostic:'api-command-process.json', redactions:[machineToken],
+        onOutput: ({ stdout }) => {
+          assert(!stdout.includes(machineToken));
+          if (!stdout.trim()) return;
+          const record = JSON.parse(stdout); write('api-command.json', record);
+          process.stdout.write(JSON.stringify(record) + '\n');
+        } });
     assert(!output.includes(machineToken));
-    const result = JSON.parse(output); assert.equal(result.disposition, config.expectedOutcome);
-    write('api-command.json', { checkedAt: new Date().toISOString(), disposition: result.disposition });
+    const result = JSON.parse(output); assert.equal(result.output.disposition, config.expectedOutcome);
     return;
   }
   if (mode === 'cli') return gate('cli', async () => {
