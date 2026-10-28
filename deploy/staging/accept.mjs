@@ -7,7 +7,6 @@
 //   durable       same owner reopens the same retained run after the confirmed restart
 //   external      API CLI invocation followed live by an authenticated browser
 //   cli           installed Windows CLI login, DPAPI, whoami and revocation
-//   presentation  post-acceptance declared-home captures (qualification, not a release gate)
 //   estate-readers explicit estate-wide diagnostic, outside the release workflow
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -82,14 +81,6 @@ async function main() {
     const output = await run(process.execPath, ['tools/sfx-api/live-auth-test.mjs'], {input:JSON.stringify(fixture)});
     assert(!output.includes(fixture.password)); write('cli.json', JSON.parse(output));
     console.log('Installed Windows CLI hidden login, DPAPI, whoami and logout passed.');
-  });
-  if (mode === 'presentation') return gate('presentation', async () => {
-    const fixture = await privateFixture();
-    try {
-      await run(process.execPath, ['tools/live-circuit/verify-presentation.mjs'], { input: JSON.stringify(fixture), timeout: 600000,
-        env: { SFX_BROWSER_ORIGIN: config.origin, SFX_BROWSER_CAPTURES: path.join(evidence, 'browser-captures') }, publicDiagnostic: 'presentation-process.json', redactions: [fixture.password] });
-    } catch (error) { throw childFailure(error, path.join(evidence, 'browser-captures/failed.json')); }
-    console.log('Declared-home presentation captures and DOM safety checks passed.');
   });
   throw new Error('Unknown acceptance mode');
 }

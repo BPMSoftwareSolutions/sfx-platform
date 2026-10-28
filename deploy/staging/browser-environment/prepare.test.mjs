@@ -46,11 +46,10 @@ test('release restores the qualified browser artifact and never installs browser
   const parent = read('staging-checks.yml'), release = read('staging.yml'), post = read('post-release-qualification.yml');
   assert(parent.includes('node deploy/staging/browser-environment/prepare.mjs prepare'));
   assert(parent.includes('browser-artifact-id: ${{ steps.browser-bundle.outputs.artifact-id }}'));
-  assert.equal((parent.match(/browser_artifact_id: \$\{\{ needs.candidate-browser.outputs.browser-artifact-id \}\}/g) || []).length, 2);
-  for (const workflow of [release, post.slice(post.indexOf('  presentation:'))]) {
-    assert(workflow.includes('artifact-ids: ${{ inputs.browser_artifact_id }}'));
-    assert(workflow.includes('node deploy/staging/browser-environment/prepare.mjs start'));
-    assert(!/npm ci|playwright install|prepare.mjs prepare/.test(workflow), 'INSTALLATION_IN_RELEASE_CONSUMER');
-    assert.match(workflow, /if: always\(\)\n        run: node deploy\/staging\/browser-environment\/prepare.mjs stop/);
-  }
+  assert.equal((parent.match(/browser_artifact_id: \$\{\{ needs.candidate-browser.outputs.browser-artifact-id \}\}/g) || []).length, 1);
+  assert(!post.includes('browser_artifact_id'), 'Post-release CLI qualification has no browser consumer');
+  assert(release.includes('artifact-ids: ${{ inputs.browser_artifact_id }}'));
+  assert(release.includes('node deploy/staging/browser-environment/prepare.mjs start'));
+  assert(!/npm ci|playwright install|prepare.mjs prepare/.test(release), 'INSTALLATION_IN_RELEASE_CONSUMER');
+  assert.match(release, /if: always\(\)\n        run: node deploy\/staging\/browser-environment\/prepare.mjs stop/);
 });

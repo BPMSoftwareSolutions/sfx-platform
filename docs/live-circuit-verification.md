@@ -153,7 +153,7 @@ flowchart LR
     R --> L[Shared live verification]
     L --> A[Accept exact image]
     L -->|required check fails| B[Restore previous image]
-    A --> P[Independent client and presentation qualification]
+    A --> P[Independent Windows client qualification]
     Local[Prepared local stack] --> V[Same verifier and evidence]
 ```
 
@@ -187,7 +187,7 @@ the UI/session check stays failed. These controlled services do not qualify a
 live estate or certify a deployed candidate.
 
 Release-policy tests retain rejection for every missing/failed critical gate,
-rollback ownership, and isolation from desktop/client/presentation outcomes.
+rollback ownership, and isolation from desktop/client outcomes.
 Workflow validation checks reusable-call inputs and the single parent chain.
 The complete matching local SDA stack and the newly structured main-branch
 deployment still require live execution; unit and PR checks cannot certify those
@@ -204,9 +204,9 @@ cookies and event streams without opening a window.
 
 An input-digest cache reuses the prepared image. The same candidate browser
 checks run against it before its image, matching JavaScript client and SHA-256
-manifest are uploaded. Release and post-release presentation consume that exact
-artifact ID. They verify the source inputs and archive hashes, restore the image
-and start it; they never install npm, apt or browser packages. A cold cache may
+manifest are uploaded. The release consumes that exact artifact ID, verifies
+the source inputs and archive hashes, restores the image and starts it without
+installing npm, apt or browser packages. A cold cache may
 still take time to prepare, but preparation cannot hold the staging lock.
 
 Node verification scripts and Azure authentication stay on the Actions runner.

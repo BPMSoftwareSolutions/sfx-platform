@@ -13,7 +13,7 @@ function assertCriticalWorkflow(text, allowed) {
   }
   assert(!/desktop-publication|desktop-qualified|windows-cli|workflow[s]?: \['Desktop/.test(text), 'PERIPHERAL_ARTIFACT_OR_WORKFLOW_REQUIRED');
 }
-test('desktop/client/presentation failure cannot enter the critical workflow dependency graph', () => {
+test('desktop/client failure cannot enter the critical workflow dependency graph', () => {
   const checks = read('staging-checks.yml'), release = read('staging.yml');
   assertCriticalWorkflow(checks, ['contracts', 'candidate-browser', 'sda', 'identity', 'release', 'qualification']);
   assertCriticalWorkflow(release, ['release', 'finish']);
@@ -25,7 +25,7 @@ test('desktop/client/presentation failure cannot enter the critical workflow dep
 });
 test('acceptance requires every critical gate and ignores independent failed qualifications', () => {
   const ledger = Object.fromEntries(criticalGates.map(id => [id, { result: 'passed' }]));
-  assertCriticalLedger({ ...ledger, cli: { result: 'failed' }, desktop: { result: 'failed' }, presentation: { result: 'failed' } });
+  assertCriticalLedger({ ...ledger, cli: { result: 'failed' }, desktop: { result: 'failed' } });
   for (const id of criticalGates) {
     assert.throws(() => assertCriticalLedger({ ...ledger, [id]: { result: 'failed' } }), /Required gate/);
     const missing = { ...ledger }; delete missing[id];
@@ -48,7 +48,8 @@ test('one automatic platform run keeps rollback locked and post-release failures
   assert(!release.includes('post-release-qualification.yml'), 'Independent follow-up cannot extend the release lock');
   const call = parent.slice(parent.indexOf('  release:'));
   assert.match(call, /needs: \[contracts, candidate-browser, sda, identity\]/);
-  assert.match(call, /qualification:\n    needs: \[release, candidate-browser\]\n    if: needs.release.result == 'success'/);
+  assert.match(call, /qualification:\n    needs: release\n    if: needs.release.result == 'success'/);
+  assert.deepEqual([...post.matchAll(/^  ([a-z][a-z0-9-]*):$/gm)].map(match => match[1]), ['context', 'windows-cli']);
   assert.match(release, /inputs.source_commit == github.sha/);
   for (const kind of ['sda', 'identity']) {
     assert(release.includes('artifact-ids: ${{ inputs.' + kind + '_artifact_id }}'));
