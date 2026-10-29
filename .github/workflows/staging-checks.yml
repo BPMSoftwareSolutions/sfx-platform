@@ -263,7 +263,7 @@ jobs:
     secrets: inherit
 
   qualification:
-    needs: [release, candidate-browser]
+    needs: release
     if: needs.release.result == 'success'
     permissions:
       contents: read
@@ -272,5 +272,4 @@ jobs:
     uses: ./.github/workflows/post-release-qualification.yml
     with:
       accepted_artifact_id: ${{ needs.release.outputs.accepted-artifact-id }}
-      browser_artifact_id: ${{ needs.candidate-browser.outputs.browser-artifact-id }}
     secrets: inherit

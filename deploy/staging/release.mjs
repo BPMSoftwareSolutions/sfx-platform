@@ -104,7 +104,7 @@ async function deploy() {
   const changed = (await run('git', ['diff', '--name-only', previous.circuit.sourceCommit, commit])).trim().split(/\r?\n/).filter(Boolean);
   releaseChanges(changed);
   write('scope.json', { previousSource: previous.circuit.sourceCommit, changedFiles: changed.length,
-    releaseTrack: 'SDA/API/webapp', independentQualifications: ['desktop', 'windows-cli', 'presentation'] });
+    releaseTrack: 'SDA/API/webapp', independentQualifications: ['desktop', 'windows-cli'] });
   const bearer = await token();
   console.log('Fingerprinting existing encrypted vault.');
   const vault = baseline.bootId ? (await privateRead(bearer)).vault : await oldVault();

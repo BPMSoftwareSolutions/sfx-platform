@@ -2,7 +2,8 @@
 
 The critical release boundary is **SDA + API + webapp** (2026-10-24).
 Pushes to `main` promote it automatically after qualification, without waiting
-for desktop packages, installed Windows client checks, or presentation captures.
+for desktop packages or installed Windows client checks. Presentation captures
+are not part of automated qualification.
 
 The automatically triggered parent is `staging-checks.yml` (**Live Circuit checks**).
 It qualifies the host/browser and pinned SDA/identity artifacts, calls the reusable
@@ -13,8 +14,8 @@ for the local command, evidence boundaries and workflow diagram.
 
 Only the reusable release workflow holds the staging lock. Its separate finalizer
 accepts all required gates or restores the previous image. Installed Windows login
-and presentation run afterward, outside that lock; they cannot roll back critical
-acceptance. Their failure can mark the parent run red even though the release's
+runs afterward, outside that lock; it cannot roll back critical
+acceptance. Its failure can mark the parent run red even though the release's
 `accepted.json` remains authoritative.
 
 Desktop publication and client source checks stay independently scoped. To release
@@ -386,12 +387,12 @@ kernel conformance or make historical SDA evidence items additional gates.
 12. Reconfirm the slot binding and health and require passing ledger records for
     deploy, smoke, observability, browser, evidence, restart, durable and external.
     Publish `accepted.json` with gate durations and evidence digests, recording
-    desktop, Windows CLI and presentation as independent qualifications. Any
+    desktop and Windows CLI as independent qualifications. Any
     failed critical gate restores the prior exact image before releasing the lock.
 
-Installed Windows CLI login and presentation captures run afterward in
-`post-release-qualification.yml`, outside the staging lock. Their failures remain
-visible in that workflow and cannot change critical acceptance.
+Installed Windows CLI login runs afterward in `post-release-qualification.yml`,
+outside the staging lock. Its failure remains visible in that workflow and cannot
+change critical acceptance.
 
 Every gate records its duration, result and — only when there is explicit
 evidence — a classification: `product`, `changed-input`,
@@ -630,7 +631,7 @@ requires the same run and retained output afterward with zero new submissions.
 binding. A failed deploy, smoke, browser, evidence, restart, durable or external
 gate, or a ledger missing any required critical
 gate restores the prior exact digest and waits for readiness. A failed
-desktop, Windows client or presentation qualification does not. Rollback acts
+desktop or Windows client qualification does not. Rollback acts
 only while the slot still points at this workflow's candidate; it preserves and
 reports another deployment's binding.
 

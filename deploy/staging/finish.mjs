@@ -23,7 +23,7 @@ assert.notEqual(durable.previousBoot, durable.bootId); assert.equal(durable.admi
 const browser = read('browser/browser-receipt.json');
 const release = read('release.json');
 const omitted = [
-  ...['desktop', 'cli', 'presentation'].map(gate => ({ gate, reason: 'Independent workflow; does not gate SDA/API/webapp promotion or rollback' })),
+  ...['desktop', 'cli'].map(gate => ({ gate, reason: 'Independent workflow; does not gate SDA/API/webapp promotion or rollback' })),
   ...(browser.serverLogCheck?.omitted ? [{ gate: 'live-log-disclosure-scan', reason: browser.serverLogCheck.omitted }] : []),
 ];
 const digest = file => {

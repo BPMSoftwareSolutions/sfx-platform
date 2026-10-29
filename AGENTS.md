@@ -18,7 +18,7 @@ for releases.
   Native qualification and signing remain mandatory, but desktop failures cannot block or
   roll back the critical release. The web host reads the independently promoted catalogue;
   never reset its latest downloads to the historical checked-in bootstrap catalogue.
-- Windows client checks and post-release Windows login/presentation qualification have
+- Windows client checks and post-release Windows login qualification have
   separate workflows and no staging release lock. Keep all noncritical job and artifact
   dependencies out of critical qualification and finalization.
 - Keep reads whose cost follows estate size out of the release transaction. Release gates prove
