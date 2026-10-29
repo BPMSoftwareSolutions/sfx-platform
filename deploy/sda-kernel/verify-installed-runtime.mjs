@@ -34,6 +34,7 @@ if (fs.existsSync('/tmp/runtime/kernel')) {
     const apiCli = residentKernelDelivery(resolveEstateCli({ SDA_ESTATE_DIR: root + '/estate', SDA_DELIVERY_TARGET: target }));
     assert.equal(apiCli.deliveryType, 'resident'); assert.equal(apiCli.target, target);
     assert(apiCli.deliveryArgs.includes('--resident-envelopes')); assert(!apiCli.deliveryArgs.includes('--stdin-envelope'));
+    assert(apiCli.deliveryArgs.includes('--json'), 'API_MACHINE_OBSERVATION_LANE_REQUIRED: ' + target);
     if (target === 'csharp') {
       const verified = JSON.parse(execFileSync(delivery.command, ['verify', '--install-root', installed], { encoding: 'utf8' }));
       assert.equal(verified.status, 'VERIFIED'); assert.equal(verified.artifactDigest, kernel.artifactDigest);
