@@ -1,3 +1,4 @@
+// Host replay transport control only; release evidence authority is estate-evidence.mjs.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');

@@ -1,0 +1,28 @@
+{
+  "runId": "81da9145-1149-4ca0-85ed-79c412b719d6",
+  "startedAt": "2026-10-29T17:24:30.955Z",
+  "result": "observed",
+  "events": 2652,
+  "terminal": {
+    "runId": "81da9145-1149-4ca0-85ed-79c412b719d6",
+    "state": "completed",
+    "cursor": 2652
+  },
+  "reads": [
+    {
+      "suffix": "/events/stream",
+      "status": 200,
+      "at": "2026-10-29T17:24:31.031Z"
+    },
+    {
+      "suffix": "",
+      "status": 200,
+      "at": "2026-10-29T17:25:21.442Z"
+    },
+    {
+      "suffix": "/output",
+      "status": 200,
+      "at": "2026-10-29T17:25:21.447Z"
+    }
+  ]
+}

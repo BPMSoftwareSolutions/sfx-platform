@@ -1,0 +1,74 @@
+[
+  {
+    "boundary": "session",
+    "name": "Anonymous refusal, sign-in and cookie custody",
+    "result": "passed",
+    "startedAt": "2026-10-29T17:19:45.653Z",
+    "endedAt": "2026-10-29T17:21:33.623Z"
+  },
+  {
+    "boundary": "delivery",
+    "name": "Connect the independent observer",
+    "result": "passed",
+    "startedAt": "2026-10-29T17:21:33.623Z",
+    "endedAt": "2026-10-29T17:21:33.667Z"
+  },
+  {
+    "boundary": "admission",
+    "name": "One browser Observe submission",
+    "result": "passed",
+    "startedAt": "2026-10-29T17:24:17.853Z",
+    "endedAt": "2026-10-29T17:24:30.958Z"
+  },
+  {
+    "boundary": "execution",
+    "name": "Observed exact run and terminal outcome",
+    "result": "passed",
+    "startedAt": "2026-10-29T17:24:30.958Z",
+    "endedAt": "2026-10-29T17:25:21.451Z"
+  },
+  {
+    "boundary": "execution",
+    "name": "Declared outcome",
+    "result": "passed",
+    "startedAt": "2026-10-29T17:25:21.452Z",
+    "endedAt": "2026-10-29T17:25:21.452Z"
+  },
+  {
+    "boundary": "delivery",
+    "name": "Observer delivered exact run start and end",
+    "result": "passed",
+    "startedAt": "2026-10-29T17:25:21.452Z",
+    "endedAt": "2026-10-29T17:25:21.455Z"
+  },
+  {
+    "boundary": "ui",
+    "name": "Explorer renders this observed execution",
+    "result": "passed",
+    "startedAt": "2026-10-29T17:25:21.456Z",
+    "endedAt": "2026-10-29T17:25:22.042Z"
+  },
+  {
+    "boundary": "session",
+    "name": "Admission belongs to the signed-in principal",
+    "result": "passed",
+    "startedAt": "2026-10-29T17:25:22.043Z",
+    "endedAt": "2026-10-29T17:25:22.468Z"
+  },
+  {
+    "boundary": "ui",
+    "name": "Estate exact parent and child membership",
+    "result": "passed",
+    "startedAt": "2026-10-29T17:25:22.469Z",
+    "endedAt": "2026-10-29T17:25:22.928Z"
+  },
+  {
+    "boundary": "retention",
+    "name": "Complete exact-run capture before restart",
+    "result": "failed",
+    "startedAt": "2026-10-29T17:28:02.501Z",
+    "message": "Retained run read: \n\n502 !== 200\n",
+    "classification": "product",
+    "endedAt": "2026-10-29T17:28:26.565Z"
+  }
+]

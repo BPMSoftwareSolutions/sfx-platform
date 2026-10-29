@@ -39,7 +39,7 @@ it does not identify the cause of a sign-in failure.
    `SFX_BROWSER_EXECUTABLE` to an installed browser; record that difference when
    comparing with CI's pinned Chromium.
 5. Pipe a private identity fixture from the caller's credential source to stdin:
-   `{ "endpoint": "http://localhost:8788", "identifier": "…", "password": "…" }`.
+   `{ "endpoint": "http://localhost:8788", "identifier": "…", "password": "…", "evidenceToken": "…" }`.
    Do not put credentials in arguments, logs, or checked-in files. The endpoint
    must exactly match `--origin`. Use **localhost** for the Secure session cookie.
 
@@ -47,7 +47,10 @@ it does not identify the cause of a sign-in failure.
    <private-fixture-producer> | node tools/live-circuit/verify-live.mjs all --origin=http://localhost:8788 --evidence=artifacts/local-verification/attempt-1
    ```
 
-The private fixture can also specify `sessionLifetimeSeconds` to verify the
+The private fixture supplies the environment's machine credential as `evidenceToken`
+for the read-only estate evidence invocations in browser/all mode. It travels
+through private stdin and is redacted from evidence; Azure setup acquires it outside
+the shared verifier. The private fixture can also specify `sessionLifetimeSeconds` to verify the
 environment's configured expiry. `all` runs `smoke → browser → evidence` and
 stops at the first failed phase. It performs real sign-in and live capability
 execution, including the configured model/market dependencies and Estate
@@ -65,8 +68,10 @@ environment setup must establish which runtime is installed. A local verifier
 pointed at restored Azure is evidence about that restored deployment, not proof
 of the failed candidate or of a matching local stack.
 
-The staging restart gate reopens the exact captured run with the same owner and
-compares every retained event, graph and output. It does not enumerate the
+The staging restart gate observes the estate's `read-run-evidence` and
+`read-run-trace-chunks` capabilities for the exact run and compares estate-returned
+completion, trace cursor and material digest before/after restart. Host replay is
+a separate browser delivery/UI check. The evidence gate does not enumerate the
 owner's full history inside the release transaction. The history route remains
 a separate product surface; see the [durability failure analysis](durable-acceptance-failure-40400381823.md).
 
@@ -91,9 +96,12 @@ the existing gate still exits nonzero and staging still rolls back.
    stops when the view disappears. Session HTTP statuses and navigation paths are
    retained without headers, credentials or raw response bodies; an evicted body
    is explicitly marked unavailable.
-4. **Retention:** reopen only the same run after the confirmed restart, save the
-   exact state/events/graphs/output before UI assertions, then compare digests.
-   No history enumeration or new invocation supplies the proof.
+4. **Retention:** invoke the declared estate evidence readers for the same run,
+   observe their executions and preserve their output. Require the estate's sealed
+   completion and complete trace; compare its cursor and material digest before/after
+   restart. The host's retained-run routes, private sfx-providers routes and local
+   decoding/hashing do not establish this verdict. Read-only evidence invocations
+   are separate from the original run, which is never resubmitted.
 
 `boundaries.json` records each attempted assertion as running, passed or failed;
 unreached checks are not passes. `failed.json` and the outer release ledger retain
@@ -125,7 +133,8 @@ introduced.
 | `browser/admission.json`, `browser/execution.json`, `browser/execution.sse`, `browser/run.json` | Exact admitted execution, live producer testimony, terminal status or explicit read/observation failure |
 | `browser/boundaries.json`, `browser/session-checks.json`, `browser/frames.json`, `browser/capture.sse` | Separate assertion results, session/navigation evidence, rendering and observer delivery |
 | `browser/browser-receipt.json` | All required browser assertions passed; its absence does not erase execution evidence |
-| `durable/retention.json`, `durable/retention-stream.json`, `durable/snapshot.json` | Exact retained data collected before rendering checks, including partial data on failure |
+| `browser/estate-evidence-runs.json`, `durable/estate-evidence-runs.json` | Observed declared evidence reader runs, outputs and failures |
+| `browser/durable-before.json`, `durable/estate-evidence-snapshot.json` | Estate-returned completion, trace cursor and material digest compared across restart |
 | `verification-evidence.json`, `replay-timing.json` | Receipt-prefix and replay-clock checks on that fresh capture |
 
 The Azure adapter acquires its identity fixture privately, checks gateway

@@ -1,0 +1,14 @@
+{
+  "basis": "Reconstructed completion from exact-run observer graph projections and API run/output artifacts; no write performed",
+  "runId": "81da9145-1149-4ca0-85ed-79c412b719d6",
+  "graphs": 16,
+  "allGraphsPresent": true,
+  "requestBytes": 1264373,
+  "defaultSdaRequestByteCap": 1048576,
+  "fieldBytes": {
+    "runJson": 5710,
+    "graphJson": 191727,
+    "graphsJson": 1000938,
+    "outputJson": 3142
+  }
+}

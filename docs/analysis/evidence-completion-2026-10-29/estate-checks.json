@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-10-29T17:43:07.676Z",
+  "basis": "Observed declared estate evidence capabilities on current staging after rollback",
+  "sealed-control": {
+    "result": "passed",
+    "snapshot": {
+      "runId": "7365dbbe-908f-4d70-badf-2d08d73a5500",
+      "state": "completed",
+      "persistence": "complete",
+      "traceComplete": true,
+      "latestCursor": 2652,
+      "materialDigest": "58c06b3b082cd118fdccf08e70ec99d21a54e64f8b235c7dd3d5a6695d2da79d",
+      "chunkCount": 81,
+      "trust": "NOT_EVALUATED"
+    }
+  },
+  "incident": {
+    "result": "failed",
+    "message": "Estate has not sealed this run\n+ actual - expected\n\n+ 'capturing'\n- 'complete'"
+  },
+  "logoutStatus": 200
+}
