@@ -9,7 +9,7 @@
 import { readFile } from 'node:fs/promises';
 import { EventEmitter } from 'node:events';
 import { createHash } from 'node:crypto';
-import { evidenceConfigured, evidenceRequest } from './evidence-store.mjs';
+import { evidenceConfigured, evidenceCapability } from './evidence-store.mjs';
 
 const policy = JSON.parse(await readFile(new URL('./circuit-host.json', import.meta.url), 'utf8')).identity;
 const prefix = '/api/circuit/v1/session';
@@ -177,7 +177,8 @@ export async function serveSessionApi(req, res, url) {
     }
     if (evidenceConfigured()) {
       try {
-        const stored = await evidenceRequest('/runs', { bearer: sessionCookie(req) });
+        // The durable history is the principal's newest runs in the evidence store, one page.
+        const stored = await evidenceCapability('list-principal-runs', { principalId: checked.session.principalId, limit: 200 });
         const combined = new Map(stored.runs.map(r => [r.runId, r]));
         for (const r of attributions.filter(a => a.principalId === checked.session.principalId))
           if (!combined.has(r.runId)) combined.set(r.runId, { runId: r.runId, admittedAt: r.admittedAt, capabilityId: r.capabilityId, namespaceId: r.namespaceId, captureStatus: 'unconfirmed' });

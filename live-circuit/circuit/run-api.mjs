@@ -66,10 +66,10 @@ export async function serveRunApi(req, res, url, configuration = {}) {
       const runId = suffix.split('/')[1];
       let stored = null;
       if (evidenceConfigured()) {
-        try { stored = await storedRun(runId, bearer); }
+        try { stored = await storedRun(runId, session); }
         catch (error) { if (!ownsRun(runId, checked.session.principalId)) throw error; }
-        if (stored && await serveStoredRun(res, suffix, url, stored, bearer)) return true;
-        if (stored?.captureStatus === 'capturing' && endpoint && token) captureRun(runId, { capabilityId: stored.capabilityId, namespaceId: stored.namespaceId }, bearer, { endpoint, token });
+        if (stored && await serveStoredRun(res, suffix, url, stored, session)) return true;
+        if (stored?.captureStatus === 'capturing' && endpoint && token) captureRun(runId, { capabilityId: stored.capabilityId, namespaceId: stored.namespaceId }, session, { endpoint, token });
       }
       if (!stored && !ownsRun(runId, checked.session.principalId)) { send(res, 404, { error: 'Run not found.' }); return true; }
     }
@@ -146,9 +146,10 @@ export async function serveRunApi(req, res, url, configuration = {}) {
         try { attributed = attributeRun(JSON.parse(text)?.runId, session, subject); } catch { /* Refuse an unattributable admission body. */ }
         if (!attributed) { send(res, 502, { error: 'Run attribution unavailable. Check your runs before submitting again.' }); return true; }
         const runId = JSON.parse(text).runId;
-        captureRun(runId, subject, bearer, { endpoint, token });
-        let estateCapture = process.env.SFX_ESTATE_CAPTURE_DIR ? 'queued' : 'not-configured';
-        try { await captureEstateRun(runId, subject); } catch { estateCapture = 'unconfirmed'; }
+        captureRun(runId, subject, session, { endpoint, token });
+        // Both captures are asynchronous: the admission response never waits on them.
+        const estateCapture = process.env.SFX_ESTATE_CAPTURE_DIR ? 'queued' : 'not-configured';
+        captureEstateRun(runId, subject).catch(() => {});
         send(res, upstream.status, { ...JSON.parse(text), ...(delivery ? { delivery } : {}), evidencePersistence: evidenceConfigured() ? captureStatus(runId) : 'not-configured', estateCapture });
         return true;
       }

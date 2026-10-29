@@ -1,13 +1,18 @@
-// Private identity-host transport. SQL credentials never enter this process.
+// Run evidence through the declared evidence capabilities (register-run-evidence,
+// append-run-trace-chunks, complete-run-evidence, read-run-evidence,
+// read-run-trace-chunks), observed on the host's SDA API with the host's token.
+// SQL credentials never enter this process.
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { brotliCompressSync, brotliDecompressSync, constants } from 'node:zlib';
 
-const tasks = new Map(), status = new Map();
-export const evidenceConfigured = () => Boolean(process.env.SFX_IDENTITY_ENDPOINT && process.env.SFX_EVIDENCE_SERVICE_KEY);
-// The pinned identity host shares four slots between evidence and ledger work.
-// Keep two for this transport; bound both its waiting work and its wait time.
-// Capture writes and all retained reads share this pool, including response bodies.
+const tasks = new Map(), status = new Map(), stored = new Map(), traces = new Map();
+const host = () => ({ endpoint: (process.env.SDA_API_ENDPOINT ?? '').replace(/\/+$/, ''), token: process.env.SDA_API_TOKEN,
+  writerId: process.env.SFX_EVIDENCE_WRITER_ID });
+export const evidenceConfigured = () => { const { endpoint, token, writerId } = host(); return Boolean(endpoint && token && writerId); };
+// Each evidence capability call holds one slot from admission to its outcome.
+// Bound both the calls in flight and the waiting work, and how long work waits.
+// Capture writes and all retained reads share this pool.
 const transport = JSON.parse(readFileSync(new URL('./circuit-host.json', import.meta.url))).evidence;
 let activeRequests = 0;
 const waitingRequests = [];
@@ -30,27 +35,43 @@ function releaseRequest() {
   if (next) { clearTimeout(next.timer); next.resolve(); }
   else activeRequests--;
 }
-export async function evidenceRequest(path, { method = 'GET', body, bearer } = {}) {
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const remember = (map, key, value, limit) => { map.delete(key); map.set(key, value); while (map.size > limit) map.delete(map.keys().next().value); };
+
+// One observed capability run. The outcome is the capability's declared result;
+// a failed run or a FAILED outcome is a named error, never a guessed success.
+// The admission is sent once; only reads of the admitted run repeat.
+export async function evidenceCapability(subject, input) {
   if (!evidenceConfigured()) throw new Error('EVIDENCE_NOT_CONFIGURED');
-  const endpoint = process.env.SFX_IDENTITY_ENDPOINT.replace(/\/+$/, '');
-  const serviceKey = process.env.SFX_EVIDENCE_SERVICE_KEY;
-  await acquireRequest();
-  try {
-    const response = await fetch(endpoint + '/evidence/v1' + path, {
-      method, redirect: 'error', signal: AbortSignal.timeout(transport.timeoutMilliseconds),
-      headers: { authorization: `Bearer ${serviceKey}`, ...(bearer ? { 'x-sfx-session': bearer } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
-      body: body ? JSON.stringify(body) : undefined
-    });
+  const { endpoint, token } = host();
+  const call = async (path, body) => {
+    const response = await fetch(endpoint + '/v1/runs' + path, { method: body ? 'POST' : 'GET', redirect: 'error', signal: AbortSignal.timeout(transport.timeoutMilliseconds),
+      headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) });
     if (!response.ok) {
       await response.body?.cancel();
       const error = new Error(`EVIDENCE_HTTP_${response.status}`); error.status = response.status; throw error;
     }
     return await response.json();
+  };
+  await acquireRequest();
+  try {
+    const { runId } = await call('', { object: 'capability', operation: 'observe', subject, input });
+    if (typeof runId !== 'string' || !runId) throw new Error('EVIDENCE_ADMISSION_INVALID');
+    const path = '/' + encodeURIComponent(runId);
+    for (let wait = 100, deadline = Date.now() + 120000; ; wait = Math.min(wait * 2, 1000)) {
+      const run = await call(path);
+      if (['completed', 'failed', 'cancelled', 'timed-out', 'timed_out'].includes(run.state)) {
+        const outcome = run.output?.available ? await call(path + '/output') : null;
+        if (run.state !== 'completed' || typeof outcome?.status !== 'string' || outcome.status === 'FAILED') throw new Error('EVIDENCE_CAPABILITY_FAILED');
+        return outcome;
+      }
+      if (Date.now() > deadline) throw new Error('EVIDENCE_CAPABILITY_TIMEOUT');
+      await delay(wait);
+    }
   } finally { releaseRequest(); }
 }
 export const captureStatus = runId => status.get(runId) ?? 'unconfirmed';
 const mark = (id, value) => { status.set(id, value); while (status.size > 2000) status.delete(status.keys().next().value); };
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 export function traceChunk(events) {
   if (!events.length || events.some((e, i) => !Number.isSafeInteger(e.cursor) || e.cursor !== events[0].cursor + i)) throw new Error('EVIDENCE_CURSOR_GAP');
   const content = brotliCompressSync(Buffer.from(JSON.stringify(events)), { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } });
@@ -73,14 +94,16 @@ export function decodeChunks(chunks, runId) {
   return events;
 }
 
-// Capture is independent of browser connection lifetime. Every completed write
-// advances its cursor; retry resends the exact chunk and SQL enforces idempotence.
-export function captureRun(runId, subject, bearer, api) {
-  if (!evidenceConfigured() || tasks.has(runId)) return;
+// Capture is independent of browser connection lifetime and of the admission
+// response. Every completed append advances its cursor; retry resends the exact
+// chunks and SQL enforces idempotence. Up to eight event pages go in one append.
+export function captureRun(runId, subject, session, api) {
+  if (!evidenceConfigured() || tasks.has(runId) || !session) return;
   if (tasks.size >= 32) { mark(runId, 'unconfirmed'); return; }
   mark(runId, 'capturing');
+  const { writerId } = host();
   const task = (async () => {
-    let cursor = 0, failures = 0, registered = false, pending = null, completion = null;
+    let cursor = 0, failures = 0, registered = false, pending = [], completion = null;
     const deadline = Date.now() + 30 * 60 * 1000;
     const read = async suffix => {
       const r = await fetch(api.endpoint.replace(/\/+$/, '') + '/v1/runs/' + encodeURIComponent(runId) + suffix,
@@ -90,25 +113,30 @@ export function captureRun(runId, subject, bearer, api) {
     while (Date.now() < deadline && failures < 12) {
       try {
         if (!registered) {
-          await evidenceRequest('/runs', { method: 'POST', bearer, body: { runId, ...subject } });
-          const retained = await evidenceRequest(`/runs/${runId}/chunks`, { bearer });
-          cursor = retained.chunks.at(-1)?.lastCursor ?? 0;
-          registered = true; bearer = undefined;
+          await evidenceCapability('register-run-evidence', { runId, principalId: session.principalId, sessionId: session.sessionId,
+            capabilityId: subject.capabilityId, namespaceId: subject.namespaceId, writerId });
+          const retained = await evidenceCapability('read-run-trace-chunks', { principalId: session.principalId, runId });
+          cursor = retained.lastCursor ?? 0;
+          registered = true;
         }
-        if (pending) { await evidenceRequest(`/runs/${runId}/chunks`, { method: 'POST', body: pending }); cursor = pending.lastCursor; pending = null; }
+        if (pending.length) {
+          await evidenceCapability('append-run-trace-chunks', { runId, writerId, chunks: pending });
+          cursor = pending.at(-1).lastCursor; pending = []; failures = 0;
+        }
         if (completion) {
-          const saved = await evidenceRequest(`/runs/${runId}/complete`, { method: 'POST', body: completion });
+          const saved = await evidenceCapability('complete-run-evidence', completion);
           mark(runId, saved.traceComplete ? 'complete' : 'incomplete'); return;
         }
-        const page = await read(`/events?after=${cursor}&limit=128`);
-        const events = page.events ?? [];
-        // An evicted prefix is never relabelled complete. Persist any retained
-        // suffix and let the store count the missing interval at completion.
-        if (events.length) {
-          pending = traceChunk(events);
-          await evidenceRequest(`/runs/${runId}/chunks`, { method: 'POST', body: pending }); cursor = pending.lastCursor; pending = null;
-          failures = 0; continue;
-        }
+        let after = cursor, page;
+        do {
+          page = await read(`/events?after=${after}&limit=128`);
+          const events = page.events ?? [];
+          if (!events.length) break;
+          // An evicted prefix is never relabelled complete. Persist any retained
+          // suffix and let the store count the missing interval at completion.
+          pending.push(traceChunk(events)); after = events.at(-1).cursor;
+        } while (pending.length < 8);
+        if (pending.length) continue;
         const run = await read('');
         if (['completed', 'failed', 'cancelled', 'timed-out', 'timed_out'].includes(run.state)) {
           if (cursor < (run.cursor ?? page.latestCursor ?? 0) && !page.gap) throw new Error('RUN_EVENTS_PENDING');
@@ -130,7 +158,10 @@ export function captureRun(runId, subject, bearer, api) {
                 projection
               } : null))).then(items => items.filter(Boolean))
           ]);
-          completion = { run, graph, graphs: childGraphs, output, latestCursor: run.cursor ?? page.latestCursor ?? cursor };
+          // The material travels as JSON text, so every kernel stores the same bytes.
+          completion = { runId, writerId, runJson: JSON.stringify(run), ...(graph ? { graphJson: JSON.stringify(graph) } : {}),
+            graphsJson: JSON.stringify(childGraphs), ...(output ? { outputJson: JSON.stringify(output) } : {}),
+            latestCursor: run.cursor ?? page.latestCursor ?? cursor };
           continue;
         }
         failures = 0; await delay(500);
@@ -141,11 +172,20 @@ export function captureRun(runId, subject, bearer, api) {
   tasks.set(runId, task);
 }
 
-export async function storedRun(runId, bearer) {
-  try { return await evidenceRequest(`/runs/${encodeURIComponent(runId)}`, { bearer }); }
-  catch (e) { if (e.status === 404) return null; throw e; }
+// Completed material is immutable, so it is read once per process; a run this
+// process is still capturing is served by the API, and an absent run is asked
+// again after a short interval rather than on every poll.
+export async function storedRun(runId, session) {
+  if (tasks.has(runId)) return null;
+  const known = stored.get(runId);
+  if (known?.principalId === session.principalId && (known.value || Date.now() < known.until)) return known.value;
+  const read = await evidenceCapability('read-run-evidence', { principalId: session.principalId, runId });
+  const value = read.status === 'READ' ? read : null;
+  if (!value || value.captureStatus !== 'capturing')
+    remember(stored, runId, { principalId: session.principalId, value, until: Date.now() + 30000 }, 512);
+  return value;
 }
-export async function serveStoredRun(res, suffix, url, stored, bearer) {
+export async function serveStoredRun(res, suffix, url, stored, session) {
   if (stored.captureStatus === 'capturing') return false;
   const route = suffix.split('/').slice(2).join('/');
   const json = (value, code = 200) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(value)); };
@@ -167,9 +207,13 @@ export async function serveStoredRun(res, suffix, url, stored, bearer) {
     if (!stored.traceComplete) { json({ error: 'Retained trace is incomplete; replay is held.' }, 409); return true; }
     const after = Number(url.searchParams.get('after') ?? 0);
     if (!Number.isSafeInteger(after) || after < 0) { json({ error: 'Invalid cursor.' }, 400); return true; }
-    const content = await evidenceRequest(`/runs/${stored.runId}/chunks`, { bearer });
-    const events = decodeChunks(content.chunks, stored.runId);
-    if (events.length !== stored.latestCursor) throw new Error('EVIDENCE_COUNT_MISMATCH');
+    let events = traces.get(stored.runId);
+    if (!events) {
+      const content = await evidenceCapability('read-run-trace-chunks', { principalId: session.principalId, runId: stored.runId });
+      events = decodeChunks(content.chunks, stored.runId);
+      if (events.length !== stored.latestCursor) throw new Error('EVIDENCE_COUNT_MISMATCH');
+      remember(traces, stored.runId, events, 16);
+    }
     if (route === 'events') json({ runId: stored.runId, events: events.filter(e => e.cursor > after).slice(0, 128), latestCursor: stored.latestCursor, retainedFrom: 1, gap: null });
     else {
       res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
