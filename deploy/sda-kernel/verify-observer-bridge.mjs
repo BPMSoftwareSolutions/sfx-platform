@@ -15,16 +15,17 @@ await fs.mkdir(modules, { recursive: true });
 await fs.mkdir(path.join(temp, 'host'));
 for (const target of ['estate/demo/circuit', 'live-circuit/circuit']) {
   await fs.mkdir(path.join(temp, target), { recursive: true });
-  for (const file of ['observer-record.mjs', 'observer-publisher.mjs'])
+  for (const file of ['observer-record.mjs', 'observer-publisher.mjs', 'kernel-delivery.mjs'])
     await fs.copyFile(new URL('../../live-circuit/circuit/' + file, import.meta.url), path.join(temp, target, file));
 }
 await fs.mkdir(path.join(temp, 'tools/live-circuit'), { recursive: true });
 await fs.writeFile(path.join(temp, 'package.json'), '{"type":"module"}');
-await fs.writeFile(path.join(modules, 'config.js'), 'export const resolveHostConfig = () => ({ maxEvents: 100 });');
+await fs.writeFile(path.join(modules, 'config.js'), 'export const resolveHostConfig = () => ({ maxEvents: 100, cli: { deliveryType: "process", deliveryArgs: ["--stdin-envelope"], baseArgs: [] } });');
 await fs.writeFile(path.join(modules, 'server.js'), `export const createHost = (_, supervisor) => ({server: {
   listen: (_, __, ready) => { ready(); supervisor.admit('a'); supervisor.admit('b'); }, close() {}, prependListener() {}
 }});`);
 await fs.writeFile(path.join(modules, 'supervisor.js'), `export class RunSupervisor {
+  constructor(options) { if (options.cli.deliveryType !== 'resident' || !options.cli.deliveryArgs.includes('--resident-envelopes')) throw new Error('API_RESIDENT_DELIVERY_REQUIRED'); }
   admit(id) {
     const graph = { observationType: 'execution-graph-captured.v1', graphId: 'graph:same', rootExecutionId: 'parent:' + id, cells: [], edges: [] };
     const children = [1, 2].map(index => ({ ...graph, graphId: 'graph:child', rootExecutionId: 'child:' + id + ':' + index }));

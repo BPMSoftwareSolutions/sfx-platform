@@ -92,17 +92,16 @@ export function updateKernelDelivery(previous, kernels) {
   assert(base && ['process', 'resident'].includes(base.type), 'Installed database-memory delivery required');
   for (const target of kernelTargets) {
     const kernel = kernels[target], installed = '/opt/sfx/kernel/' + kernel.artifactDigest.slice(7);
-    // Process delivery puts input in argv; Linux can refuse it before kernel startup.
-    // All three accepted kernels offer the declared stdin envelope protocol.
+    // Preserve the installed one-shot command for identity and other CLI consumers.
+    // The API entrypoint alone selects resident stdin to avoid putting request bodies in argv.
     const id = target === 'csharp' ? 'database-memory' : 'database-memory-' + target;
     const delivery = next.deliveries[id] ?? {};
-    delivery.type = 'resident';
+    delivery.type = 'process';
     delivery.target = target;
     delivery.command = target === 'node' ? '/usr/local/bin/node' : target === 'python' ? '/usr/bin/python3' : installed + '/' + kernel.entryPoint;
     delivery.cwd = installed;
     delivery.args = kernel.entryArgs.map(arg => arg.replaceAll('{installRoot}', installed));
     if (target === 'python') delivery.args = delivery.args.map(arg => arg === 'kernel-host.json' ? '/opt/sfx/host/python-kernel-host.json' : arg);
-    if (delivery.type === 'resident') delivery.args = delivery.args.map(arg => arg === '--stdin-envelope' ? '--resident-envelopes' : arg);
     next.deliveries[target === 'csharp' ? 'database-memory' : 'database-memory-' + target] = delivery;
   }
   return next;

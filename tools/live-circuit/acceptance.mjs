@@ -30,7 +30,11 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
     assert(fixture?.endpoint === config.origin && fixture.identifier && fixture.password, 'MATCHING_PRIVATE_FIXTURE_REQUIRED');
     const login = await fetchPublic('/api/circuit/v1/session', { method: 'POST', headers: { origin: config.origin, 'content-type': 'application/json' },
       body: JSON.stringify({ identifier: fixture.identifier, password: fixture.password }), signal: AbortSignal.timeout(145000) });
-    assert.equal(login.status, 200, 'Reader sign-in required'); const identity = await login.json();
+    let identity; try { identity = await login.json(); } catch {}
+    // Keep only the bounded disposition, never the response body or Set-Cookie.
+    const disposition = /^[A-Z][A-Z0-9_]{0,79}$/.test(identity?.disposition ?? '') ? identity.disposition : null;
+    write('session-sign-in.json', { boundary: 'session', status: login.status, disposition });
+    if (login.status !== 200) throw Object.assign(readFailure('/api/circuit/v1/session', login.status, disposition), { boundary: 'session' });
     const cookie = login.headers.get('set-cookie')?.split(';')[0]; assert(cookie, 'Reader session cookie required');
     try { return await work(cookie, identity); }
     finally { await fetchPublic('/api/circuit/v1/session/logout', { method: 'POST', headers: { cookie, origin: config.origin, 'content-type': 'application/json' }, body: '{}' }); }

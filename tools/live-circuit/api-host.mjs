@@ -1,4 +1,5 @@
 // Transport host for the packaged SDA API. The installed kernel owns execution.
+import { residentKernelDelivery } from '../../live-circuit/circuit/kernel-delivery.mjs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { mkdirSync, appendFileSync, writeFileSync } from 'node:fs';
@@ -12,6 +13,7 @@ const { createHost } = await import(moduleUrl('server.js'));
 const { RunSupervisor } = await import(moduleUrl('supervisor.js'));
 
 const config = resolveHostConfig();
+config.cli = residentKernelDelivery(config.cli);
 const logDirectory = process.env.SFX_LOCAL_RUN_LOG_DIR;
 if (logDirectory) mkdirSync(logDirectory, { recursive: true, mode: 0o700 });
 const childEnvironment = { ...process.env };

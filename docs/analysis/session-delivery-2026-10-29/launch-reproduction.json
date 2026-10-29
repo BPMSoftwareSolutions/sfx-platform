@@ -1,0 +1,9 @@
+{
+  "sda": "a97847280ec04b33d83faf867fb12f5f8150cbaf",
+  "kernel": "sha256:fa0fdc5799629d73dbc83f8fab06edd3b7795bee8f4191c381e63a86689aca78",
+  "exitCode": 2,
+  "disposition": "failed",
+  "errorCode": "USAGE_ERROR",
+  "message": "--resident-envelopes carries the commands; no positional operands are accepted.",
+  "basis": "Exact pinned Linux kernel with arguments assembled by pinned KernelRun.cs; no credentials required"
+}

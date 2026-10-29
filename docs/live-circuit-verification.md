@@ -75,8 +75,10 @@ check locally and in CI: register a labeled fixture, append one chunk, complete
 a 2 MiB output, then read it and its trace through the estate. It keeps each
 verification run's observed evidence and never treats admission as completion.
 This writes one fixture, explicitly distinguished from a product execution.
-The installed delivery uses `type: "resident"` / `--resident-envelopes` so
-the full input travels on stdin; SDA and the authenticated machine route accept
+The installed command retains its one-shot arguments for the identity host.
+Both platform API entrypoints use the same `residentKernelDelivery` adapter,
+selecting `--resident-envelopes` only for the API, so its full input travels on
+stdin. SDA and the authenticated machine route accept
 up to 16 MiB. The Linux evidence providers require their declared Linux vault
 and Secret Service bindings; a Windows vault alone cannot replace those bindings.
 

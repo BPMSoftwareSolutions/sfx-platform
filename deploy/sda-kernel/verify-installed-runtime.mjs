@@ -1,5 +1,7 @@
 // Deployment custody and runnable entry checks; no estate access or reconformance.
 import fs from 'node:fs';
+import { residentKernelDelivery } from '../estate/demo/circuit/kernel-delivery.mjs';
+import { resolveEstateCli } from '../api/services/sda-api/dist/src/estate.js';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -27,9 +29,11 @@ if (fs.existsSync('/tmp/runtime/kernel')) {
     const kernel = release.sda.kernels[target], installed = root + '/kernel/' + kernel.artifactDigest.slice(7);
     const delivery = deliveries[target === 'csharp' ? 'database-memory' : 'database-memory-' + target];
     assert.equal(delivery.target, target); assert.equal(delivery.cwd, installed);
-    assert.equal(delivery.type, 'resident', 'KERNEL_STDIN_DELIVERY_REQUIRED: ' + target);
-    assert(delivery.args.includes('--resident-envelopes'), 'KERNEL_STDIN_DELIVERY_REQUIRED: ' + target);
-    assert(!delivery.args.includes('--stdin-envelope'));
+    assert.equal(delivery.type, 'process', 'ONE_SHOT_KERNEL_COMMAND_REQUIRED: ' + target);
+    assert(delivery.args.includes('--stdin-envelope')); assert(!delivery.args.includes('--resident-envelopes'));
+    const apiCli = residentKernelDelivery(resolveEstateCli({ SDA_ESTATE_DIR: root + '/estate', SDA_DELIVERY_TARGET: target }));
+    assert.equal(apiCli.deliveryType, 'resident'); assert.equal(apiCli.target, target);
+    assert(apiCli.deliveryArgs.includes('--resident-envelopes')); assert(!apiCli.deliveryArgs.includes('--stdin-envelope'));
     if (target === 'csharp') {
       const verified = JSON.parse(execFileSync(delivery.command, ['verify', '--install-root', installed], { encoding: 'utf8' }));
       assert.equal(verified.status, 'VERIFIED'); assert.equal(verified.artifactDigest, kernel.artifactDigest);
