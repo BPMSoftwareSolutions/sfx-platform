@@ -159,8 +159,8 @@ export function captureRun(runId, subject, session, api) {
               } : null))).then(items => items.filter(Boolean))
           ]);
           // The material travels as JSON text, so every kernel stores the same bytes.
-          completion = { runId, writerId, runJson: JSON.stringify(run), ...(graph ? { graphJson: JSON.stringify(graph) } : {}),
-            graphsJson: JSON.stringify(childGraphs), ...(output ? { outputJson: JSON.stringify(output) } : {}),
+          completion = { runId, writerId, runJson: JSON.stringify(run), ...(graph != null ? { graphJson: JSON.stringify(graph) } : {}),
+            graphsJson: JSON.stringify(childGraphs), ...(output != null ? { outputJson: JSON.stringify(output) } : {}),
             latestCursor: run.cursor ?? page.latestCursor ?? cursor };
           continue;
         }
@@ -169,14 +169,19 @@ export function captureRun(runId, subject, session, api) {
     }
     mark(runId, 'unconfirmed');
   })().catch(() => mark(runId, 'unconfirmed')).finally(() => tasks.delete(runId));
-  tasks.set(runId, task);
+  // A resumed capture has verified durable ownership but no admission in this
+  // process. Keep its principal with the task so bypassing a slow stored read
+  // does not discard that authorization or expose it to another principal.
+  tasks.set(runId, { task, principalId: session.principalId, subject });
 }
 
 // Completed material is immutable, so it is read once per process; a run this
 // process is still capturing is served by the API, and an absent run is asked
 // again after a short interval rather than on every poll.
 export async function storedRun(runId, session) {
-  if (tasks.has(runId)) return null;
+  const active = tasks.get(runId);
+  if (active) return active.principalId === session.principalId
+    ? { runId, ...active.subject, captureStatus: 'capturing' } : null;
   const known = stored.get(runId);
   if (known?.principalId === session.principalId && (known.value || Date.now() < known.until)) return known.value;
   const read = await evidenceCapability('read-run-evidence', { principalId: session.principalId, runId });
