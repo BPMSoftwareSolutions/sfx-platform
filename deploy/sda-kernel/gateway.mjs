@@ -101,7 +101,10 @@ launch(process.execPath, ['demo/dispatch-pair/observe-server.mjs'], '/opt/sfx/es
       OTEL_SERVICE_NAME: 'sidefx-staging', SFX_DEPLOYMENT_ENVIRONMENT: 'staging', SFX_RELEASE_ID: release.id
     } : {}),
     // Browser sign-in and the Observe session gate call the identity host on loopback.
-    SFX_IDENTITY_ENDPOINT: 'http://127.0.0.1:8793', ...(evidenceServiceKey ? { SFX_EVIDENCE_SERVICE_KEY: evidenceServiceKey } : {}) }, ['IDENTITY_HEADER', 'MSI_SECRET']);
+    SFX_IDENTITY_ENDPOINT: 'http://127.0.0.1:8793',
+    // Run evidence goes through the declared evidence capabilities on the SDA API,
+    // under the writer identity the staging evidence store already holds.
+    SFX_EVIDENCE_WRITER_ID: 'staging-circuit-capture-v1' }, ['IDENTITY_HEADER', 'MSI_SECRET']);
 async function waitFor(url, headers = {}, expected = 200) {
   for (let i = 0; i < 60; i++) {
     try { const response = await fetch(url, { headers, signal: AbortSignal.timeout(1000) }); if (response.status === expected) return; } catch {}

@@ -151,9 +151,12 @@ check('Observe with a session reaches the API with the machine credential only a
   assert.equal(runs.principalId, session.principalId); assert.deepEqual(runs.runs.map(x => [x.runId, x.capabilityId]), [[admitted.runId, 'say-hello-world']]);
 });
 check('bounded admission scope is principal isolated and independent of unavailable history', async () => {
-  const saved = { SFX_IDENTITY_ENDPOINT: process.env.SFX_IDENTITY_ENDPOINT, SFX_EVIDENCE_SERVICE_KEY: process.env.SFX_EVIDENCE_SERVICE_KEY };
+  const saved = Object.fromEntries(['SFX_IDENTITY_ENDPOINT', 'SDA_API_ENDPOINT', 'SDA_API_TOKEN', 'SFX_EVIDENCE_WRITER_ID'].map(key => [key, process.env[key]]));
   process.env.SFX_IDENTITY_ENDPOINT = 'http://127.0.0.1:' + identityPort;
-  process.env.SFX_EVIDENCE_SERVICE_KEY = 'fixture-unavailable-evidence';
+  // Evidence history whose capability runs are refused: the identity stub answers 404.
+  process.env.SDA_API_ENDPOINT = 'http://127.0.0.1:' + identityPort;
+  process.env.SDA_API_TOKEN = 'fixture-unavailable-evidence';
+  process.env.SFX_EVIDENCE_WRITER_ID = 'fixture-writer';
   attributeRun('admission-fixture', session, { capabilityId: 'say-hello-world' });
   const call = async (query, c = cookie) => {
     let status, value;
@@ -164,7 +167,7 @@ check('bounded admission scope is principal isolated and independent of unavaila
   };
   try {
     assert.equal((await call('')).status, 503, 'Unavailable history remains an explicit failure');
-    const before = identityLog.filter(s => s.includes('/evidence/')).length;
+    const before = identityLog.filter(s => s.includes('/v1/runs')).length;
     const own = await call('?scope=admitted');
     assert.equal(own.status, 200); assert.equal(own.value.storage, 'current-process');
     assert.equal(own.value.runs[0].runId, 'admission-fixture');
@@ -172,7 +175,7 @@ check('bounded admission scope is principal isolated and independent of unavaila
     assert.deepEqual((await call('?scope=admitted', other.headers.get('set-cookie').split(';')[0])).value.runs, []);
     assert.equal((await call('?scope=admitted', '')).status, 401);
     assert.equal((await call('?scope=invalid')).status, 400);
-    assert.equal(identityLog.filter(s => s.includes('/evidence/')).length, before, 'Admission scope never reads history');
+    assert.equal(identityLog.filter(s => s.includes('/v1/runs')).length, before, 'Admission scope never reads history');
   } finally {
     for (const [key, value] of Object.entries(saved)) if (value === undefined) delete process.env[key]; else process.env[key] = value;
   }

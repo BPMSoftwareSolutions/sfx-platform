@@ -1,4 +1,4 @@
-// Real staging execution + real SQL through the candidate private identity host.
+// Real staging execution + real SQL through the declared evidence capabilities.
 // The parent creates/revokes disposable principals; credentials use stdin/env.
 import assert from 'node:assert/strict';
 import http from 'node:http';
@@ -6,7 +6,8 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { randomUUID, createHash } from 'node:crypto';
 import { serveRunApi } from './run-api.mjs';
-import { evidenceRequest, captureStatus, decodeChunks } from './evidence-store.mjs';
+import { evidenceCapability, captureStatus, decodeChunks } from './evidence-store.mjs';
+import { validateSession } from './identity-session.mjs';
 import { apiRecord } from './observe-panel.js';
 import { newRun, applyRecord } from './deck-trace.js';
 import { evidenceModel } from './run-evidence.mjs';
@@ -14,11 +15,12 @@ import { evidenceModel } from './run-evidence.mjs';
 let input = ''; for await (const chunk of process.stdin) input += chunk;
 const identity = JSON.parse(input); input = '';
 const endpoint = process.env.SDA_API_ENDPOINT, token = process.env.SDA_API_TOKEN;
-assert(endpoint && token && process.env.SFX_EVIDENCE_EXECUTION_REQUEST, 'Explicit execution configuration required');
+assert(endpoint && token && process.env.SFX_EVIDENCE_WRITER_ID && process.env.SFX_EVIDENCE_EXECUTION_REQUEST, 'Explicit execution configuration required');
 const request = JSON.parse(await readFile(process.env.SFX_EVIDENCE_EXECUTION_REQUEST, 'utf8'));
 assert.equal(request.object, 'capability'); assert.equal(request.operation, 'observe');
 process.env.SFX_IDENTITY_ENDPOINT = identity.endpoint;
-process.env.SFX_EVIDENCE_SERVICE_KEY = identity.serviceKey;
+const { session } = await validateSession({ headers: {} }, identity.bearer);
+assert(session, 'A live session is required');
 let archiveOnly = false, server;
 const checks = [];
 const check = name => checks.push(name);
@@ -48,7 +50,7 @@ try {
   }
   const [graph,output,stored,chunks] = await Promise.all([
     api(`/v1/runs/${id}/graph`), api(`/v1/runs/${id}/output`),
-    evidenceRequest(`/runs/${id}`,{bearer:identity.bearer}), evidenceRequest(`/runs/${id}/chunks`,{bearer:identity.bearer})
+    evidenceCapability('read-run-evidence',{principalId:session.principalId,runId:id}), evidenceCapability('read-run-trace-chunks',{principalId:session.principalId,runId:id})
   ]);
   const retained = decodeChunks(chunks.chunks,id);
   const graphs = await Promise.all(run.graphs.map(async entry => ({ rootExecutionId:entry.rootExecutionId,
@@ -88,12 +90,11 @@ try {
   assert.deepEqual(replayEvents,events);
   check('Authenticated archive routes replay the full fresh run with execution connection removed');
   console.log(JSON.stringify({ status:'PASS',capturedAt:new Date().toISOString(),
-    basis:'Fresh staging capability execution; candidate circuit/identity hosts on loopback; live sfx-identity SQL. Candidate services are not deployed to staging.',
+    basis:'Fresh staging capability execution; candidate circuit host on loopback; live sfx-identity SQL through the declared evidence capabilities. Candidate services are not deployed to staging.',
     runId:id,capability:request.subject,records:events.length,chunks:chunks.chunks.length,roots:graphs.map(({projection,...entry})=>entry),
     eventsDigest:createHash('sha256').update(JSON.stringify(events)).digest('hex'),
     outcome:original.terminal,durationMs:original.duration,scenarioMs:original.timeline.duration,
     operations:original.operations.length,providers:original.providers.length,trust:stored.trust,checks }));
 } finally {
   server?.closeAllConnections(); if(server?.listening)await new Promise(r=>server.close(r));
-  delete process.env.SFX_EVIDENCE_SERVICE_KEY;
 }
