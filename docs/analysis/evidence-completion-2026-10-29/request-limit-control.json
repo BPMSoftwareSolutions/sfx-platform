@@ -1,0 +1,18 @@
+{
+  "basis": "Local SDA HTTP parser control; supervisor deliberately stops before execution, no estate write",
+  "bytes": 1264373,
+  "results": [
+    {
+      "requestByteCap": 1048576,
+      "status": 413,
+      "errorCode": "REQUEST_TOO_LARGE",
+      "admitted": 0
+    },
+    {
+      "requestByteCap": 16777216,
+      "status": 500,
+      "errorCode": "INTERNAL_ERROR",
+      "admitted": 1
+    }
+  ]
+}

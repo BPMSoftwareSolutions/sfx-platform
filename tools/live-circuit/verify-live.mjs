@@ -7,7 +7,7 @@ import { createAcceptance } from './acceptance.mjs';
 const [mode, ...options] = process.argv.slice(2);
 if (mode === '--help') {
   console.log('node tools/live-circuit/verify-live.mjs <all|smoke|browser|evidence> --origin=<https://host|http://localhost:port> --evidence=<directory>');
-  console.log('Pipe private JSON {endpoint, identifier, password, sessionLifetimeSeconds?} to stdin (except evidence mode).');
+  console.log('Pipe private JSON {endpoint, identifier, password, evidenceToken (browser/all), sessionLifetimeSeconds?} to stdin (except evidence mode).');
   console.log('Set SFX_BROWSER_TEST_MODULE to Playwright index.mjs; optional SFX_BROWSER_EXECUTABLE selects an installed browser.');
   console.log('all runs smoke -> browser -> fresh-capture verification; smoke requires a new evidence directory. No Azure setup or rollback.');
 } else {

@@ -1,0 +1,183 @@
+{
+  "read": {
+    "admissionStatus": 202,
+    "runId": "0a7ea90e-c8ef-477b-b38c-be8842e2262d",
+    "runStatus": 200,
+    "state": "completed",
+    "output": {
+      "httpStatus": 200,
+      "keys": [
+        "status",
+        "runId",
+        "capabilityId",
+        "namespaceId",
+        "admittedAt",
+        "sessionId",
+        "captureStatus",
+        "traceComplete",
+        "latestCursor",
+        "materialDigest",
+        "run",
+        "graph",
+        "graphs",
+        "output",
+        "trust"
+      ],
+      "status": "READ",
+      "captureStatus": "capturing",
+      "traceComplete": null,
+      "latestCursor": null,
+      "runType": "object",
+      "runId": "81da9145-1149-4ca0-85ed-79c412b719d6",
+      "errorType": "undefined"
+    }
+  },
+  "trace": {
+    "admissionStatus": 202,
+    "runId": "8c6134df-b7b7-40f1-8256-1e4b90e27e18",
+    "runStatus": 200,
+    "state": "completed",
+    "output": {
+      "httpStatus": 200,
+      "keys": [
+        "status",
+        "runId",
+        "chunkCount",
+        "lastCursor",
+        "chunks"
+      ],
+      "status": "READ",
+      "runType": "undefined",
+      "runId": "81da9145-1149-4ca0-85ed-79c412b719d6",
+      "errorType": "undefined",
+      "lastCursor": 2652,
+      "chunkCount": 31,
+      "chunkCursors": [
+        [
+          1,
+          128
+        ],
+        [
+          129,
+          161
+        ],
+        [
+          162,
+          289
+        ],
+        [
+          290,
+          417
+        ],
+        [
+          418,
+          432
+        ],
+        [
+          433,
+          492
+        ],
+        [
+          493,
+          620
+        ],
+        [
+          621,
+          748
+        ],
+        [
+          749,
+          876
+        ],
+        [
+          877,
+          964
+        ],
+        [
+          965,
+          1092
+        ],
+        [
+          1093,
+          1220
+        ],
+        [
+          1221,
+          1348
+        ],
+        [
+          1349,
+          1476
+        ],
+        [
+          1477,
+          1540
+        ],
+        [
+          1541,
+          1667
+        ],
+        [
+          1668,
+          1674
+        ],
+        [
+          1675,
+          1676
+        ],
+        [
+          1677,
+          1692
+        ],
+        [
+          1693,
+          1696
+        ],
+        [
+          1697,
+          1698
+        ],
+        [
+          1699,
+          1826
+        ],
+        [
+          1827,
+          1954
+        ],
+        [
+          1955,
+          2075
+        ],
+        [
+          2076,
+          2144
+        ],
+        [
+          2145,
+          2145
+        ],
+        [
+          2146,
+          2273
+        ],
+        [
+          2274,
+          2401
+        ],
+        [
+          2402,
+          2529
+        ],
+        [
+          2530,
+          2628
+        ],
+        [
+          2629,
+          2652
+        ]
+      ]
+    }
+  }
+}

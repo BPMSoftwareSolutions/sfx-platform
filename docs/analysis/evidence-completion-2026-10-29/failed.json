@@ -1,0 +1,27 @@
+{
+  "stage": "Waiting for complete SQL capture before restart",
+  "checks": [
+    "Anonymous Observe refused before admission",
+    "Real wrong password refused without a cookie",
+    "Browser session and cookie preserve 86400-second lifetime",
+    "Real browser sign-in; __Host-, HttpOnly, Secure, Strict cookie; no script bearer",
+    "Signed-in browser Observe completes with live operation/provider/outcome visits and principal attribution",
+    "Fresh online parent and nested child appear in Estate, including observed visibility while executing",
+    "Estate MSFT objective invokes resolve-equity-market-price-evidence-v2 through the captured NodePlatform mechanic and renders both circuits"
+  ],
+  "runId": "81da9145-1149-4ca0-85ed-79c412b719d6",
+  "error": "AssertionError",
+  "message": "Retained run read: \n\n502 !== 200\n",
+  "authentication": {
+    "phase": "valid-password",
+    "requestSent": true,
+    "responseStatus": 200,
+    "failure": null,
+    "elapsedMilliseconds": 2880
+  },
+  "pageErrors": [],
+  "pageErrorCount": 0,
+  "pageErrorDetails": [],
+  "boundary": "retention",
+  "classification": "product"
+}

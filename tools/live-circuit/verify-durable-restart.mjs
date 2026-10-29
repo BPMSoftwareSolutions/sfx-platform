@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { durableSnapshot } from './durable-snapshot.mjs';
+import { estateEvidenceSnapshot } from './estate-evidence.mjs';
 import { verifyDefaultSceneView } from './acceptance-scene.mjs';
 import { acceptanceEvidence } from './acceptance-evidence.mjs';
 import { recordSessionChecks } from './browser-acceptance-evidence.mjs';
@@ -19,8 +19,8 @@ assert(restart.bootId && restart.previousBoot && restart.bootId !== restart.prev
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
 const browser = await chromium.launch({ executablePath: process.env.SFX_BROWSER_EXECUTABLE, headless: true });
 const context = await browser.newContext({ viewport: { width: 1600, height: 1200 } });
-const page = await context.newPage(); let admissions = 0, cookie;
-const proof = acceptanceEvidence(path.join(directory, 'durable'), { secrets: () => [fixture.identifier, fixture.password, cookie?.split('=').slice(1).join('=')] });
+const page = await context.newPage(); let admissions = 0, cookie, principalId;
+const proof = acceptanceEvidence(path.join(directory, 'durable'), { secrets: () => [fixture.identifier, fixture.password, fixture.evidenceToken, cookie?.split('=').slice(1).join('=')] });
 const sessions = recordSessionChecks(page, proof);
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
@@ -39,16 +39,16 @@ try {
     await page.locator('#password').fill(fixture.password);
     const login = await submitBrowserSession(page, origin, { phase: 'durable', onProgress: value => proof.write('authentication.json', value) });
     assert.equal(login.status(), 200);
+    principalId = (await login.json()).principalId;
     const session = (await context.cookies()).find(c => c.name === '__Host-sfx-session'); assert(session);
     cookie = session.name + '=' + session.value;
   });
-  // The exact retained-run routes enforce owner authorization and prove custody.
-  // Enumerating this owner's entire history adds an unrelated, growing read to
-  // the release transaction; it is not evidence that this run survived.
+  // Retention authority comes from observed estate evidence capabilities.
+  // Browser replay below is an independent product delivery/UI check.
   const after = await proof.check('retention', 'Same exact run after confirmed restart', async () => {
-    const snapshot = await durableSnapshot(origin, before.runId, cookie, { write: proof.write });
+    const snapshot = await estateEvidenceSnapshot(origin, before.runId, { principalId, token: fixture.evidenceToken, write: proof.write });
     proof.write('snapshot.json', snapshot);
-    assert.deepEqual(snapshot, before, 'Every captured event, graph and output must survive the restart');
+    assert.deepEqual(snapshot, before, 'Estate completion, trace cursor and material digest must survive the restart');
     return snapshot;
   });
   const defaultView = await proof.check('ui', 'Browser reopens the retained run without execution', async () => {
@@ -66,8 +66,8 @@ try {
   fs.writeFileSync(path.join(directory, 'durable-restart.json'), JSON.stringify({ checkedAt: new Date().toISOString(),
     ...after, previousBoot: restart.previousBoot, bootId: restart.bootId, admissions, browserErrors: errors,
     defaultView, sceneDigest: scene.snapshotDigest,
-    checks: ['401 offers sign-in instead of Resume', 'sign-in returns to original run', 'same owner reads the exact retained run', 'complete SQL capture', 'all event identities and bytes match', 'graph and output match', 'browser displays retained output', 'default view matches declared projections', 'no new execution'] }, null, 2));
-  console.log('Same owner reopened the same SQL run after restart; events, graph and output identical; no new execution.');
+    checks: ['401 offers sign-in instead of Resume', 'sign-in returns to original run', 'same owner reads the exact retained run', 'estate confirms complete capture', 'estate trace cursor matches', 'estate material digest matches', 'browser displays retained output', 'default view matches declared projections', 'no new execution'] }, null, 2));
+  console.log('Estate confirms the same sealed run after restart; browser reopens it without resubmission.');
 } catch (error) {
   proof.failure(error, { runId: before.runId, admissions, browserErrors: errors }); throw error;
 } finally {

@@ -141,7 +141,9 @@ launch(process.execPath, ['/opt/sfx/host/api.mjs'], '/opt/sfx', {
   // Azure Key Vault supplies the private provider credential to the execution
   // host. Declared bindings reference its name; clients never receive its value.
   ...(evidenceServiceKey ? { SFX_EVIDENCE_SERVICE_KEY: evidenceServiceKey } : {}),
-  SDA_OUTPUT_BYTE_CAP: '16777216'
+  // Evidence completion carries JSON-text graphs and output. Match the retained
+  // material transport bound instead of SDA's 1 MiB default request envelope.
+  SDA_REQUEST_BYTE_CAP: '16777216', SDA_OUTPUT_BYTE_CAP: '16777216'
 });
 await waitFor(endpoints[target] + '/v1/runs/ready', { authorization: `Bearer ${token}` }, 404);
 }

@@ -8,6 +8,7 @@ import path from 'node:path';
 import { acceptanceEvidence, observeExecution, observeDelivery, requireCliExecution } from './acceptance-evidence.mjs';
 import { run } from './verification-support.mjs';
 import { durableSnapshot } from './durable-snapshot.mjs';
+import { estateEvidenceSnapshot } from './estate-evidence.mjs';
 
 const runId = 'acceptance-run';
 const event = (cursor, kind) => ({ cursor, eventId: `urn:sda-api:run-event:${runId}:${cursor}`, kind, payload: { note: 'private-canary' } });
@@ -123,3 +124,54 @@ for (const unavailable of [false, true]) test(`retention saves exact-run reads b
   assert(f.read('retention-stream.json').stream.includes('run.exited'));
   assert(requests.every(request => request.startsWith('/api/circuit/v1/runs/' + runId)), 'No full history or new invocation');
 });
+
+for (const failure of [null, 'capturing', 'incomplete', 'wrong-run', 'missing-digest', 'cursor', 'output']) {
+  test('estate retention owns the verdict and preserves observed proof: ' + (failure ?? 'complete'), async t => {
+    const requests = [], admitted = new Map(); let sequence = 0;
+    const f = await fixture(t, async (req, res) => {
+      requests.push(req.url);
+      // Legacy host replay and identity-provider evidence routes cannot satisfy this check.
+      if (!req.url.startsWith('/v1/runs')) { res.writeHead(503); res.end(); return; }
+      res.setHeader('content-type', 'application/json');
+      if (req.method === 'POST') {
+        let body = ''; for await (const chunk of req) body += chunk;
+        const input = JSON.parse(body); const id = 'estate-proof-' + ++sequence;
+        assert.deepEqual(input.input, { principalId: 'owner', runId }); admitted.set(id, input.subject);
+        res.writeHead(202); res.end(JSON.stringify({ runId: id })); return;
+      }
+      const id = req.url.split('/')[3], subject = admitted.get(id);
+      if (req.url.endsWith('/events/stream')) {
+        const proofEvents = ['run.started', 'run.exited'].map((kind, i) => ({
+          kind, runId: id, cursor: i + 1, eventId: `urn:sda-api:run-event:${id}:${i + 1}`
+        }));
+        res.end(proofEvents.map(e => block(e.kind, e)).join('') + block('end', { runId: id, state: 'completed', cursor: 2 })); return;
+      }
+      if (!req.url.endsWith('/output')) { res.end(JSON.stringify({ runId: id, state: 'completed' })); return; }
+      if (failure === 'output' && subject === 'read-run-trace-chunks') { res.writeHead(502); res.end('{}'); return; }
+      res.end(JSON.stringify(subject === 'read-run-evidence'
+        ? { status: 'READ', runId: failure === 'wrong-run' ? 'other-run' : runId, captureStatus: failure === 'capturing' ? 'capturing' : 'complete',
+            traceComplete: failure !== 'incomplete', latestCursor: 2, materialDigest: failure === 'missing-digest' ? null : 'estate-digest',
+            run: { runId, state: 'completed' }, trust: 'NOT_EVALUATED' }
+        : { status: 'READ', runId, lastCursor: failure === 'cursor' ? 1 : 2, chunkCount: 1 }));
+    });
+    const snapshot = estateEvidenceSnapshot(f.origin, runId, {
+      principalId: 'owner', token: 'private-canary', write: f.proof.write, ...(failure === 'capturing' ? { timeout: 1000 } : {})
+    });
+    if (failure) await assert.rejects(snapshot);
+    else {
+      const before = await snapshot;
+      assert.equal(before.materialDigest, 'estate-digest');
+      assert.equal(before.traceComplete, true); assert.equal(before.latestCursor, 2);
+      const after = await estateEvidenceSnapshot(f.origin, runId, { principalId: 'owner', token: 'private-canary', write: f.proof.write });
+      assert.deepEqual(after, before, 'Proof invocation IDs do not change the estate snapshot');
+    }
+    const proof = f.read('estate-evidence-runs.json');
+    assert(proof.calls.length > 0);
+    assert(proof.calls.every(call => call.runId && call.events.length === 2 && call.terminal.state === 'completed'));
+    assert(proof.calls.some(call => call.output?.status === 'READ'));
+    if (failure === 'output') assert.equal(proof.calls.at(-1).failure.message, 'ESTATE_EVIDENCE_HTTP_502');
+    assert(!JSON.stringify(proof).includes('private-canary'));
+    assert(requests.every(request => request.startsWith('/v1/runs')), 'No host/private evidence verification route');
+    assert([...admitted.values()].every(subject => ['read-run-evidence', 'read-run-trace-chunks'].includes(subject)), 'Only read the exact run; never re-execute it');
+  });
+}

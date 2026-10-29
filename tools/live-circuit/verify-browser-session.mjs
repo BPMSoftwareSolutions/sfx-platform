@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
-import { durableSnapshot } from './durable-snapshot.mjs';
+import { estateEvidenceSnapshot } from './estate-evidence.mjs';
 import { recordBrowserPageErrors } from './browser-page-errors.mjs';
 import { submitBrowserSession } from './browser-session-submission.mjs';
 import { watchEstateExecution, acceptEstateObjective } from './estate-live-acceptance.mjs';
@@ -32,7 +32,7 @@ const context = await browser.newContext({ viewport: { width: 1600, height: 1200
 context.setDefaultTimeout(30000);
 context.setDefaultNavigationTimeout(90000);
 const page = await context.newPage();
-const checks = [], consoleMessages = [], secrets = [fixture.password];
+const checks = [], consoleMessages = [], secrets = [fixture.password, fixture.evidenceToken].filter(Boolean);
 const proof = acceptanceEvidence(evidence, { secrets: () => [fixture.identifier, ...secrets] });
 const sessions = recordSessionChecks(page, proof);
 const redact = value => [fixture.identifier, ...secrets].filter(Boolean).reduce((text, secret) => text.replaceAll(secret, '[private]'), String(value)).slice(0, 2000);
@@ -193,10 +193,11 @@ try {
   }
 
   if (process.env.SFX_REQUIRE_DURABLE_RUNS === '1') {
-    stage('Waiting for complete SQL capture before restart', 'retention');
-    const snapshot = await proof.check('retention', 'Complete exact-run capture before restart', () => durableSnapshot(origin, runId, cookie, { write: proof.write }));
+    stage('Reading estate evidence completion before restart', 'retention');
+    const snapshot = await proof.check('retention', 'Estate confirms exact-run completion before restart', () => estateEvidenceSnapshot(origin, runId, {
+      principalId: login.principalId, token: fixture.evidenceToken, write: proof.write }));
     fs.writeFileSync(path.join(evidence, 'durable-before.json'), JSON.stringify(snapshot, null, 2));
-    record('Complete SQL trace, graph and output retained before restart');
+    record('Estate reports complete trace and sealed material before restart');
   }
 
   stage('Checking browser sign-out', 'session');

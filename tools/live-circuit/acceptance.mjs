@@ -12,7 +12,7 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
   const url = new URL(origin);
   assert(url.origin === origin && !url.username && !url.password && (url.protocol === 'https:' || url.protocol === 'http:' && url.hostname === 'localhost'), 'HTTPS_OR_LOCALHOST_ORIGIN_REQUIRED');
   const config = { ...contract, origin };
-  const redact = value => [fixture?.identifier, fixture?.password, fixture?.logs?.authorization].filter(Boolean).reduce((text, secret) => text.replaceAll(secret, '[private]'), JSON.stringify(value));
+  const redact = value => [fixture?.identifier, fixture?.password, fixture?.evidenceToken, fixture?.logs?.authorization].filter(Boolean).reduce((text, secret) => text.replaceAll(secret, '[private]'), JSON.stringify(value));
   const write = (name, value) => { const file = path.join(evidence, name); fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, redact(value) + '\n'); };
   const run = (command, args, options = {}) => execute(command, args, { write, ...options });
   const READ_CONCURRENCY = 6;
@@ -268,6 +268,7 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
 
 
   async function browser() {
+    assert(fixture?.evidenceToken, 'ESTATE_EVIDENCE_CREDENTIAL_REQUIRED');
     assert(fixture?.endpoint === config.origin && fixture.identifier && fixture.password, 'MATCHING_PRIVATE_FIXTURE_REQUIRED');
     fs.mkdirSync(evidence, {recursive:true});
     const request = path.join(evidence, 'observe-request.json'); fs.writeFileSync(request, JSON.stringify(config.observe));

@@ -35,7 +35,7 @@ async function main() {
     await verifier.withSession(async cookie => write('estate-readers.json', await verifier.verifyEstateReaders(verifier.sessionReads(cookie).json)));
   });
   if (mode === 'browser') return gate('browser', async () => {
-    const fixture = await privateFixture();
+    const fixture = { ...await privateFixture(), evidenceToken: await token() };
     if (process.env.SFX_VERIFY_LOGS === '1') {
       try { fixture.logs = await logAccess(); }
       catch (error) { fixture.logsUnavailable = error.message.slice(0, 200); }
@@ -44,11 +44,11 @@ async function main() {
   });
   if (mode === 'evidence') return gate('evidence', () => shared().verify('evidence'));
   if (mode === 'durable') return gate('durable', async () => {
-    const fixture = await privateFixture();
+    const fixture = { ...await privateFixture(), evidenceToken: await token() };
     try {
     await run(process.execPath, ['tools/live-circuit/verify-durable-restart.mjs'], {
       input: JSON.stringify(fixture), env: { SFX_BROWSER_EVIDENCE: evidence }, timeout: 600000,
-      publicDiagnostic: 'durable-process.json', redactions: [fixture.password] });
+      publicDiagnostic: 'durable-process.json', redactions: [fixture.password, fixture.evidenceToken] });
     } catch (error) { throw childFailure(error, path.join(evidence, 'durable/failed.json')); }
     console.log('Durable run readback after container restart passed.');
   });

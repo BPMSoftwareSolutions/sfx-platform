@@ -1,0 +1,107 @@
+{
+  "sourceCommit": "e02236f457c7ea6bae818e4b650a7dce6165bc28",
+  "workflowRun": 40918139016,
+  "job": 123605163578,
+  "artifacts": [
+    {
+      "name": "staging-release",
+      "id": 12918775903
+    },
+    {
+      "name": "staging-final",
+      "id": 12919061147
+    }
+  ],
+  "runId": "81da9145-1149-4ca0-85ed-79c412b719d6",
+  "proofRuns": {
+    "sealed-control": [
+      {
+        "subject": "read-run-evidence",
+        "runId": "350e0767-e706-43e7-b924-689f99060ddd",
+        "events": 26,
+        "terminal": {
+          "runId": "350e0767-e706-43e7-b924-689f99060ddd",
+          "state": "completed",
+          "cursor": 26
+        },
+        "state": "completed",
+        "status": "READ",
+        "captureStatus": "complete"
+      },
+      {
+        "subject": "read-run-trace-chunks",
+        "runId": "1be57eaa-85b0-47fa-8603-c940f5fce031",
+        "events": 26,
+        "terminal": {
+          "runId": "1be57eaa-85b0-47fa-8603-c940f5fce031",
+          "state": "completed",
+          "cursor": 26
+        },
+        "state": "completed",
+        "status": "READ"
+      }
+    ],
+    "incident": [
+      {
+        "subject": "read-run-evidence",
+        "runId": "9c573652-2dc8-4bdc-8d0b-eadc52ddd620",
+        "events": 26,
+        "terminal": {
+          "runId": "9c573652-2dc8-4bdc-8d0b-eadc52ddd620",
+          "state": "completed",
+          "cursor": 26
+        },
+        "state": "completed",
+        "status": "READ",
+        "captureStatus": "capturing"
+      },
+      {
+        "subject": "read-run-evidence",
+        "runId": "c0b46107-bf52-487a-9099-68c8cd0ba0b0",
+        "events": 26,
+        "terminal": {
+          "runId": "c0b46107-bf52-487a-9099-68c8cd0ba0b0",
+          "state": "completed",
+          "cursor": 26
+        },
+        "state": "completed",
+        "status": "READ",
+        "captureStatus": "capturing"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "failed.json",
+      "sha256": "c1bae9b8ec8432e9ec5897f475e17d5c53666e763be7c5870081b8ffc126356e"
+    },
+    {
+      "path": "boundaries.json",
+      "sha256": "056f2078b1eae345afaf34ce43bc9e2eb62c9228d66f58dc8cb8b364de521bd2"
+    },
+    {
+      "path": "execution.json",
+      "sha256": "7f4ee96392d18a488fea24efbe5950037e38cac1afcb6a97184304a4099038fc"
+    },
+    {
+      "path": "rollback.json",
+      "sha256": "8c0ff60be1c324bd007042391aa1277e8031d556d04b921b6229ccebbed92fd0"
+    },
+    {
+      "path": "completion-size.json",
+      "sha256": "8b8229c89d50a4f81ee770f0b05185ca82da46f2e64fa3ec8b9d533cbefdfea5"
+    },
+    {
+      "path": "request-limit-control.json",
+      "sha256": "9047d2a75abd8b585e139297cfbb5f61395843fe3e52a5669d38898b1e8260e1"
+    },
+    {
+      "path": "estate-checks.json",
+      "sha256": "273ccddbda150e30eb5e612136330ecbc35260d9c348507eed3d2f8e31023157"
+    },
+    {
+      "path": "incident-estate.json",
+      "sha256": "2388adefd86014ecdba91716f689ec23fda3f92a4168386d3ef4ab16ef5057bc"
+    }
+  ]
+}
