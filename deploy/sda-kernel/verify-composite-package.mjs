@@ -157,6 +157,16 @@ try {
     type: 'resident', command: '/old/kernel', cwd: '/old', args: ['--resident-envelopes'], maximumPending: 4 }, other: { type: 'unchanged' } } };
   const previousDelivery = selectionFile('previous-delivery', delivery);
   const switched = updateKernelDelivery(delivery, sdaManifest.kernels);
+  for (const type of ['process', 'resident']) {
+    const previous = structuredClone(delivery); previous.deliveries['database-memory'].type = type;
+    const updated = updateKernelDelivery(previous, sdaManifest.kernels);
+    for (const target of ['csharp', 'node', 'python']) {
+      const entry = updated.deliveries[target === 'csharp' ? 'database-memory' : 'database-memory-' + target];
+      assert.equal(entry.type, 'resident', 'Every target must deliver input through stdin');
+      assert(entry.args.includes('--resident-envelopes')); assert(!entry.args.includes('--stdin-envelope'));
+    }
+    assert.equal(previous.deliveries['database-memory'].type, type, 'The previous release stays unchanged for rollback');
+  }
   assert.equal(switched.deliveries['database-memory-node'].command, '/usr/local/bin/node');
   assert.equal(switched.deliveries['database-memory-python'].command, '/usr/bin/python3');
   assert.equal(switched.deliveries['database-memory-python'].target, 'python');

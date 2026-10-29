@@ -3,11 +3,11 @@
 import assert from 'node:assert/strict';
 import { consumeSSE } from './acceptance-evidence.mjs';
 
-export async function estateEvidenceSnapshot(origin, runId, { principalId, token, write = () => {}, timeout = 90000 }) {
-  assert(principalId && token, 'ESTATE_EVIDENCE_IDENTITY_REQUIRED');
+export function estateEvidenceClient(origin, { token, write = () => {}, timeout = 90000, runId } = {}) {
+  assert(token, 'ESTATE_EVIDENCE_CREDENTIAL_REQUIRED');
   const calls = [];
-  const invoke = async subject => {
-    const record = { subject, input: { principalId, runId }, reads: [], events: [] };
+  const invoke = async (subject, input) => {
+    const record = { subject, input, reads: [], events: [] };
     calls.push(record);
     const save = () => write('estate-evidence-runs.json', { runId, calls });
     const request = async (route, body) => {
@@ -41,16 +41,33 @@ export async function estateEvidenceSnapshot(origin, runId, { principalId, token
         record[suffix ? 'output' : 'state'] = await (await request(path + suffix)).json(); save();
       }));
       if (observationError) throw observationError;
+      if (record.state && record.state.state !== 'completed') {
+        const code = record.state.failure?.code ?? record.state.state;
+        throw Object.assign(new Error('ESTATE_EVIDENCE_EXECUTION_FAILED: ' + code),
+          { boundary: code === 'RUN_SPAWN_FAILED' ? 'delivery' : 'execution' });
+      }
       const failed = reads.find(result => result.status === 'rejected'); if (failed) throw failed.reason;
       assert.equal(record.terminal?.runId, record.runId, 'ESTATE_EVIDENCE_TERMINAL_IDENTITY');
       assert.equal(record.terminal?.cursor, record.events.length, 'ESTATE_EVIDENCE_TERMINAL_CURSOR');
+      assert(record.events.some(event => event.kind === 'run.started'), 'ESTATE_EVIDENCE_START_REQUIRED');
       assert(record.events.some(event => event.kind === 'run.exited'), 'ESTATE_EVIDENCE_EXIT_REQUIRED');
-      assert.equal(record.terminal?.state, 'completed', 'ESTATE_EVIDENCE_EXECUTION_FAILED');
+      assert.equal(record.terminal?.state, 'completed', 'ESTATE_EVIDENCE_EXECUTION_FAILED: ' + (record.state?.failure?.code ?? record.terminal?.state));
       assert.equal(record.state?.state, 'completed', 'ESTATE_EVIDENCE_EXECUTION_FAILED');
-      assert.equal(record.output?.status, 'READ', subject + ' must return READ');
-      assert.equal(record.output.runId, runId, 'ESTATE_EVIDENCE_SUBJECT_MISMATCH');
+      assert(record.output?.status && record.output.status !== 'FAILED', 'ESTATE_EVIDENCE_OUTCOME_FAILED: ' + subject);
       return record.output;
     } catch (error) { record.failure = { name: error.name, message: error.message }; save(); throw error; }
+  };
+  return { invoke, calls };
+}
+
+export async function estateEvidenceSnapshot(origin, runId, { principalId, token, write = () => {}, timeout = 90000 }) {
+  assert(principalId && token, 'ESTATE_EVIDENCE_IDENTITY_REQUIRED');
+  const client = estateEvidenceClient(origin, { token, write, timeout, runId });
+  const invoke = async subject => {
+    const output = await client.invoke(subject, { principalId, runId });
+    assert.equal(output.status, 'READ', subject + ' must return READ');
+    assert.equal(output.runId, runId, 'ESTATE_EVIDENCE_SUBJECT_MISMATCH');
+    return output;
   };
   const deadline = Date.now() + timeout;
   let retained;

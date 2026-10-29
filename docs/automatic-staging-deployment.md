@@ -351,6 +351,12 @@ kernel conformance or make historical SDA evidence items additional gates.
    Static reads run six at a time; reader-backed reads
    run one at a time (see *Read concurrency* below). Every read is recorded in
    `smoke.json`, and the Observe scenario snapshot is pinned in `snapshot.json`.
+   The same shared smoke also observes the five declared evidence capabilities
+   to store and read back a fixed 2 MiB retention fixture, preserving its full
+   output, sealed status, trace cursor and estate material digest. It records
+   each proof run in `retention-delivery/`; a failed write or read fails smoke.
+   This bounded transport fixture does not replace the subsequent live product
+   execution. See [the reproduced delivery failure](ci-retention-delivery-2026-10-29.md).
    A read that does not return 200 keeps the host's error code
    (`PROCEDURE_RETRIEVAL_FAILED: … returned HTTP 502`); only a code naming a
    dependency classifies it, and another 5xx stays `unclassified`.

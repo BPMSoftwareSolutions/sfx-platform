@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { visibleOutcomeIds } from './acceptance-scene.mjs';
+import { verifyEstateEvidenceDelivery } from './verify-estate-evidence-delivery.mjs';
 import { validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
 import { run as execute, root, pool, classified, readFailure } from './verification-support.mjs';
 export const acceptanceFixture = JSON.parse(fs.readFileSync(new URL('./acceptance-fixture.json', import.meta.url)));
@@ -29,9 +30,9 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
     assert(fixture?.endpoint === config.origin && fixture.identifier && fixture.password, 'MATCHING_PRIVATE_FIXTURE_REQUIRED');
     const login = await fetchPublic('/api/circuit/v1/session', { method: 'POST', headers: { origin: config.origin, 'content-type': 'application/json' },
       body: JSON.stringify({ identifier: fixture.identifier, password: fixture.password }), signal: AbortSignal.timeout(145000) });
-    assert.equal(login.status, 200, 'Reader sign-in required'); await login.body?.cancel();
+    assert.equal(login.status, 200, 'Reader sign-in required'); const identity = await login.json();
     const cookie = login.headers.get('set-cookie')?.split(';')[0]; assert(cookie, 'Reader session cookie required');
-    try { return await work(cookie); }
+    try { return await work(cookie, identity); }
     finally { await fetchPublic('/api/circuit/v1/session/logout', { method: 'POST', headers: { cookie, origin: config.origin, 'content-type': 'application/json' }, body: '{}' }); }
   }
   const smoke = () => withSession(smokeAuthenticated);
@@ -138,7 +139,7 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
     return inspection;
   }
 
-  async function smokeAuthenticated(cookie) {
+  async function smokeAuthenticated(cookie, identity) {
     const { fetchSession: fetchPublic, json } = sessionReads(cookie);
     const records = [];
     const read = (name, work) => async () => {
@@ -263,7 +264,10 @@ export function createAcceptance({ origin, fixture, evidence, contract = accepta
       throw Object.assign(new Error(`${failures.length} smoke read(s) failed; first: ${first.name}: ${first.error}`),
         { classification: failures.every(f => f.classification === first.classification) ? first.classification : 'unclassified' });
     }
-    console.log(`Live circuit read checks passed: ${records.length} reads, ${inspections.length} provider inspections.`);
+    await verifyEstateEvidenceDelivery({ origin: config.origin, token: fixture.evidenceToken,
+      principalId: identity.principalId, sessionId: identity.sessionId,
+      write: (name, value) => write('retention-delivery/' + name, value) });
+    console.log(`Live circuit read checks and 2 MiB estate retention passed: ${records.length} reads, ${inspections.length} provider inspections.`);
   }
 
 

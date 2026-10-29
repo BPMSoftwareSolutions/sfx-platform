@@ -48,7 +48,8 @@ it does not identify the cause of a sign-in failure.
    ```
 
 The private fixture supplies the environment's machine credential as `evidenceToken`
-for the read-only estate evidence invocations in browser/all mode. It travels
+for the fixed-size estate round trip in smoke and the read-only estate evidence
+invocations in browser/all mode. It travels
 through private stdin and is redacted from evidence; Azure setup acquires it outside
 the shared verifier. The private fixture can also specify `sessionLifetimeSeconds` to verify the
 environment's configured expiry. `all` runs `smoke → browser → evidence` and
@@ -67,6 +68,17 @@ The command does not fetch, build, install or attest to the running kernel.
 environment setup must establish which runtime is installed. A local verifier
 pointed at restored Azure is evidence about that restored deployment, not proof
 of the failed candidate or of a matching local stack.
+
+Smoke also runs the same fixed-size
+[`verify-estate-evidence-delivery.mjs`](../tools/live-circuit/verify-estate-evidence-delivery.mjs)
+check locally and in CI: register a labeled fixture, append one chunk, complete
+a 2 MiB output, then read it and its trace through the estate. It keeps each
+verification run's observed evidence and never treats admission as completion.
+This writes one fixture, explicitly distinguished from a product execution.
+The installed delivery uses `type: "resident"` / `--resident-envelopes` so
+the full input travels on stdin; SDA and the authenticated machine route accept
+up to 16 MiB. The Linux evidence providers require their declared Linux vault
+and Secret Service bindings; a Windows vault alone cannot replace those bindings.
 
 The staging restart gate observes the estate's `read-run-evidence` and
 `read-run-trace-chunks` capabilities for the exact run and compares estate-returned

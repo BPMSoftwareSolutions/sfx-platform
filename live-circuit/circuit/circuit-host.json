@@ -1,7 +1,7 @@
 {
   "contractId": "circuit-host.v1",
   "delivery": "database-memory",
-  "api": { "defaultNamespace": "sidefx:capabilities", "timeoutMilliseconds": 630000, "maximumBodyBytes": 1048576 },
+  "api": { "defaultNamespace": "sidefx:capabilities", "timeoutMilliseconds": 630000, "maximumBodyBytes": 1048576, "maximumMachineBodyBytes": 16777216 },
   "identity": { "observeRequiresSession": true, "circuit": { "capabilityId": "authenticate-ide-user", "namespaceId": "sidefx:capabilities", "page": "scenario-1", "label": "Sign-in circuit" }, "cookie": "__Host-sfx-session", "timeoutMilliseconds": 130000, "maximumBodyBytes": 4096, "maximumSessionLabels": 1000, "maximumAttributedRuns": 2000 },
   "evidence": { "maximumConcurrentRequests": 4, "maximumQueuedRequests": 32, "queueTimeoutMilliseconds": 30000, "timeoutMilliseconds": 10000 },
   "home": {"hero": null, "copyBasis": "Explorer opens without a default capability. Users select a capability from the catalog or follow an explicit circuit link. The featured-capability list belongs to the home page declaration, not this host configuration."},

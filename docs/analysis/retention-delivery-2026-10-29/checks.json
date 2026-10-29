@@ -1,0 +1,72 @@
+{
+  "checkedAt": "2026-10-29T19:20:37.657Z",
+  "concurrency": 3,
+  "durationMilliseconds": 13981,
+  "passed": 7,
+  "failed": 0,
+  "results": [
+    {
+      "id": "portable-verification",
+      "prevents": "Local and CI assertions diverging, wrong-host credential use, stale evidence acceptance or Azure setup leaking into local checks",
+      "command": "node --test tools/live-circuit/verification.test.mjs tools/live-circuit/acceptance-evidence.test.mjs tools/live-circuit/kernel-targets.test.mjs tools/sfx-api/auth.test.mjs live-circuit/circuit/run-delivery.test.mjs deploy/sda-kernel/host-node-dependencies.test.mjs",
+      "startedAt": "2026-10-29T19:20:23.676Z",
+      "durationMilliseconds": 7212,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "release-independence",
+      "prevents": "Desktop or client failures blocking or rolling back the critical SDA/API/webapp release",
+      "command": "node --test deploy/staging/release-independence.test.mjs",
+      "startedAt": "2026-10-29T19:20:24.006Z",
+      "durationMilliseconds": 994,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "evidence-transport",
+      "prevents": "Overflowing evidence capacity, leaked slots, silently retried writes, lost owner access after restart, or omitted output values",
+      "command": "node --test live-circuit/circuit/verify-evidence-transport.mjs live-circuit/circuit/verify-evidence-capture.mjs live-circuit/circuit/observer-publisher.test.mjs",
+      "startedAt": "2026-10-29T19:20:24.379Z",
+      "durationMilliseconds": 1969,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "release-commands",
+      "prevents": "Failed commands or deployed reads that hide which operation failed, carry captured output or guess a classification; an undeclared read fixture",
+      "command": "node --test deploy/staging/common.test.mjs",
+      "startedAt": "2026-10-29T19:20:25.002Z",
+      "durationMilliseconds": 2961,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "release-policy",
+      "prevents": "Wrong image, unpinned sources, unauthorized binary change, missing critical evidence or unsafe rollback ownership",
+      "command": "node --test deploy/staging/policy.test.mjs",
+      "startedAt": "2026-10-29T19:20:26.348Z",
+      "durationMilliseconds": 1133,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "composite-package",
+      "prevents": "Missing or misplaced release files and incorrect package inventory",
+      "command": "node deploy/sda-kernel/verify-composite-package.mjs",
+      "startedAt": "2026-10-29T19:20:27.482Z",
+      "durationMilliseconds": 10174,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "run-api",
+      "prevents": "Bad admission boundaries, credential forwarding, cursor routing or fragmented SSE handling",
+      "command": "node live-circuit/circuit/verify-run-api.mjs",
+      "startedAt": "2026-10-29T19:20:27.963Z",
+      "durationMilliseconds": 993,
+      "result": "passed",
+      "detail": null
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "basis": "Exact failed-release Linux API and installed kernel, matching Node 24; isolated encrypted staging bootstrap; platform machine HTTP handler; shared estate verifier",
+  "sda": "a97847280ec04b33d83faf867fb12f5f8150cbaf",
+  "node": "v24.20.0",
+  "kernel": "sha256:fa0fdc5799629d73dbc83f8fab06edd3b7795bee8f4191c381e63a86689aca78",
+  "result": {
+    "result": "passed",
+    "fixture": "estate-retention-delivery.v1",
+    "runId": "retention-fixture-ff4e2ec3-fc8c-449c-80b8-a60db411fafe",
+    "requestBytes": 2097691,
+    "materialDigest": "67355c123ad6113451c07f6f822f52b1117d72f8b011589322039693aa9461b7",
+    "traceComplete": true,
+    "latestCursor": 1,
+    "calls": [
+      {
+        "subject": "register-run-evidence",
+        "runId": "eb4fd1cd-8fac-4b57-b2e1-6f3e45d5e1e6",
+        "state": "completed",
+        "cursor": 25
+      },
+      {
+        "subject": "append-run-trace-chunks",
+        "runId": "0a6c5e57-52e4-4c89-b03e-84d1208a031a",
+        "state": "completed",
+        "cursor": 25
+      },
+      {
+        "subject": "complete-run-evidence",
+        "runId": "a445e6a7-338c-4ee1-9ea2-780cbe4ba0a8",
+        "state": "completed",
+        "cursor": 25
+      },
+      {
+        "subject": "read-run-evidence",
+        "runId": "25b266bd-c160-4e2e-9d90-abb87be9a173",
+        "state": "completed",
+        "cursor": 25
+      },
+      {
+        "subject": "read-run-trace-chunks",
+        "runId": "00cc8bbb-b046-4b58-a798-ab0483bbcf2f",
+        "state": "completed",
+        "cursor": 25
+      }
+    ]
+  }
+}

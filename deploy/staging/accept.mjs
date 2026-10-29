@@ -27,7 +27,7 @@ function childFailure(error, failedFile) {
 async function main() {
   if (mode === 'smoke') return gate('smoke', async () => {
     await verifyDeploymentSmoke(config.origin, write);
-    await shared(await privateFixture()).verify('smoke');
+    await shared({ ...await privateFixture(), evidenceToken: await token() }).verify('smoke');
     await verifyKernelTargets({ origin: config.origin, token: await token(), write });
   });
   if (mode === 'estate-readers') return gate('estate-readers', async () => {

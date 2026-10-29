@@ -27,6 +27,9 @@ if (fs.existsSync('/tmp/runtime/kernel')) {
     const kernel = release.sda.kernels[target], installed = root + '/kernel/' + kernel.artifactDigest.slice(7);
     const delivery = deliveries[target === 'csharp' ? 'database-memory' : 'database-memory-' + target];
     assert.equal(delivery.target, target); assert.equal(delivery.cwd, installed);
+    assert.equal(delivery.type, 'resident', 'KERNEL_STDIN_DELIVERY_REQUIRED: ' + target);
+    assert(delivery.args.includes('--resident-envelopes'), 'KERNEL_STDIN_DELIVERY_REQUIRED: ' + target);
+    assert(!delivery.args.includes('--stdin-envelope'));
     if (target === 'csharp') {
       const verified = JSON.parse(execFileSync(delivery.command, ['verify', '--install-root', installed], { encoding: 'utf8' }));
       assert.equal(verified.status, 'VERIFIED'); assert.equal(verified.artifactDigest, kernel.artifactDigest);

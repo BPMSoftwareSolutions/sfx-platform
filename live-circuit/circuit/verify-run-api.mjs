@@ -57,6 +57,21 @@ try {
   await readEventStream(new Response(stream),async(kind,event)=>frames.push([kind,event]));
   assert.deepEqual(frames,[['cell',{cursor:7}],['end',{state:'completed'}]]);
   assert.deepEqual(payloadTemplate({type:'object',required:['contractId','payload'],properties:{contractId:{const:'example.v1'},payload:{type:'object',required:['question'],properties:{question:{type:'string'}}}}}),{contractId:'example.v1',payload:{question:''}});
+  const large = JSON.stringify({ object: 'capability', operation: 'observe', subject: 'test-capability', input: { payload: 'x'.repeat(2 * 1024 * 1024) } });
+  const largeBefore = received.length;
+  for (const authorization of ['Bearer browser-value', undefined]) {
+    const refused = await fetch(base + '/v1/runs', { method: 'POST', signal: AbortSignal.timeout(5000), headers: { 'content-type': 'application/json', ...(authorization ? { authorization } : {}) }, body: large });
+    assert.equal(refused.status, 413); await refused.body.cancel();
+  }
+  assert.equal(received.length, largeBefore, 'Only an authenticated machine receives the larger transport allowance');
+  const carried = await fetch(base + '/v1/runs', { method: 'POST', signal: AbortSignal.timeout(5000),
+    headers: { 'content-type': 'application/json', authorization: 'Bearer test-host-credential' }, body: large });
+  assert.equal(carried.status, 200); await carried.body.cancel();
+  assert.deepEqual(received.at(-1).body, JSON.parse(large), 'Machine payload reaches the API intact');
+  const bounded = await fetch(base + '/v1/runs', { method: 'POST', signal: AbortSignal.timeout(5000),
+    headers: { 'content-type': 'application/json', authorization: 'Bearer test-host-credential' }, body: ' '.repeat(16777217) });
+  assert.equal(bounded.status, 413); await bounded.body.cancel();
+  assert.equal(received.length, largeBefore + 1);
   console.log('PASS: origin/body/method boundaries, host credential custody, admission forwarding, cursor routing, testimony preservation and fragmented SSE.');
 } finally { proxy.closeAllConnections();gated.closeAllConnections();upstream.closeAllConnections();await Promise.all([new Promise(r=>proxy.close(r)),new Promise(r=>gated.close(r)),new Promise(r=>upstream.close(r))]); }
 
