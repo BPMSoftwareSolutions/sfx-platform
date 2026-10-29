@@ -121,48 +121,14 @@ async function deliver(reader, payload) {
   await capacity();
   try {
     const project = JSON.parse(await readFile(path.join(root, 'sfx.config.json'), 'utf8'));
-    const delivery = project.deliveries?.[policy.delivery];
-    const resident = delivery?.type === 'resident';
-    if (!delivery?.command || !delivery.args?.includes(resident ? '--resident-envelopes' : '--stdin-envelope')) throw new CircuitReadError('INSTALLED_KERNEL_DELIVERY_REQUIRED');
+    const installed = project.deliveries?.[policy.delivery];
+    if (!installed?.command || !installed.args?.some(arg => ['--stdin-envelope', '--resident-envelopes'].includes(arg))) throw new CircuitReadError('INSTALLED_KERNEL_DELIVERY_REQUIRED');
+    // The installed command stays one-shot for the identity host. This long-lived
+    // reader selects resident itself: one kernel boot instead of one per read.
+    const delivery = { ...installed, type: 'resident', args: installed.args.map(arg => arg === '--stdin-envelope' ? '--resident-envelopes' : arg) };
     const request = { ...reader.request, ...(reader.inputContractId ? { input: { contractId: reader.inputContractId, payload } } : {}) };
     const envelope = { deliveryType: 'sfx-command-delivery.v1', operation: reader.operation, request };
-    const output = await (resident ? deliverResident(delivery, envelope, reader) : new Promise((resolve, reject) => {
-      const env = { ...process.env }; delete env.SDA_API_TOKEN; delete env.SFX_API_TOKEN;
-      for (const name of Object.keys(env)) if (name.startsWith('OTEL_')) delete env[name];
-      delete env.SFX_EVIDENCE_SERVICE_KEY; delete env.SFX_EVIDENCE_CALLERS;
-      const child = spawn(delivery.command, delivery.args, { env, cwd: path.resolve(root, delivery.cwd ?? '.'), windowsHide: true,
-        shell: false, stdio: ['pipe', 'pipe', 'pipe'] });
-      let bytes = 0, chunks = [], failure = null;
-      const stop = code => { failure ??= new CircuitReadError(code); child.kill(); };
-      const timeout = setTimeout(() => stop('CIRCUIT_READ_TIMEOUT'), reader.timeoutMilliseconds ?? policy.timeoutMilliseconds);
-      child.stdout.on('data', chunk => { bytes += chunk.length; if (bytes > policy.maximumResponseBytes) stop('CIRCUIT_RESPONSE_TOO_LARGE'); else chunks.push(chunk); });
-      // Reader diagnostics stay off the observed subject's stream. They cannot
-      // replace its latest run or interleave with a captured execution.
-      child.stderr.resume();
-      child.stdin.on('error', () => {});
-      child.on('error', () => { clearTimeout(timeout); reject(new CircuitReadError('INSTALLED_KERNEL_UNAVAILABLE')); });
-      child.on('close', code => {
-        clearTimeout(timeout);
-        if (failure) return reject(failure);
-        let result;
-        try { result = JSON.parse(Buffer.concat(chunks).toString('utf8')); }
-        catch { return reject(new CircuitReadError('CIRCUIT_READER_INVALID_JSON')); }
-        const value = result.outcome?.result?.outcome;
-        if (value?.code && !value.contractId) {
-          const reported=/^[A-Z0-9_]+$/.test(value.message ?? '') ? value.message : value.code;
-          const status=reported.endsWith('_NOT_FOUND') ? 404 : /_(NAMESPACE_REQUIRED|SNAPSHOT_CHANGED)$/.test(reported) ? 409 : 422;
-          return reject(new CircuitReadError(/^[A-Z0-9_]+$/.test(reported) ? reported : 'CIRCUIT_DECLARATION_UNAVAILABLE',status));
-        }
-        if (code !== 0 || value === undefined) {
-          const errorCode = result.errorCode ?? result.error?.code ?? result.outcome?.result?.error?.code;
-          return reject(new CircuitReadError(/^[A-Z0-9_]+$/.test(errorCode ?? '') ? errorCode : 'CIRCUIT_DECLARATION_UNAVAILABLE', 422));
-        }
-        if (reader.outputContractId && value.contractId !== reader.outputContractId) return reject(new CircuitReadError('CIRCUIT_READER_CONTRACT_MISMATCH'));
-        resolve(value);
-      });
-      child.stdin.end(JSON.stringify(envelope));
-    }));
-    return output;
+    return await deliverResident(delivery, envelope, reader);
   } finally { release(); }
 }
 async function read(name, payload, refresh) {
