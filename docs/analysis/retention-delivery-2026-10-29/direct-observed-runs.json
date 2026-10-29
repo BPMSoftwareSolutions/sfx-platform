@@ -1,0 +1,1530 @@
+{
+  "runId": "retention-fixture-ff4e2ec3-fc8c-449c-80b8-a60db411fafe",
+  "calls": [
+    {
+      "subject": "register-run-evidence",
+      "runId": "cadbdba4-26d7-4529-9f73-ed8bdb51187f",
+      "reads": [
+        {
+          "route": "",
+          "status": 202
+        },
+        {
+          "route": "/cadbdba4-26d7-4529-9f73-ed8bdb51187f/events/stream",
+          "status": 200
+        },
+        {
+          "route": "/cadbdba4-26d7-4529-9f73-ed8bdb51187f",
+          "status": 200
+        },
+        {
+          "route": "/cadbdba4-26d7-4529-9f73-ed8bdb51187f/output",
+          "status": 200
+        }
+      ],
+      "state": {
+        "runId": "cadbdba4-26d7-4529-9f73-ed8bdb51187f",
+        "admissionRef": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:1",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "register-run-evidence"
+        },
+        "createdAt": "2026-10-29T19:06:54.367Z",
+        "startedAt": "2026-10-29T19:06:54.378Z",
+        "endedAt": "2026-10-29T19:06:58.873Z",
+        "exitCode": 0,
+        "cursor": 25,
+        "retainedFrom": 1,
+        "evictedCount": 0,
+        "partial": false,
+        "output": {
+          "available": true,
+          "bytes": 173,
+          "byteCap": 16777216,
+          "overflow": false
+        },
+        "graphs": [
+          {
+            "rootExecutionId": "execution:graph:register-run-evidence",
+            "graphId": "graph:register-run-evidence",
+            "canonicalGraphDigest": "sha256:af23be1c44ecd3709800d2e2fc37b1cceaf0f962736caf316fc3d54403fcacd7"
+          }
+        ]
+      },
+      "terminal": {
+        "runId": "cadbdba4-26d7-4529-9f73-ed8bdb51187f",
+        "state": "completed",
+        "cursor": 25
+      },
+      "inputKeys": [
+        "runId",
+        "principalId",
+        "sessionId",
+        "capabilityId",
+        "namespaceId",
+        "writerId"
+      ],
+      "inputBytes": 290,
+      "output": {
+        "status": "REGISTERED",
+        "runId": "retention-fixture-ff4e2ec3-fc8c-449c-80b8-a60db411fafe"
+      },
+      "events": [
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:1",
+          "cursor": 1,
+          "kind": "run.admitted",
+          "at": "2026-10-29T19:06:54.378Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:2",
+          "cursor": 2,
+          "kind": "run.started",
+          "at": "2026-10-29T19:06:54.378Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:3",
+          "cursor": 3,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:57.162Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:4",
+          "cursor": 4,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:57.240Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:5",
+          "cursor": 5,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:57.240Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:6",
+          "cursor": 6,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:57.535Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:7",
+          "cursor": 7,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:57.536Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:8",
+          "cursor": 8,
+          "kind": "execution-ingress-capture.v1",
+          "rootExecutionId": "execution:graph:register-run-evidence",
+          "at": "2026-10-29T19:06:57.745Z",
+          "payload": {
+            "observationType": "execution-ingress-capture.v1"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:9",
+          "cursor": 9,
+          "kind": "graph.captured",
+          "rootExecutionId": "execution:graph:register-run-evidence",
+          "at": "2026-10-29T19:06:57.748Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:10",
+          "cursor": 10,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:register-run-evidence",
+          "at": "2026-10-29T19:06:57.765Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-vault-file-host"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:11",
+          "cursor": 11,
+          "kind": "observation",
+          "at": "2026-10-29T19:06:57.766Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:12",
+          "cursor": 12,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:register-run-evidence",
+          "at": "2026-10-29T19:06:57.768Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-identity-database-credential"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:13",
+          "cursor": 13,
+          "kind": "observation",
+          "at": "2026-10-29T19:06:57.768Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:14",
+          "cursor": 14,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:register-run-evidence",
+          "at": "2026-10-29T19:06:57.792Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "READ",
+            "providerProfileId": "sfx-vault-secret-service-reference"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:15",
+          "cursor": 15,
+          "kind": "observation",
+          "at": "2026-10-29T19:06:57.792Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:16",
+          "cursor": 16,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:register-run-evidence",
+          "at": "2026-10-29T19:06:58.204Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "REGISTERED",
+            "providerProfileId": "sfx-identity-evidence-register-run"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:17",
+          "cursor": 17,
+          "kind": "observation",
+          "at": "2026-10-29T19:06:58.204Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:18",
+          "cursor": 18,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:register-run-evidence",
+          "at": "2026-10-29T19:06:58.204Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "REGISTERED"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:19",
+          "cursor": 19,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:58.204Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:20",
+          "cursor": 20,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:58.204Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:21",
+          "cursor": 21,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:58.818Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:22",
+          "cursor": 22,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:58.818Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:23",
+          "cursor": 23,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:06:58.818Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:24",
+          "cursor": 24,
+          "kind": "execution-outcome-returned.v1",
+          "rootExecutionId": "execution:graph:register-run-evidence",
+          "at": "2026-10-29T19:06:58.818Z",
+          "payload": {
+            "observationType": "execution-outcome-returned.v1",
+            "disposition": "completed",
+            "outcomeVariant": "REGISTERED"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:cadbdba4-26d7-4529-9f73-ed8bdb51187f:25",
+          "cursor": 25,
+          "kind": "run.exited",
+          "rootExecutionId": "execution:graph:register-run-evidence",
+          "at": "2026-10-29T19:06:58.873Z",
+          "payload": {
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "subject": "append-run-trace-chunks",
+      "runId": "b4f44afd-5b62-4664-8b2e-8c412db1e849",
+      "reads": [
+        {
+          "route": "",
+          "status": 202
+        },
+        {
+          "route": "/b4f44afd-5b62-4664-8b2e-8c412db1e849/events/stream",
+          "status": 200
+        },
+        {
+          "route": "/b4f44afd-5b62-4664-8b2e-8c412db1e849",
+          "status": 200
+        },
+        {
+          "route": "/b4f44afd-5b62-4664-8b2e-8c412db1e849/output",
+          "status": 200
+        }
+      ],
+      "state": {
+        "runId": "b4f44afd-5b62-4664-8b2e-8c412db1e849",
+        "admissionRef": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:1",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "append-run-trace-chunks"
+        },
+        "createdAt": "2026-10-29T19:06:58.969Z",
+        "startedAt": "2026-10-29T19:06:58.969Z",
+        "endedAt": "2026-10-29T19:07:01.459Z",
+        "pid": 519,
+        "exitCode": 0,
+        "cursor": 25,
+        "retainedFrom": 1,
+        "evictedCount": 0,
+        "partial": false,
+        "output": {
+          "available": true,
+          "bytes": 115,
+          "byteCap": 16777216,
+          "overflow": false
+        },
+        "graphs": [
+          {
+            "rootExecutionId": "execution:graph:append-run-trace-chunks",
+            "graphId": "graph:append-run-trace-chunks",
+            "canonicalGraphDigest": "sha256:f5121c39947072ab8a4565482c3de63d9979db72e28994ec373cdf5595cd976b"
+          }
+        ]
+      },
+      "terminal": {
+        "runId": "b4f44afd-5b62-4664-8b2e-8c412db1e849",
+        "state": "completed",
+        "cursor": 25
+      },
+      "inputKeys": [
+        "runId",
+        "writerId",
+        "chunks"
+      ],
+      "inputBytes": 451,
+      "output": {
+        "status": "STORED",
+        "runId": "retention-fixture-ff4e2ec3-fc8c-449c-80b8-a60db411fafe",
+        "lastCursor": 1,
+        "chunkCount": 1
+      },
+      "events": [
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:1",
+          "cursor": 1,
+          "kind": "run.admitted",
+          "at": "2026-10-29T19:06:58.969Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:2",
+          "cursor": 2,
+          "kind": "run.started",
+          "at": "2026-10-29T19:06:58.969Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:3",
+          "cursor": 3,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:00.198Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:4",
+          "cursor": 4,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:00.280Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:5",
+          "cursor": 5,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:00.280Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:6",
+          "cursor": 6,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:00.570Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:7",
+          "cursor": 7,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:00.570Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:8",
+          "cursor": 8,
+          "kind": "execution-ingress-capture.v1",
+          "rootExecutionId": "execution:graph:append-run-trace-chunks",
+          "at": "2026-10-29T19:07:00.773Z",
+          "payload": {
+            "observationType": "execution-ingress-capture.v1"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:9",
+          "cursor": 9,
+          "kind": "graph.captured",
+          "rootExecutionId": "execution:graph:append-run-trace-chunks",
+          "at": "2026-10-29T19:07:00.774Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:10",
+          "cursor": 10,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:append-run-trace-chunks",
+          "at": "2026-10-29T19:07:00.777Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-vault-file-host"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:11",
+          "cursor": 11,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:00.777Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:12",
+          "cursor": 12,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:append-run-trace-chunks",
+          "at": "2026-10-29T19:07:00.777Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-identity-database-credential"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:13",
+          "cursor": 13,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:00.777Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:14",
+          "cursor": 14,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:append-run-trace-chunks",
+          "at": "2026-10-29T19:07:00.788Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "READ",
+            "providerProfileId": "sfx-vault-secret-service-reference"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:15",
+          "cursor": 15,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:00.788Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:16",
+          "cursor": 16,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:append-run-trace-chunks",
+          "at": "2026-10-29T19:07:00.890Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "STORED",
+            "providerProfileId": "sfx-identity-evidence-append-trace-chunks"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:17",
+          "cursor": 17,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:00.890Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:18",
+          "cursor": 18,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:append-run-trace-chunks",
+          "at": "2026-10-29T19:07:00.890Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "STORED"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:19",
+          "cursor": 19,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:00.890Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:20",
+          "cursor": 20,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:00.890Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:21",
+          "cursor": 21,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:01.416Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:22",
+          "cursor": 22,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:01.416Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:23",
+          "cursor": 23,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:01.416Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:24",
+          "cursor": 24,
+          "kind": "execution-outcome-returned.v1",
+          "rootExecutionId": "execution:graph:append-run-trace-chunks",
+          "at": "2026-10-29T19:07:01.416Z",
+          "payload": {
+            "observationType": "execution-outcome-returned.v1",
+            "disposition": "completed",
+            "outcomeVariant": "STORED"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:b4f44afd-5b62-4664-8b2e-8c412db1e849:25",
+          "cursor": 25,
+          "kind": "run.exited",
+          "rootExecutionId": "execution:graph:append-run-trace-chunks",
+          "at": "2026-10-29T19:07:01.459Z",
+          "payload": {
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "subject": "complete-run-evidence",
+      "runId": "c8d52cf9-eb14-45f2-8d97-297557572123",
+      "reads": [
+        {
+          "route": "",
+          "status": 202
+        },
+        {
+          "route": "/c8d52cf9-eb14-45f2-8d97-297557572123/events/stream",
+          "status": 200
+        },
+        {
+          "route": "/c8d52cf9-eb14-45f2-8d97-297557572123",
+          "status": 200
+        },
+        {
+          "route": "/c8d52cf9-eb14-45f2-8d97-297557572123/output",
+          "status": 200
+        }
+      ],
+      "state": {
+        "runId": "c8d52cf9-eb14-45f2-8d97-297557572123",
+        "admissionRef": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:1",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "complete-run-evidence"
+        },
+        "createdAt": "2026-10-29T19:07:01.560Z",
+        "startedAt": "2026-10-29T19:07:01.561Z",
+        "endedAt": "2026-10-29T19:07:05.599Z",
+        "pid": 519,
+        "exitCode": 0,
+        "cursor": 25,
+        "retainedFrom": 1,
+        "evictedCount": 0,
+        "partial": false,
+        "output": {
+          "available": true,
+          "bytes": 190,
+          "byteCap": 16777216,
+          "overflow": false
+        },
+        "graphs": [
+          {
+            "rootExecutionId": "execution:graph:complete-run-evidence",
+            "graphId": "graph:complete-run-evidence",
+            "canonicalGraphDigest": "sha256:cb0eb07484ce68577b72bfaeed18cf43e9c73e77dfa0b03c9a030a8734b3f3e9"
+          }
+        ]
+      },
+      "terminal": {
+        "runId": "c8d52cf9-eb14-45f2-8d97-297557572123",
+        "state": "completed",
+        "cursor": 25
+      },
+      "inputKeys": [
+        "runId",
+        "writerId",
+        "runJson",
+        "graphsJson",
+        "outputJson",
+        "latestCursor"
+      ],
+      "inputBytes": 2097603,
+      "output": {
+        "status": "STORED",
+        "runId": "retention-fixture-ff4e2ec3-fc8c-449c-80b8-a60db411fafe",
+        "traceComplete": true,
+        "materialDigest": "67355c123ad6113451c07f6f822f52b1117d72f8b011589322039693aa9461b7"
+      },
+      "events": [
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:1",
+          "cursor": 1,
+          "kind": "run.admitted",
+          "at": "2026-10-29T19:07:01.561Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:2",
+          "cursor": 2,
+          "kind": "run.started",
+          "at": "2026-10-29T19:07:01.561Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:3",
+          "cursor": 3,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:02.618Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:4",
+          "cursor": 4,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:02.699Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:5",
+          "cursor": 5,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:02.699Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:6",
+          "cursor": 6,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:02.990Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:7",
+          "cursor": 7,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:02.990Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:8",
+          "cursor": 8,
+          "kind": "execution-ingress-capture.v1",
+          "rootExecutionId": "execution:graph:complete-run-evidence",
+          "at": "2026-10-29T19:07:03.184Z",
+          "payload": {
+            "observationType": "execution-ingress-capture.v1"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:9",
+          "cursor": 9,
+          "kind": "graph.captured",
+          "rootExecutionId": "execution:graph:complete-run-evidence",
+          "at": "2026-10-29T19:07:03.184Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:10",
+          "cursor": 10,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:complete-run-evidence",
+          "at": "2026-10-29T19:07:03.233Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-vault-file-host"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:11",
+          "cursor": 11,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:03.240Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:12",
+          "cursor": 12,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:complete-run-evidence",
+          "at": "2026-10-29T19:07:03.284Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-identity-database-credential"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:13",
+          "cursor": 13,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:03.292Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:14",
+          "cursor": 14,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:complete-run-evidence",
+          "at": "2026-10-29T19:07:03.347Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "READ",
+            "providerProfileId": "sfx-vault-secret-service-reference"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:15",
+          "cursor": 15,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:03.354Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:16",
+          "cursor": 16,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:complete-run-evidence",
+          "at": "2026-10-29T19:07:04.970Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "STORED",
+            "providerProfileId": "sfx-identity-evidence-complete-run"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:17",
+          "cursor": 17,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:04.970Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:18",
+          "cursor": 18,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:complete-run-evidence",
+          "at": "2026-10-29T19:07:04.970Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "STORED"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:19",
+          "cursor": 19,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:04.970Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:20",
+          "cursor": 20,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:04.970Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:21",
+          "cursor": 21,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:05.556Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:22",
+          "cursor": 22,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:05.556Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:23",
+          "cursor": 23,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:05.556Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:24",
+          "cursor": 24,
+          "kind": "execution-outcome-returned.v1",
+          "rootExecutionId": "execution:graph:complete-run-evidence",
+          "at": "2026-10-29T19:07:05.556Z",
+          "payload": {
+            "observationType": "execution-outcome-returned.v1",
+            "disposition": "completed",
+            "outcomeVariant": "STORED"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:c8d52cf9-eb14-45f2-8d97-297557572123:25",
+          "cursor": 25,
+          "kind": "run.exited",
+          "rootExecutionId": "execution:graph:complete-run-evidence",
+          "at": "2026-10-29T19:07:05.599Z",
+          "payload": {
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "subject": "read-run-evidence",
+      "runId": "7c07fba4-159f-4d05-add4-2fd9be52541d",
+      "reads": [
+        {
+          "route": "",
+          "status": 202
+        },
+        {
+          "route": "/7c07fba4-159f-4d05-add4-2fd9be52541d/events/stream",
+          "status": 200
+        },
+        {
+          "route": "/7c07fba4-159f-4d05-add4-2fd9be52541d",
+          "status": 200
+        },
+        {
+          "route": "/7c07fba4-159f-4d05-add4-2fd9be52541d/output",
+          "status": 200
+        }
+      ],
+      "state": {
+        "runId": "7c07fba4-159f-4d05-add4-2fd9be52541d",
+        "admissionRef": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:1",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "read-run-evidence"
+        },
+        "createdAt": "2026-10-29T19:07:05.816Z",
+        "startedAt": "2026-10-29T19:07:05.816Z",
+        "endedAt": "2026-10-29T19:07:08.810Z",
+        "pid": 519,
+        "exitCode": 0,
+        "cursor": 25,
+        "retainedFrom": 1,
+        "evictedCount": 0,
+        "partial": false,
+        "output": {
+          "available": true,
+          "bytes": 2097880,
+          "byteCap": 16777216,
+          "overflow": false
+        },
+        "graphs": [
+          {
+            "rootExecutionId": "execution:graph:read-run-evidence",
+            "graphId": "graph:read-run-evidence",
+            "canonicalGraphDigest": "sha256:bfcd2dea9fb521a8563f5332967765ff50ac4108d12ae3dba9c2567b264c59c8"
+          }
+        ]
+      },
+      "terminal": {
+        "runId": "7c07fba4-159f-4d05-add4-2fd9be52541d",
+        "state": "completed",
+        "cursor": 25
+      },
+      "inputKeys": [
+        "principalId",
+        "runId"
+      ],
+      "inputBytes": 119,
+      "output": {
+        "status": "READ",
+        "runId": "retention-fixture-ff4e2ec3-fc8c-449c-80b8-a60db411fafe",
+        "captureStatus": "complete",
+        "traceComplete": true,
+        "latestCursor": 1,
+        "materialDigest": "67355c123ad6113451c07f6f822f52b1117d72f8b011589322039693aa9461b7",
+        "fixture": "estate-retention-delivery.v1",
+        "payloadBytes": 2097152
+      },
+      "events": [
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:1",
+          "cursor": 1,
+          "kind": "run.admitted",
+          "at": "2026-10-29T19:07:05.816Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:2",
+          "cursor": 2,
+          "kind": "run.started",
+          "at": "2026-10-29T19:07:05.816Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:3",
+          "cursor": 3,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:06.708Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:4",
+          "cursor": 4,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:06.778Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:5",
+          "cursor": 5,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:06.778Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:6",
+          "cursor": 6,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:07.044Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:7",
+          "cursor": 7,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:07.045Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:8",
+          "cursor": 8,
+          "kind": "execution-ingress-capture.v1",
+          "rootExecutionId": "execution:graph:read-run-evidence",
+          "at": "2026-10-29T19:07:07.224Z",
+          "payload": {
+            "observationType": "execution-ingress-capture.v1"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:9",
+          "cursor": 9,
+          "kind": "graph.captured",
+          "rootExecutionId": "execution:graph:read-run-evidence",
+          "at": "2026-10-29T19:07:07.225Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:10",
+          "cursor": 10,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-evidence",
+          "at": "2026-10-29T19:07:07.232Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-vault-file-host"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:11",
+          "cursor": 11,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:07.232Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:12",
+          "cursor": 12,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-evidence",
+          "at": "2026-10-29T19:07:07.233Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-identity-database-credential"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:13",
+          "cursor": 13,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:07.233Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:14",
+          "cursor": 14,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-evidence",
+          "at": "2026-10-29T19:07:07.244Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "READ",
+            "providerProfileId": "sfx-vault-secret-service-reference"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:15",
+          "cursor": 15,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:07.244Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:16",
+          "cursor": 16,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-evidence",
+          "at": "2026-10-29T19:07:08.086Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "READ",
+            "providerProfileId": "sfx-identity-evidence-read-run"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:17",
+          "cursor": 17,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:08.094Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:18",
+          "cursor": 18,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-evidence",
+          "at": "2026-10-29T19:07:08.179Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "READ"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:19",
+          "cursor": 19,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:08.179Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:20",
+          "cursor": 20,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:08.179Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:21",
+          "cursor": 21,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:08.695Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:22",
+          "cursor": 22,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:08.695Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:23",
+          "cursor": 23,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:08.695Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:24",
+          "cursor": 24,
+          "kind": "execution-outcome-returned.v1",
+          "rootExecutionId": "execution:graph:read-run-evidence",
+          "at": "2026-10-29T19:07:08.695Z",
+          "payload": {
+            "observationType": "execution-outcome-returned.v1",
+            "disposition": "completed",
+            "outcomeVariant": "READ"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:7c07fba4-159f-4d05-add4-2fd9be52541d:25",
+          "cursor": 25,
+          "kind": "run.exited",
+          "rootExecutionId": "execution:graph:read-run-evidence",
+          "at": "2026-10-29T19:07:08.810Z",
+          "payload": {
+            "exitCode": 0
+          }
+        }
+      ]
+    },
+    {
+      "subject": "read-run-trace-chunks",
+      "runId": "3dfd1407-48cb-4834-8412-82f55b06f121",
+      "reads": [
+        {
+          "route": "",
+          "status": 202
+        },
+        {
+          "route": "/3dfd1407-48cb-4834-8412-82f55b06f121/events/stream",
+          "status": 200
+        },
+        {
+          "route": "/3dfd1407-48cb-4834-8412-82f55b06f121",
+          "status": 200
+        },
+        {
+          "route": "/3dfd1407-48cb-4834-8412-82f55b06f121/output",
+          "status": 200
+        }
+      ],
+      "state": {
+        "runId": "3dfd1407-48cb-4834-8412-82f55b06f121",
+        "admissionRef": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:1",
+        "state": "completed",
+        "capability": {
+          "object": "capability",
+          "operation": "observe",
+          "subject": "read-run-trace-chunks"
+        },
+        "createdAt": "2026-10-29T19:07:09.253Z",
+        "startedAt": "2026-10-29T19:07:09.253Z",
+        "endedAt": "2026-10-29T19:07:11.420Z",
+        "pid": 519,
+        "exitCode": 0,
+        "cursor": 25,
+        "retainedFrom": 1,
+        "evictedCount": 0,
+        "partial": false,
+        "output": {
+          "available": true,
+          "bytes": 458,
+          "byteCap": 16777216,
+          "overflow": false
+        },
+        "graphs": [
+          {
+            "rootExecutionId": "execution:graph:read-run-trace-chunks",
+            "graphId": "graph:read-run-trace-chunks",
+            "canonicalGraphDigest": "sha256:c54aa5973ea36eef808a6f21f81c415365e3e2b08d697fb931405d0cafd0e64b"
+          }
+        ]
+      },
+      "terminal": {
+        "runId": "3dfd1407-48cb-4834-8412-82f55b06f121",
+        "state": "completed",
+        "cursor": 25
+      },
+      "inputKeys": [
+        "principalId",
+        "runId"
+      ],
+      "inputBytes": 119,
+      "output": {
+        "status": "READ",
+        "runId": "retention-fixture-ff4e2ec3-fc8c-449c-80b8-a60db411fafe",
+        "lastCursor": 1,
+        "chunkCount": 1
+      },
+      "events": [
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:1",
+          "cursor": 1,
+          "kind": "run.admitted",
+          "at": "2026-10-29T19:07:09.253Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:2",
+          "cursor": 2,
+          "kind": "run.started",
+          "at": "2026-10-29T19:07:09.253Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:3",
+          "cursor": 3,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:10.188Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:4",
+          "cursor": 4,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:10.288Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:5",
+          "cursor": 5,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:10.288Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:6",
+          "cursor": 6,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:10.549Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:7",
+          "cursor": 7,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:10.549Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:8",
+          "cursor": 8,
+          "kind": "execution-ingress-capture.v1",
+          "rootExecutionId": "execution:graph:read-run-trace-chunks",
+          "at": "2026-10-29T19:07:10.739Z",
+          "payload": {
+            "observationType": "execution-ingress-capture.v1"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:9",
+          "cursor": 9,
+          "kind": "graph.captured",
+          "rootExecutionId": "execution:graph:read-run-trace-chunks",
+          "at": "2026-10-29T19:07:10.739Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:10",
+          "cursor": 10,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-trace-chunks",
+          "at": "2026-10-29T19:07:10.742Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-vault-file-host"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:11",
+          "cursor": 11,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:10.743Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:12",
+          "cursor": 12,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-trace-chunks",
+          "at": "2026-10-29T19:07:10.743Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "SUCCESS",
+            "providerProfileId": "sfx-identity-database-credential"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:13",
+          "cursor": 13,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:10.743Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:14",
+          "cursor": 14,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-trace-chunks",
+          "at": "2026-10-29T19:07:10.756Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "READ",
+            "providerProfileId": "sfx-vault-secret-service-reference"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:15",
+          "cursor": 15,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:10.756Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:16",
+          "cursor": 16,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-trace-chunks",
+          "at": "2026-10-29T19:07:10.809Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "READ",
+            "providerProfileId": "sfx-identity-evidence-read-trace-chunks"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:17",
+          "cursor": 17,
+          "kind": "observation",
+          "at": "2026-10-29T19:07:10.809Z",
+          "payload": {}
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:18",
+          "cursor": 18,
+          "kind": "observation",
+          "rootExecutionId": "execution:graph:read-run-trace-chunks",
+          "at": "2026-10-29T19:07:10.809Z",
+          "payload": {
+            "disposition": "completed",
+            "outcomeVariant": "READ"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:19",
+          "cursor": 19,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:10.809Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:20",
+          "cursor": 20,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:10.809Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:21",
+          "cursor": 21,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:11.419Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:22",
+          "cursor": 22,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:11.419Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:23",
+          "cursor": 23,
+          "kind": "delivery-phase",
+          "at": "2026-10-29T19:07:11.419Z",
+          "payload": {
+            "observationType": "delivery-phase"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:24",
+          "cursor": 24,
+          "kind": "execution-outcome-returned.v1",
+          "rootExecutionId": "execution:graph:read-run-trace-chunks",
+          "at": "2026-10-29T19:07:11.419Z",
+          "payload": {
+            "observationType": "execution-outcome-returned.v1",
+            "disposition": "completed",
+            "outcomeVariant": "READ"
+          }
+        },
+        {
+          "eventId": "urn:sda-api:run-event:3dfd1407-48cb-4834-8412-82f55b06f121:25",
+          "cursor": 25,
+          "kind": "run.exited",
+          "rootExecutionId": "execution:graph:read-run-trace-chunks",
+          "at": "2026-10-29T19:07:11.420Z",
+          "payload": {
+            "exitCode": 0
+          }
+        }
+      ]
+    }
+  ]
+}

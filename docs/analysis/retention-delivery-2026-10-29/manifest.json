@@ -1,0 +1,86 @@
+{
+  "capturedAt": "2026-10-29T19:25:41.059Z",
+  "source": {
+    "url": "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40925720112/job/123631869654",
+    "commit": "57ee92fc7885ce091ba306ff31d6743c3d619a93",
+    "artifacts": {
+      "release": 12921052551,
+      "final": 12921177597,
+      "sdaPublish": 12920930814
+    }
+  },
+  "scope": "Bounded summaries of exact observed runs and full-source custody hashes; encrypted bootstrap and credentials excluded.",
+  "rawArtifacts": [
+    {
+      "path": "artifacts/review-40925720112/release/browser/failed.json",
+      "bytes": 1178,
+      "sha256": "sha256:df33d0235cc4e8da953c988fd33d10ffd812359d0e0234a0476944afdaf1d4e6"
+    },
+    {
+      "path": "artifacts/review-40925720112/release/browser/boundaries.json",
+      "bytes": 2148,
+      "sha256": "sha256:f8ee1f03248dc0a37f2e389a50706e2d97c5b3d7b2673357c697595054188eb8"
+    },
+    {
+      "path": "artifacts/review-40925720112/release/browser/execution.sse",
+      "bytes": 4386554,
+      "sha256": "sha256:2c0166939cc8e045e7a868ac12bf460ab31a9f0e12c425e0e7cd11eb94c53936"
+    },
+    {
+      "path": "artifacts/review-40925720112/release/browser/estate-evidence-runs.json",
+      "bytes": 349689,
+      "sha256": "sha256:3b98aa9b1cd4c6d5b21c70e109548d935f702dc151ff5437fef34e878d9037f0"
+    },
+    {
+      "path": "artifacts/review-40925720112/final/rollback.json",
+      "bytes": 232,
+      "sha256": "sha256:44f61523fa290aa30de849fa5b1db7d9a5072a3f7e54aafaf704dd3ca80424da"
+    },
+    {
+      "path": "artifacts/review-40925720112/sda-publish.zip",
+      "bytes": 66924112,
+      "sha256": "sha256:5c811b684628786079c0b7e4f0f0b661fe2aa8c592933e26aadbdc94aa8dd8f6"
+    },
+    {
+      "path": "artifacts/review-40925720112/process-delivery-reproduction.json",
+      "bytes": 3005,
+      "sha256": "sha256:262c9e39f1b933629375a7ec6df71b73c9b0a5bc80f71f047dbb5bede6c293c2"
+    },
+    {
+      "path": "artifacts/review-40925720112/local-linux/estate-evidence-runs.json",
+      "bytes": 4344204,
+      "sha256": "sha256:18886bd84e5a46f09e572deb95f882b70b4d09ccdfc479a09d10c12ee0907e1c"
+    },
+    {
+      "path": "artifacts/review-40925720112/local-linux-public/estate-evidence-runs.json",
+      "bytes": 4344451,
+      "sha256": "sha256:3f10c9e9e0b520a219c59dbb7a956784e665fa0a3d2900f35d8d4cf458f189b7"
+    }
+  ],
+  "retained": [
+    {
+      "path": "checks.json",
+      "sha256": "sha256:fe1506e5e3eb0060e438a246b4eafca31f049ae143bb514daf474560c6f5f991"
+    },
+    {
+      "path": "direct-observed-runs.json",
+      "sha256": "sha256:d551be348b48d0844b2657093a8e4ae0dd9ac239e4cc10f3d1d89b3285ef327c"
+    },
+    {
+      "path": "linux-estate-result.json",
+      "sha256": "sha256:e8131c4546ed86524713b74895de753b5b7bd1dba110e30ac8762276427478bd"
+    },
+    {
+      "path": "platform-estate-result.json",
+      "sha256": "sha256:7cb95a4ad414d80159d66fd1e34361af1a5d89d4930f15507d4effd050c442f9"
+    },
+    {
+      "path": "platform-observed-runs.json",
+      "sha256": "sha256:cb7b7a7db8104890ee0f807daab7050b18b141c920a76c0ee5a574e27097919a"
+    },
+    {
+      "path": "process-reproduction.json",
+      "sha256": "sha256:d6367d7c6b0d647f00932a957f6c6c38ec9a5c00af6a548a9512e51727f76409"
+    }
+  ]
+}

@@ -85,7 +85,12 @@ export async function serveRunApi(req, res, url, configuration = {}) {
       const chunks = []; let bytes = 0;
       for await (const chunk of req.iterator({ destroyOnReturn: false })) {
         bytes += chunk.length;
-        if (bytes > policy.maximumBodyBytes) { send(res, 413, { error: 'Payload exceeds the configured request limit.' }); return true; }
+        if (bytes > (machine ? policy.maximumMachineBodyBytes : policy.maximumBodyBytes)) {
+          // Resume after iterator cleanup pauses the stream. Drain without
+          // retaining rejected bytes so keep-alive can carry the next request.
+          setImmediate(() => req.resume());
+          send(res, 413, { error: 'Payload exceeds the configured request limit.' }); return true;
+        }
         chunks.push(chunk);
       }
       let submission;

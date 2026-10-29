@@ -1,0 +1,61 @@
+{
+  "basis": "Exact release API, RunSupervisor and installed C# delivery on local Linux; reconstructed failing completion payload",
+  "sda": "a97847280ec04b33d83faf867fb12f5f8150cbaf",
+  "node": "v24.20.0",
+  "bytes": 1264808,
+  "admitted": {
+    "runId": "bb8f911f-b9e2-4266-bfc8-6960f755be3a",
+    "admissionRef": "urn:sda-api:run-event:bb8f911f-b9e2-4266-bfc8-6960f755be3a:1",
+    "state": "failed",
+    "capability": {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "complete-run-evidence"
+    },
+    "createdAt": "2026-10-29T18:45:24.276Z",
+    "endedAt": "2026-10-29T18:45:24.295Z",
+    "exitCode": null,
+    "failure": {
+      "code": "RUN_SPAWN_FAILED",
+      "message": "spawn E2BIG"
+    },
+    "cursor": 2,
+    "retainedFrom": 1,
+    "evictedCount": 0,
+    "partial": false,
+    "output": {
+      "available": false,
+      "bytes": 0,
+      "byteCap": 16777216,
+      "overflow": false
+    }
+  },
+  "state": {
+    "runId": "bb8f911f-b9e2-4266-bfc8-6960f755be3a",
+    "admissionRef": "urn:sda-api:run-event:bb8f911f-b9e2-4266-bfc8-6960f755be3a:1",
+    "state": "failed",
+    "capability": {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "complete-run-evidence"
+    },
+    "createdAt": "2026-10-29T18:45:24.276Z",
+    "endedAt": "2026-10-29T18:45:24.295Z",
+    "exitCode": null,
+    "failure": {
+      "code": "RUN_SPAWN_FAILED",
+      "message": "spawn E2BIG"
+    },
+    "cursor": 2,
+    "retainedFrom": 1,
+    "evictedCount": 0,
+    "partial": false,
+    "output": {
+      "available": false,
+      "bytes": 0,
+      "byteCap": 16777216,
+      "overflow": false
+    }
+  },
+  "stream": ": sda-api run event stream\n\nid: 1\nevent: run.admitted\ndata: {\"eventId\":\"urn:sda-api:run-event:bb8f911f-b9e2-4266-bfc8-6960f755be3a:1\",\"cursor\":1,\"at\":\"2026-10-29T18:45:24.287Z\",\"recordedAt\":\"2026-10-29T18:45:24.287Z\",\"kind\":\"run.admitted\",\"payload\":{\"kind\":\"admission\",\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"complete-run-evidence\",\"surface\":\"sda-api.v1:admit-run\",\"receiptRef\":\"urn:sda-api:run-event:bb8f911f-b9e2-4266-bfc8-6960f755be3a:1\",\"authenticatedClientRef\":\"client:bearer:3235ea2a2da48d27b72d9d7941addcd2\",\"classification\":\"AUTHORITATIVE_CAPTURE\",\"classificationBasis\":\"the ingress authenticated the client at the declared surface sda-api.v1:admit-run\",\"callerSuppliedLabel\":null},\"admissionRef\":\"urn:sda-api:run-event:bb8f911f-b9e2-4266-bfc8-6960f755be3a:1\"}\n\nid: 2\nevent: run.exited\ndata: {\"eventId\":\"urn:sda-api:run-event:bb8f911f-b9e2-4266-bfc8-6960f755be3a:2\",\"cursor\":2,\"at\":\"2026-10-29T18:45:24.295Z\",\"recordedAt\":\"2026-10-29T18:45:24.295Z\",\"kind\":\"run.exited\",\"payload\":{\"kind\":\"activity\",\"exitCode\":null,\"durationMs\":0},\"admissionRef\":\"urn:sda-api:run-event:bb8f911f-b9e2-4266-bfc8-6960f755be3a:1\"}\n\nevent: end\ndata: {\"runId\":\"bb8f911f-b9e2-4266-bfc8-6960f755be3a\",\"state\":\"failed\",\"cursor\":2}\n\n"
+}

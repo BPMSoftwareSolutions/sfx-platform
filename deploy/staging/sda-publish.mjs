@@ -92,7 +92,11 @@ export function updateKernelDelivery(previous, kernels) {
   assert(base && ['process', 'resident'].includes(base.type), 'Installed database-memory delivery required');
   for (const target of kernelTargets) {
     const kernel = kernels[target], installed = '/opt/sfx/kernel/' + kernel.artifactDigest.slice(7);
-    const delivery = target === 'csharp' ? base : { type: 'process' };
+    // Process delivery puts input in argv; Linux can refuse it before kernel startup.
+    // All three accepted kernels offer the declared stdin envelope protocol.
+    const id = target === 'csharp' ? 'database-memory' : 'database-memory-' + target;
+    const delivery = next.deliveries[id] ?? {};
+    delivery.type = 'resident';
     delivery.target = target;
     delivery.command = target === 'node' ? '/usr/local/bin/node' : target === 'python' ? '/usr/bin/python3' : installed + '/' + kernel.entryPoint;
     delivery.cwd = installed;

@@ -23,7 +23,7 @@ if (![observerPort, apiPort].every(p => Number.isInteger(p) && p > 0 && p <= 655
 for (const name of ['config.js', 'server.js', 'supervisor.js'])
   if (!fs.statSync(path.join(api, name)).isFile()) throw new Error('BUILT_SDA_API_REQUIRED');
 const config = JSON.parse(fs.readFileSync(path.join(estate, 'sfx.config.json'), 'utf8'));
-if (!config.deliveries?.['database-memory']?.args?.includes('--stdin-envelope')) throw new Error('INSTALLED_KERNEL_DELIVERY_REQUIRED');
+if (!config.deliveries?.['database-memory']?.args?.some(arg => ['--stdin-envelope', '--resident-envelopes'].includes(arg))) throw new Error('INSTALLED_KERNEL_DELIVERY_REQUIRED');
 // A listening observer and a readable estate do not prove its UI can load.
 // Validate the explicit selection before starting either child process.
 if (!estateOnly) {
@@ -81,7 +81,7 @@ try {
   start('api', fileURLToPath(new URL('./api-host.mjs', import.meta.url)), [api], {
     SDA_API_HOST: '127.0.0.1', SDA_API_PORT: String(apiPort),
     SFX_OBSERVER_ENDPOINT: `http://127.0.0.1:${observerPort}/events`,
-    SDA_RUN_EVENT_RETENTION: '20000', SDA_OUTPUT_BYTE_CAP: '16777216'
+    SDA_RUN_EVENT_RETENTION: '20000', SDA_REQUEST_BYTE_CAP: '16777216', SDA_OUTPUT_BYTE_CAP: '16777216'
   });
   await ready(`http://127.0.0.1:${apiPort}/v1/runs/ready`, 404, { authorization: `Bearer ${token}` });
   console.log(`LOCAL_CIRCUIT_READY http://127.0.0.1:${observerPort}/circuit/${estateOnly ? 'estate' : 'explorer'} (API ${apiPort}; Ctrl+C stops owned processes)`);

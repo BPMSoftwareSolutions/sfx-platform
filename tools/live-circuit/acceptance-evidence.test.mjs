@@ -8,7 +8,7 @@ import path from 'node:path';
 import { acceptanceEvidence, observeExecution, observeDelivery, requireCliExecution } from './acceptance-evidence.mjs';
 import { run } from './verification-support.mjs';
 import { durableSnapshot } from './durable-snapshot.mjs';
-import { estateEvidenceSnapshot } from './estate-evidence.mjs';
+import { estateEvidenceSnapshot, estateEvidenceClient } from './estate-evidence.mjs';
 
 const runId = 'acceptance-run';
 const event = (cursor, kind) => ({ cursor, eventId: `urn:sda-api:run-event:${runId}:${cursor}`, kind, payload: { note: 'private-canary' } });
@@ -173,5 +173,66 @@ for (const failure of [null, 'capturing', 'incomplete', 'wrong-run', 'missing-di
     assert(!JSON.stringify(proof).includes('private-canary'));
     assert(requests.every(request => request.startsWith('/v1/runs')), 'No host/private evidence verification route');
     assert([...admitted.values()].every(subject => ['read-run-evidence', 'read-run-trace-chunks'].includes(subject)), 'Only read the exact run; never re-execute it');
+  });
+}
+
+
+for (const failure of [null, 'spawn', 'unsealed', 'truncated']) {
+  test('2 MiB estate delivery requires completion and exact declared readback: ' + (failure ?? 'complete'), async t => {
+    const { verifyEstateEvidenceDelivery } = await import('./verify-estate-evidence-delivery.mjs');
+    const admitted = new Map(), subjects = []; let completion, fixtureId, bytes;
+    const f = await fixture(t, async (req, res) => {
+      res.setHeader('content-type', 'application/json');
+      assert(req.url.startsWith('/v1/runs'), 'Only the estate invocation API may verify evidence');
+      if (req.method === 'POST') {
+        let body = ''; for await (const chunk of req) body += chunk;
+        const request = JSON.parse(body), id = 'proof-' + (admitted.size + 1);
+        admitted.set(id, request); subjects.push(request.subject); fixtureId ??= request.input.runId;
+        if (request.subject === 'complete-run-evidence') { completion = request.input; bytes = Buffer.byteLength(body); }
+        res.writeHead(202); res.end(JSON.stringify({ runId: id })); return;
+      }
+      const id = req.url.split('/')[3], { subject } = admitted.get(id);
+      const spawnFailure = failure === 'spawn' && subject === 'complete-run-evidence';
+      if (req.url.endsWith('/events/stream')) {
+        const kinds = spawnFailure ? ['run.admitted', 'run.exited'] : ['run.admitted', 'run.started', 'run.exited'];
+        res.end(kinds.map((kind, i) => block(kind, { kind, cursor: i + 1,
+          eventId: 'urn:sda-api:run-event:' + id + ':' + (i + 1) })).join('') +
+          block('end', { runId: id, cursor: kinds.length, state: spawnFailure ? 'failed' : 'completed' }));
+        return;
+      }
+      if (!req.url.endsWith('/output')) {
+        res.end(JSON.stringify({ runId: id, state: spawnFailure ? 'failed' : 'completed',
+          ...(spawnFailure ? { failure: { code: 'RUN_SPAWN_FAILED', message: 'spawn E2BIG' } } : {}) })); return;
+      }
+      if (spawnFailure) { res.writeHead(409); res.end('{}'); return; }
+      const output = completion && JSON.parse(completion.outputJson);
+      if (failure === 'truncated' && output) output.payload = 'truncated';
+      res.end(JSON.stringify({
+        'register-run-evidence': { status: 'REGISTERED', runId: fixtureId },
+        'append-run-trace-chunks': { status: 'STORED', runId: fixtureId, lastCursor: 1 },
+        'complete-run-evidence': { status: 'STORED', runId: fixtureId, traceComplete: true, materialDigest: 'estate-digest' },
+        'read-run-evidence': { status: 'READ', runId: fixtureId, captureStatus: failure === 'unsealed' ? 'capturing' : 'complete',
+          traceComplete: true, run: completion && JSON.parse(completion.runJson), output, materialDigest: 'estate-digest', latestCursor: 1 },
+        'read-run-trace-chunks': { status: 'READ', runId: fixtureId, chunkCount: 1, lastCursor: 1 },
+      }[subject]));
+    });
+    const result = verifyEstateEvidenceDelivery({ origin: f.origin, token: 'private-canary',
+      principalId: 'owner', sessionId: 'session', write: f.proof.write });
+    if (failure === 'spawn') await assert.rejects(result, error => error.boundary === 'delivery' && error.message.includes('RUN_SPAWN_FAILED'));
+    else if (failure) await assert.rejects(result);
+    else {
+      assert.equal((await result).result, 'passed');
+      assert.deepEqual(subjects, ['register-run-evidence', 'append-run-trace-chunks', 'complete-run-evidence', 'read-run-evidence', 'read-run-trace-chunks']);
+    }
+    assert(bytes > 2 * 1024 * 1024, 'Fixture must cross both the former HTTP bound and OS argv bound');
+    assert.equal(subjects.filter(s => s === 'complete-run-evidence').length, 1, 'Do not retry an uncertain write');
+    const proof = f.read('estate-evidence-runs.json');
+    if (failure === 'spawn') {
+      const failed = proof.calls.at(-1);
+      assert.equal(failed.state.failure.message, 'spawn E2BIG');
+      assert.equal(failed.events.length, 2);
+      assert(!subjects.includes('read-run-evidence'), 'A failed completion cannot proceed as if sealed');
+    }
+    assert(!JSON.stringify(proof).includes('private-canary'));
   });
 }
