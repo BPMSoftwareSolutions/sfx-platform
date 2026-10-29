@@ -35,7 +35,10 @@ try {
   const response = await fetch(origin + '/api/circuit/v1/scenario?' + selection, { headers: { cookie }, signal: AbortSignal.timeout(90000) });
   assert.equal(response.status, 200); const scene = await response.json();
   const expectedOutcomeIds = visibleOutcomeIds(scene, variant.split(',')); proof.write('scene.json', scene);
-  await page.goto(origin + '/circuit/explorer?' + new URLSearchParams({ capability, namespace: scene.namespaceId, scenario: capability, page: 'scenario-1' }));
+  // explorer.js holds the load event on its top-level catalog/home reads, which
+  // are cold right after the restart. The painted circuit is the readiness signal.
+  await page.goto(origin + '/circuit/explorer?' + new URLSearchParams({ capability, namespace: scene.namespaceId, scenario: capability, page: 'scenario-1' }),
+    { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.component-hit', { timeout: 90000 }); await page.locator('#follow').check();
   delivery = await observeDelivery({ origin, cookie, evidence: proof });
   sampler = await sampleBrowserFrames(page, proof, { graph: 'graph:' + capability });
