@@ -79,7 +79,9 @@ The installed command retains its one-shot arguments for the identity host.
 Both platform API entrypoints use the same `residentKernelDelivery` adapter,
 selecting `--resident-envelopes` only for the API, so its full input travels on
 stdin, and `--json`, so the Node and Python kernels keep the machine observation
-lane the one-shot argv carried (C# emits it either way). SDA and the authenticated machine route accept
+lane the one-shot argv carried (C# emits it either way). The circuit host's live store
+likewise selects one resident kernel for its circuit reads instead of a kernel
+boot per read. SDA and the authenticated machine route accept
 up to 16 MiB. The Linux evidence providers require their declared Linux vault
 and Secret Service bindings; a Windows vault alone cannot replace those bindings.
 

@@ -35,6 +35,8 @@ export const OFFLINE_CHECKS = [
     args: ['live-circuit/circuit/verify-estate-capture.mjs'] },
   { id: 'estate-readers', prevents: 'Hosted Estate missing its declared readers, leaking sessions, crossing run ownership or accepting arbitrary capability reads',
     args: ['live-circuit/circuit/verify-estate-readers.mjs'] },
+  { id: 'live-store-delivery', prevents: 'A kernel boot per circuit read when the installed command is one-shot',
+    args: ['live-circuit/circuit/verify-live-store-delivery.mjs'] },
   { id: 'estate-execution', prevents: 'Unauthorized estate reads, inflated execution counts, invented parentage or future evidence in retained playback',
     args: ['live-circuit/circuit/verify-estate.mjs'] },
   { id: 'web-access', prevents: 'Anonymous circuit access, operator privilege escalation, enrollment credential disclosure or false outcome mapping',
