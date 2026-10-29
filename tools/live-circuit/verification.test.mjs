@@ -68,3 +68,23 @@ test('fresh capture validation requires successful browser execution from the sa
     assert(!(await fs.readdir(evidence)).includes('verification-evidence.json'));
   } finally { await fs.rm(evidence, { recursive: true, force: true }); }
 });
+
+for (const [status, body, code] of [[503, { disposition: 'IDENTITY_UNAVAILABLE', token: 'private-token' }, 'IDENTITY_UNAVAILABLE'],
+  [401, { disposition: 'AUTHENTICATION_REJECTED' }, 'AUTHENTICATION_REJECTED'], [502, 'private-unstructured-response', 'HTTP_502']]) {
+  test('sign-in HTTP ' + status + ' preserves its session boundary without credentials or retries', async () => {
+    const evidence = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-session-failure-')); let calls = 0;
+    const server = http.createServer((req, res) => { calls++; req.resume(); res.writeHead(status, { 'set-cookie': 'private-cookie' }); res.end(typeof body === 'string' ? body : JSON.stringify(body)); });
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    try {
+      const origin = 'http://localhost:' + server.address().port;
+      const verifier = createAcceptance({ origin, evidence, fixture: { endpoint: origin, identifier: 'private-identity', password: 'private-password' } });
+      await assert.rejects(verifier.verify('smoke'), error => error.code === code && error.boundary === 'session');
+      assert.equal(calls, 1, 'No retry of sign-in or further gate work');
+      const record = JSON.parse(await fs.readFile(path.join(evidence, 'verification-smoke.json')));
+      assert.equal(record.boundary, 'session'); assert.equal(record.classification, status >= 500 ? 'unclassified' : 'product');
+      const session = JSON.parse(await fs.readFile(path.join(evidence, 'session-sign-in.json')));
+      assert.equal(session.status, status); assert.equal(session.disposition, typeof body === 'object' ? code : null);
+      for (const file of await fs.readdir(evidence)) assert(!(await fs.readFile(path.join(evidence, file), 'utf8')).includes('private-'));
+    } finally { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await fs.rm(evidence, { recursive: true, force: true }); }
+  });
+}

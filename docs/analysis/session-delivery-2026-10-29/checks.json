@@ -1,0 +1,54 @@
+{
+  "checkedAt": "2026-10-29T20:09:24.266Z",
+  "concurrency": 3,
+  "durationMilliseconds": 14123,
+  "passed": 5,
+  "failed": 0,
+  "results": [
+    {
+      "id": "portable-verification",
+      "prevents": "Local and CI assertions diverging, wrong-host credential use, stale evidence acceptance or Azure setup leaking into local checks",
+      "command": "node --test tools/live-circuit/verification.test.mjs tools/live-circuit/acceptance-evidence.test.mjs tools/live-circuit/kernel-targets.test.mjs tools/sfx-api/auth.test.mjs live-circuit/circuit/run-delivery.test.mjs deploy/sda-kernel/host-node-dependencies.test.mjs",
+      "startedAt": "2026-10-29T20:09:10.143Z",
+      "durationMilliseconds": 7859,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "release-commands",
+      "prevents": "Failed commands or deployed reads that hide which operation failed, carry captured output or guess a classification; an undeclared read fixture",
+      "command": "node --test deploy/staging/common.test.mjs",
+      "startedAt": "2026-10-29T20:09:10.466Z",
+      "durationMilliseconds": 2893,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "release-policy",
+      "prevents": "Wrong image, unpinned sources, unauthorized binary change, missing critical evidence or unsafe rollback ownership",
+      "command": "node --test deploy/staging/policy.test.mjs",
+      "startedAt": "2026-10-29T20:09:10.832Z",
+      "durationMilliseconds": 1105,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "composite-package",
+      "prevents": "Missing or misplaced release files and incorrect package inventory",
+      "command": "node deploy/sda-kernel/verify-composite-package.mjs",
+      "startedAt": "2026-10-29T20:09:11.938Z",
+      "durationMilliseconds": 12328,
+      "result": "passed",
+      "detail": null
+    },
+    {
+      "id": "identity-session",
+      "prevents": "Broken cookie custody, origin checks, session forwarding, revocation or credential disclosure in host output",
+      "command": "node live-circuit/circuit/verify-identity-session.mjs",
+      "startedAt": "2026-10-29T20:09:13.359Z",
+      "durationMilliseconds": 3509,
+      "result": "passed",
+      "detail": null
+    }
+  ]
+}

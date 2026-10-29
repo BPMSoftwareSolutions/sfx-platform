@@ -1,4 +1,5 @@
 // Transport host for the packaged SDA API. The installed kernel owns execution.
+import { residentKernelDelivery } from '../estate/demo/circuit/kernel-delivery.mjs';
 import { resolveHostConfig } from '../api/services/sda-api/dist/src/config.js';
 import { createHost } from '../api/services/sda-api/dist/src/server.js';
 import { RunSupervisor } from '../api/services/sda-api/dist/src/supervisor.js';
@@ -6,6 +7,7 @@ import { observerRecord } from '../estate/demo/circuit/observer-record.mjs';
 import { createObserverPublisher } from '../estate/demo/circuit/observer-publisher.mjs';
 
 const config = resolveHostConfig();
+config.cli = residentKernelDelivery(config.cli);
 if (process.env.SDA_DELIVERY_TARGET && config.cli.target !== process.env.SDA_DELIVERY_TARGET) throw new Error('HOST_TARGET_NOT_CONFIGURED');
 const childEnvironment = { ...process.env };
 for (const name of Object.keys(childEnvironment)) {

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
+import { residentKernelDelivery } from '../../live-circuit/circuit/kernel-delivery.mjs';
 import { sdaPublishManifest, verifySdaPublish, updateKernelDelivery } from '../staging/sda-publish.mjs';
 import { identityUpdate } from '../staging/policy.mjs';
 import { baseImage } from '../staging/base-image.mjs';
@@ -162,8 +163,18 @@ try {
     const updated = updateKernelDelivery(previous, sdaManifest.kernels);
     for (const target of ['csharp', 'node', 'python']) {
       const entry = updated.deliveries[target === 'csharp' ? 'database-memory' : 'database-memory-' + target];
-      assert.equal(entry.type, 'resident', 'Every target must deliver input through stdin');
-      assert(entry.args.includes('--resident-envelopes')); assert(!entry.args.includes('--stdin-envelope'));
+      assert.equal(entry.type, 'process', 'The installed command must remain usable by one-shot consumers');
+      assert(entry.args.includes('--stdin-envelope')); assert(!entry.args.includes('--resident-envelopes'));
+      // The pinned identity host removes only --stdin-envelope and appends CLI operands.
+      const identityArgs = entry.args.filter(arg => arg !== '--stdin-envelope');
+      assert(!identityArgs.includes('--resident-envelopes'), 'Identity must never receive a resident launch');
+      const cli = { command: entry.command, cwd: entry.cwd, target, deliveryType: entry.type, deliveryArgs: entry.args, baseArgs: identityArgs };
+      const api = residentKernelDelivery(cli);
+      assert.equal(api.deliveryType, 'resident'); assert(api.deliveryArgs.includes('--resident-envelopes'));
+      assert(!api.deliveryArgs.includes('--stdin-envelope')); assert.equal(api.target, target);
+      assert.equal(api.command, entry.command); assert.equal(api.cwd, entry.cwd);
+      assert.deepEqual(api.baseArgs, identityArgs); assert.deepEqual(residentKernelDelivery(api), api);
+      assert.equal(cli.deliveryType, 'process'); assert(cli.deliveryArgs.includes('--stdin-envelope'));
     }
     assert.equal(previous.deliveries['database-memory'].type, type, 'The previous release stays unchanged for rollback');
   }
@@ -174,7 +185,7 @@ try {
   assert.equal(delivery.deliveries['database-memory'].command, '/old/kernel', 'Input delivery remains unchanged');
   assert.deepEqual(switched.deliveries.other, delivery.deliveries.other);
   assert.equal(switched.deliveries['database-memory'].maximumPending, 4);
-  assert.equal(switched.deliveries['database-memory'].args[0], '--resident-envelopes');
+  assert.equal(switched.deliveries['database-memory'].args[0], '--stdin-envelope');
   const sdaOut = path.join(root, 'sda-candidate');
   const desktopCatalog = selectionFile('desktop-catalog', { schema: 'desktop-release-catalog.v1', releases: [], defaultReleases: {}, automaticPublication: { sourceCommit: 'fixture' } });
   const sdaUpdate = spawnSync(process.execPath, [packager, previousFile, sdaOut, 'fixture-sda', components,

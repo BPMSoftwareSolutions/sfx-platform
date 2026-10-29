@@ -1,0 +1,27 @@
+{
+  "run": 40942956791,
+  "job": 123692012253,
+  "source": "eb7d5c9981e0441d09f1fced862731fad358ca06",
+  "files": {
+    "0.zip": {
+      "bytes": 3350072,
+      "sha256": "588fb9ec5a1cc8fb369dba9e9afaa58a13ea926d0276044427e26262163b347b"
+    },
+    "1.zip": {
+      "bytes": 857,
+      "sha256": "10d6ffb9dcccf5268192e7090737722850c181fdeba16ef823535832553fc43e"
+    },
+    "local-linux-public/estate-evidence-runs.json": {
+      "bytes": 4344448,
+      "sha256": "02cbc70828c2c8c55c05de726abda950d029adcf041fd7174cc7036e1b9aed7b"
+    },
+    "linux-estate-proof.mjs": {
+      "bytes": 5496,
+      "sha256": "25e2a951d55843b56b5715a74261a6f471a59a0a49bf64900d366315d865cc2f"
+    },
+    "reproduce.mjs": {
+      "bytes": 980,
+      "sha256": "39c0cf5696b52cfd4d6948b5e4e073f99a1652a3ca433788d36d8150c15f702c"
+    }
+  }
+}
