@@ -171,6 +171,7 @@ try {
       const cli = { command: entry.command, cwd: entry.cwd, target, deliveryType: entry.type, deliveryArgs: entry.args, baseArgs: identityArgs };
       const api = residentKernelDelivery(cli);
       assert.equal(api.deliveryType, 'resident'); assert(api.deliveryArgs.includes('--resident-envelopes'));
+      assert.equal(api.deliveryArgs.filter(arg => arg === '--json').length, 1, 'The API resident lane must be machine readable on every kernel');
       assert(!api.deliveryArgs.includes('--stdin-envelope')); assert.equal(api.target, target);
       assert.equal(api.command, entry.command); assert.equal(api.cwd, entry.cwd);
       assert.deepEqual(api.baseArgs, identityArgs); assert.deepEqual(residentKernelDelivery(api), api);
