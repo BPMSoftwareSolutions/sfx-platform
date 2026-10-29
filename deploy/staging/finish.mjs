@@ -18,7 +18,8 @@ assertCriticalLedger(ledger);
 assert.equal((await rest('get','/config/web')).properties.linuxFxVersion, 'DOCKER|'+state.candidateImage);
 assert.equal((await json(config.origin+'/healthz')).release,state.candidateRelease);
 const durable = read('durable-restart.json');
-assert.equal(durable.persistence, 'complete'); assert(durable.events > 0);
+// The durable gate records the estate evidence snapshot: a sealed trace with its cursor.
+assert.equal(durable.persistence, 'complete'); assert.equal(durable.traceComplete, true); assert(durable.latestCursor > 0);
 assert.notEqual(durable.previousBoot, durable.bootId); assert.equal(durable.admissions, 0);
 const browser = read('browser/browser-receipt.json');
 const release = read('release.json');
