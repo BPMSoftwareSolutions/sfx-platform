@@ -37,7 +37,7 @@ try {
   const actual = fs.readdirSync(runtime, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile())
     .map(entry => path.relative(runtime, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/')).sort();
   assert.deepEqual(actual, [...Object.keys(next.circuit.files), 'release.json'].sort(), 'Manifest must cover every placed file');
-  const host = ['host/api.mjs', 'host/frontdoor.json', 'host/frontdoor.mjs', 'host/gateway.mjs', 'host/identity-policy.json', 'host/initialize.sh', 'host/otel-collector.yaml', 'host/otel-supervisor.mjs', 'host/prepare-otel-collector.mjs', 'host/retrieval-policy.json', 'host/grafana-live.mjs', 'host/verify-installed-runtime.mjs'];
+  const host = ['host/api.mjs', 'host/frontdoor.json', 'host/frontdoor.mjs', 'host/gateway.mjs', 'host/identity-policy.json', 'host/initialize.sh', 'host/otel-collector.yaml', 'host/otel-supervisor.mjs', 'host/prepare-otel-collector.mjs', 'host/reader-telemetry.mjs', 'host/retrieval-policy.json', 'host/grafana-live.mjs', 'host/verify-installed-runtime.mjs'];
   assert.deepEqual(actual.filter(name => name.startsWith('host/')), host.sort());
   for (const [name, value] of Object.entries(next.circuit.files)) {
     assert(host.includes(name) || name.startsWith('estate/demo/') || name.startsWith('estate/ui-providers/'), 'Only host files, the circuit and UI providers are placed: ' + name);

@@ -139,7 +139,12 @@ await waitFor('http://127.0.0.1:8793/health');
 launch(process.execPath, ['/opt/sfx/host/frontdoor.mjs'], '/opt/sfx', {
   SDA_ESTATE_DIR: '/opt/sfx/estate', SFX_FRONTDOOR_PORT: '8796', SFX_IDENTITY_ENDPOINT: 'http://127.0.0.1:8793',
   SFX_EVIDENCE_WRITER_ID: 'staging-circuit-capture-v1',
-  ...(evidenceServiceKey ? { SFX_EVIDENCE_SERVICE_KEY: evidenceServiceKey } : {})
+  ...(evidenceServiceKey ? { SFX_EVIDENCE_SERVICE_KEY: evidenceServiceKey } : {}),
+  // Declared reads report to the same collector as the circuit host's readers.
+  ...(telemetryConnection && !telemetryConnection.startsWith('@Microsoft.KeyVault(') ? {
+    OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318', OTEL_EXPORTER_OTLP_PROTOCOL: 'http/json',
+    OTEL_SERVICE_NAME: 'sidefx-staging', SFX_DEPLOYMENT_ENVIRONMENT: 'staging', SFX_RELEASE_ID: release.id
+  } : {})
 }, ['IDENTITY_HEADER', 'MSI_SECRET']);
 for (const target of kernelTargets) {
 launch(process.execPath, ['/opt/sfx/host/api.mjs'], '/opt/sfx', {

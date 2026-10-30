@@ -276,7 +276,8 @@ export function identityHost(endpoint) {
   };
 }
 
-export function createFrontdoor({ boot, deliveries, machineToken, sessions, writerId, spawnKernel = spawn, now = () => new Date().toISOString() }) {
+export function createFrontdoor({ boot, deliveries, machineToken, sessions, writerId, spawnKernel = spawn, now = () => new Date().toISOString(),
+  telemetry = { start: () => null } }) {
   const transports = new Map(), eligibility = new Map(), runs = new Map(), admissions = new Map(), readCache = new Map(), readsInFlight = new Map();
   let readCacheBytes = 0;
   let loaded = null, loading = null;
@@ -602,13 +603,25 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     } else throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'operation kind: ' + resolves.kind);
     const usable = result => !result.failure && Buffer.byteLength(JSON.stringify(result.output)) <= api.limits.outputByteCap
       && (!resolves.outputContractId || result.output?.contractId === resolves.outputContractId);
-    const result = operation.cache
-      ? await cachedRead(JSON.stringify([operation.operationId, ...key]), read, usable, operation.cache, api.limits.readCache,
-        fill(operation.cache.refresh, { query: Object.fromEntries(url.searchParams) }) === '1')
-      : await read();
-    if (result.failure) return send(res, 502, { error: result.failure });
-    if (Buffer.byteLength(JSON.stringify(result.output)) > api.limits.outputByteCap) throw fail(502, 'OUTPUT_TOO_LARGE');
-    return send(res, !resolves.outputContractId || result.output?.contractId === resolves.outputContractId ? 200 : 422, result.output);
+    // A read that declares its telemetry name is measured under it: its span and
+    // duration carry the outcome, never its input or output.
+    const span = operation.telemetry ? telemetry.start(operation.telemetry) : null;
+    let failure;
+    try {
+      const result = operation.cache
+        ? await cachedRead(JSON.stringify([operation.operationId, ...key]), read, usable, operation.cache, api.limits.readCache,
+          fill(operation.cache.refresh, { query: Object.fromEntries(url.searchParams) }) === '1')
+        : await read();
+      if (result.failure) {
+        failure = { code: result.failure.code, ...(result.failure.code === 'RUN_TIMEOUT' ? { name: 'TimeoutError' } : {}) };
+        return send(res, 502, { error: result.failure });
+      }
+      if (Buffer.byteLength(JSON.stringify(result.output)) > api.limits.outputByteCap) throw fail(502, 'OUTPUT_TOO_LARGE');
+      const declared = !resolves.outputContractId || result.output?.contractId === resolves.outputContractId;
+      if (!declared) failure = { code: 'CAPABILITY_OUTPUT_CONTRACT_MISMATCH' };
+      return send(res, declared ? 200 : 422, result.output);
+    } catch (error) { failure = error; throw error; }
+    finally { span?.end(failure); }
   }
 
   // A read whose operation declares a cache is served from it for the declared
@@ -654,10 +667,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const estate = process.env.SDA_ESTATE_DIR, machineToken = process.env.SDA_API_TOKEN;
   // Kernels never receive the machine credential the frontdoor authenticates.
   delete process.env.SDA_API_TOKEN;
-  const frontdoor = createFrontdoor({ boot, machineToken, writerId: process.env.SFX_EVIDENCE_WRITER_ID,
+  // The circuit host's OTLP exporter, placed beside the frontdoor in the image.
+  const { readerTelemetry } = await import('./reader-telemetry.mjs');
+  const frontdoor = createFrontdoor({ boot, machineToken, writerId: process.env.SFX_EVIDENCE_WRITER_ID, telemetry: readerTelemetry,
     deliveries: () => JSON.parse(fs.readFileSync(path.join(estate, 'sfx.config.json'), 'utf8')).deliveries,
     sessions: identityHost(process.env.SFX_IDENTITY_ENDPOINT ?? '') });
   frontdoor.server.listen(Number(process.env.SFX_FRONTDOOR_PORT || 8796), '127.0.0.1', () => console.log('SFX_FRONTDOOR_READY'));
   frontdoor.ready().catch(error => console.error('FRONTDOOR_AUTHORITY_UNAVAILABLE', error.message));
-  process.on('SIGTERM', () => { frontdoor.close(); process.exit(0); });
+  process.on('SIGTERM', () => { frontdoor.close(); readerTelemetry.shutdown().finally(() => process.exit(0)); });
 }

@@ -71,7 +71,10 @@ the session's expiry, or at the first recheck that cannot confirm the session
 (`callers.user.sessionRecheckMilliseconds`). A read operation that declares a
 `cache` is served from it for the declared time to live, within the interface's
 `limits.readCache` bounds. Concurrent reads of one request share one kernel call,
-and the declared refresh (`refresh=1`) reads again.
+and the declared refresh (`refresh=1`) reads again. A read that declares a
+`telemetry` name reports its span and its `sfx.reader.duration` point under that
+name, with its outcome and never its input or output. It uses the circuit host's
+OTLP exporter, placed beside the frontdoor as `host/reader-telemetry.mjs`.
 `verify-frontdoor.mjs` is its offline gate.
 
 ## Vault custody and restart

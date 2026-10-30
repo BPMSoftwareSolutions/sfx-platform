@@ -36,6 +36,7 @@ function answer({ operation, request }) {
   }
   if (request.subject === 'read-live-scenario-circuit') {
     fs.appendFileSync(${JSON.stringify(readLog)}, JSON.stringify(request.input.payload.capabilityId) + '\\n');
+    if (request.input.payload.capabilityId === 'fixture-mismatch') return { contractId: 'another-contract.v1' };
     return { contractId: 'live-scenario-circuit.v1', payload: request.input.payload, language };
   }
   if (request.verb === 'observe') {
@@ -90,6 +91,7 @@ const authorities = {
       { operationId: 'read-circuit-catalog', method: 'GET', path: '/circuits', callers: ['machine', 'user'], resolves: { kind: 'command', operation: 'list', request: { object: 'capability', verb: 'list' } } },
       { operationId: 'read-circuit-scenario', method: 'GET', path: '/circuits/{capabilityId}/scenario', callers: ['machine', 'user'],
         resolves: { kind: 'capability', capabilityId: 'read-live-scenario-circuit', outputContractId: 'live-scenario-circuit.v1' }, cache: { ttlMilliseconds: 60000, refresh: '$query.refresh' },
+        telemetry: 'circuit.scenario',
         input: { contractId: 'live-scenario-circuit-request.v1', payload: { capabilityId: '$path.capabilityId', namespaceId: '$query.namespaceId', scenarioId: '$query.scenarioId' } } }] },
   'sidefx-api-admission.v1': {
     submission: { object: 'capability', operation: 'observe', members: ['object', 'operation', 'subject', 'namespace', 'input', 'target'], defaultNamespace: 'sidefx:capabilities' },
@@ -125,9 +127,11 @@ const sessions = async token => {
     throw Object.assign(new Error('SESSION_ENDED'), { status: 401, code: 'SESSION_ENDED' });
   return { ...principals[token], expiresAt: token === 'brief-token' ? new Date(briefUntil).toISOString() : lasting };
 };
+// The telemetry the frontdoor reports: each span's name and failure code.
+const spans = [], telemetry = { start: name => ({ end: failure => spans.push([name, failure?.code ?? null]) }) };
 const started = async interfaceId => {
   const host = createFrontdoor({ boot: { ...boot, authority: { ...boot.authority, id: interfaceId } }, deliveries: () => deliveries, machineToken: 'machine-token', writerId: 'fixture-writer',
-    sessions });
+    sessions, telemetry });
   await new Promise(resolve => host.server.listen(0, '127.0.0.1', resolve));
   return host;
 };
@@ -267,6 +271,12 @@ try {
   assert.equal(readsOf('fixture-cache-b'), 1, 'Concurrent reads of one request share one kernel call');
   await scene('fixture-cache-c'); await scene('fixture-cache-a');
   assert.equal(readsOf('fixture-cache-a'), 3, 'The entry bound evicts the oldest read');
+  // A read that declares its telemetry name is measured under it, with its outcome.
+  assert.equal((await scene('fixture-mismatch')).status, 422);
+  const sceneSpans = spans.filter(([name]) => name === 'circuit.scenario');
+  assert(sceneSpans.length >= 8 && sceneSpans.filter(([, code]) => code === null).length === sceneSpans.length - 1, 'Each declared read reports one span');
+  assert.deepEqual(sceneSpans.at(-1), ['circuit.scenario', 'CAPABILITY_OUTPUT_CONTRACT_MISMATCH'], 'and a refused output reports its failure');
+  assert(!spans.some(([name]) => name !== 'circuit.scenario'), 'An operation that declares no telemetry reports none');
 
   let captured = [];
   for (let i = 0; i < 200 && captured.filter(entry => entry.subject === 'complete-run-evidence').length < 2; i++) {
@@ -353,7 +363,7 @@ try {
   console.log(JSON.stringify({ status: 'PASS', checks: ['declared callers', 'input templates', 'first eligible language', 'nested dispatch preference', 'explicit target',
     'one resident kernel', 'one C# kernel per envelope', 'run views', 'own-run visibility', 'declared event identity', 'capture register-append-complete',
     'capture past the live window', 'live window bound', 'limit counts from admission', 'deadline without the kernel', 'start failures reach the sender',
-    'declared read cache'] }));
+    'declared read cache', 'declared read telemetry'] }));
 } finally {
   frontdoor.close(); small.close();
   fs.rmSync(estate, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
