@@ -62,7 +62,8 @@ if (resident) {
   process.stdin.on('end', () => process.stdout.write(JSON.stringify(answer(JSON.parse(text)))));
 }
 `);
-const run = { operationId: 'admit-run', method: 'POST', path: '/runs', callers: ['machine', 'user'], resolves: { kind: 'admission' }, input: '$body' };
+const run = { operationId: 'admit-run', method: 'POST', path: '/runs', callers: ['machine', 'user'], input: '$body',
+  resolves: { kind: 'admission', idempotency: { header: 'idempotency-key', scope: 'caller', conflict: 'refuse' } } };
 const views = ['state', 'events', 'stream', 'output', 'delivery'].map(view => ({ operationId: 'run-' + view, method: 'GET',
   path: view === 'state' ? '/runs/{runId}' : view === 'stream' ? '/runs/{runId}/events/stream' : `/runs/{runId}/${view}`, callers: ['machine', 'user'],
   resolves: { kind: 'run', view }, input: { runId: '$path.runId', after: '$query.after', limit: '$query.limit' } }));
@@ -100,8 +101,8 @@ const frontdoor = createFrontdoor({ boot, deliveries: () => deliveries, machineT
   sessions: async token => { if (!principals[token]) throw Object.assign(new Error('SESSION_ENDED'), { status: 401, code: 'SESSION_ENDED' }); return principals[token]; } });
 await new Promise(resolve => frontdoor.server.listen(0, '127.0.0.1', resolve));
 const base = `http://127.0.0.1:${frontdoor.server.address().port}`;
-const call = async (route, { token, body, method = body ? 'POST' : 'GET' } = {}) => {
-  const response = await fetch(base + route, { method, headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+const call = async (route, { token, body, method = body ? 'POST' : 'GET', headers = {} } = {}) => {
+  const response = await fetch(base + route, { method, headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), ...(body ? { 'content-type': 'application/json' } : {}), ...headers },
     ...(body ? { body: JSON.stringify(body) } : {}) });
   const text = await response.text();
   return { status: response.status, body: response.headers.get('content-type')?.includes('json') ? JSON.parse(text) : text };
@@ -170,6 +171,13 @@ try {
   assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all', { target: 'python' }) })).body.delivery.language, 'python', 'An eligible target is admitted');
   assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-csharp', { target: 'node' }) })).status, 409, 'An ineligible target is refused');
   assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-unknown') })).status, 404);
+  const keyed = (token, subject = 'fixture-all') => call('/sfx/v1/runs', { token, body: observe(subject), headers: { 'idempotency-key': 'retry-1' } });
+  const retried = await Promise.all([keyed('user-token'), keyed('user-token')]);
+  assert.equal(retried[0].body.runId, retried[1].body.runId, 'Concurrent retries of one key share the run it admitted');
+  assert.equal(retried.filter(response => response.body.replayed).length, 1);
+  assert.equal((await keyed('user-token')).body.runId, retried[0].body.runId, 'A later retry returns the same run');
+  assert.equal((await keyed('user-token', 'fixture-csharp')).status, 409, 'The key is refused for a different submission');
+  assert.notEqual((await keyed('other-token')).body.runId, retried[0].body.runId, 'Keys are scoped to their caller');
   const installed = deliveries['k-python']; delete deliveries['k-python'];
   const missing = await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all', { target: 'python' }) });
   const refused = await finished(missing.body.runId, 'user-token');

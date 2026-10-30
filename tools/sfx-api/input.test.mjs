@@ -34,25 +34,29 @@ test('stdin preserves UTF-8 JSON and text, and strict malformed JSON is refused'
 
 test('--frontdoor admits and reads at /sfx/v1 and carries the target in the submission', async t => {
   const observe = extra => parseCommand(['capability', 'observe', 'fixture', '--input', '{}', ...extra]);
-  assert.equal(observe(['--frontdoor', '--target', 'node']).submission.target, 'node');
-  assert.equal(observe(['--target', 'node']).submission.target, undefined, 'Without the frontdoor the target stays a route');
   const previous = process.env.SFX_API_TOKEN; process.env.SFX_API_TOKEN = 'fixture-token';
   t.after(() => { if (previous === undefined) delete process.env.SFX_API_TOKEN; else process.env.SFX_API_TOKEN = previous; });
-  const config = configuration({ frontdoor: true, target: 'node', endpoint: 'https://workspace.example', auth: 'machine' }, { selected: () => null });
-  assert.deepEqual([config.endpoint, config.runs, config.target], ['https://workspace.example', '/sfx/v1/runs', undefined]);
-  const paths = [];
-  const server = http.createServer((req, res) => {
+  const configured = (options, endpoint) => configuration({ frontdoor: true, endpoint, auth: 'machine', ...options }, { selected: () => null });
+  const config = configured({ target: 'node' }, 'https://workspace.example');
+  assert.deepEqual([config.endpoint, config.runs, config.target], ['https://workspace.example', '/sfx/v1/runs', 'node']);
+  const routed = configured({}, 'https://workspace.example/targets/python');
+  assert.deepEqual([routed.endpoint, routed.target], ['https://workspace.example', 'python'], 'A target route becomes the workspace origin and the submission target');
+  assert.throws(() => configured({ target: 'node' }, 'https://workspace.example/targets/python'), /TARGET_CONFLICT/);
+  const paths = [], bodies = [];
+  const server = http.createServer(async (req, res) => {
     paths.push(`${req.method} ${req.url}`);
+    if (req.method === 'POST') { let text = ''; for await (const chunk of req) text += chunk; bodies.push(JSON.parse(text)); }
     res.writeHead(req.method === 'POST' ? 202 : 200, { 'content-type': 'application/json' });
     res.end(JSON.stringify(req.method === 'POST' ? { runId: 'run-1' } : req.url.endsWith('/output') ? { ok: true }
       : { state: 'completed', exitCode: 0, output: { available: true } }));
   });
   server.listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => server.close());
   const out = [];
-  const result = await execute(observe(['--frontdoor']), { endpoint: `http://127.0.0.1:${server.address().port}`, runs: '/sfx/v1/runs', token: 'fixture-token' },
+  const result = await execute(observe(['--frontdoor']), { endpoint: `http://127.0.0.1:${server.address().port}`, runs: '/sfx/v1/runs', target: 'node', token: 'fixture-token' },
     { out: value => out.push(value), err() {} });
   assert.equal(result.exitCode, 0); assert.deepEqual(JSON.parse(out[0]), { ok: true });
   assert.deepEqual(paths, ['POST /sfx/v1/runs', 'GET /sfx/v1/runs/run-1', 'GET /sfx/v1/runs/run-1', 'GET /sfx/v1/runs/run-1/output']);
+  assert.equal(bodies[0].target, 'node', 'The submission carries the target');
 });
 
 test('large input reaches HTTP unchanged through Node stdin and both installed Windows launchers', async t => {

@@ -235,7 +235,7 @@ export function identityHost(endpoint) {
 }
 
 export function createFrontdoor({ boot, deliveries, machineToken, sessions, writerId, spawnKernel = spawn, now = () => new Date().toISOString() }) {
-  const transports = new Map(), eligibility = new Map(), runs = new Map();
+  const transports = new Map(), eligibility = new Map(), runs = new Map(), admissions = new Map();
   let loaded = null, loading = null;
   const transport = (deliveryId, mode, residentOutput) => {
     const delivery = deliveries()[deliveryId], key = JSON.stringify([deliveryId, delivery, mode, residentOutput]);
@@ -377,7 +377,10 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
       delivery: { contractId: 'sfx-run-delivery.v2', runId, language, delivery: choice.delivery, mode: choice.mode,
         eligibility: { languages: read.languages, nestedDispatch: Boolean(read.nestedDispatch), dispatchPlatforms: read.dispatchPlatforms ?? [] } } };
     runs.set(runId, record);
-    for (const [id, old] of runs) { if (runs.size <= admission.liveWindow.runs) break; if (terminal(old.state)) runs.delete(id); }
+    for (const [id, old] of runs) {
+      if (runs.size <= admission.liveWindow.runs) break;
+      if (terminal(old.state)) { runs.delete(id); if (old.admissionKey) admissions.delete(old.admissionKey); }
+    }
     append(record, admission, 'run.admitted', { subject: record.capabilityId, namespace: record.namespaceId, language, delivery: choice.delivery });
     void capture(record, admission, caller);
     void (async () => {
@@ -404,7 +407,28 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
       append(record, admission, 'run.exited', { exitCode: result.exitCode, failure: result.failure ?? null });
       wake(record);
     })();
-    return { runId, state: 'admitted', delivery: record.delivery };
+    return { runId, state: 'admitted', delivery: record.delivery, record };
+  }
+  // A retried admission returns the run its key admitted (resolves.idempotency);
+  // the key is held from the first request on, so concurrent retries share it.
+  async function admitOnce(req, resolves, admission, caller, body) {
+    const rule = resolves.idempotency, key = rule ? req.headers[rule.header.toLowerCase()] : undefined;
+    const admitted = ({ record, ...response }) => response;
+    if (!rule || !key) return admitted(await admit(admission, caller, body));
+    declared(rule.scope, ['caller'], 'idempotency scope'); declared(rule.conflict, ['refuse'], 'idempotency conflict');
+    const scoped = JSON.stringify([caller.kind === 'user' ? caller.principalId : 'machine', key]);
+    const digest = sha(JSON.stringify(body ?? null)).toString('hex'), known = admissions.get(scoped);
+    if (known) {
+      if (known.digest !== digest) throw fail(409, 'IDEMPOTENCY_CONFLICT', 'The key admitted a different submission.');
+      return { ...admitted(await known.admission), replayed: true };
+    }
+    const held = admit(admission, caller, body);
+    admissions.set(scoped, { digest, admission: held });
+    try {
+      const response = await held;
+      response.record.admissionKey = scoped;
+      return admitted(response);
+    } catch (error) { admissions.delete(scoped); throw error; }
   }
 
   async function view(req, res, api, admission, caller, kind, input) {
@@ -463,7 +487,7 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     const input = fill(operation.input ?? {}, { caller, query: Object.fromEntries(url.searchParams), path: pathValues,
       body: req.method === 'POST' ? await readBody(req, api.limits.requestByteCap) : undefined });
     const resolves = operation.resolves;
-    if (resolves.kind === 'admission') return send(res, 202, await admit(admission, caller, input));
+    if (resolves.kind === 'admission') return send(res, 202, await admitOnce(req, resolves, admission, caller, input));
     if (resolves.kind === 'run') return view(req, res, api, admission, caller, resolves.view, input);
     let result;
     if (resolves.kind === 'capability')

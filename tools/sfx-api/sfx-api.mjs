@@ -96,7 +96,7 @@ export function parseCommand(argv, { readStdin = () => {
   }
   return { ...values, timeout, resume, author, runId: resume ? positionals[1] : undefined,
     submission: resume ? undefined : { object: 'capability', operation: 'observe', subject: author ? 'apply-declared-change' : positionals[2],
-      ...(values.namespace ? { namespace: values.namespace } : {}), input, ...(values.frontdoor && values.target ? { target: values.target } : {}) } };
+      ...(values.namespace ? { namespace: values.namespace } : {}), input } };
 }
 
 export function normalizeEndpoint(value) {
@@ -129,8 +129,13 @@ export function configuration(options, sessions = sessionStore()) {
   const selected = sessions.selected();
   const endpointValue = options.endpoint || process.env.SFX_API_ENDPOINT || (options.auth !== 'machine' && selected?.endpoint) || profile.endpoint;
   if (!endpointValue) throw new Error('Set SFX_API_ENDPOINT or install an API profile.');
-  // The frontdoor reads the target from the submission, never from a target route.
-  const { endpoint, credentialEndpoint, target } = executionEndpoint(endpointValue, options.frontdoor ? undefined : options.target);
+  // The frontdoor is reached at the workspace origin and reads the target from
+  // the submission: --target, or the target route the endpoint names.
+  const resolved = executionEndpoint(endpointValue, options.frontdoor ? undefined : options.target), { credentialEndpoint } = resolved;
+  if (options.frontdoor && options.target && resolved.target && options.target !== resolved.target)
+    throw new Error('TARGET_CONFLICT: --target differs from the endpoint target.');
+  const endpoint = options.frontdoor ? credentialEndpoint : resolved.endpoint;
+  const target = options.frontdoor ? options.target ?? resolved.target : resolved.target;
   const runs = options.frontdoor ? '/sfx/v1/runs' : '/v1/runs';
   const authentication = options.auth || (selected?.authentication === 'user' ? 'user' : 'machine');
   if (authentication === 'user') {
@@ -195,7 +200,8 @@ export async function execute(options, config, io = { out: value => process.stdo
       // Never retry this POST automatically: an uncertain response may already own a run.
       const key = options['idempotency-key'] || randomUUID();
       let admitted;
-      try { admitted = await request(config.runs ?? '/v1/runs', { method: 'POST', headers: { 'idempotency-key': key }, body: JSON.stringify(options.submission) }); }
+      const submission = config.runs === '/sfx/v1/runs' && config.target ? { ...options.submission, target: config.target } : options.submission;
+      try { admitted = await request(config.runs ?? '/v1/runs', { method: 'POST', headers: { 'idempotency-key': key }, body: JSON.stringify(submission) }); }
       catch (error) { throw new Error(`${error.message} Admission key: ${key}. Reuse it if retrying against this running API host.`); }
       if (typeof admitted.runId !== 'string' || !admitted.runId) throw new Error('API admission did not return a runId.');
       runId = admitted.runId;
