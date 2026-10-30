@@ -142,6 +142,12 @@ try {
   assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all', { target: 'python' }) })).body.delivery.language, 'python', 'An eligible target is admitted');
   assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-csharp', { target: 'node' }) })).status, 409, 'An ineligible target is refused');
   assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-unknown') })).status, 404);
+  const installed = deliveries['k-python']; delete deliveries['k-python'];
+  const missing = await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all', { target: 'python' }) });
+  const refused = await finished(missing.body.runId, 'user-token');
+  assert.deepEqual([refused.state, refused.failure.code], ['failed', 'FRONTDOOR_DELIVERY_NOT_INSTALLED'], 'A delivery that cannot start fails its run');
+  assert.equal((await call('/frontdoor/ready')).status, 200, 'and the frontdoor keeps serving');
+  deliveries['k-python'] = installed;
 
   assert.equal((await call('/sfx/v1/runs/' + first.body.runId, { token: 'other-token' })).status, 404, 'Users see only their own runs');
   assert.equal((await call('/sfx/v1/runs/' + first.body.runId, { token: 'machine-token' })).status, 200, 'Machine callers see every run');

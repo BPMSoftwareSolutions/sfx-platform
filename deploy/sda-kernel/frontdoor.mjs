@@ -373,14 +373,18 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
       record.state = 'executing'; record.startedAt = now();
       append(record, admission, 'run.started', { language });
       const prefix = admission.envelope.observationLinePrefix, kindMember = admission.envelope.observationKindMember;
-      const result = await lane(admission, language).send(invocation(admission, 'observe', record.capabilityId, body.namespace, body.input ?? {}), {
-        timeoutMs: admission.limits.runTimeoutMilliseconds,
-        onLine(line) {
-          if (!line.startsWith(prefix)) return;
-          let payload;
-          try { payload = JSON.parse(line.slice(prefix.length)); } catch { payload = { line: line.slice(prefix.length) }; }
-          append(record, admission, typeof payload?.[kindMember] === 'string' ? payload[kindMember] : 'observation', payload);
-        } }).catch(error => ({ exitCode: null, failure: { code: error.code ?? 'RUN_FAILED', message: error.message } }));
+      let result;
+      // A delivery that cannot start fails this run; it never stops the host.
+      try {
+        result = await lane(admission, language).send(invocation(admission, 'observe', record.capabilityId, body.namespace, body.input ?? {}), {
+          timeoutMs: admission.limits.runTimeoutMilliseconds,
+          onLine(line) {
+            if (!line.startsWith(prefix)) return;
+            let payload;
+            try { payload = JSON.parse(line.slice(prefix.length)); } catch { payload = { line: line.slice(prefix.length) }; }
+            append(record, admission, typeof payload?.[kindMember] === 'string' ? payload[kindMember] : 'observation', payload);
+          } });
+      } catch (error) { result = { exitCode: null, failure: { code: error.code ?? 'RUN_FAILED', message: error.message } }; }
       Object.assign(record, { exitCode: result.exitCode, output: result.output, failure: result.failure ?? null, endedAt: now(),
         state: result.failure ? 'failed' : 'completed' });
       append(record, admission, 'run.exited', { exitCode: result.exitCode, failure: result.failure ?? null });
