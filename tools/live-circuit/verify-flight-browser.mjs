@@ -134,7 +134,8 @@ try {
   assert(await estate.getByLabel('Whole flight playback',{exact:true}).isVisible(),'Drill-down keeps the flight clock controls');
   assert(!await estate.getByLabel('Execution playback',{exact:true}).isVisible(),'Drill-down does not expose a conflicting circuit clock');
   await estate.getByRole('button',{name:'Back to flight',exact:true}).click();
-  await estate.locator('.cap-card[data-executions*="'+owner.fixture.root+'"] [data-flow-token]').first().waitFor();
+  // The canvas restores each trace as its circuit is read again; compare once every paused token is back.
+  await traceFor(owner.fixture.root).locator('[data-flow-token]').nth(Math.max(0,paused.length-1)).waitFor();
   assert.deepEqual(await tokens(traceFor(owner.fixture.root)),paused,'Returning to the canvas preserves the paused flight instant');
   await estate.getByRole('button',{name:'Input / Event / Outcome',exact:true}).click();
   await slider.fill(String(owner.fixture.start-500));
