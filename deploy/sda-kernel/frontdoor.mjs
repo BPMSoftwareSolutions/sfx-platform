@@ -631,10 +631,12 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
   async function cachedRead(key, read, usable, rule, bounds, refresh) {
     if (!Number.isSafeInteger(rule.ttlMilliseconds) || !Number.isSafeInteger(bounds?.maximumEntries) || !Number.isSafeInteger(bounds?.maximumBytes))
       throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'read cache: ttlMilliseconds and limits.readCache');
+    // A read already underway is shared even by a refresh; a refresh passes over
+    // only a completed entry.
+    if (readsInFlight.has(key)) return readsInFlight.get(key);
     if (!refresh) {
       const hit = readCache.get(key);
       if (hit && hit.expires > Date.now()) { readCache.delete(key); readCache.set(key, hit); return hit.result; }
-      if (readsInFlight.has(key)) return readsInFlight.get(key);
     }
     const work = read().then(result => {
       if (!usable(result)) return result;

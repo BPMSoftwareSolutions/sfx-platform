@@ -269,6 +269,8 @@ try {
   assert.equal(readsOf('fixture-cache-a'), 2, 'The declared refresh reads again');
   await Promise.all([scene('fixture-cache-b'), scene('fixture-cache-b')]);
   assert.equal(readsOf('fixture-cache-b'), 1, 'Concurrent reads of one request share one kernel call');
+  await Promise.all([scene('fixture-cache-b', '?refresh=1'), scene('fixture-cache-b', '?refresh=1')]);
+  assert.equal(readsOf('fixture-cache-b'), 2, 'and so do concurrent refreshes');
   await scene('fixture-cache-c'); await scene('fixture-cache-a');
   assert.equal(readsOf('fixture-cache-a'), 3, 'The entry bound evicts the oldest read');
   // A read that declares its telemetry name is measured under it, with its outcome.
