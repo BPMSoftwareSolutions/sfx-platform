@@ -62,7 +62,11 @@ hands the kernel one `sfx-command-delivery.v1` envelope on the declared delivery
 and returns the declared output unchanged. A rule the rows name that it does not
 implement is refused, not approximated. Kernels never receive the machine
 credential. A resident envelope settles only after its stderr observations have
-drained, so no observation of one envelope reaches another run.
+drained, so no observation of one envelope reaches another run. The live window
+bounds what the run views hold: when every run in it is still live, the next
+admission is refused (`LIVE_WINDOW_FULL`), and a run's declared limit counts from
+its admission, including any wait for its kernel. Capture receives every event of
+a run, including events past the window.
 `verify-frontdoor.mjs` is its offline gate.
 
 ## Vault custody and restart
