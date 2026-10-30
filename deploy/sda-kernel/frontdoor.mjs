@@ -63,23 +63,32 @@ function residentResult(result, rule) {
     : { exitCode: 0, output };
 }
 
+const startFailed = error => ({ exitCode: null, failure: { code: 'KERNEL_START_FAILED', message: error.message } });
+// A kernel past its deadline or bound is killed outright and its pipes are
+// released, so neither an ignored SIGTERM nor a descendant holding them keeps it.
+function terminate(kernel) {
+  kernel.kill('SIGKILL');
+  for (const pipe of [kernel.stdin, kernel.stdout, kernel.stderr]) pipe?.destroy();
+}
+
 function oneShot(child, envelope, { timeoutMs, onLine }, maximum) {
   return new Promise(resolve => {
-    let stdout = '', failure = null, timedOut = false, overflow = null;
-    const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
-    const stop = what => { overflow ??= what; child.kill(); };
+    let stdout = '', failure = null, settled = false, timer;
+    const finish = value => { if (settled) return; settled = true; clearTimeout(timer); resolve(value); };
+    // The deadline and the bound settle the envelope themselves, never the kernel's exit.
+    const end = value => { finish(value); terminate(child); };
+    timer = setTimeout(() => end(runTimeout(timeoutMs)), timeoutMs);
     child.stdout.setEncoding('utf8');
-    child.stdout.on('data', chunk => { if (overflow) return; stdout += chunk; if (stdout.length > maximum) stop('output'); });
-    eachLine(child.stderr, line => { failure = errorRecord(line) ?? failure; onLine(line); }, maximum, () => stop('observation line'));
-    child.on('error', error => { clearTimeout(timer); resolve({ exitCode: null, failure: { code: 'KERNEL_START_FAILED', message: error.message } }); });
+    child.stdout.on('data', chunk => { if (settled) return; stdout += chunk; if (stdout.length > maximum) end(tooLarge('output', maximum)); });
+    eachLine(child.stderr, line => { if (settled) return; failure = errorRecord(line) ?? failure; onLine(line); }, maximum,
+      () => end(tooLarge('observation line', maximum)));
+    child.on('error', error => finish(startFailed(error)));
     child.on('close', code => {
-      clearTimeout(timer);
-      if (overflow) return resolve(tooLarge(overflow, maximum));
-      if (timedOut) return resolve(runTimeout(timeoutMs));
+      if (settled) return;
       let output;
       try { output = stdout.trim() ? JSON.parse(stdout) : undefined; }
       catch { failure ??= { code: 'KERNEL_OUTPUT_INVALID', message: 'The kernel output is not JSON.' }; }
-      resolve(code === 0 && output !== undefined ? { exitCode: 0, output }
+      finish(code === 0 && output !== undefined ? { exitCode: 0, output }
         : { exitCode: code ?? 1, failure: failure ?? { code: 'RUN_FAILED', message: `The kernel exited with code ${code}.` } });
     });
     child.stdin.on('error', () => {});
@@ -114,7 +123,7 @@ function resident(start, rule, drainMs, maximum) {
   // A kernel that broke the line bound is retired with its envelope.
   const retire = (kernel, what) => {
     if (kernel !== child) return;
-    child = null; kernel.kill();
+    child = null; terminate(kernel);
     settle(pending, tooLarge(what, maximum));
   };
   const boot = () => {
@@ -148,7 +157,7 @@ function resident(start, rule, drainMs, maximum) {
     // late lines reaches another envelope.
     waiting.timer = setTimeout(() => {
       if (pending !== waiting) return;
-      if (child === kernel) { child = null; kernel.kill(); }
+      if (child === kernel) { child = null; terminate(kernel); }
       settle(waiting, waiting.result ?? runTimeout(limit));
     }, deadline - Date.now());
     pending = waiting;
@@ -166,7 +175,8 @@ function resident(start, rule, drainMs, maximum) {
           if (!queued) return;
           queued = false; clearTimeout(expiry);
           if (deadline <= Date.now()) return resolve(runTimeout(timeoutMs, true));
-          return exchange(envelope, onLine, timeoutMs, deadline).then(resolve);
+          // A kernel that cannot start fails this envelope, and the queue moves on.
+          return exchange(envelope, onLine, timeoutMs, deadline).then(resolve, error => resolve(startFailed(error)));
         }).then(() => {}, () => {});
       });
     },
@@ -178,13 +188,19 @@ function resident(start, rule, drainMs, maximum) {
 // are rewritten as the mode declares and its protocol is one kernel per
 // envelope or one resident kernel.
 export function createTransport(delivery, mode, residentOutput, spawnKernel = spawn, maximum = Infinity) {
-  if (typeof delivery?.command !== 'string' || !Array.isArray(delivery.args)) throw fail(503, 'FRONTDOOR_DELIVERY_NOT_INSTALLED');
+  if (typeof delivery?.command !== 'string' || !delivery.command || !Array.isArray(delivery.args)) throw fail(503, 'FRONTDOOR_DELIVERY_NOT_INSTALLED');
   const rule = mode.arguments ?? {};
   const args = delivery.args.map(arg => rule.replace?.[arg] ?? arg);
   for (const arg of rule.ensure ?? []) if (!args.includes(arg)) args.push(arg);
   const env = { ...process.env, ...(mode.environment ?? {}) };
   const start = () => spawnKernel(delivery.command, args, { cwd: delivery.cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
-  if (mode.protocol === 'one-shot-stdin') return { send: (envelope, options) => oneShot(start(), envelope, options, maximum), close() {} };
+  if (mode.protocol === 'one-shot-stdin') return {
+    send(envelope, options) {
+      let child;
+      try { child = start(); } catch (error) { return Promise.resolve(startFailed(error)); }
+      return oneShot(child, envelope, options, maximum);
+    },
+    close() {} };
   if (mode.protocol === 'resident-lines') {
     if (!Number.isSafeInteger(mode.resultDrainMilliseconds) || mode.resultDrainMilliseconds < 0)
       throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'resident mode requires resultDrainMilliseconds');

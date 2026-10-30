@@ -98,7 +98,7 @@ const authorities = {
       invoke: { operation: 'invoke', verb: 'invoke', inputType: 'json' }, observationLinePrefix: 'SFX_OBSERVATION ', observationKindMember: 'observationType',
       residentOutput: { path: ['outcome', 'result'], unwrapWhenMember: ['cellTestimony', 'edgeTestimony'], unwrapPath: ['outcome'] } },
     capture: { scope: 'every-admitted-run-of-a-user', mode: 'asynchronous', register: 'register-run-evidence', append: 'append-run-trace-chunks', complete: 'complete-run-evidence',
-      chunkRecordLimit: 2, chunksPerAppend: 2, codec: { compression: 'brotli', quality: 4, encoding: 'base64', digest: 'sha256-of-compressed' }, eventIdentity: 'urn:sfx:run-event:{runId}:{cursor}' },
+      chunkRecordLimit: 2, chunksPerAppend: 2, codec: { compression: 'brotli', quality: 4, encoding: 'base64', digest: 'sha256-of-compressed' }, eventIdentity: 'urn:sda-api:run-event:{runId}:{cursor}' },
     liveWindow: { runs: 64, eventsPerRun: 2000 }, limits: { runTimeoutMilliseconds: 4000, requestByteCap: 4096, outputByteCap: 4096 } } };
 // A second pair declares a window of two runs, three events and a 2 s run limit.
 const admissionRows = authorities['sidefx-api-admission.v1'];
@@ -153,7 +153,7 @@ try {
   const page = (await call(`/sfx/v1/runs/${first.body.runId}/events?after=0`, { token: 'user-token' })).body;
   assert.deepEqual(page.events.map(event => event.kind), ['run.admitted', 'run.started', 'fixture.observed', 'fixture.observed', 'run.exited']);
   assert.deepEqual(page.events.map(event => event.cursor), [1, 2, 3, 4, 5]); assert.equal(page.terminal, true);
-  assert.equal(page.events[2].eventId, `urn:sfx:run-event:${first.body.runId}:3`, 'The declared event identity');
+  assert.equal(page.events[2].eventId, `urn:sda-api:run-event:${first.body.runId}:3`, 'The declared event identity');
   const output = (await call(`/sfx/v1/runs/${first.body.runId}/output`, { token: 'user-token' })).body;
   assert.deepEqual([output.contractId, output.language, output.input.greeting], ['fixture-output.v1', 'node', 'hello'], 'The resident output is unwrapped as declared');
   const second = await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all') });
@@ -294,9 +294,29 @@ try {
   assert(waited.after < 500 && /before its kernel was free/.test(waited.result.failure.message), 'A waiting envelope expires at its own limit');
   assert.equal(lines.length, 1, 'and is never sent');
 
+  // A one-shot kernel that ignores its kill and keeps its pipes still ends at its deadline.
+  const signals = [];
+  const stubborn = () => {
+    const kernel = new EventEmitter(); Object.assign(kernel, { stdout: new PassThrough(), stderr: new PassThrough(), stdin: new PassThrough() });
+    kernel.kill = signal => { signals.push(signal); return true; };
+    return kernel;
+  };
+  const stubbornAt = Date.now();
+  const stuck = await createTransport({ command: 'stubborn', args: [] }, { protocol: 'one-shot-stdin' }, admissionRows.envelope.residentOutput, stubborn)
+    .send({ n: 1 }, { timeoutMs: 150, onLine() {} });
+  assert.deepEqual([stuck.failure.code, signals], ['RUN_TIMEOUT', ['SIGKILL']], 'The deadline settles a one-shot envelope whose kernel ignores its kill');
+  assert(Date.now() - stubbornAt < 1000);
+  // A kernel that cannot start fails its envelope on either protocol, and the lane keeps serving.
+  const unstartable = () => { throw new Error('spawn fixture failure'); };
+  const failingLane = createTransport({ command: 'missing', args: [] }, { protocol: 'resident-lines', resultDrainMilliseconds: 0 }, admissionRows.envelope.residentOutput, unstartable);
+  for (let i = 0; i < 2; i++) assert.equal((await failingLane.send({ n: i }, { timeoutMs: 5000, onLine() {} })).failure.code, 'KERNEL_START_FAILED', 'A resident start failure reaches its sender');
+  assert.equal((await createTransport({ command: 'missing', args: [] }, { protocol: 'one-shot-stdin' }, admissionRows.envelope.residentOutput, unstartable)
+    .send({ n: 1 }, { timeoutMs: 5000, onLine() {} })).failure.code, 'KERNEL_START_FAILED', 'and a one-shot start failure too');
+  assert.throws(() => createTransport({ command: '', args: [] }, { protocol: 'one-shot-stdin' }, admissionRows.envelope.residentOutput), /FRONTDOOR_DELIVERY_NOT_INSTALLED/, 'An empty command is not installed');
+
   console.log(JSON.stringify({ status: 'PASS', checks: ['declared callers', 'input templates', 'first eligible language', 'nested dispatch preference', 'explicit target',
     'one resident kernel', 'one C# kernel per envelope', 'run views', 'own-run visibility', 'declared event identity', 'capture register-append-complete',
-    'capture past the live window', 'live window bound', 'limit counts from admission'] }));
+    'capture past the live window', 'live window bound', 'limit counts from admission', 'deadline without the kernel', 'start failures reach the sender'] }));
 } finally {
   frontdoor.close(); small.close();
   fs.rmSync(estate, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
