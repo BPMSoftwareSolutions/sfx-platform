@@ -277,7 +277,8 @@ export function identityHost(endpoint) {
 }
 
 export function createFrontdoor({ boot, deliveries, machineToken, sessions, writerId, spawnKernel = spawn, now = () => new Date().toISOString() }) {
-  const transports = new Map(), eligibility = new Map(), runs = new Map(), admissions = new Map();
+  const transports = new Map(), eligibility = new Map(), runs = new Map(), admissions = new Map(), readCache = new Map(), readsInFlight = new Map();
+  let readCacheBytes = 0;
   let loaded = null, loading = null;
   const transport = (deliveryId, mode, residentOutput, maximum) => {
     const delivery = deliveries()[deliveryId], key = JSON.stringify([deliveryId, delivery, mode, residentOutput, maximum]);
@@ -589,17 +590,53 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     const resolves = operation.resolves;
     if (resolves.kind === 'admission') return send(res, 202, await admitOnce(req, resolves, admission, caller, input));
     if (resolves.kind === 'run') return view(req, res, api, admission, caller, resolves.view, input);
-    let result;
-    if (resolves.kind === 'capability')
-      result = await invoke(admission, resolves.capabilityId, resolves.namespaceId, input, resolves.timeoutMilliseconds ?? api.limits.readTimeoutMilliseconds);
-    else if (resolves.kind === 'command') {
+    let read, key;
+    if (resolves.kind === 'capability') {
+      key = [resolves.capabilityId, resolves.namespaceId ?? null, input];
+      read = () => invoke(admission, resolves.capabilityId, resolves.namespaceId, input, resolves.timeoutMilliseconds ?? api.limits.readTimeoutMilliseconds);
+    } else if (resolves.kind === 'command') {
       const request = fill(resolves.request, { query: Object.fromEntries(url.searchParams), path: pathValues });
-      result = await lane(admission, admission.languageSelection.preference[0]).send({ deliveryType: admission.envelope.deliveryType,
+      key = [resolves.operation, request];
+      read = () => lane(admission, admission.languageSelection.preference[0]).send({ deliveryType: admission.envelope.deliveryType,
         operation: resolves.operation, request }, { timeoutMs: api.limits.readTimeoutMilliseconds, onLine() {} });
     } else throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'operation kind: ' + resolves.kind);
+    const usable = result => !result.failure && Buffer.byteLength(JSON.stringify(result.output)) <= api.limits.outputByteCap
+      && (!resolves.outputContractId || result.output?.contractId === resolves.outputContractId);
+    const result = operation.cache
+      ? await cachedRead(JSON.stringify([operation.operationId, ...key]), read, usable, operation.cache, api.limits.readCache,
+        fill(operation.cache.refresh, { query: Object.fromEntries(url.searchParams) }) === '1')
+      : await read();
     if (result.failure) return send(res, 502, { error: result.failure });
     if (Buffer.byteLength(JSON.stringify(result.output)) > api.limits.outputByteCap) throw fail(502, 'OUTPUT_TOO_LARGE');
     return send(res, !resolves.outputContractId || result.output?.contractId === resolves.outputContractId ? 200 : 422, result.output);
+  }
+
+  // A read whose operation declares a cache is served from it for the declared
+  // time to live, within the interface's entry and byte bounds; concurrent reads
+  // of one request share one kernel call, and the declared refresh reads again.
+  // Only usable outputs are kept.
+  async function cachedRead(key, read, usable, rule, bounds, refresh) {
+    if (!Number.isSafeInteger(rule.ttlMilliseconds) || !Number.isSafeInteger(bounds?.maximumEntries) || !Number.isSafeInteger(bounds?.maximumBytes))
+      throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'read cache: ttlMilliseconds and limits.readCache');
+    if (!refresh) {
+      const hit = readCache.get(key);
+      if (hit && hit.expires > Date.now()) { readCache.delete(key); readCache.set(key, hit); return hit.result; }
+      if (readsInFlight.has(key)) return readsInFlight.get(key);
+    }
+    const work = read().then(result => {
+      if (!usable(result)) return result;
+      const bytes = Buffer.byteLength(JSON.stringify(result.output)), previous = readCache.get(key);
+      if (previous) { readCache.delete(key); readCacheBytes -= previous.bytes; }
+      if (bytes > bounds.maximumBytes) return result;
+      while (readCache.size && (readCache.size >= bounds.maximumEntries || readCacheBytes + bytes > bounds.maximumBytes)) {
+        const [oldest, entry] = readCache.entries().next().value;
+        readCache.delete(oldest); readCacheBytes -= entry.bytes;
+      }
+      readCache.set(key, { result, bytes, expires: Date.now() + rule.ttlMilliseconds }); readCacheBytes += bytes;
+      return result;
+    });
+    readsInFlight.set(key, work);
+    try { return await work; } finally { if (readsInFlight.get(key) === work) readsInFlight.delete(key); }
   }
 
   const server = http.createServer((req, res) => {

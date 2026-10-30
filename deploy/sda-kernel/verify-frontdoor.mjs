@@ -13,6 +13,7 @@ import { createFrontdoor, createTransport, fill } from './frontdoor.mjs';
 
 const estate = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-frontdoor-'));
 const kernel = path.join(estate, 'kernel.mjs'), captureLog = path.join(estate, 'capture.ndjson'), authorityFile = path.join(estate, 'authorities.json');
+const readLog = path.join(estate, 'reads.ndjson');
 fs.writeFileSync(kernel, `import fs from 'node:fs';
 const language = process.argv[process.argv.indexOf('--language') + 1], resident = process.argv.includes('--resident-envelopes');
 const authorities = JSON.parse(fs.readFileSync(${JSON.stringify(authorityFile)}, 'utf8'));
@@ -33,7 +34,10 @@ function answer({ operation, request }) {
     fs.appendFileSync(${JSON.stringify(captureLog)}, JSON.stringify({ subject: request.subject, input: request.input, language }) + '\\n');
     return { status: request.subject === 'register-run-evidence' ? 'REGISTERED' : request.subject === 'complete-run-evidence' ? 'COMPLETED' : 'APPENDED' };
   }
-  if (request.subject === 'read-live-scenario-circuit') return { contractId: 'live-scenario-circuit.v1', payload: request.input.payload, language };
+  if (request.subject === 'read-live-scenario-circuit') {
+    fs.appendFileSync(${JSON.stringify(readLog)}, JSON.stringify(request.input.payload.capabilityId) + '\\n');
+    return { contractId: 'live-scenario-circuit.v1', payload: request.input.payload, language };
+  }
   if (request.verb === 'observe') {
     for (const step of [1, 2]) process.stderr.write('SFX_OBSERVATION ' + JSON.stringify({ observationType: 'fixture.observed', step, subject: request.subject }) + '\\n');
     process.stderr.write('a native diagnostic line\\n');
@@ -80,12 +84,12 @@ const authorities = {
     callers: { machine: { scheme: 'bearer', runVisibility: 'all-runs' },
       user: { scheme: 'session', provider: 'identity-host', carriers: ['cookie:__Host-sfx-session', 'bearer'], runVisibility: 'own-runs', cookieWrites: 'same-origin-json',
         sessionRecheckMilliseconds: 250 } },
-    limits: { requestByteCap: 4096, outputByteCap: 1048576, readTimeoutMilliseconds: 20000 },
+    limits: { requestByteCap: 4096, outputByteCap: 1048576, readTimeoutMilliseconds: 20000, readCache: { maximumEntries: 2, maximumBytes: 1048576 } },
     operations: [run, ...views,
       { operationId: 'read-retained-run', method: 'GET', path: '/retained-runs/{runId}', callers: ['user'], resolves: { kind: 'capability', capabilityId: 'read-run-evidence' }, input: { principalId: '$caller.principalId', runId: '$path.runId' } },
       { operationId: 'read-circuit-catalog', method: 'GET', path: '/circuits', callers: ['machine', 'user'], resolves: { kind: 'command', operation: 'list', request: { object: 'capability', verb: 'list' } } },
       { operationId: 'read-circuit-scenario', method: 'GET', path: '/circuits/{capabilityId}/scenario', callers: ['machine', 'user'],
-        resolves: { kind: 'capability', capabilityId: 'read-live-scenario-circuit', outputContractId: 'live-scenario-circuit.v1' },
+        resolves: { kind: 'capability', capabilityId: 'read-live-scenario-circuit', outputContractId: 'live-scenario-circuit.v1' }, cache: { ttlMilliseconds: 60000, refresh: '$query.refresh' },
         input: { contractId: 'live-scenario-circuit-request.v1', payload: { capabilityId: '$path.capabilityId', namespaceId: '$query.namespaceId', scenarioId: '$query.scenarioId' } } }] },
   'sidefx-api-admission.v1': {
     submission: { object: 'capability', operation: 'observe', members: ['object', 'operation', 'subject', 'namespace', 'input', 'target'], defaultNamespace: 'sidefx:capabilities' },
@@ -251,6 +255,18 @@ try {
   assert.deepEqual(scenario.body.payload, { capabilityId: 'fixture-all', namespaceId: 'sidefx:capabilities' }, 'Path and query fill the declared request; empty values are omitted');
   const catalog = await call('/sfx/v1/circuits', { token: 'user-token' });
   assert.deepEqual(catalog.body, [{ capabilityId: 'fixture-all', language: 'node' }], 'A command operation runs on the first preferred language');
+  // The declared read cache: hits within the time to live, one kernel call for
+  // concurrent reads, the declared refresh, and the entry bound.
+  const readsOf = id => (fs.existsSync(readLog) ? fs.readFileSync(readLog, 'utf8').trim().split('\n') : []).filter(line => JSON.parse(line) === id).length;
+  const scene = (id, query = '') => call(`/sfx/v1/circuits/${id}/scenario${query}`, { token: 'user-token' });
+  await scene('fixture-cache-a'); await scene('fixture-cache-a');
+  assert.equal(readsOf('fixture-cache-a'), 1, 'A declared read is served from the cache within its time to live');
+  await scene('fixture-cache-a', '?refresh=1');
+  assert.equal(readsOf('fixture-cache-a'), 2, 'The declared refresh reads again');
+  await Promise.all([scene('fixture-cache-b'), scene('fixture-cache-b')]);
+  assert.equal(readsOf('fixture-cache-b'), 1, 'Concurrent reads of one request share one kernel call');
+  await scene('fixture-cache-c'); await scene('fixture-cache-a');
+  assert.equal(readsOf('fixture-cache-a'), 3, 'The entry bound evicts the oldest read');
 
   let captured = [];
   for (let i = 0; i < 200 && captured.filter(entry => entry.subject === 'complete-run-evidence').length < 2; i++) {
@@ -336,7 +352,8 @@ try {
 
   console.log(JSON.stringify({ status: 'PASS', checks: ['declared callers', 'input templates', 'first eligible language', 'nested dispatch preference', 'explicit target',
     'one resident kernel', 'one C# kernel per envelope', 'run views', 'own-run visibility', 'declared event identity', 'capture register-append-complete',
-    'capture past the live window', 'live window bound', 'limit counts from admission', 'deadline without the kernel', 'start failures reach the sender'] }));
+    'capture past the live window', 'live window bound', 'limit counts from admission', 'deadline without the kernel', 'start failures reach the sender',
+    'declared read cache'] }));
 } finally {
   frontdoor.close(); small.close();
   fs.rmSync(estate, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });

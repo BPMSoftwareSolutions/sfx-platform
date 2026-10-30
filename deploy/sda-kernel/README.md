@@ -68,7 +68,10 @@ admission is refused (`LIVE_WINDOW_FULL`), and a run's declared limit counts fro
 its admission, including any wait for its kernel. Capture receives every event of
 a run, including events past the window. A signed-in caller's event stream ends at
 the session's expiry, or at the first recheck that cannot confirm the session
-(`callers.user.sessionRecheckMilliseconds`).
+(`callers.user.sessionRecheckMilliseconds`). A read operation that declares a
+`cache` is served from it for the declared time to live, within the interface's
+`limits.readCache` bounds. Concurrent reads of one request share one kernel call,
+and the declared refresh (`refresh=1`) reads again.
 `verify-frontdoor.mjs` is its offline gate.
 
 ## Vault custody and restart
