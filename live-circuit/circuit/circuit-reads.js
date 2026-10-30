@@ -22,16 +22,35 @@ function base64(text) {
   return btoa(binary);
 }
 
-// One declared read. A frontdoor refusal keeps its code and status; an output
-// without the declared contract (422 with the output itself) is the reader's
-// contract mismatch.
+// A reader that refuses returns { code, message } without a contract, which the
+// frontdoor answers with 422 and that output. It is named as the circuit host
+// named it: by the code it reports, 404 for one not found, 409 for a changed
+// snapshot or a missing namespace, and 422 otherwise.
+const UPPER = /^[A-Z0-9_]+$/;
+function readerRefusal(body) {
+  const reported = UPPER.test(body.message ?? '') ? body.message : body.code;
+  const status = reported.endsWith('_NOT_FOUND') ? 404 : /_(NAMESPACE_REQUIRED|SNAPSHOT_CHANGED)$/.test(reported) ? 409 : 422;
+  return new CircuitReadError(UPPER.test(reported) ? reported : 'CIRCUIT_DECLARATION_UNAVAILABLE', status);
+}
+// The frontdoor's own delivery failures keep 502. Any other failure code is the
+// kernel's report of a reading that failed in the estate, which the circuit host
+// answered with 422 and that code.
+const deliveryFailures = new Set(['RUN_TIMEOUT', 'RUN_FAILED', 'KERNEL_START_FAILED', 'KERNEL_OUTPUT_UNAVAILABLE', 'KERNEL_OUTPUT_INVALID',
+  'DELIVERY_PROTOCOL_REJECTED', 'OUTPUT_TOO_LARGE']);
+
+// One declared read. A frontdoor refusal keeps its code; an output without the
+// declared contract (422 with the output itself) is the reader's contract mismatch.
 async function declared(path, query, signal) {
   const url = new URL('/sfx/v1' + path, location.origin);
   for (const [key, value] of Object.entries(query)) if (value != null && value !== '') url.searchParams.set(key, value);
   const response = await fetch(url, { signal, credentials: 'same-origin', cache: 'no-store', redirect: 'error', headers: { accept: 'application/json' } });
   let body = null;
   try { body = await response.json(); } catch { /* refused below */ }
-  if (!response.ok && typeof body?.error?.code === 'string') throw new CircuitReadError(body.error.code, response.status);
+  if (response.status === 422 && typeof body?.code === 'string' && !body.contractId) throw readerRefusal(body);
+  if (!response.ok && typeof body?.error?.code === 'string') {
+    const code = body.error.code, estate = response.status === 502 && !deliveryFailures.has(code);
+    throw new CircuitReadError(estate && !UPPER.test(code) ? 'CIRCUIT_DECLARATION_UNAVAILABLE' : code, estate ? 422 : response.status);
+  }
   if (response.status === 422) throw new CircuitReadError('CIRCUIT_READER_CONTRACT_MISMATCH');
   if (!response.ok) throw new CircuitReadError('CIRCUIT_READER_UNAVAILABLE', response.status);
   if (body === null) throw new CircuitReadError('CIRCUIT_READER_INVALID_JSON');

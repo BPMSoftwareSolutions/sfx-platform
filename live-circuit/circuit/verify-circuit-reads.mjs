@@ -64,7 +64,19 @@ assert.deepEqual((await read(`/api/circuit/v1/provider-inspection?capabilityId=c
   { error: 'PROVIDER_DEFINITION_CHANGED' }, 'An identity that differs from the scene is refused');
 
 answers.set('/sfx/v1/circuits/down/scenario', { status: 502, body: { error: { code: 'RUN_TIMEOUT', message: 'Run exceeded 30000 ms.' } } });
-assert.deepEqual(await read('/api/circuit/v1/scenario?capabilityId=down'), { status: 502, body: { error: 'RUN_TIMEOUT' } }, 'A frontdoor refusal keeps its code and status');
+assert.deepEqual(await read('/api/circuit/v1/scenario?capabilityId=down'), { status: 502, body: { error: 'RUN_TIMEOUT' } }, 'A delivery failure keeps its code and status');
+answers.set('/sfx/v1/circuits/failing/scenario', { status: 502, body: { error: { code: 'CELL_EXECUTION_FAILED', message: 'The reader failed.' } } });
+assert.deepEqual(await read('/api/circuit/v1/scenario?capabilityId=failing'), { status: 422, body: { error: 'CELL_EXECUTION_FAILED' } },
+  'A reading that fails in the estate is 422 with the kernel\'s code, as on the circuit host');
+// A reader refusal is the reader's contract-less { code, message }, which the frontdoor answers with 422.
+const refusing = message => ({ status: 422, body: { code: 'CELL_EXECUTION_FAILED', message } });
+answers.set('/sfx/v1/circuits/stale/scenario', refusing('LIVE_CIRCUIT_SNAPSHOT_CHANGED'));
+assert.deepEqual(await read(`/api/circuit/v1/scenario?capabilityId=stale&expectedSnapshotDigest=${'0'.repeat(64)}`), { status: 409, body: { error: 'LIVE_CIRCUIT_SNAPSHOT_CHANGED' } },
+  'A stale snapshot keeps the reader\'s refusal and 409');
+answers.set('/sfx/v1/circuits/absent/scenario', refusing('LIVE_CIRCUIT_DETAIL_NOT_FOUND'));
+assert.deepEqual(await read('/api/circuit/v1/scenario?capabilityId=absent&detailId=missing'), { status: 404, body: { error: 'LIVE_CIRCUIT_DETAIL_NOT_FOUND' } }, 'and an unknown detail its 404');
+answers.set('/sfx/v1/circuits/refused/scenario', refusing('The reader refused in words.'));
+assert.deepEqual(await read('/api/circuit/v1/scenario?capabilityId=refused'), { status: 422, body: { error: 'CELL_EXECUTION_FAILED' } }, 'A refusal in words is named by its code');
 answers.set('/sfx/v1/circuits/other/scenario', { status: 422, body: { contractId: 'something-else.v1' } });
 assert.equal((await read('/api/circuit/v1/scenario?capabilityId=other')).body.error, 'CIRCUIT_READER_CONTRACT_MISMATCH');
 
