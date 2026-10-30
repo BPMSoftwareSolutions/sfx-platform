@@ -122,7 +122,9 @@ export function createNestedCircuit(root, hooks) {
     const run = prefixRun(), invocations = nestedInvocations(run, input.parentGraph?.rootExecutionId);
     // Declaration provides an early placeholder; actual invocation testimony is
     // sufficient for any provider. Never hide an observed child by provider kind.
-    const eligible = supportsNestedExecution(input.deck) || invocations.length > 0;
+    // While the parent circuit is being read there is no parent to name, so the
+    // surface waits for it; its run keeps streaming and the children return with it.
+    const eligible = Boolean(input.deck) && (supportsNestedExecution(input.deck) || invocations.length > 0);
     root.hidden = !eligible;
     const combined = input.layout !== 'separate';
     root.dataset.layout = combined ? 'combined' : 'separate';
