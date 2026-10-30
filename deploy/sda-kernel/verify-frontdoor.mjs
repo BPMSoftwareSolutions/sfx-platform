@@ -16,6 +16,7 @@ const language = process.argv[process.argv.indexOf('--language') + 1], resident 
 const authorities = JSON.parse(fs.readFileSync(${JSON.stringify(authorityFile)}, 'utf8'));
 const eligibility = { 'fixture-all': [['csharp', 'node', 'python'], false], 'fixture-csharp': [['csharp'], false], 'fixture-nested': [['csharp', 'node', 'python'], true],
   'fixture-exit-after-result': [['csharp', 'node', 'python'], false], 'fixture-large': [['csharp', 'node', 'python'], false],
+  'fixture-trailing': [['csharp', 'node', 'python'], false],
   'register-run-evidence': [['csharp', 'node', 'python'], false], 'append-run-trace-chunks': [['csharp', 'node', 'python'], false],
   'complete-run-evidence': [['csharp', 'node', 'python'], false], 'read-live-scenario-circuit': [['csharp', 'node', 'python'], false] };
 function answer({ operation, request }) {
@@ -49,6 +50,10 @@ if (resident) {
       // This kernel exits right after its result line, inside the host's stderr drain.
       const exit = envelope.request.subject === 'fixture-exit-after-result' ? () => process.exit(0) : undefined;
       process.stdout.write(JSON.stringify({ disposition: 'terminated', outcome: { result: { outcome, cellTestimony: [] } } }) + '\\n', exit);
+      // This kernel writes two more observations right behind its result line,
+      // so the host reads them after the result: the race the drain closes.
+      if (envelope.request.subject === 'fixture-trailing') for (const step of [3, 4])
+        process.stderr.write('SFX_OBSERVATION ' + JSON.stringify({ observationType: 'fixture.trailing', step }) + '\\n');
     }
   });
 } else {
@@ -146,6 +151,13 @@ try {
   assert.equal(exitedOutput.subject, 'fixture-exit-after-result');
   assert.equal(followingOutput.subject, 'fixture-all', 'A drain that outlives its kernel never settles the next envelope');
   assert.notEqual(followingOutput.kernelPid, exitedOutput.kernelPid, 'The next envelope boots a fresh kernel');
+  const [trailing, after] = [await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-trailing') }),
+    await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all') })];
+  await finished(trailing.body.runId, 'user-token'); await finished(after.body.runId, 'user-token');
+  const kinds = async runId => (await call(`/sfx/v1/runs/${runId}/events?after=0`, { token: 'user-token' })).body.events.map(event => event.kind);
+  assert.equal((await kinds(trailing.body.runId)).filter(kind => kind === 'fixture.trailing').length, 2, 'Observations written after the result line stay with their run');
+  assert(!(await kinds(after.body.runId)).includes('fixture.trailing'), 'and never reach the next run');
+  assert.equal((await call('/sfx/v1/runs/%E0%A4%A', { token: 'user-token' })).status, 400, 'A malformed path is a bad request');
   const large = await finished((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-large') })).body.runId, 'user-token');
   assert.deepEqual([large.state, large.failure.code, large.output.available], ['failed', 'OUTPUT_TOO_LARGE', false], 'The declared output bound holds for runs');
 

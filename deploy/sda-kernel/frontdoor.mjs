@@ -110,7 +110,6 @@ function resident(start, rule, drainMs) {
       if (kernel !== child || !waiting || waiting.result) return;
       try { waiting.result = residentResult(JSON.parse(line), rule); }
       catch { waiting.result = { exitCode: null, failure: { code: 'DELIVERY_PROTOCOL_REJECTED', message: 'The resident kernel wrote a result line that is not JSON.' } }; }
-      clearTimeout(waiting.timer);
       drain(waiting);
     });
     eachLine(kernel.stderr, line => { if (kernel === child) pending?.onLine(line); });
@@ -128,8 +127,11 @@ function resident(start, rule, drainMs) {
   };
   const exchange = (envelope, { timeoutMs, onLine }) => new Promise(resolve => {
     const kernel = child ?? boot(), waiting = { resolve, onLine };
+    // The run timeout also bounds the drain: a kernel still writing to stderr
+    // after its result line completes the envelope with that result.
     waiting.timer = setTimeout(() => {
       if (pending !== waiting) return;
+      if (waiting.result) { settle(waiting, waiting.result); return; }
       settle(waiting, { exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
       if (child === kernel) { child = null; kernel.kill(); }
     }, timeoutMs);
@@ -455,9 +457,10 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     if (!route) throw fail(405, 'METHOD_NOT_DECLARED', `${req.method} is not declared for ${url.pathname}.`);
     const { operation } = route, caller = await callerOf(req, api);
     if (!operation.callers.includes(caller.kind)) throw fail(403, 'CALLER_NOT_DECLARED', `${operation.operationId} is not declared for ${caller.kind} callers.`);
-    const values = route.pattern.exec(url.pathname).slice(1);
-    const input = fill(operation.input ?? {}, { caller, query: Object.fromEntries(url.searchParams),
-      path: Object.fromEntries(route.names.map((name, index) => [name, decodeURIComponent(values[index])])),
+    let pathValues;
+    try { pathValues = Object.fromEntries(route.names.map((name, index) => [name, decodeURIComponent(route.pattern.exec(url.pathname)[index + 1])])); }
+    catch { throw fail(400, 'INVALID_REQUEST', 'The request path is not valid percent-encoding.'); }
+    const input = fill(operation.input ?? {}, { caller, query: Object.fromEntries(url.searchParams), path: pathValues,
       body: req.method === 'POST' ? await readBody(req, api.limits.requestByteCap) : undefined });
     const resolves = operation.resolves;
     if (resolves.kind === 'admission') return send(res, 202, await admit(admission, caller, input));
@@ -466,8 +469,7 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     if (resolves.kind === 'capability')
       result = await invoke(admission, resolves.capabilityId, resolves.namespaceId, input, resolves.timeoutMilliseconds ?? api.limits.readTimeoutMilliseconds);
     else if (resolves.kind === 'command') {
-      const request = fill(resolves.request, { query: Object.fromEntries(url.searchParams),
-        path: Object.fromEntries(route.names.map((name, index) => [name, decodeURIComponent(values[index])])) });
+      const request = fill(resolves.request, { query: Object.fromEntries(url.searchParams), path: pathValues });
       result = await lane(admission, admission.languageSelection.preference[0]).send({ deliveryType: admission.envelope.deliveryType,
         operation: resolves.operation, request }, { timeoutMs: api.limits.readTimeoutMilliseconds, onLine() {} });
     } else throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'operation kind: ' + resolves.kind);
