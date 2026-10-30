@@ -1,0 +1,179 @@
+// The frontdoor serves only what its authorities declare. A stub kernel speaks
+// both declared protocols: it reads the authorities for the loader, answers the
+// eligibility read, observes runs and records capture calls. No database,
+// identity host or installed kernel takes part.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { brotliDecompressSync } from 'node:zlib';
+import { createFrontdoor, fill } from './frontdoor.mjs';
+
+const estate = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-frontdoor-'));
+const kernel = path.join(estate, 'kernel.mjs'), captureLog = path.join(estate, 'capture.ndjson'), authorityFile = path.join(estate, 'authorities.json');
+fs.writeFileSync(kernel, `import fs from 'node:fs';
+const language = process.argv[process.argv.indexOf('--language') + 1], resident = process.argv.includes('--resident-envelopes');
+const authorities = JSON.parse(fs.readFileSync(${JSON.stringify(authorityFile)}, 'utf8'));
+const eligibility = { 'fixture-all': [['csharp', 'node', 'python'], false], 'fixture-csharp': [['csharp'], false], 'fixture-nested': [['csharp', 'node', 'python'], true],
+  'register-run-evidence': [['csharp', 'node', 'python'], false], 'append-run-trace-chunks': [['csharp', 'node', 'python'], false],
+  'complete-run-evidence': [['csharp', 'node', 'python'], false], 'read-live-scenario-circuit': [['csharp', 'node', 'python'], false] };
+function answer({ operation, request }) {
+  if (operation === 'list') return [{ capabilityId: 'fixture-all', language }];
+  if (request.subject === 'analysis-read-selected-definition') return { rows: [{ body: JSON.stringify({ semantics: authorities[request.input.declared_id] }) }] };
+  if (request.subject === 'read-capability-delivery-languages') {
+    const known = eligibility[request.input.capabilityId];
+    return { contractId: 'capability-delivery-languages.v1', status: known ? 'READ' : 'NOT_FOUND', capabilityId: request.input.capabilityId,
+      languages: known?.[0] ?? [], nestedDispatch: known?.[1] ?? false, dispatchPlatforms: known?.[1] ? ['generic-capability-invocation.v1'] : [], language };
+  }
+  if (['register-run-evidence', 'append-run-trace-chunks', 'complete-run-evidence'].includes(request.subject)) {
+    fs.appendFileSync(${JSON.stringify(captureLog)}, JSON.stringify({ subject: request.subject, input: request.input, language }) + '\\n');
+    return { status: request.subject === 'register-run-evidence' ? 'REGISTERED' : request.subject === 'complete-run-evidence' ? 'COMPLETED' : 'APPENDED' };
+  }
+  if (request.subject === 'read-live-scenario-circuit') return { contractId: 'live-scenario-circuit.v1', payload: request.input.payload, language };
+  if (request.verb === 'observe') {
+    for (const step of [1, 2]) process.stderr.write('SFX_OBSERVATION ' + JSON.stringify({ observationType: 'fixture.observed', step, subject: request.subject }) + '\\n');
+    process.stderr.write('a native diagnostic line\\n');
+    return { contractId: 'fixture-output.v1', subject: request.subject, input: request.input, language, kernelPid: process.pid };
+  }
+  return { code: 'FIXTURE_UNKNOWN' };
+}
+if (resident) {
+  let buffer = '';
+  process.stdin.on('data', chunk => {
+    buffer += chunk;
+    for (let index; (index = buffer.indexOf('\\n')) >= 0;) {
+      const envelope = JSON.parse(buffer.slice(0, index)); buffer = buffer.slice(index + 1);
+      const outcome = answer(envelope);
+      process.stdout.write(JSON.stringify({ disposition: 'terminated', outcome: { result: { outcome, cellTestimony: [] } } }) + '\\n');
+    }
+  });
+} else {
+  let text = '';
+  process.stdin.on('data', chunk => { text += chunk; });
+  process.stdin.on('end', () => process.stdout.write(JSON.stringify(answer(JSON.parse(text)))));
+}
+`);
+const run = { operationId: 'admit-run', method: 'POST', path: '/runs', callers: ['machine', 'user'], resolves: { kind: 'admission' }, input: '$body' };
+const views = ['state', 'events', 'stream', 'output', 'delivery'].map(view => ({ operationId: 'run-' + view, method: 'GET',
+  path: view === 'state' ? '/runs/{runId}' : view === 'stream' ? '/runs/{runId}/events/stream' : `/runs/{runId}/${view}`, callers: ['machine', 'user'],
+  resolves: { kind: 'run', view }, input: { runId: '$path.runId', after: '$query.after', limit: '$query.limit' } }));
+fs.writeFileSync(authorityFile, JSON.stringify({
+  'sidefx-api-interface.v1': { prefix: '/sfx/v1', admissionAuthority: 'sidefx:authorities/sidefx-api-admission.v1',
+    callers: { machine: { scheme: 'bearer', runVisibility: 'all-runs' }, user: { scheme: 'session', provider: 'identity-host', carriers: ['cookie:__Host-sfx-session', 'bearer'], runVisibility: 'own-runs' } },
+    limits: { requestByteCap: 4096, outputByteCap: 1048576, readTimeoutMilliseconds: 20000 },
+    operations: [run, ...views,
+      { operationId: 'read-retained-run', method: 'GET', path: '/retained-runs/{runId}', callers: ['user'], resolves: { kind: 'capability', capabilityId: 'read-run-evidence' }, input: { principalId: '$caller.principalId', runId: '$path.runId' } },
+      { operationId: 'read-circuit-catalog', method: 'GET', path: '/circuits', callers: ['machine', 'user'], resolves: { kind: 'command', operation: 'list', request: { object: 'capability', verb: 'list' } } },
+      { operationId: 'read-circuit-scenario', method: 'GET', path: '/circuits/{capabilityId}/scenario', callers: ['machine', 'user'],
+        resolves: { kind: 'capability', capabilityId: 'read-live-scenario-circuit', outputContractId: 'live-scenario-circuit.v1' },
+        input: { contractId: 'live-scenario-circuit-request.v1', payload: { capabilityId: '$path.capabilityId', namespaceId: '$query.namespaceId', scenarioId: '$query.scenarioId' } } }] },
+  'sidefx-api-admission.v1': {
+    submission: { object: 'capability', operation: 'observe', members: ['object', 'operation', 'subject', 'namespace', 'input', 'target'], defaultNamespace: 'sidefx:capabilities' },
+    languageSelection: { rule: 'first-eligible', preference: ['node', 'python', 'csharp'], eligibilityCapabilityId: 'read-capability-delivery-languages',
+      eligibilityLanguage: 'csharp', eligibilityTtlMilliseconds: 600000, explicitTarget: 'admitted-when-eligible',
+      nestedDispatch: 'first-eligible-of-nested-preference', nestedDispatchPreference: ['csharp', 'node', 'python'] },
+    deliveries: { csharp: { delivery: 'k-csharp', mode: 'one-shot' }, node: { delivery: 'k-node', mode: 'resident' }, python: { delivery: 'k-python', mode: 'resident' } },
+    modes: { 'one-shot': { protocol: 'one-shot-stdin', arguments: { replace: { '--resident-envelopes': '--stdin-envelope' }, ensure: ['--json'] }, environment: {} },
+      resident: { protocol: 'resident-lines', arguments: { replace: { '--stdin-envelope': '--resident-envelopes' }, ensure: ['--json'] }, environment: { SIDEFX_OBSERVE: '1' }, resultDrainMilliseconds: 25 } },
+    envelope: { deliveryType: 'sfx-command-delivery.v1', observe: { operation: 'observe', verb: 'observe', inputType: 'json', observationAltitudes: ['scenario'] },
+      invoke: { operation: 'invoke', verb: 'invoke', inputType: 'json' }, observationLinePrefix: 'SFX_OBSERVATION ', observationKindMember: 'observationType',
+      residentOutput: { path: ['outcome', 'result'], unwrapWhenMember: ['cellTestimony', 'edgeTestimony'], unwrapPath: ['outcome'] } },
+    capture: { scope: 'every-admitted-run-of-a-user', mode: 'asynchronous', register: 'register-run-evidence', append: 'append-run-trace-chunks', complete: 'complete-run-evidence',
+      chunkRecordLimit: 2, chunksPerAppend: 2, codec: { compression: 'brotli', quality: 4, encoding: 'base64', digest: 'sha256-of-compressed' }, eventIdentity: 'urn:sfx:run-event:{runId}:{cursor}' },
+    liveWindow: { runs: 64, eventsPerRun: 100 }, limits: { runTimeoutMilliseconds: 20000, requestByteCap: 4096, outputByteCap: 1048576 } } }));
+const delivery = language => ({ type: 'process', command: process.execPath, cwd: os.tmpdir(), args: [kernel, '--stdin-envelope', '--language', language] });
+const deliveries = { boot: delivery('boot'), 'k-csharp': delivery('csharp'), 'k-node': delivery('node'), 'k-python': delivery('python') };
+const boot = { authority: { namespace: 'sidefx:authorities', id: 'sidefx-api-interface.v1' }, loader: { capabilityId: 'analysis-read-selected-definition', namespace: 'sidefx:capabilities',
+  delivery: 'boot', mode: { protocol: 'one-shot-stdin', arguments: { ensure: ['--json'] } }, envelope: { deliveryType: 'sfx-command-delivery.v1', operation: 'invoke', verb: 'invoke', inputType: 'json' },
+  timeoutMilliseconds: 20000, refreshMilliseconds: 300000 } };
+const principals = { 'user-token': { principalId: 'principal-1', sessionId: 'session-1' }, 'other-token': { principalId: 'principal-2', sessionId: 'session-2' } };
+const frontdoor = createFrontdoor({ boot, deliveries: () => deliveries, machineToken: 'machine-token', writerId: 'fixture-writer',
+  sessions: async token => { if (!principals[token]) throw Object.assign(new Error('SESSION_ENDED'), { status: 401, code: 'SESSION_ENDED' }); return principals[token]; } });
+await new Promise(resolve => frontdoor.server.listen(0, '127.0.0.1', resolve));
+const base = `http://127.0.0.1:${frontdoor.server.address().port}`;
+const call = async (route, { token, body, method = body ? 'POST' : 'GET' } = {}) => {
+  const response = await fetch(base + route, { method, headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), ...(body ? { 'content-type': 'application/json' } : {}) },
+    ...(body ? { body: JSON.stringify(body) } : {}) });
+  const text = await response.text();
+  return { status: response.status, body: response.headers.get('content-type')?.includes('json') ? JSON.parse(text) : text };
+};
+const finished = async (runId, token) => {
+  for (let i = 0; i < 200; i++) {
+    const { body } = await call('/sfx/v1/runs/' + runId, { token });
+    if (body.state === 'completed' || body.state === 'failed') return body;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  throw new Error('RUN_DID_NOT_FINISH');
+};
+const observe = (subject, extra = {}) => ({ object: 'capability', operation: 'observe', subject, input: { greeting: 'hello' }, ...extra });
+try {
+  assert.deepEqual(fill({ a: '$path.id', b: { c: '$query.c', d: '$query.missing' }, e: 'literal', f: ['$query.c', '$query.none'] },
+    { path: { id: 'x' }, query: { c: 'y' } }), { a: 'x', b: { c: 'y' }, e: 'literal', f: ['y'] }, 'Templates name request values and omit absent ones');
+  assert.equal((await call('/frontdoor/ready')).status, 200);
+  assert.equal((await call('/sfx/v1/runs/none')).status, 401, 'An unauthenticated caller is refused');
+  assert.equal((await call('/sfx/v1/runs/none', { token: 'not-a-session' })).status, 401, 'An ended session is refused');
+  assert.equal((await call('/sfx/v1/retained-runs/none', { token: 'machine-token' })).status, 403, 'A machine caller is refused where only users are declared');
+  assert.equal((await call('/sfx/v1/undeclared', { token: 'user-token' })).status, 404);
+  assert.equal((await call('/sfx/v1/runs', { token: 'user-token' })).status, 405);
+  assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all', { extra: 1 }) })).status, 400, 'Undeclared submission members are refused');
+
+  const first = await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all') });
+  assert.equal(first.status, 202);
+  assert.deepEqual([first.body.delivery.language, first.body.delivery.delivery, first.body.delivery.mode], ['node', 'k-node', 'resident'], 'The first eligible language of the preference');
+  const state = await finished(first.body.runId, 'user-token');
+  assert.equal(state.state, 'completed'); assert.equal(state.output.available, true);
+  const page = (await call(`/sfx/v1/runs/${first.body.runId}/events?after=0`, { token: 'user-token' })).body;
+  assert.deepEqual(page.events.map(event => event.kind), ['run.admitted', 'run.started', 'fixture.observed', 'fixture.observed', 'run.exited']);
+  assert.deepEqual(page.events.map(event => event.cursor), [1, 2, 3, 4, 5]); assert.equal(page.terminal, true);
+  assert.equal(page.events[2].eventId, `urn:sfx:run-event:${first.body.runId}:3`, 'The declared event identity');
+  const output = (await call(`/sfx/v1/runs/${first.body.runId}/output`, { token: 'user-token' })).body;
+  assert.deepEqual([output.contractId, output.language, output.input.greeting], ['fixture-output.v1', 'node', 'hello'], 'The resident output is unwrapped as declared');
+  const second = await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all') });
+  await finished(second.body.runId, 'user-token');
+  const secondOutput = (await call(`/sfx/v1/runs/${second.body.runId}/output`, { token: 'user-token' })).body;
+  assert.equal(secondOutput.kernelPid, output.kernelPid, 'One resident kernel serves every node run');
+
+  const csharp = await Promise.all([1, 2].map(() => call('/sfx/v1/runs', { token: 'machine-token', body: observe('fixture-csharp') })));
+  assert(csharp.every(admitted => admitted.body.delivery.language === 'csharp' && admitted.body.delivery.mode === 'one-shot'));
+  const pids = [];
+  for (const admitted of csharp) { await finished(admitted.body.runId, 'machine-token'); pids.push((await call(`/sfx/v1/runs/${admitted.body.runId}/output`, { token: 'machine-token' })).body.kernelPid); }
+  assert.notEqual(pids[0], pids[1], 'One C# kernel per envelope');
+  assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-nested') })).body.delivery.language, 'csharp', 'Nested dispatch selects the nested preference');
+  assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all', { target: 'python' }) })).body.delivery.language, 'python', 'An eligible target is admitted');
+  assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-csharp', { target: 'node' }) })).status, 409, 'An ineligible target is refused');
+  assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-unknown') })).status, 404);
+
+  assert.equal((await call('/sfx/v1/runs/' + first.body.runId, { token: 'other-token' })).status, 404, 'Users see only their own runs');
+  assert.equal((await call('/sfx/v1/runs/' + first.body.runId, { token: 'machine-token' })).status, 200, 'Machine callers see every run');
+  const delivered = (await call(`/sfx/v1/runs/${first.body.runId}/delivery`, { token: 'user-token' })).body;
+  assert.deepEqual(delivered.eligibility.languages, ['csharp', 'node', 'python']);
+  const stream = (await call(`/sfx/v1/runs/${first.body.runId}/events/stream?after=3`, { token: 'user-token' })).body;
+  assert.deepEqual([...stream.matchAll(/^event: (.+)$/gm)].map(match => match[1]), ['fixture.observed', 'run.exited', 'end']);
+
+  const scenario = await call('/sfx/v1/circuits/fixture-all/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=', { token: 'user-token' });
+  assert.equal(scenario.status, 200);
+  assert.deepEqual(scenario.body.payload, { capabilityId: 'fixture-all', namespaceId: 'sidefx:capabilities' }, 'Path and query fill the declared request; empty values are omitted');
+  const catalog = await call('/sfx/v1/circuits', { token: 'user-token' });
+  assert.deepEqual(catalog.body, [{ capabilityId: 'fixture-all', language: 'node' }], 'A command operation runs on the first preferred language');
+
+  let captured = [];
+  for (let i = 0; i < 200 && captured.filter(entry => entry.subject === 'complete-run-evidence').length < 2; i++) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    captured = fs.existsSync(captureLog) ? fs.readFileSync(captureLog, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];
+  }
+  const ofRun = runId => captured.filter(entry => entry.input.runId === runId);
+  const firstCapture = ofRun(first.body.runId);
+  assert.deepEqual(firstCapture.map(entry => entry.subject), ['register-run-evidence', 'append-run-trace-chunks', 'append-run-trace-chunks', 'complete-run-evidence']);
+  assert(firstCapture.every(entry => entry.language === 'node'), 'Capture runs on the eligible resident lane');
+  assert.deepEqual([firstCapture[0].input.principalId, firstCapture[0].input.sessionId, firstCapture[0].input.writerId], ['principal-1', 'session-1', 'fixture-writer']);
+  const replay = firstCapture.filter(entry => entry.subject === 'append-run-trace-chunks').flatMap(entry => entry.input.chunks)
+    .flatMap(chunk => JSON.parse(brotliDecompressSync(Buffer.from(chunk.content, 'base64')).toString('utf8')));
+  assert.deepEqual(replay, page.events, 'The retained chunks replay the live events exactly');
+  assert.equal(firstCapture[3].input.latestCursor, 5); assert.equal(JSON.parse(firstCapture[3].input.runJson).state, 'completed');
+  assert.equal(ofRun(csharp[0].body.runId).length, 0, 'Machine runs carry no principal and are not captured');
+  console.log(JSON.stringify({ status: 'PASS', checks: ['declared callers', 'input templates', 'first eligible language', 'nested dispatch preference', 'explicit target',
+    'one resident kernel', 'one C# kernel per envelope', 'run views', 'own-run visibility', 'declared event identity', 'capture register-append-complete'] }));
+} finally {
+  frontdoor.close();
+  fs.rmSync(estate, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+}

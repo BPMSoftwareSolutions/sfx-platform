@@ -39,7 +39,7 @@ const { mirror: base, source: baseSource } = packagedBase(dockerfile);
 const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: here, encoding: 'utf8' }).trim();
 const runtime = path.join(destination, 'runtime');
 fs.mkdirSync(path.join(runtime, 'host'), { recursive: true });
-for (const name of ['gateway.mjs', 'api.mjs', 'initialize.sh', 'identity-policy.json', 'retrieval-policy.json', 'otel-supervisor.mjs', 'otel-collector.yaml', 'prepare-otel-collector.mjs', 'grafana-live.mjs', 'verify-installed-runtime.mjs'])
+for (const name of ['gateway.mjs', 'api.mjs', 'frontdoor.mjs', 'frontdoor.json', 'initialize.sh', 'identity-policy.json', 'retrieval-policy.json', 'otel-supervisor.mjs', 'otel-collector.yaml', 'prepare-otel-collector.mjs', 'grafana-live.mjs', 'verify-installed-runtime.mjs'])
   fs.writeFileSync(path.join(runtime, 'host', name), fs.readFileSync(path.join(here, name), 'utf8').replaceAll('\r\n', '\n'));
 copyLiveCircuit(runtime);
 if (desktopCatalogFile) {

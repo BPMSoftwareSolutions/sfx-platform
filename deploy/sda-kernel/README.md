@@ -48,6 +48,23 @@ resumption and its own graph. The generic observer bridge remains available for
 CLI and other external runs. Input contracts are read through the database scene's
 navigation links; the viewer has no per-capability form or execution code.
 
+## Declared API frontdoor
+
+`frontdoor.mjs` hosts the declared SideFX API at `/sfx/v1`, beside the current
+`/v1` API, on internal port 8796. Its boot data, `frontdoor.json`, names the
+interface authority `sidefx:authorities/sidefx-api-interface.v1` and the loader
+that reads it: `analysis-read-selected-definition`, one Node kernel per read.
+Everything else is read from estate rows: operations, callers, input templates,
+language selection, delivery, protocol, envelope, run capture and the live window
+(the interface authority and the admission authority it names). The frontdoor
+authenticates the caller with the machine credential or an identity-host session,
+hands the kernel one `sfx-command-delivery.v1` envelope on the declared delivery
+and returns the declared output unchanged. A rule the rows name that it does not
+implement is refused, not approximated. Kernels never receive the machine
+credential. A resident envelope settles only after its stderr observations have
+drained, so no observation of one envelope reaches another run.
+`verify-frontdoor.mjs` is its offline gate.
+
 ## Vault custody and restart
 
 The initial `vault-bootstrap.tar.gz` contains only the encrypted vault, its key

@@ -1,0 +1,484 @@
+// The frontdoor: the host of the declared SideFX API. Its boot data
+// (frontdoor.json) names the interface authority and the loader that reads it.
+// Operations, callers, input templates, language, delivery, protocol, envelope,
+// capture and limits are rows: sidefx:authorities/sidefx-api-interface.v1 and
+// the admission authority it names. The frontdoor authenticates the caller,
+// hands the kernel one sfx-command-delivery.v1 envelope on the declared
+// delivery and returns the declared output unchanged. A rule the rows name that
+// this host does not implement is refused, never approximated.
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
+import { brotliCompressSync, constants } from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+
+const fail = (status, code, message = code) => Object.assign(new Error(message), { status, code });
+const send = (res, status, body) => {
+  res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+  res.end(JSON.stringify(body));
+};
+const sha = value => createHash('sha256').update(value).digest();
+const at = (value, steps) => steps.reduce((item, step) => item?.[step], value);
+const declared = (value, names, what) => { if (!names.includes(value)) throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', `${what}: ${value}`); };
+const terminal = state => state === 'completed' || state === 'failed';
+
+function eachLine(stream, onLine) {
+  let carry = '';
+  stream.setEncoding('utf8');
+  stream.on('data', chunk => {
+    const parts = (carry + chunk).split(/\r?\n/);
+    carry = parts.pop();
+    for (const line of parts) if (line) onLine(line);
+  });
+  stream.on('end', () => { if (carry) onLine(carry); carry = ''; });
+}
+
+// The CLI's declared --json error record on stderr: {"error":{"code","message"}}.
+function errorRecord(line) {
+  if (!line.startsWith('{')) return null;
+  try {
+    const { error } = JSON.parse(line);
+    return typeof error?.code === 'string' ? { code: error.code, message: String(error.message ?? error.code) } : null;
+  } catch { return null; }
+}
+
+// The resident result line wraps the scenario output document; the admission
+// authority declares where it sits (envelope.residentOutput).
+function residentResult(result, rule) {
+  const code = result?.errorCode ?? result?.error?.code;
+  if (result?.disposition === 'failed' || typeof code === 'string')
+    return { exitCode: 1, failure: { code: code ?? 'SIDEFX_FAILURE', message: result?.error?.message ?? `The kernel failed with ${code ?? 'an undeclared failure'}.` } };
+  let output = at(result, rule.path);
+  if (output && typeof output === 'object' && rule.unwrapWhenMember.some(member => Object.hasOwn(output, member))) output = at(output, rule.unwrapPath);
+  return output === undefined ? { exitCode: 1, failure: { code: 'KERNEL_OUTPUT_UNAVAILABLE', message: 'The kernel result carries no output.' } }
+    : { exitCode: 0, output };
+}
+
+function oneShot(child, envelope, { timeoutMs, onLine }) {
+  return new Promise(resolve => {
+    let stdout = '', failure = null, timedOut = false;
+    const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
+    child.stdout.setEncoding('utf8');
+    child.stdout.on('data', chunk => { stdout += chunk; });
+    eachLine(child.stderr, line => { failure = errorRecord(line) ?? failure; onLine(line); });
+    child.on('error', error => { clearTimeout(timer); resolve({ exitCode: null, failure: { code: 'KERNEL_START_FAILED', message: error.message } }); });
+    child.on('close', code => {
+      clearTimeout(timer);
+      if (timedOut) return resolve({ exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
+      let output;
+      try { output = stdout.trim() ? JSON.parse(stdout) : undefined; }
+      catch { failure ??= { code: 'KERNEL_OUTPUT_INVALID', message: 'The kernel output is not JSON.' }; }
+      resolve(code === 0 && output !== undefined ? { exitCode: 0, output }
+        : { exitCode: code ?? 1, failure: failure ?? { code: 'RUN_FAILED', message: `The kernel exited with code ${code}.` } });
+    });
+    child.stdin.on('error', () => {});
+    child.stdin.end(JSON.stringify(envelope) + '\n');
+  });
+}
+
+// One long-lived kernel exchanging one envelope line per request, in order.
+// A timeout or an exit fails the pending envelope; the next one boots a fresh kernel.
+function resident(start, rule, drainMs) {
+  let child = null, pending = null, queue = Promise.resolve(), stderrAt = 0;
+  const settle = value => {
+    const waiting = pending; pending = null;
+    if (waiting) { clearTimeout(waiting.timer); waiting.resolve(value); }
+  };
+  // The result line ends an envelope on stdout, but its observations travel on
+  // stderr, a separate pipe the kernel wrote first. The envelope settles, and
+  // the next one is sent, only once stderr has been quiet for the declared
+  // drain and one more poll of the pipes read nothing, so no observation of one
+  // envelope reaches another.
+  const drain = value => {
+    const wait = stderrAt + drainMs - Date.now();
+    if (wait > 0) { setTimeout(() => drain(value), wait); return; }
+    setImmediate(() => { if (Date.now() - stderrAt < drainMs) drain(value); else settle(value); });
+  };
+  const boot = () => {
+    const kernel = child = start();
+    kernel.stderr.on('data', () => { if (kernel === child) stderrAt = Date.now(); });
+    eachLine(kernel.stdout, line => {
+      if (kernel !== child || !pending || pending.result) return;
+      let value;
+      try { value = residentResult(JSON.parse(line), rule); }
+      catch { value = { exitCode: null, failure: { code: 'DELIVERY_PROTOCOL_REJECTED', message: 'The resident kernel wrote a result line that is not JSON.' } }; }
+      pending.result = value;
+      clearTimeout(pending.timer);
+      drain(value);
+    });
+    eachLine(kernel.stderr, line => { if (kernel === child) pending?.onLine(line); });
+    kernel.stdin.on('error', () => {});
+    const gone = () => {
+      if (kernel !== child) return;
+      child = null;
+      settle({ exitCode: null, failure: { code: 'RUN_FAILED', message: 'The resident kernel exited.' } });
+    };
+    kernel.on('error', gone);
+    kernel.on('close', gone);
+    return kernel;
+  };
+  const exchange = (envelope, { timeoutMs, onLine }) => new Promise(resolve => {
+    const kernel = child ?? boot();
+    pending = { resolve, onLine, timer: setTimeout(() => {
+      settle({ exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
+      if (child === kernel) { child = null; kernel.kill(); }
+    }, timeoutMs) };
+    kernel.stdin.write(JSON.stringify(envelope) + '\n');
+  });
+  return {
+    send(envelope, options) {
+      const result = queue.then(() => exchange(envelope, options));
+      queue = result.then(() => {}, () => {});
+      return result;
+    },
+    close() { child?.kill(); child = null; }
+  };
+}
+
+// An installed delivery of sfx.config.json on a declared mode: its arguments
+// are rewritten as the mode declares and its protocol is one kernel per
+// envelope or one resident kernel.
+export function createTransport(delivery, mode, residentOutput, spawnKernel = spawn) {
+  if (typeof delivery?.command !== 'string' || !Array.isArray(delivery.args)) throw fail(503, 'FRONTDOOR_DELIVERY_NOT_INSTALLED');
+  const rule = mode.arguments ?? {};
+  const args = delivery.args.map(arg => rule.replace?.[arg] ?? arg);
+  for (const arg of rule.ensure ?? []) if (!args.includes(arg)) args.push(arg);
+  const env = { ...process.env, ...(mode.environment ?? {}) };
+  const start = () => spawnKernel(delivery.command, args, { cwd: delivery.cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+  if (mode.protocol === 'one-shot-stdin') return { send: (envelope, options) => oneShot(start(), envelope, options), close() {} };
+  if (mode.protocol === 'resident-lines') {
+    if (!Number.isSafeInteger(mode.resultDrainMilliseconds) || mode.resultDrainMilliseconds < 0)
+      throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'resident mode requires resultDrainMilliseconds');
+    return resident(start, residentOutput, mode.resultDrainMilliseconds);
+  }
+  throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'protocol: ' + mode.protocol);
+}
+
+// An operation input is a template (sidefx-api-interface.v1 inputTemplate):
+// $caller., $path. and $query. name request values, $body the request document;
+// a value the request does not carry omits its member; anything else is literal.
+export function fill(template, values) {
+  if (typeof template === 'string') {
+    if (template === '$body') return values.body;
+    const named = /^\$(caller|path|query)\.(.+)$/.exec(template);
+    if (!named) return template;
+    const value = values[named[1]]?.[named[2]];
+    return value === '' || value === null ? undefined : value;
+  }
+  if (Array.isArray(template)) return template.map(item => fill(item, values)).filter(item => item !== undefined);
+  if (template && typeof template === 'object')
+    return Object.fromEntries(Object.entries(template).map(([key, value]) => [key, fill(value, values)]).filter(([, value]) => value !== undefined));
+  return template;
+}
+
+function routesOf(prefix, operations) {
+  return operations.map(operation => {
+    const names = [];
+    const source = (prefix + operation.path).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/\\\{([A-Za-z][A-Za-z0-9]*)\\\}/g, (_, name) => { names.push(name); return '([^/]+)'; });
+    return { operation, names, pattern: new RegExp('^' + source + '$') };
+  });
+}
+
+function chunkOf(events, codec) {
+  declared(`${codec.compression}/${codec.encoding}/${codec.digest}`, ['brotli/base64/sha256-of-compressed'], 'capture codec');
+  const content = brotliCompressSync(Buffer.from(JSON.stringify(events)), { params: { [constants.BROTLI_PARAM_QUALITY]: codec.quality } });
+  return { firstCursor: events[0].cursor, lastCursor: events.at(-1).cursor, recordCount: events.length,
+    sha256: createHash('sha256').update(content).digest('hex'), content: content.toString('base64') };
+}
+
+async function readBody(req, limit) {
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of req) {
+    bytes += chunk.length;
+    if (bytes > limit) throw fail(413, 'REQUEST_TOO_LARGE', 'The request exceeds the declared request limit.');
+    chunks.push(chunk);
+  }
+  try { return JSON.parse(Buffer.concat(chunks).toString('utf8')); }
+  catch { throw fail(400, 'INVALID_REQUEST', 'The request body must be JSON.'); }
+}
+
+function cookieOf(req, name) {
+  for (const part of (req.headers.cookie ?? '').split(';')) {
+    const equals = part.indexOf('=');
+    if (equals > 0 && part.slice(0, equals).trim() === name) return part.slice(equals + 1).trim() || null;
+  }
+  return null;
+}
+
+// The identity-host session provider: GET /auth/v1/session with the bearer.
+export function identityHost(endpoint) {
+  return async bearer => {
+    let response;
+    try { response = await fetch(endpoint.replace(/\/+$/, '') + '/auth/v1/session', { headers: { authorization: `Bearer ${bearer}` }, redirect: 'error', signal: AbortSignal.timeout(15000) }); }
+    catch { throw fail(503, 'IDENTITY_UNAVAILABLE'); }
+    if (response.status === 401) throw fail(401, 'SESSION_ENDED');
+    const session = response.ok ? await response.json().catch(() => null) : null;
+    if (typeof session?.principalId !== 'string' || typeof session.sessionId !== 'string' || !(Date.parse(session.expiresAt) > Date.now()))
+      throw fail(response.ok ? 401 : 503, response.ok ? 'SESSION_ENDED' : 'IDENTITY_UNAVAILABLE');
+    return { principalId: session.principalId, sessionId: session.sessionId };
+  };
+}
+
+export function createFrontdoor({ boot, deliveries, machineToken, sessions, writerId, spawnKernel = spawn, now = () => new Date().toISOString() }) {
+  const transports = new Map(), eligibility = new Map(), runs = new Map();
+  let loaded = null, loading = null;
+  const transport = (deliveryId, mode, residentOutput) => {
+    const delivery = deliveries()[deliveryId], key = JSON.stringify([deliveryId, delivery, mode, residentOutput]);
+    if (!transports.has(key)) transports.set(key, createTransport(delivery, mode, residentOutput, spawnKernel));
+    return transports.get(key);
+  };
+  const loaderTransport = () => transport(boot.loader.delivery, boot.loader.mode);
+
+  async function readAuthority(reference) {
+    const slash = reference.indexOf('/'), namespace = reference.slice(0, slash), id = reference.slice(slash + 1);
+    const e = boot.loader.envelope;
+    const result = await loaderTransport().send({ deliveryType: e.deliveryType, operation: e.operation, request: { object: 'capability', verb: e.verb,
+      subject: boot.loader.capabilityId, namespace: boot.loader.namespace, input: { namespace_id: namespace, declared_id: id }, inputType: e.inputType } },
+    { timeoutMs: boot.loader.timeoutMilliseconds, onLine() {} });
+    const body = result.output?.rows?.[0]?.body;
+    if (typeof body !== 'string') throw fail(503, 'FRONTDOOR_AUTHORITY_UNAVAILABLE', `${reference}: ${result.failure?.code ?? 'no definition'}`);
+    return JSON.parse(body).semantics;
+  }
+  async function load() {
+    const api = await readAuthority(`${boot.authority.namespace}/${boot.authority.id}`);
+    const admission = await readAuthority(api.admissionAuthority);
+    declared(admission.languageSelection.rule, ['first-eligible'], 'language rule');
+    declared(admission.languageSelection.explicitTarget, ['admitted-when-eligible'], 'explicit target rule');
+    declared(admission.languageSelection.nestedDispatch, ['first-eligible-of-nested-preference'], 'nested dispatch rule');
+    declared(admission.capture.scope, ['every-admitted-run-of-a-user'], 'capture scope');
+    declared(admission.capture.mode, ['asynchronous'], 'capture mode');
+    loaded = { api, admission, routes: routesOf(api.prefix, api.operations), at: Date.now() };
+    return loaded;
+  }
+  async function authorities() {
+    if (loaded && Date.now() - loaded.at < boot.loader.refreshMilliseconds) return loaded;
+    loading ??= load().finally(() => { loading = null; });
+    if (loaded) { loading.catch(() => {}); return loaded; }
+    return loading;
+  }
+
+  // The kernel delivery of a language as the admission authority declares it.
+  const lane = (admission, language) => {
+    const choice = admission.deliveries[language];
+    if (!choice) throw fail(409, 'LANGUAGE_NOT_DELIVERED', language);
+    return transport(choice.delivery, admission.modes[choice.mode], admission.envelope.residentOutput);
+  };
+  const invocation = (admission, verb, subject, namespace, input) => {
+    const e = admission.envelope, kind = e[verb];
+    return { deliveryType: e.deliveryType, operation: kind.operation, request: { object: admission.submission.object, verb: kind.verb, subject,
+      ...(namespace ? { namespace } : {}), input, inputType: kind.inputType, ...(kind.observationAltitudes ? { observationAltitudes: kind.observationAltitudes } : {}) } };
+  };
+  async function eligible(admission, capabilityId) {
+    const selection = admission.languageSelection, known = eligibility.get(capabilityId);
+    if (known && known.expires > Date.now()) return known.value;
+    const value = (async () => {
+      const result = await lane(admission, selection.eligibilityLanguage).send(
+        invocation(admission, 'invoke', selection.eligibilityCapabilityId, undefined, { capabilityId }),
+        { timeoutMs: admission.limits.runTimeoutMilliseconds, onLine() {} });
+      if (result.failure || !Array.isArray(result.output?.languages))
+        throw fail(503, 'ELIGIBILITY_UNAVAILABLE', result.failure?.message ?? 'The eligibility read returned no languages.');
+      return result.output;
+    })();
+    eligibility.set(capabilityId, { value, expires: Date.now() + selection.eligibilityTtlMilliseconds });
+    // A failed read is never remembered; the next admission reads again.
+    value.catch(() => { if (eligibility.get(capabilityId)?.value === value) eligibility.delete(capabilityId); });
+    return value;
+  }
+  async function languageOf(admission, capabilityId, target) {
+    const selection = admission.languageSelection, read = await eligible(admission, capabilityId);
+    if (read.status !== 'READ') throw fail(404, 'CAPABILITY_NOT_FOUND', capabilityId);
+    if (target !== undefined) {
+      if (!read.languages.includes(target)) throw fail(409, 'TARGET_NOT_ELIGIBLE', `${capabilityId} is eligible on ${read.languages.join(', ') || 'no language'}.`);
+      return { language: target, read };
+    }
+    const language = (read.nestedDispatch ? selection.nestedDispatchPreference : selection.preference).find(item => read.languages.includes(item));
+    if (!language) throw fail(409, 'NO_ELIGIBLE_LANGUAGE', capabilityId);
+    return { language, read };
+  }
+  async function invoke(admission, capabilityId, namespace, input, timeoutMs) {
+    const { language } = await languageOf(admission, capabilityId);
+    return lane(admission, language).send(invocation(admission, 'invoke', capabilityId, namespace, input), { timeoutMs, onLine() {} });
+  }
+
+  // Runs this frontdoor admitted, live within the declared window.
+  const wake = record => { for (const waiter of record.waiters) waiter(); };
+  function append(record, admission, kind, payload) {
+    if (record.events.length >= admission.liveWindow.eventsPerRun) { record.truncated = true; return; }
+    const cursor = record.events.length + 1;
+    record.events.push({ cursor, eventId: admission.capture.eventIdentity.replace('{runId}', record.runId).replace('{cursor}', cursor),
+      kind, occurredAt: now(), payload });
+    wake(record);
+  }
+  const stateOf = record => ({ contractId: 'sfx-run.v1', runId: record.runId, state: record.state, capabilityId: record.capabilityId,
+    namespaceId: record.namespaceId, language: record.delivery.language, admittedAt: record.admittedAt, startedAt: record.startedAt ?? null,
+    endedAt: record.endedAt ?? null, exitCode: record.exitCode ?? null, failure: record.failure ?? null, cursor: record.events.length,
+    truncated: Boolean(record.truncated), output: { available: record.output !== undefined }, capture: record.capture });
+  const until = (record, ready) => new Promise(resolve => {
+    if (ready()) return resolve();
+    const waiter = () => { if (ready()) { record.waiters.delete(waiter); resolve(); } };
+    record.waiters.add(waiter);
+  });
+
+  async function capture(record, admission, caller) {
+    const c = admission.capture;
+    if (caller.kind !== 'user' || !writerId) { record.capture = 'not-captured'; return; }
+    record.capture = 'capturing';
+    const call = async (capabilityId, input) => {
+      const result = await invoke(admission, capabilityId, undefined, input, admission.limits.runTimeoutMilliseconds);
+      if (result.failure || result.output?.status === 'FAILED') throw fail(502, 'CAPTURE_FAILED', `${capabilityId}: ${result.failure?.code ?? result.output?.status}`);
+      return result.output;
+    };
+    try {
+      await call(c.register, { runId: record.runId, principalId: caller.principalId, sessionId: caller.sessionId,
+        capabilityId: record.capabilityId, namespaceId: record.namespaceId, writerId });
+      let through = 0;
+      for (;;) {
+        await until(record, () => terminal(record.state) || record.events.length - through >= c.chunkRecordLimit * c.chunksPerAppend);
+        const chunks = [];
+        while (chunks.length < c.chunksPerAppend && through < record.events.length) {
+          const batch = record.events.slice(through, through + c.chunkRecordLimit);
+          chunks.push(chunkOf(batch, c.codec)); through += batch.length;
+        }
+        if (chunks.length) await call(c.append, { runId: record.runId, writerId, chunks });
+        if (terminal(record.state) && through === record.events.length) break;
+      }
+      await call(c.complete, { runId: record.runId, writerId, runJson: JSON.stringify(stateOf(record)), graphsJson: '[]',
+        ...(record.output !== undefined ? { outputJson: JSON.stringify(record.output) } : {}), latestCursor: record.events.length });
+      record.capture = 'complete';
+    } catch (error) { record.capture = 'failed:' + (error.code ?? 'CAPTURE_FAILED'); }
+  }
+
+  async function admit(admission, caller, body) {
+    const s = admission.submission;
+    if (!body || typeof body !== 'object' || Array.isArray(body)) throw fail(400, 'INVALID_REQUEST', 'The run submission must be a JSON object.');
+    const undeclared = Object.keys(body).filter(member => !s.members.includes(member));
+    if (undeclared.length) throw fail(400, 'INVALID_REQUEST', 'Undeclared submission members: ' + undeclared.join(', '));
+    if (body.object !== s.object || body.operation !== s.operation || typeof body.subject !== 'string' || !body.subject)
+      throw fail(400, 'INVALID_REQUEST', `A ${s.object} ${s.operation} submission with a subject is required.`);
+    const { language, read } = await languageOf(admission, body.subject, body.target);
+    const choice = admission.deliveries[language], runId = randomUUID();
+    const record = { runId, owner: caller.kind === 'user' ? caller.principalId : 'machine', capabilityId: body.subject,
+      namespaceId: body.namespace ?? s.defaultNamespace, state: 'admitted', admittedAt: now(), events: [], waiters: new Set(),
+      delivery: { contractId: 'sfx-run-delivery.v2', runId, language, delivery: choice.delivery, mode: choice.mode,
+        eligibility: { languages: read.languages, nestedDispatch: Boolean(read.nestedDispatch), dispatchPlatforms: read.dispatchPlatforms ?? [] } } };
+    runs.set(runId, record);
+    for (const [id, old] of runs) { if (runs.size <= admission.liveWindow.runs) break; if (terminal(old.state)) runs.delete(id); }
+    append(record, admission, 'run.admitted', { subject: record.capabilityId, namespace: record.namespaceId, language, delivery: choice.delivery });
+    void capture(record, admission, caller);
+    void (async () => {
+      record.state = 'executing'; record.startedAt = now();
+      append(record, admission, 'run.started', { language });
+      const prefix = admission.envelope.observationLinePrefix, kindMember = admission.envelope.observationKindMember;
+      const result = await lane(admission, language).send(invocation(admission, 'observe', record.capabilityId, body.namespace, body.input ?? {}), {
+        timeoutMs: admission.limits.runTimeoutMilliseconds,
+        onLine(line) {
+          if (!line.startsWith(prefix)) return;
+          let payload;
+          try { payload = JSON.parse(line.slice(prefix.length)); } catch { payload = { line: line.slice(prefix.length) }; }
+          append(record, admission, typeof payload?.[kindMember] === 'string' ? payload[kindMember] : 'observation', payload);
+        } }).catch(error => ({ exitCode: null, failure: { code: error.code ?? 'RUN_FAILED', message: error.message } }));
+      Object.assign(record, { exitCode: result.exitCode, output: result.output, failure: result.failure ?? null, endedAt: now(),
+        state: result.failure ? 'failed' : 'completed' });
+      append(record, admission, 'run.exited', { exitCode: result.exitCode, failure: result.failure ?? null });
+      wake(record);
+    })();
+    return { runId, state: 'admitted', delivery: record.delivery };
+  }
+
+  async function view(req, res, api, admission, caller, kind, input) {
+    const record = runs.get(input.runId), visibility = api.callers[caller.kind].runVisibility;
+    declared(visibility, ['all-runs', 'own-runs'], 'run visibility');
+    if (!record || visibility === 'own-runs' && record.owner !== caller.principalId) throw fail(404, 'RUN_NOT_FOUND');
+    if (kind === 'state') return send(res, 200, stateOf(record));
+    if (kind === 'delivery') return send(res, 200, record.delivery);
+    if (kind === 'output') return record.output === undefined ? send(res, 409, { error: { code: 'OUTPUT_UNAVAILABLE', message: 'The run has no output.' } })
+      : send(res, 200, record.output);
+    const after = Number(input.after ?? 0);
+    if (!Number.isSafeInteger(after) || after < 0) throw fail(400, 'INVALID_EVENT_CURSOR');
+    if (kind === 'events') {
+      const limit = Math.min(500, Math.max(1, Number(input.limit ?? 500) || 500)), events = record.events.slice(after, after + limit);
+      const nextCursor = events.at(-1)?.cursor ?? after, hasMore = record.events.length > nextCursor;
+      return send(res, 200, { runId: record.runId, events, nextCursor, hasMore, terminal: terminal(record.state) && !hasMore, latestCursor: record.events.length });
+    }
+    if (kind !== 'stream') throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'run view: ' + kind);
+    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
+    let sent = after, open = true;
+    res.on('close', () => { open = false; record.waiters.forEach(waiter => waiter()); });
+    while (open) {
+      for (; sent < record.events.length; sent++) res.write(`event: ${record.events[sent].kind}\ndata: ${JSON.stringify(record.events[sent])}\n\n`);
+      if (terminal(record.state)) break;
+      await until(record, () => !open || record.events.length > sent || terminal(record.state));
+    }
+    if (open) res.end(`event: end\ndata: ${JSON.stringify({ runId: record.runId, state: record.state, cursor: record.events.length })}\n\n`);
+  }
+
+  async function callerOf(req, api) {
+    const bearer = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? '')?.[1];
+    if (bearer && machineToken && timingSafeEqual(sha(bearer), sha(machineToken))) return { kind: 'machine' };
+    declared(api.callers.user.provider, ['identity-host'], 'session provider');
+    const carriers = api.callers.user.carriers, cookie = carriers.find(carrier => carrier.startsWith('cookie:'))?.slice(7);
+    const token = bearer && carriers.includes('bearer') ? bearer : cookie ? cookieOf(req, cookie) : null;
+    if (!token) throw fail(401, 'SIGN_IN_REQUIRED');
+    return { kind: 'user', ...(await sessions(token)) };
+  }
+
+  async function handle(req, res) {
+    const url = new URL(req.url, 'http://frontdoor');
+    if (url.pathname === '/frontdoor/ready') {
+      const ready = await authorities().then(() => true, () => false);
+      return send(res, ready ? 200 : 503, { ready });
+    }
+    const { api, admission, routes } = await authorities();
+    const matching = routes.filter(route => route.pattern.test(url.pathname));
+    if (!matching.length) throw fail(404, 'OPERATION_NOT_DECLARED', `No declared operation matches ${url.pathname}.`);
+    const route = matching.find(item => item.operation.method === req.method);
+    if (!route) throw fail(405, 'METHOD_NOT_DECLARED', `${req.method} is not declared for ${url.pathname}.`);
+    const { operation } = route, caller = await callerOf(req, api);
+    if (!operation.callers.includes(caller.kind)) throw fail(403, 'CALLER_NOT_DECLARED', `${operation.operationId} is not declared for ${caller.kind} callers.`);
+    const values = route.pattern.exec(url.pathname).slice(1);
+    const input = fill(operation.input ?? {}, { caller, query: Object.fromEntries(url.searchParams),
+      path: Object.fromEntries(route.names.map((name, index) => [name, decodeURIComponent(values[index])])),
+      body: req.method === 'POST' ? await readBody(req, api.limits.requestByteCap) : undefined });
+    const resolves = operation.resolves;
+    if (resolves.kind === 'admission') return send(res, 202, await admit(admission, caller, input));
+    if (resolves.kind === 'run') return view(req, res, api, admission, caller, resolves.view, input);
+    let result;
+    if (resolves.kind === 'capability')
+      result = await invoke(admission, resolves.capabilityId, resolves.namespaceId, input, resolves.timeoutMilliseconds ?? api.limits.readTimeoutMilliseconds);
+    else if (resolves.kind === 'command') {
+      const request = fill(resolves.request, { query: Object.fromEntries(url.searchParams),
+        path: Object.fromEntries(route.names.map((name, index) => [name, decodeURIComponent(values[index])])) });
+      result = await lane(admission, admission.languageSelection.preference[0]).send({ deliveryType: admission.envelope.deliveryType,
+        operation: resolves.operation, request }, { timeoutMs: api.limits.readTimeoutMilliseconds, onLine() {} });
+    } else throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'operation kind: ' + resolves.kind);
+    if (result.failure) return send(res, 502, { error: result.failure });
+    if (Buffer.byteLength(JSON.stringify(result.output)) > api.limits.outputByteCap) throw fail(502, 'OUTPUT_TOO_LARGE');
+    return send(res, !resolves.outputContractId || result.output?.contractId === resolves.outputContractId ? 200 : 422, result.output);
+  }
+
+  const server = http.createServer((req, res) => {
+    handle(req, res).catch(error => {
+      if (res.headersSent) { res.destroy(); return; }
+      send(res, error.status ?? 500, { error: { code: error.code ?? 'FRONTDOOR_FAILED', message: error.status ? error.message : 'The frontdoor failed.' } });
+    });
+  });
+  return { server, ready: () => authorities(), runs,
+    close() { server.close(); for (const lane of transports.values()) lane.close(); } };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const boot = JSON.parse(fs.readFileSync(new URL('./frontdoor.json', import.meta.url), 'utf8'));
+  const estate = process.env.SDA_ESTATE_DIR, machineToken = process.env.SDA_API_TOKEN;
+  // Kernels never receive the machine credential the frontdoor authenticates.
+  delete process.env.SDA_API_TOKEN;
+  const frontdoor = createFrontdoor({ boot, machineToken, writerId: process.env.SFX_EVIDENCE_WRITER_ID,
+    deliveries: () => JSON.parse(fs.readFileSync(path.join(estate, 'sfx.config.json'), 'utf8')).deliveries,
+    sessions: identityHost(process.env.SFX_IDENTITY_ENDPOINT ?? '') });
+  frontdoor.server.listen(Number(process.env.SFX_FRONTDOOR_PORT || 8796), '127.0.0.1', () => console.log('SFX_FRONTDOOR_READY'));
+  frontdoor.ready().catch(error => console.error('FRONTDOOR_AUTHORITY_UNAVAILABLE', error.message));
+  process.on('SIGTERM', () => { frontdoor.close(); process.exit(0); });
+}
