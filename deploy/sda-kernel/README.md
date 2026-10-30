@@ -66,7 +66,9 @@ drained, so no observation of one envelope reaches another run. The live window
 bounds what the run views hold: when every run in it is still live, the next
 admission is refused (`LIVE_WINDOW_FULL`), and a run's declared limit counts from
 its admission, including any wait for its kernel. Capture receives every event of
-a run, including events past the window.
+a run, including events past the window. A signed-in caller's event stream ends at
+the session's expiry, or at the first recheck that cannot confirm the session
+(`callers.user.sessionRecheckMilliseconds`).
 `verify-frontdoor.mjs` is its offline gate.
 
 ## Vault custody and restart

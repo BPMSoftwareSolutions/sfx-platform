@@ -218,7 +218,7 @@ export function fill(template, values) {
     const named = /^\$(caller|path|query)\.(.+)$/.exec(template);
     if (!named) return template;
     const value = values[named[1]]?.[named[2]];
-    return value === '' || value === null ? undefined : value;
+    return value === '' || value === null || typeof value === 'function' ? undefined : value;
   }
   if (Array.isArray(template)) return template.map(item => fill(item, values)).filter(item => item !== undefined);
   if (template && typeof template === 'object')
@@ -272,7 +272,7 @@ export function identityHost(endpoint) {
     const session = response.ok ? await response.json().catch(() => null) : null;
     if (typeof session?.principalId !== 'string' || typeof session.sessionId !== 'string' || !(Date.parse(session.expiresAt) > Date.now()))
       throw fail(response.ok ? 401 : 503, response.ok ? 'SESSION_ENDED' : 'IDENTITY_UNAVAILABLE');
-    return { principalId: session.principalId, sessionId: session.sessionId };
+    return { principalId: session.principalId, sessionId: session.sessionId, expiresAt: session.expiresAt };
   };
 }
 
@@ -503,18 +503,38 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
         ...(gap ? { gap: { ...gap, requestedAfter: after } } : {}) });
     }
     if (kind !== 'stream') throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'run view: ' + kind);
+    const recheckMs = api.callers.user.sessionRecheckMilliseconds;
+    if (caller.kind === 'user' && !(Number.isSafeInteger(recheckMs) && recheckMs > 0))
+      throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'stream of a session caller: callers.user.sessionRecheckMilliseconds');
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
-    let sent = after, open = true;
-    res.on('close', () => { open = false; record.waiters.forEach(waiter => waiter()); });
+    let sent = after, open = true, expiry, recheck;
+    const wakeAll = () => record.waiters.forEach(waiter => waiter());
+    const stop = () => { if (!open) return; open = false; res.end(); wakeAll(); };
+    res.on('close', () => { open = false; wakeAll(); });
     // A comment line keeps an idle stream open through the proxies in front of it.
     const keepalive = setInterval(() => { if (open) res.write(': keepalive\n\n'); }, 15000);
+    // A session caller's stream lasts only as long as its session: it ends at the
+    // session's expiry, and at the first declared recheck that cannot confirm it.
+    if (caller.kind === 'user') {
+      const expireAt = at => {
+        const left = Date.parse(at) - Date.now();
+        clearTimeout(expiry); expiry = setTimeout(stop, Number.isFinite(left) ? Math.max(0, Math.min(2147483647, left)) : 0);
+      };
+      expireAt(caller.expiresAt);
+      let checking = false;
+      recheck = setInterval(async () => {
+        if (checking || !open) return;
+        checking = true;
+        try { expireAt((await caller.recheck()).expiresAt); } catch { stop(); } finally { checking = false; }
+      }, recheckMs);
+    }
     try {
       while (open) {
         for (; sent < record.events.length; sent++) res.write(`event: ${record.events[sent].kind}\ndata: ${JSON.stringify(record.events[sent])}\n\n`);
         if (terminal(record.state)) break;
         await until(record, () => !open || record.events.length > sent || terminal(record.state));
       }
-    } finally { clearInterval(keepalive); }
+    } finally { clearInterval(keepalive); clearTimeout(expiry); clearInterval(recheck); }
     if (!open) return;
     const gap = gapAfter(Math.max(sent, record.events.length));
     if (gap) res.write(`event: gap\ndata: ${JSON.stringify({ runId: record.runId, ...gap })}\n\n`);
@@ -541,7 +561,11 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
       if (origin !== host || req.headers['sec-fetch-site'] === 'cross-site' || !/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? ''))
         throw fail(403, 'SAME_ORIGIN_JSON_REQUIRED', 'A cookie-authenticated write must be a same-origin JSON request.');
     }
-    return { kind: 'user', carrier, ...(await sessions(token)) };
+    const caller = { kind: 'user', carrier, ...(await sessions(token)) };
+    // The session can be read again for as long as the request lasts; the token
+    // itself never becomes a caller member that an input template could name.
+    Object.defineProperty(caller, 'recheck', { value: () => sessions(token) });
+    return caller;
   }
 
   async function handle(req, res) {

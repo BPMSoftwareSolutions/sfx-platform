@@ -78,7 +78,8 @@ const views = ['state', 'events', 'stream', 'output', 'delivery'].map(view => ({
 const authorities = {
   'sidefx-api-interface.v1': { prefix: '/sfx/v1', admissionAuthority: 'sidefx:authorities/sidefx-api-admission.v1',
     callers: { machine: { scheme: 'bearer', runVisibility: 'all-runs' },
-      user: { scheme: 'session', provider: 'identity-host', carriers: ['cookie:__Host-sfx-session', 'bearer'], runVisibility: 'own-runs', cookieWrites: 'same-origin-json' } },
+      user: { scheme: 'session', provider: 'identity-host', carriers: ['cookie:__Host-sfx-session', 'bearer'], runVisibility: 'own-runs', cookieWrites: 'same-origin-json',
+        sessionRecheckMilliseconds: 250 } },
     limits: { requestByteCap: 4096, outputByteCap: 1048576, readTimeoutMilliseconds: 20000 },
     operations: [run, ...views,
       { operationId: 'read-retained-run', method: 'GET', path: '/retained-runs/{runId}', callers: ['user'], resolves: { kind: 'capability', capabilityId: 'read-run-evidence' }, input: { principalId: '$caller.principalId', runId: '$path.runId' } },
@@ -110,10 +111,19 @@ const deliveries = { boot: delivery('boot'), 'k-csharp': delivery('csharp'), 'k-
 const boot = { authority: { namespace: 'sidefx:authorities', id: 'sidefx-api-interface.v1' }, loader: { capabilityId: 'analysis-read-selected-definition', namespace: 'sidefx:capabilities',
   delivery: 'boot', mode: { protocol: 'one-shot-stdin', arguments: { ensure: ['--json'] } }, envelope: { deliveryType: 'sfx-command-delivery.v1', operation: 'invoke', verb: 'invoke', inputType: 'json' },
   timeoutMilliseconds: 20000, refreshMilliseconds: 300000 } };
-const principals = { 'user-token': { principalId: 'principal-1', sessionId: 'session-1' }, 'other-token': { principalId: 'principal-2', sessionId: 'session-2' } };
+const principals = { 'user-token': { principalId: 'principal-1', sessionId: 'session-1' }, 'other-token': { principalId: 'principal-2', sessionId: 'session-2' },
+  'revoked-token': { principalId: 'principal-3', sessionId: 'session-3' }, 'brief-token': { principalId: 'principal-4', sessionId: 'session-4' } };
+// The identity host's answers: a revoked session ends at once, the brief one at its expiry.
+const revoked = new Set(), lasting = new Date(Date.now() + 86400000).toISOString();
+let briefUntil = 0;
+const sessions = async token => {
+  if (!principals[token] || revoked.has(token) || token === 'brief-token' && Date.now() >= briefUntil)
+    throw Object.assign(new Error('SESSION_ENDED'), { status: 401, code: 'SESSION_ENDED' });
+  return { ...principals[token], expiresAt: token === 'brief-token' ? new Date(briefUntil).toISOString() : lasting };
+};
 const started = async interfaceId => {
   const host = createFrontdoor({ boot: { ...boot, authority: { ...boot.authority, id: interfaceId } }, deliveries: () => deliveries, machineToken: 'machine-token', writerId: 'fixture-writer',
-    sessions: async token => { if (!principals[token]) throw Object.assign(new Error('SESSION_ENDED'), { status: 401, code: 'SESSION_ENDED' }); return principals[token]; } });
+    sessions });
   await new Promise(resolve => host.server.listen(0, '127.0.0.1', resolve));
   return host;
 };
@@ -225,6 +235,16 @@ try {
   assert.deepEqual(delivered.eligibility.languages, ['csharp', 'node', 'python']);
   const stream = (await call(`/sfx/v1/runs/${first.body.runId}/events/stream?after=3`, { token: 'user-token' })).body;
   assert.deepEqual([...stream.matchAll(/^event: (.+)$/gm)].map(match => match[1]), ['fixture.observed', 'run.exited', 'end']);
+  // A session caller's stream ends with its session, before its run does.
+  const slowFor = async token => (await call('/sfx/v1/runs', { token, body: observe('fixture-slow') })).body.runId;
+  const revokedRun = await slowFor('revoked-token');
+  setTimeout(() => revoked.add('revoked-token'), 300);
+  const revokedStream = (await call(`/sfx/v1/runs/${revokedRun}/events/stream?after=0`, { token: 'revoked-token' })).body;
+  assert(revokedStream.includes('event: run.admitted') && !/^event: (run\.exited|end)$/m.test(revokedStream), 'A revoked session stops receiving its run at the declared recheck');
+  briefUntil = Date.now() + 500;
+  const briefRun = await slowFor('brief-token');
+  const briefStream = (await call(`/sfx/v1/runs/${briefRun}/events/stream?after=0`, { token: 'brief-token' })).body;
+  assert(briefStream.includes('event: run.admitted') && !/^event: (run\.exited|end)$/m.test(briefStream), 'and an expired one at its expiry');
 
   const scenario = await call('/sfx/v1/circuits/fixture-all/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=', { token: 'user-token' });
   assert.equal(scenario.status, 200);
