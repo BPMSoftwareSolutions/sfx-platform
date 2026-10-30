@@ -9,8 +9,10 @@ import { createProjectService } from './project-service.mjs';
 import { createEstateService } from './estate-service.mjs';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+// The circuit reads go to the declared API (/sfx/v1); the pages shape them.
+const declaredReads = /^\/sfx\/v1\/(circuits|pages|crosswalks|providers)(\/|$)/;
 export function routeAllowed(method, pathname) {
-  return method === 'GET' && (pathname.startsWith('/api/circuit/v1/') || ['/healthz', '/events'].includes(pathname))
+  return method === 'GET' && (pathname.startsWith('/api/circuit/v1/') || declaredReads.test(pathname) || ['/healthz', '/events'].includes(pathname))
     || method === 'POST' && pathname === '/api/circuit/v1/runs';
 }
 export async function startDesktopHost({ platform, ui, getConnection, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {

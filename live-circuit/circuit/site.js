@@ -1,10 +1,12 @@
 // Shared behavior for the platform pages (home, sign-in): host data, session,
 // release identity and the database circuit preview. Every value shown comes
 // from a same-origin read; a value that cannot be read is shown as unavailable.
+import { circuitFetch } from './circuit-reads.js';
+
 export const $ = id => document.getElementById(id);
 
 export async function json(path, options = {}) {
-  const response = await fetch(path, { credentials: 'same-origin', redirect: 'error', ...options,
+  const response = await circuitFetch(path, { credentials: 'same-origin', redirect: 'error', ...options,
     headers: { accept: 'application/json', ...(options.body ? { 'content-type': 'application/json' } : {}) } });
   let body = null;
   try { body = await response.json(); } catch { body = null; }

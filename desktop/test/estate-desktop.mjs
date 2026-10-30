@@ -7,6 +7,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { desktopRoot } from '../src/paths.mjs';
 import { estateFixture } from '../../live-circuit/circuit/estate-fixture.mjs';
+import { routeDeclaredReads } from '../../tools/live-circuit/declared-reads-fixture.mjs';
 const output = process.env.SFX_ESTATE_EVIDENCE_DIR ? path.join(process.env.SFX_ESTATE_EVIDENCE_DIR, 'event-fixture') : path.join(desktopRoot, '.test-output/estate'); await mkdir(output, { recursive: true });
 const profile = await mkdtemp(path.join(os.tmpdir(), 'sfx-estate-'));
 const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile, SFX_SESSION_HOME: path.join(profile, 'empty'), SFX_API_CONFIG: path.join(profile, 'empty.json') };
@@ -17,6 +18,7 @@ const fixture = await estateFixture(), errors = [], writes = [], checks = [];
 let page, refusal = 0, principalId = 'fixture-principal', snapshots = 0, explorerLoads = 0;
 try {
   page = await app.firstWindow(); page.on('pageerror', e => errors.push(e.message));
+  await routeDeclaredReads(page);
   page.on('request', r => { if (!['GET', 'HEAD'].includes(r.method())) writes.push(r.method() + ' ' + new URL(r.url()).pathname); });
   await page.setViewportSize({ width: 1500, height: 1000 });
   await page.locator('#endpoint').waitFor();

@@ -8,6 +8,7 @@ import { desktopRoot } from '../src/paths.mjs';
 import { createEstateService } from '../src/estate-service.mjs';
 import { readerFixture } from './estate-reader-fixture.mjs';
 import { estateScreenshots } from './estate-screenshots.mjs';
+import { routeDeclaredReads } from '../../tools/live-circuit/declared-reads-fixture.mjs';
 import { admissionBody } from '../../live-circuit/circuit/objective-run.js';
 const fixture = readerFixture(), connection = { endpoint: 'https://estate-fixture.invalid', token: 'test-only', epoch: 1 };
 const service = createEstateService({ getConnection: () => connection, request: fixture.request });
@@ -20,6 +21,7 @@ const app = await electron.launch({ ...(executablePath ? { executablePath } : {}
 const errors = [], writes = [], checks = []; let page, refusal = 0;
 try {
   page = await app.firstWindow(); page.on('pageerror', e => errors.push(e.message));
+  await routeDeclaredReads(page);
   page.on('request', r => { if (!['GET', 'HEAD'].includes(r.method())) writes.push(r.method() + ' ' + new URL(r.url()).pathname); });
   await page.setViewportSize({ width: 1500, height: 1000 }); await page.locator('#endpoint').waitFor();
   await app.evaluate(({ ipcMain }) => {

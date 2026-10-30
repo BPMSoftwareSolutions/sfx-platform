@@ -7,6 +7,7 @@ import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observe
 import { nestedFixture } from '../../live-circuit/circuit/nested-execution-fixture.mjs';
 import { verifyDefaultSceneView } from './acceptance-scene.mjs';
 import { readRegion } from '../../live-circuit/circuit/region-host.mjs';
+import { routeDeclaredReads } from './declared-reads-fixture.mjs';
 
 assert(process.env.SFX_BROWSER_TEST_MODULE, 'SFX_BROWSER_TEST_MODULE_REQUIRED');
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
@@ -21,6 +22,7 @@ const errors = [], mutations = [], reads = [];
 let page;
 try {
   page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, reducedMotion: 'reduce' });
+  await routeDeclaredReads(page);
   page.on('pageerror', error => errors.push(error.message));
   page.on('request', request => { if (request.method() !== 'GET') mutations.push(`${request.method()} ${request.url()}`); });
   const html = (await readFile(new URL('../../live-circuit/circuit/explorer.html', import.meta.url), 'utf8'))

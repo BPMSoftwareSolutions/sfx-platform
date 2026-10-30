@@ -1,3 +1,4 @@
+import { circuitFetch } from './circuit-reads.js';
 import { el } from './circuit-viewer.js';
 import { createEstateCanvas } from './estate-canvas.js';
 import { createEstateCircuit, createEstateDeclaration, disclosure } from './estate-evidence.js';
@@ -33,7 +34,7 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
       while (index < unique.length) {
         const [key, step] = unique[index++]; if (declarations.has(key)) continue;
         try {
-          const response = await fetch('/api/circuit/v1/scenario?' + new URLSearchParams({ namespaceId: step.namespaceId, capabilityId: step.capabilityId }), { credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal });
+          const response = await circuitFetch('/api/circuit/v1/scenario?' + new URLSearchParams({ namespaceId: step.namespaceId, capabilityId: step.capabilityId }), { credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal });
           if ([401,403].includes(response.status)) { if (response.status === 401) expired(); throw new Error('Declaration restricted'); }
           if (!response.ok) throw new Error('Declaration unavailable');
           const scene = await response.json();

@@ -18,7 +18,7 @@ const server = http.createServer(async (req, res) => {
     res.end(JSON.stringify(req.method === 'POST' ? { disposition: mode === 'unavailable' ? 'IDENTITY_UNAVAILABLE' : 'AUTHENTICATION_REJECTED' } : { authenticated: false }));
     return;
   }
-  const file = req.url === '/circuit/login' ? 'login.html' : req.url?.match(/^\/circuit\/(login\.js|site\.js|website\.js|access-policy\.mjs)$/)?.[1];
+  const file = req.url === '/circuit/login' ? 'login.html' : req.url?.match(/^\/circuit\/(login\.js|site\.js|circuit-reads\.js|website\.js|access-policy\.mjs)$/)?.[1];
   if (!file) { res.writeHead(404); res.end(); return; }
   res.writeHead(200, { 'content-type': file.endsWith('.html') ? 'text/html' : 'text/javascript' });
   res.end(await fs.readFile(new URL('../../live-circuit/circuit/' + file, import.meta.url)));

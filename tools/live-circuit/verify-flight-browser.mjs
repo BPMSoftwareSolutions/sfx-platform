@@ -9,6 +9,7 @@ import { startIdentityFixture } from '../../live-circuit/circuit/identity-fixtur
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { startFlightFixture } from './flight-fixture.mjs';
 import { flightCapabilities } from '../../live-circuit/circuit/flight-client.mjs';
+import { routeDeclaredReads } from './declared-reads-fixture.mjs';
 const desktop = process.argv.includes('--desktop'), output=path.resolve(process.env.SFX_FLIGHT_EVIDENCE_DIR ?? 'artifacts/flight-qualification/'+(desktop?'desktop':'web'));
 await fs.mkdir(output,{recursive:true});
 const playwright=await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE || fileURLToPath(new URL('../../desktop/node_modules/playwright/index.mjs',import.meta.url))).href);
@@ -23,6 +24,7 @@ try {
     delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_DISABLE_SANDBOX;delete env.SFX_API_ENDPOINT;
     app=await playwright._electron.launch({args:[path.resolve(fileURLToPath(new URL('../../desktop/',import.meta.url))),'--endpoint='+observer.base],env,chromiumSandbox:true,timeout:60000});
     page=await app.firstWindow();
+    await routeDeclaredReads(page);
     await app.evaluate(({ safeStorage }) => {
       if (process.platform === 'win32' || (safeStorage.isEncryptionAvailable() && safeStorage.getSelectedStorageBackend?.() !== 'basic_text')) return;
       // Isolated synthetic fixture only: no machine credential or production
@@ -40,6 +42,7 @@ try {
     const context=await browser.newContext({viewport:{width:1500,height:1050},reducedMotion:'reduce'});
     await context.addCookies([{name:'__Host-sfx-session',value:session.token,domain:'localhost',path:'/',secure:true,httpOnly:true,sameSite:'Strict'}]);
     page=await context.newPage();estate=page;
+    await routeDeclaredReads(page);
   }
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()==='POST'&&new URL(r.url()).pathname==='/api/circuit/v1/runs')invocations.push(r.url());});
   // Existing declaration/run readers have separately qualified contracts. Their
@@ -131,7 +134,8 @@ try {
   assert(await estate.getByLabel('Whole flight playback',{exact:true}).isVisible(),'Drill-down keeps the flight clock controls');
   assert(!await estate.getByLabel('Execution playback',{exact:true}).isVisible(),'Drill-down does not expose a conflicting circuit clock');
   await estate.getByRole('button',{name:'Back to flight',exact:true}).click();
-  await estate.locator('.cap-card[data-executions*="'+owner.fixture.root+'"] [data-flow-token]').first().waitFor();
+  // The canvas restores each trace as its circuit is read again; compare once every paused token is back.
+  await traceFor(owner.fixture.root).locator('[data-flow-token]').nth(Math.max(0,paused.length-1)).waitFor();
   assert.deepEqual(await tokens(traceFor(owner.fixture.root)),paused,'Returning to the canvas preserves the paused flight instant');
   await estate.getByRole('button',{name:'Input / Event / Outcome',exact:true}).click();
   await slider.fill(String(owner.fixture.start-500));

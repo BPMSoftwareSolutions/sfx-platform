@@ -89,6 +89,7 @@ const CIRCUIT_FILES = new Map([
   ['/circuit/objective-run.js', ['objective-run.js', 'text/javascript; charset=utf-8']],
   ['/circuit/circuit-canvas.css', ['circuit-canvas.css', 'text/css; charset=utf-8']],
   ['/circuit/site.js', ['site.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/circuit-reads.js', ['circuit-reads.js', 'text/javascript; charset=utf-8']],
   ['/circuit/site.css', ['site.css', 'text/css; charset=utf-8']],
   ['/circuit/assets/optical-architecture.webp', ['assets/optical-architecture.webp', 'image/webp']],
   ['/circuit/assets/optical-architecture-900.webp', ['assets/optical-architecture-900.webp', 'image/webp']],
