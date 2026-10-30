@@ -166,6 +166,12 @@ try {
   await page.setViewportSize({ width: 600, height: 950 });
   await page.screenshot({ path: path.join(output, 'narrow-layout.png'), fullPage: true });
   assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'Narrow layout does not overflow the page');
+  // A circuit re-read clears the parent deck while its run keeps streaming
+  // nested admissions (the Observe button re-reads the scene before admission).
+  await page.evaluate(at => { window.runtime.clear('Reading the circuit from the database…'); window.advance(at); }, fixture.children[1].admitted + 2);
+  assert(!await panel.isVisible(), 'Without its parent deck the nested surface waits instead of throwing');
+  await page.evaluate(() => window.runtime.install(window.fixture.parent, { view: 'paged' }));
+  await panel.waitFor();
   await page.evaluate(async () => { await window.runtime.install({ ...window.fixture.parent, operationBindings: [] }); });
   assert(await panel.isVisible(), 'Actual nested admissions remain visible without a NodePlatform declaration');
   await page.evaluate(() => { window.runtime.state.apiRun = null; window.runtime.render(); });
