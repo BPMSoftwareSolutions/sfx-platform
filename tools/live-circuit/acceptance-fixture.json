@@ -13,13 +13,14 @@
   },
   "expectedOutcome": "RETURNED",
   "expectedVisibleOutcomes": [
-    "CONTINUE",
-    "STOP"
+    "LOOP",
+    "ROUTED"
   ],
   "expectedOutcomeScenarios": [
     "request-capability-from-objective-v3-deterministic-summary",
     "request-capability-from-objective-v3-model-summary",
-    "request-capability-from-objective-v3-finish"
+    "request-capability-from-objective-v3-finish",
+    "request-capability-from-objective-v3-routed"
   ],
   "readFixture": {
     "capabilityId": "authenticate-ide-user",
