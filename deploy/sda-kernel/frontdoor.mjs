@@ -82,49 +82,58 @@ function oneShot(child, envelope, { timeoutMs, onLine }) {
 // A timeout or an exit fails the pending envelope; the next one boots a fresh kernel.
 function resident(start, rule, drainMs) {
   let child = null, pending = null, queue = Promise.resolve(), stderrAt = 0;
-  const settle = value => {
-    const waiting = pending; pending = null;
-    if (waiting) { clearTimeout(waiting.timer); waiting.resolve(value); }
+  // Every callback names the envelope it was scheduled for; one that outlives
+  // its envelope never settles the next.
+  const settle = (waiting, value) => {
+    if (!waiting || pending !== waiting) return;
+    pending = null; clearTimeout(waiting.timer); waiting.resolve(value);
   };
   // The result line ends an envelope on stdout, but its observations travel on
   // stderr, a separate pipe the kernel wrote first. The envelope settles, and
   // the next one is sent, only once stderr has been quiet for the declared
   // drain and one more poll of the pipes read nothing, so no observation of one
   // envelope reaches another.
-  const drain = value => {
+  const drain = waiting => {
+    if (pending !== waiting) return;
     const wait = stderrAt + drainMs - Date.now();
-    if (wait > 0) { setTimeout(() => drain(value), wait); return; }
-    setImmediate(() => { if (Date.now() - stderrAt < drainMs) drain(value); else settle(value); });
+    if (wait > 0) { setTimeout(() => drain(waiting), wait); return; }
+    setImmediate(() => {
+      if (pending !== waiting) return;
+      if (Date.now() - stderrAt < drainMs) drain(waiting); else settle(waiting, waiting.result);
+    });
   };
   const boot = () => {
     const kernel = child = start();
     kernel.stderr.on('data', () => { if (kernel === child) stderrAt = Date.now(); });
     eachLine(kernel.stdout, line => {
-      if (kernel !== child || !pending || pending.result) return;
-      let value;
-      try { value = residentResult(JSON.parse(line), rule); }
-      catch { value = { exitCode: null, failure: { code: 'DELIVERY_PROTOCOL_REJECTED', message: 'The resident kernel wrote a result line that is not JSON.' } }; }
-      pending.result = value;
-      clearTimeout(pending.timer);
-      drain(value);
+      const waiting = pending;
+      if (kernel !== child || !waiting || waiting.result) return;
+      try { waiting.result = residentResult(JSON.parse(line), rule); }
+      catch { waiting.result = { exitCode: null, failure: { code: 'DELIVERY_PROTOCOL_REJECTED', message: 'The resident kernel wrote a result line that is not JSON.' } }; }
+      clearTimeout(waiting.timer);
+      drain(waiting);
     });
     eachLine(kernel.stderr, line => { if (kernel === child) pending?.onLine(line); });
     kernel.stdin.on('error', () => {});
+    // Close follows the end of both pipes: a result already read is complete,
+    // with every observation of its envelope.
     const gone = () => {
       if (kernel !== child) return;
       child = null;
-      settle({ exitCode: null, failure: { code: 'RUN_FAILED', message: 'The resident kernel exited.' } });
+      settle(pending, pending?.result ?? { exitCode: null, failure: { code: 'RUN_FAILED', message: 'The resident kernel exited.' } });
     };
     kernel.on('error', gone);
     kernel.on('close', gone);
     return kernel;
   };
   const exchange = (envelope, { timeoutMs, onLine }) => new Promise(resolve => {
-    const kernel = child ?? boot();
-    pending = { resolve, onLine, timer: setTimeout(() => {
-      settle({ exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
+    const kernel = child ?? boot(), waiting = { resolve, onLine };
+    waiting.timer = setTimeout(() => {
+      if (pending !== waiting) return;
+      settle(waiting, { exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
       if (child === kernel) { child = null; kernel.kill(); }
-    }, timeoutMs) };
+    }, timeoutMs);
+    pending = waiting;
     kernel.stdin.write(JSON.stringify(envelope) + '\n');
   });
   return {
@@ -385,6 +394,9 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
             append(record, admission, typeof payload?.[kindMember] === 'string' ? payload[kindMember] : 'observation', payload);
           } });
       } catch (error) { result = { exitCode: null, failure: { code: error.code ?? 'RUN_FAILED', message: error.message } }; }
+      // The declared output bound holds before an output is kept, served or captured.
+      if (result.output !== undefined && Buffer.byteLength(JSON.stringify(result.output)) > admission.limits.outputByteCap)
+        result = { exitCode: result.exitCode, failure: { code: 'OUTPUT_TOO_LARGE', message: `The run output exceeds the declared ${admission.limits.outputByteCap} bytes.` } };
       Object.assign(record, { exitCode: result.exitCode, output: result.output, failure: result.failure ?? null, endedAt: now(),
         state: result.failure ? 'failed' : 'completed' });
       append(record, admission, 'run.exited', { exitCode: result.exitCode, failure: result.failure ?? null });

@@ -15,6 +15,7 @@ fs.writeFileSync(kernel, `import fs from 'node:fs';
 const language = process.argv[process.argv.indexOf('--language') + 1], resident = process.argv.includes('--resident-envelopes');
 const authorities = JSON.parse(fs.readFileSync(${JSON.stringify(authorityFile)}, 'utf8'));
 const eligibility = { 'fixture-all': [['csharp', 'node', 'python'], false], 'fixture-csharp': [['csharp'], false], 'fixture-nested': [['csharp', 'node', 'python'], true],
+  'fixture-exit-after-result': [['csharp', 'node', 'python'], false], 'fixture-large': [['csharp', 'node', 'python'], false],
   'register-run-evidence': [['csharp', 'node', 'python'], false], 'append-run-trace-chunks': [['csharp', 'node', 'python'], false],
   'complete-run-evidence': [['csharp', 'node', 'python'], false], 'read-live-scenario-circuit': [['csharp', 'node', 'python'], false] };
 function answer({ operation, request }) {
@@ -33,7 +34,8 @@ function answer({ operation, request }) {
   if (request.verb === 'observe') {
     for (const step of [1, 2]) process.stderr.write('SFX_OBSERVATION ' + JSON.stringify({ observationType: 'fixture.observed', step, subject: request.subject }) + '\\n');
     process.stderr.write('a native diagnostic line\\n');
-    return { contractId: 'fixture-output.v1', subject: request.subject, input: request.input, language, kernelPid: process.pid };
+    return { contractId: 'fixture-output.v1', subject: request.subject, input: request.input, language, kernelPid: process.pid,
+      ...(request.subject === 'fixture-large' ? { padding: 'x'.repeat(8192) } : {}) };
   }
   return { code: 'FIXTURE_UNKNOWN' };
 }
@@ -44,7 +46,9 @@ if (resident) {
     for (let index; (index = buffer.indexOf('\\n')) >= 0;) {
       const envelope = JSON.parse(buffer.slice(0, index)); buffer = buffer.slice(index + 1);
       const outcome = answer(envelope);
-      process.stdout.write(JSON.stringify({ disposition: 'terminated', outcome: { result: { outcome, cellTestimony: [] } } }) + '\\n');
+      // This kernel exits right after its result line, inside the host's stderr drain.
+      const exit = envelope.request.subject === 'fixture-exit-after-result' ? () => process.exit(0) : undefined;
+      process.stdout.write(JSON.stringify({ disposition: 'terminated', outcome: { result: { outcome, cellTestimony: [] } } }) + '\\n', exit);
     }
   });
 } else {
@@ -80,7 +84,7 @@ fs.writeFileSync(authorityFile, JSON.stringify({
       residentOutput: { path: ['outcome', 'result'], unwrapWhenMember: ['cellTestimony', 'edgeTestimony'], unwrapPath: ['outcome'] } },
     capture: { scope: 'every-admitted-run-of-a-user', mode: 'asynchronous', register: 'register-run-evidence', append: 'append-run-trace-chunks', complete: 'complete-run-evidence',
       chunkRecordLimit: 2, chunksPerAppend: 2, codec: { compression: 'brotli', quality: 4, encoding: 'base64', digest: 'sha256-of-compressed' }, eventIdentity: 'urn:sfx:run-event:{runId}:{cursor}' },
-    liveWindow: { runs: 64, eventsPerRun: 100 }, limits: { runTimeoutMilliseconds: 20000, requestByteCap: 4096, outputByteCap: 1048576 } } }));
+    liveWindow: { runs: 64, eventsPerRun: 100 }, limits: { runTimeoutMilliseconds: 20000, requestByteCap: 4096, outputByteCap: 4096 } } }));
 const delivery = language => ({ type: 'process', command: process.execPath, cwd: os.tmpdir(), args: [kernel, '--stdin-envelope', '--language', language] });
 const deliveries = { boot: delivery('boot'), 'k-csharp': delivery('csharp'), 'k-node': delivery('node'), 'k-python': delivery('python') };
 const boot = { authority: { namespace: 'sidefx:authorities', id: 'sidefx-api-interface.v1' }, loader: { capabilityId: 'analysis-read-selected-definition', namespace: 'sidefx:capabilities',
@@ -132,6 +136,18 @@ try {
   await finished(second.body.runId, 'user-token');
   const secondOutput = (await call(`/sfx/v1/runs/${second.body.runId}/output`, { token: 'user-token' })).body;
   assert.equal(secondOutput.kernelPid, output.kernelPid, 'One resident kernel serves every node run');
+
+  const [exiting, following] = [await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-exit-after-result') }),
+    await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all') })];
+  assert.equal((await finished(exiting.body.runId, 'user-token')).state, 'completed', 'A result read before the kernel exits completes its run');
+  await finished(following.body.runId, 'user-token');
+  const exitedOutput = (await call(`/sfx/v1/runs/${exiting.body.runId}/output`, { token: 'user-token' })).body;
+  const followingOutput = (await call(`/sfx/v1/runs/${following.body.runId}/output`, { token: 'user-token' })).body;
+  assert.equal(exitedOutput.subject, 'fixture-exit-after-result');
+  assert.equal(followingOutput.subject, 'fixture-all', 'A drain that outlives its kernel never settles the next envelope');
+  assert.notEqual(followingOutput.kernelPid, exitedOutput.kernelPid, 'The next envelope boots a fresh kernel');
+  const large = await finished((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-large') })).body.runId, 'user-token');
+  assert.deepEqual([large.state, large.failure.code, large.output.available], ['failed', 'OUTPUT_TOO_LARGE', false], 'The declared output bound holds for runs');
 
   const csharp = await Promise.all([1, 2].map(() => call('/sfx/v1/runs', { token: 'machine-token', body: observe('fixture-csharp') })));
   assert(csharp.every(admitted => admitted.body.delivery.language === 'csharp' && admitted.body.delivery.mode === 'one-shot'));
