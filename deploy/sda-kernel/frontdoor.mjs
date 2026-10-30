@@ -242,6 +242,25 @@ function chunkOf(events, codec) {
     sha256: createHash('sha256').update(content).digest('hex'), content: content.toString('base64') };
 }
 
+// An execution fact as capture.facts declares it: a record whose declared kind
+// member names a fact kind and which carries its root execution, with the
+// declared members copied within their bounds. Nothing is inferred.
+function factOf(record, event, rule) {
+  const payload = event.payload, kind = payload?.[rule.kindMember];
+  if (!rule.kinds.includes(kind) || typeof payload[rule.rootMember] !== 'string') return null;
+  const fact = { eventId: event.eventId, kind, runId: record.runId };
+  for (const [member, maximum] of Object.entries(rule.members))
+    if (typeof payload[member] === 'string' && payload[member] && payload[member].length <= maximum) fact[member] = payload[member];
+  // The root admission names the capability this frontdoor admitted, never a graph id.
+  if (event.kind === rule.rootAdmissionRecordKind && kind === 'admission') fact.capabilityId = record.capabilityId;
+  if (kind === 'admission' && !fact.capabilityId) return null;
+  fact.occurredAt = rule.occurredAtMembers.map(member => payload[member]).find(value => Number.isFinite(Date.parse(value))) ?? event.occurredAt;
+  fact.recordedAt = event.occurredAt; fact.evidenceRef = event.eventId;
+  if (typeof payload[rule.ingressMembers[0]] === 'string')
+    fact.ingress = Object.fromEntries(rule.ingressMembers.filter(member => payload[member] === null || typeof payload[member] === 'string').map(member => [member, payload[member]]));
+  return fact;
+}
+
 async function readBody(req, limit) {
   const chunks = [];
   let bytes = 0;
@@ -362,19 +381,22 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
   // Runs this frontdoor admitted, live within the declared window.
   const wake = record => { for (const waiter of record.waiters) waiter(); };
   // The run views hold the declared live window of events; capture receives
-  // every event, so a durable trace never ends at the window.
+  // every event, so a durable trace never ends at the window. Graph records,
+  // and the facts of a captured run, are kept as they arrive, past it too.
   function append(record, admission, kind, payload) {
     const cursor = ++record.cursor;
     const event = { cursor, eventId: admission.capture.eventIdentity.replace('{runId}', record.runId).replace('{cursor}', cursor),
       kind, occurredAt: now(), payload };
     if (record.events.length < admission.liveWindow.eventsPerRun) record.events.push(event); else record.truncated = true;
     record.pending?.push(event);
+    if (kind === admission.envelope.graphRecordKind && payload) record.graphs.push(payload);
+    if (record.factRecords) { const fact = factOf(record, event, admission.capture.facts); if (fact) record.factRecords.push(fact); }
     wake(record);
   }
   const stateOf = record => ({ contractId: 'sfx-run.v1', runId: record.runId, state: record.state, capabilityId: record.capabilityId,
     namespaceId: record.namespaceId, language: record.delivery.language, admittedAt: record.admittedAt, startedAt: record.startedAt ?? null,
     endedAt: record.endedAt ?? null, exitCode: record.exitCode ?? null, failure: record.failure ?? null, cursor: record.cursor,
-    truncated: Boolean(record.truncated), output: { available: record.output !== undefined }, capture: record.capture });
+    truncated: Boolean(record.truncated), output: { available: record.output !== undefined }, capture: record.capture, facts: record.facts ?? null });
   const until = (record, ready) => new Promise(resolve => {
     if (ready()) return resolve();
     const waiter = () => { if (ready()) { record.waiters.delete(waiter); resolve(); } };
@@ -385,7 +407,7 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     const c = admission.capture;
     if (caller.kind !== 'user' || !writerId) { record.capture = 'not-captured'; return; }
     // Events wait here only until their append; a capture that ends stops collecting.
-    record.capture = 'capturing'; record.pending = [];
+    record.capture = 'capturing'; record.pending = []; if (c.facts) record.factRecords = [];
     const call = async (capabilityId, input) => {
       const result = await invoke(admission, capabilityId, undefined, input, admission.limits.runTimeoutMilliseconds);
       if (result.failure || result.output?.status === 'FAILED') throw fail(502, 'CAPTURE_FAILED', `${capabilityId}: ${result.failure?.code ?? result.output?.status}`);
@@ -401,11 +423,28 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
         if (chunks.length) await call(c.append, { runId: record.runId, writerId, chunks });
         if (terminal(record.state) && !record.pending.length) break;
       }
-      await call(c.complete, { runId: record.runId, writerId, runJson: JSON.stringify(stateOf(record)), graphsJson: '[]',
+      const [root, ...children] = record.graphs, rootMember = admission.envelope.graphRootMember;
+      await call(c.complete, { runId: record.runId, writerId, runJson: JSON.stringify(stateOf(record)),
+        ...(root ? { graphJson: JSON.stringify(root) } : {}),
+        graphsJson: JSON.stringify(children.map(graph => ({ rootExecutionId: graph[rootMember], graphId: graph.graphId, canonicalGraphDigest: graph.canonicalGraphDigest, projection: graph }))),
         ...(record.output !== undefined ? { outputJson: JSON.stringify(record.output) } : {}), latestCursor: record.cursor });
       record.capture = 'complete';
-    } catch (error) { record.capture = 'failed:' + (error.code ?? 'CAPTURE_FAILED'); }
+    } catch (error) { record.capture = 'failed:' + (error.code ?? 'CAPTURE_FAILED'); record.factRecords = null; return; }
     finally { record.pending = null; }
+    // Execution facts follow a captured run, in declared batches through the
+    // declared change; a fact refusal never undoes the run capture.
+    const rule = c.facts, facts = record.factRecords;
+    record.factRecords = null;
+    if (!rule) return;
+    try {
+      for (let at = 0; at < facts.length; at += rule.batchLimit) {
+        const receipt = await call(rule.change.capabilityId, { contractId: 'declared-change.v1', changeKind: rule.change.changeKind,
+          payload: { contractId: rule.change.contractId, source: rule.change.source, facts: facts.slice(at, at + rule.batchLimit),
+            verificationCapabilityId: rule.change.verificationCapabilityId, preflight: rule.change.preflight, route: rule.change.route } });
+        if (receipt?.disposition !== 'COMMITTED') throw fail(502, 'FACTS_NOT_INGESTED', `${rule.change.changeKind}: ${receipt?.disposition ?? 'no receipt'}`);
+      }
+      record.facts = `ingested:${facts.length}`;
+    } catch (error) { record.facts = 'failed:' + (error.code ?? 'FACTS_NOT_INGESTED'); }
   }
 
   async function admit(admission, caller, body) {
@@ -426,7 +465,7 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
       throw fail(503, 'LIVE_WINDOW_FULL', `The declared window holds ${admission.liveWindow.runs} runs and none of them has ended.`);
     const choice = admission.deliveries[language], runId = randomUUID();
     const record = { runId, owner: caller.kind === 'user' ? caller.principalId : 'machine', capabilityId: body.subject,
-      namespaceId: body.namespace ?? s.defaultNamespace, state: 'admitted', admittedAt: now(), events: [], cursor: 0, waiters: new Set(),
+      namespaceId: body.namespace ?? s.defaultNamespace, state: 'admitted', admittedAt: now(), events: [], cursor: 0, graphs: [], waiters: new Set(),
       delivery: { contractId: 'sfx-run-delivery.v2', runId, language, delivery: choice.delivery, mode: choice.mode,
         eligibility: { languages: read.languages, nestedDispatch: Boolean(read.nestedDispatch), dispatchPlatforms: read.dispatchPlatforms ?? [] } } };
     runs.set(runId, record);
@@ -489,6 +528,12 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     if (kind === 'delivery') return send(res, 200, record.delivery);
     if (kind === 'output') return record.output === undefined ? send(res, 409, { error: { code: 'OUTPUT_UNAVAILABLE', message: 'The run has no output.' } })
       : send(res, 200, record.output);
+    if (kind === 'graph') {
+      if (!admission.envelope.graphRecordKind) throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'run view: graph has no declared graph record');
+      const graphs = record.graphs;
+      const graph = input.rootExecutionId ? graphs.find(item => item[admission.envelope.graphRootMember] === input.rootExecutionId) : graphs[0];
+      return graph ? send(res, 200, graph) : send(res, 409, { error: { code: 'GRAPH_UNAVAILABLE', message: 'The run has no captured graph for that root.' } });
+    }
     const after = Number(input.after ?? 0);
     if (!Number.isSafeInteger(after) || after < 0) throw fail(400, 'INVALID_EVENT_CURSOR');
     // Events past the live window are not held here. A view that reaches the
