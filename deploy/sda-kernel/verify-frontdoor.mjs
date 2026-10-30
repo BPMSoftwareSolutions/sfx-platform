@@ -253,6 +253,10 @@ try {
   const windowedState = await finished(windowed, 'user-token', smallBase);
   const windowedPage = (await call(`/sfx/v1/runs/${windowed}/events?after=0`, { token: 'user-token', at: smallBase })).body;
   assert.deepEqual([windowedPage.events.length, windowedState.truncated, windowedState.cursor], [3, true, 5], 'The views hold the declared window of events');
+  assert.deepEqual([windowedPage.gap, windowedPage.latestCursor, windowedPage.nextCursor, windowedPage.hasMore, windowedPage.terminal],
+    [{ reason: 'live-window', missingFrom: 4, missingThrough: 5, requestedAfter: 0 }, 5, 5, false, true], 'and name the events past it as a gap');
+  const windowedStream = (await call(`/sfx/v1/runs/${windowed}/events/stream?after=0`, { token: 'user-token', at: smallBase })).body;
+  assert.deepEqual([...windowedStream.matchAll(/^event: (.+)$/gm)].map(match => match[1]).slice(-2), ['gap', 'end'], 'The stream names the gap before its end');
   let kept = [];
   for (let i = 0; i < 200 && !kept.some(entry => entry.subject === 'complete-run-evidence'); i++) {
     await new Promise(resolve => setTimeout(resolve, 50));

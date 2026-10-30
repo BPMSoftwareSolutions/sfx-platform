@@ -473,10 +473,18 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
       : send(res, 200, record.output);
     const after = Number(input.after ?? 0);
     if (!Number.isSafeInteger(after) || after < 0) throw fail(400, 'INVALID_EVENT_CURSOR');
+    // Events past the live window are not held here. A view that reaches the
+    // window's end names them as a gap, so no reader takes the trace as whole.
+    const gapAfter = from => record.cursor > from ? { reason: 'live-window', missingFrom: from + 1, missingThrough: record.cursor } : null;
     if (kind === 'events') {
       const limit = Math.min(500, Math.max(1, Number(input.limit ?? 500) || 500)), events = record.events.slice(after, after + limit);
-      const nextCursor = events.at(-1)?.cursor ?? after, hasMore = record.events.length > nextCursor;
-      return send(res, 200, { runId: record.runId, events, nextCursor, hasMore, terminal: terminal(record.state) && !hasMore, latestCursor: record.events.length });
+      let nextCursor = events.at(-1)?.cursor ?? after;
+      const gap = nextCursor >= record.events.length ? gapAfter(nextCursor) : null;
+      // The cursor moves past the gap, so a reader never waits for events that will not come.
+      if (gap) nextCursor = record.cursor;
+      const hasMore = record.events.length > nextCursor;
+      return send(res, 200, { runId: record.runId, events, nextCursor, hasMore, terminal: terminal(record.state) && !hasMore, latestCursor: record.cursor,
+        ...(gap ? { gap: { ...gap, requestedAfter: after } } : {}) });
     }
     if (kind !== 'stream') throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'run view: ' + kind);
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
@@ -491,7 +499,10 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
         await until(record, () => !open || record.events.length > sent || terminal(record.state));
       }
     } finally { clearInterval(keepalive); }
-    if (open) res.end(`event: end\ndata: ${JSON.stringify({ runId: record.runId, state: record.state, cursor: record.cursor })}\n\n`);
+    if (!open) return;
+    const gap = gapAfter(Math.max(sent, record.events.length));
+    if (gap) res.write(`event: gap\ndata: ${JSON.stringify({ runId: record.runId, ...gap })}\n\n`);
+    res.end(`event: end\ndata: ${JSON.stringify({ runId: record.runId, state: record.state, cursor: record.cursor })}\n\n`);
   }
 
   async function callerOf(req, api) {

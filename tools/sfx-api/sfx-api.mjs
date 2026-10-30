@@ -227,7 +227,9 @@ export async function execute(options, config, io = { out: value => process.stdo
           if (page.gap) {
             if (options.trace) fs.writeSync(trace, JSON.stringify({ kind: 'sfx-api.trace-gap', runId, gap: page.gap }) + '\n');
             if (options.events) gaps.push(page.gap);
-            io.err(`[sfx-api] Trace gap: requested ${page.gap.requestedAfter}, oldest ${page.gap.oldestCursor}.\n`);
+            io.err(page.gap.missingFrom !== undefined
+              ? `[sfx-api] Trace gap: events ${page.gap.missingFrom} to ${page.gap.missingThrough} are not held by the live window.\n`
+              : `[sfx-api] Trace gap: requested ${page.gap.requestedAfter}, oldest ${page.gap.oldestCursor}.\n`);
           }
           if (options.trace) for (const event of page.events) fs.writeSync(trace, JSON.stringify(event) + '\n');
           if (options.events) events.push(...page.events);

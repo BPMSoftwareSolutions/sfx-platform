@@ -59,6 +59,27 @@ test('--frontdoor admits and reads at /sfx/v1 and carries the target in the subm
   assert.equal(bodies[0].target, 'node', 'The submission carries the target');
 });
 
+test('--events reports a frontdoor live-window gap instead of a whole trace', async t => {
+  const previous = process.env.SFX_API_TOKEN; process.env.SFX_API_TOKEN = 'fixture-token';
+  t.after(() => { if (previous === undefined) delete process.env.SFX_API_TOKEN; else process.env.SFX_API_TOKEN = previous; });
+  const gap = { reason: 'live-window', missingFrom: 2, missingThrough: 3, requestedAfter: 0 };
+  const server = http.createServer((req, res) => {
+    res.writeHead(req.method === 'POST' ? 202 : 200, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(req.method === 'POST' ? { runId: 'run-1' }
+      : req.url.includes('/events') ? { runId: 'run-1', events: [{ cursor: 1, kind: 'run.admitted' }], nextCursor: 3, hasMore: false, terminal: true, latestCursor: 3, gap }
+        : req.url.endsWith('/output') ? { ok: true } : { state: 'completed', exitCode: 0, output: { available: true } }));
+  });
+  server.listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => server.close());
+  const out = [], err = [];
+  const result = await execute(parseCommand(['capability', 'observe', 'fixture', '--input', '{}', '--frontdoor', '--events']),
+    { endpoint: `http://127.0.0.1:${server.address().port}`, runs: '/sfx/v1/runs', target: 'node', token: 'fixture-token' },
+    { out: value => out.push(value), err: value => err.push(value) });
+  assert.equal(result.exitCode, 0);
+  const evidence = JSON.parse(out[0]);
+  assert.deepEqual([evidence.gaps, evidence.nextCursor, evidence.events.length], [[gap], 3, 1]);
+  assert(err.some(line => line.includes('events 2 to 3 are not held by the live window')), err.join(''));
+});
+
 test('large input reaches HTTP unchanged through Node stdin and both installed Windows launchers', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-large-input-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
