@@ -1,3 +1,4 @@
+import { circuitFetch } from './circuit-reads.js';
 import { createFlightWorkspace } from './flight-workspace.js';
 import { el } from './circuit-viewer.js';
 import { validateSnapshot, projectEstate, filterEstateActivity, selectionFromUrl, selectionUrl, instant, executionTiming } from './estate-model.mjs';
@@ -81,7 +82,7 @@ function clearPrivate() { flightWorkspace?.destroy(); flightWorkspace = null; li
   estateCanvas?.destroy(); estateCanvas = null; estateRoot = null;
   snapshot = null; followedExecution = null; circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; $('review-label').hidden = true; }
 async function read(path, signal) {
-  const response = await fetch(path, { signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
+  const response = await circuitFetch(path, { signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
   const body = await response.json().catch(() => ({}));
   if (!response.ok) { const error = new Error(body.error ?? `Read unavailable (${response.status})`); error.status = response.status; throw error; }
   return body;

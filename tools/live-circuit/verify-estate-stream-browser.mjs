@@ -10,6 +10,7 @@ import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observe
 import { observerRecord } from '../../live-circuit/circuit/observer-record.mjs';
 import { watchEstateExecution } from './estate-live-acceptance.mjs';
 import { nestedFixture } from '../../live-circuit/circuit/nested-execution-fixture.mjs';
+import { routeDeclaredReads } from './declared-reads-fixture.mjs';
 const desktop = process.argv.includes('--desktop');
 const output = path.resolve(process.env.SFX_ESTATE_EVIDENCE_DIR ?? (desktop
   ? fileURLToPath(new URL('../../desktop/.test-output/estate-stream/', import.meta.url))
@@ -66,6 +67,7 @@ try {
     const context = await browser.newContext();
     await context.addCookies([{ name: '__Host-sfx-session', value: session.token, domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
     page = await context.newPage(); estate = page;
+    await routeDeclaredReads(page);
   }
   page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => requests.push({ method: r.method(), path: new URL(r.url()).pathname }));

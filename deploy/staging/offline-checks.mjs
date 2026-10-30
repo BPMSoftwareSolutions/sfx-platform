@@ -39,6 +39,8 @@ export const OFFLINE_CHECKS = [
     args: ['live-circuit/circuit/verify-live-store-delivery.mjs'] },
   { id: 'frontdoor', prevents: 'The API host deciding an operation, caller, language, delivery or capture its authorities do not declare, or one envelope\'s observations reaching another run',
     args: ['deploy/sda-kernel/verify-frontdoor.mjs'] },
+  { id: 'circuit-reads', prevents: 'The pages\' circuit reads answering differently from the circuit host once they come from the declared API: lost scene digests or image URLs, selection, status or page refusals, or the inspection identity check',
+    args: ['live-circuit/circuit/verify-circuit-reads.mjs'] },
   { id: 'estate-execution', prevents: 'Unauthorized estate reads, inflated execution counts, invented parentage or future evidence in retained playback',
     args: ['live-circuit/circuit/verify-estate.mjs'] },
   { id: 'web-access', prevents: 'Anonymous circuit access, operator privilege escalation, enrollment credential disclosure or false outcome mapping',

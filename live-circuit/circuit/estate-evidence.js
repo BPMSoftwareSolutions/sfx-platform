@@ -1,4 +1,5 @@
 // Read-only adapter over the existing run API and canonical circuit renderer.
+import { circuitFetch } from './circuit-reads.js';
 import { el, renderCircuitViewer, surface } from './circuit-viewer.js';
 import { apiRecord } from './observe-panel.js';
 import { newRun, applyRecord, replayTimeline } from './deck-trace.js';
@@ -33,7 +34,7 @@ export function createEstateDeclaration(root, { compact = false } = {}) {
   }, destroy() { generation++; abort?.abort(); } };
 }
 async function read(url, signal) {
-  const response = await fetch(url, { signal, credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
+  const response = await circuitFetch(url, { signal, credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
   if (!response.ok) { const error = new Error(response.status === 403 || response.status === 404 ? 'Execution evidence is restricted or unavailable.' : `Evidence read unavailable (${response.status}).`); error.status = response.status; throw error; }
   return response.json();
 }

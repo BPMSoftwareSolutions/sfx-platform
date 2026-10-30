@@ -64,10 +64,12 @@ const server = http.createServer(async (req, res) => {
     }
     return res.end();
   }
-  if (url.pathname === '/api/circuit/v1/scenario') return json(deck);
-  if (url.pathname === '/api/circuit/v1/capability-details') return json({ error: 'Candidate fixture: navigation not included' }, 503);
+  // The declared circuit reads the pages make (sidefx-api-interface.v1), answered from this fixture's deck.
+  if (url.pathname === `/sfx/v1/circuits/${encodeURIComponent(deck.capabilityId)}/scenario`) return json(deck);
+  if (/^\/sfx\/v1\/circuits\/[^/]+\/details$/.test(url.pathname))
+    return json({ error: { code: 'CANDIDATE_NAVIGATION_NOT_INCLUDED', message: 'Candidate fixture: navigation not included' } }, 503);
+  if (url.pathname === '/sfx/v1/circuits') return json([{ capabilityId: deck.capabilityId, namespaceId: deck.namespaceId }]);
   if (url.pathname === '/api/circuit/v1/session') return json({ authenticated: false, observeRequiresSession: true });
-  if (url.pathname === '/api/circuit/v1/capabilities') return json({ capabilities: [{ capabilityId: deck.capabilityId, namespaceId: deck.namespaceId }] });
   if (url.pathname === '/api/circuit/v1/home') return json({ environment: 'CANDIDATE REPLAY' });
   if (url.pathname === '/api/circuit/v1/execution') return json({ configured: true });
   if (url.pathname === '/healthz' || url.pathname === '/health') return json({ ok: true });

@@ -9,6 +9,7 @@ import { startIdentityFixture } from '../../live-circuit/circuit/identity-fixtur
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { startFlightFixture } from './flight-fixture.mjs';
 import { flightCapabilities } from '../../live-circuit/circuit/flight-client.mjs';
+import { routeDeclaredReads } from './declared-reads-fixture.mjs';
 const desktop = process.argv.includes('--desktop'), output=path.resolve(process.env.SFX_FLIGHT_EVIDENCE_DIR ?? 'artifacts/flight-qualification/'+(desktop?'desktop':'web'));
 await fs.mkdir(output,{recursive:true});
 const playwright=await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE || fileURLToPath(new URL('../../desktop/node_modules/playwright/index.mjs',import.meta.url))).href);
@@ -40,6 +41,7 @@ try {
     const context=await browser.newContext({viewport:{width:1500,height:1050},reducedMotion:'reduce'});
     await context.addCookies([{name:'__Host-sfx-session',value:session.token,domain:'localhost',path:'/',secure:true,httpOnly:true,sameSite:'Strict'}]);
     page=await context.newPage();estate=page;
+    await routeDeclaredReads(page);
   }
   page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(r.method()==='POST'&&new URL(r.url()).pathname==='/api/circuit/v1/runs')invocations.push(r.url());});
   // Existing declaration/run readers have separately qualified contracts. Their

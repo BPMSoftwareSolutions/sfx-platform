@@ -1,5 +1,6 @@
 // A second canonical circuit surface, fed by the owning run's existing stream.
 // Opening, selecting and replaying children performs reads only.
+import { circuitFetch } from './circuit-reads.js';
 import { el, renderCircuitViewer, surface } from './circuit-viewer.js';
 import { replayTimeline } from './deck-trace.js';
 import { buildTraversal, traversalState, LiveMotion } from './traversal.js';
@@ -101,7 +102,7 @@ export function createNestedCircuit(root, hooks) {
     if (invocation.namespaceId) query.set('namespaceId', invocation.namespaceId);
     if (invocation.scenarioId) query.set('scenarioId', invocation.scenarioId);
     try {
-      const response = await fetch(`/api/circuit/v1/scenario?${query}`, { signal: abort.signal });
+      const response = await circuitFetch(`/api/circuit/v1/scenario?${query}`, { signal: abort.signal });
       const deck = await response.json();
       if (!response.ok) throw new Error(typeof deck.error === 'string' ? deck.error : `Circuit read failed (${response.status})`);
       if (deck.capabilityId !== invocation.capabilityId ||

@@ -1,4 +1,5 @@
 // Same-origin API transport and input-contract guidance. The kernel owns execution.
+import { circuitFetch } from './circuit-reads.js';
 export function payloadTemplate(schema, root = schema, depth = 0) {
   if (!schema || depth > 20) return null;
   if (schema.$ref?.startsWith('#/')) {
@@ -165,7 +166,7 @@ export function createObservePanel(hooks) {
     syncFields(); buttons();
   }
   async function request(path, options = {}) {
-    const response = await fetch(path, options), text = await response.text();
+    const response = await circuitFetch(path, options), text = await response.text();
     let body; try { body = JSON.parse(text); } catch { body = text; }
     if (!response.ok) {
       const error = new Error(body?.error?.message ?? body?.error ?? `API request failed (${response.status}).`);

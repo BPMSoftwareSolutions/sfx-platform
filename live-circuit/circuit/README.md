@@ -33,6 +33,17 @@ image the estate directory is `/opt/sfx/estate`, two levels above this file. The
 reader/transport limits from `live-circuit/circuit/circuit-host.json`. No package install,
 build, source checkout or generator import participates.
 
+## Circuit reads from the declared API
+
+The pages read circuits from the declared API at `/sfx/v1`, not from this host.
+`circuit-reads.js` keeps the read routes below (`capabilities`, `scenario`,
+`capability-details`, `page`, `crosswalk` and `provider-inspection`) as names. A
+GET of one of them goes to its declared operation, and the browser answers it as
+this host did: the same selection checks, scene SVG digests and image URLs,
+refusal codes and statuses, page gate against the UI registry, and inspection
+identity check. The host still serves these routes while the acceptance tools move;
+`verify-circuit-reads.mjs` checks the browser's answers.
+
 ## Capability details reading
 
 `GET /api/circuit/v1/capability-details?capabilityId=…&namespaceId=…` returns the

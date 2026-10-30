@@ -13,9 +13,10 @@ import { createRunContext } from './run-context.js';
 import { createViewRuntime, readView } from './view-runtime.js';
 import { createNestedCircuit } from './nested-circuit.js';
 import { executionGraph, scopeExecution } from './nested-execution.js';
+import { circuitFetch } from './circuit-reads.js';
 
 const $ = id => document.getElementById(id);
-const json = async (url, signal) => { const response = await fetch(url, { signal }); const body = await response.json(); if (!response.ok) throw new Error(body.error ?? `Read failed (${response.status})`); return body; };
+const json = async (url, signal) => { const response = await circuitFetch(url, { signal }); const body = await response.json(); if (!response.ok) throw new Error(body.error ?? `Read failed (${response.status})`); return body; };
 const paragraph = (text, className = '') => el('p', { text, class: className });
 // A failed declared view is a named, visible state: the refusal code stays on
 // the node, and nothing renders in its place.

@@ -7,6 +7,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { startIdentityFixture } from '../../live-circuit/circuit/identity-fixture.mjs';
 import { estateFixture, startEstateFixtureService } from '../../live-circuit/circuit/estate-fixture.mjs';
+import { routeDeclaredReads } from './declared-reads-fixture.mjs';
 assert(process.env.SFX_BROWSER_TEST_MODULE, 'SFX_BROWSER_TEST_MODULE_REQUIRED');
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
 const output = path.resolve(process.argv[2] ?? 'artifacts/estate-execution-verification'); await mkdir(output, { recursive: true });
@@ -21,6 +22,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1480, height: 1000 }, reducedMotion: 'reduce' });
   await context.addCookies([{ name: '__Host-sfx-session', value: session.token, domain: 'localhost', path: '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
   page = await context.newPage(); page.on('pageerror', e => errors.push(e.message));
+  await routeDeclaredReads(page);
   page.on('request', r => { if (!['GET', 'HEAD'].includes(r.method())) writes.push(`${r.method()} ${new URL(r.url()).pathname}`); });
   await page.route('**/api/circuit/v1/scenario?**', async route => {
     const cap = new URL(route.request().url()).searchParams.get('capabilityId');
