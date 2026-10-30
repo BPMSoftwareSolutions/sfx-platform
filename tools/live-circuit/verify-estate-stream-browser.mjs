@@ -46,6 +46,7 @@ try {
     const desktopRoot = path.resolve(fileURLToPath(new URL('../../desktop/', import.meta.url)));
     app = await playwright._electron.launch({ args: [desktopRoot, '--endpoint=' + observer.base], env, chromiumSandbox: true, timeout: 60000 });
     page = await app.firstWindow();
+    await routeDeclaredReads(page);
     storage = await app.evaluate(({ safeStorage }) => {
       if (process.platform === 'win32' || (safeStorage.isEncryptionAvailable() && safeStorage.getSelectedStorageBackend?.() !== 'basic_text')) return 'OS protected storage';
       // Headless Linux has no credential service. This isolated fixture keeps

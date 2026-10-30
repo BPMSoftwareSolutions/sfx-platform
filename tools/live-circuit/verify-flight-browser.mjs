@@ -24,6 +24,7 @@ try {
     delete env.ELECTRON_RUN_AS_NODE;delete env.ELECTRON_DISABLE_SANDBOX;delete env.SFX_API_ENDPOINT;
     app=await playwright._electron.launch({args:[path.resolve(fileURLToPath(new URL('../../desktop/',import.meta.url))),'--endpoint='+observer.base],env,chromiumSandbox:true,timeout:60000});
     page=await app.firstWindow();
+    await routeDeclaredReads(page);
     await app.evaluate(({ safeStorage }) => {
       if (process.platform === 'win32' || (safeStorage.isEncryptionAvailable() && safeStorage.getSelectedStorageBackend?.() !== 'basic_text')) return;
       // Isolated synthetic fixture only: no machine credential or production
