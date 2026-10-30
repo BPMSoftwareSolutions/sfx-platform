@@ -128,12 +128,13 @@ function resident(start, rule, drainMs) {
   const exchange = (envelope, { timeoutMs, onLine }) => new Promise(resolve => {
     const kernel = child ?? boot(), waiting = { resolve, onLine };
     // The run timeout also bounds the drain: a kernel still writing to stderr
-    // after its result line completes the envelope with that result.
+    // after its result line completes the envelope with that result. Either
+    // way the kernel is retired before the queue moves on, so none of its
+    // late lines reaches another envelope.
     waiting.timer = setTimeout(() => {
       if (pending !== waiting) return;
-      if (waiting.result) { settle(waiting, waiting.result); return; }
-      settle(waiting, { exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
       if (child === kernel) { child = null; kernel.kill(); }
+      settle(waiting, waiting.result ?? { exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
     }, timeoutMs);
     pending = waiting;
     kernel.stdin.write(JSON.stringify(envelope) + '\n');
@@ -463,9 +464,22 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     if (bearer && machineToken && timingSafeEqual(sha(bearer), sha(machineToken))) return { kind: 'machine' };
     declared(api.callers.user.provider, ['identity-host'], 'session provider');
     const carriers = api.callers.user.carriers, cookie = carriers.find(carrier => carrier.startsWith('cookie:'))?.slice(7);
-    const token = bearer && carriers.includes('bearer') ? bearer : cookie ? cookieOf(req, cookie) : null;
+    const carrier = bearer && carriers.includes('bearer') ? 'bearer' : 'cookie';
+    const token = carrier === 'bearer' ? bearer : cookie ? cookieOf(req, cookie) : null;
     if (!token) throw fail(401, 'SIGN_IN_REQUIRED');
-    return { kind: 'user', ...(await sessions(token)) };
+    // A browser carries its session cookie to any request; a cookie-carried
+    // write is admitted only as callers.user.cookieWrites declares.
+    if (carrier === 'cookie' && req.method !== 'GET' && req.method !== 'HEAD') {
+      const rule = api.callers.user.cookieWrites;
+      if (rule === undefined) throw fail(403, 'COOKIE_WRITE_NOT_DECLARED', 'A cookie-authenticated write is not declared.');
+      declared(rule, ['same-origin-json'], 'cookie write rule');
+      const host = req.headers['x-forwarded-host'] || req.headers.host;
+      let origin = null;
+      try { origin = new URL(req.headers.origin).host; } catch { /* a missing or invalid origin is refused */ }
+      if (origin !== host || req.headers['sec-fetch-site'] === 'cross-site' || !/^application\/json(?:;|$)/i.test(req.headers['content-type'] ?? ''))
+        throw fail(403, 'SAME_ORIGIN_JSON_REQUIRED', 'A cookie-authenticated write must be a same-origin JSON request.');
+    }
+    return { kind: 'user', carrier, ...(await sessions(token)) };
   }
 
   async function handle(req, res) {

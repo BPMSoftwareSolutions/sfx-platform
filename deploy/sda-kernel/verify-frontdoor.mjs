@@ -16,7 +16,7 @@ const language = process.argv[process.argv.indexOf('--language') + 1], resident 
 const authorities = JSON.parse(fs.readFileSync(${JSON.stringify(authorityFile)}, 'utf8'));
 const eligibility = { 'fixture-all': [['csharp', 'node', 'python'], false], 'fixture-csharp': [['csharp'], false], 'fixture-nested': [['csharp', 'node', 'python'], true],
   'fixture-exit-after-result': [['csharp', 'node', 'python'], false], 'fixture-large': [['csharp', 'node', 'python'], false],
-  'fixture-trailing': [['csharp', 'node', 'python'], false],
+  'fixture-trailing': [['csharp', 'node', 'python'], false], 'fixture-chatty': [['csharp', 'node', 'python'], false],
   'register-run-evidence': [['csharp', 'node', 'python'], false], 'append-run-trace-chunks': [['csharp', 'node', 'python'], false],
   'complete-run-evidence': [['csharp', 'node', 'python'], false], 'read-live-scenario-circuit': [['csharp', 'node', 'python'], false] };
 function answer({ operation, request }) {
@@ -54,6 +54,9 @@ if (resident) {
       // so the host reads them after the result: the race the drain closes.
       if (envelope.request.subject === 'fixture-trailing') for (const step of [3, 4])
         process.stderr.write('SFX_OBSERVATION ' + JSON.stringify({ observationType: 'fixture.trailing', step }) + '\\n');
+      // This kernel never stops writing to stderr after its result line.
+      if (envelope.request.subject === 'fixture-chatty')
+        setInterval(() => process.stderr.write('SFX_OBSERVATION ' + JSON.stringify({ observationType: 'fixture.chatty' }) + '\\n'), 5);
     }
   });
 } else {
@@ -69,7 +72,8 @@ const views = ['state', 'events', 'stream', 'output', 'delivery'].map(view => ({
   resolves: { kind: 'run', view }, input: { runId: '$path.runId', after: '$query.after', limit: '$query.limit' } }));
 fs.writeFileSync(authorityFile, JSON.stringify({
   'sidefx-api-interface.v1': { prefix: '/sfx/v1', admissionAuthority: 'sidefx:authorities/sidefx-api-admission.v1',
-    callers: { machine: { scheme: 'bearer', runVisibility: 'all-runs' }, user: { scheme: 'session', provider: 'identity-host', carriers: ['cookie:__Host-sfx-session', 'bearer'], runVisibility: 'own-runs' } },
+    callers: { machine: { scheme: 'bearer', runVisibility: 'all-runs' },
+      user: { scheme: 'session', provider: 'identity-host', carriers: ['cookie:__Host-sfx-session', 'bearer'], runVisibility: 'own-runs', cookieWrites: 'same-origin-json' } },
     limits: { requestByteCap: 4096, outputByteCap: 1048576, readTimeoutMilliseconds: 20000 },
     operations: [run, ...views,
       { operationId: 'read-retained-run', method: 'GET', path: '/retained-runs/{runId}', callers: ['user'], resolves: { kind: 'capability', capabilityId: 'read-run-evidence' }, input: { principalId: '$caller.principalId', runId: '$path.runId' } },
@@ -90,7 +94,7 @@ fs.writeFileSync(authorityFile, JSON.stringify({
       residentOutput: { path: ['outcome', 'result'], unwrapWhenMember: ['cellTestimony', 'edgeTestimony'], unwrapPath: ['outcome'] } },
     capture: { scope: 'every-admitted-run-of-a-user', mode: 'asynchronous', register: 'register-run-evidence', append: 'append-run-trace-chunks', complete: 'complete-run-evidence',
       chunkRecordLimit: 2, chunksPerAppend: 2, codec: { compression: 'brotli', quality: 4, encoding: 'base64', digest: 'sha256-of-compressed' }, eventIdentity: 'urn:sfx:run-event:{runId}:{cursor}' },
-    liveWindow: { runs: 64, eventsPerRun: 100 }, limits: { runTimeoutMilliseconds: 20000, requestByteCap: 4096, outputByteCap: 4096 } } }));
+    liveWindow: { runs: 64, eventsPerRun: 2000 }, limits: { runTimeoutMilliseconds: 4000, requestByteCap: 4096, outputByteCap: 4096 } } }));
 const delivery = language => ({ type: 'process', command: process.execPath, cwd: os.tmpdir(), args: [kernel, '--stdin-envelope', '--language', language] });
 const deliveries = { boot: delivery('boot'), 'k-csharp': delivery('csharp'), 'k-node': delivery('node'), 'k-python': delivery('python') };
 const boot = { authority: { namespace: 'sidefx:authorities', id: 'sidefx-api-interface.v1' }, loader: { capabilityId: 'analysis-read-selected-definition', namespace: 'sidefx:capabilities',
@@ -159,6 +163,19 @@ try {
   assert.equal((await kinds(trailing.body.runId)).filter(kind => kind === 'fixture.trailing').length, 2, 'Observations written after the result line stay with their run');
   assert(!(await kinds(after.body.runId)).includes('fixture.trailing'), 'and never reach the next run');
   assert.equal((await call('/sfx/v1/runs/%E0%A4%A', { token: 'user-token' })).status, 400, 'A malformed path is a bad request');
+  const [chatty, quiet] = [await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-chatty') }),
+    await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all') })];
+  assert.equal((await finished(chatty.body.runId, 'user-token')).state, 'completed', 'A result is kept when the drain deadline passes');
+  await finished(quiet.body.runId, 'user-token');
+  assert(!(await kinds(quiet.body.runId)).includes('fixture.chatty'), 'The drained kernel is retired, so none of its lines reaches the next run');
+  assert.notEqual((await call(`/sfx/v1/runs/${quiet.body.runId}/output`, { token: 'user-token' })).body.kernelPid,
+    (await call(`/sfx/v1/runs/${chatty.body.runId}/output`, { token: 'user-token' })).body.kernelPid, 'The next envelope boots a fresh kernel');
+  const cookieWrite = (origin, type) => fetch(base + '/sfx/v1/runs', { method: 'POST', body: JSON.stringify(observe('fixture-all')),
+    headers: { cookie: '__Host-sfx-session=user-token', 'content-type': type, ...(origin ? { origin } : {}) } });
+  assert.equal((await cookieWrite('http://elsewhere.example', 'application/json')).status, 403, 'A cross-origin cookie write is refused');
+  assert.equal((await cookieWrite(base, 'text/plain')).status, 403, 'A cookie write must be JSON');
+  assert.equal((await cookieWrite(null, 'application/json')).status, 403, 'A cookie write must name its origin');
+  assert.equal((await cookieWrite(base, 'application/json')).status, 202, 'A same-origin JSON cookie write is admitted');
   const large = await finished((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-large') })).body.runId, 'user-token');
   assert.deepEqual([large.state, large.failure.code, large.output.available], ['failed', 'OUTPUT_TOO_LARGE', false], 'The declared output bound holds for runs');
 
