@@ -7,7 +7,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { brotliDecompressSync } from 'node:zlib';
-import { createFrontdoor, fill } from './frontdoor.mjs';
+import { EventEmitter } from 'node:events';
+import { PassThrough } from 'node:stream';
+import { createFrontdoor, createTransport, fill } from './frontdoor.mjs';
 
 const estate = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-frontdoor-'));
 const kernel = path.join(estate, 'kernel.mjs'), captureLog = path.join(estate, 'capture.ndjson'), authorityFile = path.join(estate, 'authorities.json');
@@ -16,7 +18,7 @@ const language = process.argv[process.argv.indexOf('--language') + 1], resident 
 const authorities = JSON.parse(fs.readFileSync(${JSON.stringify(authorityFile)}, 'utf8'));
 const eligibility = { 'fixture-all': [['csharp', 'node', 'python'], false], 'fixture-csharp': [['csharp'], false], 'fixture-nested': [['csharp', 'node', 'python'], true],
   'fixture-exit-after-result': [['csharp', 'node', 'python'], false], 'fixture-large': [['csharp', 'node', 'python'], false],
-  'fixture-trailing': [['csharp', 'node', 'python'], false], 'fixture-chatty': [['csharp', 'node', 'python'], false],
+  'fixture-trailing': [['csharp', 'node', 'python'], false], 'fixture-chatty': [['csharp', 'node', 'python'], false], 'fixture-slow': [['csharp', 'node', 'python'], false],
   'register-run-evidence': [['csharp', 'node', 'python'], false], 'append-run-trace-chunks': [['csharp', 'node', 'python'], false],
   'complete-run-evidence': [['csharp', 'node', 'python'], false], 'read-live-scenario-circuit': [['csharp', 'node', 'python'], false] };
 function answer({ operation, request }) {
@@ -49,7 +51,10 @@ if (resident) {
       const outcome = answer(envelope);
       // This kernel exits right after its result line, inside the host's stderr drain.
       const exit = envelope.request.subject === 'fixture-exit-after-result' ? () => process.exit(0) : undefined;
-      process.stdout.write(JSON.stringify({ disposition: 'terminated', outcome: { result: { outcome, cellTestimony: [] } } }) + '\\n', exit);
+      const result = () => process.stdout.write(JSON.stringify({ disposition: 'terminated', outcome: { result: { outcome, cellTestimony: [] } } }) + '\\n', exit);
+      // This kernel answers late, so the next envelope waits behind it.
+      if (envelope.request.subject === 'fixture-slow') { setTimeout(result, 1200); continue; }
+      result();
       // This kernel writes two more observations right behind its result line,
       // so the host reads them after the result: the race the drain closes.
       if (envelope.request.subject === 'fixture-trailing') for (const step of [3, 4])
@@ -70,7 +75,7 @@ const run = { operationId: 'admit-run', method: 'POST', path: '/runs', callers: 
 const views = ['state', 'events', 'stream', 'output', 'delivery'].map(view => ({ operationId: 'run-' + view, method: 'GET',
   path: view === 'state' ? '/runs/{runId}' : view === 'stream' ? '/runs/{runId}/events/stream' : `/runs/{runId}/${view}`, callers: ['machine', 'user'],
   resolves: { kind: 'run', view }, input: { runId: '$path.runId', after: '$query.after', limit: '$query.limit' } }));
-fs.writeFileSync(authorityFile, JSON.stringify({
+const authorities = {
   'sidefx-api-interface.v1': { prefix: '/sfx/v1', admissionAuthority: 'sidefx:authorities/sidefx-api-admission.v1',
     callers: { machine: { scheme: 'bearer', runVisibility: 'all-runs' },
       user: { scheme: 'session', provider: 'identity-host', carriers: ['cookie:__Host-sfx-session', 'bearer'], runVisibility: 'own-runs', cookieWrites: 'same-origin-json' } },
@@ -94,26 +99,35 @@ fs.writeFileSync(authorityFile, JSON.stringify({
       residentOutput: { path: ['outcome', 'result'], unwrapWhenMember: ['cellTestimony', 'edgeTestimony'], unwrapPath: ['outcome'] } },
     capture: { scope: 'every-admitted-run-of-a-user', mode: 'asynchronous', register: 'register-run-evidence', append: 'append-run-trace-chunks', complete: 'complete-run-evidence',
       chunkRecordLimit: 2, chunksPerAppend: 2, codec: { compression: 'brotli', quality: 4, encoding: 'base64', digest: 'sha256-of-compressed' }, eventIdentity: 'urn:sfx:run-event:{runId}:{cursor}' },
-    liveWindow: { runs: 64, eventsPerRun: 2000 }, limits: { runTimeoutMilliseconds: 4000, requestByteCap: 4096, outputByteCap: 4096 } } }));
+    liveWindow: { runs: 64, eventsPerRun: 2000 }, limits: { runTimeoutMilliseconds: 4000, requestByteCap: 4096, outputByteCap: 4096 } } };
+// A second pair declares a window of two runs, three events and a 2 s run limit.
+const admissionRows = authorities['sidefx-api-admission.v1'];
+authorities['sidefx-api-interface-small.v1'] = { ...authorities['sidefx-api-interface.v1'], admissionAuthority: 'sidefx:authorities/sidefx-api-admission-small.v1' };
+authorities['sidefx-api-admission-small.v1'] = { ...admissionRows, liveWindow: { runs: 2, eventsPerRun: 3 }, limits: { ...admissionRows.limits, runTimeoutMilliseconds: 2000 } };
+fs.writeFileSync(authorityFile, JSON.stringify(authorities));
 const delivery = language => ({ type: 'process', command: process.execPath, cwd: os.tmpdir(), args: [kernel, '--stdin-envelope', '--language', language] });
 const deliveries = { boot: delivery('boot'), 'k-csharp': delivery('csharp'), 'k-node': delivery('node'), 'k-python': delivery('python') };
 const boot = { authority: { namespace: 'sidefx:authorities', id: 'sidefx-api-interface.v1' }, loader: { capabilityId: 'analysis-read-selected-definition', namespace: 'sidefx:capabilities',
   delivery: 'boot', mode: { protocol: 'one-shot-stdin', arguments: { ensure: ['--json'] } }, envelope: { deliveryType: 'sfx-command-delivery.v1', operation: 'invoke', verb: 'invoke', inputType: 'json' },
   timeoutMilliseconds: 20000, refreshMilliseconds: 300000 } };
 const principals = { 'user-token': { principalId: 'principal-1', sessionId: 'session-1' }, 'other-token': { principalId: 'principal-2', sessionId: 'session-2' } };
-const frontdoor = createFrontdoor({ boot, deliveries: () => deliveries, machineToken: 'machine-token', writerId: 'fixture-writer',
-  sessions: async token => { if (!principals[token]) throw Object.assign(new Error('SESSION_ENDED'), { status: 401, code: 'SESSION_ENDED' }); return principals[token]; } });
-await new Promise(resolve => frontdoor.server.listen(0, '127.0.0.1', resolve));
-const base = `http://127.0.0.1:${frontdoor.server.address().port}`;
-const call = async (route, { token, body, method = body ? 'POST' : 'GET', headers = {} } = {}) => {
-  const response = await fetch(base + route, { method, headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), ...(body ? { 'content-type': 'application/json' } : {}), ...headers },
+const started = async interfaceId => {
+  const host = createFrontdoor({ boot: { ...boot, authority: { ...boot.authority, id: interfaceId } }, deliveries: () => deliveries, machineToken: 'machine-token', writerId: 'fixture-writer',
+    sessions: async token => { if (!principals[token]) throw Object.assign(new Error('SESSION_ENDED'), { status: 401, code: 'SESSION_ENDED' }); return principals[token]; } });
+  await new Promise(resolve => host.server.listen(0, '127.0.0.1', resolve));
+  return host;
+};
+const frontdoor = await started('sidefx-api-interface.v1'), small = await started('sidefx-api-interface-small.v1');
+const base = `http://127.0.0.1:${frontdoor.server.address().port}`, smallBase = `http://127.0.0.1:${small.server.address().port}`;
+const call = async (route, { token, body, method = body ? 'POST' : 'GET', headers = {}, at = base } = {}) => {
+  const response = await fetch(at + route, { method, headers: { ...(token ? { authorization: 'Bearer ' + token } : {}), ...(body ? { 'content-type': 'application/json' } : {}), ...headers },
     ...(body ? { body: JSON.stringify(body) } : {}) });
   const text = await response.text();
   return { status: response.status, body: response.headers.get('content-type')?.includes('json') ? JSON.parse(text) : text };
 };
-const finished = async (runId, token) => {
+const finished = async (runId, token, at = base) => {
   for (let i = 0; i < 200; i++) {
-    const { body } = await call('/sfx/v1/runs/' + runId, { token });
+    const { body } = await call('/sfx/v1/runs/' + runId, { token, at });
     if (body.state === 'completed' || body.state === 'failed') return body;
     await new Promise(resolve => setTimeout(resolve, 50));
   }
@@ -233,9 +247,53 @@ try {
   assert.deepEqual(replay, page.events, 'The retained chunks replay the live events exactly');
   assert.equal(firstCapture[3].input.latestCursor, 5); assert.equal(JSON.parse(firstCapture[3].input.runJson).state, 'completed');
   assert.equal(ofRun(csharp[0].body.runId).length, 0, 'Machine runs carry no principal and are not captured');
+
+  // A window of three events: the views hold the window, capture holds the run.
+  const windowed = (await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all'), at: smallBase })).body.runId;
+  const windowedState = await finished(windowed, 'user-token', smallBase);
+  const windowedPage = (await call(`/sfx/v1/runs/${windowed}/events?after=0`, { token: 'user-token', at: smallBase })).body;
+  assert.deepEqual([windowedPage.events.length, windowedState.truncated, windowedState.cursor], [3, true, 5], 'The views hold the declared window of events');
+  let kept = [];
+  for (let i = 0; i < 200 && !kept.some(entry => entry.subject === 'complete-run-evidence'); i++) {
+    await new Promise(resolve => setTimeout(resolve, 50));
+    kept = fs.readFileSync(captureLog, 'utf8').trim().split('\n').map(line => JSON.parse(line)).filter(entry => entry.input.runId === windowed);
+  }
+  const keptEvents = kept.filter(entry => entry.subject === 'append-run-trace-chunks').flatMap(entry => entry.input.chunks)
+    .flatMap(chunk => JSON.parse(brotliDecompressSync(Buffer.from(chunk.content, 'base64')).toString('utf8')));
+  assert.deepEqual(keptEvents.map(event => event.cursor), [1, 2, 3, 4, 5], 'Capture keeps every event past the window');
+  assert.equal(keptEvents.at(-1).kind, 'run.exited');
+  assert.equal(kept.find(entry => entry.subject === 'complete-run-evidence').input.latestCursor, 5);
+
+  // A window of two live runs refuses the next; the limit counts from admission.
+  const slow = [];
+  for (let i = 0; i < 2; i++) slow.push((await call('/sfx/v1/runs', { token: 'machine-token', body: observe('fixture-slow'), at: smallBase })).body.runId);
+  const full = await call('/sfx/v1/runs', { token: 'machine-token', body: observe('fixture-all'), at: smallBase });
+  assert.deepEqual([full.status, full.body.error?.code], [503, 'LIVE_WINDOW_FULL'], 'A window of live runs refuses the next admission');
+  const [ahead, behind] = [await finished(slow[0], 'machine-token', smallBase), await finished(slow[1], 'machine-token', smallBase)];
+  assert.equal(ahead.state, 'completed');
+  assert.deepEqual([behind.state, behind.failure?.code], ['failed', 'RUN_TIMEOUT'], 'A run waiting behind another still ends within its declared limit');
+  assert(Date.parse(behind.endedAt) - Date.parse(behind.admittedAt) < 2600);
+  assert.equal((await call('/sfx/v1/runs', { token: 'machine-token', body: observe('fixture-all'), at: smallBase })).status, 202, 'Ended runs leave the window');
+
+  // An envelope whose limit ends while it waits is never sent.
+  const lines = [];
+  const silent = () => {
+    const kernel = new EventEmitter(); Object.assign(kernel, { stdout: new PassThrough(), stderr: new PassThrough(), stdin: new PassThrough() });
+    kernel.stdin.on('data', chunk => lines.push(String(chunk)));
+    kernel.kill = () => { kernel.stdout.end(); kernel.stderr.end(); setImmediate(() => kernel.emit('close', null)); };
+    return kernel;
+  };
+  const silentLane = createTransport({ command: 'silent', args: [] }, { protocol: 'resident-lines', resultDrainMilliseconds: 0 }, admissionRows.envelope.residentOutput, silent);
+  const sentAt = Date.now(), timed = promise => promise.then(result => ({ result, after: Date.now() - sentAt }));
+  const [held, waited] = await Promise.all([timed(silentLane.send({ n: 1 }, { timeoutMs: 600, onLine() {} })), timed(silentLane.send({ n: 2 }, { timeoutMs: 100, onLine() {} }))]);
+  assert.deepEqual([held.result.failure.code, waited.result.failure.code], ['RUN_TIMEOUT', 'RUN_TIMEOUT']);
+  assert(waited.after < 500 && /before its kernel was free/.test(waited.result.failure.message), 'A waiting envelope expires at its own limit');
+  assert.equal(lines.length, 1, 'and is never sent');
+
   console.log(JSON.stringify({ status: 'PASS', checks: ['declared callers', 'input templates', 'first eligible language', 'nested dispatch preference', 'explicit target',
-    'one resident kernel', 'one C# kernel per envelope', 'run views', 'own-run visibility', 'declared event identity', 'capture register-append-complete'] }));
+    'one resident kernel', 'one C# kernel per envelope', 'run views', 'own-run visibility', 'declared event identity', 'capture register-append-complete',
+    'capture past the live window', 'live window bound', 'limit counts from admission'] }));
 } finally {
-  frontdoor.close();
+  frontdoor.close(); small.close();
   fs.rmSync(estate, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
 }

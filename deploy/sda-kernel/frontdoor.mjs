@@ -39,6 +39,8 @@ function eachLine(stream, onLine, maximum = Infinity, onOverflow = () => {}) {
   stream.on('end', () => { if (carry && !over) onLine(carry); carry = ''; });
 }
 const tooLarge = (what, maximum) => ({ exitCode: null, failure: { code: 'OUTPUT_TOO_LARGE', message: `The kernel ${what} exceeds the declared ${maximum} bytes.` } });
+const runTimeout = (limit, waiting = false) => ({ exitCode: null,
+  failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${limit} ms${waiting ? ' before its kernel was free' : ''}.` } });
 
 // The CLI's declared --json error record on stderr: {"error":{"code","message"}}.
 function errorRecord(line) {
@@ -73,7 +75,7 @@ function oneShot(child, envelope, { timeoutMs, onLine }, maximum) {
     child.on('close', code => {
       clearTimeout(timer);
       if (overflow) return resolve(tooLarge(overflow, maximum));
-      if (timedOut) return resolve({ exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
+      if (timedOut) return resolve(runTimeout(timeoutMs));
       let output;
       try { output = stdout.trim() ? JSON.parse(stdout) : undefined; }
       catch { failure ??= { code: 'KERNEL_OUTPUT_INVALID', message: 'The kernel output is not JSON.' }; }
@@ -138,7 +140,7 @@ function resident(start, rule, drainMs, maximum) {
     kernel.on('close', gone);
     return kernel;
   };
-  const exchange = (envelope, { timeoutMs, onLine }) => new Promise(resolve => {
+  const exchange = (envelope, onLine, limit, deadline) => new Promise(resolve => {
     const kernel = child ?? boot(), waiting = { resolve, onLine };
     // The run timeout also bounds the drain: a kernel still writing to stderr
     // after its result line completes the envelope with that result. Either
@@ -147,16 +149,26 @@ function resident(start, rule, drainMs, maximum) {
     waiting.timer = setTimeout(() => {
       if (pending !== waiting) return;
       if (child === kernel) { child = null; kernel.kill(); }
-      settle(waiting, waiting.result ?? { exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
-    }, timeoutMs);
+      settle(waiting, waiting.result ?? runTimeout(limit));
+    }, deadline - Date.now());
     pending = waiting;
     kernel.stdin.write(JSON.stringify(envelope) + '\n');
   });
   return {
-    send(envelope, options) {
-      const result = queue.then(() => exchange(envelope, options));
-      queue = result.then(() => {}, () => {});
-      return result;
+    // The declared limit counts from the send: an envelope waiting behind
+    // others still ends within it, and one that expires waiting is never sent.
+    send(envelope, { timeoutMs, onLine }) {
+      const deadline = Date.now() + timeoutMs;
+      return new Promise(resolve => {
+        let queued = true;
+        const expiry = setTimeout(() => { queued = false; resolve(runTimeout(timeoutMs, true)); }, timeoutMs);
+        queue = queue.then(() => {
+          if (!queued) return;
+          queued = false; clearTimeout(expiry);
+          if (deadline <= Date.now()) return resolve(runTimeout(timeoutMs, true));
+          return exchange(envelope, onLine, timeoutMs, deadline).then(resolve);
+        }).then(() => {}, () => {});
+      });
     },
     close() { child?.kill(); child = null; }
   };
@@ -331,16 +343,19 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
 
   // Runs this frontdoor admitted, live within the declared window.
   const wake = record => { for (const waiter of record.waiters) waiter(); };
+  // The run views hold the declared live window of events; capture receives
+  // every event, so a durable trace never ends at the window.
   function append(record, admission, kind, payload) {
-    if (record.events.length >= admission.liveWindow.eventsPerRun) { record.truncated = true; return; }
-    const cursor = record.events.length + 1;
-    record.events.push({ cursor, eventId: admission.capture.eventIdentity.replace('{runId}', record.runId).replace('{cursor}', cursor),
-      kind, occurredAt: now(), payload });
+    const cursor = ++record.cursor;
+    const event = { cursor, eventId: admission.capture.eventIdentity.replace('{runId}', record.runId).replace('{cursor}', cursor),
+      kind, occurredAt: now(), payload };
+    if (record.events.length < admission.liveWindow.eventsPerRun) record.events.push(event); else record.truncated = true;
+    record.pending?.push(event);
     wake(record);
   }
   const stateOf = record => ({ contractId: 'sfx-run.v1', runId: record.runId, state: record.state, capabilityId: record.capabilityId,
     namespaceId: record.namespaceId, language: record.delivery.language, admittedAt: record.admittedAt, startedAt: record.startedAt ?? null,
-    endedAt: record.endedAt ?? null, exitCode: record.exitCode ?? null, failure: record.failure ?? null, cursor: record.events.length,
+    endedAt: record.endedAt ?? null, exitCode: record.exitCode ?? null, failure: record.failure ?? null, cursor: record.cursor,
     truncated: Boolean(record.truncated), output: { available: record.output !== undefined }, capture: record.capture });
   const until = (record, ready) => new Promise(resolve => {
     if (ready()) return resolve();
@@ -351,7 +366,8 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
   async function capture(record, admission, caller) {
     const c = admission.capture;
     if (caller.kind !== 'user' || !writerId) { record.capture = 'not-captured'; return; }
-    record.capture = 'capturing';
+    // Events wait here only until their append; a capture that ends stops collecting.
+    record.capture = 'capturing'; record.pending = [];
     const call = async (capabilityId, input) => {
       const result = await invoke(admission, capabilityId, undefined, input, admission.limits.runTimeoutMilliseconds);
       if (result.failure || result.output?.status === 'FAILED') throw fail(502, 'CAPTURE_FAILED', `${capabilityId}: ${result.failure?.code ?? result.output?.status}`);
@@ -360,21 +376,18 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     try {
       await call(c.register, { runId: record.runId, principalId: caller.principalId, sessionId: caller.sessionId,
         capabilityId: record.capabilityId, namespaceId: record.namespaceId, writerId });
-      let through = 0;
       for (;;) {
-        await until(record, () => terminal(record.state) || record.events.length - through >= c.chunkRecordLimit * c.chunksPerAppend);
+        await until(record, () => terminal(record.state) || record.pending.length >= c.chunkRecordLimit * c.chunksPerAppend);
         const chunks = [];
-        while (chunks.length < c.chunksPerAppend && through < record.events.length) {
-          const batch = record.events.slice(through, through + c.chunkRecordLimit);
-          chunks.push(chunkOf(batch, c.codec)); through += batch.length;
-        }
+        while (chunks.length < c.chunksPerAppend && record.pending.length) chunks.push(chunkOf(record.pending.splice(0, c.chunkRecordLimit), c.codec));
         if (chunks.length) await call(c.append, { runId: record.runId, writerId, chunks });
-        if (terminal(record.state) && through === record.events.length) break;
+        if (terminal(record.state) && !record.pending.length) break;
       }
       await call(c.complete, { runId: record.runId, writerId, runJson: JSON.stringify(stateOf(record)), graphsJson: '[]',
-        ...(record.output !== undefined ? { outputJson: JSON.stringify(record.output) } : {}), latestCursor: record.events.length });
+        ...(record.output !== undefined ? { outputJson: JSON.stringify(record.output) } : {}), latestCursor: record.cursor });
       record.capture = 'complete';
     } catch (error) { record.capture = 'failed:' + (error.code ?? 'CAPTURE_FAILED'); }
+    finally { record.pending = null; }
   }
 
   async function admit(admission, caller, body) {
@@ -385,18 +398,22 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     if (body.object !== s.object || body.operation !== s.operation || typeof body.subject !== 'string' || !body.subject)
       throw fail(400, 'INVALID_REQUEST', `A ${s.object} ${s.operation} submission with a subject is required.`);
     const { language, read } = await languageOf(admission, body.subject, body.target);
+    // The declared window bounds the runs held: ended runs leave it oldest
+    // first, and a window of live runs refuses the next admission.
+    for (const [id, old] of runs) {
+      if (runs.size < admission.liveWindow.runs) break;
+      if (terminal(old.state)) { runs.delete(id); if (old.admissionKey) admissions.delete(old.admissionKey); }
+    }
+    if (runs.size >= admission.liveWindow.runs)
+      throw fail(503, 'LIVE_WINDOW_FULL', `The declared window holds ${admission.liveWindow.runs} runs and none of them has ended.`);
     const choice = admission.deliveries[language], runId = randomUUID();
     const record = { runId, owner: caller.kind === 'user' ? caller.principalId : 'machine', capabilityId: body.subject,
-      namespaceId: body.namespace ?? s.defaultNamespace, state: 'admitted', admittedAt: now(), events: [], waiters: new Set(),
+      namespaceId: body.namespace ?? s.defaultNamespace, state: 'admitted', admittedAt: now(), events: [], cursor: 0, waiters: new Set(),
       delivery: { contractId: 'sfx-run-delivery.v2', runId, language, delivery: choice.delivery, mode: choice.mode,
         eligibility: { languages: read.languages, nestedDispatch: Boolean(read.nestedDispatch), dispatchPlatforms: read.dispatchPlatforms ?? [] } } };
     runs.set(runId, record);
-    for (const [id, old] of runs) {
-      if (runs.size <= admission.liveWindow.runs) break;
-      if (terminal(old.state)) { runs.delete(id); if (old.admissionKey) admissions.delete(old.admissionKey); }
-    }
-    append(record, admission, 'run.admitted', { subject: record.capabilityId, namespace: record.namespaceId, language, delivery: choice.delivery });
     void capture(record, admission, caller);
+    append(record, admission, 'run.admitted', { subject: record.capabilityId, namespace: record.namespaceId, language, delivery: choice.delivery });
     void (async () => {
       record.state = 'executing'; record.startedAt = now();
       append(record, admission, 'run.started', { language });
@@ -474,7 +491,7 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
         await until(record, () => !open || record.events.length > sent || terminal(record.state));
       }
     } finally { clearInterval(keepalive); }
-    if (open) res.end(`event: end\ndata: ${JSON.stringify({ runId: record.runId, state: record.state, cursor: record.events.length })}\n\n`);
+    if (open) res.end(`event: end\ndata: ${JSON.stringify({ runId: record.runId, state: record.state, cursor: record.cursor })}\n\n`);
   }
 
   async function callerOf(req, api) {
