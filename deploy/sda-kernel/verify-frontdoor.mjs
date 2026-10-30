@@ -178,6 +178,8 @@ try {
   assert.equal((await cookieWrite(base, 'application/json')).status, 202, 'A same-origin JSON cookie write is admitted');
   const large = await finished((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-large') })).body.runId, 'user-token');
   assert.deepEqual([large.state, large.failure.code, large.output.available], ['failed', 'OUTPUT_TOO_LARGE', false], 'The declared output bound holds for runs');
+  const largeOneShot = await finished((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-large', { target: 'csharp' }) })).body.runId, 'user-token');
+  assert.deepEqual([largeOneShot.state, largeOneShot.failure.code], ['failed', 'OUTPUT_TOO_LARGE'], 'and a kernel that writes past it is stopped, not buffered');
 
   const csharp = await Promise.all([1, 2].map(() => call('/sfx/v1/runs', { token: 'machine-token', body: observe('fixture-csharp') })));
   assert(csharp.every(admitted => admitted.body.delivery.language === 'csharp' && admitted.body.delivery.mode === 'one-shot'));
@@ -195,6 +197,7 @@ try {
   assert.equal((await keyed('user-token')).body.runId, retried[0].body.runId, 'A later retry returns the same run');
   assert.equal((await keyed('user-token', 'fixture-csharp')).status, 409, 'The key is refused for a different submission');
   assert.notEqual((await keyed('other-token')).body.runId, retried[0].body.runId, 'Keys are scoped to their caller');
+  assert.equal((await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all'), headers: { 'idempotency-key': 'k'.repeat(129) } })).status, 400, 'An overlong key is refused');
   const installed = deliveries['k-python']; delete deliveries['k-python'];
   const missing = await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all', { target: 'python' }) });
   const refused = await finished(missing.body.runId, 'user-token');

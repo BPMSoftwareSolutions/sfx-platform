@@ -24,16 +24,21 @@ const at = (value, steps) => steps.reduce((item, step) => item?.[step], value);
 const declared = (value, names, what) => { if (!names.includes(value)) throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', `${what}: ${value}`); };
 const terminal = state => state === 'completed' || state === 'failed';
 
-function eachLine(stream, onLine) {
-  let carry = '';
+// Lines of a kernel pipe, each within the declared output bound; a longer one
+// stops the reading and is reported, never buffered without limit.
+function eachLine(stream, onLine, maximum = Infinity, onOverflow = () => {}) {
+  let carry = '', over = false;
   stream.setEncoding('utf8');
   stream.on('data', chunk => {
+    if (over) return;
     const parts = (carry + chunk).split(/\r?\n/);
     carry = parts.pop();
+    if (carry.length > maximum || parts.some(line => line.length > maximum)) { over = true; carry = ''; onOverflow(); return; }
     for (const line of parts) if (line) onLine(line);
   });
-  stream.on('end', () => { if (carry) onLine(carry); carry = ''; });
+  stream.on('end', () => { if (carry && !over) onLine(carry); carry = ''; });
 }
+const tooLarge = (what, maximum) => ({ exitCode: null, failure: { code: 'OUTPUT_TOO_LARGE', message: `The kernel ${what} exceeds the declared ${maximum} bytes.` } });
 
 // The CLI's declared --json error record on stderr: {"error":{"code","message"}}.
 function errorRecord(line) {
@@ -56,16 +61,18 @@ function residentResult(result, rule) {
     : { exitCode: 0, output };
 }
 
-function oneShot(child, envelope, { timeoutMs, onLine }) {
+function oneShot(child, envelope, { timeoutMs, onLine }, maximum) {
   return new Promise(resolve => {
-    let stdout = '', failure = null, timedOut = false;
+    let stdout = '', failure = null, timedOut = false, overflow = null;
     const timer = setTimeout(() => { timedOut = true; child.kill(); }, timeoutMs);
+    const stop = what => { overflow ??= what; child.kill(); };
     child.stdout.setEncoding('utf8');
-    child.stdout.on('data', chunk => { stdout += chunk; });
-    eachLine(child.stderr, line => { failure = errorRecord(line) ?? failure; onLine(line); });
+    child.stdout.on('data', chunk => { if (overflow) return; stdout += chunk; if (stdout.length > maximum) stop('output'); });
+    eachLine(child.stderr, line => { failure = errorRecord(line) ?? failure; onLine(line); }, maximum, () => stop('observation line'));
     child.on('error', error => { clearTimeout(timer); resolve({ exitCode: null, failure: { code: 'KERNEL_START_FAILED', message: error.message } }); });
     child.on('close', code => {
       clearTimeout(timer);
+      if (overflow) return resolve(tooLarge(overflow, maximum));
       if (timedOut) return resolve({ exitCode: null, failure: { code: 'RUN_TIMEOUT', message: `Run exceeded ${timeoutMs} ms.` } });
       let output;
       try { output = stdout.trim() ? JSON.parse(stdout) : undefined; }
@@ -80,7 +87,7 @@ function oneShot(child, envelope, { timeoutMs, onLine }) {
 
 // One long-lived kernel exchanging one envelope line per request, in order.
 // A timeout or an exit fails the pending envelope; the next one boots a fresh kernel.
-function resident(start, rule, drainMs) {
+function resident(start, rule, drainMs, maximum) {
   let child = null, pending = null, queue = Promise.resolve(), stderrAt = 0;
   // Every callback names the envelope it was scheduled for; one that outlives
   // its envelope never settles the next.
@@ -102,6 +109,12 @@ function resident(start, rule, drainMs) {
       if (Date.now() - stderrAt < drainMs) drain(waiting); else settle(waiting, waiting.result);
     });
   };
+  // A kernel that broke the line bound is retired with its envelope.
+  const retire = (kernel, what) => {
+    if (kernel !== child) return;
+    child = null; kernel.kill();
+    settle(pending, tooLarge(what, maximum));
+  };
   const boot = () => {
     const kernel = child = start();
     kernel.stderr.on('data', () => { if (kernel === child) stderrAt = Date.now(); });
@@ -111,8 +124,8 @@ function resident(start, rule, drainMs) {
       try { waiting.result = residentResult(JSON.parse(line), rule); }
       catch { waiting.result = { exitCode: null, failure: { code: 'DELIVERY_PROTOCOL_REJECTED', message: 'The resident kernel wrote a result line that is not JSON.' } }; }
       drain(waiting);
-    });
-    eachLine(kernel.stderr, line => { if (kernel === child) pending?.onLine(line); });
+    }, maximum, () => retire(kernel, 'result line'));
+    eachLine(kernel.stderr, line => { if (kernel === child) pending?.onLine(line); }, maximum, () => retire(kernel, 'observation line'));
     kernel.stdin.on('error', () => {});
     // Close follows the end of both pipes: a result already read is complete,
     // with every observation of its envelope.
@@ -152,18 +165,18 @@ function resident(start, rule, drainMs) {
 // An installed delivery of sfx.config.json on a declared mode: its arguments
 // are rewritten as the mode declares and its protocol is one kernel per
 // envelope or one resident kernel.
-export function createTransport(delivery, mode, residentOutput, spawnKernel = spawn) {
+export function createTransport(delivery, mode, residentOutput, spawnKernel = spawn, maximum = Infinity) {
   if (typeof delivery?.command !== 'string' || !Array.isArray(delivery.args)) throw fail(503, 'FRONTDOOR_DELIVERY_NOT_INSTALLED');
   const rule = mode.arguments ?? {};
   const args = delivery.args.map(arg => rule.replace?.[arg] ?? arg);
   for (const arg of rule.ensure ?? []) if (!args.includes(arg)) args.push(arg);
   const env = { ...process.env, ...(mode.environment ?? {}) };
   const start = () => spawnKernel(delivery.command, args, { cwd: delivery.cwd, env, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
-  if (mode.protocol === 'one-shot-stdin') return { send: (envelope, options) => oneShot(start(), envelope, options), close() {} };
+  if (mode.protocol === 'one-shot-stdin') return { send: (envelope, options) => oneShot(start(), envelope, options, maximum), close() {} };
   if (mode.protocol === 'resident-lines') {
     if (!Number.isSafeInteger(mode.resultDrainMilliseconds) || mode.resultDrainMilliseconds < 0)
       throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'resident mode requires resultDrainMilliseconds');
-    return resident(start, residentOutput, mode.resultDrainMilliseconds);
+    return resident(start, residentOutput, mode.resultDrainMilliseconds, maximum);
   }
   throw fail(500, 'FRONTDOOR_RULE_NOT_IMPLEMENTED', 'protocol: ' + mode.protocol);
 }
@@ -238,9 +251,9 @@ export function identityHost(endpoint) {
 export function createFrontdoor({ boot, deliveries, machineToken, sessions, writerId, spawnKernel = spawn, now = () => new Date().toISOString() }) {
   const transports = new Map(), eligibility = new Map(), runs = new Map(), admissions = new Map();
   let loaded = null, loading = null;
-  const transport = (deliveryId, mode, residentOutput) => {
-    const delivery = deliveries()[deliveryId], key = JSON.stringify([deliveryId, delivery, mode, residentOutput]);
-    if (!transports.has(key)) transports.set(key, createTransport(delivery, mode, residentOutput, spawnKernel));
+  const transport = (deliveryId, mode, residentOutput, maximum) => {
+    const delivery = deliveries()[deliveryId], key = JSON.stringify([deliveryId, delivery, mode, residentOutput, maximum]);
+    if (!transports.has(key)) transports.set(key, createTransport(delivery, mode, residentOutput, spawnKernel, maximum));
     return transports.get(key);
   };
   const loaderTransport = () => transport(boot.loader.delivery, boot.loader.mode);
@@ -277,7 +290,7 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
   const lane = (admission, language) => {
     const choice = admission.deliveries[language];
     if (!choice) throw fail(409, 'LANGUAGE_NOT_DELIVERED', language);
-    return transport(choice.delivery, admission.modes[choice.mode], admission.envelope.residentOutput);
+    return transport(choice.delivery, admission.modes[choice.mode], admission.envelope.residentOutput, admission.limits.outputByteCap);
   };
   const invocation = (admission, verb, subject, namespace, input) => {
     const e = admission.envelope, kind = e[verb];
@@ -417,6 +430,7 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     const admitted = ({ record, ...response }) => response;
     if (!rule || !key) return admitted(await admit(admission, caller, body));
     declared(rule.scope, ['caller'], 'idempotency scope'); declared(rule.conflict, ['refuse'], 'idempotency conflict');
+    if (key.length > 128) throw fail(400, 'IDEMPOTENCY_KEY_INVALID', 'An idempotency key is at most 128 characters.');
     const scoped = JSON.stringify([caller.kind === 'user' ? caller.principalId : 'machine', key]);
     const digest = sha(JSON.stringify(body ?? null)).toString('hex'), known = admissions.get(scoped);
     if (known) {
@@ -451,11 +465,15 @@ export function createFrontdoor({ boot, deliveries, machineToken, sessions, writ
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-store', 'x-accel-buffering': 'no' });
     let sent = after, open = true;
     res.on('close', () => { open = false; record.waiters.forEach(waiter => waiter()); });
-    while (open) {
-      for (; sent < record.events.length; sent++) res.write(`event: ${record.events[sent].kind}\ndata: ${JSON.stringify(record.events[sent])}\n\n`);
-      if (terminal(record.state)) break;
-      await until(record, () => !open || record.events.length > sent || terminal(record.state));
-    }
+    // A comment line keeps an idle stream open through the proxies in front of it.
+    const keepalive = setInterval(() => { if (open) res.write(': keepalive\n\n'); }, 15000);
+    try {
+      while (open) {
+        for (; sent < record.events.length; sent++) res.write(`event: ${record.events[sent].kind}\ndata: ${JSON.stringify(record.events[sent])}\n\n`);
+        if (terminal(record.state)) break;
+        await until(record, () => !open || record.events.length > sent || terminal(record.state));
+      }
+    } finally { clearInterval(keepalive); }
     if (open) res.end(`event: end\ndata: ${JSON.stringify({ runId: record.runId, state: record.state, cursor: record.events.length })}\n\n`);
   }
 
