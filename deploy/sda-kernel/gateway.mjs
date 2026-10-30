@@ -134,6 +134,18 @@ launch('/opt/sfx/identity/sfx-identity-host', [], '/opt/sfx/identity', {
   ...(evidenceCallers ? { SFX_EVIDENCE_CALLERS: evidenceCallers } : {})
 }, ['SDA_API_TOKEN', 'IDENTITY_HEADER', 'MSI_SECRET']);
 await waitFor('http://127.0.0.1:8793/health');
+// The frontdoor hosts the declared API at /sfx/v1. It reads its operations and
+// admission from estate rows and keeps the machine credential from its kernels.
+launch(process.execPath, ['/opt/sfx/host/frontdoor.mjs'], '/opt/sfx', {
+  SDA_ESTATE_DIR: '/opt/sfx/estate', SFX_FRONTDOOR_PORT: '8796', SFX_IDENTITY_ENDPOINT: 'http://127.0.0.1:8793',
+  SFX_EVIDENCE_WRITER_ID: 'staging-circuit-capture-v1',
+  ...(evidenceServiceKey ? { SFX_EVIDENCE_SERVICE_KEY: evidenceServiceKey } : {}),
+  // Declared reads report to the same collector as the circuit host's readers.
+  ...(telemetryConnection && !telemetryConnection.startsWith('@Microsoft.KeyVault(') ? {
+    OTEL_EXPORTER_OTLP_ENDPOINT: 'http://127.0.0.1:4318', OTEL_EXPORTER_OTLP_PROTOCOL: 'http/json',
+    OTEL_SERVICE_NAME: 'sidefx-staging', SFX_DEPLOYMENT_ENVIRONMENT: 'staging', SFX_RELEASE_ID: release.id
+  } : {})
+}, ['IDENTITY_HEADER', 'MSI_SECRET']);
 for (const target of kernelTargets) {
 launch(process.execPath, ['/opt/sfx/host/api.mjs'], '/opt/sfx', {
   SDA_ESTATE_DIR: '/opt/sfx/estate', SDA_API_HOST: '127.0.0.1', SDA_API_PORT: String(kernelPorts[target]), SDA_DELIVERY_TARGET: target,
@@ -181,6 +193,7 @@ http.createServer((request, response) => {
   const machine = timingSafeEqual(createHash('sha256').update(suppliedBearer).digest(),
     createHash('sha256').update(token).digest());
   const hostedRun = runApi;
+  const frontdoor = url.pathname === '/sfx/v1' || url.pathname.startsWith('/sfx/v1/');
   const identity = url.pathname.startsWith('/auth/') || url.pathname.startsWith('/evidence/v1/flights/');
   if (identity && !identityPolicy.routes.some(route => route.method === request.method && route.path === url.pathname)) {
     response.writeHead(404, { 'cache-control': 'no-store' }); response.end(); return;
@@ -218,7 +231,7 @@ http.createServer((request, response) => {
   const downloads = url.pathname === '/download' || url.pathname.startsWith('/download/') ||
     url.pathname === '/releases/desktop' || url.pathname.startsWith('/releases/desktop/') || url.pathname === '/api/desktop/releases';
   if (downloads && !read) { response.writeHead(405, { allow: 'GET, HEAD' }); response.end(); return; }
-  const port = identity ? 8793 : retrieval ? 8791 : hostedRun ? 8787 : api ? kernelPorts[route.target] : (circuit || home || icon || downloads || access || operator) ? 8787 : 0;
+  const port = frontdoor ? 8796 : identity ? 8793 : retrieval ? 8791 : hostedRun ? 8787 : api ? kernelPorts[route.target] : (circuit || home || icon || downloads || access || operator) ? 8787 : 0;
   if (!port) {
     response.writeHead(404, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow' });
     response.end(request.method === 'HEAD' ? undefined : notFound); return;

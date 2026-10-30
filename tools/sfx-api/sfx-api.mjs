@@ -28,6 +28,8 @@ Options:
   --namespace <name>      Optional namespace accepted by the SDA API
   --endpoint <URL>        Override SFX_API_ENDPOINT or the installed profile
   --target csharp|node|python  Select the declared runtime using the same workspace login
+  --frontdoor             Admit and read the run through the declared API at /sfx/v1;
+                          --target becomes the submission's target member
   --auth user|machine    Explicit credential profile (selected user session wins by default)
   --timeout <seconds>     Client wait limit (default 630); does not cancel the server
   --idempotency-key <key> Reuse a retained API admission instead of starting another
@@ -50,7 +52,7 @@ export function parseCommand(argv, { readStdin = () => {
     input: { type: 'string' }, 'input-type': { type: 'string' }, namespace: { type: 'string' },
     endpoint: { type: 'string' }, target: { type: 'string' }, auth: { type: 'string' }, timeout: { type: 'string', default: '630' },
     'idempotency-key': { type: 'string' }, json: { type: 'boolean' }, trace: { type: 'boolean' }, events: { type: 'boolean' },
-    dsl: { type: 'string' }, 'dsl-text': { type: 'string' }, mcp: { type: 'boolean' },
+    dsl: { type: 'string' }, 'dsl-text': { type: 'string' }, mcp: { type: 'boolean' }, frontdoor: { type: 'boolean' },
     help: { type: 'boolean', short: 'h' }
   } });
   if (values.help) return { help: true };
@@ -127,12 +129,19 @@ export function configuration(options, sessions = sessionStore()) {
   const selected = sessions.selected();
   const endpointValue = options.endpoint || process.env.SFX_API_ENDPOINT || (options.auth !== 'machine' && selected?.endpoint) || profile.endpoint;
   if (!endpointValue) throw new Error('Set SFX_API_ENDPOINT or install an API profile.');
-  const { endpoint, credentialEndpoint, target } = executionEndpoint(endpointValue, options.target);
+  // The frontdoor is reached at the workspace origin and reads the target from
+  // the submission: --target, or the target route the endpoint names.
+  const resolved = executionEndpoint(endpointValue, options.frontdoor ? undefined : options.target), { credentialEndpoint } = resolved;
+  if (options.frontdoor && options.target && resolved.target && options.target !== resolved.target)
+    throw new Error('TARGET_CONFLICT: --target differs from the endpoint target.');
+  const endpoint = options.frontdoor ? credentialEndpoint : resolved.endpoint;
+  const target = options.frontdoor ? options.target ?? resolved.target : resolved.target;
+  const runs = options.frontdoor ? '/sfx/v1/runs' : '/v1/runs';
   const authentication = options.auth || (selected?.authentication === 'user' ? 'user' : 'machine');
   if (authentication === 'user') {
     authEndpoint(credentialEndpoint, { loopbackEndpoint: options.loopbackEndpoint });
     const session = sessions.read(credentialEndpoint);
-    return { endpoint, target, token: session.token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
+    return { endpoint, target, runs, token: session.token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
   }
   let token = process.env.SFX_API_TOKEN || process.env.SDA_API_TOKEN;
   if (!token && process.platform === 'win32' && profile.credentialFile && profile.endpoint && normalizeEndpoint(profile.endpoint) === credentialEndpoint) {
@@ -141,7 +150,7 @@ export function configuration(options, sessions = sessionStore()) {
       { encoding: 'utf8', windowsHide: true, env: { ...process.env, PSModulePath: undefined }, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
   }
   if (!token) throw new Error('No API token for this endpoint. Set SFX_API_TOKEN or install its encrypted profile.');
-  return { endpoint, target, token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
+  return { endpoint, target, runs, token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
 }
 
 export function configuredEndpoint(options, sessions = sessionStore()) {
@@ -191,12 +200,13 @@ export async function execute(options, config, io = { out: value => process.stdo
       // Never retry this POST automatically: an uncertain response may already own a run.
       const key = options['idempotency-key'] || randomUUID();
       let admitted;
-      try { admitted = await request('/v1/runs', { method: 'POST', headers: { 'idempotency-key': key }, body: JSON.stringify(options.submission) }); }
+      const submission = config.runs === '/sfx/v1/runs' && config.target ? { ...options.submission, target: config.target } : options.submission;
+      try { admitted = await request(config.runs ?? '/v1/runs', { method: 'POST', headers: { 'idempotency-key': key }, body: JSON.stringify(submission) }); }
       catch (error) { throw new Error(`${error.message} Admission key: ${key}. Reuse it if retrying against this running API host.`); }
       if (typeof admitted.runId !== 'string' || !admitted.runId) throw new Error('API admission did not return a runId.');
       runId = admitted.runId;
     }
-    const runPath = '/v1/runs/' + encodeURIComponent(runId);
+    const runPath = (config.runs ?? '/v1/runs') + '/' + encodeURIComponent(runId);
     if (!options.trace) io.err(`[sfx-api] Run ${runId}\n`);
     if (options.trace) {
       fs.mkdirSync(config.traceDirectory, { recursive: true });
@@ -217,7 +227,9 @@ export async function execute(options, config, io = { out: value => process.stdo
           if (page.gap) {
             if (options.trace) fs.writeSync(trace, JSON.stringify({ kind: 'sfx-api.trace-gap', runId, gap: page.gap }) + '\n');
             if (options.events) gaps.push(page.gap);
-            io.err(`[sfx-api] Trace gap: requested ${page.gap.requestedAfter}, oldest ${page.gap.oldestCursor}.\n`);
+            io.err(page.gap.missingFrom !== undefined
+              ? `[sfx-api] Trace gap: events ${page.gap.missingFrom} to ${page.gap.missingThrough} are not held by the live window.\n`
+              : `[sfx-api] Trace gap: requested ${page.gap.requestedAfter}, oldest ${page.gap.oldestCursor}.\n`);
           }
           if (options.trace) for (const event of page.events) fs.writeSync(trace, JSON.stringify(event) + '\n');
           if (options.events) events.push(...page.events);
@@ -243,7 +255,7 @@ export async function execute(options, config, io = { out: value => process.stdo
     return { runId, tracePath, exitCode: 0 };
   } catch (error) {
     const message = String(error.message).split(config.token).join('[redacted]');
-    throw new Error(message + (runId ? ` Resume with: sfx-api run ${runId} --json${config.target ? ' --target ' + config.target : ''}${options.trace ? ' --trace' : ''}${options.events ? ' --events' : ''}` : ''));
+    throw new Error(message + (runId ? ` Resume with: sfx-api run ${runId} --json${options.frontdoor ? ' --frontdoor' : config.target ? ' --target ' + config.target : ''}${options.trace ? ' --trace' : ''}${options.events ? ' --events' : ''}` : ''));
   } finally {
     clearTimeout(timer);
     process.removeListener('SIGINT', interrupt);

@@ -11,7 +11,7 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { copyLiveCircuit } from './live-circuit.mjs';
+import { copyLiveCircuit, liveCircuitFile } from './live-circuit.mjs';
 import { parseSelection, providerConformance, packageModulePath } from '../../live-circuit/circuit/region-host.mjs';
 import { verifySdaPublish, updateKernelDelivery } from '../staging/sda-publish.mjs';
 import { packagedBase } from '../staging/base-image.mjs';
@@ -39,8 +39,10 @@ const { mirror: base, source: baseSource } = packagedBase(dockerfile);
 const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: here, encoding: 'utf8' }).trim();
 const runtime = path.join(destination, 'runtime');
 fs.mkdirSync(path.join(runtime, 'host'), { recursive: true });
-for (const name of ['gateway.mjs', 'api.mjs', 'initialize.sh', 'identity-policy.json', 'retrieval-policy.json', 'otel-supervisor.mjs', 'otel-collector.yaml', 'prepare-otel-collector.mjs', 'grafana-live.mjs', 'verify-installed-runtime.mjs'])
+for (const name of ['gateway.mjs', 'api.mjs', 'frontdoor.mjs', 'frontdoor.json', 'initialize.sh', 'identity-policy.json', 'retrieval-policy.json', 'otel-supervisor.mjs', 'otel-collector.yaml', 'prepare-otel-collector.mjs', 'grafana-live.mjs', 'verify-installed-runtime.mjs'])
   fs.writeFileSync(path.join(runtime, 'host', name), fs.readFileSync(path.join(here, name), 'utf8').replaceAll('\r\n', '\n'));
+// The frontdoor reports its declared reads through the circuit host's exporter.
+fs.writeFileSync(path.join(runtime, 'host', 'reader-telemetry.mjs'), fs.readFileSync(liveCircuitFile('reader-telemetry.mjs'), 'utf8').replaceAll('\r\n', '\n'));
 copyLiveCircuit(runtime);
 if (desktopCatalogFile) {
   const catalog = validateCatalog(JSON.parse(fs.readFileSync(desktopCatalogFile, 'utf8')));
