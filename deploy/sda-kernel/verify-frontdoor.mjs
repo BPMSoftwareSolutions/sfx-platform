@@ -19,6 +19,7 @@ const authorities = JSON.parse(fs.readFileSync(${JSON.stringify(authorityFile)},
 const eligibility = { 'fixture-all': [['csharp', 'node', 'python'], false], 'fixture-csharp': [['csharp'], false], 'fixture-nested': [['csharp', 'node', 'python'], true],
   'fixture-exit-after-result': [['csharp', 'node', 'python'], false], 'fixture-large': [['csharp', 'node', 'python'], false],
   'fixture-trailing': [['csharp', 'node', 'python'], false], 'fixture-chatty': [['csharp', 'node', 'python'], false], 'fixture-slow': [['csharp', 'node', 'python'], false],
+  'fixture-facts': [['csharp', 'node', 'python'], false], 'apply-declared-change': [['csharp'], true],
   'register-run-evidence': [['csharp', 'node', 'python'], false], 'append-run-trace-chunks': [['csharp', 'node', 'python'], false],
   'complete-run-evidence': [['csharp', 'node', 'python'], false], 'read-live-scenario-circuit': [['csharp', 'node', 'python'], false] };
 function answer({ operation, request }) {
@@ -29,13 +30,23 @@ function answer({ operation, request }) {
     return { contractId: 'capability-delivery-languages.v1', status: known ? 'READ' : 'NOT_FOUND', capabilityId: request.input.capabilityId,
       languages: known?.[0] ?? [], nestedDispatch: known?.[1] ?? false, dispatchPlatforms: known?.[1] ? ['generic-capability-invocation.v1'] : [], language };
   }
-  if (['register-run-evidence', 'append-run-trace-chunks', 'complete-run-evidence'].includes(request.subject)) {
+  if (['register-run-evidence', 'append-run-trace-chunks', 'complete-run-evidence', 'apply-declared-change'].includes(request.subject)) {
     fs.appendFileSync(${JSON.stringify(captureLog)}, JSON.stringify({ subject: request.subject, input: request.input, language }) + '\\n');
+    if (request.subject === 'apply-declared-change') return { contractId: 'declared-change-receipt.v1', changeKind: request.input.changeKind, disposition: 'COMMITTED' };
     return { status: request.subject === 'register-run-evidence' ? 'REGISTERED' : request.subject === 'complete-run-evidence' ? 'COMPLETED' : 'APPENDED' };
   }
   if (request.subject === 'read-live-scenario-circuit') return { contractId: 'live-scenario-circuit.v1', payload: request.input.payload, language };
   if (request.verb === 'observe') {
-    for (const step of [1, 2]) process.stderr.write('SFX_OBSERVATION ' + JSON.stringify({ observationType: 'fixture.observed', step, subject: request.subject }) + '\\n');
+    const observe = record => process.stderr.write('SFX_OBSERVATION ' + JSON.stringify(record) + '\\n');
+    if (request.subject === 'fixture-facts') {
+      observe({ observationType: 'execution-ingress-capture.v1', kind: 'admission', rootExecutionId: 'root-1', surface: 'process', receiptRef: null, occurredAt: '2026-10-30T00:00:01.000Z' });
+      observe({ observationType: 'execution-graph-captured.v1', kind: 'activity', rootExecutionId: 'root-1', graphId: 'graph:fixture-facts', canonicalGraphDigest: 'digest-root' });
+      observe({ observationType: 'nested-capability-invocation.v1', kind: 'admission', rootExecutionId: 'root-2', parentRootExecutionId: 'root-1', capabilityId: 'fixture-child', occurredAt: '2026-10-30T00:00:02.000Z' });
+      observe({ observationType: 'execution-graph-captured.v1', kind: 'activity', rootExecutionId: 'root-2', graphId: 'graph:fixture-child', canonicalGraphDigest: 'digest-child' });
+      observe({ observationType: 'fixture.returned', kind: 'return', rootExecutionId: 'root-1', occurredAt: '2026-10-30T00:00:03.000Z' });
+      observe({ observationType: 'fixture.unrooted', kind: 'return' });
+    }
+    for (const step of [1, 2]) observe({ observationType: 'fixture.observed', step, subject: request.subject });
     process.stderr.write('a native diagnostic line\\n');
     return { contractId: 'fixture-output.v1', subject: request.subject, input: request.input, language, kernelPid: process.pid,
       ...(request.subject === 'fixture-large' ? { padding: 'x'.repeat(8192) } : {}) };
@@ -72,9 +83,9 @@ if (resident) {
 `);
 const run = { operationId: 'admit-run', method: 'POST', path: '/runs', callers: ['machine', 'user'], input: '$body',
   resolves: { kind: 'admission', idempotency: { header: 'idempotency-key', scope: 'caller', conflict: 'refuse' } } };
-const views = ['state', 'events', 'stream', 'output', 'delivery'].map(view => ({ operationId: 'run-' + view, method: 'GET',
+const views = ['state', 'events', 'stream', 'output', 'delivery', 'graph'].map(view => ({ operationId: 'run-' + view, method: 'GET',
   path: view === 'state' ? '/runs/{runId}' : view === 'stream' ? '/runs/{runId}/events/stream' : `/runs/{runId}/${view}`, callers: ['machine', 'user'],
-  resolves: { kind: 'run', view }, input: { runId: '$path.runId', after: '$query.after', limit: '$query.limit' } }));
+  resolves: { kind: 'run', view }, input: { runId: '$path.runId', after: '$query.after', limit: '$query.limit', rootExecutionId: '$query.rootExecutionId' } }));
 const authorities = {
   'sidefx-api-interface.v1': { prefix: '/sfx/v1', admissionAuthority: 'sidefx:authorities/sidefx-api-admission.v1',
     callers: { machine: { scheme: 'bearer', runVisibility: 'all-runs' },
@@ -97,9 +108,17 @@ const authorities = {
       resident: { protocol: 'resident-lines', arguments: { replace: { '--stdin-envelope': '--resident-envelopes' }, ensure: ['--json'] }, environment: { SIDEFX_OBSERVE: '1' }, resultDrainMilliseconds: 25 } },
     envelope: { deliveryType: 'sfx-command-delivery.v1', observe: { operation: 'observe', verb: 'observe', inputType: 'json', observationAltitudes: ['scenario'] },
       invoke: { operation: 'invoke', verb: 'invoke', inputType: 'json' }, observationLinePrefix: 'SFX_OBSERVATION ', observationKindMember: 'observationType',
-      residentOutput: { path: ['outcome', 'result'], unwrapWhenMember: ['cellTestimony', 'edgeTestimony'], unwrapPath: ['outcome'] } },
+      residentOutput: { path: ['outcome', 'result'], unwrapWhenMember: ['cellTestimony', 'edgeTestimony'], unwrapPath: ['outcome'] },
+      graphRecordKind: 'execution-graph-captured.v1', graphRootMember: 'rootExecutionId' },
     capture: { scope: 'every-admitted-run-of-a-user', mode: 'asynchronous', register: 'register-run-evidence', append: 'append-run-trace-chunks', complete: 'complete-run-evidence',
-      chunkRecordLimit: 2, chunksPerAppend: 2, codec: { compression: 'brotli', quality: 4, encoding: 'base64', digest: 'sha256-of-compressed' }, eventIdentity: 'urn:sda-api:run-event:{runId}:{cursor}' },
+      chunkRecordLimit: 2, chunksPerAppend: 2, codec: { compression: 'brotli', quality: 4, encoding: 'base64', digest: 'sha256-of-compressed' }, eventIdentity: 'urn:sda-api:run-event:{runId}:{cursor}',
+      facts: { kinds: ['admission', 'return', 'failure', 'correlation', 'interaction', 'gap'], kindMember: 'kind', rootMember: 'rootExecutionId',
+        members: { rootExecutionId: 200, parentRootExecutionId: 200, invokingCellId: 200, invokingCellExecutionId: 200, capabilityId: 400, admissionRef: 400, authorityRevision: 100, correlationRef: 400 },
+        rootAdmissionRecordKind: 'execution-ingress-capture.v1', occurredAtMembers: ['occurredAt', 'observedAt'],
+        ingressMembers: ['surface', 'receiptRef', 'authenticatedClientRef', 'classification', 'classificationBasis', 'callerSuppliedLabel'], batchLimit: 2,
+        change: { capabilityId: 'apply-declared-change', changeKind: 'execution-fact-ingestion', contractId: 'execution-fact-ingestion-change.v1',
+          source: { sourceId: 'sfx-frontdoor-v1', label: 'Frontdoor admissions and outcomes', state: 'partial' }, verificationCapabilityId: 'read-estate-execution-coverage',
+          preflight: { input: {}, expected: { status: 'READ' } }, route: { resolvedDisposition: 'RETURNED' } } } },
     liveWindow: { runs: 64, eventsPerRun: 2000 }, limits: { runTimeoutMilliseconds: 4000, requestByteCap: 4096, outputByteCap: 4096 } } };
 // A second pair declares a window of two runs, three events and a 2 s run limit.
 const admissionRows = authorities['sidefx-api-admission.v1'];
@@ -252,8 +271,15 @@ try {
   const catalog = await call('/sfx/v1/circuits', { token: 'user-token' });
   assert.deepEqual(catalog.body, [{ capabilityId: 'fixture-all', language: 'node' }], 'A command operation runs on the first preferred language');
 
+  const factsRun = (await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-facts') })).body;
+  await finished(factsRun.runId, 'user-token');
+  assert.equal((await call(`/sfx/v1/runs/${factsRun.runId}/graph`, { token: 'user-token' })).body.graphId, 'graph:fixture-facts', 'The graph view serves the root graph the kernel emitted');
+  assert.equal((await call(`/sfx/v1/runs/${factsRun.runId}/graph?rootExecutionId=root-2`, { token: 'user-token' })).body.graphId, 'graph:fixture-child', 'and a child graph by its root');
+  assert.equal((await call(`/sfx/v1/runs/${first.body.runId}/graph`, { token: 'user-token' })).status, 409, 'A run without a graph record has no graph');
+
   let captured = [];
-  for (let i = 0; i < 200 && captured.filter(entry => entry.subject === 'complete-run-evidence').length < 2; i++) {
+  const factCalls = () => captured.filter(entry => entry.subject === 'apply-declared-change' && entry.input.payload.facts.some(fact => fact.runId === factsRun.runId));
+  for (let i = 0; i < 300 && (captured.filter(entry => entry.subject === 'complete-run-evidence').length < 2 || factCalls().length < 2); i++) {
     await new Promise(resolve => setTimeout(resolve, 50));
     captured = fs.existsSync(captureLog) ? fs.readFileSync(captureLog, 'utf8').trim().split('\n').map(line => JSON.parse(line)) : [];
   }
@@ -267,6 +293,27 @@ try {
   assert.deepEqual(replay, page.events, 'The retained chunks replay the live events exactly');
   assert.equal(firstCapture[3].input.latestCursor, 5); assert.equal(JSON.parse(firstCapture[3].input.runJson).state, 'completed');
   assert.equal(ofRun(csharp[0].body.runId).length, 0, 'Machine runs carry no principal and are not captured');
+  const completed = ofRun(factsRun.runId).find(entry => entry.subject === 'complete-run-evidence').input;
+  assert.equal(JSON.parse(completed.graphJson).graphId, 'graph:fixture-facts', 'Completion keeps the root graph');
+  assert.deepEqual(JSON.parse(completed.graphsJson).map(graph => [graph.rootExecutionId, graph.graphId]), [['root-2', 'graph:fixture-child']], 'and every child graph');
+  const ingested = factCalls();
+  assert(ingested.every(entry => entry.input.changeKind === 'execution-fact-ingestion' && entry.input.payload.source.sourceId === 'sfx-frontdoor-v1' && entry.language === 'csharp'));
+  assert.deepEqual(ingested.map(entry => entry.input.payload.facts.length), [2, 1], 'Facts go in declared batches');
+  const facts = ingested.flatMap(entry => entry.input.payload.facts);
+  assert.deepEqual(facts.map(fact => [fact.kind, fact.rootExecutionId, fact.capabilityId ?? null, fact.parentRootExecutionId ?? null]),
+    [['admission', 'root-1', 'fixture-facts', null], ['admission', 'root-2', 'fixture-child', 'root-1'], ['return', 'root-1', null, null]],
+    'Facts are the rooted records of a declared kind; the root admission names the admitted capability');
+  assert.deepEqual([facts[0].ingress, facts[0].occurredAt], [{ surface: 'process', receiptRef: null }, '2026-10-30T00:00:01.000Z']);
+  assert(facts.every(fact => fact.evidenceRef === fact.eventId && fact.eventId.startsWith(`urn:sda-api:run-event:${factsRun.runId}:`)));
+  const factsOf = async (runId, at = base) => {
+    for (let i = 0; i < 100; i++) {
+      const { facts: status } = (await call('/sfx/v1/runs/' + runId, { token: 'user-token', at })).body;
+      if (status) return status;
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    return null;
+  };
+  assert.equal(await factsOf(factsRun.runId), 'ingested:3');
 
   // A window of three events: the views hold the window, capture holds the run.
   const windowed = (await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-all'), at: smallBase })).body.runId;
@@ -287,6 +334,12 @@ try {
   assert.deepEqual(keptEvents.map(event => event.cursor), [1, 2, 3, 4, 5], 'Capture keeps every event past the window');
   assert.equal(keptEvents.at(-1).kind, 'run.exited');
   assert.equal(kept.find(entry => entry.subject === 'complete-run-evidence').input.latestCursor, 5);
+  // Graph records and facts past the window are kept as they arrive.
+  const windowedFacts = (await call('/sfx/v1/runs', { token: 'user-token', body: observe('fixture-facts'), at: smallBase })).body.runId;
+  await finished(windowedFacts, 'user-token', smallBase);
+  assert.equal((await call(`/sfx/v1/runs/${windowedFacts}/graph?rootExecutionId=root-2`, { token: 'user-token', at: smallBase })).body.graphId, 'graph:fixture-child',
+    'The graph view serves graphs past the window');
+  assert.equal(await factsOf(windowedFacts, smallBase), 'ingested:3', 'and every fact past it is ingested');
 
   // A window of two live runs refuses the next; the limit counts from admission.
   const slow = [];
@@ -336,7 +389,8 @@ try {
 
   console.log(JSON.stringify({ status: 'PASS', checks: ['declared callers', 'input templates', 'first eligible language', 'nested dispatch preference', 'explicit target',
     'one resident kernel', 'one C# kernel per envelope', 'run views', 'own-run visibility', 'declared event identity', 'capture register-append-complete',
-    'capture past the live window', 'live window bound', 'limit counts from admission', 'deadline without the kernel', 'start failures reach the sender'] }));
+    'run graph view', 'execution facts in declared batches', 'capture past the live window', 'live window bound', 'limit counts from admission',
+    'deadline without the kernel', 'start failures reach the sender'] }));
 } finally {
   frontdoor.close(); small.close();
   fs.rmSync(estate, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
