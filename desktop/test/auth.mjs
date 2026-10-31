@@ -72,6 +72,46 @@ try {
   await assert.rejects(identity.login({ username: 'fixture', password: 'fixture' }), /SECURE_SESSION_STORE_UNAVAILABLE/);
   assert(calls.slice(before).some(c => c.url.endsWith('/logout')), 'Failed save revokes the newly issued session');
   assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
+  deniedStorage = false;
+  const declaredEndpoint = 'https://declared-fixture.invalid';
+  const declaredCalls = [];
+  let refuseLogin = true, sessionPrincipal = principalId;
+  const declaredRequest = async (url, init) => {
+    const route = new URL(url).pathname;
+    declaredCalls.push([init.method, route]);
+    if (route === '/auth/v1/session') {
+      assert.equal(init.body, undefined);
+      assert.equal(init.headers, undefined);
+      return Response.json({ error: { code: 'OPERATION_NOT_DECLARED' } }, { status: 404 });
+    }
+    if (route === '/sfx/v1/session' && init.method === 'POST') {
+      assert.deepEqual(JSON.parse(init.body), { identifier: 'fixture', password: 'fixture' });
+      if (refuseLogin) return Response.json({ status: 'AUTHENTICATION_REJECTED' }, { status: 401 });
+      return Response.json({ status: 'AUTHENTICATED', tokenType: 'Bearer', token, principalId, sessionId, expiresAt });
+    }
+    assert.equal(init.headers.authorization, 'Bearer ' + token);
+    if (route === '/sfx/v1/session' && init.method === 'GET')
+      return Response.json({ status: 'READ', kind: 'user', principalId: sessionPrincipal, sessionId, sessionExpiresAt: expiresAt });
+    assert.equal(route, '/sfx/v1/session/logout');
+    assert.equal(init.method, 'POST');
+    return Response.json({ status: 'REVOKED' });
+  };
+  const openDesktop = () => createSessionLifecycle({ store, endpoint: declaredEndpoint, configuration, authenticate, authEndpoint, request: declaredRequest });
+  const declared = openDesktop();
+  const credentials = { username: 'fixture', password: 'fixture' };
+  await assert.rejects(declared.login(credentials), /AUTHENTICATION_REJECTED/);
+  assert.deepEqual(declaredCalls, [['GET', '/auth/v1/session'], ['POST', '/sfx/v1/session']]);
+  refuseLogin = false;
+  await declared.login(credentials);
+  assert.throws(declared.connection, /VERIFICATION_REQUIRED/);
+  const restored = openDesktop();
+  assert.equal((await restored.verify()).expiresAt, expiresAt);
+  assert.equal(restored.connection().sessionApi, 'declared');
+  sessionPrincipal = sessionId;
+  await assert.rejects(restored.verify(), /SESSION_SCOPE_INVALID/);
+  assert.equal((await restored.logout()).disposition, 'REVOKED');
+  assert.deepEqual(declaredCalls.at(-1), ['POST', '/sfx/v1/session/logout']);
+  declared.dispose(); restored.dispose();
   deniedStorage = false; metadata.expiresAt = new Date(Date.now() + 500).toISOString();
   await identity.login({ username: 'fixture', password: 'fixture' }); await identity.verify();
   await new Promise((resolve, reject) => {

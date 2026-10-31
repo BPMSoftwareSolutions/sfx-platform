@@ -1,0 +1,135 @@
+{
+  "packaging": "Unpacked Windows x64 test candidate built from the desktop source and the packaged platform modules",
+  "declared": {
+    "at": "2026-10-31T14:34:29.764Z",
+    "endpoint": "https://sfx-api-test.azurewebsites.net",
+    "inert": false,
+    "requests": [
+      {
+        "path": "/auth/v1/session",
+        "method": "GET",
+        "status": 404
+      },
+      {
+        "path": "/sfx/v1/session",
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "path": "/sfx/v1/session",
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "path": "/api/circuit/v1/region",
+        "method": "GET",
+        "status": 404
+      },
+      {
+        "path": "/api/circuit/v1/region",
+        "method": "GET",
+        "status": 404
+      },
+      {
+        "path": "/api/circuit/v1/session",
+        "method": "GET"
+      },
+      {
+        "path": "/api/circuit/v1/region",
+        "method": "GET"
+      },
+      {
+        "path": "/sfx/v1/session",
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "path": "/sfx/v1/session/logout",
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "path": "/sfx/v1/session",
+        "method": "GET",
+        "status": 401
+      }
+    ],
+    "asarSha256": "7c8a9134507f4f234b112e92f6e94a161fbc01831a8544c4c66698eef943cea5",
+    "visibleError": "",
+    "workspaceVerified": true,
+    "explorer": {
+      "region": "middle",
+      "failure": "UI_REGION_CONTENT_INVALID",
+      "observeAvailable": false,
+      "detail": "UI_REGION_CONTENT_INVALIDThe region read returned HTTP 404 without a usable candidate."
+    },
+    "restored": true,
+    "logout": "REVOKED",
+    "afterLogout": 401,
+    "result": "pass"
+  },
+  "staging": {
+    "at": "2026-10-31T14:31:11.789Z",
+    "endpoint": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+    "inert": false,
+    "requests": [
+      {
+        "path": "/auth/v1/session",
+        "method": "GET",
+        "status": 401
+      },
+      {
+        "path": "/auth/v1/login",
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "path": "/auth/v1/session",
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "path": "/auth/v1/session",
+        "method": "GET",
+        "status": 200
+      },
+      {
+        "path": "/auth/v1/logout",
+        "method": "POST",
+        "status": 200
+      },
+      {
+        "path": "/auth/v1/session",
+        "method": "GET",
+        "status": 401
+      }
+    ],
+    "asarSha256": "7c8a9134507f4f234b112e92f6e94a161fbc01831a8544c4c66698eef943cea5",
+    "visibleError": "",
+    "workspaceVerified": true,
+    "restored": true,
+    "logout": "REVOKED",
+    "afterLogout": 401,
+    "result": "pass"
+  },
+  "invalidCredentials": {
+    "at": "2026-10-31T14:31:10.584Z",
+    "endpoint": "https://sfx-api-test.azurewebsites.net",
+    "inert": true,
+    "requests": [
+      {
+        "path": "/auth/v1/session",
+        "method": "GET",
+        "status": 404
+      },
+      {
+        "path": "/sfx/v1/session",
+        "method": "POST",
+        "status": 401
+      }
+    ],
+    "asarSha256": "7c8a9134507f4f234b112e92f6e94a161fbc01831a8544c4c66698eef943cea5",
+    "visibleError": "We couldn’t sign you in. Check your username and password and try again.",
+    "result": "pass"
+  }
+}
