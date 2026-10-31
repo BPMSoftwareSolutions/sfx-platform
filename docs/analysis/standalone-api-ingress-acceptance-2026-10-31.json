@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-10-31T20:39:15.405Z",
+  "origin": "https://sfx-api-test.azurewebsites.net",
+  "credentialScope": "one temporary user session for all four GETs",
+  "checks": [
+    {
+      "label": "details-encoded",
+      "path": "/sfx/v1/circuits/authenticate-ide-user/details?namespaceId=sidefx%3Acapabilities",
+      "http": 200,
+      "status": "READ",
+      "contractId": "capability-details.v1",
+      "selectionMatches": true,
+      "count": 80,
+      "legacyComparisonSha256": "b282a5332e96c745d18433d29e4a7ed73706be2b35ba9175af96c10cf03db4cd",
+      "matchesLegacy": true,
+      "payloadSha256": "77c1db57a4eb8ec205dfa47ab89696e6c3da4dbe77e73566aa68cd9559948c8a",
+      "valid": true
+    },
+    {
+      "label": "details-literal",
+      "path": "/sfx/v1/circuits/authenticate-ide-user/details?namespaceId=sidefx:capabilities",
+      "http": 200,
+      "status": "READ",
+      "contractId": "capability-details.v1",
+      "selectionMatches": true,
+      "count": 80,
+      "legacyComparisonSha256": "b282a5332e96c745d18433d29e4a7ed73706be2b35ba9175af96c10cf03db4cd",
+      "matchesLegacy": true,
+      "payloadSha256": "77c1db57a4eb8ec205dfa47ab89696e6c3da4dbe77e73566aa68cd9559948c8a",
+      "valid": true
+    },
+    {
+      "label": "scenario-encoded",
+      "path": "/sfx/v1/circuits/authenticate-ide-user/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=authenticate-ide-user",
+      "http": 200,
+      "status": "AVAILABLE",
+      "contractId": "live-scenario-circuit.v1",
+      "selectionMatches": true,
+      "count": 5,
+      "legacyComparisonSha256": "7a9680b524127caa1bc645ffea892f4d7292f9c4656703cc3067f6098c8e596c",
+      "matchesLegacy": true,
+      "payloadSha256": "73ac82ca60deaa25676c4bb2d59939f9b45afd1ce73404a318cba2afc6a617bb",
+      "valid": true
+    },
+    {
+      "label": "scenario-literal",
+      "path": "/sfx/v1/circuits/authenticate-ide-user/scenario?namespaceId=sidefx:capabilities&scenarioId=authenticate-ide-user",
+      "http": 200,
+      "status": "AVAILABLE",
+      "contractId": "live-scenario-circuit.v1",
+      "selectionMatches": true,
+      "count": 5,
+      "legacyComparisonSha256": "7a9680b524127caa1bc645ffea892f4d7292f9c4656703cc3067f6098c8e596c",
+      "matchesLegacy": true,
+      "payloadSha256": "73ac82ca60deaa25676c4bb2d59939f9b45afd1ce73404a318cba2afc6a617bb",
+      "valid": true
+    }
+  ],
+  "loginHttp": 200,
+  "allDetailSetsEqual": true,
+  "allSlidesEqual": true,
+  "detailSetCount": 45,
+  "accepted": true,
+  "logoutHttp": 200,
+  "revokedSessionHttp": 401,
+  "finishedAt": "2026-10-31T20:39:45.334Z"
+}

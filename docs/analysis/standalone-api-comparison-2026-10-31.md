@@ -1,5 +1,19 @@
 # Direct HTTP comparison of legacy staging and the standalone API
 
+## Post-fix acceptance
+
+On October 31 at 20:39 UTC, a direct HTTPS rerun against `sfx-api-test`
+passed the four signed-in requests for `authenticate-ide-user`. Both
+`sidefx%3Acapabilities` and `sidefx:capabilities` returned HTTP 200.
+Details reported `READ` with identical contents across all 45 result sets.
+Scenario reported `AVAILABLE` with identical contents across all five slides.
+The 80 navigation rows and the slide IDs and SVGs also matched the saved
+legacy hashes. Logout returned HTTP 200 and the revoked session returned 401.
+[Signed-in acceptance receipt](standalone-api-ingress-acceptance-2026-10-31.json)
+and [ingress fix](https://github.com/BPMSoftwareSolutions/sfx-api/commit/ef32bda794b8d25d8793e996182171c1e89a2369).
+
+## Before the ingress fix
+
 The fixture was `authenticate-ide-user` in `sidefx:capabilities`. Each host
 received the same capability, namespace and scenario. Within each host's test,
 the session stayed fixed while the query used an encoded colon, a literal
