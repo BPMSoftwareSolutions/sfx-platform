@@ -39,6 +39,7 @@ export function createCircuitRuntime(shell) {
     replayError: null, view: storedView(), nestedLayout: 'combined', zoom: 'fit', scale: null };
   const canvas = $('circuit-frame');
   let detailRequest, detailSerial = 0, replaySerial = 0, frame = 0, source, reconnect = 0, resizeObserver;
+  let globalObserver = true;
   let liveTraversal = { key: null, model: null };
   const liveMotion = new LiveMotion();
   const capability = () => shell.selection().capabilityId;
@@ -400,7 +401,7 @@ export function createCircuitRuntime(shell) {
   function disconnect() { clearTimeout(reconnect); reconnect = 0; source?.close(); source = null; }
   function connect(replay = false) {
     disconnect();
-    if (!mounted() || state.apiOwned) return;
+    if (!mounted() || state.apiOwned || !globalObserver) return;
     if (replay) { state.runs = []; state.lastSeq = 0; }
     // Replay the latest run of this circuit's graph; interleaved reader runs are skipped.
     // Each stream acts only while it is current: a superseded stream's end or an
@@ -429,6 +430,14 @@ export function createCircuitRuntime(shell) {
     };
   }
   const observePanel = createObservePanel({
+    execution(config) {
+      globalObserver = config.globalObserver !== false;
+      if (!globalObserver) {
+        disconnect();
+        if (!state.apiOwned) state.connection = 'requires a run ID';
+        schedule();
+      }
+    },
     selection: shell.selection,
     prepare: async () => {
       stopReplay(); closeDetail(); $('follow').checked = true; $('overlay').checked = true;

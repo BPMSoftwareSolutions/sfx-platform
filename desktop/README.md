@@ -2,6 +2,22 @@
 
 Electron hosts the existing dependency-free Explorer, its live nested execution renderer and its authenticated transports. Desktop dependencies and packaging are isolated here. No staging path, SDA behavior, semantic schema or estate declaration changes are required.
 
+## Standalone workspace API
+
+The native transport uses the [SideFX API interface](https://github.com/BPMSoftwareSolutions/sfx-api/blob/ae0f01df5ac2b3ff57f1d74f67bff4ea82b84835/authorities/sidefx-api-interface.v1.json).
+The base path is `/sfx/v1`. Explorer and Estate keep their UI in the package.
+
+| Desktop action | Declared operation under the base path |
+| --- | --- |
+| Sign in, verify, sign out | `POST /session`, `GET /session`, `POST /session/logout` |
+| List and open a capability | `GET /circuits`, `GET /circuits/{capabilityId}/details`, `GET /circuits/{capabilityId}/scenario` |
+| Read page, crosswalk, provider inspection | `GET /pages`, `GET /crosswalks/{crosswalkId}`, `GET /providers/{providerId}/inspection` |
+| Admit and inspect a run | `POST /runs`, `GET /runs/{runId}` and its `output`, `graph`, `delivery`, `events` and `events/stream` subpaths |
+| Read retained evidence | `GET /retained-runs/{runId}` and its `events` subpath |
+
+An unavailable operation reports its own refusal. The global observer feed and
+the per-run stream are distinct. The declared API exposes the latter.
+
 ## Run and package
 
 Open SideFX with `sfx start`. Desktop development uses the same `sfx` command as

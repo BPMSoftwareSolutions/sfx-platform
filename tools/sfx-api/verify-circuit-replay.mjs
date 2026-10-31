@@ -76,16 +76,10 @@ try {
     contentType: 'text/javascript', body: fs.readFileSync(candidate, 'utf8') }));
   if (candidate) await page.route('**/circuit/circuit-runtime.js', route => route.fulfill({
     contentType: 'text/javascript', body: fs.readFileSync(path.join(path.dirname(candidate), 'circuit-runtime.js'), 'utf8') }));
-  stage = 'loading the Explorer and its declared shell regions';
+  stage = 'loading the Explorer';
   await page.goto(endpoint + '/circuit/explorer?' + new URLSearchParams({ capability: deck.capabilityId,
     namespace: deck.namespaceId, scenario: deck.scenarioId, page: 'scenario-1' }));
-  // Region mounts are asynchronous; the run controls live in the middle region.
-  await page.waitForFunction(ids => ids.every(id => {
-    const node = document.getElementById(id);
-    return node?.dataset.regionSource === 'declared' || node?.dataset.regionFailure !== undefined;
-  }), ['region-header', 'tree', 'region-middle', 'context', 'region-footer'], { timeout: 90000 });
-  const regionFailures = await page.locator('[data-region-failure]').evaluateAll(nodes => nodes.map(node => `${node.dataset.region}:${node.dataset.regionFailure}`));
-  if (regionFailures.length) fail('SHELL_REGION_FAILED', regionFailures.join(', '));
+  await page.locator('#region-middle #follow').waitFor({ state: 'attached' });
   await page.waitForSelector('.component-hit', { timeout: 90000 });
   await page.locator('#follow').check();
   stage = 'computing the expected replay model from the served modules';

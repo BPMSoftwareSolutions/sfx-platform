@@ -88,7 +88,7 @@ function crosswalkBindingOf(declaration) {
 }
 
 async function renderedSections(page) {
-  return page.evaluate(() => [...document.querySelectorAll('#page-root .page-region > section[id]')].map(node => {
+  return page.evaluate(() => [...document.querySelectorAll('#page-root > section[id]')].map(node => {
     const rect = node.getBoundingClientRect();
     return {
       id: node.id,
@@ -103,7 +103,7 @@ async function renderedSections(page) {
 // the shell rendered inside the section, whether any non-refusal content is
 // present, and every media reference the adapters admitted.
 async function renderedPosture(page) {
-  return page.evaluate(() => [...document.querySelectorAll('#page-root .page-region > section[id]')].map(node => {
+  return page.evaluate(() => [...document.querySelectorAll('#page-root > section[id]')].map(node => {
     const children = [...node.children];
     return {
       id: node.id,
@@ -154,7 +154,7 @@ async function captureCrosswalkPage({ context, origin, outDir, check }) {
     for (const viewport of CAPTURE_VIEWPORTS) {
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
       await page.goto(origin + SECOND_PAGE_PATH, { waitUntil: 'load' });
-      await page.waitForFunction(() => document.querySelector('#page-root .page-region > section[id]') !== null, null, { timeout: 90000 });
+      await page.waitForFunction(() => document.querySelector('#page-root > section[id]') !== null, null, { timeout: 90000 });
       read = await readDeclaredPage(page, SECOND_PAGE_PATH);
       const rendered = await renderedSections(page);
       const renderedIds = new Set(rendered.map(section => section.id));
@@ -247,7 +247,7 @@ async function captureSpecimens({ context, origin, outDir, check }) {
     // Specimens require the authenticated declared-page renderer. The public
     // home is editorial HTML and intentionally has no #page-root region.
     await page.goto(origin + SECOND_PAGE_PATH, { waitUntil: 'load' });
-    await page.waitForFunction(() => document.querySelector('#page-root .page-region > section[id]') !== null, null, { timeout: 90000 });
+    await page.waitForFunction(() => document.querySelector('#page-root > section[id]') !== null, null, { timeout: 90000 });
     for (const specimen of SPECIMEN_PAGES) {
       const slug = specimen.path.split('/').filter(Boolean).pop();
       const expected = specimen.kind ? [specimen.kind] : SPECIMEN_KINDS;
@@ -261,7 +261,7 @@ async function captureSpecimens({ context, origin, outDir, check }) {
       for (const viewport of CAPTURE_VIEWPORTS) {
         await page.setViewportSize({ width: viewport.width, height: viewport.height });
         await page.goto(origin + specimen.path, { waitUntil: 'load' });
-        await page.waitForFunction(() => document.querySelector('#page-root .page-region > section[id]') !== null, null, { timeout: 90000 });
+        await page.waitForFunction(() => document.querySelector('#page-root > section[id]') !== null, null, { timeout: 90000 });
         read = await readDeclaredPage(page, specimen.path);
         const rendered = await renderedSections(page);
         const posture = await renderedPosture(page);
@@ -353,7 +353,7 @@ export async function captureProviderViews({ context, origin, outDir, check }) {
       await page.setViewportSize({ width: CAPTURE_VIEWPORTS[0].width, height: CAPTURE_VIEWPORTS[0].height });
       const query = new URLSearchParams({ capability: subject.capabilityId, namespace: subject.namespaceId, detail: subject.detailId });
       await page.goto(`${origin}/circuit/explorer?${query}`, { waitUntil: 'load' });
-      await page.waitForFunction(root => document.querySelector(`${root} .page-region > section[id]`) !== null
+      await page.waitForFunction(root => document.querySelector(`${root} > section[id]`) !== null
         || document.querySelector(`${root} [data-refusal]`) !== null, PROVIDER_VIEW_ROOT, { timeout: 120000 });
       const declared = await readDeclaredPage(page, PROVIDER_VIEW_PATH);
       // Every declared section must have run its adapter (content or a named
@@ -364,7 +364,7 @@ export async function captureProviderViews({ context, origin, outDir, check }) {
         return node !== null && node.isConnected && node.childNodes.length > 0;
       }), declaredIds, { timeout: 120000 }).then(() => true).catch(() => false);
       check(`${subject.name}-render-complete`, complete, complete ? `${declaredIds.length} declared sections rendered` : 'declared sections did not finish rendering');
-      const rendered = await page.evaluate(root => [...document.querySelectorAll(`${root} .page-region > section[id]`)].map(node => {
+      const rendered = await page.evaluate(root => [...document.querySelectorAll(`${root} > section[id]`)].map(node => {
         const rect = node.getBoundingClientRect();
         return { id: node.id, component: node.dataset.component ?? null, region: node.dataset.region ?? null,
           refusals: [...node.querySelectorAll('[data-refusal]')].map(item => item.getAttribute('data-refusal')),
@@ -475,7 +475,7 @@ async function proveDomSafety({ context, origin, check }) {
   const safety = { fixtureServed: false, fixture: null, injected: null, pageErrors };
   try {
     await page.goto(origin + SECOND_PAGE_PATH, { waitUntil: 'load' });
-    await page.waitForFunction(() => document.querySelector('#page-root .page-region > section[id]') !== null, null, { timeout: 90000 });
+    await page.waitForFunction(() => document.querySelector('#page-root > section[id]') !== null, null, { timeout: 90000 });
     const fixture = JSON.parse(fs.readFileSync(UNSAFE_FIXTURE, 'utf8'));
     const servedStatus = await page.evaluate(async () => (await fetch('/api/circuit/v1/page?path=%2Fcircuit%2Funsafe', { redirect: 'error' })).status);
     safety.fixtureServed = servedStatus === 200;
@@ -494,7 +494,7 @@ async function proveDomSafety({ context, origin, check }) {
         safety.fixture.scriptElements === 0 && safety.fixture.refusedHrefCount === 0 && safety.fixture.actionControls >= 1,
         JSON.stringify(safety.fixture));
       await page.goto(origin + SECOND_PAGE_PATH, { waitUntil: 'load' });
-      await page.waitForFunction(() => document.querySelector('#page-root .page-region > section[id]') !== null, null, { timeout: 90000 });
+      await page.waitForFunction(() => document.querySelector('#page-root > section[id]') !== null, null, { timeout: 90000 });
     }
     const declaration = buildSafetyDeclaration(fixture);
     safety.injected = await page.evaluate(async ({ declaration: probe }) => {

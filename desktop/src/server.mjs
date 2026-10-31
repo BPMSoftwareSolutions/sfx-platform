@@ -98,9 +98,12 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       const code = value => typeof value === 'string' && /^(?:E[A-Z0-9_]+|UND_ERR_[A-Z_]+|SESSION_[A-Z_]+)$/.test(value) ? value : undefined;
       report({ outcome: 'failed', errorName: ['Error', 'TypeError', 'AbortError', 'TimeoutError'].includes(error.name) ? error.name : 'Error',
         errorCode: code(error.code) ?? code(error.message), causeCode: code(error.cause?.code), aborted: abort.signal.aborted, headersSent: res.headersSent });
-      if (!res.headersSent && !res.destroyed && /^(PROJECT|TASK|ESTATE)_/.test(error.message)) send(res,error.status || 422,{error:error.message,detail:error.detail});
-      else if (!res.headersSent && !res.destroyed) send(res, 502, { error: 'HOSTED_SERVICE_UNAVAILABLE', detail: 'Check the owning run before retrying admission.' });
-      else res.destroy();
+      if (res.headersSent || res.destroyed) return res.destroy();
+      if (['SESSION_SCOPE_INVALID', 'SESSION_VERIFICATION_REQUIRED', 'SESSION_EXPIRED', 'SESSION_REJECTED'].includes(error.message))
+        return send(res, 401, { error: 'DESKTOP_SIGN_IN_REQUIRED' });
+      if (/^(PROJECT|TASK|ESTATE)_/.test(error.message)) return send(res,error.status || 422,{error:error.message,detail:error.detail});
+      send(res, 502, { error: 'HOSTED_SERVICE_UNAVAILABLE', requestId, causeCode: code(error.cause?.code) ?? code(error.code),
+        detail: req.method === 'GET' ? 'The workspace read did not finish.' : 'Check the owning run before retrying admission.' });
     }
   });
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });

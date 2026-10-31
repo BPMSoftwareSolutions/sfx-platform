@@ -82,5 +82,5 @@ async function load() {
 }
 
 window.addEventListener('popstate', () => { void load(); });
-await mountFooter();
+mountFooter();
 await load();

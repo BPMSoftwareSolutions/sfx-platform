@@ -282,7 +282,12 @@ export function createObservePanel(hooks) {
     hooks.release(); buttons();
   }
   $('observe-external').addEventListener('click', () => { release(); status('Following externally observed runs. A submitted API execution continues on the server.'); });
-  request('/api/circuit/v1/execution').then(config => { ready = config.configured; if (!ready) status('Observe unavailable: configure the circuit host’s SDA API connection.', true); buttons(); }).catch(error => status(error.message, true));
+  request('/api/circuit/v1/execution').then(config => {
+    ready = config.configured;
+    hooks.execution?.(config);
+    if (!ready) status('Observe unavailable: configure the circuit host’s SDA API connection.', true);
+    buttons();
+  }).catch(error => status(error.message, true));
   return {
     async open(id) {
       if (!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error('Invalid run identity.');

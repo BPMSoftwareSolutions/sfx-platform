@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+import { declaredWorkspaceResponse } from './declared-workspace.mjs';
 // Reuse the installed identity lifecycle. macOS and Linux supply an OS-backed storage
 // adapter to the same session contract; basic_text is never a credential store.
 export async function createIdentity(platformRoot, userData, safeStorage, { loopbackEndpoint } = {}) {
@@ -76,7 +77,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       if (value.sessionId !== p.sessionId || value.principalId !== p.principalId || value.realm !== p.realm) throw new Error('SESSION_SCOPE_INVALID');
       const until = Math.min(Date.parse(value.expiresAt), Date.parse(p.expiresAt));
       if (!(until > Date.now())) throw new Error('SESSION_EXPIRED');
-      verified = { connection: { ...c, sessionApi: p.sessionApi }, profile: profileIdentity(p), until };
+      verified = { connection: { ...c, sessionApi: p.sessionApi }, identity: value, profile: profileIdentity(p), until };
       const expire = () => {
         const remaining = until - Date.now();
         if (remaining <= 0) invalidate('SESSION_EXPIRED', true);
@@ -93,15 +94,10 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
         let response, declared;
         try {
           // Discover the identity contract without sending a password to an unknown operation.
-          const probe = await request(endpoint + '/auth/v1/session', { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(30000) });
-          if (probe.status === 404) {
-            const refusal = await probe.json();
-            if (refusal.error?.code !== 'OPERATION_NOT_DECLARED') throw new Error('IDENTITY_UNAVAILABLE');
-            declared = true;
-          } else {
-            await probe.body?.cancel();
-            if (!probe.ok && probe.status !== 401) throw new Error('IDENTITY_UNAVAILABLE');
-          }
+          const probe = await request(endpoint + '/sfx/v1/session', { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(30000) });
+          if (probe.status === 401) declared = (await probe.json()).error?.code === 'CALLER_REQUIRED';
+          else await probe.body?.cancel();
+          if (!declared && probe.status !== 404) throw new Error('IDENTITY_UNAVAILABLE');
           const route = declared ? '/sfx/v1/session' : '/auth/v1/login';
           response = await request(endpoint + route, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: username, password }) });
         }
@@ -126,7 +122,10 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       const signal = init.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal;
       try {
         const { desktopEpoch: _epoch, ...remoteInit } = init;
-        const response = await request(url, { ...remoteInit, signal });
+        const forward = path => request(c.endpoint + path, { ...remoteInit, signal });
+        const response = c.sessionApi === 'declared'
+          ? await declaredWorkspaceResponse(new URL(url), init.method ?? 'GET', forward, verified.identity)
+          : await request(url, { ...remoteInit, signal });
         if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID');
         if (response.status === 401) invalidate('SESSION_CHECK_REQUIRED', true);
         // Keep streaming responses abortable until consumed or cancelled.
@@ -139,7 +138,11 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
           },
           cancel() { requests.delete(controller); controller.abort(); return reader.cancel(); }
         }), { status: response.status, statusText: response.statusText, headers: response.headers });
-      } catch (error) { requests.delete(controller); throw error; }
+      } catch (error) {
+        requests.delete(controller);
+        if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID');
+        throw error;
+      }
     },
     dispose: () => { invalidate('CLOSED'); listeners.clear(); }
   };

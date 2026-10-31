@@ -2,9 +2,7 @@
 // fixture host, replays pinned retained evidence in a real browser. No staging
 // slot, kernel, model or observer writes are involved.
 //   node tools/live-circuit/verify-replay-candidate.mjs <evidence-dir> [scene.json capture.sse]
-// Requires SFX_UI_PROVIDER_DIR (the release-pinned region providers),
-// SFX_UI_PROVIDER_SELECTION (the release's explicit slot selection) and
-// SFX_BROWSER_TEST_MODULE (plus optional SFX_BROWSER_EXECUTABLE).
+// Requires SFX_BROWSER_TEST_MODULE (plus optional SFX_BROWSER_EXECUTABLE).
 //
 // Each delivery is a separate browser run of verify-circuit-replay.mjs:
 //   prompt   the selected run arrives at once, as the observer's ring replay does;
@@ -22,16 +20,11 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { newRun, applyRecord } from '../../live-circuit/circuit/deck-trace.js';
-import { readRegion, serveRegionApi, selectedSlots } from '../../live-circuit/circuit/region-host.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const [evidence, sceneArgument, captureArgument] = process.argv.slice(2);
 assert(evidence, 'Supply an evidence directory');
-assert(process.env.SFX_UI_PROVIDER_DIR, 'SFX_UI_PROVIDER_DIR_REQUIRED: use the release-pinned UI providers');
-assert(process.env.SFX_UI_PROVIDER_SELECTION, 'SFX_UI_PROVIDER_SELECTION_REQUIRED: use the release provider selection');
 assert(process.env.SFX_BROWSER_TEST_MODULE, 'SFX_BROWSER_TEST_MODULE_REQUIRED');
-for (const regionId of selectedSlots())
-  assert.equal((await readRegion({ regionId })).disposition, 'AUTHORED', `Pinned region provider unreadable: ${regionId}`);
 const sceneFile = path.resolve(sceneArgument ?? path.join(root, 'docs/replay-timing-fidelity/scene.json'));
 const captureFile = path.resolve(captureArgument ?? path.join(root, 'docs/replay-timing-fidelity/capture.sse'));
 const circuit = path.resolve(process.env.SFX_CANDIDATE_CIRCUIT_DIR ?? path.join(root, 'live-circuit/circuit'));
@@ -50,7 +43,6 @@ let delivery = 'prompt';
 const DELAYED_CHUNKS = 8, DELAYED_INTERVAL_MS = 500; // 4 s: more than two 1.5 s live reconnect periods.
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
-  if (await serveRegionApi(req, res, url)) return;
   const json = (body, status = 200) => { res.writeHead(status, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
   if (url.pathname === '/events') {
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache' });
