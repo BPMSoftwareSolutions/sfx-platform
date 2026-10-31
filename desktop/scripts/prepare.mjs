@@ -7,7 +7,7 @@ await mkdir(vendor, { recursive: true });
 // Deliberately explicit custody: no .env, captures, credentials, database or kernel.
 await cp(path.join(source, 'live-circuit/circuit'), path.join(vendor, 'live-circuit/circuit'), { recursive: true });
 await mkdir(path.join(vendor, 'tools/sfx-api'), { recursive: true });
-for (const file of ['sfx-api.mjs', 'session-store.mjs', 'session-store.ps1', 'auth.mjs'])
+for (const file of ['sfx-api.mjs', 'run-response.mjs', 'session-store.mjs', 'session-store.ps1', 'auth.mjs'])
   await cp(path.join(source, 'tools/sfx-api', file), path.join(vendor, 'tools/sfx-api', file));
 await mkdir(path.join(vendor, 'docs'), { recursive: true });
 for (const file of ['desktop-ide-api-catalog.json', 'semantic-agent-ide-api-inventory.json']) await cp(path.join(source, 'docs', file), path.join(vendor, 'docs', file));

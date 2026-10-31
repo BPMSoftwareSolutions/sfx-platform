@@ -8,8 +8,10 @@ export function createEstateService(options) {
   // platform module only when the first authorized reader request arrives.
   let service;
   return { async handle(...args) {
-    service ??= import(pathToFileURL(path.join(platformRoot(), 'live-circuit/circuit/estate-reader-service.mjs')).href)
-      .then(module => module.createEstateService(options));
+    service ??= Promise.all([
+      import(pathToFileURL(path.join(platformRoot(), 'live-circuit/circuit/estate-reader-service.mjs'))),
+      import(pathToFileURL(path.join(platformRoot(), 'tools/sfx-api/run-response.mjs')))
+    ]).then(([module, client]) => module.createEstateService({ ...options, followDeclaredRun: client.followDeclaredRun }));
     return (await service).handle(...args);
   } };
 }

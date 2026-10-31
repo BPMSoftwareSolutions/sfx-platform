@@ -19,7 +19,7 @@ if (!fs.statSync(helper).isFile()) throw new Error('Published login input provid
 const bin = path.resolve(values.bin || (windows ? path.dirname(values['local-launcher']) : path.join(os.homedir(), '.local/bin')));
 const root = path.resolve(values.root || path.join(process.env.LOCALAPPDATA || path.join(os.homedir(), '.local/share'), 'sfx', 'api-client'));
 const source = path.dirname(fileURLToPath(import.meta.url));
-const files = ['sfx-api.mjs', 'auth.mjs', 'session-store.mjs', 'session-store.ps1', 'credential.ps1'];
+const files = ['sfx-api.mjs', 'run-response.mjs', 'auth.mjs', 'session-store.mjs', 'session-store.ps1', 'credential.ps1'];
 const digest = createHash('sha256');
 for (const file of files) digest.update(file).update(fs.readFileSync(path.join(source, file)));
 function hashTree(directory, prefix = '') {

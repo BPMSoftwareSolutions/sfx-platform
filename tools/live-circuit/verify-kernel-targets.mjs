@@ -26,7 +26,7 @@ export async function verifyKernelTargets({ origin, token, write }) {
   // separate; the consumer machine credential is supplied privately to the child.
   const install = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-smoke-client-'));
   const source = fileURLToPath(new URL('../sfx-api/', import.meta.url));
-  for (const name of ['sfx-api.mjs', 'auth.mjs', 'session-store.mjs', 'session-store.ps1', 'credential.ps1'])
+  for (const name of ['sfx-api.mjs', 'run-response.mjs', 'auth.mjs', 'session-store.mjs', 'session-store.ps1', 'credential.ps1'])
     fs.copyFileSync(path.join(source, name), path.join(install, name));
   const config = path.join(install, 'config.json');
   fs.writeFileSync(config, JSON.stringify({ endpoint: origin }));

@@ -1,5 +1,44 @@
 # Direct HTTP comparison of legacy staging and the standalone API
 
+## Signed-in run and Estate cutover
+
+The Windows desktop can use the standalone origin for an individual run.
+In a packaged Explorer, Observe admitted `say-hello-world`, received its graph
+and execution events, and displayed `hello-world-greeting.v1`. The user CLI
+reopened the same run and submitted a separate run with the same greeting.
+Desktop restart restored the session and the API rejected its token after logout.
+
+| Check on the deployed standalone API | Observed |
+| --- | --- |
+| Direct signed-in submission and replay of the same header key | HTTP 202 twice, same run ID |
+| Live and stored evidence for the greeting | All 27 original events matched after SHA-256 verification and Brotli decoding. The estate marked the trace complete |
+| Independent repeat from the packaged desktop | Run `41948b33-ceb5-6e60-04f2-a8264b5aa993` ended `completed` on its stream. A fresh session found 27 stored events, `captureStatus: capturing`, and null run and output documents. The worker logged `completion answered null` for that ID |
+| Conflicting body and header keys | HTTP 422. The outer code was `CELL_EXECUTION_FAILED` and included the `IDEMPOTENCY_KEY_CONFLICT` reason |
+| Authorized topology | `read-estate-execution-topology` returned `READ`, estate `estate:34`, scope `sidefx:capabilities`, `read: true` |
+| Estate live subscription | Signed-in `GET /events?since=0` and `GET /sfx/v1/events` both returned HTTP 404 `OPERATION_NOT_DECLARED`. The published interface has a stream for a known run ID only |
+| Node delivery | A signed-in `version-satisfies-range` submission for `1.2.3` against `^1.0.0` requested `node`, was admitted, then failed with `PROVIDER_LANGUAGE_UNAVAILABLE` on C# |
+| Python delivery | A greeting requesting `python` completed. Its `/delivery` read returned HTTP 501, so the executing kernel could not be verified |
+
+The desktop reads the authorized scope independently and offers retained
+activity when the workspace has no global feed. Selecting Retained interval in
+the packaged app loaded the five declared reader results and displayed their
+partial coverage. The desktop subscribes to those specific reader runs until
+they end and then reads their stored results. For a submitted objective
+it can open that specific run in Explorer. Users can select the standalone
+origin explicitly. The shared default stays on the existing deployment.
+
+Three public observations are required before switching the default. An authorized
+Estate subscription must receive an independently admitted run without a
+preselected run ID and stop on loss of authorization. The standalone host must
+deliver the Node semver cases to Node and expose the release kernel identity
+for each target. A completed execution must have a recoverable stored result
+when its first completion write fails. The deployed worker logs an unsuccessful
+completion and calls `run.end(state)` anyway. The signed-in client preserves
+the run identity and distinguishes that live end from confirmed storage.
+
+[Signed-in HTTP and client evidence](standalone-api-cutover-2026-10-31.json)
+and [deployed API source](https://github.com/BPMSoftwareSolutions/sfx-api/tree/9f99817e9277a1692be38b16065f38b0ebf84f89).
+
 ## Post-fix acceptance
 
 On October 31 at 20:39 UTC, a direct HTTPS rerun against `sfx-api-test`

@@ -6,17 +6,18 @@ const readers = { topology: 'estate-topology-result.v1', activity: 'estate-activ
   coverage: 'estate-coverage-result.v1', provenance: 'estate-provenance-result.v1', revision: 'estate-revision-result.v1' };
 const fail = (message, status = 502) => Object.assign(new Error(message), { status });
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
-export function createEstateService({ getConnection, request = fetch, now = Date.now, pollMs = 250, waitMs = 60000, telemetry }) {
+export function createEstateService({ getConnection, request = fetch, now = Date.now, pollMs = 250, waitMs = 60000, telemetry, followDeclaredRun }) {
   let topology;
   const scope = c => digest([c.endpoint, c.token, c.epoch]);
   const current = c => { if (scope(getConnection()) !== scope(c)) throw fail('ESTATE_ACTOR_MISMATCH', 401); };
-  async function remote(c, route, signal, body) {
+  async function remote(c, route, signal, body, stream = false) {
     current(c);
     const response = await request(c.endpoint + route, { method: body ? 'POST' : 'GET', redirect: 'error', signal, desktopEpoch: c.epoch,
       headers: { authorization: `Bearer ${c.token}`, cookie: `__Host-sfx-session=${c.token}`,
         ...(body ? { origin: new URL(c.endpoint).origin, 'content-type': 'application/json', 'idempotency-key': randomUUID() } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}) });
     if (!response.ok) { await response.body?.cancel(); throw fail(({ 401: 'ESTATE_SESSION_EXPIRED', 403: 'ESTATE_RESTRICTED', 404: 'ESTATE_READER_UNAVAILABLE' })[response.status] || 'ESTATE_SERVICE_UNAVAILABLE', response.status); }
+    if (stream) return response;
     let bytes = 0, raw = ''; const decoder = new TextDecoder();
     for await (const chunk of response.body) { bytes += chunk.length; if (bytes > 4 * 1024 * 1024) throw fail('ESTATE_READ_UNQUALIFIED'); raw += decoder.decode(chunk, { stream: true }); }
     current(c);
@@ -33,6 +34,13 @@ export function createEstateService({ getConnection, request = fetch, now = Date
       if (!/^[0-9a-f-]{36}$/i.test(admission.runId ?? '')) throw fail('ESTATE_READ_UNQUALIFIED');
       span?.setRunId(admission.runId); span?.setPhase('poll');
       const runPath = '/api/circuit/v1/runs/' + admission.runId;
+      const subscribed = c.sessionApi === 'declared' && followDeclaredRun;
+      if (subscribed) {
+        span?.setPhase('stream');
+        const response = await remote(c, runPath + '/events/stream?after=0', signal, undefined, true);
+        try { await followDeclaredRun(response, admission.runId, () => {}); }
+        catch (error) { if (error.code === 'SESSION_EXPIRED') throw fail('ESTATE_SESSION_EXPIRED', 401); throw error; }
+      }
       for (;;) {
         signal.throwIfAborted();
         const run = await remote(c, runPath, signal);
@@ -43,6 +51,7 @@ export function createEstateService({ getConnection, request = fetch, now = Date
           if (output.contractId !== readers[name] || !['READ', ...(name === 'activity' ? ['PARTIAL'] : [])].includes(output.status)) throw fail('ESTATE_READ_UNQUALIFIED');
           return { capability, runId: admission.runId, readAt: new Date(now()).toISOString(), output };
         }
+        if (subscribed) throw fail('ESTATE_RUN_RESULT_UNCONFIRMED');
         await new Promise(resolve => setTimeout(resolve, pollMs));
       }
     } catch (error) { failure = error; throw error; }

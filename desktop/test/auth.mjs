@@ -98,6 +98,9 @@ try {
     if (route === '/sfx/v1/circuits/catalog-fixture/scenario') return Response.json({ capabilityId: 'catalog-fixture',
       namespaceId: 'fixture', snapshotDigest: 'fixture-snapshot', observationMap: { snapshotDigest: 'fixture-snapshot' }, slides: [{ svg: '<svg/>' }] });
     if (route === '/sfx/v1/runs/fixture-run/events/stream') return new Response(null, { status: 501 });
+    if (route === '/sfx/v1/runs/fixture-run') return Response.json({ status: 'READ', runId: 'fixture-run',
+      run: { runId: 'fixture-run', state: 'completed', output: { available: true } } });
+    if (route === '/sfx/v1/runs/fixture-run/output') return Response.json({ status: 'READ', runId: 'fixture-run', output: { greeting: 'hello' } });
     if (route === '/sfx/v1/session' && init.method === 'GET')
       return Response.json({ status: 'READ', kind: 'user', principalId: sessionPrincipal, sessionId, sessionExpiresAt: expiresAt });
     assert.equal(route, '/sfx/v1/session/logout');
@@ -125,6 +128,8 @@ try {
   const scene = await (await workspaceRead('scenario?capabilityId=catalog-fixture&namespaceId=fixture')).json();
   assert.match(scene.slides[0].imageUrl, /^data:image\/svg\+xml;base64,/);
   assert.equal((await workspaceRead('runs/fixture-run/events/stream?after=1')).status, 501);
+  assert.equal((await (await workspaceRead('runs/fixture-run')).json()).state, 'completed');
+  assert.deepEqual(await (await workspaceRead('runs/fixture-run/output')).json(), { greeting: 'hello' });
   const beforeUnknown = declaredCalls.length;
   assert.equal((await workspaceRead('region')).status, 501);
   assert.equal(declaredCalls.length, beforeUnknown, 'An undeclared route stays inside the desktop');

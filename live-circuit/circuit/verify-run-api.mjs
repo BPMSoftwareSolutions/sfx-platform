@@ -6,7 +6,7 @@ import http from 'node:http';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { serveRunApi } from './run-api.mjs';
-import { apiRecord, payloadTemplate, readEventStream } from './observe-panel.js';
+import { apiRecord, eventRunId, inlineGraph, payloadTemplate, readEventStream } from './observe-panel.js';
 import { newRun, applyRecord } from './deck-trace.js';
 import { buildTraversal, traversalState } from './traversal.js';
 
@@ -53,6 +53,14 @@ try {
   assert.equal(record.receivedAt,'2026-10-01T12:00:00Z');assert.equal(record.payload.durationNs,12345);
   assert.equal(apiRecord({eventId:'end',cursor:8,kind:'run.exited',at:'2026-10-01T12:00:01Z',payload:{exitCode:0}}).payload.at,'2026-10-01T12:00:01Z');
   const frames=[];
+  const graph = { observationType: 'execution-graph-captured.v1', rootExecutionId: 'root', cells: [], edges: [] };
+  const event = { kind: graph.observationType, cursor: 3, eventId: 'urn:sfx-api:run-event:example:3', payload: graph };
+  assert.equal(eventRunId(event), 'example');
+  assert.equal(eventRunId({ ...event, runId: 'another' }), null);
+  assert.equal(inlineGraph(event), graph);
+  assert.equal(apiRecord(event).payload, graph);
+  await assert.rejects(readEventStream(new Response('event: session-ended\ndata: {"runId":"example","cursor":3}\n\n'),
+    () => assert.fail('Session expiry must not advance the run')), error => error.status === 401);
   const stream=new ReadableStream({start(controller){for(const text of [': heartbeat\n\n','id: 7\nevent: cell','\ndata: {"cursor":7}\n','\nevent: end\ndata: {"state":"completed"}\n\n'])controller.enqueue(new TextEncoder().encode(text));controller.close();}});
   await readEventStream(new Response(stream),async(kind,event)=>frames.push([kind,event]));
   assert.deepEqual(frames,[['cell',{cursor:7}],['end',{state:'completed'}]]);

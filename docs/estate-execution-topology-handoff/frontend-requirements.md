@@ -48,6 +48,14 @@ per screen.
 
 ## Proposed browser/host integration contract
 
+The standalone API test on October 31, 2026 confirmed that the signed-in
+topology reader authorizes estate scope and the packaged desktop can load
+retained activity. Estate-wide live subscription remains a host/interface
+gap on that deployment. To accept it, subscribe as an authorized user and
+observe a separate caller's authorized execution without supplying its run
+ID in advance. Verify that the same subscription ceases on revocation.
+[HTTP and desktop evidence](../analysis/standalone-api-cutover-2026-10-31.json)
+
 The executable candidate is in `live-circuit/circuit/estate-model.mjs` and
 `estate-host.mjs`. It is a platform adapter contract, **not an installed semantic capability**.
 Owner registration and Stage A qualification remain necessary. See
