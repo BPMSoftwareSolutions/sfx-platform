@@ -8,7 +8,7 @@ const field=(label,value)=>{const n=el('div',undefined,'pm-field');n.append(el('
 const panel=(title,...children)=>{const n=el('section',undefined,'panel');if(title)n.append(el('h2',title));n.append(...children.filter(Boolean));return n;};
 const raw=(title,value)=>{const d=el('details');d.append(el('summary',title),el('pre',text(value)));return d;};
 const labels={projectId:'Project ID',displayName:'Project name',capabilityId:'Project capability',planMd:'Plan / context',status:'Workflow status',projectSponsor:'Human sponsor',assignedActor:'Assigned actor',actorRole:'Actor role',goal:'Goal',benefit:'Benefit',agentUserStory:'Actor user story',acceptanceCriteria:'Acceptance criteria',completionEvidenceRef:'Completion evidence reference',projectTaskId:'Task ID',description:'Description',md:'Context / decision and attribution',requiredOutcome:'Required outcome',capabilityRef:'Capability reference(s)',dependencyRefs:'Declared dependency task IDs',executionEvidenceRef:'Execution evidence reference',completionDisposition:'Completion disposition'};
-export function createProjects({root,native,openCircuit}) {
+export function createProjects({root,native,openCircuit,projectReadAvailable = () => true}) {
   const s={snapshot:null,screen:'portfolio',projectId:null,taskId:null,mode:'board',search:'',filter:'ALL',started:false,busy:false,error:null,jobs:[],attempts:[],attemptDrafts:{},draft:null,review:null,receipt:null,generation:0,needsRead:false};
   const view=()=>s.snapshot?.view;
   const currentProject=()=>view()?.projects.find(p=>p.project_id===s.projectId);
@@ -43,6 +43,7 @@ export function createProjects({root,native,openCircuit}) {
     for(const run of j.runs.filter(r=>r.runId)) area.append(button(`${run.capability} · ${run.state}`,()=>act(()=>openRun(run.runId)),'pm-link'));
   }
   async function refresh() {
+    if (!projectReadAvailable()) throw new Error('This API has not published the project tracker read.');
     if(s.busy)return;const generation=s.generation;s.busy=true;render();
     try{const snapshot=await job(await api('/read',{}));if(generation===s.generation){s.snapshot=snapshot;s.snapshot.view=projection(snapshot.document);s.needsRead=false;}}
     finally{if(generation===s.generation)s.busy=false;}

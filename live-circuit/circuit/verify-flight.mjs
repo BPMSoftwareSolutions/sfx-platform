@@ -74,6 +74,10 @@ const request=async(url,init)=>{
   return new Response(JSON.stringify(result.body),{status:result.status});
 };
 let client=createFlightClient({principalId:'p',storage,request,pollMs:0});
+const standalone = createFlightClient({ principalId: 'p', sessionApi: 'declared', storage,
+  request: () => assert.fail('Reading a flight pane issued a network request') });
+for (const operation of ['capabilities', 'plan.current', 'flight.list', 'flight.detail', 'flight.observe'])
+  await assert.rejects(standalone.read(operation), /has not published/);
 const saved=await client.read('plan.current',{agentId:'frontier-fixture'});
 assert.equal(saved.steps.length,3);
 const operations=(await client.read('capabilities')).operations;

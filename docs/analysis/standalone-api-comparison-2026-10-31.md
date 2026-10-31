@@ -19,16 +19,18 @@ Desktop restart restored the session and the API rejected its token after logout
 | Node delivery | A signed-in `version-satisfies-range` submission for `1.2.3` against `^1.0.0` requested `node`, was admitted, then failed with `PROVIDER_LANGUAGE_UNAVAILABLE` on C# |
 | Python delivery | A greeting requesting `python` completed. Its `/delivery` read returned HTTP 501, so the executing kernel could not be verified |
 
-The desktop reads the authorized scope independently and offers retained
-activity when the workspace has no global feed. Selecting Retained interval in
-the packaged app loaded the five declared reader results and displayed their
-partial coverage. The desktop subscribes to those specific reader runs until
-they end and then reads their stored results. For a submitted objective
-it can open that specific run in Explorer. Users can select the standalone
-origin explicitly. The shared default stays on the existing deployment.
+The initial desktop probe obtained scope and retained activity by admitting
+five reader runs. That established that the estate has the data. Those
+admissions have been removed from the desktop. The workspace backend must
+serve authorized scope, retained data and subscriptions to the panes.
+Standalone Estate, flight inspection, project inspection and snapshot-bound
+provider inspection report the missing reads locally. The packaged Windows test
+opened and refreshed Estate Live, Retained interval, Flight plans, Recordings and
+Projects after sign-in and catalogue loading. It recorded zero outbound requests
+and zero renderer POSTs during those actions. [Backend request](https://github.com/BPMSoftwareSolutions/sfx-api/issues/2)
 
-Three public observations are required before switching the default. An authorized
-Estate subscription must receive an independently admitted run without a
+Before switching the default, the API must serve the requested data without
+adding inspection runs to user history. An authorized Estate subscription must receive an independently admitted run without a
 preselected run ID and stop on loss of authorization. The standalone host must
 deliver the Node semver cases to Node and expose the release kernel identity
 for each target. A completed execution must have a recoverable stored result

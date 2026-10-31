@@ -48,10 +48,13 @@ per screen.
 
 ## Proposed browser/host integration contract
 
-The standalone API test on October 31, 2026 confirmed that the signed-in
-topology reader authorizes estate scope and the packaged desktop can load
-retained activity. Estate-wide live subscription remains a host/interface
-gap on that deployment. To accept it, subscribe as an authorized user and
+The October 31 signed-in probe confirmed the estate's topology reader can
+authorize scope. The five-run probe used for retained activity is historical
+evidence. Desktop views require the workspace backend to serve scope and a
+bounded snapshot directly. These reads and an estate-wide live subscription
+are pending on the standalone API. [Backend request](https://github.com/BPMSoftwareSolutions/sfx-api/issues/2)
+
+To accept live delivery, subscribe as an authorized user and
 observe a separate caller's authorized execution without supplying its run
 ID in advance. Verify that the same subscription ceases on revocation.
 [HTTP and desktop evidence](../analysis/standalone-api-cutover-2026-10-31.json)

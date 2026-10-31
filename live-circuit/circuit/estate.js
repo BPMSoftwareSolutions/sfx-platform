@@ -4,7 +4,7 @@ import { validateSnapshot, projectEstate, filterEstateActivity, selectionFromUrl
 import { READER_CONTRACT, validateReaderSnapshot, projectReaderEstate } from './estate-readers-model.mjs';
 import { createEstateCircuit, disclosure } from './estate-evidence.js';
 import { loginLocation } from './access-policy.mjs';
-import { admissionBody, OBJECTIVE_CAPABILITY, OBJECTIVE_NAMESPACE } from './objective-run.js';
+import { admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { createLiveEstate, followLiveEstate } from './estate-live.mjs';
 import { createEstateCanvas } from './estate-canvas.js';
 import { readEstateView, writeEstateView, clearEstateView, sessionViewScope, normalizeEstateView } from './estate-session-view.mjs';
@@ -38,7 +38,7 @@ let objectivePending = false, followedRunId = null, followedExecution = null;
 function objectiveButtons() {
   $('estate-objective-run').disabled = objectivePending || !principalId || !scopes.some(s => s.id === state.estate && s.read) || !$('estate-objective-input').value.trim();
   $('estate-open-run').hidden = !followedRunId;
-  $('estate-open-run').disabled = !followedExecution && !(followedRunId && failure === 'ESTATE_STREAM_NOT_DECLARED');
+  $('estate-open-run').disabled = !followedExecution;
 }
 $('estate-objective-input').addEventListener('input', objectiveButtons);
 $('estate-objective-form').addEventListener('submit', async event => {
@@ -57,21 +57,13 @@ $('estate-objective-form').addEventListener('submit', async event => {
     if (!response.ok) throw new Error(typeof body.error === 'string' ? body.error : body.error?.message ?? `Admission unavailable (${response.status})`);
     if (!/^[0-9a-f-]{36}$/i.test(body.runId ?? '')) throw new Error('Admission returned no usable run identity');
     followedRunId = body.runId; followedExecution = null;
-    if (failure === 'ESTATE_STREAM_NOT_DECLARED') {
-      status.textContent = `Run ${followedRunId} admitted. Open its execution circuit to follow its live events.`;
-      return;
-    }
     status.textContent = `Run ${followedRunId} admitted. Watching its execution in Estate.`;
     search = ''; navigate({ screen: 'estate', mode: 'live', activity: 'running', source: '', capability: '', execution: '', cell: '', session: '' });
     void refresh({ reset: true });
   } catch (error) { status.textContent = `${error.message}. Check the run before submitting again.`; }
   finally { objectivePending = false; objectiveButtons(); }
 });
-$('estate-open-run').addEventListener('click', () => {
-  if (followedExecution) openExecution(followedExecution);
-  else if (followedRunId && failure === 'ESTATE_STREAM_NOT_DECLARED')
-    location.assign('/circuit/explorer?' + new URLSearchParams({ capability: OBJECTIVE_CAPABILITY, namespace: OBJECTIVE_NAMESPACE, run: followedRunId }));
-});
+$('estate-open-run').addEventListener('click', () => { if (followedExecution) openExecution(followedExecution); });
 const button = (text, action, attrs = {}) => el('button', { type: 'button', text, onclick: action, ...attrs });
 const link = (text, patch) => el('a', { href: selectionUrl({ ...state, ...patch }), text, onclick: event => { event.preventDefault(); navigate(patch); } });
 const paragraph = (text, className = '') => el('p', { text, class: className });
@@ -137,14 +129,7 @@ async function openLive() {
     bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
     const config = await read('/api/circuit/v1/execution', request.signal);
     if (current !== serial) return;
-    if (config.globalObserver === false) {
-      const result = await readScopes(request.signal, principalId);
-      if (current !== serial) return;
-      scopes = result.estates.filter(scope => scope.read === true);
-      if (!scopes.length) throw new Error('NO_AUTHORIZED_ESTATES');
-      if (!scopes.some(scope => scope.id === state.estate)) state.estate = scopes[0].id;
-      throw new Error('ESTATE_STREAM_NOT_DECLARED');
-    }
+    if (config.globalObserver === false) throw new Error('ESTATE_STREAM_NOT_DECLARED');
     if (!config.configured || typeof config.defaultNamespace !== 'string') throw new Error('REMOTE_EXECUTION_FEED_UNAVAILABLE');
     const namespaceId = config.defaultNamespace;
     // Authorization is the existing remote event-feed session, not a successful
@@ -216,7 +201,8 @@ function renderConnection() {
   const stale = snapshot && state.mode === 'live' && (!snapshot.coverage.through || instant(snapshot.coverage.through) < instant(snapshot.interval.start));
   const node = $('connection'); node.className = `notice ${failure || stale ? 'warn' : snapshot ? 'ok' : ''}`;
   node.textContent = busy ? 'Reading authorized estate evidence…' : failure === 'ESTATE_STREAM_NOT_DECLARED' ?
-    'This workspace streams individual runs. The estate-wide live feed is unavailable. Select Retained interval to read recorded estate activity.' : failure ?
+    'This API streams individual runs. An estate-wide live feed is unavailable.' : failure === 'ESTATE_READ_NOT_DECLARED' ?
+    'This API has not published the authorized Estate read for this view.' : failure ?
     `${failure.replaceAll('_', ' ')}.${snapshot ? ` Disconnected from updates. Last authorized capture: ${snapshot.asOf}. States remain unconfirmed beyond that capture.` : ' Estate activity is unavailable. No counts or circuit activity are inferred.'}` :
     snapshot ? `${state.mode === 'live' ? 'Live observation' : 'Retained observation'} · ${snapshot.coverage.complete ? 'Source reports complete capture' : 'Partial capture'} · captured through ${snapshot.coverage.through ?? 'unknown'}.${stale ? ' No capture in this live window; this does not prove that nothing is executing.' : ''}` : 'Choose an authorized estate to begin.';
 }
@@ -244,7 +230,7 @@ function render() {
     circuit?.destroy(); circuit = null; circuitRoot = null;
     flightWorkspace ??= createFlightWorkspace({ navigate, expired: lostSession, initialView: canvasView,
       viewChanged: view => { canvasView = view; saveView(); } });
-    flightWorkspace.update({ state: { ...state }, principalId, snapshot, live });
+    flightWorkspace.update({ state: { ...state }, principalId, snapshot, live, sessionApi: viewSession?.sessionApi });
     if (screen.firstElementChild !== flightWorkspace.element) screen.replaceChildren(flightWorkspace.element);
     $('basis').textContent = 'Flight membership is established by the host. Recording, run outcome, capture coverage, assessment and human review remain separate.';
     return;
@@ -253,7 +239,7 @@ function render() {
   if (!snapshot) {
     circuit?.destroy(); circuit = null; circuitRoot = null;
     screen.replaceChildren(el('div', { class: 'panel' }, [el('div', { class: 'empty' }, [el('span', { class: 'empty-symbol', text: '◇' }),
-      el('h2', { text: busy ? 'Opening the estate workspace' : failure === 'ESTATE_STREAM_NOT_DECLARED' ? 'Estate-wide live activity is unavailable' : 'An authorized estate read is needed' }),
+      el('h2', { text: busy ? 'Opening the estate workspace' : failure === 'ESTATE_STREAM_NOT_DECLARED' ? 'Estate-wide live activity is unavailable' : failure === 'ESTATE_READ_NOT_DECLARED' ? 'Retained estate activity is unavailable' : 'An authorized estate read is needed' }),
       paragraph('Topology, execution activity and coverage appear here when the estate projection is available. Existing capability and run inspection remains available in Explorer.'),
       el('a', { href: '/circuit/explorer', text: 'Open Capability Explorer →' })])]),
       panel('Observation contract', [paragraph('Declared relationships identify their admitted revision. Observed calls require a parent, call site and child admission. Session references group independent executions without creating causal edges.', 'subtle')]));

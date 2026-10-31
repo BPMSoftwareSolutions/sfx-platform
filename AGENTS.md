@@ -47,6 +47,10 @@ for releases.
 - Web and desktop share a client-owned Explorer layout. Mount panes and controls before
   reading workspace data. An API response can populate a pane or report a read failure.
   It cannot select, create, move or remove a pane.
+- Standalone workspace views consume published reads and subscriptions. Opening,
+  refreshing or selecting a view must not admit capability runs, launch reader
+  jobs or poll for those jobs. Request missing data from `sfx-api` or the estate
+  owner and show its availability in the mounted pane.
 - Website-era documents under `docs/` are historical records, marked as such; do not treat them
   as current behavior.
 - Durable implementation skills live in the [implementation skill index](docs/implementation-skills/README.md).

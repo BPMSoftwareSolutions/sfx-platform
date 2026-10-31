@@ -84,7 +84,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
         else { timer = setTimeout(expire, Math.min(remaining, 2147483647)); timer.unref?.(); }
       };
       expire();
-      return value;
+      return p.sessionApi === 'declared' ? { ...value, sessionApi: 'declared' } : value;
     }),
     logout: () => exclusive(async () => { invalidate('LOGIN_REQUIRED'); return authenticate({ command: 'logout' }, endpoint, { store, request }); }),
     login: ({ username, password } = {}) => exclusive(async () => { try {

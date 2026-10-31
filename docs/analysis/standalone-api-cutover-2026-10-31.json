@@ -114,6 +114,7 @@
       }
     ],
     "workerDiagnostic": "completion answered null",
+    "estatePaneBasis": "Historical five-reader client probe, removed after the frontend read boundary review.",
     "estatePane": {
       "live": "This workspace streams individual runs. The estate-wide live feed is unavailable. Select Retained interval to read recorded estate activity.",
       "scope": "selected estate",
@@ -183,6 +184,19 @@
     ],
     "logout": 200,
     "revoked": 401
+  },
+  "passiveViews": {
+    "at": "2026-10-31T23:13:16.518Z",
+    "platform": "Packaged Windows x64 desktop",
+    "asarSha256": "b7991d2010fe5af1d62bec3d04b9489e0b1ae499ab4941827cf8fe8eaa969a7b",
+    "measurementStart": "After sign-in and the initial Explorer catalogue read",
+    "openedAndRefreshed": ["Estate Live", "Retained interval", "Flight plans", "Recordings", "Projects"],
+    "outboundRequests": [],
+    "rendererPosts": [],
+    "restartRestoredSession": true,
+    "logout": "REVOKED",
+    "revokedSessionHttp": 401,
+    "priorAttempt": "HTTP 502 during sign-in before reaching the views"
   },
   "sharedDefaultChanged": false
 }

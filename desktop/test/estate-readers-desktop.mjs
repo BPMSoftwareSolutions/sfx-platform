@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { desktopRoot } from '../src/paths.mjs';
-import { createEstateService } from '../src/estate-service.mjs';
+import { createEstateService } from '../../live-circuit/circuit/estate-reader-service.mjs';
 import { readerFixture } from './estate-reader-fixture.mjs';
 import { estateScreenshots } from './estate-screenshots.mjs';
 import { admissionBody } from '../../live-circuit/circuit/objective-run.js';

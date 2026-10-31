@@ -115,28 +115,8 @@ async function crosswalk(params, get) {
   return { ...data, source: 'database' };
 }
 
-// The inspection of the provider a fresh read of the scene names, checked
-// against that scene's declared definition digest. The reader names the result
-// set that holds the identity; there is no reader fallback.
-async function inspection(params, get) {
-  if (!params.get('detailId') || !params.get('expectedSnapshotDigest')) throw new CircuitReadError('CIRCUIT_SELECTION_REQUIRED', 400);
-  const fresh = new URLSearchParams(params); fresh.set('refresh', '1');
-  const scene = await scenario(fresh, get);
-  const providerId = scene.detail?.kind === 'provider' && scene.detail.status === 'DECLARED' ? scene.detail.body?.providerId : null;
-  const identity = scene.navigation?.items?.find(item => item.id === params.get('detailId'));
-  if (!providerId || !identity?.definitionDigest) throw new CircuitReadError('DECLARED_PROVIDER_REQUIRED', 422);
-  const data = await declared(`/providers/${encodeURIComponent(providerId)}/inspection`, {}, get);
-  if (data.status !== 'READ' || !Array.isArray(data.resultSets) || data.resultSets.some(set => !Array.isArray(set.columns) || !Array.isArray(set.rows)))
-    throw new CircuitReadError('PROCEDURE_RESULT_CONTRACT_MISMATCH');
-  const declaredRows = data.resultSets.find(set => set.name === data.identityResultSet)?.rows;
-  if (declaredRows?.length !== 1 || declaredRows[0].provider_id !== providerId || declaredRows[0].definition_digest !== identity.definitionDigest)
-    throw new CircuitReadError('PROVIDER_DEFINITION_CHANGED', 409);
-  return { providerId, definitionDigest: identity.definitionDigest, snapshotDigest: scene.snapshotDigest, reader: data.reader,
-    readAt: new Date().toISOString(), resultSets: data.resultSets };
-}
-
 const reads = { '/api/circuit/v1/capabilities': catalog, '/api/circuit/v1/scenario': scenario, '/api/circuit/v1/capability-details': details,
-  '/api/circuit/v1/page': page, '/api/circuit/v1/crosswalk': crosswalk, '/api/circuit/v1/provider-inspection': inspection };
+  '/api/circuit/v1/page': page, '/api/circuit/v1/crosswalk': crosswalk };
 
 
 export async function declaredWorkspaceResponse(url, method, forward, identity) {
@@ -144,9 +124,16 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
   if (method === 'GET') {
     if (path === '/api/circuit/v1/session') {
       const { principalId, sessionId, expiresAt } = identity;
-      return Response.json({ authenticated: true, principalId, sessionId, expiresAt, observeRequiresSession: true });
+      return Response.json({ authenticated: true, principalId, sessionId, expiresAt, observeRequiresSession: true,
+        sessionApi: 'declared' });
     }
     if (path === '/api/circuit/v1/execution') return Response.json({ configured: true, globalObserver: false });
+    if (path === '/api/circuit/v1/estate-execution/scopes' || path === '/api/circuit/v1/estate-execution/snapshot')
+      return Response.json({ error: 'ESTATE_READ_NOT_DECLARED' }, { status: 501 });
+    // Provider-by-ID exists. The desktop selection also requires the backend to
+    // bind that provider to the requested circuit detail and snapshot digest.
+    if (path === '/api/circuit/v1/provider-inspection')
+      return Response.json({ error: 'PROVIDER_SELECTION_READ_NOT_DECLARED' }, { status: 501 });
     if (Object.hasOwn(reads, path)) {
       try { return Response.json(await reads[path](url.searchParams, forward)); }
       catch (error) {

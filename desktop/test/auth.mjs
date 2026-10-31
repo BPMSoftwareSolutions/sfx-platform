@@ -123,7 +123,7 @@ try {
   assert.deepEqual((await (await workspaceRead('capabilities')).json()).capabilities,
     [{ capabilityId: 'catalog-fixture', namespaceId: 'fixture' }]);
   assert.deepEqual(await (await workspaceRead('session')).json(),
-    { authenticated: true, principalId, sessionId, expiresAt, observeRequiresSession: true });
+    { authenticated: true, principalId, sessionId, expiresAt, observeRequiresSession: true, sessionApi: 'declared' });
   assert.equal((await (await workspaceRead('capability-details?capabilityId=catalog-fixture&namespaceId=fixture')).json()).status, 'READ');
   const scene = await (await workspaceRead('scenario?capabilityId=catalog-fixture&namespaceId=fixture')).json();
   assert.match(scene.slides[0].imageUrl, /^data:image\/svg\+xml;base64,/);
@@ -131,6 +131,14 @@ try {
   assert.equal((await (await workspaceRead('runs/fixture-run')).json()).state, 'completed');
   assert.deepEqual(await (await workspaceRead('runs/fixture-run/output')).json(), { greeting: 'hello' });
   const beforeUnknown = declaredCalls.length;
+  for (const route of ['estate-execution/scopes', 'estate-execution/snapshot?estate=example']) {
+    const r = await workspaceRead(route);
+    assert.equal(r.status, 501);
+    assert.equal((await r.json()).error, 'ESTATE_READ_NOT_DECLARED');
+  }
+  const inspection = await workspaceRead('provider-inspection?detailId=example&expectedSnapshotDigest=digest');
+  assert.equal(inspection.status, 501);
+  assert.equal((await inspection.json()).error, 'PROVIDER_SELECTION_READ_NOT_DECLARED');
   assert.equal((await workspaceRead('region')).status, 501);
   assert.equal(declaredCalls.length, beforeUnknown, 'An undeclared route stays inside the desktop');
   sessionPrincipal = sessionId;

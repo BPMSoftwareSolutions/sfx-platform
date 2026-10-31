@@ -19,5 +19,5 @@ for (const file of ['estate.html', 'estate.js', 'estate.css', 'estate-model.mjs'
 await writeFile(path.join(vendor, 'custody.json'), JSON.stringify({ kind: 'sidefx.desktop-packaged-platform.v1',
   catalogDigest: 'sha256:' + createHash('sha256').update(catalog).digest('hex'), uiDelivery: 'packaged-platform',
   runtime: 'hosted', semanticFacade: 'not-implemented', projectAdapter: 'existing-project-tracking-capabilities', databaseCredentials: false,
-  estate: { delivery: 'shared-packaged-ui', live: '/events', reads: '/api/circuit/v1/estate-execution', adapter: 'remote-event-stream; declared-readers-for-history', assets: estateAssets } }, null, 2) + '\n');
+  estate: { delivery: 'shared-packaged-ui', live: '/events', reads: '/api/circuit/v1/estate-execution', adapter: 'hosted reads and event stream when published', assets: estateAssets } }, null, 2) + '\n');
 console.log('Packaged Explorer, Estate, session adapters and service inventories prepared.');

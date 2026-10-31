@@ -256,8 +256,9 @@ export function createFlightWorkspace({ navigate, expired, initialView, viewChan
     drawFlightEdges(canvas?.world, shownCalls);
   }
   return { element: root, update(next) {
+    const changed = next.principalId !== principal || next.sessionApi !== context?.sessionApi;
     context = next;
-    if (next.principalId !== principal) { reset(); declarations.clear(); principal = next.principalId; client = principal ? createFlightClient({ principalId: principal, expired }) : null; route = null; }
+    if (changed) { reset(); declarations.clear(); principal = next.principalId; client = principal ? createFlightClient({ principalId: principal, sessionApi: next.sessionApi, expired }) : null; route = null; }
     if (!client) { content.replaceChildren(p('Sign in to review flight plans and recordings.')); return; }
     const key = JSON.stringify([next.state.screen,next.state.agent,next.state.flight,next.state.flightTab,next.state.execution]);
     if (route !== key) {
