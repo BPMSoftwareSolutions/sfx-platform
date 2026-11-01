@@ -6,6 +6,7 @@ The installed CLI and shared API client modules live under `clients/api/`.
 
 - The browser and desktop consume published API reads and event streams. Fail explicitly when an operation is unavailable.
 - The frontend release builds the gateway image, deploys it to sidefx-web-staging, and rolls back a failed deployment.
+- Demo capabilities are outside release acceptance. When investigating live observer behavior, use evidence from the operational capability under investigation.
 - Desktop publishes independently after native qualification and signature verification. Both the frontend and desktop publication use the independently published installer catalogue.
 - Windows client checks exercise the installed CLI. Platform does not promote SDA commits, host a kernel, or deploy an API.
 - Capability meaning belongs to sfx-embody. Identity schema changes belong to sfx-dal.

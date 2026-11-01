@@ -15,7 +15,12 @@ Desktop signing and installer promotion retain their own release path. Edits
 to the web route inventory, verification scripts or publication-only workflow
 do not trigger native signing. Changes to the shared Explorer still do.
 
-## Hosted browser acceptance
+Observer investigations can use an existing operational run, such as an OV3 run,
+to verify that Explorer displays the same run ID and captured receipts. The
+release workflow uses a loopback fixture for gateway transport checks and does
+not require a live demo invocation.
+
+## Historical hosted browser cutover receipt
 
 [Staging Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer) serves revision
 `cf10f27e` at cutover. A clean Edge session followed the protected-page redirect, signed in and
