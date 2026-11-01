@@ -28,6 +28,11 @@ export async function prepare(destination) {
     } else await copyFile(input, output);
   }
   for (const name of ['deploy/frontend/gateway.mjs', 'desktop/src/declared-workspace.mjs', 'desktop/src/paths.mjs',
+    'live-circuit/circuit/download-host.mjs',
+    'live-circuit/circuit/download-page.mjs',
+    'live-circuit/circuit/download-delivery.mjs',
+    'live-circuit/circuit/published-desktop-catalog.mjs',
+    'live-circuit/circuit/download-catalog.mjs',
     'tools/sfx-api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', 'live-circuit/circuit/access-policy.mjs']) {
     const output = path.join(destination, name);
     await mkdir(path.dirname(output), { recursive: true });
