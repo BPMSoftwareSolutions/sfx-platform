@@ -47,7 +47,7 @@ function publicIdentity(data) {
 }
 
 async function sendResponse(res, response) {
-  for (const header of ['content-type', 'x-accel-buffering', 'retry-after']) {
+  for (const header of ['content-type', 'x-accel-buffering', 'x-observer-instance', 'retry-after']) {
     const value = response.headers.get(header);
     if (value) res.setHeader(header, value);
   }

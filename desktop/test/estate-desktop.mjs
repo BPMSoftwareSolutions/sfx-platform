@@ -43,7 +43,7 @@ try {
   await page.route('**/workspace/estate-execution/**', route => {
     const url = new URL(route.request().url());
     if (refusal) return route.fulfill({ status: refusal, json: { error: refusal === 503 ? 'ESTATE_PROJECTION_NOT_CONFIGURED' : 'ESTATE_RESTRICTED' } });
-    if (url.pathname.endsWith('/scopes')) return route.fulfill({ json: { contractId: 'estate-scopes.v1', principalId, estates: [{ id: 'fixture-estate', label: 'Review estate · synthetic', read: true }] } });
+    if (url.pathname.endsWith('/scopes')) return route.fulfill({ json: { contractId: 'estate-scopes.v1', delivery: 'snapshot', principalId, estates: [{ id: 'fixture-estate', label: 'Review estate · synthetic', read: true }] } });
     const doc = structuredClone(fixture.template); doc.authorization.principalId = principalId;
     doc.interval = { start: url.searchParams.get('start'), end: url.searchParams.get('end') }; doc.snapshotId += `-${++snapshots}`;
     return route.fulfill({ json: doc });

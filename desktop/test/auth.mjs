@@ -90,6 +90,7 @@ try {
       return Response.json({ status: 'AUTHENTICATED', tokenType: 'Bearer', token, principalId, sessionId, expiresAt });
     }
     assert.equal(init.headers.authorization, 'Bearer ' + token);
+    if (route === '/sfx/v1/estate-execution/scopes') return Response.json({ contractId: 'estate-scopes.v1' });
     if (route === '/sfx/v1/circuits') return Response.json([{ capabilityId: 'catalog-fixture', namespaceId: 'fixture' }]);
     if (route === '/sfx/v1/circuits/catalog-fixture/details') return Response.json({
       status: 'READ', capabilityId: 'catalog-fixture', namespaceId: 'fixture', sets: { capability_navigation: [] }
@@ -129,12 +130,9 @@ try {
   assert.equal((await workspaceRead('runs/fixture-run/events/stream?after=1')).status, 501);
   assert.equal((await (await workspaceRead('runs/fixture-run')).json()).state, 'completed');
   assert.deepEqual(await (await workspaceRead('runs/fixture-run/output')).json(), { greeting: 'hello' });
+  assert.equal((await (await workspaceRead('estate-execution/scopes')).json()).contractId, 'estate-scopes.v1');
   const beforeUnknown = declaredCalls.length;
-  for (const route of ['estate-execution/scopes', 'estate-execution/snapshot?estate=example']) {
-    const r = await workspaceRead(route);
-    assert.equal(r.status, 501);
-    assert.equal((await r.json()).error, 'ESTATE_READ_NOT_DECLARED');
-  }
+  assert.equal((await workspaceRead('estate-execution/snapshot?estate=example')).status, 501);
   const inspection = await workspaceRead('provider-inspection?detailId=example&expectedSnapshotDigest=digest');
   assert.equal(inspection.status, 501);
   assert.equal((await inspection.json()).error, 'PROVIDER_SELECTION_READ_NOT_DECLARED');

@@ -80,6 +80,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       const response = await request(connection.endpoint + url.pathname + url.search, {
         method: req.method, body, redirect: 'error', signal: abort.signal, desktopEpoch: connection.epoch,
         headers: { authorization: `Bearer ${connection.token}`, cookie: `__Host-sfx-session=${connection.token}`,
+          ...(req.headers['last-event-id'] ? { 'last-event-id': req.headers['last-event-id'] } : {}),
           ...(body ? { origin: new URL(connection.endpoint).origin, 'content-type': 'application/json',
             ...(req.headers['idempotency-key'] ? { 'idempotency-key': req.headers['idempotency-key'] } : {}) } : {}) }
       });

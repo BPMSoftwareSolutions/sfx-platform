@@ -5,12 +5,11 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { desktopRoot } from '../src/paths.mjs';
-import { createEstateService } from './estate-reader-service.mjs';
 import { readerFixture } from './estate-reader-fixture.mjs';
 import { estateScreenshots } from './estate-screenshots.mjs';
 import { admissionBody } from '../../live-circuit/circuit/objective-run.js';
 const fixture = readerFixture(), connection = { endpoint: 'https://estate-fixture.invalid', token: 'test-only', epoch: 1 };
-const service = createEstateService({ getConnection: () => connection, request: fixture.request });
+const reads = [];
 const output = process.env.SFX_ESTATE_EVIDENCE_DIR ? path.join(process.env.SFX_ESTATE_EVIDENCE_DIR, 'declared-fixture') : path.join(desktopRoot, '.test-output/estate-readers'); await mkdir(output, { recursive: true });
 const profile = await mkdtemp(path.join(os.tmpdir(), 'sfx-estate-readers-'));
 const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile, SFX_SESSION_HOME: path.join(profile, 'empty'), SFX_API_CONFIG: path.join(profile, 'empty.json') };
@@ -32,13 +31,21 @@ try {
   // This suite qualifies retained reader inspection. Live is independently
   // exercised through the event-stream suite, never a reader fixture.
   await page.route('**/circuit/estate?view=linear&layout=combined', route => route.fulfill({ status: 302, headers: { location: '/circuit/estate?mode=retained&view=linear&layout=combined' } }));
-  await page.route('**/workspace/execution', route => route.fulfill(refusal ? { status: refusal, json: { error: 'ESTATE_RESTRICTED' } } : { json: { configured: true, defaultNamespace: 'sidefx:capabilities' } }));
-  await page.route('**/events?**', route => route.fulfill({ headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'reader-fixture-empty-feed' }, body: ': replay-complete\n\n' }));
-  await page.route('**/workspace/session', route => route.fulfill({ json: { authenticated: true, principalId: fixture.state.principalId } }));
+  await page.route('**/workspace/session', route => route.fulfill({ json: { authenticated: true, sessionApi: 'declared', principalId: fixture.state.principalId } }));
   await page.route('**/workspace/estate-execution/**', async route => {
-    try { if (refusal) throw Object.assign(new Error('ESTATE_RESTRICTED'), { status: refusal });
-      await route.fulfill({ json: await service.handle(new URL(route.request().url())) });
-    } catch (error) { await route.fulfill({ status: error.status ?? 502, json: { error: error.message } }); }
+    const url = new URL(route.request().url()), name = url.pathname.split('/').pop();
+    assert.equal(route.request().method(), 'GET');
+    if (refusal) return route.fulfill({ status: refusal, json: { error: 'ESTATE_RESTRICTED' } });
+    if (name === 'stream') return route.fulfill({ headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'reader-fixture-empty-feed' }, body: ': replay-complete\n\n' });
+    if (name === 'scopes') {
+      const topology = fixture.result('topology', {});
+      return route.fulfill({ json: { contractId: 'estate-scopes.v1', status: 'READ', principalId: fixture.state.principalId,
+        estates: [{ ...topology.estate, read: true, scopeId: topology.scope.namespaceId }],
+        retained: { available: true, maximumIntervalMilliseconds: 86400000, reads: Object.fromEntries(['topology','activity','coverage','provenance','revision'].map(n => [n, '/sfx/v1/estate-execution/' + n])) },
+        live: { available: true, stream: '/sfx/v1/estate-execution/stream' } } });
+    }
+    reads.push(name);
+    return route.fulfill({ json: fixture.result(name, Object.fromEntries(url.searchParams)) });
   });
   await page.route('**/workspace/circuits/*/scenario**', route => route.fulfill({ status: 404, json: { error: 'Fixture has no owning scene' } }));
   await page.route('**/workspace/runs/**', route => route.fulfill({ status: 404, json: { error: 'Fixture has no owning receipts' } }));
@@ -89,9 +96,11 @@ try {
   checks.push('Declared topology, reported outcomes, admission provenance and explicit untimed coverage/correlation limits');
   await nav('Intervals');
   const slider = () => estate.getByRole('slider', { name: 'Selected instant' });
-  await slider().fill(String(Date.parse('2026-10-14T12:00:02Z')));
-  await estate.locator('#connection').filter({ hasText: 'Retained observation' }).waitFor();
-  await page.waitForResponse(r => r.url().includes('/estate-execution/snapshot?') && new URL(r.url()).searchParams.get('at') === '2026-10-14T12:00:02.000Z');
+  await Promise.all([
+    page.waitForResponse(r => r.url().includes('/estate-execution/activity?') && new URL(r.url()).searchParams.get('asOf') === '2026-10-14T12:00:02.000Z'),
+    slider().fill(String(Date.parse('2026-10-14T12:00:02Z')))
+  ]);
+  await estate.locator('.time-track').nth(1).waitFor({ state: 'detached' });
   assert.equal(await estate.locator('.time-track').count(), 1);
   assert.match(await estate.locator('.time-track').getAttribute('aria-label'), /Outcome unconfirmed/);
   assert(!await estate.locator('#screen').innerText().then(t => t.includes('Returned (reader report)')));
@@ -148,7 +157,7 @@ try {
   await evidence.capture('15-access-denied', 'Resource refusal removes all private instance evidence and disables objective submission.');
   checks.push('Tab retention and resource denial clears private reader evidence');
   assert.deepEqual(writes, ['POST /workspace/runs', 'POST /workspace/runs']); assert.deepEqual(errors, []);
-  assert(fixture.calls.filter(c => c.options.method === 'POST').every(c => JSON.parse(c.options.body).subject.startsWith('read-estate-execution-')));
+  assert.deepEqual([...new Set(reads)].sort(), ['activity','coverage','provenance','revision','topology']);
   const result = { result: 'PASS', checkedAt: new Date().toISOString(), packaged: !!executablePath, checks, errors, rendererWrites: writes, screenshots: evidence.screenshots, basis: 'Synthetic declared reader contracts; not live acceptance' };
   await writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2) + '\n'); console.log({ ...result, screenshots: evidence.screenshots.length });
 } catch (error) { await page?.screenshot({ path: path.join(output, 'failed.png') }).catch(() => {}); throw error;
