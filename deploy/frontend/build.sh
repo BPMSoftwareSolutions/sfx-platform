@@ -12,12 +12,12 @@ cleanup() {
   rm -rf -- "$context"
 }
 trap cleanup EXIT
-node --test deploy/frontend/prepare.test.mjs
+node --test deploy/frontend/*.test.mjs
 node deploy/frontend/prepare.mjs "$context/image"
-docker build --tag "$image" "$context/image"
-container=$(docker run -d -p 127.0.0.1::8080 "$image")
+docker build --build-arg "FRONTEND_REVISION=${GITHUB_SHA:-development}" --tag "$image" "$context/image"
+container=$(docker run -d -e SFX_BROWSER_ORIGIN=https://browser.example -p 127.0.0.1::8080 "$image")
 origin=http://$(docker port "$container" 8080/tcp)
-# Docker can publish the port before NGINX accepts connections, including a
+# Docker can publish the port before the gateway accepts connections, including a
 # reset on the first connect. Bound startup on a real response from this image.
 status=$(curl -sS --max-time 3 --retry 8 --retry-all-errors --retry-delay 1 --retry-max-time 15 \
   -o "$context/home" -w '%{http_code}' "$origin/")
@@ -25,11 +25,12 @@ status=$(curl -sS --max-time 3 --retry 8 --retry-all-errors --retry-delay 1 --re
 cmp "$context/home" "$context/image/public/home.html"
 curl -sS -D "$context/redirect" -o /dev/null "$origin/circuit?view=linear"
 grep -Eiq '^Location: /circuit/explorer\?view=linear[[:space:]]*$' "$context/redirect"
-curl -fsS "$origin/circuit/explorer" -o "$context/explorer"
-cmp "$context/explorer" "$context/image/public/explorer.html"
+curl -sS -D "$context/protected" -o /dev/null "$origin/circuit/explorer"
+grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fexplorer[[:space:]]*$' "$context/protected"
+[[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/circuit/v1/runs") == 401 ]]
 curl -fsS "$origin/circuit/explorer.js" -o "$context/module"
 cmp "$context/module" "$context/image/public/explorer.js"
 [[ $(curl -fsS -o /dev/null -w '%{content_type}' "$origin/circuit/flight-client.mjs") == text/javascript* ]]
-for route in /sfx/v1/session /api/circuit/v1/runs /circuit/evidence-store.mjs /CIRCUIT/EXPLORER; do
+for route in /sfx/v1/session /circuit/evidence-store.mjs /CIRCUIT/EXPLORER; do
   [[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin$route") == 404 ]]
 done

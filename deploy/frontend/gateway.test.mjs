@@ -1,0 +1,94 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { randomBytes, randomUUID } from 'node:crypto';
+import test from 'node:test';
+import { apiOrigin, gateway } from './gateway.mjs';
+
+test('browser cookie boundary and live relay through the published routes', { timeout: 10000 }, async t => {
+  const token = randomBytes(32).toString('base64');
+  const identity = { sessionId: randomUUID(), principalId: randomUUID(), expiresAt: new Date(Date.now() + 60000).toISOString() };
+  const runId = randomUUID();
+  const key = randomUUID();
+  let active = true, admissions = 0, release;
+  const untilObserved = new Promise(resolve => { release = resolve; });
+  const upstream = createServer(async (req, res) => {
+    const send = (status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+    if (req.url === '/sfx/v1/session' && req.method === 'POST') {
+      assert.equal(req.headers.cookie, undefined);
+      res.setHeader('set-cookie', 'other=ignored');
+      return send(200, { ...identity, token, tokenType: 'Bearer' });
+    }
+    assert.equal(req.headers.authorization, undefined);
+    assert.equal(req.headers.cookie, '__Host-sfx-session=' + token);
+    if (!active) return send(401, { error: { code: 'CALLER_REQUIRED' } });
+    if (req.url === '/sfx/v1/session') return send(200, { ...identity, expiresAt: undefined, sessionExpiresAt: identity.expiresAt });
+    if (req.url === '/sfx/v1/session/logout') { active = false; return send(200, { disposition: 'REVOKED' }); }
+    if (req.url === '/sfx/v1/runs') {
+      admissions++;
+      assert.equal(req.headers['idempotency-key'], key);
+      let raw = '';
+      for await (const chunk of req) raw += chunk;
+      assert.equal(JSON.parse(raw).subject, 'say-hello-world');
+      return send(202, { runId });
+    }
+    if (req.url === '/sfx/v1/runs/' + runId + '/events/stream?after=1') {
+      assert.equal(req.headers['last-event-id'], '1');
+      res.writeHead(200, { 'content-type': 'text/event-stream', 'x-accel-buffering': 'no' });
+      res.write('id: 2\nevent: run.started\ndata: {"cursor":2}\n\n');
+      await untilObserved;
+      return res.end('event: end\ndata: {"cursor":3}\n\n');
+    }
+    if (req.url === '/sfx/v1/runs/' + runId) return send(200, { status: 'READ', runId, run: { runId, state: 'completed' } });
+    return send(404, {});
+  });
+  const listen = async server => {
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    t.after(() => { server.closeAllConnections(); server.close(); });
+    return 'http://127.0.0.1:' + server.address().port;
+  };
+  const target = await listen(upstream);
+  const origin = 'https://staging.example';
+  const local = await listen(gateway({ origin, assets: 'public', request: (url, init) => {
+    assert.equal(new URL(url).origin, apiOrigin);
+    return fetch(target + new URL(url).pathname + new URL(url).search, init);
+  } }));
+  t.after(release);
+  const base = local + '/api/circuit/v1';
+  const post = (path, headers, value = {}) => fetch(base + path, { method: 'POST', headers, body: JSON.stringify(value) });
+  const write = { origin, 'content-type': 'application/json' };
+  assert.equal((await fetch(local + '/circuit/explorer', { redirect: 'manual' })).status, 303);
+  assert.equal((await post('/session', { ...write, origin: 'https://other.example' })).status, 403);
+  const login = await post('/session', write, { identifier: 'test', password: 'test' });
+  const set = login.headers.getSetCookie();
+  assert.equal(set.length, 1);
+  assert.match(set[0], /; Path=\/; HttpOnly; Secure; SameSite=Strict; Max-Age=\d+$/);
+  assert.doesNotMatch(set[0], /Domain=/i);
+  const body = await login.json();
+  assert.equal(body.sessionId, identity.sessionId);
+  assert(!JSON.stringify(body).includes(token));
+  const cookie = set[0].split(';')[0] + '; other=do-not-forward';
+  assert.equal((await (await fetch(base + '/session', { headers: { cookie } })).json()).authenticated, true);
+  assert.equal((await post('/session/logout', { cookie })).status, 403);
+  assert.equal((await post('/runs', { ...write, cookie, 'content-type': 'text/plain' })).status, 403);
+  const run = await post('/runs', { ...write, cookie, 'idempotency-key': key, authorization: 'Bearer do-not-forward' }, { subject: 'say-hello-world' });
+  assert.equal((await run.json()).runId, runId);
+  const stream = await fetch(base + '/runs/' + runId + '/events/stream?after=1', { headers: { cookie, 'last-event-id': '1' } });
+  assert.equal(stream.headers.get('content-type'), 'text/event-stream');
+  assert.equal(stream.headers.get('x-accel-buffering'), 'no');
+  const reader = stream.body.getReader();
+  const first = new TextDecoder().decode((await reader.read()).value);
+  assert.match(first, /run.started/);
+  assert.doesNotMatch(first, /event: end/);
+  release();
+  let rest = '';
+  for (;;) { const { done, value } = await reader.read(); if (done) break; rest += new TextDecoder().decode(value); }
+  assert.match(rest, /event: end/);
+  assert.equal((await (await fetch(base + '/runs/' + runId, { headers: { cookie } })).json()).state, 'completed');
+  const logout = await post('/session/logout', { ...write, cookie });
+  assert.match(logout.headers.get('set-cookie'), /Max-Age=0/);
+  assert.equal((await logout.json()).disposition, 'REVOKED');
+  assert.equal((await fetch(base + '/runs/' + runId, { headers: { cookie } })).status, 401);
+  assert.equal(admissions, 1);
+});
