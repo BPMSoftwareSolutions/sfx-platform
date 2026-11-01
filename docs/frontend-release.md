@@ -15,6 +15,26 @@ Desktop signing and installer promotion retain their own release path. Edits
 to the web route inventory, verification scripts or publication-only workflow
 do not trigger native signing. Changes to the shared Explorer still do.
 
+## Hosted browser acceptance
+
+[Staging Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer) serves revision
+`cf10f27e` at cutover. A clean Edge session followed the protected-page redirect, signed in and
+opened `say-hello-world` without admitting a run. One click on Observe admitted run
+`0436b4cb-8312-fa2d-090e-cafe6026238e` on November 1, 2026 UTC. The gateway image digest was
+`sha256:deaf7d7445f4e962524390286f8e895aa9dc1b19099bf35f5b1bca2c9b8d2b0f`.
+[Image publication](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877)
+
+| Browser observation | Result |
+| --- | --- |
+| Login | HTTP 200. The JSON contained only disposition, authenticated, expiry, principal ID and session ID. JavaScript could not read the Secure, HttpOnly, host-only cookie. |
+| Observe | HTTP 202. Edge read 27 events in three stream reads. First event at 03:40:12.362 UTC, terminal frame at 03:40:12.738 UTC. The API had emitted `run.exited` at 03:40:10.401 UTC. This run did not measure delivery during execution. |
+| Read-back under the admitted ID | HTTP 200, `completed`, exit 0. Explorer displayed `hello-world-greeting.v1` with `Hello, World!`. |
+| Logout | HTTP 200, `REVOKED`. The API rejected the former cookie with 401 and Explorer redirected the signed-out browser to login. |
+
+Explorer also requested the optional `/api/circuit/v1/home` projection and received 501.
+The browser entry is the dedicated staging web hostname. Bookmarks to the older composite
+hostname still reach that deployment.
+
 ## Why the previous release ran
 
 On October 31, merging PR #72 matched the legacy parent's `live-circuit/**`,
