@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { CIRCUIT_FILES, reservedCircuitSlugs } from '../../live-circuit/circuit/web-assets.mjs';
 import { loginLocation } from '../../live-circuit/circuit/access-policy.mjs';
-import { declaredWorkspaceResponse } from '../../desktop/src/declared-workspace.mjs';
+import { declaredWorkspaceResponse } from '../../tools/sfx-api/workspace.mjs';
 
 import { createDownloadHandler } from '../../live-circuit/circuit/download-host.mjs';
 import { desktopCatalogUrl } from '../../live-circuit/circuit/published-desktop-catalog.mjs';

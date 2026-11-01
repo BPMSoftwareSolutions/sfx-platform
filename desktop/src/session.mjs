@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
-import { declaredWorkspaceResponse } from './declared-workspace.mjs';
+import { platformRoot } from './paths.mjs';
 // Reuse the installed identity lifecycle. macOS and Linux supply an OS-backed storage
 // adapter to the same session contract; basic_text is never a credential store.
 export async function createIdentity(platformRoot, userData, safeStorage, { loopbackEndpoint } = {}) {
@@ -29,7 +29,7 @@ export async function createIdentity(platformRoot, userData, safeStorage, { loop
 
 // Desktop policy around the shared identity lifecycle, not a second identity system.
 export function createSessionLifecycle({ store, endpoint = '', configuration, authenticate, authEndpoint, request = (...args) => fetch(...args), platform = process.platform }) {
-  let verified, busy = false, epoch = 0, timer;
+  let declaredWorkspaceResponse, verified, busy = false, epoch = 0, timer;
   // A verified session already holds its credential in native memory. Reopening
   // OS credential storage on every poll blocks Electron (DPAPI uses a helper).
   // Recheck the public profile on every access so another process's logout or
@@ -72,6 +72,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
     },
     verify: () => exclusive(async () => {
       invalidate('SESSION_VERIFICATION_REQUIRED');
+      declaredWorkspaceResponse ??= (await import(pathToFileURL(path.join(platformRoot(), 'tools/sfx-api/workspace.mjs')))).declaredWorkspaceResponse;
       const value = await authenticate({ command: 'whoami' }, endpoint, { store, request });
       const c = configuration({ endpoint, auth: 'user' }, store), p = store.profile(endpoint);
       if (value.sessionId !== p.sessionId || value.principalId !== p.principalId || value.realm !== p.realm) throw new Error('SESSION_SCOPE_INVALID');

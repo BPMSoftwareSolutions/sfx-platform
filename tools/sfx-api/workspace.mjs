@@ -1,9 +1,7 @@
-// Adapt the packaged Explorer's reads to the standalone SideFX API. The circuit
+// Adapt same-origin workspace views to the standalone SideFX API. The circuit
 // projections follow the platform's declared circuit reader (45e3ca0).
 import { createHash } from 'node:crypto';
-import { pathToFileURL } from 'node:url';
-import { join } from 'node:path';
-import { platformRoot } from './paths.mjs';
+import { declaredRunBody } from './run-response.mjs';
 
 class CircuitReadError extends Error {
   constructor(code, status = 502) { super(code); this.code = code; this.status = status; }
@@ -168,7 +166,6 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     const route = suffix.endsWith('/events') ? target.pathname : target.pathname + target.search;
     const response = await forward(route);
     if (method !== 'GET' || !response.ok || !/^\/runs\/[A-Za-z0-9-]+(?:\/(?:events|output))?$/.test(suffix)) return response;
-    const { declaredRunBody } = await import(pathToFileURL(join(platformRoot(), 'tools/sfx-api/run-response.mjs')));
     return Response.json(declaredRunBody(target, await response.json()));
   }
   return Response.json({ error: 'OPERATION_NOT_DECLARED' }, { status: 501 });
