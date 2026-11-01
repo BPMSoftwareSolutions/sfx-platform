@@ -1,9 +1,8 @@
 # Automatic Live Circuit staging releases
 
-The critical release boundary is **SDA + API + webapp** (2026-10-24).
-Pushes to `main` promote it automatically after qualification, without waiting
-for desktop packages or installed Windows client checks. Presentation captures
-are not part of automated qualification.
+This workflow maintains the **legacy composite slot** that still serves existing
+clients. The browser asset image and native desktop packages publish independently.
+The standalone API owns its deployment qualification. [Frontend release and cutover](frontend-release.md)
 
 The automatically triggered parent is `staging-checks.yml` (**Live Circuit checks**).
 It qualifies the host/browser and pinned SDA/identity artifacts, calls the reusable
@@ -29,12 +28,13 @@ finalization. Artifact names are not unique across workflow attempts; downloadin
 by name can select an earlier failed attempt. IDs also allow a finish-only rerun
 to consume the exact successful producer jobs without deleting earlier evidence.
 
-Critical push paths cover the circuit, host/packagers, critical release and acceptance
-tools, Azure binding and the parent/reusable workflow files. Desktop and client inputs
-have their own workflow triggers. Changes confined to `docs/` or the root
-README do not restart staging. All changes under the watched directories,
-including their local documentation, trigger the release. No release label or
-operator command is needed for runtime changes under those paths.
+Automatic composite deployments are triggered by the dedicated host package
+under `deploy/sda-kernel/` or a change to the SDA, identity or base-image pin.
+Tests, local documentation and acceptance receipts in the package directory
+are excluded. For changes to the mixed `live-circuit/` source tree, release
+configuration, or workflow itself, explicitly dispatch **Live Circuit checks**
+on `main` when a legacy slot rollout is intended. Its complete acceptance and
+rollback still apply to that deployment.
 
 The live Estate acceptance waits for the remote event subscription and samples
 the rendered cards' exact run/root membership as it changes. It requires the

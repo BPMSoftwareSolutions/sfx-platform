@@ -7,7 +7,10 @@ for releases.
 
 - The Explorer and circuit host are dependency-free ES modules under `live-circuit/`. There is
   no build step: verification scripts (`verify-*.mjs`) run with plain `node` and are the tests.
-- The critical release is SDA + API + webapp. `.github/workflows/staging-checks.yml`
+- The frontend image builds, passes a static HTTP smoke and publishes independently
+  through `.github/workflows/frontend.yml`. Frontend releases must not trigger legacy
+  API deployments. See [frontend release and cutover](docs/frontend-release.md).
+- While the legacy composite slot serves clients, `.github/workflows/staging-checks.yml`
   qualifies the host/browser and pinned identity/SDA builds, then calls reusable
   `.github/workflows/staging.yml` and independent post-release qualification in the same
   Actions run. The release lock covers deployment, all eight critical acceptance gates,
