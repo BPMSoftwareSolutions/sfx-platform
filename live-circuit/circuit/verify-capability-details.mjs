@@ -16,7 +16,7 @@ async function request(path, headers = {}) {
 }
 const evidence = { base, readings: [], refusals: [] };
 for (const capabilityId of capabilities) {
-  const path = `/api/circuit/v1/capability-details?${new URLSearchParams({ capabilityId, namespaceId: 'sidefx:capabilities' })}`;
+  const path = `/workspace/capability-details?${new URLSearchParams({ capabilityId, namespaceId: 'sidefx:capabilities' })}`;
   const { response, body, ms, bytes } = await request(path);
   assert.equal(response.status, 200, `${capabilityId}: ${JSON.stringify(body)}`);
   assert.equal(body.contractId, 'capability-details.v1'); assert.equal(body.status, 'READ');
@@ -43,7 +43,7 @@ for (const [query, status, code] of [
   [{}, 400, 'CAPABILITY_REQUIRED'],
   ...(failing ? [[{ capabilityId: failing }, 422, null]] : [])
 ]) {
-  const { response, body } = await request(`/api/circuit/v1/capability-details?${new URLSearchParams(query)}`);
+  const { response, body } = await request(`/workspace/capability-details?${new URLSearchParams(query)}`);
   assert.equal(response.status, status, JSON.stringify({ query, body }));
   assert.match(body.error ?? '', /^[A-Z0-9_]+$/); if (code) assert.equal(body.error, code);
   assert(!('sets' in body), 'A refusal never carries sets');

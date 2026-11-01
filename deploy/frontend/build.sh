@@ -27,7 +27,7 @@ curl -sS -D "$context/redirect" -o /dev/null "$origin/circuit?view=linear"
 grep -Eiq '^Location: /circuit/explorer\?view=linear[[:space:]]*$' "$context/redirect"
 curl -sS -D "$context/protected" -o /dev/null "$origin/circuit/explorer"
 grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fexplorer[[:space:]]*$' "$context/protected"
-[[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin/api/circuit/v1/runs") == 401 ]]
+[[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin/workspace/runs") == 401 ]]
 curl -fsS "$origin/circuit/explorer.js" -o "$context/module"
 cmp "$context/module" "$context/image/public/explorer.js"
 [[ $(curl -fsS -o /dev/null -w '%{content_type}' "$origin/circuit/flight-client.mjs") == text/javascript* ]]

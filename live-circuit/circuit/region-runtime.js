@@ -16,7 +16,7 @@ import { safeUrl } from './page-runtime.js';
 export const REGION_OPERATION = 'ui.region.load';
 export const REGION_REQUEST_CONTRACT = 'ui-region-request.v1';
 export const REGION_CONTENT_CONTRACT = 'ui-region-content.v1';
-export const REGION_ROUTE = '/api/circuit/v1/region';
+export const REGION_ROUTE = '/workspace/region';
 export const HEADER_REGION_ID = 'header';
 export const HEADER_SLOTS = ['brand', 'primary-navigation', 'environment-label', 'identity-session-mount'];
 export const FOOTER_REGION_ID = 'footer';

@@ -5,8 +5,7 @@ to sign in, open a capability, and observe a run. The browser gateway owns the s
 cookie and sends workspace reads and run operations to the independently hosted SideFX API.
 
 The web release builds and deploys a frontend image on the existing Azure plan. Desktop
-packages have a separate release. The older staging slot continues to serve callers using
-legacy endpoints. [Frontend release and signed-in browser evidence](docs/frontend-release.md)
+packages have a separate release. The old staging API slot is stopped. Desktop and the CLI use the independently hosted API. [Frontend release and signed-in browser evidence](docs/frontend-release.md)
 
 ## Open the desktop
 
@@ -230,67 +229,11 @@ combination. Consult each package's native qualification receipt for the tested 
 architecture, source and actual result; this architecture description does not
 claim a new desktop release or fresh native qualification.
 
-## Current surface
+## Current surface and release
 
-- **Home** — `/` serves the platform home page from the circuit host; `/circuit/home` is the same page.
-- **Explorer** — `/circuit/explorer`: declared navigation from the installed estate, the database
-  circuit, live/replay run controls, the run report and Evidence context tabs, and Observe for a
-  signed-in principal; provider drill-downs show the complete involvement profile and stage
-  change documents for the provider writer.
-- **Objective row** — above the run bar: describe an objective by text or dictation (the prompt
-  shell's mic icon and voice status) and press **Run** to execute
-  `request-capability-from-objective-v3`; the circuit follows that run, the
-  requested-capabilities strip sits under it with honest attribution, and Play speaks the
-  summary's spoken text (machine payloads are never read aloud; the on-screen text stays
-  verbatim).
-- **Circuit host** — observer feed, per-run SSE, run attribution, capability details and scenario
-  readers, all served through the gateway.
-- **Identity** — sign-in, session validation, and durable run evidence (pinned identity host and
-  generated DAL) behind private service credentials.
-- **Staging** — `sidefx/staging` in `sidefx_group`. Accepted release identity and
-  gate evidence are retained by the [critical staging workflow](.github/workflows/staging.yml);
-  see the [release runbook](docs/automatic-staging-deployment.md).
+The browser and the packaged desktop share the Explorer assets under `live-circuit/circuit`. They mount their own workspace panes. The hosted gateway and desktop client map supported workspace reads to the declared API. An unpublished read or subscription reports its refusal. The API owns session creation, kernel dispatch, run execution and evidence.
 
-## Repository layout
-
-| Path | Holds |
-| --- | --- |
-| `desktop/` | SideFX desktop, `sfx` desktop commands, verification and native packages |
-| `live-circuit/` | Explorer, circuit host/observer, run API, browser session transport, evidence store |
-| `deploy/sda-kernel/` | gateway, composite packaging, host identity/retrieval policy, identity-login contract |
-| `deploy/staging/` | release, acceptance, finish and rollback tooling |
-| `tools/` | local Live Circuit stack and verification scripts |
-| `infra/` | Azure bindings and release authorization |
-| `docs/` | platform plans, runbooks and retained evidence |
-
-## Running locally
-
-[`tools/live-circuit/start-local.mjs`](tools/live-circuit/README.md) starts an observer and Run API
-against a built [`scenario-driven-architecture`](https://github.com/BPMSoftwareSolutions/scenario-driven-architecture)
-API and an [`sfx-embody`](https://github.com/BPMSoftwareSolutions/sfx-embody) estate whose
-`sfx.config.json` selects an admitted installed kernel. It changes nothing else — no SDA source,
-estate configuration, database or Azure. Sign in through the staging HTTPS origin (or a configured
-local identity host) and view the circuit on localhost; the sign-in gate stays enabled.
-
-The local stack requires a previously built SDA API and an admitted kernel. It deliberately has no
-embedded checkout paths and is not part of the staging image.
-
-## Releasing
-
-[Automatic staging releases](docs/automatic-staging-deployment.md): only watched paths restart
-staging; `docs/`, this README and other unrelated changes do not.
-
-[`staging-checks.yml`](.github/workflows/staging-checks.yml) qualifies SDA + API + webapp.
-Its successful main run starts [`staging.yml`](.github/workflows/staging.yml): composite build
-and deploy → smoke → observability → live browser → retained evidence → confirmed restart with
-unchanged vault → durable-run reopen → external API/CLI follow → finish (accept or roll back).
-Receipts are retained in `artifacts/staging/` and [`docs/releases/`](docs/releases/).
-
-[Desktop publication](.github/workflows/desktop-release.yml),
-[Windows client checks](.github/workflows/client-checks.yml), and
-[post-release qualification](.github/workflows/post-release-qualification.yml) run separately.
-Their failures cannot block or roll back the critical release. Native desktop qualification
-and signing remain required for desktop publication.
+The frontend image deploys to `sidefx-web-staging`. Desktop installers publish independently after native qualification. The installed CLI sends admissions to `/sfx/v1/runs` and follows individual runs by SSE. [Frontend release and cutover evidence](docs/frontend-release.md)
 
 ## Documentation
 
@@ -301,11 +244,10 @@ and signing remain required for desktop publication.
   programs, shared semantic objects, provider ownership and the first live IDE slice
 - [Revamp plan](docs/live-circuit-platform-revamp.md) — what the platform is, phases P0–P6 and the
   decisions that retired the website
-- [Automatic staging deployment](docs/automatic-staging-deployment.md) — the release contract and
-  the current accepted release
+- [Frontend release](docs/frontend-release.md)
 - [Staging deployment runbook](docs/live-circuit-staging-deployment.md)
 - [Browser session contract](docs/live-circuit-browser-session.md)
-- [Identity host and login](deploy/sda-kernel/identity-login.md)
+- [Declared API and identity](https://github.com/BPMSoftwareSolutions/sfx-api)
 - [Windows CLI login client](docs/cli-login-client.md)
 - [Run evidence plan](docs/run-evidence-implementation-plan.md) and its
   [reconnaissance and execution analysis](docs/run-evidence-plan/analysis/README.md)

@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { azure, config as staging } from '../../deploy/staging/common.mjs';
+import { azure, config as staging } from './azure.mjs';
 import { liveDashboard } from './live-dashboard.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const config = JSON.parse(fs.readFileSync(path.join(here, 'config.json')));

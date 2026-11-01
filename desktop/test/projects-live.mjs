@@ -62,7 +62,7 @@ try{
   await page.locator('#explorer iframe[id^=project-circuit]').waitFor();
   const frameId=await page.locator('#explorer iframe[id^=project-circuit]').getAttribute('id');
   const run=await page.evaluate(async id=>{
-    for(let i=0;i<180;i++){const r=await fetch('/api/circuit/v1/runs/'+id);const state=await r.json();if(['completed','failed'].includes(state.state))return state;await new Promise(r=>setTimeout(r,500));}throw new Error('Owning task run did not complete');
+    for(let i=0;i<180;i++){const r=await fetch('/workspace/runs/'+id);const state=await r.json();if(['completed','failed'].includes(state.state))return state;await new Promise(r=>setTimeout(r,500));}throw new Error('Owning task run did not complete');
   },taskRun);
   assert.equal(run.state,'completed');assert.equal(run.exitCode,0);
   const frame=page.locator('#'+frameId).contentFrame();

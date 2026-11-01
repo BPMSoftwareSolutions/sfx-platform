@@ -14,12 +14,12 @@ const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-browser-evidence-
 let mode = 'authenticated', streamReady, complete;
 const server = http.createServer(async (req, res) => {
   const json = value => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(value)); };
-  if (req.url === '/api/circuit/v1/session') {
+  if (req.url === '/workspace/session') {
     res.statusCode = mode === 'unavailable' ? 503 : 200;
     return json({ authenticated: mode === 'authenticated', expiresAt: new Date(Date.now() + 3600000).toISOString(),
       disposition: mode === 'unavailable' ? 'IDENTITY_UNAVAILABLE' : mode === 'ended' ? 'SESSION_ENDED' : 'AUTHENTICATED', token: 'must-not-be-retained' });
   }
-  const match = /^\/api\/circuit\/v1\/runs\/([^/]+)(.*)$/.exec(req.url);
+  const match = /^\/workspace\/runs\/([^/]+)(.*)$/.exec(req.url);
   if (match) {
     const [, runId, suffix] = match;
     if (suffix === '/events/stream') {

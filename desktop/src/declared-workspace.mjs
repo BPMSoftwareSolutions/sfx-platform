@@ -115,27 +115,40 @@ async function crosswalk(params, get) {
   return { ...data, source: 'database' };
 }
 
-const reads = { '/api/circuit/v1/capabilities': catalog, '/api/circuit/v1/scenario': scenario, '/api/circuit/v1/capability-details': details,
-  '/api/circuit/v1/page': page, '/api/circuit/v1/crosswalk': crosswalk };
-
+function workspaceRead(path, params) {
+  if (path === '/workspace/circuits') return catalog;
+  if (path === '/workspace/pages') return page;
+  const circuit = /^\/workspace\/circuits\/([^/]+)\/(details|scenario)$/.exec(path);
+  if (circuit) {
+    params.set('capabilityId', decodeURIComponent(circuit[1]));
+    return circuit[2] === 'details' ? details : scenario;
+  }
+  const selected = /^\/workspace\/crosswalks\/([^/]+)$/.exec(path);
+  if (selected) {
+    params.set('crosswalkId', decodeURIComponent(selected[1]));
+    return crosswalk;
+  }
+}
 
 export async function declaredWorkspaceResponse(url, method, forward, identity) {
   const path = url.pathname;
   if (method === 'GET') {
-    if (path === '/api/circuit/v1/session') {
+    if (path === '/workspace/session') {
       const { principalId, sessionId, expiresAt } = identity;
       return Response.json({ authenticated: true, principalId, sessionId, expiresAt, observeRequiresSession: true,
         sessionApi: 'declared' });
     }
-    if (path === '/api/circuit/v1/execution') return Response.json({ configured: true, globalObserver: false });
-    if (path === '/api/circuit/v1/estate-execution/scopes' || path === '/api/circuit/v1/estate-execution/snapshot')
+    if (path === '/workspace/execution') return Response.json({ configured: true, globalObserver: false });
+    if (path === '/workspace/estate-execution/scopes' || path === '/workspace/estate-execution/snapshot')
       return Response.json({ error: 'ESTATE_READ_NOT_DECLARED' }, { status: 501 });
     // Provider-by-ID exists. The desktop selection also requires the backend to
     // bind that provider to the requested circuit detail and snapshot digest.
-    if (path === '/api/circuit/v1/provider-inspection')
+    if (path === '/workspace/provider-inspection')
       return Response.json({ error: 'PROVIDER_SELECTION_READ_NOT_DECLARED' }, { status: 501 });
-    if (Object.hasOwn(reads, path)) {
-      try { return Response.json(await reads[path](url.searchParams, forward)); }
+    const params = new URLSearchParams(url.search);
+    const read = workspaceRead(path, params);
+    if (read) {
+      try { return Response.json(await read(params, forward)); }
       catch (error) {
         if (!(error instanceof CircuitReadError)) throw error;
         return Response.json({ error: error.code }, { status: error.status });
@@ -143,7 +156,7 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     }
   }
   // Only operations with a declared path may leave the desktop.
-  const prefix = '/api/circuit/v1';
+  const prefix = '/workspace';
   const suffix = path.startsWith(prefix + '/') ? path.slice(prefix.length) : '';
   const runRead = /^\/runs\/[A-Za-z0-9-]+(?:\/(?:events(?:\/stream)?|output|delivery|graph))?$/;
   const retainedRead = /^\/retained-runs\/[A-Za-z0-9-]+(?:\/events)?$/;

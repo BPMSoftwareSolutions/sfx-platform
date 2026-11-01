@@ -19,7 +19,7 @@ try {
   page = await app.firstWindow(); page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => { if (!['GET', 'HEAD'].includes(r.method())) writes.push(r.method() + ' ' + new URL(r.url()).pathname); });
   await page.setViewportSize({ width: 1500, height: 1000 });
-  await page.locator('#endpoint').waitFor();
+  await page.locator('#auth-change').click(); await page.locator('#endpoint').waitFor();
   assert.equal(await page.locator('#estate-frame').getAttribute('src'), null);
   await page.getByRole('button', { name: 'Continue with local drafts' }).click();
   await page.locator('[data-view=estate]').click();
@@ -36,11 +36,11 @@ try {
     }
   });
   await page.route('**/circuit/explorer?**', route => { explorerLoads++; return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Explicit Explorer navigation fixture</title><a href="/circuit/estate">Estate</a><input aria-label="Retained Explorer selection" value="owning-run" />' }); });
-  await page.route('**/api/circuit/v1/session', route => route.fulfill({ json: { authenticated: true, principalId } }));
+  await page.route('**/workspace/session', route => route.fulfill({ json: { authenticated: true, principalId } }));
   // Retained contract/rendering qualification; live streaming has its own suite.
   await page.route('**/circuit/estate', route => route.fulfill({ status: 302, headers: { location: '/circuit/estate?mode=retained' } }));
   await page.route('**/circuit/estate?view=linear&layout=combined', route => route.fulfill({ status: 302, headers: { location: '/circuit/estate?mode=retained&view=linear&layout=combined' } }));
-  await page.route('**/api/circuit/v1/estate-execution/**', route => {
+  await page.route('**/workspace/estate-execution/**', route => {
     const url = new URL(route.request().url());
     if (refusal) return route.fulfill({ status: refusal, json: { error: refusal === 503 ? 'ESTATE_PROJECTION_NOT_CONFIGURED' : 'ESTATE_RESTRICTED' } });
     if (url.pathname.endsWith('/scopes')) return route.fulfill({ json: { contractId: 'estate-scopes.v1', principalId, estates: [{ id: 'fixture-estate', label: 'Review estate · synthetic', read: true }] } });
@@ -48,13 +48,13 @@ try {
     doc.interval = { start: url.searchParams.get('start'), end: url.searchParams.get('end') }; doc.snapshotId += `-${++snapshots}`;
     return route.fulfill({ json: doc });
   });
-  await page.route('**/api/circuit/v1/scenario?**', route => {
-    const cap = new URL(route.request().url()).searchParams.get('capabilityId'), scene = [fixture.parent, fixture.child].find(d => d.capabilityId === cap);
+  await page.route('**/workspace/circuits/*/scenario**', route => {
+    const cap = decodeURIComponent(new URL(route.request().url()).pathname.split('/')[3]), scene = [fixture.parent, fixture.child].find(d => d.capabilityId === cap);
     return route.fulfill({ status: scene ? 200 : 404, json: scene ?? { error: 'Fixture scene unavailable' } });
   });
-  await page.route('**/api/circuit/v1/runs/**', route => {
+  await page.route('**/workspace/runs/**', route => {
     const url = new URL(route.request().url());
-    if (!url.pathname.startsWith(`/api/circuit/v1/runs/${fixture.runId}/`)) return route.fulfill({ status: 404, json: { error: 'Fixture evidence not captured' } });
+    if (!url.pathname.startsWith(`/workspace/runs/${fixture.runId}/`)) return route.fulfill({ status: 404, json: { error: 'Fixture evidence not captured' } });
     if (url.pathname.endsWith('/events')) return route.fulfill({ json: { runId: fixture.runId, events: fixture.apiEvents.filter(e => e.cursor > Number(url.searchParams.get('after') ?? 0)).slice(0, 128), latestCursor: fixture.apiEvents.length, gap: null } });
     const graph = fixture.graphs.get(url.searchParams.get('rootExecutionId'));
     return route.fulfill({ status: graph ? 200 : 409, json: graph ?? { error: 'No graph' } });

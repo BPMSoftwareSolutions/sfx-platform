@@ -1,3 +1,4 @@
+import { workspaceUrl } from './workspace-url.mjs';
 // Circuit runtime: the live and replay overlay, run controls, component
 // drill-down and Observe for the selected database scene. The Explorer mounts it
 // and owns capability, scenario and section selection. The element ids used here
@@ -87,7 +88,7 @@ export function createCircuitRuntime(shell) {
     const query = new URLSearchParams({ capabilityId: deck.capabilityId, namespaceId: deck.namespaceId, scenarioId: deck.scenarioId,
       detailId: id, detailPointer: pointer, expectedSnapshotDigest: deck.snapshotDigest });
     try {
-      const response = await json(`/api/circuit/v1/scenario?${query}`, detailRequest.signal);
+      const response = await json(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', query), detailRequest.signal);
       if (serial !== detailSerial || deck !== state.deck) return;
       state.detailSlides = response.detailSlides ?? [];
       state.detailSlideId = state.detailSlides.some(s => s.id === page) ? page : state.detailSlides[0]?.id;

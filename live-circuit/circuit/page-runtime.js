@@ -1,3 +1,4 @@
+import { workspaceUrl } from './workspace-url.mjs';
 // The declarative-page runtime for the Live Circuit shell.
 //
 // Adapter context contract (page-runtime -> ui-components, one shape for every
@@ -46,13 +47,13 @@ const UI_REGISTRY = {
     { kind: 'refresh', dispatchClass: 'read', inputs: [] }
   ],
   sources: [
-    { sourceId: 'catalog', reader: 'catalog', route: '/api/circuit/v1/capabilities' },
-    { sourceId: 'scenario', reader: 'scenario', route: '/api/circuit/v1/scenario' },
-    { sourceId: 'details', reader: 'details', route: '/api/circuit/v1/capability-details' },
-    { sourceId: 'provider-inspection', reader: 'provider-inspection', route: '/api/circuit/v1/provider-inspection' },
-    { sourceId: 'session', reader: 'session', route: '/api/circuit/v1/session' },
+    { sourceId: 'catalog', reader: 'catalog', route: '/workspace/circuits' },
+    { sourceId: 'scenario', reader: 'scenario', route: '/workspace/circuits/{capabilityId}/scenario' },
+    { sourceId: 'details', reader: 'details', route: '/workspace/circuits/{capabilityId}/details' },
+    { sourceId: 'provider-inspection', reader: 'provider-inspection', route: '/workspace/provider-inspection' },
+    { sourceId: 'session', reader: 'session', route: '/workspace/session' },
     { sourceId: 'release', reader: 'release', route: '/healthz' },
-    { sourceId: 'crosswalk', reader: 'crosswalk', route: '/api/circuit/v1/crosswalk' }
+    { sourceId: 'crosswalk', reader: 'crosswalk', route: '/workspace/crosswalks/{crosswalkId}' }
   ],
   limits: { maximumSources: 8 }
 };
@@ -299,8 +300,7 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
       if (value == null) continue;
       params.set(key, typeof value === 'object' ? JSON.stringify(value) : String(value));
     }
-    const query = params.toString();
-    return query ? `${route}?${query}` : route;
+    return workspaceUrl(route, params);
   }
 
   function collectSourceRequests() {
@@ -561,7 +561,7 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
 
   async function postRun(body, target) {
     try {
-      const response = await fetch('/api/circuit/v1/runs', {
+      const response = await fetch('/workspace/runs', {
         method: 'POST',
         credentials: 'same-origin',
         redirect: 'error',

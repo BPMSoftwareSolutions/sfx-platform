@@ -83,7 +83,7 @@ async function main() {
   const mode = process.argv[2], directory = 'artifacts/desktop-publication';
   await fs.mkdir(directory, { recursive: true });
   assert.equal(process.env.GITHUB_REF, 'refs/heads/main', 'MAIN_PUBLICATION_ONLY');
-  const config = JSON.parse(await fs.readFile('deploy/staging/config.json', 'utf8'));
+  const browserOrigin = 'https://sidefx-web-staging.azurewebsites.net';
   const write = async (catalog, etag) => {
     const file = path.join(directory, 'catalog.json');
     await fs.writeFile(file, JSON.stringify(validateCatalog(catalog), null, 2) + '\n');
@@ -94,21 +94,6 @@ async function main() {
     { encoding: 'utf8', timeout: 120000, killSignal: 'SIGKILL' }));
     return result.etag;
   };
-  if (mode === 'seed') {
-    try { await readPublishedDesktopCatalog(); console.log('Independent desktop catalogue already exists.'); return; }
-    catch (error) { if (error.status !== 404) throw error; }
-    // One-time cutover from the actual deployed, qualified catalogue. Never use
-    // the historical checked-in bootstrap catalogue as the latest publication.
-    const response = await fetch(config.origin + '/api/desktop/releases', { redirect: 'error', signal: AbortSignal.timeout(30000) });
-    assert.equal(response.status, 200, 'DEPLOYED_DESKTOP_CATALOG_REQUIRED');
-    const catalog = validateCatalog(await response.json());
-    assert(catalog.releases.length, 'DEPLOYED_DESKTOP_CATALOG_EMPTY');
-    await fs.writeFile(path.join(directory, 'catalog-before-cutover.json'), JSON.stringify(catalog, null, 2) + '\n');
-    await write(catalog, null);
-    assert.deepEqual((await readPublishedDesktopCatalog()).catalog, catalog);
-    console.log('Preserved the deployed catalogue at ' + desktopCatalogUrl);
-    return;
-  }
   assert.equal(mode, 'promote');
   const publication = JSON.parse(await fs.readFile(path.join(directory, 'publication.json'), 'utf8'));
   const progress = async (event, channel = 'promotion') => {
@@ -127,7 +112,7 @@ async function main() {
       read: readPublishedDesktopCatalog, write, onProgress: progress, signal: cancellation.signal,
       verify: async (catalog, { signal }) => {
         assert.deepEqual((await readPublishedDesktopCatalog()).catalog, catalog);
-        const proof = await verifyPublicDownloads(config.origin, catalog, {
+        const proof = await verifyPublicDownloads(browserOrigin, catalog, {
           releaseId: publication.release.releaseId, signal, onProgress: event => progress(event, 'delivery'),
         });
         signal.throwIfAborted();

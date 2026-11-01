@@ -1,1 +1,1 @@
-export { readerFixture } from '../../live-circuit/circuit/estate-reader-fixture.mjs';
+export { readerFixture } from './estate-reader-source.mjs';

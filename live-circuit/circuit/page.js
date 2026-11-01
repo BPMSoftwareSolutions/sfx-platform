@@ -42,7 +42,7 @@ async function load() {
   const query = new URLSearchParams({ path });
   if (boundPath === path && boundDigest) query.set('expectedPageDigest', boundDigest);
   let response;
-  try { response = await json(`/api/circuit/v1/page?${query}`); }
+  try { response = await json(`/workspace/pages?${query}`); }
   catch {
     if (current !== serial) return;
     boundPath = null; boundDigest = null;

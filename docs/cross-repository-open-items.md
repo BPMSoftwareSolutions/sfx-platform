@@ -47,7 +47,7 @@ noting the commit here.
 | X11 | Low | sfx-platform | Stale kernel digest in the run-evidence plan | Plan updated |
 | X12 | Low | sfx-platform | The observer bridge drops the event kind | Evidence records keep their kind |
 | X13 | Low | SDA | JVM crash logs in the repository root | Deleted |
-| X14 | High | sfx-platform | SDA has no C#/Node/Python staging target path | All three target routes live, with declared-target rejection when absent |
+| X14 | High | sfx-api | Declared-target delivery | Observe on the declared kernel and read its delivery record |
 | X15 | High | sfx-dal / sfx-providers | Same-owner run history returns 503 at the evidence timeout | Bounded history reads pass with production-sized history and owner isolation |
 
 X1 comes first. Until it is fixed, every push to sfx-platform `main` that touches
@@ -307,95 +307,9 @@ environment section holds only `JAVA_HOME`, `PATH`, `USERNAME`, `OS`,
 
 ---
 
-## X14 — SDA runtime target selection and client integration (sfx-platform) — reopened
+## X14 - Declared-target delivery on sfx-api
 
-**Reopened 2026-10-26 for consumer integration:** all three kernels are deployed,
-but ordinary signed-in CLI calls still use the default C# route. Selecting the
-Node endpoint with the existing origin login produces `LOGIN_REQUIRED`; the
-four-call acceptance helper bypasses that configuration step. Fresh public
-staging calls with the same user bearer prove Node SATISFIED/NOT_SATISFIED.
-The platform must carry declared target selection through the ordinary client
-path with the existing workspace login, and verify it there. See the
-[review and live run evidence](estate-node-routing-review-20261026.md).
-
-**Correction implemented; fresh acceptance pending:** normal public-origin
-admissions now select from live native profiles, retain target/manifest provenance
-and machine-run snapshots, and use an installed-client smoke with same-origin
-readback. The [baseline is red](evidence/staging-node-delivery-red-20261026.json).
-The deployed candidate in run 40418478341 passed all four installed-client cases, including both implicit Node outcomes and same-origin durable reads. A later Estate browser gate rejected the release and rollback restored the previous image; see [the live-delivery failure evidence](estate-delivery-failure-40418478341.md). Keep X14 open until the corrected staging release passes.
-
-**Deployment accepted 2026-10-26:** release `composite-aa24b3b6e867-40406245924-1` was accepted
-from platform `aa24b3b6e8676a6b26521cdf1f0b017b8e2f0aaf`. All eight critical gates
-passed, including C#, Node SATISFIED/NOT_SATISFIED, Python, and exact-run durability
-after restart. [Final receipt and actual run IDs](evidence/three-kernel-accepted-40406245924.json).
-The same accepted release is confirmed live with all three targets. X15 remains
-open independently.
-
-**Earlier 2026-10-26 deployment attempts.** PRs #45 and #46 package and start all
-three targets. Run 40389682851 reached live acceptance: C# passed, Python
-executed successfully but exposed a platform output-envelope assertion error,
-and both Node calls rejected duplicate provider authority before semver ran.
-Rollback restored the prior accepted C# release. See the
-[evidence and SDA boundary request](request-sda-node-provider-authority-collision.md).
-The estate subsequently removed the duplicate declarations. Run 40397386849
-confirms all four live executions now produce the expected outcomes and provider
-testimony. Its release rolled back on a second platform assertion error: semver's
-contract uses `status`, not `disposition`. That assertion is corrected and passes
-a replay of all four retained real records. A fresh accepted release is still
-required before the deployment gap can close.
-
-Run 40400381823 subsequently passed all four kernel calls. Its later durability
-gate failed on the owner's unrelated full-history list (X15), while exact-run
-capture remained intact. The corrected bounded browser durability check passes
-against that retained run; see the [analysis](durable-acceptance-failure-40400381823.md).
-
-**Original evidence.**
-
-- `deploy/staging/sda-sources.json` pins `kernelLanguage: csharp`. `build-sda.mjs`
-  builds only that language, and `sda-publish.mjs` validates exactly one installed
-  kernel and one API.
-- `deploy/sda-kernel/prepare-composite.mjs` and `updateKernelDelivery` update only
-  the `database-memory` delivery. `deploy/sda-kernel/api.mjs` starts one
-  `RunSupervisor` from one `config.cli`; `gateway.mjs` proxies `/v1` to one API
-  port; `live-circuit/circuit/run-api.mjs` uses one `SDA_API_ENDPOINT`.
-- A capability bound to a node provider (for example `npm-semver`) cannot be
-  served by that deployment. The C# kernel correctly reports
-  `PROVIDER_LANGUAGE_UNAVAILABLE`; a consumer C# duplicate is not the fix.
-
-**Meaning.**
-
-- The SDA kernel and API are target-specific. The profile schema selects a
-  provider language; it does not authorize the C# kernel to interpret node or
-  Python code.
-- The admissible language set is the three conforming kernels (C#, Node and
-  Python). The platform owns runtime selection because it owns deployment.
-  Deployment must package and start all three target-specific kernel boots/APIs,
-  and route each invocation by its declared target, or expose per-target
-  endpoints. The supported language set is not derived from the current estate
-  rows; a future Python or Node declaration must already have a target path.
-- Routing must not belong in `services/sda-api` as a capability-to-target
-  resolver.
-
-**Fix.**
-
-1. Package a separately approved SDA installation and API for each of the three
-   kernel languages, start each as its own target-specific delivery, and add
-   platform routing by the invocation's declared target.
-2. Add live acceptance for the Node path (`npm-semver` returning
-   `SATISFIED`/`NOT_SATISFIED`) and the Python path. Keep the C# path in the same
-   acceptance set.
-3. If a target is unavailable, fail as host configuration. Never ask the consumer
-   for a C#/Node/Python duplicate and never make one kernel interpret another
-   language.
-
-**Done when.**
-
-- A pinned staging deployment has C#, Node and Python target paths available and
-  routes declared invocations to the matching kernel; the live Node and Python
-  acceptances return their outcomes through that route. A missing target fails as
-  a host configuration failure, not as provider-binding divergence.
-
----
+The API owner serves C#, Node and Python delivery and the delivery record. Platform clients consume that record. [API owner issue #3](https://github.com/BPMSoftwareSolutions/sfx-api/issues/3)
 
 ## Programs in flight (tracked elsewhere)
 

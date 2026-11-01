@@ -14,29 +14,12 @@ receipt's named code (for example `DSL_PROVIDER_UNKNOWN`); re-authoring an
 unchanged source reports `UNCHANGED`/`EXISTING` rows and retains the source in
 `capability_dsl_source`.
 
-`sfx-api enroll --endpoint <HTTPS origin> --username <identifier> --json`
-enrolls through the real observed circuit using hidden password confirmation and
-the operator's existing machine API credential. See
-[IDE enrollment](../../deploy/sda-kernel/identity-enrollment.md).
-
-Command-line access to the SDA Run API. The installed client submits a capability
-invocation, prints its run ID to stderr, waits for the remote result and prints
-its JSON to stdout. Attributed user runs retain their evidence in sfx-platform.
-
-See [sfx-api wrapper architecture](../../docs/sfx-api-wrapper-architecture.md)
-for topology, responsibilities, installation, authentication, trace handling,
-failure recovery and verified behavior.
-
-```powershell
-sfx-api capability observe request-capability-from-objective-v3 --input "What is Broadcom's current market price?" --json
-```
-
-Runtime delivery is selected by the staging host from the declared provider profiles.
-Use the same endpoint for invocation and `sfx-api run <id> --json --events`.
-For explicit target diagnostics, `--target csharp|node|python` and known
-`/targets/<target>` endpoint URLs reuse that workspace's existing login.
-The host exposes each run's target and release manifest at
-`/v1/runs/<id>/delivery`; it never infers a language from a capability name.
+The CLI uses `https://sfx-api-test.azurewebsites.net` on staging. Run
+`sfx-api login` for the hidden prompt and `sfx-api whoami --json` to verify your endpoint.
+Submissions, including declaration writers, use `POST /sfx/v1/runs` with an idempotency key.
+An active run is followed by SSE. Completed state, output and trace are read by the same run ID.
+The API owns delivery to the declared kernel. Explicit target selection and enrollment are
+unavailable until the API publishes them.
 
 ## Large inputs and stdin
 

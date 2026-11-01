@@ -9,8 +9,8 @@ import { createProjectService } from './project-service.mjs';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 export function routeAllowed(method, pathname) {
-  return method === 'GET' && (pathname.startsWith('/api/circuit/v1/') || ['/healthz', '/events'].includes(pathname))
-    || method === 'POST' && pathname === '/api/circuit/v1/runs';
+  return method === 'GET' && (pathname.startsWith('/workspace/') || ['/healthz', '/events'].includes(pathname))
+    || method === 'POST' && pathname === '/workspace/runs';
 }
 export async function startDesktopHost({ platform, ui, getConnection, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
   const projects = createProjectService({getConnection,request});
@@ -75,7 +75,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       try { connection = getConnection(); } catch { return send(res, 401, { error: 'DESKTOP_SIGN_IN_REQUIRED' }); }
       // No retries for admission; preserve run identity and upstream failure/stream.
       phase = 'upstream-request';
-      const admission = req.method === 'POST' && route === '/api/circuit/v1/runs';
+      const admission = req.method === 'POST' && route === '/workspace/runs';
       if (admission) report({ outcome: 'forwarding', keyDigest: createHash('sha256').update(String(req.headers['idempotency-key'] ?? '')).digest('hex') });
       const response = await request(connection.endpoint + url.pathname + url.search, {
         method: req.method, body, redirect: 'error', signal: abort.signal, desktopEpoch: connection.epoch,

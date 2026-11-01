@@ -6,7 +6,7 @@ async function check() {
   if (checking || stopped) return;
   checking = true; clearTimeout(timer);
   try {
-    const response = await fetch('/api/circuit/v1/session', { credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
+    const response = await fetch('/workspace/session', { credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
     const state = response.ok ? await response.json() : null;
     if (!state?.authenticated) {
       stopped = true;

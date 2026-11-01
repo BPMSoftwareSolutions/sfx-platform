@@ -1,11 +1,15 @@
-import { cp, mkdir, writeFile, readFile } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
 import { desktopRoot, platformRoot } from '../src/paths.mjs';
 const source = platformRoot(), vendor = path.join(desktopRoot, 'vendor');
-await mkdir(vendor, { recursive: true });
-// Deliberately explicit custody: no .env, captures, credentials, database or kernel.
-await cp(path.join(source, 'live-circuit/circuit'), path.join(vendor, 'live-circuit/circuit'), { recursive: true });
+// Rebuild the generated directory so a previous build cannot leave host files in the installer.
+await rm(vendor, { recursive: true, force: true });
+const circuit = path.join(vendor, 'live-circuit/circuit');
+await mkdir(path.join(circuit, 'assets'), { recursive: true });
+for (const file of new Set([...CIRCUIT_FILES.values()].map(([file]) => file)))
+  await cp(path.join(source, 'live-circuit/circuit', file), path.join(circuit, file));
 await mkdir(path.join(vendor, 'tools/sfx-api'), { recursive: true });
 for (const file of ['sfx-api.mjs', 'run-response.mjs', 'session-store.mjs', 'session-store.ps1', 'auth.mjs'])
   await cp(path.join(source, 'tools/sfx-api', file), path.join(vendor, 'tools/sfx-api', file));
@@ -19,5 +23,5 @@ for (const file of ['estate.html', 'estate.js', 'estate.css', 'estate-model.mjs'
 await writeFile(path.join(vendor, 'custody.json'), JSON.stringify({ kind: 'sidefx.desktop-packaged-platform.v1',
   catalogDigest: 'sha256:' + createHash('sha256').update(catalog).digest('hex'), uiDelivery: 'packaged-platform',
   runtime: 'hosted', semanticFacade: 'not-implemented', projectAdapter: 'existing-project-tracking-capabilities', databaseCredentials: false,
-  estate: { delivery: 'shared-packaged-ui', live: '/events', reads: '/api/circuit/v1/estate-execution', adapter: 'hosted reads and event stream when published', assets: estateAssets } }, null, 2) + '\n');
+  estate: { delivery: 'shared-packaged-ui', live: '/events', reads: '/workspace/estate-execution', adapter: 'hosted reads and event stream when published', assets: estateAssets } }, null, 2) + '\n');
 console.log('Packaged Explorer, Estate, session adapters and service inventories prepared.');

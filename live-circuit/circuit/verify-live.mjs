@@ -5,7 +5,7 @@ import {writeFile} from 'node:fs/promises';
 const [base,output,...capabilities]=process.argv.slice(2);
 assert(base && output && capabilities.length,'Supply base URL, evidence output, and capability IDs');
 async function request(path) { const response=await fetch(new URL(path,base)); return {response,body:await response.json()}; }
-const catalog=await request('/api/circuit/v1/capabilities');
+const catalog=await request('/workspace/circuits');
 assert.equal(catalog.response.status,200);assert.equal(catalog.body.count,catalog.body.capabilities.length);
 const evidence={catalogCount:catalog.body.count,selections:[],negativeChecks:[]};
 function verifyScenes(scenes,deck) {
@@ -28,7 +28,7 @@ function verifyScenes(scenes,deck) {
 for(const capabilityId of capabilities) {
   const item=catalog.body.capabilities.find(c=>c.capabilityId===capabilityId);assert(item,'Requested identity must be in real catalog');
   const query=new URLSearchParams({capabilityId,namespaceId:item.namespaceId});
-  const path=`/api/circuit/v1/scenario?${query}`;
+  const path=`/workspace/scenario?${query}`;
   const {response,body:deck}=await request(path);assert.equal(response.status,200);assert.equal(deck.capabilityId,capabilityId);
   // Check while this representation is fresh. Detail reads can legitimately
   // outlast the configured TTL, after which a new readAt changes the ETag.
@@ -49,7 +49,7 @@ for(const capabilityId of capabilities) {
       if(kinds.has(item.kind)) continue;kinds.add(item.kind);
       const detailQuery=new URLSearchParams(query);detailQuery.set('scenarioId',deck.scenarioId);
       detailQuery.set('detailId',item.id);detailQuery.set('expectedSnapshotDigest',deck.snapshotDigest);
-      const detail=await request(`/api/circuit/v1/scenario?${detailQuery}`);
+      const detail=await request(`/workspace/scenario?${detailQuery}`);
       assert.equal(detail.response.status,200);assert.equal(detail.body.detail.id,item.id);
       assert.equal(detail.body.snapshotDigest,deck.snapshotDigest);assert.equal(detail.body.detail.kind,item.kind);
       verifyScenes(detail.body.detailSlides,deck);
@@ -57,7 +57,7 @@ for(const capabilityId of capabilities) {
       const child=detail.body.detailSlides.flatMap(s=>s.blueprint.navigation).find(n=>n.target.pointer);
       if(child) {
         detailQuery.set('detailPointer',child.target.pointer);
-        const nested=await request(`/api/circuit/v1/scenario?${detailQuery}`);
+        const nested=await request(`/workspace/scenario?${detailQuery}`);
         assert.equal(nested.response.status,200);verifyScenes(nested.body.detailSlides,deck);
         assert(nested.body.detailSlides.every(s=>s.blueprint.detailPointer===child.target.pointer));
         opened.pointer=child.target.pointer;
@@ -65,19 +65,19 @@ for(const capabilityId of capabilities) {
       reading.details.push(opened);
     }
     const stale=new URLSearchParams(query);stale.set('detailId',deck.navigation.items[0].id);stale.set('expectedSnapshotDigest','0'.repeat(64));
-    const rejected=await request(`/api/circuit/v1/scenario?${stale}`);
+    const rejected=await request(`/workspace/scenario?${stale}`);
     assert.equal(rejected.response.status,409);assert.equal(rejected.body.error,'LIVE_CIRCUIT_SNAPSHOT_CHANGED');
     evidence.negativeChecks.push('Stale detail snapshot refused');
     const absent=new URLSearchParams(query);absent.set('detailId','__missing_verification_detail__');
-    const missing=await request(`/api/circuit/v1/scenario?${absent}`);assert.equal(missing.response.status,404);
+    const missing=await request(`/workspace/scenario?${absent}`);assert.equal(missing.response.status,404);
     evidence.negativeChecks.push('Unknown component refused');
     absent.set('detailId',deck.navigation.items[0].id);absent.set('detailPointer','/__missing_verification_pointer__');
-    const pointer=await request(`/api/circuit/v1/scenario?${absent}`);assert.equal(pointer.response.status,404);
+    const pointer=await request(`/workspace/scenario?${absent}`);assert.equal(pointer.response.status,404);
     evidence.negativeChecks.push('Unknown declaration member refused');
   }
   evidence.selections.push(reading);
 }
-for(const [path,status] of [['/api/circuit/v1/scenario',400],['/api/circuit/v1/scenario?capabilityId=__missing_verification_identity__',404]]) {
+for(const [path,status] of [['/workspace/scenario',400],['/workspace/scenario?capabilityId=__missing_verification_identity__',404]]) {
   const result=await request(path);assert.equal(result.response.status,status);evidence.negativeChecks.push({status,error:result.body.error});
 }
 await writeFile(output,JSON.stringify(evidence,null,2));console.log(JSON.stringify(evidence));

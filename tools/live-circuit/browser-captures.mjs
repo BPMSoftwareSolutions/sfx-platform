@@ -66,7 +66,7 @@ function expectedSectionIds(declaration, state) {
 
 async function readDeclaredPage(page, pathname) {
   return page.evaluate(async path => {
-    const response = await fetch(`/api/circuit/v1/page?path=${encodeURIComponent(path)}&refresh=1`, { redirect: 'error' });
+    const response = await fetch(`/workspace/pages?path=${encodeURIComponent(path)}&refresh=1`, { redirect: 'error' });
     const body = response.status === 200 ? await response.json() : null;
     return { status: response.status, contractId: body?.contractId ?? null, viewId: body?.viewId ?? null,
       viewContractId: body?.viewContractId ?? null, revision: body?.revision ?? null, pageDigest: body?.pageDigest ?? null,
@@ -166,7 +166,7 @@ async function captureCrosswalkPage({ context, origin, outDir, check }) {
       const crosswalk = crosswalkBindingOf({ sections: read.sections });
       const declared = crosswalk?.crosswalkId
         ? await page.evaluate(async crosswalkId => {
-            const response = await fetch(`/api/circuit/v1/crosswalk?crosswalkId=${encodeURIComponent(crosswalkId)}`, { redirect: 'error' });
+            const response = await fetch(`/workspace/crosswalk?crosswalkId=${encodeURIComponent(crosswalkId)}`, { redirect: 'error' });
             const body = response.status === 200 ? await response.json() : null;
             const states = [];
             const walk = value => {
@@ -392,9 +392,9 @@ export async function captureProviderViews({ context, origin, outDir, check }) {
       check(`${subject.name}-absent-explicit`, absent,
         `${absent ? 'an ABSENT marker renders' : 'no ABSENT marker rendered'} · declared=${declaredBindings ?? 'missing'} rendered=${bindings?.component ?? 'missing'} text=${(bindings?.text ?? '').replace(/\s+/g, ' ').slice(0, 120)}`);
       const read = await page.evaluate(async ({ capabilityId, namespaceId, detailId }) => {
-        const scene = await (await fetch(`/api/circuit/v1/scenario?capabilityId=${encodeURIComponent(capabilityId)}&namespaceId=${encodeURIComponent(namespaceId)}`)).json();
+        const scene = await (await fetch(`/workspace/scenario?capabilityId=${encodeURIComponent(capabilityId)}&namespaceId=${encodeURIComponent(namespaceId)}`)).json();
         const parameters = new URLSearchParams({ capabilityId, namespaceId, scenarioId: scene.scenarioId, detailId, detailPointer: '', expectedSnapshotDigest: scene.snapshotDigest });
-        const response = await fetch(`/api/circuit/v1/provider-inspection?${parameters}`);
+        const response = await fetch(`/workspace/provider-inspection?${parameters}`);
         const body = response.status === 200 ? await response.json() : null;
         return { status: response.status, reader: body?.reader ?? null, providerId: body?.providerId ?? null,
           sets: body?.resultSets?.length ?? 0, readerFallback: body !== null && Object.prototype.hasOwnProperty.call(body, 'readerFallback') };
@@ -477,7 +477,7 @@ async function proveDomSafety({ context, origin, check }) {
     await page.goto(origin + SECOND_PAGE_PATH, { waitUntil: 'load' });
     await page.waitForFunction(() => document.querySelector('#page-root > section[id]') !== null, null, { timeout: 90000 });
     const fixture = JSON.parse(fs.readFileSync(UNSAFE_FIXTURE, 'utf8'));
-    const servedStatus = await page.evaluate(async () => (await fetch('/api/circuit/v1/page?path=%2Fcircuit%2Funsafe', { redirect: 'error' })).status);
+    const servedStatus = await page.evaluate(async () => (await fetch('/workspace/pages?path=%2Fcircuit%2Funsafe', { redirect: 'error' })).status);
     safety.fixtureServed = servedStatus === 200;
     if (safety.fixtureServed) {
       await page.goto(origin + UNSAFE_PATH, { waitUntil: 'load' });

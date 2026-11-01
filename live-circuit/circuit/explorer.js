@@ -1,3 +1,4 @@
+import { workspaceUrl } from './workspace-url.mjs';
 // Capability Explorer workspace. The shell (tree, tabs, scenarios, sections) is
 // the capability details document's declared navigation (explorer-model.mjs).
 // The circuit, its live and replay overlay, run controls, component drill-down
@@ -76,7 +77,7 @@ async function open(refresh = false, requested = {}) {
   if (state.namespace) q.set('namespaceId', state.namespace);
   if (refresh) q.set('refresh', '1');
   const started = performance.now();
-  const details = read(`/api/circuit/v1/capability-details?${q}`).then(r => {
+  const details = read(workspaceUrl('/workspace/circuits/{capabilityId}/details', q)).then(r => {
     if (serial !== state.serial) return;
     state.detailsMs = Math.round(performance.now() - started);
     if (!r.ok) state.detailsError = readError(r);
@@ -94,7 +95,7 @@ async function readScene(refresh = false, requested = {}) {
   if (state.namespace) q.set('namespaceId', state.namespace);
   if (state.scenario) q.set('scenarioId', state.scenario);
   if (refresh) q.set('refresh', '1');
-  const r = await read(`/api/circuit/v1/scenario?${q}`);
+  const r = await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
   if (serial !== state.sceneSerial) return;
   if (!r.ok) { state.sceneError = readError(r); runtime.clear(`Circuit unavailable (${state.sceneError}).`); }
   else { state.namespace ||= r.body.namespaceId ?? ''; await runtime.install(r.body, requested); if (requested.run && requested.run !== runtime.selection().run) await runtime.openRun(requested.run); }
@@ -335,7 +336,7 @@ async function followObjectiveRun(runId) {
   }
 }
 if ($('objective-form')) createObjectiveRun({
-  admit: objective => json('/api/circuit/v1/runs', { method: 'POST',
+  admit: objective => json('/workspace/runs', { method: 'POST',
     headers: { 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify(admissionBody(objective)) }),
   follow: followObjectiveRun,
   signIn: () => { location.assign('/circuit/login?return=' + encodeURIComponent(location.pathname + location.search)); },
@@ -372,7 +373,7 @@ open(false, requestedFrom(params));
 const catalogStatus = $('catalog-status'), retryCatalog = $('retry-catalog');
 async function loadCatalog() {
   retryCatalog.disabled = true;
-  const catalog = await read('/api/circuit/v1/capabilities');
+  const catalog = await read('/workspace/circuits');
   if (catalog.ok && Array.isArray(catalog.body?.capabilities)) {
     state.catalog = catalog.body.capabilities;
     $('capabilities').replaceChildren(...state.catalog.map(c => new Option(c.namespaceId, c.capabilityId)));
@@ -389,7 +390,7 @@ async function loadCatalog() {
 }
 retryCatalog.addEventListener('click', loadCatalog);
 void loadCatalog();
-read('/api/circuit/v1/home').then(host => {
+read('/workspace/home').then(host => {
   if (!host.ok) return;
   const env = $('env');
   if (env && host.body?.environment) { env.textContent = host.body.environment; env.hidden = false; }

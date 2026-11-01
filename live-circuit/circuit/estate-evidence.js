@@ -1,3 +1,4 @@
+import { workspaceUrl } from './workspace-url.mjs';
 // Read-only adapter over the existing run API and canonical circuit renderer.
 import { el, renderCircuitViewer, surface } from './circuit-viewer.js';
 import { apiRecord, eventRunId, inlineGraph } from './observe-panel.js';
@@ -19,7 +20,7 @@ export function createEstateDeclaration(root, { compact = false } = {}) {
     void (async () => {
       try {
         if (capability.declarationError) throw new Error(capability.declarationError);
-        const deck = capability.scene ?? await read('/api/circuit/v1/scenario?' + new URLSearchParams({ capabilityId: capability.capabilityId, namespaceId: capability.namespaceId }), abort.signal);
+        const deck = capability.scene ?? await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', { capabilityId: capability.capabilityId, namespaceId: capability.namespaceId }), abort.signal);
         if (current !== generation) return;
         if (deck.capabilityId !== capability.capabilityId || deck.namespaceId !== capability.namespaceId) throw new Error('Declaration identity mismatch.');
         const slide = deck.slides.find(s => s.blueprint?.role === 'scenario-linear') ?? deck.slides[0];
@@ -40,7 +41,7 @@ async function read(url, signal) {
 
 export async function readExecution(execution, signal, previous = null, request = read) {
   if (!/^[a-zA-Z0-9-]+$/.test(execution.runId)) throw new Error('Run reference is not supported by the current run transport.');
-  const base = `/api/circuit/v1/runs/${encodeURIComponent(execution.runId)}`;
+  const base = `/workspace/runs/${encodeURIComponent(execution.runId)}`;
   const records = [...(previous?.records ?? [])], graphs = new Map(previous?.graphs ?? []);
   let cursor = previous?.cursor ?? 0, gap = previous?.gap ?? false;
   for (let page = 0; page < 80; page++) {
@@ -223,7 +224,7 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
             const selected = node, revision = deck.snapshotDigest, current = generation;
             const q = new URLSearchParams({ capabilityId: deck.capabilityId, namespaceId: deck.namespaceId, detailId: selected, expectedSnapshotDigest: revision });
             inspect.disabled = true;
-            try { const result = await read(`/api/circuit/v1/provider-inspection?${q}`, abort.signal); if (current === generation) authority.set(selected, result); }
+            try { const result = await read(`/workspace/provider-inspection?${q}`, abort.signal); if (current === generation) authority.set(selected, result); }
             catch (error) { if (current === generation) authority.set(selected, { availability: 'Unavailable', detail: error.message }); }
             if (current === generation) render();
           };
@@ -239,7 +240,7 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
     render();
     try {
       const q = new URLSearchParams({ capabilityId: execution.capabilityId, namespaceId: execution.namespaceId });
-      const scene = deck ?? await read(`/api/circuit/v1/scenario?${q}`, abort.signal);
+      const scene = deck ?? await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q), abort.signal);
       if (scene.capabilityId !== execution.capabilityId || scene.namespaceId !== execution.namespaceId) throw new Error('Scene identity mismatch.');
       const evidence = input.streamCapture ?? await readExecution(execution, abort.signal, capture);
       if (current !== generation) return;

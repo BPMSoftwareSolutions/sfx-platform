@@ -14,12 +14,12 @@ const app = await electron.launch({ ...(executablePath ? { executablePath } : {}
 const errors = [];
 try {
   const page = await app.firstWindow(); page.on('pageerror', e => errors.push(e.message));
-  await page.locator('#endpoint').waitFor();
-  assert.equal(await page.locator('#endpoint').inputValue(), '');
+  await page.locator('#auth-change').click(); await page.locator('#endpoint').waitFor();
+  assert.equal(await page.locator('#endpoint').inputValue(), 'https://sfx-api-test.azurewebsites.net');
   await page.setViewportSize({ width: 1440, height: 860 });
   await page.screenshot({ path: path.join(output, '01-workspace.png') });
   assert.equal(await page.locator('#workspace').evaluate(n => n.inert), true);
-  assert.equal(await page.evaluate(async () => (await fetch('/api/circuit/v1/capabilities')).status), 401, 'Actual native host refuses protected requests before remote verification');
+  assert.equal(await page.evaluate(async () => (await fetch('/workspace/circuits')).status), 401, 'Actual native host refuses protected requests before remote verification');
   await app.evaluate(({ ipcMain }) => {
     globalThis.authFixture = { endpoint: '', saved: false, mode: 'ok', principalId: 'principal-a', loginCalls: 0, verifyCalls: 0, hold: false };
     const f = globalThis.authFixture;
@@ -111,10 +111,12 @@ try {
     const endpoint = 'https://native-auth-fixture.invalid', token = Buffer.alloc(32, 9).toString('base64');
     const session = { sessionId: '11111111-1111-4111-8111-111111111111', principalId: '22222222-2222-4222-8222-222222222222', expiresAt: new Date(Date.now() + 3600000).toISOString() };
     const original = globalThis.fetch; let outage = false;
-    globalThis.fetch = async url => {
+    globalThis.fetch = async (url, init) => {
       if (outage) throw new Error('fixture transport failure');
-      if (url.endsWith('/sfx/v1/session')) return new Response(null, { status: 404 });
-      return Response.json(url.endsWith('/login') ? { ...session, token, tokenType: 'Bearer' } : session, { headers: { 'x-sfx-identity-realm': 'fixture' } });
+      if (url.endsWith('/sfx/v1/session/logout')) return Response.json({ disposition: 'REVOKED' });
+      if (!url.endsWith('/sfx/v1/session')) throw Error('UNEXPECTED_IDENTITY_ROUTE');
+      return Response.json(init.method === 'POST' ? { ...session, status: 'AUTHENTICATED', token, tokenType: 'Bearer' }
+        : { ...session, status: 'READ', kind: 'user', sessionExpiresAt: session.expiresAt });
     };
     let identity, restored;
     try {

@@ -20,14 +20,13 @@ const store = sessionStore(temporary, { check() {}, read: key => { secureReads++
 const configuration = ({ endpoint }) => ({ endpoint, token: store.read(endpoint).token, authentication: 'user' });
 const request = async (url, init) => {
   calls.push({ url, method: init.method });
-  if (url.endsWith('/login')) assert.deepEqual(JSON.parse(init.body), { identifier: 'fixture', password: 'fixture' }, 'Existing identity API login contract');
+  if (url.endsWith('/sfx/v1/session') && init.method === 'POST') assert.deepEqual(JSON.parse(init.body), { identifier: 'fixture', password: 'fixture' }, 'Existing identity API login contract');
   if (mode === 'network') throw new TypeError('private network response');
-  if (url.endsWith('/sfx/v1/session')) return new Response(null, { status: 404 });
   if (mode === 'pending') await new Promise(resolve => { releaseRequest = resolve; });
-  if (url.endsWith('/login')) return new Response(JSON.stringify({ token, tokenType: 'Bearer', ...metadata }), { status: mode === 'bad-login' ? 401 : 200, headers: { 'x-sfx-identity-realm': 'fixture' } });
-  if (url.endsWith('/session')) return new Response(JSON.stringify({ ...metadata, ...(mode === 'scope' ? { principalId: sessionId } : {}) }), { status: mode === 'rejected' ? 401 : 200, headers: { 'x-sfx-identity-realm': 'fixture' } });
+  if (url.endsWith('/sfx/v1/session') && init.method === 'POST') return new Response(JSON.stringify({ status: 'AUTHENTICATED', token, tokenType: 'Bearer', ...metadata }), { status: mode === 'bad-login' ? 401 : 200, headers: { 'x-sfx-identity-realm': 'fixture' } });
+  if (url.endsWith('/session')) return new Response(JSON.stringify({ ...metadata, status: 'READ', kind: 'user', sessionExpiresAt: expiresAt, ...(mode === 'scope' ? { principalId: sessionId } : {}) }), { status: mode === 'rejected' ? 401 : 200, headers: { 'x-sfx-identity-realm': 'fixture' } });
   if (url.endsWith('/logout')) return new Response('{}');
-  return new Response('{}', { status: mode === 'forbidden' ? 403 : mode === 'unauthorized' ? 401 : 200 });
+  return new Response(mode === 'ok' ? '[]' : '{"error":{"code":"DENIED"}}', { status: mode === 'forbidden' ? 403 : mode === 'unauthorized' ? 401 : 200 });
 };
 const identity = createSessionLifecycle({ store, endpoint, configuration, authenticate, authEndpoint, request });
 try {
@@ -42,23 +41,23 @@ try {
   assert.equal(secureReads, readsAfterVerification, 'Polling never reopens native credential storage');
   store.clear(endpoint);
   assert.throws(identity.connection, /SESSION_REJECTED/, 'External logout immediately invalidates a verified connection');
-  store.save(endpoint, 'fixture', { ...metadata, token }); await identity.verify();
+  store.save(endpoint, endpoint, { ...metadata, token }, 'declared'); await identity.verify();
   store.save(endpoint, 'fixture', { ...metadata, sessionId: '33333333-3333-4333-8333-333333333333', token: 'replacement' });
   assert.throws(identity.connection, /SESSION_REJECTED/, 'External session replacement cannot inherit verification');
   store.clear(endpoint);
-  store.save(endpoint, 'fixture', { ...metadata, token }); await identity.verify();
+  store.save(endpoint, endpoint, { ...metadata, token }, 'declared'); await identity.verify();
   mode = 'scope'; await assert.rejects(identity.verify(), /SCOPE_INVALID/); assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
   mode = 'network'; await assert.rejects(identity.verify(), /IDENTITY_UNAVAILABLE/); assert.equal(store.read(endpoint).token, token);
   mode = 'rejected'; await assert.rejects(identity.verify(), /SESSION_REJECTED/);
   mode = 'ok'; await identity.verify();
   const headers = { authorization: `Bearer ${token}` };
-  const transport = () => identity.transport(endpoint + '/api/circuit/v1/capabilities', { headers, desktopEpoch: identity.connection().epoch });
+  const transport = () => identity.transport(endpoint + '/workspace/circuits', { headers, desktopEpoch: identity.connection().epoch });
   const events = []; identity.onInvalidated(e => events.push(e));
   mode = 'forbidden'; assert.equal((await transport()).status, 403); assert.equal(events.length, 0);
   mode = 'unauthorized'; await transport(); assert.equal(events.at(-1).reason, 'SESSION_CHECK_REQUIRED'); assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
   mode = 'ok'; await identity.verify();
   const oldEpoch = identity.connection().epoch; await identity.verify();
-  await assert.rejects(identity.transport(endpoint + '/api/circuit/v1/runs', { headers, method: 'POST', desktopEpoch: oldEpoch }), /SCOPE_INVALID/, 'A paused job cannot resume admission after revalidation, even with the same token');
+  await assert.rejects(identity.transport(endpoint + '/workspace/runs', { headers, method: 'POST', desktopEpoch: oldEpoch }), /SCOPE_INVALID/, 'A paused job cannot resume admission after revalidation, even with the same token');
   mode = 'pending'; const pending = transport();
   identity.connect('https://another-fixture.invalid'); releaseRequest(); await assert.rejects(pending, /SCOPE_INVALID/);
   assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
@@ -111,21 +110,21 @@ try {
   const declared = openDesktop();
   const credentials = { username: 'fixture', password: 'fixture' };
   await assert.rejects(declared.login(credentials), /AUTHENTICATION_REJECTED/);
-  assert.deepEqual(declaredCalls, [['GET', '/sfx/v1/session'], ['POST', '/sfx/v1/session']]);
+  assert.deepEqual(declaredCalls, [['POST', '/sfx/v1/session']]);
   refuseLogin = false;
   await declared.login(credentials);
   assert.throws(declared.connection, /VERIFICATION_REQUIRED/);
   const restored = openDesktop();
   assert.equal((await restored.verify()).expiresAt, expiresAt);
   assert.equal(restored.connection().sessionApi, 'declared');
-  const workspaceRead = route => restored.transport(declaredEndpoint + '/api/circuit/v1/' + route,
+  const workspaceRead = route => restored.transport(declaredEndpoint + '/workspace/' + route,
     { method: 'GET', headers: { authorization: 'Bearer ' + token }, desktopEpoch: restored.connection().epoch });
-  assert.deepEqual((await (await workspaceRead('capabilities')).json()).capabilities,
+  assert.deepEqual((await (await workspaceRead('circuits')).json()).capabilities,
     [{ capabilityId: 'catalog-fixture', namespaceId: 'fixture' }]);
   assert.deepEqual(await (await workspaceRead('session')).json(),
     { authenticated: true, principalId, sessionId, expiresAt, observeRequiresSession: true, sessionApi: 'declared' });
-  assert.equal((await (await workspaceRead('capability-details?capabilityId=catalog-fixture&namespaceId=fixture')).json()).status, 'READ');
-  const scene = await (await workspaceRead('scenario?capabilityId=catalog-fixture&namespaceId=fixture')).json();
+  assert.equal((await (await workspaceRead('circuits/catalog-fixture/details?namespaceId=fixture')).json()).status, 'READ');
+  const scene = await (await workspaceRead('circuits/catalog-fixture/scenario')).json();
   assert.match(scene.slides[0].imageUrl, /^data:image\/svg\+xml;base64,/);
   assert.equal((await workspaceRead('runs/fixture-run/events/stream?after=1')).status, 501);
   assert.equal((await (await workspaceRead('runs/fixture-run')).json()).state, 'completed');

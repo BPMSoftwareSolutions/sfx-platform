@@ -1,3 +1,4 @@
+import { workspaceUrl } from './workspace-url.mjs';
 // Shared behavior for the platform pages (home, sign-in): host data, session,
 // release identity and the database circuit preview. Every value shown comes
 // from a same-origin read; a value that cannot be read is shown as unavailable.
@@ -11,8 +12,8 @@ export async function json(path, options = {}) {
   return { ok: response.ok, status: response.status, body };
 }
 
-export const home = () => json('/api/circuit/v1/home');
-export const session = () => json('/api/circuit/v1/session');
+export const home = () => json('/workspace/home');
+export const session = () => json('/workspace/session');
 
 // Release and kernel identity from the gateway's public health response. A host
 // without it (local development) reports nothing rather than a guess.
@@ -40,7 +41,7 @@ export async function circuitPreview({ figure, caption, link, label }, hero) {
   if (label) label.textContent = hero.label ?? 'Circuit';
   try {
     const q = new URLSearchParams({ capabilityId: hero.capabilityId, namespaceId: hero.namespaceId });
-    const r = await json(`/api/circuit/v1/scenario?${q}`);
+    const r = await json(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
     if (!r.ok) throw new Error(r.body?.error ?? `The circuit could not be read (${r.status}).`);
     const scene = r.body;
     const page = scene.slides.find(s => s.id === hero.page) ?? scene.slides[0];
@@ -62,7 +63,7 @@ export async function circuitPreview({ figure, caption, link, label }, hero) {
 }
 
 export async function signOut() {
-  return json('/api/circuit/v1/session/logout', { method: 'POST', body: '{}' });
+  return json('/workspace/session/logout', { method: 'POST', body: '{}' });
 }
 
 export function footerRelease(node, health) {

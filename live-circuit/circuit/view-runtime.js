@@ -3,7 +3,7 @@
 // A view is a ui-view.v1 document: the same page-shaped members as ui-page.v1
 // (layout, sources, sections, actions, events) with the view's own identity
 // (viewId, viewDigest). It is read through the deployed page reader
-// (`/api/circuit/v1/page?path=/circuit/views/<viewId>`), so a view is published
+// (`/workspace/pages?path=/circuit/views/<viewId>`), so a view is published
 // data, not a deploy; and it is projected by the same createPageRuntime
 // projector and the same 21 ui-component.v1 adapters as a declared page.
 //
@@ -101,7 +101,7 @@ export function validateView(declared, selection) {
 export async function readView({ viewId = DEFAULT_VIEW_ID, selection } = {}) {
   const chosen = selection ?? viewSelection();
   const query = new URLSearchParams({ path: viewPath(viewId) });
-  const response = await json(`/api/circuit/v1/page?${query}`);
+  const response = await json(`/workspace/pages?${query}`);
   return { ...response, viewId, selection: chosen };
 }
 

@@ -1,6 +1,6 @@
 // Browser files shared by the web image and the legacy same-origin observer.
 export const CIRCUIT_FILES = new Map([
-  ...['flight-model.mjs','flight-client.mjs','flight-workspace.js','observer-record.mjs'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
+  ...['workspace-url.mjs','flight-model.mjs','flight-client.mjs','flight-workspace.js','observer-record.mjs'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],

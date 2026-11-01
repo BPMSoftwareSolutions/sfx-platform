@@ -1,3 +1,4 @@
+import { workspaceUrl } from './workspace-url.mjs';
 // A second canonical circuit surface, fed by the owning run's existing stream.
 // Opening, selecting and replaying children performs reads only.
 import { el, renderCircuitViewer, surface } from './circuit-viewer.js';
@@ -101,7 +102,7 @@ export function createNestedCircuit(root, hooks) {
     if (invocation.namespaceId) query.set('namespaceId', invocation.namespaceId);
     if (invocation.scenarioId) query.set('scenarioId', invocation.scenarioId);
     try {
-      const response = await fetch(`/api/circuit/v1/scenario?${query}`, { signal: abort.signal });
+      const response = await fetch(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', query), { signal: abort.signal });
       const deck = await response.json();
       if (!response.ok) throw new Error(typeof deck.error === 'string' ? deck.error : `Circuit read failed (${response.status})`);
       if (deck.capabilityId !== invocation.capabilityId ||

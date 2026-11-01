@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { randomBytes, randomUUID } from 'node:crypto';
-import { az, azure, config as staging } from '../../deploy/staging/common.mjs';
+import { az, azure, config as staging } from './azure.mjs';
 import { config, workspace, component, slot } from './dashboard.mjs';
 const tag = 'sfx-platform-grafana';
 const group = `/subscriptions/${azure.subscriptionId}/resourceGroups/${azure.resourceGroup}`;

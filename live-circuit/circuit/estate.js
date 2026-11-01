@@ -48,7 +48,7 @@ $('estate-objective-form').addEventListener('submit', async event => {
   objectivePending = true; objectiveButtons();
   const status = $('estate-objective-status'); status.textContent = 'Submitting objective…';
   try {
-    const response = await fetch('/api/circuit/v1/runs', { method: 'POST', credentials: 'same-origin', redirect: 'error',
+    const response = await fetch('/workspace/runs', { method: 'POST', credentials: 'same-origin', redirect: 'error',
       headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
       body: JSON.stringify(admissionBody($('estate-objective-input').value)) });
     const body = await response.json();
@@ -88,7 +88,7 @@ async function read(path, signal) {
 }
 function lostSession() { clearPrivate(); clearEstateView(sessionStorage); viewSession = null; canvasView = null; principalId = null; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; $('screen').replaceChildren(); location.replace(loginLocation(selectionUrl(state))); }
 async function readScopes(signal, principal) {
-  const result = await read('/api/circuit/v1/estate-execution/scopes', signal);
+  const result = await read('/workspace/estate-execution/scopes', signal);
   if (result.contractId !== 'estate-scopes.v1' || result.principalId !== principal || !Array.isArray(result.estates))
     throw new Error('ESTATE_SCOPE_UNQUALIFIED');
   return result;
@@ -108,7 +108,7 @@ async function readCatalog() {
   if (catalog.length || catalogPending || !liveRequest) return;
   const selected = liveRequest; catalogPending = true;
   try {
-    const result = await read('/api/circuit/v1/capabilities', selected.signal);
+    const result = await read('/workspace/circuits', selected.signal);
     if (selected !== liveRequest) return;
     catalog = (result.capabilities ?? []).filter(c => c.namespaceId === scopes[0].namespaceId)
       .map(c => ({ ...c, revision: c.revision ?? 'Current catalog' }));
@@ -122,12 +122,12 @@ async function openLive() {
   request = new AbortController(); const current = ++serial;
   busy = true; failure = ''; readerDelivery = false; render();
   try {
-    const session = await read('/api/circuit/v1/session', request.signal);
+    const session = await read('/workspace/session', request.signal);
     if (current !== serial) return;
     if (!session.authenticated) { lostSession(); return; }
     if (principalId && session.principalId !== principalId) { followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
     bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
-    const config = await read('/api/circuit/v1/execution', request.signal);
+    const config = await read('/workspace/execution', request.signal);
     if (current !== serial) return;
     if (config.globalObserver === false) throw new Error('ESTATE_STREAM_NOT_DECLARED');
     if (!config.configured || typeof config.defaultNamespace !== 'string') throw new Error('REMOTE_EXECUTION_FEED_UNAVAILABLE');
@@ -153,7 +153,7 @@ async function refresh({ reset = false } = {}) {
   clearTimeout(seekTimer); request?.abort(); request = new AbortController(); const current = ++serial;
   if (reset) clearPrivate(); busy = true; if (reset) render(); else renderConnection();
   try {
-    const session = await read('/api/circuit/v1/session', request.signal);
+    const session = await read('/workspace/session', request.signal);
     if (current !== serial) return;
     if (!session.authenticated) { lostSession(); return; }
     if (principalId && session.principalId !== principalId) { clearPrivate(); scopes = []; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
@@ -169,7 +169,7 @@ async function refresh({ reset = false } = {}) {
     if (snapshot && !reset && !readerDelivery) q.set('after', snapshot.cursor);
     const at = new Date(Math.max(instant(start), Math.min(instant(state.at), instant(end), Date.now()))).toISOString();
     if (readerDelivery) q.set('at', at);
-    const value = await read(`/api/circuit/v1/estate-execution/snapshot?${q}`, request.signal);
+    const value = await read(`/workspace/estate-execution/snapshot?${q}`, request.signal);
     const doc = (value.contractId === READER_CONTRACT ? validateReaderSnapshot : validateSnapshot)(value,
       { principalId, estate: state.estate, start, end, ...(readerDelivery ? { at } : {}) });
     if (current !== serial) return;

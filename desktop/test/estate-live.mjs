@@ -13,9 +13,9 @@ async function read(url) {
   if (!response.ok) throw new Error('Hosted Estate read returned HTTP ' + response.status);
   return response.json();
 }
-const scopes = await read(new URL('/api/circuit/v1/estate-execution/scopes', connection.endpoint));
+const scopes = await read(new URL('/workspace/estate-execution/scopes', connection.endpoint));
 const end = values.end ?? new Date().toISOString(), start = values.start ?? new Date(Date.parse(end) - 900000).toISOString();
-const url = new URL('/api/circuit/v1/estate-execution/snapshot', connection.endpoint);
+const url = new URL('/workspace/estate-execution/snapshot', connection.endpoint);
 url.search = new URLSearchParams({ estate: scopes.estates[0].id, start, end, at: values.at ?? end });
 const doc = validateReaderSnapshot(await read(url), { principalId: scopes.principalId, estate: scopes.estates[0].id, start, end });
 const model = projectReaderEstate(doc);

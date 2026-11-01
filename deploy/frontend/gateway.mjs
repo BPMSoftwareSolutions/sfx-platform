@@ -13,7 +13,7 @@ import { desktopCatalogUrl } from '../../live-circuit/circuit/published-desktop-
 
 export const apiOrigin = 'https://sfx-api-test.azurewebsites.net';
 
-const prefix = '/api/circuit/v1';
+const prefix = '/workspace';
 const session = prefix + '/session';
 const name = '__Host-sfx-session';
 const bearer = /^[A-Za-z0-9+/]{43}=$/;

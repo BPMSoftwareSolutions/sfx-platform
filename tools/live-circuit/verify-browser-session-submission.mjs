@@ -11,7 +11,7 @@ import { submitBrowserSession } from './browser-session-submission.mjs';
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
 let mode = 'rejected';
 const server = http.createServer(async (req, res) => {
-  if (req.url === '/api/circuit/v1/session') {
+  if (req.url === '/workspace/session') {
     if (req.method === 'POST' && mode === 'pending') return;
     if (req.method === 'POST' && mode === 'network') { req.socket.destroy(); return; }
     res.writeHead(req.method === 'POST' ? mode === 'unavailable' ? 503 : 401 : 200, { 'content-type': 'application/json' });

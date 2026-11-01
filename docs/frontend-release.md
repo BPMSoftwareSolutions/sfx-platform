@@ -4,7 +4,7 @@ The staging web app serves the browser assets and same-origin gateway from a sin
 The gateway exchanges the login with `sfx-api-test`, keeps its bearer in a Secure HttpOnly
 host cookie, and forwards authorized workspace reads and runs through the same client adapter
 as desktop. Live events stream through as they arrive. Desktop downloads still have their
-own publisher. The old staging hostname remains available for existing API clients.
+own publisher. The legacy API slot is stopped.
 
 The frontend workflow builds and HTTP-tests the image, publishes its digest to ACR on main,
 and deploys just that digest when the staging environment variable `SFX_BROWSER_APP` is set.
@@ -32,8 +32,7 @@ opened `say-hello-world` without admitting a run. One click on Observe admitted 
 | Logout | HTTP 200, `REVOKED`. The API rejected the former cookie with 401 and Explorer redirected the signed-out browser to login. |
 
 Explorer also requested the optional `/api/circuit/v1/home` projection and received 501.
-The browser entry is the dedicated staging web hostname. Bookmarks to the older composite
-hostname still reach that deployment.
+The browser entry is the dedicated staging web hostname. Use this hostname for browser bookmarks.
 
 ## Why the previous release ran
 
@@ -60,23 +59,14 @@ under `deploy/sda-kernel/`, `deploy/staging/` and `tools/live-circuit/`, countin
 each file once, gives 15,720 lines in 144 files. That broader scope includes
 packaging, development tools, fixtures and tests.
 
-## When clients can switch
+## Cutover on November 1, 2026
 
-Desktop and user CLI can select the standalone test origin today. To change
-their shared default, the API owner publishes three pieces of consumer evidence.
+The legacy staging slot is stopped. The standalone API is the desktop and user CLI default.
+The frontend serves its own same-origin session and workspace views. The shared client adapter sends
+supported requests to the published API. A missing server operation is an explicit refusal.
 
-- Signed-in inspection returns the requested workspace data without admitting reader runs. An authorized cross-run subscription sees an independently admitted run. [Workspace reads and stream](https://github.com/BPMSoftwareSolutions/sfx-api/issues/2).
-- Declared invocations reach their target and the delivery record identifies the release kernel. [Target delivery](https://github.com/BPMSoftwareSolutions/sfx-api/issues/3).
-- A completed run remains readable by ID with its final state, output and trace after a failed completion write. [Durable completion](https://github.com/BPMSoftwareSolutions/sfx-api/issues/4).
-
-At 8:58 p.m. Eastern on October 31 the signed-in scope and cross-run stream
-reads returned 404, Node delivery read-back returned 501, and the two known
-incomplete captures still had no output. The completed control remained readable.
-The recheck admitted no capabilities.
-
-Platform then runs one signed-in smoke through the actual client and changes
-its default. The browser gateway owns the same-origin session,
-authorization for protected pages, and same-origin JSON checks on cookie-carried
-writes. Machine callers move when their credential and evidence contract is
-qualified. The legacy host can retire after those callers have moved.
-[API comparison and browser session contract](https://github.com/BPMSoftwareSolutions/sfx-api/blob/9f99817e9277a1692be38b16065f38b0ebf84f89/docs/legacy-api-comparison-2026-10-31.md).
+The installed Windows CLI used its signed-in writer profile to invoke
+`model-remove-port-provider-entries` against a unique absent ID on `sfx-api-test`. Run
+`890c91f6-d6c9-966d-203b-e7c3ae8729d4` completed with a committed receipt, zero removed
+entries and matching before/after digests. A separate CLI read returned 99 events and zero gaps.
+The identity, kernel and API release now belong to [sfx-api](https://github.com/BPMSoftwareSolutions/sfx-api).
