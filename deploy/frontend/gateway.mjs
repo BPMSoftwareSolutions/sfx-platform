@@ -121,9 +121,15 @@ export function gateway({ origin, assets, request = fetch }) {
         res.setHeader('set-cookie', cookie('', 0));
         if (!token) return json(res, 200, { disposition: 'NOT_SIGNED_IN' });
         const result = await call('/sfx/v1/session/logout', 'POST', '{}').catch(() => null);
-        await result?.body?.cancel();
-        const confirmed = result?.ok || result?.status === 401;
-        return json(res, confirmed ? 200 : 503, { disposition: result?.ok ? 'REVOKED' : confirmed ? 'SESSION_ALREADY_ENDED' : 'REVOCATION_UNCONFIRMED' });
+        const reply = await result?.json().catch(() => null);
+        if (result?.status === 401) return json(res, 200, { disposition: 'SESSION_ALREADY_ENDED' });
+        if (result?.ok && (reply?.status ?? reply?.disposition) === 'REVOKED')
+          return json(res, 200, { disposition: 'REVOKED' });
+        const code = reply?.error?.code;
+        const failure = { disposition: 'REVOCATION_UNCONFIRMED', upstreamStatus: result?.status ?? null,
+          cause: typeof code === 'string' && /^[A-Z][A-Z0-9_]{0,79}$/.test(code) ? code : result ? 'UNCONFIRMED_API_RESPONSE' : 'API_UNREACHABLE' };
+        console.error(JSON.stringify({ operation: 'session/logout', ...failure }));
+        return json(res, 503, failure);
       }
       if (path.startsWith(prefix + '/')) {
         if (!token) return json(res, 401, { error: 'SIGN_IN_REQUIRED' });

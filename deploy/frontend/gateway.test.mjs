@@ -10,7 +10,7 @@ test('browser cookie boundary and live relay through the published routes', { ti
   const identity = { sessionId: randomUUID(), principalId: randomUUID(), expiresAt: new Date(Date.now() + 60000).toISOString() };
   const runId = randomUUID();
   const key = randomUUID();
-  let active = true, admissions = 0, release;
+  let active = true, refuseLogout = true, admissions = 0, release;
   const untilObserved = new Promise(resolve => { release = resolve; });
   const upstream = createServer(async (req, res) => {
     const send = (status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
@@ -23,6 +23,7 @@ test('browser cookie boundary and live relay through the published routes', { ti
     assert.equal(req.headers.cookie, '__Host-sfx-session=' + token);
     if (!active) return send(401, { error: { code: 'CALLER_REQUIRED' } });
     if (req.url === '/sfx/v1/session') return send(200, { ...identity, expiresAt: undefined, sessionExpiresAt: identity.expiresAt });
+    if (req.url === '/sfx/v1/session/logout' && refuseLogout) return send(502, { error: { code: 'FIXTURE_UPSTREAM_REFUSAL' } });
     if (req.url === '/sfx/v1/session/logout') { active = false; return send(200, { disposition: 'REVOKED' }); }
     if (req.url === '/sfx/v1/runs') {
       admissions++;
@@ -86,6 +87,11 @@ test('browser cookie boundary and live relay through the published routes', { ti
   for (;;) { const { done, value } = await reader.read(); if (done) break; rest += new TextDecoder().decode(value); }
   assert.match(rest, /event: end/);
   assert.equal((await (await fetch(base + '/runs/' + runId, { headers: { cookie } })).json()).state, 'completed');
+  const failed = await post('/session/logout', { ...write, cookie });
+  assert.equal(failed.status, 503);
+  assert.match(failed.headers.get('set-cookie'), /Max-Age=0/);
+  assert.deepEqual(await failed.json(), { disposition: 'REVOCATION_UNCONFIRMED', upstreamStatus: 502, cause: 'FIXTURE_UPSTREAM_REFUSAL' });
+  refuseLogout = false;
   const logout = await post('/session/logout', { ...write, cookie });
   assert.match(logout.headers.get('set-cookie'), /Max-Age=0/);
   assert.equal((await logout.json()).disposition, 'REVOKED');
