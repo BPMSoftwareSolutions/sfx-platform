@@ -8,8 +8,7 @@ import { createCircuitRuntime } from './circuit-runtime.js';
 import { workspace, nodeStatus, nodeRows, sceneKey, selectionForScene, rowLabel } from './explorer-model.mjs';
 import { createPaneLayout } from './pane-layout.js';
 import { createObjectiveRun, admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
-import { createRegionRuntime, HEADER_REGION_ID, FOOTER_REGION_ID } from './region-runtime.js';
-import { headerSlots, leftSidebarSlots, middleSlots, rightSidebarSlots } from './explorer-shell.js';
+import { mountPane, headerSlots, leftSidebarSlots, middleSlots, rightSidebarSlots } from './explorer-shell.js';
 import { mountFooter } from './footer.js';
 
 const params = new URLSearchParams(location.search);
@@ -24,30 +23,24 @@ const words = text => String(text).toLowerCase().replaceAll('_', ' ');
 const show = value => value == null ? '—' : typeof value === 'object' ? JSON.stringify(value) : String(value);
 const fields = entries => el('dl', { class: 'fields' }, entries.flatMap(([k, v]) => [el('dt', { text: k }), el('dd', { text: show(v) })]));
 const notice = (text, kind = '') => el('div', { class: `notice ${kind}`, text });
+// The unavailable state belongs to the reader that failed.
+const read = path => json(path).catch(() => ({ ok: false, status: 0 }));
+const readError = result => result.body?.error?.code ?? (typeof result.body?.error === 'string' ? result.body.error : result.status ? `HTTP ${result.status}` : 'connection unavailable');
 const action = (text, run) => { const link = el('a', { href: '#', text }); link.addEventListener('click', event => { event.preventDefault(); run(); }); return link; };
 
-// The declared shell regions. Each region is mounted through the host's
-// ui.region.load before the runtime binds to the ids its slots carry: the
-// region supplies the structure and style, the shell supplies the behavior
-// nodes (headerSlots / leftSidebarSlots / middleSlots / rightSidebarSlots).
-// The shared footer mounts last. There is no fallback: a region that cannot be
-// read renders its named state in place of that region only.
-const leftRegion = await createRegionRuntime({ root: $('tree'), regionId: 'left-sidebar', slots: leftSidebarSlots() });
-const middleRegion = await createRegionRuntime({ root: $('region-middle'), regionId: 'middle', slots: middleSlots() });
-const rightRegion = await createRegionRuntime({ root: $('context'), regionId: 'right-sidebar', slots: rightSidebarSlots() });
-const headerRegion = await createRegionRuntime({ root: $('region-header'), regionId: HEADER_REGION_ID, slots: headerSlots() });
-// The context tabs toggle the declared slot hosts in place of the old
-// tabpanels; the run/runs/evidence groups stay with their tab.
+mountPane($('region-header'), 'header', headerSlots());
+mountPane($('tree'), 'aside', leftSidebarSlots());
+mountPane($('region-middle'), 'main', middleSlots());
+const contextPanels = mountPane($('context'), 'aside', rightSidebarSlots());
+mountFooter();
 for (const [name, panel, hidden] of [['run-report', 'run', false], ['run-steps', 'run', false], ['observe-form', 'run', false],
   ['runs-history', 'runs', true], ['component-evidence', 'evidence', true], ['selection-details', 'evidence', true], ['declared-authority', 'evidence', true]]) {
-  const host = rightRegion.slot?.(name);
-  if (!host) continue;
+  const host = contextPanels.get(name);
   host.dataset.contextPanel = panel; host.hidden = hidden;
 }
-rightRegion.slot?.('run-report')?.setAttribute('id', 'context-run');
-rightRegion.slot?.('runs-history')?.setAttribute('id', 'context-runs');
-rightRegion.slot?.('component-evidence')?.setAttribute('id', 'context-evidence');
-const footerRegion = await mountFooter();
+contextPanels.get('run-report').id = 'context-run';
+contextPanels.get('runs-history').id = 'context-runs';
+contextPanels.get('component-evidence').id = 'context-evidence';
 
 const runtimeShell = {
   selection: () => ({ capabilityId: state.capability, namespaceId: state.namespace }),
@@ -57,15 +50,7 @@ const runtimeShell = {
   component: id => selectComponent(id),
   authenticationRequired: () => identity($('identity')).catch(() => {})
 };
-// When the middle region rendered its named failure state there is no canvas to
-// drive: the runtime is a named no-op so the other declared regions keep
-// rendering and no path reaches a missing element.
-const runtime = $('circuit-frame') && $('slide') ? createCircuitRuntime(runtimeShell) : {
-  state: { deck: null, apiId: null, apiResult: null, output: undefined, outputError: null },
-  install: async () => {}, clear: () => {}, render: () => {}, selectSlide: () => {}, openDetail: () => {},
-  closeDetail: () => {}, focus: () => {}, hasComponent: () => false, slideOf: () => null, setView: () => {}, setNestedLayout: () => {},
-  reset: () => {}, openRun: async () => {}, contextTab: () => {}, showChild: () => {}, selectChild: () => {}, selection: () => ({})
-};
+const runtime = createCircuitRuntime(runtimeShell);
 const deck = () => runtime.state.deck;
 
 function syncUrl(push = false) {
@@ -91,10 +76,10 @@ async function open(refresh = false, requested = {}) {
   if (state.namespace) q.set('namespaceId', state.namespace);
   if (refresh) q.set('refresh', '1');
   const started = performance.now();
-  const details = json(`/api/circuit/v1/capability-details?${q}`).then(r => {
+  const details = read(`/api/circuit/v1/capability-details?${q}`).then(r => {
     if (serial !== state.serial) return;
     state.detailsMs = Math.round(performance.now() - started);
-    if (!r.ok) state.detailsError = r.body?.error ?? `HTTP_${r.status}`;
+    if (!r.ok) state.detailsError = readError(r);
     else try { state.document = r.body; state.ws = workspace(r.body); state.namespace ||= r.body.namespaceId ?? ''; }
     catch (error) { state.detailsError = error.message; }
     render();
@@ -109,9 +94,9 @@ async function readScene(refresh = false, requested = {}) {
   if (state.namespace) q.set('namespaceId', state.namespace);
   if (state.scenario) q.set('scenarioId', state.scenario);
   if (refresh) q.set('refresh', '1');
-  const r = await json(`/api/circuit/v1/scenario?${q}`);
+  const r = await read(`/api/circuit/v1/scenario?${q}`);
   if (serial !== state.sceneSerial) return;
-  if (!r.ok) { state.sceneError = r.body?.error ?? `HTTP_${r.status}`; runtime.clear(`Circuit loading held: ${state.sceneError}. The capability’s sections remain available.`); }
+  if (!r.ok) { state.sceneError = readError(r); runtime.clear(`Circuit unavailable (${state.sceneError}).`); }
   else { state.namespace ||= r.body.namespaceId ?? ''; await runtime.install(r.body, requested); if (requested.run && requested.run !== runtime.selection().run) await runtime.openRun(requested.run); }
   render();
 }
@@ -381,20 +366,42 @@ window.addEventListener('popstate', () => {
   render();
 });
 
-// The declared ui-region-header mount moved above the runtime, together with
-// the three Explorer regions; see explorer-shell.js for the shell slot content.
-
-const [catalog, host, health] = await Promise.all([json('/api/circuit/v1/capabilities'), json('/api/circuit/v1/home'), release(), identity($('identity'))]);
-state.health = health;
-footerRelease($('release'), health);
-if (catalog.ok) {
-  state.catalog = catalog.body.capabilities ?? [];
-  $('capabilities')?.replaceChildren(...state.catalog.map(c => new Option(c.namespaceId, c.capabilityId)));
-}
-const env = $('env');
-if (env && host.ok && host.body?.environment) { env.textContent = host.body.environment; env.hidden = false; }
-if (!state.capability && host.ok && host.body?.hero?.capabilityId)
-  Object.assign(state, { capability: host.body.hero.capabilityId, namespace: host.body.hero.namespaceId ?? '' });
 const capabilityInput = $('capability');
 if (capabilityInput) capabilityInput.value = state.capability;
 open(false, requestedFrom(params));
+const catalogStatus = $('catalog-status'), retryCatalog = $('retry-catalog');
+async function loadCatalog() {
+  retryCatalog.disabled = true;
+  const catalog = await read('/api/circuit/v1/capabilities');
+  if (catalog.ok && Array.isArray(catalog.body?.capabilities)) {
+    state.catalog = catalog.body.capabilities;
+    $('capabilities').replaceChildren(...state.catalog.map(c => new Option(c.namespaceId, c.capabilityId)));
+    catalogStatus.textContent = '';
+    catalogStatus.hidden = retryCatalog.hidden = true;
+  } else {
+    const reason = catalog.body?.causeCode || (catalog.ok ? 'unexpected response' : readError(catalog));
+    catalogStatus.textContent = catalog.status === 401 ? 'Sign in to your workspace to load the capability list.'
+      : `Capability list unavailable (${reason}).`;
+    catalogStatus.hidden = false;
+    retryCatalog.hidden = catalog.status === 401;
+  }
+  retryCatalog.disabled = false;
+}
+retryCatalog.addEventListener('click', loadCatalog);
+void loadCatalog();
+read('/api/circuit/v1/home').then(host => {
+  if (!host.ok) return;
+  const env = $('env');
+  if (env && host.body?.environment) { env.textContent = host.body.environment; env.hidden = false; }
+  const hero = host.body?.hero;
+  if (state.capability || capabilityInput?.value || !hero?.capabilityId) return;
+  Object.assign(state, { capability: hero.capabilityId, namespace: hero.namespaceId ?? '' });
+  if (capabilityInput) capabilityInput.value = state.capability;
+  open(false, requestedFrom(params));
+});
+release().catch(() => null).then(health => {
+  state.health = health;
+  footerRelease($('release'), health);
+  renderStatus();
+});
+identity($('identity')).catch(() => { if ($('identity')) $('identity').textContent = 'Session details unavailable'; });

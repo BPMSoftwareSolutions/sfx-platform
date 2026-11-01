@@ -15,7 +15,7 @@ const valueOf = output => {
   const value = output?.value ?? output;
   return typeof value === 'string' ? JSON.parse(value) : value;
 };
-export function createFlightClient({ principalId, namespaceId = 'sidefx:capabilities', storage = sessionStorage,
+export function createFlightClient({ principalId, sessionApi, namespaceId = 'sidefx:capabilities', storage = sessionStorage,
   request = fetch, expired = () => {}, pollMs = 250, waitMs = 90000 }) {
   const pendingKey = 'sidefx.flight.pending:' + principalId;
   let pending, sending = false;
@@ -59,6 +59,7 @@ export function createFlightClient({ principalId, namespaceId = 'sidefx:capabili
     return output(admitted.runId, signal);
   }
   async function read(operation, query = {}, signal) {
+    if (sessionApi === 'declared') throw new Error('This API has not published flight plan and recording reads.');
     if (operation === 'capabilities') return { operations: [...Object.keys(flightCapabilities), 'flight.observe'], transport: 'estate-capabilities' };
     if (operation === 'flight.observe') return observe(recordings.get(query.flightId) ?? await read('flight.detail', query, signal), signal);
     const input = operation === 'flight.detail' ? { flightRecordingId: query.flightId } : query;

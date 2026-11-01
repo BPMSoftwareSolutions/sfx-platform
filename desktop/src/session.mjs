@@ -1,6 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
+import { declaredWorkspaceResponse } from './declared-workspace.mjs';
 // Reuse the installed identity lifecycle. macOS and Linux supply an OS-backed storage
 // adapter to the same session contract; basic_text is never a credential store.
 export async function createIdentity(platformRoot, userData, safeStorage, { loopbackEndpoint } = {}) {
@@ -33,7 +34,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
   // OS credential storage on every poll blocks Electron (DPAPI uses a helper).
   // Recheck the public profile on every access so another process's logout or
   // session replacement still invalidates this verified connection immediately.
-  const profileIdentity = profile => JSON.stringify(['state', 'endpoint', 'realm', 'principalId', 'sessionId', 'expiresAt', 'key'].map(key => profile?.[key]));
+  const profileIdentity = profile => JSON.stringify(['state', 'endpoint', 'realm', 'sessionApi', 'principalId', 'sessionId', 'expiresAt', 'key'].map(key => profile?.[key]));
   const listeners = new Set(), requests = new Set();
   const invalidate = (reason, announce = false) => {
     verified = undefined; epoch++; clearTimeout(timer);
@@ -76,26 +77,38 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       if (value.sessionId !== p.sessionId || value.principalId !== p.principalId || value.realm !== p.realm) throw new Error('SESSION_SCOPE_INVALID');
       const until = Math.min(Date.parse(value.expiresAt), Date.parse(p.expiresAt));
       if (!(until > Date.now())) throw new Error('SESSION_EXPIRED');
-      verified = { connection: c, profile: profileIdentity(p), until };
+      verified = { connection: { ...c, sessionApi: p.sessionApi }, identity: value, profile: profileIdentity(p), until };
       const expire = () => {
         const remaining = until - Date.now();
         if (remaining <= 0) invalidate('SESSION_EXPIRED', true);
         else { timer = setTimeout(expire, Math.min(remaining, 2147483647)); timer.unref?.(); }
       };
       expire();
-      return value;
+      return p.sessionApi === 'declared' ? { ...value, sessionApi: 'declared' } : value;
     }),
     logout: () => exclusive(async () => { invalidate('LOGIN_REQUIRED'); return authenticate({ command: 'logout' }, endpoint, { store, request }); }),
     login: ({ username, password } = {}) => exclusive(async () => { try {
       invalidate('LOGIN_REQUIRED');
       if (typeof username !== 'string' || typeof password !== 'string' || !username || !password || username.length > 512 || password.length > 4096) throw new Error('LOGIN_ARGUMENT_INVALID');
       return await authenticate({ command: 'login', username }, endpoint, { store, request, acquire: async () => {
-        let response;
-        try { response = await request(endpoint + '/auth/v1/login', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: username, password }) }); }
+        let response, declared;
+        try {
+          // Discover the identity contract without sending a password to an unknown operation.
+          const probe = await request(endpoint + '/sfx/v1/session', { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(30000) });
+          if (probe.status === 401) declared = (await probe.json()).error?.code === 'CALLER_REQUIRED';
+          else await probe.body?.cancel();
+          if (!declared && probe.status !== 404) throw new Error('IDENTITY_UNAVAILABLE');
+          const route = declared ? '/sfx/v1/session' : '/auth/v1/login';
+          response = await request(endpoint + route, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: username, password }) });
+        }
         catch { throw new Error('IDENTITY_UNAVAILABLE'); }
         finally { password = ''; }
         if (!response.ok) throw new Error(response.status === 401 ? 'AUTHENTICATION_REJECTED' : 'IDENTITY_UNAVAILABLE');
         let session; try { session = await response.json(); } catch { throw new Error('IDENTITY_RESPONSE_INVALID'); }
+        if (declared) {
+          // This API scopes the credential to the selected workspace. It has no realm header.
+          return { realm: endpoint, sessionApi: 'declared', session };
+        }
         return { realm: response.headers.get('x-sfx-identity-realm'), session };
       } });
       } finally { password = ''; }
@@ -109,7 +122,10 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       const signal = init.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal;
       try {
         const { desktopEpoch: _epoch, ...remoteInit } = init;
-        const response = await request(url, { ...remoteInit, signal });
+        const forward = path => request(c.endpoint + path, { ...remoteInit, signal });
+        const response = c.sessionApi === 'declared'
+          ? await declaredWorkspaceResponse(new URL(url), init.method ?? 'GET', forward, verified.identity)
+          : await request(url, { ...remoteInit, signal });
         if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID');
         if (response.status === 401) invalidate('SESSION_CHECK_REQUIRED', true);
         // Keep streaming responses abortable until consumed or cancelled.
@@ -122,7 +138,11 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
           },
           cancel() { requests.delete(controller); controller.abort(); return reader.cancel(); }
         }), { status: response.status, statusText: response.statusText, headers: response.headers });
-      } catch (error) { requests.delete(controller); throw error; }
+      } catch (error) {
+        requests.delete(controller);
+        if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID');
+        throw error;
+      }
     },
     dispose: () => { invalidate('CLOSED'); listeners.clear(); }
   };

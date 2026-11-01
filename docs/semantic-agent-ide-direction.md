@@ -2,6 +2,10 @@
 
 **Direction agreed:** 2026-10-10. **Implementation baseline checked:** 2026-10-10.
 
+**Pane ownership, 2026-10-31.** The web and desktop clients own Explorer's panes and
+their mount points. Estate declarations supply content inside those panes. This decision
+supersedes the proposed provider-controlled region mounting described below.
+
 **Operational update, 2026-10-10:** The owner directed withdrawal of the unfinished hosted UI
 path. The Azure `sfx-ui-providers` app is stopped, and its existing GitHub deployment workflow
 is disabled so a routine push cannot redeploy it. The current frontend continues using its

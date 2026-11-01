@@ -6,12 +6,9 @@ import path from 'node:path';
 import { startFixtureObserver } from '../../live-circuit/circuit/fixture-observer.mjs';
 import { nestedFixture } from '../../live-circuit/circuit/nested-execution-fixture.mjs';
 import { verifyDefaultSceneView } from './acceptance-scene.mjs';
-import { readRegion } from '../../live-circuit/circuit/region-host.mjs';
 
 assert(process.env.SFX_BROWSER_TEST_MODULE, 'SFX_BROWSER_TEST_MODULE_REQUIRED');
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
-const middleRegion = await readRegion({ regionId: 'middle' });
-assert.equal(middleRegion.disposition, 'AUTHORED', 'Pinned middle region must be readable');
 const fixture = await nestedFixture({ deep: true }), observer = await startFixtureObserver();
 const browser = await chromium.launch({ headless: true, executablePath: process.env.SFX_BROWSER_EXECUTABLE })
   .catch(error => { observer.stop(); throw error; });
@@ -30,7 +27,6 @@ try {
   let failRead = false;
   await page.route('**/api/**', route => {
     const url = new URL(route.request().url());
-    if (url.pathname === '/api/circuit/v1/region') return route.fulfill({ json: middleRegion });
     if (url.pathname === '/api/circuit/v1/session') return route.fulfill({ json: { authenticated: false } });
     if (url.pathname === '/api/circuit/v1/scenario') {
       const capability = url.searchParams.get('capabilityId'); reads.push(capability);
@@ -41,14 +37,12 @@ try {
   });
   await page.goto(`${observer.base}/nested-fixture`);
   await page.evaluate(async data => {
-    const { middleSlots, rightSidebarSlots } = await import('/circuit/explorer-shell.js');
+    const { mountPane, middleSlots, rightSidebarSlots } = await import('/circuit/explorer-shell.js');
     const { createCircuitRuntime } = await import('/circuit/circuit-runtime.js');
     const trace = await import('/circuit/deck-trace.js');
     const fixture = window.fixture = data;
-    const { createRegionRuntime } = await import('/circuit/region-runtime.js');
-    const region = await createRegionRuntime({ root: document.getElementById('region-middle'), regionId: 'middle', slots: middleSlots() });
-    if (!region.ok) throw new Error(region.code);
-    document.getElementById('context').replaceChildren(...Object.values(rightSidebarSlots()).flatMap(slot => slot()));
+    mountPane(document.getElementById('region-middle'), 'main', middleSlots());
+    mountPane(document.getElementById('context'), 'aside', rightSidebarSlots());
     const runtime = window.runtime = createCircuitRuntime({ selection: () => ({ capabilityId: fixture.parent.capabilityId, namespaceId: fixture.parent.namespaceId }),
       location: () => {}, component: () => {}, scenario: () => {}, loadRoot: async () => {} });
     runtime.state.apiOwned = true; runtime.state.apiId = fixture.start.runId;

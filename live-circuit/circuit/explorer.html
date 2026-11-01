@@ -14,12 +14,8 @@
   :root { --observation: #72D7EE; --violet: #A98AF2; --tree: 300px; --context: 380px; --splitter: 8px; }
   body { min-height: 100vh; display: flex; flex-direction: column; }
   .workspace { flex: 1; display: grid; grid-template-columns: var(--tree) var(--splitter) minmax(0, 1fr) var(--splitter) var(--context); min-height: 0; }
-  /* Declared region mounts. Each region keeps its declared structure, slots,
-     digests and boundary figure; the Explorer's established pane chrome is the
-     visual reference, so the region's generic slot frames, minimum heights,
-     gaps, pane padding and widths yield to it. Visible slots are transparent
-     (display: contents) so the shell's own elements lay out as they always
-     have; hidden tab panels stay hidden. */
+  /* The shared client mounts the landmarks. Visible slot wrappers let their
+     controls participate in pane layout. Hidden tab panels stay hidden. */
   #region-header > .region, #tree > .region, #context > .region, #region-middle > .region {
     width: 100%; min-width: 0; min-height: 0; box-sizing: border-box; gap: 0; border: 0; border-radius: 0; background: none; overflow: visible; }
   #tree > .region, #context > .region, #region-middle > .region { display: block; padding: 0; }

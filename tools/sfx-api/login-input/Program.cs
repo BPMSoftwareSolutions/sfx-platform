@@ -29,7 +29,21 @@ try
         using var content = new ByteArrayContent(buffer.GetBuffer(), 0, (int)buffer.Length);
         content.Headers.ContentType = new("application/json");
         if (enrollment) client.DefaultRequestHeaders.Authorization = new("Bearer", operatorToken);
-        using var response = await client.PostAsync(endpoint.AbsoluteUri.TrimEnd('/') + (enrollment ? "/auth/v1/enroll" : "/auth/v1/login"), content, cancellation.Token);
+        string origin = endpoint.AbsoluteUri.TrimEnd('/');
+        bool declared = false;
+        if (!enrollment)
+        {
+            using var probe = await client.GetAsync(origin + "/sfx/v1/session", cancellation.Token);
+            if ((int)probe.StatusCode == 401)
+            {
+                using var reply = await JsonDocument.ParseAsync(await probe.Content.ReadAsStreamAsync(cancellation.Token), cancellationToken: cancellation.Token);
+                declared = reply.RootElement.TryGetProperty("error", out var error) &&
+                    error.TryGetProperty("code", out var code) && code.GetString() == "CALLER_REQUIRED";
+            }
+            if (!declared && (int)probe.StatusCode != 404) throw new LoginProviderException("IDENTITY_UNAVAILABLE");
+        }
+        string route = enrollment ? "/auth/v1/enroll" : declared ? "/sfx/v1/session" : "/auth/v1/login";
+        using var response = await client.PostAsync(origin + route, content, cancellation.Token);
         if (!response.IsSuccessStatusCode && !(enrollment && (int)response.StatusCode is 409 or 422))
             throw new LoginProviderException((int)response.StatusCode switch {
                 401 => "AUTHENTICATION_REJECTED", 429 => "THROTTLED", _ => "IDENTITY_UNAVAILABLE" });
@@ -40,7 +54,8 @@ try
             using var result = JsonDocument.Parse(bytes);
             using var writer = new Utf8JsonWriter(Console.OpenStandardOutput());
             writer.WriteStartObject();
-            writer.WriteString("realm", response.Headers.GetValues("x-sfx-identity-realm").Single());
+            writer.WriteString("realm", declared ? origin : response.Headers.GetValues("x-sfx-identity-realm").Single());
+            if (declared) writer.WriteString("sessionApi", "declared");
             writer.WritePropertyName(enrollment ? "enrollment" : "session"); result.RootElement.WriteTo(writer);
             writer.WriteEndObject(); await writer.FlushAsync(cancellation.Token);
         }

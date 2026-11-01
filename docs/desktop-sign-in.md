@@ -27,10 +27,12 @@ stays closed. Use **Workspace → Sign in / Change workspace** to connect later.
 
 ## Authentication and recovery
 
+On October 31, 2026 the packaged Windows candidate verified sign-in, restart and logout on both existing staging and `sfx-api-test`. Each host rejected the revoked token with HTTP 401. On the test API, Explorer then received HTTP 404 for its region read. The middle pane displayed `UI_REGION_CONTENT_INVALID` and could not offer Observe. [Recorded desktop and HTTP results](analysis/desktop-session-2026-10-31.json)
+
 | State | Behavior |
 | --- | --- |
-| Signing in | One submission; password input clears immediately. Existing `POST /auth/v1/login` runs in the main process. |
-| Verifying session | Existing `GET /auth/v1/session` validates realm, session, principal and expiry. Both a new login and a saved-session restore pass through this state. Local `session-available` metadata never opens protected transport. |
+| Signing in | The main process checks the workspace's identity route without credentials. On the declared API it sends the password once to `POST /sfx/v1/session`. Existing identity hosts continue to receive `POST /auth/v1/login`. |
+| Verifying session | Both fresh and restored sessions require a remote read. The declared API returns the user, session, principal and session expiry at `GET /sfx/v1/session`. Its credentials are scoped to the selected workspace. Existing identity hosts verify the realm at `GET /auth/v1/session`. |
 | Rejected credentials | Generic message; username and endpoint remain, password clears and receives focus. |
 | Saved session unavailable | Keep the encrypted session. **Try again** verifies it without a new login. A failed fresh login requires password re-entry. |
 | Expired / rejected session | A modal blocks the workspace. Expiry copy appears only for established expiry; other rejection uses neutral sign-in-again copy. |

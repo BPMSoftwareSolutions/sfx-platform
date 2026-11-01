@@ -2,6 +2,22 @@
 
 Electron hosts the existing dependency-free Explorer, its live nested execution renderer and its authenticated transports. Desktop dependencies and packaging are isolated here. No staging path, SDA behavior, semantic schema or estate declaration changes are required.
 
+## Standalone workspace API
+
+The native transport uses the [SideFX API interface](https://github.com/BPMSoftwareSolutions/sfx-api/blob/ae0f01df5ac2b3ff57f1d74f67bff4ea82b84835/authorities/sidefx-api-interface.v1.json).
+The base path is `/sfx/v1`. Explorer and Estate keep their UI in the package.
+
+| Desktop action | Declared operation under the base path |
+| --- | --- |
+| Sign in, verify, sign out | `POST /session`, `GET /session`, `POST /session/logout` |
+| List and open a capability | `GET /circuits`, `GET /circuits/{capabilityId}/details`, `GET /circuits/{capabilityId}/scenario` |
+| Read page, crosswalk, provider inspection | `GET /pages`, `GET /crosswalks/{crosswalkId}`, `GET /providers/{providerId}/inspection` |
+| Admit and inspect a run | `POST /runs`, `GET /runs/{runId}` and its `output`, `graph`, `delivery`, `events` and `events/stream` subpaths |
+| Read retained evidence | `GET /retained-runs/{runId}` and its `events` subpath |
+
+An unavailable operation reports its own refusal. The global observer feed and
+the per-run stream are distinct. The declared API exposes the latter.
+
 ## Run and package
 
 Open SideFX with `sfx start`. Desktop development uses the same `sfx` command as
@@ -49,7 +65,7 @@ for the identity prerequisite, CI configuration and antivirus validation limits.
 
 On Linux, install the GUI libraries listed in `build.deb.depends` in `package.json` before running from source or an AppImage. The `.deb` declares these dependencies for the package manager. This includes `libx11-xcb1` and `libxcb-randr0`, which Chromium loads dynamically and which a basic `ldd` check can miss. Renderer sandboxing stays enabled.
 
-Windows reuses the installed `sfx-api` user session and DPAPI store. Select the service endpoint under Workspace or pass `--endpoint=https://…` to the executable. The fixed desktop login adapter calls the existing identity service. Linux uses the same identity lifecycle with Electron safeStorage and refuses `basic_text` or an unavailable OS secret store. A Linux secret-service session is required for sign-in; it never falls back to a machine credential or plaintext.
+Windows reuses the installed `sfx-api` user session and DPAPI store. Select the workspace origin under Workspace or pass `--endpoint=https://…` to the executable. The desktop supports both the declared `open-api-session` operation and the existing identity service. It uses the same API to verify and revoke each session. Linux uses the shared identity lifecycle with Electron safeStorage and requires an unlocked Secret Service keyring.
 
 The app hosts packaged files on an ephemeral authenticated loopback listener. Its random HttpOnly cookie is scoped to an in-memory Electron session. The renderer has no Node integration, runs in the sandbox with context isolation, and receives only fixed native operations. Tokens stay in the main process. Remote navigation, popups, downloads and permission requests are denied. The proxy preserves upstream errors and streaming events, never retries admission, and forwards only existing circuit reads and Run. No database or local kernel is bundled.
 

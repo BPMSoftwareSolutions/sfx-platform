@@ -152,7 +152,10 @@ export function createProjectService({getConnection,request=fetch,now=()=>Date.n
   return {async handle(method,url,body) {
     if(!url.pathname.startsWith('/api/desktop/projects'))return null;
     const c=getConnection();
-    if(method==='POST' && url.pathname==='/api/desktop/projects/read') return enqueue(c,'project-read',job=>snapshot(c,job));
+    if(method==='POST' && url.pathname==='/api/desktop/projects/read') {
+      if (c.sessionApi === 'declared') throw problem('PROJECT_READ_NOT_DECLARED', 501);
+      return enqueue(c,'project-read',job=>snapshot(c,job));
+    }
     if(method==='GET' && /^\/api\/desktop\/projects\/jobs\/[a-f0-9-]+$/.test(url.pathname)) {
       const job=jobs.get(url.pathname.split('/').at(-1));if(!job || job.scope!==scope(c))throw problem('PROJECT_JOB_NOT_FOUND',404);
       const {scope:_,...publicJob}=job;return {status:200,body:publicJob};

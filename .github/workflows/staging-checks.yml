@@ -72,23 +72,11 @@ jobs:
     name: Candidate browser qualification
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      SFX_UI_PROVIDER_DIR: ${{ github.workspace }}/.release-sources/ui-providers/providers
-      SFX_UI_PROVIDER_SELECTION: ${{ github.workspace }}/deploy/staging/ui-provider-selection.json
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.20.0'
-      - id: pins
-        name: Read pinned UI provider source
-        run: node -e "const s=require('./deploy/staging/ui-provider-selection.json').source;console.log('repository='+s.repository);console.log('providers='+s.commit)" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-        with:
-          repository: ${{ steps.pins.outputs.repository }}
-          ref: ${{ steps.pins.outputs.providers }}
-          path: .release-sources/ui-providers
-          sparse-checkout: providers
       - id: browser-key
         name: Identify the pinned browser environment
         run: node deploy/staging/browser-environment/prepare.mjs key >> "$GITHUB_OUTPUT"
@@ -105,8 +93,10 @@ jobs:
         run: node tools/live-circuit/verify-browser-session-submission.mjs
       - name: Replay pinned retained evidence with prompt and delayed delivery
         run: node tools/live-circuit/verify-replay-candidate.mjs artifacts/candidate/replay
-      - name: Verify nested circuit interaction and replay isolation
-        run: node tools/live-circuit/verify-nested-execution-browser.mjs artifacts/candidate/nested
+      - name: Verify Explorer panes, nested circuit interaction and replay isolation
+        run: |
+          node tools/live-circuit/verify-regions-browser.mjs
+          node tools/live-circuit/verify-nested-execution-browser.mjs artifacts/candidate/nested
       - name: Verify desktop download pages and accessible selection
         run: node tools/live-circuit/verify-downloads-browser.mjs artifacts/candidate/downloads
       - name: Verify public website, circuit access and operator enrollment

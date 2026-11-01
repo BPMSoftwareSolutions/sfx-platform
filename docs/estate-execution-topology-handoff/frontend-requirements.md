@@ -48,6 +48,17 @@ per screen.
 
 ## Proposed browser/host integration contract
 
+The October 31 signed-in probe confirmed the estate's topology reader can
+authorize scope. The five-run probe used for retained activity is historical
+evidence. Desktop views require the workspace backend to serve scope and a
+bounded snapshot directly. These reads and an estate-wide live subscription
+are pending on the standalone API. [Backend request](https://github.com/BPMSoftwareSolutions/sfx-api/issues/2)
+
+To accept live delivery, subscribe as an authorized user and
+observe a separate caller's authorized execution without supplying its run
+ID in advance. Verify that the same subscription ceases on revocation.
+[HTTP and desktop evidence](../analysis/standalone-api-cutover-2026-10-31.json)
+
 The executable candidate is in `live-circuit/circuit/estate-model.mjs` and
 `estate-host.mjs`. It is a platform adapter contract, **not an installed semantic capability**.
 Owner registration and Stage A qualification remain necessary. See

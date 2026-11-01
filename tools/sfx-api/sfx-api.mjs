@@ -8,6 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { randomUUID } from 'node:crypto';
 import { sessionStore } from './session-store.mjs';
+import { declaredRunBody, followDeclaredRun } from './run-response.mjs';
 import { authenticate, authCommands, authHelp, parseAuth, privateLogin, authEndpoint } from './auth.mjs';
 
 const help = `Usage:
@@ -141,7 +142,9 @@ export function configuration(options, sessions = sessionStore()) {
   if (authentication === 'user') {
     authEndpoint(credentialEndpoint, { loopbackEndpoint: options.loopbackEndpoint });
     const session = sessions.read(credentialEndpoint);
-    return { endpoint, target, runs, token: session.token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
+    const declared = session.sessionApi === 'declared';
+    return { endpoint: declared ? credentialEndpoint : endpoint, target, runs: declared ? '/sfx/v1/runs' : runs,
+      declared, token: session.token, authentication, traceDirectory: process.env.SFX_API_TRACE_DIRECTORY || path.join(root, 'traces') };
   }
   let token = process.env.SFX_API_TOKEN || process.env.SDA_API_TOKEN;
   if (!token && process.platform === 'win32' && profile.credentialFile && profile.endpoint && normalizeEndpoint(profile.endpoint) === credentialEndpoint) {
@@ -187,13 +190,16 @@ export async function execute(options, config, io = { out: value => process.stdo
   const interrupt = () => controller.abort(new Error('Client interrupted; the remote run was not cancelled.'));
   process.once('SIGINT', interrupt);
   let runId = options.runId, trace, tracePath;
-  const request = async (route, init = {}) => {
-    const response = await fetch(config.endpoint + route, { ...init, redirect: 'error', signal: controller.signal,
+  const request = async (route, init = {}, streaming = false) => {
+    const url = new URL(config.endpoint + route);
+    const wireUrl = config.declared && url.pathname.endsWith('/events') ? new URL(url.pathname, url) : url;
+    const response = await fetch(wireUrl.href, { ...init, redirect: 'error', signal: controller.signal,
       headers: { authorization: `Bearer ${config.token}`, ...(init.body ? { 'content-type': 'application/json' } : {}), ...init.headers } });
+    if (streaming && response.ok) return response;
     const body = await response.text();
     let data; try { data = JSON.parse(body); } catch { throw new Error(`API returned non-JSON (${response.status}).`); }
     if (!response.ok) throw new Error(`${data.error?.code || 'HTTP_' + response.status}: ${data.error?.message || 'API request failed.'}`);
-    return data;
+    return config.declared && !init.method ? declaredRunBody(url, data) : data;
   };
   try {
     if (!runId) {
@@ -214,39 +220,55 @@ export async function execute(options, config, io = { out: value => process.stdo
       trace = fs.openSync(tracePath, 'wx', 0o600);
       io.err(`[sfx-api] Run ${runId}; trace: ${tracePath}\n`);
     }
-    let cursor = 0, terminal = false;
+    let cursor = 0, tracedThrough = 0, terminal = false, state, liveEnd;
     const events = [], gaps = [];
     // Read the API's event cursor; receipt timestamps stay exactly as captured.
     // Only reads repeat. No synthetic events, local invocation or domain interpretation.
     while (!terminal) {
+      // Follow an open run once. An end frame and a stored completion are
+      // independent observations if the completion writer failed.
+      if (config.declared) {
+        state = await request(runPath);
+        if (!['completed', 'failed'].includes(state.state)) {
+          liveEnd = await followDeclaredRun(await request(runPath + '/events/stream?after=0', {}, true), runId, event => {
+            if (options.trace) { fs.writeSync(trace, JSON.stringify(event) + '\n'); tracedThrough = event.cursor; }
+          });
+          state = await request(runPath);
+        }
+        terminal = true;
+      }
       if (options.trace || options.events) {
         let page;
         do {
-          page = await request(`${runPath}/events?after=${cursor}&limit=500`);
+          page = await request(config.declared ? runPath + '/events' : `${runPath}/events?after=${cursor}&limit=500`);
           if (!Array.isArray(page.events) || !Number.isSafeInteger(page.nextCursor)) throw new Error('Invalid API event page.');
+          if (config.declared && terminal && page.events.at(-1)?.kind !== 'run.exited')
+            page.gap = { reason: 'terminal-event-unavailable', retainedThrough: page.nextCursor };
           if (page.gap) {
             if (options.trace) fs.writeSync(trace, JSON.stringify({ kind: 'sfx-api.trace-gap', runId, gap: page.gap }) + '\n');
             if (options.events) gaps.push(page.gap);
-            io.err(page.gap.missingFrom !== undefined
+            if (page.gap.reason === 'terminal-event-unavailable') io.err(`[sfx-api] Stored trace ends at cursor ${page.nextCursor} without a terminal event.\n`);
+            else io.err(page.gap.missingFrom !== undefined
               ? `[sfx-api] Trace gap: events ${page.gap.missingFrom} to ${page.gap.missingThrough} are not held by the live window.\n`
               : `[sfx-api] Trace gap: requested ${page.gap.requestedAfter}, oldest ${page.gap.oldestCursor}.\n`);
           }
-          if (options.trace) for (const event of page.events) fs.writeSync(trace, JSON.stringify(event) + '\n');
-          if (options.events) events.push(...page.events);
+          if (options.trace) for (const event of page.events) if (event.cursor > tracedThrough) fs.writeSync(trace, JSON.stringify(event) + '\n');
+          if (options.events) for (const event of page.events) events.push(event);
           if (page.hasMore && page.nextCursor <= cursor) throw new Error('API event cursor did not advance.');
           cursor = page.nextCursor;
-          terminal = page.terminal === true;
+          terminal = terminal || page.terminal === true;
         } while (page.hasMore);
-      } else {
-        const state = await request(runPath);
-        terminal = ['completed', 'failed'].includes(state.state);
+      } else if (!config.declared) {
+        terminal = ['completed', 'failed'].includes((await request(runPath)).state);
       }
       if (!terminal) await new Promise(resolve => setTimeout(resolve, 250));
     }
-    const state = await request(runPath);
+    state ??= await request(runPath);
     const output = state.output?.available ? await request(runPath + '/output') : null;
-    if (options.events) io.out(JSON.stringify({ contractId: 'sfx-api-run-evidence.v1', runId, state, events, gaps, nextCursor: cursor, output }) + '\n');
+    if (options.events) io.out(JSON.stringify({ contractId: 'sfx-api-run-evidence.v1', runId, state, events, gaps, nextCursor: cursor, output,
+      ...(liveEnd && !state.state ? { liveEnd, persistence: 'unconfirmed' } : {}) }) + '\n');
     else if (state.output?.available) io.out(JSON.stringify(output) + '\n');
+    if (liveEnd && !state.state) throw new Error(`Live stream ended (${liveEnd.state}); the estate has not returned the stored result.`);
     if (!state.output?.available) throw new Error(state.failure?.message || 'Remote run ended without an available scenario output.');
     if (state.state === 'failed' || state.exitCode !== 0) {
       io.err(`[sfx-api] Remote run ${runId} failed${state.failure?.code ? ': ' + state.failure.code : ''}.\n`);

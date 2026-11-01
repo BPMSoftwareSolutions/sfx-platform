@@ -8,6 +8,7 @@ const node = (tag, text, className) => { const n = document.createElement(tag); 
 let contextGeneration = 0;
 const native = async (method, value) => { const generation = contextGeneration; const r = await window.sidefx[method](value); if (['importContract', 'importProjects', 'exportDraft'].includes(method) && generation !== contextGeneration) throw new Error('Workspace changed. Open or export this draft again.'); if (!r.ok) throw new Error(r.error); return r.value; };
 let currentProvider, currentCircuit, baseValues = {}, contracts = [...exampleContracts], projects, auth, activeView = 'explorer', workspaceReady = false;
+let sessionApi;
 const views = ['explorer', 'estate', 'projects', 'providers', 'build', 'services', 'connection'];
 const circuitSessions=new Map();
 const estateUrl = '/circuit/estate?view=linear&layout=combined';
@@ -104,6 +105,7 @@ function updateConnection(state, verified = false) {
 }
 function enterWorkspace(value, same, serviceRefused) {
   workspaceReady = !serviceRefused;
+  sessionApi = value.sessionApi;
   updateConnection({ ...auth.state, ...value }, true);
   if (serviceRefused) {
     $('connection-notice').textContent = 'Your session is verified, but a workspace service refused access. Contact your administrator for permissions. Refresh explicitly to try that service again.';
@@ -195,7 +197,7 @@ async function renderServices() {
     details.append(table); $('service-map').append(details);
   }
 }
-projects=createProjects({root:$("projects"),native,openCircuit:openProjectCircuit});
+projects=createProjects({root:$("projects"),native,openCircuit:openProjectCircuit, projectReadAvailable: () => sessionApi !== 'declared'});
 $("primary-circuit-tab").onclick=()=>selectCircuit($("explorer-frame"));
 auth = createSignIn({ native, lock: lockWorkspace, enter: enterWorkspace, clearContext: clearWorkspace, onLocal: () => { updateConnection(auth.state); show('providers'); } });
 await Promise.all([auth.start(), renderServices()]);

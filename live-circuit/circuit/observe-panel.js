@@ -101,18 +101,40 @@ export async function readEventStream(response, receive) {
       while ((end = pending.indexOf('\n\n')) >= 0) {
         const frame = pending.slice(0, end); pending = pending.slice(end + 2);
         const lines = frame.split('\n'), data = lines.filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n');
-        if (data) await receive(lines.find(line => line.startsWith('event:'))?.slice(6).trim() ?? 'message', JSON.parse(data));
+        if (data) {
+          const kind = lines.find(line => line.startsWith('event:'))?.slice(6).trim() ?? 'message';
+          if (kind === 'session-ended') {
+            const error = new Error('The signed-in event stream has ended.');
+            error.status = 401;
+            await reader.cancel();
+            throw error;
+          }
+          await receive(kind, JSON.parse(data));
+        }
       }
       if (done) return;
     }
   } finally { reader.releaseLock(); }
 }
 
+export function eventRunId(event) {
+  const identity = /^urn:(?:sda|sfx)-api:run-event:([a-zA-Z0-9-]+):(\d+)$/.exec(event.eventId ?? '');
+  if (!Number.isSafeInteger(event.cursor) || identity?.[2] !== String(event.cursor) ||
+      event.runId && event.runId !== identity?.[1]) return null;
+  return identity?.[1] ?? null;
+}
+
+export function inlineGraph(event) {
+  const graph = event.payload;
+  return graph?.observationType === 'execution-graph-captured.v1' && graph.rootExecutionId &&
+    Array.isArray(graph.cells) && Array.isArray(graph.edges) ? graph : null;
+}
+
 export function apiRecord(event, graph) {
   if (event.kind === 'run.admitted') return null;
   const kind = event.kind === 'run.started' ? 'run-start' : event.kind === 'run.exited' ? 'run-end' : 'observation';
   return { kind, seq: event.cursor, observationKey: `sda-api:${event.eventId}`, receivedAt: event.at,
-    runId: event.runId ?? /^urn:sda-api:run-event:([a-zA-Z0-9-]+):\d+$/.exec(event.eventId ?? '')?.[1], apiEvent: event,
+    runId: event.runId ?? eventRunId(event), apiEvent: event,
     payload: event.kind === 'graph.captured' ? graph : kind === 'run-start' ? { ...event.payload, at: event.at, processId: event.payload.pid }
       : kind === 'run-end' ? { ...event.payload, at: event.at } : event.payload };
 }
@@ -184,17 +206,17 @@ export function createObservePanel(hooks) {
     let terminal = false;
     try {
       const response = await fetch(`${prefix}/${encodeURIComponent(selected.id)}/events/stream?after=${selected.cursor}`, { signal });
-      await readEventStream(response, async (kind, event) => {
+      const receive = async (kind, event) => {
         if (run !== selected || signal.aborted) return;
         if (kind === 'gap') { selected.gap = true; hooks.gap(); return; }
         if (kind === 'end') { if(event.runId !== selected.id) throw new Error('Run completion identity is invalid.'); terminal = true; return; }
-        if (!Number.isSafeInteger(event.cursor) || event.eventId !== `urn:sda-api:run-event:${selected.id}:${event.cursor}`) throw new Error('Run event identity is invalid.');
+        if (eventRunId(event) !== selected.id) throw new Error('Run event identity is invalid.');
         if (event.cursor <= selected.cursor) return;
-        if (event.truncated) { selected.gap = true; hooks.gap(); }
+        if (event.truncated || event.payload?.truncated || event.cursor !== selected.cursor + 1) { selected.gap = true; hooks.gap(); }
         const marker = event.kind === 'graph.captured' ? event.payload : null;
         const markerRoot = typeof marker?.rootExecutionId === 'string' && marker.rootExecutionId ? marker.rootExecutionId : null;
-        let graph;
-        if (marker) {
+        let graph = inlineGraph(event);
+        if (marker && !graph) {
           try {
             graph = await request(`${prefix}/${encodeURIComponent(selected.id)}/graph${markerRoot ? `?rootExecutionId=${encodeURIComponent(markerRoot)}` : ''}`, { signal });
           } catch (error) {
@@ -208,10 +230,29 @@ export function createObservePanel(hooks) {
         const record = apiRecord(event, graph);
         if (record) hooks.record(record);
         selected.cursor = event.cursor;
-      });
+        if (event.kind === 'run.exited') selected.exit = event.payload;
+      };
+      await readEventStream(response, receive);
       if (signal.aborted || run !== selected) return;
       if (!terminal) throw new Error('Event connection ended before the run finished.');
+      // An ended run may have left the host's live window. Reopen its
+      // retained evidence by the same run id and resume at the observed cursor.
+      if (!selected.exit) {
+        let page;
+        do {
+          const after = selected.cursor;
+          page = await request(`${prefix}/${encodeURIComponent(selected.id)}/events?after=${after}`, { signal });
+          if (page.runId !== selected.id || !Array.isArray(page.events)) throw new Error('Retained run identity is invalid.');
+          for (const event of page.events) await receive(event.kind, event);
+          if (page.hasMore && selected.cursor <= after) throw new Error('Retained run cursor did not advance.');
+        } while (page.hasMore);
+        if (!selected.exit) { selected.gap = true; hooks.gap(); }
+      }
       const result = await request(`${prefix}/${encodeURIComponent(selected.id)}`, { signal });
+      if (!result.state) {
+        const observed = selected.exit?.state ? `Execution ${selected.exit.state}. ` : '';
+        throw new Error(observed + 'The estate has not returned the stored run result.');
+      }
       status(`API run ${selected.id} · ${result.state}${result.failure ? ` · ${result.failure.message}` : ''}${selected.gap ? ' · Event gap: circuit evidence held' : ''}`, result.state === 'failed' || selected.gap);
       try {
         const output = await request(`${prefix}/${encodeURIComponent(selected.id)}/output`, { signal });
@@ -282,7 +323,12 @@ export function createObservePanel(hooks) {
     hooks.release(); buttons();
   }
   $('observe-external').addEventListener('click', () => { release(); status('Following externally observed runs. A submitted API execution continues on the server.'); });
-  request('/api/circuit/v1/execution').then(config => { ready = config.configured; if (!ready) status('Observe unavailable: configure the circuit host’s SDA API connection.', true); buttons(); }).catch(error => status(error.message, true));
+  request('/api/circuit/v1/execution').then(config => {
+    ready = config.configured;
+    hooks.execution?.(config);
+    if (!ready) status('Observe unavailable: configure the circuit host’s SDA API connection.', true);
+    buttons();
+  }).catch(error => status(error.message, true));
   return {
     async open(id) {
       if (!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error('Invalid run identity.');

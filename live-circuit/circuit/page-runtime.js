@@ -199,11 +199,6 @@ export function validatePage(declared, registry = UI_REGISTRY) {
     if (!sources.has(source.sourceId) || !readers.has(reader)) refuse('UI_SOURCE_NOT_SUPPORTED', null, `The source ${source.sourceId} names an undeclared reader.`);
   }
 
-  if (declared.layout != null && !isRecord(declared.layout)) refuse('UI_DECLARATION_INVALID', null, 'layout must be an object.');
-  const regions = declared.layout?.regions;
-  if (regions != null && !Array.isArray(regions)) refuse('UI_DECLARATION_INVALID', null, 'layout.regions must be an array.');
-  const regionIds = new Set((Array.isArray(regions) ? regions : []).map(region => isRecord(region) ? region.regionId : null).filter(Boolean));
-
   if (!Array.isArray(declared.sections)) { refuse('UI_DECLARATION_INVALID', null, 'The page declaration must carry a sections array.'); return finish(); }
   const sections = declared.sections;
   if (!sections.length && (declared.status === 'READ' || declared.status == null)) refuse('UI_DECLARATION_INVALID', null, 'A READ page must declare at least one section.');
@@ -241,8 +236,6 @@ export function validatePage(declared, registry = UI_REGISTRY) {
     }
     if (section.when != null && (!isRecord(section.when) || (section.when.session != null && !WHEN_STATES.has(section.when.session))))
       refuse('UI_DECLARATION_INVALID', sectionId, 'when.session must be signed-in, signed-out or any.');
-    if (section.regionId != null && (typeof section.regionId !== 'string' || (regionIds.size > 0 && !regionIds.has(section.regionId))))
-      refuse('UI_DECLARATION_INVALID', sectionId, `The region ${section.regionId} is not declared by the layout.`);
     if (section.events != null && !Array.isArray(section.events)) { refuse('UI_DECLARATION_INVALID', sectionId, 'section.events must be an array.'); continue; }
     for (const event of section.events ?? []) {
       if (!isRecord(event) || !EVENT_NAMES.has(event.on)) { refuse('UI_DECLARATION_INVALID', sectionId, 'Every event needs an admitted on kind.'); continue; }
@@ -270,7 +263,7 @@ function readRouteParams() {
 }
 
 // Bind a page declaration to a root element. render() resolves the declared
-// sources once (deduplicated, capped), paints regions and sections in order,
+// sources once (deduplicated, capped), paints content inside the client's root,
 // attaches the declared events and fires load events once.
 export async function createPageRuntime({ root, document: declared, navigate }) {
   const page = isRecord(declared) ? declared : {};
@@ -292,7 +285,6 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
   };
 
   const sectionsOf = () => (Array.isArray(page.sections) ? page.sections.filter(isRecord) : []);
-  const orderValue = value => Number.isFinite(value?.order) ? value.order : 0;
 
   function stableInput(input) {
     if (input == null) return '';
@@ -430,26 +422,6 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
       if (match) selected.push(match);
     }
     return selected;
-  }
-
-  function createRegions() {
-    const declaredRegions = Array.isArray(page.layout?.regions) ? page.layout.regions.filter(isRecord) : [];
-    const list = declaredRegions.length ? [...declaredRegions].sort((a, b) => orderValue(a) - orderValue(b)) : [{ regionId: 'main', order: 1 }];
-    const containers = new Map();
-    for (const region of list) {
-      const regionId = typeof region.regionId === 'string' && region.regionId ? region.regionId : 'main';
-      if (containers.has(regionId)) continue;
-      const node = document.createElement('div');
-      node.className = 'page-region';
-      node.dataset.region = regionId;
-      root.append(node);
-      containers.set(regionId, { node, order: containers.size });
-    }
-    const fallback = containers.values().next().value?.node ?? root;
-    return {
-      containerFor: regionId => containers.get(regionId)?.node ?? fallback,
-      orderOf: regionId => containers.get(regionId)?.order ?? 0
-    };
   }
 
   function failedDependencies(section) {
@@ -693,7 +665,6 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
     sectionElements = new Map();
     actionsById = new Map();
     for (const refusal of refusals) if (!refusal.sectionId) root.append(refusalNotice(refusal));
-    const regions = createRegions();
     const sectionRefusals = new Map();
     for (const refusal of refusals) {
       if (!refusal.sectionId) continue;
@@ -701,15 +672,11 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
       sectionRefusals.get(refusal.sectionId).push(refusal);
     }
     const selected = selectVariants(sectionsOf(), sessionState());
-    const order = new Map(selected.map((section, index) => [section, index]));
-    const regionOrder = new Map(selected.map(section => [section, regions.orderOf(section.regionId)]));
-    selected.sort((a, b) => regionOrder.get(a) - regionOrder.get(b) || order.get(a) - order.get(b));
     for (const section of selected) {
       const element = document.createElement('section');
       element.id = section.sectionId;
       element.dataset.component = section.component?.kind ?? '';
-      element.dataset.region = section.regionId ?? '';
-      regions.containerFor(section.regionId).append(element);
+      root.append(element);
       sectionElements.set(section.sectionId, element);
       for (const action of Array.isArray(section.actions) ? section.actions : []) {
         if (isRecord(action) && typeof action.actionId === 'string' && action.actionId) actionsById.set(action.actionId, { action, section, element });

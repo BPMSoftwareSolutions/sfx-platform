@@ -71,29 +71,31 @@ export async function authenticate(options, endpointValue, dependencies = {}) {
 async function performAuthentication(options, endpointValue, { store, acquire = privateLogin, request = fetch, loopbackEndpoint }) {
   const endpoint = authEndpoint(endpointValue, { loopbackEndpoint });
   const remote = (route, token, method) => privateRequest(endpoint, route, token, method, request);
+  const revoke = (token, sessionApi) => remote(sessionApi === 'declared' ? '/sfx/v1/session/logout' : '/auth/v1/logout', token, 'POST');
   if (options.command === 'login') {
     // A deliberate user login selects user authentication even if it fails.
     // A configured machine token never rescues an invalid user session.
     store.select(endpoint);
     const result = await acquire(endpoint, options.username);
-    const session = result?.session, realm = result?.realm;
+    const session = result?.session, realm = result?.realm, sessionApi = result?.sessionApi;
     const tokenValid = typeof session?.token === 'string' && /^[A-Za-z0-9+/]{43}=$/.test(session.token) && Buffer.from(session.token, 'base64').toString('base64') === session.token;
     let saved = false;
     try {
       if (!tokenValid || session.tokenType !== 'Bearer' || typeof realm !== 'string' || !realm || realm.length > 254 || /[\x00-\x1f]/.test(realm) ||
+          (sessionApi === 'declared' && session.status !== 'AUTHENTICATED') ||
           ![session.sessionId, session.principalId].every(id => typeof id === 'string' && /^[a-f0-9-]{36}$/i.test(id)) || !(Date.parse(session.expiresAt) > Date.now()))
         throw new Error('IDENTITY_RESPONSE_INVALID');
       if (store.profile(endpoint)?.state === 'active') {
         const prior = store.read(endpoint, true);
-        try { await remote('/auth/v1/logout', prior.token, 'POST'); } catch (error) { if (error.message !== 'SESSION_REJECTED') throw error; }
+        try { await revoke(prior.token, prior.sessionApi); } catch (error) { if (error.message !== 'SESSION_REJECTED') throw error; }
         store.clear(endpoint);
       }
-      const metadata = store.save(endpoint, realm, session);
+      const metadata = store.save(endpoint, realm, session, sessionApi);
       saved = true;
       return { disposition: 'AUTHENTICATED', ...metadata };
     } finally {
       if (!saved && tokenValid) {
-        try { await remote('/auth/v1/logout', session.token, 'POST'); }
+        try { await revoke(session.token, sessionApi); }
         catch { throw new Error('LOGIN_INCOMPLETE: Session could not be stored; server revocation is unconfirmed.'); }
       }
     }
@@ -104,14 +106,19 @@ async function performAuthentication(options, endpointValue, { store, acquire = 
     if (store.profile(endpoint)?.state !== 'active') return { disposition: 'SIGNED_OUT', endpoint };
     try {
       const session = store.read(endpoint, true);
-      await remote('/auth/v1/logout', session.token, 'POST'); confirmed = true;
+      await revoke(session.token, session.sessionApi); confirmed = true;
     } catch { /* Local removal still happens; no false remote revocation claim. */ }
     store.clear(endpoint);
     return { disposition: confirmed ? 'REVOKED' : 'LOCAL_SESSION_REMOVED', endpoint, remoteRevocationConfirmed: confirmed };
   }
   const session = store.read(endpoint);
-  const { data, realm } = await remote('/auth/v1/session', session.token);
-  if (realm !== session.realm || data.sessionId !== session.sessionId || data.principalId !== session.principalId || !(Date.parse(data.expiresAt) > Date.now()))
+  const declared = session.sessionApi === 'declared';
+  const response = await remote(declared ? '/sfx/v1/session' : '/auth/v1/session', session.token);
+  const { data } = response;
+  const realm = declared ? endpoint : response.realm;
+  const expiresAt = declared ? data.sessionExpiresAt : data.expiresAt;
+  if (declared && (data.status !== 'READ' || data.kind !== 'user')) throw new Error('SESSION_SCOPE_INVALID');
+  if (realm !== session.realm || data.sessionId !== session.sessionId || data.principalId !== session.principalId || !(Date.parse(expiresAt) > Date.now()))
     throw new Error('SESSION_SCOPE_INVALID');
-  return { disposition: 'AUTHENTICATED', endpoint, realm, sessionId: data.sessionId, principalId: data.principalId, expiresAt: data.expiresAt };
+  return { disposition: 'AUTHENTICATED', endpoint, realm, sessionId: data.sessionId, principalId: data.principalId, expiresAt };
 }

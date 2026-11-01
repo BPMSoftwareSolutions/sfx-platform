@@ -87,6 +87,12 @@ async function read(path, signal) {
   return body;
 }
 function lostSession() { clearPrivate(); clearEstateView(sessionStorage); viewSession = null; canvasView = null; principalId = null; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; $('screen').replaceChildren(); location.replace(loginLocation(selectionUrl(state))); }
+async function readScopes(signal, principal) {
+  const result = await read('/api/circuit/v1/estate-execution/scopes', signal);
+  if (result.contractId !== 'estate-scopes.v1' || result.principalId !== principal || !Array.isArray(result.estates))
+    throw new Error('ESTATE_SCOPE_UNQUALIFIED');
+  return result;
+}
 function renderLive() {
   if (!live || state.mode !== 'live' || !principalId) return;
   snapshot = live.snapshot({ principalId, namespaceId: scopes[0].namespaceId, estateId: state.estate, minutes: Number($('window').value) });
@@ -123,6 +129,7 @@ async function openLive() {
     bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
     const config = await read('/api/circuit/v1/execution', request.signal);
     if (current !== serial) return;
+    if (config.globalObserver === false) throw new Error('ESTATE_STREAM_NOT_DECLARED');
     if (!config.configured || typeof config.defaultNamespace !== 'string') throw new Error('REMOTE_EXECUTION_FEED_UNAVAILABLE');
     const namespaceId = config.defaultNamespace;
     // Authorization is the existing remote event-feed session, not a successful
@@ -151,9 +158,8 @@ async function refresh({ reset = false } = {}) {
     if (!session.authenticated) { lostSession(); return; }
     if (principalId && session.principalId !== principalId) { clearPrivate(); scopes = []; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
     bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
-    const result = await read('/api/circuit/v1/estate-execution/scopes', request.signal);
+    const result = await readScopes(request.signal, principalId);
     if (current !== serial) return;
-    if (result.contractId !== 'estate-scopes.v1' || result.principalId !== principalId || !Array.isArray(result.estates)) throw new Error('ESTATE_SCOPE_UNQUALIFIED');
     scopes = result.estates;
     readerDelivery = result.delivery === 'declared-readers';
     if ((!state.estate || state.estate.startsWith('remote:')) && scopes.length) state.estate = scopes[0].id;
@@ -194,7 +200,9 @@ function renderConnection() {
   }
   const stale = snapshot && state.mode === 'live' && (!snapshot.coverage.through || instant(snapshot.coverage.through) < instant(snapshot.interval.start));
   const node = $('connection'); node.className = `notice ${failure || stale ? 'warn' : snapshot ? 'ok' : ''}`;
-  node.textContent = busy ? 'Reading authorized estate evidence…' : failure ?
+  node.textContent = busy ? 'Reading authorized estate evidence…' : failure === 'ESTATE_STREAM_NOT_DECLARED' ?
+    'This API streams individual runs. An estate-wide live feed is unavailable.' : failure === 'ESTATE_READ_NOT_DECLARED' ?
+    'This API has not published the authorized Estate read for this view.' : failure ?
     `${failure.replaceAll('_', ' ')}.${snapshot ? ` Disconnected from updates. Last authorized capture: ${snapshot.asOf}. States remain unconfirmed beyond that capture.` : ' Estate activity is unavailable. No counts or circuit activity are inferred.'}` :
     snapshot ? `${state.mode === 'live' ? 'Live observation' : 'Retained observation'} · ${snapshot.coverage.complete ? 'Source reports complete capture' : 'Partial capture'} · captured through ${snapshot.coverage.through ?? 'unknown'}.${stale ? ' No capture in this live window; this does not prove that nothing is executing.' : ''}` : 'Choose an authorized estate to begin.';
 }
@@ -207,7 +215,9 @@ function render() {
     if (screen === state.screen || screen === 'recordings' && state.screen === 'flight' || screen === 'estate' && ['capability', 'execution', 'provenance'].includes(state.screen)) node.setAttribute('aria-current', 'page');
     return node;
   }), el('a', { href: '/circuit/explorer' }, [el('span', { class: 'nav-icon', text: '⌕', 'aria-hidden': 'true' }), 'Explorer']));
-  $('estate').replaceChildren(...(scopes.length ? scopes.map(s => new Option(s.label, s.id)) : [new Option('No authorized scope available', '')])); $('estate').value = state.estate;
+  const emptyScope = busy ? 'Reading estate scope…' : failure === 'NO_AUTHORIZED_ESTATES' || failure === 'ESTATE_RESTRICTED'
+    ? 'No authorized scope available' : 'Estate scope unavailable';
+  $('estate').replaceChildren(...(scopes.length ? scopes.map(s => new Option(s.label, s.id)) : [new Option(emptyScope, '')])); $('estate').value = state.estate;
   $('mode').value = state.mode; $('return-live').hidden = state.mode === 'live'; $('window-label').hidden = state.mode !== 'live'; $('retained-inputs').hidden = state.mode !== 'retained';
   if (document.activeElement !== $('start')) $('start').value = state.start;
   if (document.activeElement !== $('end')) $('end').value = state.end;
@@ -220,7 +230,7 @@ function render() {
     circuit?.destroy(); circuit = null; circuitRoot = null;
     flightWorkspace ??= createFlightWorkspace({ navigate, expired: lostSession, initialView: canvasView,
       viewChanged: view => { canvasView = view; saveView(); } });
-    flightWorkspace.update({ state: { ...state }, principalId, snapshot, live });
+    flightWorkspace.update({ state: { ...state }, principalId, snapshot, live, sessionApi: viewSession?.sessionApi });
     if (screen.firstElementChild !== flightWorkspace.element) screen.replaceChildren(flightWorkspace.element);
     $('basis').textContent = 'Flight membership is established by the host. Recording, run outcome, capture coverage, assessment and human review remain separate.';
     return;
@@ -229,7 +239,7 @@ function render() {
   if (!snapshot) {
     circuit?.destroy(); circuit = null; circuitRoot = null;
     screen.replaceChildren(el('div', { class: 'panel' }, [el('div', { class: 'empty' }, [el('span', { class: 'empty-symbol', text: '◇' }),
-      el('h2', { text: busy ? 'Opening the estate workspace' : 'An authorized estate read is needed' }),
+      el('h2', { text: busy ? 'Opening the estate workspace' : failure === 'ESTATE_STREAM_NOT_DECLARED' ? 'Estate-wide live activity is unavailable' : failure === 'ESTATE_READ_NOT_DECLARED' ? 'Retained estate activity is unavailable' : 'An authorized estate read is needed' }),
       paragraph('Topology, execution activity and coverage appear here when the estate projection is available. Existing capability and run inspection remains available in Explorer.'),
       el('a', { href: '/circuit/explorer', text: 'Open Capability Explorer →' })])]),
       panel('Observation contract', [paragraph('Declared relationships identify their admitted revision. Observed calls require a parent, call site and child admission. Session references group independent executions without creating causal edges.', 'subtle')]));

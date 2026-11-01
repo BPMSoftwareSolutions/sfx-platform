@@ -1,0 +1,346 @@
+{
+  "kind": "sidefx.direct-http-compatibility.v1",
+  "startedAt": {
+    "legacy": "2026-10-31T15:17:15.716Z",
+    "standalone": "2026-10-31T15:16:27.427Z"
+  },
+  "hosts": {
+    "legacy": "https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net",
+    "standalone": "https://sfx-api-test.azurewebsites.net"
+  },
+  "fixture": {
+    "capability": "authenticate-ide-user",
+    "namespace": "sidefx:capabilities",
+    "scenario": "authenticate-ide-user",
+    "storedRun": "ba94da98-9684-491a-a2b0-3f370e0b8db6"
+  },
+  "authentication": {
+    "legacy": "Previously verified staging-bound session. Circuit reads used its session cookie.",
+    "standalone": "Test account session. Declared reads used its bearer.",
+    "samePrincipal": false,
+    "standaloneLogin": 200,
+    "standaloneLogout": 200
+  },
+  "checks": [
+    {
+      "label": "session",
+      "legacy": {
+        "path": "/auth/v1/session",
+        "http": 200,
+        "type": "application/json"
+      },
+      "standalone": {
+        "path": "/sfx/v1/session",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ"
+      }
+    },
+    {
+      "label": "catalog",
+      "legacy": {
+        "path": "/api/circuit/v1/capabilities",
+        "http": 200,
+        "type": "application/json",
+        "contract": "circuit-catalog.v1",
+        "envelope": "capabilities",
+        "count": 740,
+        "identitiesSha256": "3aa22d4c7d4a3b0ab097c7bad87451a7c98b3a52503b0b1e753295db01c126bf"
+      },
+      "standalone": {
+        "path": "/sfx/v1/circuits",
+        "http": 200,
+        "type": "application/json",
+        "envelope": "array",
+        "count": 740,
+        "identitiesSha256": "3aa22d4c7d4a3b0ab097c7bad87451a7c98b3a52503b0b1e753295db01c126bf"
+      }
+    },
+    {
+      "label": "details-encoded",
+      "legacy": {
+        "path": "/api/circuit/v1/capability-details?capabilityId=authenticate-ide-user&namespaceId=sidefx%3Acapabilities",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ",
+        "contract": "capability-details.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "navigationRows": 80,
+        "navigationSha256": "b282a5332e96c745d18433d29e4a7ed73706be2b35ba9175af96c10cf03db4cd"
+      },
+      "standalone": {
+        "path": "/sfx/v1/circuits/authenticate-ide-user/details?namespaceId=sidefx%3Acapabilities",
+        "http": 200,
+        "type": "application/json",
+        "status": "NAMESPACE_MISMATCH",
+        "contract": "capability-details.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user"
+      }
+    },
+    {
+      "label": "details-literal",
+      "legacy": {
+        "path": "/api/circuit/v1/capability-details?capabilityId=authenticate-ide-user&namespaceId=sidefx:capabilities",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ",
+        "contract": "capability-details.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "navigationRows": 80,
+        "navigationSha256": "b282a5332e96c745d18433d29e4a7ed73706be2b35ba9175af96c10cf03db4cd"
+      },
+      "standalone": {
+        "path": "/sfx/v1/circuits/authenticate-ide-user/details?namespaceId=sidefx:capabilities",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ",
+        "contract": "capability-details.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "navigationRows": 80,
+        "navigationSha256": "b282a5332e96c745d18433d29e4a7ed73706be2b35ba9175af96c10cf03db4cd"
+      }
+    },
+    {
+      "label": "details-omitted",
+      "legacy": {
+        "path": "/api/circuit/v1/capability-details?capabilityId=authenticate-ide-user",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ",
+        "contract": "capability-details.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "navigationRows": 80,
+        "navigationSha256": "b282a5332e96c745d18433d29e4a7ed73706be2b35ba9175af96c10cf03db4cd"
+      },
+      "standalone": {
+        "path": "/sfx/v1/circuits/authenticate-ide-user/details",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ",
+        "contract": "capability-details.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "navigationRows": 80,
+        "navigationSha256": "b282a5332e96c745d18433d29e4a7ed73706be2b35ba9175af96c10cf03db4cd"
+      }
+    },
+    {
+      "label": "scenario-encoded",
+      "legacy": {
+        "path": "/api/circuit/v1/scenario?capabilityId=authenticate-ide-user&namespaceId=sidefx%3Acapabilities&scenarioId=authenticate-ide-user",
+        "http": 200,
+        "type": "application/json",
+        "status": "AVAILABLE",
+        "contract": "live-scenario-circuit.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "scenario": "authenticate-ide-user",
+        "slides": 5,
+        "slideSvgSha256": "7a9680b524127caa1bc645ffea892f4d7292f9c4656703cc3067f6098c8e596c"
+      },
+      "standalone": {
+        "path": "/sfx/v1/circuits/authenticate-ide-user/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=authenticate-ide-user",
+        "http": 404,
+        "type": "application/json",
+        "error": "CELL_EXECUTION_FAILED"
+      }
+    },
+    {
+      "label": "scenario-literal",
+      "legacy": {
+        "path": "/api/circuit/v1/scenario?capabilityId=authenticate-ide-user&namespaceId=sidefx:capabilities&scenarioId=authenticate-ide-user",
+        "http": 200,
+        "type": "application/json",
+        "status": "AVAILABLE",
+        "contract": "live-scenario-circuit.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "scenario": "authenticate-ide-user",
+        "slides": 5,
+        "slideSvgSha256": "7a9680b524127caa1bc645ffea892f4d7292f9c4656703cc3067f6098c8e596c"
+      },
+      "standalone": {
+        "path": "/sfx/v1/circuits/authenticate-ide-user/scenario?namespaceId=sidefx:capabilities&scenarioId=authenticate-ide-user",
+        "http": 200,
+        "type": "application/json",
+        "status": "AVAILABLE",
+        "contract": "live-scenario-circuit.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "scenario": "authenticate-ide-user",
+        "slides": 5,
+        "slideSvgSha256": "7a9680b524127caa1bc645ffea892f4d7292f9c4656703cc3067f6098c8e596c"
+      }
+    },
+    {
+      "label": "scenario-omitted",
+      "legacy": {
+        "path": "/api/circuit/v1/scenario?capabilityId=authenticate-ide-user&scenarioId=authenticate-ide-user",
+        "http": 200,
+        "type": "application/json",
+        "status": "AVAILABLE",
+        "contract": "live-scenario-circuit.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "scenario": "authenticate-ide-user",
+        "slides": 5,
+        "slideSvgSha256": "7a9680b524127caa1bc645ffea892f4d7292f9c4656703cc3067f6098c8e596c"
+      },
+      "standalone": {
+        "path": "/sfx/v1/circuits/authenticate-ide-user/scenario?scenarioId=authenticate-ide-user",
+        "http": 200,
+        "type": "application/json",
+        "status": "AVAILABLE",
+        "contract": "live-scenario-circuit.v1",
+        "namespace": "sidefx:capabilities",
+        "capability": "authenticate-ide-user",
+        "scenario": "authenticate-ide-user",
+        "slides": 5,
+        "slideSvgSha256": "7a9680b524127caa1bc645ffea892f4d7292f9c4656703cc3067f6098c8e596c"
+      }
+    },
+    {
+      "label": "run/state",
+      "legacy": {
+        "path": "/api/circuit/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6",
+        "http": 404,
+        "type": "application/json",
+        "error": "Run not found.",
+        "keys": [
+          "error"
+        ]
+      },
+      "standalone": {
+        "path": "/sfx/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ",
+        "keys": [
+          "status",
+          "runId",
+          "run"
+        ],
+        "state": "completed"
+      }
+    },
+    {
+      "label": "run/output",
+      "legacy": {
+        "path": "/api/circuit/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/output",
+        "http": 404,
+        "type": "application/json",
+        "error": "Run not found.",
+        "keys": [
+          "error"
+        ]
+      },
+      "standalone": {
+        "path": "/sfx/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/output",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ",
+        "keys": [
+          "status",
+          "runId",
+          "output"
+        ],
+        "outputContract": "hello-world-greeting.v1"
+      }
+    },
+    {
+      "label": "run/graph",
+      "legacy": {
+        "path": "/api/circuit/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/graph",
+        "http": 404,
+        "type": "application/json",
+        "error": "Run not found.",
+        "keys": [
+          "error"
+        ]
+      },
+      "standalone": {
+        "path": "/sfx/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/graph",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ",
+        "keys": [
+          "status",
+          "runId",
+          "graphs"
+        ]
+      }
+    },
+    {
+      "label": "run/events",
+      "legacy": {
+        "path": "/api/circuit/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/events",
+        "http": 404,
+        "type": "application/json",
+        "error": "Run not found.",
+        "keys": [
+          "error"
+        ]
+      },
+      "standalone": {
+        "path": "/sfx/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/events",
+        "http": 200,
+        "type": "application/json",
+        "status": "READ",
+        "keys": [
+          "status",
+          "runId",
+          "chunkCount",
+          "chunks"
+        ],
+        "chunks": 0
+      }
+    },
+    {
+      "label": "run/events/stream",
+      "legacy": {
+        "path": "/api/circuit/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/events/stream",
+        "http": 404,
+        "type": "application/json",
+        "error": "Run not found.",
+        "keys": [
+          "error"
+        ]
+      },
+      "standalone": {
+        "path": "/sfx/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/events/stream",
+        "http": 501,
+        "type": "application/json",
+        "error": "OPERATION_DISPATCH_NOT_DECLARED",
+        "keys": [
+          "error"
+        ]
+      }
+    },
+    {
+      "label": "run/delivery",
+      "legacy": {
+        "path": "/api/circuit/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/delivery",
+        "http": 404,
+        "type": "application/json",
+        "error": "Run not found.",
+        "keys": [
+          "error"
+        ]
+      },
+      "standalone": {
+        "path": "/sfx/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/delivery",
+        "http": 501,
+        "type": "application/json",
+        "error": "OPERATION_DISPATCH_NOT_DECLARED",
+        "keys": [
+          "error"
+        ]
+      }
+    }
+  ]
+}

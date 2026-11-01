@@ -22,6 +22,7 @@ const request = async (url, init) => {
   calls.push({ url, method: init.method });
   if (url.endsWith('/login')) assert.deepEqual(JSON.parse(init.body), { identifier: 'fixture', password: 'fixture' }, 'Existing identity API login contract');
   if (mode === 'network') throw new TypeError('private network response');
+  if (url.endsWith('/sfx/v1/session')) return new Response(null, { status: 404 });
   if (mode === 'pending') await new Promise(resolve => { releaseRequest = resolve; });
   if (url.endsWith('/login')) return new Response(JSON.stringify({ token, tokenType: 'Bearer', ...metadata }), { status: mode === 'bad-login' ? 401 : 200, headers: { 'x-sfx-identity-realm': 'fixture' } });
   if (url.endsWith('/session')) return new Response(JSON.stringify({ ...metadata, ...(mode === 'scope' ? { principalId: sessionId } : {}) }), { status: mode === 'rejected' ? 401 : 200, headers: { 'x-sfx-identity-realm': 'fixture' } });
@@ -72,6 +73,79 @@ try {
   await assert.rejects(identity.login({ username: 'fixture', password: 'fixture' }), /SECURE_SESSION_STORE_UNAVAILABLE/);
   assert(calls.slice(before).some(c => c.url.endsWith('/logout')), 'Failed save revokes the newly issued session');
   assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
+  deniedStorage = false;
+  const declaredEndpoint = 'https://declared-fixture.invalid';
+  const declaredCalls = [];
+  let refuseLogin = true, sessionPrincipal = principalId;
+  const declaredRequest = async (url, init) => {
+    const route = new URL(url).pathname;
+    declaredCalls.push([init.method, route]);
+    if (route === '/sfx/v1/session' && init.method === 'GET' && !init.headers) {
+      assert.equal(init.body, undefined);
+      assert.equal(init.headers, undefined);
+      return Response.json({ error: { code: 'CALLER_REQUIRED' } }, { status: 401 });
+    }
+    if (route === '/sfx/v1/session' && init.method === 'POST') {
+      assert.deepEqual(JSON.parse(init.body), { identifier: 'fixture', password: 'fixture' });
+      if (refuseLogin) return Response.json({ status: 'AUTHENTICATION_REJECTED' }, { status: 401 });
+      return Response.json({ status: 'AUTHENTICATED', tokenType: 'Bearer', token, principalId, sessionId, expiresAt });
+    }
+    assert.equal(init.headers.authorization, 'Bearer ' + token);
+    if (route === '/sfx/v1/circuits') return Response.json([{ capabilityId: 'catalog-fixture', namespaceId: 'fixture' }]);
+    if (route === '/sfx/v1/circuits/catalog-fixture/details') return Response.json({
+      status: 'READ', capabilityId: 'catalog-fixture', namespaceId: 'fixture', sets: { capability_navigation: [] }
+    });
+    if (route === '/sfx/v1/circuits/catalog-fixture/scenario') return Response.json({ capabilityId: 'catalog-fixture',
+      namespaceId: 'fixture', snapshotDigest: 'fixture-snapshot', observationMap: { snapshotDigest: 'fixture-snapshot' }, slides: [{ svg: '<svg/>' }] });
+    if (route === '/sfx/v1/runs/fixture-run/events/stream') return new Response(null, { status: 501 });
+    if (route === '/sfx/v1/runs/fixture-run') return Response.json({ status: 'READ', runId: 'fixture-run',
+      run: { runId: 'fixture-run', state: 'completed', output: { available: true } } });
+    if (route === '/sfx/v1/runs/fixture-run/output') return Response.json({ status: 'READ', runId: 'fixture-run', output: { greeting: 'hello' } });
+    if (route === '/sfx/v1/session' && init.method === 'GET')
+      return Response.json({ status: 'READ', kind: 'user', principalId: sessionPrincipal, sessionId, sessionExpiresAt: expiresAt });
+    assert.equal(route, '/sfx/v1/session/logout');
+    assert.equal(init.method, 'POST');
+    return Response.json({ status: 'REVOKED' });
+  };
+  const openDesktop = () => createSessionLifecycle({ store, endpoint: declaredEndpoint, configuration, authenticate, authEndpoint, request: declaredRequest });
+  const declared = openDesktop();
+  const credentials = { username: 'fixture', password: 'fixture' };
+  await assert.rejects(declared.login(credentials), /AUTHENTICATION_REJECTED/);
+  assert.deepEqual(declaredCalls, [['GET', '/sfx/v1/session'], ['POST', '/sfx/v1/session']]);
+  refuseLogin = false;
+  await declared.login(credentials);
+  assert.throws(declared.connection, /VERIFICATION_REQUIRED/);
+  const restored = openDesktop();
+  assert.equal((await restored.verify()).expiresAt, expiresAt);
+  assert.equal(restored.connection().sessionApi, 'declared');
+  const workspaceRead = route => restored.transport(declaredEndpoint + '/api/circuit/v1/' + route,
+    { method: 'GET', headers: { authorization: 'Bearer ' + token }, desktopEpoch: restored.connection().epoch });
+  assert.deepEqual((await (await workspaceRead('capabilities')).json()).capabilities,
+    [{ capabilityId: 'catalog-fixture', namespaceId: 'fixture' }]);
+  assert.deepEqual(await (await workspaceRead('session')).json(),
+    { authenticated: true, principalId, sessionId, expiresAt, observeRequiresSession: true, sessionApi: 'declared' });
+  assert.equal((await (await workspaceRead('capability-details?capabilityId=catalog-fixture&namespaceId=fixture')).json()).status, 'READ');
+  const scene = await (await workspaceRead('scenario?capabilityId=catalog-fixture&namespaceId=fixture')).json();
+  assert.match(scene.slides[0].imageUrl, /^data:image\/svg\+xml;base64,/);
+  assert.equal((await workspaceRead('runs/fixture-run/events/stream?after=1')).status, 501);
+  assert.equal((await (await workspaceRead('runs/fixture-run')).json()).state, 'completed');
+  assert.deepEqual(await (await workspaceRead('runs/fixture-run/output')).json(), { greeting: 'hello' });
+  const beforeUnknown = declaredCalls.length;
+  for (const route of ['estate-execution/scopes', 'estate-execution/snapshot?estate=example']) {
+    const r = await workspaceRead(route);
+    assert.equal(r.status, 501);
+    assert.equal((await r.json()).error, 'ESTATE_READ_NOT_DECLARED');
+  }
+  const inspection = await workspaceRead('provider-inspection?detailId=example&expectedSnapshotDigest=digest');
+  assert.equal(inspection.status, 501);
+  assert.equal((await inspection.json()).error, 'PROVIDER_SELECTION_READ_NOT_DECLARED');
+  assert.equal((await workspaceRead('region')).status, 501);
+  assert.equal(declaredCalls.length, beforeUnknown, 'An undeclared route stays inside the desktop');
+  sessionPrincipal = sessionId;
+  await assert.rejects(restored.verify(), /SESSION_SCOPE_INVALID/);
+  assert.equal((await restored.logout()).disposition, 'REVOKED');
+  assert.deepEqual(declaredCalls.at(-1), ['POST', '/sfx/v1/session/logout']);
+  declared.dispose(); restored.dispose();
   deniedStorage = false; metadata.expiresAt = new Date(Date.now() + 500).toISOString();
   await identity.login({ username: 'fixture', password: 'fixture' }); await identity.verify();
   await new Promise((resolve, reject) => {

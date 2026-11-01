@@ -9,7 +9,7 @@
 // tools/live-circuit/fixtures/ui-providers (v1, v2: one contract, different
 // content; v3: incompatible contract), never the real providers, whose own
 // behavior is tested in sfx-providers. --browser also proves a protected page's
-// projected footer follows the selection (needs SFX_BROWSER_TEST_MODULE).
+// client footer is independent of the selection (needs SFX_BROWSER_TEST_MODULE).
 // Not proven here: selection through the estate's admitted binding (A14 B1).
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -69,18 +69,21 @@ async function serve(packageVersion, selectedVersion, browser) {
     return result;
   } finally { observer.stop(); }
 }
-// The protected generic page mounts the footer through the unchanged runtime.
+// Older clients can read provider selections. A current page owns its footer.
 async function project(browser, { base, session }) {
   const page = await browser.newPage();
   await page.context().addCookies([{ name: '__Host-sfx-session', value: session.token, domain: new URL(base).hostname, path: '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
-  const errors = []; page.on('pageerror', error => errors.push(error.message));
+  const regionRequests = [];
+  page.on('request', request => {
+    if (new URL(request.url()).pathname === REGION_ROUTE) regionRequests.push(request.url());
+  });
   try {
     await page.goto(base + '/circuit/page.html');
-    await page.waitForFunction(() => { const node = document.getElementById('region-footer');
-      return node?.dataset.regionSource === 'declared' || node?.dataset.regionFailure !== undefined; }, null, { timeout: 30000 });
-    return await page.evaluate(() => { const node = document.getElementById('region-footer');
-      return { source: node.dataset.regionSource ?? null, failure: node.dataset.regionFailure ?? null,
-        marker: node.querySelector('.conformance-version')?.textContent ?? null }; });
+    const footer = page.locator('#region-footer footer.site-footer');
+    await footer.waitFor();
+    assert.deepEqual(await footer.locator('nav a').allTextContents(), ['Home', 'Live Circuit', 'Status']);
+    assert.deepEqual(regionRequests, []);
+    return true;
   } finally { await page.close(); }
 }
 
@@ -93,13 +96,13 @@ try {
     browser = await chromium.launch({ executablePath: process.env.SFX_BROWSER_EXECUTABLE, headless: true });
   }
   const before = hostDigest();
-  const projected = (result, version) => !browserMode || (result.projected?.source === 'declared' && result.projected.marker === `conformance fixture ${version}`);
+  const projected = result => !browserMode || result.projected === true;
 
   const v1 = await serve('v1', '1.0.0', browser);
-  check('select-v1', v1.status === 200 && v1.binding?.version === '1.0.0' && v1.conforms && projected(v1, '1.0.0'), v1);
+  check('select-v1', v1.status === 200 && v1.binding?.version === '1.0.0' && v1.conforms && projected(v1), v1);
 
   const v2 = await serve('v2', '2.0.0', browser);
-  check('select-v2-host-unchanged', v2.status === 200 && v2.binding?.version === '2.0.0' && v2.conforms && projected(v2, '2.0.0')
+  check('select-v2-host-unchanged', v2.status === 200 && v2.binding?.version === '2.0.0' && v2.conforms && projected(v2)
     && v2.candidateDigest !== v1.candidateDigest && hostDigest().digest === before.digest, { ...v2, hostDigest: before.digest });
 
   // The check a release applies before building (prepare-composite.mjs): an
@@ -108,14 +111,14 @@ try {
   const admission = providerConformance(v3Module, slot('3.0.0'));
   const v3 = await serve('v3', '3.0.0', browser);
   check('refuse-incompatible-v3', admission?.code === 'UI_PROVIDER_CONTRACT_INCOMPATIBLE' && v3.status === 503 && v3.code === 'UI_PROVIDER_CONTRACT_INCOMPATIBLE'
-    && v3.candidateDigest === null && (!browserMode || v3.projected?.failure === 'UI_PROVIDER_CONTRACT_INCOMPATIBLE'), { release: admission?.code, host: v3 });
+    && v3.candidateDigest === null && projected(v3), { release: admission?.code, host: v3 });
 
   const mismatch = await serve('v1', '2.0.0', browser);
   check('refuse-unselected-installed-version', mismatch.status === 503 && mismatch.code === 'UI_PROVIDER_VERSION_MISMATCH' && mismatch.candidateDigest === null
-    && (!browserMode || mismatch.projected?.failure === 'UI_PROVIDER_VERSION_MISMATCH'), mismatch);
+    && projected(mismatch), mismatch);
 
   const restored = await serve('v1', '1.0.0', browser);
-  check('restore-v1-host-unchanged', restored.status === 200 && restored.candidateDigest === v1.candidateDigest && projected(restored, '1.0.0')
+  check('restore-v1-host-unchanged', restored.status === 200 && restored.candidateDigest === v1.candidateDigest && projected(restored)
     && hostDigest().digest === before.digest, restored);
 
   fs.mkdirSync(evidence, { recursive: true });

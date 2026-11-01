@@ -6,7 +6,6 @@ import { randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypt
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createProjectService } from './project-service.mjs';
-import { createEstateService } from './estate-service.mjs';
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 export function routeAllowed(method, pathname) {
@@ -15,7 +14,6 @@ export function routeAllowed(method, pathname) {
 }
 export async function startDesktopHost({ platform, ui, getConnection, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
   const projects = createProjectService({getConnection,request});
-  const estate = createEstateService({getConnection,request});
   const secret = randomBytes(32).toString('hex');
   let origin;
   const send = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
@@ -75,10 +73,6 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       if (!routeAllowed(req.method, url.pathname)) return send(res, 501, { error: 'SERVICE_NOT_IMPLEMENTED', detail: 'No operation is enabled for this route.' });
       let connection;
       try { connection = getConnection(); } catch { return send(res, 401, { error: 'DESKTOP_SIGN_IN_REQUIRED' }); }
-      if (req.method === 'GET' && url.pathname.startsWith('/api/circuit/v1/estate-execution/')) {
-        phase = 'estate-read';
-        return send(res, 200, await estate.handle(url, abort.signal));
-      }
       // No retries for admission; preserve run identity and upstream failure/stream.
       phase = 'upstream-request';
       const admission = req.method === 'POST' && route === '/api/circuit/v1/runs';
@@ -98,9 +92,12 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       const code = value => typeof value === 'string' && /^(?:E[A-Z0-9_]+|UND_ERR_[A-Z_]+|SESSION_[A-Z_]+)$/.test(value) ? value : undefined;
       report({ outcome: 'failed', errorName: ['Error', 'TypeError', 'AbortError', 'TimeoutError'].includes(error.name) ? error.name : 'Error',
         errorCode: code(error.code) ?? code(error.message), causeCode: code(error.cause?.code), aborted: abort.signal.aborted, headersSent: res.headersSent });
-      if (!res.headersSent && !res.destroyed && /^(PROJECT|TASK|ESTATE)_/.test(error.message)) send(res,error.status || 422,{error:error.message,detail:error.detail});
-      else if (!res.headersSent && !res.destroyed) send(res, 502, { error: 'HOSTED_SERVICE_UNAVAILABLE', detail: 'Check the owning run before retrying admission.' });
-      else res.destroy();
+      if (res.headersSent || res.destroyed) return res.destroy();
+      if (['SESSION_SCOPE_INVALID', 'SESSION_VERIFICATION_REQUIRED', 'SESSION_EXPIRED', 'SESSION_REJECTED'].includes(error.message))
+        return send(res, 401, { error: 'DESKTOP_SIGN_IN_REQUIRED' });
+      if (/^(PROJECT|TASK|ESTATE)_/.test(error.message)) return send(res,error.status || 422,{error:error.message,detail:error.detail});
+      send(res, 502, { error: 'HOSTED_SERVICE_UNAVAILABLE', requestId, causeCode: code(error.cause?.code) ?? code(error.code),
+        detail: req.method === 'GET' ? 'The workspace read did not finish.' : 'Check the owning run before retrying admission.' });
     }
   });
   await new Promise((resolve, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', resolve); });

@@ -1,10 +1,17 @@
-// Shell-projected slot content for the declared Explorer regions. The region
-// assets supply the structure and style (left-sidebar/middle/right-sidebar); the
-// shell supplies only the behavior nodes it always owned — the picker, the
-// selection tree hosts, the capability header, the objective composer, the run
-// controls, the circuit canvas, the context tabs and panels — keeping the
-// element ids the runtime contract drives.
+// Web and desktop share the same client-owned landmarks and controls.
 import { el } from './circuit-viewer.js';
+
+export function mountPane(root, landmark, slots) {
+  const pane = el(landmark, { class: 'region region-' + root.dataset.region });
+  const hosts = new Map();
+  for (const [name, controls] of Object.entries(slots)) {
+    const host = el('div', { class: 'region-slot', 'data-slot': name }, controls());
+    pane.append(host);
+    hosts.set(name, host);
+  }
+  root.replaceChildren(pane);
+  return hosts;
+}
 
 const pill = (text, cls) => el('span', { class: cls, text });
 
@@ -14,7 +21,8 @@ export function leftSidebarSlots() {
   const submit = el('button', { class: 'button secondary small', type: 'submit', text: 'Open' });
   return {
     'capability-search': () => [el('form', { class: 'picker', id: 'picker' }, [input, submit])],
-    'capability-picker': () => [datalist],
+    'capability-picker': () => [datalist, el('p', { id: 'catalog-status', role: 'status', class: 'note', hidden: '' }),
+      el('button', { id: 'retry-catalog', type: 'button', class: 'button secondary small', text: 'Retry capability list', hidden: '' })],
     'section-navigation': () => [el('nav', { id: 'tree-sections', 'aria-label': 'Declared sections' })],
     'group-navigation': () => [el('nav', { id: 'tree-groups', 'aria-label': 'Declared groups' })],
     'node-navigation': () => [el('nav', { id: 'tree-nodes', 'aria-label': 'Declared nodes' })],

@@ -1,0 +1,202 @@
+{
+  "date": "2026-10-31T22:43:03.595Z",
+  "origin": "https://sfx-api-test.azurewebsites.net",
+  "apiRevision": "9f99817e9277a1692be38b16065f38b0ebf84f89",
+  "direct": {
+    "runId": "0f52a2da-b300-a5cc-5e69-917b6b1c2f52",
+    "login": 200,
+    "admitted": 202,
+    "streamStatus": 200,
+    "end": {
+      "runId": "0f52a2da-b300-a5cc-5e69-917b6b1c2f52",
+      "state": "completed",
+      "cursor": 27
+    },
+    "kinds": {
+      "run.admitted": 1,
+      "run.started": 1,
+      "delivery-phase": 10,
+      "execution-ingress-capture.v1": 1,
+      "execution-graph-captured.v1": 1,
+      "observation": 11,
+      "execution-outcome-returned.v1": 1,
+      "run.exited": 1,
+      "end": 1
+    },
+    "identicalStoredEvents": 27,
+    "traceComplete": true,
+    "output": "hello-world-greeting.v1",
+    "replay": {
+      "http": 202,
+      "same": true
+    },
+    "conflict": {
+      "http": 422,
+      "code": "CELL_EXECUTION_FAILED",
+      "reasonVisible": true
+    },
+    "logout": 200,
+    "revoked": 401
+  },
+  "windows": {
+    "successfulObserve": "ba0a96e2-56c6-e896-8812-d7e901c382ea",
+    "cliReopenedEvents": 27,
+    "cliReopenedGaps": 0,
+    "cliSubmitted": "86adb9ba-e6e0-f2bc-2f09-7a6e529919b7",
+    "cliSubmittedEvents": 27,
+    "restored": true,
+    "logout": "REVOKED",
+    "revoked": 401,
+    "repeatCaptureIssue": "41948b33-ceb5-6e60-04f2-a8264b5aa993",
+    "independentReadback": [
+      {
+        "id": "41948b33-ceb5-6e60-04f2-a8264b5aa993",
+        "state": {
+          "http": 200,
+          "status": "READ",
+          "inner": "null"
+        },
+        "output": {
+          "http": 200,
+          "status": "READ",
+          "output": "null"
+        },
+        "retained": {
+          "http": 200,
+          "status": "READ",
+          "inner": "null",
+          "output": "null",
+          "traceComplete": null,
+          "capture": "capturing"
+        },
+        "events": {
+          "http": 200,
+          "status": "READ",
+          "latest": 27
+        },
+        "end": {
+          "runId": "41948b33-ceb5-6e60-04f2-a8264b5aa993",
+          "state": "completed",
+          "cursor": 27
+        }
+      },
+      {
+        "id": "ba0a96e2-56c6-e896-8812-d7e901c382ea",
+        "state": {
+          "http": 200,
+          "status": "READ",
+          "inner": "completed"
+        },
+        "output": {
+          "http": 200,
+          "status": "READ",
+          "output": "hello-world-greeting.v1"
+        },
+        "retained": {
+          "http": 200,
+          "status": "READ",
+          "inner": "completed",
+          "output": "hello-world-greeting.v1",
+          "latest": 27,
+          "traceComplete": true,
+          "capture": "complete"
+        },
+        "events": {
+          "http": 200,
+          "status": "READ",
+          "latest": 27
+        },
+        "end": {
+          "runId": "ba0a96e2-56c6-e896-8812-d7e901c382ea",
+          "state": "completed",
+          "cursor": 27
+        }
+      }
+    ],
+    "workerDiagnostic": "completion answered null",
+    "estatePaneBasis": "Historical five-reader client probe, removed after the frontend read boundary review.",
+    "estatePane": {
+      "live": "This workspace streams individual runs. The estate-wide live feed is unavailable. Select Retained interval to read recorded estate activity.",
+      "scope": "selected estate",
+      "retainedStatus": "Retained observation · Partial capture · captured through 2026-10-31T14:23:03.2710000Z.",
+      "retainedScope": "selected estate"
+    },
+    "estateQualification": "pass"
+  },
+  "topology": {
+    "at": "2026-10-31T22:42:39.678Z",
+    "runId": "c2145390-2a51-c63a-d73a-10d1a674e3ab",
+    "http": 200,
+    "contractId": "estate-topology-result.v1",
+    "status": "READ",
+    "read": true,
+    "estateId": "estate:34",
+    "namespace": "sidefx:capabilities",
+    "routes": [
+      {
+        "path": "/events?since=0",
+        "http": 404,
+        "code": "OPERATION_NOT_DECLARED"
+      },
+      {
+        "path": "/sfx/v1/events",
+        "http": 404,
+        "code": "OPERATION_NOT_DECLARED"
+      },
+      {
+        "path": "/sfx/v1/estate-execution/scopes",
+        "http": 404,
+        "code": "OPERATION_NOT_DECLARED"
+      }
+    ],
+    "logout": 200,
+    "revoked": 401
+  },
+  "targetDelivery": {
+    "at": "2026-10-31T22:39:20.353Z",
+    "origin": "https://sfx-api-test.azurewebsites.net",
+    "cases": [
+      {
+        "target": "node",
+        "subject": "version-satisfies-range",
+        "admitted": 202,
+        "runId": "0578e412-8cf7-f06c-e774-eb8988bd9c5c",
+        "stream": 200,
+        "state": "failed",
+        "deliveryHttp": 501,
+        "deliveryCode": "OPERATION_DISPATCH_NOT_DECLARED",
+        "languageRefusal": true,
+        "namedNodeAndCsharp": true
+      },
+      {
+        "target": "python",
+        "subject": "say-hello-world",
+        "admitted": 202,
+        "runId": "6bcc89d2-7713-b73f-1ec9-980050df56df",
+        "stream": 200,
+        "state": "completed",
+        "outputContract": "hello-world-greeting.v1",
+        "deliveryHttp": 501,
+        "deliveryCode": "OPERATION_DISPATCH_NOT_DECLARED",
+        "languageRefusal": false,
+        "namedNodeAndCsharp": false
+      }
+    ],
+    "logout": 200,
+    "revoked": 401
+  },
+  "passiveViews": {
+    "at": "2026-10-31T23:13:16.518Z",
+    "platform": "Packaged Windows x64 desktop",
+    "asarSha256": "b7991d2010fe5af1d62bec3d04b9489e0b1ae499ab4941827cf8fe8eaa969a7b",
+    "measurementStart": "After sign-in and the initial Explorer catalogue read",
+    "openedAndRefreshed": ["Estate Live", "Retained interval", "Flight plans", "Recordings", "Projects"],
+    "outboundRequests": [],
+    "rendererPosts": [],
+    "restartRestoredSession": true,
+    "logout": "REVOKED",
+    "revokedSessionHttp": 401,
+    "priorAttempt": "HTTP 502 during sign-in before reaching the views"
+  },
+  "sharedDefaultChanged": false
+}

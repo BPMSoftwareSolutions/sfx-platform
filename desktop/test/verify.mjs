@@ -54,6 +54,7 @@ const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(de
   diagnostic: value => diagnostics.push(value),
   getConnection: () => ({ endpoint: 'https://example.invalid', token: 'server-only-secret' }),
   request: async (url, options) => { calls.push({ url, options });
+    if (transportFailure === 'session') throw new Error('SESSION_SCOPE_INVALID');
     if (transportFailure) throw new TypeError('private server-only-secret response', { cause: Object.assign(new Error('private cause'), { code: 'ECONNRESET' }) });
     return new Response(url.endsWith('/events') ? 'event: observation\ndata: {"owningRun":"run-a"}\n\n' : '{"error":"CIRCUIT_READ_TIMEOUT"}',
       { status: url.endsWith('/events') ? 200 : 502, headers: { 'content-type': url.endsWith('/events') ? 'text/event-stream' : 'application/json' } }); }
@@ -86,6 +87,13 @@ try {
   const failed = await fetch(host.origin + '/api/circuit/v1/runs', { method: 'POST', headers: { ...headers, origin: host.origin, 'content-type': 'application/json', 'idempotency-key': 'private-test-key' }, body: '{"private":"objective"}' });
   assert.equal(failed.status, 502); assert.equal(calls.length, 4, 'A thrown transport error is never retried');
   assert.equal(diagnostics.at(-1).causeCode, 'ECONNRESET'); assert.equal(diagnostics.at(-1).phase, 'upstream-request');
+  const failedRead = await fetch(host.origin + '/api/circuit/v1/capabilities', { headers });
+  const problem = await failedRead.json();
+  assert.equal(failedRead.status, 502); assert.equal(problem.causeCode, 'ECONNRESET');
+  assert.equal(problem.requestId, diagnostics.at(-1).requestId);
+  transportFailure = 'session';
+  const interrupted = await fetch(host.origin + '/api/circuit/v1/capabilities', { headers });
+  assert.equal(interrupted.status, 401); assert.equal((await interrupted.json()).error, 'DESKTOP_SIGN_IN_REQUIRED');
   assert(!/server-only-secret|private|"authorization":|"cookie":/i.test(JSON.stringify(diagnostics)), 'Diagnostics exclude private input, headers and exception messages');
 } finally { await host.close(); }
 console.log(JSON.stringify({ result: 'PASS', screens: map.length, interactions: map.reduce((n,s) => n+s.interactions.length,0),

@@ -2,6 +2,10 @@ import assert from 'node:assert/strict';
 import {createProjectService} from '../src/project-service.mjs';
 import {projection,scopedBasis,evidence,dependencies,dependents,resolveCapabilities,validateSchema,parseTrackerTsv,projectFields,taskFields} from '../src/ui/project-model.mjs';
 import {fixture,authorityFixture} from './project-fixture.mjs';
+const standalone = createProjectService({ getConnection: () => ({ sessionApi: 'declared' }),
+  request: () => assert.fail('Project inspection started a remote request') });
+await assert.rejects(standalone.handle('POST', new URL('http://desktop/api/desktop/projects/read'), {}),
+  error => error.status === 501 && error.message === 'PROJECT_READ_NOT_DECLARED');
 let document=fixture(),authority=authorityFixture(),token='fixture-token',writes=0,admissions=0,rolledBack=false,readbackMismatch=false,failRead=false;
 const runs=new Map();
 const response=(value,status=200)=>new Response(JSON.stringify(value),{status,headers:{'content-type':'application/json'}});

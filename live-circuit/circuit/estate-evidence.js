@@ -1,6 +1,6 @@
 // Read-only adapter over the existing run API and canonical circuit renderer.
 import { el, renderCircuitViewer, surface } from './circuit-viewer.js';
-import { apiRecord } from './observe-panel.js';
+import { apiRecord, eventRunId, inlineGraph } from './observe-panel.js';
 import { newRun, applyRecord, replayTimeline } from './deck-trace.js';
 import { PlaybackClock } from './playback-clock.js';
 import { executionGraph, scopeExecution, completeGraph } from './nested-execution.js';
@@ -48,9 +48,10 @@ export async function readExecution(execution, signal, previous = null, request 
     if (batch.runId !== execution.runId || !Array.isArray(batch.events) || !Number.isSafeInteger(batch.latestCursor) || batch.latestCursor < cursor) throw new Error('Run evidence identity mismatch.');
     gap ||= Boolean(batch.gap);
     for (const event of batch.events) {
-      if (event.eventId !== `urn:sda-api:run-event:${execution.runId}:${event.cursor}` || event.cursor !== cursor + 1 || event.runId && event.runId !== execution.runId) throw new Error('Run evidence cursor gap.');
-      cursor = event.cursor; gap ||= Boolean(event.truncated);
-      let graph;
+      if (eventRunId(event) !== execution.runId || event.cursor !== cursor + 1) throw new Error('Run evidence cursor gap.');
+      cursor = event.cursor; gap ||= Boolean(event.truncated || event.payload?.truncated);
+      let graph = inlineGraph(event);
+      if (graph) graphs.set(graph.rootExecutionId, graph);
       if (event.kind === 'graph.captured') {
         const root = event.payload?.rootExecutionId;
         if (!root) { gap = true; continue; }

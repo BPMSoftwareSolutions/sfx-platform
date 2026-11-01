@@ -73,9 +73,10 @@ export function sessionStore(root = sessionRoot(), secure = nativeStore(root)) {
       writeJson(selection, { authentication: 'user', endpoint });
       if (!api.profile(endpoint)) writeJson(profilePath(endpoint), { endpoint, state: 'signed-out' });
     },
-    save(endpoint, realm, session) {
+    save(endpoint, realm, session, sessionApi) {
       const key = hash(JSON.stringify([endpoint, realm, session.principalId, session.sessionId]));
       const metadata = { endpoint, realm, sessionId: session.sessionId, principalId: session.principalId, expiresAt: session.expiresAt };
+      if (sessionApi === 'declared') metadata.sessionApi = sessionApi;
       let saved = false;
       try {
         secure.write(key, JSON.stringify({ ...metadata, token: session.token }));
@@ -94,7 +95,7 @@ export function sessionStore(root = sessionRoot(), secure = nativeStore(root)) {
       if (profile.endpoint !== endpoint || !profile.key) throw new Error('SESSION_SCOPE_INVALID');
       let value;
       try { value = JSON.parse(secure.read(profile.key)); } catch { throw new Error('SECURE_SESSION_STORE_UNAVAILABLE'); }
-      if (['endpoint', 'realm', 'principalId', 'sessionId', 'expiresAt'].some(field => value[field] !== profile[field]) ||
+      if (['endpoint', 'realm', 'sessionApi', 'principalId', 'sessionId', 'expiresAt'].some(field => value[field] !== profile[field]) ||
           profile.key !== hash(JSON.stringify([endpoint, value.realm, value.principalId, value.sessionId]))) throw new Error('SESSION_SCOPE_INVALID');
       if (!allowExpired && !(Date.parse(value.expiresAt) > Date.now())) throw new Error('SESSION_EXPIRED: Run sfx login again.');
       return value;

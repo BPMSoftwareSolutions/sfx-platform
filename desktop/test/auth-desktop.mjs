@@ -111,7 +111,11 @@ try {
     const endpoint = 'https://native-auth-fixture.invalid', token = Buffer.alloc(32, 9).toString('base64');
     const session = { sessionId: '11111111-1111-4111-8111-111111111111', principalId: '22222222-2222-4222-8222-222222222222', expiresAt: new Date(Date.now() + 3600000).toISOString() };
     const original = globalThis.fetch; let outage = false;
-    globalThis.fetch = async url => { if (outage) throw new Error('fixture transport failure'); return new Response(JSON.stringify(url.endsWith('/login') ? { ...session, token, tokenType: 'Bearer' } : session), { headers: { 'x-sfx-identity-realm': 'fixture' } }); };
+    globalThis.fetch = async url => {
+      if (outage) throw new Error('fixture transport failure');
+      if (url.endsWith('/sfx/v1/session')) return new Response(null, { status: 404 });
+      return Response.json(url.endsWith('/login') ? { ...session, token, tokenType: 'Bearer' } : session, { headers: { 'x-sfx-identity-realm': 'fixture' } });
+    };
     let identity, restored;
     try {
       identity = await createIdentity(platformRoot(), app.getPath('userData'), safeStorage); identity.connect(endpoint);
