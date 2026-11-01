@@ -10,6 +10,10 @@ Projects supports portfolio, project overview/readiness, plan, task board/list, 
 
 ## Existing authority and transport
 
+After the API cutover, the desktop reports `PROJECT_READ_NOT_DECLARED` until the
+API owner publishes the [project snapshot read](declared-workspace-reads.md).
+The run-based adapter below describes the legacy session path.
+
 The fixed local adapter at `/api/desktop/projects` calls existing `/api/circuit/v1` capability transport under the current user session. Credentials remain in the main process. It never executes SQL, resolves an arbitrary writer from a response, bundles a kernel or changes another owner's declarations.
 
 - `read-project-tracker` returns `project-tracker-result.v1` and the raw project/task fields. Counts derive from returned rows. Null/absent task actors remain unchanged; only a separately labeled `effective_actor` returned by the reader is displayed as effective responsibility. Approval dates unavailable in this reading do not establish approval history.

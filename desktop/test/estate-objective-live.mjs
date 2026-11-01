@@ -7,13 +7,11 @@ import path from 'node:path';
 import os from 'node:os';
 import { parseArgs } from 'node:util';
 import { desktopRoot } from '../src/paths.mjs';
-import { configuration } from '../../clients/api/sfx-api.mjs';
 import { acceptEstateObjective } from '../../tools/live-circuit/estate-live-acceptance.mjs';
 
 const { values } = parseArgs({ options: { live: { type: 'boolean' }, endpoint: { type: 'string' } } });
 assert(values.live, 'Pass --live to submit the real MSFT objective once');
 const endpoint = values.endpoint;
-const connection = configuration({ auth: 'user', ...(endpoint ? { endpoint, loopbackEndpoint: endpoint } : {}) });
 const directory = path.resolve(process.env.SFX_ESTATE_EVIDENCE_DIR ?? path.join(desktopRoot, '.test-output/estate-live'));
 await mkdir(directory, { recursive: true });
 const profile = await mkdtemp(path.join(os.tmpdir(), 'sfx-estate-live-'));
@@ -31,9 +29,17 @@ try {
   page = await app.firstWindow(); page.on('pageerror', error => errors.push(error.message));
   await page.setViewportSize({ width: 1600, height: 1100 });
   await page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor({ timeout: 60000 });
+  const origin = new URL(page.url()).origin;
+  assert.equal(new URL(origin).hostname, '127.0.0.1');
+  const cookie = await app.evaluate(async ({ BrowserWindow }, origin) => {
+    const window = BrowserWindow.getAllWindows().find(w => new URL(w.webContents.getURL()).origin === origin);
+    const [session] = await window.webContents.session.cookies.get({ url: origin, name: 'sidefx-desktop' });
+    return session && 'sidefx-desktop=' + session.value;
+  }, origin);
+  assert(cookie, 'DESKTOP_SESSION_REQUIRED');
   const result = await acceptEstateObjective({ page, estate: page.frameLocator('#estate-frame'),
-    open: () => page.locator('[data-view=estate]').click(), origin: connection.endpoint,
-    cookie: `__Host-sfx-session=${connection.token}`, directory });
+    open: () => page.locator('[data-view=estate]').click(), origin,
+    cookie, directory });
   assert.deepEqual(errors, []);
   await writeFile(path.join(directory, 'desktop.json'), JSON.stringify({ result: 'PASS', checkedAt: new Date().toISOString(), runId: result.runId,
     packaged: !!executablePath, errors, basis: 'Authenticated native Electron Estate; exact objective; no synthetic routes or IPC handlers' }, null, 2) + '\n');

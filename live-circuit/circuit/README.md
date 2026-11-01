@@ -129,6 +129,10 @@ browser environment to check the panes with data requests pending and refused.
 
 ## Provider database inspection
 
+On the declared API, provider-by-ID inspection is available. Circuit-bound
+inspection still requires the [selection read](../../docs/declared-workspace-reads.md).
+The following describes the historical composite host.
+
 Open a declared provider through a circuit label or **Explore component**.
 Below its declaration, **Provider database inspection** displays the named
 result sets and row counts returned by the hosted procedure-extract API. Expand
@@ -238,21 +242,13 @@ circuit evidence; no invented receipt fills a gap. A failed admission connection
 shows its idempotency key because the server may already have accepted it.
 Capability, provider and contract identities are never embedded in this transport.
 
-The observer host needs `SDA_API_ENDPOINT` and `SDA_API_TOKEN` in its process
-environment. Hosted staging supplies these internally. Browser requests use
-same-origin `/api/circuit/v1/runs`; `run-api.mjs` forwards them to `/v1/runs`
-with the server credential. Neither the HTML nor browser storage receives the
-token, and scene-reader kernel children have it removed from their environments.
-`circuit-host.json` declares limits and the API's default namespace. Only that
-namespace is omitted from admission; any other namespace is passed unchanged
-for API validation. Unconfigured hosts show Observe as unavailable.
+The browser submits same-origin JSON to `POST /workspace/runs`. The frontend
+gateway forwards the signed-in session and idempotency key to the hosted
+`POST /sfx/v1/runs` operation. Desktop uses its verified user session. The
+observer subscribes at `GET /events` and can select the current run for a graph.
+See [the current frontend release and acceptance](../../docs/frontend-release.md).
 
-This public staging action intentionally lets visitors invoke capabilities under
-the host's configured SDA admission policy, like the existing website actions.
-It accepts same-origin JSON POSTs; external `/v1/` clients still need Bearer
-authentication. The browser proxy is a transport, not a capability implementation.
-`node live-circuit/circuit/verify-run-api.mjs` checks its request boundaries, credential
-custody, cursor forwarding and capture-envelope compatibility.
+Historical composite-host checks are described below.
 Optional scene/capture arguments check every real receipt prefix for the omitted
 variant-list regression. A capability without declared variants still returns its
 API output; the circuit reports the missing exact outcome match instead of

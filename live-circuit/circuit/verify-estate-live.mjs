@@ -11,7 +11,7 @@ const cursors = new Map();
 function record(runId, rootExecutionId, kind, extra = {}) {
   const cursor = (cursors.get(runId) ?? 0) + 1; cursors.set(runId, cursor);
   const event = { kind: kind === 'admission' && !extra.parentRootExecutionId ? 'execution-ingress-capture.v1' : 'execution-fact',
-    eventId: `urn:sda-api:run-event:${runId}:${cursor}`, cursor, occurredAt: new Date(now - 1000).toISOString(),
+    eventId: `urn:sfx-api:run-event:${runId}:${cursor}`, cursor, occurredAt: new Date(now - 1000).toISOString(),
     recordedAt: new Date(now - 500).toISOString(), rootExecutionId,
     payload: { kind, rootExecutionId, ...extra } };
   const frame = observerRecord(event, { runId }, { object: 'capability', operation: 'observe', subject: 'root-capability', namespace: 'test-estate' });
@@ -54,9 +54,10 @@ store.accept(unbound); assert.equal(model().executions.length, 0); assert.equal(
 // Root identity, capability and parentage come from producer/admission fields,
 // never from parsing graph names or a caller-supplied label.
 const payload = { kind: 'testimony', rootExecutionId: 'child-a', input: { secret: 'payload-stays-verbatim' } };
-const frame = observerRecord({ payload, eventId: 'producer-id', kind: 'testimony' }, { runId: 'a' },
+const frame = observerRecord({ payload, eventId: 'producer-id', kind: 'testimony', at: parent.receivedAt }, { runId: 'a' },
   { object: 'capability', operation: 'observe', subject: 'read-law-registry', input: { password: 'must-not-copy' } });
 assert.equal(frame.payload, payload);
+assert.equal(frame.api.recordedAt, parent.receivedAt);
 assert.equal(frame.api.eventId, 'producer-id'); assert(!JSON.stringify(frame.api).includes('must-not-copy'));
 
 const bounded = createLiveEstate({ now: () => now, maximumTraceBytes: 4000 }); bounded.begin('bounded');
@@ -114,7 +115,11 @@ await followLiveEstate({ store: streaming, signal: abort.signal, retryMs: 0, exp
 assert.deepEqual(routes, ['/workspace/estate-execution/stream?since=0', '/workspace/estate-execution/stream?since=' + shortAdmission.seq]);
 const nativeFrame = structuredClone(shortAdmission);
 nativeFrame.seq = 1;
-nativeFrame.api.eventId = nativeFrame.api.eventId.replace('urn:sda-api:', 'urn:sfx-api:');
+// An old stored receipt keeps its producer identity when read today.
+const historicalFrame = structuredClone(nativeFrame);
+historicalFrame.api.eventId = 'urn:sda-api:run-event:short:1';
+assert(createLiveEstate().accept(historicalFrame));
+assert.equal(nativeFrame.runId, 'sfx-api:short');
 nativeFrame.payload.observationType = 'execution-ingress-capture.v1';
 delete nativeFrame.api.kind;
 const nativeStore = createLiveEstate({ now: () => now });

@@ -134,7 +134,7 @@ export function inlineGraph(event) {
 export function apiRecord(event, graph) {
   if (event.kind === 'run.admitted') return null;
   const kind = event.kind === 'run.started' ? 'run-start' : event.kind === 'run.exited' ? 'run-end' : 'observation';
-  return { kind, seq: event.cursor, observationKey: `sda-api:${event.eventId}`, receivedAt: event.at,
+  return { kind, seq: event.cursor, observationKey: event.eventId, receivedAt: event.at,
     runId: event.runId ?? eventRunId(event), apiEvent: event,
     payload: event.kind === 'graph.captured' ? graph : kind === 'run-start' ? { ...event.payload, at: event.at, processId: event.payload.pid }
       : kind === 'run-end' ? { ...event.payload, at: event.at } : event.payload };

@@ -37,7 +37,7 @@ test('capability author transports the retained run and prints the change receip
   const originalFetch = globalThis.fetch, stdout = [], stderr = [];
   const receipt = { contractId: 'declared-change-receipt.v1', changeId: 'install-capability-from-dsl', disposition: 'COMMITTED' };
   globalThis.fetch = async (url, init) => {
-    if (url.endsWith('/v1/runs')) {
+    if (new URL(url).pathname === '/sfx/v1/runs') {
       const body = JSON.parse(init.body);
       assert.equal(body.subject, 'apply-declared-change');
       assert.equal(body.input.payload.source, 'capability inline\n');

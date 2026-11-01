@@ -353,7 +353,7 @@ not exercise rollback or the refusal of an out-of-order release.
 - [Presentation capture bundle](../tools/live-circuit/browser-captures.mjs)
 - [Browser replay harness](../tools/sfx-api/verify-circuit-replay.mjs)
 - [Deterministic replay checks](../live-circuit/circuit/verify-timing.mjs)
-- [Exact stored-run comparison](../tools/live-circuit/durable-snapshot.mjs)
+- [Exact stored-run comparison](https://github.com/BPMSoftwareSolutions/sfx-platform/blob/e0ee86665a3494a0208981bd6c5701adb262ac5b/tools/live-circuit/durable-snapshot.mjs)
 - [External CLI follower](../tools/live-circuit/verify-external-live.mjs)
 - [Windows client qualification](../tools/sfx-api/live-auth-test.mjs)
 - [Objective source assertions](../live-circuit/circuit/verify-objective.mjs)

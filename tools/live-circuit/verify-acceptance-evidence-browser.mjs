@@ -24,7 +24,7 @@ const server = http.createServer(async (req, res) => {
     const [, runId, suffix] = match;
     if (suffix === '/events/stream') {
       res.writeHead(200, { 'content-type': 'text/event-stream' });
-      const event = (cursor, kind) => ({ cursor, eventId: `urn:sda-api:run-event:${runId}:${cursor}`, kind });
+      const event = (cursor, kind) => ({ cursor, eventId: `urn:sfx-api:run-event:${runId}:${cursor}`, kind });
       res.write('event: run.started\ndata: ' + JSON.stringify(event(1, 'run.started')) + '\n\n');
       complete = () => res.end('event: run.exited\ndata: ' + JSON.stringify(event(2, 'run.exited')) + '\n\nevent: end\ndata: ' + JSON.stringify({ runId, cursor: 2, state: 'completed' }) + '\n\n');
       streamReady(); return;

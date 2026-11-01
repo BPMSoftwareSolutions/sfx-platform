@@ -61,7 +61,7 @@ export async function estateFixture(now = Date.now()) {
       source('api', 'API integration', 'disconnected', 'Activity after disconnect is unknown'), source('restricted', 'Restricted executions', 'restricted', 'Details withheld'), source('schedule', 'Scheduled operation', 'not-captured', 'No captured source available')],
     coverage: { complete: false, through: new Date(now).toISOString(), basis: 'Synthetic contract fixture; no live evidence' } };
   const graphs = new Map(records.filter(r => r.payload?.observationType === 'execution-graph-captured.v1').map(r => [r.payload.rootExecutionId, r.payload]));
-  const apiEvents = records.map((r, i) => ({ cursor: i + 1, eventId: `urn:sda-api:run-event:${runId}:${i + 1}`, runId, at: r.receivedAt,
+  const apiEvents = records.map((r, i) => ({ cursor: i + 1, eventId: `urn:sfx-api:run-event:${runId}:${i + 1}`, runId, at: r.receivedAt,
     kind: r.kind === 'run-start' ? 'run.started' : r.kind === 'run-end' ? 'run.exited' : r.payload?.observationType === 'execution-graph-captured.v1' ? 'graph.captured' : 'testimony', payload: r.payload }));
   return { template, parent, child, records, graphs, apiEvents, runId, root, start, now, nested };
 }

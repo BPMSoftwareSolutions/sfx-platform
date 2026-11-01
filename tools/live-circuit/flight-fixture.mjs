@@ -30,7 +30,7 @@ export async function startFlightFixture(identity) {
       })),
       ...(runId === fixture.runId ? fixture.apiEvents : [])
     ].sort((a,b) => Date.parse(a.at) - Date.parse(b.at));
-    events.set(runId, material.map((e,i) => ({ ...e, runId, cursor: i+1, eventId: 'urn:sda-api:run-event:' + runId + ':' + (i+1),
+    events.set(runId, material.map((e,i) => ({ ...e, runId, cursor: i+1, eventId: 'urn:sfx-api:run-event:' + runId + ':' + (i+1),
       occurredAt: e.occurredAt ?? e.payload?.completedAt ?? e.payload?.observedAt ?? e.at, recordedAt: e.recordedAt ?? e.at })));
   }
   function detail(principalId) {

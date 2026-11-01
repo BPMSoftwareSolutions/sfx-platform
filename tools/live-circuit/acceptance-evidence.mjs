@@ -92,7 +92,7 @@ export function observeExecution({ origin, runId, cookie, evidence, timeout = 36
         } else {
           assert(!terminal, 'EXECUTION_EVENT_AFTER_END');
           assert.equal(value.cursor, events.length + 1, 'EXECUTION_EVENT_GAP');
-          assert.equal(value.eventId, `urn:sda-api:run-event:${runId}:${value.cursor}`, 'EXECUTION_EVENT_IDENTITY');
+          assert.equal(value.eventId, `urn:sfx-api:run-event:${runId}:${value.cursor}`, 'EXECUTION_EVENT_IDENTITY');
           events.push(value);
         }
       }, { signal: controller.signal });
@@ -137,7 +137,7 @@ export async function requireCliExecution(record, evidence) {
     assert(record.events?.length, 'EXECUTION_TESTIMONY_REQUIRED');
     for (const [i, event] of record.events.entries()) {
       assert.equal(event.cursor, i + 1, 'EXECUTION_EVENT_GAP');
-      assert.equal(event.eventId, `urn:sda-api:run-event:${record.runId}:${i + 1}`, 'EXECUTION_EVENT_IDENTITY');
+      assert.equal(event.eventId, `urn:sfx-api:run-event:${record.runId}:${i + 1}`, 'EXECUTION_EVENT_IDENTITY');
     }
     assert(record.events.some(event => event.kind === 'run.exited'), 'EXECUTION_EXIT_TESTIMONY_REQUIRED');
     assert(record.events.some(event => event.kind === 'run.started'), 'EXECUTION_START_TESTIMONY_REQUIRED');
@@ -164,17 +164,19 @@ export async function observeDelivery({ origin, cookie, evidence }) {
     records,
     async requireRun(runId, timeout = 90000) {
       return evidence.check('delivery', 'Observer delivered exact run start and end', async () => {
+        assert(typeof runId === 'string' && /^[a-zA-Z0-9-]+$/.test(runId), 'ADMITTED_RUN_ID_REQUIRED');
+        const matchesRun = record => record.api?.runId === runId;
         await new Promise((resolve, reject) => {
           let deadline;
           const check = () => {
-            const selected = records.filter(record => record.runId === 'sda-api:' + runId);
+            const selected = records.filter(matchesRun);
             const complete = selected.some(record => record.kind === 'run-start') && selected.some(record => record.kind === 'run-end');
             if (complete || failure || closed) { clearTimeout(deadline); waiters.delete(check); complete ? resolve() : reject(failure ?? new Error('DELIVERY_STREAM_CLOSED')); }
           };
           deadline = setTimeout(() => { waiters.delete(check); reject(new Error('DELIVERY_TERMINAL_MISSING')); }, timeout);
           waiters.add(check); check();
         });
-        evidence.write('delivery.json', { runId, result: 'passed', records: records.filter(record => record.runId === 'sda-api:' + runId).length });
+        evidence.write('delivery.json', { runId, result: 'passed', records: records.filter(matchesRun).length });
       });
     },
     async close() { controller.abort(); await collect; },
