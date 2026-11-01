@@ -29,7 +29,7 @@ test('the image ships exactly the registered browser assets and their local modu
 
 test('frontend inputs cannot trigger automatic legacy deployment, including mixed UI and CI edits', async () => {
   const workflow = name => readFile(new URL('../../.github/workflows/' + name, import.meta.url), 'utf8');
-  const pushPaths = text => text.replaceAll('\r\n', '\n').split('  push:\n')[1].split('  pull_request:')[0]
+  const pushPaths = text => text.replaceAll('\r\n', '\n').split('  push:\n')[1].split(/^  (?:pull_request|workflow_dispatch):/m)[0]
     .split('\n').map(line => /^      - '([^']+)'/.exec(line)?.[1]).filter(Boolean);
   const matches = (file, patterns) => patterns.reduce((matched, rule) =>
     path.posix.matchesGlob(file, rule.replace(/^!/, '')) ? !rule.startsWith('!') : matched, false);
@@ -45,4 +45,9 @@ test('frontend inputs cannot trigger automatic legacy deployment, including mixe
     assert(!matches(file, legacy), file);
   for (const file of ['deploy/staging/sda-sources.json','deploy/staging/identity-sources.json','deploy/sda-kernel/gateway.mjs'])
     assert(matches(file, legacy) && !matches(file, frontend), file);
+  const native = pushPaths(await workflow('desktop-release.yml'));
+  for (const file of ['live-circuit/circuit/web-assets.mjs','live-circuit/circuit/verify-view.mjs',
+    'deploy/frontend/Dockerfile','.github/workflows/frontend.yml','.github/workflows/desktop-release.yml'])
+    assert(!matches(file, native), 'Web image or publication policy triggers native installers: ' + file);
+  assert(matches('live-circuit/circuit/explorer.js', native), 'Desktop must still qualify changes to its shipped Explorer');
 });

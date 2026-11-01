@@ -11,7 +11,9 @@ authorize protected pages, enforce session and write policy, and route API,
 event and download requests to their owners. Publishing the image does not
 bind a public hostname or change the shared slot. Until a gateway serves this
 image, the hosted browser continues to serve the assets in its legacy image.
-Desktop signing and installer promotion retain their own release path.
+Desktop signing and installer promotion retain their own release path. Edits
+to the web route inventory, verification scripts or publication-only workflow
+do not trigger native signing. Changes to the shared Explorer still do.
 
 ## Why the previous release ran
 
@@ -21,6 +23,11 @@ and identity artifacts and deployed the legacy composite. The release job took
 13m34s, including 6m40s to package, build, lock, bind and verify the image. The
 legacy browser smoke failed and the finalizer recorded restoration of the
 previous digest. [Release job](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41255363376/job/124697800177).
+
+Replaying that push's 58 changed paths against the separated workflows selects
+12 browser inputs and zero automatic legacy deploy inputs. The frontend PR check
+ran in 24 seconds, including 12 seconds for the image build and HTTP smoke.
+[Frontend check](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41259809129).
 
 At source `5e04d74` the checked-in legacy runtime accounted for 5,629 physical
 lines in 33 files, including comments, blanks and shared modules. The count

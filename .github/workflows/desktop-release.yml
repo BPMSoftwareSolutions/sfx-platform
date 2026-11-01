@@ -5,12 +5,15 @@ on:
     paths:
       - 'desktop/**'
       - 'live-circuit/circuit/**'
+      - '!live-circuit/circuit/web-assets.mjs'
+      - '!live-circuit/circuit/verify-*.mjs'
+      - '!live-circuit/circuit/*.test.mjs'
       - 'tools/sfx-api/**'
       - 'deploy/desktop/**'
       - 'docs/desktop-ide-api-catalog.json'
       - 'docs/semantic-agent-ide-api-inventory.json'
       - '.github/workflows/desktop.yml'
-      - '.github/workflows/desktop-release.yml'
+      # Publication-only workflow changes can be exercised by manual dispatch.
   workflow_dispatch:
 permissions:
   contents: read
