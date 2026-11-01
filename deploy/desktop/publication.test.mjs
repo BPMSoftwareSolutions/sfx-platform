@@ -100,6 +100,8 @@ test('a new desktop workflow counter still advances beyond already published ver
   const catalog = { releases: [{ version: '0.2.123' }, { version: '0.1.999' }] };
   assert.equal(nextDesktopVersion('0.2.3', 1, catalog), '0.2.124');
   assert.equal(nextDesktopVersion('0.2.3', 200, catalog), '0.2.203');
+  assert.equal(nextDesktopVersion('0.2.3', 19, { releases: [{ version: '0.2.121' }] }, ['0.2.122']), '0.2.123',
+    'A rolled-back catalogue cannot recycle a version with a qualified publication receipt');
   assert.throws(() => nextDesktopVersion('0.2.3', NaN, catalog), /RUN_NUMBER_REQUIRED/);
   assert.throws(() => nextDesktopVersion('0.2.3', 65535, catalog), /VERSION_INVALID/);
 });

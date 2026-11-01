@@ -24,10 +24,10 @@ export function reusePublication(receipt, commit, changedFiles) {
   return { ...structuredClone(receipt), sourceCommit: commit, reuse: { sourceCommit: receipt.release.sourceCommit, changedFiles } };
 }
 const compare = (a, b) => { const x = a.split('.').map(Number), y = b.split('.').map(Number); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
-export function nextDesktopVersion(base, runNumber, catalog) {
+export function nextDesktopVersion(base, runNumber, catalog, issued = []) {
   const parts = base.split('.').map(Number);
   assert(Number.isSafeInteger(runNumber) && runNumber > 0, 'PUBLICATION_RUN_NUMBER_REQUIRED');
-  const published = catalog.releases.map(r => r.version.split('.').map(Number))
+  const published = [...catalog.releases.map(r => r.version), ...issued].map(version => version.split('.').map(Number))
     .filter(v => v[0] === parts[0] && v[1] === parts[1]).map(v => v[2] + 1);
   parts[2] = Math.max(parts[2] + runNumber, ...published);
   assert(parts.length === 3 && parts.every(n => Number.isSafeInteger(n) && n >= 0 && n <= 65535), 'DESKTOP_VERSION_INVALID');
@@ -111,6 +111,7 @@ async function main() {
     const catalog = validateCatalog(await response.json()), prior = catalog.automaticPublication?.sourceCommit;
     const files = prior ? changesSince(prior, commit) : ['desktop/first-automatic-release'];
     let reuse = null;
+    const issued = [];
     // A failed catalogue promotion does not invalidate qualified immutable
     // installers. Recover their exact receipt by artifact ID.
     const repository = process.env.GITHUB_REPOSITORY;
@@ -118,21 +119,21 @@ async function main() {
     for (const artifact of artifacts) {
       const owner = artifact.workflow_run;
       if (artifact.expired || owner?.head_branch !== 'main' || owner.head_repository_id !== owner.repository_id) continue;
-      let changedFiles;
-      try { changedFiles = changesSince(owner.head_sha, commit); } catch { continue; }
-      if (changedFiles.some(desktopInputs)) continue;
       const zip = path.join(directory, 'qualified-publication.zip');
       await fs.writeFile(zip, execFileSync('gh', ['api', `repos/${repository}/actions/artifacts/${artifact.id}/zip`]));
       const receipt = JSON.parse(execFileSync('unzip', ['-p', zip, 'publication.json'], { encoding: 'utf8' }));
       assert.equal(receipt.sourceCommit, owner.head_sha, 'PUBLICATION_ARTIFACT_SOURCE_MISMATCH');
-      if (!receipt.release || catalog.releases.some(r => compare(r.version, receipt.release.version) >= 0)) continue;
-      changedFiles = changesSince(receipt.release.sourceCommit, commit);
+      if (!receipt.release) continue;
+      issued.push(receipt.release.version);
+      if (reuse || catalog.releases.some(r => compare(r.version, receipt.release.version) >= 0)) continue;
+      let changedFiles;
+      try { changedFiles = changesSince(receipt.release.sourceCommit, commit); } catch { continue; }
       if (changedFiles.some(desktopInputs)) continue;
-      reuse = reusePublication(receipt, commit, changedFiles); break;
+      reuse = reusePublication(receipt, commit, changedFiles);
     }
     const required = !reuse && files.some(desktopInputs);
     const pkg = await read('desktop/package.json');
-    const version = nextDesktopVersion(pkg.version, Number(process.env.GITHUB_RUN_NUMBER), catalog);
+    const version = nextDesktopVersion(pkg.version, Number(process.env.GITHUB_RUN_NUMBER), catalog, issued);
     await fs.writeFile(path.join(directory, 'scope.json'), JSON.stringify({ sourceCommit: commit, required, version: reuse?.release.version ?? version, changedInputs: files.filter(desktopInputs), reuse }, null, 2));
     await fs.appendFile(process.env.GITHUB_OUTPUT, `required=${required}\nversion=${reuse?.release.version ?? version}\n`);
     return;
