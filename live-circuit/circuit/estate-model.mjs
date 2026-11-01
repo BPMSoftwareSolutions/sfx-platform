@@ -22,6 +22,14 @@ const admissionIdentity = event => canonical(Object.fromEntries(['runId', 'rootE
   'authorityRevision', 'sourceId', 'rootKind', 'ingress', 'parent', 'occurredAt'].map(key => [key, event[key]])));
 export const availableAt = event => Math.max(instant(event.occurredAt), instant(event.recordedAt));
 
+// The kernel can report a failed cell before the enclosing invocation returns.
+// Its return receipt carries the disposition for that execution root.
+export function executionOutcome(fact) {
+  if (fact.kind === 'return') return fact.disposition === 'failed' ? 'failed' : 'returned';
+  if (fact.kind === 'failure' && fact.observationType !== 'execution-failure-testimony.v1') return 'failed';
+  return null;
+}
+
 export function validateSnapshot(doc, expected = {}) {
   require(doc?.contractId === CONTRACT, 'ESTATE_CONTRACT_MISMATCH');
   require(doc.authorization?.read === true && text(doc.authorization.principalId) && text(doc.authorization.scopeId), 'ESTATE_AUTHORIZATION_REQUIRED');
@@ -84,12 +92,13 @@ export function projectEstate(doc, { at = doc.asOf, source = '', capability = ''
     if (event.kind === 'correlation' && text(event.correlationRef) && text(event.evidenceRef)) execution.correlation = event.correlationRef;
     if (event.kind !== 'admission') execution.facts.push(event);
     // Terminal state needs its own receipt. A timeout or missing return is not failure.
-    if (['return', 'failure'].includes(event.kind) && text(event.evidenceRef)) {
+    const outcome = executionOutcome(event);
+    if (outcome && text(event.evidenceRef)) {
       if (execution.terminal && (execution.terminal.kind !== event.kind || execution.terminal.evidenceRef !== event.evidenceRef)) {
         execution.conflict = true; diagnostics.push({ state: 'conflicting-outcome', detail: `Conflicting terminal evidence for ${execution.rootExecutionId}.` });
       }
-      execution.state = event.kind === 'return' ? 'returned' : 'failed'; execution.terminal = event;
-    } else if (event.kind === 'activity' && text(event.evidenceRef) && !execution.terminal) execution.state = 'observed-activity';
+      execution.state = outcome; execution.terminal = event;
+    } else if (['activity', 'failure'].includes(event.kind) && text(event.evidenceRef) && !execution.terminal) execution.state = 'observed-activity';
   }
   const all = [...executions.values()].filter(e => !e.conflict);
   const visible = all.filter(e => (!source || e.sourceId === source) && (!capability || e.capabilityKey === capability));

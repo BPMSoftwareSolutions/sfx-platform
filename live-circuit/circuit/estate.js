@@ -300,8 +300,9 @@ function estate(model) {
     [['running', 'Running'], ['invoked', 'Invoked'], ['all', 'All capabilities']].map(([value, label]) => button(label, () => navigate({ activity: value }), { 'aria-pressed': String(state.activity === value) }))));
   root.append(paragraph(state.activity === 'running' ? 'Invocations awaiting an outcome, with their nested invocation trees. Completed parents and children stay for context; missing outcomes do not prove continued activity.' :
     state.activity === 'invoked' ? 'Capabilities invoked in the selected interval, including completed invocations and their nested children.' : 'All capabilities declared in this estate.', 'subtle'));
-  root.append(paragraph(liveSnapshot() && !catalog.length ? `Showing ${model.capabilities.length} invoked capabilities` : `Showing ${model.capabilities.length} of ${total} capabilities`, 'activity-summary subtle'));
-  root.append(metrics({ 'visible capabilities': model.capabilities.length, 'distinct executions': model.counts.distinct, [readerSnapshot() ? 'returns reported' : 'returns captured']: model.counts.returned, 'outcomes unconfirmed': model.counts.unconfirmed }));
+  const basis = liveSnapshot() && !catalog.length ? 'invoked capabilities' : 'capabilities';
+  root.append(paragraph(`Showing ${model.capabilities.length} of ${total} ${basis}`, 'activity-summary subtle'));
+  root.append(metrics({ 'visible capabilities': model.capabilities.length, 'distinct executions': model.counts.distinct, [readerSnapshot() ? 'returns reported' : 'returns captured']: model.counts.returned, [readerSnapshot() ? 'failures reported' : 'failures captured']: model.counts.failed, 'outcomes unconfirmed': model.counts.unconfirmed }));
   if (liveSnapshot() && state.activity === 'running') {
     const recent = projection(snapshot).executions.filter(e => e.terminal).sort((a, b) => availableTime(b.terminal) - availableTime(a.terminal)).slice(0, 12);
     if (recent.length) root.append(panel('Recently completed', [paragraph('Short executions remain available here after they finish.', 'subtle'),

@@ -1,13 +1,13 @@
 // Live Estate is a projection of remote events. No database reader participates.
-import { CONTRACT, capabilityKey, executionKey, availableAt } from './estate-model.mjs';
+import { CONTRACT, capabilityKey, executionKey, availableAt, executionOutcome } from './estate-model.mjs';
 const validText = value => typeof value === 'string' && value.length > 0 && value.length <= 1024;
 const validTime = value => typeof value === 'string' && Number.isFinite(Date.parse(value));
 // Lifecycle and trace have separate bounds: verbose testimony must never
 // evict an active invocation. Both are projections of the same subscription.
 const lifecycle = new Set(['admission', 'return', 'failure', 'correlation', 'interaction', 'gap']);
 export function executionPhase(execution) {
-  if (execution?.terminal) return execution.terminal.kind === 'failure' ? 'failed' : 'outcome';
-  if (execution?.facts?.some(f => f.kind === 'activity' && f.evidenceRef)) return 'event';
+  if (execution?.terminal) return executionOutcome(execution.terminal) === 'failed' ? 'failed' : 'outcome';
+  if (execution?.facts?.some(f => ['activity', 'failure'].includes(f.kind) && f.evidenceRef)) return 'event';
   return execution?.admissionRef && !execution.ownerOutcome ? 'input' : null;
 }
 // A captured OV3 + market-price tree is about 15.5 MB in this representation.
@@ -73,7 +73,9 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
       if (!validTime(occurredAt) || !validTime(api.recordedAt)) throw new Error('LIVE_EVENT_TIME_REQUIRED');
       const fact = { eventId: api.eventId, evidenceRef: api.eventId, kind: testimony ? 'activity' : p.kind, runId: api.runId,
         rootExecutionId, occurredAt, recordedAt: api.recordedAt, sourceId: 'remote-execution-stream' };
-      for (const key of ['capabilityId', 'authorityRevision', 'admissionRef', 'correlationRef']) {
+      const observationType = p.observationType ?? api.kind;
+      if (validText(observationType)) fact.observationType = observationType;
+      for (const key of ['capabilityId', 'authorityRevision', 'admissionRef', 'correlationRef', 'disposition', 'cellId', 'cellExecutionId']) {
         const value = api[key] ?? p[key]; if (validText(value)) fact[key] = value;
       }
       if (p.kind === 'admission') {
@@ -116,7 +118,7 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
     snapshot({ principalId, namespaceId, estateId, minutes = 15 }) {
       const at = now(), end = new Date(at + 1).toISOString(), start = new Date(at - minutes * 60000).toISOString();
       const admissions = [...facts.values()].filter(e => e.kind === 'admission' && e.namespaceId === namespaceId);
-      const terminals = new Set([...facts.values()].filter(e => ['return', 'failure'].includes(e.kind)).map(executionKey));
+      const terminals = new Set([...facts.values()].filter(executionOutcome).map(executionKey));
       // Keep still-open runs admitted before the window. Expand the interval to
       // their actual admission instead of silently dropping ongoing execution.
       const activeRuns = new Set(admissions.filter(e => !terminals.has(executionKey(e))).map(e => e.runId));
