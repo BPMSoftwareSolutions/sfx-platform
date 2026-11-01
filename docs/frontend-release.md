@@ -1,16 +1,16 @@
 # Frontend image and API cutover
 
-**Frontend image** builds a static NGINX image from the browser asset inventory.
-One runner builds it and smoke-tests its HTTP responses. On `main` that runner
-pushes the tested image to `bpmaiengineacr.azurecr.io/sidefx/sfx-frontend:<git-sha>`
-and records its digest. A pull request only builds and tests. To run the same
-check locally with Docker, run `bash deploy/frontend/build.sh sfx-frontend:local`.
+The staging web app serves the browser assets and same-origin gateway from a single frontend image.
+The gateway exchanges the login with `sfx-api-test`, keeps its bearer in a Secure HttpOnly
+host cookie, and forwards authorized workspace reads and runs through the same client adapter
+as desktop. Live events stream through as they arrive. Desktop downloads still have their
+own publisher. The old staging hostname remains available for existing API clients.
 
-The image is an asset origin for a same-origin gateway. The gateway must
-authorize protected pages, enforce session and write policy, and route API,
-event and download requests to their owners. Publishing the image does not
-bind a public hostname or change the shared slot. Until a gateway serves this
-image, the hosted browser continues to serve the assets in its legacy image.
+The frontend workflow builds and HTTP-tests the image, publishes its digest to ACR on main,
+and deploys just that digest when the staging environment variable `SFX_BROWSER_APP` is set.
+It verifies the revision and protected-page redirect and restores the previous digest on failure.
+Run the same build with `bash deploy/frontend/build.sh sfx-frontend:local`. The gateway's
+cookie, stream and read-back tests also run directly with `node --test deploy/frontend/*.test.mjs`.
 Desktop signing and installer promotion retain their own release path. Edits
 to the web route inventory, verification scripts or publication-only workflow
 do not trigger native signing. Changes to the shared Explorer still do.
@@ -55,8 +55,8 @@ incomplete captures still had no output. The completed control remained readable
 The recheck admitted no capabilities.
 
 Platform then runs one signed-in smoke through the actual client and changes
-its default. Browser cutover additionally requires a same-origin session,
-authorization for protected pages, and enforced same-origin JSON cookie
+its default. The browser gateway owns the same-origin session,
+authorization for protected pages, and same-origin JSON checks on cookie-carried
 writes. Machine callers move when their credential and evidence contract is
 qualified. The legacy host can retire after those callers have moved.
 [API comparison and browser session contract](https://github.com/BPMSoftwareSolutions/sfx-api/blob/9f99817e9277a1692be38b16065f38b0ebf84f89/docs/legacy-api-comparison-2026-10-31.md).

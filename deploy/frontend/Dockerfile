@@ -1,5 +1,8 @@
-# Static asset origin for the frontend gateway. No application credentials or API runtime.
-FROM docker.io/nginxinc/nginx-unprivileged:stable-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
-COPY default.conf /etc/nginx/conf.d/default.conf
-COPY public/ /srv/frontend/
+FROM docker.io/library/node:24.20.0-bookworm-slim@sha256:6642ef280aebc09c4541bee0b15c9f89f0f3f3c247ddee79ae1d37eddfdcbbaa
+WORKDIR /srv/frontend
+COPY . .
+ARG FRONTEND_REVISION=development
+ENV SFX_FRONTEND_REVISION=$FRONTEND_REVISION
+USER node
 EXPOSE 8080
+CMD ["node", "deploy/frontend/gateway.mjs"]

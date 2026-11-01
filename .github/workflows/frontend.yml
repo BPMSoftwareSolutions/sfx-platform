@@ -19,6 +19,9 @@ on:
       - 'live-circuit/circuit/observer-record.mjs'
       - 'live-circuit/circuit/run-evidence.mjs'
       - 'live-circuit/circuit/web-assets.mjs'
+      - 'desktop/src/declared-workspace.mjs'
+      - 'desktop/src/paths.mjs'
+      - 'tools/sfx-api/run-response.mjs'
       - 'deploy/frontend/**'
       - '.github/workflows/frontend.yml'
   pull_request:
@@ -43,6 +46,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     environment: staging
+    concurrency: frontend-staging-release
     permissions:
       contents: read
       id-token: write
@@ -67,3 +71,10 @@ jobs:
           docker tag "sfx-frontend:$GITHUB_SHA" "$image"
           docker push "$image"
           docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$image" >> "$GITHUB_STEP_SUMMARY"
+      - name: Serve this frontend revision on staging
+        if: vars.SFX_BROWSER_APP != ''
+        env:
+          BROWSER_APP: ${{ vars.SFX_BROWSER_APP }}
+        run: |
+          image=$(docker inspect --format '{{index .RepoDigests 0}}' "sfx-frontend:$GITHUB_SHA")
+          bash deploy/frontend/release.sh "$BROWSER_APP" "$image" "$GITHUB_SHA"

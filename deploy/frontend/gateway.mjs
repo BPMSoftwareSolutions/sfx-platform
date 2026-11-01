@@ -1,0 +1,164 @@
+import http from 'node:http';
+import { createReadStream } from 'node:fs';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { CIRCUIT_FILES, reservedCircuitSlugs } from '../../live-circuit/circuit/web-assets.mjs';
+import { loginLocation } from '../../live-circuit/circuit/access-policy.mjs';
+import { declaredWorkspaceResponse } from '../../desktop/src/declared-workspace.mjs';
+
+export const apiOrigin = 'https://sfx-api-test.azurewebsites.net';
+const downloadOrigin = 'https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net';
+const prefix = '/api/circuit/v1';
+const session = prefix + '/session';
+const name = '__Host-sfx-session';
+const bearer = /^[A-Za-z0-9+/]{43}=$/;
+const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
+const cookie = (token, seconds) => name + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + seconds;
+const websitePolicy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+const publicPages = new Set(['home.html', 'login.html', 'get-started.html']);
+const json = (res, status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
+
+function sessionToken(req) {
+  const values = (req.headers.cookie ?? '').split(';').map(v => v.trim()).filter(v => v.startsWith(name + '='));
+  const value = values[0]?.slice(name.length + 1);
+  return values.length === 1 && bearer.test(value ?? '') ? value : null;
+}
+
+async function readBody(req, limit) {
+  let size = 0;
+  const chunks = [];
+  for await (const chunk of req.iterator({ destroyOnReturn: false })) {
+    size += chunk.length;
+    if (size > limit) throw Object.assign(new Error('REQUEST_TOO_LARGE'), { status: 413 });
+    chunks.push(chunk);
+  }
+  return Buffer.concat(chunks).toString('utf8');
+}
+
+function publicIdentity(data) {
+  const expiresAt = data?.sessionExpiresAt ?? data?.expiresAt;
+  if (!uuid.test(data?.sessionId) || !uuid.test(data?.principalId) || !(Date.parse(expiresAt) > Date.now())) return null;
+  return { sessionId: data.sessionId, principalId: data.principalId, expiresAt };
+}
+
+async function sendResponse(res, response) {
+  for (const header of ['content-type', 'x-accel-buffering', 'retry-after']) {
+    const value = response.headers.get(header);
+    if (value) res.setHeader(header, value);
+  }
+  res.writeHead(response.status);
+  res.flushHeaders();
+  if (response.body) await pipeline(Readable.fromWeb(response.body), res);
+  else res.end();
+}
+
+export function gateway({ origin, assets, request = fetch }) {
+  if (new URL(origin).origin !== origin || !origin.startsWith('https://')) throw new Error('HTTPS_BROWSER_ORIGIN_REQUIRED');
+  return http.createServer(async (req, res) => {
+    const stop = new AbortController();
+    res.once('close', () => stop.abort());
+    if (process.env.SFX_FRONTEND_REVISION) res.setHeader('x-sfx-frontend-revision', process.env.SFX_FRONTEND_REVISION);
+    res.setHeader('cache-control', 'no-store');
+    res.setHeader('referrer-policy', 'same-origin');
+    res.setHeader('x-content-type-options', 'nosniff');
+    try {
+      const url = new URL(req.url, origin);
+      if (url.origin !== origin) return json(res, 400, { error: 'INVALID_TARGET' });
+      const path = url.pathname;
+      const method = req.method;
+      const token = sessionToken(req);
+      const call = (route, verb = 'GET', body, credential = token, extra = {}) => request(apiOrigin + route, {
+        method: verb, redirect: 'error', signal: stop.signal, body,
+        headers: { accept: 'application/json', ...(credential && { cookie: name + '=' + credential }),
+          ...(body !== undefined && { 'content-type': 'application/json' }), ...extra },
+      });
+      const sessionRead = async () => {
+        if (!token) return { status: 401 };
+        const result = await call('/sfx/v1/session');
+        if (!result.ok) { await result.body?.cancel(); return { status: result.status }; }
+        const identity = publicIdentity(await result.json());
+        return identity ? { status: 200, identity } : { status: 502 };
+      };
+      if (path.startsWith(prefix + '/') && method === 'POST') {
+        if (req.headers.origin !== origin || req.headers['sec-fetch-site'] === 'cross-site' ||
+            !/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] ?? ''))
+          return json(res, 403, { disposition: 'SAME_ORIGIN_JSON_REQUIRED' });
+      }
+      if (path === session && method === 'POST') {
+        const raw = await readBody(req, 16384);
+        let input;
+        try { input = JSON.parse(raw); } catch {}
+        if (typeof input?.identifier !== 'string' || !input.identifier || typeof input.password !== 'string' || !input.password)
+          return json(res, 400, { disposition: 'LOGIN_INPUT_INVALID' });
+        const result = await call('/sfx/v1/session', 'POST', JSON.stringify({ identifier: input.identifier, password: input.password }), null);
+        if (!result.ok) {
+          await result.body?.cancel();
+          const code = { 400: 'LOGIN_INPUT_INVALID', 401: 'AUTHENTICATION_REJECTED', 429: 'THROTTLED' }[result.status];
+          return json(res, code ? result.status : 503, { disposition: code ?? 'IDENTITY_UNAVAILABLE' });
+        }
+        const data = await result.json();
+        const identity = publicIdentity(data);
+        if (!identity || data.tokenType !== 'Bearer' || !bearer.test(data.token)) return json(res, 502, { disposition: 'IDENTITY_RESPONSE_INVALID' });
+        if (token && token !== data.token) {
+          const old = await call('/sfx/v1/session/logout', 'POST', '{}');
+          await old.body?.cancel();
+        }
+        res.setHeader('set-cookie', cookie(data.token, Math.ceil((Date.parse(identity.expiresAt) - Date.now()) / 1000)));
+        return json(res, 200, { disposition: 'AUTHENTICATED', authenticated: true, ...identity });
+      }
+      if (path === session && method === 'GET') {
+        const { status, identity } = await sessionRead();
+        if (status === 401 && token) res.setHeader('set-cookie', cookie('', 0));
+        return json(res, status === 401 ? 200 : status, { authenticated: !!identity, observeRequiresSession: true, sessionApi: 'declared', ...identity });
+      }
+      if (path === session + '/logout' && method === 'POST') {
+        res.setHeader('set-cookie', cookie('', 0));
+        if (!token) return json(res, 200, { disposition: 'NOT_SIGNED_IN' });
+        const result = await call('/sfx/v1/session/logout', 'POST', '{}').catch(() => null);
+        await result?.body?.cancel();
+        const confirmed = result?.ok || result?.status === 401;
+        return json(res, confirmed ? 200 : 503, { disposition: result?.ok ? 'REVOKED' : confirmed ? 'SESSION_ALREADY_ENDED' : 'REVOCATION_UNCONFIRMED' });
+      }
+      if (path.startsWith(prefix + '/')) {
+        if (!token) return json(res, 401, { error: 'SIGN_IN_REQUIRED' });
+        const supplied = {};
+        for (const key of ['idempotency-key', 'last-event-id', 'accept']) if (req.headers[key]) supplied[key] = req.headers[key];
+        const body = method === 'POST' && path === prefix + '/runs' ? await readBody(req, 16 * 1024 * 1024) : undefined;
+        const forward = route => call(route, method, body, token, supplied);
+        const response = await declaredWorkspaceResponse(url, method, forward);
+        return await sendResponse(res, response);
+      }
+      if (!['GET', 'HEAD'].includes(method)) return json(res, 405, { error: 'METHOD_NOT_ALLOWED' });
+      if (path === '/circuit' || path === '/circuit/') return res.writeHead(302, { location: '/circuit/explorer' + url.search }).end();
+      if (path === '/api/desktop/releases') {
+        const result = await request(downloadOrigin + path + url.search, { method, redirect: 'error', signal: stop.signal });
+        return await sendResponse(res, result);
+      }
+      if (/^\/(?:download(?:\/install|\/files\/[a-f0-9]{64}\/[^/]+)?|releases\/desktop(?:\/[\w.-]+)?)$/.test(path))
+        return res.writeHead(302, { location: downloadOrigin + path + url.search }).end();
+      const slug = /^\/circuit\/([a-z][a-z0-9-]*)$/.exec(path)?.[1];
+      const asset = CIRCUIT_FILES.get(path) ?? (slug && !reservedCircuitSlugs.has(slug) ? CIRCUIT_FILES.get('/circuit/page.html') : null);
+      if (!asset) return json(res, 404, { error: 'NOT_FOUND' });
+      const [file, type] = asset;
+      if (type.startsWith('text/html') && !publicPages.has(file)) {
+        const { status } = await sessionRead();
+        if (status === 401) return res.writeHead(303, { location: loginLocation(req.url) }).end();
+        if (status !== 200) return json(res, status, { disposition: 'IDENTITY_UNAVAILABLE' });
+      }
+      if (publicPages.has(file) || ['operator.html', 'enrollment.html'].includes(file)) res.setHeader('content-security-policy', websitePolicy);
+      res.setHeader('content-type', type);
+      if (method === 'HEAD') return res.end();
+      await pipeline(createReadStream(resolve(assets, file)), res);
+    } catch (error) {
+      if (!res.headersSent && !res.destroyed) json(res, error.status ?? 502, { error: error.status === 413 ? 'REQUEST_TOO_LARGE' : 'UPSTREAM_UNAVAILABLE' });
+      else res.destroy();
+    }
+  });
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  const origin = process.env.SFX_BROWSER_ORIGIN ?? (process.env.WEBSITE_HOSTNAME && 'https://' + process.env.WEBSITE_HOSTNAME);
+  gateway({ origin, assets: resolve('public') }).listen(Number(process.env.PORT || 8080), '0.0.0.0');
+}
