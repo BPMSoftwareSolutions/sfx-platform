@@ -17,6 +17,7 @@
 // and every fallback path are gone. A provider drill-down that cannot read its
 // view is a named visible state, never a fallback render.
 import assert from 'node:assert/strict';
+import { CIRCUIT_FILES } from './web-assets.mjs';
 import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -40,9 +41,8 @@ async function guard(name, work) {
   catch (error) { return record(name, false, `unavailable · ${error?.message ?? error}`); }
 }
 
-const [runtimeSource, serverSource, explorerSource, storeSource, viewerSource] = await Promise.all([
+const [runtimeSource, explorerSource, storeSource, viewerSource] = await Promise.all([
   readFile(new URL('./view-runtime.js', import.meta.url), 'utf8'),
-  readFile(new URL('../dispatch-pair/observe-server.mjs', import.meta.url), 'utf8'),
   readFile(new URL('./circuit-runtime.js', import.meta.url), 'utf8'),
   readFile(new URL('./live-store.mjs', import.meta.url), 'utf8'),
   readFile(new URL('./circuit-viewer.js', import.meta.url), 'utf8'),
@@ -52,9 +52,9 @@ record('view-contract', runtimeSource.includes(`'${VIEW_CONTRACT}'`) && typeof c
   `contract=${VIEW_CONTRACT} projector=${/createPageRuntime/.test(runtimeSource)} validator=${/validatePage/.test(runtimeSource)}`);
 record('view-safety', !runtimeSource.includes('innerHTML') && !runtimeSource.includes('document.write'),
   `innerHTML=${runtimeSource.includes('innerHTML')}`);
-record('view-folded', serverSource.includes("['/circuit/view-runtime.js'")
-  && !serverSource.includes("['/circuit/view'") && !serverSource.includes("['/circuit/view.html'"),
-  `runtimeServed=${serverSource.includes("['/circuit/view-runtime.js'")} standalonePage=${serverSource.includes("['/circuit/view'")}`);
+record('view-folded', CIRCUIT_FILES.has('/circuit/view-runtime.js')
+  && !CIRCUIT_FILES.has('/circuit/view') && !CIRCUIT_FILES.has('/circuit/view.html'),
+  `runtimeServed=${CIRCUIT_FILES.has('/circuit/view-runtime.js')} standalonePage=${CIRCUIT_FILES.has('/circuit/view')}`);
 record('view-standalone-removed', !(await access(new URL('./view.html', import.meta.url)).then(() => true, () => false)),
   'view.html is deleted; the Explorer drill-down is the only mount point');
 record('view-click-path',
@@ -68,9 +68,9 @@ record('view-primary',
   'the declared view is the visible drill-down content; the generic authority browser is a collapsed disclosure below it');
 record('view-declared-only',
   explorerSource.includes('createViewRuntime(') && !explorerSource.includes('renderProviderProfile')
-    && !explorerSource.includes('provider-profile.js') && !serverSource.includes("['/circuit/provider-profile.js'")
+    && !explorerSource.includes('provider-profile.js') && !CIRCUIT_FILES.has('/circuit/provider-profile.js')
     && !storeSource.includes('readerFallback'),
-  `createViewRuntime=${explorerSource.includes('createViewRuntime(')} fallbackImport=${explorerSource.includes('renderProviderProfile')} served=${serverSource.includes("['/circuit/provider-profile.js'")} readerFallback=${storeSource.includes('readerFallback')}`);
+  `createViewRuntime=${explorerSource.includes('createViewRuntime(')} fallbackImport=${explorerSource.includes('renderProviderProfile')} served=${CIRCUIT_FILES.has('/circuit/provider-profile.js')} readerFallback=${storeSource.includes('readerFallback')}`);
 record('view-failure-named',
   explorerSource.includes('PROVIDER_VIEW_RENDER_FAILED') && explorerSource.includes('PROVIDER_VIEW_UNREADABLE') && explorerSource.includes('namedRefusal'),
   'the Explorer renders a named refusal for an absent, unreadable or unrenderable view');

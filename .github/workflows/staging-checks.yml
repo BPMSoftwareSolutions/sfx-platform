@@ -1,22 +1,44 @@
 name: Live Circuit checks
 
-# One platform run: qualify -> reusable release transaction -> independent follow-up.
-# Only the release transaction holds the staging lock. No workflow_run chain.
+# Maintenance of the existing composite slot. A frontend merge is never a
+# request to deploy this backend. Use workflow_dispatch for shared-host fixes.
 on:
   push:
     branches: [main]
     paths:
-      - 'live-circuit/**'
+      - 'deploy/sda-kernel/**'
+      - '!deploy/sda-kernel/**/*.md'
+      - '!deploy/sda-kernel/**/*acceptance*.json'
+      - '!deploy/sda-kernel/**/*.test.mjs'
+      - '!deploy/sda-kernel/verify-*.mjs'
+      - 'deploy/sda-kernel/verify-installed-runtime.mjs'
+      - 'deploy/staging/sda-sources.json'
+      - 'deploy/staging/identity-sources.json'
+      - 'deploy/staging/base-image.json'
+  pull_request:
+    paths:
       - 'deploy/sda-kernel/**'
       - 'deploy/staging/**'
-      - '!deploy/staging/client-sources.json'
-      - 'tools/live-circuit/**'
-      - 'infra/azure.json'
-      - 'infra/authorize-staging-release.ps1'
+      - 'live-circuit/dispatch-pair/**'
+      - 'live-circuit/circuit/*-host.mjs'
+      - 'live-circuit/circuit/*-store.mjs'
+      - 'live-circuit/circuit/access-gate.mjs'
+      - 'live-circuit/circuit/circuit-host.json'
+      - 'live-circuit/circuit/download-delivery.mjs'
+      - 'live-circuit/circuit/download-page.mjs'
+      - 'live-circuit/circuit/estate-fact-capture.mjs'
+      - 'live-circuit/circuit/estate-reader-service.mjs'
+      - 'live-circuit/circuit/kernel-*.mjs'
+      - 'live-circuit/circuit/observer-publisher.mjs'
+      - 'live-circuit/circuit/published-desktop-catalog.mjs'
+      - 'live-circuit/circuit/reader-telemetry.mjs'
+      - 'live-circuit/circuit/run-api.mjs'
+      - 'live-circuit/circuit/run-delivery.mjs'
+      - 'live-circuit/circuit/identity-session.mjs'
+      - 'tools/live-circuit/acceptance*.mjs'
       - '.github/workflows/staging-checks.yml'
       - '.github/workflows/staging.yml'
       - '.github/workflows/post-release-qualification.yml'
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -117,6 +139,7 @@ jobs:
         if: always()
         run: node deploy/staging/browser-environment/prepare.mjs stop
       - id: browser-bundle
+        if: github.event_name != 'pull_request'
         name: Publish the browser environment after candidate qualification
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

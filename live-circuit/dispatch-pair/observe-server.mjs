@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { readFile } from 'node:fs/promises';
 import http from 'node:http';
+import { CIRCUIT_FILES, reservedCircuitSlugs } from '../circuit/web-assets.mjs';
 import { randomBytes } from 'node:crypto';
 import { listDecks, loadDeck, readSlide } from '../circuit/deck-store.mjs';
 import { serveCircuitApi } from '../circuit/live-store.mjs';
@@ -22,87 +23,6 @@ const port = Number.parseInt(process.env.OBSERVER_PORT ?? '8787', 10);
 
 // The circuit consumes database scenes or historical exports and declared observation identities.
 const CIRCUIT_DIR = new URL('../circuit/', import.meta.url);
-const CIRCUIT_FILES = new Map([
-  ...['flight-model.mjs','flight-client.mjs','flight-workspace.js','observer-record.mjs'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
-  ['/', ['home.html', 'text/html; charset=utf-8']],
-  ['/index.html', ['home.html', 'text/html; charset=utf-8']],
-  ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
-  ['/operator', ['operator.html', 'text/html; charset=utf-8']],
-  ['/operator/enrollment', ['enrollment.html', 'text/html; charset=utf-8']],
-  ['/circuit/website.css', ['website.css', 'text/css; charset=utf-8']],
-  ['/circuit/website.js', ['website.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/access-policy.mjs', ['access-policy.mjs', 'text/javascript; charset=utf-8']],
-  ['/circuit/session-guard.js', ['session-guard.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/operator.js', ['operator.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/enrollment.js', ['enrollment.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/assets/recorded-nested-circuit.png', ['assets/recorded-nested-circuit.png', 'image/png']],
-  ['/circuit/assets/sfx-logo-original.png', ['assets/sfx-logo-original.png', 'image/png']],
-  ['/circuit/download.js', ['download.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/download-catalog.mjs', ['download-catalog.mjs', 'text/javascript; charset=utf-8']],
-  ['/circuit/download.css', ['download.css', 'text/css; charset=utf-8']],
-  ['/circuit/assets/desktop-projects.png', ['assets/desktop-projects.png', 'image/png']],
-  ['/circuit/run-context.js', ['run-context.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/run-evidence.mjs', ['run-evidence.mjs', 'text/javascript; charset=utf-8']],
-  ['/circuit/run-evidence.css', ['run-evidence.css', 'text/css; charset=utf-8']],
-  ['/circuit/observe-panel.js', ['observe-panel.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/circuit-viewer.js', ['circuit-viewer.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/navigation.js', ['navigation.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/deck-trace.js', ['deck-trace.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/execution-cursor.js', ['execution-cursor.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/traversal.js', ['traversal.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/playback-clock.js', ['playback-clock.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/login', ['login.html', 'text/html; charset=utf-8']],
-  ['/circuit/login.js', ['login.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/home', ['home.html', 'text/html; charset=utf-8']],
-  ['/circuit/home.js', ['home.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/explorer', ['explorer.html', 'text/html; charset=utf-8']],
-  ['/circuit/estate', ['estate.html', 'text/html; charset=utf-8']],
-  ['/circuit/estate.js', ['estate.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/estate.css', ['estate.css', 'text/css; charset=utf-8']],
-  ['/circuit/estate-model.mjs', ['estate-model.mjs', 'text/javascript; charset=utf-8']],
-  ['/circuit/estate-canvas.js', ['estate-canvas.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/estate-session-view.mjs', ['estate-session-view.mjs', 'text/javascript; charset=utf-8']],
-  ['/circuit/estate-live.mjs', ['estate-live.mjs', 'text/javascript; charset=utf-8']],
-  ['/circuit/estate-readers-model.mjs', ['estate-readers-model.mjs', 'text/javascript; charset=utf-8']],
-  ['/circuit/estate-evidence.js', ['estate-evidence.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/explorer.js', ['explorer.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/page.html', ['page.html', 'text/html; charset=utf-8']],
-  ['/circuit/page.js', ['page.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/page-runtime.js', ['page-runtime.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/ui-components.js', ['ui-components.js', 'text/javascript; charset=utf-8']],
-  // The declared-view host has no standalone page: views mount only in the
-  // Explorer drill-down, through view-runtime.js. `view` stays reserved so a
-  // declared page can never shadow that drill-down route space.
-  ['/circuit/view-runtime.js', ['view-runtime.js', 'text/javascript; charset=utf-8']],
-  // The declared-region host projects provider-owned region content in the
-  // shell (Explorer header/left-sidebar/middle/right-sidebar and the shared
-  // footer); the providers themselves are loaded server-side from
-  // SFX_UI_PROVIDER_DIR and never reach the browser.
-  ['/circuit/region-runtime.js', ['region-runtime.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/explorer-shell.js', ['explorer-shell.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/footer.js', ['footer.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/circuit-runtime.js', ['circuit-runtime.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/nested-circuit.js', ['nested-circuit.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/nested-execution.js', ['nested-execution.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/explorer-model.mjs', ['explorer-model.mjs', 'text/javascript; charset=utf-8']],
-  ['/circuit/pane-layout.js', ['pane-layout.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/objective-run.js', ['objective-run.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/circuit-canvas.css', ['circuit-canvas.css', 'text/css; charset=utf-8']],
-  ['/circuit/site.js', ['site.js', 'text/javascript; charset=utf-8']],
-  ['/circuit/site.css', ['site.css', 'text/css; charset=utf-8']],
-  ['/circuit/assets/optical-architecture.webp', ['assets/optical-architecture.webp', 'image/webp']],
-  ['/circuit/assets/optical-architecture-900.webp', ['assets/optical-architecture-900.webp', 'image/webp']],
-  ['/circuit/assets/optical-flow.webp', ['assets/optical-flow.webp', 'image/webp']],
-  ['/circuit/assets/optical-flow-900.webp', ['assets/optical-flow-900.webp', 'image/webp']],
-  ['/circuit/assets/sfx-logo-wordmark.png', ['assets/sfx-logo-wordmark.png', 'image/png']],
-  ['/circuit/assets/sfx-emblem.png', ['assets/sfx-emblem.png', 'image/png']],
-]);
-// Declared pages share one generic shell under /circuit/<slug>. Exact map
-// entries always win; these slugs stay reserved so a declaration can never
-// shadow login, the Explorer, a deck route or a client module.
-const reservedCircuitSlugs = new Set(['login', 'home', 'explorer', 'estate', 'deck', 'decks', 'deck-slide',
-  'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
-  'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);
 // Home and sign-in page configuration is host data (circuit-host.json); the
 // environment label comes from the host's indexing setting or an explicit label.
 const hostPolicy = JSON.parse(await readFile(new URL('circuit-host.json', CIRCUIT_DIR), 'utf8'));

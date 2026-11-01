@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
+import { prepare } from './prepare.mjs';
+
+test('the image ships exactly the registered browser assets and their local module dependencies', async t => {
+  const root = await mkdtemp(path.join(os.tmpdir(), 'sfx-frontend-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const context = path.join(root, 'image');
+  await prepare(context);
+  const files = new Set([...CIRCUIT_FILES.values()].map(([name]) => name));
+  const entries = await readdir(path.join(context, 'public'), { withFileTypes: true, recursive: true });
+  const shipped = entries.filter(e => e.isFile()).map(e => path.relative(path.join(context, 'public'), path.join(e.parentPath, e.name)).split(path.sep).join('/'));
+  assert.deepEqual(new Set(shipped), files);
+  for (const file of files) {
+    if (!/\.m?js$/.test(file)) continue;
+    const module = await readFile(path.join(context, 'public', file), 'utf8');
+    for (const match of module.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.\/[^'"]+)['"]/g))
+      assert(files.has(path.posix.join(path.posix.dirname(file), match[1])), file + ' imports unpackaged ' + match[1]);
+  }
+  assert(!files.has('run-api.mjs'));
+  assert.match(await readFile(path.join(context, 'public/explorer.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
+  assert.doesNotMatch(await readFile(path.join(context, 'public/login.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
+  await assert.rejects(prepare(context), { code: 'EEXIST' });
+});
+
+test('frontend inputs cannot trigger automatic legacy deployment, including mixed UI and CI edits', async () => {
+  const workflow = name => readFile(new URL('../../.github/workflows/' + name, import.meta.url), 'utf8');
+  const pushPaths = text => text.replaceAll('\r\n', '\n').split('  push:\n')[1].split(/^  (?:pull_request|workflow_dispatch):/m)[0]
+    .split('\n').map(line => /^      - '([^']+)'/.exec(line)?.[1]).filter(Boolean);
+  const matches = (file, patterns) => patterns.reduce((matched, rule) =>
+    path.posix.matchesGlob(file, rule.replace(/^!/, '')) ? !rule.startsWith('!') : matched, false);
+  const frontend = pushPaths(await workflow('frontend.yml'));
+  const legacy = pushPaths(await workflow('staging-checks.yml'));
+  for (const [asset] of CIRCUIT_FILES.values()) {
+    const file = 'live-circuit/circuit/' + asset;
+    assert(matches(file, frontend), 'Frontend publication misses ' + file);
+    assert(!matches(file, legacy), 'Frontend triggers legacy deployment: ' + file);
+  }
+  for (const file of ['.github/workflows/staging-checks.yml','tools/live-circuit/verify-kernel-targets.mjs',
+    'desktop/src/session.mjs','deploy/sda-kernel/verify-composite-package.mjs'])
+    assert(!matches(file, legacy), file);
+  for (const file of ['deploy/staging/sda-sources.json','deploy/staging/identity-sources.json','deploy/sda-kernel/gateway.mjs'])
+    assert(matches(file, legacy) && !matches(file, frontend), file);
+  const native = pushPaths(await workflow('desktop-release.yml'));
+  for (const file of ['live-circuit/circuit/web-assets.mjs','live-circuit/circuit/verify-view.mjs',
+    'deploy/frontend/Dockerfile','.github/workflows/frontend.yml','.github/workflows/desktop-release.yml'])
+    assert(!matches(file, native), 'Web image or publication policy triggers native installers: ' + file);
+  assert(matches('live-circuit/circuit/explorer.js', native), 'Desktop must still qualify changes to its shipped Explorer');
+});
