@@ -120,6 +120,23 @@ delete nativeFrame.api.kind;
 const nativeStore = createLiveEstate({ now: () => now });
 nativeStore.accept(nativeFrame);
 assert.equal(projectEstate(nativeStore.snapshot(args)).executions.length, 1);
+// Staging run 15b1031e emitted a cell failure before its root returned a failed outcome.
+const failedRoot = nativeFrame.api.rootExecutionId;
+function outcomeFrame(kind, observationType, disposition) {
+  const frame = record('short', failedRoot, kind, { observationType, disposition });
+  nativeStore.accept(frame);
+  return frame.api.eventId;
+}
+const cellFailure = outcomeFrame('failure', 'execution-failure-testimony.v1', 'failed');
+const pending = projectEstate(nativeStore.snapshot(args)).executions[0];
+assert(!pending.terminal, 'Cell failure evidence cannot finish the enclosing invocation');
+assert(pending.facts.some(f => f.evidenceRef === cellFailure));
+const failedReturn = outcomeFrame('return', 'execution-outcome-returned.v1', 'failed');
+const failedRun = projectEstate(nativeStore.snapshot(args));
+assert.equal(failedRun.executions.length, 1, 'The failed invocation remains inspectable');
+assert.equal(failedRun.executions[0].terminal.evidenceRef, failedReturn);
+assert.equal(failedRun.counts.failed, 1);
+assert.equal(executionPhase(failedRun.executions[0]), 'failed');
 let expired = 0;
 await followLiveEstate({ store: nativeStore, signal: AbortSignal.timeout(2000), changed() {}, expired: () => expired++,
   request: async () => new Response(': session-ended\n\n', { headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'native' } }) });
