@@ -1,21 +1,12 @@
 # sfx-platform
 
-The SideFX **Live Circuit Platform**: the Explorer and its live circuit, the capability readers
-that feed it, and the composite image that serves and releases them.
+Open the [staging Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer)
+to sign in, open a capability, and observe a run. The browser gateway owns the session
+cookie and sends workspace reads and run operations to the independently hosted SideFX API.
 
-The platform serves `/` (home) and the workspace at `/circuit/explorer`; `/circuit` redirects
-there. Observe requires a signed-in principal, runs are attributed to that principal, and their
-evidence is captured durably through the identity host. Releases to the Azure staging slot are
-automatic: every watched push runs the release contract — composite build and deploy, public
-boundaries, real browser sign-in/Observe/replay, restart and vault proof, and external CLI follow
-— and rolls back on a failed critical gate. Desktop publication, Windows client checks and
-post-release qualification run independently.
-
-> **Legacy website retired.** The `www.sidefx.io` Next.js website is retired and its code was
-> removed under P5 (2026-10-07). Staging serves one composite image with no website; the gateway
-> owns `/robots.txt`, and the website's routes answer 404. Website-era documents are retained as
-> historical records and are marked as such. See the
-> [revamp plan](docs/live-circuit-platform-revamp.md) for decisions D2–D3 and phases P0–P6.
+The web release builds and deploys a frontend image on the existing Azure plan. Desktop
+packages have a separate release. The older staging slot continues to serve callers using
+legacy endpoints. [Frontend release and signed-in browser evidence](docs/frontend-release.md)
 
 ## Open the desktop
 
