@@ -44,6 +44,7 @@ map $frontend_asset $website_policy {
 server {
     listen 8080;
     server_name _;
+    absolute_redirect off;
     root /srv/frontend;
     charset utf-8;
     types { text/html html; text/javascript js mjs; text/css css; image/png png; image/webp webp; }

@@ -23,6 +23,8 @@ status=$(curl -sS --max-time 3 --retry 8 --retry-all-errors --retry-delay 1 --re
   -o "$context/home" -w '%{http_code}' "$origin/")
 [[ "$status" == 200 ]]
 cmp "$context/home" "$context/image/public/home.html"
+curl -sS -D "$context/redirect" -o /dev/null "$origin/circuit?view=linear"
+grep -Eiq '^Location: /circuit/explorer\?view=linear[[:space:]]*$' "$context/redirect"
 curl -fsS "$origin/circuit/explorer" -o "$context/explorer"
 cmp "$context/explorer" "$context/image/public/explorer.html"
 curl -fsS "$origin/circuit/explorer.js" -o "$context/module"
