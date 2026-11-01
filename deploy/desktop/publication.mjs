@@ -9,7 +9,7 @@ import { verifySource, mimeType } from '../../live-circuit/circuit/download-deli
 import { desktopCatalogUrl } from '../../live-circuit/circuit/published-desktop-catalog.mjs';
 import { assertWindowsSigningEvidence } from '../../desktop/scripts/windows-signing.mjs';
 
-export const desktopInputs = file => /^(desktop\/|live-circuit\/circuit\/|tools\/sfx-api\/|docs\/(desktop-ide-api-catalog|semantic-agent-ide-api-inventory)\.json$|deploy\/desktop\/|\.github\/workflows\/desktop(?:-release)?\.yml$)/.test(file);
+export const desktopInputs = file => /^(desktop\/|live-circuit\/circuit\/|clients\/api\/|docs\/(desktop-ide-api-catalog|semantic-agent-ide-api-inventory)\.json$|deploy\/desktop\/|\.github\/workflows\/desktop(?:-release)?\.yml$)/.test(file);
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const read = async file => JSON.parse(await fs.readFile(file, 'utf8'));
 const changesSince = (source, commit) => {

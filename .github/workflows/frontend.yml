@@ -24,8 +24,8 @@ on:
       - 'live-circuit/circuit/run-evidence.mjs'
       - 'live-circuit/circuit/web-assets.mjs'
       - 'live-circuit/circuit/workspace-url.mjs'
-      - 'tools/sfx-api/workspace.mjs'
-      - 'tools/sfx-api/run-response.mjs'
+      - 'clients/api/workspace.mjs'
+      - 'clients/api/run-response.mjs'
       - 'deploy/frontend/**'
       - '.github/workflows/frontend.yml'
   pull_request:

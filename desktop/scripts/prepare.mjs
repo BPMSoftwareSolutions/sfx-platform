@@ -10,9 +10,9 @@ const circuit = path.join(vendor, 'live-circuit/circuit');
 await mkdir(path.join(circuit, 'assets'), { recursive: true });
 for (const file of new Set([...CIRCUIT_FILES.values()].map(([file]) => file)))
   await cp(path.join(source, 'live-circuit/circuit', file), path.join(circuit, file));
-await mkdir(path.join(vendor, 'tools/sfx-api'), { recursive: true });
+await mkdir(path.join(vendor, 'clients/api'), { recursive: true });
 for (const file of ['sfx-api.mjs', 'workspace.mjs', 'run-response.mjs', 'session-store.mjs', 'session-store.ps1', 'auth.mjs'])
-  await cp(path.join(source, 'tools/sfx-api', file), path.join(vendor, 'tools/sfx-api', file));
+  await cp(path.join(source, 'clients/api', file), path.join(vendor, 'clients/api', file));
 await mkdir(path.join(vendor, 'docs'), { recursive: true });
 for (const file of ['desktop-ide-api-catalog.json', 'semantic-agent-ide-api-inventory.json']) await cp(path.join(source, 'docs', file), path.join(vendor, 'docs', file));
 const catalog = await readFile(path.join(source, 'docs/desktop-ide-api-catalog.json'));

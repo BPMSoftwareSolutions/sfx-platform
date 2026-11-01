@@ -2,6 +2,7 @@
 
 SideFX owns the hosted browser, desktop, installed CLI and installer publication here. The declared
 API, kernel delivery and API release belong to BPMSoftwareSolutions/sfx-api.
+The installed CLI and shared API client modules live under `clients/api/`.
 
 - The browser and desktop consume published API reads and event streams. Fail explicitly when an operation is unavailable.
 - The frontend release builds the gateway image, deploys it to sidefx-web-staging, and rolls back a failed deployment.

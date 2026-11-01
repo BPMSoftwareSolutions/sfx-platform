@@ -7,7 +7,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { parseArgs } from 'node:util';
 import { desktopRoot } from '../src/paths.mjs';
-import { configuration } from '../../tools/sfx-api/sfx-api.mjs';
+import { configuration } from '../../clients/api/sfx-api.mjs';
 import { acceptEstateObjective } from '../../tools/live-circuit/estate-live-acceptance.mjs';
 
 const { values } = parseArgs({ options: { live: { type: 'boolean' }, endpoint: { type: 'string' } } });
