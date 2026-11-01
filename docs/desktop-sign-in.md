@@ -88,7 +88,7 @@ reauthentication. Native Windows, Linux and Mac window chrome remains intact.
   refusal path, not successful persistence.
 - Existing CLI, transport, Projects model, provider/circuit GUI and Projects GUI
   tests remain regression gates. `desktop verify` and `desktop verify --desktop`
-  include the new suites. The shared `tools/sfx-api/auth.test.mjs` covers the reused
+  include the new suites. The shared `clients/api/auth.test.mjs` covers the reused
   identity lifecycle and a real Windows DPAPI round trip.
 
 This turn's qualification is Windows x64. Screenshot comparisons use 1440×860 and

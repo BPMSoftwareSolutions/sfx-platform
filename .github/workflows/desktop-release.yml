@@ -8,7 +8,7 @@ on:
       - '!live-circuit/circuit/web-assets.mjs'
       - '!live-circuit/circuit/verify-*.mjs'
       - '!live-circuit/circuit/*.test.mjs'
-      - 'tools/sfx-api/**'
+      - 'clients/api/**'
       - 'deploy/desktop/**'
       - 'docs/desktop-ide-api-catalog.json'
       - 'docs/semantic-agent-ide-api-inventory.json'

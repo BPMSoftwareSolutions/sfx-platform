@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// HTTP transport only. The SDA API owns admission, execution and domain output.
+// HTTP client for the standalone SideFX API, which owns admission and execution.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,7 +25,7 @@ Options:
                            retained run ID and the unchanged change receipt
   --dsl-text <text>        Author from inline DSL text instead of a file
   --mcp                    Declare the authored capability as MCP tooling
-  --namespace <name>      Optional namespace accepted by the SDA API
+  --namespace <name>      Optional namespace accepted by the SideFX API
   --endpoint <URL>        Override SFX_API_ENDPOINT or the installed profile
   --auth user|machine    Explicit credential profile (selected user session wins by default)
   --timeout <seconds>     Client wait limit (default 630); does not cancel the server

@@ -16,7 +16,7 @@ function windowsProof(filename, digest) {
 }
 
 test('desktop input changes require packaging; unrelated host changes do not', () => {
-  for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/estate.js', 'tools/sfx-api/auth.mjs', '.github/workflows/desktop.yml', '.github/workflows/desktop-release.yml', 'deploy/desktop/publication.mjs']) assert(desktopInputs(f), f);
+  for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/estate.js', 'clients/api/auth.mjs', '.github/workflows/desktop.yml', '.github/workflows/desktop-release.yml', 'deploy/desktop/publication.mjs']) assert(desktopInputs(f), f);
   for (const f of ['deploy/staging/sda-sources.json', 'live-circuit/dispatch-pair/observe-server.mjs', 'README.md', '.github/workflows/staging-checks.yml']) assert(!desktopInputs(f), f);
   assert.equal(releaseVersion({ version: '0.2.3' }, version), version);
   assert.throws(() => releaseVersion({ version: '0.2.3' }, '../bad'));

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { sessionStore } from '../../tools/sfx-api/session-store.mjs';
-import { authenticate, authEndpoint } from '../../tools/sfx-api/auth.mjs';
+import { sessionStore } from '../../clients/api/session-store.mjs';
+import { authenticate, authEndpoint } from '../../clients/api/auth.mjs';
 import { createSessionLifecycle } from '../src/session.mjs';
 import { createAuthState } from '../src/ui/auth-state.mjs';
 

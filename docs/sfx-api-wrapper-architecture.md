@@ -1,5 +1,10 @@
 # sfx-api wrapper architecture
 
+Historical record of the October 11 implementation. Current client code and
+commands are documented in [`clients/api`](../clients/api/README.md). The
+standalone `sfx-api` service now owns admission, execution and evidence; the
+composite host and routes described below have been retired.
+
 Implementation updated on October 11, 2026. The user-run bridge and install-mode
 selection require the corresponding staging release and live acceptance.
 

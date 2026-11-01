@@ -5,9 +5,9 @@ import { platformRoot } from './paths.mjs';
 // Reuse the installed identity lifecycle. macOS and Linux supply an OS-backed storage
 // adapter to the same session contract; basic_text is never a credential store.
 export async function createIdentity(platformRoot, userData, safeStorage, { loopbackEndpoint } = {}) {
-  const { sessionStore } = await import(pathToFileURL(path.join(platformRoot, 'tools/sfx-api/session-store.mjs')));
-  const { configuration, configuredEndpoint } = await import(pathToFileURL(path.join(platformRoot, 'tools/sfx-api/sfx-api.mjs')));
-  const { authenticate, authEndpoint } = await import(pathToFileURL(path.join(platformRoot, 'tools/sfx-api/auth.mjs')));
+  const { sessionStore } = await import(pathToFileURL(path.join(platformRoot, 'clients/api/session-store.mjs')));
+  const { configuration, configuredEndpoint } = await import(pathToFileURL(path.join(platformRoot, 'clients/api/sfx-api.mjs')));
+  const { authenticate, authEndpoint } = await import(pathToFileURL(path.join(platformRoot, 'clients/api/auth.mjs')));
   const secureRoot = path.join(userData, 'sessions');
   const check = () => { if (!safeStorage.isEncryptionAvailable() || safeStorage.getSelectedStorageBackend?.() === 'basic_text') throw new Error('SECURE_SESSION_STORE_UNAVAILABLE'); };
   const file = key => { if (!/^[a-f0-9]{64}$/.test(key)) throw new Error('SESSION_SCOPE_INVALID'); return path.join(secureRoot, key + '.encrypted'); };
@@ -72,7 +72,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
     },
     verify: () => exclusive(async () => {
       invalidate('SESSION_VERIFICATION_REQUIRED');
-      declaredWorkspaceResponse ??= (await import(pathToFileURL(path.join(platformRoot(), 'tools/sfx-api/workspace.mjs')))).declaredWorkspaceResponse;
+      declaredWorkspaceResponse ??= (await import(pathToFileURL(path.join(platformRoot(), 'clients/api/workspace.mjs')))).declaredWorkspaceResponse;
       const value = await authenticate({ command: 'whoami' }, endpoint, { store, request });
       const c = configuration({ endpoint, auth: 'user' }, store), p = store.profile(endpoint);
       if (value.sessionId !== p.sessionId || value.principalId !== p.principalId || value.realm !== p.realm) throw new Error('SESSION_SCOPE_INVALID');

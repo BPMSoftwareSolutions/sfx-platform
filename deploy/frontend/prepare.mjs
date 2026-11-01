@@ -27,13 +27,13 @@ export async function prepare(destination) {
       await writeFile(output, html.replace('</head>', '<script type="module" src="/circuit/session-guard.js"></script></head>'));
     } else await copyFile(input, output);
   }
-  for (const name of ['deploy/frontend/gateway.mjs', 'tools/sfx-api/workspace.mjs',
+  for (const name of ['deploy/frontend/gateway.mjs', 'clients/api/workspace.mjs',
     'live-circuit/circuit/download-host.mjs',
     'live-circuit/circuit/download-page.mjs',
     'live-circuit/circuit/download-delivery.mjs',
     'live-circuit/circuit/published-desktop-catalog.mjs',
     'live-circuit/circuit/download-catalog.mjs',
-    'tools/sfx-api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', 'live-circuit/circuit/access-policy.mjs']) {
+    'clients/api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', 'live-circuit/circuit/access-policy.mjs']) {
     const output = path.join(destination, name);
     await mkdir(path.dirname(output), { recursive: true });
     await copyFile(new URL('../../' + name, import.meta.url), output);

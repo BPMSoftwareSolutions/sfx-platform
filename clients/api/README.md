@@ -1,9 +1,25 @@
-# sfx-api
+# SideFX API clients
+
+This directory contains platform clients of the independently hosted
+[sfx-api service](https://github.com/BPMSoftwareSolutions/sfx-api).
+The installed command is named `sfx-api`; its source lives here with the client
+modules shared by the desktop and browser gateway.
+
+| Files | Responsibility |
+| --- | --- |
+| `sfx-api.mjs`, `install*`, `windows-launcher.ps1` | Installed CLI, arguments and launcher installation |
+| `auth.mjs`, `session-store.*`, `credential.ps1`, `login-input/` | Client sign-in, hidden password input and OS-protected session storage |
+| `workspace.mjs` | Adapt browser and desktop views to published API reads and streams |
+| `run-response.mjs` | Read API run responses and decode retained trace chunks |
+| `*.test.mjs`, `client-sources.json` | Client transport tests and the pinned password-input helper |
+
+The service repository owns HTTP API endpoints, authentication decisions,
+kernel execution, evidence persistence and API deployment. These clients submit
+explicit user actions and consume published responses.
 
 The wrapper also supplies `sfx login`, `sfx whoami`, `sfx logout` and
 `sfx capability author`. See [CLI login client](../../docs/cli-login-client.md)
-for source, secure session storage, installation, live verification and
-remaining Azure/authorization work. Other local `sfx capability` commands still
+for secure session storage and verification. Other local `sfx capability` commands still
 use the existing local launcher.
 
 `sfx capability author --dsl <file.dsl>` (or `--dsl-text <text>`, `--mcp`)
@@ -46,9 +62,9 @@ Windows PowerShell's native host handles a standalone `-` specially.
 Operating-system limits still apply to arguments passed into a new shell
 process; stdin and file input avoid those as well.
 
-Interactive login and enrollment retain their terminal and hidden password
-prompt. Their small argument envelope remains compatible with existing
-installations; capability payloads no longer use it. Authentication,
+Interactive login retains its terminal and hidden password prompt. Its small
+argument envelope remains compatible with existing installations; capability
+payloads no longer use it. Authentication,
 idempotency, remote routing and API request limits are unchanged. A pipe removes
 the launcher's environment-variable ceiling, not all memory or server limits.
 

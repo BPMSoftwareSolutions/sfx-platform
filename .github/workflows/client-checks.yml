@@ -3,13 +3,13 @@ on:
   push:
     branches: [main]
     paths:
-      - 'tools/sfx-api/**'
-      - 'tools/sfx-api/client-sources.json'
+      - 'clients/api/**'
+      - 'clients/api/client-sources.json'
       - '.github/workflows/client-checks.yml'
   pull_request:
     paths:
-      - 'tools/sfx-api/**'
-      - 'tools/sfx-api/client-sources.json'
+      - 'clients/api/**'
+      - 'clients/api/client-sources.json'
       - '.github/workflows/client-checks.yml'
   workflow_dispatch:
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - id: pins
         name: Read pinned input provider commit
         shell: pwsh
-        run: node -e "console.log('input='+require('./tools/sfx-api/client-sources.json').cliInputProvider)" >> $env:GITHUB_OUTPUT
+        run: node -e "console.log('input='+require('./clients/api/client-sources.json').cliInputProvider)" >> $env:GITHUB_OUTPUT
       # Input provider test build only; it is never shipped in the release image.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -47,8 +47,8 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $providerProject = Join-Path $PWD '.acceptance-providers/providers/cli-login-input-provider/CliLoginInputProvider.csproj'
-          dotnet publish tools/sfx-api/login-input/LoginInput.csproj -c Release -r win-x64 --self-contained true -p:LoginInputProviderProject="$providerProject" -o (Join-Path $env:RUNNER_TEMP 'sfx-cli/input')
+          dotnet publish clients/api/login-input/LoginInput.csproj -c Release -r win-x64 --self-contained true -p:LoginInputProviderProject="$providerProject" -o (Join-Path $env:RUNNER_TEMP 'sfx-cli/input')
           if ($LASTEXITCODE) { throw 'Input provider publish failed' }
-          node --test tools/sfx-api/*.test.mjs
+          node --test clients/api/*.test.mjs
           if ($LASTEXITCODE) { throw 'Client tests failed' }
 

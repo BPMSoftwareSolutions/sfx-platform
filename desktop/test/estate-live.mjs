@@ -1,8 +1,8 @@
 // Explicit user-session reads only. No machine fallback or selected-target runs.
 import assert from 'node:assert/strict';
 import { parseArgs } from 'node:util';
-import { configuration } from '../../tools/sfx-api/sfx-api.mjs';
-import { declaredWorkspaceResponse } from '../../tools/sfx-api/workspace.mjs';
+import { configuration } from '../../clients/api/sfx-api.mjs';
+import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
 import { readRetainedEstate, validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
 const { values } = parseArgs({ options: { live: { type: 'boolean' }, start: { type: 'string' }, end: { type: 'string' }, at: { type: 'string' } } });
 assert(values.live, 'Explicit --live required');

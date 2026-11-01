@@ -7,6 +7,10 @@ cookie and sends workspace reads and run operations to the independently hosted 
 The web release builds and deploys a frontend image on the existing Azure plan. Desktop
 packages have a separate release. The old staging API slot is stopped. Desktop and the CLI use the independently hosted API. [Frontend release and signed-in browser evidence](docs/frontend-release.md)
 
+The installed CLI and shared browser/desktop API client modules live in
+[`clients/api`](clients/api/README.md). API hosting and deployment belong to
+[`sfx-api`](https://github.com/BPMSoftwareSolutions/sfx-api).
+
 ## Open the desktop
 
 ```powershell
@@ -31,8 +35,8 @@ reconnect behavior and the browser-to-Estate acceptance procedure.
 The desktop stores the **signed-in user's API session**, using the operating
 system to protect its bearer token at rest. The remote identity service issues,
 validates and revokes that session. All three desktop platforms reuse the same
-[session contract](tools/sfx-api/session-store.mjs) and
-[authentication lifecycle](tools/sfx-api/auth.mjs); the
+[session contract](clients/api/session-store.mjs) and
+[authentication lifecycle](clients/api/auth.mjs); the
 [desktop adapter](desktop/src/session.mjs) selects storage and enforces remote
 verification before opening the workspace.
 
@@ -90,7 +94,7 @@ request headers, query strings, bodies, credentials and upstream exception text.
 
 Windows' [DPAPI-backed credential export](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/export-clixml#example-3-encrypt-an-exported-credential-object-on-windows)
 is tied to the Windows user and computer. This implementation uses
-[the PowerShell helper](tools/sfx-api/session-store.ps1), not Windows Credential
+[the PowerShell helper](clients/api/session-store.ps1), not Windows Credential
 Manager or Electron's Windows `safeStorage` backend. Session JSON travels to the
 helper through private stdin and is read back through captured stdout; the secret
 is not a command-line argument. The helper writes through a temporary file and
@@ -218,7 +222,7 @@ separately in [Windows signing](docs/desktop-windows-signing.md) and
 
 | Check | What it establishes |
 | --- | --- |
-| [Shared authentication tests](tools/sfx-api/auth.test.mjs), `node --test tools/sfx-api/auth.test.mjs` | Scope mismatch refusal, metadata-only profiles, failed-save revocation, replacement/logout semantics, concurrency and no machine fallback. Includes a real DPAPI round trip on Windows; that test skips on other OSs. The CLI macOS helper test uses a simulated process runner. |
+| [Shared authentication tests](clients/api/auth.test.mjs), `node --test clients/api/auth.test.mjs` | Scope mismatch refusal, metadata-only profiles, failed-save revocation, replacement/logout semantics, concurrency and no machine fallback. Includes a real DPAPI round trip on Windows; that test skips on other OSs. The CLI macOS helper test uses a simulated process runner. |
 | [Desktop policy tests](desktop/test/auth.mjs), `node desktop/test/auth.mjs` | Remote-verification ordering, expiry, in-flight request invalidation, identity transitions and recovery without replay, using fixture identity services. |
 | [Electron sign-in tests](desktop/test/auth-desktop.mjs) | Packaged/source UI behavior and actual native storage when available. On Linux without usable storage, the recorded result proves refusal, not successful encrypted persistence. |
 | [Mac runtime](desktop/test/mac-runtime.mjs) and [installed-package checks](desktop/test/mac-installed.mjs) | Native arm64/x64 storage, restart/reinstall restore, no plaintext token in session files, logout deletion and unavailable-store refusal against fixture identity responses. |

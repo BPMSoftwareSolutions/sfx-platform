@@ -1,8 +1,8 @@
 node_modules/
 artifacts/
 .release-sources/
-tools/sfx-api/login-input/bin/
-tools/sfx-api/login-input/obj/
+clients/api/login-input/bin/
+clients/api/login-input/obj/
 .env
 .env.*
 outputs/
