@@ -4,7 +4,6 @@ import path from 'node:path';
 import { validateCatalog, eligible, selectRelease, selectedArtifact, detectPlatform, downloadPath } from './download-catalog.mjs';
 import { verifySource } from './download-delivery.mjs';
 import { renderDownloadPage } from './download-page.mjs';
-import { startFixtureObserver } from './fixture-observer.mjs';
 import { startDownloadFixture } from './download-fixture.mjs';
 import { verifyPublicDownloads } from '../../tools/live-circuit/verify-downloads-public.mjs';
 
@@ -52,16 +51,6 @@ assert(renderDownloadPage(catalog, new URL('http://localhost/download?os=windows
 const injection = structuredClone(catalog); injection.releases[0].releaseNotes = ['<script>alert(1)</script>'];
 assert(!renderDownloadPage(injection, new URL('http://localhost/releases/desktop')).includes('<script>alert'));
 
-// Verify the actual checked-out observer routes without a publication fixture.
-const observer = await startFixtureObserver();
-try {
-  await verifyPublicDownloads(observer.base, actualCatalog, { verifyBinaries: false });
-  for (const route of ['/circuit/download.js', '/circuit/download.css', '/circuit/download-catalog.mjs', '/circuit/assets/desktop-projects.png', '/circuit/explorer']) {
-    const response = await fetch(observer.base + route); assert.equal(response.status, 200, route); await response.body.cancel();
-  }
-  assert.equal((await fetch(observer.base + '/api/desktop/releases', { method: 'POST' })).status, 405);
-} finally { observer.stop(); }
-
 const packages = process.argv.find(x => x.startsWith('--packages='))?.slice('--packages='.length);
 const fixture = await startDownloadFixture({ packages });
 try {
@@ -96,7 +85,7 @@ try {
   a.availability = 'temporarilyUnavailable'; await fixture.save();
   assert.equal((await fetch(fixture.base + a.immutableDownloadUrl)).status, 503);
   assert.equal((await fetch(fixture.base + '/download/files/' + '0'.repeat(64) + '/wrong.exe')).status, 404);
-  const receipt = { result: 'PASS', selectionAndRefusals: true, actualHostRoutes: true,
+  const receipt = { result: 'PASS', selectionAndRefusals: true, fixtureDownloadRoutes: true,
     binaryScope: packages ? 'Actual local packages through isolated verification delivery; not public publication' : 'Synthetic binary fixtures', ...verified };
   const output = process.argv.find(x => x.startsWith('--evidence='))?.slice('--evidence='.length);
   if (output) { await mkdir(path.dirname(output), { recursive: true }); await writeFile(output, JSON.stringify(receipt, null, 2) + '\n'); }

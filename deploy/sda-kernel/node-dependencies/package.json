@@ -1,9 +1,0 @@
-{
-  "name": "sfx-node-kernel-dependencies",
-  "private": true,
-  "version": "1.0.0",
-  "dependencies": {
-    "semver": "7.8.5",
-    "validator": "13.15.35"
-  }
-}

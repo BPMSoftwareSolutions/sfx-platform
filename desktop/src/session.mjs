@@ -1,7 +1,7 @@
 import { pathToFileURL } from 'node:url';
 import path from 'node:path';
 import fs from 'node:fs';
-import { declaredWorkspaceResponse } from './declared-workspace.mjs';
+import { platformRoot } from './paths.mjs';
 // Reuse the installed identity lifecycle. macOS and Linux supply an OS-backed storage
 // adapter to the same session contract; basic_text is never a credential store.
 export async function createIdentity(platformRoot, userData, safeStorage, { loopbackEndpoint } = {}) {
@@ -29,7 +29,7 @@ export async function createIdentity(platformRoot, userData, safeStorage, { loop
 
 // Desktop policy around the shared identity lifecycle, not a second identity system.
 export function createSessionLifecycle({ store, endpoint = '', configuration, authenticate, authEndpoint, request = (...args) => fetch(...args), platform = process.platform }) {
-  let verified, busy = false, epoch = 0, timer;
+  let declaredWorkspaceResponse, verified, busy = false, epoch = 0, timer;
   // A verified session already holds its credential in native memory. Reopening
   // OS credential storage on every poll blocks Electron (DPAPI uses a helper).
   // Recheck the public profile on every access so another process's logout or
@@ -72,6 +72,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
     },
     verify: () => exclusive(async () => {
       invalidate('SESSION_VERIFICATION_REQUIRED');
+      declaredWorkspaceResponse ??= (await import(pathToFileURL(path.join(platformRoot(), 'tools/sfx-api/workspace.mjs')))).declaredWorkspaceResponse;
       const value = await authenticate({ command: 'whoami' }, endpoint, { store, request });
       const c = configuration({ endpoint, auth: 'user' }, store), p = store.profile(endpoint);
       if (value.sessionId !== p.sessionId || value.principalId !== p.principalId || value.realm !== p.realm) throw new Error('SESSION_SCOPE_INVALID');
@@ -91,25 +92,15 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       invalidate('LOGIN_REQUIRED');
       if (typeof username !== 'string' || typeof password !== 'string' || !username || !password || username.length > 512 || password.length > 4096) throw new Error('LOGIN_ARGUMENT_INVALID');
       return await authenticate({ command: 'login', username }, endpoint, { store, request, acquire: async () => {
-        let response, declared;
+        let response;
         try {
-          // Discover the identity contract without sending a password to an unknown operation.
-          const probe = await request(endpoint + '/sfx/v1/session', { method: 'GET', redirect: 'error', signal: AbortSignal.timeout(30000) });
-          if (probe.status === 401) declared = (await probe.json()).error?.code === 'CALLER_REQUIRED';
-          else await probe.body?.cancel();
-          if (!declared && probe.status !== 404) throw new Error('IDENTITY_UNAVAILABLE');
-          const route = declared ? '/sfx/v1/session' : '/auth/v1/login';
-          response = await request(endpoint + route, { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: username, password }) });
+          response = await request(endpoint + '/sfx/v1/session', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000), headers: { 'content-type': 'application/json' }, body: JSON.stringify({ identifier: username, password }) });
         }
         catch { throw new Error('IDENTITY_UNAVAILABLE'); }
         finally { password = ''; }
         if (!response.ok) throw new Error(response.status === 401 ? 'AUTHENTICATION_REJECTED' : 'IDENTITY_UNAVAILABLE');
         let session; try { session = await response.json(); } catch { throw new Error('IDENTITY_RESPONSE_INVALID'); }
-        if (declared) {
-          // This API scopes the credential to the selected workspace. It has no realm header.
-          return { realm: endpoint, sessionApi: 'declared', session };
-        }
-        return { realm: response.headers.get('x-sfx-identity-realm'), session };
+        return { realm: endpoint, sessionApi: 'declared', session };
       } });
       } finally { password = ''; }
     }),
@@ -123,9 +114,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       try {
         const { desktopEpoch: _epoch, ...remoteInit } = init;
         const forward = path => request(c.endpoint + path, { ...remoteInit, signal });
-        const response = c.sessionApi === 'declared'
-          ? await declaredWorkspaceResponse(new URL(url), init.method ?? 'GET', forward, verified.identity)
-          : await request(url, { ...remoteInit, signal });
+        const response = await declaredWorkspaceResponse(new URL(url), init.method ?? 'GET', forward, verified.identity);
         if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID');
         if (response.status === 401) invalidate('SESSION_CHECK_REQUIRED', true);
         // Keep streaming responses abortable until consumed or cancelled.

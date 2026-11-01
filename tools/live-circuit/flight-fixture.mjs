@@ -45,7 +45,7 @@ export async function startFlightFixture(identity) {
       response_recorded_at: observed ? fixture.template.asOf : null };
   }
   function handle(url, init = {}, principalId = 'fixture-principal') {
-    const u = new URL(url, 'http://fixture'), path = u.pathname.replace('/api/circuit/v1/runs', '');
+    const u = new URL(url, 'http://fixture'), path = u.pathname.replace('/workspace/runs', '');
     if (!path && init.method === 'POST') {
       const body = JSON.parse(init.body), operation = operationByCapability[body.subject], input = body.input;
       requests.push({ operation, method: 'POST', body: input, capability: body.subject });

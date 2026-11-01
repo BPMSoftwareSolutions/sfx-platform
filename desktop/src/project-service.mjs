@@ -19,16 +19,16 @@ export function createProjectService({getConnection,request=fetch,now=()=>Date.n
   const invoke=async(c,job,capability,input,key=randomUUID())=>{
     const record={capability,idempotencyKey:key,state:'admitting'};job.runs.push(record);
     let admission;
-    try {admission=await remote(c,'/api/circuit/v1/runs',{object:'capability',operation:'observe',subject:capability,input},key);}
+    try {admission=await remote(c,'/workspace/runs',{object:'capability',operation:'observe',subject:capability,input},key);}
     catch(e){record.state='admission-uncertain';throw e;}
     if(!uuid.test(admission.runId || '')) throw problem('PROJECT_ADMISSION_ID_MISSING',502);
     Object.assign(record,{runId:admission.runId,state:admission.state});
     const until=now()+waitMs;
     while(now()<until) {
-      const run=await remote(c,'/api/circuit/v1/runs/'+record.runId); record.state=run.state;
+      const run=await remote(c,'/workspace/runs/'+record.runId); record.state=run.state;
       if(['completed','failed'].includes(run.state)) {
         record.exitCode=run.exitCode;
-        const output=run.output?.available ? await remote(c,'/api/circuit/v1/runs/'+record.runId+'/output') : null;
+        const output=run.output?.available ? await remote(c,'/workspace/runs/'+record.runId+'/output') : null;
         if(run.state!=='completed' || run.exitCode!==0 || output===null) throw problem('PROJECT_CAPABILITY_FAILED',502,{runId:record.runId,run,output});
         return {runId:record.runId,run,output};
       }
@@ -52,7 +52,7 @@ export function createProjectService({getConnection,request=fetch,now=()=>Date.n
     return result;
   };
   const snapshot=async(c,job)=>{
-    const [reading,catalogResult,writer] = await Promise.all([read(c,job),remote(c,'/api/circuit/v1/capabilities'),authority(c,job).catch(e=>({unavailable:e.message,detail:e.detail}))]);
+    const [reading,catalogResult,writer] = await Promise.all([read(c,job),remote(c,'/workspace/circuits'),authority(c,job).catch(e=>({unavailable:e.message,detail:e.detail}))]);
     const view=projection(reading.output);
     const value=freeze({id:randomUUID(),document:reading.output,view,authority:writer,catalog:catalogResult.capabilities || [],
       source:{kind:'live',reader:'read-project-tracker',runId:reading.runId,readAt:new Date(now()).toISOString(),endpoint:c.endpoint,projectionDigest:hash(reading.output),basisMeaning:'Digest of the returned inspection content, not an estate revision or atomic version token.'}});
@@ -164,14 +164,14 @@ export function createProjectService({getConnection,request=fetch,now=()=>Date.n
     if(method==='POST' && url.pathname==='/api/desktop/projects/submit') return submit(c,body);
     if(method==='POST' && url.pathname==='/api/desktop/projects/resolve-run') {
       if(!uuid.test(body.runRef || '')) return {status:200,body:{resolved:false,runRef:body.runRef,reason:'The current API exposes run UUID reads, but no read-only resolver for this reference. No run was started.'}};
-      const run=await remote(c,'/api/circuit/v1/runs/'+encodeURIComponent(body.runRef));
+      const run=await remote(c,'/workspace/runs/'+encodeURIComponent(body.runRef));
       if(!run.capability?.subject) throw problem('PROJECT_RUN_CAPABILITY_UNAVAILABLE',409);
       return {status:200,body:{resolved:true,run}};
     }
     if(method==='POST' && url.pathname==='/api/desktop/projects/attempt') {
       const base=getSnapshot(body.snapshotId,c),task=base.view.tasks.find(t=>t.project_task_id===body.taskId);
       if(!task || !String(task.capability_ref || '').split(';').map(x=>x.trim()).includes(body.capabilityId))throw problem('TASK_CAPABILITY_NOT_DECLARED');
-      const catalog=await remote(c,'/api/circuit/v1/capabilities');if(!catalog.capabilities?.some(x=>x.capabilityId===body.capabilityId))throw problem('TASK_CAPABILITY_UNRESOLVED');
+      const catalog=await remote(c,'/workspace/circuits');if(!catalog.capabilities?.some(x=>x.capabilityId===body.capabilityId))throw problem('TASK_CAPABILITY_UNRESOLVED');
       if(!body.idempotencyKey || typeof body.idempotencyKey!=='string')throw problem('TASK_ADMISSION_KEY_REQUIRED');
       const payload={object:'capability',operation:'observe',subject:body.capabilityId,input:body.input};
       const key=scope(c)+':'+body.idempotencyKey,existing=attempts.get(key),fingerprint=hash(payload);
@@ -179,7 +179,7 @@ export function createProjectService({getConnection,request=fetch,now=()=>Date.n
       if(existing?.uncertain)throw problem('TASK_ADMISSION_OUTCOME_UNKNOWN',409,{idempotencyKey:body.idempotencyKey,detail:'Inspect the original admission; this desktop will not submit it again.'});
       if(!existing){
         const entry={fingerprint,state:'working'};
-        entry.promise=remote(c,'/api/circuit/v1/runs',payload,body.idempotencyKey).then(run=>{entry.state='completed';return run;},e=>{entry.state='failed';entry.uncertain=true;throw e;});
+        entry.promise=remote(c,'/workspace/runs',payload,body.idempotencyKey).then(run=>{entry.state='completed';return run;},e=>{entry.state='failed';entry.uncertain=true;throw e;});
         attempts.set(key,entry);trim(attempts);
       }
       const run=await attempts.get(key).promise;

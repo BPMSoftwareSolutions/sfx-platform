@@ -12,7 +12,7 @@ const response=(value,status=200)=>new Response(JSON.stringify(value),{status,he
 const request=async(url,init)=>{
   assert.equal(init.headers.authorization,'Bearer '+token);
   const route=new URL(url).pathname;
-  if(route.endsWith('/capabilities'))return response({capabilities:[{capabilityId:'read-project-tracker'},{capabilityId:'apply-declared-change'}]});
+  if(route.endsWith('/circuits'))return response({capabilities:[{capabilityId:'read-project-tracker'},{capabilityId:'apply-declared-change'}]});
   if(init.method==='POST') {
     admissions++;
     const {subject,input}=JSON.parse(init.body);const id=crypto.randomUUID();let output;
@@ -30,7 +30,7 @@ const request=async(url,init)=>{
     }else throw new Error('Unexpected capability '+subject);
     runs.set(id,{subject,output});return response({runId:id,state:'executing'});
   }
-  const id=route.split('/')[5],r=runs.get(id);if(!r)return response({error:'RUN_NOT_FOUND'},404);
+  const id=route.split('/')[3],r=runs.get(id);if(!r)return response({error:'RUN_NOT_FOUND'},404);
   if(route.endsWith('/output'))return response(r.output);
   return response({runId:id,state:'completed',exitCode:0,capability:{subject:r.subject},output:{available:true}});
 };

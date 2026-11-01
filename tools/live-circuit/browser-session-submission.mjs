@@ -13,7 +13,7 @@ export async function submitBrowserSession(page, origin, {
     evidence.failure = code; report();
     reject(Object.assign(new Error(code), { classification, code, authentication: { ...evidence } }));
   };
-  const matches = candidate => candidate.method() === 'POST' && candidate.url() === new URL('/api/circuit/v1/session', origin).href;
+  const matches = candidate => candidate.method() === 'POST' && candidate.url() === new URL('/workspace/session', origin).href;
   const onRequest = candidate => {
     if (request || !matches(candidate)) return;
     request = candidate; evidence.requestSent = true; report();

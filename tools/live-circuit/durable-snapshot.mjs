@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 const digest = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
 export async function durableSnapshot(origin, runId, cookie, { write = () => {} } = {}) {
-  const base = origin + '/api/circuit/v1/runs/' + encodeURIComponent(runId);
+  const base = origin + '/workspace/runs/' + encodeURIComponent(runId);
   const reads = [], retained = {};
   const get = async suffix => {
     const response = await fetch(base + suffix, { headers: { cookie }, redirect: 'error', signal: AbortSignal.timeout(90000) });

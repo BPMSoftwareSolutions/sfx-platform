@@ -55,7 +55,7 @@ test('browser cookie boundary and live relay through the published routes', { ti
     return fetch(target + new URL(url).pathname + new URL(url).search, init);
   } }));
   t.after(release);
-  const base = local + '/api/circuit/v1';
+  const base = local + '/workspace';
   const post = (path, headers, value = {}) => fetch(base + path, { method: 'POST', headers, body: JSON.stringify(value) });
   const write = { origin, 'content-type': 'application/json' };
   assert.equal((await fetch(local + '/circuit/explorer', { redirect: 'manual' })).status, 303);

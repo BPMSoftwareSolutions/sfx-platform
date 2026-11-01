@@ -37,7 +37,7 @@ export function readerFixture() {
       const runId = crypto.randomUUID(); runs.set(runId, state.malformed ? {} : result(name, body.input));
       return response({ runId, state: 'completed' });
     }
-    const runId = route.split('/')[5];
+    const runId = route.split('/')[3];
     if (!runs.has(runId)) return response({}, 404);
     return response(route.endsWith('/output') ? runs.get(runId) : { runId, state: 'completed', exitCode: 0, output: { available: true } });
   };

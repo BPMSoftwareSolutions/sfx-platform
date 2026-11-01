@@ -67,7 +67,7 @@ const owner=await startFlightFixture();
 const values=new Map(),storage={getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
 let loseAdmission=false, failCapability=false;
 const request=async(url,init)=>{
-  assert(url.startsWith('/api/circuit/v1/runs'),'Every operation uses the existing Run API');
+  assert(url.startsWith('/workspace/runs'),'Every operation uses the existing Run API');
   const result=owner.handle(url,init,'p');
   if(failCapability && init.method==='GET' && !url.endsWith('/output'))return new Response(JSON.stringify({state:'failed',exitCode:1,failure:{code:'CAPABILITY_NOT_FOUND'}}));
   if(loseAdmission && init.method==='POST' && JSON.parse(init.body).subject==='begin-flight-recording')throw Error('Lost admission response');
@@ -126,6 +126,6 @@ const changed=await client.write('flight.record',{agentId:saved.agentId},saved);
 assert(changed.planChanged);assert.equal(changed.snapshotRevision,saved.revision+1,'Show what the existing writer actually snapshotted');
 failCapability=true;
 await assert.rejects(client.read('plan.current',{agentId:'a'}),/CAPABILITY_NOT_FOUND/);
-assert(!routeAllowed('POST','/api/circuit/v1/flights/flight.record'));
-assert(routeAllowed('POST','/api/circuit/v1/runs'));
+assert(!routeAllowed('POST','/workspace/flights/flight.record'));
+assert(routeAllowed('POST','/workspace/runs'));
 console.log('PASS flight DAL shapes, explicit association, retained traces, synchronized parent/child replay, rewind, bounded timeline, Run API transport, Record readback and lost admission reconciliation.');

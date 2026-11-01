@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // new-reader.mjs — dependency-free reader scaffolder for class (b) deploys.
 //
-//   node tools/live-circuit/new-reader.mjs <name> [--route /api/circuit/v1/<name>]
+//   node tools/live-circuit/new-reader.mjs <name> [--route /workspace/<name>]
 //     [--source <sourceId>] [--reader <readerId>] [--procedure analysis.read_<name>]
 //     [--operation invoke|list] [--capability read-<name>]
 //     [--input-contract <name>-request.v1] [--output-contract <name>.v1]
@@ -266,7 +266,7 @@ async function scaffold(name, options) {
   const spec = {
     reader: options.reader === undefined ? name : requireName(options.reader, 'reader id'),
     sourceId: options.source === undefined ? name : requireName(options.source, 'source id'),
-    route: options.route === undefined ? `/api/circuit/v1/${name}` : options.route,
+    route: options.route === undefined ? `/workspace/${name}` : options.route,
     procedure: options.procedure === undefined ? `analysis.read_${sqlName(name)}` : options.procedure,
     operation: options.operation === undefined ? 'invoke' : options.operation,
     capabilityId: options.capability === undefined ? `read-${name}` : options.capability,
@@ -274,7 +274,7 @@ async function scaffold(name, options) {
     outputContractId: options['output-contract'] === undefined ? `${name}.v1` : options['output-contract'],
     fields: [],
   };
-  if (!/^\/api\/circuit\/v1\/[a-z0-9-]+$/.test(spec.route)) throw new Error(`--route "${spec.route}" must match /api/circuit/v1/<name>`);
+  if (!/^\/workspace\/[a-z0-9-]+$/.test(spec.route)) throw new Error(`--route "${spec.route}" must match /workspace/<name>`);
   if (spec.operation !== 'invoke' && spec.operation !== 'list') throw new Error('--operation must be invoke or list');
   if (typeof spec.procedure !== 'string' || !/^[a-z_][a-z0-9_]*\.[a-z_][a-z0-9_]*$/.test(spec.procedure))
     throw new Error(`--procedure "${spec.procedure}" must be schema.procedure`);

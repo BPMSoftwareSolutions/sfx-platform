@@ -1,7 +1,7 @@
 // Fixed declared reads through the user's existing Run API. No target execution,
 // SQL, caller-selected capability, write kind or machine credential is accepted.
 import { randomUUID, createHash } from 'node:crypto';
-const prefix = '/api/circuit/v1/estate-execution/';
+const prefix = '/workspace/estate-execution/';
 const readers = { topology: 'estate-topology-result.v1', activity: 'estate-activity-result.v1',
   coverage: 'estate-coverage-result.v1', provenance: 'estate-provenance-result.v1', revision: 'estate-revision-result.v1' };
 const fail = (message, status = 502) => Object.assign(new Error(message), { status });
@@ -29,10 +29,10 @@ export function createEstateService({ getConnection, request = fetch, now = Date
       span?.setPhase('admission');
       const capability = 'read-estate-execution-' + name;
       // Exactly one admission. Failed or uncertain reads are never re-admitted here.
-      const admission = await remote(c, '/api/circuit/v1/runs', signal, { object: 'capability', operation: 'observe', subject: capability, namespace: 'sidefx:capabilities', input });
+      const admission = await remote(c, '/workspace/runs', signal, { object: 'capability', operation: 'observe', subject: capability, namespace: 'sidefx:capabilities', input });
       if (!/^[0-9a-f-]{36}$/i.test(admission.runId ?? '')) throw fail('ESTATE_READ_UNQUALIFIED');
       span?.setRunId(admission.runId); span?.setPhase('poll');
-      const runPath = '/api/circuit/v1/runs/' + admission.runId;
+      const runPath = '/workspace/runs/' + admission.runId;
       for (;;) {
         signal.throwIfAborted();
         const run = await remote(c, runPath, signal);
@@ -54,7 +54,7 @@ export function createEstateService({ getConnection, request = fetch, now = Date
     const q = url.searchParams, keys = [...q.keys()];
     if (new Set(keys).size !== keys.length || keys.some(k => !['estate', 'start', 'end', 'at'].includes(k)) || [...q.values()].some(v => v.length > 1024)) throw fail('ESTATE_QUERY_INVALID', 400);
     const c = getConnection(), signal = AbortSignal.any([callerSignal ?? new AbortController().signal, AbortSignal.timeout(waitMs)]);
-    const session = await remote(c, '/api/circuit/v1/session', signal);
+    const session = await remote(c, '/workspace/session', signal);
     if (session.authenticated !== true || typeof session.principalId !== 'string') throw fail('ESTATE_AUTHORIZATION_REQUIRED', 401);
     if (route === 'snapshot' && (!q.get('estate') || !Number.isFinite(Date.parse(q.get('start'))) || !(Date.parse(q.get('end')) > Date.parse(q.get('start'))) || Date.parse(q.get('end')) - Date.parse(q.get('start')) > 86400000 ||
       q.has('at') && (!Number.isFinite(Date.parse(q.get('at'))) || Date.parse(q.get('at')) < Date.parse(q.get('start')) || Date.parse(q.get('at')) > Date.parse(q.get('end'))))) throw fail('ESTATE_INTERVAL_INVALID', 400);

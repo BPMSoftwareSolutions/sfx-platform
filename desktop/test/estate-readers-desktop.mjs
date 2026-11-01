@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { desktopRoot } from '../src/paths.mjs';
-import { createEstateService } from '../../live-circuit/circuit/estate-reader-service.mjs';
+import { createEstateService } from './estate-reader-service.mjs';
 import { readerFixture } from './estate-reader-fixture.mjs';
 import { estateScreenshots } from './estate-screenshots.mjs';
 import { admissionBody } from '../../live-circuit/circuit/objective-run.js';
@@ -21,7 +21,7 @@ const errors = [], writes = [], checks = []; let page, refusal = 0;
 try {
   page = await app.firstWindow(); page.on('pageerror', e => errors.push(e.message));
   page.on('request', r => { if (!['GET', 'HEAD'].includes(r.method())) writes.push(r.method() + ' ' + new URL(r.url()).pathname); });
-  await page.setViewportSize({ width: 1500, height: 1000 }); await page.locator('#endpoint').waitFor();
+  await page.setViewportSize({ width: 1500, height: 1000 }); await page.locator('#auth-change').click(); await page.locator('#endpoint').waitFor();
   await app.evaluate(({ ipcMain }) => {
     const metadata = () => ({ endpoint: 'https://estate-fixture.invalid', principalId: 'fixture-principal', expiresAt: new Date(Date.now() + 3600000).toISOString(), platform: process.platform });
     for (const [name, fn] of Object.entries({ connect: () => ({ ...metadata(), state: 'disconnected' }), login: metadata, verify: metadata })) {
@@ -32,16 +32,16 @@ try {
   // This suite qualifies retained reader inspection. Live is independently
   // exercised through the event-stream suite, never a reader fixture.
   await page.route('**/circuit/estate?view=linear&layout=combined', route => route.fulfill({ status: 302, headers: { location: '/circuit/estate?mode=retained&view=linear&layout=combined' } }));
-  await page.route('**/api/circuit/v1/execution', route => route.fulfill(refusal ? { status: refusal, json: { error: 'ESTATE_RESTRICTED' } } : { json: { configured: true, defaultNamespace: 'sidefx:capabilities' } }));
+  await page.route('**/workspace/execution', route => route.fulfill(refusal ? { status: refusal, json: { error: 'ESTATE_RESTRICTED' } } : { json: { configured: true, defaultNamespace: 'sidefx:capabilities' } }));
   await page.route('**/events?**', route => route.fulfill({ headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'reader-fixture-empty-feed' }, body: ': replay-complete\n\n' }));
-  await page.route('**/api/circuit/v1/session', route => route.fulfill({ json: { authenticated: true, principalId: fixture.state.principalId } }));
-  await page.route('**/api/circuit/v1/estate-execution/**', async route => {
+  await page.route('**/workspace/session', route => route.fulfill({ json: { authenticated: true, principalId: fixture.state.principalId } }));
+  await page.route('**/workspace/estate-execution/**', async route => {
     try { if (refusal) throw Object.assign(new Error('ESTATE_RESTRICTED'), { status: refusal });
       await route.fulfill({ json: await service.handle(new URL(route.request().url())) });
     } catch (error) { await route.fulfill({ status: error.status ?? 502, json: { error: error.message } }); }
   });
-  await page.route('**/api/circuit/v1/scenario?**', route => route.fulfill({ status: 404, json: { error: 'Fixture has no owning scene' } }));
-  await page.route('**/api/circuit/v1/runs/**', route => route.fulfill({ status: 404, json: { error: 'Fixture has no owning receipts' } }));
+  await page.route('**/workspace/circuits/*/scenario**', route => route.fulfill({ status: 404, json: { error: 'Fixture has no owning scene' } }));
+  await page.route('**/workspace/runs/**', route => route.fulfill({ status: 404, json: { error: 'Fixture has no owning receipts' } }));
   await page.locator('#endpoint').fill(connection.endpoint); await page.getByRole('button', { name: 'Use workspace', exact: true }).click();
   await page.locator('#username').fill('fixture-user'); await page.locator('#password').fill('fixture-password'); await page.locator('#auth-submit').click();
   await page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor();
@@ -116,13 +116,13 @@ try {
   const admissions = [], admittedId = '4d0ce766-e4f4-420d-9b4e-87676e1724be';
   let releaseAdmission;
   const heldAdmission = new Promise(resolve => { releaseAdmission = resolve; });
-  await page.route('**/api/circuit/v1/runs', async route => {
+  await page.route('**/workspace/runs', async route => {
     admissions.push(route.request().postDataJSON());
     await heldAdmission;
     await route.fulfill(admissions.length === 1 ? { status: 202, json: { runId: admittedId } } : { status: 403, json: { error: 'INVOCATION_RESTRICTED' } });
   });
   await estate.locator('#estate-objective-input').fill("What's MSFT price today?");
-  const admitted = page.waitForResponse(r => new URL(r.url()).pathname === '/api/circuit/v1/runs');
+  const admitted = page.waitForResponse(r => new URL(r.url()).pathname === '/workspace/runs');
   await estate.locator('#estate-objective-run').click();
   assert.equal(await estate.locator('#estate-objective-run').isDisabled(), true, 'Duplicate submit disabled while admission is pending');
   releaseAdmission(); await admitted;
@@ -147,7 +147,7 @@ try {
   assert.equal(await estate.locator('#estate-objective-run').isDisabled(), true);
   await evidence.capture('15-access-denied', 'Resource refusal removes all private instance evidence and disables objective submission.');
   checks.push('Tab retention and resource denial clears private reader evidence');
-  assert.deepEqual(writes, ['POST /api/circuit/v1/runs', 'POST /api/circuit/v1/runs']); assert.deepEqual(errors, []);
+  assert.deepEqual(writes, ['POST /workspace/runs', 'POST /workspace/runs']); assert.deepEqual(errors, []);
   assert(fixture.calls.filter(c => c.options.method === 'POST').every(c => JSON.parse(c.options.body).subject.startsWith('read-estate-execution-')));
   const result = { result: 'PASS', checkedAt: new Date().toISOString(), packaged: !!executablePath, checks, errors, rendererWrites: writes, screenshots: evidence.screenshots, basis: 'Synthetic declared reader contracts; not live acceptance' };
   await writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2) + '\n'); console.log({ ...result, screenshots: evidence.screenshots.length });

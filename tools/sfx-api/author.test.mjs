@@ -44,7 +44,7 @@ test('capability author transports the retained run and prints the change receip
       assert.equal(body.input.payload.isMcpTooling, false);
       return new Response(JSON.stringify({ runId: 'author-run-1' }));
     }
-    return new Response(JSON.stringify(url.endsWith('/output') ? receipt : { state: 'completed', exitCode: 0, output: { available: true } }));
+    return new Response(JSON.stringify({ status: 'READ', runId: 'author-run-1', ...(url.endsWith('/output') ? { output: receipt } : { run: { runId: 'author-run-1', state: 'completed', exitCode: 0, output: { available: true } } }) }));
   };
   try {
     const result = await execute(parseCommand(['capability', 'author', '--dsl-text', 'capability inline\n']),

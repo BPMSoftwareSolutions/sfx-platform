@@ -8,7 +8,7 @@ import { once } from 'node:events';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
-import { parseCommand, execute, configuration } from './sfx-api.mjs';
+import { parseCommand, configuration } from './sfx-api.mjs';
 
 const cli = fileURLToPath(new URL('./sfx-api.mjs', import.meta.url));
 const hash = value => createHash('sha256').update(JSON.stringify(value)).digest('hex');
@@ -32,52 +32,9 @@ test('stdin preserves UTF-8 JSON and text, and strict malformed JSON is refused'
   assert.throws(() => parseCommand(['run', 'r', '--input', '-'], { readStdin: () => assert.fail('must not consume stdin') }), /reads an existing run/);
 });
 
-test('--frontdoor admits and reads at /sfx/v1 and carries the target in the submission', async t => {
-  const observe = extra => parseCommand(['capability', 'observe', 'fixture', '--input', '{}', ...extra]);
-  const previous = process.env.SFX_API_TOKEN; process.env.SFX_API_TOKEN = 'fixture-token';
-  t.after(() => { if (previous === undefined) delete process.env.SFX_API_TOKEN; else process.env.SFX_API_TOKEN = previous; });
-  const configured = (options, endpoint) => configuration({ frontdoor: true, endpoint, auth: 'machine', ...options }, { selected: () => null });
-  const config = configured({ target: 'node' }, 'https://workspace.example');
-  assert.deepEqual([config.endpoint, config.runs, config.target], ['https://workspace.example', '/sfx/v1/runs', 'node']);
-  const routed = configured({}, 'https://workspace.example/targets/python');
-  assert.deepEqual([routed.endpoint, routed.target], ['https://workspace.example', 'python'], 'A target route becomes the workspace origin and the submission target');
-  assert.throws(() => configured({ target: 'node' }, 'https://workspace.example/targets/python'), /TARGET_CONFLICT/);
-  const paths = [], bodies = [];
-  const server = http.createServer(async (req, res) => {
-    paths.push(`${req.method} ${req.url}`);
-    if (req.method === 'POST') { let text = ''; for await (const chunk of req) text += chunk; bodies.push(JSON.parse(text)); }
-    res.writeHead(req.method === 'POST' ? 202 : 200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(req.method === 'POST' ? { runId: 'run-1' } : req.url.endsWith('/output') ? { ok: true }
-      : { state: 'completed', exitCode: 0, output: { available: true } }));
-  });
-  server.listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => server.close());
-  const out = [];
-  const result = await execute(observe(['--frontdoor']), { endpoint: `http://127.0.0.1:${server.address().port}`, runs: '/sfx/v1/runs', target: 'node', token: 'fixture-token' },
-    { out: value => out.push(value), err() {} });
-  assert.equal(result.exitCode, 0); assert.deepEqual(JSON.parse(out[0]), { ok: true });
-  assert.deepEqual(paths, ['POST /sfx/v1/runs', 'GET /sfx/v1/runs/run-1', 'GET /sfx/v1/runs/run-1', 'GET /sfx/v1/runs/run-1/output']);
-  assert.equal(bodies[0].target, 'node', 'The submission carries the target');
-});
-
-test('--events reports a frontdoor live-window gap instead of a whole trace', async t => {
-  const previous = process.env.SFX_API_TOKEN; process.env.SFX_API_TOKEN = 'fixture-token';
-  t.after(() => { if (previous === undefined) delete process.env.SFX_API_TOKEN; else process.env.SFX_API_TOKEN = previous; });
-  const gap = { reason: 'live-window', missingFrom: 2, missingThrough: 3, requestedAfter: 0 };
-  const server = http.createServer((req, res) => {
-    res.writeHead(req.method === 'POST' ? 202 : 200, { 'content-type': 'application/json' });
-    res.end(JSON.stringify(req.method === 'POST' ? { runId: 'run-1' }
-      : req.url.includes('/events') ? { runId: 'run-1', events: [{ cursor: 1, kind: 'run.admitted' }], nextCursor: 3, hasMore: false, terminal: true, latestCursor: 3, gap }
-        : req.url.endsWith('/output') ? { ok: true } : { state: 'completed', exitCode: 0, output: { available: true } }));
-  });
-  server.listen(0, '127.0.0.1'); await once(server, 'listening'); t.after(() => server.close());
-  const out = [], err = [];
-  const result = await execute(parseCommand(['capability', 'observe', 'fixture', '--input', '{}', '--frontdoor', '--events']),
-    { endpoint: `http://127.0.0.1:${server.address().port}`, runs: '/sfx/v1/runs', target: 'node', token: 'fixture-token' },
-    { out: value => out.push(value), err: value => err.push(value) });
-  assert.equal(result.exitCode, 0);
-  const evidence = JSON.parse(out[0]);
-  assert.deepEqual([evidence.gaps, evidence.nextCursor, evidence.events.length], [[gap], 3, 1]);
-  assert(err.some(line => line.includes('events 2 to 3 are not held by the live window')), err.join(''));
+test('unpublished transports and retired target URLs fail explicitly', () => {
+  assert.throws(() => parseCommand(['run', 'fixture', '--frontdoor']), /Unknown option/);
+  assert.throws(() => configuration({ endpoint: 'https://workspace.example/targets/node', auth: 'machine' }, { selected: () => null }), /WORKSPACE_ORIGIN_REQUIRED/);
 });
 
 test('large input reaches HTTP unchanged through Node stdin and both installed Windows launchers', async t => {
@@ -95,8 +52,8 @@ test('large input reaches HTTP unchanged through Node stdin and both installed W
       let body = ''; for await (const bytes of req) body += bytes;
       const submission = JSON.parse(body); submissions.push(submission);
       value = { runId: 'large-input-fixture' }; res.statusCode = 202;
-    } else if (req.url.endsWith('/output')) value = { digest: hash(submissions.at(-1).input) };
-    else value = { state: 'completed', exitCode: 0, output: { available: true } };
+    } else if (req.url.endsWith('/output')) value = { status: 'READ', runId: 'large-input-fixture', output: { digest: hash(submissions.at(-1).input) } };
+    else value = { status: 'READ', runId: 'large-input-fixture', run: { runId: 'large-input-fixture', state: 'completed', exitCode: 0, output: { available: true } } };
     res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(value));
   });
   server.listen(0, '127.0.0.1'); await once(server, 'listening');

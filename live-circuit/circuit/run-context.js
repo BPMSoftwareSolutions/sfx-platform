@@ -47,7 +47,7 @@ export function createRunContext(hooks) {
   async function loadRuns() {
     const serial = ++runsSerial, root = $('runs-list'); root.replaceChildren(p('Reading your runs…'));
     try {
-      const response = await fetch('/api/circuit/v1/session/runs'), body = await response.json();
+      const response = await fetch('/workspace/session/runs'), body = await response.json();
       if (serial !== runsSerial) return;
       if (!response.ok) {
         root.replaceChildren(p(response.status === 401 ? 'Sign in to see your runs.' : 'Run history is unavailable.', 'warning')); return;

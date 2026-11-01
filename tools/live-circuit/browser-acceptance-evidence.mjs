@@ -7,8 +7,8 @@ export function recordSessionChecks(page, evidence) {
     if (records.length < 200) records.push({ at: new Date().toISOString(), ...record });
     evidence.write('session-checks.json', records);
   };
-  const matches = request => request.method() === 'GET' && new URL(request.url()).pathname === '/api/circuit/v1/session';
-  const request = value => { if (matches(value)) save({ kind: 'request', path: '/api/circuit/v1/session' }); };
+  const matches = request => request.method() === 'GET' && new URL(request.url()).pathname === '/workspace/session';
+  const request = value => { if (matches(value)) save({ kind: 'request', path: '/workspace/session' }); };
   const response = value => {
     if (!matches(value.request())) return;
     const record = { kind: 'response', status: value.status() }; save(record);

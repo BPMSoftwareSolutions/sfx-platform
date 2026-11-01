@@ -5,7 +5,7 @@ import { startDesktopHost } from '../src/server.mjs';
 import { desktopRoot, platformRoot } from '../src/paths.mjs';
 
 const endpoint = 'https://estate.invalid', token = 'native-only-estate-token';
-const base = '/api/circuit/v1/estate-execution/';
+const base = '/workspace/estate-execution/';
 const query = new URLSearchParams({ estate: 'estate:fixture', start: '2026-10-14T12:00:00Z', end: '2026-10-14T12:10:00Z' });
 const scopes = { contractId: 'estate-scopes.v1', principalId: 'fixture-user', estates: [{ id: 'estate:fixture', label: 'Fixture', read: true }] };
 const snapshot = { snapshotId: 'owner-cutoff', coverage: { complete: false }, cursor: 'opaque-cursor' };

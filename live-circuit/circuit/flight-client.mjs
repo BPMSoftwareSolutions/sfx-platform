@@ -24,7 +24,7 @@ export function createFlightClient({ principalId, sessionApi, namespaceId = 'sid
   const save = () => storage.setItem(pendingKey, JSON.stringify(pending));
   const clear = () => { pending = null; storage.removeItem(pendingKey); };
   async function api(path, { body, key, signal } = {}) {
-    const response = await request('/api/circuit/v1/runs' + path, { method: body ? 'POST' : 'GET',
+    const response = await request('/workspace/runs' + path, { method: body ? 'POST' : 'GET',
       credentials: 'same-origin', cache: 'no-store', redirect: 'error', signal,
       ...(body ? { headers: { 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(body) } : {}) });
     const result = await response.json().catch(() => ({}));
@@ -80,7 +80,7 @@ export function createFlightClient({ principalId, sessionApi, namespaceId = 'sid
     // Select runs by their saved association, then reuse existing retained events.
     for (const member of flight.memberships) {
       try {
-        const capture = await readExecution(member, signal, null, (url, signal) => api(url.slice('/api/circuit/v1/runs'.length), { signal }));
+        const capture = await readExecution(member, signal, null, (url, signal) => api(url.slice('/workspace/runs'.length), { signal }));
         traces.set(member.runId, capture);
         if (capture.gap) gaps.push(member.runId + ': retained event gap');
         const saved = flight.runs?.find(run => run.run_id === member.runId);

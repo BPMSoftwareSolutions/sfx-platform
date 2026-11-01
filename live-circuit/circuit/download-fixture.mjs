@@ -8,7 +8,7 @@ import path from 'node:path';
 import { createDownloadHandler } from './download-host.mjs';
 import { createDelivery } from './download-delivery.mjs';
 import { downloadPath, validateCatalog } from './download-catalog.mjs';
-import { startFixtureObserver } from './fixture-observer.mjs';
+import { CIRCUIT_FILES } from './web-assets.mjs';
 export async function startDownloadFixture({ packages, published = true } = {}) {
   const root = await mkdtemp(path.join(tmpdir(), 'sidefx-download-test-'));
   const file = path.join(root, 'catalog.json');
@@ -28,7 +28,6 @@ export async function startDownloadFixture({ packages, published = true } = {}) 
   }
   const save = () => writeFile(file, JSON.stringify(validateCatalog(catalog)));
   await save();
-  const observer = await startFixtureObserver();
   const delivery = createDelivery({ cacheRoot: root, fetchImpl: async url => {
     calls.push(url);
     if (failures.has(url)) return new Response('upstream refused', { status: 503 });
@@ -40,11 +39,12 @@ export async function startDownloadFixture({ packages, published = true } = {}) 
     try {
       const url = new URL(req.url, 'http://fixture.local');
       if (await serve(req, res, url)) return;
-      const response = await fetch(observer.base + req.url);
-      res.writeHead(response.status, Object.fromEntries(response.headers)); res.end(Buffer.from(await response.arrayBuffer()));
+      const asset = CIRCUIT_FILES.get(url.pathname);
+      if (!asset) return res.writeHead(404).end();
+      res.writeHead(200, { 'content-type': asset[1] }).end(await readFile(new URL(asset[0], import.meta.url)));
     } catch (error) { res.writeHead(500); res.end(error.message); }
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   return { base: `http://127.0.0.1:${server.address().port}`, catalog, bytes, failures, calls, save,
-    async stop() { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); observer.stop(); await rm(root, { recursive: true, force: true }); } };
+    async stop() { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await rm(root, { recursive: true, force: true }); } };
 }

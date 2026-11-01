@@ -14,7 +14,7 @@ const runs=new Map(),authority=authorityFixture();
 const response=value=>new Response(JSON.stringify(value),{headers:{'content-type':'application/json'}});
 const request=async(url,init)=>{
   const route=new URL(url).pathname;
-  if(route.endsWith('/capabilities'))return response({capabilities:[{capabilityId:'read-project-tracker'}]});
+  if(route.endsWith('/circuits'))return response({capabilities:[{capabilityId:'read-project-tracker'}]});
   if(init.method==='POST'){
     const {subject,input}=JSON.parse(init.body),runId=crypto.randomUUID();let output;
     if(subject==='read-project-tracker'){reads++;output=structuredClone(document);if(input?.projectId){output.projects=output.projects.filter(p=>p.project_id===input.projectId);output.tasks=output.tasks.filter(t=>t.project_id===input.projectId);output.status=output.projects.length?'READ':'NO_MATCH';}}
@@ -29,7 +29,7 @@ const request=async(url,init)=>{
     }else throw new Error('Unexpected fixture capability '+subject);
     admissions++;runs.set(runId,{subject,output});return response({runId,state:'executing'});
   }
-  const runId=route.split('/')[5],r=runs.get(runId);assert(r,'Unknown fixture run');
+  const runId=route.split('/')[3],r=runs.get(runId);assert(r,'Unknown fixture run');
   return response(route.endsWith('/output')?r.output:{runId,state:'completed',exitCode:0,capability:{subject:r.subject},output:{available:true}});
 };
 const service=createProjectService({getConnection:()=>({endpoint:'https://fixture.invalid',token:'test'}),request,pollMs:0});

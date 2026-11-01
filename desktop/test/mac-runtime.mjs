@@ -47,15 +47,14 @@ try {
     identity.connect(endpoint);
     // Exercise the actual identity/store path, with only the remote service stubbed.
     const original = globalThis.fetch;
-    globalThis.fetch = async url => {
-      if (url === endpoint + '/auth/v1/login') return new Response(JSON.stringify({
-        token, tokenType: 'Bearer', principalId: '11111111-1111-4111-8111-111111111111',
+    globalThis.fetch = async (url, init) => {
+      if (url === endpoint + '/sfx/v1/session' && init.method === 'POST') return new Response(JSON.stringify({
+        status: 'AUTHENTICATED', token, tokenType: 'Bearer', principalId: '11111111-1111-4111-8111-111111111111',
         sessionId: '22222222-2222-4222-8222-222222222222', expiresAt: new Date(Date.now() + 3600000).toISOString()
       }), { headers: { 'x-sfx-identity-realm': 'mac-test' } });
-      if (url === endpoint + '/sfx/v1/session') return new Response(null, { status: 404 });
-      if (url === endpoint + '/auth/v1/logout') return new Response('{}');
-      if (url === endpoint + '/auth/v1/session') return new Response(JSON.stringify({
-        principalId: '11111111-1111-4111-8111-111111111111', sessionId: '22222222-2222-4222-8222-222222222222', expiresAt: new Date(Date.now() + 3600000).toISOString()
+      if (url === endpoint + '/sfx/v1/session/logout') return new Response('{}');
+      if (url === endpoint + '/sfx/v1/session') return new Response(JSON.stringify({
+        status: 'READ', kind: 'user', principalId: '11111111-1111-4111-8111-111111111111', sessionId: '22222222-2222-4222-8222-222222222222', sessionExpiresAt: new Date(Date.now() + 3600000).toISOString()
       }), { headers: { 'x-sfx-identity-realm': 'mac-test' } });
       throw new Error('UNEXPECTED_TEST_REQUEST');
     };

@@ -3,13 +3,11 @@ import { spawn } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { sessionStore } from './session-store.mjs';
 
-export const authCommands = new Set(['login', 'whoami', 'logout', 'enroll']);
+export const authCommands = new Set(['login', 'whoami', 'logout']);
 export const authHelp = `Usage: sfx login [--endpoint <HTTPS URL>] [--username <identifier>] [--json]
        sfx whoami [--endpoint <HTTPS URL>] [--json]
        sfx logout [--endpoint <HTTPS URL>] [--json]
-       sfx-api enroll [--endpoint <HTTPS URL>] [--username <identifier>] [--json]
 Passwords are entered only at the hidden interactive prompt.
-Enrollment requires the endpoint's configured machine credential and confirms the password.
 Session credentials use the OS secure store. No admin-token fallback.
 `;
 export function parseAuth(argv) {
@@ -18,7 +16,7 @@ export function parseAuth(argv) {
     endpoint: { type: 'string' }, username: { type: 'string' }, json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }
   } }); } catch { throw new Error('LOGIN_ARGUMENT_INVALID: Use sfx login --help. Password flags and --input are not accepted.'); }
   const { values, positionals } = parsed;
-  if (positionals.length !== 1 || !authCommands.has(positionals[0]) || (!['login', 'enroll'].includes(positionals[0]) && values.username !== undefined))
+  if (positionals.length !== 1 || !authCommands.has(positionals[0]) || (positionals[0] !== 'login' && values.username !== undefined))
     throw new Error('LOGIN_ARGUMENT_INVALID');
   return { ...values, command: positionals[0] };
 }
@@ -30,14 +28,13 @@ export function authEndpoint(value, { loopbackEndpoint } = {}) {
   if (!(url.protocol === 'https:' || explicitLocal) || url.username || url.password || url.search || url.hash) throw new Error('HTTPS_ENDPOINT_REQUIRED');
   return url.href.replace(/\/+$/, '');
 }
-export async function privateLogin(endpoint, username, enrollmentToken) {
+export async function privateLogin(endpoint, username) {
   if (!process.stdin.isTTY || !process.stderr.isTTY) throw new Error('INTERACTIVE_LOGIN_REQUIRED');
   const binary = fileURLToPath(new URL(`./login-input/sfx-login-input${process.platform === 'win32' ? '.exe' : ''}`, import.meta.url));
   const environment = { ...process.env };
   for (const name of Object.keys(environment)) if (/TOKEN|PASSWORD|CONNECTION_STRING|SERVICE_KEY|SFX_API_ARGV/i.test(name)) delete environment[name];
-  if (enrollmentToken) environment.SFX_ENROLLMENT_TOKEN = enrollmentToken;
   return new Promise((resolve, reject) => {
-    const child = spawn(binary, [endpoint, ...(enrollmentToken ? [username || '', 'enroll'] : username === undefined ? [] : [username])], { env: environment, stdio: ['inherit', 'pipe', 'inherit'], windowsHide: true });
+    const child = spawn(binary, [endpoint, ...(username === undefined ? [] : [username])], { env: environment, stdio: ['inherit', 'pipe', 'inherit'], windowsHide: true });
     const chunks = []; let size = 0;
     child.stdout.on('data', chunk => { size += chunk.length; if (size > 8192) child.kill(); else chunks.push(chunk); });
     child.on('error', () => reject(new Error('LOGIN_INPUT_PROVIDER_UNAVAILABLE: Install the published login input provider.')));
@@ -71,7 +68,7 @@ export async function authenticate(options, endpointValue, dependencies = {}) {
 async function performAuthentication(options, endpointValue, { store, acquire = privateLogin, request = fetch, loopbackEndpoint }) {
   const endpoint = authEndpoint(endpointValue, { loopbackEndpoint });
   const remote = (route, token, method) => privateRequest(endpoint, route, token, method, request);
-  const revoke = (token, sessionApi) => remote(sessionApi === 'declared' ? '/sfx/v1/session/logout' : '/auth/v1/logout', token, 'POST');
+  const revoke = token => remote('/sfx/v1/session/logout', token, 'POST');
   if (options.command === 'login') {
     // A deliberate user login selects user authentication even if it fails.
     // A configured machine token never rescues an invalid user session.
@@ -82,12 +79,12 @@ async function performAuthentication(options, endpointValue, { store, acquire = 
     let saved = false;
     try {
       if (!tokenValid || session.tokenType !== 'Bearer' || typeof realm !== 'string' || !realm || realm.length > 254 || /[\x00-\x1f]/.test(realm) ||
-          (sessionApi === 'declared' && session.status !== 'AUTHENTICATED') ||
+          (sessionApi !== 'declared' || realm !== endpoint || session.status !== 'AUTHENTICATED') ||
           ![session.sessionId, session.principalId].every(id => typeof id === 'string' && /^[a-f0-9-]{36}$/i.test(id)) || !(Date.parse(session.expiresAt) > Date.now()))
         throw new Error('IDENTITY_RESPONSE_INVALID');
       if (store.profile(endpoint)?.state === 'active') {
         const prior = store.read(endpoint, true);
-        try { await revoke(prior.token, prior.sessionApi); } catch (error) { if (error.message !== 'SESSION_REJECTED') throw error; }
+        try { await revoke(prior.token); } catch (error) { if (error.message !== 'SESSION_REJECTED') throw error; }
         store.clear(endpoint);
       }
       const metadata = store.save(endpoint, realm, session, sessionApi);
@@ -95,7 +92,7 @@ async function performAuthentication(options, endpointValue, { store, acquire = 
       return { disposition: 'AUTHENTICATED', ...metadata };
     } finally {
       if (!saved && tokenValid) {
-        try { await revoke(session.token, sessionApi); }
+        try { await revoke(session.token); }
         catch { throw new Error('LOGIN_INCOMPLETE: Session could not be stored; server revocation is unconfirmed.'); }
       }
     }
@@ -106,18 +103,16 @@ async function performAuthentication(options, endpointValue, { store, acquire = 
     if (store.profile(endpoint)?.state !== 'active') return { disposition: 'SIGNED_OUT', endpoint };
     try {
       const session = store.read(endpoint, true);
-      await revoke(session.token, session.sessionApi); confirmed = true;
+      await revoke(session.token); confirmed = true;
     } catch { /* Local removal still happens; no false remote revocation claim. */ }
     store.clear(endpoint);
     return { disposition: confirmed ? 'REVOKED' : 'LOCAL_SESSION_REMOVED', endpoint, remoteRevocationConfirmed: confirmed };
   }
   const session = store.read(endpoint);
-  const declared = session.sessionApi === 'declared';
-  const response = await remote(declared ? '/sfx/v1/session' : '/auth/v1/session', session.token);
-  const { data } = response;
-  const realm = declared ? endpoint : response.realm;
-  const expiresAt = declared ? data.sessionExpiresAt : data.expiresAt;
-  if (declared && (data.status !== 'READ' || data.kind !== 'user')) throw new Error('SESSION_SCOPE_INVALID');
+  if (session.sessionApi !== 'declared') throw new Error('LOGIN_REQUIRED: Sign in to the declared API.');
+  const { data } = await remote('/sfx/v1/session', session.token);
+  const realm = endpoint, expiresAt = data.sessionExpiresAt;
+  if (data.status !== 'READ' || data.kind !== 'user') throw new Error('SESSION_SCOPE_INVALID');
   if (realm !== session.realm || data.sessionId !== session.sessionId || data.principalId !== session.principalId || !(Date.parse(expiresAt) > Date.now()))
     throw new Error('SESSION_SCOPE_INVALID');
   return { disposition: 'AUTHENTICATED', endpoint, realm, sessionId: data.sessionId, principalId: data.principalId, expiresAt };

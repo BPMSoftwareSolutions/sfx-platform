@@ -18,7 +18,7 @@
     "setup": "node node_modules/electron/install.js",
     "prepare:app": "node scripts/prepare.mjs",
     "verify": "node test/cli.mjs && node test/verify.mjs && node test/projects.mjs && node test/auth.mjs && node test/estate.mjs && node --test test/windows-signing.test.mjs",
-    "verify:desktop": "node test/desktop.mjs && node test/projects-desktop.mjs && node test/auth-desktop.mjs && node test/estate-desktop.mjs && node test/estate-readers-desktop.mjs && node ../tools/live-circuit/verify-estate-stream-browser.mjs --desktop && node ../tools/live-circuit/verify-flight-browser.mjs --desktop",
+    "verify:desktop": "node test/desktop.mjs && node test/projects-desktop.mjs && node test/auth-desktop.mjs && node test/estate-desktop.mjs && node test/estate-readers-desktop.mjs && node ../live-circuit/circuit/verify-estate-live.mjs && node ../live-circuit/circuit/verify-flight.mjs",
     "pack": "node scripts/prepare.mjs && electron-builder --dir",
     "dist:windows": "node scripts/build-native.mjs windows",
     "dist:linux": "node scripts/build-native.mjs linux",

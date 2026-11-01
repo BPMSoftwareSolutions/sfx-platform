@@ -1,3 +1,4 @@
+import { workspaceUrl } from './workspace-url.mjs';
 // Same-origin API transport and input-contract guidance. The kernel owns execution.
 export function payloadTemplate(schema, root = schema, depth = 0) {
   if (!schema || depth > 20) return null;
@@ -140,7 +141,7 @@ export function apiRecord(event, graph) {
 }
 
 export function createObservePanel(hooks) {
-  const $ = id => document.getElementById(id), prefix = '/api/circuit/v1/runs';
+  const $ = id => document.getElementById(id), prefix = '/workspace/runs';
   let key = '', serial = 0, schema, template, ready = false, busy = false, authenticationNeeded = false, run = null, feed, controls = [];
   const drafts = new Map();
   let signInRun = null;
@@ -191,7 +192,7 @@ export function createObservePanel(hooks) {
     let body; try { body = JSON.parse(text); } catch { body = text; }
     if (!response.ok) {
       const error = new Error(body?.error?.message ?? body?.error ?? `API request failed (${response.status}).`);
-      error.status = response.status; error.runRead = /^\/api\/circuit\/v1\/runs\/[a-zA-Z0-9-]+$/.test(path);
+      error.status = response.status; error.runRead = /^\/workspace\/runs\/[a-zA-Z0-9-]+$/.test(path);
       throw error;
     }
     return body;
@@ -323,7 +324,7 @@ export function createObservePanel(hooks) {
     hooks.release(); buttons();
   }
   $('observe-external').addEventListener('click', () => { release(); status('Following externally observed runs. A submitted API execution continues on the server.'); });
-  request('/api/circuit/v1/execution').then(config => {
+  request('/workspace/execution').then(config => {
     ready = config.configured;
     hooks.execution?.(config);
     if (!ready) status('Observe unavailable: configure the circuit host’s SDA API connection.', true);
@@ -351,12 +352,12 @@ export function createObservePanel(hooks) {
       $('payload-contract').textContent = 'Reading the capability input contract…'; $('payload-schema').textContent = ''; renderFields();
       try {
         const query = new URLSearchParams({ capabilityId: deck.capabilityId, namespaceId: deck.namespaceId });
-        const root = deck.scenarioId === deck.rootScenarioId ? deck : await request(`/api/circuit/v1/scenario?${query}`);
+        const root = deck.scenarioId === deck.rootScenarioId ? deck : await request(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', query));
         const boundary = root.observationMap?.boundaries?.find(item => item.scenarioId === root.rootScenarioId);
         const link = root.navigation?.links?.find(item => item.sourceId === boundary?.inputNodeId && item.targetKind === 'detail' && root.navigation.items.some(target => target.id === item.targetId && target.kind === 'contract'));
         if (!link) throw new Error('No declared input contract link was returned. Enter the capability’s JSON input directly.');
         query.set('scenarioId', root.scenarioId); query.set('detailId', link.targetId); query.set('expectedSnapshotDigest', root.snapshotDigest);
-        const detail = await request(`/api/circuit/v1/scenario?${query}`);
+        const detail = await request(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', query));
         if (generation !== serial) return;
         schema = detail.detail.body; template = payloadTemplate(schema);
         $('payload-contract').textContent = `Input contract · ${boundary.inputContractId} · Fill the required values before observing.`;

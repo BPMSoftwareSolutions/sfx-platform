@@ -18,7 +18,7 @@ export async function observeObjectiveInput({ page, estate, directory }) {
     window.estateInputEvidence = { events, stop: () => { document.removeEventListener('click', listener, true); document.removeEventListener('submit', listener, true); return events; } };
   });
   const onRequest = request => {
-    if (request.method() !== 'POST' || new URL(request.url()).pathname !== '/api/circuit/v1/runs') return;
+    if (request.method() !== 'POST' || new URL(request.url()).pathname !== '/workspace/runs') return;
     let subject; try { subject = request.postDataJSON()?.subject; } catch {}
     const row = { at: new Date().toISOString(), subject, framePath: new URL(request.frame().url()).pathname,
       keyDigest: createHash('sha256').update(request.headers()['idempotency-key'] ?? '').digest('hex') };

@@ -153,7 +153,7 @@ async function main() {
     const packages = await qualifiedPackages('artifacts/desktop-packages', commit, scope.version), now = new Date().toISOString();
     const releaseId = `desktop-${scope.version}-preview`;
     const release = { releaseId, version: scope.version, sourceCommit: commit, channel: 'preview', publicationState: 'published', publishedAt: now, qualificationDate: now,
-      releaseNotes: ['Automatically built and natively qualified from main.', 'Includes the current shared web and desktop Estate live event subscription.'], artifacts: [] };
+      releaseNotes: ['Automatically built and natively qualified from main.', 'Connects to the declared SideFX API for sign-in and run observation.'], artifacts: [] };
     for (const { record: r, binary, format: packageFormat } of packages) {
       const os = { win32: 'windows', linux: 'linux', darwin: 'macos' }[r.platform];
       const blob = `${r.version}/${r.sha256}/${r.filename}`;

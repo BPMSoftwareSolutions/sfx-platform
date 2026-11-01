@@ -4,12 +4,12 @@ on:
     branches: [main]
     paths:
       - 'tools/sfx-api/**'
-      - 'deploy/staging/client-sources.json'
+      - 'tools/sfx-api/client-sources.json'
       - '.github/workflows/client-checks.yml'
   pull_request:
     paths:
       - 'tools/sfx-api/**'
-      - 'deploy/staging/client-sources.json'
+      - 'tools/sfx-api/client-sources.json'
       - '.github/workflows/client-checks.yml'
   workflow_dispatch:
 permissions:
@@ -27,7 +27,7 @@ jobs:
       - id: pins
         name: Read pinned input provider commit
         shell: pwsh
-        run: node -e "console.log('input='+require('./deploy/staging/client-sources.json').cliInputProvider)" >> $env:GITHUB_OUTPUT
+        run: node -e "console.log('input='+require('./tools/sfx-api/client-sources.json').cliInputProvider)" >> $env:GITHUB_OUTPUT
       # Input provider test build only; it is never shipped in the release image.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -46,11 +46,9 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
-          npm ci --prefix deploy/staging/test-tools
-          if ($LASTEXITCODE) { throw 'Acceptance tooling installation failed' }
           $providerProject = Join-Path $PWD '.acceptance-providers/providers/cli-login-input-provider/CliLoginInputProvider.csproj'
           dotnet publish tools/sfx-api/login-input/LoginInput.csproj -c Release -r win-x64 --self-contained true -p:LoginInputProviderProject="$providerProject" -o (Join-Path $env:RUNNER_TEMP 'sfx-cli/input')
           if ($LASTEXITCODE) { throw 'Input provider publish failed' }
-          node --test tools/sfx-api/auth.test.mjs tools/sfx-api/install-login.test.mjs tools/sfx-api/input.test.mjs
+          node --test tools/sfx-api/*.test.mjs
           if ($LASTEXITCODE) { throw 'Client tests failed' }
 

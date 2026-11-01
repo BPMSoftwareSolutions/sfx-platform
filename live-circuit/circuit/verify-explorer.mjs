@@ -24,7 +24,7 @@ assert.match(client, /createPaneLayout\(/, 'The layout module drives the splitte
 
 const evidence = [];
 for (const capabilityId of capabilities) {
-  const response = await fetch(new URL(`/api/circuit/v1/capability-details?${new URLSearchParams({ capabilityId })}`, base));
+  const response = await fetch(new URL(`/workspace/capability-details?${new URLSearchParams({ capabilityId })}`, base));
   assert.equal(response.status, 200, capabilityId);
   const document = await response.json(), ws = workspace(document);
   const placed = ws.coordinates.flatMap(c => [...c.groups.flatMap(g => g.nodes), ...c.empty, ...c.diagnostics]).map(n => n.node);

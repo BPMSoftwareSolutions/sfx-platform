@@ -51,7 +51,7 @@ export function projectReaderEstate(doc, { at = doc.asOf, source = '', capabilit
   const cutoff = Math.min(time(at), time(doc.interval.end)), fresh = cutoff === time(doc.asOf);
   const output = name => doc.reads[name].output;
   const reference = (name, instance) => ({ reader: doc.reads[name].capability, runId: doc.reads[name].runId,
-    outputPath: '/api/circuit/v1/runs/' + doc.reads[name].runId + '/output', instance: key(instance) });
+    outputPath: '/workspace/runs/' + doc.reads[name].runId + '/output', instance: key(instance) });
   const diagnostics = [{ state: 'partial', detail: 'Declared reader results are independent reads. Source histories, terminal timestamps and timed correlations are not returned; no raw event receipts are synthesized.' }];
   if (!fresh) diagnostics.push({ state: 'not-captured', detail: 'The selected instant needs a new owner read. Later outcomes and provenance are withheld until it completes.' });
   if (output('topology').truncated) diagnostics.push({ state: 'partial', detail: 'Topology was truncated by the declared reader.' });

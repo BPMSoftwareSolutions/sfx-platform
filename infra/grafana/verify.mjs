@@ -2,7 +2,7 @@
 // Key Vault credentials are used only in memory; the receipt contains counts.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { az, config as staging } from '../../deploy/staging/common.mjs';
+import { az, config as staging } from './azure.mjs';
 import { config, dashboard, historyDashboard } from './dashboard.mjs';
 const origin = 'https://' + config.appName + '.azurewebsites.net';
 const health = await fetch(origin+'/api/health',{signal:AbortSignal.timeout(30000)});

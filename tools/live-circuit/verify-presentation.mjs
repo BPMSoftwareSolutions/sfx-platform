@@ -23,7 +23,7 @@ try {
   await page.goto(origin + '/circuit/login');
   await page.locator('#identifier').fill(fixture.identifier);
   await page.locator('#password').fill(fixture.password);
-  const login = page.waitForResponse(r => r.url() === origin + '/api/circuit/v1/session' && r.request().method() === 'POST');
+  const login = page.waitForResponse(r => r.url() === origin + '/workspace/session' && r.request().method() === 'POST');
   await page.locator('#submit').click();
   if ((await login).status() !== 200) throw new Error('PRESENTATION_SIGN_IN_REJECTED');
   await page.waitForURL(url => url.pathname === '/circuit/explorer');
@@ -43,7 +43,7 @@ try {
   process.stderr.write(`PRESENTATION_CAPTURES_FAILED at "${stage}" (${error.name})\n`);
   process.exitCode = 1;
 } finally {
-  if (cookie) await fetch(origin + '/api/circuit/v1/session/logout', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000),
+  if (cookie) await fetch(origin + '/workspace/session/logout', { method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30000),
     headers: { origin, cookie, 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
   await browser.close();
 }

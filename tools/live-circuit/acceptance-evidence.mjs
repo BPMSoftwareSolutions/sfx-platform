@@ -68,7 +68,7 @@ export async function consumeSSE(response, accept, { signal } = {}) {
 // done always settles with evidence; require() propagates the original failure.
 export function observeExecution({ origin, runId, cookie, evidence, timeout = 360000 }) {
   assert(typeof runId === 'string' && /^[a-zA-Z0-9-]+$/.test(runId), 'ADMITTED_RUN_ID_REQUIRED');
-  const base = origin + '/api/circuit/v1/runs/' + encodeURIComponent(runId);
+  const base = origin + '/workspace/runs/' + encodeURIComponent(runId);
   const events = [], reads = []; let terminal, run, output, failure;
   const startedAt = new Date().toISOString();
   const controller = new AbortController(), timer = setTimeout(() => controller.abort(new Error('EXECUTION_OBSERVATION_TIMEOUT')), timeout);

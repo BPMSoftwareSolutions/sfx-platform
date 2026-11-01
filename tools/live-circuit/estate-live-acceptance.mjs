@@ -74,7 +74,7 @@ export async function watchEstateExecution({ context, origin, cookie, directory,
       const liveSamples = (await samples()).map(s => ({ ...s, instances: s.instances.filter(e => e.runId === runId) }));
       assert(liveSamples.some(s => (!run.endedAt || Date.parse(s.observedAt) < Date.parse(run.endedAt)) &&
         s.instances.some(e => !['returned', 'failed'].includes(e.state))), 'ESTATE_LIVE_VISIBILITY_MISSING');
-      assert(!requests.some(p => p.startsWith('/api/circuit/v1/estate-execution/')), 'LIVE_ESTATE_MUST_NOT_READ_DATABASE');
+      assert(!requests.some(p => p.startsWith('/workspace/estate-execution/')), 'LIVE_ESTATE_MUST_NOT_READ_DATABASE');
       instances = delivery.instances;
       assert(roots.every(root => instances.some(e => e.rootExecutionId === root)), 'ESTATE_TERMINAL_ROOT_MISSING');
       assert.equal(instances.length, roots.length, 'Exact instances without duplicates');
@@ -126,13 +126,13 @@ export async function acceptEstateObjective(options) {
   const inputEvidence = await observeObjectiveInput({ page, estate, directory });
   const save = (name, value) => writeFile(path.join(directory, name), JSON.stringify(value, null, 2) + '\n');
   const get = async route => {
-    const response = await fetch(origin + '/api/circuit/v1/' + route, { headers: { cookie }, signal: AbortSignal.timeout(45000) });
+    const response = await fetch(origin + '/workspace/' + route, { headers: { cookie }, signal: AbortSignal.timeout(45000) });
     assert.equal(response.status, 200, route); return response.json();
   };
   let runId, observed, pendingAdmission;
   try {
     await estate.locator('#estate-objective-input').fill(ESTATE_OBJECTIVE);
-    pendingAdmission = page.waitForResponse(r => new URL(r.url()).pathname === '/api/circuit/v1/runs' && r.request().method() === 'POST', { timeout: 120000 }).then(async response => {
+    pendingAdmission = page.waitForResponse(r => new URL(r.url()).pathname === '/workspace/runs' && r.request().method() === 'POST', { timeout: 120000 }).then(async response => {
       assert.equal(response.status(), 202); runId = (await response.json()).runId;
       observed = observeExecution({ origin, runId, cookie, evidence: proof }); watch.admit(runId);
       return response;

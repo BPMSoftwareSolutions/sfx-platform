@@ -11,7 +11,7 @@ import { configuration } from './sfx-api.mjs';
 // Explicit client boundary fixtures. These do not stand in for kernel/database
 // evidence; the separate live test invokes the real private host.
 const endpoint = 'https://localhost:8793';
-function issued() { return { realm: 'client-unit-test', session: { sessionId: randomUUID(), principalId: randomUUID(),
+function issued(realm = endpoint) { return { realm, sessionApi: 'declared', session: { status: 'AUTHENTICATED', sessionId: randomUUID(), principalId: randomUUID(),
   expiresAt: new Date(Date.now() + 60000).toISOString(), token: randomBytes(32).toString('base64'), tokenType: 'Bearer' } }; }
 function fixture(t, secureOverride) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-client-test-'));
@@ -21,7 +21,7 @@ function fixture(t, secureOverride) {
   return { root, data, store: sessionStore(root, secure) };
 }
 function response(data, status = 200, realm = 'client-unit-test') {
-  return new Response(JSON.stringify(data), { status, headers: { 'x-sfx-identity-realm': realm, 'content-type': 'application/json' } });
+  return new Response(JSON.stringify(data.sessionId ? { ...data, status: 'READ', kind: 'user', sessionExpiresAt: data.expiresAt } : data), { status, headers: { 'x-sfx-identity-realm': realm, 'content-type': 'application/json' } });
 }
 test('password arguments are refused without echoing supplied values; only HTTPS accepted', () => {
   for (const args of [['login','--password','secret-canary'], ['login','--input','secret-canary'], ['enroll','--password','secret-canary'], ['enroll','--input','secret-canary'], ['logout','--username','someone']])
@@ -29,7 +29,7 @@ test('password arguments are refused without echoing supplied values; only HTTPS
   for (const value of ['http://localhost:8793', 'https://user:secret@example.test', 'https://example.test/?secret'])
     assert.throws(() => authEndpoint(value), /HTTPS_ENDPOINT_REQUIRED/);
   assert.equal(authEndpoint('https://example.test/'), 'https://example.test');
-  assert.equal(parseAuth(['enroll','--username','pilot','--json']).command, 'enroll');
+  assert.throws(() => parseAuth(['enroll','--username','pilot','--json']), /LOGIN_ARGUMENT_INVALID/);
 });
 test('noninteractive login has no secret input fallback', async () => {
   if (!process.stdin.isTTY || !process.stderr.isTTY) await assert.rejects(privateLogin(endpoint), /INTERACTIVE_LOGIN_REQUIRED/);
@@ -37,7 +37,7 @@ test('noninteractive login has no secret input fallback', async () => {
 });
 
 test('desktop loopback exception is explicit, exact-origin and endpoint-scoped', async t => {
-  const { store } = fixture(t), local = 'http://127.0.0.1:8792', policy = { loopbackEndpoint: local }, value = issued();
+  const { store } = fixture(t), local = 'http://127.0.0.1:8792', policy = { loopbackEndpoint: local }, value = issued(local);
   assert.equal(authEndpoint(local, policy), local);
   for (const url of ['http://example.test:8792', 'http://192.168.1.2:8792', 'http://localhost:8792', 'http://127.0.0.1:8793', local + '/path', local + '?token=x', 'http://user:secret@127.0.0.1:8792'])
     assert.throws(() => authEndpoint(url, policy), /HTTPS_ENDPOINT_REQUIRED/);
@@ -47,7 +47,7 @@ test('desktop loopback exception is explicit, exact-origin and endpoint-scoped',
   assert.throws(() => configuration({ endpoint: local, auth: 'user' }, store), /HTTPS_ENDPOINT_REQUIRED/);
   assert.throws(() => store.read(endpoint), /LOGIN_REQUIRED/, 'A local session cannot replace or borrow the staging endpoint session');
   const verified = await authenticate({ command: 'whoami' }, local, { ...policy, store, request: async url => {
-    assert.equal(url, local + '/auth/v1/session'); return response(value.session);
+    assert.equal(url, local + '/sfx/v1/session'); return response(value.session);
   } });
   assert.equal(verified.principalId, value.session.principalId);
 });
@@ -69,19 +69,19 @@ test('whoami validates remotely and projects only safe session metadata', async 
   await authenticate({ command: 'login' }, endpoint, { store, acquire: async () => value });
   let calls = 0;
   const result = await authenticate({ command: 'whoami' }, endpoint, { store, request: async (url, options) => {
-    calls++; assert.equal(url, endpoint + '/auth/v1/session'); assert.equal(options.redirect, 'error');
+    calls++; assert.equal(url, endpoint + '/sfx/v1/session'); assert.equal(options.redirect, 'error');
     assert.equal(options.headers.authorization, 'Bearer ' + value.session.token);
     return response({ ...value.session, unexpectedSecret: 'do-not-output' });
   } });
   assert.equal(calls, 1); assert.ok(!JSON.stringify(result).includes('token')); assert.ok(!JSON.stringify(result).includes('do-not-output'));
-  await assert.rejects(authenticate({ command: 'whoami' }, endpoint, { store, request: async () => response(value.session, 200, 'another-realm') }), /SESSION_SCOPE_INVALID/);
+  await assert.rejects(authenticate({ command: 'whoami' }, endpoint, { store, request: async () => response({ ...value.session, principalId: randomUUID() }) }), /SESSION_SCOPE_INVALID/);
   await assert.rejects(authenticate({ command: 'whoami' }, endpoint, { store, request: async () => response({}, 401) }), /SESSION_REJECTED/);
 });
 test('storage failure revokes issued session and reports incomplete login', async t => {
   const value = issued(); let revoked = 0;
   const { store } = fixture(t, { check() {}, write() { throw new Error('secret-canary'); }, delete() {} });
   await assert.rejects(authenticate({ command: 'login' }, endpoint, { store, acquire: async () => value, request: async (url, options) => {
-    assert.equal(url, endpoint + '/auth/v1/logout'); assert.equal(options.headers.authorization, 'Bearer ' + value.session.token); revoked++; return response({});
+    assert.equal(url, endpoint + '/sfx/v1/session/logout'); assert.equal(options.headers.authorization, 'Bearer ' + value.session.token); revoked++; return response({});
   } }), /SECURE_SESSION_STORE_UNAVAILABLE/);
   assert.equal(revoked, 1); assert.equal(store.profile(endpoint).state, 'signed-out');
 });
@@ -147,20 +147,8 @@ test('Windows DPAPI roundtrip contains no plaintext and deletes the protected cr
   store.delete(key); assert.equal(fs.existsSync(path.join(root, key + '.dpapi.xml')), false);
 });
 
-test('all declared target routes reuse only their own workspace login', async t => {
-  const { store } = fixture(t), value = issued();
-  await authenticate({ command: 'login' }, endpoint, { store, acquire: async () => value });
-  for (const target of ['csharp','node','python']) {
-    const byFlag = configuration({ endpoint, target, auth: 'user' }, store);
-    const byPath = configuration({ endpoint: endpoint + '/targets/' + target, auth: 'user' }, store);
-    assert.equal(byFlag.endpoint, endpoint + '/targets/' + target);
-    assert.equal(byFlag.token, value.session.token); assert.equal(byPath.token, value.session.token);
-    assert.equal(byFlag.target, target);
-  }
-  assert.throws(() => configuration({ endpoint: 'https://another.example', target: 'node', auth: 'user' }, store), /LOGIN_REQUIRED/);
-  assert.throws(() => configuration({ endpoint: endpoint + '/other', auth: 'user' }, store), /LOGIN_REQUIRED/);
-  assert.throws(() => configuration({ endpoint: endpoint + '/targets/python', target: 'node', auth: 'user' }, store), /TARGET_CONFLICT/);
-  assert.throws(() => configuration({ endpoint, target: 'go', auth: 'user' }, store), /HOST_TARGET_NOT_CONFIGURED/);
-  await authenticate({ command: 'logout' }, endpoint, { store, request: async () => response({}) });
-  assert.throws(() => configuration({ endpoint, target: 'node', auth: 'user' }, store), /LOGIN_REQUIRED/);
+test('unpublished target selection fails before the client can send a request', () => {
+  const store = { selected: () => null };
+  assert.throws(() => configuration({ endpoint, target: 'node', auth: 'user' }, store), /TARGET_SELECTION_NOT_DECLARED/);
+  assert.throws(() => configuration({ endpoint: endpoint + '/targets/python', auth: 'user' }, store), /WORKSPACE_ORIGIN_REQUIRED/);
 });

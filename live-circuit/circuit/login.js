@@ -4,7 +4,7 @@
 import { $ } from './site.js';
 import { safeReturn } from './access-policy.mjs';
 import { clearSecrets } from './website.js';
-const session = '/api/circuit/v1/session';
+const session = '/workspace/session';
 const messages = {
   AUTHENTICATION_REJECTED: 'The identifier or password was not accepted.',
   THROTTLED: 'Too many sign-in attempts. Wait a moment, then try again.',
