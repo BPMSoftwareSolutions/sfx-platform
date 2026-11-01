@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
+import net from 'node:net';
 import { once } from 'node:events';
 import { spawn, execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -37,6 +38,23 @@ test('unpublished transports and retired target URLs fail explicitly', () => {
   assert.throws(() => configuration({ endpoint: 'https://workspace.example/targets/node', auth: 'machine' }, { selected: () => null }), /WORKSPACE_ORIGIN_REQUIRED/);
 });
 
+test('a retired machine credential alone requires login before connecting', async t => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-no-session-'));
+  t.after(() => fs.rmdirSync(directory));
+  let connections = 0;
+  const server = net.createServer(socket => { connections++; socket.destroy(); });
+  server.listen(0, '127.0.0.1'); await once(server, 'listening');
+  t.after(() => server.close());
+  const endpoint = 'https://127.0.0.1:' + server.address().port;
+  const fixture = fileURLToPath(new URL('./fixtures/retired-machine-token.env', import.meta.url));
+  const result = await child(process.execPath, ['--env-file', fixture, cli, 'run', 'fixture', '--endpoint', endpoint], {
+    env: { SFX_API_CONFIG: path.join(directory, 'config.json'), SFX_SESSION_HOME: directory }
+  });
+  assert.equal(connections, 0, 'No credentials should leave the CLI');
+  assert.equal(result.code, 1);
+  assert.match(result.err, /^\[sfx-api\] LOGIN_REQUIRED:/);
+});
+
 test('large input reaches HTTP unchanged through Node stdin and both installed Windows launchers', async t => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-large-input-'));
   t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
@@ -61,7 +79,7 @@ test('large input reaches HTTP unchanged through Node stdin and both installed W
   const endpoint = 'http://127.0.0.1:' + server.address().port;
   const env = { ...process.env, SFX_API_CONFIG: path.join(directory, 'none.json'), SFX_API_TOKEN: 'fixture-only',
     SFX_SESSION_HOME: path.join(directory, 'sessions') };
-  delete env.PSModulePath; delete env.SFX_API_ARGV_B64; delete env.SFX_API_ENDPOINT; delete env.SDA_API_TOKEN;
+  delete env.PSModulePath; delete env.SFX_API_ARGV_B64; delete env.SFX_API_ENDPOINT;
   const args = ['capability', 'observe', 'transport-fixture', '--auth', 'machine', '--endpoint', endpoint, '--json'];
   const check = async (command, arguments_, options = {}) => {
     const result = await child(command, arguments_, { env, ...options });

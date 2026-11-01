@@ -35,7 +35,7 @@ Options:
   --json                  Print the unchanged scenario JSON (default output)
   --help                  Show this help
 
-Machine mode uses SFX_API_TOKEN, SDA_API_TOKEN or the encrypted machine profile.
+Machine mode uses SFX_API_TOKEN or the encrypted machine profile.
 User mode never falls back to a machine token, including after expiry or logout.
 SFX_API_CONFIG selects a profile; SFX_API_TRACE_DIRECTORY selects the trace folder.
 The installed command has no checkout, database or local kernel dependency.
@@ -129,7 +129,7 @@ export function configuration(options, sessions = sessionStore()) {
   const { root, file: configPath, profile } = clientProfile();
   const endpoint = configuredEndpoint(options, sessions, profile);
   if (new URL(endpoint).pathname !== '/') throw new Error('WORKSPACE_ORIGIN_REQUIRED: Use the API origin.');
-  const hasMachineCredential = profile.credentialFile || process.env.SFX_API_TOKEN || process.env.SDA_API_TOKEN;
+  const hasMachineCredential = profile.credentialFile || process.env.SFX_API_TOKEN;
   const machineConfigured = hasMachineCredential && (options.endpoint || process.env.SFX_API_ENDPOINT || !profile.endpoint || normalizeEndpoint(profile.endpoint) === endpoint);
   const authentication = options.auth || (sessions.selected()?.authentication === 'user' || !machineConfigured ? 'user' : 'machine');
   if (options.target) throw new Error('TARGET_SELECTION_NOT_DECLARED');
@@ -140,7 +140,7 @@ export function configuration(options, sessions = sessionStore()) {
     if (session.sessionApi !== 'declared') throw new Error('LOGIN_REQUIRED: Sign in to the declared API.');
     return { endpoint, token: session.token, authentication, traceDirectory };
   }
-  let token = process.env.SFX_API_TOKEN || process.env.SDA_API_TOKEN;
+  let token = process.env.SFX_API_TOKEN;
   if (!token && process.platform === 'win32' && profile.credentialFile && profile.endpoint && normalizeEndpoint(profile.endpoint) === endpoint) {
     token = execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File',
       fileURLToPath(new URL('./credential.ps1', import.meta.url)), '-Path', path.resolve(path.dirname(configPath), profile.credentialFile)],
