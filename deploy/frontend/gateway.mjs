@@ -8,8 +8,11 @@ import { CIRCUIT_FILES, reservedCircuitSlugs } from '../../live-circuit/circuit/
 import { loginLocation } from '../../live-circuit/circuit/access-policy.mjs';
 import { declaredWorkspaceResponse } from '../../desktop/src/declared-workspace.mjs';
 
+import { createDownloadHandler } from '../../live-circuit/circuit/download-host.mjs';
+import { desktopCatalogUrl } from '../../live-circuit/circuit/published-desktop-catalog.mjs';
+
 export const apiOrigin = 'https://sfx-api-test.azurewebsites.net';
-const downloadOrigin = 'https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net';
+
 const prefix = '/api/circuit/v1';
 const session = prefix + '/session';
 const name = '__Host-sfx-session';
@@ -56,6 +59,7 @@ async function sendResponse(res, response) {
 
 export function gateway({ origin, assets, request = fetch }) {
   if (new URL(origin).origin !== origin || !origin.startsWith('https://')) throw new Error('HTTPS_BROWSER_ORIGIN_REQUIRED');
+  const downloads = createDownloadHandler({ catalogUrl: desktopCatalogUrl });
   return http.createServer(async (req, res) => {
     const stop = new AbortController();
     res.once('close', () => stop.abort());
@@ -132,12 +136,7 @@ export function gateway({ origin, assets, request = fetch }) {
       }
       if (!['GET', 'HEAD'].includes(method)) return json(res, 405, { error: 'METHOD_NOT_ALLOWED' });
       if (path === '/circuit' || path === '/circuit/') return res.writeHead(302, { location: '/circuit/explorer' + url.search }).end();
-      if (path === '/api/desktop/releases') {
-        const result = await request(downloadOrigin + path + url.search, { method, redirect: 'error', signal: stop.signal });
-        return await sendResponse(res, result);
-      }
-      if (/^\/(?:download(?:\/install|\/files\/[a-f0-9]{64}\/[^/]+)?|releases\/desktop(?:\/[\w.-]+)?)$/.test(path))
-        return res.writeHead(302, { location: downloadOrigin + path + url.search }).end();
+      if (await downloads(req, res, url)) return;
       const slug = /^\/circuit\/([a-z][a-z0-9-]*)$/.exec(path)?.[1];
       const asset = CIRCUIT_FILES.get(path) ?? (slug && !reservedCircuitSlugs.has(slug) ? CIRCUIT_FILES.get('/circuit/page.html') : null);
       if (!asset) return json(res, 404, { error: 'NOT_FOUND' });

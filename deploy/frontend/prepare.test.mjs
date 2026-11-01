@@ -34,17 +34,11 @@ test('frontend inputs cannot trigger automatic legacy deployment, including mixe
   const matches = (file, patterns) => patterns.reduce((matched, rule) =>
     path.posix.matchesGlob(file, rule.replace(/^!/, '')) ? !rule.startsWith('!') : matched, false);
   const frontend = pushPaths(await workflow('frontend.yml'));
-  const legacy = pushPaths(await workflow('staging-checks.yml'));
+  await assert.rejects(workflow('staging-checks.yml'), { code: 'ENOENT' });
   for (const [asset] of CIRCUIT_FILES.values()) {
     const file = 'live-circuit/circuit/' + asset;
     assert(matches(file, frontend), 'Frontend publication misses ' + file);
-    assert(!matches(file, legacy), 'Frontend triggers legacy deployment: ' + file);
   }
-  for (const file of ['.github/workflows/staging-checks.yml','tools/live-circuit/verify-kernel-targets.mjs',
-    'desktop/src/session.mjs','deploy/sda-kernel/verify-composite-package.mjs'])
-    assert(!matches(file, legacy), file);
-  for (const file of ['deploy/staging/sda-sources.json','deploy/staging/identity-sources.json','deploy/sda-kernel/gateway.mjs'])
-    assert(matches(file, legacy) && !matches(file, frontend), file);
   const native = pushPaths(await workflow('desktop-release.yml'));
   for (const file of ['live-circuit/circuit/web-assets.mjs','live-circuit/circuit/verify-view.mjs',
     'deploy/frontend/Dockerfile','.github/workflows/frontend.yml','.github/workflows/desktop-release.yml'])
