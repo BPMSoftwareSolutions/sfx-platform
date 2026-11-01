@@ -3,11 +3,9 @@
 Prepared 2026-10-14. Proposed project/task: `estate-execution-topology` /
 `estate-execution-topology-ui`. These names are intake suggestions, not tracker records.
 
-The local frontend implements the seven design areas at `/circuit/estate`. Production
-activity requires an owner-authorized estate projection. The host returns
-`ESTATE_PROJECTION_NOT_CONFIGURED` until that service is configured. It never substitutes
-the design's telemetry, the Objective Agent's runs or the current principal's history.
-The review harness is explicitly synthetic and isolated from installed credentials.
+Staging uses the signed-in Estate API. Live subscribes to its host-wide SSE feed and resumes by cursor and observer instance. Retained reads topology, activity, coverage, provenance and revision once per selection and composes their declared results in the client. These GETs admit zero runs. Every signed-in session can see the host feed; individual run reads remain owner-scoped. Retained activity still needs the new API's execution-fact writer (`dae-api-run-fact-capture`).
+
+The native client was verified against Azure on November 1, 2026 with its actual session, without IPC or route fixtures. It selected `estate:34`, read the observer instance, rendered retained results and issued zero writes. The older binding inventory below records the original implementation. [API contract and signed-in endpoint checks](https://github.com/BPMSoftwareSolutions/sfx-api/issues/2#issuecomment-6558016423)
 
 ## Existing services inspected
 

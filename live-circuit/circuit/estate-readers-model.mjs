@@ -7,6 +7,34 @@ const capKey = c => JSON.stringify([c.namespaceId, c.capabilityId]);
 const required = condition => { if (!condition) throw new Error('ESTATE_READ_UNQUALIFIED'); };
 const string = value => typeof value === 'string' && value.length > 0 && value.length <= 2048;
 const list = (value, limit) => { required(value == null || Array.isArray(value) && value.length <= limit); return value ?? []; };
+const readerNames = ['topology', 'activity', 'coverage', 'provenance', 'revision'];
+const apiReader = name => '/sfx/v1/estate-execution/' + name;
+
+export async function readRetainedEstate(scopes, estate, interval, asOf, read, signal) {
+  const selected = scopes.estates.find(scope => scope.id === estate && scope.read === true);
+  if (!selected || !string(selected.scopeId)) throw new Error('ESTATE_RESTRICTED');
+  if (scopes.retained?.available !== true) throw new Error('ESTATE_RETAINED_UNAVAILABLE');
+  const { start, end } = interval;
+  required(Number.isFinite(scopes.retained.maximumIntervalMilliseconds) && scopes.retained.maximumIntervalMilliseconds > 0);
+  if (!(time(end) > time(start)) || time(end) - time(start) > scopes.retained.maximumIntervalMilliseconds ||
+      !(time(asOf) >= time(start) && time(asOf) <= time(end))) throw new Error('ESTATE_INTERVAL_INVALID');
+  for (const name of readerNames) required(scopes.retained.reads?.[name] === apiReader(name));
+  const reads = Object.fromEntries(await Promise.all(readerNames.map(async name => {
+    const query = name === 'activity' ? '?' + new URLSearchParams({ estate, start, end, asOf }) : '';
+    const path = apiReader(name) + query;
+    const output = await read('/workspace/estate-execution/' + name + query, signal);
+    if (output?.contractId !== 'estate-' + name + '-result.v1' || !(output.status === 'READ' || name === 'activity' && output.status === 'PARTIAL'))
+      throw new Error('ESTATE_' + name.toUpperCase() + '_READ_FAILED');
+    return [name, { capability: 'read-estate-execution-' + name, method: 'GET', path, output }];
+  })));
+  return { contractId: READER_CONTRACT, snapshotId: 'read-bundle:' + crypto.randomUUID(),
+    reads, readAt: new Date().toISOString(), asOf, interval, estate: reads.topology.output.estate,
+    authorization: { principalId: scopes.principalId, scopeId: selected.scopeId, read: true, basis: 'Signed-in scope and authorized estate reads' },
+    cursor: reads.activity.output.cursor ?? null, resumeMode: 'full-read',
+    coverage: { complete: false, through: reads.activity.output.coverage?.through ?? null,
+      basis: 'Five independent reads. Retained activity currently excludes runs executed by the new API.' } };
+}
+
 export function validateReaderSnapshot(doc, expected = {}) {
   required(doc?.contractId === READER_CONTRACT && string(doc.snapshotId));
   required(doc.authorization?.read === true && string(doc.authorization.principalId) && string(doc.authorization.scopeId));
@@ -18,8 +46,9 @@ export function validateReaderSnapshot(doc, expected = {}) {
   required((!expected.start || expected.start === doc.interval.start) && (!expected.end || expected.end === doc.interval.end));
   required(!expected.at || time(expected.at) === time(doc.asOf));
   required(doc.resumeMode === 'full-read' && doc.coverage?.complete === false);
-  for (const name of ['topology', 'activity', 'coverage', 'provenance', 'revision']) {
-    const r = doc.reads?.[name]; required(r?.capability === 'read-estate-execution-' + name && /^[0-9a-f-]{36}$/i.test(r.runId));
+  for (const name of readerNames) {
+    const r = doc.reads?.[name]; required(r?.capability === 'read-estate-execution-' + name && (r.method === 'GET' ?
+      r.path?.split('?')[0] === apiReader(name) && !r.runId : /^[0-9a-f-]{36}$/i.test(r.runId)));
     required(r.output?.contractId === `estate-${name}-result.v1` && ['READ', ...(name === 'activity' ? ['PARTIAL'] : [])].includes(r.output.status));
   }
   const { topology: { output: topology }, activity: { output: activity }, coverage: { output: coverage }, provenance: { output: provenance }, revision: { output: revision } } = doc.reads;
@@ -50,8 +79,11 @@ export function projectReaderEstate(doc, { at = doc.asOf, source = '', capabilit
   validateReaderSnapshot(doc);
   const cutoff = Math.min(time(at), time(doc.interval.end)), fresh = cutoff === time(doc.asOf);
   const output = name => doc.reads[name].output;
-  const reference = (name, instance) => ({ reader: doc.reads[name].capability, runId: doc.reads[name].runId,
-    outputPath: '/workspace/runs/' + doc.reads[name].runId + '/output', instance: key(instance) });
+  const reference = (name, instance) => {
+    const r = doc.reads[name];
+    return { reader: r.capability, ...(r.method === 'GET' ? { method: 'GET', outputPath: r.path }
+      : { runId: r.runId, outputPath: '/workspace/runs/' + r.runId + '/output' }), instance: key(instance) };
+  };
   const diagnostics = [{ state: 'partial', detail: 'Declared reader results are independent reads. Source histories, terminal timestamps and timed correlations are not returned; no raw event receipts are synthesized.' }];
   if (!fresh) diagnostics.push({ state: 'not-captured', detail: 'The selected instant needs a new owner read. Later outcomes and provenance are withheld until it completes.' });
   if (output('topology').truncated) diagnostics.push({ state: 'partial', detail: 'Topology was truncated by the declared reader.' });

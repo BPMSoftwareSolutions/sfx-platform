@@ -40,7 +40,7 @@ export function createCircuitRuntime(shell) {
     replayError: null, view: storedView(), nestedLayout: 'combined', zoom: 'fit', scale: null };
   const canvas = $('circuit-frame');
   let detailRequest, detailSerial = 0, replaySerial = 0, frame = 0, source, reconnect = 0, resizeObserver;
-  let globalObserver = true;
+  let globalObserver = false;
   let liveTraversal = { key: null, model: null };
   const liveMotion = new LiveMotion();
   const capability = () => shell.selection().capabilityId;
@@ -432,7 +432,7 @@ export function createCircuitRuntime(shell) {
   }
   const observePanel = createObservePanel({
     execution(config) {
-      globalObserver = config.globalObserver !== false;
+      globalObserver = config.globalObserver === true;
       if (!globalObserver) {
         disconnect();
         if (!state.apiOwned) state.connection = 'requires a run ID';

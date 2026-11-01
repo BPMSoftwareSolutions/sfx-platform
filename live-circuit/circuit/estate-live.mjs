@@ -51,11 +51,14 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
     accept(record) {
       if (!Number.isSafeInteger(record.seq) || record.seq < 1 || !validTime(record.receivedAt)) throw new Error('LIVE_EVENT_INVALID');
       if (record.seq <= cursor) return false;
-      if (cursor && record.seq !== cursor + 1) { gap = 'A remote event sequence gap was detected; this view is incomplete.'; for (const trace of traces.values()) { trace.gap = true; trace.version = ++traceRevision; } }
+      if (record.seq !== cursor + 1) { gap = 'A remote event sequence gap was detected; this view is incomplete.'; for (const trace of traces.values()) { trace.gap = true; trace.version = ++traceRevision; } }
       cursor = record.seq; lastReceivedAt = record.receivedAt;
       const p = record.payload ?? {}, api = record.api;
       if (!api) { if (p.kind === 'admission') unsupported = true; return true; }
-      if (!validText(api.runId) || api.eventId !== `urn:sda-api:run-event:${api.runId}:${api.cursor}`) throw new Error('LIVE_EVENT_IDENTITY_INVALID');
+      const suffix = ':run-event:' + api.runId + ':' + api.cursor;
+      if (!validText(api.runId) || !Number.isSafeInteger(api.cursor) || api.cursor < 1 ||
+          (api.eventId !== 'urn:sfx-api' + suffix && api.eventId !== 'urn:sda-api' + suffix))
+        throw new Error('LIVE_EVENT_IDENTITY_INVALID');
       const testimony = ['cell-execution-testimony.v1', 'edge-execution-testimony.v1'].includes(p.testimonyType);
       if (testimony || ['admission', 'return', 'failure'].includes(p.kind) && (api.rootExecutionId || p.rootExecutionId) ||
           p.observationType === 'execution-graph-captured.v1' || ['run-start', 'run-end'].includes(record.kind)) retainTrace(record);
@@ -64,7 +67,6 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
       // API admission precedes root allocation; only the producer's execution
       // admission creates a circuit instance. Run exit does not invent an outcome.
       if (!validText(rootExecutionId)) return true;
-      if (!validText(api.runId) || api.eventId !== `urn:sda-api:run-event:${api.runId}:${api.cursor}`) throw new Error('LIVE_EVENT_IDENTITY_INVALID');
       for (const key of ['rootExecutionId', 'parentRootExecutionId', 'invokingCellId', 'invokingCellExecutionId', 'capabilityId', 'authorityRevision', 'admissionRef'])
         if (api[key] && p[key] && api[key] !== p[key]) throw new Error('LIVE_EVENT_IDENTITY_CONFLICT');
       const occurredAt = api.occurredAt ?? p.occurredAt ?? p.observedAt;
@@ -76,7 +78,7 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
       }
       if (p.kind === 'admission') {
         const parentRoot = api.parentRootExecutionId ?? p.parentRootExecutionId;
-        if (api.kind === 'execution-ingress-capture.v1') {
+        if ((api.kind ?? p.observationType) === 'execution-ingress-capture.v1') {
           if (parentRoot || fact.capabilityId && fact.capabilityId !== api.subject?.capabilityId) throw new Error('LIVE_ROOT_BINDING_CONFLICT');
           fact.capabilityId = api.subject?.capabilityId;
         }
@@ -141,7 +143,7 @@ export async function followLiveEstate({ store, signal, changed, expired, reques
   while (!signal.aborted) {
     try {
       store.connection('disconnected'); changed();
-      const response = await request('/events?since=' + store.status().cursor, { credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal });
+      const response = await request('/workspace/estate-execution/stream?since=' + store.status().cursor, { credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal });
       if (response.status === 401 || response.status === 403) { expired(); return; }
       if (!response.ok || !response.headers.get('content-type')?.startsWith('text/event-stream')) throw new Error('LIVE_FEED_UNAVAILABLE');
       if (store.begin(response.headers.get('x-observer-instance'))) { await response.body.cancel(); changed(); continue; }
@@ -152,9 +154,10 @@ export async function followLiveEstate({ store, signal, changed, expired, reques
         let index;
         while ((index = buffer.indexOf('\n\n')) >= 0) {
           const frame = buffer.slice(0, index); buffer = buffer.slice(index + 2);
+          if (frame.split('\n').includes(': session-ended')) { expired(); return; }
           if (frame.includes(': replay-complete')) store.connection('connected');
           const data = frame.split('\n').filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n');
-          if (data) { const value = JSON.parse(data); store.accept(value); record(value); }
+          if (data) { const value = JSON.parse(data); if (store.accept(value)) record(value); }
         }
         changed();
       }

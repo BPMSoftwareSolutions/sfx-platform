@@ -1,8 +1,6 @@
 // Authored contract fixtures matching the five installed declared reader shapes.
-import http from 'node:http';
-import { once } from 'node:events';
 export function readerFixture() {
-  const calls = [], runs = new Map(), state = { status: 0, principalId: 'fixture-principal', malformed: false, completed: false };
+  const state = { status: 0, principalId: 'fixture-principal', malformed: false, completed: false };
   const start = '2026-10-14T12:00:00.000Z', returned = '2026-10-14T12:05:00.000Z';
   const caps = ['fixture-reader-parent', 'fixture-reader-child', 'fixture-reader-idle'].map(capabilityId => ({ namespaceId: 'sidefx:capabilities', capabilityId, label: capabilityId, revision: 'sha256:current' }));
   const instances = [
@@ -26,38 +24,5 @@ export function readerFixture() {
     if (name === 'revision') return { contractId: 'estate-revision-result.v1', status: 'READ', instances: instances.map(e => ({ ...e, authorityRevision: 'sha256:captured', currentRevision: 'sha256:current', state: 'HISTORICAL_MISMATCH', observedAt: e.admittedAt })) };
     throw new Error('Unexpected fixture reader: ' + name);
   };
-  const response = (value, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'content-type': 'application/json' } });
-  const request = async (url, options) => {
-    calls.push({ url, options });
-    if (state.status) return response({ error: 'fixture-refusal' }, state.status);
-    const route = new URL(url).pathname;
-    if (route.endsWith('/session')) return response({ authenticated: true, principalId: state.principalId });
-    if (options.method === 'POST') {
-      const body = JSON.parse(options.body), name = body.subject.replace('read-estate-execution-', '');
-      const runId = crypto.randomUUID(); runs.set(runId, state.malformed ? {} : result(name, body.input));
-      return response({ runId, state: 'completed' });
-    }
-    const runId = route.split('/')[3];
-    if (!runs.has(runId)) return response({}, 404);
-    return response(route.endsWith('/output') ? runs.get(runId) : { runId, state: 'completed', exitCode: 0, output: { available: true } });
-  };
-  return { calls, runs, state, request, result, start, returned };
-}
-
-// Only the SDA boundary is synthetic. The browser tests exercise the real host,
-// session validator, fixed reader adapter and attributed Run API over HTTP.
-export async function startReaderApiFixture() {
-  const fixture = readerFixture(), token = 'synthetic-estate-host-token';
-  const server = http.createServer(async (req, res) => {
-    try {
-      if (req.headers.authorization !== `Bearer ${token}`) { res.writeHead(401); res.end('{}'); return; }
-      let body = ''; for await (const chunk of req) body += chunk;
-      const response = await fixture.request('http://fixture.invalid/api/circuit' + req.url,
-        { method: req.method, headers: req.headers, ...(body ? { body } : {}) });
-      res.writeHead(response.status, { 'content-type': 'application/json' }); res.end(await response.text());
-    } catch { res.writeHead(500); res.end('{"error":"FIXTURE_REQUEST_FAILED"}'); }
-  });
-  server.listen(0, '127.0.0.1'); await once(server, 'listening');
-  return { ...fixture, endpoint: `http://127.0.0.1:${server.address().port}`, token,
-    stop() { server.closeAllConnections(); server.close(); } };
+  return { state, result, start, returned };
 }

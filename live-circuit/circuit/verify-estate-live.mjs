@@ -111,7 +111,19 @@ await followLiveEstate({ store: streaming, signal: abort.signal, retryMs: 0, exp
     return new Response(new ReadableStream({ start(controller) { controller.enqueue(encoded.slice(0, 23)); controller.enqueue(encoded.slice(23)); controller.close(); } }),
       { headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'streaming-fixture' } });
   } });
-assert.deepEqual(routes, ['/events?since=0', '/events?since=' + shortAdmission.seq]);
+assert.deepEqual(routes, ['/workspace/estate-execution/stream?since=0', '/workspace/estate-execution/stream?since=' + shortAdmission.seq]);
+const nativeFrame = structuredClone(shortAdmission);
+nativeFrame.seq = 1;
+nativeFrame.api.eventId = nativeFrame.api.eventId.replace('urn:sda-api:', 'urn:sfx-api:');
+nativeFrame.payload.observationType = 'execution-ingress-capture.v1';
+delete nativeFrame.api.kind;
+const nativeStore = createLiveEstate({ now: () => now });
+nativeStore.accept(nativeFrame);
+assert.equal(projectEstate(nativeStore.snapshot(args)).executions.length, 1);
+let expired = 0;
+await followLiveEstate({ store: nativeStore, signal: AbortSignal.timeout(2000), changed() {}, expired: () => expired++,
+  request: async () => new Response(': session-ended\n\n', { headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'native' } }) });
+assert.equal(expired, 1);
 assert(connected > 0);
 assert.equal(projectEstate(streaming.snapshot(args)).counts.returned, 1);
 console.log('PASS: live Estate parent/child identity, concurrent roots, short runs, deduplication, gaps, restart and streaming reconnect without database reads');

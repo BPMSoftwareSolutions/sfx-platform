@@ -7,7 +7,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { desktopRoot } from '../src/paths.mjs';
-import { validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
+import { readRetainedEstate, validateReaderSnapshot, projectReaderEstate } from '../../live-circuit/circuit/estate-readers-model.mjs';
 import { filterEstateActivity } from '../../live-circuit/circuit/estate-model.mjs';
 import { estateScreenshots } from './estate-screenshots.mjs';
 const { values } = parseArgs({ options: { live: { type: 'boolean' }, start: { type: 'string' }, end: { type: 'string' }, 'expect-acceptance': { type: 'boolean' } } });
@@ -23,24 +23,42 @@ try {
   await page.setViewportSize({ width: 1600, height: 1100 });
   page.on('request', r => { if (!['GET', 'HEAD'].includes(r.method())) writes.push(r.method() + ' ' + new URL(r.url()).pathname); });
   await page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor({ timeout: 60000 });
-  const first = page.waitForResponse(r => r.url().includes('/estate-execution/snapshot?'), { timeout: 90000 });
-  await page.locator('[data-view=estate]').click();
-  let response = await first; assert.equal(response.status(), 200);
-  const estate = page.frameLocator('#estate-frame'); await estate.getByRole('button', { name: 'Running', exact: true }).waitFor();
-  const evidence = estateScreenshots({ page, estate, output, basis: 'LIVE authenticated staging reads in packaged desktop; stored backend acceptance records, not a fresh parent/child execution' });
-  const currentDoc = validateReaderSnapshot(await response.json());
-  const freshReaderCapture = { readerRunId: currentDoc.reads.topology.runId, readerCompleted: true,
-    activityInterval: currentDoc.interval, activityAsOf: currentDoc.asOf,
-    presentInCurrentActivity: (currentDoc.reads.activity.output.instances ?? []).some(e => e.runId === currentDoc.reads.topology.runId),
-    basis: 'The topology reader completed before the current activity cutoff. Check whether its fresh read invocation appears in activity; absence is a capture limitation, not proof of no execution.' };
-  await evidence.capture('01-current-running', 'Running on the current live window; no counts are inferred for absent telemetry.');
-  if (values.start && values.end) {
-    await estate.locator('#mode').selectOption('retained'); await estate.locator('#start').fill(values.start); await estate.locator('#end').fill(values.end);
-    const selected = page.waitForResponse(r => r.url().includes('/estate-execution/snapshot?') && new URL(r.url()).searchParams.get('start') === values.start, { timeout: 90000 });
-    await estate.getByRole('button', { name: 'Read interval', exact: true }).click(); response = await selected;
+  const work = '/workspace/estate-execution/';
+  const responseFor = name => page.waitForResponse(r => new URL(r.url()).pathname === work + name, { timeout: 90000 });
+  async function observedSnapshot(action) {
+    const names = ['scopes','topology','activity','coverage','provenance','revision'];
+    const responses = Promise.all(names.map(responseFor));
+    await action();
+    const seen = await responses;
+    const bodies = new Map();
+    for (const r of seen) {
+      assert(r.ok(), r.url() + ' returned ' + r.status());
+      bodies.set(new URL(r.url()).pathname + new URL(r.url()).search, await r.json());
+    }
+    const scope = bodies.get(work + 'scopes');
+    const q = new URL(seen[names.indexOf('activity')].url()).searchParams;
+    const doc = await readRetainedEstate(scope, q.get('estate'), { start:q.get('start'), end:q.get('end') }, q.get('asOf'), path => bodies.get(path));
+    return validateReaderSnapshot(doc);
   }
-  assert.equal(response.status(), 200); const doc = validateReaderSnapshot(await response.json()), model = projectReaderEstate(doc);
-  await estate.locator('#connection').filter({ hasText: values.start ? 'Retained observation' : 'Live observation' }).waitFor();
+  const stream = responseFor('stream');
+  await page.locator('[data-view=estate]').click();
+  const estate = page.frameLocator('#estate-frame');
+  const live = await stream;
+  assert.equal(live.status(), 200);
+  const freshReaderCapture = { observerInstance: live.headers()['x-observer-instance'], basis: 'Signed-in Estate stream' };
+  assert(freshReaderCapture.observerInstance);
+  await estate.locator('#connection').filter({ hasText: 'Connected to remote execution feed' }).waitFor({ timeout: 90000 });
+  const evidence = estateScreenshots({ page, estate, output, basis: 'Authenticated native desktop reads from the published API' });
+  await evidence.capture('01-current-running', 'Running on the current host feed.');
+  let doc = await observedSnapshot(() => estate.locator('#mode').selectOption('retained'));
+  await estate.locator('#connection').filter({ hasText: 'Retained observation' }).waitFor({ timeout: 90000 });
+  if (values.start && values.end) {
+    await estate.locator('#start').fill(values.start); await estate.locator('#end').fill(values.end);
+    doc = await observedSnapshot(() => estate.getByRole('button', { name: 'Read interval', exact: true }).click());
+    assert.equal(doc.interval.start, values.start);
+    assert.equal(doc.interval.end, values.end);
+  }
+  const model = projectReaderEstate(doc);
   const focused = filterEstateActivity(model);
   if (values['expect-acceptance']) {
     assert.equal(model.capabilities.length >= 2, true); assert.equal(focused.capabilities.length, 2);
@@ -88,28 +106,24 @@ try {
     ['13-before-return', '2026-10-14T12:04:00.000Z', 3, 0],
     ['14-after-return', '2026-10-14T12:06:00.000Z', 3, 1]
   ]) {
-    const read = page.waitForResponse(r => r.url().includes('/estate-execution/snapshot?') && new URL(r.url()).searchParams.get('at') === at, { timeout: 90000 });
-    // Millisecond cutoffs are entered through the real range-input handler.
-    // Pointer positioning cannot represent exact boundaries in a ten-minute range.
-    await estate.getByRole('slider', { name: 'Selected instant' }).evaluate((slider, value) => {
+    const snapshot = await observedSnapshot(() => estate.getByRole('slider', { name: 'Selected instant' }).evaluate((slider, value) => {
       slider.value = value;
       slider.dispatchEvent(new Event('input', { bubbles: true }));
-    }, String(Date.parse(at)));
-    assert.equal(new URL(await page.locator('#estate-frame').evaluate(f => f.contentWindow.location.href)).searchParams.get('at'), at);
-    const changed = await read; assert.equal(changed.status(), 200);
-    const snapshot = validateReaderSnapshot(await changed.json()), projection = projectReaderEstate(snapshot);
+    }, String(Date.parse(at))));
+    assert.equal(snapshot.asOf, at);
+    const projection = projectReaderEstate(snapshot);
     assert.equal(projection.counts.distinct, count); assert.equal(projection.counts.returned, returns);
     await estate.locator('#connection').filter({ hasText: 'Retained observation' }).waitFor();
     assert.equal(await estate.locator('.time-track').count(), count);
     assert.equal(await estate.locator('.time-track[aria-label*="Returned (reader report)"]').count(), returns);
-    playbackReads.push({ at, counts: projection.counts, readerRunId: snapshot.reads.activity.runId,
+    playbackReads.push({ at, counts: projection.counts, readerPath: snapshot.reads.activity.path,
       interaction: 'Exact range value and input event through the application slider handler' });
     await evidence.capture(name, `At ${at}: ${count} admitted instances and ${returns} reported returns; later evidence is withheld.`);
   }
   assert.deepEqual(errors, []); assert.deepEqual(writes, []);
   const result = { result: 'PASS', checkedAt: new Date().toISOString(), packaged: !!executablePath, basis: 'Authenticated native desktop; no route or IPC fixtures',
     estate: doc.estate, interval: doc.interval, asOf: doc.asOf, capabilities: model.capabilities.length, runningCapabilitiesDisplayed: focused.capabilities.length, relationships: model.relationships.length, counts: model.counts, calls: model.calls.length,
-    sources: model.sources, partial: !model.complete, reads: Object.fromEntries(Object.entries(doc.reads).map(([name, r]) => [name, { capability: r.capability, runId: r.runId, readAt: r.readAt }])),
+    sources: model.sources, partial: !model.complete, reads: Object.fromEntries(Object.entries(doc.reads).map(([name, r]) => [name, { capability: r.capability, method: r.method, path: r.path }])),
     rendererWrites: writes, errors, screenshots: evidence.screenshots, playbackReads, freshReaderCapture,
     selectedTargetInvocations: 0, semanticWrites: 0, userObservedFreshLiveFlow: 'pending' };
   await writeFile(path.join(output, 'result.json'), JSON.stringify(result, null, 2) + '\n'); console.log({ ...result, screenshots: evidence.screenshots.length });

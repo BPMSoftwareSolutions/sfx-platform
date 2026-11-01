@@ -1,7 +1,7 @@
 import { createFlightWorkspace } from './flight-workspace.js';
 import { el } from './circuit-viewer.js';
 import { validateSnapshot, projectEstate, filterEstateActivity, selectionFromUrl, selectionUrl, instant, executionTiming } from './estate-model.mjs';
-import { READER_CONTRACT, validateReaderSnapshot, projectReaderEstate } from './estate-readers-model.mjs';
+import { READER_CONTRACT, readRetainedEstate, validateReaderSnapshot, projectReaderEstate } from './estate-readers-model.mjs';
 import { createEstateCircuit, disclosure } from './estate-evidence.js';
 import { loginLocation } from './access-policy.mjs';
 import { admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
@@ -83,19 +83,19 @@ function clearPrivate() { flightWorkspace?.destroy(); flightWorkspace = null; li
 async function read(path, signal) {
   const response = await fetch(path, { signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) { const error = new Error(body.error ?? `Read unavailable (${response.status})`); error.status = response.status; throw error; }
+  if (!response.ok) { const error = new Error(body.error?.code ?? body.error ?? `Read unavailable (${response.status})`); error.status = response.status; throw error; }
   return body;
 }
 function lostSession() { clearPrivate(); clearEstateView(sessionStorage); viewSession = null; canvasView = null; principalId = null; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; $('screen').replaceChildren(); location.replace(loginLocation(selectionUrl(state))); }
 async function readScopes(signal, principal) {
   const result = await read('/workspace/estate-execution/scopes', signal);
-  if (result.contractId !== 'estate-scopes.v1' || result.principalId !== principal || !Array.isArray(result.estates))
+  if (result.contractId !== 'estate-scopes.v1' || result.status !== undefined && result.status !== 'READ' || result.principalId !== principal || !Array.isArray(result.estates))
     throw new Error('ESTATE_SCOPE_UNQUALIFIED');
   return result;
 }
 function renderLive() {
   if (!live || state.mode !== 'live' || !principalId) return;
-  snapshot = live.snapshot({ principalId, namespaceId: scopes[0].namespaceId, estateId: state.estate, minutes: Number($('window').value) });
+  snapshot = live.snapshot({ principalId, namespaceId: scopes.find(scope => scope.id === state.estate)?.scopeId, estateId: state.estate, minutes: Number($('window').value) });
   if (catalog.length) {
     const seen = new Set(snapshot.capabilities.map(c => JSON.stringify([c.namespaceId, c.capabilityId])));
     snapshot.capabilities.push(...catalog.filter(c => !seen.has(JSON.stringify([c.namespaceId, c.capabilityId]))));
@@ -110,7 +110,7 @@ async function readCatalog() {
   try {
     const result = await read('/workspace/circuits', selected.signal);
     if (selected !== liveRequest) return;
-    catalog = (result.capabilities ?? []).filter(c => c.namespaceId === scopes[0].namespaceId)
+    catalog = (result.capabilities ?? []).filter(c => c.namespaceId === scopes.find(scope => scope.id === state.estate)?.scopeId)
       .map(c => ({ ...c, revision: c.revision ?? 'Current catalog' }));
     scheduleLive();
   } catch (error) { if (selected === liveRequest && error.name !== 'AbortError') { failure = `Catalog unavailable: ${error.message}`; renderConnection(); } }
@@ -127,15 +127,13 @@ async function openLive() {
     if (!session.authenticated) { lostSession(); return; }
     if (principalId && session.principalId !== principalId) { followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
     bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
-    const config = await read('/workspace/execution', request.signal);
+    const result = await readScopes(request.signal, principalId);
     if (current !== serial) return;
-    if (config.globalObserver === false) throw new Error('ESTATE_STREAM_NOT_DECLARED');
-    if (!config.configured || typeof config.defaultNamespace !== 'string') throw new Error('REMOTE_EXECUTION_FEED_UNAVAILABLE');
-    const namespaceId = config.defaultNamespace;
-    // Authorization is the existing remote event-feed session, not a successful
-    // database reader invocation. Live never falls back to retained snapshots.
-    scopes = [{ id: 'remote:' + namespaceId, namespaceId, label: namespaceId, read: true }];
-    state.estate = scopes[0].id;
+    scopes = result.estates.filter(scope => scope.read === true);
+    if ((!state.estate || state.estate.startsWith('remote:')) && scopes.length) state.estate = scopes[0].id;
+    if (!scopes.some(scope => scope.id === state.estate && typeof scope.scopeId === 'string')) throw new Error('ESTATE_RESTRICTED');
+    if (result.live?.available !== true || result.live.stream !== '/sfx/v1/estate-execution/stream')
+      throw new Error('ESTATE_STREAM_NOT_DECLARED');
     if (state.source && state.source !== 'remote-execution-stream') state.source = '';
     live = createLiveEstate(); liveRequest = new AbortController(); busy = false;
     renderLive();
@@ -161,7 +159,8 @@ async function refresh({ reset = false } = {}) {
     const result = await readScopes(request.signal, principalId);
     if (current !== serial) return;
     scopes = result.estates;
-    readerDelivery = result.delivery === 'declared-readers';
+    readerDelivery = result.retained?.available === true;
+    if (!readerDelivery && result.delivery !== 'snapshot') throw new Error('ESTATE_RETAINED_UNAVAILABLE');
     if ((!state.estate || state.estate.startsWith('remote:')) && scopes.length) state.estate = scopes[0].id;
     if (!scopes.some(s => s.id === state.estate && s.read === true)) { clearPrivate(); throw new Error(scopes.length ? 'ESTATE_RESTRICTED' : 'NO_AUTHORIZED_ESTATES'); }
     const { start, end } = state;
@@ -169,7 +168,9 @@ async function refresh({ reset = false } = {}) {
     if (snapshot && !reset && !readerDelivery) q.set('after', snapshot.cursor);
     const at = new Date(Math.max(instant(start), Math.min(instant(state.at), instant(end), Date.now()))).toISOString();
     if (readerDelivery) q.set('at', at);
-    const value = await read(`/workspace/estate-execution/snapshot?${q}`, request.signal);
+    const value = readerDelivery
+      ? await readRetainedEstate(result, state.estate, { start, end }, at, read, request.signal)
+      : await read(`/workspace/estate-execution/snapshot?${q}`, request.signal);
     const doc = (value.contractId === READER_CONTRACT ? validateReaderSnapshot : validateSnapshot)(value,
       { principalId, estate: state.estate, start, end, ...(readerDelivery ? { at } : {}) });
     if (current !== serial) return;
@@ -195,7 +196,7 @@ function renderConnection() {
     const status = live.status(), connected = status.connection === 'connected';
     const node = $('connection'); node.className = `notice ${connected && !status.gap && !status.unsupported ? 'ok' : 'warn'}`;
     node.textContent = `${connected ? 'Connected' : 'Disconnected; reconnecting'} to remote execution feed · event cursor ${status.cursor} · last event ${status.lastReceivedAt ?? 'awaiting first event'}.` +
-      (status.gap ? ' ' + status.gap : '') + (status.unsupported ? ' The remote publisher is missing execution identity metadata; those circuits cannot be resolved.' : '') + (failure ? ' ' + failure : '');
+      (status.gap ? ' ' + status.gap : '') + (status.unsupported ? ' The remote publisher is missing execution identity metadata; those circuits cannot be resolved.' : '') + ' Covers runs executed by this API host.' + (failure ? ' ' + failure : '');
     return;
   }
   const stale = snapshot && state.mode === 'live' && (!snapshot.coverage.through || instant(snapshot.coverage.through) < instant(snapshot.interval.start));
@@ -204,7 +205,7 @@ function renderConnection() {
     'This API streams individual runs. An estate-wide live feed is unavailable.' : failure === 'ESTATE_READ_NOT_DECLARED' ?
     'This API has not published the authorized Estate read for this view.' : failure ?
     `${failure.replaceAll('_', ' ')}.${snapshot ? ` Disconnected from updates. Last authorized capture: ${snapshot.asOf}. States remain unconfirmed beyond that capture.` : ' Estate activity is unavailable. No counts or circuit activity are inferred.'}` :
-    snapshot ? `${state.mode === 'live' ? 'Live observation' : 'Retained observation'} · ${snapshot.coverage.complete ? 'Source reports complete capture' : 'Partial capture'} · captured through ${snapshot.coverage.through ?? 'unknown'}.${stale ? ' No capture in this live window; this does not prove that nothing is executing.' : ''}` : 'Choose an authorized estate to begin.';
+    snapshot ? `${state.mode === 'live' ? 'Live observation' : 'Retained observation'} · ${snapshot.coverage.complete ? 'Source reports complete capture' : 'Partial capture'} · captured through ${snapshot.coverage.through ?? 'unknown'}.${snapshot.reads?.activity?.method === 'GET' ? ' Retained activity currently excludes runs executed by the new API.' : ''}${stale ? ' No capture in this live window; this does not prove that nothing is executing.' : ''}` : 'Choose an authorized estate to begin.';
 }
 function render() {
   objectiveButtons();
