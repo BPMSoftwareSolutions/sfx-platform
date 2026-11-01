@@ -131,7 +131,7 @@ export function gateway({ origin, assets, request = fetch }) {
         console.error(JSON.stringify({ operation: 'session/logout', ...failure }));
         return json(res, 503, failure);
       }
-      if (path.startsWith(prefix + '/')) {
+      if (path.startsWith(prefix + '/') || (method === 'GET' && path === '/events')) {
         if (!token) return json(res, 401, { error: 'SIGN_IN_REQUIRED' });
         const supplied = {};
         for (const key of ['idempotency-key', 'last-event-id', 'accept']) if (req.headers[key]) supplied[key] = req.headers[key];

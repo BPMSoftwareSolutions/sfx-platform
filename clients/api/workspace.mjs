@@ -136,7 +136,8 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
       return Response.json({ authenticated: true, principalId, sessionId, expiresAt, observeRequiresSession: true,
         sessionApi: 'declared' });
     }
-    if (path === '/workspace/execution') return Response.json({ configured: true });
+    if (path === '/workspace/execution') return Response.json({ configured: true, globalObserver: true });
+    if (path === '/events') return forward(path + url.search);
     if (/^\/workspace\/estate-execution\/(scopes|topology|activity|coverage|provenance|revision|stream)$/.test(path))
       return forward('/sfx/v1' + path.slice('/workspace'.length) + url.search);
     // Provider-by-ID exists. The desktop selection also requires the backend to

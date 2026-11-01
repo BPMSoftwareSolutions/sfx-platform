@@ -433,7 +433,9 @@ export function createCircuitRuntime(shell) {
   const observePanel = createObservePanel({
     execution(config) {
       globalObserver = config.globalObserver === true;
-      if (!globalObserver) {
+      if (globalObserver) {
+        connect();
+      } else {
         disconnect();
         if (!state.apiOwned) state.connection = 'requires a run ID';
         schedule();
@@ -488,7 +490,6 @@ export function createCircuitRuntime(shell) {
     }, { passive: false });
     resizeObserver = new ResizeObserver(() => { if (shownSlide()?.blueprint?.endCaps) schedule(); });
     resizeObserver.observe(canvas);
-    connect();
   }
   return {
     state, install, clear, render, selectSlide, openDetail, closeDetail, focus, hasComponent, slideOf, setView, setNestedLayout,
