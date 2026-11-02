@@ -1,4 +1,4 @@
-import { workspaceUrl } from './workspace-url.mjs';
+import { readCircuitScene } from './circuit-scene.js';
 // Read-only adapter over the existing run API and canonical circuit renderer.
 import { el, renderCircuitViewer, surface } from './circuit-viewer.js';
 import { apiRecord, eventRunId, inlineGraph } from './observe-panel.js';
@@ -10,17 +10,17 @@ import { buildTraversal, traversalState } from './traversal.js';
 export const disclosure = (title, value) => el('details', {}, [el('summary', { text: title }), el('pre', { text: JSON.stringify(value, null, 2) })]);
 // Declaration-only preview uses the same scene renderer, without a fabricated
 // admission, run, traversal or observed overlay.
-export function createEstateDeclaration(root, { compact = false } = {}) {
+export function createEstateDeclaration(root, { compact = false, readScene = readCircuitScene } = {}) {
   let abort, key, generation = 0;
   return { update(capability) {
-    const next = JSON.stringify([capability.namespaceId, capability.capabilityId]);
+    const next = JSON.stringify([capability.namespaceId, capability.capabilityId, capability.revision]);
     if (next === key) return; key = next;
     abort?.abort(); abort = new AbortController(); const current = ++generation;
     root.replaceChildren(el('p', { text: 'Reading declaration · not invoked', class: 'subtle' }));
     void (async () => {
       try {
         if (capability.declarationError) throw new Error(capability.declarationError);
-        const deck = capability.scene ?? await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', { capabilityId: capability.capabilityId, namespaceId: capability.namespaceId }), abort.signal);
+        const deck = capability.scene ?? await readScene(capability, abort.signal);
         if (current !== generation) return;
         if (deck.capabilityId !== capability.capabilityId || deck.namespaceId !== capability.namespaceId) throw new Error('Declaration identity mismatch.');
         const slide = deck.slides.find(s => s.blueprint?.role === 'scenario-linear') ?? deck.slides[0];
@@ -113,7 +113,7 @@ export function createEstatePlayback(deck, capture, execution, at, changed, cloc
   return playback;
 }
 
-export function createEstateCircuit(root, onSelection, { compact = false } = {}) {
+export function createEstateCircuit(root, onSelection, { compact = false, readScene = readCircuitScene, sceneRevisionOf } = {}) {
   let input, deck, capture, failure, abort, generation = 0, node = '', page = '', renderFrame, loading = false;
   let playback, replayError, playbackView;
   const authority = new Map();
@@ -146,7 +146,7 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
   playbackControls.hidden = compact;
   root.append(message, playbackControls, pages, viewport, nestedRoot, inspector);
   const schedule = () => { if (!renderFrame) renderFrame = requestAnimationFrame(() => { renderFrame = null; if (root.isConnected) render(); }); };
-  const nested = createNestedCircuit(nestedRoot, { schedule, location: () => {}, surface: root,
+  const nested = createNestedCircuit(nestedRoot, { schedule, location: () => {}, surface: root, readScene,
     focus: id => { node = id; onSelection(id); render(); } });
   const resize = new ResizeObserver(schedule); resize.observe(viewport);
   function viewDeck() {
@@ -206,7 +206,7 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
         selectTarget: target => { if (!compact) { node = target.id; onSelection(node); render(); } }, mode: clock ? `Replay ${clock.rate}×` : input.mode === 'retained' ? 'Retained instant' : 'Live capture', paused: clock?.paused ?? true,
         playbackId: playback?.id ?? String(input.at), scenarioComplete: clock?.done, executionState: input.execution.state });
       if (compact) { message.textContent = 'Execution trace · zoom the canvas for detail'; inspector.hidden = true; return; }
-      nested.update({ deck, source: prefix, ...(!playback ? { observedRun: prefix } : {}), runId: input.execution.runId, parentGraph: graph, parentTerminal: view.terminal,
+      nested.update({ deck, sceneRevisionOf, source: prefix, ...(!playback ? { observedRun: prefix } : {}), runId: input.execution.runId, parentGraph: graph, parentTerminal: view.terminal,
         layout: input.layout, view: input.view, overlay: true,
         ...(playback ? { playback } : input.mode === 'retained' ? { playback: { id: String(input.at), allSource: prefix, timeline: { start: 0 }, clock: { position: input.at, paused: true, done: prefix.ended, rate: 1 } } } : {}) });
       inspector.append(el('h3', { text: node ? 'Selected component' : 'Execution evidence' }),
@@ -239,9 +239,9 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
     const execution = input.execution;
     render();
     try {
-      const q = new URLSearchParams({ capabilityId: execution.capabilityId, namespaceId: execution.namespaceId });
-      const scene = deck ?? await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q), abort.signal);
-      if (scene.capabilityId !== execution.capabilityId || scene.namespaceId !== execution.namespaceId) throw new Error('Scene identity mismatch.');
+      const scene = deck ?? await readScene({ capabilityId: execution.capabilityId, namespaceId: execution.namespaceId }, abort.signal);
+      if (current !== generation) return;
+      if (scene.namespaceId !== execution.namespaceId) throw new Error('Scene identity mismatch.');
       const evidence = input.streamCapture ?? await readExecution(execution, abort.signal, capture);
       if (current !== generation) return;
       if (deck?.snapshotDigest !== scene.snapshotDigest) authority.clear();
@@ -255,12 +255,14 @@ export function createEstateCircuit(root, onSelection, { compact = false } = {})
     render();
   }
   return { update(next) {
-    const changed = input?.execution.key !== next.execution.key, refreshed = input?.snapshotId !== next.snapshotId;
-    if (changed || !next.replay && next.mode === 'retained' && input?.at !== next.at) stopPlayback();
+    const changed = input?.execution.key !== next.execution.key, sceneChanged = input?.sceneRevision !== next.sceneRevision;
+    const refreshed = input?.snapshotId !== next.snapshotId;
+    if (changed || sceneChanged || !next.replay && next.mode === 'retained' && input?.at !== next.at) stopPlayback();
     input = next; node = next.cell || '';
-    if (changed) { deck = null; capture = null; page = ''; speed.replaceChildren(); authority.clear(); nested.reset(); }
+    if (changed) capture = null;
+    if (changed || sceneChanged) { deck = null; page = ''; speed.replaceChildren(); authority.clear(); nested.reset(); }
     // A slow authorized read must finish; a faster snapshot poll must not
     // repeatedly abort it. Subsequent refreshes resume at the retained cursor.
-    if (changed || !next.streamCapture && refreshed && !loading) void load(); else render();
+    if (changed || sceneChanged || !next.streamCapture && refreshed && !loading) void load(); else render();
   }, destroy() { ++generation; stopPlayback(); abort?.abort(); nested.reset(); resize.disconnect(); cancelAnimationFrame(renderFrame); } };
 }

@@ -23,6 +23,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/run-evidence.css', ['run-evidence.css', 'text/css; charset=utf-8']],
   ['/circuit/observe-panel.js', ['observe-panel.js', 'text/javascript; charset=utf-8']],
   ['/circuit/circuit-viewer.js', ['circuit-viewer.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/circuit-scene.js', ['circuit-scene.js', 'text/javascript; charset=utf-8']],
   ['/circuit/navigation.js', ['navigation.js', 'text/javascript; charset=utf-8']],
   ['/circuit/deck-trace.js', ['deck-trace.js', 'text/javascript; charset=utf-8']],
   ['/circuit/execution-cursor.js', ['execution-cursor.js', 'text/javascript; charset=utf-8']],

@@ -3,6 +3,7 @@ import { el } from './circuit-viewer.js';
 import { validateSnapshot, projectEstate, filterEstateActivity, selectionFromUrl, selectionUrl, instant, executionTiming } from './estate-model.mjs';
 import { READER_CONTRACT, readRetainedEstate, validateReaderSnapshot, projectReaderEstate } from './estate-readers-model.mjs';
 import { createEstateCircuit, disclosure } from './estate-evidence.js';
+import { createEstateSceneCache } from './circuit-scene.js';
 import { loginLocation } from './access-policy.mjs';
 import { admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { createLiveEstate, followLiveEstate } from './estate-live.mjs';
@@ -20,6 +21,10 @@ const readerSnapshot = () => snapshot?.contractId === READER_CONTRACT;
 const projection = (doc, options) => doc.contractId === READER_CONTRACT ? projectReaderEstate(doc, options) : projectEstate(doc, options);
 let declared = true, observed = true, grouping = false, circuit, circuitRoot, circuitKey;
 let estateCanvas, estateRoot, flightWorkspace;
+const scenes = createEstateSceneCache();
+let sceneScope, sceneCapabilities = [];
+const sceneRevisionOf = selection => sceneCapabilities.find(c => c.namespaceId === selection.namespaceId && c.capabilityId === selection.capabilityId)?.revision;
+const readScene = (selection, signal) => scenes.read(selection, signal, sceneRevisionOf(selection));
 let viewSession, canvasView;
 function saveView() {
   if (!viewSession) return;
@@ -77,9 +82,13 @@ function navigate(patch, push = true) {
   history[push ? 'pushState' : 'replaceState'](null, '', selectionUrl(state)); render();
   if (state.mode === 'live' && state.activity === 'all') void readCatalog();
 }
-function clearPrivate() { flightWorkspace?.destroy(); flightWorkspace = null; liveRequest?.abort(); liveRequest = null; live = null; catalog = []; cancelAnimationFrame(liveFrame); liveFrame = null;
+function clearCircuits() {
+  scenes.clear(); sceneScope = null; sceneCapabilities = [];
   estateCanvas?.destroy(); estateCanvas = null; estateRoot = null;
-  snapshot = null; followedExecution = null; circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null; $('review-label').hidden = true; }
+  circuit?.destroy(); circuit = null; circuitRoot = null; circuitKey = null;
+}
+function clearPrivate() { flightWorkspace?.destroy(); flightWorkspace = null; liveRequest?.abort(); liveRequest = null; live = null; catalog = []; cancelAnimationFrame(liveFrame); liveFrame = null;
+  clearCircuits(); snapshot = null; followedExecution = null; $('review-label').hidden = true; }
 async function read(path, signal) {
   const response = await fetch(path, { signal, credentials: 'same-origin', redirect: 'error', cache: 'no-store' });
   const body = await response.json().catch(() => ({}));
@@ -154,7 +163,7 @@ async function refresh({ reset = false } = {}) {
     const session = await read('/workspace/session', request.signal);
     if (current !== serial) return;
     if (!session.authenticated) { lostSession(); return; }
-    if (principalId && session.principalId !== principalId) { clearPrivate(); scopes = []; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
+    if (viewSession && (session.principalId !== principalId || sessionViewScope(session) !== sessionViewScope(viewSession))) { clearPrivate(); scopes = []; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
     bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
     const result = await readScopes(request.signal, principalId);
     if (current !== serial) return;
@@ -248,6 +257,10 @@ function render() {
     $('source').replaceChildren(new Option('All authorized sources', '')); return;
   }
   const model = projection(snapshot, { at: state.mode === 'live' ? snapshot.asOf : state.at, source: state.source });
+  const scope = JSON.stringify([sessionViewScope(viewSession), snapshot.authorization.principalId, snapshot.authorization.scopeId,
+    snapshot.estate.id, snapshot.estate.revision, live?.status().instance]);
+  if (scope !== sceneScope) { clearCircuits(); sceneScope = scope; }
+  sceneCapabilities = model.capabilities;
   followedExecution = model.executions.find(e => e.runId === followedRunId && e.capabilityId === OBJECTIVE_CAPABILITY && !e.parent) ?? null;
   objectiveButtons();
   const cap = model.capabilities.find(c => c.key === state.capability), execution = model.executions.find(e => e.key === state.execution);
@@ -266,7 +279,8 @@ function render() {
   if (screen.firstElementChild !== content) screen.replaceChildren(content);
   if (state.screen === 'execution' && execution && circuit) {
     const trace = liveSnapshot() ? live?.trace(execution.runId) : null;
-    circuit.update({ execution, at: model.cutoff, mode: state.mode, view: state.view, layout: state.layout, cell: state.cell, snapshotId: snapshot.snapshotId,
+    circuit.update({ execution, sceneRevision: sceneRevisionOf(execution),
+      at: model.cutoff, mode: state.mode, view: state.view, layout: state.layout, cell: state.cell, snapshotId: snapshot.snapshotId,
       ...(trace && !trace.gap ? { streamCapture: trace } : {}) });
   }
   if (state.screen === 'estate') requestAnimationFrame(() => drawEdges(model));
@@ -317,7 +331,7 @@ function estate(model) {
   root.append(filter, toggles, el('div', { class: 'sources' }, model.sources.length ? model.sources.map(s => el('span', { class: 'source' }, [badge(s.state), ` ${s.label ?? s.id}`])) : [paragraph('Source coverage not reported.')]));
   const cards = model.capabilities.filter(c => `${c.label} ${c.capabilityId}`.toLowerCase().includes(search.toLowerCase()));
   estateCanvas ??= createEstateCanvas({ inspect: c => navigate({ screen: 'capability', capability: c.key, execution: '', cell: '' }),
-    initialView: canvasView, changed: view => { canvasView = view; saveView(); } });
+    initialView: canvasView, readScene, changed: view => { canvasView = view; saveView(); } });
   estateCanvas.update({ capabilities: cards, live: liveSnapshot() ? live : null, mode: state.mode, at: model.cutoff, snapshotId: snapshot.snapshotId, layoutChanged: () => drawEdges(model) });
   const footer = el('div');
   if (!cards.length) footer.append(empty(search ? 'No capabilities match this search within the selected activity filter.' : state.activity === 'running' ?
@@ -368,7 +382,7 @@ function executionView(model, execution) {
   if (!execution) { circuit?.destroy(); circuit = null; circuitRoot = null; return empty('This execution has no visible admission at the selected instant or is outside the authorized interval.'); }
   if (!circuitRoot || circuitKey !== execution.key) {
     circuit?.destroy(); circuitRoot = el('div', { class: 'estate-circuit' }); circuitKey = execution.key;
-    circuit = createEstateCircuit(circuitRoot, cell => navigate({ cell: cell ?? '' }, false));
+    circuit = createEstateCircuit(circuitRoot, cell => navigate({ cell: cell ?? '' }, false), { readScene, sceneRevisionOf });
   }
   const controls = el('div', { class: 'actions' }, [button('← Back to capability', () => navigate({ screen: 'capability' })), button('Provenance', () => navigate({ screen: 'provenance' })),
     ...['linear', 'paged'].map(view => button(view === 'linear' ? 'Linear' : 'Paged', () => navigate({ view }, false), { 'aria-pressed': String(state.view === view) })),
@@ -420,7 +434,7 @@ function interval(model) {
 }
 function returnLive() { navigate({ mode: 'live' }); void refresh({ reset: true }); }
 $('return-live').onclick = returnLive;
-$('refresh').onclick = () => refresh({ reset: /CURSOR|RETENTION/.test(failure) });
+$('refresh').onclick = () => { if (state.mode === 'retained') clearCircuits(); return refresh({ reset: /CURSOR|RETENTION/.test(failure) }); };
 $('estate').onchange = () => { navigate({ estate: $('estate').value, capability: '', execution: '', cell: '', session: '' }); void refresh({ reset: true }); };
 $('mode').onchange = () => { state.mode = $('mode').value; navigate({}); void refresh({ reset: true }); };
 $('window').onchange = () => refresh({ reset: true });
@@ -433,6 +447,6 @@ $('scope-controls').onsubmit = event => {
 window.addEventListener('popstate', () => { const old = `${state.mode}|${state.estate}|${state.start}|${state.end}`, oldAt = state.at; Object.assign(state, selectionFromUrl(location.href));
   if (old !== `${state.mode}|${state.estate}|${state.start}|${state.end}`) void refresh({ reset: true }); else if (readerSnapshot() && oldAt !== state.at) void refresh(); else render(); });
 window.addEventListener('resize', () => { if (snapshot && state.screen === 'estate') drawEdges(projection(snapshot, { at: state.mode === 'live' ? snapshot.asOf : state.at, source: state.source })); });
-window.addEventListener('pagehide', () => { ++serial; request?.abort(); liveRequest?.abort(); clearTimeout(seekTimer); circuit?.destroy(); estateCanvas?.destroy(); });
+window.addEventListener('pagehide', () => { ++serial; request?.abort(); liveRequest?.abort(); clearTimeout(seekTimer); clearCircuits(); });
 window.addEventListener('pageshow', event => { if (event.persisted) void refresh({ reset: true }); });
 render(); await refresh();

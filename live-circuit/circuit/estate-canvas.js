@@ -3,7 +3,7 @@ import { createEstateCircuit, createEstateDeclaration } from './estate-evidence.
 import { executionPhase } from './estate-live.mjs';
 
 // One persistent canvas: live receipts never reset its camera or chip choices.
-export function createEstateCanvas({ inspect, initialView = {}, changed = () => {} }) {
+export function createEstateCanvas({ inspect, initialView = {}, changed = () => {}, readScene }) {
   const cards = new Map(), choices = new Map(initialView.choices ?? []);
   let input, scale = initialView.camera?.scale ?? 1, x = initialView.camera?.x ?? 16, y = initialView.camera?.y ?? 24,
     fitted = initialView.camera?.fitted !== false, drag, suppressClick = false;
@@ -154,17 +154,17 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
       card.select.value = execution?.key ?? '';
       if (expanded && execution) {
         if (card.preview) { card.preview.destroy(); card.preview = null; card.trace.replaceChildren(); }
-        if (!card.renderer) card.renderer = createEstateCircuit(card.trace, () => {}, { compact: true });
+        if (!card.renderer) card.renderer = createEstateCircuit(card.trace, () => {}, { compact: true, readScene });
         const traceCapture = next.live?.trace(execution.runId);
         const streamCapture = next.retainedEvidence && traceCapture?.gap ? undefined : traceCapture;
-        const revision = JSON.stringify([execution.key, execution.state, streamCapture?.version, next.mode, next.mode === 'retained' || !next.live ? next.at : null, next.replay?.paused, next.replay?.rate]);
+        const revision = JSON.stringify([cap.revision, execution.key, execution.state, streamCapture?.version, next.mode, next.mode === 'retained' || !next.live ? next.at : null, next.replay?.paused, next.replay?.rate]);
         if (revision !== card.revision) {
           card.revision = revision;
-          card.renderer.update({ execution, at: next.at, mode: next.mode, view: 'linear', layout: 'separate', snapshotId: next.snapshotId, streamCapture, replay: next.replay });
+          card.renderer.update({ execution, sceneRevision: cap.revision, at: next.at, mode: next.mode, view: 'linear', layout: 'separate', snapshotId: next.snapshotId, streamCapture, replay: next.replay });
         }
       } else if (!execution && card.renderer) { card.renderer.destroy(); card.renderer = null; card.revision = null; card.trace.replaceChildren(); }
       if (expanded && !execution && cap.declaration) {
-        card.preview ??= createEstateDeclaration(card.trace, { compact: true }); card.preview.update(cap);
+        card.preview ??= createEstateDeclaration(card.trace, { compact: true, readScene }); card.preview.update(cap);
       } else if (expanded && !execution) card.trace.textContent = 'No captured execution to display.';
       if (!execution && cap.declaration) card.status.textContent = 'Planned · not invoked';
     }

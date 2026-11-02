@@ -1,4 +1,4 @@
-import { workspaceUrl } from './workspace-url.mjs';
+import { readCircuitScene } from './circuit-scene.js';
 // A second canonical circuit surface, fed by the owning run's existing stream.
 // Opening, selecting and replaying children performs reads only.
 import { el, renderCircuitViewer, surface } from './circuit-viewer.js';
@@ -95,20 +95,11 @@ export function createNestedCircuit(root, hooks) {
   const currentInvocation = () => nestedInvocations(prefixRun(), input?.parentGraph?.rootExecutionId)
     .find(invocation => invocation.rootExecutionId === selected);
 
-  async function load(invocation) {
+  async function load(invocation, revision) {
     const id = invocation.rootExecutionId, generation = serial, abort = new AbortController();
-    const entry = { abort, state: 'loading' }; decks.set(id, entry);
-    const query = new URLSearchParams({ capabilityId: invocation.capabilityId });
-    if (invocation.namespaceId) query.set('namespaceId', invocation.namespaceId);
-    if (invocation.scenarioId) query.set('scenarioId', invocation.scenarioId);
+    const entry = { abort, revision, state: 'loading' }; decks.set(id, entry);
     try {
-      const response = await fetch(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', query), { signal: abort.signal });
-      const deck = await response.json();
-      if (!response.ok) throw new Error(typeof deck.error === 'string' ? deck.error : `Circuit read failed (${response.status})`);
-      if (deck.capabilityId !== invocation.capabilityId ||
-          (invocation.namespaceId && deck.namespaceId !== invocation.namespaceId) ||
-          (invocation.scenarioId && deck.scenarioId !== invocation.scenarioId) || !deck.slides?.length)
-        throw new Error('The requested child circuit is not available');
+      const deck = await (hooks.readScene ?? readCircuitScene)(invocation, abort.signal);
       if (generation !== serial || decks.get(id) !== entry) return;
       Object.assign(entry, { state: 'ready', deck });
     } catch (error) {
@@ -175,7 +166,9 @@ export function createNestedCircuit(root, hooks) {
     parentButton.disabled = !invokingNode(input.deck, input.parentGraph, invocation);
     identity.querySelector('pre').textContent = JSON.stringify({ runId: input.source.id, ...invocation,
       basis: 'Invocation and graph observed in this run; circuit layout read from current database declarations.' }, null, 2);
-    if (!decks.has(selected)) load(invocation);
+    const revision = input.sceneRevisionOf?.(invocation);
+    const prior = decks.get(selected);
+    if (!prior || prior.revision !== revision) { prior?.abort.abort(); load(invocation, revision); }
     const entry = decks.get(selected), graph = executionGraph(run, invocation.capabilityId, selected);
     if (entry.state !== 'ready' || !completeGraph(graph)) {
       root.dataset.state = entry.state === 'error' ? 'unavailable' : 'loading'; root.dataset.variant = ''; root.dataset.classification = '';
@@ -245,7 +238,7 @@ export function createNestedCircuit(root, hooks) {
     // The same live renderer continues down each observed invocation. Every
     // level consumes the owning run and keeps its immediate parent/call site.
     if (supportsNestedExecution(entry.deck) || nestedInvocations(run, graph.rootExecutionId).length) {
-      descendants ??= createNestedCircuit(branch, { schedule: hooks.schedule, location: hooks.location, surface: root,
+      descendants ??= createNestedCircuit(branch, { schedule: hooks.schedule, location: hooks.location, surface: root, readScene: hooks.readScene,
         focus(id) { component = id; follow = false;
           page = modelCache.deck.slides.find(item => [...(item.blueprint?.glyphs ?? []), ...(item.blueprint?.boundaryGlyphs ?? [])]
             .some(glyph => glyph.nodeId === id))?.id ?? page;
