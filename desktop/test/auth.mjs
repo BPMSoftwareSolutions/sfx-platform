@@ -42,6 +42,10 @@ try {
   store.clear(endpoint);
   assert.throws(identity.connection, /SESSION_REJECTED/, 'External logout immediately invalidates a verified connection');
   store.save(endpoint, endpoint, { ...metadata, token }, 'declared'); await identity.verify();
+  store.save(endpoint, endpoint, { ...metadata, sessionId: '33333333-3333-4333-8333-333333333333', token }, 'declared');
+  assert.throws(identity.connection, /SESSION_REPLACED/, 'A new same-account profile must be remotely verified');
+  store.clear(endpoint);
+  store.save(endpoint, endpoint, { ...metadata, token }, 'declared'); await identity.verify();
   store.save(endpoint, 'fixture', { ...metadata, sessionId: '33333333-3333-4333-8333-333333333333', token: 'replacement' });
   assert.throws(identity.connection, /SESSION_REJECTED/, 'External session replacement cannot inherit verification');
   store.clear(endpoint);
@@ -175,6 +179,9 @@ failCode = null; const loginCount = loginCalls; await model.retry(); assert.equa
 await model.requireSession('SESSION_REJECTED'); assert(!phase.message.includes('expired')); currentPrincipal = sessionId;
 await model.login({ username: 'other', password: 'fixture' }); assert.equal(entered.at(-1).same, false); assert.equal(cleared, 2);
 await model.requireSession('SESSION_CHECK_REQUIRED'); assert.equal(entered.at(-1).refused, true);
+const beforeReplacement = loginCalls;
+await model.requireSession('SESSION_REPLACED'); assert.equal(phase.phase, 'ready');
+assert.equal(entered.at(-1).refused, false); assert.equal(loginCalls, beforeReplacement);
 model.change(); await model.select('https://another-fixture.invalid'); assert.equal(cleared, 3); assert.equal(phase.contextual, false);
 failCode = 'IDENTITY_UNAVAILABLE'; await model.login({ username: 'fixture', password: 'fixture' }); assert.equal(phase.phase, 'signin', 'A fresh failure needs password re-entry');
 failCode = null; await model.logout(); assert.match(phase.message, /revocation could not be confirmed/);

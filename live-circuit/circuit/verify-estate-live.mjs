@@ -134,7 +134,7 @@ assert.equal(preferences.size, 0);
 const streaming = createLiveEstate({ now: () => now }), abort = new AbortController(), routes = [];
 const shortAdmission = record('short', 'short-root', 'admission'), shortReturn = record('short', 'short-root', 'return');
 let calls = 0, connected = 0;
-await followLiveEstate({ store: streaming, signal: abort.signal, retryMs: 0, expired: () => assert.fail('Unexpected expiry'),
+await followLiveEstate({ store: streaming, signal: abort.signal, retryMs: 0, ended: () => assert.fail('Unexpected stream end'),
   changed: () => { if (streaming.status().connection === 'connected') connected++; if (streaming.status().cursor === shortReturn.seq) abort.abort(); },
   request: async route => {
     routes.push(route); calls++;
@@ -173,10 +173,10 @@ assert.equal(failedRun.executions.length, 1, 'The failed invocation remains insp
 assert.equal(failedRun.executions[0].terminal.evidenceRef, failedReturn);
 assert.equal(failedRun.counts.failed, 1);
 assert.equal(executionPhase(failedRun.executions[0]), 'failed');
-let expired = 0;
-await followLiveEstate({ store: nativeStore, signal: AbortSignal.timeout(2000), changed() {}, expired: () => expired++,
+let endReason;
+await followLiveEstate({ store: nativeStore, signal: AbortSignal.timeout(2000), changed() {}, ended: reason => { endReason = reason; },
   request: async () => new Response(': session-ended\n\n', { headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'native' } }) });
-assert.equal(expired, 1);
+assert.equal(endReason, 'recheck');
 assert(connected > 0);
 assert.equal(projectEstate(streaming.snapshot(args)).counts.returned, 1);
 console.log('PASS: live Estate parent/child identity, concurrent roots, short runs, deduplication, gaps, restart and streaming reconnect without database reads');

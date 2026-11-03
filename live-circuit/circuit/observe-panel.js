@@ -105,10 +105,8 @@ export async function readEventStream(response, receive) {
         if (data) {
           const kind = lines.find(line => line.startsWith('event:'))?.slice(6).trim() ?? 'message';
           if (kind === 'session-ended') {
-            const error = new Error('The signed-in event stream has ended.');
-            error.status = 401;
             await reader.cancel();
-            throw error;
+            throw new Error('The event stream ended during its session check.');
           }
           await receive(kind, JSON.parse(data));
         }

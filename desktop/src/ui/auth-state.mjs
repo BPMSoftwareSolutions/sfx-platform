@@ -69,6 +69,7 @@ export function createAuthState({ native, render, lock, enter, clearContext }) {
       if (s.busy || !['ready', 'local'].includes(s.phase)) return;
       lock(); update({ contextual: !!scope, code: reason });
       if (reason === 'SESSION_CHECK_REQUIRED') await verify(true);
+      else if (reason === 'SESSION_REPLACED') await verify();
       else update({ phase: 'signin', message: authMessage(reason) });
     },
     local() { if (s.busy || scope) return; update({ phase: 'local', message: '' }); },

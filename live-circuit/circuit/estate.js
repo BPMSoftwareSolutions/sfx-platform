@@ -131,7 +131,7 @@ async function readCatalog() {
   } catch (error) { if (selected === liveRequest && error.name !== 'AbortError') { failure = `Catalog unavailable: ${error.message}`; renderConnection(); } }
   finally { catalogPending = false; }
 }
-async function openLive({ reuse = false, waitForFeed = false } = {}) {
+async function openLive({ reuse = false, waitForFeed = false, resume } = {}) {
   const existing = reuse && liveRequest && !liveRequest.signal.aborted ? live : null;
   const previousSession = sessionViewScope(viewSession), previousScope = scopes.find(s => s.id === state.estate);
   if (!existing) { clearPrivate(); scopes = []; }
@@ -141,7 +141,8 @@ async function openLive({ reuse = false, waitForFeed = false } = {}) {
   try {
     const session = await read('/workspace/session', request.signal);
     if (current !== serial) return;
-    if (!session.authenticated) { lostSession(); return; }
+    if (session.authenticated === false) { lostSession(); return; }
+    if (session.authenticated !== true || !session.principalId) throw new Error('SESSION_CHECK_UNAVAILABLE');
     if (principalId && session.principalId !== principalId) { followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
     if (existing && previousSession !== sessionViewScope(session)) clearPrivate();
     bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
@@ -157,7 +158,11 @@ async function openLive({ reuse = false, waitForFeed = false } = {}) {
       if (previousScope?.scopeId === scopes.find(s => s.id === state.estate)?.scopeId) { busy = false; renderLive(); return; }
       clearPrivate();
     }
-    live = createLiveEstate(); liveRequest = new AbortController(); busy = false;
+    const scope = scopes.find(s => s.id === state.estate);
+    const sessionKey = sessionViewScope(session);
+    live = resume && sessionKey && resume.sessionKey === sessionKey && resume.estate === scope.id && resume.scopeId === scope.scopeId
+      ? resume.store : createLiveEstate();
+    liveRequest = new AbortController(); busy = false;
     renderLive();
     const store = live, signal = liveRequest.signal;
     const ready = waitForFeed ? Promise.withResolvers() : null;
@@ -166,7 +171,19 @@ async function openLive({ reuse = false, waitForFeed = false } = {}) {
       const { connection } = store.status();
       if (connection === 'connected' || connection === 'disconnected') ready?.resolve(connection === 'connected');
       scheduleLive();
-    }, expired: lostSession, record: value => flightWorkspace?.accept(value) });
+    }, ended: reason => {
+      if (signal.aborted) return;
+      if (reason === 'unauthenticated') { lostSession(); return; }
+      ++serial; request?.abort(); busy = false;
+      clearPrivate(); scopes = [];
+      if (reason === 'restricted') { failure = 'ESTATE_RESTRICTED'; render(); return; }
+      // The publisher also ends a stream when its identity recheck is unavailable.
+      // Hide private views and verify the session and scope before resuming its cursor.
+      store.connection('connecting');
+      failure = 'Verifying live feed access'; render();
+      clearTimeout(seekTimer);
+      seekTimer = setTimeout(() => openLive({ resume: { store, sessionKey, estate: scope.id, scopeId: scope.scopeId } }), 1000);
+    }, record: value => flightWorkspace?.accept(value) });
     if (state.activity === 'all') void readCatalog();
     return ready?.promise;
   } catch (error) {
@@ -174,6 +191,8 @@ async function openLive({ reuse = false, waitForFeed = false } = {}) {
     if (error.status === 401) { lostSession(); return; }
     if (existing) { clearPrivate(); scopes = []; }
     failure = error.message; busy = false; render();
+    if (resume && (error instanceof TypeError || error.status >= 500 || error.message === 'SESSION_CHECK_UNAVAILABLE'))
+      seekTimer = setTimeout(() => openLive({ resume }), 5000);
   }
 }
 async function refresh({ reset = false } = {}) {
@@ -184,7 +203,8 @@ async function refresh({ reset = false } = {}) {
   try {
     const session = await read('/workspace/session', request.signal);
     if (current !== serial) return;
-    if (!session.authenticated) { lostSession(); return; }
+    if (session.authenticated === false) { lostSession(); return; }
+    if (session.authenticated !== true || !session.principalId) throw new Error('SESSION_CHECK_UNAVAILABLE');
     if (viewSession && (session.principalId !== principalId || sessionViewScope(session) !== sessionViewScope(viewSession))) { clearPrivate(); scopes = []; followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
     bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
     const result = await readScopes(request.signal, principalId);

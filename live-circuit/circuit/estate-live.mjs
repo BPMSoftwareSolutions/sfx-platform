@@ -176,7 +176,7 @@ function frameCursor(frame) {
 
 // Fetch streaming exposes the observer instance and explicit replay boundary;
 // reconnect resumes the sequence without requiring a database catch-up query.
-export async function followLiveEstate({ store, signal, changed, expired, request = fetch, retryMs = 1000, idleMs = 60000, record = () => {} }) {
+export async function followLiveEstate({ store, signal, changed, ended, request = fetch, retryMs = 1000, idleMs = 60000, record = () => {} }) {
   while (!signal.aborted) {
     // The API sends a keep-alive every 15 seconds. Detect a silent broken
     // transport without putting a time limit on a healthy subscription.
@@ -192,7 +192,7 @@ export async function followLiveEstate({ store, signal, changed, expired, reques
       const route = '/workspace/estate-execution/stream' + (cursor ? '?since=' + cursor : '');
       const response = await request(route, { credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal: AbortSignal.any([signal, attempt.signal]) });
       if (signal.aborted) return;
-      if (response.status === 401 || response.status === 403) { expired(); return; }
+      if (response.status === 401 || response.status === 403) { ended(response.status === 401 ? 'unauthenticated' : 'restricted'); return; }
       if (!response.ok || !response.headers.get('content-type')?.startsWith('text/event-stream')) throw new Error('LIVE_FEED_UNAVAILABLE');
       if (store.begin(response.headers.get('x-observer-instance'))) { await response.body.cancel(); changed(); continue; }
       store.connection(cursor ? 'replaying' : 'connecting'); changed();
@@ -209,7 +209,7 @@ export async function followLiveEstate({ store, signal, changed, expired, reques
           if (discarding) { discarding = false; continue; }
           if (frame.length > maximumFrameLength) { store.rejected('LIVE_FRAME_TOO_LARGE', frameCursor(frame)); continue; }
           const lines = frame.split(/\r?\n/);
-          if (lines.includes(': session-ended')) { expired(); return; }
+          if (lines.includes(': session-ended')) { ended('recheck'); return; }
           if (lines.includes(': replay-complete')) { acceptData = true; store.connection('connected'); }
           const data = lines.filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n');
           if (!acceptData || !data) continue;

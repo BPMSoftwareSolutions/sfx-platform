@@ -12,11 +12,12 @@ import { sampleBrowserFrames, recordSessionChecks } from './browser-acceptance-e
 const { chromium } = await import(pathToFileURL(process.env.SFX_BROWSER_TEST_MODULE).href);
 const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'sfx-browser-evidence-'));
 let mode = 'authenticated', streamReady, complete;
+const issuedAt = Date.now(), expiresAt = new Date(issuedAt + 86400000).toISOString();
 const server = http.createServer(async (req, res) => {
   const json = value => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(value)); };
   if (req.url === '/workspace/session') {
     res.statusCode = mode === 'unavailable' ? 503 : 200;
-    return json({ authenticated: mode === 'authenticated', expiresAt: new Date(Date.now() + 3600000).toISOString(),
+    return json({ authenticated: mode === 'authenticated', expiresAt,
       disposition: mode === 'unavailable' ? 'IDENTITY_UNAVAILABLE' : mode === 'ended' ? 'SESSION_ENDED' : 'AUTHENTICATED', token: 'must-not-be-retained' });
   }
   const match = /^\/workspace\/runs\/([^/]+)(.*)$/.exec(req.url);
@@ -46,7 +47,21 @@ const origin = 'http://127.0.0.1:' + server.address().port;
 let browser;
 try {
   browser = await chromium.launch({ headless: true, executablePath: process.env.SFX_BROWSER_EXECUTABLE });
-  for (const failure of ['ended', 'unavailable', 'detached']) {
+  const day = await browser.newPage();
+  await day.clock.install({ time: issuedAt });
+  await day.clock.pauseAt(issuedAt + 1000);
+  await day.goto(origin + '/circuit/explorer'); await day.waitForFunction(() => window.guardReady);
+  mode = 'unavailable';
+  const unavailable = day.waitForResponse(r => r.url().endsWith('/workspace/session') && r.status() === 503);
+  await day.clock.fastForward(86400000 - 2000);
+  await unavailable;
+  assert.equal(new URL(day.url()).pathname, '/circuit/explorer');
+  assert.equal(await day.locator('#mode').innerText(), 'LIVE');
+  await day.clock.fastForward(1000);
+  await day.waitForURL(url => url.pathname === '/circuit/login');
+  await day.close();
+  console.log('PASS: valid session survives an unavailable check up to its issued 24-hour expiry');
+  for (const failure of ['ended', 'detached']) {
     mode = 'authenticated';
     const proof = acceptanceEvidence(path.join(directory, failure)), page = await browser.newPage();
     const errors = []; page.on('pageerror', error => errors.push(error.message));
@@ -71,7 +86,7 @@ try {
     const records = JSON.parse(await fs.readFile(path.join(directory, failure, 'session-checks.json')));
     if (failure !== 'detached') {
       assert(records.some(record => record.kind === 'navigation' && record.path === '/circuit/login'));
-      assert(records.some(record => record.status === (failure === 'unavailable' ? 503 : 200) &&
+      assert(records.some(record => record.status === 200 &&
         (record.authenticated === false || record.bodyUnavailable === true)), 'Retain the status even when navigation evicts the response body: ' + JSON.stringify(records));
     }
     assert(!JSON.stringify(records).includes('must-not-be-retained'));

@@ -14,18 +14,24 @@ const run = (seq, cursor, kind) => ({ seq, kind, receivedAt: at, runId: 'sfx-api
 // from a fresh subscription, including the resume position on a real close.
 async function follow(responses) {
   const store = createLiveEstate(), routes = [], delivered = [], states = [];
-  let expired = 0;
+  const reasons = [];
   await followLiveEstate({ store, signal: AbortSignal.timeout(3000), retryMs: 0,
     request: async url => {
       routes.push(url);
       return responses.shift() ?? new Response(null, { status: 403 });
     },
     record: value => delivered.push(value.seq), changed: () => states.push(store.status()),
-    expired: () => expired++
+    ended: reason => reasons.push(reason)
   });
-  assert.equal(expired, 1);
-  return { store, routes, delivered, states };
+  assert.equal(reasons.length, 1);
+  return { store, routes, delivered, states, reason: reasons[0] };
 }
+
+test('a stream session recheck and a resource refusal do not assert a signed-out identity', async () => {
+  assert.equal((await follow([new Response(': session-ended\n\n', { headers })])).reason, 'recheck');
+  assert.equal((await follow([new Response(null, { status: 403 })])).reason, 'restricted');
+  assert.equal((await follow([new Response(null, { status: 401 })])).reason, 'unauthenticated');
+});
 
 test('Estate opens at the live boundary and consumes a burst of drawing changes on one subscription', async () => {
   const draws = Array.from({ length: 2574 }, (_, i) => frame(drawing(i + 1))).join('');
@@ -79,7 +85,7 @@ test('an oversized event is discarded through its frame boundary on the open sub
 test('a silent connection resumes at its last cursor and a changed observer starts at live', async () => {
   const routes = [], delivered = [], states = [], store = createLiveEstate();
   await followLiveEstate({ store, signal: AbortSignal.timeout(5000), idleMs: 60, retryMs: 0,
-    changed: () => states.push(store.status()), record: value => delivered.push(value.seq), expired() {},
+    changed: () => states.push(store.status()), record: value => delivered.push(value.seq), ended() {},
     request: async (route, { signal }) => {
       routes.push(route);
       if (routes.length === 1) return new Response(new ReadableStream({ start(out) {

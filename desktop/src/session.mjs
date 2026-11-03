@@ -54,7 +54,13 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
   const connection = () => {
     if (!verified) throw new Error('SESSION_VERIFICATION_REQUIRED');
     try {
-      if (endpoint !== verified.connection.endpoint || profileIdentity(store.profile(endpoint)) !== verified.profile) throw new Error('SESSION_REJECTED');
+      const profile = store.profile(endpoint);
+      if (endpoint !== verified.connection.endpoint) throw new Error('SESSION_REJECTED');
+      if (profileIdentity(profile) !== verified.profile) {
+        if (profile?.state === 'active' && profile.realm === endpoint && profile.sessionApi === 'declared' &&
+            profile.principalId === verified.identity.principalId) throw new Error('SESSION_REPLACED');
+        throw new Error('SESSION_REJECTED');
+      }
       if (!(verified.until > Date.now())) throw new Error('SESSION_EXPIRED');
       return { ...verified.connection, epoch };
     } catch (error) { invalidate(error.message.split(':')[0], true); throw error; }
