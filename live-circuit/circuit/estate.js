@@ -203,8 +203,11 @@ function renderConnection() {
   $('refresh').disabled = busy;
   if (state.mode === 'live' && live) {
     const status = live.status(), connected = status.connection === 'connected';
+    const description = { connecting: 'Connecting to remote execution feed', replaying: 'Replaying remote execution feed',
+      connected: 'Connected to remote execution feed', disconnected: 'Disconnected. Reconnecting to remote execution feed' }[status.connection];
     const node = $('connection'); node.className = `notice ${connected && !status.gap && !status.unsupported ? 'ok' : 'warn'}`;
-    node.textContent = `${connected ? 'Connected' : 'Disconnected; reconnecting'} to remote execution feed · event cursor ${status.cursor} · last event ${status.lastReceivedAt ?? 'awaiting first event'}.` +
+    node.textContent = `${description} · event cursor ${status.cursor} · last event ${status.lastReceivedAt ?? 'awaiting first event'}.` +
+      (status.interruption ? ' ' + status.interruption : '') +
       (status.gap ? ' ' + status.gap : '') + (status.unsupported ? ' The remote publisher is missing execution identity metadata; those circuits cannot be resolved.' : '') + ' Covers runs executed by this API host.' + (failure ? ' ' + failure : '');
     return;
   }
