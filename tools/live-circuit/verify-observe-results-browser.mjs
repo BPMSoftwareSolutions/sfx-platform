@@ -2,7 +2,9 @@
 // The shell's own page.html reads a probe declaration. Opening it admits nothing. A
 // submitted form runs an observe action whose input carries the caller from the
 // session source beside form values. The page follows the run on its event stream,
-// reads its output once, then renders and gates sections on that output.
+// reads its output once, then renders and gates sections on that output. On a
+// second page a button runs with the route's encounter parameter and the returned
+// photo shows from its own bytes; a tampered digest and a non-image data URL are refused.
 //
 // usage: SFX_PLAYWRIGHT=<playwright-core dir> SFX_CHROMIUM=<chrome executable> \
 //          node tools/live-circuit/verify-observe-results-browser.mjs        (exits 1 on a failure)
@@ -39,6 +41,9 @@ const declaration = {
       when: { result: 'browse' },
       bindings: { rows: { kind: 'read', reader: 'run', result: 'browse', pointer: '/items',
         map: { number: '/animal/collectionNumber', name: '/animal/commonName', state: { label: '/collectionState', state: { literal: 'planned' } } } } } },
+    { sectionId: 'browse-cards', component: { kind: 'card-list', version: 1 }, when: { result: 'browse' },
+      bindings: { cards: { kind: 'read', reader: 'run', result: 'browse', pointer: '/items',
+        map: { title: '/animal/commonName', linkLabel: 'Open', link: { concat: [{ literal: '/circuit/individual-probe?encounter=' }, { pointer: '/definitionId', encode: 'uri' }] } } } } },
     { sectionId: 'upload', component: { kind: 'form', version: 1 },
       props: { fields: [{ name: 'photo', label: 'Photo', kind: 'file', accept: 'image/*' }], submit: 'Upload' },
       actions: [{ actionId: 'upload', kind: 'observe', subject: 'nerdery-upload-encounter-photo', namespace: 'sidefx:capabilities', result: 'upload',
@@ -57,11 +62,35 @@ const declaration = {
       events: [{ on: 'submit', actionId: 'save' }] }
   ]
 };
+// A page whose button runs with its route's encounter parameter and shows the returned photo from its own bytes.
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAEElEQVR4nGOInpwLRAwQCgAlugVtTkdgTAAAAABJRU5ErkJggg==';
+const PNG_SHA = '8021bd6b739aa5464382e945cf4ab848c30f467b91ddb40d1c350354ec21cfa6';
+const PATH_INDIVIDUAL = '/circuit/individual-probe';
+const photoSrc = { concat: ['data:', '/animal/photo/mediaType', ';base64,', '/animal/photo/contentBase64'] };
+const individual = {
+  contractId: 'ui-page.v1', status: 'READ', path: PATH_INDIVIDUAL, pageId: 'ui-page-individual-probe', revision: 1, pageDigest: 'b'.repeat(64),
+  sources: [{ sourceId: 'session', reader: 'session' }],
+  sections: [
+    { sectionId: 'show', component: { kind: 'section', version: 1 }, props: { actions: [{ actionId: 'view', label: 'Show the photo' }] },
+      actions: [{ actionId: 'view', kind: 'observe', subject: 'nerdery-view-collected-animal', namespace: 'sidefx:capabilities', result: 'animal',
+        input: { input: { caller, request: { encounterId: { kind: 'route', name: 'encounter' } } } } }] },
+    { sectionId: 'photo', component: { kind: 'media.figure', version: 1 }, when: { result: 'animal', pointer: '/status', equals: 'VISIBLE' },
+      bindings: { src: { kind: 'read', reader: 'run', result: 'animal', pointer: '', map: photoSrc },
+        digest: { kind: 'read', reader: 'run', result: 'animal', pointer: '/animal/photo/contentSha256' },
+        alt: { kind: 'read', reader: 'run', result: 'animal', pointer: '/animal/displayName' } } },
+    { sectionId: 'tampered', component: { kind: 'media.figure', version: 1 }, when: { result: 'animal' }, props: { alt: 'tampered', digest: '0'.repeat(64) },
+      bindings: { src: { kind: 'read', reader: 'run', result: 'animal', pointer: '', map: photoSrc } } },
+    { sectionId: 'not-image', component: { kind: 'media.figure', version: 1 }, props: { alt: 'not an image', src: 'data:text/html;base64,PGI+' } }
+  ]
+};
+const PAGES = { [PATH]: declaration, [PATH_INDIVIDUAL]: individual };
 const OUTPUTS = {
   'nerdery-browse-animal-collection': { contractId: 'nerdery-browse-animal-collection-result.v1', status: 'LISTED', total: 2, items: [
     { definitionId: 'animal-001', collectionState: 'UNCOLLECTED', animal: { commonName: 'Demo Heron', collectionNumber: 1 } },
     { definitionId: 'animal-002', collectionState: 'UNCOLLECTED', animal: { commonName: 'Demo Fox', collectionNumber: 2 } }] },
-  'nerdery-upload-encounter-photo': { contractId: 'nerdery-upload-encounter-photo-result.v1', status: 'UPLOADED', photo: { photoRef: 'photo-xyz', byteLength: 4 } }
+  'nerdery-upload-encounter-photo': { contractId: 'nerdery-upload-encounter-photo-result.v1', status: 'UPLOADED', photo: { photoRef: 'photo-xyz', byteLength: 4 } },
+  'nerdery-view-collected-animal': { contractId: 'nerdery-view-collected-animal-result.v1', status: 'VISIBLE', animal: { encounterId: 'enc a&b', displayName: 'Reed',
+    photo: { photoRef: 'photo-a', mediaType: 'image/png', byteLength: 73, contentSha256: `sha256:${PNG_SHA}`, contentBase64: PNG } } }
 };
 
 const admitted = [];
@@ -70,7 +99,10 @@ const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://local');
   const send = (status, body, type = 'application/json') => { res.writeHead(status, { 'content-type': type }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
   if (url.pathname === '/workspace/session') return send(200, SESSION);
-  if (url.pathname === '/workspace/pages') return url.searchParams.get('path') === PATH ? send(200, { ...declaration, source: 'database' }) : send(404, { error: 'PAGE_NOT_FOUND' });
+  if (url.pathname === '/workspace/pages') {
+    const served = PAGES[url.searchParams.get('path')];
+    return served ? send(200, { ...served, source: 'database' }) : send(404, { error: 'PAGE_NOT_FOUND' });
+  }
   if (url.pathname === '/workspace/runs' && req.method === 'POST') {
     let text = ''; for await (const chunk of req) text += chunk;
     const body = JSON.parse(text);
@@ -89,7 +121,7 @@ const server = http.createServer(async (req, res) => {
     if (run[2] === '/output') return send(200, runs.get(run[1]));
     return send(200, { runId: run[1], state: 'completed' });
   }
-  if (url.pathname === PATH) return send(200, await readFile(path.join(circuit, 'page.html')), TYPES['.html']);
+  if (PAGES[url.pathname]) return send(200, await readFile(path.join(circuit, 'page.html')), TYPES['.html']);
   if (url.pathname.startsWith('/circuit/')) {
     const file = path.join(circuit, url.pathname.slice('/circuit/'.length));
     if (!file.startsWith(circuit)) return send(404, { error: 'NOT_FOUND' });
@@ -143,6 +175,24 @@ try {
   await new Promise(resolve => setTimeout(resolve, 300));
   const team = admitted[2]?.input?.request ?? {};
   check('list-from-checked-boxes-and-value-from-earlier-run', JSON.stringify(team) === '{"expectedRevision":2,"ids":["animal-002"]}', JSON.stringify(team));
+  const links = await page.$$eval('#browse-cards a', nodes => nodes.map(node => node.getAttribute('href')));
+  check('card-links-built-from-output', links.join(',') === '/circuit/individual-probe?encounter=animal-001,/circuit/individual-probe?encounter=animal-002', links.join(','));
+
+  const opened = await browser.newPage();
+  opened.on('pageerror', error => errors.push(error.message));
+  await opened.goto(`${origin}${PATH_INDIVIDUAL}?encounter=${encodeURIComponent('enc a&b')}`);
+  await opened.waitForSelector('#show button');
+  check('opening-the-individual-admits-nothing', !admitted.some(body => body.subject === 'nerdery-view-collected-animal'));
+  await opened.click('#show button');
+  await opened.waitForFunction(() => document.querySelector('#photo img')?.naturalWidth > 0, null, { timeout: 10000 });
+  const viewed = admitted.filter(body => body.subject === 'nerdery-view-collected-animal');
+  check('button-runs-once-with-the-route-param', viewed.length === 1 && viewed[0].input?.request?.encounterId === 'enc a&b' && viewed[0].input?.caller?.sessionId === 's-1',
+    JSON.stringify(viewed.map(body => body.input)));
+  const shown = await opened.$eval('#photo img', node => ({ src: node.src, width: node.naturalWidth, digest: node.dataset.digest, alt: node.alt }));
+  check('image-shown-from-its-own-bytes', shown.src.startsWith('blob:') && shown.width === 2 && shown.digest === PNG_SHA && shown.alt === 'Reed', JSON.stringify(shown));
+  await opened.waitForFunction(() => document.querySelector('#tampered')?.textContent.includes('digest check'), null, { timeout: 10000 });
+  check('image-digest-mismatch-refused', await opened.$eval('#tampered', node => node.textContent.includes('The image failed its digest check') && !node.querySelector('img')));
+  check('non-image-data-url-refused', await opened.$eval('#not-image', node => node.textContent.includes('not an admitted image') && !node.querySelector('img')));
   check('no-page-errors', errors.length === 0, errors.join(' | '));
 } finally {
   await browser.close();

@@ -187,7 +187,10 @@ export async function formValue(raw, as = 'text', optional = false) {
 
 // A read value projected through a declared map. The template is built from
 // pointers ('/a/b'), plain text, literals ({ literal }), lists ({ pointer, field?,
-// join?, default? }) and nested records. An array maps element by element.
+// join?, default?, encode? }), concatenations ({ concat: [template, ...] }) and
+// nested records. An array maps element by element. encode: 'uri' encodes a text
+// or number value as a URI component; a concatenation is text only when every
+// part is text or a number, so a missing part never yields a partial link.
 export function projectMap(value, template) {
   if (Array.isArray(value)) return value.map(item => projectTemplate(item, template, 0));
   return projectTemplate(value, template, 0);
@@ -204,12 +207,17 @@ function projectTemplate(item, template, depth) {
   if (!isRecord(template)) return template;
   const keys = Object.keys(template);
   if (keys.length === 1 && keys[0] === 'literal') return template.literal;
-  if (typeof template.pointer === 'string' && keys.every(key => ['pointer', 'field', 'join', 'default'].includes(key))) {
+  if (keys.length === 1 && keys[0] === 'concat' && Array.isArray(template.concat)) {
+    const parts = template.concat.map(entry => projectTemplate(item, entry, depth + 1));
+    return parts.every(part => typeof part === 'string' || typeof part === 'number') ? parts.join('') : undefined;
+  }
+  if (typeof template.pointer === 'string' && keys.every(key => ['pointer', 'field', 'join', 'default', 'encode'].includes(key))) {
     const found = pointerValue(item, template.pointer);
     let value = found.found && found.value !== null ? found.value : template.default;
     if (Array.isArray(value) && typeof template.field === 'string') value = value.map(entry => isRecord(entry) ? entry[template.field] : entry);
     if (Array.isArray(value) && typeof template.join === 'string')
       value = value.filter(entry => entry !== undefined && entry !== null && entry !== '').map(String).join(template.join);
+    if (template.encode === 'uri' && (typeof value === 'string' || typeof value === 'number')) value = encodeURIComponent(String(value));
     return value;
   }
   return Object.fromEntries(keys.map(key => [key, projectTemplate(item, template[key], depth + 1)]));

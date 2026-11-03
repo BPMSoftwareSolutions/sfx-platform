@@ -7,6 +7,9 @@
 const SCENE_PENDING = 'Reading the circuit from the database…';
 const SCENE_EMPTY = 'The scene returned no circuit page.';
 const DIGEST_FAILURE = 'The circuit failed its digest check and is not shown.';
+const IMAGE_DIGEST_FAILURE = 'The image failed its digest check and is not shown.';
+// The raster images a figure source may carry as its own bytes; svg has its own role.
+const IMAGE_DATA_URL = /^data:(image\/(?:png|jpeg|gif|webp));base64,([A-Za-z0-9+/]+={0,2})$/;
 const TEXT_ROLES = new Set(['eyebrow', 'display', 'lede', 'micro', 'section-title', 'paragraph', 'note']);
 const NOTICE_TONES = new Set(['info', 'warning', 'error', 'empty']);
 
@@ -122,8 +125,26 @@ function circuitHref(capabilityId, namespaceId, scenarioId, page) {
 }
 
 async function sha256(text) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return sha256Bytes(new TextEncoder().encode(text));
+}
+
+async function sha256Bytes(bytes) {
+  const digest = await crypto.subtle.digest('SHA-256', bytes);
   return [...new Uint8Array(digest)].map(byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+// The bytes and media type of an admitted image data URL, or null for any other source.
+function imageDataUrl(value) {
+  const match = typeof value === 'string' ? IMAGE_DATA_URL.exec(value) : null;
+  if (!match) return null;
+  try {
+    const text = atob(match[2]);
+    const bytes = new Uint8Array(text.length);
+    for (let index = 0; index < text.length; index += 1) bytes[index] = text.charCodeAt(index);
+    return { mediaType: match[1], bytes };
+  } catch {
+    return null;
+  }
 }
 
 // An external-provider digest reference: a `sha256:` string or an object that
@@ -415,6 +436,23 @@ function renderMediaFigure(container, entry, context) {
   container.append(figure);
   const image = document.createElement('img');
   image.alt = alt === undefined || alt === null || alt === '' ? 'Declared media figure' : String(alt);
+  // A data URL carries the image's own bytes: they must be an admitted raster image and match the declared
+  // digest, as an svg must, before they show through an object URL.
+  if (typeof src === 'string' && src.startsWith('data:')) {
+    const decoded = imageDataUrl(src);
+    if (!decoded) {
+      if (state) state.textContent = 'The declared source is not an admitted image.';
+      return;
+    }
+    const expected = digestReference(digest);
+    const verify = expected ? sha256Bytes(decoded.bytes).then(hash => { if (hash !== expected) throw new Error(IMAGE_DIGEST_FAILURE); }) : Promise.resolve();
+    // Resolves once the digest-verified image is placed or its refusal is shown.
+    return verify.then(() => {
+      if (expected) image.setAttribute('data-digest', expected);
+      image.src = URL.createObjectURL(new Blob([decoded.bytes], { type: decoded.mediaType }));
+      media.replaceChildren(image);
+    }).catch(error => { if (state) state.textContent = error.message; });
+  }
   if (typeof src === 'string' && src) {
     const safe = safeHref(context, src);
     if (safe) {
