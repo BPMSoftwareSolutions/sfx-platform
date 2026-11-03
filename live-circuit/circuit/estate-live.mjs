@@ -15,6 +15,7 @@ export function executionPhase(execution) {
 export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximumTraceBytes = 64 * 1024 * 1024, retainFirstActivity = false } = {}) {
   let instance, cursor = 0, connection = 'connecting', interruption = '', lastReceivedAt = null, gap = '', unsupported = false;
   const facts = new Map();
+  const uncertain = new Set();
   const traces = new Map(), activity = new Map(); let traceBytes = 0, traceRevision = 0;
   function retainTrace(record) {
     const id = record.api.runId;
@@ -37,19 +38,20 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
   }
   function markGap(message) {
     gap = message;
+    for (const fact of facts.values()) if (fact.kind === 'admission') uncertain.add(executionKey(fact));
     for (const trace of traces.values()) { trace.gap = true; trace.version = ++traceRevision; }
   }
-  function applyFact(api, p, testimony) {
-    if (!lifecycle.has(p.kind) && !testimony) return;
+  function applyFact(api, p, testimony, runEnd) {
+    if (!lifecycle.has(p.kind) && !testimony && !runEnd) return;
     const rootExecutionId = api.rootExecutionId ?? p.rootExecutionId;
     // API admission precedes root allocation; only the producer's execution
     // admission creates a circuit instance. Run exit does not invent an outcome.
-    if (!validText(rootExecutionId)) return;
+    if (!runEnd && !validText(rootExecutionId)) return;
     for (const key of ['rootExecutionId', 'parentRootExecutionId', 'invokingCellId', 'invokingCellExecutionId', 'capabilityId', 'authorityRevision', 'admissionRef'])
       if (api[key] && p[key] && api[key] !== p[key]) throw new Error('LIVE_EVENT_IDENTITY_CONFLICT');
-    const occurredAt = api.occurredAt ?? p.occurredAt ?? p.observedAt;
+    const occurredAt = api.occurredAt ?? p.occurredAt ?? p.observedAt ?? (runEnd ? api.recordedAt : undefined);
     if (!validTime(occurredAt) || !validTime(api.recordedAt)) throw new Error('LIVE_EVENT_TIME_REQUIRED');
-    const fact = { eventId: api.eventId, evidenceRef: api.eventId, kind: testimony ? 'activity' : p.kind, runId: api.runId,
+    const fact = { eventId: api.eventId, evidenceRef: api.eventId, kind: runEnd ? 'run-end' : testimony ? 'activity' : p.kind, runId: api.runId,
       rootExecutionId, occurredAt, recordedAt: api.recordedAt, sourceId: 'remote-execution-stream' };
     const observationType = p.observationType ?? api.kind;
     if (validText(observationType)) fact.observationType = observationType;
@@ -75,6 +77,7 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
     }
     const previous = facts.get(fact.eventId);
     if (previous && JSON.stringify(previous) !== JSON.stringify(fact)) throw new Error('LIVE_EVENT_CONFLICT');
+    if (!previous && (testimony || fact.kind === 'admission')) uncertain.delete(executionKey(fact));
     if (testimony) {
       const key = executionKey(fact), prior = activity.get(key);
       // Replay needs the first activity to recover Input -> Event, plus the
@@ -88,7 +91,7 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
     // the middle of its invocation tree. Report a bound instead of inventing completeness.
     if (facts.size > maximumEvents) {
       const oldestRun = facts.values().next().value.runId;
-      for (const [id, value] of facts) if (value.runId === oldestRun) { facts.delete(id); activity.delete(executionKey(value)); }
+      for (const [id, value] of facts) if (value.runId === oldestRun) { facts.delete(id); activity.delete(executionKey(value)); uncertain.delete(executionKey(value)); }
       gap = 'The live event buffer reached its bound; earlier executions are available only in retained history.';
     }
   }
@@ -97,7 +100,10 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
     status,
     trace(runId) { return traces.get(runId) ?? { records: [], gap: true, version: 0 }; },
     connection(value) { connection = value; interruption = ''; },
-    failed(message) { connection = 'disconnected'; interruption = message; },
+    failed(message) {
+      connection = 'disconnected'; interruption = message;
+      if (instance && !cursor) gap = 'The connection closed before its first event cursor. Events during the interruption may be missing.';
+    },
     rejected(reason, seq) {
       // A malformed JSON body can still have a valid SSE resume position.
       if (Number.isSafeInteger(seq) && seq > cursor) cursor = seq;
@@ -107,14 +113,14 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
     begin(nextInstance) {
       if (!validText(nextInstance)) throw new Error('LIVE_FEED_IDENTITY_REQUIRED');
       const restarted = !!instance && nextInstance !== instance;
-      if (restarted) { facts.clear(); traces.clear(); activity.clear(); traceBytes = 0; cursor = 0; lastReceivedAt = null; unsupported = false; gap = 'The remote feed restarted; earlier live evidence is unavailable.'; }
+      if (restarted) { facts.clear(); traces.clear(); activity.clear(); uncertain.clear(); traceBytes = 0; cursor = 0; lastReceivedAt = null; unsupported = false; gap = 'The remote feed restarted; earlier live evidence is unavailable.'; }
       instance = nextInstance;
       return restarted;
     },
     accept(record) {
       if (!Number.isSafeInteger(record?.seq) || record.seq < 1 || !validTime(record.receivedAt)) throw new Error('LIVE_EVENT_INVALID');
       if (record.seq <= cursor) return false;
-      if (record.seq !== cursor + 1) markGap('A remote event sequence gap was detected; this view is incomplete.');
+      if (cursor && record.seq !== cursor + 1) markGap('A remote event sequence gap was detected; this view is incomplete.');
       cursor = record.seq; lastReceivedAt = record.receivedAt;
       // Drawing changes share the observer sequence but carry no execution.
       if (record.kind === 'drawing-change') return false;
@@ -125,7 +131,7 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
           (api.eventId !== 'urn:sfx-api' + suffix && api.eventId !== 'urn:sda-api' + suffix))
         throw new Error('LIVE_EVENT_IDENTITY_INVALID');
       const testimony = ['cell-execution-testimony.v1', 'edge-execution-testimony.v1'].includes(p.testimonyType);
-      applyFact(api, p, testimony);
+      applyFact(api, p, testimony, record.kind === 'run-end');
       if (testimony || ['admission', 'return', 'failure'].includes(p.kind) && (api.rootExecutionId || p.rootExecutionId) ||
           p.observationType === 'execution-graph-captured.v1' || ['run-start', 'run-end'].includes(record.kind)) retainTrace(record);
       return true;
@@ -133,14 +139,18 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
     snapshot({ principalId, namespaceId, estateId, minutes = 15 }) {
       const at = now(), end = new Date(at + 1).toISOString(), start = new Date(at - minutes * 60000).toISOString();
       const admissions = [...facts.values()].filter(e => e.kind === 'admission' && e.namespaceId === namespaceId);
-      const terminals = new Set([...facts.values()].filter(executionOutcome).map(executionKey));
+      const visibleFacts = [...facts.values()].filter(e => availableAt(e) <= at);
+      const terminals = new Set(visibleFacts.filter(executionOutcome).map(executionKey));
+      const endedRuns = new Set(visibleFacts.filter(e => e.kind === 'run-end').map(e => e.runId));
       // Keep still-open runs admitted before the window. Expand the interval to
       // their actual admission instead of silently dropping ongoing execution.
-      const activeRuns = new Set(admissions.filter(e => !terminals.has(executionKey(e))).map(e => e.runId));
-      const activeStart = Math.min(Date.parse(start), ...admissions.filter(e => activeRuns.has(e.runId)).map(e => Date.parse(e.occurredAt)));
-      const identities = new Set(admissions.filter(e => Date.parse(e.occurredAt) >= activeStart).map(executionKey));
-      const events = [...facts.values()].filter(e => identities.has(executionKey(e)) && availableAt(e) <= at);
-      const capabilities = [...new Map(admissions.filter(e => identities.has(executionKey(e))).map(e => [capabilityKey(e),
+      const active = admissions.filter(e => !endedRuns.has(e.runId) && !terminals.has(executionKey(e)) && !uncertain.has(executionKey(e)));
+      const activeRuns = new Set(active.map(e => e.runId));
+      const included = admissions.filter(e => activeRuns.has(e.runId) || Date.parse(e.occurredAt) >= Date.parse(start));
+      const activeStart = Math.min(Date.parse(start), ...included.map(e => Date.parse(e.occurredAt)));
+      const identities = new Set(included.map(executionKey)), runIds = new Set(included.map(e => e.runId));
+      const events = visibleFacts.filter(e => e.kind === 'run-end' ? runIds.has(e.runId) : identities.has(executionKey(e)));
+      const capabilities = [...new Map(included.map(e => [capabilityKey(e),
         { capabilityId: e.capabilityId, namespaceId: e.namespaceId, label: e.capabilityId, revision: e.authorityRevision }])).values()];
       const asOf = new Date(at).toISOString();
       const sourceState = { connecting: 'disconnected', replaying: 'partial' }[connection] ?? connection;
@@ -148,9 +158,10 @@ export function createLiveEstate({ now = Date.now, maximumEvents = 5000, maximum
         estate: { id: estateId, label: namespaceId, revision: 'Live execution evidence' },
         authorization: { principalId, scopeId: namespaceId, read: true, basis: 'Authenticated remote event stream' },
         interval: { start: new Date(activeStart).toISOString(), end }, asOf, capabilities, events, relationships: [],
+        liveRunningKeys: connection === 'connected' ? active.map(executionKey) : [],
         sources: [{ id: 'remote-execution-stream', label: 'Remote execution feed', state: sourceState,
           occurredAt: asOf, recordedAt: asOf, detail: interruption || gap || (unsupported ? 'The publisher did not provide execution identity for some events.' : 'Direct remote event delivery; no database activity reads.') }],
-        coverage: { complete: false, through: lastReceivedAt, basis: gap || 'Recent remote event replay and live subscription; not complete retained history.' } };
+        coverage: { complete: false, through: lastReceivedAt, basis: gap || 'Events observed since this live subscription opened.' } };
     }
   };
 }
@@ -165,17 +176,30 @@ function frameCursor(frame) {
 
 // Fetch streaming exposes the observer instance and explicit replay boundary;
 // reconnect resumes the sequence without requiring a database catch-up query.
-export async function followLiveEstate({ store, signal, changed, expired, request = fetch, retryMs = 1000, record = () => {} }) {
+export async function followLiveEstate({ store, signal, changed, expired, request = fetch, retryMs = 1000, idleMs = 60000, record = () => {} }) {
   while (!signal.aborted) {
+    // The API sends a keep-alive every 15 seconds. Detect a silent broken
+    // transport without putting a time limit on a healthy subscription.
+    const attempt = new AbortController();
+    let timer;
+    function armTimeout() {
+      clearTimeout(timer);
+      timer = setTimeout(() => attempt.abort(new Error('Live feed keep-alive timed out.')), idleMs);
+    }
     try {
-      const response = await request('/workspace/estate-execution/stream?since=' + store.status().cursor, { credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal });
+      armTimeout();
+      const { cursor } = store.status();
+      const route = '/workspace/estate-execution/stream' + (cursor ? '?since=' + cursor : '');
+      const response = await request(route, { credentials: 'same-origin', redirect: 'error', cache: 'no-store', signal: AbortSignal.any([signal, attempt.signal]) });
+      if (signal.aborted) return;
       if (response.status === 401 || response.status === 403) { expired(); return; }
       if (!response.ok || !response.headers.get('content-type')?.startsWith('text/event-stream')) throw new Error('LIVE_FEED_UNAVAILABLE');
       if (store.begin(response.headers.get('x-observer-instance'))) { await response.body.cancel(); changed(); continue; }
-      store.connection('replaying'); changed();
+      store.connection(cursor ? 'replaying' : 'connecting'); changed();
       const decoder = new TextDecoder(), delimiter = /\r?\n\r?\n/g;
-      let buffer = '', discarding = false;
+      let buffer = '', discarding = false, acceptData = !!cursor;
       for await (const chunk of response.body) {
+        armTimeout();
         delimiter.lastIndex = Math.max(0, buffer.length - 3);
         buffer += decoder.decode(chunk, { stream: true });
         let boundary;
@@ -186,9 +210,9 @@ export async function followLiveEstate({ store, signal, changed, expired, reques
           if (frame.length > maximumFrameLength) { store.rejected('LIVE_FRAME_TOO_LARGE', frameCursor(frame)); continue; }
           const lines = frame.split(/\r?\n/);
           if (lines.includes(': session-ended')) { expired(); return; }
-          if (lines.includes(': replay-complete')) store.connection('connected');
+          if (lines.includes(': replay-complete')) { acceptData = true; store.connection('connected'); }
           const data = lines.filter(line => line.startsWith('data:')).map(line => line.slice(5).trimStart()).join('\n');
-          if (!data) continue;
+          if (!acceptData || !data) continue;
           const seq = frameCursor(frame);
           let value;
           try {
@@ -211,6 +235,7 @@ export async function followLiveEstate({ store, signal, changed, expired, reques
       }
       if (!signal.aborted) store.failed('The remote execution feed closed.');
     } catch (error) { if (!signal.aborted) store.failed('Remote event delivery interrupted: ' + error.message); }
+    finally { clearTimeout(timer); attempt.abort(); }
     if (signal.aborted) return;
     changed();
     await new Promise(resolve => { const done = () => { clearTimeout(timer); signal.removeEventListener('abort', done); resolve(); };

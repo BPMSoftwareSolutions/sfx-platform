@@ -39,7 +39,8 @@ store.accept(record('a', 'child-a', 'return'));
 assert.equal(filterEstateActivity(model()).executions.length, 1, 'Concurrent independent root stays active');
 assert.equal(filterEstateActivity(model(), 'invoked').executions.length, 3, 'Completed short runs remain inspectable');
 const exit = record('b', 'parent-b', 'unrelated'); exit.kind = 'run-end'; store.accept(exit);
-assert.equal(filterEstateActivity(model()).executions.length, 1, 'Process exit does not invent an execution return');
+assert.equal(filterEstateActivity(model()).executions.length, 0, 'An ended run cannot keep Running open');
+assert.equal(model().counts.unconfirmed, 1, 'Process exit does not invent an execution return');
 assert.equal(executionPhase(model().executions.find(e => e.runId === 'b')), 'input', 'Another run’s activity cannot illuminate this execution');
 for (let i = 0; i < 6000; i++) store.accept(record('b', 'parent-b', 'testimony'));
 assert.equal(model().executions.length, 3, 'Verbose model testimony cannot evict lifecycle evidence');
@@ -50,6 +51,36 @@ store.begin('new-instance'); assert.equal(model().executions.length, 0); assert.
 assert.match(store.status().gap, /restarted/);
 const unbound = record('c', 'unknown', 'admission'); delete unbound.api;
 store.accept(unbound); assert.equal(model().executions.length, 0); assert.equal(store.status().unsupported, true);
+
+// A missing child return kept an entire exited OV3 tree on the Running canvas.
+let clock = now;
+const running = createLiveEstate({ now: () => clock });
+running.connection('connected');
+const runningModel = () => projectEstate(running.snapshot(args));
+running.accept(record('ov3', 'root', 'admission'));
+running.accept(record('ov3', 'retain', 'admission', { capabilityId: 'apply-declared-change', parentRootExecutionId: 'root', invokingCellId: 'retain', invokingCellExecutionId: 'call' }));
+running.accept(record('ov3', 'root', 'return'));
+running.accept(record('concurrent', 'root', 'admission'));
+assert.equal(filterEstateActivity(runningModel()).counts.distinct, 3);
+const runEnd = record('ov3', null, 'run-end');
+runEnd.kind = 'run-end'; runEnd.api.kind = 'run.exited'; running.accept(runEnd);
+assert.deepEqual(filterEstateActivity(runningModel()).executions.map(e => e.runId), ['concurrent']);
+const missingReturn = filterEstateActivity(runningModel(), 'invoked').executions.find(e => e.rootExecutionId === 'retain');
+assert.equal(missingReturn.runEnd.evidenceRef, runEnd.api.eventId);
+assert(!missingReturn.terminal);
+clock += 20 * 60000;
+assert.deepEqual(runningModel().executions.map(e => e.runId), ['concurrent'], 'An ongoing run cannot pull an old, ended tree back into the interval');
+running.failed('Connection dropped');
+assert.equal(filterEstateActivity(runningModel()).counts.distinct, 0);
+running.connection('replaying');
+assert.equal(filterEstateActivity(runningModel()).counts.distinct, 0);
+running.connection('connected');
+assert.equal(filterEstateActivity(runningModel()).counts.distinct, 1);
+const gap = record('concurrent', 'root', 'unrelated'); gap.seq = ++sequence;
+running.accept(gap);
+assert.equal(filterEstateActivity(runningModel()).counts.distinct, 0, 'A gap may have hidden the end of an open execution');
+running.accept(record('concurrent', 'root', 'testimony', { testimonyType: 'cell-execution-testimony.v1' }));
+assert.equal(filterEstateActivity(runningModel()).counts.distinct, 1, 'Fresh evidence on the same execution reestablishes activity');
 
 // Root identity, capability and parentage come from producer/admission fields,
 // never from parsing graph names or a caller-supplied label.
@@ -107,12 +138,12 @@ await followLiveEstate({ store: streaming, signal: abort.signal, retryMs: 0, exp
   changed: () => { if (streaming.status().connection === 'connected') connected++; if (streaming.status().cursor === shortReturn.seq) abort.abort(); },
   request: async route => {
     routes.push(route); calls++;
-    const text = calls === 1 ? `data: ${JSON.stringify(shortAdmission)}\n\n: replay-complete\n\n` : `: replay-complete\n\ndata: ${JSON.stringify(shortReturn)}\n\n`;
+    const text = calls === 1 ? `: replay-complete\n\ndata: ${JSON.stringify(shortAdmission)}\n\n` : `: replay-complete\n\ndata: ${JSON.stringify(shortReturn)}\n\n`;
     const encoded = new TextEncoder().encode(text);
     return new Response(new ReadableStream({ start(controller) { controller.enqueue(encoded.slice(0, 23)); controller.enqueue(encoded.slice(23)); controller.close(); } }),
       { headers: { 'content-type': 'text/event-stream', 'x-observer-instance': 'streaming-fixture' } });
   } });
-assert.deepEqual(routes, ['/workspace/estate-execution/stream?since=0', '/workspace/estate-execution/stream?since=' + shortAdmission.seq]);
+assert.deepEqual(routes, ['/workspace/estate-execution/stream', '/workspace/estate-execution/stream?since=' + shortAdmission.seq]);
 const nativeFrame = structuredClone(shortAdmission);
 nativeFrame.seq = 1;
 // An old stored receipt keeps its producer identity when read today.

@@ -15,7 +15,7 @@ export const capabilityKey = value => JSON.stringify([value.namespaceId, value.c
 export const executionKey = value => JSON.stringify([value.runId, value.rootExecutionId]);
 const text = value => typeof value === 'string' && value.length > 0 && value.length <= 1024;
 const require = (condition, code) => { if (!condition) throw new Error(code); };
-const kinds = new Set(['admission', 'activity', 'return', 'failure', 'testimony', 'correlation', 'interaction', 'gap']);
+const kinds = new Set(['admission', 'activity', 'return', 'failure', 'run-end', 'testimony', 'correlation', 'interaction', 'gap']);
 const canonical = value => JSON.stringify(value, (_, item) => item && typeof item === 'object' && !Array.isArray(item)
   ? Object.fromEntries(Object.keys(item).sort().map(key => [key, item[key]])) : item);
 const admissionIdentity = event => canonical(Object.fromEntries(['runId', 'rootExecutionId', 'namespaceId', 'capabilityId', 'admissionRef',
@@ -49,7 +49,8 @@ export function validateSnapshot(doc, expected = {}) {
   }
   for (const event of doc.events) {
     require(text(event.eventId) && kinds.has(event.kind) && Number.isFinite(availableAt(event)), 'ESTATE_EVENT_INVALID');
-    if (!['interaction', 'gap'].includes(event.kind)) require(text(event.runId) && text(event.rootExecutionId), 'EXECUTION_IDENTITY_REQUIRED');
+    if (event.kind === 'run-end') require(text(event.runId), 'RUN_IDENTITY_REQUIRED');
+    else if (!['interaction', 'gap'].includes(event.kind)) require(text(event.runId) && text(event.rootExecutionId), 'EXECUTION_IDENTITY_REQUIRED');
     if (event.kind === 'admission') require(text(event.admissionRef) && text(event.authorityRevision) && text(event.namespaceId) && text(event.capabilityId), 'ADMISSION_EVIDENCE_REQUIRED');
   }
   for (const source of doc.sources) require(text(source?.id) && Number.isFinite(availableAt(source)) &&
@@ -73,6 +74,7 @@ export function projectEstate(doc, { at = doc.asOf, source = '', capability = ''
   }
   for (const id of conflicts) { unique.delete(id); diagnostics.push({ state: 'conflicting-identity', detail: `Conflicting event ${id} withheld.` }); }
   const events = [...unique.values()].sort((a, b) => availableAt(a) - availableAt(b) || a.eventId.localeCompare(b.eventId));
+  const runEnds = new Map(events.filter(e => e.kind === 'run-end').map(e => [e.runId, e]));
   const caps = new Map(doc.capabilities.map(cap => [capabilityKey(cap), { ...cap, key: capabilityKey(cap), executions: [] }]));
   const executions = new Map();
   for (const event of events.filter(e => e.kind === 'admission' && instant(e.occurredAt) >= start && instant(e.occurredAt) < end)) {
@@ -83,7 +85,7 @@ export function projectEstate(doc, { at = doc.asOf, source = '', capability = ''
       }
       continue;
     }
-    executions.set(key, { ...event, key, admissionIdentity: admissionIdentity(event), capabilityKey: capabilityKey(event), state: 'outcome-unconfirmed', facts: [], correlation: null });
+    executions.set(key, { ...event, key, admissionIdentity: admissionIdentity(event), capabilityKey: capabilityKey(event), state: 'outcome-unconfirmed', facts: [], correlation: null, runEnd: runEnds.get(event.runId) });
   }
   for (const event of events) {
     const execution = executions.get(executionKey(event));
@@ -129,6 +131,7 @@ export function projectEstate(doc, { at = doc.asOf, source = '', capability = ''
   const complete = doc.coverage.complete && instant(doc.coverage.through) >= end && cutoff >= end &&
     !diagnostics.length && sources.every(s => s.state === 'connected');
   return { capabilities: [...caps.values()], executions: visible, calls, relationships, sessions, diagnostics, sources, events,
+    liveRunning: doc.delivery === 'remote-event-stream' && cutoff === instant(doc.asOf) && doc.liveRunningKeys ? new Set(doc.liveRunningKeys) : null,
     interactions: events.filter(e => e.kind === 'interaction' && (!source || e.sourceId === source) && instant(e.occurredAt) >= start && instant(e.occurredAt) < end),
     complete, cutoff, counts: { distinct: visible.length, returned: visible.filter(e => e.state === 'returned').length,
       failed: visible.filter(e => e.state === 'failed').length, unconfirmed: visible.filter(e => !e.terminal).length } };
@@ -141,7 +144,8 @@ export function filterEstateActivity(model, activity = 'running') {
   if (activity === 'all') return model;
   const finished = e => !!(e.terminal || e.ownerOutcome) || ['returned', 'failed', 'reader-returned', 'reader-failed'].includes(e.state);
   const visible = new Set(model.executions.map(e => e.key));
-  const selected = new Set(model.executions.filter(e => activity === 'invoked' || !finished(e)).map(e => e.key));
+  const selected = new Set(model.executions.filter(e => activity === 'invoked' ||
+    !finished(e) && !e.runEnd && (!model.liveRunning || model.liveRunning.has(e.key))).map(e => e.key));
   const neighbors = new Map();
   for (const { parent, child } of model.calls) {
     if (!visible.has(parent.key) || !visible.has(child.key)) continue;

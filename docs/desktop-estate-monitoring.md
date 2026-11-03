@@ -15,13 +15,15 @@ Both clients subscribe to the same feed. The desktop's private UI listener only 
 ## Screen behavior
 
 - Opening Live establishes the event subscription. Its connection state, last receipt and cursor are visible.
-- Running shows admitted executions without a terminal receipt, plus their actual invocation trees. Nested calls use producer parent and call-site IDs.
+- Running shows invocations observed on this subscription and their call trees. A capability return closes that invocation. A run-end removes the entire run from Running, including children whose return was missed. Invoked keeps those children inspectable with their outcome unconfirmed within the selected window.
 - Returned short runs remain visible in Recently completed with their run IDs. Invoked displays completed invocation trees.
 - All capabilities explicitly reads the catalog through the platform API. It does not drive live activity.
 - Retained is an explicit historical inspection mode through the declared reader API. Live never falls back to it. The browser has no direct database access.
-- Refresh reconnects to the feed. It does not invoke Estate reader capabilities or resubmit objectives.
+- Refresh verifies the session and estate scope. The same authorized workspace keeps its feed and cursor through refresh, filter and window changes, navigation within Live, and objective submission.
 
-The subscription starts with bounded recent replay, then follows new events. Reconnect resumes its cursor; sequence gaps, publisher restarts and missing execution identity are visible. Duplicates do not create another execution. A run-end or quiet connection cannot manufacture a capability return. Trace testimony has a separate memory bound and cannot exhaust Estate's lifecycle buffer.
+Opening Live subscribes at the current position with no replay selector. After an interruption the client resumes from its last observed cursor and waits for catch-up before showing Running again. A publisher restart starts a fresh subscription. If the connection dropped before its first cursor, the API provides no position to resume and the view reports the gap. After a sequence gap, earlier open executions need new activity before they can seed the Running view.
+
+The feed sends a keep-alive every 15 seconds while idle. A minute without transport bytes triggers reconnection. Capability inactivity alone never triggers a disconnect. Trace testimony has a separate memory bound from lifecycle evidence.
 
 ## Live chips and canvas
 

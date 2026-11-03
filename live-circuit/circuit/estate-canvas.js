@@ -135,7 +135,7 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
       let card = cards.get(cap.key);
       if (!card) { card = makeCard(cap); cards.set(cap.key, card); nodes.append(card.node); }
       const choice = choices.get(cap.key) ?? {};
-      const execution = cap.executions.find(e => e.key === choice.execution) ?? cap.executions.findLast(e => !e.terminal && !e.ownerOutcome) ?? cap.executions.at(-1);
+      const execution = cap.executions.find(e => e.key === choice.execution) ?? cap.executions.findLast(e => !e.terminal && !e.ownerOutcome && !e.runEnd) ?? cap.executions.at(-1);
       card.inspectButton.onclick = () => inspect({ ...cap, executions: execution ? [execution, ...cap.executions.filter(e => e !== execution)] : [] });
       const phase = executionPhase(execution), expanded = expandedView(choice);
       card.node.dataset.executions = JSON.stringify(cap.executions.map(({ runId, rootExecutionId, capabilityId, state, parent }) => ({ runId, rootExecutionId, capabilityId, state, parent })));
@@ -145,6 +145,7 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
       card.compact.hidden = expanded; card.trace.hidden = !expanded;
       for (const node of card.compact.children) node.classList.toggle('phase-current', node.dataset.phase === (phase === 'failed' ? 'outcome' : phase));
       card.status.textContent = phase === 'input' ? 'Input received' : phase === 'event' ? 'Event observed · outcome pending' : phase === 'outcome' ? 'Outcome returned' : phase === 'failed' ? 'Failure received' : 'No phase evidence';
+      if (execution?.runEnd && !execution.terminal) card.status.textContent = 'Run ended · capability outcome unconfirmed';
       card.count.textContent = `${cap.executions.length} distinct execution${cap.executions.length === 1 ? '' : 's'}`;
       card.select.hidden = cap.executions.length < 2;
       if (card.select.dataset.keys !== JSON.stringify(cap.executions.map(e => [e.key, e.state]))) {

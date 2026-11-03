@@ -27,12 +27,12 @@ async function follow(responses) {
   return { store, routes, delivered, states };
 }
 
-test('Estate consumes a replay burst of drawing changes and the next run on one subscription', async () => {
+test('Estate opens at the live boundary and consumes a burst of drawing changes on one subscription', async () => {
   const draws = Array.from({ length: 2574 }, (_, i) => frame(drawing(i + 1))).join('');
-  const response = new Response(draws + ': replay-complete\n\n' + frame(run(2575, 1, 'run-start')) +
+  const response = new Response(frame(run(1, 99, 'run-end')) + ': replay-complete\n\n' + draws + frame(run(2575, 1, 'run-start')) +
     frame(drawing(2576)) + frame(run(2577, 2, 'run-end')) + ': session-ended\n\n', { headers });
   const { store, routes, delivered, states } = await follow([response]);
-  assert.deepEqual(routes, ['/workspace/estate-execution/stream?since=0']);
+  assert.deepEqual(routes, ['/workspace/estate-execution/stream']);
   assert.deepEqual(delivered, [2575, 2577]);
   assert.deepEqual(store.trace('run').records.map(r => r.kind), ['run-start', 'run-end']);
   assert.equal(store.trace('run').gap, false);
@@ -40,7 +40,7 @@ test('Estate consumes a replay burst of drawing changes and the next run on one 
   assert.equal(store.status().lastReceivedAt, at);
   assert.equal(store.status().gap, '');
   assert.equal(store.status().connection, 'connected');
-  assert(states.some(s => s.connection === 'replaying'));
+  assert(states.some(s => s.connection === 'connecting'));
 });
 
 test('bad run evidence stays out of the trace and a malformed event cannot stall resume', async () => {
@@ -52,9 +52,9 @@ test('bad run evidence stays out of the trace and a malformed event cannot stall
   const { store, routes, delivered, states } = await follow([
     new Response(': replay-complete\n\n' + frame(run(1, 1, 'run-start')) + frame(conflict) +
       frame(badId) + frame(run(4, 4, 'observation')) + 'id: 5\ndata: {broken\n\n', { headers }),
-    new Response(': replay-complete\n\n' + frame(run(6, 5, 'run-end')) + ': session-ended\n\n', { headers })
+    new Response(frame(run(6, 5, 'run-end')) + ': replay-complete\n\n: session-ended\n\n', { headers })
   ]);
-  assert.deepEqual(routes, ['/workspace/estate-execution/stream?since=0', '/workspace/estate-execution/stream?since=5']);
+  assert.deepEqual(routes, ['/workspace/estate-execution/stream', '/workspace/estate-execution/stream?since=5']);
   assert.deepEqual(delivered, [1, 4, 6]);
   assert.deepEqual(store.trace('run').records.map(r => r.seq), [1, 6]);
   assert.equal(store.trace('run').gap, true);
@@ -64,8 +64,8 @@ test('bad run evidence stays out of the trace and a malformed event cannot stall
 });
 
 test('an oversized event is discarded through its frame boundary on the open subscription', async () => {
-  const chunks = ['id: 1\r\ndata: ' + 'x'.repeat(20 * 1024 * 1024), 'tail\r\n\r',
-    '\n: replay-complete\r\n\r\n' + frame(run(2, 1, 'run-start')) + ': session-ended\n\n'];
+  const chunks = [': replay-complete\r\n\r\nid: 1\r\ndata: ' + 'x'.repeat(20 * 1024 * 1024), 'tail\r\n\r',
+    '\n' + frame(run(2, 1, 'run-start')) + ': session-ended\n\n'];
   const body = new ReadableStream({ pull(controller) {
     if (chunks.length) controller.enqueue(new TextEncoder().encode(chunks.shift()));
     else controller.close();
@@ -74,4 +74,29 @@ test('an oversized event is discarded through its frame boundary on the open sub
   assert.equal(routes.length, 1);
   assert.deepEqual(delivered, [2]);
   assert.match(store.status().gap, /cursor 1 \(LIVE_FRAME_TOO_LARGE\)/);
+});
+
+test('a silent connection resumes at its last cursor and a changed observer starts at live', async () => {
+  const routes = [], delivered = [], states = [], store = createLiveEstate();
+  await followLiveEstate({ store, signal: AbortSignal.timeout(5000), idleMs: 60, retryMs: 0,
+    changed: () => states.push(store.status()), record: value => delivered.push(value.seq), expired() {},
+    request: async (route, { signal }) => {
+      routes.push(route);
+      if (routes.length === 1) return new Response(new ReadableStream({ start(out) {
+        out.enqueue(new TextEncoder().encode(': replay-complete\n\n' + frame(run(8300, 1, 'run-start'))));
+        signal.addEventListener('abort', () => out.error(signal.reason), { once: true });
+      } }), { headers });
+      if (routes.length === 2) return new Response(frame(run(8301, 2, 'run-end')) + ': replay-complete\n\n', { headers });
+      const restarted = { ...headers, 'x-observer-instance': 'new-estate' };
+      if (routes.length === 3) return new Response(frame(run(14, 1, 'run-start')), { headers: restarted });
+      return new Response(': replay-complete\n\n' + frame(run(17, 1, 'run-start')) + ': session-ended\n\n', { headers: restarted });
+    }
+  });
+  const stream = '/workspace/estate-execution/stream';
+  assert.deepEqual(routes, [stream, stream + '?since=8300', stream + '?since=8301', stream]);
+  assert.deepEqual(delivered, [8300, 8301, 17]);
+  assert(states.some(s => s.connection === 'disconnected' && s.interruption.includes('keep-alive timed out')));
+  assert(states.some(s => s.cursor === 8300 && s.connection === 'connected' && !s.gap));
+  assert.match(store.status().gap, /restarted/);
+  assert.deepEqual(store.trace('run').records.map(r => r.seq), [17]);
 });

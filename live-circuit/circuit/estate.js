@@ -53,6 +53,13 @@ $('estate-objective-form').addEventListener('submit', async event => {
   objectivePending = true; objectiveButtons();
   const status = $('estate-objective-status'); status.textContent = 'Submitting objective…';
   try {
+    if (state.mode !== 'live') {
+      navigate({ screen: 'estate', mode: 'live', activity: 'running' });
+      status.textContent = 'Connecting to the live feed before submitting…';
+      if (!await openLive({ waitForFeed: true }) || principalId !== submittingPrincipal) {
+        status.textContent = 'Live feed unavailable. Objective was not submitted.'; return;
+      }
+    }
     const response = await fetch('/workspace/runs', { method: 'POST', credentials: 'same-origin', redirect: 'error',
       headers: { 'content-type': 'application/json', 'idempotency-key': crypto.randomUUID() },
       body: JSON.stringify(admissionBody($('estate-objective-input').value)) });
@@ -64,7 +71,6 @@ $('estate-objective-form').addEventListener('submit', async event => {
     followedRunId = body.runId; followedExecution = null;
     status.textContent = `Run ${followedRunId} admitted. Watching its execution in Estate.`;
     search = ''; navigate({ screen: 'estate', mode: 'live', activity: 'running', source: '', capability: '', execution: '', cell: '', session: '' });
-    void refresh({ reset: true });
   } catch (error) { status.textContent = `${error.message}. Check the run before submitting again.`; }
   finally { objectivePending = false; objectiveButtons(); }
 });
@@ -125,9 +131,11 @@ async function readCatalog() {
   } catch (error) { if (selected === liveRequest && error.name !== 'AbortError') { failure = `Catalog unavailable: ${error.message}`; renderConnection(); } }
   finally { catalogPending = false; }
 }
-async function openLive() {
-  clearPrivate(); request?.abort(); clearTimeout(seekTimer);
-  scopes = [];
+async function openLive({ reuse = false, waitForFeed = false } = {}) {
+  const existing = reuse && liveRequest && !liveRequest.signal.aborted ? live : null;
+  const previousSession = sessionViewScope(viewSession), previousScope = scopes.find(s => s.id === state.estate);
+  if (!existing) { clearPrivate(); scopes = []; }
+  request?.abort(); clearTimeout(seekTimer);
   request = new AbortController(); const current = ++serial;
   busy = true; failure = ''; readerDelivery = false; render();
   try {
@@ -135,6 +143,7 @@ async function openLive() {
     if (current !== serial) return;
     if (!session.authenticated) { lostSession(); return; }
     if (principalId && session.principalId !== principalId) { followedRunId = null; $('estate-objective-input').value = ''; $('estate-objective-status').textContent = ''; }
+    if (existing && previousSession !== sessionViewScope(session)) clearPrivate();
     bindView(session); principalId = session.principalId; $('identity').textContent = 'Signed in';
     const result = await readScopes(request.signal, principalId);
     if (current !== serial) return;
@@ -144,18 +153,31 @@ async function openLive() {
     if (result.live?.available !== true || result.live.stream !== '/sfx/v1/estate-execution/stream')
       throw new Error('ESTATE_STREAM_NOT_DECLARED');
     if (state.source && state.source !== 'remote-execution-stream') state.source = '';
+    if (existing && existing === live) {
+      if (previousScope?.scopeId === scopes.find(s => s.id === state.estate)?.scopeId) { busy = false; renderLive(); return; }
+      clearPrivate();
+    }
     live = createLiveEstate(); liveRequest = new AbortController(); busy = false;
     renderLive();
-    void followLiveEstate({ store: live, signal: liveRequest.signal, changed: scheduleLive, expired: lostSession, record: value => flightWorkspace?.accept(value) });
+    const store = live, signal = liveRequest.signal;
+    const ready = waitForFeed ? Promise.withResolvers() : null;
+    if (ready) signal.addEventListener('abort', () => ready.resolve(false), { once: true });
+    void followLiveEstate({ store, signal, changed: () => {
+      const { connection } = store.status();
+      if (connection === 'connected' || connection === 'disconnected') ready?.resolve(connection === 'connected');
+      scheduleLive();
+    }, expired: lostSession, record: value => flightWorkspace?.accept(value) });
     if (state.activity === 'all') void readCatalog();
+    return ready?.promise;
   } catch (error) {
     if (current !== serial || error.name === 'AbortError') return;
     if (error.status === 401) { lostSession(); return; }
+    if (existing) { clearPrivate(); scopes = []; }
     failure = error.message; busy = false; render();
   }
 }
 async function refresh({ reset = false } = {}) {
-  if (state.mode === 'live') return openLive();
+  if (state.mode === 'live') return openLive({ reuse: !reset });
   liveRequest?.abort(); liveRequest = null; live = null;
   clearTimeout(seekTimer); request?.abort(); request = new AbortController(); const current = ++serial;
   if (reset) clearPrivate(); busy = true; if (reset) render(); else renderConnection();
@@ -315,7 +337,7 @@ function estate(model) {
   const root = el('div');
   root.append(el('div', { class: 'actions activity-filter', role: 'group', 'aria-label': 'Capability activity filter' },
     [['running', 'Running'], ['invoked', 'Invoked'], ['all', 'All capabilities']].map(([value, label]) => button(label, () => navigate({ activity: value }), { 'aria-pressed': String(state.activity === value) }))));
-  root.append(paragraph(state.activity === 'running' ? 'Invocations awaiting an outcome, with their nested invocation trees. Completed parents and children stay for context; missing outcomes do not prove continued activity.' :
+  root.append(paragraph(state.activity === 'running' ? liveSnapshot() ? 'Watching new invocations on the live feed. An open invocation shows its call tree until its outcome arrives or its run ends.' : 'Invocations awaiting an outcome, with their nested invocation trees. Completed parents and children stay for context; missing outcomes do not prove continued activity.' :
     state.activity === 'invoked' ? 'Capabilities invoked in the selected interval, including completed invocations and their nested children.' : 'All capabilities declared in this estate.', 'subtle'));
   const basis = liveSnapshot() && !catalog.length ? 'invoked capabilities' : 'capabilities';
   root.append(paragraph(`Showing ${model.capabilities.length} of ${total} ${basis}`, 'activity-summary subtle'));
@@ -440,15 +462,16 @@ $('return-live').onclick = returnLive;
 $('refresh').onclick = () => { if (state.mode === 'retained') clearCircuits(); return refresh({ reset: /CURSOR|RETENTION/.test(failure) }); };
 $('estate').onchange = () => { navigate({ estate: $('estate').value, capability: '', execution: '', cell: '', session: '' }); void refresh({ reset: true }); };
 $('mode').onchange = () => { state.mode = $('mode').value; navigate({}); void refresh({ reset: true }); };
-$('window').onchange = () => refresh({ reset: true });
+$('window').onchange = renderLive;
 $('source').onchange = () => navigate({ source: $('source').value });
 $('scope-controls').onsubmit = event => {
   event.preventDefault(); const start = $('start').value, end = $('end').value;
   if (!Number.isFinite(instant(start)) || !(instant(end) > instant(start)) || instant(end) - instant(start) > 86400000) { failure = 'Choose a valid interval of at most 24 hours using ISO timestamps.'; renderConnection(); return; }
   navigate({ start: new Date(instant(start)).toISOString(), end: new Date(instant(end)).toISOString(), at: new Date(instant(end)).toISOString(), mode: 'retained' }); void refresh({ reset: true });
 };
-window.addEventListener('popstate', () => { const old = `${state.mode}|${state.estate}|${state.start}|${state.end}`, oldAt = state.at; Object.assign(state, selectionFromUrl(location.href));
-  if (old !== `${state.mode}|${state.estate}|${state.start}|${state.end}`) void refresh({ reset: true }); else if (readerSnapshot() && oldAt !== state.at) void refresh(); else render(); });
+window.addEventListener('popstate', () => { const old = { ...state }; Object.assign(state, selectionFromUrl(location.href));
+  if (old.mode !== state.mode || old.estate !== state.estate || state.mode === 'retained' && (old.start !== state.start || old.end !== state.end)) void refresh({ reset: true });
+  else if (state.mode === 'live' && live) renderLive(); else if (readerSnapshot() && old.at !== state.at) void refresh(); else render(); });
 window.addEventListener('resize', () => { if (snapshot && state.screen === 'estate') drawEdges(projection(snapshot, { at: state.mode === 'live' ? snapshot.asOf : state.at, source: state.source })); });
 window.addEventListener('pagehide', () => { ++serial; request?.abort(); liveRequest?.abort(); clearTimeout(seekTimer); clearCircuits(); });
 window.addEventListener('pageshow', event => { if (event.persisted) void refresh({ reset: true }); });
