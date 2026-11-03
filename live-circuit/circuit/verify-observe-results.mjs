@@ -107,6 +107,16 @@ check('form-json', JSON.stringify(await formValue('{"a":[1,2]}', 'json')) === '{
     { diet: { pointer: '/attributeDetails/0/selectedValues', field: 'label', join: ' / ' } });
   check('map-field-of-list', one.diet === 'Fish / Plants');
 }
+{
+  const animal = { encounterId: 'enc a&b', photo: { mediaType: 'image/png', contentBase64: 'iVBORw==', byteLength: 4 } };
+  const link = projectMap(animal, { concat: [{ literal: '/circuit/wildlife-individual?encounter=' }, { pointer: '/encounterId', encode: 'uri' }] });
+  check('map-concat-link-with-encoded-value', link === '/circuit/wildlife-individual?encounter=enc%20a%26b', link);
+  const src = projectMap(animal, { concat: ['data:', '/photo/mediaType', ';base64,', '/photo/contentBase64'] });
+  check('map-concat-data-url', src === 'data:image/png;base64,iVBORw==', src);
+  check('map-concat-number-part', projectMap(animal, { concat: ['/photo/byteLength', ' bytes'] }) === '4 bytes');
+  check('map-concat-missing-part-is-absent', projectMap({ photo: {} }, { concat: ['data:', '/photo/mediaType'] }) === undefined);
+  check('map-encode-leaves-other-values', projectMap({ ids: ['a b'] }, { ids: { pointer: '/ids', encode: 'uri' } }).ids[0] === 'a b');
+}
 
 console.log(failures ? `${failures} check(s) failed` : 'all checks passed');
 process.exit(failures ? 1 : 0);
