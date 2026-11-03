@@ -620,10 +620,11 @@ function renderTimeline(container, entry, context) {
   container.append(wrap);
 }
 
-const FORM_FIELD_KINDS = new Set(['text', 'email', 'password', 'number', 'url', 'tel', 'search', 'date', 'textarea', 'select', 'checkbox']);
+const FORM_FIELD_KINDS = new Set(['text', 'email', 'password', 'number', 'url', 'tel', 'search', 'date', 'textarea', 'select', 'checkbox', 'file']);
 
 // Declared fields are an array of { name, label, kind, required, value, hint,
-// options } or an object of the same keyed by name.
+// options, checked, accept } or an object of the same keyed by name. A checkbox
+// submits its value when checked; `checked` sets that state apart from the value.
 function formFieldEntries(value) {
   if (Array.isArray(value)) return value.filter(field => field !== null && typeof field === 'object' && !Array.isArray(field));
   if (value !== null && typeof value === 'object') return Object.entries(value).map(([name, field]) => field !== null && typeof field === 'object' && !Array.isArray(field)
@@ -654,7 +655,10 @@ function formFieldNode(field, values, prefix) {
         text: typeof option === 'object' && option !== null ? String(option.label ?? option.text ?? optionValue ?? '') : String(option) }));
     }
   } else if (kind === 'checkbox') {
-    control = h('input', { type: 'checkbox', id, name, value: value === undefined || value === null ? 'true' : String(value), checked: value ? '' : null });
+    const checked = Object.prototype.hasOwnProperty.call(field, 'checked') ? Boolean(field.checked) : Boolean(value);
+    control = h('input', { type: 'checkbox', id, name, value: value === undefined || value === null ? 'true' : String(value), checked: checked ? '' : null });
+  } else if (kind === 'file') {
+    control = h('input', { type: 'file', id, name, required: field.required ? '' : null, accept: typeof field.accept === 'string' ? field.accept : null });
   } else {
     control = h('input', { type: kind, id, name, required: field.required ? '' : null,
       value: value == null ? null : String(value), placeholder: hint });
