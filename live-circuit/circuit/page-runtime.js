@@ -6,17 +6,27 @@ import { workspaceUrl } from './workspace-url.mjs';
 //   { sources, document, resolve(binding), dispatch(actionId, scope), safeUrl, icon? }
 //   sources   resolved source records keyed by sourceId: { ok, status, body, error }
 //   document  the served ui-page.v1 declaration
-//   resolve   a component binding (literal | read | session | release | route) to its value
+//   resolve   a component binding (literal | read | session | release | route) to its value;
+//             a read binding may project its value through a declared `map`
 //   dispatch  an action id and resolution scope; the runtime resolves the action's
 //             input bindings and performs the admitted dispatch
 //   safeUrl   admits a same-origin path or an http/https absolute URL, else null
 //   icon      optional inline SVG helper; the shell does not provide one at v1
+//
+// An action input may nest bindings inside plain objects, so an observe input can
+// carry the signed-in caller from the session source beside form values. Inside a
+// nested object only a record made of binding keys is a binding; any other record
+// is data. An observe action that names a `result` slot follows the run it admitted
+// on its event stream and reads its output once; sections read that output through
+// the page-local `run` source and may be gated on it with `when.result`. Opening or
+// re-rendering a page never admits a run and never polls.
 //
 // A declaration never executes: text renders through textContent, URLs through
 // safeUrl, and a local action never fetches. A failure renders content, never a
 // blank section.
 import { UI_COMPONENTS } from './ui-components.js';
 import { json, signOut } from './site.js';
+import { readEventStream } from './observe-panel.js';
 
 // The deployed shell registry (the client copy of the observer's uiRegistry
 // manifest). Kinds, actions, sources and limits change only with a shell deploy.
@@ -53,7 +63,10 @@ const UI_REGISTRY = {
     { sourceId: 'provider-inspection', reader: 'provider-inspection', route: '/workspace/provider-inspection' },
     { sourceId: 'session', reader: 'session', route: '/workspace/session' },
     { sourceId: 'release', reader: 'release', route: '/healthz' },
-    { sourceId: 'crosswalk', reader: 'crosswalk', route: '/workspace/crosswalks/{crosswalkId}' }
+    { sourceId: 'crosswalk', reader: 'crosswalk', route: '/workspace/crosswalks/{crosswalkId}' },
+    // The output of a run an observe action on this page admitted, by its result slot.
+    // It has no route: nothing reads it when the page opens.
+    { sourceId: 'run', reader: 'run', route: null }
   ],
   limits: { maximumSources: 8 }
 };
@@ -64,6 +77,15 @@ const EVENT_NAMES = new Set(['load', 'click', 'submit', 'change', 'select', 'see
 const WHEN_STATES = new Set(['signed-in', 'signed-out', 'any']);
 const LOCAL_KINDS = new Set(['navigate', 'select', 'playback', 'view', 'toggle', 'pane', 'copy/download', 'stage-change']);
 const UNRESOLVED = Symbol('unresolved');
+// Inside a nested input object only a record made of these keys is a binding, so a
+// data member such as { source: 'manual', description: '…' } stays data. Wrap a
+// data record that consists of binding keys alone in { literal }.
+const BINDING_KEYS = new Set(['kind', 'literal', 'value', 'route', 'name', 'param', 'key', 'event', 'form', 'as', 'optional',
+  'row', 'source', 'reader', 'sourceId', 'pointer', 'input', 'result']);
+const FORM_VALUE_KINDS = new Set(['text', 'number', 'list', 'json', 'base64', 'file-name', 'media-type']);
+const WHEN_KEYS = new Set(['session', 'result', 'pointer', 'equals', 'oneOf']);
+const MAX_INPUT_DEPTH = 8;
+const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
 function isRecord(value) {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -116,32 +138,120 @@ function pointerValue(value, pointer) {
   return { found: true, value: current };
 }
 
+// A binding at the top of an action input keeps its authoring shorthand; inside a
+// nested object a record is a binding only when every key is a binding key.
+function inputBinding(value, depth) {
+  if (!isRecord(value)) return null;
+  const name = declarationBinding(value);
+  if (name == null || depth === 0) return name;
+  return Object.keys(value).every(key => BINDING_KEYS.has(key)) ? name : null;
+}
+
+// Every binding in one action input member, with its path, depth first.
+function inputBindings(value, path, depth = 0, found = []) {
+  if (depth > MAX_INPUT_DEPTH) { found.push({ path, tooDeep: true }); return found; }
+  if (Array.isArray(value)) {
+    value.forEach((item, index) => inputBindings(item, `${path}[${index}]`, depth + 1, found));
+    return found;
+  }
+  if (!isRecord(value)) return found;
+  const name = inputBinding(value, depth);
+  if (name != null) { found.push({ path, name, binding: value }); return found; }
+  for (const [key, item] of Object.entries(value)) inputBindings(item, `${path}.${key}`, depth + 1, found);
+  return found;
+}
+
+// A submitted form field as its declared value kind. A file field reads the chosen
+// file as base64, its name or its media type; an empty optional field is omitted.
+export async function formValue(raw, as = 'text', optional = false) {
+  if (as === 'base64' || as === 'file-name' || as === 'media-type') {
+    const file = raw !== null && typeof raw === 'object' && typeof raw.arrayBuffer === 'function' ? raw : null;
+    if (!file || !file.size) return optional ? undefined : UNRESOLVED;
+    if (as === 'file-name') return String(file.name ?? '');
+    if (as === 'media-type') return String(file.type || 'application/octet-stream');
+    if (file.size > MAX_FILE_BYTES) return UNRESOLVED;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = '';
+    for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+    return btoa(binary);
+  }
+  const text = raw === undefined || raw === null ? '' : String(raw);
+  if (text.trim() === '' && optional) return undefined;
+  if (as === 'number') {
+    const number = text.trim() === '' ? NaN : Number(text);
+    return Number.isFinite(number) ? number : UNRESOLVED;
+  }
+  if (as === 'json') { try { return JSON.parse(text); } catch { return UNRESOLVED; } }
+  return text;
+}
+
+// A read value projected through a declared map. The template is built from
+// pointers ('/a/b'), plain text, literals ({ literal }), lists ({ pointer, field?,
+// join?, default? }) and nested records. An array maps element by element.
+export function projectMap(value, template) {
+  if (Array.isArray(value)) return value.map(item => projectTemplate(item, template, 0));
+  return projectTemplate(value, template, 0);
+}
+
+function projectTemplate(item, template, depth) {
+  if (depth > MAX_INPUT_DEPTH) return undefined;
+  if (typeof template === 'string') {
+    if (!template.startsWith('/')) return template;
+    const found = pointerValue(item, template);
+    return found.found ? found.value : undefined;
+  }
+  if (Array.isArray(template)) return template.map(entry => projectTemplate(item, entry, depth + 1));
+  if (!isRecord(template)) return template;
+  const keys = Object.keys(template);
+  if (keys.length === 1 && keys[0] === 'literal') return template.literal;
+  if (typeof template.pointer === 'string' && keys.every(key => ['pointer', 'field', 'join', 'default'].includes(key))) {
+    const found = pointerValue(item, template.pointer);
+    let value = found.found && found.value !== null ? found.value : template.default;
+    if (Array.isArray(value) && typeof template.field === 'string') value = value.map(entry => isRecord(entry) ? entry[template.field] : entry);
+    if (Array.isArray(value) && typeof template.join === 'string')
+      value = value.filter(entry => entry !== undefined && entry !== null && entry !== '').map(String).join(template.join);
+    return value;
+  }
+  return Object.fromEntries(keys.map(key => [key, projectTemplate(item, template[key], depth + 1)]));
+}
+
+// Whether a declaration value reads the run result in the given slot.
+function readsSlot(value, slot, depth = 0) {
+  if (depth > 16 || value === null || typeof value !== 'object') return false;
+  if (Array.isArray(value)) return value.some(item => readsSlot(item, slot, depth + 1));
+  if ((value.reader === 'run' || value.source === 'run') && value.result === slot) return true;
+  return Object.values(value).some(item => readsSlot(item, slot, depth + 1));
+}
+
 function validateInputBindings(input, sectionId, sources, refuse) {
   if (input == null) return;
   if (!isRecord(input)) { refuse('UI_DECLARATION_INVALID', sectionId, 'action.input must be an object.'); return; }
-  for (const [name, value] of Object.entries(input)) {
-    if (!isRecord(value)) continue;
-    const binding = declarationBinding(value);
-    if (binding == null) continue;
-    if (!SCOPE_BINDINGS.has(binding)) { refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} binding names the undeclared scope ${binding}.`); continue; }
-    if (binding === 'source' && (typeof value.source !== 'string' || !sources.has(value.source)))
-      refuse('UI_SOURCE_NOT_SUPPORTED', sectionId, `The ${name} binding names the undeclared source ${value.source ?? '(missing)'}.`);
-    if (binding === 'route' && typeof (value.name ?? value.param ?? value.key) !== 'string')
-      refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} route binding needs a param name.`);
-    if (binding === 'form' && typeof value.form !== 'string')
-      refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} form binding needs a field name.`);
-    if (binding === 'row' && typeof value.row !== 'string')
-      refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} row binding needs a field name.`);
-    if (binding === 'event' && typeof value.event !== 'string')
-      refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} event binding needs a property name.`);
+  for (const [member, root] of Object.entries(input)) {
+    for (const { path: name, name: binding, binding: value, tooDeep } of inputBindings(root, member)) {
+      if (tooDeep) { refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} input nests deeper than ${MAX_INPUT_DEPTH} levels.`); continue; }
+      if (!SCOPE_BINDINGS.has(binding)) { refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} binding names the undeclared scope ${binding}.`); continue; }
+      if (binding === 'source' && (typeof value.source !== 'string' || !sources.has(value.source)))
+        refuse('UI_SOURCE_NOT_SUPPORTED', sectionId, `The ${name} binding names the undeclared source ${value.source ?? '(missing)'}.`);
+      if (binding === 'source' && value.source === 'run' && (typeof value.result !== 'string' || !value.result))
+        refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} binding reads a run result without naming its result slot.`);
+      if (binding === 'route' && typeof (value.name ?? value.param ?? value.key) !== 'string')
+        refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} route binding needs a param name.`);
+      if (binding === 'form' && typeof value.form !== 'string')
+        refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} form binding needs a field name.`);
+      if (binding === 'form' && value.as != null && !FORM_VALUE_KINDS.has(value.as))
+        refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} form binding declares the unknown value kind ${value.as}.`);
+      if (binding === 'row' && typeof value.row !== 'string')
+        refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} row binding needs a field name.`);
+      if (binding === 'event' && typeof value.event !== 'string')
+        refuse('UI_DECLARATION_INVALID', sectionId, `The ${name} event binding needs a property name.`);
+    }
   }
 }
 
 function hasScopeInput(action) {
-  return Object.values(action.input ?? {}).some(value => {
-    const binding = declarationBinding(value);
-    return binding === 'event' || binding === 'form' || binding === 'row';
-  });
+  if (!isRecord(action.input)) return false;
+  return Object.entries(action.input).some(([member, root]) => inputBindings(root, member)
+    .some(found => found.name === 'event' || found.name === 'form' || found.name === 'row'));
 }
 
 function validateRoles(section, sectionId, adapter, sources, readers, refuse) {
@@ -166,6 +276,10 @@ function validateRoles(section, sectionId, adapter, sources, readers, refuse) {
         refuse('UI_SOURCE_NOT_SUPPORTED', sectionId, `The ${role} binding names the undeclared reader ${reader ?? '(missing)'}.`);
       if (binding.pointer != null && typeof binding.pointer !== 'string')
         refuse('UI_DECLARATION_INVALID', sectionId, `The ${role} binding pointer must be a string.`);
+      if (reader === 'run' && (typeof binding.result !== 'string' || !binding.result))
+        refuse('UI_DECLARATION_INVALID', sectionId, `The ${role} binding reads a run result without naming its result slot.`);
+      if (binding.map != null && typeof binding.map !== 'string' && !isRecord(binding.map) && !Array.isArray(binding.map))
+        refuse('UI_DECLARATION_INVALID', sectionId, `The ${role} binding map must be a record, a list or a pointer.`);
     }
     if (name === 'route') {
       const param = binding.name ?? binding.param ?? binding.key;
@@ -216,6 +330,8 @@ export function validatePage(declared, registry = UI_REGISTRY) {
       const dispatchClass = actions.get(action.kind);
       if (!dispatchClass) refuse('UI_DECLARATION_INVALID', sectionId, `The action kind ${action.kind} is not deployed.`);
       else if (action.dispatchClass && action.dispatchClass !== dispatchClass) refuse('UI_DECLARATION_INVALID', sectionId, `The ${action.kind} action declares dispatchClass ${action.dispatchClass}; it must be ${dispatchClass}.`);
+      if (action.result != null && (action.kind !== 'observe' || typeof action.result !== 'string' || !action.result))
+        refuse('UI_DECLARATION_INVALID', sectionId, `Only an observe action names a result slot, as a non-empty string (${action.actionId}).`);
       validateInputBindings(action.input, sectionId, sources, refuse);
       actionsById.set(action.actionId, action);
     }
@@ -237,6 +353,17 @@ export function validatePage(declared, registry = UI_REGISTRY) {
     }
     if (section.when != null && (!isRecord(section.when) || (section.when.session != null && !WHEN_STATES.has(section.when.session))))
       refuse('UI_DECLARATION_INVALID', sectionId, 'when.session must be signed-in, signed-out or any.');
+    else if (isRecord(section.when)) {
+      const when = section.when;
+      if (Object.keys(when).some(key => !WHEN_KEYS.has(key)))
+        refuse('UI_DECLARATION_INVALID', sectionId, `when admits only ${[...WHEN_KEYS].join(', ')}.`);
+      if (when.result != null && (typeof when.result !== 'string' || !when.result))
+        refuse('UI_DECLARATION_INVALID', sectionId, 'when.result must name a result slot.');
+      if (when.pointer != null && (typeof when.pointer !== 'string' || !when.pointer.startsWith('/') || when.result == null))
+        refuse('UI_DECLARATION_INVALID', sectionId, 'when.pointer must be a JSON pointer into a named when.result.');
+      if (when.oneOf != null && !Array.isArray(when.oneOf))
+        refuse('UI_DECLARATION_INVALID', sectionId, 'when.oneOf must be a list.');
+    }
     if (section.events != null && !Array.isArray(section.events)) { refuse('UI_DECLARATION_INVALID', sectionId, 'section.events must be an array.'); continue; }
     for (const event of section.events ?? []) {
       if (!isRecord(event) || !EVENT_NAMES.has(event.on)) { refuse('UI_DECLARATION_INVALID', sectionId, 'Every event needs an admitted on kind.'); continue; }
@@ -270,9 +397,15 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
   const page = isRecord(declared) ? declared : {};
   const go = typeof navigate === 'function' ? navigate : url => { if (typeof location !== 'undefined') location.assign(url); };
   let records = new Map();
-  let sectionElements = new Map();
+  let groups = new Map();
   let actionsById = new Map();
+  let refusalsBySection = new Map();
   let loadFired = false;
+  // Outputs of the runs this page's observe actions admitted, by result slot. They
+  // live with the page; reopening the page starts without them.
+  const runResults = new Map();
+  const runGenerations = new Map();
+  const statusLines = new Map();
 
   const context = {
     sources: {},
@@ -308,7 +441,7 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
     const byKey = new Map();
     const add = (sourceId, reader, input) => {
       const known = UI_REGISTRY.sources.find(source => source.sourceId === sourceId) ?? UI_REGISTRY.sources.find(source => source.sourceId === reader || source.reader === reader);
-      if (!known) return null;
+      if (!known?.route) return null;
       const key = `${known.sourceId}\u0000${stableInput(input)}`;
       if (byKey.has(key)) return byKey.get(key);
       const request = { sourceId: known.sourceId, reader: known.reader, route: known.route, input: input ?? null, key };
@@ -329,8 +462,10 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
     for (const section of sectionsOf()) {
       for (const binding of Object.values(isRecord(section.bindings) ? section.bindings : {})) addBinding(binding);
       for (const action of Array.isArray(section.actions) ? section.actions : []) {
-        if (!isRecord(action)) continue;
-        for (const binding of Object.values(isRecord(action.input) ? action.input : {})) addBinding(binding);
+        if (!isRecord(action) || !isRecord(action.input)) continue;
+        for (const [member, root] of Object.entries(action.input)) {
+          for (const found of inputBindings(root, member)) if (found.binding) addBinding(found.binding);
+        }
       }
     }
     if (sectionsOf().some(section => section.when?.session && section.when.session !== 'any')) add('session', 'session', null);
@@ -378,11 +513,22 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
     switch (name) {
       case 'literal': return 'value' in binding ? binding.value : binding.literal;
       case 'read': {
-        const record = findRecord(binding);
-        if (!record?.ok) return UNRESOLVED;
-        if (binding.pointer == null) return record.body;
-        const result = pointerValue(record.body, binding.pointer);
-        return result.found ? result.value : UNRESOLVED;
+        let value;
+        if ((binding.reader ?? binding.source) === 'run') {
+          const result = runResults.get(binding.result);
+          if (!result?.ok) return UNRESOLVED;
+          value = result.body;
+        } else {
+          const record = findRecord(binding);
+          if (!record?.ok) return UNRESOLVED;
+          value = record.body;
+        }
+        if (binding.pointer != null) {
+          const result = pointerValue(value, binding.pointer);
+          if (!result.found) return UNRESOLVED;
+          value = result.value;
+        }
+        return binding.map != null ? projectMap(value, binding.map) : value;
       }
       case 'session': {
         const record = findRecord({ source: 'session' });
@@ -400,28 +546,23 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
       default: return UNRESOLVED;
     }
   }
+  // A variant shows when its session state matches and, for when.result, once that
+  // slot holds a run output (and the pointed value equals or is one of the given).
   function whenMatches(when, session) {
     if (!isRecord(when)) return true;
     const state = when.session ?? 'any';
-    if (state === 'any') return true;
-    if (state === 'signed-in') return session?.authenticated === true;
-    if (state === 'signed-out') return session?.authenticated === false;
-    return false;
-  }
-
-  function selectVariants(sections, session) {
-    const groups = new Map();
-    for (const section of sections) {
-      if (typeof section.sectionId !== 'string' || !section.sectionId) continue;
-      if (!groups.has(section.sectionId)) groups.set(section.sectionId, []);
-      groups.get(section.sectionId).push(section);
-    }
-    const selected = [];
-    for (const variants of groups.values()) {
-      const match = variants.find(section => whenMatches(section.when, session));
-      if (match) selected.push(match);
-    }
-    return selected;
+    if (state === 'signed-in' && session?.authenticated !== true) return false;
+    if (state === 'signed-out' && session?.authenticated !== false) return false;
+    if (!WHEN_STATES.has(state)) return false;
+    if (typeof when.result !== 'string') return true;
+    const result = runResults.get(when.result);
+    if (!result?.ok) return false;
+    if (typeof when.pointer !== 'string') return true;
+    const found = pointerValue(result.body, when.pointer);
+    if (!found.found) return false;
+    if (Object.prototype.hasOwnProperty.call(when, 'equals')) return found.value === when.equals;
+    if (Array.isArray(when.oneOf)) return when.oneOf.includes(found.value);
+    return found.value !== null && found.value !== undefined;
   }
 
   function failedDependencies(section) {
@@ -430,6 +571,8 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
     for (const binding of Object.values(isRecord(section.bindings) ? section.bindings : {})) {
       const name = declarationBinding(binding);
       if (name !== 'read' && name !== 'session' && name !== 'release') continue;
+      // A run output is absent until its action runs; that is not a failed read.
+      if (name === 'read' && (binding.reader ?? binding.source) === 'run') continue;
       const record = name === 'read' ? findRecord(binding) : findRecord({ source: name });
       const sourceId = record?.sourceId ?? binding.source ?? binding.reader ?? name;
       if (record?.ok || seen.has(sourceId)) continue;
@@ -477,18 +620,34 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
     return null;
   }
 
-  function attachEvents(sections) {
-    for (const section of sections) {
-      const element = sectionElements.get(section.sectionId);
-      if (!element) continue;
-      for (const event of Array.isArray(section.events) ? section.events : []) {
-        if (!isRecord(event) || event.on === 'load' || !EVENT_NAMES.has(event.on)) continue;
-        const target = typeof event.target === 'string' ? findById(element, event.target) ?? element : element;
-        target.addEventListener(event.on, domEvent => {
-          if (event.on === 'submit' && typeof domEvent.preventDefault === 'function') domEvent.preventDefault();
-          void dispatch(event.actionId, eventScope(domEvent));
-        });
-      }
+  // A declared event without a target, or whose target is not rendered, listens on
+  // its section; one listener per kind serves whichever variant is shown. A targeted
+  // event listens on its element, attached again after each render of the section.
+  function eventTarget(group, event) {
+    return typeof event.target === 'string' ? findById(group.element, event.target) : null;
+  }
+
+  function fire(event, domEvent) {
+    if (event.on === 'submit' && typeof domEvent.preventDefault === 'function') domEvent.preventDefault();
+    void dispatch(event.actionId, eventScope(domEvent));
+  }
+
+  function attachSectionEvents(group) {
+    for (const kind of EVENT_NAMES) {
+      if (kind === 'load') continue;
+      group.element.addEventListener(kind, domEvent => {
+        for (const event of Array.isArray(group.current?.events) ? group.current.events : []) {
+          if (isRecord(event) && event.on === kind && !eventTarget(group, event)) fire(event, domEvent);
+        }
+      });
+    }
+  }
+
+  function attachTargetedEvents(group) {
+    for (const event of Array.isArray(group.current?.events) ? group.current.events : []) {
+      if (!isRecord(event) || event.on === 'load' || !EVENT_NAMES.has(event.on)) continue;
+      const node = eventTarget(group, event);
+      if (node) node.addEventListener(event.on, domEvent => fire(event, domEvent));
     }
   }
 
@@ -524,8 +683,11 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
         const form = scope?.form;
         if (!form) return UNRESOLVED;
         const field = String(binding.form);
-        if (typeof FormData !== 'undefined' && form instanceof FormData) return form.has(field) ? form.get(field) : UNRESOLVED;
-        return Object.prototype.hasOwnProperty.call(form, field) ? form[field] : UNRESOLVED;
+        const isFormData = typeof FormData !== 'undefined' && form instanceof FormData;
+        if (binding.as === 'list') return (isFormData ? form.getAll(field) : [].concat(form[field] ?? [])).map(String);
+        const present = isFormData ? form.has(field) : Object.prototype.hasOwnProperty.call(form, field);
+        if (!present) return binding.optional === true ? undefined : UNRESOLVED;
+        return formValue(isFormData ? form.get(field) : form[field], binding.as ?? 'text', binding.optional === true);
       }
       case 'row': {
         const row = scope?.row;
@@ -534,20 +696,46 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
         return Object.prototype.hasOwnProperty.call(row, field) ? row[field] : UNRESOLVED;
       }
       case 'source': {
-        const record = findRecord(binding);
-        if (!record?.ok) return UNRESOLVED;
+        // A run source reads an output this page already holds, such as a revision a
+        // later step must present; an optional one is omitted while it is absent.
+        const missing = binding.optional === true ? undefined : UNRESOLVED;
+        const record = binding.source === 'run' ? runResults.get(binding.result) : findRecord(binding);
+        if (!record?.ok) return missing;
         if (binding.pointer == null) return record.body;
         const result = pointerValue(record.body, binding.pointer);
-        return result.found ? result.value : UNRESOLVED;
+        return result.found ? result.value : missing;
       }
       default: return UNRESOLVED;
     }
   }
 
-  function resolveActionInputs(action, scope) {
+  // A binding resolves in place; a plain record or list resolves member by member,
+  // and a member an optional binding left empty is omitted.
+  async function resolveInputValue(value, scope, depth) {
+    if (Array.isArray(value)) {
+      const items = [];
+      for (const item of value) {
+        const resolved = await resolveInputValue(item, scope, depth + 1);
+        if (resolved === UNRESOLVED) return UNRESOLVED;
+        if (resolved !== undefined) items.push(resolved);
+      }
+      return items;
+    }
+    if (!isRecord(value)) return value;
+    if (inputBinding(value, depth) != null) return await resolveScopeBinding(value, scope);
+    const record = {};
+    for (const [key, item] of Object.entries(value)) {
+      const resolved = await resolveInputValue(item, scope, depth + 1);
+      if (resolved === UNRESOLVED) return UNRESOLVED;
+      if (resolved !== undefined) record[key] = resolved;
+    }
+    return record;
+  }
+
+  async function resolveActionInputs(action, scope) {
     const inputs = {};
     for (const [name, value] of Object.entries(isRecord(action.input) ? action.input : {})) {
-      const resolved = resolveScopeBinding(value, scope);
+      const resolved = await resolveInputValue(value, scope, 0);
       if (resolved === UNRESOLVED) return UNRESOLVED;
       inputs[name] = resolved;
     }
@@ -573,9 +761,78 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
         let detail = `The run was refused (HTTP ${response.status}).`;
         try { const parsed = await response.json(); if (typeof parsed?.error === 'string') detail = parsed.error; } catch { /* keep the status text */ }
         target.append(stateNotice('action-refused', detail));
+        return null;
       }
+      try { return await response.json(); } catch { return {}; }
     } catch (error) {
       target.append(stateNotice('action-refused', error?.message ?? 'The run could not be submitted.'));
+      return null;
+    }
+  }
+
+  function runHref(subject, namespace, runId) {
+    const query = new URLSearchParams({ capability: subject, namespace: namespace ?? 'sidefx:capabilities', run: runId });
+    return `/circuit/explorer?${query}`;
+  }
+
+  // One status line per result slot, kept with the section that started the run.
+  function showRunStatus(slot, target, state, text, href) {
+    let node = statusLines.get(slot)?.node;
+    if (!node) { node = document.createElement('p'); node.className = 'panel run-status'; }
+    node.dataset.state = state;
+    node.replaceChildren(document.createTextNode(text));
+    if (href) {
+      const link = document.createElement('a');
+      link.href = href;
+      link.textContent = 'Open this run on the circuit';
+      node.append(' ', link);
+    }
+    statusLines.set(slot, { node, target });
+    if (node.parentNode !== target) target.append(node);
+  }
+
+  function clearRunStatus(slot) {
+    statusLines.get(slot)?.node.remove();
+    statusLines.delete(slot);
+  }
+
+  // Follow the admitted run on its event stream to its end, then read its state and
+  // output once. The latest run of a slot wins; nothing here polls.
+  async function followRun(slot, runId, subject, namespace, target) {
+    const generation = (runGenerations.get(slot) ?? 0) + 1;
+    runGenerations.set(slot, generation);
+    const current = () => runGenerations.get(slot) === generation;
+    const href = runHref(subject, namespace, runId);
+    const short = runId.slice(0, 8);
+    showRunStatus(slot, target, 'running', `Running ${subject} · run ${short}`, href);
+    try {
+      const prefix = `/workspace/runs/${encodeURIComponent(runId)}`;
+      const stream = await fetch(`${prefix}/events/stream?after=0`, { credentials: 'same-origin', redirect: 'error' });
+      let ended = false;
+      await readEventStream(stream, async kind => { if (kind === 'end') ended = true; });
+      if (!current()) return;
+      const run = await json(prefix);
+      const output = await json(`${prefix}/output`);
+      if (!current()) return;
+      const state = run.ok ? run.body?.state : undefined;
+      let body = output.body;
+      if (typeof body === 'string') { try { body = JSON.parse(body); } catch { /* the output is text */ } }
+      runResults.set(slot, { ok: output.ok, status: output.status, body, runId, state });
+      const outcome = output.ok && isRecord(body) && typeof body.status === 'string' ? ` · ${body.status}` : '';
+      const unavailable = output.ok ? '' : ` · output unavailable (HTTP ${output.status})`;
+      showRunStatus(slot, target, !output.ok || state === 'failed' ? 'failed' : 'completed',
+        `${subject}${outcome} · ${state ?? (ended ? 'ended' : 'state unknown')} · run ${short}${unavailable}`, href);
+      await rerenderSlot(slot);
+    } catch (error) {
+      if (!current()) return;
+      showRunStatus(slot, target, 'failed', `${error?.message ?? 'The run could not be followed.'} Run ${short}.`, href);
+    }
+  }
+
+  async function rerenderSlot(slot) {
+    for (const group of groups.values()) {
+      if (group.variants.some(section => section.when?.result === slot || readsSlot(section.bindings, slot) || readsSlot(section.props, slot)))
+        await renderGroup(group);
     }
   }
 
@@ -614,7 +871,12 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
       const body = { object: 'capability', operation: 'observe', subject };
       if (pick('namespace') != null) body.namespace = pick('namespace');
       if (pick('input') != null) body.input = pick('input');
-      await postRun(body, target);
+      const slot = typeof action.result === 'string' && action.result ? action.result : null;
+      if (slot) showRunStatus(slot, target, 'admitting', `Submitting ${subject}`);
+      const admitted = await postRun(body, target);
+      if (!slot) return;
+      if (typeof admitted?.runId === 'string' && admitted.runId) await followRun(slot, admitted.runId, subject, body.namespace, target);
+      else clearRunStatus(slot);
       return;
     }
     if (action.kind === 'objective') {
@@ -649,7 +911,7 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
   async function dispatch(actionId, scope) {
     const found = actionsById.get(actionId);
     if (!found) { root.append(refusalNotice({ code: 'UI_ACTION_BINDING_UNRESOLVED', detail: `No action named ${actionId} is declared.` })); return; }
-    const inputs = resolveActionInputs(found.action, isRecord(scope) ? scope : {});
+    const inputs = await resolveActionInputs(found.action, isRecord(scope) ? scope : {});
     if (inputs === UNRESOLVED) {
       found.element.append(refusalNotice({ code: 'UI_ACTION_BINDING_UNRESOLVED', detail: `The action ${actionId} has an input binding that cannot resolve.` }));
       return;
@@ -657,44 +919,68 @@ export async function createPageRuntime({ root, document: declared, navigate }) 
     await dispatchAction(found.action, inputs, found.element);
   }
 
+  // One element per sectionId keeps its place on the page. It shows the first
+  // variant whose `when` matches, and stays hidden while none does.
+  async function renderGroup(group) {
+    const { element } = group;
+    const variant = group.variants.find(section => whenMatches(section.when, sessionState())) ?? null;
+    group.current = variant;
+    element.replaceChildren();
+    element.hidden = !variant;
+    element.style.display = variant ? '' : 'none';
+    element.dataset.component = variant?.component?.kind ?? '';
+    if (variant) {
+      const failures = refusalsBySection.get(group.sectionId);
+      if (failures?.length) for (const refusal of failures) element.append(refusalNotice(refusal));
+      else {
+        for (const dependency of failedDependencies(variant)) element.append(sourceNotice(dependency));
+        const adapter = UI_COMPONENTS[variant.component?.kind];
+        if (!adapter || typeof adapter.render !== 'function') {
+          element.append(refusalNotice({ code: 'UI_COMPONENT_NOT_SUPPORTED', sectionId: group.sectionId, detail: `No adapter renders the ${variant.component?.kind} component.` }));
+        } else {
+          try { await adapter.render(element, variant, context); }
+          catch { element.append(stateNotice('adapter-error', `The ${variant.component.kind} section could not be rendered.`)); }
+          if (!element.hasChildNodes()) element.append(stateNotice('empty-state', 'This section has no content to show.'));
+          attachTargetedEvents(group);
+        }
+      }
+    }
+    for (const { node, target } of statusLines.values()) if (target === element) element.append(node);
+  }
+
   async function render() {
     if (!root) return;
     const { refusals } = validatePage(page, UI_REGISTRY);
     await loadSources();
     root.replaceChildren();
-    sectionElements = new Map();
+    groups = new Map();
     actionsById = new Map();
     for (const refusal of refusals) if (!refusal.sectionId) root.append(refusalNotice(refusal));
-    const sectionRefusals = new Map();
+    refusalsBySection = new Map();
     for (const refusal of refusals) {
       if (!refusal.sectionId) continue;
-      if (!sectionRefusals.has(refusal.sectionId)) sectionRefusals.set(refusal.sectionId, []);
-      sectionRefusals.get(refusal.sectionId).push(refusal);
+      if (!refusalsBySection.has(refusal.sectionId)) refusalsBySection.set(refusal.sectionId, []);
+      refusalsBySection.get(refusal.sectionId).push(refusal);
     }
-    const selected = selectVariants(sectionsOf(), sessionState());
-    for (const section of selected) {
-      const element = document.createElement('section');
-      element.id = section.sectionId;
-      element.dataset.component = section.component?.kind ?? '';
-      root.append(element);
-      sectionElements.set(section.sectionId, element);
+    for (const section of sectionsOf()) {
+      if (typeof section.sectionId !== 'string' || !section.sectionId) continue;
+      let group = groups.get(section.sectionId);
+      if (!group) {
+        const element = document.createElement('section');
+        element.id = section.sectionId;
+        root.append(element);
+        group = { sectionId: section.sectionId, variants: [], element, current: null };
+        groups.set(section.sectionId, group);
+        attachSectionEvents(group);
+      }
+      group.variants.push(section);
       for (const action of Array.isArray(section.actions) ? section.actions : []) {
-        if (isRecord(action) && typeof action.actionId === 'string' && action.actionId) actionsById.set(action.actionId, { action, section, element });
+        if (isRecord(action) && typeof action.actionId === 'string' && action.actionId && !actionsById.has(action.actionId))
+          actionsById.set(action.actionId, { action, section, element: group.element });
       }
-      const failures = sectionRefusals.get(section.sectionId);
-      if (failures?.length) { for (const refusal of failures) element.append(refusalNotice(refusal)); continue; }
-      for (const dependency of failedDependencies(section)) element.append(sourceNotice(dependency));
-      const adapter = UI_COMPONENTS[section.component?.kind];
-      if (!adapter || typeof adapter.render !== 'function') {
-        element.append(refusalNotice({ code: 'UI_COMPONENT_NOT_SUPPORTED', sectionId: section.sectionId, detail: `No adapter renders the ${section.component?.kind} component.` }));
-        continue;
-      }
-      try { await adapter.render(element, section, context); }
-      catch { element.append(stateNotice('adapter-error', `The ${section.component.kind} section could not be rendered.`)); }
-      if (!element.hasChildNodes()) element.append(stateNotice('empty-state', 'This section has no content to show.'));
     }
-    attachEvents(selected);
-    if (!loadFired) { loadFired = true; fireLoadEvents(selected); }
+    for (const group of groups.values()) await renderGroup(group);
+    if (!loadFired) { loadFired = true; fireLoadEvents([...groups.values()].map(group => group.current).filter(Boolean)); }
   }
 
   return { render };
