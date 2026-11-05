@@ -3,9 +3,11 @@ import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { desktopRoot, platformRoot } from './paths.mjs';
-import { startDesktopHost } from './server.mjs';
+import { startDesktopHost, contentOrigin } from './server.mjs';
+import { contentDocumentUrl, contentImageRequest, contentResourceRequest, openContentWindow } from './content-windows.mjs';
 import { createIdentity } from './session.mjs';
 import { permitsFullscreen } from './permissions.mjs';
+import { saveContentOriginal } from './content-download.mjs';
 import { validateContract } from './ui/contracts.mjs';
 import { parseTrackerTsv, projection, digest } from './ui/project-model.mjs';
 app.setName('SideFX');
@@ -34,15 +36,15 @@ else app.whenReady().then(async () => {
   isolated.setPermissionCheckHandler((wc, permission, requestingOrigin) => permitsFullscreen(host.origin, wc?.getURL(), permission, requestingOrigin));
   isolated.on('will-download', event => event.preventDefault());
   await isolated.cookies.set(host.cookie);
-  // Packaged assets and same-origin services only. No renderer gets Node.
-  // The same-origin Explorer is trusted packaged code; hosted executable UI
-  // would require a separate origin/native boundary before it could be enabled.
-  isolated.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !details.url.startsWith(host.origin + '/') }));
+  // Documents use the isolated delivery origin, a sandbox and no native bridge.
+  isolated.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !(details.url.startsWith(host.origin + '/') ||
+    details.resourceType === 'subFrame' && contentDocumentUrl(details.url, contentOrigin) || contentImageRequest(details, contentOrigin) || contentResourceRequest(details, contentOrigin)) }));
   const window = new BrowserWindow({ width: 1600, height: 1000, minWidth: 1000, minHeight: 680, title: 'SideFX · Agent IDE',
     backgroundColor: '#06111f', icon: path.join(desktopRoot, 'resources/sidefx.png'), show: false,
     webPreferences: { preload: path.join(desktopRoot, 'src/preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false, webSecurity: true, session: isolated } });
   let quitting = false;
-  identity.onInvalidated(state => { if (!window.isDestroyed()) window.webContents.send('desktop:session-required', state); });
+  const contentWindows = new Set();
+  identity.onInvalidated(state => { for (const page of contentWindows) page.destroy(); if (!window.isDestroyed()) window.webContents.send('desktop:session-required', state); });
   const showWindow = () => { if (window.isMinimized()) window.restore(); window.show(); window.focus(); };
   if (process.platform === 'darwin') {
     Menu.setApplicationMenu(Menu.buildFromTemplate([
@@ -61,7 +63,9 @@ else app.whenReady().then(async () => {
   }
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   window.webContents.on('will-navigate', (event, url) => { if (url !== host.origin + '/') event.preventDefault(); });
-  window.webContents.on('will-frame-navigate', (event, url) => {
+  window.webContents.on('will-frame-navigate', (event, legacyUrl) => {
+    const url = event.url ?? legacyUrl;
+    if (!event.isMainFrame && contentDocumentUrl(url, contentOrigin)) return;
     if (!url.startsWith(host.origin + '/')) event.preventDefault();
     else if (['/login', '/circuit/login'].includes(new URL(url).pathname)) {
       // Shared browser screens request reauthentication; the desktop owns the
@@ -80,6 +84,12 @@ else app.whenReady().then(async () => {
   handle('verify', identity.verify);
   handle('login', identity.login);
   handle('logout', identity.logout);
+  handle('download-content', selection => saveContentOriginal(selection, {
+    connection: identity.connection, request: identity.transport,
+    choose: filename => dialog.showSaveDialog(window, { title: 'Save original HTML', defaultPath: filename, filters: [{ name: 'HTML page', extensions: ['html', 'htm'] }] }),
+    write: writeFile
+  }));
+  handle('open-content', selection => openContentWindow(selection, { BrowserWindow, session, identity, hostOrigin: host.origin, contentOrigin, windows: contentWindows }));
   handle('import-contract', async () => {
     const result = await dialog.showOpenDialog(window, { title: 'Open provider configuration contract', properties: ['openFile'], filters: [{ name: 'JSON contract', extensions: ['json'] }] });
     if (result.canceled) return null;

@@ -9,10 +9,15 @@ let contextGeneration = 0;
 const native = async (method, value) => { const generation = contextGeneration; const r = await window.sidefx[method](value); if (['importContract', 'importProjects', 'exportDraft'].includes(method) && generation !== contextGeneration) throw new Error('Workspace changed. Open or export this draft again.'); if (!r.ok) throw new Error(r.error); return r.value; };
 let currentProvider, currentCircuit, baseValues = {}, contracts = [...exampleContracts], projects, auth, activeView = 'explorer', workspaceReady = false;
 let sessionApi;
-const views = ['explorer', 'estate', 'projects', 'providers', 'build', 'services', 'connection'];
+const views = ['explorer', 'estate', 'content', 'projects', 'providers', 'build', 'services', 'connection'];
 const circuitSessions=new Map();
 const estateUrl = '/circuit/estate?view=linear&layout=combined';
-const workspaceFrames = () => document.querySelectorAll('#explorer iframe, #estate iframe');
+const workspaceFrames = () => document.querySelectorAll('#explorer iframe, #estate iframe, #content iframe');
+function openContent() {
+  if (!workspaceReady || $('content-frame').getAttribute('src')) return;
+  $('content-frame').src = '/circuit/content';
+  $('content-locked').hidden = true;
+}
 function openEstate() {
   if (!workspaceReady || $('estate-frame').getAttribute('src')) return;
   $('estate-frame').src = estateUrl;
@@ -23,19 +28,30 @@ function openEstate() {
 function bindWorkspaceFrame(frame) {
   frame.addEventListener('load', () => {
     const doc = frame.contentDocument;
-    if (!doc || !['/circuit/explorer', '/circuit/estate'].includes(frame.contentWindow.location.pathname)) return;
+    if (!doc || !['/circuit/explorer', '/circuit/estate', '/circuit/content'].includes(frame.contentWindow.location.pathname)) return;
     doc.addEventListener('click', event => {
       const anchor = event.target.closest?.('a[href]');
       if (!anchor || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const url = new URL(anchor.href);
       if (url.origin !== location.origin || url.search || url.hash) return;
-      const view = url.pathname === '/circuit/estate' ? 'estate' : url.pathname === '/circuit/explorer' ? 'explorer' : null;
+      const view = url.pathname === '/circuit/estate' ? 'estate' : url.pathname === '/circuit/explorer' ? 'explorer' : url.pathname === '/circuit/content' ? 'content' : null;
       if (!view || frame.closest('section.view')?.id === view) return;
       event.preventDefault(); show(view);
     });
   });
 }
 for (const frame of workspaceFrames()) bindWorkspaceFrame(frame);
+window.addEventListener('message', async event => {
+  const frame = $('content-frame');
+  if (event.origin !== location.origin || event.source !== frame.contentWindow || !workspaceReady ||
+      frame.contentWindow.location.pathname !== '/circuit/content' || !['sidefx.content.download', 'sidefx.content.full-page'].includes(event.data?.type) ||
+      typeof event.data.requestId !== 'string' || !/^[a-f0-9-]{36}$/.test(event.data.requestId)) return;
+  const generation = contextGeneration, requestId = event.data.requestId;
+  let result;
+  try { result = await native(event.data.type === 'sidefx.content.download' ? 'downloadContent' : 'openContent', event.data.selection); }
+  catch (error) { result = { error: /^[A-Z_]+$/.test(error.message) ? error.message : 'CONTENT_DOWNLOAD_UNAVAILABLE' }; }
+  if (generation === contextGeneration && workspaceReady) frame.contentWindow.postMessage({ type: event.data.type + '-result', requestId, result }, location.origin);
+});
 function selectCircuit(frame) {
   for(const f of $('explorer').querySelectorAll('iframe')) f.hidden=f!==frame;
   for(const b of $('circuit-tabs').children) b.classList.toggle('active',b.dataset.frame===frame.id);
@@ -59,6 +75,7 @@ function show(view) {
   document.querySelectorAll('[data-view]').forEach(b => { b.classList.toggle('selected', b.dataset.view === view); b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'); });
   if(view==='projects') projects?.onShow();
   if(view==='estate') openEstate();
+  if(view==='content') openContent();
 }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => show(b.dataset.view));
 $('connection-chip').onclick = () => show('connection');
@@ -72,10 +89,11 @@ function lockWorkspace() {
   for (const frame of workspaceFrames()) {
     if (!frame.getAttribute('src')) continue;
     let url = frame.src;
-    try { if (['/circuit/explorer', '/circuit/estate'].includes(frame.contentWindow.location.pathname)) url = frame.contentWindow.location.href; } catch {}
+    try { if (['/circuit/explorer', '/circuit/estate', '/circuit/content'].includes(frame.contentWindow.location.pathname)) url = frame.contentWindow.location.href; } catch {}
     pausedFrames.set(frame.id, url); frame.removeAttribute('src');
   }
   $('estate-locked').hidden = false;
+  $('content-locked').hidden = false;
   $('estate-lock-message').textContent = 'Session verification required. Your selection can reopen after this account is verified.';
   $('workspace-status').textContent = 'Session verification required';
 }
@@ -87,6 +105,7 @@ function clearWorkspace() {
   while ($('circuit-tabs').children.length > 1) $('circuit-tabs').lastChild.remove();
   $('explorer-frame').removeAttribute('src'); $('explorer-frame').hidden = false;
   $('estate-frame').removeAttribute('src'); $('estate-locked').hidden = false;
+  $('content-frame').removeAttribute('src'); $('content-locked').hidden = false;
   $('estate-lock-message').textContent = 'Sign in to read the estates authorized for your account.';
   contracts = [...exampleContracts]; updateOptions(); renderContract();
   $('circuit-form').reset(); $('operations').replaceChildren(); addOperation(); invalidateCircuit();
@@ -116,6 +135,7 @@ function enterWorkspace(value, same, serviceRefused) {
     pausedFrames.clear();
     if (!$('explorer-frame').getAttribute('src')) $('explorer-frame').src = '/circuit/explorer?view=linear&nestedLayout=combined';
     $('estate-locked').hidden = !!$('estate-frame').getAttribute('src');
+    $('content-locked').hidden = !!$('content-frame').getAttribute('src');
   }
   show(activeView);
 }
@@ -124,6 +144,14 @@ $('open-signin').onclick = () => auth.change();
 $('verify-session').onclick = () => { lockWorkspace(); void auth.retry(); };
 $('logout').onclick = () => void auth.logout();
 $('estate-signin').onclick = () => auth.change();
+$('content-signin').onclick = () => auth.change();
+$('reload-content').onclick = () => {
+  if (auth.state.phase !== 'ready') return;
+  const frame = $('content-frame');
+  if (frame.getAttribute('src')) frame.contentWindow.location.reload();
+  else frame.src = pausedFrames.get(frame.id) || '/circuit/content';
+  pausedFrames.delete(frame.id); $('content-locked').hidden = true;
+};
 $('reload-estate').onclick = () => {
   if (auth.state.phase !== 'ready') return;
   const frame = $('estate-frame');

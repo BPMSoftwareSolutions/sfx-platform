@@ -6,11 +6,13 @@ import { randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypt
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createProjectService } from './project-service.mjs';
+import { contentOrigin } from './content-windows.mjs';
+export { contentOrigin };
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
-export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
+export const policy = `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self' ${contentOrigin}; object-src 'none'; base-uri 'none'; form-action ${contentOrigin}; frame-ancestors 'self'`;
 export function routeAllowed(method, pathname) {
   return method === 'GET' && (pathname.startsWith('/workspace/') || ['/healthz', '/events'].includes(pathname))
-    || method === 'POST' && pathname === '/workspace/runs';
+    || method === 'POST' && (['/workspace/runs', '/workspace/content/views'].includes(pathname) || /^\/workspace\/content\/publications(?:\/[a-f0-9-]{36}\/(?:update|withdraw))?$/.test(pathname));
 }
 export async function startDesktopHost({ platform, ui, getConnection, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
   const projects = createProjectService({getConnection,request});
@@ -35,7 +37,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       let root, file;
       if (url.pathname.startsWith('/circuit/')) {
         root = path.join(platform, 'live-circuit/circuit');
-        file = ({ '/circuit/explorer': 'explorer.html', '/circuit/estate': 'estate.html' })[url.pathname] ?? decodeURIComponent(url.pathname.slice(9));
+        file = ({ '/circuit/explorer': 'explorer.html', '/circuit/estate': 'estate.html', '/circuit/content': 'content.html' })[url.pathname] ?? decodeURIComponent(url.pathname.slice(9));
       } else if (url.pathname === '/desktop/catalog.json') {
         root = path.join(platform, 'docs'); file = 'desktop-ide-api-catalog.json';
       } else if (url.pathname.startsWith('/desktop/') || url.pathname === '/') {
@@ -52,6 +54,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
         } catch { return send(res, 404, { error: 'NOT_FOUND' }); }
         if (file === 'explorer.html') body = Buffer.from(body.toString().replace('</head>', '<link rel="stylesheet" href="/desktop/explorer.css"></head>'));
         if (file === 'estate.html') body = Buffer.from(body.toString().replace('</head>', '<link rel="stylesheet" href="/desktop/estate.css"></head>'));
+        if (file === 'content.html') body = Buffer.from(body.toString().replace('</head>', '<link rel="stylesheet" href="/desktop/content.css"></head>').replace('<body>', '<body data-desktop="true">'));
         res.writeHead(200, { 'content-type': types[path.extname(file)], 'cache-control': 'no-store' }); res.end(body); return;
       }
       if (!url.pathname.startsWith('/api/desktop/projects') && !routeAllowed(req.method,url.pathname)) return send(res,501,{error:'SERVICE_NOT_IMPLEMENTED'});

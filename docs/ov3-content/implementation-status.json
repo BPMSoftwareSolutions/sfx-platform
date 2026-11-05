@@ -1,0 +1,814 @@
+{
+  "contract": "sidefx.ov3-content.implementation-status.v1",
+  "updatedAt": "2026-11-05T23:59:18.434804+00:00",
+  "designApproval": "approved-for-implementation",
+  "deliveryStatus": "in-progress-full-delivery-required",
+  "deployed": true,
+  "source": {
+    "baseRevision": "517f3539a89b5fba4268b82d551e5a454cb02445",
+    "workingTree": "Uncommitted; pre-existing unrelated changes preserved."
+  },
+  "implemented": [
+    {
+      "screenIds": [
+        "UX01"
+      ],
+      "behavior": "Shared browser/desktop Content entry, client-mounted list and inspector, scoped search/filter/order, reference dialog and immutable revision selection."
+    },
+    {
+      "screenIds": [
+        "UX02",
+        "UX08"
+      ],
+      "behavior": "Descriptor details, bounded exact-byte original-download transport, browser download, native save, explicit read failures and read-only recovery."
+    },
+    {
+      "screenIds": [
+        "UX02",
+        "UX07"
+      ],
+      "behavior": "Private preview and full-page delivery from a separate origin; static original articles and approved topology interactions pass live Edge and native source-app qualification. Browser and signed desktop publication remain pending."
+    },
+    {
+      "screenIds": [
+        "UX03",
+        "UX04",
+        "UX05",
+        "UX06"
+      ],
+      "behavior": "Shared publication review, public delivery confirmation, uncertain-result recovery after reload, original-document comparison, stable-URL update, history and withdrawal are implemented. Live Edge qualification passes with two actual retained Markdown revisions; hosted browser and signed desktop release remain pending."
+    }
+  ],
+  "localWireBinding": {
+    "status": "Authenticated private reads and publication lifecycle bindings are deployed and live-qualified on API staging. Asset-bearing packages, nested receipt coverage and final client releases remain required.",
+    "library": {
+      "contractId": "content-library.v1",
+      "required": [
+        "items: content-summary.v1[] or content-revision.v1[]; maximum 100 per response",
+        "coverage: complete | partial",
+        "nextCursor: nonempty string | null"
+      ]
+    },
+    "revision": {
+      "contractId": "content-revision.v1",
+      "required": [
+        "sourceReference.kind: owned-artifact | retained-digest",
+        "sourceReference.artifactId or sourceReference.contentDigest matching that kind",
+        "contentRevision: immutable string",
+        "contentDigest: sha256:<64 lowercase hex>",
+        "byteLength: positive integer",
+        "mediaType: text/html",
+        "encoding: utf-8",
+        "filename: nonempty string",
+        "dependencyManifest.manifestDigest",
+        "dependencyManifest.entries"
+      ],
+      "optional": [
+        "title",
+        "language",
+        "collectionId",
+        "collectionName",
+        "updatedAt",
+        "publicationState: private | published; unknown or absent is Status unavailable"
+      ]
+    },
+    "download": {
+      "contractId": "content-download.v1",
+      "scope": "Platform-local JSON transport, not a proposed remote API response",
+      "required": [
+        "contentRevision",
+        "contentDigest",
+        "byteLength",
+        "filename",
+        "base64"
+      ]
+    },
+    "clientLimits": {
+      "metadataBytes": 2097152,
+      "documentBytes": 8388608
+    },
+    "rules": [
+      "Unexpected envelopes fail CONTENT_CONTRACT_NOT_BOUND.",
+      "No producer invocation, reader job, run admission or write fallback.",
+      "Raw HTML is never served by the privileged workspace route.",
+      "Rendering profile and manifest asset eligibility are not established by this metadata subset."
+    ],
+    "summary": {
+      "contractId": "content-summary.v1",
+      "scope": "Library address metadata; the selected revision read supplies the inspected dependency manifest."
+    },
+    "originalBytes": {
+      "contractId": "content-bytes.v1",
+      "required": [
+        "contentDigest",
+        "byteLength",
+        "mediaType: text/html",
+        "encoding: utf-8",
+        "base64: canonical, exact-length, verified SHA-256"
+      ],
+      "scope": "API JSON carrier; reconstructed bytes must match the selected immutable descriptor."
+    }
+  },
+  "clientRoutes": [
+    "GET /circuit/content",
+    "GET /workspace/content/artifacts",
+    "GET /workspace/content/resolve",
+    "GET /workspace/content/artifacts/{artifactId}?revision={revision}",
+    "GET /workspace/content/artifacts/{artifactId}/revisions/{revision}/download",
+    "GET /workspace/content/retained/{contentDigest}/revisions/{revision}/download"
+  ],
+  "liveEvidence": {
+    "endpoint": "https://sfx-api-test.azurewebsites.net",
+    "authentication": "Existing signed-in user session; credentials not retained.",
+    "reads": [
+      {
+        "path": "/sfx/v1/content/artifacts?mediaType=text%2Fhtml&limit=1",
+        "status": 404,
+        "code": "OPERATION_NOT_DECLARED"
+      },
+      {
+        "path": "/sfx/v1/content/resolve?contentDigest=sha256%3A<64-zero-digest>",
+        "status": 404,
+        "code": "OPERATION_NOT_DECLARED"
+      }
+    ],
+    "before": "Live staging Explorer inspected; no Content library or preview visible. Release not reported by this host. No desktop app initially running.",
+    "after": "Shared client qualified with local browser and real sandboxed Electron service fixtures. Then sfx start --source opened this checkout against https://sfx-api-test.azurewebsites.net. Agent observed the signed-in Content workspace, mounted controls and explicit Content service is not available yet state. Live HTML delivery and publishing remain unqualified.",
+    "estateImplementation": {
+      "projectId": "ov3-html-content-delivery",
+      "projectTrackingWriteRunId": "0abad86b-3718-b1f2-6da4-ff65bddd8b87",
+      "projectTrackingReadRunId": "d0913040-6e18-41ae-1d7f-2d4ec785e2c1",
+      "ownedSourceInstallationRunId": "b79ef640-ccd4-565f-6eaa-a1a5e13d7572",
+      "ownedSourceReadRunId": "411decec-9fc5-1ba8-aba3-b0250503b506",
+      "ownedBytesReadRunId": "b53ed88f-2cbe-9481-ce49-c4764b559a6d",
+      "otherPrincipalDeniedRunId": "1fae6167-36af-66b8-a2a8-ec252dc81347",
+      "receiptReaderInstallationRunId": "19dcde88-9459-0e0f-37e0-ed3181836139",
+      "receiptReaderReadQualification": "passed root-producer receipts; nested receipts still required",
+      "ownedSourceProviderRevisionRunId": "8d9f09d4-b411-04bc-60b6-4bd692eaf604",
+      "receiptReaderRevisionRunId": "1bb48346-d698-c2bb-fd81-78d4b8afc959",
+      "receiptReaderReadRunId": "78854b19-47d6-c2b9-1e12-c9cd2205df22",
+      "receiptReaderDeniedRunId": "1940c12a-0006-a0dc-d555-e948ee08a6e2"
+    },
+    "producerRuns": [
+      {
+        "capabilityId": "render-markdown-html-page",
+        "runId": "6eb290cb-c5cc-9cda-2dbc-514ab0a13f90",
+        "status": "COMPLETE",
+        "contentDigest": "sha256:64e737ccc2f15c2f7e18420f7240fa59f95f4baa734a8196195e4f0333b5ee9a",
+        "byteLength": 2097
+      },
+      {
+        "capabilityId": "render-scenario-topology-page",
+        "runId": "4cd66730-24f6-ba4c-de3b-e86d053067ba",
+        "status": "RENDERED",
+        "contentDigest": "sha256:91d1825a29c410cc6b8fee13e4a892877918d2f03b6e924c02f1ecb5e092bed6",
+        "invocationEnabled": false
+      }
+    ]
+  },
+  "validation": {
+    "status": "passed-local-checks",
+    "commands": [
+      "node --test clients/api/content.test.mjs deploy/frontend/*.test.mjs",
+      "node tools/live-circuit/verify-content-browser.mjs",
+      "node desktop/test/content-desktop.mjs",
+      "node desktop/test/verify.mjs",
+      "node desktop/test/auth.mjs"
+    ],
+    "coverage": [
+      "Fixed read paths and error fidelity",
+      "Bounded reads, exact reference and byte verification",
+      "No upstream writes or reader jobs",
+      "Mounted panes, search/selection and explicit unavailable preview",
+      "Keyboard/dialog focus and narrow layout",
+      "Browser original download and native selector-only save bridge",
+      "Denied-access cleanup and native session-scope checks"
+    ],
+    "operationalAcceptance": false,
+    "userLiveAcceptance": "pending",
+    "releaseQualification": "not-run",
+    "testRuntime": "Node 24.22.1: all 18 combined frontend/adapter tests passed, along with desktop authorization and host regression. Browser and native UI fixture checks passed separately.",
+    "packaging": "Frontend image context preparation passed: Content assets, session guard, adapter and gateway imports are present. Docker build, signing and deployment were not performed.",
+    "runtimeNote": "Initial broad tests on the system default Node 20 failed existing Promise.withResolvers cases. The full set passed on supported Node 24 without changing those tests.",
+    "latestIncrement": [
+      "9 content adapter checks passed, including retained-digest download and summary/detail distinction.",
+      "Browser original download and native Electron save fixture checks passed on Node 24.",
+      "5 offline dependency parser checks passed.",
+      "33 existing API native provider checks and 4 existing Python session boundary checks passed.",
+      "New content native provider checks passed, including retained ownership-before-bytes and source selection/integrity constraints.",
+      "API build context digest verification and Azure registry image build cab6 passed.",
+      "20 combined platform adapter/frontend checks passed on Node 24 after the latest changes."
+    ]
+  },
+  "remaining": [
+    {
+      "milestoneId": "D1",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "required": "Deploy and qualify the declared HTML reads; finish principal-scoped retained receipt coverage, authorized dependencies and assets, producer adapters and final wire contracts.",
+      "preparedRequest": "http-contract.md",
+      "requestSent": false,
+      "status": "required-delivery-work"
+    },
+    {
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "required": "Bind isolated private document/asset delivery and qualify article/interactive profiles, full-page viewing and retained-digest downloads with real outputs from all three producers.",
+      "status": "required-delivery-work"
+    },
+    {
+      "milestoneId": "D3",
+      "ownerIds": [
+        "embody",
+        "api",
+        "platform"
+      ],
+      "required": "Deliver SITE-based publication authority, revision/history and reconciliation reads, guarded writers, publication UI, anonymous document/asset delivery and cache-aware withdrawal.",
+      "status": "required-delivery-work"
+    }
+  ],
+  "progressSummary": "API and isolated content host are deployed. Private viewing of actual outputs from all three producers, native publication, browser publication recovery, and private/public linked assets pass live checks. Hosted browser and signed desktop release plus remaining acceptance remain required.",
+  "completionAssessment": "incomplete",
+  "completionContract": {
+    "path": "content-delivery-contract.v1.json",
+    "version": "1.1.0",
+    "rule": "Complete all required milestones, screens, service operations, deployments and operational acceptance. This progress record does not narrow that obligation."
+  },
+  "nextActions": [
+    "Implement and publish the required authorized content read contracts and producer adapters through the API and estate owner workflows.",
+    "Complete isolated private document and asset delivery, both rendering profiles, full-page viewing and original downloads for both reference families.",
+    "Implement and integrate publication, revision comparison/update, anonymous public delivery and withdrawal across page, alias, asset and cache paths.",
+    "Qualify all 26 acceptance criteria against actual operational outputs, deploy the required owner services and hosted client, publish the independently qualified desktop and record end-to-end release evidence."
+  ],
+  "serviceImplementation": {
+    "owner": "sfx-api",
+    "status": "Private reads and publication lifecycle deployed to API staging. Full delivery remains in progress.",
+    "operations": [
+      "read-api-content-library",
+      "resolve-api-content-digest",
+      "read-api-content-revision",
+      "read-api-content-body",
+      "read-api-retained-content-body"
+    ],
+    "declarationSource": "sej/content-api.v1.json in sfx-api",
+    "sourceReads": "Owned artifact addresses and successful principal-scoped root producer receipts; no run admission on GET. Nested producer inventory and dependency delivery remain required.",
+    "dependencyInspection": "Offline HTML5 and CSS parser; recursive supplied-asset manifests, script digest observations, bounded canonical UTF-8 bytes. Authorized asset-catalog integration remains required.",
+    "builtImage": {
+      "registryRunId": "cab6",
+      "tag": "sfx-api:ov3-content-ef6228d84241",
+      "digest": "sha256:36049e19b27664611754b5b787b7c756699018e7159689e649e28e44f6821a62",
+      "scope": "Owned-address read increment; subsequent receipt integration is not in this image.",
+      "deployed": false
+    },
+    "localRequestQualification": "Admitted kernel layout prepared; WSL execution returned VAULT_SEALED. This is a local limitation and does not establish API runtime availability.",
+    "rolloutAttempts": [
+      {
+        "registryRunId": "cab7",
+        "imageDigest": "sha256:855d0259d630bf17ee4c9e21a7d96240f321f40cff6759f203aaf8e00ccad36d",
+        "outcome": "rolled-back",
+        "observed": "Content GET returned 422 CELL_EXECUTION_FAILED. Generic nested invocation drops the parent carrier fields.",
+        "rollbackImageDigest": "sha256:417c9f0e8501c87f11e607c3e1848af247f29d6395a67c68a0ecfa6e19151a61",
+        "rollbackVerified": "Azure config restored and existing signed-in retained run GET returned 200."
+      },
+      {
+        "registryRunId": "cab8",
+        "imageDigest": "sha256:549595d17e5cb77943bafa1ac69aff2ca93d152e06bc1d280e1d1358073a661e",
+        "outcome": "rolled-back",
+        "observed": "Content GET returned 502 CONTENT_REQUEST_CONTEXT_MISSING. The admitted scheduler deep-clones root input for each provider; object identity is not a request key.",
+        "rollbackImageDigest": "sha256:417c9f0e8501c87f11e607c3e1848af247f29d6395a67c68a0ecfa6e19151a61",
+        "rollbackVerified": "Azure config restored; authenticated GET /sfx/v1/runs/6eb290cb-c5cc-9cda-2dbc-514ab0a13f90 returned 200."
+      },
+      {
+        "registryRunId": "cab9",
+        "imageDigest": "sha256:b7518f722875a5be0422981e0e25c0e789f888f45ac8ec42ccb9d457c5ac7d6d",
+        "outcome": "deployed-read-increment; further qualification required",
+        "observed": "Authenticated library 200/count16; invalid limit 400; owned and retained Markdown descriptors 200 and exact-byte originals 200 with SHA-256/length verified; unknown digest 404; anonymous library 401. Topology lookup 502 because the original lives in its completion receipt rather than the global artifact store."
+      },
+      {
+        "registryRunId": "cabm",
+        "imageDigest": "sha256:57a3047c1f07b315605a520d184d24e00a55f687fce045cca9dee24a62511410",
+        "outcome": "rolled-back; authenticated library 200 verified",
+        "observed": "API 503 after restart. Image was built without KERNEL_DIGEST, so config named a nonexistent kernel directory. No kernel source or artifact changed. Corrected build includes the admitted digest; Dockerfile now rejects missing or malformed build argument.",
+        "rollbackImageDigest": "sha256:683e9a791a702183e0445423004ea3321291012998dd78b38206732c15de2a18"
+      }
+    ],
+    "repair": "Host-generated request UUID and authenticated principal bind bounded, expiring per-request continuations across cloned root inputs. Each stage is consumed once and cancellation/projection removes state. Local clone/cross-request/cancellation regressions pass; live cab9 read sequence passes.",
+    "topologyOriginalRepair": {
+      "authoringRunId": "eb9edea1-53eb-9690-4690-80641d121090",
+      "documentDigest": "sha256:32259b7a3663e04ec74a2ad80bc5e1bd41d04618e97599060793aae58192af22",
+      "readRunId": "f466b78b-0c45-70d8-8116-536033bea1ba",
+      "result": "Live API staging returns the exact 145091-byte topology original and the pinned interactive-document version 1 profile. Approved script digest 995abe47c247eae2c4b30d2dc994c7af9c0880a300461d4a7dea2e5785b15138."
+    },
+    "currentImage": {
+      "registryRunId": "cabp",
+      "imageDigest": "sha256:0f0cb1b4da32d95d258df8a5d7e7568fc80b3abb84acf88663e8a34936800110",
+      "hostFilesDigest": "sha256:ed2f035ffcc67acfb611c9b573ab79a19ec436788073ad6c9da056caed678f41",
+      "bundleDigest": "sha256-base64:nYIJvz49/f5Uw146HBLhPuEGpKM3CQyz4p/JyPs6E00=",
+      "scope": "Private reads, recursive asset manifest, exact byte routes and publication lifecycle; filenames containing spaces verified."
+    }
+  },
+  "isolatedDelivery": {
+    "origin": "https://sidefx-content-staging.azurewebsites.net",
+    "privateImageDigest": "sha256:d2861038e3fef070bee13474fe57149723d824e55d94e4af5f2392fbc3be3d25",
+    "registryRunId": "cabk",
+    "authorization": "One-time bootstrap ticket and scoped HttpOnly Secure partitioned view cookie; user token only in bounded server memory. Each private document request reauthorizes immutable bytes. No operator credential.",
+    "qualification": {
+      "browser": "PASS: actual article and topology, opaque origin, no cookies/parent DOM/native bridge, anonymous private URL denial, full page, zoom/fit/selection and SVG blob rendering. Local shared UI over live services.",
+      "desktop": "PASS: source Electron app using existing OS session, actual article/topology, native bridge absent, opaque origin and separate document windows. Existing user app/session preserved.",
+      "browserReleased": false,
+      "desktopReleased": false
+    },
+    "publicDelivery": "Live anonymous HTML matches the selected original digest. Explicit update preserves the URL; withdrawal returns 404 with no-store. Public relative asset qualification remains required.",
+    "currentImageDigest": "sha256:4c2ccedcf67d44fe867319d16711b03442195ea20f39ab8aa1f3ca61ab727bb3",
+    "healthRevision": "assets-4c2ccedcf67d"
+  },
+  "publicationAuthority": {
+    "storageApplyRunId": "766b8008-1c4a-b264-c986-ef84b82ae047",
+    "readerApplyRunId": "63722ffa-de4e-5542-e788-23e545da7841",
+    "writerApplyRunId": "1535cb08-ce3e-9f28-fc8e-974c6d414a11",
+    "readerAuthorRunId": "c9f9b623-2a7e-08da-9e7f-acb8c6e80562",
+    "writerAuthorRunId": "b2151f63-84e5-c7d9-091b-ac846cc77b66",
+    "destinationReadRunId": "4cb9b80c-96fa-b2ef-2cfe-5466f3b2d30b",
+    "destination": "Existing provider-registry SITE; owner collection 3ef4037d-8313-ec23-faaf-2deecb382a49",
+    "state": "Installed tables and declared reader/writer. Live publish, exact retry, changed-intent conflict, CAS update, stale withdrawal rejection, anonymous exact-byte delivery, history and withdrawal passed. Qualification publications were withdrawn."
+  },
+  "serviceLifecycle": {
+    "result": "PASS",
+    "observedAt": "2026-11-05T23:13:13.186Z",
+    "scope": "live publication service and isolated host; same-content update qualification",
+    "publicationId": "b33d4a0e-b873-4a56-a0fb-93564fa1568e",
+    "publicationRevision": "13eebe11-eb0f-4067-bace-6b0c147df0c5",
+    "receiptId": "ebd196d6-5b9d-4ee7-9d0f-783ad3e7f9aa",
+    "state": "withdrawn",
+    "contentDigest": "sha256:64e737ccc2f15c2f7e18420f7240fa59f95f4baa734a8196195e4f0333b5ee9a",
+    "checks": [
+      "anonymous private management denied",
+      "publish",
+      "exact retry",
+      "changed-intent conflict",
+      "anonymous exact HTML",
+      "update CAS",
+      "stale withdrawal conflict",
+      "withdrawal",
+      "private source retained",
+      "three retained publication revisions"
+    ],
+    "evidenceScope": "Operational service and durable publication receipts; screenshots are optional visual references, not deployment evidence."
+  },
+  "browserPublicationJourney": {
+    "result": "PASS",
+    "observedAt": "2026-11-05T23:21:48.964Z",
+    "scope": "local shared UI; actual staging API and isolated host",
+    "released": false,
+    "publicationId": "3bb5ce14-0e35-44f2-bd19-c0ac8325ed42",
+    "originalDigest": "sha256:64e737ccc2f15c2f7e18420f7240fa59f95f4baa734a8196195e4f0333b5ee9a",
+    "revisedDigest": "sha256:3e937d8c29549e61f6d2a2168237764606d93a22aca7b680b87e49bd937eca02",
+    "writes": [
+      {
+        "status": 200,
+        "body": {
+          "contractId": "content-write-outcome.v1",
+          "status": 200,
+          "receiptId": "1e609a08-71ac-4649-9469-62e1549df1fb",
+          "idempotencyKey": "ea41752f-2776-4fee-87ef-8954d52ba87b",
+          "publicationId": "3bb5ce14-0e35-44f2-bd19-c0ac8325ed42",
+          "publicationRevision": "91b42371-ad26-41a2-825e-2c3ca65a2640",
+          "state": "published",
+          "siteId": "provider-registry",
+          "targetId": "3ef4037d-8313-ec23-faaf-2deecb382a49",
+          "normalizedPath": "ui-delivery-c24ed87f-2a1e-4834-a43c-4f8b00b4196f",
+          "canonicalUrl": "https://sidefx-content-staging.azurewebsites.net/sites/3ef4037d-8313-ec23-faaf-2deecb382a49/ui-delivery-c24ed87f-2a1e-4834-a43c-4f8b00b4196f/ov3-content-delivery.html",
+          "contentDigest": "sha256:64e737ccc2f15c2f7e18420f7240fa59f95f4baa734a8196195e4f0333b5ee9a",
+          "manifestDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "updatedAt": "2026-11-05T23:21:24.4306535Z"
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "contractId": "content-write-outcome.v1",
+          "status": 200,
+          "receiptId": "a92d5239-4a22-4b71-9b85-3ab26a09a3ac",
+          "idempotencyKey": "6d9824ec-bd78-43c1-afb4-942bdf60a40b",
+          "publicationId": "3bb5ce14-0e35-44f2-bd19-c0ac8325ed42",
+          "publicationRevision": "84cb09dc-9ef5-4a48-909a-1ce1bf7d5f7f",
+          "state": "published",
+          "siteId": "provider-registry",
+          "targetId": "3ef4037d-8313-ec23-faaf-2deecb382a49",
+          "normalizedPath": "ui-delivery-c24ed87f-2a1e-4834-a43c-4f8b00b4196f",
+          "canonicalUrl": "https://sidefx-content-staging.azurewebsites.net/sites/3ef4037d-8313-ec23-faaf-2deecb382a49/ui-delivery-c24ed87f-2a1e-4834-a43c-4f8b00b4196f/ov3-content-delivery.html",
+          "contentDigest": "sha256:3e937d8c29549e61f6d2a2168237764606d93a22aca7b680b87e49bd937eca02",
+          "manifestDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "updatedAt": "2026-11-05T23:21:40.3489765Z"
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "contractId": "content-write-outcome.v1",
+          "status": 200,
+          "receiptId": "ad1f5c1c-7919-4db0-ad8a-29b3f2ce6883",
+          "idempotencyKey": "a1e2f21f-f405-47c2-b9e2-fec3289ce657",
+          "publicationId": "3bb5ce14-0e35-44f2-bd19-c0ac8325ed42",
+          "publicationRevision": "c0c2a281-ee97-4495-b120-878c82211c40",
+          "state": "withdrawn",
+          "siteId": "provider-registry",
+          "targetId": "3ef4037d-8313-ec23-faaf-2deecb382a49",
+          "normalizedPath": "ui-delivery-c24ed87f-2a1e-4834-a43c-4f8b00b4196f",
+          "canonicalUrl": "https://sidefx-content-staging.azurewebsites.net/sites/3ef4037d-8313-ec23-faaf-2deecb382a49/ui-delivery-c24ed87f-2a1e-4834-a43c-4f8b00b4196f/ov3-content-delivery.html",
+          "contentDigest": "sha256:3e937d8c29549e61f6d2a2168237764606d93a22aca7b680b87e49bd937eca02",
+          "manifestDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "updatedAt": "2026-11-05T23:21:44.7663917Z"
+        }
+      }
+    ],
+    "checks": [
+      "review",
+      "uncertain response",
+      "reload and receipt recovery",
+      "no duplicate write",
+      "anonymous exact HTML",
+      "new revision stays private",
+      "original document comparison",
+      "explicit stable URL update",
+      "history",
+      "narrow withdrawal review",
+      "withdrawal",
+      "private originals retained",
+      "no run admissions"
+    ],
+    "evidenceScope": "Operational service and durable publication receipts; screenshots are optional visual references, not deployment evidence."
+  },
+  "revisionTwoProducer": {
+    "capabilityId": "render-markdown-html-page",
+    "runId": "7e6b409c-c92e-80b3-0919-c532df92f3a2",
+    "disposition": "COMPLETE",
+    "contentDigest": "sha256:3e937d8c29549e61f6d2a2168237764606d93a22aca7b680b87e49bd937eca02",
+    "byteLength": 2354
+  },
+  "remainingRequiredDelivery": [
+    "Continue estate refinements, including bounded nested receipt discovery; partial coverage remains explicit.",
+    "Complete remaining security, accessibility and recovery acceptance; independently qualify, sign and publish desktop installer; reconcile all 26 acceptance criteria."
+  ],
+  "nativePublicationJourney": {
+    "result": "PASS",
+    "observedAt": "2026-11-05T23:24:58.041Z",
+    "kind": "native-source-app-live-services",
+    "released": false,
+    "publicationId": "19920650-7db5-401d-a1be-834b3cf29d2e",
+    "checks": [
+      "native publication review",
+      "anonymous delivery confirmation",
+      "isolated native public window",
+      "no native bridge",
+      "private newer revision",
+      "original comparison",
+      "stable URL update",
+      "withdrawal",
+      "retained history"
+    ]
+  },
+  "tracker": {
+    "progressRunId": "5a6ead3d-f871-118a-0ea0-b692d02c9d08",
+    "readbackRunId": "5bae6e77-9e80-f67b-fa20-20f811daac92",
+    "status": "IN_PROGRESS"
+  },
+  "assetDelivery": {
+    "state": "API cabp and isolated host cabk deployed; browser and native operational asset delivery PASS.",
+    "sourceReaderApplyRunId": "3dc16c6e-f512-d339-6d93-e1a0c6204fec",
+    "sourceReaderAuthorRunId": "4f4cc666-00dc-9d13-c037-2891fea039b3",
+    "sourceReadbackRunId": "61167b6c-ca69-2df9-1b1f-be3729041cf0",
+    "catalogRule": "Principal-owned collection, original asset names, newest at or before page production; timestamp ambiguity refused; bounded 256 files and 12 MiB catalog. Manifest includes only discovered supported resources.",
+    "tests": "8 parser checks, C# boundary checks and 15 adapter/gateway/native network checks pass. Live browser CSS/import/SVG/font/public exact bytes/sibling denial/withdrawal and native preview/full-page pass."
+  },
+  "browserAssetJourney": {
+    "result": "PASS",
+    "observedAt": "2026-11-05T23:52:48.349Z",
+    "scope": "actual owned artifact writer output; local shared UI; staging API and isolated host",
+    "released": false,
+    "artifactId": "fdba1ceb-31f8-500d-129b-e1a8481fbecf",
+    "contentDigest": "sha256:9987dc3a95bb510aa7d4e2a0baea8e664955706947d18284b7acd5e1e0da3a91",
+    "manifest": {
+      "entries": [
+        {
+          "path": "fonts/qualification.woff",
+          "contentDigest": "sha256:05d7219b266e479e0610577675e9f9377cbd7d346d08e15a6e7f9003109e4203",
+          "byteLength": 704,
+          "mediaType": "font/woff"
+        },
+        {
+          "path": "images/overview.svg",
+          "contentDigest": "sha256:cc2866d7d3771ad862326a6c73cf0685bffdf629a125184867a8ce6442fd561f",
+          "byteLength": 298,
+          "mediaType": "image/svg+xml"
+        },
+        {
+          "path": "styles/article.css",
+          "contentDigest": "sha256:fe143d3176df2066f2be0c20fca2ff93e1978146ef0524f771ba53253bee9bb8",
+          "byteLength": 247,
+          "mediaType": "text/css"
+        },
+        {
+          "path": "styles/type.css",
+          "contentDigest": "sha256:5c5b24d64b7e9e85b3ee1621f950bdf1b9dadbcca690a1b67e104d707de80686",
+          "byteLength": 164,
+          "mediaType": "text/css"
+        }
+      ],
+      "manifestDigest": "sha256:cfac29c6c0feab5d290ec1b06bc39a919eb646aca0248899a991d9543118a2a6"
+    },
+    "publicationId": "d61264a5-4a37-40da-85fb-e505f6a21a43",
+    "state": "withdrawn",
+    "loaded": {
+      "origin": "https://sidefx-content-staging.azurewebsites.net",
+      "color": "rgb(18, 52, 86)",
+      "image": 500,
+      "font": true,
+      "fonts": [
+        {
+          "family": "OV3Qualification",
+          "status": "loaded"
+        }
+      ],
+      "native": "undefined",
+      "node": "undefined",
+      "script": "undefined",
+      "cookies": "",
+      "parent": "SecurityError"
+    },
+    "checks": [
+      "CSS import",
+      "relative SVG",
+      "authenticated font",
+      "private asset anonymous denial",
+      "script/native/app-cookie isolation",
+      "public exact bytes",
+      "mobile reading",
+      "unlisted sibling denial",
+      "withdrawal of every asset",
+      "private assets retained"
+    ]
+  },
+  "nativeAssetJourney": {
+    "result": "PASS",
+    "observedAt": "2026-11-05T23:50:56.331Z",
+    "scope": "native source app; actual owned package and live services",
+    "released": false,
+    "preview": {
+      "origin": "https://sidefx-content-staging.azurewebsites.net",
+      "color": "rgb(18, 52, 86)",
+      "image": 500,
+      "font": "loaded",
+      "native": "undefined",
+      "node": "undefined",
+      "script": "undefined",
+      "cookies": "",
+      "parent": "SecurityError"
+    },
+    "standalone": {
+      "origin": "https://sidefx-content-staging.azurewebsites.net",
+      "color": "rgb(18, 52, 86)",
+      "image": 500,
+      "font": "loaded",
+      "native": "undefined",
+      "node": "undefined",
+      "script": "undefined",
+      "cookies": "",
+      "parent": "OV3 Asset Delivery"
+    }
+  },
+  "preAdmissionRecoveryJourney": {
+    "result": "PASS",
+    "observedAt": "2026-11-05T23:53:50.409Z",
+    "scope": "local shared UI; actual staging API and isolated host",
+    "released": false,
+    "publicationId": "cacc8f57-1af6-436a-a515-c2796e5a1178",
+    "interruption": "before",
+    "originalDigest": "sha256:64e737ccc2f15c2f7e18420f7240fa59f95f4baa734a8196195e4f0333b5ee9a",
+    "revisedDigest": "sha256:3e937d8c29549e61f6d2a2168237764606d93a22aca7b680b87e49bd937eca02",
+    "writes": [
+      {
+        "status": 200,
+        "body": {
+          "contractId": "content-write-outcome.v1",
+          "status": 200,
+          "receiptId": "8b1f65e4-3e47-4d26-89d8-8d51694638a7",
+          "idempotencyKey": "11c018d0-eab6-462b-912f-3a7e9e358ee4",
+          "publicationId": "cacc8f57-1af6-436a-a515-c2796e5a1178",
+          "publicationRevision": "e03b32a4-4f5b-4765-8308-40df54623636",
+          "state": "published",
+          "siteId": "provider-registry",
+          "targetId": "3ef4037d-8313-ec23-faaf-2deecb382a49",
+          "normalizedPath": "ui-delivery-36ef1199-f368-4267-a0a3-79d299b67a66",
+          "canonicalUrl": "https://sidefx-content-staging.azurewebsites.net/sites/3ef4037d-8313-ec23-faaf-2deecb382a49/ui-delivery-36ef1199-f368-4267-a0a3-79d299b67a66/ov3-content-delivery.html",
+          "contentDigest": "sha256:64e737ccc2f15c2f7e18420f7240fa59f95f4baa734a8196195e4f0333b5ee9a",
+          "manifestDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "updatedAt": "2026-11-05T23:53:15.7759128Z"
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "contractId": "content-write-outcome.v1",
+          "status": 200,
+          "receiptId": "214713f5-b599-47df-9d35-e7d5935aeb88",
+          "idempotencyKey": "975d3a71-42c2-4f30-b3e4-a5e03694b93d",
+          "publicationId": "cacc8f57-1af6-436a-a515-c2796e5a1178",
+          "publicationRevision": "d2be1ac5-e5d5-4dda-a22f-735766d51244",
+          "state": "published",
+          "siteId": "provider-registry",
+          "targetId": "3ef4037d-8313-ec23-faaf-2deecb382a49",
+          "normalizedPath": "ui-delivery-36ef1199-f368-4267-a0a3-79d299b67a66",
+          "canonicalUrl": "https://sidefx-content-staging.azurewebsites.net/sites/3ef4037d-8313-ec23-faaf-2deecb382a49/ui-delivery-36ef1199-f368-4267-a0a3-79d299b67a66/ov3-content-delivery.html",
+          "contentDigest": "sha256:3e937d8c29549e61f6d2a2168237764606d93a22aca7b680b87e49bd937eca02",
+          "manifestDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "updatedAt": "2026-11-05T23:53:37.8395024Z"
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "contractId": "content-write-outcome.v1",
+          "status": 200,
+          "receiptId": "ad7a05f1-ac4d-47ed-a5f5-9c7ca090479d",
+          "idempotencyKey": "693dcf19-e59c-48d4-96c8-6f375a14e0ee",
+          "publicationId": "cacc8f57-1af6-436a-a515-c2796e5a1178",
+          "publicationRevision": "1cee5eab-a1d1-41bf-9bda-7e18fcc9f386",
+          "state": "withdrawn",
+          "siteId": "provider-registry",
+          "targetId": "3ef4037d-8313-ec23-faaf-2deecb382a49",
+          "normalizedPath": "ui-delivery-36ef1199-f368-4267-a0a3-79d299b67a66",
+          "canonicalUrl": "https://sidefx-content-staging.azurewebsites.net/sites/3ef4037d-8313-ec23-faaf-2deecb382a49/ui-delivery-36ef1199-f368-4267-a0a3-79d299b67a66/ov3-content-delivery.html",
+          "contentDigest": "sha256:3e937d8c29549e61f6d2a2168237764606d93a22aca7b680b87e49bd937eca02",
+          "manifestDigest": "sha256:4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+          "updatedAt": "2026-11-05T23:53:45.8229473Z"
+        }
+      }
+    ],
+    "checks": [
+      "review",
+      "uncertain response",
+      "reload and receipt recovery",
+      "no duplicate write",
+      "anonymous exact HTML",
+      "new revision stays private",
+      "original document comparison",
+      "explicit stable URL update",
+      "history",
+      "narrow withdrawal review",
+      "withdrawal",
+      "private originals retained",
+      "no run admissions"
+    ]
+  },
+  "threeProducerBrowserJourney": {
+    "result": "PASS",
+    "observedAt": "2026-11-05T23:53:47.068Z",
+    "scope": "local shared workspace UI; live API and isolated staging host",
+    "browserReleased": false,
+    "contentOrigin": "https://sidefx-content-staging.azurewebsites.net",
+    "results": [
+      {
+        "kind": "article",
+        "contentDigest": "sha256:64e737ccc2f15c2f7e18420f7240fa59f95f4baa734a8196195e4f0333b5ee9a",
+        "delivered": true,
+        "opaqueOrigin": true,
+        "anonymousDenied": true,
+        "fullPage": true
+      },
+      {
+        "kind": "converted",
+        "contentDigest": "sha256:6af7f9cfcc6eb43e0ba0211eaaa881dbedd7613676ff39fb793612408363e55a",
+        "delivered": true,
+        "opaqueOrigin": true,
+        "anonymousDenied": true,
+        "fullPage": true
+      },
+      {
+        "kind": "topology",
+        "contentDigest": "sha256:91d1825a29c410cc6b8fee13e4a892877918d2f03b6e924c02f1ecb5e092bed6",
+        "delivered": true,
+        "opaqueOrigin": true,
+        "anonymousDenied": true,
+        "fullPage": true
+      }
+    ],
+    "APIReadCount": 15,
+    "runAdmissions": 0
+  },
+  "threeProducerNativeJourney": {
+    "result": "PASS",
+    "kind": "native-source-app-live-services",
+    "observedAt": "2026-11-05T23:53:45.287Z",
+    "released": false,
+    "results": [
+      {
+        "kind": "article",
+        "contentDigest": "sha256:64e737ccc2f15c2f7e18420f7240fa59f95f4baa734a8196195e4f0333b5ee9a",
+        "preview": true,
+        "opaqueOrigin": true,
+        "nativeBridgeAbsent": true,
+        "fullPage": true
+      },
+      {
+        "kind": "converted",
+        "contentDigest": "sha256:6af7f9cfcc6eb43e0ba0211eaaa881dbedd7613676ff39fb793612408363e55a",
+        "preview": true,
+        "opaqueOrigin": true,
+        "nativeBridgeAbsent": true,
+        "fullPage": true
+      },
+      {
+        "kind": "topology",
+        "contentDigest": "sha256:91d1825a29c410cc6b8fee13e4a892877918d2f03b6e924c02f1ecb5e092bed6",
+        "preview": true,
+        "opaqueOrigin": true,
+        "nativeBridgeAbsent": true,
+        "fullPage": true
+      }
+    ]
+  },
+  "converterProducer": {
+    "capabilityId": "convert-markdown-to-html",
+    "runId": "7d26bea3-9990-46e2-c0da-160237b0f078",
+    "status": "RETAINED",
+    "artifactId": "5e0cc55a-32cb-4143-b5c9-cf4fe8a54196",
+    "contentDigest": "sha256:6af7f9cfcc6eb43e0ba0211eaaa881dbedd7613676ff39fb793612408363e55a",
+    "byteLength": 2036
+  },
+  "stagingReleaseDecision": {
+    "source": "User instruction in this chat",
+    "date": "2026-11-05",
+    "direction": "Push and deploy the valuable working flow to staging now; continue remaining estate work afterward. Full delivery scope is retained."
+  },
+  "hostedBrowserRelease": {
+    "state": "deployed-and-qualified",
+    "revision": "ov3-content-20261105-a",
+    "registryRunId": "cabq",
+    "imageDigest": "sha256:17fd1101961432c1f89577507a875e810dfef76c094bf7818ec75b925477633c",
+    "origin": "https://sidefx-web-staging.azurewebsites.net",
+    "rollbackImageDigest": "sha256:98fc4323c842d915ec38dbd721ba89420cde2e24cc01ee96531cb7ba064b410b",
+    "sourceBase": "ffa5cb1a5d0a71f70e989240ce1d76c9b709fe67",
+    "sourceBranch": "codex/ov3-content-delivery",
+    "checks": "37 release-checkout gateway/adapter tests passed; desktop verify suite passed; live hosted journey pending.",
+    "qualification": {
+      "result": "PASS",
+      "observedAt": "2026-11-05T23:58:33.402Z",
+      "origin": "https://sidefx-web-staging.azurewebsites.net",
+      "frontendRevision": "ov3-content-20261105-a",
+      "publicationId": "2e0a8ed8-62ee-4e3d-94dd-b3807cfb4b46",
+      "state": "withdrawn",
+      "checks": [
+        "deployed private preview",
+        "exact original download",
+        "explicit publish review",
+        "anonymous digest confirmation",
+        "mobile public reading",
+        "new revision private",
+        "isolated comparison",
+        "stable URL update",
+        "revision history",
+        "withdrawal",
+        "private original retained",
+        "no capability admission"
+      ]
+    },
+    "protectedRouteCheck": {
+      "status": 303,
+      "location": "/circuit/login?return=%2Fcircuit%2Fexplorer",
+      "revision": "ov3-content-20261105-a",
+      "result": "PASS"
+    }
+  },
+  "publicProducerJourney": {
+    "result": "PASS",
+    "observedAt": "2026-11-05T23:55:34.995Z",
+    "scope": "actual operational producer outputs, live anonymous content host",
+    "results": [
+      {
+        "kind": "converted",
+        "contentDigest": "sha256:6af7f9cfcc6eb43e0ba0211eaaa881dbedd7613676ff39fb793612408363e55a",
+        "publicationId": "d266434e-4e9e-44ba-8703-154b28af08f8",
+        "exactBytes": true,
+        "anonymousReading": true,
+        "isolatedInteractions": true
+      },
+      {
+        "kind": "topology",
+        "contentDigest": "sha256:91d1825a29c410cc6b8fee13e4a892877918d2f03b6e924c02f1ecb5e092bed6",
+        "publicationId": "7d102b6a-dd0e-430c-8f03-528ba93dd825",
+        "exactBytes": true,
+        "anonymousReading": true,
+        "isolatedInteractions": true
+      }
+    ]
+  },
+  "fullContractComplete": false,
+  "deploymentScope": "Hosted browser, isolated delivery host and API staging. Independent signed desktop installer and remaining acceptance are open."
+}

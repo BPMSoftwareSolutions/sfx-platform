@@ -1,5 +1,10 @@
 // Browser files shared by the web image and the legacy same-origin observer.
 export const CIRCUIT_FILES = new Map([
+  ['/circuit/content', ['content.html', 'text/html; charset=utf-8']],
+  ['/circuit/content.css', ['content.css', 'text/css; charset=utf-8']],
+  ['/circuit/content.js', ['content.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/content-client.mjs', ['content-client.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/content-publication.js', ['content-publication.js', 'text/javascript; charset=utf-8']],
   ...['workspace-url.mjs','flight-model.mjs','flight-client.mjs','flight-workspace.js','observer-record.mjs'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
@@ -82,6 +87,6 @@ export const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['generated', 'login', 'home', 'explorer', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['generated', 'login', 'home', 'explorer', 'estate', 'content', 'deck', 'decks', 'deck-slide',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);
