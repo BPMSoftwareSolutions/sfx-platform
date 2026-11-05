@@ -51,7 +51,7 @@ test('evidence capture is bounded and refuses before displaying excess evidence'
 });
 test('graph readback must preserve the captured root',async()=>{
  const r=new PageRun({request:async()=>json({observationType:'execution-graph-captured.v1',rootExecutionId:other,cells:[],edges:[]})});r.id=id;
- await assert.rejects(r.receive(ev(1,'graph.captured',{payload:{rootExecutionId:id}})),/root mismatch/);assert.equal(r.cursor,0);
+ await assert.rejects(r.receive(ev(1,'execution-graph-captured.v1',{payload:{observationType:'execution-graph-captured.v1',rootExecutionId:id}})),/root mismatch/);assert.equal(r.cursor,0);
 });
 test('a definitive admission refusal permits a corrected payload with a new key',async()=>{
  const posts=[],r=new PageRun({capabilityId:'example',snapshotDigest:'a'.repeat(64),request:async(path,i)=>{

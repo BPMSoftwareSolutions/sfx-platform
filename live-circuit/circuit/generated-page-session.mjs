@@ -52,7 +52,7 @@ export class PageRun {
     if(e.cursor!==this.cursor+1||e.truncated||e.payload?.truncated)throw Error('Execution evidence has a cursor gap or truncation');
     if(this.seen.size>=100000||(this.evidenceBytes||0)+serialized.length>32*1024*1024)throw Error('Execution evidence exceeds the page capture bound');
     let graph=null;
-    if(e.kind==='graph.captured'){
+    if(e.kind==='graph.captured'||e.kind==='execution-graph-captured.v1'||e.payload?.observationType==='execution-graph-captured.v1'){
       graph=e.payload;
       if(!Array.isArray(graph?.cells)||!Array.isArray(graph?.edges)){
         const root=graph?.rootExecutionId;
