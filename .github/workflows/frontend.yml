@@ -23,6 +23,7 @@ on:
       - 'live-circuit/circuit/observer-record.mjs'
       - 'live-circuit/circuit/run-evidence.mjs'
       - 'live-circuit/circuit/web-assets.mjs'
+      - 'live-circuit/circuit/generated-page-session.mjs'
       - 'live-circuit/circuit/workspace-url.mjs'
       - 'clients/api/workspace.mjs'
       - 'clients/api/run-response.mjs'

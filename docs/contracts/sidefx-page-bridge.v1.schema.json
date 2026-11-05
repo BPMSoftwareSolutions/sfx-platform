@@ -1,0 +1,243 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sidefx.dev/contracts/sidefx-page-bridge.v1.schema.json",
+  "title": "sidefx-page-bridge.v1",
+  "description": "Typed messages over a host-created MessageChannel to a sandbox allow-scripts opaque-origin page. Connect carries exactly one transferred port. No child message is an admission request.",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "contractId": {
+          "const": "sidefx-page-bridge.v1"
+        },
+        "type": {
+          "const": "connect"
+        }
+      },
+      "required": [
+        "contractId",
+        "type"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "ready"
+        },
+        "capabilityId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "snapshotDigest": {
+          "type": "string",
+          "pattern": "^(sha256:)?[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "type",
+        "capabilityId",
+        "snapshotDigest"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "prepare-input"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        }
+      },
+      "required": [
+        "type",
+        "requestId"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "prepared-input"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "input": {}
+      },
+      "required": [
+        "type",
+        "requestId",
+        "input"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "prepared-input"
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "error": {
+          "type": "string",
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "error"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "admitted"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        }
+      },
+      "required": [
+        "type",
+        "runId"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "record"
+        },
+        "event": {
+          "type": "object",
+          "required": [
+            "runId",
+            "eventId",
+            "cursor",
+            "kind",
+            "payload"
+          ],
+          "properties": {
+            "runId": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+            },
+            "eventId": {
+              "type": "string",
+              "pattern": "^urn:(sfx|sda)-api:run-event:"
+            },
+            "cursor": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "kind": {
+              "type": "string",
+              "maxLength": 8192
+            },
+            "payload": {
+              "type": "object"
+            }
+          },
+          "additionalProperties": true
+        },
+        "graph": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "event",
+        "graph"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "held"
+        },
+        "message": {
+          "type": "string",
+          "maxLength": 8192
+        }
+      },
+      "required": [
+        "type",
+        "message"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "result"
+        },
+        "runId": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+        },
+        "state": {
+          "type": "object",
+          "required": [
+            "runId",
+            "state"
+          ],
+          "properties": {
+            "runId": {
+              "type": "string",
+              "pattern": "^[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$"
+            },
+            "state": {
+              "enum": [
+                "completed",
+                "failed"
+              ]
+            }
+          },
+          "additionalProperties": true
+        },
+        "output": {}
+      },
+      "required": [
+        "type",
+        "runId",
+        "state",
+        "output"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "type": {
+          "const": "reset"
+        }
+      },
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false
+    }
+  ]
+}
