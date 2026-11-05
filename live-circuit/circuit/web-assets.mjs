@@ -46,6 +46,10 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/explorer.js', ['explorer.js', 'text/javascript; charset=utf-8']],
   ['/circuit/page.html', ['page.html', 'text/html; charset=utf-8']],
   ['/circuit/page.js', ['page.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/generated', ['generated-page.html', 'text/html; charset=utf-8']],
+  ['/circuit/generated-page.js', ['generated-page.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/generated-page-session.mjs', ['generated-page-session.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/generated-page.css', ['generated-page.css', 'text/css; charset=utf-8']],
   ['/circuit/page-runtime.js', ['page-runtime.js', 'text/javascript; charset=utf-8']],
   ['/circuit/ui-components.js', ['ui-components.js', 'text/javascript; charset=utf-8']],
   // The declared-view host has no standalone page: views mount only in the
@@ -78,6 +82,6 @@ export const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['login', 'home', 'explorer', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['generated', 'login', 'home', 'explorer', 'estate', 'deck', 'decks', 'deck-slide',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);
