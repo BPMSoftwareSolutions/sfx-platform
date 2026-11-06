@@ -15,6 +15,20 @@ implementation, integration, owner service publication, deployment and operation
 acceptance. D1, D2 and D3 are required stages of one delivery obligation. A private
 client increment, an owner handoff or disabled required controls do not complete it.
 
+The [inexpensive delivery contract](inexpensive-delivery-contract.v1.json) adds
+composition-first custom HTML authoring through OV3: deterministic reuse before
+bounded System One selection, estate-owned lifecycle changes, explicit component
+boundary obligations, and measured cost per verified delivery. Its first proof is
+a custom-styled page through the existing Content journey, followed by a second
+page that reuses the retained design. It preserves the full delivery obligation
+above and records requirements, not a new deployment or acceptance claim.
+
+See the [staging delivery evidence](inexpensive-delivery-evidence.v1.json) for the
+two verified editions and the before/after custom CSS inquiry. The replay corrected
+the answer for the tested principal. Unassisted authoring still needs a reliable
+estate binding for the declared writer. Retained evidence:
+`0cb674ab-ea1d-498a-833f-aea20c06046c`, commit run `704cee5f-f156-ea2c-6e19-09929748fbfe`.
+
 **Working staging increment, November 5, 2026.** Content supports private preview,
 full-page viewing, original download, explicit publication, anonymous byte
 verification, comparison, stable-URL updates, history and withdrawal. Actual

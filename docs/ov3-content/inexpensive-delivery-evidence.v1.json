@@ -1,0 +1,147 @@
+{
+  "report": "sidefx.ov3-content.inexpensive-delivery-evidence.v1",
+  "environment": "staging",
+  "evidenceDateUtc": "2026-11-06",
+  "status": "in-progress",
+  "contract": {
+    "file": "inexpensive-delivery-contract.v1.json",
+    "retainedArtifact": "f1e9275c-6ef8-4985-826a-5c3b0fa4edad",
+    "sha256": "1b3a282ef5d16d936b8b42d81e00a33acf7944bcceeb7656c20c43ec2ba3df36"
+  },
+  "project": {
+    "projectId": "ov3-html-content-delivery",
+    "projectTaskId": "ov3-content-inexpensive-delivery"
+  },
+  "production": {
+    "guided": {
+      "run": "f4081fe5-6c01-e4e4-b7e4-79df3ef6adb1",
+      "systemOneCalls": 1,
+      "generalModelCalls": 4,
+      "committedWrites": 3,
+      "elapsedMs": 34222,
+      "writerEnvelopeSupplied": true,
+      "artifacts": {
+        "draft": "f905008f-590c-4204-8a80-632019e34c5e",
+        "css": "a6fdc09a-a929-4ef5-afb7-63ca0b1ca881",
+        "svg": "4ba3026d-52f8-47a0-8b3b-3af4f47778de",
+        "reusedFont": "48d487cf-d395-43fe-a033-6f8d6c14b71a"
+      }
+    },
+    "reviewedEdition": {
+      "artifact": "033deb2c-84f3-4ec0-a80b-d2dfa36b5144",
+      "commitRun": "e6da5395-992f-11b5-67a1-4a5ab009db7c",
+      "sha256": "da30395c41ea37b88630de6e3e6714b91ae2f7e8974889b2fd8fd38f7d9840f7"
+    },
+    "secondEdition": {
+      "run": "6aca81ce-b3de-dc5a-01aa-2694d97f32b5",
+      "artifact": "1ecf8e33-8a84-4a04-a259-552641c56fbe",
+      "sha256": "ef730146b7fe24c7d8c0ba572129682c933a21a0d73692c456f95ed0b27f7fb8",
+      "systemOneCalls": 0,
+      "generalModelCalls": 2,
+      "committedWrites": 1,
+      "elapsedMs": 19738,
+      "reusedAssets": 3
+    },
+    "isolatedTrialOnly": true,
+    "completeTokenAndMoneyTotals": null,
+    "verification": "The objective's own fulfillment field was UNVERIFIED. Owned reads, byte comparisons and actual private/public clients independently verified the editions."
+  },
+  "qualification": {
+    "hostedAtUtc": "2026-11-06T01:18:29.871Z",
+    "nativeAtUtc": "2026-11-06T01:18:00.944Z",
+    "checks": [
+      "Private HTML, CSS, SVG and retained font rendered in Edge, Chrome and the native Electron source client.",
+      "Original download matched the retained bytes. Anonymous private read returned 401. Unpublished public page and unrelated sibling returned 404.",
+      "After explicit publication both desktop and narrow public reads worked. A private second edition left the public original untouched until update; the same URL then served the new edition. History and comparison were checked.",
+      "After withdrawal HTML and public assets returned 404, owned private reads remained available. Content navigation admitted zero runs."
+    ],
+    "publish": "b1c08fa1-7893-40d9-b4fc-0bfd4aaa339a",
+    "update": "f01afc3a-7412-4342-bf9f-66b1289b2e17",
+    "withdraw": "1857e38b-a2ea-45b3-8f12-56951314b144",
+    "publicState": "withdrawn",
+    "executableDigests": {
+      "gateway": "17fd1101961432c1f89577507a875e810dfef76c094bf7818ec75b925477633c",
+      "apiIncludingKernel": "0f0cb1b4da32d95d258df8a5d7e7568fc80b3abb84acf88663e8a34936800110",
+      "contentHost": "4c2ccedcf67d44fe867319d16711b03442195ea20f39ab8aa1f3ca61ab727bb3",
+      "electron": "2529b494f4123f152bce346051f7bd855ef95006424a561953cf17c49a3d1ba8"
+    },
+    "signedDesktopReleaseQualified": false
+  },
+  "discovery": {
+    "inquiry": "Are you able to create an HTML page with custom CSS?",
+    "baselineReplay": {
+      "run": "e61ea63e-4e35-38bc-19cc-374fbd5cfe71",
+      "callerToolGrants": false,
+      "systemOne": {
+        "model": "jev-1.14.0",
+        "decision": "LOOP",
+        "choice": "agent-loop",
+        "confidence": 1
+      },
+      "visibleCount": 12,
+      "included": [
+        "render-markdown-html-page",
+        "apply-declared-change"
+      ],
+      "generalModelCalls": 1,
+      "objectiveToolCalls": 0,
+      "answer": "Incorrect negative: inferred an estate-wide limit from the Markdown renderer."
+    },
+    "unguidedTrials": [
+      {
+        "run": "533ad765-a676-3297-62e1-9a7dce04640e",
+        "result": "Recovered the design but the shortlist omitted the declared writer. The workspace file was labeled as Markdown."
+      },
+      {
+        "run": "809c4bd9-8872-4555-1d08-638afc2145ee",
+        "result": "After discovery metadata was added, the writer was selected; malformed inputs failed admission. A false negative was remembered."
+      },
+      {
+        "run": "7027cdc9-af1d-f44e-e560-feff904283d5",
+        "result": "Authored accessible inline SVG but both writer attempts omitted the inner contract identifier. Reused the generated HTML bytes with the verified envelope.",
+        "repairRun": "a0e1ebd7-b2c9-b66b-b093-fbabe7a28e48",
+        "privateArtifact": "46b39844-a100-437d-ba01-93878944dd28"
+      }
+    ],
+    "catalogueReadbacks": [
+      "884e0657-6153-f14b-ec33-61395a33eaa7",
+      "d8d9751d-b8fa-7dbe-a7c2-78128a2d9baa"
+    ],
+    "scopedKnowledgeRepair": {
+      "run": "c935017b-12b4-df2d-7abf-72492c5c9301",
+      "read": "Owned artifact listing plus retained HTML and CSS",
+      "memoryDisposition": "COMMITTED",
+      "scope": "same signed-in principal",
+      "caveat": "The model also inferred an unrelated encoding defect from its tool text. Independent strict UTF-8 decoding of both original body revisions matched their SHA-256; the reviewed edition contains the correct café and em dash. Treat retained facts as retrieval hints, not verification."
+    },
+    "afterReplay": {
+      "run": "1415738b-63d1-cd1c-f90f-80cdbdc7dbfe",
+      "sameInquiry": true,
+      "callerToolGrants": false,
+      "systemOne": {
+        "model": "jev-1.14.0",
+        "decision": "LOOP",
+        "choice": "agent-loop",
+        "confidence": 1
+      },
+      "generalModelCalls": 1,
+      "objectiveToolCalls": 0,
+      "answer": "Correctly distinguished fixed Markdown rendering from owned custom HTML/CSS and cited the retained Field Notes stylesheet.",
+      "limitation": "One successful capability-answer replay for this principal, no cross-principal or automatic authoring claim."
+    }
+  },
+  "acceptance": {
+    "ID-AC-01": "Demonstrated with guided OV3 authoring; ordinary unassisted authoring remains unreliable.",
+    "ID-AC-02": "Demonstrated on the staged web and native source client.",
+    "ID-AC-03": "Demonstrated on direct second edition.",
+    "ID-AC-04": "No verified System One selection of an eligible composition; the observed LOOP decision is not that selection.",
+    "ID-AC-05": "Incomplete. Observed bad binding and misleading negative. Full failure-branch coverage not established.",
+    "ID-AC-06": "Demonstrated; test publication withdrawn.",
+    "ID-AC-07": "Same consumer, host, delivery host and packaged kernel across editions; new domain knowledge stays in the estate.",
+    "ID-AC-08": "Staging read, privacy, isolation and no-admission checks passed.",
+    "ID-AC-09": "Second guided run reused all three assets and reduced model calls and writes. No general cost benchmark claimed.",
+    "ID-AC-10": "Progress only; no acceptance or release approval inferred."
+  },
+  "followThrough": "Represent the successful composition and nested writer binding as versioned estate data. Qualify both capability inquiry and actual private-page creation from ordinary language without supplied tool IDs or envelope; use owned byte readback to judge success. Consumers, host API and kernel retain the same contracts.",
+  "reportArtifact": "0cb674ab-ea1d-498a-833f-aea20c06046c"
+}
