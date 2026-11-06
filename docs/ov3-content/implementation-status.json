@@ -1,12 +1,15 @@
 {
   "contract": "sidefx.ov3-content.implementation-status.v1",
-  "updatedAt": "2026-11-05T23:59:18.434804+00:00",
+  "updatedAt": "2026-11-06T00:03:05.961235+00:00",
   "designApproval": "approved-for-implementation",
   "deliveryStatus": "in-progress-full-delivery-required",
   "deployed": true,
   "source": {
-    "baseRevision": "517f3539a89b5fba4268b82d551e5a454cb02445",
-    "workingTree": "Uncommitted; pre-existing unrelated changes preserved."
+    "baseRevision": "ffa5cb1a5d0a71f70e989240ce1d76c9b709fe67",
+    "workingTree": "Task-scoped source pushed from isolated checkout. Original unrelated work preserved.",
+    "implementationCommit": "2eed794",
+    "branch": "codex/ov3-content-delivery",
+    "pullRequest": "https://github.com/BPMSoftwareSolutions/sfx-platform/pull/88"
   },
   "implemented": [
     {
@@ -475,8 +478,8 @@
     ]
   },
   "tracker": {
-    "progressRunId": "5a6ead3d-f871-118a-0ea0-b692d02c9d08",
-    "readbackRunId": "5bae6e77-9e80-f67b-fa20-20f811daac92",
+    "progressRunId": "81539489-bc99-afd5-a38c-a6670ae73035",
+    "readbackRunId": "92d9cdd5-1182-946a-f59c-cb607ec927c6",
     "status": "IN_PROGRESS"
   },
   "assetDelivery": {
@@ -756,7 +759,7 @@
     "rollbackImageDigest": "sha256:98fc4323c842d915ec38dbd721ba89420cde2e24cc01ee96531cb7ba064b410b",
     "sourceBase": "ffa5cb1a5d0a71f70e989240ce1d76c9b709fe67",
     "sourceBranch": "codex/ov3-content-delivery",
-    "checks": "37 release-checkout gateway/adapter tests passed; desktop verify suite passed; live hosted journey pending.",
+    "checks": "37 release-checkout gateway/adapter tests; desktop verify suite and native Content shell checks PASS; hosted full journey PASS. GitHub frontend check PASS. Independent desktop publication is pending.",
     "qualification": {
       "result": "PASS",
       "observedAt": "2026-11-05T23:58:33.402Z",
@@ -784,7 +787,8 @@
       "location": "/circuit/login?return=%2Fcircuit%2Fexplorer",
       "revision": "ov3-content-20261105-a",
       "result": "PASS"
-    }
+    },
+    "sourceNote": "Image context came from the isolated checkout. Committed HTML/CSS line endings were subsequently normalized to LF; runtime behavior is unchanged. The deployed image digest and observed revision identify the qualified bytes."
   },
   "publicProducerJourney": {
     "result": "PASS",
@@ -810,5 +814,17 @@
     ]
   },
   "fullContractComplete": false,
-  "deploymentScope": "Hosted browser, isolated delivery host and API staging. Independent signed desktop installer and remaining acceptance are open."
+  "deploymentScope": "Hosted browser, isolated delivery host and API staging. Independent signed desktop installer and remaining acceptance are open.",
+  "ownerSourcePublication": {
+    "api": {
+      "commit": "ea4b012",
+      "base": "deploy/bundle-host-29355da",
+      "pullRequest": "https://github.com/BPMSoftwareSolutions/sfx-api/pull/8"
+    },
+    "estate": {
+      "commit": "b3e81ca",
+      "base": "main",
+      "pullRequest": "https://github.com/BPMSoftwareSolutions/sfx-embody/pull/1"
+    }
+  }
 }
