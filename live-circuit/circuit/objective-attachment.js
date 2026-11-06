@@ -42,14 +42,16 @@ export async function retainAttachment(selection, ownerPrincipalId, request) {
     selection.writeRun = response.body.runId;
   }
   const path = '/workspace/runs/' + selection.writeRun;
-  const deadline = Date.now() + 90_000;
+  const deadline = Date.now() + 330_000;
+  let interval = 1000;
   while (Date.now() < deadline) {
     const result = await request(path);
     if (!result.ok) throw new Error('Could not check the file upload (HTTP ' + result.status + ').');
     if (result.body?.state === 'completed') break;
     if (result.body?.endedAt || ['failed', 'cancelled'].includes(result.body?.state))
       throw new Error('The file upload failed. Remove the file and choose it again to retry.');
-    await new Promise(resolve => setTimeout(resolve, 1000));
+    await new Promise(resolve => setTimeout(resolve, interval));
+    interval = Math.min(interval * 2, 5000);
   }
   const output = await request(path + '/output');
   const receipt = output.body;
