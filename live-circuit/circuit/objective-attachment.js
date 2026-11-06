@@ -16,10 +16,32 @@ export function selectAttachment(file) {
 export function checkAttachmentSession(selection, session) {
   if (!session?.authenticated || !uuid.test(session.principalId) || !uuid.test(session.sessionId))
     throw new Error('Sign in to attach a file.');
-  if (selection.sessionId && selection.sessionId !== session.sessionId)
+  if (selection.sessionId && (selection.sessionId !== session.sessionId || selection.ownerPrincipalId !== session.principalId))
     throw new Error('Your session changed. Remove the file and choose it again.');
   selection.sessionId = session.sessionId;
+  selection.ownerPrincipalId = session.principalId;
   return session.principalId;
+}
+
+// A retry reuses each selection's verified reference or pending writer run.
+// Check the whole draft before uploading, and the active session again before handoff.
+export async function retainAttachments(selections, readSession, request, onFile) {
+  if (!selections.length) return [];
+  let session = await readSession();
+  for (const selection of selections) checkAttachmentSession(selection, session);
+  const references = [];
+  for (const [index, selection] of selections.entries()) {
+    onFile(selection.file, index);
+    const owner = checkAttachmentSession(selection, session);
+    try {
+      references.push(await retainAttachment(selection, owner, request));
+    } catch (error) {
+      throw new Error(selection.file.name + ' — ' + error.message, { cause: error });
+    }
+    session = await readSession();
+  }
+  for (const selection of selections) checkAttachmentSession(selection, session);
+  return references;
 }
 
 export async function retainAttachment(selection, ownerPrincipalId, request) {

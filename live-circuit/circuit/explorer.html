@@ -174,10 +174,12 @@
   .objective-attach { height: 34px; width: 38px; flex: none; display: grid; place-items: center; background: var(--panel-solid); color: var(--white); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
   .objective-attach:hover, .objective-attach:focus-visible { border-color: var(--observation); }
   .objective-attach svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-  .objective-selection { width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 8px; margin: 4px 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--white); font-size: 12px; }
+  .objective-selection { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0; padding: 0; list-style: none; }
   .objective-selection[hidden] { display: none; }
-  #objective-file-name { min-width: 0; overflow-wrap: anywhere; }
-  #objective-remove-file { border: 0; background: transparent; color: var(--observation); cursor: pointer; }
+  .objective-selection li { display: flex; align-items: center; max-width: 100%; gap: 6px; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--white); font-size: 12px; }
+  .objective-selection span { min-width: 0; overflow-wrap: anywhere; }
+  .objective-selection .error { color: var(--red); }
+  .objective-selection button { border: 0; background: transparent; color: var(--observation); cursor: pointer; }
   @media (max-width: 500px) { .objective-row { flex-wrap: wrap; } .objective-field { flex-basis: 100%; } }
   .objective-status { color: var(--muted); font-size: 12px; margin: 4px 0 0; overflow-wrap: anywhere; }
   .objective-status.error { color: var(--red); }
