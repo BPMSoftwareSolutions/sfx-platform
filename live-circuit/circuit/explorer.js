@@ -9,6 +9,7 @@ import { createCircuitRuntime } from './circuit-runtime.js';
 import { workspace, nodeStatus, nodeRows, sceneKey, selectionForScene, rowLabel } from './explorer-model.mjs';
 import { createPaneLayout } from './pane-layout.js';
 import { createObjectiveRun, admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
+import { checkAttachmentSession, retainAttachment } from './objective-attachment.js';
 import { mountPane, headerSlots, leftSidebarSlots, middleSlots, rightSidebarSlots } from './explorer-shell.js';
 import { mountFooter } from './footer.js';
 
@@ -336,8 +337,15 @@ async function followObjectiveRun(runId) {
   }
 }
 if ($('objective-form')) createObjectiveRun({
-  admit: objective => json('/workspace/runs', { method: 'POST',
-    headers: { 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify(admissionBody(objective)) }),
+  bindSession: async selection => checkAttachmentSession(selection, (await session()).body),
+  async retain(selection) {
+    const owner = checkAttachmentSession(selection, (await session()).body);
+    const ref = await retainAttachment(selection, owner, json);
+    checkAttachmentSession(selection, (await session()).body);
+    return ref;
+  },
+  admit: (objective, ref, key) => json('/workspace/runs', { method: 'POST',
+    headers: { 'idempotency-key': key }, body: JSON.stringify(admissionBody(objective, ref)) }),
   follow: followObjectiveRun,
   signIn: () => { location.assign('/circuit/login?return=' + encodeURIComponent(location.pathname + location.search)); },
   currentCapability: () => state.capability,

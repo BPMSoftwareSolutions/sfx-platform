@@ -171,6 +171,14 @@
   .objective-mic.listening { color: var(--bg); background: var(--observation); border-color: var(--observation); }
   .objective-mic:disabled { opacity: .45; cursor: default; }
   .objective-run { min-width: 66px; height: 34px; }
+  .objective-attach { height: 34px; width: 38px; flex: none; display: grid; place-items: center; background: var(--panel-solid); color: var(--white); border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }
+  .objective-attach:hover, .objective-attach:focus-visible { border-color: var(--observation); }
+  .objective-attach svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
+  .objective-selection { width: fit-content; max-width: 100%; display: flex; align-items: center; gap: 8px; margin: 4px 0; padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; color: var(--white); font-size: 12px; }
+  .objective-selection[hidden] { display: none; }
+  #objective-file-name { min-width: 0; overflow-wrap: anywhere; }
+  #objective-remove-file { border: 0; background: transparent; color: var(--observation); cursor: pointer; }
+  @media (max-width: 500px) { .objective-row { flex-wrap: wrap; } .objective-field { flex-basis: 100%; } }
   .objective-status { color: var(--muted); font-size: 12px; margin: 4px 0 0; overflow-wrap: anywhere; }
   .objective-status.error { color: var(--red); }
   .summary-strip { display: flex; gap: 10px; align-items: center; margin-top: 6px; padding: 6px 10px; background: rgba(8, 26, 43, .92); border: 1px solid var(--line); border-radius: 8px; }

@@ -73,8 +73,19 @@ export function middleSlots() {
   micIcon.lastChild.setAttribute('fill-rule', 'evenodd');
   micIcon.lastChild.setAttribute('clip-rule', 'evenodd');
   mic.append(micIcon);
+  const picker = el('input', { type: 'file', id: 'objective-file', hidden: '' });
+  const attach = el('button', { class: 'objective-attach', id: 'objective-attach', type: 'button', title: 'Attach a file', 'aria-label': 'Attach a file' });
+  const clip = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  clip.setAttribute('viewBox', '0 0 24 24');
+  clip.setAttribute('aria-hidden', 'true');
+  const stroke = document.createElementNS(clip.namespaceURI, 'path');
+  stroke.setAttribute('d', 'm8 13 6.4-6.4a2.2 2.2 0 0 1 3.1 3.1l-8 8a4 4 0 0 1-5.7-5.7l9-9a5.6 5.6 0 0 1 8 8l-9 9');
+  clip.append(stroke); attach.append(clip);
+  const selection = el('div', { class: 'objective-selection', id: 'objective-selection', hidden: '' }, [
+    el('span', { id: 'objective-file-name' }),
+    el('button', { id: 'objective-remove-file', type: 'button', text: 'Remove' })]);
   const objectiveForm = el('form', { class: 'objective-row', id: 'objective-form' }, [
-    el('div', { class: 'objective-field' }, [objectiveInput, voiceStatus]), mic,
+    el('div', { class: 'objective-field' }, [objectiveInput, selection, voiceStatus]), picker, attach, mic,
     el('button', { class: 'button primary small objective-run', id: 'objective-run', type: 'submit', text: 'Run' })]);
   const objective = el('section', { class: 'objective-panel', 'aria-label': 'Objective (universal capability)' }, [
     objectiveForm, el('div', { class: 'objective-status', id: 'objective-run-status', role: 'status', 'aria-live': 'polite' }),

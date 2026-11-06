@@ -25,7 +25,7 @@ import { workspaceUrl } from './workspace-url.mjs';
 // safeUrl, and a local action never fetches. A failure renders content, never a
 // blank section.
 import { UI_COMPONENTS } from './ui-components.js';
-import { json, signOut } from './site.js';
+import { bytesToBase64, json, signOut } from './site.js';
 import { readEventStream } from './observe-panel.js';
 
 // The deployed shell registry (the client copy of the observer's uiRegistry
@@ -170,10 +170,7 @@ export async function formValue(raw, as = 'text', optional = false) {
     if (as === 'file-name') return String(file.name ?? '');
     if (as === 'media-type') return String(file.type || 'application/octet-stream');
     if (file.size > MAX_FILE_BYTES) return UNRESOLVED;
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    let binary = '';
-    for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
-    return btoa(binary);
+    return bytesToBase64(new Uint8Array(await file.arrayBuffer()));
   }
   const text = raw === undefined || raw === null ? '' : String(raw);
   if (text.trim() === '' && optional) return undefined;

@@ -4,9 +4,15 @@ import { workspaceUrl } from './workspace-url.mjs';
 // from a same-origin read; a value that cannot be read is shown as unavailable.
 export const $ = id => document.getElementById(id);
 
+export function bytesToBase64(bytes) {
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(binary);
+}
+
 export async function json(path, options = {}) {
   const response = await fetch(path, { credentials: 'same-origin', redirect: 'error', ...options,
-    headers: { accept: 'application/json', ...(options.body ? { 'content-type': 'application/json' } : {}) } });
+    headers: { accept: 'application/json', ...(options.body ? { 'content-type': 'application/json' } : {}), ...options.headers } });
   let body = null;
   try { body = await response.json(); } catch { body = null; }
   return { ok: response.ok, status: response.status, body };

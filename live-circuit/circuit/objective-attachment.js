@@ -1,0 +1,66 @@
+// Browser binding for the estate's declared owned-artifact write and receipt.
+// One selection keeps its immutable ID and admission key across retries.
+import { bytesToBase64 } from './site.js';
+
+const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
+const maximumBytes = 512 * 1024; // Fits the shared desktop JSON transport after base64 encoding.
+
+export function selectAttachment(file) {
+  if (!file.size) throw new Error('Choose a file with some content.');
+  if (file.size > maximumBytes) throw new Error('Choose a file of 512 KiB or smaller.');
+  if (!file.name || file.name.length > 260) throw new Error('The file name must be between 1 and 260 characters.');
+  return { file, artifactId: crypto.randomUUID(), writeKey: crypto.randomUUID() };
+}
+
+export function checkAttachmentSession(selection, session) {
+  if (!session?.authenticated || !uuid.test(session.principalId) || !uuid.test(session.sessionId))
+    throw new Error('Sign in to attach a file.');
+  if (selection.sessionId && selection.sessionId !== session.sessionId)
+    throw new Error('Your session changed. Remove the file and choose it again.');
+  selection.sessionId = session.sessionId;
+  return session.principalId;
+}
+
+export async function retainAttachment(selection, ownerPrincipalId, request) {
+  if (selection.reference) return selection.reference;
+  const { file, artifactId } = selection;
+  const mediaType = file.type || 'application/octet-stream';
+  if (!selection.writeRun) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+    selection.digest = 'sha256:' + Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('');
+    const payload = { contractId: 'artifact-change.v1', artifact: {
+      artifactId, ownerPrincipalId, scope: 'principal', artifactKind: 'source-file',
+      name: file.name, mediaType, contentBase64: bytesToBase64(bytes) },
+      verificationCapabilityId: 'read-harness-authoring-state',
+      preflight: { input: { changeKind: 'artifact-change', includeDefinitions: true }, expected: { disposition: 'terminated' } },
+      route: { resolvedDisposition: 'terminated' } };
+    const response = await request('/workspace/runs', { method: 'POST', headers: { 'idempotency-key': selection.writeKey },
+      body: JSON.stringify({ object: 'capability', operation: 'observe', namespace: 'sidefx:capabilities', subject: 'apply-declared-change',
+        input: { contractId: 'declared-change.v1', changeKind: 'artifact-change', payload } }) });
+    if (!response.ok || !uuid.test(response.body?.runId)) throw new Error('File upload was not confirmed (HTTP ' + response.status + ').');
+    selection.writeRun = response.body.runId;
+  }
+  const path = '/workspace/runs/' + selection.writeRun;
+  const deadline = Date.now() + 90_000;
+  while (Date.now() < deadline) {
+    const result = await request(path);
+    if (!result.ok) throw new Error('Could not check the file upload (HTTP ' + result.status + ').');
+    if (result.body?.state === 'completed') break;
+    if (result.body?.endedAt || ['failed', 'cancelled'].includes(result.body?.state))
+      throw new Error('The file upload failed. Remove the file and choose it again to retry.');
+    await new Promise(resolve => setTimeout(resolve, 1000));
+  }
+  const output = await request(path + '/output');
+  const receipt = output.body;
+  if (!output.ok || receipt == null) throw new Error('The file upload is unconfirmed. Press Run to check it again.');
+  if (receipt.contractId !== 'declared-change-receipt.v1' || receipt.changeKind !== 'artifact-change' || receipt.disposition !== 'COMMITTED')
+    throw new Error('The estate did not confirm the private file. Remove the file and choose it again to retry.');
+  const row = JSON.parse(receipt.result?.[0]?.[0]?.value ?? 'null');
+  if (row?.result_set !== 'artifact' || !['MINTED', 'EXISTING'].includes(row.action) || row.artifactId !== artifactId ||
+      row.scope !== 'principal' || row.ownerPrincipalId !== ownerPrincipalId || row.contentDigest !== selection.digest ||
+      row.byteLength !== file.size || row.name !== file.name || row.mediaType !== mediaType)
+    throw new Error('The upload receipt did not match the selected file.');
+  selection.reference = { artifactId, contentDigest: row.contentDigest, ownerPrincipalId };
+  return selection.reference;
+}
