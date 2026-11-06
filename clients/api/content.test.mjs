@@ -139,3 +139,31 @@ test('native save reads through the current session, verifies bytes and respects
   canceled = false; switchSession = true; await assert.rejects(saveContentOriginal(selection, options), /SESSION_SCOPE_INVALID/); assert.equal(saved, null);
   await assert.rejects(saveContentOriginal({ ...selection, artifactId: '../bad' }, options), /CONTENT_SELECTION_INVALID/);
 });
+
+test('JSON carrier with \\uXXXX-escaped base64 exceeding the old +2048 wire allowance decodes to exact bytes', async () => {
+  // Real UTF-8 HTML whose base64 contains '+' characters, which a .NET-style
+  // serializer may emit as six-byte \u002b escapes. Build a deterministic
+  // carrier, then replace only the base64 field value with its escaped form.
+  const html = Buffer.from('<html><p>' + 'Résumé — café '.repeat(120) + '</p></html>');
+  const digest = hash(html);
+  const item = { ...descriptor(), contentDigest: digest, byteLength: html.length, sourceReference: { kind: 'retained-digest', contentDigest: digest } };
+  const base64 = html.toString('base64');
+  const carrier = { contractId: 'content-bytes.v1', contentDigest: digest, byteLength: html.length,
+    mediaType: 'text/html', encoding: 'utf-8', base64 };
+  const normal = JSON.stringify(carrier);
+  // Escape every base64 code unit as \uXXXX so the wire form is six bytes per
+  // character, well beyond the previous +2048 allowance.
+  const escapedBase64 = Array.from(base64, ch => '\\u' + ch.charCodeAt(0).toString(16).padStart(4, '0')).join('');
+  const escapedCarrier = normal.replace(JSON.stringify(base64), () => '"' + escapedBase64 + '"');
+  assert.ok(Buffer.byteLength(escapedCarrier) > base64.length + 2048);
+  assert.deepEqual(JSON.parse(escapedCarrier).base64, base64);
+  const route = '/workspace/content/retained/' + encodeURIComponent(digest) + '/revisions/r1/download';
+  const response = await call(route, async path => path.endsWith('/body')
+    ? new Response(escapedCarrier, { headers: { 'content-type': 'application/json' } })
+    : Response.json(item));
+  assert.equal(response.status, 200);
+  const body = await response.json();
+  assert.equal(body.base64, base64);
+  assert.deepEqual(Buffer.from(body.base64, 'base64'), html);
+  assert.equal(hash(Buffer.from(body.base64, 'base64')), digest);
+});

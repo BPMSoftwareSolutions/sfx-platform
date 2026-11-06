@@ -85,12 +85,19 @@ export async function readContentOriginal(descriptor, route, forward) {
   let raw;
   const type = response.headers.get('content-type') ?? '';
   if (/^application\/json(?:\s*;|$)/i.test(type)) {
-    const encoded = await bytes(response, Math.ceil(descriptor.byteLength / 3) * 4 + 2048);
+    // Canonical base64 length for the declared byte length; used for both the
+    // carrier field check and the wire-size bound below.
+    const expectedBase64Length = Math.ceil(descriptor.byteLength / 3) * 4;
+    // A legal JSON string may encode each base64 code unit as a six-byte
+    // \uXXXX escape (e.g. '+' -> "\u002b"). JSON.parse decodes these; we do
+    // not reserialize or strip escapes. Bound the wire size by the worst-case
+    // six-byte multiplier plus a small allowance for the carrier envelope.
+    const encoded = await bytes(response, expectedBase64Length * 6 + 2048);
     let carrier;
     try { carrier = JSON.parse(encoded.toString('utf8')); } catch { fail('CONTENT_RESPONSE_INVALID'); }
     if (carrier?.contractId !== 'content-bytes.v1' || carrier.contentDigest !== descriptor.contentDigest ||
         carrier.byteLength !== descriptor.byteLength || carrier.mediaType !== 'text/html' || carrier.encoding !== 'utf-8' ||
-        typeof carrier.base64 !== 'string' || carrier.base64.length !== Math.ceil(descriptor.byteLength / 3) * 4)
+        typeof carrier.base64 !== 'string' || carrier.base64.length !== expectedBase64Length)
       fail('CONTENT_REFERENCE_MISMATCH');
     raw = Buffer.from(carrier.base64, 'base64');
     if (raw.toString('base64') !== carrier.base64) fail('CONTENT_ENCODING_INVALID');
