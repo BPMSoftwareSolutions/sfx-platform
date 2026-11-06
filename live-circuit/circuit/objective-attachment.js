@@ -3,11 +3,12 @@
 import { bytesToBase64 } from './site.js';
 
 const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
-const maximumBytes = 512 * 1024; // Fits the shared desktop JSON transport after base64 encoding.
+// A single base64 observation must fit the resident kernel's 8 MiB envelope.
+const maximumBytes = 4 * 1024 * 1024;
 
 export function selectAttachment(file) {
   if (!file.size) throw new Error('Choose a file with some content.');
-  if (file.size > maximumBytes) throw new Error('Choose a file of 512 KiB or smaller.');
+  if (file.size > maximumBytes) throw new Error('This upload supports files up to 4 MiB.');
   if (!file.name || file.name.length > 260) throw new Error('The file name must be between 1 and 260 characters.');
   return { file, artifactId: crypto.randomUUID(), writeKey: crypto.randomUUID() };
 }

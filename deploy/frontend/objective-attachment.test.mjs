@@ -45,7 +45,9 @@ test('a retry checks the same private write and only its verified identifiers re
   assert.deepEqual(admissionBody(' Summarize ').input, { contractId: 'agent-objective-request.v1', payload: { objective: 'Summarize' } });
 });
 
-test('empty and oversized selections fail before admission', () => {
+test('select full documents within the single-admission byte budget', () => {
   assert.throws(() => selectAttachment(new File([], 'empty.txt')), /some content/);
-  assert.throws(() => selectAttachment({ size: 512 * 1024 + 1, name: 'large.bin' }), /512 KiB/);
+  const file = { size: 4 * 1024 * 1024, name: 'annual-report.pdf' };
+  assert.equal(selectAttachment(file).file, file);
+  assert.throws(() => selectAttachment({ ...file, size: file.size + 1 }), /4 MiB/);
 });

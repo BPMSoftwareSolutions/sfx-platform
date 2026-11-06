@@ -1,6 +1,8 @@
 # Attach a file to an OV3 objective
 
-Explorer accepts one nonempty file up to 512 KiB with a typed or dictated request.
+Explorer accepts one nonempty file up to 4 MiB with a typed or dictated request.
+This bound leaves room for base64 and transport metadata in one 8 MiB resident
+kernel envelope. Larger originals require a transfer that spans envelopes.
 The file picker, filename and Remove control belong to the web and desktop composer.
 Choosing a file keeps it in the current draft. Run saves it privately and then
 submits the objective. A successful upload can remain in the owner's artifact store

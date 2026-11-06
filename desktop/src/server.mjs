@@ -62,8 +62,9 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       if (req.method === 'POST') {
         if (req.headers.origin !== origin || !/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) return send(res, 403, { error: 'SAME_ORIGIN_JSON_REQUIRED' });
         const chunks = []; let size = 0;
+        const bodyLimit = url.pathname === '/workspace/runs' ? 8 * 1024 * 1024 : 1024 * 1024;
         for await (const chunk of req.iterator({ destroyOnReturn: false })) {
-          size += chunk.length; if (size > 1024 * 1024) return send(res, 413, { error: 'REQUEST_TOO_LARGE' }); chunks.push(chunk);
+          size += chunk.length; if (size > bodyLimit) return send(res, 413, { error: 'REQUEST_TOO_LARGE' }); chunks.push(chunk);
         }
         body = Buffer.concat(chunks);
       }
