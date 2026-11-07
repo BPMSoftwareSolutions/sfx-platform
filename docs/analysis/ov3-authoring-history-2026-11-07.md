@@ -91,6 +91,9 @@ That lookup does not show that DSL authoring is absent. Discovery must distingui
 capabilities, workflow declarations and provider operations rather than treating their names
 as interchangeable dispatch targets.
 
+The [repeatable creation procedure](#repeatable-capability-creation-procedure) below turns these
+findings into explicit route choices, stage outputs, invocation contracts and resume rules.
+
 ## Passing flight-step precedents
 
 `read-step-lineage` examined **786 retained step rows** for 18 supplied capability names.
@@ -204,6 +207,153 @@ lineage batch contains 647 source-revision rows; the job requested `compile: fal
 days without activity. The full month of qualified run analysis remains unfinished.
 
 ## Decisions and continuation
+
+### Repeatable capability creation procedure
+
+**Deterministic creation means deriving, validating, declaring and verifying a capability from
+fixed meaning, source, contracts, provider bindings and estate revisions.** It does not mean a
+model invents new meaning deterministically. A model may propose missing variation; retain its
+output, resolve its contract findings and fix that revision before deterministic build steps
+consume it. Reusing an existing procedure or admitted composition does not require regenerating it
+with a model.
+
+The [creation contract readbacks](ov3-authoring-history-2026-11-07/creation-contracts.json) preserve
+the exact input schemas, selected installed-document digests, DSL change admission and a completed
+four-step build. The procedure below states what must be done and retained. It does **not** claim
+that one generic autonomous capability already connects every altitude; that binding and its
+continuation proof remain open obligations. A missing binding is identified at its stage, not
+replaced with an assumed tool or a new consumer implementation.
+
+#### Select the construction route in this order
+
+| Condition established from contracts and evidence | Route | Result required before advancing |
+| --- | --- | --- |
+| An existing capability already fulfills the bounded responsibility | Reuse its admitted revision; create no duplicate capability | Matching input/output/effect contracts and relevant execution evidence |
+| An installed stored procedure supplies the required operation | `promote-stored-procedure-capability` | Derived capability identity and declaration readback; actual invocation evidence for the required result |
+| Existing capabilities can fulfill it together | Retain the composition as a capability and a `CAPABILITY_WORKFLOW` declaration; use `model-declare-semantic-object` for the admitted semantic declaration and `start-workflow-run` for an instance | Capability and workflow declaration digests, ordered stages, parameter bindings, expectations and recorded run identity |
+| A required implementation or binding is genuinely absent | Retain that exact missing obligation; have OV3 author only that variation and feed its validated revision into the same build steps | A concrete source/contract revision, compatible providers and declared effects; not an unrestricted model proposal |
+
+`draft-capability-from-spec` belongs only to a request compatible with its inspected analytical
+single-procedure shape. It is not the default route for workflow composition or stateful writes.
+The read/write promotion route is selected from the declared effects, explicitly; a schema name
+alone is not sufficient evidence that an operation has no effects.
+
+#### Preserve progress through every altitude
+
+| Stage | Fixed input and operation | Durable output and condition to advance |
+| --- | --- | --- |
+| 0. Recover the request | Read the original request, attachments, current conversation checkpoint, actor authority and prior effects | Original identities, current revision, fulfilled and unfinished obligations. Continue the first unfinished obligation; do not ask for already retained data. |
+| 1. Establish the feature and flight | Bind the promised outcome, canonical feature/Gherkin and DSL twin; create the flight-plan identity and bounded stages | Linked database rows/JSON and revisions, acceptance criteria, initial plan and explicit unresolved variation. A plan under construction is not an authorized executable revision. |
+| 2. Establish scenarios | For each responsibility bind Input → Event → Outcome, admissible conditions and its contribution to the promise | Stable scenario identities, typed success/refusal outcomes and mappings. Retain completed scenarios separately so a later failure does not regenerate them. |
+| 3. Fix contracts and composition | Select the construction route and fix its inputs; resolve dependencies, provider/profile schemas, effects, execution authority and verification inputs | Exact source or installed-procedure identity, contract and binding revisions; ordered operation/stage composition; expected results. Existing admitted structure supplies scaffolding; inference supplies only unresolved variation. |
+| 4. Compile and qualify the candidate | For supplied DSL, `compile-capability-dsl` consumes the fixed `source`. For composite promotion, its internal derivation and writer validation run within the authorized promotion flight described below | For the standalone compiler: `COMPILED`, source/document/provider-binding digests and applicable diagnostics resolved. For promotion: retain its actual admission/declaration evidence, without inventing a standalone compiler receipt. A refusal returns to the affected stage without discarding other completed work. |
+| 5. Fix the executable flight | For a compatible retained draft use `plan-capability-flight`; for an admitted workflow use `start-workflow-run`. Resolve review, exact-revision authority and clearance under the product contract | Immutable plan revision/digest, dependency and effect identities, expected results and applicable authorization. Existing owner delegation is reused within its recorded scope. |
+| 6. Execute and read back | Fly the admitted plan using existing flight capabilities; retain each step before advancing | Mutation receipts, independent installed-source/declaration readbacks and flight-step evidence. An uncertain effect is reconciled before another write. |
+| 7. Qualify availability | Invoke the installed capability with its retained proof input; compare the actual result and effects with declared expectations; verify required route discovery | Execution and route-resolution evidence for this revision. A declaration, `RECORDED` run or closed build promise alone is insufficient. |
+| 8. Resume and fulfill | Resume the original request using its retained inputs and the qualified route | Criterion-level evidence and accessible requested deliverables; the estate records fulfillment only when the original obligations are satisfied. |
+
+These are logical evidence milestones. A flight can contain authoring as well as installation
+stages. `promote-stored-procedure-capability` is a composite **mutation**, not a discovery read:
+schedule it only within the authorized flight/effect scope. It derives and declares the capability
+inside that invocation. Do not call it during discovery or claim that it exposes a separate
+pre-install compiler receipt. Its pinned procedure, route, result contract and proof input are
+the reviewable inputs to that construction step.
+
+The initial flight and canonical feature are preserved while their bounded stages are completed.
+At each stage retain the original request and feature IDs, current altitude, exact revisions,
+completed obligations with evidence, remaining obligations, next operation, effect identities and
+authority scope. `manage-conversation` supplies the already demonstrated checkpoint mechanism:
+read the current thread revision and write with `expectedRevision`, `coveredThroughSequence`,
+`checkpoint.obligations` and `checkpoint.evidenceRefs`. A concurrent revision conflict requires
+read/merge/retry; it does not authorize overwriting newer progress.
+
+The professional HTML design/flight review required by the product lifecycle represents its
+immutable review manifest. It does not create a capability or supply executable authority.
+The optional research HTML discussed above is a different deliverable and is not an entry
+condition for these authoring stages. An HTML presentation failure must not erase completed
+authoring or be reported as the absence of a capability-creation route.
+
+#### Exact existing procedure promotion route
+
+Invoke `promote-stored-procedure-capability` with the installed `procedureName`, explicit
+`route: read` or `route: write`, and the scenario's `proofInput` when invocation is authorized.
+Optional `inquiries` supplies at most three discovery inquiries. The current implementation
+derives mappings and DSL deterministically from the installed catalogue rather than rewriting
+the procedure. Its inspected definition digest is
+`sha256:f650fd388f4de4f5d6cfade9274e19408e35d8bfd8640ce04cd8d0092f8e1bae`.
+
+For a **read**, `resultContract` is additionally required by the implementation: supply
+`resultSets` with each set's `id`, `ordinal` and `columns`, plus `selectedResultSetId`.
+Columns carry `ordinal`, `name` and SQL `type`. The selected set must currently be ordinal 1.
+For a **write**, the implementation registers the declared-change kind and generates a capability
+that invokes it through `apply-declared-change`; it does not bypass the governed writer.
+
+The internal sequence is **prepare → register → author → prove → return**. The author step
+dispatches the `capability-from-dsl` change kind. Omitting `proofInput` returns
+`proofStatus: DEFERRED`, so declaration may be retained while invocation qualification remains
+open. Supplying proof input makes the return label `PROVEN`, but the implementation assigns that
+label from input presence: inspect the actual nested `proof` and compare its result/effects with
+the scenario expectation before claiming success. A writer's proof performs a real write.
+
+Re-promotion re-declares. Its internal temporary state lasts one run; it is not itself proof of
+durable cross-run continuation. Reconcile existing declarations/effects and use the enclosing
+workflow/checkpoint before retrying a partially completed promotion.
+
+#### Exact existing DSL declaration route
+
+1. Call `compile-capability-dsl` with `source`. Retain its `sourceDigest`, `documentDigest`,
+   compiled `document`, `providerBindings` and `diagnostics`. Proceed only on `COMPILED`.
+2. Read `read-harness-authoring-state` for `changeKind: capability-from-dsl` and retain its
+   current admission, payload schema and verification recipe. The inspected registration is
+   `ADMITTED`, with payload contract `capability-from-dsl-change.v1`.
+3. Pass `apply-declared-change` the outer fields `contractId: declared-change.v1`,
+   `changeKind: capability-from-dsl`, and `payload`. That payload requires
+   `contractId: capability-from-dsl-change.v1`, the same fixed `source`,
+   `verificationCapabilityId`, `preflight.input`, `preflight.expected` and
+   `route.resolvedDisposition`; `isMcpTooling` is optional. Bind verification fields from the
+   actual admitted recipe and candidate, not invented values or a generic success assertion.
+4. Retain the writer's `COMMITTED` receipt, then independently read the installed capability
+   document. Compare its identity, source/declaration linkage, required operations/contracts
+   and digests against the retained candidate before live qualification.
+
+`capability-from-dsl` is the change kind in this envelope. It is not a capability to invoke by
+that name. Writer-local atomic transactions remain part of the installed change contract;
+they do not justify discarding already completed lifecycle stages after a later failure.
+
+#### Observed four-step build and its exact scope
+
+[Build closure readback](https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=read-flight-closure&run=c354fb8d-27f1-580f-5257-01a8061006f4)
+for promise `cap-publication-lifecycle-build-c0ded915` returned `COMPLETE`, `CLEARED` and
+`PROMISE_CLOSED`: four passed steps, two closed build obligations and no deviations.
+
+| Step | Existing capability | Observed expectation result |
+| --- | --- | --- |
+| Install procedure | `apply-engineering-change` | `COMMITTED` |
+| Verify procedure | `read-declared-object-source` | Exact preflighted definition digest |
+| Declare capability | `apply-declared-change` | `COMMITTED` |
+| Verify declaration | `read-declared-capability-document` | Expected operation `publication-lifecycle.vault` present |
+
+The retained execution digest is
+`sha256:94b88ebe3ac87b58d8436d0f7fbac17d59da2bf67bd738a797af17c161f7311e`.
+Its declaration check established the planned operation's presence; it did not prove every
+feature criterion. `plan-capability-flight` distinguishes the **build** flight from the
+subsequent **first-call** qualification flight. This successful build is the concrete repeatable
+installation precedent, not evidence that the original publication feature was fulfilled.
+
+#### Resume rules and completion predicates
+
+- On compile or validation refusal, correct the identified candidate revision and retain the
+  diagnostics. Do not regenerate completed feature/scenario records.
+- On timeout or missing terminal output, read the same run/effect identity and reconcile it.
+  A client timeout is not permission to duplicate an admitted write.
+- On an interrupted workflow, use the retained plan, stage results and original run key.
+  Resume the first unfinished stage after reconciliation; do not restart passed stages blindly.
+- On a missing provider, binding or authority, retain the exact missing obligation and its
+  owning boundary. OV3 continues the applicable estate repair; the consumer does not acquire
+  lifecycle meaning. The missing obligation is not fulfillment.
+- **Declared** requires the admitted mutation and declaration readback. **Available** additionally
+  requires relevant invocation and route evidence. **Fulfilled** additionally requires every
+  original acceptance and delivery obligation. These are distinct predicates.
 
 These are research conclusions for the open estate repair, subordinate to `docs/sla/`:
 

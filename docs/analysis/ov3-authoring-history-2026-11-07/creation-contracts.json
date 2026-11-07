@@ -1,0 +1,891 @@
+{
+  "recordType": "dated capability creation contract readback",
+  "observedDate": "2026-11-07",
+  "qualification": "Read contracts and historical build evidence; not a new installed workflow or authority receipt.",
+  "contracts": [
+    {
+      "capabilityId": "promote-stored-procedure-capability",
+      "requestDigest": "sha256:6993028586462860860e32454fda0e752592f5d4dabf8b549aae13463714fbbb",
+      "runId": "3d2b4547-eee4-759c-0712-b2afbe46b2a5",
+      "documentInstalled": true,
+      "documentDigest": "sha256:805050d0e0d666972b3305c9b192e886ff907cb541e4392f2b87b61537077122",
+      "meaning": {
+        "intent": "Promote an existing stored procedure, read or write, into a governed capability derived from the catalog and the estate lineage, and prove it with a live invocation",
+        "outcome": "The promoted capability's live result with its capability identity, or a named refusal"
+      },
+      "contracts": [
+        {
+          "id": "promotion-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "procedureName"
+            ],
+            "properties": {
+              "procedureName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "route": {
+                "type": "string",
+                "enum": [
+                  "read",
+                  "write"
+                ]
+              },
+              "resultContract": {
+                "type": "object"
+              },
+              "proofInput": {
+                "type": "object"
+              },
+              "inquiries": {
+                "type": "array",
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "stored-procedure-promotion-result.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    {
+      "capabilityId": "compile-capability-dsl",
+      "requestDigest": "sha256:b59cc06c312eeb46e8202b3d365c36125364dc1c924baa3bf82e4ace58cf17b1",
+      "runId": "6dbc19b7-d24d-8da2-ce2e-74a2dfa93253",
+      "documentInstalled": true,
+      "documentDigest": "sha256:55ccc6fe391ea30301ab0dc1c04972139658a7631071f004bd52051c623d2a3f",
+      "meaning": {
+        "intent": "Compile capability DSL source text into the declared sidefx-capability-authority.v1 document deterministically, or refuse with the declared DSL_* diagnostics - the estate-resident resolver declared by capability-dsl-specification.v1",
+        "outcome": "the compiled document with its source and document digests, or the named DSL_* refusals with line numbers"
+      },
+      "contracts": [
+        {
+          "id": "compile-capability-dsl-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source"
+            ],
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 65536
+              }
+            }
+          }
+        },
+        {
+          "id": "compile-capability-dsl-result.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contractId",
+              "status",
+              "sourceDigest",
+              "providerBindings",
+              "diagnostics"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "compile-capability-dsl-result.v1"
+              },
+              "status": {
+                "enum": [
+                  "COMPILED",
+                  "REFUSED"
+                ]
+              },
+              "sourceDigest": {
+                "type": "string"
+              },
+              "documentDigest": {
+                "type": "string"
+              },
+              "document": {
+                "type": "object"
+              },
+              "providerBindings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "providerBindingId",
+                    "digest",
+                    "content"
+                  ],
+                  "properties": {
+                    "providerBindingId": {
+                      "type": "string"
+                    },
+                    "digest": {
+                      "type": "string"
+                    },
+                    "content": {
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              "diagnostics": {
+                "type": "array",
+                "maxItems": 100,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "code",
+                    "line",
+                    "message"
+                  ],
+                  "properties": {
+                    "code": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "message": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "capabilityId": "apply-declared-change",
+      "requestDigest": "sha256:5f08e61bd1c66996c5c8236c9895a334ae78839bd349b11ecd75539c244de3da",
+      "runId": "762a5af5-9518-a728-aaa5-f25d56188ae1",
+      "documentInstalled": true,
+      "documentDigest": "sha256:271e57192201a0030e9a73ed3e60e2adf1843d3fbd1429ed1f07fec487c65255",
+      "meaning": {
+        "intent": "Execute one admitted declared change against the selected estate through the governed writer and return the mutation receipt: model.apply_declared_change runs the change as the declared-change authority sda-kernel-boot-data-access.v1 declares it (admission, admission read, verification recipe, installer in a serializable transaction, guard suspensions and grants) on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client, and analysis.fv_declared_change_receipt composes the receipt from every result set",
+        "outcome": "declared-change-receipt.v1 COMMITTED with the admission row, the installer result sets and the digests; a refused change is the named refusal"
+      },
+      "contracts": [
+        {
+          "id": "declared-change.v1",
+          "schema": {
+            "$schema": "https://json-schema.org/draft/2020-12/schema",
+            "$id": "declared-change.v1",
+            "title": "Declared change envelope",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "contractId",
+              "changeKind",
+              "payload"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "declared-change.v1"
+              },
+              "changeKind": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "payload": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "id": "declared-change-receipt.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "contractId"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "declared-change-receipt.v1"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "capabilityId": "start-workflow-run",
+      "requestDigest": "sha256:b7a67bc8cc37a6daf3850f06ec5a1fa4ecb1b5d108f4598f23467243ff761d30",
+      "runId": "1e03b79b-3ecd-e72b-91dc-4f77b77266f9",
+      "documentInstalled": true,
+      "documentDigest": "sha256:87fdd47818cb5ffd23e3a705a00d561d9b07f0b310bd0a5f885fdac0b1d87f03",
+      "meaning": {
+        "intent": "Start one run of a workflow capability: a workflow is a capability whose CAPABILITY_WORKFLOW declaration (sidefx:workflows) declares the run's objective, promise, work class and stages, each a flight step on a capability. analysis.compose_workflow_run, read through sql-database-reader on the DATA_SOURCE sfx-estate-database, resolves the workflow capability to the document digest of its installed capability document and the declaration to its definition digest, and composes the run as a flight plan whose header names the workflow capability, both digests, the run key and the run's parameters (each {{parameters.<name>}} in the stages); the plan is recorded for agent workflow:<capability>/<run key> through sql-database-reader on sfx-identity-database (evidence.upsert_flight_plan, the writer record-flight-plan uses). The run is then reviewed, approved and flown like any flight, and its recording keeps the workflow capability and the digests it resolved, so a run is an identifiable instance of one workflow pinned to its definition",
+        "outcome": "workflow-run.v1 RECORDED with the run's agent, plan revision and digest, the workflow capability and declaration digests and the run key, or NOT_FOUND naming the capability or declaration that did not resolve"
+      },
+      "contracts": [
+        {
+          "id": "workflow-run-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "workflowCapabilityId",
+              "principalId"
+            ],
+            "properties": {
+              "workflowCapabilityId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "principalId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "runKey": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "id": "workflow-run.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "contractId",
+              "status"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "workflow-run.v1"
+              },
+              "status": {
+                "enum": [
+                  "RECORDED",
+                  "NOT_FOUND"
+                ]
+              },
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "workflowCapabilityId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "workflowCapabilityDigest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "workflowDeclarationDigest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "workflowRunKey": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "principalId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "agentId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "promiseId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "workClass": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "objective": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "stageCount": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "planRevision": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "planDigest": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "next": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "capabilityId": "model-declare-semantic-object",
+      "requestDigest": "sha256:24efb019e9c0e365eccd9ed653d11326e2a4e8e5852621ab9e20c6071b48342d",
+      "runId": "371e3a67-1cc0-e478-91bc-e21b61204fec",
+      "documentInstalled": true,
+      "documentDigest": "sha256:257d028f9fe5bec09e1009f6abe0239db9b50ee5c2dead57231060bab9a51b87",
+      "meaning": {
+        "intent": "Apply the existing stored procedure model.declare_semantic_object as one declared change of kind model-declare-semantic-object, without rewriting its SQL logic",
+        "outcome": "The declared-change receipt for model.declare_semantic_object with the writer's own result and the promoted capability identity, or a named refusal"
+      },
+      "contracts": [
+        {
+          "id": "model-declare-semantic-object-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "object_kind": {
+                "type": "string"
+              },
+              "namespace_id": {
+                "type": "string"
+              },
+              "declared_id": {
+                "type": "string"
+              },
+              "semantics_json": {}
+            },
+            "required": [
+              "object_kind",
+              "namespace_id",
+              "declared_id",
+              "semantics_json"
+            ]
+          }
+        },
+        {
+          "id": "model-declare-semantic-object-result.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": true,
+            "required": [
+              "contractId",
+              "capabilityId"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "model-declare-semantic-object-result.v1"
+              },
+              "capabilityId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "capabilityId": "read-harness-authoring-state",
+      "requestDigest": "sha256:6b4c1779a8032ad76fdaa46fe5aa9dff76328c67ccfa12a64b17929712f70d47",
+      "runId": "a5b743b3-3043-3fdd-fbe4-e47a3be0a8c1",
+      "documentInstalled": true,
+      "documentDigest": "sha256:afaad11c348acfda726f0c5b31a4b40cbc895ee132a02a3551357292f266ff82",
+      "meaning": {
+        "intent": "inspect the selected declared-change kind registrations, their executable admission reads, contracts, installer signatures and optional writer definitions for harness authoring and repair",
+        "outcome": "count-paired live boot authority and SQL writer declarations, including explicit absence for a requested kind or procedure"
+      },
+      "contracts": [
+        {
+          "id": "harness-authoring-state-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "changeKind": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "procedureName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "includeDefinitions": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        {
+          "id": "harness-authoring-state.v1",
+          "schema": {
+            "type": "object",
+            "required": [
+              "contractId",
+              "status",
+              "estateModelPk",
+              "kindCount",
+              "matchingKindCount",
+              "kinds",
+              "procedureCount",
+              "procedures",
+              "suspensionSetCount",
+              "suspensionSets",
+              "guardTriggerCount"
+            ],
+            "properties": {
+              "contractId": {
+                "const": "harness-authoring-state.v1"
+              },
+              "status": {
+                "enum": [
+                  "READ",
+                  "NO_AUTHORITY"
+                ]
+              },
+              "estateModelPk": {
+                "type": "integer"
+              },
+              "kindCount": {
+                "type": "integer"
+              },
+              "matchingKindCount": {
+                "type": "integer"
+              },
+              "kinds": {
+                "type": "array"
+              },
+              "procedureCount": {
+                "type": "integer"
+              },
+              "procedures": {
+                "type": "array"
+              },
+              "suspensionSetCount": {
+                "type": "integer"
+              },
+              "suspensionSets": {
+                "type": "array"
+              },
+              "guardTriggerCount": {
+                "type": "integer"
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      ]
+    },
+    {
+      "capabilityId": "read-flight-closure",
+      "requestDigest": "sha256:61bccde46a8f4da0c4f19e888d692b0702c8d9aa43b8266adfdb45712a86adc2",
+      "runId": "ff00297b-f65a-8ab4-cb06-d462ea245580",
+      "documentInstalled": true,
+      "documentDigest": "sha256:00cee44345b8b6514b8775f0c006fa62f1677b86175cd6c6d6b026b00c030258",
+      "meaning": {
+        "intent": "Read the closure of a promise from its newest flight execution: plan vs actual for each planned step and outcome vs promise for each obligation",
+        "outcome": "flight-closure.v1 with verdict PROMISE_CLOSED, PROMISE_NOT_CLOSED, NOT_FLOWN or PROMISE_NOT_FOUND, each obligation CLOSED, FAILED or OPEN, each step PASSED, FAILED or NOT_RUN, and the deviations"
+      },
+      "contracts": [
+        {
+          "id": "flight-closure-request.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "promiseId"
+            ],
+            "properties": {
+              "promiseId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            }
+          }
+        },
+        {
+          "id": "flight-closure.v1",
+          "schema": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        }
+      ]
+    }
+  ],
+  "draftFlightPlanner": {
+    "capabilityId": "plan-capability-flight",
+    "documentDigest": "sha256:d0e3f28b757b0c2c7eaa7398e52c0e503b199e09d3b196d23ddc434164835e20",
+    "meaning": {
+      "intent": "Plan the flight that builds a capability from the owner's draft - read the capability draft, choose the build flight (install the drafted procedure with EXECUTE for the reader, read its definition back, declare the capability from the draft DSL and read the declaration back) or, once the capability is declared from this draft and its procedure is the one the draft preflighted, the first-call flight (invoke it with the draft sample input and expectation), name each step's historical basis from the engineering change ledger, record the promise and the plan, review it, and store the plan report in the draft collection for the owner to review before approval",
+      "outcome": "capability-flight-plan-result.v1 with the phase, the promise, the plan revision and digest, the review verdict and findings, the stored plan report and what to do next"
+    },
+    "contracts": [
+      {
+        "id": "capability-flight-plan-request.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ownerPrincipalId",
+            "draftArtifactId"
+          ],
+          "properties": {
+            "ownerPrincipalId": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "draftArtifactId": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36
+            },
+            "agentId": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "isMcpTooling": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      {
+        "id": "capability-flight-plan-result.v1",
+        "schema": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    ],
+    "source": "Previously retained declared-document readback, ov3-delivery-20261107/plan-contract.json"
+  },
+  "dslAdmission": {
+    "requestDigest": "sha256:6e737edda8522b01fbf4eae968029e27a55b31a71cf23cb789026822ced3fe9d",
+    "runId": "4dac5584-aa25-a4c7-e309-c28fa6d72e85",
+    "status": "READ",
+    "estateModelPk": 34,
+    "authorityContentDigest": "sha256:721bd89b7e131994839b36a884d82053e4c0049f4ec5e96c1a8aaa7783d99e04",
+    "kinds": [
+      {
+        "changeKind": "capability-from-dsl",
+        "registration": {
+          "changeKind": "capability-from-dsl",
+          "payloadContract": "capability-from-dsl-change.v1",
+          "admissionId": "capability-from-dsl-admission.v1",
+          "install": {
+            "changeId": "install-capability-from-dsl",
+            "parameterName": "document"
+          },
+          "verification": {
+            "kind": "capability-invocation",
+            "capabilityPath": "verificationCapabilityId",
+            "inputPath": "preflight.input",
+            "expectedPath": "preflight.expected",
+            "dispositionPath": "route.resolvedDisposition"
+          }
+        },
+        "admission": {
+          "admissionId": "capability-from-dsl-admission.v1",
+          "lifecycle": "ADMITTED",
+          "changeKind": "capability-from-dsl",
+          "payloadContract": "capability-from-dsl-change.v1",
+          "payloadAdmissionContract": "capability-from-dsl-change.v1",
+          "changeId": "install-capability-from-dsl",
+          "parameterName": "document",
+          "readId": "admit-capability-from-dsl",
+          "resultContract": "change-admitted.v1",
+          "privileges": {
+            "executeProcedure": {
+              "sourceKind": "tsql",
+              "name": "model.install_capability_from_dsl_change"
+            },
+            "suspendGuardSets": [
+              "model-write-guards"
+            ]
+          }
+        },
+        "operation": {
+          "changeId": "install-capability-from-dsl",
+          "sourceKind": "tsql",
+          "classification": "effect",
+          "operation": {
+            "kind": "procedure",
+            "name": "model.install_capability_from_dsl_change"
+          },
+          "parameters": [
+            {
+              "name": "document",
+              "contract": "capability-from-dsl-change.v1",
+              "binding": "parameter",
+              "encoding": "json"
+            }
+          ],
+          "resultContract": "capability-from-dsl-change-installed.v1",
+          "scope": {
+            "transaction": "required",
+            "isolation": "serializable"
+          },
+          "preconditions": [
+            {
+              "declaredGuardSuspension": "model-write-guards",
+              "restoreRequired": true
+            }
+          ]
+        },
+        "admissionRead": {
+          "readId": "admit-capability-from-dsl",
+          "purpose": "Family admission; the declared payload contract defines the input.",
+          "classification": "observation",
+          "sourceKind": "tsql",
+          "statement": "SELECT N'ADMITTED' disposition,N'capability-from-dsl_ADMITTED' reason;"
+        },
+        "contractCount": 3,
+        "contracts": [
+          {
+            "contractId": "capability-from-dsl-change-installed.v1",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          {
+            "contractId": "capability-from-dsl-change.v1",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "contractId",
+                "source",
+                "verificationCapabilityId",
+                "preflight",
+                "route"
+              ],
+              "properties": {
+                "contractId": {
+                  "const": "capability-from-dsl-change.v1"
+                },
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 65536
+                },
+                "isMcpTooling": {
+                  "type": "boolean"
+                },
+                "verificationCapabilityId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 400
+                },
+                "preflight": {
+                  "type": "object",
+                  "required": [
+                    "input",
+                    "expected"
+                  ],
+                  "properties": {
+                    "input": {
+                      "type": "object"
+                    },
+                    "expected": {
+                      "type": "object"
+                    }
+                  }
+                },
+                "route": {
+                  "type": "object",
+                  "required": [
+                    "resolvedDisposition"
+                  ],
+                  "properties": {
+                    "resolvedDisposition": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          {
+            "contractId": "change-admitted.v1",
+            "schema": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 1,
+              "items": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "disposition": {
+                      "const": "ADMITTED"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    }
+                  },
+                  "required": [
+                    "disposition",
+                    "reason"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "promotionImplementation": {
+    "requestDigest": "sha256:4584b9bbe6504606f3048db87a2d644e5b614914a6fae92988829aa792e359fe",
+    "runId": "3059b827-6e5e-0b38-de8b-a63384a6870e",
+    "objectName": "analysis.perform_stored_procedure_promotion",
+    "definitionDigest": "sha256:f650fd388f4de4f5d6cfade9274e19408e35d8bfd8640ce04cd8d0092f8e1bae",
+    "observations": [
+      "Procedure builds parameter mappings and DSL from installed catalog data; no model invocation appears in the inspected procedure.",
+      "Write route registers a declared-change kind and authors a capability invoking apply-declared-change.",
+      "Read route requires resultContract.resultSets and selectedResultSetId; selected ordinal must be 1; columns carry ordinal, name and type.",
+      "No proofInput produces proofStatus DEFERRED. When proofInput exists, return sets proofStatus PROVEN based on presence, so inspect actual nested proof and declared expectation.",
+      "Re-promotion re-declares; its internal state is held for one run. Durable cross-run resumption belongs to the enclosing workflow and checkpoint."
+    ]
+  },
+  "buildPrecedent": {
+    "requestDigest": "sha256:fc582e6d3af2322a3f8901ec8b7848cb491951e7f799cf7a0aa7655c4d6a6a55",
+    "runId": "c354fb8d-27f1-580f-5257-01a8061006f4",
+    "readback": {
+      "contractId": "flight-closure.v1",
+      "promiseId": "cap-publication-lifecycle-build-c0ded915",
+      "promise": "publication-lifecycle is built from draft c0ded915-9c3e-470f-9249-6794dd2b2dcf: Establish the estate-owned publication lifecycle for content items and return the typed result of a publication request",
+      "promiseDigest": "sha256:2eb768fcc6d9486500d791b2452e762c9cbf0fb5b23b8479aa77fe092f7af842",
+      "planRevision": "1",
+      "planDigest": "b2f5e261eed13acf4b4e2a03f38e20613284aed41a48b87fc8f0882786919c07",
+      "executionStatus": "COMPLETE",
+      "executionDigest": "sha256:94b88ebe3ac87b58d8436d0f7fbac17d59da2bf67bd738a797af17c161f7311e",
+      "clearanceStatus": "CLEARED",
+      "verdict": "PROMISE_CLOSED",
+      "obligationCount": 2,
+      "closedCount": 2,
+      "plannedCount": 4,
+      "passedCount": 4,
+      "failedCount": 0,
+      "notRunCount": 0,
+      "obligations": [
+        {
+          "obligationId": "O1",
+          "statement": "analysis.compute_publication_lifecycle is installed with EXECUTE for the reader and its definition is the one draft c0ded915-9c3e-470f-9249-6794dd2b2dcf preflighted.",
+          "evidence": "engineering change COMMITTED; definition digest sha256:042b59208f1d41a88d02e664111ea7a28757ea4ea5c77cb402c163e3597fa63e",
+          "status": "CLOSED"
+        },
+        {
+          "obligationId": "O2",
+          "statement": "publication-lifecycle is declared from the draft DSL.",
+          "evidence": "operation publication-lifecycle.vault declared",
+          "status": "CLOSED"
+        }
+      ],
+      "steps": [
+        {
+          "stepId": "install-procedure",
+          "capabilityId": "apply-engineering-change",
+          "status": "PASSED",
+          "actual": "COMMITTED"
+        },
+        {
+          "stepId": "prove-procedure",
+          "capabilityId": "read-declared-object-source",
+          "status": "PASSED",
+          "actual": "sha256:042b59208f1d41a88d02e664111ea7a28757ea4ea5c77cb402c163e3597fa63e"
+        },
+        {
+          "stepId": "declare-capability",
+          "capabilityId": "apply-declared-change",
+          "status": "PASSED",
+          "actual": "COMMITTED"
+        },
+        {
+          "stepId": "prove-declared",
+          "capabilityId": "read-declared-capability-document",
+          "status": "PASSED",
+          "actual": "publication-lifecycle.vault"
+        }
+      ],
+      "deviations": []
+    },
+    "qualification": "Build promise only: four passed steps and two closed build obligations; original feature fulfillment and first-call qualification remain separate."
+  }
+}
