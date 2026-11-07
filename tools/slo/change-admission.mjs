@@ -2,8 +2,9 @@
 // No source-code inference, capability execution, ledger writes or authority grants.
 import fs from 'node:fs';
 import path from 'node:path';
-import { digest, fail, repoRoot } from './catalogue.mjs';
+import { digest, fail, repoRoot, stableJson } from './catalogue.mjs';
 import { isoTime, text } from './ledger.mjs';
+import { comparisonBinding, verifyComparison } from '../reconcile/comparison.mjs';
 
 export const admissionPolicyPath = path.join(repoRoot, 'docs/sla/change-admission-policy.v1.json');
 export function readAdmissionPolicy(file = admissionPolicyPath) {
@@ -37,7 +38,7 @@ export function matches(expression, facts) {
   return expression.in.includes(facts[expression.fact]);
 }
 
-export function checkChange(assessment, policy = readAdmissionPolicy(), { asOf = new Date() } = {}) {
+export function checkChange(assessment, policy = readAdmissionPolicy(), { asOf = new Date(), comparison } = {}) {
   if (assessment?.schema !== 'sidefx.change-assessment.v1') fail('CHANGE_ASSESSMENT_SCHEMA_INVALID');
   for (const key of ['candidateId', 'candidateRevision', 'issuer', 'actor', 'assessmentReceipt']) if (!text(assessment[key])) fail('CHANGE_ASSESSMENT_IDENTITY_REQUIRED', key);
   const sha = /^sha256:[a-f0-9]{64}$/;
@@ -53,6 +54,14 @@ export function checkChange(assessment, policy = readAdmissionPolicy(), { asOf =
       for (const required of specification.evidence) if (!text(assessment.evidence?.[key]?.[required])) fail('CHANGE_ASSESSMENT_EVIDENCE_REQUIRED', `${key}.${required}`);
     }
   }
+  const comparisonReference = assessment.evidence.integration.comparisonReceipt;
+  if (comparison !== undefined) {
+    verifyComparison(comparison);
+    if (comparisonReference !== comparison.receiptDigest) fail('CHANGE_COMPARISON_RECEIPT_MISMATCH');
+    if (stableJson(assessment.comparisonScope) !== stableJson(comparisonBinding(comparison))) fail('CHANGE_COMPARISON_SCOPE_MISMATCH');
+    if (!comparison.scope.pathCount) fail('CHANGE_COMPARISON_EMPTY_SCOPE');
+    if ((facts.integration === 'already-integrated') !== comparison.summaries[0].matchesScope) fail('CHANGE_COMPARISON_FACT_MISMATCH');
+  } else if (comparisonReference.startsWith('sha256:') || assessment.comparisonScope !== undefined) fail('CHANGE_COMPARISON_FILE_REQUIRED');
   const rule = policy.rules.find(rule => matches(rule.when, facts));
   const classification = policy.classificationRules.find(rule => matches(rule.when, facts));
   if (!rule || !classification) fail('CHANGE_ASSESSMENT_NO_RULE');
@@ -64,5 +73,6 @@ export function checkChange(assessment, policy = readAdmissionPolicy(), { asOf =
     projectedClassification: classification.classification, obligations: rule.obligations,
     unresolvedFacts: Object.entries(facts).filter(([, value]) => ['unknown', 'missing'].includes(value)).map(([key]) => key),
     assessmentReceipt: assessment.assessmentReceipt,
+    ...(comparison ? { comparisonReceipt: comparison.receiptDigest, comparisonScope: comparisonBinding(comparison) } : {}),
   };
 }

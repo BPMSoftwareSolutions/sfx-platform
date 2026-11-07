@@ -17,7 +17,7 @@ const usage = `Usage:
   node tools/slo/slo.mjs record --slo <id> --subject <text> --evidence <ref>... (--good N [--bad N] [--excluded N] | --value V)
                                 --id <observation-id> --event <event-id> [--source <s>] [--at <iso>] [--attribution <a>] [--notes <text>] [--ledger <dir>]
   node tools/slo/slo.mjs probe [--origin <url>] [--revision <sha>] [--out <dir>] [--timeout <ms>] [--json]
-  node tools/slo/slo.mjs check-change --file <estate-assessment.json> [--as-of <iso>] [--json]
+  node tools/slo/slo.mjs check-change --file <estate-assessment.json> [--comparison <receipt.json>] [--as-of <iso>] [--json]
 `;
 
 const multiple = { type: 'string', multiple: true, default: [] };
@@ -106,9 +106,11 @@ async function probe(args) {
 }
 
 async function checkCandidate(args) {
-  const values = parse(args, { file: { type: 'string' }, 'as-of': { type: 'string' }, json: { type: 'boolean', default: false } });
+  const values = parse(args, { file: { type: 'string' }, comparison: { type: 'string' }, 'as-of': { type: 'string' }, json: { type: 'boolean', default: false } });
   if (!values.file) fail('CHANGE_ASSESSMENT_FILE_REQUIRED');
-  const result = checkChange(JSON.parse(fs.readFileSync(values.file, 'utf8')), readAdmissionPolicy(), { asOf: values['as-of'] ?? new Date() });
+  const result = checkChange(JSON.parse(fs.readFileSync(values.file, 'utf8')), readAdmissionPolicy(), {
+    asOf: values['as-of'] ?? new Date(), comparison: values.comparison ? JSON.parse(fs.readFileSync(values.comparison, 'utf8')) : undefined,
+  });
   process.stdout.write(values.json ? `${JSON.stringify(result, null, 2)}\n`
     : `${result.disposition}: ${result.candidateId}@${result.candidateRevision}\nProjected classification: ${result.projectedClassification}\n${result.obligations.join('\n')}\nLocal consistency check only; owning authority must verify receipts.\n`);
   return result.locallyQualified ? 0 : 1;
