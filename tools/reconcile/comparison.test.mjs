@@ -144,6 +144,7 @@ test('missing refs, non-commit refs and corrupt tree reads fail instead of being
   const tree = f.git(['rev-parse', `${snapshot}^{tree}`]);
   const treePath = path.join(f.repo, '.git/objects', tree.slice(0, 2), tree.slice(2));
   assert.ok(path.resolve(treePath).startsWith(path.resolve(f.repo) + path.sep));
+  fs.chmodSync(treePath, 0o600); // Git loose objects are read-only, including on Windows.
   fs.writeFileSync(treePath, 'corrupt fixture object');
   assert.throws(() => f.collect(base, snapshot, base), { code: 'GIT_READ_FAILED' });
 });
