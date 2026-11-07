@@ -44,6 +44,7 @@ dependency exclusions. Unverified records prevent a group from claiming `met`.
   "acceptedChangeId": "<canonical estate acceptance identity>",
   "classification": "estate-only",
   "classificationReceipt": "<retained classification receipt>",
+  "requiredImplementationChanges": [],
   "acceptanceReceipts": ["<receipt matching the register entry>"],
   "estateRevisions": ["<retained estate/identity revision>"],
   "deliveryReceipts": ["<retained delivery readback>"],
@@ -57,7 +58,11 @@ dependency exclusions. Unverified records prevent a group from claiming `met`.
 ```
 
 Classification is `estate-only` for good or `implementation-change` for bad, including justified
-new primitives. The estate determines whether unrelated build changes affected this feature;
+new primitives and ordinary, invariant or security repairs. Catalogue 1.2 also requires
+`change.requiredImplementationChanges`: an empty array for estate-only, or a unique nonempty
+subset of `consumer`, `host`, `kernel` for implementation-change. The original product scope
+receipt determines coverage before classification. A supporting-only record is not inserted as
+a good accepted product change. The estate determines whether unrelated build changes affected this feature;
 the tracker does not infer domain causality from differing build strings. All evidence categories
 are required for either outcome. The JSON above is a shape illustration, not a real receipt.
 

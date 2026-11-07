@@ -8,6 +8,7 @@ import { observationSchema, readObservations, validateObservation, writeObservat
 import { readChangeRegister, reconcileChanges } from './accepted-changes.mjs';
 import { evaluate, renderMarkdown } from './report.mjs';
 import { probeHostedBrowser, renderProbeMarkdown } from './probe.mjs';
+import { checkChange, readAdmissionPolicy } from './change-admission.mjs';
 
 const usage = `Usage:
   node tools/slo/slo.mjs validate [--ledger <dir>] [--observations <dir>]... [--changes <estate-register.json>]
@@ -16,6 +17,7 @@ const usage = `Usage:
   node tools/slo/slo.mjs record --slo <id> --subject <text> --evidence <ref>... (--good N [--bad N] [--excluded N] | --value V)
                                 --id <observation-id> --event <event-id> [--source <s>] [--at <iso>] [--attribution <a>] [--notes <text>] [--ledger <dir>]
   node tools/slo/slo.mjs probe [--origin <url>] [--revision <sha>] [--out <dir>] [--timeout <ms>] [--json]
+  node tools/slo/slo.mjs check-change --file <estate-assessment.json> [--as-of <iso>] [--json]
 `;
 
 const multiple = { type: 'string', multiple: true, default: [] };
@@ -28,6 +30,7 @@ async function validate(args) {
   const values = parse(args, ledgerOptions);
   const catalogue = readCatalogue();
   const history = readCatalogueHistory();
+  readAdmissionPolicy();
   const observations = readObservations(directories(values), history);
   const register = readChangeRegister(values.changes, history);
   if (register) {
@@ -102,7 +105,16 @@ async function probe(args) {
   return result.bad > 0 ? 1 : 0;
 }
 
-const commands = { validate, report, record, probe };
+async function checkCandidate(args) {
+  const values = parse(args, { file: { type: 'string' }, 'as-of': { type: 'string' }, json: { type: 'boolean', default: false } });
+  if (!values.file) fail('CHANGE_ASSESSMENT_FILE_REQUIRED');
+  const result = checkChange(JSON.parse(fs.readFileSync(values.file, 'utf8')), readAdmissionPolicy(), { asOf: values['as-of'] ?? new Date() });
+  process.stdout.write(values.json ? `${JSON.stringify(result, null, 2)}\n`
+    : `${result.disposition}: ${result.candidateId}@${result.candidateRevision}\nProjected classification: ${result.projectedClassification}\n${result.obligations.join('\n')}\nLocal consistency check only; owning authority must verify receipts.\n`);
+  return result.locallyQualified ? 0 : 1;
+}
+
+const commands = { validate, report, record, probe, 'check-change': checkCandidate };
 const [command, ...args] = process.argv.slice(2);
 if (!commands[command]) {
   process.stderr.write(usage);

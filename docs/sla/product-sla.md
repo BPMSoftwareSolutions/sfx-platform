@@ -1,7 +1,7 @@
 # SideFX platform service level agreement
 
-**Status:** governing platform component agreement, version 1.1, effective 2026-11-07
-at 13:25:00 UTC (08:25:00 America/New_York). **Owner:** sfx-platform.
+**Status:** governing platform component agreement, version 1.2, effective 2026-11-07
+at 14:10:00 UTC (09:10:00 America/New_York). **Owner:** sfx-platform.
 
 This component agreement sits under the [product boundary and lifecycle contract](product-contract.md).
 It states what platform consumers promise and measures the shared change-independence objective.
@@ -42,8 +42,10 @@ the [product contract](product-contract.md); exclusions do not cancel delivery o
   (sfx-api, scenario-driven-architecture, sfx-embody, sfx-dal, sfx-providers).
 - Demo capabilities, which are outside release acceptance.
 - The isolated content delivery host from the OV3 content work. It is deployed to staging from
-  the `codex/ov3-content-delivery` branch (PR #88) and is not on main; its provider boundary and
-  owner are not yet assigned. It joins this agreement through §10 once both are settled.
+  the `codex/ov3-content-delivery` branch (PR #88) and is not on main. Its accountable host owner
+  is now assigned to sfx-api by [content-delivery-boundary.v1](content-delivery-boundary.v1.json).
+  This does not prove registration, migration or operational acceptance. Its service measurements
+  join through §10 with owner/binding and qualification receipts; estate publication meaning remains estate-owned.
 
 ## 2. Definitions
 
@@ -97,8 +99,10 @@ change per record. See the [measurement contract](measurement-contract.md).
 - **Good:** the change was delivered entirely through estate and identity data. The consumer,
   host and kernel build identities did not change for it, or changed only for reasons unrelated
   to the change.
-- **Bad:** the change required an extension of the shared boundary contract or a new consumer
-  primitive. A justified new primitive is still bad; the allowance exists for exactly that case.
+- **Bad:** any covered accepted product change required consumer, host or kernel implementation
+  work, including ordinary, invariant or security repair, a primitive extension or a protocol
+  revision. A boundary-correct implementation still consumes the allowance. Record the required
+  components explicitly; an unrelated application release does not make the change bad.
 - **Evidence:** accepted change identity, estate revisions, application build identities,
   delivery receipts and acceptance results.
 - **Measurement status:** declared. Each accepted change is classified at acceptance and
@@ -107,7 +111,9 @@ change per record. See the [measurement contract](measurement-contract.md).
   duplicates and inflated units are refused. Missing register coverage or unclassified changes
   cannot report attainment. There is no live register integration in this tool. Classification is by
   behavior, not by file, because one change can contain both kinds of edit; a change is bad if
-  any part of it required a consumer, host or kernel implementation change for a domain feature.
+  any part of the accepted product behavior required a consumer, host or kernel implementation change.
+  Pure supporting work is outside this unit only with a scope receipt fixed before classification;
+  mixed supporting/product work keeps the product change in scope. See [admission rules](change-admission.md).
 - **Volume consequence:** at 99.9%, one exception is tolerated per 1,000 accepted changes. Until
   1,000 accepted changes have been classified since 2026-11-07, any single exception breaches
   this objective. The report states this. The allowance is not pro-rated to smaller volumes.
@@ -225,15 +231,25 @@ policies. They are not mathematical consequences of the 99.9% change-independenc
 - For a ratio objective below 100%, the allowed bad count in a window is
   `floor(total × (1 − target))`, and the remaining budget is that allowance minus the bad count.
 - Objectives at 100% have no allowance. One bad outcome breaches them.
-- When an allowance is exhausted or a 100% objective is breached:
+- Zero remaining allowance is not a breach by itself. Project each covered implementation unit
+  against the complete cumulative register. When that projection exceeds allowance, or when
+  coverage is unknown, use the scoped exception rules below. A budget exception never permits
+  a boundary violation, failed acceptance, retrospective exclusion or a fabricated attainment claim.
 
 | Objective | Required response |
 | --- | --- |
-| Change independence | Record the boundary deficiency with its owner, the missing obligation and the corrective work. Feature-specific consumer, host or kernel changes stop until that corrective work is scheduled. A justified primitive still consumes the allowance. |
+| Change independence | Boundary violations require extraction/repair regardless of allowance. A boundary-correct covered implementation change with exceeded or unknown projected budget requires a candidate-scoped, expiring exception from the product authority or an existing applicable delegate, plus a linked corrective obligation. Scheduling alone is insufficient. Record the unit as bad and retain any breach. Estate-only and supporting work do not consume implementation allowance. |
 | Browser availability | Frontend releases are limited to changes that address the cause until the 30-day attainment is back above target. |
 | Release integrity or recovery | No further frontend releases until the stranded or slow transaction is explained and the release path is fixed. The fix is the first release allowed. |
 | Explicit failure, read purity, session boundary, observation fidelity | The affected surface is treated as not accepted. The next release of that surface must carry the acceptance evidence that the failure is corrected. |
 | Installer integrity | The affected catalogue entry is withdrawn. Public immutable source copies remain accessible as the publication policy requires. |
+
+Apply these release responses to the candidate's affected surfaces and declared acceptance
+obligations. Relevant failed criteria require repair; missing relevant evidence requires an
+explicit obligation. A corrective candidate can proceed with scoped remediation evidence and
+applicable authority. An unrelated historical evidence gap does not create a blanket hold.
+Existing valid delegation satisfies authority without redundant approval. The [admission policy](change-admission-policy.v1.json)
+defines disposition order; `report --strict` is not a candidate admission gate.
 
 ## 6. Reporting and review
 
@@ -294,6 +310,10 @@ a component summary, not a replacement for those contracts.
 - Version 1.0 is retained for provenance. Version 1.1 corrects measurement admission and scope;
   its qualified baselines do not retroactively create a v1.0 attainment claim. A correction to a
   closed report is a new, labelled report with new input digests; never overwrite the closed artifact.
+- Version 1.2 makes implementation-repair counting explicit and binds candidate disposition to
+  the admission contract. The 99.9% target and cumulative start are unchanged. Existing baseline
+  observations remain bound to 1.1 and are reported with `--catalogue-version 1.1`; they are not
+  silently carried forward or rescored under 1.2. New coverage remains explicitly unevaluated.
 - Adding a surface, such as the content delivery host, adds its objectives with their measurement
   status declared honestly.
 - `node tools/slo/slo.mjs validate` must pass after every change to the catalogue or the ledger.

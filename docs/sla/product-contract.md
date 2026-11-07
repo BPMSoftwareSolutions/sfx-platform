@@ -1,6 +1,6 @@
 # Product boundary and lifecycle contract
 
-**Status:** governing specification, version 1.0, effective 2026-11-07.
+**Status:** governing specification, version 1.1, effective 2026-11-07.
 **Ownership:** each component owns and enforces its obligations below. The estate owns the
 feature and request lifecycles. This document does not claim estate registration or completed
 runtime enforcement merely because the specification is present in Git.
@@ -10,6 +10,9 @@ delivered entirely through estate/identity data, without requiring consumer, hos
 implementation changes. A necessary new interaction primitive or boundary-contract extension
 still consumes the exception allowance. Counts of files, rows, commits or flight steps are not
 the unit. Acceptance criteria, scope and identity are fixed before classification.
+The [change admission contract](change-admission.md) defines ordered dispositions, primitive
+qualification, assigned delivery ownership, consistent repair counting and candidate-scoped
+authority/evidence rules. A numerical SLO exception never waives a component boundary.
 
 [The platform component SLA](product-sla.md) defines platform surface objectives and the current
 measurement of change independence. Its availability exclusions do not cancel the original
@@ -73,6 +76,11 @@ Compatible fields and declarations using supported primitives require data chang
 A new native/browser interaction, new security primitive, or intentional incompatible protocol
 revision may require consumer code. Record it as an exception with its boundary deficiency;
 do not redefine it as an estate-only success. Host and kernel changes follow the same rule.
+Ordinary, invariant and security repairs requiring these implementation changes count the same
+way when their accepted product change is in scope. The [source primitive inventory](primitive-inventory.v1.json)
+provides concrete qualification references; operational support requires the pinned target-build
+inventory readback and receipts. The [content delivery boundary](content-delivery-boundary.v1.json)
+assigns sfx-api accountable host ownership while retaining estate/identity/provider/consumer roles.
 
 ## Canonical request and feature lifecycle
 

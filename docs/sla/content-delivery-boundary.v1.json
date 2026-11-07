@@ -1,0 +1,23 @@
+{
+  "schema": "sidefx.component-boundary.v1",
+  "contractId": "content-delivery-boundary.v1",
+  "status": "specified; operational registration and migration require owner receipts",
+  "accountableOwner": "sfx-api",
+  "roles": {
+    "sfx-api": "Own the isolated delivery host contract, authenticated admission, ticket/session transport, declared route resolution, security enforcement and deployment accountability.",
+    "sfx-providers": "Own any separately packaged delivery/UI provider implementation under its published provider contract; do not acquire publication lifecycle policy.",
+    "sfx-embody": "Own content selection, publication eligibility/state, rendering-profile composition, available actions, recovery and delivery acceptance.",
+    "sfx-dal": "Own canonical principal, grant, audience and revocation facts.",
+    "sfx-platform": "Consume published reads/actions, render private content safely, own frontend/native session custody and transport integration. Do not host the estate or decide publication lifecycle."
+  },
+  "operations": [
+    { "name": "issue-private-view", "input": "Authenticated actor; immutable artifact/revision/digest; requested audience and declared delivery policy.", "authority": "Verify current identity and artifact access through published contracts.", "effects": "Issue a scoped, expiring transport ticket; no domain mutation or capability admission.", "evidence": "Ticket receipt binds actor/session, source revision, audience, policy and expiry; never expose credentials to document script." },
+    { "name": "redeem-private-view", "input": "One-use transport ticket for the selected immutable revision.", "authority": "Verify scope, origin, expiry and single-use redemption.", "effects": "Create only the isolated transport session permitted by that ticket.", "evidence": "Redemption and isolation receipt; retained identity/revision; explicit refusal on mismatch." },
+    { "name": "read-document-and-declared-assets", "input": "Immutable document/asset identity, revision and authorized delivery context.", "authority": "Enforce source access or retained public-publication receipt; enforce trusted security constraints using supported primitives.", "effects": "Read and serve verified bytes only; operational logging is allowed.", "evidence": "Actual media type, digest, byte count, declared dependencies, policy revision and readback." },
+    { "name": "resolve-public-address", "input": "Site/path reference through the published estate read.", "authority": "A current publication receipt establishes public eligibility; no borrowed private credential.", "effects": "Read and serve the resolved revision, or refuse. No publishing, withdrawal, repair or inferred lifecycle transition.", "evidence": "Publication identity/revision and served-byte receipt; unavailable resolution remains explicit." }
+  ],
+  "failureObligation": "Return a named failure with correlation and responsible owner. Retain original request/input references in the estate; the host does not invent retries or mark the request fulfilled.",
+  "reuseGate": "sfx-api and the estate must read existing published delivery and generated-page contracts before retaining or creating a second mechanism. Reuse is proven per operation and security invariant; source similarity alone is insufficient.",
+  "promotionGate": "Platform consumption requires verified owner/binding, endpoint/security policy, target-build compatibility and operational readback receipts. A specified owner alone is not a deployed binding.",
+  "currentDisposition": "deploy/content cannot be promoted wholesale as consumer-owned functionality. Extract estate policy and bind delivery mechanics to this owner contract while preserving the working experience; physical repository moves are not proof of compliance."
+}

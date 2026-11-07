@@ -33,4 +33,8 @@ The installed CLI and shared API client modules live under `clients/api/`.
   Import retained evidence with `node tools/slo/slo.mjs record`; report attainment only within
   the generated report's qualified source/environment/revision groups and coverage. The estate
   owns accepted-change identities and classifications; the tracker consumes its readbacks.
-  A domain feature that needs a consumer, host or kernel implementation change consumes the change-independence allowance.
+  Every covered accepted product change requiring consumer, host or kernel implementation work,
+  including ordinary/invariant/security repairs, consumes the change-independence allowance.
+  Apply the [change admission contract](docs/sla/change-admission.md): boundary violations cannot
+  be waived by budget, and only candidate-relevant evidence/authority decides admission. The
+  offline `check-change` command validates estate assessments; it does not issue authority.

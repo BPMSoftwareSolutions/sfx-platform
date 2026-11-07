@@ -3,6 +3,10 @@
 | File | Purpose |
 | --- | --- |
 | [product-contract.md](product-contract.md) | Product-wide boundaries, authority/effects, invariants, variability and canonical estate lifecycle. |
+| [change-admission.md](change-admission.md) | Ordered candidate dispositions, primitive qualification, repair counting, exceptions and working-tree application. |
+| [change-admission-policy.v1.json](change-admission-policy.v1.json) | Data-defined decision rules consumed by the offline assessment checker. |
+| [primitive-inventory.v1.json](primitive-inventory.v1.json) | Source-supported primitive IDs/versions and qualification requirements for actual target builds. |
+| [content-delivery-boundary.v1.json](content-delivery-boundary.v1.json) | Assigned host/provider/estate/identity/consumer responsibilities for content delivery. |
 | [product-sla.md](product-sla.md) | Platform component objectives, measurement rules and response policies. |
 | [measurement-contract.md](measurement-contract.md) | Evidence projection, canonical accepted-change register and versioning contract. |
 | [slo-catalogue.json](slo-catalogue.json) | Current machine-readable platform objectives. |
@@ -22,12 +26,19 @@ node tools/slo/slo.mjs report
 node tools/slo/slo.mjs report --json --strict
 node tools/slo/slo.mjs probe --out artifacts/slo
 node --test tools/slo/slo.test.mjs
+node --test tools/slo/change-admission.test.mjs
+node tools/slo/slo.mjs check-change --file <estate-assessment.json> --json
 ```
 
 `--strict` exits 1 for a governed group that is breached or incomplete. An unevaluated group is
 printed as unevaluated, never met. The summary counts measurement groups, not product guarantees.
 The scheduled workflow only runs once published on the default branch. Local tests use fixtures,
 not live probe observations.
+
+`check-change` validates supplied estate facts against policy data. It neither authenticates
+receipts nor grants authority, merges code or writes acceptance. Only the owning authority can
+admit the pinned candidate. Missing unrelated baseline evidence does not decide its disposition.
+Catalogue 1.2 does not rescore the 1.1 baseline; use the explicit retained revision to read it.
 
 For a normal platform observation, supply stable observation and event identities from the
 source receipt. The simple command targets the catalogue's governed environment:
