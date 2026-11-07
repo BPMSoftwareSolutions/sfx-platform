@@ -1,5 +1,9 @@
 # 07 — Kind and reader tooling for Phase 1 class (b) deploys
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 R&D lane 1 for the SFX website evolution. Research only: no product code changed, no commit made.
 Reviewed 2026-10-07 against HEAD `bcf1e52` ("Render the declared component contract roles") and the
 files named in the lane brief. Strategy references are to

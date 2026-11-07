@@ -27,8 +27,8 @@ supersede the initial Identity Host transport proposal. Extra plan/occurrence id
 reviews, assessments and task links are enhancements, not first-flight prerequisites.
 
 The identity transport lives in sfx-providers at `providers/cli-login/host/LoginHost.csproj`.
-Platform packages accepted provider/DAL commits using `deploy/staging/identity-sources.json`
-and `deploy/staging/build-identity.mjs`. A local generated DAL build does not prove hosted readiness.
+The platform no longer packages provider or DAL releases; its `deploy/staging` path retired with
+the composite release on 2026-11-01. A local generated DAL build does not prove hosted readiness.
 
 ## Implement the exact start boundary
 

@@ -1,5 +1,8 @@
 # Run evidence plan: retained evidence
 
+> **Planning record, October 2026.** It predates the declared API cutover and the SLA, and its lanes
+> describe the composite and identity hosts of that time, not current behavior. The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Produced 2026-10-06 for [the implementation plan](../../run-evidence-implementation-plan.md) (Appendix A).
 No file holds a credential: provider bodies are redacted by the kernel and evidence content is not retrievable (E03).
 Checksums are of the files as committed (LF line endings).

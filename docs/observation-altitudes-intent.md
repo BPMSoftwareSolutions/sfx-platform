@@ -1,3 +1,7 @@
+> **Ideation record.** This design conversation led to [observation altitudes](observation-altitudes.md).
+> Its figures, such as availability and p95 values, are illustrative mock-ups, not objectives or
+> measurements. Platform objectives are defined only in the [platform SLA](sla/product-sla.md).
+
 Yes. **This is a separate concept from semantic altitude, and I would freeze the distinction now.**
 
 What you’re describing is **Observation Altitude**:

@@ -1,5 +1,8 @@
 # Estate live-delivery failure — run 40418478341
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 The release failed in the browser gate, after the requested `staging-node-delivery` case passed on the deployed candidate. Rollback restored the previous accepted image.
 
 ## Request and result

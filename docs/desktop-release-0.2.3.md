@@ -1,5 +1,8 @@
 # Desktop 0.2.3 signed Mac preview
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 The Intel and Apple silicon DMGs are Developer ID signed and Apple notarized.
 Both the application and its DMG carry stapled tickets. Native macOS 15.7.9
 qualification passed strict signature and hardened-runtime checks, Gatekeeper

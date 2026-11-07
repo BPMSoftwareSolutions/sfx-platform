@@ -1,3 +1,7 @@
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 Yes — **Revision 2 is materially better.** The repo adversarial review did real architectural work. I would no longer give the same review I gave Revision 1.
 
 My new disposition is:

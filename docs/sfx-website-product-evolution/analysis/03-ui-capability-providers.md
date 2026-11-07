@@ -1,5 +1,9 @@
 # 03 — UI capability providers: how the estate declares, binds and invokes them
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Research lane 3 for the SFX website evolution. Question: how are capabilities and
 providers declared, admitted, bound and invoked in the estate today, and what
 would it take to declare a stack of UI capability providers (rendering, layout,

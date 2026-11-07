@@ -1,5 +1,10 @@
 # Azure staging OpenTelemetry
 
+> **Historical record.** This describes the composite staging host, which retired on 2026-11-01
+> with its `deploy/staging` release. The platform no longer hosts a kernel, an identity host or
+> an API. The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+> This telemetry is not an SLI source for the current frontend image.
+
 The deployed API sends reader telemetry to OpenTelemetry Collector **0.163.2**
 inside the Azure App Service container. Its OTLP HTTP receiver listens only on
 `127.0.0.1:4318`. The collector exports to Application Insights **sidefx-staging**

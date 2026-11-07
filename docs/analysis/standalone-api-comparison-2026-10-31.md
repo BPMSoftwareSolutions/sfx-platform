@@ -1,5 +1,8 @@
 # Direct HTTP comparison of legacy staging and the standalone API
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 ## Signed-in run and Estate cutover
 
 The Windows desktop can use the standalone origin for an individual run.

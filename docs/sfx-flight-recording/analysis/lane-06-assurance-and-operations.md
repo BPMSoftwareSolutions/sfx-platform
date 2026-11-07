@@ -1,5 +1,8 @@
 # Lane 06: assurance, privacy, governance and operations envelope
 
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Design-only, 2026-10-06. Scope: the semantic flight recorder described in
 [`../intent.md`](../intent.md) and [`../research.md`](../research.md), stacked on
 [the run-evidence plan](../../run-evidence-implementation-plan.md) and its

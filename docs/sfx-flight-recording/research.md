@@ -1,3 +1,6 @@
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 Yes. I dug into this as an **adversarial hypothesis test**, not as an attempt to validate your intuition. My conclusion is:
 
 > **Your thesis is substantially supported by the evidence, but I would modify the terminology.**

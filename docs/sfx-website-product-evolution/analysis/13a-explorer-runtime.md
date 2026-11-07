@@ -1,5 +1,9 @@
 # 13a — Explorer runtime: hard-coded, non-declared UI components (Lane A audit)
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Research lane, 2026-10-08. Read-only audit of the ten Explorer runtime modules named by the lane:
 `provider-profile.js`, `circuit-viewer.js`, `traversal.js`, `run-context.js`, `run-evidence.mjs`,
 `objective-run.js`, `observe-panel.js`, `playback-clock.js`, `execution-cursor.js`, `deck-trace.js`

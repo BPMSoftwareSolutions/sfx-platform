@@ -8,9 +8,8 @@ Remote execution publisher → remote SDA API bridge → remote observer → wor
 
 The API bridge preserves the producer event ID, occurrence/recording times, run ID, root execution ID and parent/call-site identity. Root capability identity comes from the admitted request; nested capability identity comes from its admission. The observer supplies the configured namespace when the admitted request uses the default. No capability identity is guessed from a graph name.
 
-Both clients subscribe to the same feed. The desktop's private UI listener only proxies the selected HTTPS workspace; it is not an execution endpoint. For staging, the public feed is:
-
-`https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net/events` (HTTPS port 443).
+Both clients subscribe to the same feed. The desktop's private UI listener only proxies the selected HTTPS workspace; it is not an execution endpoint. For staging, the feed is the declared API's authenticated
+`https://sfx-api-test.azurewebsites.net/events`.
 
 ## Screen behavior
 

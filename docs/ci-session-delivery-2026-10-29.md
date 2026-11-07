@@ -1,5 +1,8 @@
 # Sign-in launch regression — 40942956791
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 The request was to diagnose the failed release and keep the correction simple
 and deterministic. This was a regression introduced by PR #60, not an
 intermittent smoke failure.

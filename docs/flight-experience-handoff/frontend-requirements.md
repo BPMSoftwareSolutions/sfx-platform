@@ -81,12 +81,10 @@ the explicit-column repair to `evidence.register_run`, plan/recording tables and
 
 Schema installation and a generated DAL build do not establish hosted readiness.
 The identity host is in `sfx-providers/providers/cli-login/host/LoginHost.csproj`.
-Platform builds its pinned provider/DAL sources using
-[build-identity.mjs](../../deploy/staging/build-identity.mjs) and
-[identity-sources.json](../../deploy/staging/identity-sources.json), with custody in
-[identity-publish.mjs](../../deploy/staging/identity-publish.mjs). Follow the
-[normal release process](../automatic-staging-deployment.md) using accepted source
-commits; do not assume the current pins contain the new generated assembly.
+The platform no longer builds or releases it. Its former `deploy/staging` build, source
+pins and publication scripts retired with the composite release on 2026-11-01, and API
+hosting belongs to `sfx-api`. Do not assume a deployed host contains a new generated
+assembly until its owner's release evidence shows it.
 
 The UI consumers are `desktop/src/ui/` and `live-circuit/circuit/estate*`.
 sfx-providers owns provider bindings, sfx-dal schema/DAL, sfx-embody semantic

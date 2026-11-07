@@ -1,3 +1,6 @@
+> **Article research.** Notes about other organizations, gathered for SideFX articles. It is not a
+> SideFX specification, objective or commitment.
+
 ## Capability Deal Signals — September 5, 2026
 
 Only **two new developments cleared the materiality threshold** today. Both reinforce a commercial pattern that is becoming increasingly important for SideFX: **the managed capability obligation and the capital required to physically realize it should not be priced as the same thing.**

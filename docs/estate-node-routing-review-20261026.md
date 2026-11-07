@@ -1,5 +1,8 @@
 # Estate report review: deployed Node works, normal client selection is incomplete
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 Reviewed 2026-10-26 against accepted release `composite-aa24b3b6e867-40406245924-1`
 and platform source `aa24b3b6e8676a6b26521cdf1f0b017b8e2f0aaf`.
 The report supplied by the user comes from `sfx-embody`.

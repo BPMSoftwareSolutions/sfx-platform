@@ -1,5 +1,9 @@
 # Three kernel targets
 
+> **Historical record.** This describes the composite staging host, which retired on 2026-11-01
+> with its `deploy/staging` release. The platform no longer hosts a kernel, an identity host or
+> an API. The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 **X14 correction is awaiting staging acceptance:** the candidate routes normal
 origin admissions from live selected provider profiles, records the actual target
 and release kernel manifest for each run, and retains machine-run evidence.

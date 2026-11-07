@@ -1,5 +1,9 @@
 # UI circuit blueprint strategy — the deterministic UI circuit design process
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-08. Status: **strategy documented, not started.** Revision 1.
 Companion to [`implementation-strategy.md`](implementation-strategy.md) Revision 4; evidence base
 [`analysis/12-ui-runtime-providers.md`](analysis/12-ui-runtime-providers.md) and

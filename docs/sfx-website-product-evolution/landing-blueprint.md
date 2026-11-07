@@ -1,5 +1,9 @@
 # Landing scenario circuit blueprint
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-08. Status: **[proposal] blueprint; the declarations below are not published.** Revision 2.
 This is the landing instance of the deterministic design process in
 [`ui-circuit-blueprint-strategy.md`](ui-circuit-blueprint-strategy.md) (blueprint first, projection

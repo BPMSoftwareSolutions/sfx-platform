@@ -1,5 +1,8 @@
 # Lane 05: programmable evidence microscope — Explorer UX
 
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Produced 2026-10-06. **Design only**: this is the one new file; no repository was
 changed. Read at sfx-platform `327a2c2` plus the uncommitted W1 UI work in the
 working tree at `b9be6e8` (`run-context.js`, `run-evidence.mjs`, context tabs;

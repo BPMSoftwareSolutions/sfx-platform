@@ -1,5 +1,10 @@
 # Local desktop Estate
 
+> **Historical record.** This describes the composite staging host, which retired on 2026-11-01
+> with its `deploy/staging` release. The platform no longer hosts a kernel, an identity host or
+> an API. The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+> Its launcher has been removed from this repository.
+
 This runbook starts a local hosted execution stack. It does not provide automatic
 estate-wide discovery of direct CLI/MCP executions. See [the monitoring path and
 gaps](desktop-estate-monitoring.md) before treating it as a global live receiver.

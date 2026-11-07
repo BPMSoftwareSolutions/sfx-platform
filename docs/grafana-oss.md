@@ -1,5 +1,10 @@
 # Grafana OSS for Azure staging
 
+> **Historical record.** This describes the composite staging host, which retired on 2026-11-01
+> with its `deploy/staging` release. The platform no longer hosts a kernel, an identity host or
+> an API. The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+> This telemetry is not an SLI source for the current frontend image.
+
 [Open the staging dashboard](https://sidefx-grafana-878efc24.azurewebsites.net/d/sidefx-staging)
 and choose **Sign in with Microsoft**. The Entra application **SideFX Grafana OSS**
 requires assignment; the provisioning operator is assigned its Grafana Admin role.

@@ -1,5 +1,9 @@
 # One-turn final-batch runbook — declared UI regions and shared chrome
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-08; executed 2026-10-09. Status: **lanes A–C committed (`62551f9`, `6274d11`,
 `5eee1df`), unpushed; the single push → watch → receipts (§3.7–§3.9) remains.** This document is
 the work order that lands the declarative-UI region batch in one turn: the four Explorer regions

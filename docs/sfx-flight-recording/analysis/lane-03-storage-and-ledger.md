@@ -1,5 +1,8 @@
 # Lane 03: flight-recording storage and ledger integration
 
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Produced 2026-10-06. Read-only design lane; the only file written. Pinned: sfx-platform
 `327a2c2`, sfx-dal `6883c75`, sfx-providers `86a3084`. Ground rules: [README](../run-evidence-plan/analysis/README.md),
 [decisions-and-corrections](../run-evidence-plan/analysis/decisions-and-corrections.md);

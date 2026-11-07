@@ -1,5 +1,9 @@
 # 14 — Remaining-work inventory
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-08 against the working tree; re-verified 2026-10-09 against `5eee1df`. Read-only
 inventory: no code, declaration, estate, provider or workflow file was changed by this document.
 Every item names its status, the plan section it stems from with line cites, its change surface,

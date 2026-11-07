@@ -1,5 +1,8 @@
 # Durable acceptance failure 40400381823
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 **Gate fix deployed and verified:** PR #49 was accepted in
 [run 40406245924](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40406245924).
 The fresh browser run retained 2,514 events, 13 graphs and its output across a

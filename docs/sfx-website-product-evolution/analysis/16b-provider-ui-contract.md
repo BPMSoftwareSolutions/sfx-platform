@@ -1,5 +1,9 @@
 # 16b — Per-provider UI contract
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 **Direction update, 2026-10-10:** The [semantic agent IDE direction](../../semantic-agent-ide-direction.md)
 places this provider UI contract within the shared workspace for humans and agents. It records
 the current capability, provider and model-invocation projections, the remaining service/UI/edit

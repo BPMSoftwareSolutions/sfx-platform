@@ -1,5 +1,9 @@
 # 13c — Serving path and estate readers: hard-coded items that constrain what the UI can declare (Lane C audit)
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-08. Lane C research analysis for the declarative UI circuits strategy
 ([`implementation-strategy.md`](../implementation-strategy.md) Revision 3) and lane C's boundary
 work ([`11-trusted-shell-boundary.md`](11-trusted-shell-boundary.md)). Read-only: no code changed,

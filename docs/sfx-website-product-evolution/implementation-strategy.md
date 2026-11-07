@@ -1,5 +1,9 @@
 # Declarative UI circuits: implementation strategy
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-07. Status: **draft, not started.** Revision 4.
 **Revision 1 (2026-10-07): first strategy revision; consolidates `intent.md`, `research-brief.md`
 and the five lane analyses in [`analysis/`](analysis/) into one implementation-grade plan.**

@@ -1,5 +1,9 @@
 # 12 — UI runtime provider family: five browser concerns, packages, versions and the G2 migration
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Lane B design for the SFX website evolution, 2026-10-07. Design and scaffold only: the reference
 implementation lives in `sfx-providers/providers/ui-runtime-token-set/` and its check in
 `sfx-providers/tests/ui-runtime-token-set.test.mjs`; no sfx-platform code changed, no commit made.

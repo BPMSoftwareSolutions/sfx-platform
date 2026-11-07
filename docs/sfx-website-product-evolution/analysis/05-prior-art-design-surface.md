@@ -1,5 +1,9 @@
 # Lane 5: prior art, visual system and reusable assets
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Scope: extract the decisions, constraints, visual system and reusable assets from the
 design surface (E1, L1, V1, V2, P1, plus the H1/H2 home and the comprehension foundation)
 and the platform docs, so a declarative UI strategy honors what already exists. Research

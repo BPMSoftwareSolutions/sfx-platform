@@ -1,5 +1,8 @@
 # Desktop 0.2.2 development preview
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 This release adds the approved navy/cyan sign-in screens with original SFX
 branding. New and restored sessions must pass remote verification before the
 workspace opens. Reauthentication retains same-account local drafts without

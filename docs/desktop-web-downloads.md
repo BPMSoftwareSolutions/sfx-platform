@@ -127,7 +127,7 @@ publication and cannot confer native qualification on an installer.
 ```powershell
 node live-circuit/circuit/verify-downloads.mjs
 node live-circuit/circuit/verify-downloads.mjs --packages=desktop/dist --evidence=artifacts/downloads-local-packages.json
-$env:SFX_BROWSER_TEST_MODULE = 'C:/lab/repos/sfx-platform/deploy/staging/test-tools/node_modules/playwright/index.mjs'
+$env:SFX_BROWSER_TEST_MODULE = '<playwright-install>/node_modules/playwright/index.mjs'
 node tools/live-circuit/verify-downloads-browser.mjs artifacts/downloads-browser
 ```
 

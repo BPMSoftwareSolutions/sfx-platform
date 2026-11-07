@@ -1,5 +1,8 @@
 # Lane 01: declared triggers and the window model
 
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Design-only, 2026-10-06; one new file written, nothing else changed. Companion
 lanes: lane-02 (recorder runtime), lane-03 (storage and ledger), lane-04
 (expected vs observed), lane-06 (assurance). Pins:

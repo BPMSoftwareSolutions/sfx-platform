@@ -1,5 +1,8 @@
 # Adversarial review: sfx-flight-recording implementation plan (draft revision 1)
 
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Reviewer: adversarial review lane. Date: 2026-10-06. Scope: `docs/sfx-flight-recording/implementation-plan.md`
 (600 lines, self-labelled revision 1) against the six lane documents (`analysis/lane-01..06`) and the
 verified ground truth: `docs/run-evidence-plan/analysis/README.md`, `decisions-and-corrections.md`,

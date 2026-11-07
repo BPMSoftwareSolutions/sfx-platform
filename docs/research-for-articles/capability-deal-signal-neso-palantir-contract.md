@@ -1,3 +1,6 @@
+> **Article research.** Notes about other organizations, gathered for SideFX articles. It is not a
+> SideFX specification, objective or commitment.
+
 ## Capability Deal Signals — September 8, 2026
 
 Five developments clear the threshold today. The most important for SideFX is actually the **NESO/Palantir contract**, because it exposes the economic cost of provider dependency in a critical capability estate.

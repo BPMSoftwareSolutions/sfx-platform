@@ -1,4 +1,12 @@
 > **Governing specifications:** [Product boundary and lifecycle contract](sla/product-contract.md) and [platform component SLA](sla/product-sla.md), effective 2026-11-07. This document is the proposal and the 2026-11-07 assessment that justified them; it does not state attainment.
+>
+> **Where this record differs, the governing documents win.** Three points changed after it was
+> written. The change-independence window is cumulative from 2026-11-07, not an agreed reporting
+> window ([SLA §3.1](sla/product-sla.md#31-plt-change-independence)). Every covered implementation
+> change consumes the allowance, including ordinary, invariant and security repairs, not only
+> boundary extensions and unsupported primitives ([change admission rule 4](sla/change-admission.md#rules-that-do-not-require-another-architectural-choice)).
+> Accountable ownership of the content delivery host is assigned to sfx-api by the
+> [content delivery boundary](sla/content-delivery-boundary.v1.json).
 
 # Establishing the Product SLA
 

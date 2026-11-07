@@ -1,5 +1,10 @@
 # Live Circuit browser session: cookie and CSRF contract
 
+> **Historical record.** This describes the composite staging host, which retired on 2026-11-01
+> with its `deploy/staging` release. The platform no longer hosts a kernel, an identity host or
+> an API. The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+> The current browser session is described in [Frontend image and API cutover](frontend-release.md).
+
 **October 13, 2026 update:** All circuit pages, backing reads and observation
 streams now require a verified session. Public home, login, access guidance and
 downloads remain public. [Website and enrollment](website-home-enrollment.md)
