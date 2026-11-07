@@ -1,0 +1,1224 @@
+{
+  "recordType": "dated research evidence projection",
+  "observedDate": "2026-11-07",
+  "environment": {
+    "api": "https://sfx-api-test.azurewebsites.net",
+    "consumer": "https://sidefx-web-staging.azurewebsites.net"
+  },
+  "authority": "Research evidence only. No admission, acceptance, deployed-revision or SLA-attainment claim.",
+  "provenanceNote": "sourceReadbackFileSha256 hashes the original locally retained JSON readback bytes, not an estate artifact. Projections name selected fields; estate content digests retain their returned meaning.",
+  "ledger": {
+    "sourceReadbackFileSha256": "sha256:53fb2ceb298017cba8dd5cc68a7e524a3fb8d935c888ee1f08e35200a9d83e0d",
+    "requestDigest": "sha256:b45c16733698a5257da8cc454930d0d8b1c3c15532c2e91986168908b14616bf",
+    "runId": "d54674a5-53ee-42e9-2d39-d66d5206da37",
+    "input": {
+      "from": "2026-10-07T00:00:00Z",
+      "to": "2026-11-07T21:22:00Z",
+      "limit": 2000
+    },
+    "projection": {
+      "contractId": "engineering-change-history.v1",
+      "from": "2026-10-07T00:00:00",
+      "to": "2026-11-07T21:22:00",
+      "count": 790,
+      "returnedRecords": 790,
+      "byKind": [
+        {
+          "changeKind": "capability-from-dsl",
+          "count": 498
+        },
+        {
+          "changeKind": "engineering-change",
+          "count": 262
+        },
+        {
+          "changeKind": "engineering-revision",
+          "count": 26
+        },
+        {
+          "changeKind": "owner-sql",
+          "count": 4
+        }
+      ],
+      "latestChanges": [
+        {
+          "changeId": "b62083f8-2c4f-4501-a776-0552d8f3635a",
+          "changeKind": "capability-from-dsl",
+          "mode": "commit",
+          "disposition": "COMMITTED",
+          "sourceDigest": "sha256:f7daf1189eb59b6bdfface38d71f7d9771fc176e1e20bbf6cbd3f270fe579ee8",
+          "note": "scaffold CREATE",
+          "objectName": "content-delivery-boundary",
+          "objectType": "CAPABILITY",
+          "afterDigest": "sha256:7c946b7da0cb817087fb69bda8531d89325c05206cf895900a4bfbf45f75caed",
+          "capabilityId": "content-delivery-boundary",
+          "evidenceKind": "writer",
+          "evidenceRef": "sha256:f7daf1189eb59b6bdfface38d71f7d9771fc176e1e20bbf6cbd3f270fe579ee8",
+          "changedAt": "2026-11-07T18:40:19.630"
+        },
+        {
+          "changeId": "ab3635cc-2782-4590-a921-d1c5b73662c9",
+          "changeKind": "engineering-change",
+          "mode": "commit",
+          "disposition": "APPLIED",
+          "sourceDigest": "sha256:ada8654dc18ebe93bd1e1840076c8ac3d142f146b8110bb82dcb352df159eac5",
+          "note": "Install analysis.compute_content_delivery_boundary for content-delivery-boundary (draft a730daf2-3f3f-4408-b1ce-ac7c3925a78d).",
+          "objectName": "analysis.compute_content_delivery_boundary",
+          "objectType": "PROCEDURE",
+          "afterDigest": "sha256:26cf292bcf6aa5f195b1009960c366210e4bad5e5931b0c11bd981573b699064",
+          "installedNow": "TRUE",
+          "evidenceKind": "writer",
+          "evidenceRef": "sha256:ada8654dc18ebe93bd1e1840076c8ac3d142f146b8110bb82dcb352df159eac5",
+          "changedAt": "2026-11-07T18:39:57.187"
+        },
+        {
+          "changeId": "ddbab6bc-9817-4bb8-90a5-e951513e7fa6",
+          "changeKind": "capability-from-dsl",
+          "mode": "commit",
+          "disposition": "COMMITTED",
+          "sourceDigest": "sha256:8b62256eea942c5b931c83b4582623eb965e419ed092c0eea3df8f9cb7a424fc",
+          "note": "scaffold CREATE",
+          "objectName": "verify-publication-delivery",
+          "objectType": "CAPABILITY",
+          "afterDigest": "sha256:c34bb4da2c7478d26162a5cd19bf968c7f58b1693380e1ebf0927cf613b5f229",
+          "capabilityId": "verify-publication-delivery",
+          "evidenceKind": "writer",
+          "evidenceRef": "sha256:8b62256eea942c5b931c83b4582623eb965e419ed092c0eea3df8f9cb7a424fc",
+          "changedAt": "2026-11-07T18:36:41.600"
+        },
+        {
+          "changeId": "9b5a7d78-696f-42d1-bb06-ece34218db2e",
+          "changeKind": "engineering-change",
+          "mode": "commit",
+          "disposition": "APPLIED",
+          "sourceDigest": "sha256:f8754764d8f765071aaf0f7dcd79176fc195c64d393405878da0c0f59d1dc09c",
+          "note": "Install analysis.verify_publication_delivery for verify-publication-delivery (draft 16a3a2c8-f49d-4b2c-b011-343baa38b58f).",
+          "objectName": "analysis.verify_publication_delivery",
+          "objectType": "PROCEDURE",
+          "afterDigest": "sha256:c492c0f0fed854c762b6de350e5b9f651ae4d0d90f1edc30be814ffe06b72116",
+          "installedNow": "TRUE",
+          "evidenceKind": "writer",
+          "evidenceRef": "sha256:f8754764d8f765071aaf0f7dcd79176fc195c64d393405878da0c0f59d1dc09c",
+          "changedAt": "2026-11-07T18:36:24.706"
+        },
+        {
+          "changeId": "4609f5a4-b6a9-491a-b410-40420b50a102",
+          "changeKind": "capability-from-dsl",
+          "mode": "commit",
+          "disposition": "COMMITTED",
+          "sourceDigest": "sha256:c101f13e07947346940f59a2be7d68ca8ac8df5e50dd677c8ef447ef3c3a2d8b",
+          "note": "scaffold CREATE",
+          "objectName": "publication-lifecycle",
+          "objectType": "CAPABILITY",
+          "afterDigest": "sha256:db0a3fdc6dec7fc3cb1d1245d7e6da65dc597d4d1788889b0a1ed4cdb284ac95",
+          "capabilityId": "publication-lifecycle",
+          "evidenceKind": "writer",
+          "evidenceRef": "sha256:c101f13e07947346940f59a2be7d68ca8ac8df5e50dd677c8ef447ef3c3a2d8b",
+          "changedAt": "2026-11-07T18:34:04.806"
+        },
+        {
+          "changeId": "03ce2ed2-4a7b-400c-8831-b025107a5b3b",
+          "changeKind": "engineering-change",
+          "mode": "commit",
+          "disposition": "APPLIED",
+          "sourceDigest": "sha256:e12e4fdd5e8d723924d634cee93057ae8b495fd8f3e6959672f4ac99ef575d1c",
+          "note": "Install analysis.compute_publication_lifecycle for publication-lifecycle (draft c0ded915-9c3e-470f-9249-6794dd2b2dcf).",
+          "objectName": "analysis.compute_publication_lifecycle",
+          "objectType": "PROCEDURE",
+          "afterDigest": "sha256:042b59208f1d41a88d02e664111ea7a28757ea4ea5c77cb402c163e3597fa63e",
+          "installedNow": "TRUE",
+          "evidenceKind": "writer",
+          "evidenceRef": "sha256:e12e4fdd5e8d723924d634cee93057ae8b495fd8f3e6959672f4ac99ef575d1c",
+          "changedAt": "2026-11-07T18:33:37.872"
+        },
+        {
+          "changeId": "b645402b-0db3-4d4f-80de-34317a7060e0",
+          "changeKind": "capability-from-dsl",
+          "mode": "commit",
+          "disposition": "COMMITTED",
+          "sourceDigest": "sha256:3f5f2005394fb0c26a15fe375eb5618241881618c4b0084f85b826632f8be920",
+          "note": "scaffold CREATE",
+          "objectName": "verify-hosted-execution-receipt",
+          "objectType": "CAPABILITY",
+          "afterDigest": "sha256:8ef3ed6fcf7add1255b5897eef9f8a4e331f9aaa8f69a35a2053c868d40efcdc",
+          "capabilityId": "verify-hosted-execution-receipt",
+          "evidenceKind": "writer",
+          "evidenceRef": "sha256:3f5f2005394fb0c26a15fe375eb5618241881618c4b0084f85b826632f8be920",
+          "changedAt": "2026-11-07T18:30:58.804"
+        },
+        {
+          "changeId": "f2ecb839-2f2b-4dff-94b4-691e5e5e47cb",
+          "changeKind": "engineering-change",
+          "mode": "commit",
+          "disposition": "APPLIED",
+          "sourceDigest": "sha256:e830124836e65433684ee896d590e0da3711bcf731efa8bec1905670de9e636d",
+          "note": "Install analysis.verify_hosted_execution_receipt for verify-hosted-execution-receipt (draft e711e93f-1722-476f-98f8-aba9f5d8a5cb).",
+          "objectName": "analysis.verify_hosted_execution_receipt",
+          "objectType": "PROCEDURE",
+          "afterDigest": "sha256:a147f9693f017fac616f484a575123942420acc3d561c50132358090cabdb2c6",
+          "installedNow": "TRUE",
+          "evidenceKind": "writer",
+          "evidenceRef": "sha256:e830124836e65433684ee896d590e0da3711bcf731efa8bec1905670de9e636d",
+          "changedAt": "2026-11-07T18:30:35.374"
+        }
+      ],
+      "omittedChangeRecords": 782
+    }
+  },
+  "flightLineage": {
+    "sourceReadbackFileSha256": "sha256:3229ae58787f5c23edc37884cbe032560e777b0e0c49d55ff288bda9a9d99036",
+    "requestDigest": "sha256:bdc540efa7084f974c4c605fb28c7c3e3621b8be3d5277626bc2cad59ef9d3d7",
+    "runId": "83e84f3b-1412-f37f-d9df-eadc01f672c1",
+    "input": {
+      "steps": [
+        {
+          "capabilityId": "author-canonical-feature"
+        },
+        {
+          "capabilityId": "author-tooling-capability-candidate"
+        },
+        {
+          "capabilityId": "author-capability-scenario-conveyor"
+        },
+        {
+          "capabilityId": "author-capability-candidate-from-feature-reference"
+        },
+        {
+          "capabilityId": "generate-executable-capability-scaffold"
+        },
+        {
+          "capabilityId": "promote-stored-procedure-capability"
+        },
+        {
+          "capabilityId": "model-scaffold-estate-provider-capability"
+        },
+        {
+          "capabilityId": "draft-capability-from-spec"
+        },
+        {
+          "capabilityId": "draft-object-revision-from-spec"
+        },
+        {
+          "capabilityId": "capability-from-dsl"
+        },
+        {
+          "capabilityId": "apply-declared-change"
+        },
+        {
+          "capabilityId": "install-engineering-revision"
+        },
+        {
+          "capabilityId": "plan-capability-flight"
+        },
+        {
+          "capabilityId": "fly-flight-plan"
+        },
+        {
+          "capabilityId": "start-workflow-run"
+        },
+        {
+          "capabilityId": "run-conversation-turn"
+        },
+        {
+          "capabilityId": "declare-capability"
+        },
+        {
+          "capabilityId": "apply-data-source-revision"
+        }
+      ]
+    },
+    "projection": {
+      "contractId": "step-lineage-result.v1",
+      "status": "READ",
+      "verdict": "UNPROVEN",
+      "stepsTested": 18,
+      "unproven": 11,
+      "recordedStepsRead": 786,
+      "basis": "lineage: a step rests on precedent when its capability has a PASSED recorded flight step on the same expectation path (any path when none is given); declared-only and unknown capabilities are unproven, discovery steps",
+      "lineage": [
+        {
+          "stepId": null,
+          "capabilityId": "author-canonical-feature",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "978cec056116be2602b6e06b37f29da23f3fd79824421fcc009572fe9906d01a",
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "DECLARED_ONLY"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "author-tooling-capability-candidate",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "f86cca76bf229a41aa5808f4b7a008c0190ccb39be6d419478eadbe6c276d17e",
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "DECLARED_ONLY"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "author-capability-scenario-conveyor",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "a518ad7fe50fcd854433edd053210f1bcfcbe1d7ed4c310523253840accda667",
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "DECLARED_ONLY"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "author-capability-candidate-from-feature-reference",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "ab85eb2f4d843d4ac9d567fd1ea0a49386af3da4972886dfdfe8a5cc18f6dac7",
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "DECLARED_ONLY"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "generate-executable-capability-scaffold",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "f70f62ebdf343e1759a5c8d2233265b192994b2e7820aca9dd13dbe32d6d26e6",
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "DECLARED_ONLY"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "promote-stored-procedure-capability",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "6bda2b2010c7ac9da2d1b47a805283f21e54b224770e05ff220d6795696a5c7b",
+          "passed": 9,
+          "failed": 3,
+          "otherOutcomes": 6,
+          "flights": 18,
+          "passedSameExpectPath": 0,
+          "precedent": {
+            "flightId": "ded3071f-78d4-4cdf-85ce-2b0b110ad8e4",
+            "ordinal": 1,
+            "stepId": "promote-and-remove-residue-scenario",
+            "expectPath": "$.capabilityId",
+            "recordedAt": "2026-10-30T04:53:38.3040000"
+          },
+          "lastFailure": {
+            "flightId": "8f841de7-9f50-4455-b0ac-1547bf2b0362",
+            "ordinal": 2,
+            "stepId": "promote-remove-port-provider-entries",
+            "recordedAt": "2026-10-26T20:26:54.3000000"
+          },
+          "verdict": "PRECEDENT"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "model-scaffold-estate-provider-capability",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "64cde4749ca5b9b856fd020a5e1a31aea12b5ea3b8ff6b1c8a265a2f621c59ed",
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "DECLARED_ONLY"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "draft-capability-from-spec",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "23d9f1b5485d87eb3117945e84d80c9754601cb648d481f955f38de95b464baa",
+          "passed": 1,
+          "failed": 5,
+          "otherOutcomes": 3,
+          "flights": 8,
+          "passedSameExpectPath": 0,
+          "precedent": {
+            "flightId": "f5adf00f-89fd-47ed-9156-fb9f681a1945",
+            "ordinal": 1,
+            "stepId": "draft-tool",
+            "expectPath": "$.ready",
+            "recordedAt": "2026-10-26T22:03:05.1310000"
+          },
+          "lastFailure": {
+            "flightId": "f7231edd-445d-4549-a978-cf9249a7f6fc",
+            "ordinal": 1,
+            "stepId": "draft-owned-multipart-finalizer",
+            "recordedAt": "2026-11-06T14:36:14.7440000"
+          },
+          "verdict": "PRECEDENT"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "draft-object-revision-from-spec",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "a83e5b579a0a915b7f1fbc6351fa76da94f31851650d4f25b23941f5bd5c5c98",
+          "passed": 7,
+          "failed": 2,
+          "otherOutcomes": 1,
+          "flights": 6,
+          "passedSameExpectPath": 0,
+          "precedent": {
+            "flightId": "7888d7b1-cb1b-4718-a657-0e9ffbb7a6fe",
+            "ordinal": 2,
+            "stepId": "draft-bound-sizes",
+            "expectPath": "$.ready",
+            "recordedAt": "2026-10-27T03:47:18.7200000"
+          },
+          "lastFailure": {
+            "flightId": "bbb9ce89-0c4e-4814-a4ec-a73d098a67b5",
+            "ordinal": 6,
+            "stepId": "draft-bound-sizes",
+            "recordedAt": "2026-10-27T03:38:14.2820000"
+          },
+          "verdict": "PRECEDENT"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "capability-from-dsl",
+          "expectPath": null,
+          "declared": false,
+          "definitionDigest": null,
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "NO_LINEAGE"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "apply-declared-change",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "fabc4f932054d043a5db95ee26c13a203df4714620f64f6784c8bcbc6c027407",
+          "passed": 637,
+          "failed": 10,
+          "otherOutcomes": 64,
+          "flights": 321,
+          "passedSameExpectPath": 0,
+          "precedent": {
+            "flightId": "9fd2358d-4aaa-42cd-8e37-76c7fcf7b855",
+            "ordinal": 2,
+            "stepId": "declare-capability",
+            "expectPath": "$.disposition",
+            "recordedAt": "2026-11-07T18:41:20.3150000"
+          },
+          "lastFailure": {
+            "flightId": "378a4400-4dcd-488d-a2ab-d63f000ad5dd",
+            "ordinal": 26,
+            "stepId": "base64-install",
+            "recordedAt": "2026-11-04T04:28:17.7420000"
+          },
+          "verdict": "PRECEDENT"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "install-engineering-revision",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "c0964e74c42d32eb0036a982045321d6c47277fbf0f71e9f176ede1f7ea6fe37",
+          "passed": 1,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 1,
+          "passedSameExpectPath": 0,
+          "precedent": {
+            "flightId": "30b9f6b4-c401-482b-aff5-4d0a50bbb7f3",
+            "ordinal": 6,
+            "stepId": "start-compose-run",
+            "expectPath": "$.status",
+            "recordedAt": "2026-10-27T04:50:58.2440000"
+          },
+          "lastFailure": null,
+          "verdict": "PRECEDENT"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "plan-capability-flight",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "2cb4594b8e032241ba720afcab97ad124a9509f0e1c1506113015d4c3b7b8375",
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "DECLARED_ONLY"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "fly-flight-plan",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "358701f0c2ff8255f78372cc67b10b6e54290a008d1d1e001d7cdddb822f56f8",
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "DECLARED_ONLY"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "start-workflow-run",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "2aee289a12f91df187df02296c091aba2c620dd17f64752feed12db927d6da52",
+          "passed": 2,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 2,
+          "passedSameExpectPath": 0,
+          "precedent": {
+            "flightId": "b956330c-25f2-480f-ae2b-6fe8fa3296b4",
+            "ordinal": 3,
+            "stepId": "start-first-run",
+            "expectPath": "$.status",
+            "recordedAt": "2026-11-02T04:10:48.6190000"
+          },
+          "lastFailure": null,
+          "verdict": "PRECEDENT"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "run-conversation-turn",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "0a7839298f2d93fc75e2675455f59e117dcfddc2b8558646d626381e36105db5",
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "DECLARED_ONLY"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "declare-capability",
+          "expectPath": null,
+          "declared": false,
+          "definitionDigest": null,
+          "passed": 0,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 0,
+          "passedSameExpectPath": 0,
+          "precedent": null,
+          "lastFailure": null,
+          "verdict": "NO_LINEAGE"
+        },
+        {
+          "stepId": null,
+          "capabilityId": "apply-data-source-revision",
+          "expectPath": null,
+          "declared": true,
+          "definitionDigest": "cf4b028b4b2bd3ad1b7ac9848edce8fd5dbd8f51ecc071e8162c9b8b900e753e",
+          "passed": 35,
+          "failed": 0,
+          "otherOutcomes": 0,
+          "flights": 13,
+          "passedSameExpectPath": 0,
+          "precedent": {
+            "flightId": "7e0356cb-78b2-428e-bca3-6e936fea2bac",
+            "ordinal": 0,
+            "stepId": "apply-read-provider-evidence",
+            "expectPath": "$.status",
+            "recordedAt": "2026-10-26T05:10:22.8270000"
+          },
+          "lastFailure": null,
+          "verdict": "PRECEDENT"
+        }
+      ]
+    }
+  },
+  "activity": {
+    "drafter-nov7": {
+      "sourceReadbackFileSha256": "sha256:5f718758be9c0698870fd75c2383a46694e5ad9663d073c35cefed2e27809d13",
+      "requestDigest": "sha256:583f0a84ae1d4df16e050b7596fcbace75456cc110e18f26f2c69dc8bc13a0ff",
+      "runId": "1119410f-ded7-2de1-ae9c-6bb1f339e8dd",
+      "input": {
+        "start": "2026-11-07T00:00:00Z",
+        "end": "2026-11-07T21:22:00Z",
+        "asOf": "2026-11-07T21:22:00Z",
+        "capabilityId": "draft-capability-from-spec"
+      },
+      "projection": {
+        "contractId": "estate-activity-result.v1",
+        "status": "READ",
+        "interval": {
+          "start": "2026-11-07T00:00:00",
+          "end": "2026-11-07T21:22:00"
+        },
+        "coverage": {
+          "complete": false,
+          "through": "2026-11-07T21:06:14.7000000Z",
+          "expectedNested": 9,
+          "missingNested": 9,
+          "missing": [
+            {
+              "capabilityId": "draft-capability-from-spec",
+              "expected": 9,
+              "observed": 0
+            }
+          ],
+          "basis": "counts are admitted execution instances; availability max(occurredAt,recordedAt); conflicts withheld; complete requires an admitted nested instance for every retained flight step (fly-flight-step and its capability, or the no-op read of a skipped step) and every executed OV3 call in the interval"
+        },
+        "cursor": "v1:2026-11-07T21:06:14.7000000",
+        "instances": [
+          {
+            "runId": "9a553e9a-a7a9-2422-5b03-5d10fa4826b4",
+            "rootExecutionId": "execution:graph:draft-capability-from-spec",
+            "capabilityId": "draft-capability-from-spec",
+            "admittedAt": "2026-11-07T21:06:14.7000000Z",
+            "state": "ACTIVE",
+            "rootKinds": "independent",
+            "sources": "platform-hosted-execution-v1"
+          },
+          {
+            "runId": "d351832a-9280-7d8a-5cd4-33ba27adb838",
+            "rootExecutionId": "execution:graph:draft-capability-from-spec",
+            "capabilityId": "draft-capability-from-spec",
+            "admittedAt": "2026-11-07T21:03:15.5870000Z",
+            "state": "ACTIVE",
+            "rootKinds": "independent",
+            "sources": "platform-hosted-execution-v1"
+          },
+          {
+            "runId": "bd40ed7c-d7e1-edb0-2d2a-75b083e59836",
+            "rootExecutionId": "execution:graph:draft-capability-from-spec",
+            "capabilityId": "draft-capability-from-spec",
+            "admittedAt": "2026-11-07T21:00:54.1290000Z",
+            "state": "ACTIVE",
+            "rootKinds": "independent",
+            "sources": "platform-hosted-execution-v1"
+          },
+          {
+            "runId": "6f3fef65-47bc-863f-6301-f49a102089a8",
+            "rootExecutionId": "execution:graph:draft-capability-from-spec",
+            "capabilityId": "draft-capability-from-spec",
+            "admittedAt": "2026-11-07T20:59:34.3180000Z",
+            "state": "ACTIVE",
+            "rootKinds": "independent",
+            "sources": "platform-hosted-execution-v1"
+          },
+          {
+            "runId": "6f8c7a54-cc42-1881-049c-2e8aaa035904",
+            "rootExecutionId": "execution:graph:draft-capability-from-spec",
+            "capabilityId": "draft-capability-from-spec",
+            "admittedAt": "2026-11-07T00:58:44.0940000Z",
+            "state": "ACTIVE",
+            "rootKinds": "independent",
+            "sources": "platform-hosted-execution-v1"
+          },
+          {
+            "runId": "3bab8bbd-4b75-f9dc-1dee-d6e48bed665a",
+            "rootExecutionId": "execution:graph:draft-capability-from-spec",
+            "capabilityId": "draft-capability-from-spec",
+            "admittedAt": "2026-11-07T00:55:38.2720000Z",
+            "state": "ACTIVE",
+            "rootKinds": "independent",
+            "sources": "platform-hosted-execution-v1"
+          }
+        ],
+        "counts": {
+          "admittedInstances": 6,
+          "conflictsWithheld": 0
+        }
+      }
+    },
+    "canonical-nov7": {
+      "sourceReadbackFileSha256": "sha256:cf4a374f4b4ec27ba56c6888a993d7bf0edc0fc3e63bfbf1a7136a8b82b79386",
+      "requestDigest": "sha256:42e8ded7e045bca207b41260507a13166a32b6fb2d85e595419d4337b2281148",
+      "runId": "bcb1ab28-7860-46f1-c999-ca7c167775e3",
+      "input": {
+        "start": "2026-11-07T00:00:00Z",
+        "end": "2026-11-07T21:22:00Z",
+        "asOf": "2026-11-07T21:22:00Z",
+        "capabilityId": "author-canonical-feature"
+      },
+      "projection": {
+        "contractId": "estate-activity-result.v1",
+        "status": "READ",
+        "interval": {
+          "start": "2026-11-07T00:00:00",
+          "end": "2026-11-07T21:22:00"
+        },
+        "coverage": {
+          "complete": true,
+          "expectedNested": 0,
+          "missingNested": 0,
+          "basis": "counts are admitted execution instances; availability max(occurredAt,recordedAt); conflicts withheld; complete requires an admitted nested instance for every retained flight step (fly-flight-step and its capability, or the no-op read of a skipped step) and every executed OV3 call in the interval"
+        },
+        "counts": {
+          "admittedInstances": 0,
+          "conflictsWithheld": 0
+        },
+        "note": "no matching observations"
+      }
+    },
+    "workflow-nov2": {
+      "sourceReadbackFileSha256": "sha256:f44b3d17c606ea37f96d5cdd2895a63ef7f19c15823be36fc307ca3a39b38ece",
+      "requestDigest": "sha256:3116fc2cc544fe9d9e58c3b1ea501a97698b6fe9269539a96093242289b3012d",
+      "runId": "971d26e4-5d10-2ece-4806-d935d554b7bc",
+      "input": {
+        "start": "2026-11-02T00:00:00Z",
+        "end": "2026-11-03T00:00:00Z",
+        "asOf": "2026-11-07T21:22:00Z",
+        "capabilityId": "start-workflow-run"
+      },
+      "projection": {
+        "contractId": "estate-activity-result.v1",
+        "status": "READ",
+        "interval": {
+          "start": "2026-11-02T00:00:00",
+          "end": "2026-11-03T00:00:00"
+        },
+        "coverage": {
+          "complete": false,
+          "through": "2026-11-06T23:41:42.7790000Z",
+          "expectedNested": 1,
+          "missingNested": 1,
+          "missing": [
+            {
+              "capabilityId": "start-workflow-run",
+              "expected": 1,
+              "observed": 0
+            }
+          ],
+          "basis": "counts are admitted execution instances; availability max(occurredAt,recordedAt); conflicts withheld; complete requires an admitted nested instance for every retained flight step (fly-flight-step and its capability, or the no-op read of a skipped step) and every executed OV3 call in the interval"
+        },
+        "cursor": "v1:2026-11-06T23:41:42.7790000",
+        "counts": {
+          "admittedInstances": 0,
+          "conflictsWithheld": 0
+        },
+        "note": "no matching observations"
+      }
+    }
+  },
+  "systemOne": {
+    "sourceReadbackFileSha256": "sha256:0e0578306f356453f765f828bb3451c68d4f812b0ca54075f284347e0d02df83",
+    "requestDigest": "sha256:2fbfd840e04d8d101495643b92f24ef2754a7cefb6f7f781da729412339aab78",
+    "runId": "6faaecb8-4ffe-5a15-52ed-86fcbb175ddf",
+    "projection": {
+      "contractId": "system-one-answers.v1",
+      "status": "ANSWERED",
+      "httpStatus": 200,
+      "model": "jev-1.14.0",
+      "answers": {
+        "creation_history": {
+          "type": "choice",
+          "choice": "substantial_recorded_delivery",
+          "confidence": 1,
+          "probabilities": {
+            "substantial_recorded_delivery": 1,
+            "no_authoring": 0,
+            "feature_acceptance": 0
+          }
+        },
+        "immediate_mismatch": {
+          "type": "choice",
+          "choice": "wrong_authoring_shape",
+          "confidence": 1,
+          "probabilities": {
+            "wrong_authoring_shape": 1,
+            "missing_engine": 0,
+            "consumer_change": 0
+          }
+        },
+        "next_path": {
+          "type": "choice",
+          "choice": "reuse_workflow_composition",
+          "confidence": 1,
+          "probabilities": {
+            "reuse_workflow_composition": 1,
+            "repeat_drafter": 0,
+            "new_harness": 0
+          }
+        },
+        "missing_flight_records": {
+          "type": "choice",
+          "choice": "coverage_limited",
+          "confidence": 0.98,
+          "probabilities": {
+            "coverage_limited": 0.99,
+            "never_executed": 0.01,
+            "broken": 0
+          }
+        },
+        "outcome_rate": {
+          "type": "choice",
+          "choice": "not_qualified",
+          "confidence": 1,
+          "probabilities": {
+            "not_qualified": 1,
+            "qualified": 0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 21655,
+        "output_tokens": 248
+      },
+      "detail": null,
+      "context": null
+    },
+    "inputProjection": "The immutable request digest identifies the bounded evidence input; it is not repeated here."
+  },
+  "reports": {
+    "workflow-start": {
+      "sourceReadbackFileSha256": "sha256:c4e5bb0a3c6f018ef22882db52aafb639f1aa5a3913a0aafd3af22e4a580f047",
+      "requestDigest": "sha256:387d338f9daf48cc4b0e1e4cb3ee4f8c89995d6c65d7d90f7bdb0738792232e9",
+      "runId": "2da699f6-b509-25cf-1b39-1795a9ed7309",
+      "input": {
+        "flightId": "b956330c-25f2-480f-ae2b-6fe8fa3296b4"
+      },
+      "projection": {
+        "contractId": "flight-execution-report-md.v1",
+        "flightId": "b956330c-25f2-480f-ae2b-6fe8fa3296b4",
+        "status": "STEPS_PASSED",
+        "obligationsClosed": 0,
+        "obligationCount": 0,
+        "gapCount": 2,
+        "reportDigest": "sha256:fb6a6e8287a0b18d2f671608cd4e4ac313e8932d2b76947ce78ad160e133d25d",
+        "markdown": "# Flight Execution Report — (no promise)\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-07T21:27:27.1846311Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `b956330c-25f2-480f-ae2b-6fe8fa3296b4` |\n| Agent | `(not declared)` |\n| Promise | `(not declared)` |\n| Plan | revision ?, digest `?` |\n| Status | **STEPS_PASSED** |\n| Execution | **not retained** |\n| Started / ended | ? / ? |\n| Recording | **none** |\n| Obligations | 0/0 closed |\n\n## Objective\n\n(not recorded)\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `declare-move-capability` | `?` |  | `COMMITTED` | PASSED |  | 1 |\n| 1 | `declare-move-workflow` | `?` |  | `COMMITTED` | PASSED |  | 1 |\n| 2 | `prove-move-conformant` | `?` |  | `CONFORMANT` | PASSED |  | 1 |\n| 3 | `start-first-run` | `?` |  | `RECORDED` | PASSED |  | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| (none declared) | | | |\n\n## Gaps\n\n- **NO_FLIGHT_RECORDING** (high) `b956330c-25f2-480f-ae2b-6fe8fa3296b4`: No flight recording is listed for this flight.\n- **EXECUTION_NOT_RETAINED** (high) `b956330c-25f2-480f-ae2b-6fe8fa3296b4`: No flight-execution row of this flight is retained; the steps below come from their flight-step rows.\n\n## Improvement\n\n- **EXECUTION_NOT_RETAINED**: The runner did not retain the execution: read the run and repair the runner; the step rows keep what happened.\n- **NO_FLIGHT_RECORDING**: Fly through fly-flight-plan, which opens the flight recording before the first step and closes it after the last.\n\n## Repeatability\n\n- Deterministic capability steps: 4\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: (none)\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+        "retention": {
+          "artifactKind": "flight-execution-report:b956330c-25f2-480f-ae2b-6fe8fa3296b4",
+          "disposition": "COMMITTED"
+        }
+      }
+    },
+    "procedure-promotion": {
+      "sourceReadbackFileSha256": "sha256:8e10b082ad62d50749ebf194b9a1d83dbb094402ff979074c6866f4d54a8c6a5",
+      "requestDigest": "sha256:4b83ef5f3383086c341467f069a5dcb563adfa57a46f286cc13970fcdf59edfd",
+      "runId": "15d87ef2-f62f-0f5b-e0d2-185c75d3d287",
+      "input": {
+        "flightId": "ded3071f-78d4-4cdf-85ce-2b0b110ad8e4"
+      },
+      "projection": {
+        "contractId": "flight-execution-report-md.v1",
+        "flightId": "ded3071f-78d4-4cdf-85ce-2b0b110ad8e4",
+        "status": "STEPS_PASSED",
+        "obligationsClosed": 0,
+        "obligationCount": 0,
+        "gapCount": 2,
+        "reportDigest": "sha256:0ccd3ca98aed1ddfd1d081c7acdf641c73b6bff0ac15d6d299182ad31ca319b1",
+        "markdown": "# Flight Execution Report — (no promise)\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-07T21:28:10.4376474Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `ded3071f-78d4-4cdf-85ce-2b0b110ad8e4` |\n| Agent | `(not declared)` |\n| Promise | `(not declared)` |\n| Plan | revision ?, digest `?` |\n| Status | **STEPS_PASSED** |\n| Execution | **not retained** |\n| Started / ended | ? / ? |\n| Recording | **none** |\n| Obligations | 0/0 closed |\n\n## Objective\n\n(not recorded)\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `remove-residue-intent-operations` | `?` |  | `COMMITTED` | PASSED |  | 1 |\n| 1 | `promote-and-remove-residue-scenario` | `?` |  | `model-remove-capability-scenario` | PASSED |  | 1 |\n| 2 | `prove-ov3-hard-violations-baseline` | `?` |  | `2` | PASSED |  | 1 |\n| 3 | `track-intent-routing` | `?` |  | `COMMITTED` | PASSED |  | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| (none declared) | | | |\n\n## Gaps\n\n- **NO_FLIGHT_RECORDING** (high) `ded3071f-78d4-4cdf-85ce-2b0b110ad8e4`: No flight recording is listed for this flight.\n- **EXECUTION_NOT_RETAINED** (high) `ded3071f-78d4-4cdf-85ce-2b0b110ad8e4`: No flight-execution row of this flight is retained; the steps below come from their flight-step rows.\n\n## Improvement\n\n- **EXECUTION_NOT_RETAINED**: The runner did not retain the execution: read the run and repair the runner; the step rows keep what happened.\n- **NO_FLIGHT_RECORDING**: Fly through fly-flight-plan, which opens the flight recording before the first step and closes it after the last.\n\n## Repeatability\n\n- Deterministic capability steps: 4\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: (none)\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+        "retention": {
+          "artifactKind": "flight-execution-report:ded3071f-78d4-4cdf-85ce-2b0b110ad8e4",
+          "disposition": "COMMITTED"
+        }
+      }
+    },
+    "drafter-failure": {
+      "sourceReadbackFileSha256": "sha256:08f156ec1f1cf962903d46c278c3fbc477ea7cde4a6f81d79ed2d6f9e9acee31",
+      "requestDigest": "sha256:fa6c503925904aa9f23fc549ecaa4912a60d41d5a192b70771a74adcafb270a0",
+      "runId": "58bde050-cbe4-87f6-1408-396436a08cda",
+      "input": {
+        "flightId": "f7231edd-445d-4549-a978-cf9249a7f6fc"
+      },
+      "projection": {
+        "contractId": "flight-execution-report-md.v1",
+        "flightId": "f7231edd-445d-4549-a978-cf9249a7f6fc",
+        "promiseId": "owned-document-html-discovery-r1",
+        "status": "DEVIATED",
+        "obligationsClosed": 1,
+        "obligationCount": 3,
+        "gapCount": 3,
+        "executionDigest": "sha256:8a8e5d018af031be1c36b0f3f90734cf05d1c77dfa0095c390f7a71cdef4b909",
+        "reportDigest": "sha256:c17cc752fadf90372691a82cc99f3b08e67c21f02c79b270bb222722b73f63d4",
+        "markdown": "# Flight Execution Report — owned-document-html-discovery-r1\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-07T21:28:39.3188369Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `f7231edd-445d-4549-a978-cf9249a7f6fc` |\n| Agent | `opencode-deepseek-flash/owned-document-html-discovery-r1` |\n| Promise | `owned-document-html-discovery-r1` |\n| Plan | revision 1, digest `69de32d7371162d85c44cb0bdbb785e704a88c07d710654ab3c7c31f2f3fcea6` |\n| Status | **DEVIATED** |\n| Execution | `sha256:8a8e5d018af031be1c36b0f3f90734cf05d1c77dfa0095c390f7a71cdef4b909` (retained 2026-11-06T14:36:15.352) |\n| Started / ended | 2026-11-06T14:35:29.0770807 / 2026-11-06T14:36:15.1514409 |\n| Recording | opened 2026-11-06T14:35:31.1405808Z, closed 2026-11-06T14:36:15.9762409Z |\n| Obligations | 1/3 closed |\n\n## Objective\n\nPrepare the estate delivery of full private financial-report PDF to complete HTML. Verify the original; retain generic large-file finalization and PDF rendering drafts with explicit provider requirements. Activation and a complete private Content preview remain required.\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `verify-original-bytes` | `verify-retained-delivery-bytes` | `$.status` = `VERIFIED` | `VERIFIED` | PASSED |  | 1 |\n| 1 | `draft-owned-multipart-finalizer` | `draft-capability-from-spec` | `$.ready` = `true` | `false` | FAILED | EXPECTATION_NOT_MET | 1 |\n| 2 | `draft-owned-pdf-renderer` | `draft-capability-from-spec` | `$.contractId` = `capability-draft-result.v1` |  | NOT_RUN | EARLIER_STEP_NOT_PASSED | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| O1 | CLOSED | 0 | Verify the retained original against the independently computed file digest and length. |\n| O2 | **FAILED** | 1 | Retain a buildable general multipart finalization candidate with ownership and byte integrity checks. |\n| O3 | **NOT_RUN** | 2 | Retain an estate PDF conversion capability draft and identify its exact provider dependency before promotion. |\n\n## Gaps\n\n- **STEP_EXPECTATION_FAILED** (high) `draft-owned-multipart-finalizer`: Expected `$.ready` = `true`; actual `false`; EXPECTATION_NOT_MET.\n- **CASCADE_NOT_RUN** (medium) `1 step(s)`: Steps after the first deviation did not run because the flight is ordered.\n- **PROMISE_NOT_CLOSED** (high) `owned-document-html-discovery-r1`: 1/3 obligations closed.\n\n## Improvement\n\n- **CASCADE_NOT_RUN**: Re-fly after the repair; ordered steps after a failure do not run.\n- **PROMISE_NOT_CLOSED**: A passing step is not a closed promise: close the open obligations in a follow-up flight.\n- **STEP_EXPECTATION_FAILED**: Read the step result; correct the step or repair the capability, and give the step a recover step where the network can repair it.\n\n## Repeatability\n\n- Deterministic capability steps: 3\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: `draft-owned-multipart-finalizer`\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+        "retention": {
+          "artifactKind": "flight-execution-report:owned-document-html-discovery-r1",
+          "disposition": "COMMITTED"
+        }
+      }
+    }
+  },
+  "historyJob": {
+    "runId": "1f6d84bb-2e05-c9a6-eb16-71fe0a80653e",
+    "sourceReadbackFileSha256": "sha256:87bb70cf68aa9adc77372c60ccdb69b93f7429f12fb17838645ab3053ed27d6d",
+    "projection": {
+      "contractId": "report-job-progress.v1",
+      "jobId": "ov3-authoring-insights-20261107",
+      "status": "PARTIAL",
+      "planned": 29,
+      "retained": 17,
+      "missing": 12,
+      "rowsRetained": 18729,
+      "request": {
+        "activityStart": "2026-10-07T00:00:00Z",
+        "activityEnd": "2026-11-07T19:44:58.2560000Z",
+        "compile": false,
+        "name": "ov3-authoring-history-20261107.xlsx",
+        "batchSize": 500
+      },
+      "batches": [
+        {
+          "sheet": "admissions",
+          "batchKey": "0001",
+          "scope": "500 capabilities",
+          "status": "RETAINED",
+          "rows": 500,
+          "builtAt": "2026-11-07T19:45:06.1389144Z",
+          "retainedAt": "2026-11-07T19:45:06.7470000",
+          "artifactRef": "sha256:c1208daa4ce6b562106ee08f328515fb92fc1ea69909bbd78ebb6bcd09d7edfc"
+        },
+        {
+          "sheet": "admissions",
+          "batchKey": "0002",
+          "scope": "313 capabilities",
+          "status": "RETAINED",
+          "rows": 313,
+          "builtAt": "2026-11-07T19:45:07.1011881Z",
+          "retainedAt": "2026-11-07T19:45:07.6500000",
+          "artifactRef": "sha256:1d472e895fd112ca16a42c125bdc0accdb87654a3d9412036d78b353236b8c4d"
+        },
+        {
+          "sheet": "lineage",
+          "batchKey": "0001",
+          "scope": "335 capabilities",
+          "status": "RETAINED",
+          "rows": 647,
+          "builtAt": "2026-11-07T19:45:07.8633223Z",
+          "retainedAt": "2026-11-07T19:45:09.0290000",
+          "artifactRef": "sha256:e249af6ffbd57bfa06a7d637fbe3e999e70318acafb9e0fa4bd7c1b6f2e3db4f"
+        },
+        {
+          "sheet": "ops",
+          "batchKey": "0001",
+          "scope": "500 capabilities",
+          "status": "RETAINED",
+          "rows": 1322,
+          "builtAt": "2026-11-07T19:45:11.1125082Z",
+          "retainedAt": "2026-11-07T19:45:13.6140000",
+          "artifactRef": "sha256:a0db28b0d9c00451625edf024904ec4ef2e292b6b1d7712cc5926b3dc699af44"
+        },
+        {
+          "sheet": "ops",
+          "batchKey": "0002",
+          "scope": "313 capabilities",
+          "status": "RETAINED",
+          "rows": 685,
+          "builtAt": "2026-11-07T19:45:17.6625790Z",
+          "retainedAt": "2026-11-07T19:45:42.0380000",
+          "artifactRef": "sha256:5f6edc0df279e1e594086c1dbe937d88ead7a8f68ad3bbce0207d478abe93d23"
+        },
+        {
+          "sheet": "outcome",
+          "batchKey": "0001",
+          "scope": "335 capabilities",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261014",
+          "scope": "2026-10-14T00:00:00Z .. 2026-10-15T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 3,
+          "builtAt": "2026-11-07T20:00:24.0321602Z",
+          "retainedAt": "2026-11-07T20:00:24.3360000",
+          "artifactRef": "sha256:e291a20080a5e0a4c68c3c22e8581bbbf8df55bf96f1d7ef50b8ecc027f5a33d"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261015",
+          "scope": "2026-10-15T00:00:00Z .. 2026-10-16T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 7,
+          "builtAt": "2026-11-07T20:00:25.5381642Z",
+          "retainedAt": "2026-11-07T20:00:25.7400000",
+          "artifactRef": "sha256:286ec43b9e30b2d5556a5741e0ecb0f1ec7dc0bbaadbbd8cae4e6a9e609ff08b"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261016",
+          "scope": "2026-10-16T00:00:00Z .. 2026-10-17T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 152,
+          "builtAt": "2026-11-07T20:00:48.0501408Z",
+          "retainedAt": "2026-11-07T20:00:48.4790000",
+          "artifactRef": "sha256:ae87288a07d9a64e6f401382c1dbe9162607c7cbf55cc70b9d72f17558367188"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261017",
+          "scope": "2026-10-17T00:00:00Z .. 2026-10-18T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 16,
+          "builtAt": "2026-11-07T20:00:53.3003134Z",
+          "retainedAt": "2026-11-07T20:00:53.6530000",
+          "artifactRef": "sha256:f27213360135bd8288245041ff828af1819563451ddf6a2f03576a332218e9bd"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261018",
+          "scope": "2026-10-18T00:00:00Z .. 2026-10-19T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 49,
+          "builtAt": "2026-11-07T20:01:02.6429204Z",
+          "retainedAt": "2026-11-07T20:01:02.9860000",
+          "artifactRef": "sha256:7576261ada892992896b0fcc2055ac4f7443f239b2301c0c6d0167e6a4dcfb41"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261019",
+          "scope": "2026-10-19T00:00:00Z .. 2026-10-20T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 1586,
+          "builtAt": "2026-11-07T20:04:30.4767482Z",
+          "retainedAt": "2026-11-07T20:04:32.1560000",
+          "artifactRef": "sha256:3e85bf7e3b481fb399e2efa4b6217bdce81d74980e5ebbd265364cbdb43c7c61"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261020",
+          "scope": "2026-10-20T00:00:00Z .. 2026-10-21T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 2210,
+          "builtAt": "2026-11-07T20:09:34.7969229Z",
+          "retainedAt": "2026-11-07T20:09:36.7050000",
+          "artifactRef": "sha256:5dd8122ba736a4711a9441e1046bff2d52ecdd9651cab7aabbffd41a4abe76fd"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261021",
+          "scope": "2026-10-21T00:00:00Z .. 2026-10-22T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 451,
+          "builtAt": "2026-11-07T20:10:44.5591117Z",
+          "retainedAt": "2026-11-07T20:10:45.0980000",
+          "artifactRef": "sha256:cc89b76ac9bf0aed4eec4ba4c495769edb7b257ae750ceba746808ce8bc73dc0"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261022",
+          "scope": "2026-10-22T00:00:00Z .. 2026-10-23T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 1843,
+          "builtAt": "2026-11-07T20:14:55.8226558Z",
+          "retainedAt": "2026-11-07T20:14:57.5660000",
+          "artifactRef": "sha256:a776aa540530540bc16514bf4f91ae8fc2363a1966545c1e39958090dc02861d"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261023",
+          "scope": "2026-10-23T00:00:00Z .. 2026-10-24T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 1934,
+          "builtAt": "2026-11-07T20:18:05.8048284Z",
+          "retainedAt": "2026-11-07T20:18:07.6080000",
+          "artifactRef": "sha256:09293ab9a63e690f0ed5175ffb1dd322f7b4e08fb6a1164d2e5d59aaffa259d3"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261024",
+          "scope": "2026-10-24T00:00:00Z .. 2026-10-25T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261025",
+          "scope": "2026-10-25T00:00:00Z .. 2026-10-26T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261026",
+          "scope": "2026-10-26T00:00:00Z .. 2026-10-27T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 4597,
+          "builtAt": "2026-11-07T20:46:33.6300708Z",
+          "retainedAt": "2026-11-07T20:46:36.5010000",
+          "artifactRef": "sha256:18fac2432c1f039029851e117e2b1ef316f8753d4084da84c18758400486635d"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261027",
+          "scope": "2026-10-27T00:00:00Z .. 2026-10-28T00:00:00Z",
+          "status": "RETAINED",
+          "rows": 2414,
+          "builtAt": "2026-11-07T20:48:44.1340003Z",
+          "retainedAt": "2026-11-07T20:48:45.7560000",
+          "artifactRef": "sha256:f1a2e1ff6efdc7a39c67010641a1471e66c7b684979786657326c8877075cea9"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261028",
+          "scope": "2026-10-28T00:00:00Z .. 2026-10-29T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261029",
+          "scope": "2026-10-29T00:00:00Z .. 2026-10-30T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261030",
+          "scope": "2026-10-30T00:00:00Z .. 2026-10-31T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261031",
+          "scope": "2026-10-31T00:00:00Z .. 2026-11-01T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261103",
+          "scope": "2026-11-03T00:00:00Z .. 2026-11-04T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261104",
+          "scope": "2026-11-04T00:00:00Z .. 2026-11-05T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261105",
+          "scope": "2026-11-05T00:00:00Z .. 2026-11-06T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261106",
+          "scope": "2026-11-06T00:00:00Z .. 2026-11-07T00:00:00Z",
+          "status": "MISSING"
+        },
+        {
+          "sheet": "runs",
+          "batchKey": "20261107",
+          "scope": "2026-11-07T00:00:00Z .. 2026-11-07T19:44:58.2560000Z",
+          "status": "MISSING"
+        }
+      ]
+    }
+  },
+  "installedDrafter": {
+    "objectName": "analysis.capability_draft_compose",
+    "definitionDigest": "sha256:36d486fc8259cfff4ced99178acdd288bc36fb07df4b213596e5cb441be912ad",
+    "restrictions": [
+      "It reads base tables (model.*, source.*) and sys.* only, never writes directly",
+      "it never changes the estate"
+    ],
+    "shape": "Single procedure using the supplied credential/open/run-statement example",
+    "qualification": "Source inspected on this date; exact revision must be re-read before modifying it."
+  },
+  "durableCheckpoint": {
+    "runId": "3bf15549-5163-8dad-b252-29e26e709b6b",
+    "conversationId": "c49db847-14d0-4170-b681-c989c678d704",
+    "threadId": "c49db847-14d0-4170-b681-c989c678d704",
+    "threadRevision": 9,
+    "coveredThroughSequence": 2,
+    "conversationState": "OPEN",
+    "summary": "OPEN repair. Historical findings now retained: substantial engineering/declaration precedents exist. Stop repeating the analytical read-only drafter for persistent workflow composition. Reuse the admitted workflow primitives and exact historical declarations, preserving completed altitudes. Full monthly run coverage is unfinished; missing projection rows are not proof that a capability is unavailable.",
+    "obligations": [
+      {
+        "id": "complete-registry-selection-analysis",
+        "status": "FULFILLED",
+        "evidenceRefs": [
+          "bbb0b747-89ec-aa0b-c897-51b954153ec2",
+          "b508243f-65ee-3ad7-a5fc-c4c8295765bd",
+          "14dd8057-f55b-a51b-5651-28978dd58ad2",
+          "d3868477-133a-c3dc-ed8f-708b120d43ab",
+          "6042ab8a-2451-2c95-372b-b182db7752e7"
+        ]
+      },
+      {
+        "id": "qualify-reuse-path",
+        "status": "OPEN"
+      },
+      {
+        "id": "retain-canonical-feature-and-workflow-revision",
+        "status": "OPEN"
+      },
+      {
+        "id": "install-smallest-estate-process-binding-repair",
+        "status": "OPEN"
+      },
+      {
+        "id": "prove-separate-invocation-continuation-without-duplicate-effects",
+        "status": "OPEN"
+      },
+      {
+        "id": "historical-analysis",
+        "status": "PARTIAL",
+        "dependencyOfProcessRepair": false,
+        "evidenceRefs": [
+          "d54674a5-53ee-42e9-2d39-d66d5206da37",
+          "83e84f3b-1412-f37f-d9df-eadc01f672c1",
+          "6faaecb8-4ffe-5a15-52ed-86fcbb175ddf"
+        ],
+        "remaining": "Complete qualified monthly run analysis excluding fixtures and reconcile missing own outcomes/nested admissions."
+      },
+      {
+        "id": "recover-current-conversation-and-checkpoint",
+        "status": "FULFILLED",
+        "evidenceRefs": [
+          "d572d5ec-bdea-bbf7-3ebb-a59a9a9b8852",
+          "caad865c-5ab0-808d-e74b-67c73599dc41"
+        ]
+      }
+    ],
+    "nextAction": "Recover exact installed workflow and declared-change contracts from the passing precedent; use OV3 to compose existing stages for durable five-altitude progress. Keep own outcomes and flight records with coverage; preserve fulfilled obligations. No new consumer/host/kernel implementation."
+  },
+  "registry": {
+    "runId": "fa72b8b4-f73f-a514-950e-69cbff8334e3",
+    "selectedEntries": 813,
+    "semanticCapabilities": 717,
+    "qualification": "Declaration inventory, not execution qualification.",
+    "systemOneBatchRunIds": [
+      "bbb0b747-89ec-aa0b-c897-51b954153ec2",
+      "b508243f-65ee-3ad7-a5fc-c4c8295765bd",
+      "14dd8057-f55b-a51b-5651-28978dd58ad2",
+      "d3868477-133a-c3dc-ed8f-708b120d43ab",
+      "6042ab8a-2451-2c95-372b-b182db7752e7"
+    ],
+    "platformCapabilities": 96
+  }
+}
