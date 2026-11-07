@@ -88,9 +88,26 @@ export function cliCommand(cli) {
 
 export function invokeCli(args, { cli, input = '', timeout = 630, onStdout = () => {}, onStderr = () => {} } = {}) {
   const { command, prefix } = cliCommand(cli);
+  // The installed CLI reads stdin synchronously. Node-created pipes can be
+  // nonblocking on Unix and return EAGAIN for large inputs. A private regular
+  // file preserves exact stdin bytes without shell redirection or argv limits.
+  let inputDirectory, inputFile, inputFd;
+  const releaseInput = () => {
+    if (inputFd !== undefined) { fs.closeSync(inputFd); inputFd = undefined; }
+    if (inputFile && fs.existsSync(inputFile)) fs.unlinkSync(inputFile);
+    if (inputDirectory) fs.rmdirSync(inputDirectory);
+  };
+  try {
+    inputDirectory = fs.mkdtempSync(path.join(os.tmpdir(), 'sfx-request-stdin-'));
+    inputFile = path.join(inputDirectory, 'stdin');
+    fs.writeFileSync(inputFile, input, { flag: 'wx', mode: 0o600 });
+    inputFd = fs.openSync(inputFile, 'r');
+  } catch (error) { releaseInput(); throw error; }
   return new Promise(resolve => {
     const env = { ...process.env }; delete env.SFX_API_ARGV_B64;
-    const child = spawn(command, [...prefix, ...args], { shell: false, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'], env });
+    let child;
+    try { child = spawn(command, [...prefix, ...args], { shell: false, windowsHide: true, stdio: [inputFd, 'pipe', 'pipe'], env }); }
+    catch (error) { releaseInput(); resolve({ code: null, signal: null, error: error.message }); return; }
     let error;
     const stop = () => { error = 'CLIENT_INTERRUPTED'; child.kill(); };
     const timer = setTimeout(() => { error = 'CLIENT_PROCESS_TIMEOUT'; child.kill(); }, (timeout + 15) * 1000);
@@ -100,8 +117,11 @@ export function invokeCli(args, { cli, input = '', timeout = 630, onStdout = () 
     });
     stream('stdout', onStdout); stream('stderr', onStderr);
     child.on('error', failure => { error = failure.message; });
-    child.stdin.on('error', () => {}); child.stdin.end(input);
-    child.on('close', (code, signal) => { clearTimeout(timer); process.removeListener('SIGINT', stop); resolve({ code, signal, error: error ?? null }); });
+    child.on('close', (code, signal) => {
+      clearTimeout(timer); process.removeListener('SIGINT', stop);
+      try { releaseInput(); } catch (failure) { error ??= failure.message; }
+      resolve({ code, signal, error: error ?? null });
+    });
   });
 }
 

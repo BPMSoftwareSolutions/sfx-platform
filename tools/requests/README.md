@@ -51,6 +51,9 @@ Windows uses the installed `sfx-api.ps1` found on PATH, without `cmd.exe` or she
 Other platforms use the installed `sfx-api` executable. `--cli <path>` can select an installed `.mjs`
 entry or, on Windows, a `.ps1` launcher. Requests travel on stdin, preserving large JSON and Unicode
 without command-line payload limits. This does not override API limits or the CLI's user-auth policy.
+The wrapper supplies stdin from a private temporary file so the CLI's synchronous read also works
+on Unix, where a nonblocking pipe can return `EAGAIN`. The file is removed when the child exits;
+after a machine/process crash, an abandoned `sfx-request-stdin-*` temporary directory may remain.
 
 ## Identity, attempts and resumption
 
