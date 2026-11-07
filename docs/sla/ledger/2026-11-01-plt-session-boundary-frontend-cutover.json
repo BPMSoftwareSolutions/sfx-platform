@@ -1,0 +1,45 @@
+{
+  "schema": "sidefx.sli-observation.v2",
+  "slo": "PLT-SESSION-BOUNDARY",
+  "observedAt": "2026-11-01T03:40:12Z",
+  "subject": "Session cookie custody and logout revocation on revision cf10f27e",
+  "source": "retained-record",
+  "good": 2,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/frontend-release.md",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877"
+  ],
+  "notes": "Seeded 2026-11-07 from the frontend cutover record. Check 1: the login response carried only disposition, authenticated, expiry, principal ID and session ID, and JavaScript could not read the Secure, HttpOnly, host-only cookie. Check 2: logout returned REVOKED, the API rejected the former cookie with 401 and Explorer redirected the signed-out browser to login.",
+  "detail": {
+    "revision": "cf10f27e",
+    "checks": [
+      "cookie unreadable by page script",
+      "logout revoked and former credential refused"
+    ]
+  },
+  "catalogueVersion": "1.1",
+  "catalogueDigest": "sha256:815b4f92bf1427ad6f0f092e3d4d7bcb66e20c1d1aecd8df601a310910dc8661",
+  "environment": {
+    "name": "staging",
+    "hostedBrowserOrigin": "https://sidefx-web-staging.azurewebsites.net",
+    "apiOrigin": "https://sfx-api-test.azurewebsites.net",
+    "desktopCatalogUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop-catalog/current.json"
+  },
+  "observationId": "baseline:2026-11-01-plt-session-boundary-frontend-cutover.json",
+  "eventId": "baseline:2026-11-01-plt-session-boundary-frontend-cutover.json",
+  "recordedAt": "2026-11-07T13:25:00Z",
+  "qualification": {
+    "status": "unverified",
+    "reason": "Cookie custody and logout were checked; this aggregate does not establish every required expiry/replacement and private-view criterion.",
+    "evidence": [
+      "docs/frontend-release.md",
+      "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877"
+    ]
+  },
+  "baseline": {
+    "reference": "docs/sla/baselines/v1/2026-11-01-plt-session-boundary-frontend-cutover.json",
+    "digest": "sha256:0e50f5783a3fecf5328a1150ab2ab684dbdb5009d61779d6eb8725d7627987a6"
+  }
+}

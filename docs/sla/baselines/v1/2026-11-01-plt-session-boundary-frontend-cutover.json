@@ -1,0 +1,19 @@
+{
+  "schema": "sidefx.sli-observation.v1",
+  "slo": "PLT-SESSION-BOUNDARY",
+  "observedAt": "2026-11-01T03:40:12Z",
+  "subject": "Session cookie custody and logout revocation on revision cf10f27e",
+  "source": "retained-record",
+  "good": 2,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/frontend-release.md",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877"
+  ],
+  "notes": "Seeded 2026-11-07 from the frontend cutover record. Check 1: the login response carried only disposition, authenticated, expiry, principal ID and session ID, and JavaScript could not read the Secure, HttpOnly, host-only cookie. Check 2: logout returned REVOKED, the API rejected the former cookie with 401 and Explorer redirected the signed-out browser to login.",
+  "detail": {
+    "revision": "cf10f27e",
+    "checks": ["cookie unreadable by page script", "logout revoked and former credential refused"]
+  }
+}

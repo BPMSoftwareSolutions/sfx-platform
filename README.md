@@ -11,6 +11,10 @@ The installed CLI and shared browser/desktop API client modules live in
 [`clients/api`](clients/api/README.md). API hosting and deployment belong to
 [`sfx-api`](https://github.com/BPMSoftwareSolutions/sfx-api).
 
+The [product contract](docs/sla/product-contract.md) defines component boundaries and the estate
+lifecycle. The [platform SLA and SLO tracker](docs/sla/README.md) define measurement scope,
+evidence and reporting; run `node tools/slo/slo.mjs report` for qualified attainment.
+
 ## Open the desktop
 
 ```powershell

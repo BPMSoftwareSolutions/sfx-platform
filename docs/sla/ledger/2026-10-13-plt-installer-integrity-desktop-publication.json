@@ -1,0 +1,54 @@
+{
+  "schema": "sidefx.sli-observation.v2",
+  "slo": "PLT-INSTALLER-INTEGRITY",
+  "observedAt": "2026-10-13T20:28:50.050Z",
+  "subject": "Desktop 0.2.0 Windows and Linux packages published to the immutable catalogue",
+  "source": "retained-record",
+  "good": 3,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/desktop-publication-2026-10-13.json",
+    "docs/desktop-web-downloads.md"
+  ],
+  "notes": "Seeded 2026-11-07 from the publication record: native qualification PASS on 2026-10-13T17:52:22Z and a SHA-256 per package, hosted under a locked 365-day immutability policy. The independent download verification for later promotions is in each desktop-publication workflow artifact and is not copied here. The 0.2.1 Mac packages are recorded in docs/desktop-macos-verification-0.2.1.json and are not counted in this observation.",
+  "detail": {
+    "packages": [
+      {
+        "name": "SideFX-0.2.0-win-x64.exe",
+        "sha256": "4e1ff90b77be6b3d44366c32bebef85cfc12b3c068f7ca56c2c0828da5ee7c51"
+      },
+      {
+        "name": "SideFX-0.2.0-linux-amd64.deb",
+        "sha256": "6404e2642295e8bc95ebd969ce5129268ea432947b77aa90a176b3ed9dbe7262"
+      },
+      {
+        "name": "SideFX-0.2.0-linux-x86_64.AppImage",
+        "sha256": "f782f7a530190958935741ee3b7de2bb35aa20958b825ef63b18e48c466bdd2c"
+      }
+    ]
+  },
+  "catalogueVersion": "1.1",
+  "catalogueDigest": "sha256:815b4f92bf1427ad6f0f092e3d4d7bcb66e20c1d1aecd8df601a310910dc8661",
+  "environment": {
+    "name": "staging",
+    "hostedBrowserOrigin": "https://sidefx-web-staging.azurewebsites.net",
+    "apiOrigin": "https://sfx-api-test.azurewebsites.net",
+    "desktopCatalogUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop-catalog/current.json"
+  },
+  "observationId": "baseline:2026-10-13-plt-installer-integrity-desktop-publication.json",
+  "eventId": "baseline:2026-10-13-plt-installer-integrity-desktop-publication.json",
+  "recordedAt": "2026-11-07T13:25:00Z",
+  "qualification": {
+    "status": "unverified",
+    "reason": "Publication metadata and hashes alone do not prove independent delivered-byte verification and retained signature receipts for all three entries.",
+    "evidence": [
+      "docs/desktop-publication-2026-10-13.json",
+      "docs/desktop-web-downloads.md"
+    ]
+  },
+  "baseline": {
+    "reference": "docs/sla/baselines/v1/2026-10-13-plt-installer-integrity-desktop-publication.json",
+    "digest": "sha256:44f5efbdfc03f10c45ac9f191cab28be8c3a7b60359f4687ac745f095f4ade4a"
+  }
+}

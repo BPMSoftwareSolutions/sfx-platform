@@ -1,0 +1,44 @@
+{
+  "schema": "sidefx.sli-observation.v2",
+  "slo": "PLT-READ-PURITY",
+  "observedAt": "2026-11-01T03:40:12Z",
+  "subject": "Explorer opened say-hello-world on revision cf10f27e without admitting a run",
+  "source": "retained-record",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/frontend-release.md",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877"
+  ],
+  "notes": "Seeded 2026-11-07 from the frontend cutover record. A clean Edge session followed the protected-page redirect, signed in and opened the capability; only the explicit Observe click admitted run 0436b4cb-8312-fa2d-090e-cafe6026238e.",
+  "detail": {
+    "revision": "cf10f27e",
+    "viewOperation": "open capability say-hello-world",
+    "admittedRunsFromRead": 0,
+    "capabilityClass": "demo"
+  },
+  "catalogueVersion": "1.1",
+  "catalogueDigest": "sha256:815b4f92bf1427ad6f0f092e3d4d7bcb66e20c1d1aecd8df601a310910dc8661",
+  "environment": {
+    "name": "staging",
+    "hostedBrowserOrigin": "https://sidefx-web-staging.azurewebsites.net",
+    "apiOrigin": "https://sfx-api-test.azurewebsites.net",
+    "desktopCatalogUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop-catalog/current.json"
+  },
+  "observationId": "baseline:2026-11-01-plt-read-purity-frontend-cutover.json",
+  "eventId": "baseline:2026-11-01-plt-read-purity-frontend-cutover.json",
+  "recordedAt": "2026-11-07T13:25:00Z",
+  "qualification": {
+    "status": "out-of-scope",
+    "reason": "Demo capability say-hello-world is outside release acceptance.",
+    "evidence": [
+      "docs/frontend-release.md",
+      "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877"
+    ]
+  },
+  "baseline": {
+    "reference": "docs/sla/baselines/v1/2026-11-01-plt-read-purity-frontend-cutover.json",
+    "digest": "sha256:818fe8eaa11c8c3de0484d344d0a2eb855b2cfb062e30a65ad2f4cc6803261d2"
+  }
+}

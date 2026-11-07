@@ -1,0 +1,68 @@
+name: SLO tracking
+on:
+  push:
+    branches: [main]
+    paths: &slo_paths
+      - 'docs/sla/**'
+      - 'tools/slo/**'
+      - '.github/workflows/slo.yml'
+      - 'docs/Establishing the SLA.md'
+      - 'AGENTS.md'
+  pull_request:
+    paths: *slo_paths
+  schedule:
+    # Hourly read-only probe of the governed hosted browser (PLT-BROWSER-AVAILABILITY).
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      origin:
+        description: 'Hosted browser origin to probe; empty uses the governed environment'
+        type: string
+        default: ''
+      revision:
+        description: 'Expected x-sfx-frontend-revision; empty accepts any'
+        type: string
+        default: ''
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.20.0'
+      - run: node --test tools/slo/*.test.mjs
+      - run: node tools/slo/slo.mjs validate
+      - name: Report attainment from the committed ledger
+        run: node tools/slo/slo.mjs report | tee -a "$GITHUB_STEP_SUMMARY"
+
+  probe:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24.20.0'
+      - name: Probe the governed hosted browser
+        env:
+          PROBE_ORIGIN: ${{ inputs.origin }}
+          PROBE_REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          args=(--out artifacts/slo)
+          if [[ -n "$PROBE_ORIGIN" ]]; then args+=(--origin "$PROBE_ORIGIN"); fi
+          if [[ -n "$PROBE_REVISION" ]]; then args+=(--revision "$PROBE_REVISION"); fi
+          node tools/slo/slo.mjs probe "${args[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: slo-probe-${{ github.run_id }}
+          path: artifacts/slo/
+          retention-days: 90

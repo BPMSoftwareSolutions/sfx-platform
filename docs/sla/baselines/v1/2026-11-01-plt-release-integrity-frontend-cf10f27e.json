@@ -1,0 +1,21 @@
+{
+  "schema": "sidefx.sli-observation.v1",
+  "slo": "PLT-RELEASE-INTEGRITY",
+  "observedAt": "2026-11-01T03:40:12Z",
+  "subject": "Frontend release cf10f27e served on sidefx-web-staging with its protected-page boundary",
+  "source": "retained-record",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/frontend-release.md",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877"
+  ],
+  "notes": "Seeded 2026-11-07 from the frontend cutover record. The time is the signed-in acceptance observation on the served revision; the image publication run is the evidence link.",
+  "detail": {
+    "releasePath": "frontend-image",
+    "revision": "cf10f27e",
+    "image": "sha256:deaf7d7445f4e962524390286f8e895aa9dc1b19099bf35f5b1bca2c9b8d2b0f",
+    "outcome": "accepted"
+  }
+}

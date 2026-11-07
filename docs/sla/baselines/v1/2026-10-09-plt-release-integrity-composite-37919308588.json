@@ -1,0 +1,19 @@
+{
+  "schema": "sidefx.sli-observation.v1",
+  "slo": "PLT-RELEASE-INTEGRITY",
+  "observedAt": "2026-10-09T10:59:46Z",
+  "subject": "Composite release run 37919308588 rejected at the replay gate and restored",
+  "source": "retained-record",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/staging-verification-audit.md",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/37919308588/job/113784641809"
+  ],
+  "notes": "Seeded 2026-11-07 from the staging verification audit. The browser replay check failed and the prior exact image was restored at 10:59:46 UTC, so the transaction ended in a safe state. The failure-to-restore duration was not retained as a measured value, so no PLT-RELEASE-RECOVERY observation is seeded.",
+  "detail": {
+    "releasePath": "composite",
+    "outcome": "restored"
+  }
+}

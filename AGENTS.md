@@ -28,3 +28,9 @@ The installed CLI and shared API client modules live under `clients/api/`.
   Keep skill Markdown and required contracts under `docs/`; ignored `artifacts/` are optional
   visual references, not the sole implementation authority. Repository skill source does not
   establish estate registration or a pinned skill revision.
+- The [product contract](docs/sla/product-contract.md) governs boundaries and lifecycle; the
+  [platform SLA](docs/sla/product-sla.md) and [SLO catalogue](docs/sla/slo-catalogue.json) govern platform measurements.
+  Import retained evidence with `node tools/slo/slo.mjs record`; report attainment only within
+  the generated report's qualified source/environment/revision groups and coverage. The estate
+  owns accepted-change identities and classifications; the tracker consumes its readbacks.
+  A domain feature that needs a consumer, host or kernel implementation change consumes the change-independence allowance.
