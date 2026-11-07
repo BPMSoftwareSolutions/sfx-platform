@@ -1,0 +1,43 @@
+{
+  "schema": "sidefx.sli-observation.v2",
+  "slo": "PLT-RELEASE-INTEGRITY",
+  "observedAt": "2026-10-31T12:00:00Z",
+  "subject": "Legacy composite release after PR #72 failed browser smoke and restored the previous digest",
+  "source": "retained-record",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/frontend-release.md",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41255363376/job/124697800177"
+  ],
+  "notes": "Seeded 2026-11-07 from the frontend release record. The time of day is not in the record; the date is 2026-10-31. The legacy browser smoke failed and the finalizer recorded restoration of the previous digest, so the transaction ended in a safe state.",
+  "detail": {
+    "releasePath": "composite",
+    "outcome": "restored",
+    "releaseJobDuration": "13m34s"
+  },
+  "catalogueVersion": "1.1",
+  "catalogueDigest": "sha256:815b4f92bf1427ad6f0f092e3d4d7bcb66e20c1d1aecd8df601a310910dc8661",
+  "environment": {
+    "name": "staging",
+    "hostedBrowserOrigin": "https://sidefx-web-staging.azurewebsites.net",
+    "apiOrigin": "https://sfx-api-test.azurewebsites.net",
+    "desktopCatalogUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop-catalog/current.json"
+  },
+  "observationId": "baseline:2026-10-31-plt-release-integrity-legacy-41255363376.json",
+  "eventId": "baseline:2026-10-31-plt-release-integrity-legacy-41255363376.json",
+  "recordedAt": "2026-11-07T13:25:00Z",
+  "qualification": {
+    "status": "out-of-scope",
+    "reason": "Retired composite release; source also supplies a date, not the claimed exact event time.",
+    "evidence": [
+      "docs/frontend-release.md",
+      "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41255363376/job/124697800177"
+    ]
+  },
+  "baseline": {
+    "reference": "docs/sla/baselines/v1/2026-10-31-plt-release-integrity-legacy-41255363376.json",
+    "digest": "sha256:1106e7978a955105a1fbd8b9a9b585b49d0c9272634568de4c6151fc1824587b"
+  }
+}

@@ -1,0 +1,66 @@
+# Product contracts and platform SLO tracking
+
+| File | Purpose |
+| --- | --- |
+| [product-contract.md](product-contract.md) | Product-wide boundaries, authority/effects, invariants, variability and canonical estate lifecycle. |
+| [product-sla.md](product-sla.md) | Platform component objectives, measurement rules and response policies. |
+| [measurement-contract.md](measurement-contract.md) | Evidence projection, canonical accepted-change register and versioning contract. |
+| [slo-catalogue.json](slo-catalogue.json) | Current machine-readable platform objectives. |
+| [catalogues/](catalogues/) | Retained catalogue snapshots; current data must match its snapshot. |
+| [ledger/](ledger/) | Qualified v2 observations. Corrections append new records; never edit prior evidence. |
+| [baselines/README.md](baselines/README.md) | Qualification decisions and untouched original v1 records. |
+| `reports/` | Closed generated reports and exact input snapshots, once a reporting period closes. |
+
+The Node tracker is a generic consumer of retained evidence. It does not accept product changes,
+orchestrate OV3, verify external authority, or implement estate lifecycle decisions. No live
+accepted-change register is fabricated here. Until an estate readback covers the window, change
+independence cannot report attainment.
+
+```powershell
+node tools/slo/slo.mjs validate
+node tools/slo/slo.mjs report
+node tools/slo/slo.mjs report --json --strict
+node tools/slo/slo.mjs probe --out artifacts/slo
+node --test tools/slo/slo.test.mjs
+```
+
+`--strict` exits 1 for a governed group that is breached or incomplete. An unevaluated group is
+printed as unevaluated, never met. The summary counts measurement groups, not product guarantees.
+The scheduled workflow only runs once published on the default branch. Local tests use fixtures,
+not live probe observations.
+
+For a normal platform observation, supply stable observation and event identities from the
+source receipt. The simple command targets the catalogue's governed environment:
+
+```powershell
+node tools/slo/slo.mjs record --id release-123-integrity --event release-123 `
+  --slo PLT-RELEASE-INTEGRITY --good 1 --subject "Frontend release <revision>" `
+  --source release-automation --at <event-time-iso> --evidence <retained-release-receipt>
+```
+
+For canonical change acceptance, corrections, attribution exclusions, other environments, or
+baseline qualification, import a complete structured record under the measurement contract:
+
+```powershell
+node tools/slo/slo.mjs record --file <observation.json> --changes <estate-register.json>
+node tools/slo/slo.mjs report --changes <estate-register.json> --as-of <register-through-time>
+```
+
+`--changes` is mandatory for importing a change-independence record. Each record must reference a
+register entry and its acceptance receipt, and carry the estate's classification, revisions,
+consumer/host/kernel builds, delivery and acceptance evidence. The exporter supplies these data;
+the CLI does not invent an acceptance identity from a PR or subject string.
+
+Pass `--observations <directory>` repeatedly to include downloaded probe artifacts. Identical
+replays are counted once; ID conflicts and duplicate event identities are rejected. Ratios remain
+separate by source, environment target set and catalogue revision. An explicit probe `--origin`
+override gets a separate environment and cannot increase staging attainment.
+
+```powershell
+node tools/slo/slo.mjs report --as-of 2026-11-07T14:00:00Z --catalogue-version 1.1
+```
+
+Historical reports select the already-effective retained catalogue. Keep the exact observations,
+register and catalogue with a closed report; the JSON/Markdown output records their digests.
+Later corrections use a new ID, `supersedes`, a reason and a later `recordedAt`. They cannot alter
+what an earlier as-of report knew.

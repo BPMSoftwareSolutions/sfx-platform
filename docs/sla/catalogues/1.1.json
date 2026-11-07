@@ -1,0 +1,248 @@
+{
+  "schema": "sidefx.slo-catalogue.v1",
+  "version": "1.1",
+  "product": "SideFX platform: hosted browser, desktop, installed CLI and installer publication",
+  "governingDocument": "docs/sla/product-sla.md",
+  "effectiveFrom": "2026-11-07",
+  "governedEnvironment": {
+    "name": "staging",
+    "hostedBrowserOrigin": "https://sidefx-web-staging.azurewebsites.net",
+    "apiOrigin": "https://sfx-api-test.azurewebsites.net",
+    "desktopCatalogUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop-catalog/current.json"
+  },
+  "slos": [
+    {
+      "id": "PLT-CHANGE-INDEPENDENCE",
+      "title": "Change independence",
+      "surface": "product",
+      "owner": "sfx-platform",
+      "window": "cumulative",
+      "sli": {
+        "kind": "ratio",
+        "unit": "accepted product changes",
+        "good": "Delivered entirely through estate and identity data without a consumer, host or kernel implementation change.",
+        "bad": "Required an extension of the shared boundary contract or a new consumer primitive, justified or not."
+      },
+      "objective": {
+        "minimum": 0.999
+      },
+      "evidence": [
+        "accepted change identity",
+        "estate revisions",
+        "application build identities",
+        "delivery receipts",
+        "acceptance results"
+      ],
+      "measurement": {
+        "status": "declared",
+        "method": "Consume canonical estate classifications and a complete accepted-change register; report unclassified units and incomplete coverage.",
+        "automation": "none"
+      }
+    },
+    {
+      "id": "PLT-BROWSER-AVAILABILITY",
+      "title": "Hosted browser availability",
+      "surface": "hosted-browser",
+      "owner": "sfx-platform",
+      "window": "30d",
+      "sli": {
+        "kind": "ratio",
+        "unit": "probe samples of platform-owned public routes",
+        "good": "Expected status, redirect location, content type, body fields and, when specified, frontend revision.",
+        "bad": "Timeout, connection failure, unreadable body, unexpected status, redirect or revision, including named failures without dependency-attribution evidence.",
+        "excluded": "A failed sample with independent dependency-attribution evidence matching the route and refusal; a wrong frontend revision is never excluded."
+      },
+      "objective": {
+        "minimum": 0.995
+      },
+      "evidence": [
+        "probe sample detail",
+        "workflow run URL"
+      ],
+      "measurement": {
+        "status": "implemented",
+        "method": "node tools/slo/slo.mjs probe against governedEnvironment.hostedBrowserOrigin; read-only, never signs in.",
+        "automation": ".github/workflows/slo.yml hourly schedule; observations retained as workflow artifacts for 90 days"
+      }
+    },
+    {
+      "id": "PLT-EXPLICIT-FAILURE",
+      "title": "Explicit failure",
+      "surface": "hosted-browser, desktop, installed-cli",
+      "owner": "sfx-platform",
+      "window": "30d",
+      "sli": {
+        "kind": "ratio",
+        "unit": "observed failures",
+        "good": "The failure reached the user as a named refusal, an explicit unavailable pane state or a named non-zero CLI exit.",
+        "bad": "A generic or blank error, a timeout without disposition, a silently substituted result or a populated-looking pane after a failed read."
+      },
+      "objective": {
+        "minimum": 1
+      },
+      "evidence": [
+        "probe failure detail",
+        "acceptance evidence",
+        "defect record"
+      ],
+      "measurement": {
+        "status": "implemented",
+        "method": "Probe-observed failures are recorded automatically; acceptance and defect-reported failures are recorded manually.",
+        "automation": "probe only"
+      }
+    },
+    {
+      "id": "PLT-RELEASE-INTEGRITY",
+      "title": "Release integrity",
+      "surface": "hosted-browser",
+      "owner": "sfx-platform",
+      "window": "90d",
+      "sli": {
+        "kind": "ratio",
+        "unit": "release transactions",
+        "good": "Ended serving the accepted new digest with its protected-page boundary, or the restored previous digest.",
+        "bad": "Stranded: serving neither."
+      },
+      "objective": {
+        "minimum": 1
+      },
+      "evidence": [
+        "workflow run URL",
+        "deploy/frontend/release.sh outcome",
+        "served revision header"
+      ],
+      "measurement": {
+        "status": "implemented",
+        "method": "Each frontend release transaction is recorded from its workflow run with node tools/slo/slo.mjs record.",
+        "automation": "manual until the frontend workflow records it"
+      }
+    },
+    {
+      "id": "PLT-RELEASE-RECOVERY",
+      "title": "Release recovery time",
+      "surface": "hosted-browser",
+      "owner": "sfx-platform",
+      "window": "90d",
+      "sli": {
+        "kind": "bound",
+        "unit": "release transactions that failed verification"
+      },
+      "objective": {
+        "maximum": 600,
+        "unit": "s",
+        "quantile": 1
+      },
+      "evidence": [
+        "workflow run timing",
+        "deploy/frontend/release.sh outcome"
+      ],
+      "measurement": {
+        "status": "implemented",
+        "method": "Seconds from the first failed revision check to the restored previous digest, read from the workflow log.",
+        "automation": "manual until the frontend workflow records it"
+      }
+    },
+    {
+      "id": "PLT-READ-PURITY",
+      "title": "Read purity",
+      "surface": "hosted-browser, desktop",
+      "owner": "sfx-platform",
+      "window": "90d",
+      "sli": {
+        "kind": "ratio",
+        "unit": "view operations checked in acceptance",
+        "good": "Opening, refreshing or selecting the view admitted zero capability runs and caused zero domain mutations.",
+        "bad": "Any admitted run or mutation attributable to the operation."
+      },
+      "objective": {
+        "minimum": 1
+      },
+      "evidence": [
+        "release acceptance evidence",
+        "live-circuit verifier output"
+      ],
+      "measurement": {
+        "status": "acceptance-only",
+        "method": "Release acceptance and the live-circuit verifiers check it; each accepted release contributes its checked operations.",
+        "automation": "none"
+      }
+    },
+    {
+      "id": "PLT-SESSION-BOUNDARY",
+      "title": "Session boundary",
+      "surface": "hosted-browser, desktop",
+      "owner": "sfx-platform",
+      "window": "90d",
+      "sli": {
+        "kind": "ratio",
+        "unit": "session checks",
+        "good": "Bearer never readable by page script or renderer; logout revoked upstream and the former credential was refused; expiry cleared private views.",
+        "bad": "Any exposure, any logout leaving the credential valid, or any private view surviving the session."
+      },
+      "objective": {
+        "minimum": 1
+      },
+      "evidence": [
+        "gateway and desktop test runs",
+        "signed-in acceptance evidence"
+      ],
+      "measurement": {
+        "status": "acceptance-only",
+        "method": "deploy/frontend/gateway.test.mjs, desktop/test/auth*.mjs and signed-in acceptance.",
+        "automation": "none"
+      }
+    },
+    {
+      "id": "PLT-OBSERVATION-FIDELITY",
+      "title": "Faithful observation",
+      "surface": "hosted-browser, desktop, installed-cli",
+      "owner": "sfx-platform",
+      "window": "90d",
+      "sli": {
+        "kind": "ratio",
+        "unit": "observed runs checked in acceptance",
+        "good": "Every sequence gap reported; no outcome claimed without read-back under the admitted run ID; displayed run ID matched the admitted one.",
+        "bad": "A silent gap, an outcome claimed from the stream alone, or an identity mismatch."
+      },
+      "objective": {
+        "minimum": 1
+      },
+      "evidence": [
+        "acceptance evidence with run IDs",
+        "CLI read-back output"
+      ],
+      "measurement": {
+        "status": "acceptance-only",
+        "method": "Signed-in acceptance observes a run and reads it back; demo invocations are excluded.",
+        "automation": "none"
+      }
+    },
+    {
+      "id": "PLT-INSTALLER-INTEGRITY",
+      "title": "Installer integrity",
+      "surface": "installer-publication",
+      "owner": "sfx-platform",
+      "window": "90d",
+      "sli": {
+        "kind": "ratio",
+        "unit": "promoted catalogue entries",
+        "good": "Independent download matched the published SHA-256 and native qualification and signature receipts are retained.",
+        "bad": "Byte mismatch, missing receipt, or an entry served without native qualification."
+      },
+      "objective": {
+        "minimum": 1
+      },
+      "evidence": [
+        "desktop-publication workflow artifact delivery-verification.json",
+        "dated desktop publication record"
+      ],
+      "measurement": {
+        "status": "implemented",
+        "method": "deploy/desktop/catalog.mjs promote verifies every promoted entry; record the result from its artifact.",
+        "automation": "manual from the promotion artifact"
+      }
+    }
+  ],
+  "effectiveAt": "2026-11-07T13:25:00Z",
+  "productContract": "docs/sla/product-contract.md"
+}

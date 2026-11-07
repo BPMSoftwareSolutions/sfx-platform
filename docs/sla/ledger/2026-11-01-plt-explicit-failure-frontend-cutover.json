@@ -1,0 +1,43 @@
+{
+  "schema": "sidefx.sli-observation.v2",
+  "slo": "PLT-EXPLICIT-FAILURE",
+  "observedAt": "2026-11-01T03:40:12Z",
+  "subject": "Optional home projection unavailable on revision cf10f27e was surfaced as 501",
+  "source": "retained-record",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/frontend-release.md",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877"
+  ],
+  "notes": "Seeded 2026-11-07 from the frontend cutover record. Explorer requested the optional /api/circuit/v1/home projection and received 501; the workspace rendered without substituting content for it.",
+  "detail": {
+    "revision": "cf10f27e",
+    "route": "/api/circuit/v1/home",
+    "status": 501
+  },
+  "catalogueVersion": "1.1",
+  "catalogueDigest": "sha256:815b4f92bf1427ad6f0f092e3d4d7bcb66e20c1d1aecd8df601a310910dc8661",
+  "environment": {
+    "name": "staging",
+    "hostedBrowserOrigin": "https://sidefx-web-staging.azurewebsites.net",
+    "apiOrigin": "https://sfx-api-test.azurewebsites.net",
+    "desktopCatalogUrl": "https://sfxdesktop878efc24.blob.core.windows.net/desktop-catalog/current.json"
+  },
+  "observationId": "baseline:2026-11-01-plt-explicit-failure-frontend-cutover.json",
+  "eventId": "baseline:2026-11-01-plt-explicit-failure-frontend-cutover.json",
+  "recordedAt": "2026-11-07T13:25:00Z",
+  "qualification": {
+    "status": "unverified",
+    "reason": "The retained narrative states HTTP 501 but does not establish a named refusal or the rendered unavailable state.",
+    "evidence": [
+      "docs/frontend-release.md",
+      "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877"
+    ]
+  },
+  "baseline": {
+    "reference": "docs/sla/baselines/v1/2026-11-01-plt-explicit-failure-frontend-cutover.json",
+    "digest": "sha256:887f81323b6be68c71bfa38facce8dae73a08e172f301af804d49fdcef8b79d9"
+  }
+}

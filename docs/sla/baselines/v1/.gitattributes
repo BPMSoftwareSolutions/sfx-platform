@@ -1,0 +1,2 @@
+# Evidence digests cover original bytes; checkout must not normalize line endings.
+*.json -text

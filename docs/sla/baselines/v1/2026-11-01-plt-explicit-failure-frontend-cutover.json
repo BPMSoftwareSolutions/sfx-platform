@@ -1,0 +1,20 @@
+{
+  "schema": "sidefx.sli-observation.v1",
+  "slo": "PLT-EXPLICIT-FAILURE",
+  "observedAt": "2026-11-01T03:40:12Z",
+  "subject": "Optional home projection unavailable on revision cf10f27e was surfaced as 501",
+  "source": "retained-record",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/frontend-release.md",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41269936877"
+  ],
+  "notes": "Seeded 2026-11-07 from the frontend cutover record. Explorer requested the optional /api/circuit/v1/home projection and received 501; the workspace rendered without substituting content for it.",
+  "detail": {
+    "revision": "cf10f27e",
+    "route": "/api/circuit/v1/home",
+    "status": 501
+  }
+}

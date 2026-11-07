@@ -1,0 +1,20 @@
+{
+  "schema": "sidefx.sli-observation.v1",
+  "slo": "PLT-RELEASE-INTEGRITY",
+  "observedAt": "2026-10-06T01:03:00.147Z",
+  "subject": "Composite release circuit-e52b3eb246e8-37396070778-1 accepted on staging",
+  "source": "retained-record",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/releases/staging-automation-2026-10-06.json",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/37396070778"
+  ],
+  "notes": "Seeded 2026-11-07 from the retained release record. Release path: composite staging workflow, retired 2026-11-01.",
+  "detail": {
+    "releasePath": "composite",
+    "image": "bpmaiengineacr.azurecr.io/sidefx/sfx-platform@sha256:bc94ae5f17ac3bf3670638ebc406ee940e372d2c85507ca7be1ffe98c475ff9f",
+    "sourceCommit": "e52b3eb246e8db84fa0db5f56acee463b9288949"
+  }
+}

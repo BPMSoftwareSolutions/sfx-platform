@@ -1,0 +1,20 @@
+{
+  "schema": "sidefx.sli-observation.v1",
+  "slo": "PLT-RELEASE-INTEGRITY",
+  "observedAt": "2026-10-31T12:00:00Z",
+  "subject": "Legacy composite release after PR #72 failed browser smoke and restored the previous digest",
+  "source": "retained-record",
+  "good": 1,
+  "bad": 0,
+  "excluded": 0,
+  "evidence": [
+    "docs/frontend-release.md",
+    "https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/41255363376/job/124697800177"
+  ],
+  "notes": "Seeded 2026-11-07 from the frontend release record. The time of day is not in the record; the date is 2026-10-31. The legacy browser smoke failed and the finalizer recorded restoration of the previous digest, so the transaction ended in a safe state.",
+  "detail": {
+    "releasePath": "composite",
+    "outcome": "restored",
+    "releaseJobDuration": "13m34s"
+  }
+}
