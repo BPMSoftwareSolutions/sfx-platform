@@ -1220,5 +1220,16 @@
       "6042ab8a-2451-2c95-372b-b182db7752e7"
     ],
     "platformCapabilities": 96
-  }
+  },
+  "corrections": [
+    {
+      "subject": "Research HTML publication was not a capability-authoring prerequisite",
+      "sourceKind": "Conversation tool result and user correction; not an estate readback",
+      "supersededClaim": "Automatic approval review blocked the separate HTML-report publication command without supplying a specific reason.",
+      "observedResult": "The local execution tool rejected the combined report-writing and renderer-submission command before execution with blocked by policy. No estate admission or renderer result was returned by that attempt.",
+      "unestablished": "The identity of the rejecting mechanism and the policy reason were not provided.",
+      "correctedInterpretation": "The rejected optional research-report publication attempt did not block capability creation or repair. The automatic approval review attribution is withdrawn.",
+      "continuation": "Continue through existing admitted estate capabilities; do not make research-report publication an engineering prerequisite. Preserve actual requirements for the original user outcome independently."
+    }
+  ]
 }

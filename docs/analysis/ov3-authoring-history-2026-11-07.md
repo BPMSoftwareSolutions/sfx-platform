@@ -49,6 +49,27 @@ read with the existing `read-retained-artifact` capability.
 
 ## Recorded authoring and engineering changes
 
+### Correction about the research report publication
+
+The session statement, "Automatic approval review blocked the separate HTML-report publication
+command without supplying a specific reason," overstated what the tool result established.
+The local execution tool rejected a combined report-writing and renderer-submission command
+before execution, returning `blocked by policy`. It did not identify the rejecting mechanism
+or explain the policy. No estate admission or renderer result was returned by that attempt.
+
+This was a rejected attempt to publish an optional HTML copy of this research. It was **not a
+capability-authoring blocker**, an estate refusal, or evidence that OV3 could not build or repair
+capabilities. Publishing this research report was not a dependency of the capability work.
+The attribution to "automatic approval review" is withdrawn; the identity of the rejecting
+mechanism was not established.
+
+Continue capability work through its existing admitted estate paths. Track research-document
+delivery separately; do not invent a documentation prerequisite or carry this tool rejection
+forward as an engineering blocker. The original financial-report request below is a different
+case: HTML is its requested user outcome, and its recorded failure occurred in the finalizer draft.
+
+### Engineering ledger
+
 `read-engineering-change-history` returned **790 records** for
 `2026-10-07T00:00:00Z` through `2026-11-07T21:22:00Z`. The request limit was 2,000;
 790 records were returned.
