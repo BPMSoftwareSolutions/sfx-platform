@@ -6,6 +6,7 @@ on:
       - 'docs/sla/**'
       - 'tools/slo/**'
       - 'tools/reconcile/**'
+      - 'tools/requests/**'
       - '.github/workflows/slo.yml'
       - 'docs/Establishing the SLA.md'
       - 'AGENTS.md'
@@ -37,7 +38,7 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '24.20.0'
-      - run: node --test tools/slo/*.test.mjs tools/reconcile/*.test.mjs
+      - run: node --test tools/slo/*.test.mjs tools/reconcile/*.test.mjs tools/requests/*.test.mjs
       - run: node tools/slo/slo.mjs validate
       - name: Report attainment from the committed ledger
         run: node tools/slo/slo.mjs report | tee -a "$GITHUB_STEP_SUMMARY"
