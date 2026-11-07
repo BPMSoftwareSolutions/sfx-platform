@@ -25,6 +25,7 @@ const observation = (catalogue, slo = 'PLT-BROWSER-AVAILABILITY', fields = {}) =
 const accepted = (catalogue, id, bad = false) => observation(catalogue, 'PLT-CHANGE-INDEPENDENCE', {
   eventId: id, good: bad ? 0 : 1, bad: bad ? 1 : 0, ...(bad && { attribution: 'platform' }),
   change: { acceptedChangeId: id, classification: bad ? 'implementation-change' : 'estate-only', classificationReceipt: `fixture:classification:${id}`,
+    requiredImplementationChanges: bad ? ['consumer'] : [],
     acceptanceReceipts: [`fixture:acceptance:${id}`], estateRevisions: ['fixture:estate-r1'], deliveryReceipts: ['fixture:delivery'], acceptanceResults: ['fixture:criteria'],
     buildIdentities: Object.fromEntries(['consumer', 'host', 'kernel'].map(component => [component, { before: 'build-a', after: 'build-a', evidence: ['fixture:build-receipt'] }])) },
 });
@@ -215,7 +216,7 @@ test('probe remains GET-only, records unknown-origin measurements separately and
 });
 
 test('demo and uncertain baselines cannot produce success; operational evidence remains usable', () => {
-  const catalogue = readCatalogue(), history = readCatalogueHistory(), observations = readObservations([ledgerDirectory], history);
+  const history = readCatalogueHistory(), catalogue = history.find(item => item.version === '1.1'), observations = readObservations([ledgerDirectory], history);
   const result = evaluate(catalogue, observations, { asOf: '2026-11-07T14:00:00Z', catalogues: history });
   assert.equal(row(result, 'PLT-READ-PURITY').status, 'unevaluated');
   assert.equal(row(result, 'PLT-READ-PURITY').good, 0);
@@ -239,7 +240,7 @@ test('CLI validates, imports idempotently, rejects incomplete change records and
   fs.writeFileSync(input, JSON.stringify(record));
   for (let i = 0; i < 2; i++) { const result = run('record', '--file', input, '--ledger', ledger); assert.equal(result.status, 0, result.stderr); }
   assert.equal(fs.readdirSync(ledger).length, 1);
-  const breached = run('report', '--ledger', ledger, '--as-of', '2026-11-07T14:00:00Z', '--json', '--strict');
+  const breached = run('report', '--ledger', ledger, '--as-of', '2026-11-07T15:00:00Z', '--json', '--strict');
   assert.equal(breached.status, 1, breached.stderr);
   assert.equal(JSON.parse(breached.stdout).summary.breached, 1);
   const change = accepted(readCatalogue(), 'change:cli');
@@ -249,7 +250,7 @@ test('CLI validates, imports idempotently, rejects incomplete change records and
   const refused = run('record', '--file', input, '--ledger', ledger);
   assert.match(refused.stderr, /CHANGE_RECORD_AND_REGISTER_REQUIRED/);
   const registerFile = path.join(directory, 'changes.json');
-  const canonical = register(readCatalogue(), [change], { coverage: { from: '2026-11-07T00:00:00Z', through: '2026-11-07T14:00:00Z', complete: true } });
+  const canonical = register(readCatalogue(), [change], { coverage: { from: '2026-11-07T00:00:00Z', through: '2026-11-07T15:00:00Z', complete: true } });
   fs.writeFileSync(registerFile, JSON.stringify(canonical));
   const imported = run('record', '--file', input, '--changes', registerFile, '--ledger', ledger);
   assert.equal(imported.status, 0, imported.stderr);

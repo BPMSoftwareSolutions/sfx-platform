@@ -1,0 +1,39 @@
+{
+  "schema": "sidefx.change-admission-policy.v1",
+  "version": "1.0",
+  "owner": "sfx-embody",
+  "authority": "Specification mirror; estate and identity authorities issue and verify assessments. Local evaluation is not authorization.",
+  "facts": {
+    "integration": { "values": ["pending", "already-integrated"], "evidence": ["comparisonReceipt"] },
+    "scope": { "values": ["product", "supporting", "unknown"], "evidence": ["scopeReceipt"] },
+    "boundaries": { "values": ["preserved", "violated", "unknown"], "evidence": ["boundaryAssessment"] },
+    "ownership": { "values": ["bound", "missing"], "evidence": ["bindingReadback"] },
+    "primitives": { "values": ["supported", "extension-qualified", "missing"], "evidence": ["inventoryReadback", "qualificationReceipt"] },
+    "evidence": { "values": ["satisfied", "failed", "missing"], "evidence": ["acceptanceReceipt"] },
+    "release": { "values": ["clear", "remediation-qualified", "hold", "unknown"], "evidence": ["affectedSurfaceAssessment"] },
+    "implementation": { "values": ["estate-only", "consumer-host-kernel", "unknown"], "evidence": ["implementationAssessment"] },
+    "authority": { "values": ["valid", "missing"], "evidence": ["authorityReceipt"] },
+    "budget": { "values": ["within", "exceeded", "unknown", "not-applicable"], "evidence": ["projectedBudgetReceipt"] },
+    "exception": { "values": ["valid", "missing", "not-required"], "evidence": ["authorizationReceipt", "correctiveObligation"] }
+  },
+  "unevidencedValues": ["unknown", "missing", "not-required"],
+  "rules": [
+    { "id": "boundary-violation", "when": { "fact": "boundaries", "in": ["violated"] }, "disposition": "ESTATE_EXTRACTION_REQUIRED", "admissible": false, "obligations": ["Move domain decisions to the estate or repair the violated component boundary; budget or delegation cannot waive this rule."] },
+    { "id": "already-integrated", "when": { "fact": "integration", "in": ["already-integrated"] }, "disposition": "ALREADY_INTEGRATED", "admissible": false, "obligations": ["Reconcile the working copy against the recorded main revision. Do not count or merge the same change again; integration alone does not prove delivery."] },
+    { "id": "failed-acceptance", "when": { "fact": "evidence", "in": ["failed"] }, "disposition": "REPAIR_REQUIRED", "admissible": false, "obligations": ["Repair the candidate's failed acceptance obligation and retain the same change identity."] },
+    { "id": "inconsistent-extension-scope", "when": { "all": [{ "fact": "primitives", "in": ["extension-qualified"] }, { "any": [{ "fact": "implementation", "in": ["estate-only"] }, { "fact": "scope", "in": ["supporting"] }] }] }, "disposition": "OBLIGATION_REQUIRED", "admissible": false, "obligations": ["A delivered consumer/host/kernel primitive extension requires a covered implementation-change assessment. Reconcile contradictory scope or implementation evidence before admission."] },
+    { "id": "missing-contract-or-evidence", "when": { "any": [{ "fact": "scope", "in": ["unknown"] }, { "fact": "boundaries", "in": ["unknown"] }, { "fact": "ownership", "in": ["missing"] }, { "fact": "primitives", "in": ["missing"] }, { "fact": "evidence", "in": ["missing"] }, { "fact": "implementation", "in": ["unknown"] }, { "fact": "release", "in": ["unknown"] }] }, "disposition": "OBLIGATION_REQUIRED", "admissible": false, "obligations": ["Resolve only the named missing scope, boundary, owner, primitive, evidence or affected-surface obligation through its owner."] },
+    { "id": "release-hold", "when": { "fact": "release", "in": ["hold"] }, "disposition": "REPAIR_REQUIRED", "admissible": false, "obligations": ["A relevant release hold remains unresolved. Supply candidate-specific remediation evidence; an unrelated historical gap is not a release hold."] },
+    { "id": "authority-missing", "when": { "fact": "authority", "in": ["missing"] }, "disposition": "AUTHORITY_REQUIRED", "admissible": false, "obligations": ["Supply the applicable authority receipt. Existing valid delegation suffices; do not ask for redundant approval."] },
+    { "id": "budget-proof-missing", "when": { "all": [{ "fact": "scope", "in": ["product"] }, { "fact": "implementation", "in": ["consumer-host-kernel"] }, { "fact": "budget", "in": ["not-applicable"] }] }, "disposition": "OBLIGATION_REQUIRED", "admissible": false, "obligations": ["A covered implementation change must have a projected budget assessment or explicitly unknown coverage."] },
+    { "id": "budget-exception-required", "when": { "all": [{ "fact": "scope", "in": ["product"] }, { "fact": "implementation", "in": ["consumer-host-kernel"] }, { "fact": "budget", "in": ["exceeded", "unknown"] }, { "fact": "exception", "in": ["missing", "not-required"] }] }, "disposition": "AUTHORITY_REQUIRED", "admissible": false, "obligations": ["Use a scoped, expiring exception under existing delegation or obtain the missing authority, with a linked corrective obligation. Record implementation-change and any breach honestly."] },
+    { "id": "qualified", "when": { "all": [] }, "disposition": "READY_FOR_OWNER_ADMISSION", "admissible": true, "obligations": ["The owning authority verifies receipts and admits the pinned candidate. This local result neither merges code nor accepts or fulfills the product change."] }
+  ],
+  "classificationRules": [
+    { "when": { "fact": "integration", "in": ["already-integrated"] }, "classification": "no-new-unit" },
+    { "when": { "fact": "scope", "in": ["supporting"] }, "classification": "outside-product-change-unit" },
+    { "when": { "all": [{ "fact": "scope", "in": ["product"] }, { "fact": "implementation", "in": ["estate-only"] }] }, "classification": "estate-only" },
+    { "when": { "all": [{ "fact": "scope", "in": ["product"] }, { "fact": "implementation", "in": ["consumer-host-kernel"] }] }, "classification": "implementation-change" },
+    { "when": { "all": [] }, "classification": "unclassified" }
+  ]
+}

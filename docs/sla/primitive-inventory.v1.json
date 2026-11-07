@@ -1,0 +1,22 @@
+{
+  "schema": "sidefx.primitive-inventory.v1",
+  "revision": "platform-source-7b452b4",
+  "owner": "sfx-platform",
+  "sourceRevision": "7b452b4a4c633172084e85ad555a980440978a3c",
+  "qualification": "Source inventory only. The estate must retain a versioned readback bound to the candidate's actual target builds and qualification receipts; this file does not prove deployed support.",
+  "primitives": [
+    { "id": "client-owned-workspace-panes", "version": "1", "evidence": ["AGENTS.md", "live-circuit/circuit/estate.js"], "constraint": "Data populates existing mounts; API data cannot select, create, remove or move panes." },
+    { "id": "private-session-custody", "version": "1", "evidence": ["clients/api/session-store.mjs", "deploy/frontend/gateway.mjs", "desktop/src/session.mjs"], "constraint": "Session credentials remain in the designated host/native boundary; expiry and revocation are enforced." },
+    { "id": "explicit-run-admission", "version": "1", "evidence": ["docs/generated-capability-pages.feature", "clients/api/workspace.mjs"], "constraint": "Explicit actor action, selected operation, original input and stable admission key; viewing or refreshing never admits a run." },
+    { "id": "run-scoped-evidence", "version": "1", "evidence": ["docs/generated-capability-pages.feature", "clients/api/run-response.mjs"], "constraint": "Evidence belongs to the admitted run; gaps and identity conflicts are explicit; readback establishes the observed outcome." },
+    { "id": "sandboxed-generated-page", "version": "1", "contract": "sidefx-page-bridge.v1", "evidence": ["docs/contracts/sidefx-page-bridge.v1.schema.json", "docs/generated-capability-pages.feature", "live-circuit/circuit/generated-page-session.mjs"], "constraint": "Opaque-origin sandbox, verified page/scene/digest and host-created message channel. This does not assert support for arbitrary publication profiles or public content hosting." },
+    { "id": "verified-installer-download", "version": "1", "evidence": ["live-circuit/circuit/download-host.mjs", "live-circuit/circuit/download-delivery.mjs"], "constraint": "Declared installer catalogue and delivered-byte verification. This is not evidence of a generic content-publication lifecycle." }
+  ],
+  "extensionQualification": [
+    "Identify the exact required interaction, target build and supported inventory revision.",
+    "Retain evidence that composition or configuration of existing supported primitives cannot express the requirement.",
+    "Specify the minimal versioned primitive, inputs, effects, authority, refusal and compatibility behavior.",
+    "Demonstrate supported declaration variability without capability-name switches or domain lifecycle decisions in the consumer, host or kernel.",
+    "Retain invariant and security acceptance evidence on the actual target builds. A new profile using existing primitives is an estate variation, not an extension."
+  ]
+}

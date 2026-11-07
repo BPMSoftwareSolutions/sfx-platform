@@ -50,6 +50,11 @@ export function validateObservation(observation, catalogues, origin = 'observati
     if (observation.eventId !== change.acceptedChangeId) fail('ACCEPTED_CHANGE_IDENTITY_MISMATCH');
     if (!['estate-only', 'implementation-change'].includes(change.classification) || !text(change.classificationReceipt)) fail('CHANGE_CLASSIFICATION_REQUIRED');
     if ((change.classification === 'estate-only') !== (observation.good === 1)) fail('CHANGE_CLASSIFICATION_MISMATCH');
+    if (slo.measurement.implementationComponents) {
+      const components = change.requiredImplementationChanges;
+      if (!Array.isArray(components) || new Set(components).size !== components.length || components.some(component => !slo.measurement.implementationComponents.includes(component))) fail('CHANGE_IMPLEMENTATION_COMPONENTS_REQUIRED');
+      if ((components.length === 0) !== (change.classification === 'estate-only')) fail('CHANGE_IMPLEMENTATION_CLASSIFICATION_MISMATCH');
+    }
     for (const key of ['acceptanceReceipts', 'estateRevisions', 'deliveryReceipts', 'acceptanceResults']) if (!references(change[key])) fail('CHANGE_EVIDENCE_REQUIRED', key);
     for (const component of ['consumer', 'host', 'kernel']) {
       const build = change.buildIdentities?.[component];

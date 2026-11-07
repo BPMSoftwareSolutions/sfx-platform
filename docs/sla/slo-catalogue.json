@@ -1,6 +1,6 @@
 {
   "schema": "sidefx.slo-catalogue.v1",
-  "version": "1.1",
+  "version": "1.2",
   "product": "SideFX platform: hosted browser, desktop, installed CLI and installer publication",
   "governingDocument": "docs/sla/product-sla.md",
   "effectiveFrom": "2026-11-07",
@@ -21,7 +21,7 @@
         "kind": "ratio",
         "unit": "accepted product changes",
         "good": "Delivered entirely through estate and identity data without a consumer, host or kernel implementation change.",
-        "bad": "Required an extension of the shared boundary contract or a new consumer primitive, justified or not."
+        "bad": "Any covered accepted product change requiring consumer, host or kernel implementation work, including ordinary, invariant or security repairs, primitive extensions and protocol revisions. Architectural correctness does not make it estate-only."
       },
       "objective": {
         "minimum": 0.999
@@ -31,12 +31,18 @@
         "estate revisions",
         "application build identities",
         "delivery receipts",
-        "acceptance results"
+        "acceptance results",
+        "required implementation components"
       ],
       "measurement": {
         "status": "declared",
-        "method": "Consume canonical estate classifications and a complete accepted-change register; report unclassified units and incomplete coverage.",
-        "automation": "none"
+        "method": "Consume canonical scope and classification receipts plus required implementation components; reconcile all covered accepted changes against the complete estate register. Apply change-admission-policy.v1 independently of measured attainment.",
+        "automation": "none",
+        "implementationComponents": [
+          "consumer",
+          "host",
+          "kernel"
+        ]
       }
     },
     {
@@ -243,6 +249,6 @@
       }
     }
   ],
-  "effectiveAt": "2026-11-07T13:25:00Z",
+  "effectiveAt": "2026-11-07T14:10:00Z",
   "productContract": "docs/sla/product-contract.md"
 }
