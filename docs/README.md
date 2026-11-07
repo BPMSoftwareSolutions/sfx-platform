@@ -22,6 +22,11 @@ documents and is subordinate to them.
 These describe the surfaces the platform SLA covers. They must agree with `sla/`; a disagreement
 is a defect in the guide.
 
+For documentation-only maintenance, the owner's delivery preference is to validate locally,
+commit and push directly to `main`. Do not open a pull request or manually dispatch GitHub Actions
+solely to deliver documentation. This describes Git delivery; it does not turn documentation into
+product acceptance or change the governing boundary and lifecycle contracts.
+
 | Surface | Guides |
 | --- | --- |
 | Hosted browser | [Frontend image and API cutover](frontend-release.md) |
