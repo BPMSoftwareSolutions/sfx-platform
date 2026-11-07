@@ -81,6 +81,12 @@ on the supplied facts; only the owning authority can authenticate them and admit
 The command exits zero only for `READY_FOR_OWNER_ADMISSION`, and one for all other dispositions
 or invalid input. Existing `report --strict` remains a measurement diagnostic, not this gate.
 
+For local Git evidence, use the [versioned comparison collector](git-comparison-receipt.md) and
+pass `--comparison <receipt.json>`. Bind `evidence.integration.comparisonReceipt` to its digest
+and `comparisonScope` to its base/snapshot/main commits and scope digest. The checker validates
+the receipt and the integration fact. This covers the explicit candidate scope only; matching
+file bytes alone do not establish delivery or replace the estate assessment.
+
 The `sidefx.change-assessment.v1` envelope contains:
 
 - `candidateId`, `candidateRevision`, `candidateDigest`: one immutable scope/effect manifest;
