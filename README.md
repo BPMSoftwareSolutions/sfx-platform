@@ -19,6 +19,8 @@ Where another document disagrees, these are right and that document is the defec
 
 - [Product boundary and lifecycle contract](docs/sla/product-contract.md): component boundaries,
   invariants, ownership and the estate lifecycle.
+- [Capability authoring SLA](docs/sla/authoring-sla.md): authoring invariants tied to run evidence,
+  boundary ownership, forward-only progress, regression-based blockers and service objectives.
 - [Platform service level agreement](docs/sla/product-sla.md) and its
   [SLO catalogue](docs/sla/slo-catalogue.json): what the platform surfaces promise and how they
   are measured. Run `node tools/slo/slo.mjs report` for qualified attainment.

@@ -4,6 +4,8 @@
 at 14:10:00 UTC (09:10:00 America/New_York). **Owner:** sfx-platform.
 
 This component agreement sits under the [product boundary and lifecycle contract](product-contract.md).
+The [capability authoring SLA](authoring-sla.md) governs authoring across its owning boundaries;
+its objectives are separate from the platform surface measurements in this component agreement.
 It states what platform consumers promise and measures the shared change-independence objective.
 It does not replace the estate, identity, API or kernel contracts, or claim end-to-end fulfillment.
 The rationale and the 2026-11-07 architectural assessment are in

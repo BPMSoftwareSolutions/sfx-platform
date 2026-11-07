@@ -1,6 +1,6 @@
 # Product boundary and lifecycle contract
 
-**Status:** governing specification, version 1.1, effective 2026-11-07.
+**Status:** governing specification, version 1.2, effective 2026-11-07.
 **Ownership:** each component owns and enforces its obligations below. The estate owns the
 feature and request lifecycles. This document does not claim estate registration or completed
 runtime enforcement merely because the specification is present in Git.
@@ -19,6 +19,13 @@ measurement of change independence. Its availability exclusions do not cancel th
 request's delivery obligation. An upstream failure can be outside platform availability while
 remaining an unresolved product failure. Availability, latency, durability and fulfillment of
 the entire product require their own evidence; 99.9% change independence does not measure them.
+
+The [capability authoring SLA](authoring-sla.md) governs the core authoring service: its invariants
+are linked to historical execution evidence, boundaries retain their own work, and completed
+progress survives subsequent failure. One implementation boundary is active per canonical change,
+with retained handoffs before changing owners. Missing verification is actionable work, not a
+blocker; an authoring blocker requires evidence of regression in a required previously proven path.
+Its correctness requirements and proposed numerical targets are distinguished explicitly.
 
 ## Boundary contracts
 
@@ -126,5 +133,6 @@ fulfillment or implement this lifecycle. Missing register coverage is visible an
 The platform tracker enforces measurement identity, revision binding, source/environment
 separation and coverage checks. Live enforcement of each product boundary remains evidenced by
 its owning component's receipts; this documentation update does not claim an estate migration,
-deployed provider or new runtime behavior. Numerical end-to-end availability/latency/fulfillment
-targets remain undeclared until their units, owners and coverage are established.
+deployed provider or new runtime behavior. The authoring SLA declares correctness requirements
+and separately records numerical performance proposals. Other numerical end-to-end targets remain
+undeclared until their units, owners and coverage are established; no proposal implies attainment.

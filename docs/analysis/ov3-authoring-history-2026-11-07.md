@@ -1,5 +1,8 @@
 # OV3 authoring history and reuse findings
 
+Authoring requirements now live in the governing [capability authoring SLA](../sla/authoring-sla.md).
+This dated record supports it; missing verification is actionable work, not a blocker.
+
 > **Dated record — 2026-11-07.** Findings from staging estate readbacks, with partial
 > historical coverage. The [product contract](../sla/product-contract.md),
 > [platform SLA](../sla/product-sla.md) and [change admission contract](../sla/change-admission.md)

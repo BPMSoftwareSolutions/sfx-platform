@@ -40,3 +40,10 @@ The installed CLI and shared API client modules live under `clients/api/`.
   Apply the [change admission contract](docs/sla/change-admission.md): boundary violations cannot
   be waived by budget, and only candidate-relevant evidence/authority decides admission. The
   offline `check-change` command validates estate assessments; it does not issue authority.
+- The [capability authoring SLA](docs/sla/authoring-sla.md) governs authoring. Read its actual
+  run/flight evidence before claiming a capability is unavailable. Not yet verified is actionable
+  work, not a blocker; a blocker requires an evidenced regression of a required proven path.
+  Preserve completed work and use forward-only boundary handoffs. Record critical product
+  decisions durably in their governing documentation, not only in chat or dated research.
+- Documentation-only delivery goes directly to `main` after applicable local validation, without
+  a PR or manually dispatched CI. Keep proposed targets distinct from governing requirements.

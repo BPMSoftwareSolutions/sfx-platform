@@ -1,0 +1,220 @@
+{
+  "document": "authoring-objectives.v1",
+  "version": "1.0",
+  "effectiveFrom": "2026-11-07",
+  "governingDocument": "authoring-sla.md",
+  "scope": "Core estate authoring; distinct from platform surface availability.",
+  "correctnessRequirements": [
+    {
+      "id": "AUT-DURABILITY",
+      "status": "governing-requirement",
+      "predicate": "Acknowledged requests and completed outputs remain recoverable with input/artifact references.",
+      "unit": "Request acknowledgements and stage acknowledgements, separately",
+      "target": {
+        "operator": "minimum",
+        "value": 1,
+        "measure": "conforming-fraction"
+      },
+      "errorBudget": "none",
+      "owner": "Estate and each owning effect/identity boundary",
+      "evidenceRefs": [
+        "E04",
+        "E05"
+      ],
+      "measurementStatus": "Historical anchors establish mechanisms within their stated limits; coverage and universal runtime conformance are not established."
+    },
+    {
+      "id": "AUT-BOUNDARY-INTEGRITY",
+      "status": "governing-requirement",
+      "predicate": "Effects are owned, authorized and revision-bound; only one implementation boundary is active.",
+      "unit": "Effects and handoff transitions, separately",
+      "target": {
+        "operator": "minimum",
+        "value": 1,
+        "measure": "conforming-fraction"
+      },
+      "errorBudget": "none",
+      "owner": "Estate and each owning effect/identity boundary",
+      "evidenceRefs": [
+        "E01",
+        "E03",
+        "E05"
+      ],
+      "measurementStatus": "Historical anchors establish mechanisms within their stated limits; coverage and universal runtime conformance are not established."
+    },
+    {
+      "id": "AUT-PROGRESS-PRESERVATION",
+      "status": "governing-requirement",
+      "predicate": "Later failures or revisions retain completed records/evidence and explicit affected requalification.",
+      "unit": "Recovery/revision transitions",
+      "target": {
+        "operator": "minimum",
+        "value": 1,
+        "measure": "conforming-fraction"
+      },
+      "errorBudget": "none",
+      "owner": "Estate and each owning effect/identity boundary",
+      "evidenceRefs": [
+        "E04",
+        "E08",
+        "E05"
+      ],
+      "measurementStatus": "Historical anchors establish mechanisms within their stated limits; coverage and universal runtime conformance are not established."
+    },
+    {
+      "id": "AUT-RETRY-INTEGRITY",
+      "status": "governing-requirement",
+      "predicate": "Reconcile effects before retries; no duplicate completed effects under one identity.",
+      "unit": "Duplicate-effect violations",
+      "target": {
+        "operator": "maximum",
+        "value": 0,
+        "measure": "violation-count"
+      },
+      "errorBudget": "none",
+      "owner": "Estate and each owning effect/identity boundary",
+      "evidenceRefs": [
+        "E05",
+        "E09"
+      ],
+      "measurementStatus": "Historical anchors establish mechanisms within their stated limits; coverage and universal runtime conformance are not established."
+    },
+    {
+      "id": "AUT-FULFILLMENT-INTEGRITY",
+      "status": "governing-requirement",
+      "predicate": "Fulfilled claims have criterion evidence and audience-appropriate delivery readback.",
+      "unit": "Fulfilled claims",
+      "target": {
+        "operator": "minimum",
+        "value": 1,
+        "measure": "conforming-fraction"
+      },
+      "errorBudget": "none",
+      "owner": "Estate and each owning effect/identity boundary",
+      "evidenceRefs": [
+        "E01",
+        "E04"
+      ],
+      "measurementStatus": "Historical anchors establish mechanisms within their stated limits; coverage and universal runtime conformance are not established."
+    },
+    {
+      "id": "AUT-BLOCKER-INTEGRITY",
+      "status": "governing-requirement",
+      "predicate": "Blocker claims carry prior-pass/current-failure regression evidence.",
+      "unit": "Blocker claims",
+      "target": {
+        "operator": "minimum",
+        "value": 1,
+        "measure": "conforming-fraction"
+      },
+      "errorBudget": "none",
+      "owner": "Estate and each owning effect/identity boundary",
+      "evidenceRefs": [
+        "E01",
+        "E07"
+      ],
+      "measurementStatus": "Historical anchors establish mechanisms within their stated limits; coverage and universal runtime conformance are not established."
+    },
+    {
+      "id": "AUT-DETERMINISTIC-REPLAY",
+      "status": "governing-requirement",
+      "predicate": "Qualified fixed-source/contract/profile/state structural replays produce equivalent declared outputs.",
+      "unit": "Qualified structural replays",
+      "target": {
+        "operator": "minimum",
+        "value": 1,
+        "measure": "conforming-fraction"
+      },
+      "errorBudget": "none",
+      "owner": "Estate and each owning effect/identity boundary",
+      "evidenceRefs": [
+        "E03",
+        "E01"
+      ],
+      "measurementStatus": "Historical anchors establish mechanisms within their stated limits; coverage and universal runtime conformance are not established."
+    }
+  ],
+  "performanceProposals": [
+    {
+      "id": "AUT-COMPLETION",
+      "status": "proposed-not-active",
+      "predicate": "Admitted units qualified within their declared delivery budget.",
+      "target": {
+        "operator": "minimum",
+        "value": 0.99,
+        "measure": "qualifying-fraction"
+      },
+      "window": "30d proposed",
+      "activationRequires": [
+        "Retained governing decision and effective revision",
+        "Class-specific delivery/recovery/compute/retry budgets",
+        "Complete measurement bindings and qualified coverage"
+      ]
+    },
+    {
+      "id": "AUT-RECOVERY",
+      "status": "proposed-not-active",
+      "predicate": "Eligible interrupted units resumed within recovery deadlines while preserving valid progress.",
+      "target": {
+        "operator": "minimum",
+        "value": 0.999,
+        "measure": "qualifying-fraction"
+      },
+      "window": "30d proposed",
+      "activationRequires": [
+        "Retained governing decision and effective revision",
+        "Class-specific delivery/recovery/compute/retry budgets",
+        "Complete measurement bindings and qualified coverage"
+      ]
+    },
+    {
+      "id": "AUT-AGENCY",
+      "status": "proposed-not-active",
+      "predicate": "Units qualified without a person supplying repair code or reconstructing execution; ordinary review/input is not manual engineering.",
+      "target": {
+        "operator": "minimum",
+        "value": 0.99,
+        "measure": "qualifying-fraction"
+      },
+      "window": "30d proposed",
+      "activationRequires": [
+        "Retained governing decision and effective revision",
+        "Class-specific delivery/recovery/compute/retry budgets",
+        "Complete measurement bindings and qualified coverage"
+      ]
+    },
+    {
+      "id": "AUT-EFFICIENCY",
+      "status": "proposed-not-active",
+      "predicate": "Units qualified within declared compute budgets including failures and retries.",
+      "target": {
+        "operator": "minimum",
+        "value": 0.99,
+        "measure": "qualifying-fraction"
+      },
+      "window": "30d proposed",
+      "activationRequires": [
+        "Retained governing decision and effective revision",
+        "Class-specific delivery/recovery/compute/retry budgets",
+        "Complete measurement bindings and qualified coverage"
+      ]
+    }
+  ],
+  "existingObjective": {
+    "id": "PLT-CHANGE-INDEPENDENCE",
+    "catalogue": "slo-catalogue.json",
+    "target": 0.999,
+    "window": "cumulative",
+    "qualification": "Use its existing population and rules; do not create a duplicate denominator."
+  },
+  "measurementRules": {
+    "population": "Admitted scope/promise units, not files, steps, calls or retries. Classification precedes outcomes.",
+    "timedCohort": "Every unit whose declared deadline is due in the window; failed and overdue open units are bad outcomes.",
+    "recovery": "Separate eligible interruption opportunity population.",
+    "grouping": "Separate source, environment, profile and revision; publish qualified coverage.",
+    "pauses": "Only explicit evidenced owner-dependent pauses under the predeclared profile; estate/provider failures and invented blockers do not pause deadlines.",
+    "cancellations": "Remain visible under predeclared counting rules; no outcome-driven reclassification.",
+    "cost": "Include failed attempts and retries; unknown usage is not zero.",
+    "runtimeState": "Specification mirror only. Current platform tracker does not consume these declarations; no installed measurement or enforcement claim."
+  }
+}

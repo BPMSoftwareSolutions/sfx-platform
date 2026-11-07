@@ -1,0 +1,1292 @@
+{
+  "document": "authoring-evidence.v1",
+  "version": "1.0",
+  "observedDate": "2026-11-07",
+  "governingDocument": "authoring-sla.md",
+  "status": "Retained evidence projections; not runtime authority or universal conformance.",
+  "environment": {
+    "api": "https://sfx-api-test.azurewebsites.net",
+    "consumer": "https://sidefx-web-staging.azurewebsites.net"
+  },
+  "provenanceNote": "sourceReadbackFileSha256 hashes the original retained JSON bytes, not an estate artifact. Returned estate digests preserve their original meaning. Readback runs can postdate the historical executions they report.",
+  "entries": [
+    {
+      "id": "E01",
+      "capabilityId": "read-flight-closure",
+      "runId": "c354fb8d-27f1-580f-5257-01a8061006f4",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=read-flight-closure&run=c354fb8d-27f1-580f-5257-01a8061006f4",
+      "requestDigest": "sha256:fc582e6d3af2322a3f8901ec8b7848cb491951e7f799cf7a0aa7655c4d6a6a55",
+      "source": "../analysis/ov3-authoring-history-2026-11-07/creation-contracts.json#/buildPrecedent",
+      "qualification": "Build promise only: four passed steps and two closed build obligations; original feature fulfillment and first-call qualification remain separate.",
+      "readback": {
+        "contractId": "flight-closure.v1",
+        "promiseId": "cap-publication-lifecycle-build-c0ded915",
+        "promise": "publication-lifecycle is built from draft c0ded915-9c3e-470f-9249-6794dd2b2dcf: Establish the estate-owned publication lifecycle for content items and return the typed result of a publication request",
+        "promiseDigest": "sha256:2eb768fcc6d9486500d791b2452e762c9cbf0fb5b23b8479aa77fe092f7af842",
+        "planRevision": "1",
+        "planDigest": "b2f5e261eed13acf4b4e2a03f38e20613284aed41a48b87fc8f0882786919c07",
+        "executionStatus": "COMPLETE",
+        "executionDigest": "sha256:94b88ebe3ac87b58d8436d0f7fbac17d59da2bf67bd738a797af17c161f7311e",
+        "clearanceStatus": "CLEARED",
+        "verdict": "PROMISE_CLOSED",
+        "obligationCount": 2,
+        "closedCount": 2,
+        "plannedCount": 4,
+        "passedCount": 4,
+        "failedCount": 0,
+        "notRunCount": 0,
+        "obligations": [
+          {
+            "obligationId": "O1",
+            "statement": "analysis.compute_publication_lifecycle is installed with EXECUTE for the reader and its definition is the one draft c0ded915-9c3e-470f-9249-6794dd2b2dcf preflighted.",
+            "evidence": "engineering change COMMITTED; definition digest sha256:042b59208f1d41a88d02e664111ea7a28757ea4ea5c77cb402c163e3597fa63e",
+            "status": "CLOSED"
+          },
+          {
+            "obligationId": "O2",
+            "statement": "publication-lifecycle is declared from the draft DSL.",
+            "evidence": "operation publication-lifecycle.vault declared",
+            "status": "CLOSED"
+          }
+        ],
+        "steps": [
+          {
+            "stepId": "install-procedure",
+            "capabilityId": "apply-engineering-change",
+            "status": "PASSED",
+            "actual": "COMMITTED"
+          },
+          {
+            "stepId": "prove-procedure",
+            "capabilityId": "read-declared-object-source",
+            "status": "PASSED",
+            "actual": "sha256:042b59208f1d41a88d02e664111ea7a28757ea4ea5c77cb402c163e3597fa63e"
+          },
+          {
+            "stepId": "declare-capability",
+            "capabilityId": "apply-declared-change",
+            "status": "PASSED",
+            "actual": "COMMITTED"
+          },
+          {
+            "stepId": "prove-declared",
+            "capabilityId": "read-declared-capability-document",
+            "status": "PASSED",
+            "actual": "publication-lifecycle.vault"
+          }
+        ],
+        "deviations": []
+      }
+    },
+    {
+      "id": "E02",
+      "capabilityId": "read-declared-capability-document",
+      "runId": "87e0047f-0a81-787d-4b57-d13e041c06a4",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=read-declared-capability-document&run=87e0047f-0a81-787d-4b57-d13e041c06a4",
+      "requestDigest": "sha256:84b29bfa7c1cfabe31fc94de4fb8a08f471b75dbbf1825cdb4c91dc0ef527e2e",
+      "input": {
+        "capabilityId": "publication-lifecycle"
+      },
+      "sourceReadbackFileSha256": "sha256:3865ab744442dc227b3e0c48d595ffb6f494459a1cbafeaab5b73e267c4454d1",
+      "readback": {
+        "capabilityId": "publication-lifecycle",
+        "documentInstalled": true,
+        "documentDigest": "sha256:db0a3fdc6dec7fc3cb1d1245d7e6da65dc597d4d1788889b0a1ed4cdb284ac95",
+        "document": {
+          "document": "sidefx-capability-authority.v1",
+          "capabilityId": "publication-lifecycle",
+          "meaning": {
+            "intent": "Establish the estate-owned publication lifecycle for content items and return the typed result of a publication request",
+            "outcome": "publication-lifecycle.v1 with the publication-request result including state, publication, available actions, eligibility reasons, review, receipt and recovery"
+          },
+          "contracts": [
+            {
+              "id": "publication-request.v1",
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "requestId": {
+                    "type": "string"
+                  },
+                  "itemReference": {
+                    "type": "string"
+                  },
+                  "publicationReference": {
+                    "type": "string"
+                  },
+                  "requestedAction": {
+                    "type": "string",
+                    "enum": [
+                      "publish",
+                      "withdraw",
+                      "republish"
+                    ]
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "private",
+                      "public"
+                    ]
+                  },
+                  "path": {
+                    "type": "string"
+                  },
+                  "contentRevision": {
+                    "type": "integer"
+                  },
+                  "contentDigest": {
+                    "type": "string"
+                  },
+                  "manifestDigest": {
+                    "type": "string"
+                  },
+                  "principalId": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "requestId",
+                  "itemReference",
+                  "publicationReference",
+                  "requestedAction",
+                  "scope",
+                  "path",
+                  "contentRevision",
+                  "contentDigest",
+                  "manifestDigest",
+                  "principalId"
+                ]
+              }
+            },
+            {
+              "id": "publication-request-result.v1",
+              "schema": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            }
+          ],
+          "scenarios": [
+            {
+              "scenarioId": "publication-lifecycle",
+              "name": "Publication lifecycle",
+              "inputId": "publication-lifecycle-request",
+              "inputContract": "publication-request.v1",
+              "eventId": "publication-lifecycle-requested",
+              "eventAuthority": "publication-lifecycle.v1",
+              "outcomeId": "publication-lifecycle-outcome",
+              "outcomeContract": "publication-request-result.v1",
+              "root": true,
+              "terminal": true,
+              "given": "a publication request with requestId, item reference, publication reference, requested action, scope, path, content revision, digests and principal",
+              "when": "the request is evaluated against the publication lifecycle, scope and path rules, review requirements, authority and revision currency",
+              "then": "the publication-request result with state, publication, available actions, eligibility reasons, review, receipt and recovery",
+              "operations": [
+                {
+                  "operationId": "publication-lifecycle.vault",
+                  "kind": "invoke-port",
+                  "portId": "publication-lifecycle-vault"
+                },
+                {
+                  "operationId": "publication-lifecycle.credential",
+                  "kind": "invoke-port",
+                  "portId": "publication-lifecycle-credential"
+                },
+                {
+                  "operationId": "publication-lifecycle.open",
+                  "kind": "invoke-port",
+                  "portId": "publication-lifecycle-open"
+                },
+                {
+                  "operationId": "publication-lifecycle.compute",
+                  "kind": "invoke-port",
+                  "portId": "publication-lifecycle-port"
+                }
+              ],
+              "portBindings": [
+                {
+                  "portId": "publication-lifecycle-vault",
+                  "platformCapabilityId": "sfx-vault-host-read-port.v1"
+                },
+                {
+                  "portId": "publication-lifecycle-credential",
+                  "platformCapabilityId": "sfx-estate-credential-port.v1"
+                },
+                {
+                  "portId": "publication-lifecycle-open",
+                  "platformCapabilityId": "sfx-vault-reference-open-port.v1"
+                },
+                {
+                  "portId": "publication-lifecycle-port",
+                  "platformCapabilityId": "sfx-estate-run-statement-port.v1"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "projectionNote": "Binding configuration and CLI/inquiries omitted; scenario meaning, contracts, operations and provider identities retained. Digest identifies the full estate document, not this projection."
+    },
+    {
+      "id": "E03",
+      "capabilityId": "read-harness-authoring-state",
+      "runId": "4dac5584-aa25-a4c7-e309-c28fa6d72e85",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=read-harness-authoring-state&run=4dac5584-aa25-a4c7-e309-c28fa6d72e85",
+      "requestDigest": "sha256:6e737edda8522b01fbf4eae968029e27a55b31a71cf23cb789026822ced3fe9d",
+      "source": "../analysis/ov3-authoring-history-2026-11-07/creation-contracts.json#/dslAdmission",
+      "readback": {
+        "requestDigest": "sha256:6e737edda8522b01fbf4eae968029e27a55b31a71cf23cb789026822ced3fe9d",
+        "runId": "4dac5584-aa25-a4c7-e309-c28fa6d72e85",
+        "status": "READ",
+        "estateModelPk": 34,
+        "authorityContentDigest": "sha256:721bd89b7e131994839b36a884d82053e4c0049f4ec5e96c1a8aaa7783d99e04",
+        "kinds": [
+          {
+            "changeKind": "capability-from-dsl",
+            "registration": {
+              "changeKind": "capability-from-dsl",
+              "payloadContract": "capability-from-dsl-change.v1",
+              "admissionId": "capability-from-dsl-admission.v1",
+              "install": {
+                "changeId": "install-capability-from-dsl",
+                "parameterName": "document"
+              },
+              "verification": {
+                "kind": "capability-invocation",
+                "capabilityPath": "verificationCapabilityId",
+                "inputPath": "preflight.input",
+                "expectedPath": "preflight.expected",
+                "dispositionPath": "route.resolvedDisposition"
+              }
+            },
+            "admission": {
+              "admissionId": "capability-from-dsl-admission.v1",
+              "lifecycle": "ADMITTED",
+              "changeKind": "capability-from-dsl",
+              "payloadContract": "capability-from-dsl-change.v1",
+              "payloadAdmissionContract": "capability-from-dsl-change.v1",
+              "changeId": "install-capability-from-dsl",
+              "parameterName": "document",
+              "readId": "admit-capability-from-dsl",
+              "resultContract": "change-admitted.v1",
+              "privileges": {
+                "executeProcedure": {
+                  "sourceKind": "tsql",
+                  "name": "model.install_capability_from_dsl_change"
+                },
+                "suspendGuardSets": [
+                  "model-write-guards"
+                ]
+              }
+            },
+            "operation": {
+              "changeId": "install-capability-from-dsl",
+              "sourceKind": "tsql",
+              "classification": "effect",
+              "operation": {
+                "kind": "procedure",
+                "name": "model.install_capability_from_dsl_change"
+              },
+              "parameters": [
+                {
+                  "name": "document",
+                  "contract": "capability-from-dsl-change.v1",
+                  "binding": "parameter",
+                  "encoding": "json"
+                }
+              ],
+              "resultContract": "capability-from-dsl-change-installed.v1",
+              "scope": {
+                "transaction": "required",
+                "isolation": "serializable"
+              },
+              "preconditions": [
+                {
+                  "declaredGuardSuspension": "model-write-guards",
+                  "restoreRequired": true
+                }
+              ]
+            },
+            "admissionRead": {
+              "readId": "admit-capability-from-dsl",
+              "purpose": "Family admission; the declared payload contract defines the input.",
+              "classification": "observation",
+              "sourceKind": "tsql",
+              "statement": "SELECT N'ADMITTED' disposition,N'capability-from-dsl_ADMITTED' reason;"
+            },
+            "contractCount": 3,
+            "contracts": [
+              {
+                "contractId": "capability-from-dsl-change-installed.v1",
+                "schema": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object"
+                    }
+                  }
+                }
+              },
+              {
+                "contractId": "capability-from-dsl-change.v1",
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "contractId",
+                    "source",
+                    "verificationCapabilityId",
+                    "preflight",
+                    "route"
+                  ],
+                  "properties": {
+                    "contractId": {
+                      "const": "capability-from-dsl-change.v1"
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 65536
+                    },
+                    "isMcpTooling": {
+                      "type": "boolean"
+                    },
+                    "verificationCapabilityId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 400
+                    },
+                    "preflight": {
+                      "type": "object",
+                      "required": [
+                        "input",
+                        "expected"
+                      ],
+                      "properties": {
+                        "input": {
+                          "type": "object"
+                        },
+                        "expected": {
+                          "type": "object"
+                        }
+                      }
+                    },
+                    "route": {
+                      "type": "object",
+                      "required": [
+                        "resolvedDisposition"
+                      ],
+                      "properties": {
+                        "resolvedDisposition": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "contractId": "change-admitted.v1",
+                "schema": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 1,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "disposition": {
+                          "const": "ADMITTED"
+                        },
+                        "reason": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 400
+                        }
+                      },
+                      "required": [
+                        "disposition",
+                        "reason"
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "E04",
+      "capabilityId": "generate-flight-execution-report-md",
+      "runId": "58bde050-cbe4-87f6-1408-396436a08cda",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=generate-flight-execution-report-md&run=58bde050-cbe4-87f6-1408-396436a08cda",
+      "requestDigest": "sha256:fa6c503925904aa9f23fc549ecaa4912a60d41d5a192b70771a74adcafb270a0",
+      "input": {
+        "flightId": "f7231edd-445d-4549-a978-cf9249a7f6fc"
+      },
+      "source": "../analysis/ov3-authoring-history-2026-11-07/evidence.json#/reports/drafter-failure",
+      "readback": {
+        "contractId": "flight-execution-report-md.v1",
+        "flightId": "f7231edd-445d-4549-a978-cf9249a7f6fc",
+        "promiseId": "owned-document-html-discovery-r1",
+        "status": "DEVIATED",
+        "obligationsClosed": 1,
+        "obligationCount": 3,
+        "gapCount": 3,
+        "executionDigest": "sha256:8a8e5d018af031be1c36b0f3f90734cf05d1c77dfa0095c390f7a71cdef4b909",
+        "reportDigest": "sha256:c17cc752fadf90372691a82cc99f3b08e67c21f02c79b270bb222722b73f63d4",
+        "markdown": "# Flight Execution Report — owned-document-html-discovery-r1\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-07T21:28:39.3188369Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `f7231edd-445d-4549-a978-cf9249a7f6fc` |\n| Agent | `opencode-deepseek-flash/owned-document-html-discovery-r1` |\n| Promise | `owned-document-html-discovery-r1` |\n| Plan | revision 1, digest `69de32d7371162d85c44cb0bdbb785e704a88c07d710654ab3c7c31f2f3fcea6` |\n| Status | **DEVIATED** |\n| Execution | `sha256:8a8e5d018af031be1c36b0f3f90734cf05d1c77dfa0095c390f7a71cdef4b909` (retained 2026-11-06T14:36:15.352) |\n| Started / ended | 2026-11-06T14:35:29.0770807 / 2026-11-06T14:36:15.1514409 |\n| Recording | opened 2026-11-06T14:35:31.1405808Z, closed 2026-11-06T14:36:15.9762409Z |\n| Obligations | 1/3 closed |\n\n## Objective\n\nPrepare the estate delivery of full private financial-report PDF to complete HTML. Verify the original; retain generic large-file finalization and PDF rendering drafts with explicit provider requirements. Activation and a complete private Content preview remain required.\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `verify-original-bytes` | `verify-retained-delivery-bytes` | `$.status` = `VERIFIED` | `VERIFIED` | PASSED |  | 1 |\n| 1 | `draft-owned-multipart-finalizer` | `draft-capability-from-spec` | `$.ready` = `true` | `false` | FAILED | EXPECTATION_NOT_MET | 1 |\n| 2 | `draft-owned-pdf-renderer` | `draft-capability-from-spec` | `$.contractId` = `capability-draft-result.v1` |  | NOT_RUN | EARLIER_STEP_NOT_PASSED | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| O1 | CLOSED | 0 | Verify the retained original against the independently computed file digest and length. |\n| O2 | **FAILED** | 1 | Retain a buildable general multipart finalization candidate with ownership and byte integrity checks. |\n| O3 | **NOT_RUN** | 2 | Retain an estate PDF conversion capability draft and identify its exact provider dependency before promotion. |\n\n## Gaps\n\n- **STEP_EXPECTATION_FAILED** (high) `draft-owned-multipart-finalizer`: Expected `$.ready` = `true`; actual `false`; EXPECTATION_NOT_MET.\n- **CASCADE_NOT_RUN** (medium) `1 step(s)`: Steps after the first deviation did not run because the flight is ordered.\n- **PROMISE_NOT_CLOSED** (high) `owned-document-html-discovery-r1`: 1/3 obligations closed.\n\n## Improvement\n\n- **CASCADE_NOT_RUN**: Re-fly after the repair; ordered steps after a failure do not run.\n- **PROMISE_NOT_CLOSED**: A passing step is not a closed promise: close the open obligations in a follow-up flight.\n- **STEP_EXPECTATION_FAILED**: Read the step result; correct the step or repair the capability, and give the step a recover step where the network can repair it.\n\n## Repeatability\n\n- Deterministic capability steps: 3\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: `draft-owned-multipart-finalizer`\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+        "retention": {
+          "artifactKind": "flight-execution-report:owned-document-html-discovery-r1",
+          "disposition": "COMMITTED"
+        }
+      }
+    },
+    {
+      "id": "E05",
+      "capabilityId": "manage-conversation",
+      "runId": "3bf15549-5163-8dad-b252-29e26e709b6b",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=manage-conversation&run=3bf15549-5163-8dad-b252-29e26e709b6b",
+      "source": "../analysis/ov3-authoring-history-2026-11-07/evidence.json#/durableCheckpoint",
+      "readback": {
+        "runId": "3bf15549-5163-8dad-b252-29e26e709b6b",
+        "conversationId": "c49db847-14d0-4170-b681-c989c678d704",
+        "threadId": "c49db847-14d0-4170-b681-c989c678d704",
+        "threadRevision": 9,
+        "coveredThroughSequence": 2,
+        "conversationState": "OPEN",
+        "summary": "OPEN repair. Historical findings now retained: substantial engineering/declaration precedents exist. Stop repeating the analytical read-only drafter for persistent workflow composition. Reuse the admitted workflow primitives and exact historical declarations, preserving completed altitudes. Full monthly run coverage is unfinished; missing projection rows are not proof that a capability is unavailable.",
+        "obligations": [
+          {
+            "id": "complete-registry-selection-analysis",
+            "status": "FULFILLED",
+            "evidenceRefs": [
+              "bbb0b747-89ec-aa0b-c897-51b954153ec2",
+              "b508243f-65ee-3ad7-a5fc-c4c8295765bd",
+              "14dd8057-f55b-a51b-5651-28978dd58ad2",
+              "d3868477-133a-c3dc-ed8f-708b120d43ab",
+              "6042ab8a-2451-2c95-372b-b182db7752e7"
+            ]
+          },
+          {
+            "id": "qualify-reuse-path",
+            "status": "OPEN"
+          },
+          {
+            "id": "retain-canonical-feature-and-workflow-revision",
+            "status": "OPEN"
+          },
+          {
+            "id": "install-smallest-estate-process-binding-repair",
+            "status": "OPEN"
+          },
+          {
+            "id": "prove-separate-invocation-continuation-without-duplicate-effects",
+            "status": "OPEN"
+          },
+          {
+            "id": "historical-analysis",
+            "status": "PARTIAL",
+            "dependencyOfProcessRepair": false,
+            "evidenceRefs": [
+              "d54674a5-53ee-42e9-2d39-d66d5206da37",
+              "83e84f3b-1412-f37f-d9df-eadc01f672c1",
+              "6faaecb8-4ffe-5a15-52ed-86fcbb175ddf"
+            ],
+            "remaining": "Complete qualified monthly run analysis excluding fixtures and reconcile missing own outcomes/nested admissions."
+          },
+          {
+            "id": "recover-current-conversation-and-checkpoint",
+            "status": "FULFILLED",
+            "evidenceRefs": [
+              "d572d5ec-bdea-bbf7-3ebb-a59a9a9b8852",
+              "caad865c-5ab0-808d-e74b-67c73599dc41"
+            ]
+          }
+        ],
+        "nextAction": "Recover exact installed workflow and declared-change contracts from the passing precedent; use OV3 to compose existing stages for durable five-altitude progress. Keep own outcomes and flight records with coverage; preserve fulfilled obligations. No new consumer/host/kernel implementation."
+      }
+    },
+    {
+      "id": "E06",
+      "capabilityId": "ask-system-one",
+      "runId": "6faaecb8-4ffe-5a15-52ed-86fcbb175ddf",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=ask-system-one&run=6faaecb8-4ffe-5a15-52ed-86fcbb175ddf",
+      "requestDigest": "sha256:2fbfd840e04d8d101495643b92f24ef2754a7cefb6f7f781da729412339aab78",
+      "source": "../analysis/ov3-authoring-history-2026-11-07/evidence.json#/systemOne",
+      "readback": {
+        "contractId": "system-one-answers.v1",
+        "status": "ANSWERED",
+        "httpStatus": 200,
+        "model": "jev-1.14.0",
+        "answers": {
+          "creation_history": {
+            "type": "choice",
+            "choice": "substantial_recorded_delivery",
+            "confidence": 1,
+            "probabilities": {
+              "substantial_recorded_delivery": 1,
+              "no_authoring": 0,
+              "feature_acceptance": 0
+            }
+          },
+          "immediate_mismatch": {
+            "type": "choice",
+            "choice": "wrong_authoring_shape",
+            "confidence": 1,
+            "probabilities": {
+              "wrong_authoring_shape": 1,
+              "missing_engine": 0,
+              "consumer_change": 0
+            }
+          },
+          "next_path": {
+            "type": "choice",
+            "choice": "reuse_workflow_composition",
+            "confidence": 1,
+            "probabilities": {
+              "reuse_workflow_composition": 1,
+              "repeat_drafter": 0,
+              "new_harness": 0
+            }
+          },
+          "missing_flight_records": {
+            "type": "choice",
+            "choice": "coverage_limited",
+            "confidence": 0.98,
+            "probabilities": {
+              "coverage_limited": 0.99,
+              "never_executed": 0.01,
+              "broken": 0
+            }
+          },
+          "outcome_rate": {
+            "type": "choice",
+            "choice": "not_qualified",
+            "confidence": 1,
+            "probabilities": {
+              "not_qualified": 1,
+              "qualified": 0
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 21655,
+          "output_tokens": 248
+        },
+        "detail": null,
+        "context": null
+      }
+    },
+    {
+      "id": "E07",
+      "capabilityId": "read-step-lineage",
+      "runId": "20f4070f-4f5d-a878-80bd-e500277c10b8",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=read-step-lineage&run=20f4070f-4f5d-a878-80bd-e500277c10b8",
+      "requestDigest": "sha256:e8852c23c9275f2c42e8452411ec77c1b39670172f7c98b5bdd78147291a75ad",
+      "input": {
+        "steps": [
+          {
+            "capabilityId": "author-canonical-feature"
+          },
+          {
+            "capabilityId": "design-feature-gherkin"
+          },
+          {
+            "capabilityId": "design-scenario-contracts"
+          },
+          {
+            "capabilityId": "design-providers-and-bindings"
+          },
+          {
+            "capabilityId": "design-topology-and-verification"
+          },
+          {
+            "capabilityId": "author-one-scenario-candidate"
+          },
+          {
+            "capabilityId": "author-one-scenario-solution"
+          },
+          {
+            "capabilityId": "verify-capability-authoring-lineage"
+          },
+          {
+            "capabilityId": "model-declare-semantic-object"
+          },
+          {
+            "capabilityId": "prove-workflow-resumption"
+          },
+          {
+            "capabilityId": "assign-workflow-run"
+          },
+          {
+            "capabilityId": "fly-workflow-run"
+          },
+          {
+            "capabilityId": "manage-conversation"
+          },
+          {
+            "capabilityId": "compile-capability-dsl"
+          },
+          {
+            "capabilityId": "read-declared-capability-document"
+          },
+          {
+            "capabilityId": "apply-engineering-change"
+          },
+          {
+            "capabilityId": "read-declared-object-source"
+          },
+          {
+            "capabilityId": "review-flight-plan"
+          },
+          {
+            "capabilityId": "approve-flight-plan"
+          },
+          {
+            "capabilityId": "read-flight-closure"
+          }
+        ]
+      },
+      "sourceReadbackFileSha256": "sha256:ceb3c0c3ed8e94ede74d13a67638f2bb158143f360d1b9a61a84e33638adfb9a",
+      "readback": {
+        "contractId": "step-lineage-result.v1",
+        "status": "READ",
+        "verdict": "UNPROVEN",
+        "stepsTested": 20,
+        "unproven": 14,
+        "recordedStepsRead": 685,
+        "basis": "lineage: a step rests on precedent when its capability has a PASSED recorded flight step on the same expectation path (any path when none is given); declared-only and unknown capabilities are unproven, discovery steps",
+        "lineage": [
+          {
+            "stepId": null,
+            "capabilityId": "author-canonical-feature",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "978cec056116be2602b6e06b37f29da23f3fd79824421fcc009572fe9906d01a",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "design-feature-gherkin",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "9890c3fde2cf2f27e5d1db83d049bc543af1f1f10ad564e5f503f754237cbb35",
+            "passed": 1,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 1,
+            "passedSameExpectPath": 0,
+            "precedent": {
+              "flightId": "4e5bdf0e-cad7-4351-8468-8fa7375cec9b",
+              "ordinal": 0,
+              "stepId": "design-feature-gherkin",
+              "expectPath": "$.status",
+              "recordedAt": "2026-11-06T23:01:12.8910000"
+            },
+            "lastFailure": null,
+            "verdict": "PRECEDENT"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "design-scenario-contracts",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "3cc9ae5bfd1aace0065e36ce5b4abee41b1874882a20bb08dacd86b6cc11b0df",
+            "passed": 0,
+            "failed": 1,
+            "otherOutcomes": 0,
+            "flights": 1,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": {
+              "flightId": "4e5bdf0e-cad7-4351-8468-8fa7375cec9b",
+              "ordinal": 1,
+              "stepId": "design-scenario-contracts",
+              "recordedAt": "2026-11-06T23:01:39.5570000"
+            },
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "design-providers-and-bindings",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "765143d81ddffbdaa0f19b05647bc9b0a533fd5fdb97b96a723031dec920b450",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 1,
+            "flights": 1,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "design-topology-and-verification",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "ff099d2a0a83b447b3310b8285ea6aa6828d867458e5499b5f53720413231701",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 1,
+            "flights": 1,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "author-one-scenario-candidate",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "edc19681139e413fb1fce86df1802f19bd42b0c7aa69e0a77b8752ef62c4b4f2",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "author-one-scenario-solution",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "1a3465e30a9569729727a3647d9da97b50e2675ed0202dddc9b4046972bcee80",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "verify-capability-authoring-lineage",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "05cdbd9268b34d6d22f7cd884424a4e2bb11abcb617a41e0c17cdebcd3e70b3a",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "model-declare-semantic-object",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "9ef43d6bfab02c21306591668971db9318d32421950c688219ad16c908d41db3",
+            "passed": 147,
+            "failed": 0,
+            "otherOutcomes": 13,
+            "flights": 103,
+            "passedSameExpectPath": 0,
+            "precedent": {
+              "flightId": "86f9ace1-9c2b-49dc-b798-253c3edaffa0",
+              "ordinal": 0,
+              "stepId": "register-composition",
+              "expectPath": "$.status",
+              "recordedAt": "2026-11-06T22:50:57.0450000"
+            },
+            "lastFailure": null,
+            "verdict": "PRECEDENT"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "prove-workflow-resumption",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "a9a032a0de3ccf7e9896f120cc6b456f03a01d5553284820e4fa643fe5fb6bb4",
+            "passed": 3,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 3,
+            "passedSameExpectPath": 0,
+            "precedent": {
+              "flightId": "6ab28617-4551-47b8-b19a-baee0ab84bc1",
+              "ordinal": 8,
+              "stepId": "start-unit-3",
+              "expectPath": "$.status",
+              "recordedAt": "2026-10-25T21:23:40.0040000"
+            },
+            "lastFailure": null,
+            "verdict": "PRECEDENT"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "assign-workflow-run",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "fly-workflow-run",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "8a6f14d65dbc1b17aa7db9a841a886325ee3a3ff4604fc7638cf3b353e71cb7e",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "manage-conversation",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "2f9b08080539a09a4d6072252ac752cec81afddbf885d3602d683ee6c6f8e6df",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "compile-capability-dsl",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "7c42b13c3caec7137259ad848ba395cf7bd3a732879fb3d3aa966358725baa5d",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "read-declared-capability-document",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "4de08491abe9cb105b4a9be311f100fc500fc65c8088c84205e12810d660bc34",
+            "passed": 131,
+            "failed": 0,
+            "otherOutcomes": 6,
+            "flights": 80,
+            "passedSameExpectPath": 0,
+            "precedent": {
+              "flightId": "9fd2358d-4aaa-42cd-8e37-76c7fcf7b855",
+              "ordinal": 3,
+              "stepId": "prove-declared",
+              "expectPath": "$.document.scenarios[0].operations[0].operationId",
+              "recordedAt": "2026-11-07T18:41:22.0020000"
+            },
+            "lastFailure": null,
+            "verdict": "PRECEDENT"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "apply-engineering-change",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "d789f5b9bb11b9732893fa783b130a242c88c62bdcd1b465f10e39680d97b303",
+            "passed": 221,
+            "failed": 3,
+            "otherOutcomes": 1,
+            "flights": 119,
+            "passedSameExpectPath": 0,
+            "precedent": {
+              "flightId": "9fd2358d-4aaa-42cd-8e37-76c7fcf7b855",
+              "ordinal": 0,
+              "stepId": "install-procedure",
+              "expectPath": "$.disposition",
+              "recordedAt": "2026-11-07T18:39:57.5500000"
+            },
+            "lastFailure": {
+              "flightId": "bea100eb-0d5a-4106-82a7-c55762319dab",
+              "ordinal": 0,
+              "stepId": "install-debt-lineage-function",
+              "recordedAt": "2026-10-24T20:57:18.7200000"
+            },
+            "verdict": "PRECEDENT"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "read-declared-object-source",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "8cdf840eaa85e742df7a83b7a5ba99685d2d6e690261eb0453768c07a5304723",
+            "passed": 152,
+            "failed": 0,
+            "otherOutcomes": 4,
+            "flights": 99,
+            "passedSameExpectPath": 0,
+            "precedent": {
+              "flightId": "9fd2358d-4aaa-42cd-8e37-76c7fcf7b855",
+              "ordinal": 1,
+              "stepId": "prove-procedure",
+              "expectPath": "$.definitionDigest",
+              "recordedAt": "2026-11-07T18:39:58.7430000"
+            },
+            "lastFailure": null,
+            "verdict": "PRECEDENT"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "review-flight-plan",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "72c637aaa091638ed481f3d46d0d5bdfb8ffba38dfc299fe79f19ffe33c4f377",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "approve-flight-plan",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "a4d33f3513b6c445d9ec9eb01efc3c8a1a589e653988ce4c5b3fc06676e2f16c",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          },
+          {
+            "stepId": null,
+            "capabilityId": "read-flight-closure",
+            "expectPath": null,
+            "declared": true,
+            "definitionDigest": "08d176e4e4ae7c6ce4e949d003d9264ba0539bcefdeb6d0dabcd726a96bac608",
+            "passed": 0,
+            "failed": 0,
+            "otherOutcomes": 0,
+            "flights": 0,
+            "passedSameExpectPath": 0,
+            "precedent": null,
+            "lastFailure": null,
+            "verdict": "DECLARED_ONLY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E08",
+      "capabilityId": "generate-flight-execution-report-md",
+      "runId": "164812a1-1a60-29ca-cb0b-351125a155a2",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=generate-flight-execution-report-md&run=164812a1-1a60-29ca-cb0b-351125a155a2",
+      "requestDigest": "sha256:1713ea5c3bac77b70c35c599adf0cfcc58210e90309339297028a04d67cf5e39",
+      "input": {
+        "flightId": "4e5bdf0e-cad7-4351-8468-8fa7375cec9b"
+      },
+      "sourceReadbackFileSha256": "sha256:9930277260a0aadee0a328b3d0d3a1577cc1455cfb38921e40fec28b83a30871",
+      "readback": {
+        "contractId": "flight-execution-report-md.v1",
+        "flightId": "4e5bdf0e-cad7-4351-8468-8fa7375cec9b",
+        "promiseId": "wf-design-missing-fulfillment-workflow",
+        "status": "DEVIATED",
+        "obligationsClosed": 0,
+        "obligationCount": 1,
+        "gapCount": 3,
+        "executionDigest": "sha256:aa4d4811098732de71fd001b20426b2beb6e91674f55e86ca6e1ead03dae7c17",
+        "reportDigest": "sha256:bbfb43d47f74aae203748b2e19f331b129863057223d61c4ecc3f9affaf4b950",
+        "markdown": "# Flight Execution Report — wf-design-missing-fulfillment-workflow\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-07T22:23:08.4866152Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `4e5bdf0e-cad7-4351-8468-8fa7375cec9b` |\n| Agent | `workflow:design-missing-fulfillment-workflow/fulfillment-routing-resume-01` |\n| Promise | `wf-design-missing-fulfillment-workflow` |\n| Plan | revision 1, digest `f50f15bfcc27d313320f195c88bff77c0ed588c86706851bcec4c0ae0f9bf887` |\n| Status | **DEVIATED** |\n| Execution | `sha256:aa4d4811098732de71fd001b20426b2beb6e91674f55e86ca6e1ead03dae7c17` (retained 2026-11-06T23:01:40.763) |\n| Started / ended | 2026-11-06T23:00:49.7161065 / 2026-11-06T23:01:40.4580653 |\n| Recording | opened 2026-11-06T23:00:51.2188933Z, closed 2026-11-06T23:01:41.6186860Z |\n| Obligations | 0/1 closed |\n\n## Objective\n\nDesign a reusable fulfillment workflow capability for a missing capability: author its feature Gherkin, scenario contracts, providers and bindings, and topology with verification, all against one immutable spec digest and target capability, asserting only that each design section is ready. Workflow run fulfillment-routing-resume-01 of design-missing-fulfillment-workflow.\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `design-feature-gherkin` | `design-feature-gherkin` | `$.status` = `SECTION_READY` | `SECTION_READY` | PASSED |  | 1 |\n| 1 | `design-scenario-contracts` | `design-scenario-contracts` | `$.status` = `SECTION_READY` | `NO_SECTION` | FAILED | EXPECTATION_NOT_MET | 1 |\n| 2 | `design-providers-and-bindings` | `design-providers-and-bindings` | `$.status` = `SECTION_READY` |  | NOT_RUN | EARLIER_STEP_NOT_PASSED | 1 |\n| 3 | `design-topology-and-verification` | `design-topology-and-verification` | `$.status` = `SECTION_READY` |  | NOT_RUN | EARLIER_STEP_NOT_PASSED | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| O1 | **FAILED** | 0, 1, 2, 3 | Each of the four actually installed design providers must return $.status SECTION_READY with retained output bound to the same spec digest and same target capability, asserting only design-section readiness. |\n\n## Gaps\n\n- **STEP_EXPECTATION_FAILED** (high) `design-scenario-contracts`: Expected `$.status` = `SECTION_READY`; actual `NO_SECTION`; EXPECTATION_NOT_MET.\n- **CASCADE_NOT_RUN** (medium) `2 step(s)`: Steps after the first deviation did not run because the flight is ordered.\n- **PROMISE_NOT_CLOSED** (high) `wf-design-missing-fulfillment-workflow`: 0/1 obligations closed.\n\n## Improvement\n\n- **CASCADE_NOT_RUN**: Re-fly after the repair; ordered steps after a failure do not run.\n- **PROMISE_NOT_CLOSED**: A passing step is not a closed promise: close the open obligations in a follow-up flight.\n- **STEP_EXPECTATION_FAILED**: Read the step result; correct the step or repair the capability, and give the step a recover step where the network can repair it.\n\n## Repeatability\n\n- Deterministic capability steps: 4\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: `design-scenario-contracts`\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+        "retention": {
+          "artifactKind": "flight-execution-report:wf-design-missing-fulfillment-workflow",
+          "disposition": "COMMITTED"
+        }
+      }
+    },
+    {
+      "id": "E09",
+      "capabilityId": "generate-flight-execution-report-md",
+      "runId": "10533224-7f65-1f71-c063-c75446573dcf",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=generate-flight-execution-report-md&run=10533224-7f65-1f71-c063-c75446573dcf",
+      "requestDigest": "sha256:1380399734d95828a7f3f7371af63b468f39793cdb7cabbfdfe7d4b27b9895cf",
+      "input": {
+        "flightId": "6ab28617-4551-47b8-b19a-baee0ab84bc1"
+      },
+      "sourceReadbackFileSha256": "sha256:b4eaf9aa739457ac891a6304a1b0e5160fd3c326656d513873fb9079ee3bf5d8",
+      "readback": {
+        "contractId": "flight-execution-report-md.v1",
+        "flightId": "6ab28617-4551-47b8-b19a-baee0ab84bc1",
+        "status": "STEPS_PASSED",
+        "obligationsClosed": 0,
+        "obligationCount": 0,
+        "gapCount": 2,
+        "reportDigest": "sha256:e66ca62adb3fbe64ee75bc27a63105328b5a849a13d3b5f282bcb72b8bfe906e",
+        "markdown": "# Flight Execution Report — (no promise)\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-07T22:23:38.8364136Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `6ab28617-4551-47b8-b19a-baee0ab84bc1` |\n| Agent | `(not declared)` |\n| Promise | `(not declared)` |\n| Plan | revision ?, digest `?` |\n| Status | **STEPS_PASSED** |\n| Execution | **not retained** |\n| Started / ended | ? / ? |\n| Recording | **none** |\n| Obligations | 0/0 closed |\n\n## Objective\n\n(not recorded)\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `declare-declare-watcher-profile` | `?` |  | `COMMITTED` | PASSED |  | 1 |\n| 1 | `declare-declare-watcher-profile-variants` | `?` |  | `COMMITTED` | PASSED |  | 1 |\n| 2 | `prove-declare-watcher-profile-conformant` | `?` |  | `CONFORMANT` | PASSED |  | 1 |\n| 3 | `spin-up-workflow-runner-a` | `?` |  | `ASSIGNED` | PASSED |  | 1 |\n| 4 | `spin-up-workflow-runner-b` | `?` |  | `ASSIGNED` | PASSED |  | 1 |\n| 5 | `runner-shares-units` | `?` |  | `ONE` | PASSED |  | 1 |\n| 6 | `start-unit-1` | `?` |  | `RECORDED` | PASSED |  | 1 |\n| 7 | `start-unit-2` | `?` |  | `RECORDED` | PASSED |  | 1 |\n| 8 | `start-unit-3` | `?` |  | `RECORDED` | PASSED |  | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| (none declared) | | | |\n\n## Gaps\n\n- **NO_FLIGHT_RECORDING** (high) `6ab28617-4551-47b8-b19a-baee0ab84bc1`: No flight recording is listed for this flight.\n- **EXECUTION_NOT_RETAINED** (high) `6ab28617-4551-47b8-b19a-baee0ab84bc1`: No flight-execution row of this flight is retained; the steps below come from their flight-step rows.\n\n## Improvement\n\n- **EXECUTION_NOT_RETAINED**: The runner did not retain the execution: read the run and repair the runner; the step rows keep what happened.\n- **NO_FLIGHT_RECORDING**: Fly through fly-flight-plan, which opens the flight recording before the first step and closes it after the last.\n\n## Repeatability\n\n- Deterministic capability steps: 9\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: (none)\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+        "retention": {
+          "artifactKind": "flight-execution-report:6ab28617-4551-47b8-b19a-baee0ab84bc1",
+          "disposition": "COMMITTED"
+        }
+      }
+    },
+    {
+      "id": "E10",
+      "capabilityId": "read-capability-feature-context",
+      "runId": "98a6543c-b5d1-f6f9-9072-87763ea20f11",
+      "readbackUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=read-capability-feature-context&run=98a6543c-b5d1-f6f9-9072-87763ea20f11",
+      "requestDigest": "sha256:33e5a1628f781103602c770df7a62a10107e22a74555aaef525d73deb5eafe2c",
+      "input": {
+        "capabilityId": "publication-lifecycle"
+      },
+      "sourceReadbackFileSha256": "sha256:07c26ee8848ecf0ee85f1f595bdc973ac2ccdd6ff23e05e2b70d11e3b9df870e",
+      "readback": {
+        "contractId": "read-capability-feature-context-result.v1",
+        "status": "READ",
+        "capabilityId": "publication-lifecycle",
+        "capabilityPk": 111846,
+        "featurePk": 11684,
+        "estateModelPk": 34,
+        "featureVersionCount": 1,
+        "featureVersions": [
+          {
+            "featureVersionPk": 183856,
+            "featurePk": 11684,
+            "capabilityPk": 111846,
+            "definitionPk": 266883,
+            "sourceProfile": "parsed-feature-declaration.v1",
+            "scenarioCount": 1,
+            "capabilityReferenceCount": 0,
+            "estateReferenceCount": 1,
+            "selectedEstateReferenceCount": 1
+          }
+        ],
+        "referenceConstraintCount": 3,
+        "referenceConstraints": [
+          {
+            "constraintName": "FK_ecf_feature",
+            "schemaName": "model",
+            "tableName": "estate_capability_feature",
+            "columns": [
+              {
+                "columnName": "capability_pk",
+                "referencedColumnName": "capability_pk"
+              },
+              {
+                "columnName": "feature_version_pk",
+                "referencedColumnName": "feature_version_pk"
+              }
+            ]
+          },
+          {
+            "constraintName": "FK_model_capability_feature_fv",
+            "schemaName": "model",
+            "tableName": "capability_feature",
+            "columns": [
+              {
+                "columnName": "capability_pk",
+                "referencedColumnName": "capability_pk"
+              },
+              {
+                "columnName": "feature_version_pk",
+                "referencedColumnName": "feature_version_pk"
+              }
+            ]
+          },
+          {
+            "constraintName": "FK_model_feature_scenario_fv",
+            "schemaName": "model",
+            "tableName": "feature_scenario",
+            "columns": [
+              {
+                "columnName": "capability_pk",
+                "referencedColumnName": "capability_pk"
+              },
+              {
+                "columnName": "feature_version_pk",
+                "referencedColumnName": "feature_version_pk"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "connectedChains": [
+    {
+      "id": "publication-lifecycle-creation",
+      "evidenceRefs": [
+        "E10",
+        "E02",
+        "E01"
+      ],
+      "qualification": "Same capability identity across selected canonical feature/scenario, installed typed contracts and recorded build closure. Structural/build lineage, not full feature acceptance or proof that the current document digest equals the build-time digest."
+    },
+    {
+      "id": "design-altitude-progress",
+      "evidenceRefs": [
+        "E08"
+      ],
+      "qualification": "Feature stage passed; scenario stage failed and later stages did not run. No end-to-end success claim."
+    },
+    {
+      "id": "financial-request-continuation",
+      "evidenceRefs": [
+        "E04",
+        "E05"
+      ],
+      "qualification": "Original flight and retained continuation knowledge; no completed repair/delivery claim."
+    }
+  ],
+  "invariants": [
+    {
+      "id": "canonical-identity",
+      "evidenceRefs": [
+        "E10",
+        "E02",
+        "E01",
+        "E08"
+      ],
+      "verificationTask": "Reuse selected feature/version/scenario and draft/promise/plan identities; recover exact references for each candidate.",
+      "missingVerificationIsBlocker": false
+    },
+    {
+      "id": "fixed-promise",
+      "evidenceRefs": [
+        "E01",
+        "E04"
+      ],
+      "verificationTask": "Retain declared scope and obligations; do not redefine fulfillment after failure.",
+      "missingVerificationIsBlocker": false
+    },
+    {
+      "id": "bounded-responsibility",
+      "evidenceRefs": [
+        "E02",
+        "E08"
+      ],
+      "verificationTask": "Reuse typed Input to Event to Outcome contracts and bounded design stages.",
+      "missingVerificationIsBlocker": false
+    },
+    {
+      "id": "contracted-execution",
+      "evidenceRefs": [
+        "E03",
+        "E01"
+      ],
+      "verificationTask": "Resolve the admitted revision, writer and effect contract before execution.",
+      "missingVerificationIsBlocker": false
+    },
+    {
+      "id": "boundary-ownership",
+      "evidenceRefs": [
+        "E01",
+        "E05"
+      ],
+      "verificationTask": "Verify required owners and any build-independence comparison for the candidate.",
+      "missingVerificationIsBlocker": false
+    },
+    {
+      "id": "single-active-implementation-boundary",
+      "evidenceRefs": [
+        "E01"
+      ],
+      "verificationTask": "Obtain cross-owner active-boundary receipt; ordered stages alone do not prove enforcement.",
+      "missingVerificationIsBlocker": false
+    },
+    {
+      "id": "forward-only-progress",
+      "evidenceRefs": [
+        "E04",
+        "E08",
+        "E05"
+      ],
+      "verificationTask": "Preserve completed work and remaining obligations through later failure.",
+      "missingVerificationIsBlocker": false
+    },
+    {
+      "id": "safe-resumption",
+      "evidenceRefs": [
+        "E05",
+        "E09"
+      ],
+      "verificationTask": "Reconcile actual effects and resume unfinished work; recorded starts do not prove completed recovery or exactly-once effects.",
+      "missingVerificationIsBlocker": false
+    },
+    {
+      "id": "deterministic-construction",
+      "evidenceRefs": [
+        "E03",
+        "E01"
+      ],
+      "verificationTask": "Verify repeat-output equivalence for fixed inputs; build and compiler contracts alone are not replay measurement.",
+      "missingVerificationIsBlocker": false
+    },
+    {
+      "id": "evidence-based-completion",
+      "evidenceRefs": [
+        "E01",
+        "E04"
+      ],
+      "verificationTask": "Keep build closure distinct from original-request fulfillment and delivery.",
+      "missingVerificationIsBlocker": false
+    }
+  ],
+  "blockerRule": {
+    "classification": "evidenced-regression-only",
+    "requires": [
+      "Prior passing run/flight and exact expectation",
+      "Current observed failure and affected obligation",
+      "Comparable input, authority, binding and revision conditions",
+      "Specific required operation, why available admissible routes cannot fulfill it, owner and next repair action"
+    ],
+    "notBlockers": [
+      "Not yet verified",
+      "Missing history or joins",
+      "New variation",
+      "Unverified model claim that tooling is absent",
+      "Unfamiliar capability"
+    ],
+    "verificationTasksBlockAuthoring": false
+  }
+}
