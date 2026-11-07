@@ -1,5 +1,6 @@
 // Read-only Git evidence. No lifecycle classification, repository mutation or network access.
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { digest, fail, stableJson } from '../slo/catalogue.mjs';
 
 export const schema = 'sidefx.git-comparison-receipt.v1';
@@ -35,6 +36,30 @@ function git(repo, args) {
   return execution.stdout;
 }
 
+export function discoverBranches(repo) {
+  const output = decodePath(git(repo, ['for-each-ref', '--sort=refname', '--format=%(refname)%00%(objectname)%00%(symref)', 'refs/heads', 'refs/remotes']));
+  if (output === null) fail('GIT_REF_ENCODING_INVALID');
+  return output.split('\n').filter(Boolean).flatMap(line => {
+    const [ref, commit, symbolic] = line.split('\0');
+    if (!ref || !/^[a-f0-9]{40}$|^[a-f0-9]{64}$/.test(commit)) fail('GIT_REF_LIST_INVALID');
+    if (symbolic) return [];
+    // Labels are safe receipt identifiers; requested retains the unambiguous full ref.
+    return [{ name: 'ref-' + Buffer.from(ref).toString('hex'), ref, commit }];
+  });
+}
+
+export function exportSource({ repo = process.cwd(), ref, sourcePath }) {
+  if (!nonempty(ref) || !nonempty(sourcePath) || sourcePath.startsWith('/') || sourcePath.split('/').some(part => ['', '.', '..'].includes(part))) fail('SOURCE_INPUT_INVALID');
+  const commit = git(repo, ['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`]).toString('ascii').trim();
+  const tree = git(repo, ['rev-parse', '--verify', '--end-of-options', `${commit}^{tree}`]).toString('ascii').trim();
+  const entry = readTree(repo, tree).get(Buffer.from(sourcePath).toString('base64'));
+  if (!entry || !['100644', '100755'].includes(entry.mode)) fail('SOURCE_REGULAR_FILE_REQUIRED');
+  const bytes = git(repo, ['cat-file', 'blob', entry.oid]);
+  const body = { schema: 'sidefx.git-source-receipt.v1', requested: ref, commit, tree, path: sourcePath, ...entry,
+    byteLength: bytes.length, contentDigest: `sha256:${createHash('sha256').update(bytes).digest('hex')}` };
+  return { bytes, receipt: { ...body, receiptDigest: digest(body) } };
+}
+
 function readTree(repo, tree) {
   const bytes = git(repo, ['ls-tree', '-r', '-t', '-z', '--full-tree', tree]);
   const entries = new Map();
@@ -51,7 +76,7 @@ function readTree(repo, tree) {
   return entries;
 }
 
-export function collectComparison({ repo = process.cwd(), base, snapshot, main, comparisons = [], generatedAt = new Date().toISOString() }) {
+export function collectComparison({ repo = process.cwd(), base, snapshot, main, comparisons = [], allBranches = false, generatedAt = new Date().toISOString() }) {
   if (![repo, base, snapshot, main].every(nonempty)) fail('GIT_COMPARISON_INPUT_REQUIRED', 'repo, base, snapshot and main');
   if (!Array.isArray(comparisons)) fail('GIT_COMPARISON_LABEL_INVALID');
   const names = new Set(['base', 'snapshot', 'main']);
@@ -60,13 +85,21 @@ export function collectComparison({ repo = process.cwd(), base, snapshot, main, 
     names.add(item.name);
   }
   const objectFormat = git(repo, ['rev-parse', '--show-object-format']).toString('ascii').trim();
-  const pin = (name, requested) => {
-    const commit = git(repo, ['rev-parse', '--verify', '--end-of-options', `${requested}^{commit}`]).toString('ascii').trim();
-    const tree = git(repo, ['rev-parse', '--verify', '--end-of-options', `${commit}^{tree}`]).toString('ascii').trim();
+  const commitTrees = new Map(), resolved = new Map();
+  const pin = (name, requested, discoveredCommit) => {
+    const commit = discoveredCommit ?? resolved.get(requested) ?? git(repo, ['rev-parse', '--verify', '--end-of-options', `${requested}^{commit}`]).toString('ascii').trim();
+    resolved.set(requested, commit);
+    const tree = commitTrees.get(commit) ?? git(repo, ['rev-parse', '--verify', '--end-of-options', `${commit}^{tree}`]).toString('ascii').trim();
+    commitTrees.set(commit, tree);
     return { name, requested, commit, tree };
   };
   // Resolve all refs before reading their trees; comparisons thereafter use only object IDs.
   const inputs = { base: pin('base', base), snapshot: pin('snapshot', snapshot), main: pin('main', main), comparisons: comparisons.map(item => pin(item.name, item.ref)) };
+  if (allBranches) for (const item of discoverBranches(repo)) {
+    if (names.has(item.name)) fail('GIT_COMPARISON_LABEL_INVALID', item.name);
+    names.add(item.name);
+    inputs.comparisons.push(pin(item.name, item.ref, item.commit));
+  }
   const trees = new Map();
   for (const input of [inputs.base, inputs.snapshot, ...targets(inputs)]) if (!trees.has(input.tree)) trees.set(input.tree, readTree(repo, input.tree));
   const baseTree = trees.get(inputs.base.tree), snapshotTree = trees.get(inputs.snapshot.tree);

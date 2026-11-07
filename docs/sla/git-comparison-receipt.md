@@ -25,6 +25,15 @@ and output files must be new. If writing a second output fails, an already-writt
 is retained and the command fails. Exit zero means collection succeeded, including mismatches;
 exit one means invalid input, a failed Git read or an output error. No partial read is called absent.
 
+`--all-branches` additionally discovers local heads (`refs/heads/`) and locally available remote-tracking
+heads (`refs/remotes/`). It excludes symbolic aliases such as `origin/HEAD`, does not include tags,
+and performs no fetch. Snapshot branches are included; there are no hidden name-based exclusions.
+Each auto-generated label is `ref-` plus the full ref name's UTF-8 hex encoding; `requested` retains
+the full readable ref. Discovery pins the observed object ID, so later ref movement cannot change
+the comparison. Identical commit/tree reads are shared. Matching any other branch is not matching
+main: main remains its own mandatory input and the only integration target used by `check-change`.
+This searches branch heads at the same path, not history or moved-content similarity.
+
 The collector resolves each requested ref once to a commit and tree ID, then reads those immutable
 trees. Refs are not an atomic cross-ref snapshot: the recorded IDs, not their names or later values,
 are the comparison inputs. It reads trees once per distinct tree ID, not once per file per branch.
@@ -108,3 +117,22 @@ CI runs the reconciliation and SLO tests together. Git fixture repositories cove
 deletions, renames, copies, modes, symlinks, gitlinks, unusual path bytes, moved refs, failed reads,
 tampered receipts, scope binding and preservation of staged/unstaged work. No live acceptance
 records or ledger observations are created by these tests.
+
+## Export pinned source bytes
+
+```powershell
+node tools/reconcile/export-source.mjs --repo C:/lab/repos/sfx-platform `
+  --ref <ref-or-commit> --path <repository-relative/path> `
+  --out <new-source-file> --receipt <new-source-receipt.json>
+```
+
+The ref is resolved once before the source tree and blob are read. Only regular files are exported;
+symlinks, directories, gitlinks, absent paths and traversal segments fail explicitly. Git paths use
+forward slashes. Bytes are written unchanged, including binary data and line endings. Neither output
+may already exist; an already-written first output is retained if writing the second fails.
+
+The `sidefx.git-source-receipt.v1` records requested ref, pinned commit/tree, path, blob ID/type/mode,
+byte length and SHA-256 of the raw content. `receiptDigest` covers that metadata using canonical JSON
+hashing. This is local evidence for a source handoff, not an upload, artifact-registration receipt or
+authorization. The estate owns the subsequent artifact request and verification. Use the
+[retained-request runner](../../tools/requests/README.md) for opaque, already-prepared declared inputs.

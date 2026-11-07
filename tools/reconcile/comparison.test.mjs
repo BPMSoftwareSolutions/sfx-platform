@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
-import { collectComparison, comparisonBinding, renderTsv, verifyComparison } from './comparison.mjs';
+import { collectComparison, comparisonBinding, discoverBranches, exportSource, renderTsv, verifyComparison } from './comparison.mjs';
 import { digest, repoRoot } from '../slo/catalogue.mjs';
 import { checkChange, readAdmissionPolicy } from '../slo/change-admission.mjs';
 
@@ -195,4 +195,37 @@ test('CLI emits consumable receipts, refuses overwrite and validates explicit co
   assert.equal(checked.status, 1, checked.stderr); // ALREADY_INTEGRATED is not a new admission.
   assert.equal(JSON.parse(checked.stdout).disposition, 'ALREADY_INTEGRATED');
   assert.equal(JSON.parse(checked.stdout).comparisonReceipt, receipt.receiptDigest);
+});
+
+test('branch discovery pins local and remote-tracking heads, excludes symbolic aliases and preserves full ref identities', t => {
+  const f = fixture(t), base = f.commit([]), snapshot = f.commit([{ name: 'file', content: 'new' }]);
+  f.git(['update-ref', 'refs/heads/work/topic', snapshot]);
+  f.git(['update-ref', 'refs/remotes/origin/work/topic', base]);
+  f.git(['update-ref', 'refs/tags/out-of-scope', snapshot]);
+  f.git(['symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/work/topic']);
+  const refs = discoverBranches(f.repo);
+  assert.deepEqual(refs.map(item => item.ref), ['refs/heads/work/topic', 'refs/remotes/origin/work/topic']);
+  assert.equal(new Set(refs.map(item => item.name)).size, 2);
+  const receipt = collectComparison({ repo: f.repo, base, snapshot, main: base, allBranches: true });
+  assert.deepEqual(receipt.inputs.comparisons.map(item => item.commit), [snapshot, base]);
+  assert.deepEqual(receipt.changes[0].comparisons.map(item => item.result), ['ABSENT', 'MATCH', 'ABSENT']);
+  f.git(['update-ref', 'refs/heads/work/topic', base]);
+  assert.equal(verifyComparison(receipt).inputs.comparisons[0].commit, snapshot);
+});
+
+test('source export binds exact binary bytes to the pinned commit and rejects links, missing paths and traversal', t => {
+  const f = fixture(t), content = Buffer.from([0, 255, 10, 13, 200]);
+  const snapshot = f.commit([{ name: 'source.bin', oid: f.blob(content) }, { name: 'link', mode: '120000', content: 'source.bin' }]);
+  f.git(['update-ref', 'refs/heads/source', snapshot]);
+  const result = exportSource({ repo: f.repo, ref: 'source', sourcePath: 'source.bin' });
+  assert.deepEqual(result.bytes, content); assert.equal(result.receipt.commit, snapshot);
+  assert.equal(result.receipt.byteLength, content.length);
+  const { receiptDigest, ...body } = result.receipt; assert.equal(receiptDigest, digest(body));
+  for (const sourcePath of ['link', 'missing']) assert.throws(() => exportSource({ repo: f.repo, ref: snapshot, sourcePath }), { code: 'SOURCE_REGULAR_FILE_REQUIRED' });
+  assert.throws(() => exportSource({ repo: f.repo, ref: snapshot, sourcePath: '../source.bin' }), { code: 'SOURCE_INPUT_INVALID' });
+  const out = path.join(f.repo, 'export.bin'), receipt = path.join(f.repo, 'export.json');
+  const args = ['tools/reconcile/export-source.mjs', '--repo', f.repo, '--ref', snapshot, '--path', 'source.bin', '--out', out, '--receipt', receipt];
+  const run = () => spawnSync(process.execPath, args, { cwd: repoRoot, encoding: 'utf8' });
+  assert.equal(run().status, 0); assert.deepEqual(fs.readFileSync(out), content);
+  assert.equal(run().status, 1); assert.deepEqual(fs.readFileSync(out), content);
 });
