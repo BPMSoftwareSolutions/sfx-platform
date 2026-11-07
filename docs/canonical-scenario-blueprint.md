@@ -1,3 +1,6 @@
+> **Reference vocabulary.** These are naming terms. They do not define product obligations;
+> the [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 ## The naming hierarchy
 
 | Term                                        | Meaning                                                 |

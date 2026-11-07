@@ -1,5 +1,9 @@
 # 08 — Public-claim provenance tooling for gate G9
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-07. Status: **research and design only; not started.** Lane 2 (tooling).
 Every claim about current behaviour cites `path:line`; every design element is labelled
 `[proposal]`. Nothing in this document has been implemented, published or committed.

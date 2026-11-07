@@ -1,5 +1,8 @@
 # Private Lab: input ownership and shared rendering
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 **Deployed and verified:** the private [Hugging Face Space](https://huggingface.co/spaces/BPMSoftwareSolutions/SideFX) runs all three original interactions and the live stock-price path through the authenticated Azure service, database authority and RapidAPI. [Deployment and evidence](live-finance-deployment.md) records the exact revisions and hosted checks.
 
 The local Lab implements all three pilot interactions. Open `http://127.0.0.1:3010/lab` after starting it:

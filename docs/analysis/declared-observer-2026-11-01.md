@@ -1,5 +1,8 @@
 # Signed-in observer acceptance, November 1, 2026
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 Response to the [API team's platform inventory](https://github.com/BPMSoftwareSolutions/sfx-api/blob/12f0cfc/docs/sfx-platform-improvements.md)
 and its [A1–A6 protocol](https://github.com/BPMSoftwareSolutions/sfx-api/blob/12f0cfc/docs/request-sfx-platform-live-observation.md).
 This was a one-time diagnostic on the published staging web and API. The frontend served

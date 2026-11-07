@@ -1,5 +1,8 @@
 # Website home, circuit access and operator enrollment
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 Implemented in the existing dependency-free circuit host, October 13, 2026.
 The approved home/enrollment deck is the visual reference. The original SFX
 logo and retained Projects and parent/child circuit images are packaged static

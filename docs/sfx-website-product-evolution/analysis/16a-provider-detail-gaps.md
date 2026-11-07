@@ -1,5 +1,9 @@
 # 16a — Provider-detail surface gaps: what the drill-down reads today and what a per-provider UI contract must add
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-09; updated 2026-10-10 with the model-provider trace (G13) and the
 `SFX.Semantics` survey (G14). Status: **research
 and comparison only; not started.** Lane: provider-detail

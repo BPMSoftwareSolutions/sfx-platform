@@ -1,5 +1,9 @@
 # Azure website container deployment baseline
 
+> **Historical record.** This is the retired website's container deployment path. Neither it nor
+> the automatic staging release it points to is current; see
+> [Frontend image and API cutover](frontend-release.md). The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 This describes the original website-only deployment path in design spec §§8.4–8.7.
 Its September baseline, publication checks and workflow are retained below.
 For **current automatic sidefx/staging deployment**, use

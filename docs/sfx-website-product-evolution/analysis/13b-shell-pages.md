@@ -1,5 +1,9 @@
 # 13b — Shell pages and shared chrome: the hard-coded surface audit
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-08. **Lane B audit lane**, research only: no code changed, nothing committed.
 Method: every claim below cites `path:line` from the working tree, which is past
 [`implementation-strategy.md`](../implementation-strategy.md) Revision 3 — Phase 0 (home) and Phase 1

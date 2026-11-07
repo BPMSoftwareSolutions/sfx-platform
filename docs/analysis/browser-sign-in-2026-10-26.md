@@ -1,5 +1,8 @@
 # Browser sign in timeout on 26 October 2026
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 The staging browser gate failed while testing rejection of an incorrect password. It waited 145 seconds for a sign-in response and never reached authenticated Observe. The retained evidence establishes the failed stage and a diagnostic gap; it does **not** establish why the request produced no matching browser response or prove an SDA regression. Staging restored the previous accepted image.
 
 This analysis covers [release run 40342933241, job 121642151106](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40342933241/job/121642151106), platform commit `a005eae3258f6e218f15905b790323b894c0cf69`, following [checks run 40342373207](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40342373207). Times below are UTC; subtract four hours for America/New_York on this date.

@@ -1,5 +1,8 @@
 # Lane 01: platform Explorer UI
 
+> **Planning record, October 2026.** It predates the declared API cutover and the SLA, and its lanes
+> describe the composite and identity hosts of that time, not current behavior. The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Read-only recon + deep dive, 2026-10-06. Repos: sfx-platform `327a2c2`.
 Scope: [plan](../../run-evidence-implementation-plan.md) §5.5, §6 W1.1–W1.4, W2.5,
 W3.3, §7 gates A1.4/A1.5/A2.3/A3.5, design

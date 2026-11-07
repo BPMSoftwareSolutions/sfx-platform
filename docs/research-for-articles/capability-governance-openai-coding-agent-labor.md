@@ -1,3 +1,6 @@
+> **Article research.** Notes about other organizations, gathered for SideFX articles. It is not a
+> SideFX specification, objective or commitment.
+
 One **new development** cleared the threshold since the prior check, and it is a strong validation signal for the *sprawl-by-production-volume* side of the Managed Capability Provider thesis.
 
 ## OpenAI disclosed that coding-agent labor inside its research organization has now exceeded human labor by roughly 3-to-1

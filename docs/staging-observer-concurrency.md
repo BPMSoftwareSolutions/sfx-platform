@@ -1,5 +1,8 @@
 # Staging external-follow deployment failure
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 Failed workflow: [37544368654](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/37544368654), source `586dafd0345d2ebf7b9146129c30a571fffb87e1`.
 
 The composite image built and passed public reads, browser sign-in/Observe,

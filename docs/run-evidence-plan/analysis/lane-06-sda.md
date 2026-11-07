@@ -1,5 +1,8 @@
 # Lane 06: SDA API and kernel requests (S1–S3, W0.3, W4.3)
 
+> **Planning record, October 2026.** It predates the declared API cutover and the SLA, and its lanes
+> describe the composite and identity hosts of that time, not current behavior. The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Read-only recon + deep dive, 2026-10-06. Repo:
 scenario-driven-architecture `7075bb6`.
 Scope: [plan](../../run-evidence-implementation-plan.md) §4 B2/B5/B10–B14/B16/B20,

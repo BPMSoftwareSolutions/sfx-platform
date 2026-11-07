@@ -1,5 +1,8 @@
 # Private Hugging Face Lab: deployed live finance
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 Verified 9 September 2026, America/New_York (10 September UTC).
 
 The private [BPMSoftwareSolutions/SideFX Space](https://huggingface.co/spaces/BPMSoftwareSolutions/SideFX)

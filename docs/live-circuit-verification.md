@@ -1,5 +1,11 @@
 # Shared live circuit verification
 
+> **Historical record.** This describes the composite staging host, which retired on 2026-11-01
+> with its `deploy/staging` release. The platform no longer hosts a kernel, an identity host or
+> an API. The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+> Its statement that observed live execution is the product acceptance authority is superseded:
+> acceptance and fulfillment belong to the estate under the product contract.
+
 Observed live execution through the capability circuit is the product acceptance
 authority. Sign-in, admission attribution, execution outcome, provider visits,
 parent/child membership, retained capture and replay are assertions about that

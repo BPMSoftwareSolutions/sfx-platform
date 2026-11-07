@@ -1,5 +1,8 @@
 # Browser acceptance failure: 2026-10-27
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 The [release job](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40544177764/job/122331612666) failed at commit 2d4a1ec4c7d1566b591f4a0a66e2d5383ffc2c43. This review distinguishes the observed failure, demonstrated defects and missing evidence.
 
 ## Observed sequence

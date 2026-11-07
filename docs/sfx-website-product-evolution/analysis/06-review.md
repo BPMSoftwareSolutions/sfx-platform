@@ -1,5 +1,9 @@
 # 06 — Adversarial review of `implementation-strategy.md`
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Review lane for the SFX website evolution. Research only: no product code changed, no commit
 made. Reviewed 2026-10-07 against
 [`implementation-strategy.md`](../implementation-strategy.md) (Revision 1), [`intent.md`](../intent.md),

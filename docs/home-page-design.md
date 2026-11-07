@@ -1,5 +1,8 @@
 # SFX Live Circuit Platform home page: design H2
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 ## H2 visual revision, 2026-10-05
 
 The revised eight-slide deck is in

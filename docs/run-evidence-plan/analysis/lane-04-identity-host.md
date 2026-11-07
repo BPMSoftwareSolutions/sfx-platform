@@ -1,5 +1,8 @@
 # Lane 04: identity host and existing producers (sfx-providers)
 
+> **Planning record, October 2026.** It predates the declared API cutover and the SLA, and its lanes
+> describe the composite and identity hosts of that time, not current behavior. The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Read-only recon + deep dive, 2026-10-06. Repo: sfx-providers `86a3084`, with
 read-only references to sfx-platform and sfx-embody.
 Scope: [plan](../../run-evidence-implementation-plan.md) §3 D2/D4/D6/D7/D10,

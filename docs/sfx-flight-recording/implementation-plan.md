@@ -1,5 +1,8 @@
 # Semantic flight recorder: implementation plan
 
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-06 for team review. Status: **draft, not started.**
 **Revision 1 (2026-10-06): first flight-recorder revision; consolidates the six
 lane documents. Adversarial review corrections C01–C24 applied.**

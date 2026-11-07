@@ -11,9 +11,21 @@ The installed CLI and shared browser/desktop API client modules live in
 [`clients/api`](clients/api/README.md). API hosting and deployment belong to
 [`sfx-api`](https://github.com/BPMSoftwareSolutions/sfx-api).
 
-The [product contract](docs/sla/product-contract.md) defines component boundaries and the estate
-lifecycle. The [platform SLA and SLO tracker](docs/sla/README.md) define measurement scope,
-evidence and reporting; run `node tools/slo/slo.mjs report` for qualified attainment.
+## Governing documents
+
+These govern the product. Every other document in this repository is a current guide, a
+proposal, a dated record or a historical record, and none of them can change what these say.
+Where another document disagrees, these are right and that document is the defect.
+
+- [Product boundary and lifecycle contract](docs/sla/product-contract.md): component boundaries,
+  invariants, ownership and the estate lifecycle.
+- [Platform service level agreement](docs/sla/product-sla.md) and its
+  [SLO catalogue](docs/sla/slo-catalogue.json): what the platform surfaces promise and how they
+  are measured. Run `node tools/slo/slo.mjs report` for qualified attainment.
+- [Change admission contract](docs/sla/change-admission.md): how a candidate change is
+  dispositioned before admission.
+
+The [documentation index](docs/README.md) classifies every other document.
 
 ## Open the desktop
 
@@ -161,16 +173,15 @@ server session.
 1. **Select a workspace.** Remote endpoints require HTTPS and reject embedded
    credentials, query strings and fragments. Explicit local development can opt
    into one exact `http://localhost:<port>` or `http://127.0.0.1:<port>` origin via
-   `--endpoint`; it does not enable arbitrary HTTP workspaces. See
-   [local desktop connections](docs/local-desktop-estate.md).
+   `--endpoint`; it does not enable arbitrary HTTP workspaces.
 2. **Sign in.** Main-process code submits the password once to
-   `POST /auth/v1/login`. It validates the returned bearer token, realm, principal,
+   `POST /sfx/v1/session`. It validates the returned bearer token, realm, principal,
    session and expiry before storage. A replacement login revokes the previous
    saved session before replacing its credential. A failed save cannot be reported
    as a durable login; `LOGIN_INCOMPLETE` means revocation of the new session could
    not be confirmed.
 3. **Verify before entry.** Both a fresh login and a restored session must pass
-   `GET /auth/v1/session` with matching realm, principal and session plus a valid
+   `GET /sfx/v1/session` with matching realm, principal and session plus a valid
    expiry. Local `session-available` metadata alone never unlocks the estate.
    An identity-service outage preserves the saved credential for explicit retry.
 4. **Use the verified connection.** The token is cached in main-process memory to
@@ -180,7 +191,7 @@ server session.
    Previously captured jobs cannot resume with an old verification generation.
    Auth recovery does not replay a Run or mutation. Desktop always requests user
    authentication and never falls back to `SFX_API_TOKEN` or a machine credential.
-5. **Sign out.** The lifecycle requests `POST /auth/v1/logout`, deletes the local
+5. **Sign out.** The lifecycle requests `POST /sfx/v1/session/logout`, deletes the local
    protected credential, and replaces the profile with signed-out metadata.
    `REVOKED` confirms remote revocation; `LOCAL_SESSION_REMOVED` with
    `remoteRevocationConfirmed: false` means local deletion succeeded but remote
@@ -245,26 +256,26 @@ The frontend image deploys to `sidefx-web-staging`. Desktop installers publish i
 
 ## Documentation
 
+- [Documentation index](docs/README.md) — governing documents first, then current guides,
+  proposals, dated records and historical records
 - [Desktop security, credential vault and OS keychains](#desktop-security-credential-vault-and-os-keychains) — storage by OS, process boundaries, session lifecycle, recovery and verification
 - [Implementation skills](docs/implementation-skills/README.md) — durable Markdown for live-app
   inspection, Estate implementation and the flight review/recording/evaluation workflow
 - [Agent framework and semantic IDE direction](docs/semantic-agent-ide-direction.md) — estate-defined
   programs, shared semantic objects, provider ownership and the first live IDE slice
-- [Revamp plan](docs/live-circuit-platform-revamp.md) — what the platform is, phases P0–P6 and the
-  decisions that retired the website
 - [Frontend release](docs/frontend-release.md)
-- [Staging deployment runbook](docs/live-circuit-staging-deployment.md)
-- [Browser session contract](docs/live-circuit-browser-session.md)
 - [Declared API and identity](https://github.com/BPMSoftwareSolutions/sfx-api)
 - [Windows CLI login client](docs/cli-login-client.md)
-- [Run evidence plan](docs/run-evidence-implementation-plan.md) and its
-  [reconnaissance and execution analysis](docs/run-evidence-plan/analysis/README.md)
-- [Explorer run-evidence design (E1)](docs/explorer-run-evidence-design.md)
-- [Flight recording](docs/sfx-flight-recording/intent.md) — intent, research and implementation plan
+- Proposals and planning records, not current behavior: the
+  [run evidence plan](docs/run-evidence-implementation-plan.md), the
+  [Explorer run-evidence design (E1)](docs/explorer-run-evidence-design.md) and
+  [flight recording](docs/sfx-flight-recording/intent.md)
 
-## Retired website documents
+## Historical documents
 
-Retained as historical records, each marked historical at the top:
+The composite staging host retired on 2026-11-01. Its runbooks, verification and session
+contract are marked historical and listed in the [documentation index](docs/README.md).
+The retired website documents are also retained as historical records, each marked at the top:
 [`website-design-spec.md`](docs/website-design-spec.md), [`architecture.md`](docs/architecture.md),
 [`visual-integration-audit.md`](docs/visual-integration-audit.md),
 [`capability-execution.md`](docs/capability-execution.md),

@@ -1,5 +1,8 @@
 # Provider integration review — 2026-10-11
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 **Accepted on staging at 2026-10-11T22:38:57.691Z:**
 [`38180417433`](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/38180417433),
 platform `c38f94f`, release `composite-c38f94fcdc58-38180417433-1`.

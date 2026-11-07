@@ -1,5 +1,8 @@
 # Live scenario circuit
 
+> **Historical sections are marked.** They describe the composite host retired on 2026-11-01.
+> The [product contract](../../docs/sla/product-contract.md) and [platform SLA](../../docs/sla/product-sla.md) govern current behavior.
+
 The [scenario playback contract](https://github.com/BPMSoftwareSolutions/sfx-embody/blob/main/docs/scenario-playback-contract.md) defines
 the replay window, excluded host phases, clock scaling, evidence retention, and
 acceptance checks. **Startup, database connection, session setup, authority reads,
@@ -180,6 +183,10 @@ deployment repository's `deploy/sda-kernel/retrieval-acceptance-2026-10-02.json`
 
 ## Home and sign-in pages
 
+> **Historical.** This section describes the composite host retired on 2026-11-01. The hosted
+> browser now signs in through the frontend gateway against the declared API; see
+> [Frontend image and API cutover](../../docs/frontend-release.md).
+
 `/circuit/home` is the platform home page (design H2). `/circuit/login` uses the
 same visual language. Both share `site.css` and `site.js`. Until revamp phase P2
 removes Next.js, the gateway still sends `/` to the old website, so the home page
@@ -206,6 +213,10 @@ encodings (1672 px and 900 px) of the generated H2 images, whose PNG sources
 hash `9acc7812…` and `ec27ecc8…` respectively.
 
 ## Sign in
+
+> **Historical.** This section describes the composite host retired on 2026-11-01. The hosted
+> browser now signs in through the frontend gateway against the declared API; see
+> [Frontend image and API cutover](../../docs/frontend-release.md).
 
 `/circuit/login` signs a browser in by running the declared `authenticate-ide-user`
 capability through the identity host (`SFX_IDENTITY_ENDPOINT`). The session is an

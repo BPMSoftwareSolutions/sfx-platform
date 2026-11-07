@@ -1,5 +1,9 @@
 # Lane 1 — Runtime model and page-as-circuit mapping
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Scope: what the Live Circuit runtime is today, and the narrowest faithful mapping of the
 "page as a circuit of capabilities" hypothesis onto it. Research only; every claim cites
 `path:line`. Proposals are labelled `[proposal]`.

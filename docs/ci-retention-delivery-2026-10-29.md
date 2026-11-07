@@ -1,5 +1,8 @@
 # Deterministic estate-retention delivery — 40925720112
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 The [failed release](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40925720112/job/123631869654)
 ran platform commit `57ee92fc7885ce091ba306ff31d6743c3d619a93`.
 The request was to reproduce its failure locally, use the same verification in

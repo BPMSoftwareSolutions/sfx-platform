@@ -1,5 +1,9 @@
 # 10 — Browser-binding change request (gate G2)
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Lane A deliverable for the SFX website evolution, 2026-10-07. This is the formal request to
 `scenario-driven-architecture` required by strategy §7.5 and gate G2
 ([`implementation-strategy.md:782-794`](../implementation-strategy.md), `:1024`). It is a **draft

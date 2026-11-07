@@ -1,5 +1,8 @@
 # Browser acceptance failure: 40367073439
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 The [release job](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40367073439/job/121729157312)
 ran source `17d9a7653ce292c886b1b19085588ac529eb5985`. Browser environment download
 and startup succeeded in 23 seconds. Deployment smoke and OpenTelemetry checks

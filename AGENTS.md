@@ -21,8 +21,10 @@ The installed CLI and shared API client modules live under `clients/api/`.
   refreshing or selecting a view must not admit capability runs, launch reader
   jobs or poll for those jobs. Request missing data from `sfx-api` or the estate
   owner and show its availability in the mounted pane.
-- Website-era documents under `docs/` are historical records, marked as such; do not treat them
-  as current behavior.
+- Only `docs/sla/` governs. Every other document is a current guide, a proposal, a dated record or
+  a historical record, classified in the [documentation index](docs/README.md). Where one disagrees
+  with `docs/sla/`, correct or mark it; never follow it. Website-era and composite-host documents
+  are historical records, marked as such; do not treat them as current behavior.
 - Durable implementation skills live in the [implementation skill index](docs/implementation-skills/README.md).
   For Estate or flight UI work, read the applicable skill and the live-app inspection workflow.
   Keep skill Markdown and required contracts under `docs/`; ignored `artifacts/` are optional

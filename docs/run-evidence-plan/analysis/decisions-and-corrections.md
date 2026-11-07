@@ -1,5 +1,8 @@
 # Synthesis: decision register, blockers and verified plan corrections
 
+> **Planning record, October 2026.** It predates the declared API cutover and the SLA, and its lanes
+> describe the composite and identity hosts of that time, not current behavior. The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Produced 2026-10-06 by synthesis lane. Sources: the six lane documents in this
 folder and [the plan](../../run-evidence-implementation-plan.md).
 

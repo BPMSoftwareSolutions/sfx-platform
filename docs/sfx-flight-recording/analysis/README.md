@@ -1,5 +1,8 @@
 # Flight recording analysis: lane designs and adversarial review
 
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Produced 2026-10-06. Status: **design record; no code changed.** Read-only lanes
 except that each document listed below was authored in this folder and the plan
 was authored/revised in `docs/sfx-flight-recording/`.

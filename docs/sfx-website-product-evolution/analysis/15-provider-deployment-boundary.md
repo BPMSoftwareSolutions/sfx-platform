@@ -1,5 +1,9 @@
 # 15 — Provider deployment boundary
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 **Status update, 2026-10-10:** The separate providers are hosted, and the installed landing
 circuit has [local acceptance against Azure](../../ui-landing-acceptance/README.md).
 That receipt does not establish hosted browser consumption; the full Stage B consumer remains

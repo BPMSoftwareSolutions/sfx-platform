@@ -1,5 +1,8 @@
 # Evidence completion failure — release 40918139016
 
+> **Dated record.** It describes what was observed or decided on its date, not current behavior.
+> The [product contract](sla/product-contract.md) and [platform SLA](sla/product-sla.md) govern current behavior.
+
 The [release job](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/40918139016/job/123605163578)
 tested PR #58's merge, `e02236f457c7ea6bae818e4b650a7dce6165bc28`.
 Observed execution succeeded. Retention failed before the restart gate; rollback

@@ -1,3 +1,7 @@
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 															Yes. **This should be treated as a repositioning of SFX around the world that now exists**, not as “add more pages to the website.”
 
 The website should make a visitor understand three things very quickly:

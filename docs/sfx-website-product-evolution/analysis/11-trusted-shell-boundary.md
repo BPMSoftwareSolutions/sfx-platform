@@ -1,5 +1,9 @@
 # 11 — The trusted-shell boundary: what provider work may never own
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Prepared 2026-10-07. Lane C research analysis for the declarative UI circuits strategy
 ([`implementation-strategy.md`](../implementation-strategy.md) §4.3, §4.6, §8, §11.2) and the user
 review ([`review.md`](../review.md)). Method: read-only. Every claim about current behaviour cites

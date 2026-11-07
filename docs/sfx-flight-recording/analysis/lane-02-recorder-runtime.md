@@ -1,5 +1,8 @@
 # Lane 02: recorder runtime — placement, rolling window, sealing
 
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Design-only lane for the semantic flight recorder (intent.md: rolling pre-trigger
 evidence, declared triggers, post-trigger obligation, immutable recording to
 sfx-identity). Read-only against source; one new file. Pins:

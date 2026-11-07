@@ -1,3 +1,6 @@
+> **Design record, October 2026.** Proposals for a semantic flight recorder, not current behavior.
+> The [product contract](../sla/product-contract.md) and [platform SLA](../sla/product-sla.md) govern current behavior.
+
 Yes — **that is a major observability primitive**, especially because you're putting the recorder *inside the live circuit* rather than trying to reconstruct the incident afterward.
 
 What you're describing is essentially a **semantic flight recorder with a rolling evidence window**:

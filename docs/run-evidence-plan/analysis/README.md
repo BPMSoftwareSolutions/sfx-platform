@@ -1,5 +1,8 @@
 # Run evidence and trust ledger: reconnaissance and 3-turn execution analysis
 
+> **Planning record, October 2026.** It predates the declared API cutover and the SLA, and its lanes
+> describe the composite and identity hosts of that time, not current behavior. The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Produced 2026-10-06. Status: **reconnaissance record, no repositories changed.**
 
 This folder retains the full output of a three-round, multi-lane reconnaissance of

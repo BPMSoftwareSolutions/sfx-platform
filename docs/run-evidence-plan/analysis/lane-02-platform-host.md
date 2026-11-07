@@ -1,5 +1,8 @@
 # Lane 02: platform circuit host, run API, gateway and gates
 
+> **Planning record, October 2026.** It predates the declared API cutover and the SLA, and its lanes
+> describe the composite and identity hosts of that time, not current behavior. The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Read-only recon + deep dive, 2026-10-06. Repo: sfx-platform `327a2c2`.
 Scope: [plan](../../run-evidence-implementation-plan.md) §4 (B1, B2, B14–B17),
 §5.1 steps 1–2, §6 W2.3, W2.6, W0.2, §7 A1.1–A1.5, A2.1–A2.8, A3.4, §8.

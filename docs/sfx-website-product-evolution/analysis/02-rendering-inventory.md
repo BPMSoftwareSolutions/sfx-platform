@@ -1,5 +1,9 @@
 # 02 — Rendering inventory and reusable component taxonomy
 
+> **Planning record, October 2026.** These documents planned declarative UI for the circuit platform
+> before the declared API cutover and the SLA. They are proposals and analyses, not current behavior.
+> The [product contract](../../sla/product-contract.md) and [platform SLA](../../sla/product-sla.md) govern current behavior.
+
 Lane 2 of the SFX website evolution research (see
 [`research-brief.md`](../research-brief.md)). Research only: no product code was
 changed. Every claim about current behavior cites `path:line`. Proposals are
