@@ -219,7 +219,7 @@ Verified on 2026-11-08 while building stage 1:
   4. An overlay rule on `run-declared-graph-execute` (`sidefx:capability:run-declared-graph`), declared through
      `model-declare-port-overlay-rule`. It maps the port, as mechanic, to that profile and digest.
   5. The capability, declared from DSL that binds the port.
-- **Kernel runtimes.** `python3` runs on the kernel host (CPython 3.12.16); `node` does not.
+- **Execution runtime.** Declared dependencies run their programs in the execution runtime, from the working directory `/opt/sfx/kernel/<digest>`. `python3` is available there (CPython 3.12.16); `node` is not.
   `parse-csharp-source` passed on 2026-10-28 and now fails with "trying to start process 'node' … No such
   file or directory" (probe run `500d0529-52c5-6a56-ae7e-f7ca8fc9c53e`). Stage 1 therefore uses the CPython
   `ast` provider `cpython-ast-bounded-v1`, the alternative stage 1 already names.
