@@ -21,8 +21,8 @@ This document is current for the platform after the 2026-10-07 revamp. It covers
 
 Source of truth for both procedures is the estate:
 
-- `sfx-embody/sql/migrations/declare-provider-details-read.sql` (+ `.commit.sql`)
-- `sfx-embody/sql/migrations/install-provider-details-change.sql` (+ `.commit.sql`)
+- estate database migration `declare-provider-details-read.sql` (+ `.commit.sql`)
+- estate database migration `install-provider-details-change.sql` (+ `.commit.sql`)
 
 ## 1. The reading: `analysis.read_provider_details`
 
@@ -214,7 +214,7 @@ Notes:
 ### Where a write may run from
 
 - **Estate lifecycle (today's norm):** the writer is used from an
-  `sfx-embody/sql/migrations/` pair — preflight ends in `ROLLBACK`, the commit
+  `estate database migration ` pair — preflight ends in `ROLLBACK`, the commit
   twin applies the document. See `install-provider-details-change.sql` for the
   no-op acceptance and digest checks to copy.
 - **Platform service (server-side):** the atomic writer becomes a generated DAL

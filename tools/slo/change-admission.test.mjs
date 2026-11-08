@@ -86,7 +86,7 @@ test('source inventory references exist and delivery ownership is specified with
   const inventory = JSON.parse(fs.readFileSync(path.join(repoRoot, 'docs/sla/primitive-inventory.v1.json'), 'utf8'));
   for (const primitive of inventory.primitives) for (const reference of primitive.evidence) assert.ok(fs.existsSync(path.join(repoRoot, reference)), reference);
   const boundary = JSON.parse(fs.readFileSync(path.join(repoRoot, 'docs/sla/content-delivery-boundary.v1.json'), 'utf8'));
-  assert.equal(boundary.accountableOwner, 'sfx-api');
+  assert.equal(boundary.accountableOwner, 'api-host');
   assert.match(boundary.status, /operational registration.*require owner receipts/);
 });
 

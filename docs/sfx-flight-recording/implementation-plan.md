@@ -153,7 +153,7 @@ Short; details live in the cited documents, not re-derived here.
 
 ### 5.1 Declared triggers and window geometry (lane-01)
 
-- **Declaration shape (proposed).** One `sfx-embody` migration pair declares
+- **Declaration shape (proposed).** One estate database migration pair declares
   `flight-trigger-vocabulary.v1` (operators, source-kind registry, triggers with
   deterministic match predicates) and `flight-window-geometry.v1` (profiles with
   before/after event+time, anchor, clock, bounds, sampling), plus one AUTHORITY
@@ -404,7 +404,7 @@ comparison are at the end of §6.
 
 | ID | Work | Repo | Produces | Deps (W/S + lane) | Rough size |
 | --- | --- | --- | --- | --- | --- |
-| F1.1 | One declaration pair: `flight-trigger-vocabulary.v1` + `flight-window-geometry.v1` + AUTHORITY set with G6.1 fields; fixtures; digest readback | sfx-embody | Declared vocabulary, window profiles, digest | `plan` W0.6 conventions (D8); lane-01 T1.1; lane-06 G6.1; lane-03 S3.4 merged | 3–5 d |
+| F1.1 | One declaration pair: `flight-trigger-vocabulary.v1` + `flight-window-geometry.v1` + AUTHORITY set with G6.1 fields; fixtures; digest readback | estate database | Declared vocabulary, window profiles, digest | `plan` W0.6 conventions (D8); lane-01 T1.1; lane-06 G6.1; lane-03 S3.4 merged | 3–5 d |
 | F1.2 | Digest-bearing declaration delivery + reader (R2.4 as loader); pure matcher with detection digests (T1.2); window resolution and obligation closure (T1.3) | sfx-platform | `recorder.json` delivery contract, matcher, window resolver | F1.1; lane-01 T1.2/T1.3; lane-02 R2.4; `plan` W2.3 envelope for the live path | 4–6 d |
 | F1.3 | Recorder core: state machine, rolling/pin/seal candidate, trigger evaluation; profile-vs-envelope validation (C12); exact-event bridge enrichment incl. `run.admitted` | sfx-platform | `recorder.mjs`, `recorder-state.mjs`, enriched `api-host.mjs`/`api.mjs` | F1.2; lane-02 R2.1/R2.2; lane-06 G6.3 horizon part; `plan` W2.3 schema freeze note; **pinned bridge wire-contract version + lane-02 #4 envelope-shape decision (FQ11)** | 4–6 d |
 | F1.4 | Backfill re-evaluation over `/v1/runs/{id}/events` with retention gaps → `PARTIAL`/`NOT_OBSERVABLE`; retention-feasibility check against `SDA_RUN_RETENTION`/E06 (>200-run eviction) | sfx-platform | Backfill path + retention check + receipts | F1.2; lane-01 T1.7; `plan` W2.3; **`plan` W0.2/E06** | 1–2 d |
@@ -431,7 +431,7 @@ comparison are at the end of §6.
 | ID | Work | Repo | Produces | Deps (W/S + lane) | Rough size |
 | --- | --- | --- | --- | --- | --- |
 | F3.1 | Activate content triggers (`provider-failure`, `provider-switch`, `physical-effect-denied`) over re-declared shapes; readable stage/status fields | sfx-platform + sfx-embody | Content trigger matches on live data | `plan` S1/S3 + W3.1/W3.2; **W0.3 after W0.4 re-declaration**; F2.2; lane-01 T1.5 | 2–3 d |
-| F3.2 | HOLD/operator-required emitter and exact authority-admission outcome request (csharp-first) | sfx-embody (request) → SDA | Filed request; emitter when accepted (gate FR3.5) | `plan` S2 (owner identity); `plan` W3.2; lane-01 T1.5 | req 0.5–1 d; SDA 2–5 d |
+| F3.2 | HOLD/operator-required emitter and exact authority-admission outcome request (csharp-first) | estate database (request) → SDA | Filed request; emitter when accepted (gate FR3.5) | `plan` S2 (owner identity); `plan` W3.2; lane-01 T1.5 | req 0.5–1 d; SDA 2–5 d |
 | F3.3 | Store-side redaction scan (A3.3), disclosure enforcement, seal refusal + scan digest | sfx-providers + sfx-platform | Gate that content never seals unscanned | F2.2; `plan` S3/W3.1/W3.2 (512 KB latch); lane-06 G6.4 | 3–5 d |
 | F3.4 | Provider-switch attribution using real owner `cellExecutionId` | SDA request + sfx-platform | Corrected nested model attribution | `plan` S2; F3.1; lane-04 B13 risk | owner swap 1–2 d; node/python parity 2–4 wk separate |
 
@@ -441,13 +441,13 @@ comparison are at the end of §6.
 
 | ID | Work | Repo | Produces | Deps (W/S + lane) | Rough size |
 | --- | --- | --- | --- | --- | --- |
-| F4.1 | `trace-expectation.v1` contract + `derive-expected-trace-descriptor` pair; requirements spec for HOLD, safe state, effect envelope | sfx-embody | Descriptor schema + digest; declaration requirements | `plan` W0.6/W2.4; F1.1; lane-04 V4.1/V4.5 | 2–4 d |
-| F4.2 | `trace-conformance.v1` evaluator rule family and fixtures | sfx-embody | Comparison rules | `plan` W2.4/W2.1; F4.1; lane-04 V4.2 | 2–4 d |
-| F4.3 | Comparison fixtures from E03/E04/`capture.sse`; L7/L10 receipts | sfx-embody + sfx-dal | Fixtures + receipts | F4.2; `plan` W2.1; F2.2; lane-04 V4.3 | 2–4 d |
+| F4.1 | `trace-expectation.v1` contract + `derive-expected-trace-descriptor` pair; requirements spec for HOLD, safe state, effect envelope | estate database | Descriptor schema + digest; declaration requirements | `plan` W0.6/W2.4; F1.1; lane-04 V4.1/V4.5 | 2–4 d |
+| F4.2 | `trace-conformance.v1` evaluator rule family and fixtures | estate database | Comparison rules | `plan` W2.4/W2.1; F4.1; lane-04 V4.2 | 2–4 d |
+| F4.3 | Comparison fixtures from E03/E04/`capture.sse`; L7/L10 receipts | estate database + identity database | Fixtures + receipts | F4.2; `plan` W2.1; F2.2; lane-04 V4.3 | 2–4 d |
 | F4.4 | `verify-trace-conformance.mjs` gate (local + `--staging`) | sfx-platform | Gate receipts FR4.x | F4.2/F4.3; `plan` W2.2; lane-04 V4.4 | 2–3 d |
 | F4.5 | Recorder integration: observed window → comparison → ledger; end-to-end staging replay | sfx-platform + sfx-embody | One triggered run's conformance conclusion | F4.4; F2.2; `plan` S1 + S3/W3.2 (shape budget) + W2.1/W2.2; lane-04 V4.6 | 3–5 d |
-| F4.6 | Declared kernel-cellId ↔ estate-node join (observable mapping); honest label `source-cited` | SDA request + sfx-embody | Join declaration | SDA request; no W/S dependency; lane-04 V4.7 | 3–5 d, SDA lead |
-| F4.7 | **Post-3-turn (Phase 4).** Link expectation provenance to W4.4 proof obligations (proof-backed vs presence-checked); deferral receipt filed, first re-check at Phase 4 entry | sfx-embody | Provenance field + fixtures | `plan` W4.4; Q8; lane-04 V4.8 | 1–2 d (excluded from near-term total) |
+| F4.6 | Declared kernel-cellId ↔ estate-node join (observable mapping); honest label `source-cited` | SDA request + estate database | Join declaration | SDA request; no W/S dependency; lane-04 V4.7 | 3–5 d, SDA lead |
+| F4.7 | **Post-3-turn (Phase 4).** Link expectation provenance to W4.4 proof obligations (proof-backed vs presence-checked); deferral receipt filed, first re-check at Phase 4 entry | estate database | Provenance field + fixtures | `plan` W4.4; Q8; lane-04 V4.8 | 1–2 d (excluded from near-term total) |
 
 **F4 total: 14–25 d** near-term (F4.6 is SDA-led); **F4.7 (1–2 d) deferred post-3-turn and excluded.**
 

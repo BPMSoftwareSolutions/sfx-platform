@@ -33,7 +33,7 @@ and nothing was committed. The strategy's work items are
   exists for the rollback drill (`:132,146`).
 - The reader supports `payload.revision` and `expectedPageDigest` and returns
   `NOT_FOUND`/`NOT_DECLARED`/`SNAPSHOT_CHANGED` statuses
-  (`sfx-embody/sql/migrations/declare-ui-page-reading.commit.sql:245-272`); the CAS procedures and
+  (estate database migration `declare-ui-page-reading.commit.sql:245-272`); the CAS procedures and
   the pointer law are in the same migration (`:39-41`, `:341-369`, `:372-397`).
 - The platform serves the same selection over `GET /api/circuit/v1/page`
   (`live-circuit/circuit/live-store.mjs:267-302`, `:391`) and validates the composed document at

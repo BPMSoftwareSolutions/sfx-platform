@@ -290,10 +290,10 @@ content are declared).
 
 - **Read path (review item 4):** the strategy correctly uses a kernel-invoked `read-ui-page`,
   mirroring `read-capability-details` and `read-live-scenario-circuit`
-  (`sfx-embody/sql/migrations/declare-live-scenario-circuit.commit.sql:785–791`;
+  (estate database migration `declare-live-scenario-circuit.commit.sql:785–791`;
   `circuit-host.json:17–21`). No `sfx-dal` registration, retrieval-policy edit or
   procedure-extract change is needed on that path (C14 asks only for the explicit contrast).
-- **Platform rules (item 2):** capability meaning stays in `sfx-embody` migration pairs; SDA
+- **Platform rules (item 2):** capability meaning stays in estate database migration pairs; SDA
   changes are deferred to G2; identity schema is untouched; no writer enters retrieval policy;
   no new browser write path; no build step or framework for `live-circuit` (§6.4).
 - **Action taxonomy (item 7):** all twelve kinds map to existing seams, spot-checked:

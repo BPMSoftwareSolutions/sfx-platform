@@ -3,7 +3,7 @@
 > **Historical sections are marked.** They describe the composite host retired on 2026-11-01.
 > The [product contract](../../docs/sla/product-contract.md) and [platform SLA](../../docs/sla/product-sla.md) govern current behavior.
 
-The [scenario playback contract](https://github.com/BPMSoftwareSolutions/sfx-embody/blob/main/docs/scenario-playback-contract.md) defines
+The scenario playback contract defines
 the replay window, excluded host phases, clock scaling, evidence retention, and
 acceptance checks. **Startup, database connection, session setup, authority reads,
 and graph preparation are excluded from scenario playback.**
@@ -12,7 +12,7 @@ The default source is **Live database**. Search the installed kernel catalog,
 select any capability and namespace, and open its declared scenarios without
 creating an export. The reader supplies the circuit SVG, deck palette and Arial
 typography, complete event pages, component navigation and observation bindings.
-See [live circuit data and navigation](https://github.com/BPMSoftwareSolutions/sfx-embody/blob/main/docs/live-circuit-data-contract.md)
+See live circuit data and navigation
 for the portable contract, caching, selection validation and evidence limits.
 
 Click circuit labels to drill into complete event circuits and component
@@ -503,12 +503,12 @@ terminal return its own admission result (`ADMITTED`, `REFUSED`,
 `PROVIDER_UNAVAILABLE`). The real invoke binding activated since returns the
 child's `terminated` again (fresh capture, 2026-09-30), so the circuit now shows
 that run at the defect endpoint. That is an estate declaration defect, not a
-viewer rule; see [docs/research/circuit-traversal/](https://github.com/BPMSoftwareSolutions/sfx-embody/blob/main/docs/research/circuit-traversal/README.md).
+viewer rule; see docs/research/circuit-traversal/.
 
 ## Integrated execution flow
 
 The database scenario scene now embeds every execution operation and returns
-continuous path geometry. See [the product and evidence contract](https://github.com/BPMSoftwareSolutions/sfx-embody/blob/main/docs/integrated-scenario-flow.md)
+continuous path geometry. See the product and evidence contract
 for ownership, provider identity, timing, navigation, outcomes and live telemetry
 limits. Normal and 0.1× replay use captured operation intervals; route position
 within an interval is explicitly schematic, not measured packet transit.

@@ -9,7 +9,7 @@
       "id": "flight-contract-inventory",
       "title": "Map flight objects and services to owned capabilities",
       "owners": [
-        "sfx-embody",
+        "estate database",
         "sfx-dal"
       ],
       "requires": [],
@@ -53,7 +53,7 @@
       "title": "Persist a current plan and immutable revisions",
       "owners": [
         "sfx-dal",
-        "sfx-embody"
+        "estate database"
       ],
       "requires": [
         "flight-contract-inventory"
@@ -85,7 +85,7 @@
       "owners": [
         "sfx-platform",
         "sfx-dal",
-        "sfx-embody"
+        "estate database"
       ],
       "requires": [
         "flight-plan-storage"
@@ -149,7 +149,7 @@
       "title": "Monitor flight runs and evidence-based plan differences",
       "owners": [
         "sfx-platform",
-        "sfx-embody"
+        "estate database"
       ],
       "requires": [
         "flight-record-lifecycle",
@@ -181,7 +181,7 @@
       "id": "flight-evaluation-task-evidence",
       "title": "Evaluate claims and link before and after verification",
       "owners": [
-        "sfx-embody",
+        "estate database",
         "sfx-dal",
         "sfx-platform"
       ],
@@ -252,7 +252,7 @@
       "title": "Qualify the whole workflow with user-observed execution",
       "owners": [
         "sfx-platform",
-        "sfx-embody",
+        "estate database",
         "sfx-dal"
       ],
       "requires": [
@@ -299,7 +299,7 @@
       "title": "Submit future flight plans through OV3",
       "phase": "future",
       "owners": [
-        "sfx-embody",
+        "estate database",
         "sfx-platform"
       ],
       "requires": [

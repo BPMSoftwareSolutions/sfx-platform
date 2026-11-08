@@ -60,7 +60,7 @@ interprets no canonical input, implements no provider, and holds no admission po
 
 ## Direct invocation and historical preparation coverage
 
-The current `sfx-embody` provider reads selected SQL authority, plans the body and executes
+The current estate database provider reads selected SQL authority, plans the body and executes
 it in memory on each invocation. `sfx capability prepare` remains an optional separate proof
 stored in `runtime.capability_preparation`; invocation neither requires nor consumes it.
 The website command policy still exposes invocation only.

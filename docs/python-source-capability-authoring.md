@@ -1,6 +1,6 @@
 # Python source to capability specification
 
-**Status:** proposal, 2026-11-08. Estate work owned by sfx-embody and carried out by OV3 under the
+**Status:** proposal, 2026-11-08. Estate database work, carried out by OV3 under the
 [authoring SLA](sla/authoring-sla.md). It is not current behavior until the estate declares and
 qualifies these capabilities. [`docs/sla/`](sla/README.md) governs; where this document disagrees,
 correct this document.

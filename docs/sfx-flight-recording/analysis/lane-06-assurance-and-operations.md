@@ -43,7 +43,7 @@ implicit authority (`../research.md:466-471`; the effect question at `:105-149`)
 the recorder, its triggers, windows, sampling and redaction posture hold no
 authority by convention: a named principal must grant each; a default is not a grant.
 
-- **Who declares.** The estate operator, through an `sfx-embody` migration pair
+- **Who declares.** The estate operator, through an estate database migration pair
   in the W0.6 shape: a `flight-trigger.v1` contract plus one AUTHORITY set under
   `sidefx:authorities`; sfx-identity holds a reference copy and L0 drift check.
   No trigger may be added by editing host config or code.
@@ -190,7 +190,7 @@ authority by convention: a named principal must grant each; a default is not a g
 
 | ID | Repo | Produces | Deps | Size |
 | --- | --- | --- | --- | --- |
-| G6.1 | sfx-embody | `flight-trigger.v1` contract + AUTHORITY set (predicates, windows, sampling, disclosure, budgets), digest, fixtures | W0.6 conventions (lane-05:75-95); D8; D12 | 2-4 d |
+| G6.1 | estate database | `flight-trigger.v1` contract + AUTHORITY set (predicates, windows, sampling, disclosure, budgets), digest, fixtures | W0.6 conventions (lane-05:75-95); D8; D12 | 2-4 d |
 | G6.2 | sfx-dal | Trigger-set subject/claim, version pinning, admit guard through `ledger.admit` | W2.1; lane-03 admission table:151-177; D10/D16 | 2-3 d |
 | G6.3 | sfx-platform | Circuit-host horizon ring buffer, trigger matcher, pinned window, seal orchestration, memory bounds | W2.3; W0.4 sizes; S1/W3.2 for shapes; D15 | 5-7 d |
 | G6.4 | sfx-providers + sfx-platform | Store-side redaction scan (A3.3), disclosure enforcement, seal refusal + scan digest | G6.3; D6; B9; lane-04:81-83 | 3-5 d |

@@ -26,7 +26,7 @@
     }
   },
   "backend": {
-    "owner": "sfx-embody",
+    "owner": "estate database",
     "completionCommit": "de2fc38",
     "completedTasks": 11,
     "implementationSkill": "estate-execution-topology-implementation@1",

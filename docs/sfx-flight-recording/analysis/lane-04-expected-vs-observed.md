@@ -101,14 +101,14 @@ Outcome vocabulary maps 1:1 to `ledger.verification` (plan `:492`): **CONFORMS�
 
 | ID | Repo | Produces | Deps | Size |
 | --- | --- | --- | --- | --- |
-| V4.1 | sfx-embody | `trace-expectation.v1` contract + AUTHORITY set + `derive-expected-trace-descriptor` pair; descriptor schema and digest | W0.6; recorder trigger vocabulary for trigger-scoped parts | S–M |
-| V4.2 | sfx-embody | `trace-conformance.v1` rule family + evaluator fixtures | W2.4, W0.6, W2.1 | M |
-| V4.3 | sfx-embody + sfx-dal | Comparison fixtures from E03/E04/capture.sse; L7/L10 receipts | V4.1, V4.2, W2.1 | M |
+| V4.1 | estate database | `trace-expectation.v1` contract + AUTHORITY set + `derive-expected-trace-descriptor` pair; descriptor schema and digest | W0.6; recorder trigger vocabulary for trigger-scoped parts | S–M |
+| V4.2 | estate database | `trace-conformance.v1` rule family + evaluator fixtures | W2.4, W0.6, W2.1 | M |
+| V4.3 | estate database + identity database | Comparison fixtures from E03/E04/capture.sse; L7/L10 receipts | V4.1, V4.2, W2.1 | M |
 | V4.4 | sfx-platform | `verify-trace-conformance.mjs` gate (V4.0–V4.4 local; `--staging` flag) | V4.2, V4.3, W2.2 | M |
-| V4.5 | sfx-embody | Requirements spec: trigger classes, HOLD disposition, safe-state predicate, effect envelope (declaration only) | recorder lane | S–M |
+| V4.5 | estate database | Requirements spec: trigger classes, HOLD disposition, safe-state predicate, effect envelope (declaration only) | recorder lane | S–M |
 | V4.6 | sfx-platform | Recorder-lane integration: observed window → comparison → ledger; end-to-end V4.5 | recorder lane, S1, W2.1/W2.2 | M–L |
-| V4.7 | SDA request + sfx-embody | Declared kernel-cellId ↔ estate-node join (observable mapping) | SDA, estate-to-pattern-mapping lane; labels source-cited, not PROVEN | M |
-| V4.8 | sfx-embody | Link expectation provenance to W4.4 obligations (proof-backed vs presence-checked descriptors) | W4.4, Q8 | S |
+| V4.7 | SDA request + estate database | Declared kernel-cellId ↔ estate-node join (observable mapping) | SDA, estate-to-pattern-mapping lane; labels source-cited, not PROVEN | M |
+| V4.8 | estate database | Link expectation provenance to W4.4 obligations (proof-backed vs presence-checked descriptors) | W4.4, Q8 | S |
 
 ## Decisions needed
 

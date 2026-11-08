@@ -49,7 +49,7 @@ Pages become declared circuits of capabilities:
 3. How are providers and capabilities declared into the estate, admitted, bound
    and read today, and what would a UI renderer/action provider declaration look
    like while respecting platform rules (SDA by request, capability meaning via
-   `sfx-embody` migration pairs, identity schema via `sfx-dal`)?
+   estate database migration pairs, identity schema via `sfx-dal`)?
 4. What must remain deployed (the runtime shell) versus what becomes data
    (page declarations, section composition, content, component list), and what
    change classes result (code deploy vs data/content change)?
@@ -78,7 +78,7 @@ Pages become declared circuits of capabilities:
 - Generated DAL: `C:\lab\repos\sfx-dal\`.
 - Scenario engine: `C:\lab\repos\scenario-driven-architecture\`.
 - Platform rules: `AGENTS.md` (SDA by request; capability meaning only through
-  `sfx-embody` migration pairs; identity schema only through `sfx-dal`).
+  estate database migration pairs; identity schema only through `sfx-dal`).
 
 ## Known anchors (verify, do not trust blindly)
 

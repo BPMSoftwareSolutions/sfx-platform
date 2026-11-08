@@ -22,7 +22,7 @@ A capability exists as **rows**, not code. There are two authoring surfaces that
 feed the same procedures:
 
 - the JSON document surface `model.declare_capability_document`
-  (`sfx-embody/sql/migrations/declare-json-authoring-surface.sql:81`), taking one
+  (estate database migration `declare-json-authoring-surface.sql:81`), taking one
   `sidefx-capability-authority.v1` document with `capabilityId`, optional
   `meaning`, optional `cli`, `contracts[]` and `scenarios[]`
   (`declare-json-authoring-surface.sql:55-80`); and
@@ -50,7 +50,7 @@ The canonical scenario writer is `model.declare_scenario`
 The capability envelope (user story, experience, CLI projection) is applied by
 `model.declare_capability_envelope`, which mints a new `capability_version`,
 copies the scenario links and repoints the current model's `estate_capability`
-(`sfx-embody/sql/migrations/declare-capability-envelope-procedures.sql:44-102`);
+(estate database migration `declare-capability-envelope-procedures.sql:44-102`);
 `model.declare_capability_feature` re-mints the executable feature text
 (`declare-scenario.sql:294-327`). Installed writers are the preferred path and
 hand-written DML is a defect unless the procedure cannot express the change
@@ -69,14 +69,14 @@ Admission/selection is digest- and model-scoped:
   `:98-100`);
 - estate lifecycle changes are **migration pairs**: preflight ending in
   `ROLLBACK`, commit twin ending in `COMMIT`, with in-transaction proof
-  (`sfx-embody/sql/migrations/declare-provider-identity.sql:3-5`;
+  (estate database migration `declare-provider-identity.sql:3-5`;
   `sfx-embody/AGENTS.md:25-30`).
 
 ### Providers
 
 A provider exists as `model.provider` + `model.provider_definition` in
 `sidefx:providers`, content-addressed like every definition
-(`sfx-embody/sql/migrations/declare-provider-identity.sql:121-141`). The
+(estate database migration `declare-provider-identity.sql:121-141`). The
 provider's whole semantics object is supplied as one JSON catalog; `declarationProfile`
 must be a profile the estate already uses (`sda-platform-capability-catalog.v1`,
 `sfx-provider-catalog.v1`, `sfx-process-runtime.v1` —
@@ -87,18 +87,18 @@ resolves to a selected `sidefx:platform-capabilities` capability becomes a
 (`declare-provider-identity.sql:16-20`, `:143-159`).
 
 Other provider writers: `model.add_provider` and `model.configure_provider`
-(`sfx-embody/sql/migrations/install-provider-details-change.sql:11,132`;
-`sfx-embody/sql/migrations/declare-authenticate-ide-user.sql:72`),
+(estate database migration `install-provider-details-change.sql:11,132`;
+estate database migration `declare-authenticate-ide-user.sql:72`),
 `model.declare_provider_role`
-(`sfx-embody/sql/migrations/bind-authenticate-ide-user-private-host.sql:1637`)
+(estate database migration `bind-authenticate-ide-user-private-host.sql:1637`)
 and `model.declare_provider_port_implementation` for declaring that the newest
 provider definition implements one port version for one binding target
-(`sfx-embody/sql/migrations/declare-provider-port-implementation.sql:8-24`,
+(estate database migration `declare-provider-port-implementation.sql:8-24`,
 `:54-105`).
 
 A provider's declared configuration carries `runtime`, `package`, `type`,
 `method`, `executionLocation`, `operations`, `candidateCapabilities` and
-`conformanceClaims` (`sfx-embody/sql/migrations/declare-provider-details-read.sql:184-199`).
+`conformanceClaims` (estate database migration `declare-provider-details-read.sql:184-199`).
 A provider package catalog such as `providers/cli-login/providers.json` is
 documentation, **not database authority** (`sfx-providers/providers/cli-login/providers.json:35`;
 `sfx-providers/providers/cli-login/README.md:29-30`).
@@ -108,7 +108,7 @@ There are two provider-side binding families (`scenario-driven-architecture/docs
 - the **registered path** — `provider_capability_implementation`;
 - the **blueprint/slot path** — `provider_slot` → `slot_port_requirement` →
   `provider_port_implementation` → `provider_binding` → `binding_port_implementation`,
-  written by `model.bind_slot_provider` (`sfx-embody/sql/migrations/bind-slot-provider.sql:56-146`).
+  written by `model.bind_slot_provider` (estate database migration `bind-slot-provider.sql:56-146`).
 
 ### Binding a provider to a capability port
 
@@ -119,7 +119,7 @@ Port bindings are **port semantics**, not side tables: `model.declare_scenario` 
 - `configuration.providerId` — an `OVERLAY` engagement, or
 - `platformCapabilityId` — a `PLATFORM` engagement
 
-(`sfx-embody/sql/migrations/declare-provider-details-read.sql:109-152`;
+(estate database migration `declare-provider-details-read.sql:109-152`;
 `sfx-dal/SFX.DAL.Config.json:334` reads both from `$.semantics`).
 
 `analysis.read_provider_details` emits the engagement surface
@@ -143,11 +143,11 @@ Binding writers observed:
 | writer | scope |
 | --- | --- |
 | `model.bind_provider` | port + platform capability + configuration, all invocations (`execution-binding-mechanics.md:87-94`) |
-| `model.replace_port_configuration` / `model.patch_port_configuration` | whole or one member of `$.configuration`, digest-guarded (`sfx-embody/sql/migrations/patch-port-configuration.sql:8-28`, `:58-168`) |
+| `model.replace_port_configuration` / `model.patch_port_configuration` | whole or one member of `$.configuration`, digest-guarded (estate database migration `patch-port-configuration.sql:8-28`, `:58-168`) |
 | `model.bind_provider_port` | scenario-level re-declaration (`execution-binding-mechanics.md:93`) |
 | `model.bind_slot_provider` | blueprint slot scope (`bind-slot-provider.sql:8-28`) |
 | `model.declare_provider_port_implementation` | provider→port implementation for a target profile (`declare-provider-port-implementation.sql:54-105`) |
-| `model.install_provider_details_change` | atomic document writer over provider name/operations/configuration, engagements and instructions (`sfx-embody/sql/migrations/install-provider-details-change.sql:8-44`) |
+| `model.install_provider_details_change` | atomic document writer over provider name/operations/configuration, engagements and instructions (estate database migration `install-provider-details-change.sql:8-44`) |
 
 Instructions (SYSTEM/USER message templates and projections) are declared
 members under the engaged ports and transformations; the read labels them
@@ -159,7 +159,7 @@ writer is `model.update_definition_member`
 **Execution location is declared data.** The login circuit declares four
 providers with three distinct locations: `cli-login-input-provider` at
 `client-terminal`, and the principal/credential/session providers at
-`private-identity-service` (`sfx-embody/sql/migrations/declare-authenticate-ide-user.sql:54-59`),
+`private-identity-service` (estate database migration `declare-authenticate-ide-user.sql:54-59`),
 plus `inputProvider` ordered `before-server-scenario-entry`
 (`declare-authenticate-ide-user.sql:112`). Its ports deliberately declare
 `"bindingState":"UNBOUND"` and the envelope declares
@@ -213,7 +213,7 @@ Concrete provider kinds in use:
 - **Declared statement** — `read-circuit-presentation` is a capability whose
   port binding carries the entire SQL read as a configuration string with
   `platformCapabilityId: sda-embodiment-plan-port.v1` and `resultColumn`
-  (`sfx-embody/sql/migrations/declare-circuit-presentation.sql:59-67`, `:80-110`).
+  (estate database migration `declare-circuit-presentation.sql:59-67`, `:80-110`).
   A "provider invocation" can therefore be declared data executed by a generic
   platform, not a bespoke service;
 - **Governed external HTTP** with endpoint authority and vault credential
@@ -276,7 +276,7 @@ which is the estate's sovereignty argument (`intent.md:352-374`,
 
 ### Level 1 — page capability [proposal]
 
-Data (declared in an `sfx-embody` migration pair, using the document form):
+Data (declared in an estate database migration pair, using the document form):
 
 ```json
 {
@@ -479,7 +479,7 @@ permanent code registry.
 
 Rules that bind any UI-as-provider design:
 
-1. **Capability meaning only through `sfx-embody` migration pairs.**
+1. **Capability meaning only through estate database migration pairs.**
    `sfx-platform/AGENTS.md:14-16`; the prime rule is meaning authored in the
    database (`sfx-embody/AGENTS.md:25-30`). Page/layout/section semantics, the
    component kind list and event vocabulary must be declared rows, not client

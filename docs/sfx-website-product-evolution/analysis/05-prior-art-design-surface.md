@@ -226,7 +226,7 @@ Decisions that bound any declarative UI strategy:
    Live acceptance "never substitutes synthetic events or API responses"
    (`automatic-staging-deployment.md:125`, and 145-152).
 12. **Platform rules.** SDA behaviour changes only by request to
-   `scenario-driven-architecture`; capability meaning only through `sfx-embody` migration
+   `scenario-driven-architecture`; capability meaning only through estate database migration
    pairs; identity schema only through `sfx-dal` migrations and DAL regeneration
    (`AGENTS.md`; restated `E1 build_evidence.py:639`).
 13. **Public surface.** `/` serves the platform home page; retired website paths answer

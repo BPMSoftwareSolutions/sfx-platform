@@ -340,7 +340,7 @@ scope under the uniform `descriptor` + `capabilities` + `invoke` module contract
 
 ### 3.2 Declaration, binding and the request face
 
-To become an estate provider, one `sfx-embody` migration pair declares the provider identity, the
+To become an estate provider, one estate database migration pair declares the provider identity, the
 two contracts, the four platform ports for the `browser-runtime` target and the four bindings;
 bindings stay `UNBOUND` until conformance passes
 (`sfx-providers/providers/ui-explorer-region/README.md:69-84`; `landing-blueprint.md` §5.4-5.5).

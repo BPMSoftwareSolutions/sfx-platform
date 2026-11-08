@@ -43,7 +43,7 @@ conformance: a surface is a projection of one instantiated circuit, never a hand
 | Panel member | Declared carrier | Meaning | Ground |
 | --- | --- | --- | --- |
 | **Capability / namespace** | `capabilityId`, `namespaceId` | The circuit's identity in the estate; ports and execution locations are declared data. | `implementation-strategy.md:437-459`; `ui-circuit-blueprint-strategy.md:43-47,92` |
-| **Ports** | `ports[]` `[proposal]` | The sockets the circuit exposes and consumes; a port names its contract and direction. | `ui-circuit-blueprint-strategy.md:43-47,92,237-244`; estate pattern `sfx-embody/sql/migrations/declare-authenticate-ide-user.sql:86-94,106-114` |
+| **Ports** | `ports[]` `[proposal]` | The sockets the circuit exposes and consumes; a port names its contract and direction. | `ui-circuit-blueprint-strategy.md:43-47,92,237-244`; estate pattern estate database migration `declare-authenticate-ide-user.sql:86-94,106-114` |
 | **Execution locations** | `executionLocations[]` | Where the circuit may run (`private-identity-service`, `trusted-browser-shell`, `client-terminal`, …); declared, never inferred. | same estate cites; `ui-circuit-blueprint-strategy.md:43-47` |
 | **Binding state** | `bindingState` | `UNBOUND` lets declaration precede admission and execution. | `ui-circuit-blueprint-strategy.md:237-244`; `sfx-providers/providers/ui-explorer-region/README.md:9-16` |
 | **Readiness** | `readiness.declaration` / `readiness.execution` | `REVIEWABLE` / `HELD` until conformance and the strategy's G2. | `ui-circuit-blueprint-strategy.md:43-47,235-257` |
@@ -253,7 +253,7 @@ The landing circuit's entry is its own circuit, drawn in the same grammar.
   `"readiness":{"declaration":"REVIEWABLE","execution":"HELD"}`
   (`circuit-host.json:5`; `deploy/sda-kernel/identity-login.md:27-28`; quoted in
   `ui-circuit-blueprint-strategy.md:43-47`; estate
-  `sfx-embody/sql/migrations/declare-authenticate-ide-user.sql:54-59,106-114`).
+  estate database migration `declare-authenticate-ide-user.sql:54-59,106-114`).
 - **Given** — route `/circuit/login`; return target `/circuit/explorer` (only same-origin
   `/circuit` targets admitted); signed-out session; the declared input contract
   (`live-circuit/circuit/README.md:190-198`; `login.js:23-27`).

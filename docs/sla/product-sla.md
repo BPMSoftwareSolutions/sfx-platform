@@ -41,7 +41,7 @@ the [product contract](product-contract.md); exclusions do not cancel delivery o
 
 - The declared API's availability, latency and authentication decisions (sfx-api).
 - Kernel delivery, capability execution, capability outcomes and evidence persistence
-  (sfx-api, scenario-driven-architecture, sfx-embody, sfx-dal, sfx-providers).
+  (the API host, the runtime kernel, and the estate and identity databases).
 - Demo capabilities, which are outside release acceptance.
 - The isolated content delivery host from the OV3 content work. It is deployed to staging from
   the `codex/ov3-content-delivery` branch (PR #88) and is not on main. Its accountable host owner
@@ -295,11 +295,11 @@ a component summary, not a replacement for those contracts.
 
 | Component | Obligation under this agreement |
 | --- | --- |
-| Estate (sfx-embody) | Preserve published contracts. Compatible variation of workflows, schemas, models, decisions, presentation compositions and lifecycle policies must not require a consumer, host or kernel implementation change. Supply available actions, eligibility reasons and recovery dispositions as data. |
-| Declared API (sfx-api) | Refuse unavailable operations with a named code. Keep session read, logout and revocation semantics stable. Provide stream cursors and gap signals. Provide run read-back by ID. Only independently attributed dependency failures are excluded from platform availability. |
-| Identity database (written today through sfx-dal, legacy debt) | Establish verified identities, scope, expiry and revocation facts. |
-| Kernel (scenario-driven-architecture) | Execute the declared mechanics and report actual execution. |
-| Platform consumers, host and CLI | Support compatible variation without feature-specific changes. Fail explicitly. Preserve identities, revisions, digests and receipts. Mount panes before reading. Never admit a run from a read. |
+| Estate database | Preserve published contracts. Compatible variation of workflows, schemas, models, decisions, presentation compositions and lifecycle policies must not require a consumer, host or kernel implementation change. Supply available actions, eligibility reasons and recovery dispositions as data. |
+| API host | Refuse unavailable operations with a named code. Keep session read, logout and revocation semantics stable. Provide stream cursors and gap signals. Provide run read-back by ID. Only independently attributed dependency failures are excluded from platform availability. |
+| Identity database | Establish verified identities, scope, expiry and revocation facts. |
+| Runtime kernel (SDA kernel) | Execute the declared mechanics and report actual execution. |
+| SFX platform (browser, desktop and CLI) | Support compatible variation without feature-specific changes. Fail explicitly. Preserve identities, revisions, digests and receipts. Mount panes before reading. Never admit a run from a read. |
 
 ## 10. Changing this agreement
 

@@ -18,9 +18,9 @@ are cited and the disagreement is recorded as a gap.
 Primary artefacts read for this lane: [`docs/live-circuit-provider-details.md`](../../live-circuit-provider-details.md);
 [`analysis/08`](08-claim-provenance-tooling.md) (citation and `[proposal]` conventions);
 [`analysis/12`](12-ui-runtime-providers.md); [`analysis/15`](15-provider-deployment-boundary.md);
-the estate reads and writer (`sfx-embody/sql/migrations/declare-provider-details-read.sql`,
+the estate reads and writer (estate database migration `declare-provider-details-read.sql`,
 `declare-provider-details-screen-read.sql`, `install-provider-details-change.sql`); the declared
-drill-down (`sfx-embody/sql/migrations/declare-provider-profile-view.sql`,
+drill-down (estate database migration `declare-provider-profile-view.sql`,
 `declare-ui-page-provider-drilldown.sql`); the hosted UI providers
 (`sfx-providers/providers/`, `sfx-providers/src/ui-providers/`, `sfx-providers/docs/ui-provider-hosting.md`).
 
@@ -32,7 +32,7 @@ Clicking a declared provider glyph in the Explorer opens the estate-published
 `provider-profile` view (`live-circuit/circuit/README.md:174-185`). The middle region mounts it and
 reads it through the deployed page reader (`sfx-providers/providers/sfx-ui-explorer-region-middle/circuit-runtime.js:93-124`;
 `live-circuit/circuit/view-runtime.js:98-113`). The view's one source is `provider-inspection`
-(`sfx-embody/sql/migrations/declare-provider-profile-view.sql:68`), served by the platform host
+(estate database migration `declare-provider-profile-view.sql:68`), served by the platform host
 route `GET /api/circuit/v1/provider-inspection` (`live-circuit/circuit/live-store.mjs:456`), which
 calls the procedure-extract service once and passes the result sets through
 (`live-circuit/circuit/live-store.mjs:350-391`). The Explorer interprets nothing; a refused read is
@@ -43,7 +43,7 @@ a named state (`live-circuit/circuit/README.md:186-191`).
 ### 2.1 The reader in the estate
 
 Signature `analysis.read_provider_details(@provider_id, @estate_model_pk=NULL)` —
-`sfx-embody/sql/migrations/declare-provider-details-read.sql:56-58`. The eight sets, in emission
+estate database migration `declare-provider-details-read.sql:56-58`. The eight sets, in emission
 order:
 
 | # | result set | what it carries | declared at |
@@ -58,7 +58,7 @@ order:
 | 8 | `provider_summary` | one measure row per state and count | `:493-510` |
 
 The estate's newer screen-shape migration keeps the original eight and appends three more sets
-(`sfx-embody/sql/migrations/declare-provider-details-screen-read.sql:7-40,761`):
+(estate database migration `declare-provider-details-screen-read.sql:7-40,761`):
 
 | # | result set | what it adds | declared at |
 | ---: | --- | --- | --- |
@@ -88,8 +88,8 @@ contain for each estate shape.
 
 | Estate shape | What the sets contain today |
 | --- | --- |
-| **Model overlay** (example `google/gemini-select`) | Declared provider definition: `provider_configuration` filled; `OVERLAY` engagement rows from `configuration.providerId` or `providerAuthorities[]` (`declare-provider-details-read.sql:109-141`) with `provider_kind` observed as `gemini`/`openai` (`sfx-embody/sql/migrations/repair-model-step-provider-binding.sql:32-36`), credential reference, url prefixes; instructions/invocations populated — the verified capture has 2,028 instruction rows and 13 invocations for one provider (`sfx-providers/outputs/capability-estate/live-circuit-platform-explorer/P1/provider-profile-P1.ui-view.json:273,477-490`) |
-| **HTTP overlay** (example `rapidapi/yahoo-finance-real-time1`) | Same shape with `providerRole: "overlay"` (`sfx-embody/sql/migrations/declare-provider-overlay-roles.sql:7-13,66`) and an HTTP engagement (`{host, method, pathPrefix, bindingId, credentialInjectionRuleId}` — `sfx-embody/sql/migrations/add-equity-price-fallback-route.sql:61`). The instruction walk selects only bodies carrying `instruction`/`messages`/`prompt` (`declare-provider-details-read.sql:301,319`); when none match it emits an explicit ABSENT row (`:438-440`), never silence |
+| **Model overlay** (example `google/gemini-select`) | Declared provider definition: `provider_configuration` filled; `OVERLAY` engagement rows from `configuration.providerId` or `providerAuthorities[]` (`declare-provider-details-read.sql:109-141`) with `provider_kind` observed as `gemini`/`openai` (estate database migration `repair-model-step-provider-binding.sql:32-36`), credential reference, url prefixes; instructions/invocations populated — the verified capture has 2,028 instruction rows and 13 invocations for one provider (`sfx-providers/outputs/capability-estate/live-circuit-platform-explorer/P1/provider-profile-P1.ui-view.json:273,477-490`) |
+| **HTTP overlay** (example `rapidapi/yahoo-finance-real-time1`) | Same shape with `providerRole: "overlay"` (estate database migration `declare-provider-overlay-roles.sql:7-13,66`) and an HTTP engagement (`{host, method, pathPrefix, bindingId, credentialInjectionRuleId}` — estate database migration `add-equity-price-fallback-route.sql:61`). The instruction walk selects only bodies carrying `instruction`/`messages`/`prompt` (`declare-provider-details-read.sql:301,319`); when none match it emits an explicit ABSENT row (`:438-440`), never silence |
 | **Slot-bound** (example `ScenarioKernel.Adapters.Consumer.AdmittedConsumerPlatform`) | `provider_bindings` rows from `model.provider_binding` (`:251-260`), mechanics PORT rows (`:227-232`); `provider_engagements` stays ABSENT unless a selected port configuration also names the provider (`:109-152`). The migration's own proof calls both scoped reads for this provider (`declare-provider-and-operation-inspection.sql:262-264`) |
 | **Platform capability** (example `sda-authority-transformation-port.v1`) | `PLATFORM` engagement rows only (`declare-provider-details-read.sql:143-152`); if no `model.provider` row exists the identity state is `ENGAGED_UNDECLARED` (`:170-172`) and `provider_configuration` takes the "engaged through port configuration or binding only" branch (`:200-209`). The host selects the canonical-body reader for the one named catalog because this shape can reach 1,047 selected port generations (`circuit-host.json:14-15`; `docs/live-circuit-provider-details.md:290-294`) |
 
@@ -118,8 +118,8 @@ contain for each estate shape.
 
 - Capability meaning: `ui-page-provider-drilldown` — "the declared provider-details screen read
   (the 39-section provider profile at /circuit/views/provider-profile) and the region circuits it
-  sits within" (`sfx-embody/sql/migrations/declare-ui-page-provider-drilldown.sql:23`;
-  `sfx-embody/sql/migrations/complete-ui-landing-hosted-providers.sql:1249-1255`). Its outcome is
+  sits within" (estate database migration `declare-ui-page-provider-drilldown.sql:23`;
+  estate database migration `complete-ui-landing-hosted-providers.sql:1249-1255`). Its outcome is
   `ui-page.v1` READ or a named refusal, never a fallback (`declare-ui-page-provider-drilldown.sql:135`).
 - Publication: `declare-provider-profile-view.sql:8-13` stores the P1 deck's
   `provider-profile-P1.ui-view.json` as `ui-view-provider-profile` at
@@ -181,8 +181,8 @@ following are noise.
 | Intent | Present today | Evidence | Missing |
 | --- | --- | --- | --- |
 | **Instruction edit** | A `form` section (`profile-change-form`) with namespace/path/valueJson/expectedDigest fields, a `code` section holding the staged document and an apply-state `notice` | `provider-profile-P1.ui-view.json:791-905`, published at `declare-provider-profile-view.sql:68`; the writer accepts `instructions[]` (`install-provider-details-change.sql:19-34,198-235`; `docs/live-circuit-provider-details.md:136`) | The form has no `actions`/`events`; `stage-change` in the shell only dispatches a `page-action` `CustomEvent` (`live-circuit/circuit/page-runtime.js:673-675`) and no listener for `page-action` exists in either repository; the form's fields are literals, not read-selected rows (`provider-profile-P1.ui-view.json:816-861`). The editor is presentation-only |
-| **Model version** | Nothing in the view; the model-provider trace resolves the configured model and instruction sources outside it | The view has no model section; the writer's document sections are only `provider`, `engagements[]`, `instructions[]` (`install-provider-details-change.sql:19-34`). Model identity lives inside transformation/port configuration JSON (`sfx-embody/sql/migrations/repair-model-step-provider-binding.sql:44-51`) reachable only through raw `configuration_json`/`operations_json`. The model-provider trace resolves it from stored definitions: resolved model `gemini-3.8-flash`, endpoint `…/models/{model}:generateContent`, transformation `compose-governed-model-invocation.v1`, three active instruction-source procedures (`sfx-dal/.tmp/model-provider/model-resolution.json`; `prepare_objective_selection.sql:31`, `prepare_objective_capability_request.sql:31`, `prepare_objective_summary.sql:9`) | A declared model section, an instruction-source table and an intent that maps the model member to a writer section, guards initialised from the read (16b §4, §10.1-§10.3, `[proposal]`) |
-| **Provider switch** | Nothing at detail level. UI region slots have a versioned selection mechanism (`live-circuit/circuit/region-host.mjs:1-17,33-48`), but that selects region packages, not a capability's provider | Bindings are read-only sets (`declare-provider-details-read.sql:243-264`); the writer has no binding section (`install-provider-details-change.sql:19-34`); the lived switch was an estate migration writing provider identity, transformation literals and port configuration (`sfx-embody/sql/migrations/route-objective-v3-summary-through-secondary-provider.sql:23-33`) | A staged intent for the two writer-reachable writes, with the new-provider case declared as a migration, not a UI edit (16b §4, `[proposal]`) |
+| **Model version** | Nothing in the view; the model-provider trace resolves the configured model and instruction sources outside it | The view has no model section; the writer's document sections are only `provider`, `engagements[]`, `instructions[]` (`install-provider-details-change.sql:19-34`). Model identity lives inside transformation/port configuration JSON (estate database migration `repair-model-step-provider-binding.sql:44-51`) reachable only through raw `configuration_json`/`operations_json`. The model-provider trace resolves it from stored definitions: resolved model `gemini-3.8-flash`, endpoint `…/models/{model}:generateContent`, transformation `compose-governed-model-invocation.v1`, three active instruction-source procedures (`sfx-dal/.tmp/model-provider/model-resolution.json`; `prepare_objective_selection.sql:31`, `prepare_objective_capability_request.sql:31`, `prepare_objective_summary.sql:9`) | A declared model section, an instruction-source table and an intent that maps the model member to a writer section, guards initialised from the read (16b §4, §10.1-§10.3, `[proposal]`) |
+| **Provider switch** | Nothing at detail level. UI region slots have a versioned selection mechanism (`live-circuit/circuit/region-host.mjs:1-17,33-48`), but that selects region packages, not a capability's provider | Bindings are read-only sets (`declare-provider-details-read.sql:243-264`); the writer has no binding section (`install-provider-details-change.sql:19-34`); the lived switch was an estate migration writing provider identity, transformation literals and port configuration (estate database migration `route-objective-v3-summary-through-secondary-provider.sql:23-33`) | A staged intent for the two writer-reachable writes, with the new-provider case declared as a migration, not a UI edit (16b §4, `[proposal]`) |
 | **API label / URL** | Nothing as an edit form. The read carries `declared_name` (`declare-provider-details-read.sql:186`), `url_prefixes`, endpoint template/digest/state (`declare-provider-details-screen-read.sql:293-301,510-517`); the view shows the whole engagement row read-only (`provider-profile-P1.ui-view.json:924-944`) | The writer can patch one configuration member or replace a whole port configuration (`docs/live-circuit-provider-details.md:131-136`; `install-provider-details-change.sql:143-196`) | Declared field-level intents for label and url/endpoint members, and a form that reads its current value and digest from the engagement row (16b §4, `[proposal]`) |
 
 No writer is applied from the browser; the retrieval service is read-only by policy
@@ -210,10 +210,10 @@ the canonical reader is *selected* for it rather than tried and caught
   allowlist (`deploy/sda-kernel/retrieval-policy.json:5-8`) and described as the drill-down's reads
   (`docs/live-circuit-staging-deployment.md:156-166`).
 - Their declarations are id-keyed and bounded: bindings (binding, slot operations, binding ports —
-  `sfx-embody/sql/migrations/declare-provider-and-operation-inspection.sql:100-145`), ports
+  estate database migration `declare-provider-and-operation-inspection.sql:100-145`), ports
   (`:148-187`), capability operations (summary + operation rows, `:190-251`), capability providers
   (summary, provider rows, evidence, unresolved platform ids —
-  `sfx-embody/sql/migrations/declare-read-capability-providers.sql:7-19`). The screen wave adds
+  estate database migration `declare-read-capability-providers.sql:7-19`). The screen wave adds
   screen-shaped projections to the same broad read (`declare-provider-details-screen-read.sql:7-40`).
 - The host never calls them: `readProviderInspection` builds one request from the one configured
   procedure (`live-circuit/circuit/live-store.mjs:359-365`).
@@ -227,7 +227,7 @@ the canonical reader is *selected* for it rather than tried and caught
 - The policy allowlist admits new reads without estate change (`retrieval-policy.json:2-9`), but a
   service binary and DAL must carry them (`docs/live-circuit-staging-deployment.md:162-166`).
 - The estate operation catalog declares read parameters and result-set shapes as data
-  (`sfx-embody/sql/migrations/declare-provider-inspection-catalog.sql:7-13,21`), so a per-set scope
+  (estate database migration `declare-provider-inspection-catalog.sql:7-13,21`), so a per-set scope
   vocabulary could be declared there.
 - A reader-side `@scope`/`@sets` parameter would be an SDA behaviour change and must go through a
   request, not a shell change (`docs/live-circuit-provider-details.md:92-100`; `AGENTS.md`;
@@ -297,11 +297,11 @@ Numbered deltas between the observed surface and the `provider-ui-contract.v1` d
 
 | Artefact | Role |
 | --- | --- |
-| `sfx-embody/sql/migrations/declare-provider-details-read.sql` (42a8149, 2026-10-07) | the eight-set reader |
-| `sfx-embody/sql/migrations/declare-provider-details-screen-read.sql` (4ef5a08, 2026-10-08) | screen wave: eleven sets, states, projections |
-| `sfx-embody/sql/migrations/install-provider-details-change.sql` (2bea954, 2026-10-07) | atomic writer the editors feed |
-| `sfx-embody/sql/migrations/declare-provider-profile-view.sql` (4ef5a08) | the published 39-section view and layout |
-| `sfx-embody/sql/migrations/declare-ui-page-provider-drilldown.sql` (be78ccd, 2026-10-08) | the drill-down capability and its 39-section meaning |
+| estate database migration `declare-provider-details-read.sql` (42a8149, 2026-10-07) | the eight-set reader |
+| estate database migration `declare-provider-details-screen-read.sql` (4ef5a08, 2026-10-08) | screen wave: eleven sets, states, projections |
+| estate database migration `install-provider-details-change.sql` (2bea954, 2026-10-07) | atomic writer the editors feed |
+| estate database migration `declare-provider-profile-view.sql` (4ef5a08) | the published 39-section view and layout |
+| estate database migration `declare-ui-page-provider-drilldown.sql` (be78ccd, 2026-10-08) | the drill-down capability and its 39-section meaning |
 | `sfx-providers/outputs/capability-estate/live-circuit-platform-explorer/P1/provider-profile-P1.ui-view.json` | the P1 capture the view was generated from |
 | `live-circuit/circuit/live-store.mjs`, `circuit-host.json`, `view-runtime.js`, `page-runtime.js` | platform host, reader selection, mount, action dispatch |
 | `sfx-platform/deploy/sda-kernel/retrieval-policy.json`, `docs/live-circuit-staging-deployment.md` | admitted procedures and deployment rules |

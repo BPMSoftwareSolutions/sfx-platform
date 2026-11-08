@@ -49,7 +49,7 @@ a separate home page is not the IDE landing target.
 
 | Layer | Responsibility |
 | --- | --- |
-| Estate / `sfx-embody` | Capability meaning, contracts, instruction construction, bindings, declarations and executable authority. Changes use migration pairs and established writers. |
+| Estate database | Capability meaning, contracts, instruction construction, bindings, declarations and executable authority. Changes use migration pairs and established writers. |
 | `scenario-driven-architecture` | Execute the declared program and report actual execution. Any new SDA behavior requires a separate request backed by a demonstrated gap. |
 | CodeLightly / `sfx-dal` / `SFX.Semantics` | Generate and project immutable semantic objects from declared readers, preserving identity, references, revisions, provenance and explicit gaps. Generated output is regenerated. |
 | `sfx-providers` | Implement and host model, data and UI providers. Each declared UI provider has its own identically named folder and versioned package, including drill-down. |

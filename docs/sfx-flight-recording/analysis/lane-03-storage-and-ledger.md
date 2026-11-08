@@ -184,7 +184,7 @@ Prefix `S3` per this lane's brief; the plan already uses S1–S3 for SDA request
 | S3.1 | sfx-dal | `003-recording` twins, 5 tables, 8 procedures, grants/checks, tombstone/purge amendment; preflight/install/idempotence receipts | W2.1 (002b frozen), W0.6 | 3–5 d |
 | S3.2 | sfx-platform | Circuit-host recorder: declared trigger evaluation (no execution impact), open/seal with bounded retry and reconciliation | W2.3 (enriched envelope), S3.3 stubbed | 3–4 d |
 | S3.3 | sfx-providers | Identity-host recording routes, DAL binding after regeneration, host tests (owner/grantee 404s, limits) | W2.2, S3.1 regen | 2–3 d |
-| S3.4 | sfx-embody | Estate declaration: trigger kinds, window geometries, run-trace rule + digest | W0.6 extension | 1–2 d |
+| S3.4 | estate database | Estate declaration: trigger kinds, window geometries, run-trace rule + digest | W0.6 extension | 1–2 d |
 | S3.5 | sfx-platform | Microscope UI: trigger marker/shading, member list, conformance limitations, stored-trace replay | W2.5, S3.3 | 3–4 d |
 | S3.6 | sfx-platform | `verify-recording.mjs` + fixtures + receipts; extend `verify-trust-ledger.mjs` L8/L10 and A2.4 | S3.1–S3.3 | 2–3 d |
 

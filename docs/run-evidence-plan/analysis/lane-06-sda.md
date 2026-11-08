@@ -42,7 +42,7 @@ Scope: [plan](../../run-evidence-implementation-plan.md) §4 B2/B5/B10–B14/B16
   `kernel/bootstrap/observation.py:145-326` (`:248-256`, `:302-322`).
 - **Estate declaration (E02).** No `shapes`, `providerEvidence: []`,
   `deniedMembers` 20 names, 4096/65536/524288. Evidence policy per model call:
-  `sfx-embody/sql/migrations/declare-agent-capability.sql:82-88` (hashes/metadata
+  estate database migration `declare-agent-capability.sql:82-88` (hashes/metadata
   only).
 - **Shape producers.** Only csharp emits the record kinds:
   `languages/csharp/src/ScenarioKernel.Adapters/Graph/GovernedEffectPorts.cs:286-318`

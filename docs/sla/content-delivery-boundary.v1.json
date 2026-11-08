@@ -2,12 +2,12 @@
   "schema": "sidefx.component-boundary.v1",
   "contractId": "content-delivery-boundary.v1",
   "status": "specified; operational registration and migration require owner receipts",
-  "accountableOwner": "sfx-api",
+  "accountableOwner": "api-host",
   "roles": {
-    "sfx-api": "Own the isolated delivery host contract, authenticated admission, ticket/session transport, declared route resolution, security enforcement and deployment accountability.",
-    "sfx-providers": "Own any separately packaged delivery/UI provider implementation under its published provider contract; do not acquire publication lifecycle policy.",
-    "sfx-embody": "Own content selection, publication eligibility/state, rendering-profile composition, available actions, recovery and delivery acceptance.",
-    "sfx-dal": "Own canonical principal, grant, audience and revocation facts.",
+    "api-host": "Own the isolated delivery host contract, authenticated admission, ticket/session transport, declared route resolution, security enforcement and deployment accountability.",
+    "runtime-kernel": "Execute declared delivery/UI provider profiles under their published contracts; do not acquire publication lifecycle policy.",
+    "estate-database": "Own content selection, publication eligibility/state, rendering-profile composition, available actions, recovery and delivery acceptance.",
+    "identity-database": "Own canonical principal, grant, audience and revocation facts.",
     "sfx-platform": "Consume published reads/actions, render private content safely, own frontend/native session custody and transport integration. Do not host the estate or decide publication lifecycle."
   },
   "operations": [
@@ -17,7 +17,7 @@
     { "name": "resolve-public-address", "input": "Site/path reference through the published estate read.", "authority": "A current publication receipt establishes public eligibility; no borrowed private credential.", "effects": "Read and serve the resolved revision, or refuse. No publishing, withdrawal, repair or inferred lifecycle transition.", "evidence": "Publication identity/revision and served-byte receipt; unavailable resolution remains explicit." }
   ],
   "failureObligation": "Return a named failure with correlation and responsible owner. Retain original request/input references in the estate; the host does not invent retries or mark the request fulfilled.",
-  "reuseGate": "sfx-api and the estate must read existing published delivery and generated-page contracts before retaining or creating a second mechanism. Reuse is proven per operation and security invariant; source similarity alone is insufficient.",
+  "reuseGate": "The API host and the estate database must read existing published delivery and generated-page contracts before retaining or creating a second mechanism. Reuse is proven per operation and security invariant; source similarity alone is insufficient.",
   "promotionGate": "Platform consumption requires verified owner/binding, endpoint/security policy, target-build compatibility and operational readback receipts. A specified owner alone is not a deployed binding.",
   "currentDisposition": "deploy/content cannot be promoted wholesale as consumer-owned functionality. Extract estate policy and bind delivery mechanics to this owner contract while preserving the working experience; physical repository moves are not proof of compliance."
 }

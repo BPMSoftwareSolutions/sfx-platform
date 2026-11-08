@@ -43,7 +43,7 @@ silent.
 | A1.4 | new `tools/live-circuit/verify-evidence-panel.mjs` | `R/A1.4` | W1.3, `capture.sse` | local |
 | A1.5 | `verify-explorer.mjs` extension | `R/A1.5` | W1.4, `GET /session/runs` | local |
 | E06/W0.2 | env read, no secrets printed | `E/E06-run-retention.json` | staging config | staging-read |
-| W0.6 | sfx-embody migration pair + rule fixtures | `E/vocabulary-declaration-<digest>.json` | estate lane | local |
+| W0.6 | estate database migration pair + rule fixtures | `E/vocabulary-declaration-<digest>.json` | estate lane | local |
 | A2.1+A2.2 | new `tools/live-circuit/verify-run-evidence.mjs` | `R/A2.1`, `R/A2.2` | W2.3+W2.2+W2.1, or frozen stub | local, then staging replay |
 | A2.3 | `verify-circuit-replay.mjs --source stored` | `R/A2.3` | W2.3/W2.5 stored trace | local |
 | A2.5-local | local-stack restart test (`tools/live-circuit/start-local.mjs`) | `R/A2.5-local` | W2.1+W2.2 | local |

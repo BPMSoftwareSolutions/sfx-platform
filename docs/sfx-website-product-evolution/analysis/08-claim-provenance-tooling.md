@@ -20,7 +20,7 @@ requires Lab/Preview labelling for architecture and research until gates close
 gate that make those refusals mechanical rather than editorial.
 
 **What exists today.** The declarative-page stack is real: page definitions, layouts and component
-contracts are versioned, digest-addressed rows (`sfx-embody/sql/migrations/declare-ui-page-reading.sql:73-111`),
+contracts are versioned, digest-addressed rows (estate database migration `declare-ui-page-reading.sql:73-111`),
 one `read-ui-page` reader returns the composed page (`declare-ui-page-reading.sql:227`), the shell
 validates it at read time (`live-circuit/circuit/live-store.mjs:247-302`) and render time
 (`live-circuit/circuit/page-runtime.js:173`), and publication is a governed

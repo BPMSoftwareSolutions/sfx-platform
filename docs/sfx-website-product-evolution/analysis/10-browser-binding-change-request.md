@@ -37,9 +37,9 @@ estate-side declarations are frozen at Phase 0 exit; this request changes no dec
 
 **Binding targets are three.** `model.bind_slot_provider` names one target per call and its
 evidence names exactly `node`, `python`, `csharp`
-(`sfx-embody/sql/migrations/bind-slot-provider.sql:8-10`; the per-target implementation path
+(estate database migration `bind-slot-provider.sql:8-10`; the per-target implementation path
 resolves the target's `binding_context` and `provider_profile_version_pk` the same way:
-`sfx-embody/sql/migrations/declare-provider-port-implementation.sql:89-91`). The SDA platform
+estate database migration `declare-provider-port-implementation.sql:89-91`). The SDA platform
 capability catalog carries `projectionTarget` values only for those three
 (`scenario-driven-architecture/kernel/semantic-authority/consumer/sda-platform-capabilities.semantic-authority.json:1-2`
 and per-entry fields, e.g. `:7-8,33-34`); no entry names a browser target, and a search of the
@@ -66,7 +66,7 @@ can select the plan applier by a registered identity.
 **The adjacent port identity is separately open.** The estate already binds its one page reader to
 platform id `sda-embodiment-plan-port.v1` with a statement and
 `providerId: sda-declared-read-graph-provider.v1`
-(`sfx-embody/sql/migrations/declare-ui-page-reading.commit.sql:406,509-526`); the id has no
+(estate database migration `declare-ui-page-reading.commit.sql:406,509-526`); the id has no
 declared identity anywhere, which is the subject of the separate open request
 `scenario-driven-architecture/docs/request-sda-embodiment-plan-port-registration.md:1-11,20-28`.
 This request is adjacent but distinct: that request registers the **invocation port**; R2 admits
@@ -178,7 +178,7 @@ and the estate contracts already imply most of the answer; the request is to mak
 **Input shape already legal.** A root terminal scenario with several `invoke-scenario` operations is
 declarable (`declare-scenario.sql:161-195`); the page declaration already orders sections by
 `regionId`, `order` and declaration position and carries `layout.regions`
-(`sfx-embody/sql/migrations/declare-ui-page-reading.commit.sql:119,171-185`), and the shipped shell
+(estate database migration `declare-ui-page-reading.commit.sql:119,171-185`), and the shipped shell
 sorts region order then declaration order (`page-runtime.js:698-701`).
 
 **Proposed rules** `[proposal]`:
@@ -235,7 +235,7 @@ Everything below is shipped and cited; it is the declaration input the request i
 ### 7.1 `ui-page-request.v1` / `ui-page.v1` schemas
 
 Declared by the `read-ui-page` capability document
-(`sfx-embody/sql/migrations/declare-ui-page-reading.commit.sql:406`), delivered as the single-value
+(estate database migration `declare-ui-page-reading.commit.sql:406`), delivered as the single-value
 reader `analysis.read_ui_page_document` (`:227-299`, result contract id at `:290`):
 
 - `ui-page-request.v1`: `{ contractId, payload: { path, revision?, expectedPageDigest? } }`,

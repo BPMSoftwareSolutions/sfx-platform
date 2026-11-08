@@ -1,6 +1,6 @@
 # Change admission and working-tree disposition
 
-**Version:** 1.0, effective 2026-11-07. **Lifecycle owner:** sfx-embody.
+**Version:** 1.0, effective 2026-11-07. **Lifecycle owner:** the estate database.
 This is the deterministic admission contract under the [product contract](product-contract.md),
 mirrored in [policy data](change-admission-policy.v1.json). It does not add a host or consumer
 workflow. Canonical assessments, authority, obligations and acceptance remain estate/identity data.
@@ -18,7 +18,7 @@ workflow. Canonical assessments, authority, obligations and acceptance remain es
    article type or profile is not proof that a primitive is missing.
 3. **Assign delivery ownership explicitly.** The [content-delivery boundary](content-delivery-boundary.v1.json)
    assigns accountable host ownership to sfx-api, provider implementation to its declared provider,
-   lifecycle/profile meaning to sfx-embody, identity facts to the identity database (written today through sfx-dal, legacy debt) and consumer UX to sfx-platform.
+   lifecycle/profile meaning to the estate database, identity facts to the identity database and consumer UX to the SFX platform.
    First compare existing published mechanisms against those operations. Operational registration
    and receipts remain required; an unregistered binding becomes a named implementation obligation,
    not an unresolved ownership debate.
@@ -115,7 +115,7 @@ and dependency closures have been reconciled. The following are assessments, not
 | Behavior | Contract disposition / owner |
 | --- | --- |
 | Bytes already on main, including SLA/SLO files and prior observer fixes | `ALREADY_INTEGRATED`; reconcile to the pinned main revision without redelivery. |
-| `hosted-acceptance.mjs` capability dispatch and T4/T7 fulfillment calculations | `ESTATE_EXTRACTION_REQUIRED`; sfx-embody owns meaning, platform retains generic transport/receipt validation. |
+| `hosted-acceptance.mjs` capability dispatch and T4/T7 fulfillment calculations | `ESTATE_EXTRACTION_REQUIRED`; the estate database owns meaning, and the SFX platform retains generic transport/receipt validation. |
 | Browser publication eligibility/recovery and client delivery verdicts | `ESTATE_EXTRACTION_REQUIRED`; estate composes decisions and verification, consumer displays declared actions/results. |
 | Named rendering-profile branches and embedded environment selection | `ESTATE_EXTRACTION_REQUIRED` for domain profile policy; consumer/host retain invariant enforcement and consume trusted deployment/security declarations. |
 | `deploy/content` hosting mechanics | `OBLIGATION_REQUIRED`; sfx-api owns reuse qualification and published host binding under the specified boundary; estate policy must be extracted before promotion. |

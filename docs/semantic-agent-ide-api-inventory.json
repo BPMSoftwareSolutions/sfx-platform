@@ -31,7 +31,7 @@
       "basePath": "/semantic/v1",
       "owner": "sfx-providers service implementation over sfx-dal/SFX.Semantics",
       "platformRole": "Same-origin authenticated transport and session integration",
-      "authorityOwner": "sfx-embody",
+      "authorityOwner": "estate database",
       "status": "proposed"
     },
     {
@@ -39,7 +39,7 @@
       "basePath": "/semantic/v1",
       "owner": "sfx-providers authority-bound command service with existing eligible estate writers",
       "platformRole": "Same-origin transport only",
-      "authorityOwner": "sfx-embody and the selected existing writer/evaluator",
+      "authorityOwner": "estate database and the selected existing writer/evaluator",
       "status": "proposed"
     },
     {
@@ -74,7 +74,7 @@
       "id": "desktop-projects",
       "basePath": "/",
       "owner": "sfx-platform fixed Electron adapter",
-      "authorityOwner": "Existing sfx-embody project-tracking declarations and SDA execution",
+      "authorityOwner": "Existing estate database project-tracking declarations and runtime kernel execution",
       "status": "implemented_desktop_adapter"
     }
   ],
@@ -10977,7 +10977,7 @@
     {
       "id": "D01",
       "topic": "First eligible edit",
-      "owner": "sfx-embody and semantic service owner",
+      "owner": "estate database and semantic service owner",
       "resolutionRequired": "Choose one supported scalar intent and prove the exact writer/evaluator mapping before enabling submit.",
       "affectedEndpointIds": [
         "intents.list",
@@ -11001,7 +11001,7 @@
     {
       "id": "D03",
       "topic": "Historical/global coverage",
-      "owner": "sfx-embody reader declarations",
+      "owner": "estate database reader declarations",
       "resolutionRequired": "Admit bounded source/history/global reference readers where absent. Local snapshot links cannot claim estate-wide completeness.",
       "affectedEndpointIds": [
         "sources.get",
@@ -11036,7 +11036,7 @@
     {
       "id": "D06",
       "topic": "Read and command wire contracts",
-      "owner": "sfx-embody, CodeLightly and sfx-dal",
+      "owner": "estate database, CodeLightly and sfx-dal",
       "resolutionRequired": "Admit mapping/intent contracts and generate exact wire schemas. This inventory does not promote reviewed drafts or promise language parity.",
       "affectedEndpointIds": [
         "contracts.get",

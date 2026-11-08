@@ -238,7 +238,7 @@ flowchart TD
 | Repository | Owns |
 | --- | --- |
 | `sfx-platform` | Explorer and circuit code, observer, gateway, host policies, image build, release manifest and receipts, `tools/sfx-api` |
-| `sfx-embody` | Database authority: capability rows, scene authority, the reading and its navigation policy, inspect evidence, migration lifecycle, data and playback contracts |
+| estate database | Database authority: capability rows, scene authority, the reading and its navigation policy, inspect evidence, migration lifecycle, data and playback contracts |
 | SDA | Admitted kernel installation and SDA API build |
 | `sfx-providers`, `sfx-dal` | Retrieval and identity executables and their generated DALs |
 

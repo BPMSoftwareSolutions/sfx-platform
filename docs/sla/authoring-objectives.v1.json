@@ -146,7 +146,7 @@
       },
       "window": "rolling-30d",
       "errorBudget": "none",
-      "owner": "sfx-embody; identity supplies model/role/binding evidence",
+      "owner": "estate database; the identity database supplies model/role/binding evidence",
       "profile": "authoring-completeness-profile.v1.json",
       "evidenceRefs": [
         "E01",

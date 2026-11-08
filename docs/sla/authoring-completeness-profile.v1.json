@@ -4,7 +4,7 @@
   "effectiveFrom": "2026-11-07",
   "objectiveId": "AUT-AUTHORING-COMPLETENESS",
   "governingDocument": "authoring-sla.md#authoring-completeness",
-  "owner": "sfx-embody",
+  "owner": "estate database",
   "applicability": "All canonical capability/workflow authoring deliveries first published, promoted or claimed ready/complete under this revision. Artifact-specific conditions are fixed before outcome.",
   "unit": "Canonical authoring delivery identity and immutable revision; artifact rows are child diagnostics.",
   "checks": [

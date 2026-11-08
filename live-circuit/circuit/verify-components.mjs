@@ -72,7 +72,7 @@ const { UI_COMPONENT_ROLES, UI_COMPONENTS } = await import(pathToFileURL(path.jo
 const { safeUrl } = await import(pathToFileURL(path.join(here, 'page-runtime.js')).href);
 
 // The shipped ui-component.v1 contracts as seeded by
-// sfx-embody/sql/migrations/declare-ui-page-reading.commit.sql:128-138, the
+// estate database migration declare-ui-page-reading.commit.sql:128-138, the
 // Phase-1 migration pair (five kinds, authored in parallel) and the U2
 // agreement wave (six kinds scaffolded by tools/live-circuit/new-component.mjs
 // under tools/live-circuit/generated/): the contract's own `roles` list and
@@ -523,7 +523,7 @@ for (const [kind, table] of Object.entries(UI_COMPONENT_ROLES)) {
 const summary = {
   tool: 'verify-components.mjs',
   checkedAt: new Date().toISOString(),
-  contractSource: 'sfx-embody/sql/migrations/declare-ui-page-reading.commit.sql:128-138 (Phase 0/1 contracts) + tools/live-circuit/generated/<kind>/<kind>.contract.json (U2 agreement wave)',
+  contractSource: 'estate database migration declare-ui-page-reading.commit.sql:128-138 (Phase 0/1 contracts) + tools/live-circuit/generated/<kind>/<kind>.contract.json (U2 agreement wave)',
   kinds: tableKinds.length,
   probes: probeCount,
   passed: checks.filter(check => check.pass).length,

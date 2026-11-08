@@ -87,8 +87,9 @@ hosting belongs to `sfx-api`. Do not assume a deployed host contains a new gener
 assembly until its owner's release evidence shows it.
 
 The UI consumers are `desktop/src/ui/` and `live-circuit/circuit/estate*`.
-sfx-providers owns provider bindings, sfx-dal (legacy technical debt) the schema/DAL,
-sfx-embody semantic meaning, and sfx-platform UI/delivery through the API host only. No kernel change is required for this workflow.
+The estate database owns the declarations, including provider bindings and semantic meaning; the
+identity database owns identity, runs and evidence; the SFX platform owns UI/delivery through the API
+host only. No kernel change is required for this workflow.
 
 ## Retained discrepancy and fresh acceptance
 

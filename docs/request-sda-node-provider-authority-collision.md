@@ -50,7 +50,7 @@ The execution provider then combines these with declared providers through
 
 That loader rejects an identity already present in its supplied base providers.
 The retained estate migration
-`sfx-embody/sql/migrations/declare-run-declared-graph-capability.sql` declares
+estate database migration `declare-run-declared-graph-capability.sql` declares
 three identities also present in the built-in registry:
 
 - `sda-semantic-value-graph-provider.v1`

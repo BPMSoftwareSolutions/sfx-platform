@@ -86,7 +86,7 @@ Scope: [plan](../../run-evidence-implementation-plan.md) §3 D2/D4/D6/D7/D10,
   declared in estate telemetry. A3.3 would add the store-side scan; none exists.
 - Estate producer surfaces: `analysis.fv_capability_topology_conformance` +
   `model.assert_capability_topology_conformance`
-  (`sfx-embody/sql/migrations/declare-topology-conformance-fail-closed.commit.sql:61-313,317+`);
+  (estate database migration `declare-topology-conformance-fail-closed.commit.sql:61-313,317+`);
   `governed-detection` capability emitting `detection-finding.v1` scoped findings
   with the same codes as the sfx-providers review
   (`declare-governed-detection-capability.commit.sql:37-59,852-892,1130`);
@@ -151,7 +151,7 @@ Scope: [plan](../../run-evidence-implementation-plan.md) §3 D2/D4/D6/D7/D10,
 ## W4.1 35-code catalog and producer path
 
 - The catalog is not declared. `capability-blueprint-review.v1` appears in
-  sfx-embody migrations only as `findingSource` in the repair-map AUTHORITY
+  estate database migrations only as `findingSource` in the repair-map AUTHORITY
   (`declare-blueprint-finding-repair-map-procedure.commit.sql:87,134`), never as
   a contract. The 35 codes exist only in a read-only inspect lane
   (`sql/inspect/review-coverage-truth/00-finding-catalog.sql:1-30`;

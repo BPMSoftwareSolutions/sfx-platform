@@ -47,7 +47,7 @@ mechanism serve every provider kind, and no provider-specific UI code is written
   emits eight sets and always walks instructions for every engaged port
   (`live-circuit-provider-details.md:29-47`); the screen wave grows it with projections including
   `provider_update_targets` and a redacted `provider_credentials`
-  (`sfx-embody/sql/migrations/declare-provider-details-screen-read.sql:6-40`).
+  (estate database migration `declare-provider-details-screen-read.sql:6-40`).
 - The costs of "read everything" are named: platform catalogs can name the same provider from
   1,047 selected port generations and exceed the 30 s read timeout; the canonical-body reader is
   *selected* for `canonicalProviders`, never used as a fallback
@@ -58,7 +58,7 @@ mechanism serve every provider kind, and no provider-specific UI code is written
   and the write half: the atomic writer `model.install_provider_details_change` consumes exactly one
   change document — `provider`, `engagements[]`, `instructions[]` — with per-target `expectedDigest`
   guards (`live-circuit-provider-details.md:120-207`;
-  `sfx-embody/sql/migrations/install-provider-details-change.sql:7-51`). The browser stages that
+  estate database migration `install-provider-details-change.sql:7-51`). The browser stages that
   document and applies nothing; the writer is never in `retrieval-policy.json`
   (`live-circuit-provider-details.md:120-126,240-241`).
 - The hosting half exists: the UI provider API serves index, manifest, assets and one READ_ONLY
@@ -514,7 +514,7 @@ The admitted contract must use the reader's declared field names exactly (§2).
 
 | Surface | Change | Class |
 | --- | --- | --- |
-| estate (`sfx-embody`) | `ui_provider_ui_contract` table + reader + model-overlay default + gemini provider contracts; optional reader `@scope` parameter (SDA request) | (c) data publish / SDA request |
+| estate database | `ui_provider_ui_contract` table + reader + model-overlay default + gemini provider contracts; optional reader `@scope` parameter (SDA request) | (c) data publish / SDA request |
 | shell (`sfx-platform`) | `provider-ui-contract` source + compose step into the `provider-profile` view; refusal codes; acceptance pins | (b) |
 | provider (`sfx-providers`) | `sfx-ui-provider-drilldown` manifest `uiContract` reference + package check | provider release |
 | CI | contract-vs-reader-set parity check; the receipts of 1-8 retained under `evidence/` | gates |

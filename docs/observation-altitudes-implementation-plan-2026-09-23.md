@@ -214,7 +214,7 @@ Written for D2 (a). Under (b), the SDA rows become a declared read in the estate
 
 ## 5. Change-surface map
 
-| Phase | Estate (`sfx-embody`) | SDA (`scenario-driven-architecture`) | Website (`sfx-platform`) |
+| Phase | estate database | SDA (`scenario-driven-architecture`) | Website (`sfx-platform`) |
 | --- | --- | --- | --- |
 | 0 Instrument | — | — | trace docs, fixtures, test |
 | 1 Declared semantics | — (allowlist check) | schema, `PublicProjection`, C# conformance, **Node and Python emitters**, sda-api test fixtures | `contracts/sda-api.ts`, `normalizeRunGraph` |

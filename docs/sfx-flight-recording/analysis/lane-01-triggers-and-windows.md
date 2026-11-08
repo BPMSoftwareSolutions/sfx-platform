@@ -57,7 +57,7 @@ Budget suppression can drop shapes before the lane/record forms
 
 ### Declaration shape (D8 pattern)
 
-One `sfx-embody` migration pair declares two contracts and one AUTHORITY set
+One estate database migration pair declares two contracts and one AUTHORITY set
 (precedent `declare-consumer-execution-embodiment-plan.sql:279-281`;
 `lane-05-estate.md:75-95`):
 
@@ -197,11 +197,11 @@ for `httpStatus`/`transportDisposition`: those ride the full record only.
 
 | ID | Repo | Produces | Deps | Size |
 | --- | --- | --- | --- | --- |
-| T1.1 | sfx-embody | `flight-trigger-vocabulary.v1` + `flight-window-geometry.v1` contracts, AUTHORITY set, fixtures, digest readback, one migration pair | W0.6 conventions (D8); reconcile names with G6.1/S3.4/V4.1 | 2–3 d |
+| T1.1 | estate database | `flight-trigger-vocabulary.v1` + `flight-window-geometry.v1` contracts, AUTHORITY set, fixtures, digest readback, one migration pair | W0.6 conventions (D8); reconcile names with G6.1/S3.4/V4.1 | 2–3 d |
 | T1.2 | sfx-platform | Declaration reader in `circuit-host.json` + reference-copy loader; pure matcher + detection digests; kind-registry validation | T1.1, W2.3 envelope (cursor/kind), R2.1 | 2–3 d |
 | T1.3 | sfx-platform | Window resolution + obligation closure (composition, clocks, overlap merge, seal inputs) | T1.2, R2.1/R2.3 | 2–3 d |
 | T1.4 | sfx-dal + sfx-providers | Vocabulary seed/FK in 002a and window/detection columns in 003; declaration-digest readback route | W2.1; lane-03 S3.1/S3.3; T1.1 | 1–2 d |
-| T1.5 | sfx-embody (request) → SDA | HOLD/operator-required emission; exact authority-admission outcome; provider stage/status decision | S1/S3 (provider facts), S2 (owner), W3.2 | req 0.5–1 d; SDA 2–5 d csharp-first |
+| T1.5 | estate database (request) → SDA | HOLD/operator-required emission; exact authority-admission outcome; provider stage/status decision | S1/S3 (provider facts), S2 (owner), W3.2 | req 0.5–1 d; SDA 2–5 d csharp-first |
 | T1.6 | sfx-platform | `verify-flight-trigger.mjs` (T-1..T-7) + drift check + receipts | T1.1–T1.4 | 2–3 d |
 | T1.7 | sfx-platform | Backfill re-evaluation over `/v1/runs/{id}/events` with retention gaps → `PARTIAL`/`NOT_OBSERVABLE` | T1.2, W2.3 | 1–2 d |
 

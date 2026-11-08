@@ -67,7 +67,7 @@ W0.4, W0.6, W2.4, W3.2, W4.4, §4 B9–B12, B18–B25, §7 L0/L4.
   (`declare-json-authoring-surface.sql:81-126`, return shape `:120-125`).
   Install commits record digests (e.g. `494af5e`, `e600a3c`).
 - Composition rule: SDA changes are **requests**, never edits from sfx-embody;
-  capability-meaning changes are sfx-embody migrations.
+  capability-meaning changes are estate database migrations.
 
 ## W0.6 — declare trust vocabulary + evaluator rule set v1
 

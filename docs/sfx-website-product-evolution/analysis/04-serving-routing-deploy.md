@@ -160,7 +160,7 @@ stays intact.
 | --- | --- | --- | --- |
 | (a) runtime / shell code — gateway, SDA API host, observer, client runtime modules, security policy files | composite image from the commit: `prepare-composite.mjs:33-34` places `gateway.mjs`, `api.mjs`, `initialize.sh`, `identity-policy.json`, `retrieval-policy.json`; `live-circuit.mjs:11-18` places `circuit/` and `observe-server.mjs`; `Dockerfile.composite:32-45` copies and digest-verifies | push under watched paths (`staging.yml:6-14`) → checks → deploy → full acceptance → finish/rollback | **stays deploy-only.** This is the trusted computing base; nothing may render a declaration before this code is verified |
 | (b) host declarations — `circuit-host.json` (home hero/featured, identity circuit pointer, readers, cache/limits) and the two `/opt/sfx/host/*-policy.json` files | part of `live-circuit/circuit/**`, therefore in the image (`live-circuit.mjs:12`); read at module load (`observe-server.mjs:48`, `identity-session.mjs:12`, `run-api.mjs:9`, `live-store.mjs:14`) and by the gateway (`gateway.mjs:72`, `:93`) | same watched-path deploy as (a) | **split.** Trust/safety invariants (cookie name, `observeRequiresSession`, timeouts, body caps, cache, reader bindings) stay deployed; presentation facts (`home.hero`, `home.featured`, `identity.circuit.page`) become estate data. The file itself records this direction: `copyBasis` says home entries are "Host data until the list is declared as database authority (revamp P3)" (`circuit-host.json:6`; `docs/live-circuit-platform-revamp.md:343-364`) |
-| (c) estate / database data — capabilities, scenes, navigation rows, readings | `sfx-embody` migration pairs; the platform "consumes the estate through the installed kernel and the database, never through a checkout at runtime" (`docs/live-circuit-platform-revamp.md:245-247`); readers are named in `circuit-host.json:17-21` | estate changes do **not** trigger `staging.yml`; the next platform deploy reads whatever estate is installed. The release fixture selection is data, "not runtime routing cases" (`deploy/staging/config.json:10-17`; `docs/automatic-staging-deployment.md:141-144`) | **becomes the home of page declarations, section composition, navigation and content rows.** Changes are estate publications (capability meaning only via `sfx-embody` migration pairs — `AGENTS.md`), no platform deploy |
+| (c) estate / database data — capabilities, scenes, navigation rows, readings | estate database migration pairs; the platform "consumes the estate through the installed kernel and the database, never through a checkout at runtime" (`docs/live-circuit-platform-revamp.md:245-247`); readers are named in `circuit-host.json:17-21` | estate changes do **not** trigger `staging.yml`; the next platform deploy reads whatever estate is installed. The release fixture selection is data, "not runtime routing cases" (`deploy/staging/config.json:10-17`; `docs/automatic-staging-deployment.md:141-144`) | **becomes the home of page declarations, section composition, navigation and content rows.** Changes are estate publications (capability meaning only via estate database migration pairs — `AGENTS.md`), no platform deploy |
 | (d) content and media — images, decks, prose assets | images are map entries shipped in the image (`observe-server.mjs:39-44`); decks already read from estate evidence (`deck-store.mjs:11-14`) | same watched-path deploy (media lives under `live-circuit/**`) | **becomes data.** Media addressed by digest and served by content address; declarations reference the digest; no deploy |
 
 **Target decision rule [proposal].** Deploy only what must be trusted before a
@@ -185,7 +185,7 @@ its own gate, not a release.
   `{ contractId, path, digest, sections: [{ component, props, bindings }] }`.
   The reader validates `outputContractId` and selection identity exactly as the
   existing readers do (`live-store.mjs:44`, `:204-209`, `:226-231`).
-- Requires a declared reading in the estate, i.e. a new `sfx-embody` migration
+- Requires a declared reading in the estate, i.e. a new estate database migration
   pair; no DAL change (`AGENTS.md`).
 - Pros: one authority of record, one invocation path, one cache, existing
   refusal codes. Cons: uncached kernel reads took 3.9–5.0 s for details,
@@ -273,7 +273,7 @@ its own gate, not a release.
 
 ### Who may change what today
 
-- Content authority is the estate: `sfx-embody` owns "capability rows, scene
+- Content authority is the estate: the estate database owns "capability rows, scene
   authority, the reading and its navigation policy, inspect evidence, migration
   lifecycle" (`revamp.md:240-243`). `sfx-platform` owns the runtime shell
   (`revamp.md:240`). Identity schema changes only through `sfx-dal` migrations
@@ -306,7 +306,7 @@ its own gate, not a release.
   (migration pair / publication), not a browser CMS. Page declaration changes
   carry a contract ID and digest, and are installed like other estate data.
 - If runtime authoring is later required, it must be a **declared capability**
-  (meaning only through `sfx-embody` migration pairs — `AGENTS.md`), reached
+  (meaning only through estate database migration pairs — `AGENTS.md`), reached
   only through the session gate, with same-origin/CSRF checks identical to
   sign-in and Observe, and with per-user admission that does not exist yet
   (estate L5). It must appear in the gateway's explicit POST allowlist

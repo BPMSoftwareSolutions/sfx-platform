@@ -86,7 +86,7 @@ completion, retained playback and refusal behavior. Both are required CI gates.
 
 ## Historical verification and live evidence (2026-10-14)
 
-The backend completion is recorded by sfx-embody commit `de2fc38`, including the
+The backend completion is recorded by commit `de2fc38`, including the
 11 completed tasks, registered `estate-execution-topology-implementation@1`, and
 six PASS plus one GRADED conformance results. Platform qualification independently
 read all five installed capabilities and opened the real native desktop against

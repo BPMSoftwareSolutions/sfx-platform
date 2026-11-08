@@ -37,10 +37,10 @@ noting the commit here.
 | X1 | **Blocking** | sfx-platform | Staging acceptance reads runs without the session cookie | A staging release passes every acceptance step |
 | X2 | High | sfx-dal | Identity migrations are live, but their source is not pushed | `main...origin/main` shows no commits ahead |
 | X3 | High | sfx-providers | Identity host evidence code is not pushed | Same |
-| X4 | High | sfx-embody | A test authority row was left in the live estate | The row is removed by a declared writer |
-| X5 | High | sfx-embody | The resident migration is not idempotent | Its preflight replays cleanly |
+| X4 | High | estate database | A test authority row was left in the live estate | The row is removed by a declared writer |
+| X5 | High | estate database | The resident migration is not idempotent | Its preflight replays cleanly |
 | X6 | High | SDA | The C# resident kernel ignores a failed identity revert | C# exits on teardown failure, with a test |
-| X7 | Medium | sfx-embody | The equity acceptance pin was relaxed without a receipt | Receipts and a stated condition for each path digest |
+| X7 | Medium | estate database | The equity acceptance pin was relaxed without a receipt | Receipts and a stated condition for each path digest |
 | X8 | Medium | sfx-platform | The resident transport's tests are not committed; a wrong error code on kernel exit | The harness is committed and the code corrected |
 | X9 | Medium | sfx-dal | 27 uncommitted files from a separate DAL regeneration | Committed or discarded by their owner |
 | X10 | Low | sfx-platform | Commit records that misdescribe their content | Accepted as corrected by this document |

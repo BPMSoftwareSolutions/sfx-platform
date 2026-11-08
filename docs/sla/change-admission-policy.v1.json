@@ -1,7 +1,7 @@
 {
   "schema": "sidefx.change-admission-policy.v1",
   "version": "1.0",
-  "owner": "sfx-embody",
+  "owner": "estate database",
   "authority": "Specification mirror; estate and identity authorities issue and verify assessments. Local evaluation is not authorization.",
   "facts": {
     "integration": { "values": ["pending", "already-integrated"], "evidence": ["comparisonReceipt"] },

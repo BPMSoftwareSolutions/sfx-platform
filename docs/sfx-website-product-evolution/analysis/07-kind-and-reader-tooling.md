@@ -41,7 +41,7 @@ Concrete drifts at HEAD:
 - `notice` lists `action` (`:495`) but the renderer reads `actionId` (`:412-433`).
 
 The estate seeds carry the same drift: the `ui-component.v1` contracts at
-`sfx-embody/sql/migrations/declare-ui-page-reading.commit.sql:128-138` have `roles` that disagree
+estate database migration `declare-ui-page-reading.commit.sql:128-138` have `roles` that disagree
 with their own `props` (`text` roles are role values `:131`; `heading` roles omit `text` `:132`;
 `card-list` roles omit `title`/`catalogSourceId` `:135`; `list` roles omit `empty` `:136`; `notice`
 roles say `action` while props say `actionId` `:138`).

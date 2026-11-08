@@ -19,14 +19,12 @@ Existing data is sufficient for the first flight:
 - `read_flight_recording` returns the snapshot, associated runs, graphs, outputs
   and claim through the generated identity DAL.
 
-Migration and regeneration belong to sfx-dal, which is legacy technical debt; capability declarations belong to
-sfx-embody. The platform calls declared capabilities, rather than SQL or DAL code.
+Migration and regeneration belong to sfx-dal, which is legacy technical debt; capability declarations belong to the estate database. The platform calls declared capabilities, rather than SQL or DAL code.
 
 ## Adapter bindings
 
-The capability declarations are maintained under
-`sfx-embody/examples/flight-recording/*.dsl` and installed through
-`sfx-api capability author`. Runtime readiness requires both those declarations
+The capability declarations live in the estate database. They are authored as DSL and installed
+through `sfx-api capability author`. Runtime readiness requires both those declarations
 and the pinned identity provider release. All inputs include `principalId`;
 the UI supplies its current sign-in principal.
 

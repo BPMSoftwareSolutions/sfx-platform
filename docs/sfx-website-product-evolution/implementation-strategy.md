@@ -29,7 +29,7 @@ honest status, staged phases, decision gates, retained receipts.
 
 Everything marked `[proposal]` is design, not observable behaviour. Claims about current behaviour
 cite `file:line`. Platform rules cite [`AGENTS.md`](../../AGENTS.md): SDA behaviour changes only by
-request to `scenario-driven-architecture`; capability meaning only through `sfx-embody` migration
+request to `scenario-driven-architecture`; capability meaning only through estate database migration
 pairs; identity schema only through `sfx-dal` migrations and DAL regeneration.
 
 **How to review.**
@@ -228,7 +228,7 @@ The status column is the honest split between v1 data and later SDA work.
 
 | Hypothesis term | Estate / SDA vocabulary | v1 status | Later (gate G2) |
 | --- | --- | --- | --- |
-| page capability | capability + root terminal scenario + contracts + execution authority (`declare-scenario.sql:216-290`) | `read-ui-page` **reading** capability with one root terminal scenario, exactly like `read-capability-details` (`sfx-embody/sql/migrations/declare-live-scenario-circuit.commit.sql:785`); each page is a versioned declaration the reading returns | page declared as its own executed capability with a UI outcome contract and run testimony |
+| page capability | capability + root terminal scenario + contracts + execution authority (`declare-scenario.sql:216-290`) | `read-ui-page` **reading** capability with one root terminal scenario, exactly like `read-capability-details` (estate database migration `declare-live-scenario-circuit.commit.sql:785`); each page is a versioned declaration the reading returns | page declared as its own executed capability with a UI outcome contract and run testimony |
 | layout capability "as provider" | capability with a UI port bound to `UiEmbodimentProvider` (`ADR-0007:17,40,48-57`; `ADR-0009:36-42`) | `ui-layout.v1` declaration referenced by digest; placement/regions are data | layout capability bound to a browser UI provider through an admitted port binding |
 | section capabilities | `invoke-scenario` operations per section; multiple children declarable (`declare-scenario.sql:180-189`) | sections are entries in the page declaration with component, bindings, actions, events | section capabilities invoked by the layout scenario, outcomes composed into one page document |
 | UI capability providers (`sfx-providers/providers/`) | provider packages with platform capability links (`declare-provider-identity.sql:143-159`) | semantic contracts in the estate; adapters shipped in the deployed shell | provider stack admitted in `sfx-providers/providers/`, executed by a browser binding target via `ui-embodiment-plan.v1` (`ui-embodiment-plan-v1.mjs:26-146`) |
@@ -250,7 +250,7 @@ star becomes an SDA change request once Phase 1 proves the model (§7.5).
 
 | # | Question | Decision | Why |
 | --- | --- | --- | --- |
-| D1 | Page declarations: estate capabilities/scenarios, a new declared reader, or host config? | **Estate data through a declared reader.** Page/layout/section/component definitions are admitted by `sfx-embody` migration pairs as versioned, digest-addressed rows; one new reading capability `read-ui-page` (like `read-capability-details`) returns the composed `ui-page.v1` document; `circuit-host.json` gains `readers.page`. Host config stays trust/route data: `home.hero` and `GET /api/circuit/v1/home` remain because the Explorer uses them for default selection and the environment label (`explorer.js:332,338-340`); only `home.featured` retires to declaration authority. Full page-as-executed-capability is deferred to G2. | Matches the proven reader pattern (`circuit-host.json:17-21`; `declare-live-scenario-circuit.commit.sql:785`); satisfies meaning-in-rows (`AGENTS.md`); makes publication data-only; avoids inventing page-run evidence. Reconciliation of lane 3's estate mapping with lane 4's reader is both, layered. |
+| D1 | Page declarations: estate capabilities/scenarios, a new declared reader, or host config? | **Estate data through a declared reader.** Page/layout/section/component definitions are admitted by estate database migration pairs as versioned, digest-addressed rows; one new reading capability `read-ui-page` (like `read-capability-details`) returns the composed `ui-page.v1` document; `circuit-host.json` gains `readers.page`. Host config stays trust/route data: `home.hero` and `GET /api/circuit/v1/home` remain because the Explorer uses them for default selection and the environment label (`explorer.js:332,338-340`); only `home.featured` retires to declaration authority. Full page-as-executed-capability is deferred to G2. | Matches the proven reader pattern (`circuit-host.json:17-21`; `declare-live-scenario-circuit.commit.sql:785`); satisfies meaning-in-rows (`AGENTS.md`); makes publication data-only; avoids inventing page-run evidence. Reconciliation of lane 3's estate mapping with lane 4's reader is both, layered. |
 | D2 | What runs where? | **Shell (deployed):** gateway/observer/API hosts, page runtime, adapter registry, validator, security/retrieval policy, host config, token CSS. **Estate (data):** page/layout/section/component definitions, copy, links, bindings, media references. Shell fetches only a fixed host-managed source registry (`catalog`, `scenario`, `details`, `provider-inspection`, `session`, `release`), each published with its route in the `ui-registry` manifest (§7.2). | The estate has no runtime (`sfx-embody/AGENTS.md:42-50`); the browser cannot be an estate provider yet; the shell is the browser analogue of ADR-0010's language kernels (`ADR-0010:21-31`). |
 | D3 | Component registry | **Option C:** declared semantic contracts (`ui-component.v1`: kind, roles, props schema, states) in the estate + one shipped adapter registry keyed by kind. Unknown kind or unsupported role refuses visibly (`UI_COMPONENT_NOT_SUPPORTED`); never a silent drop, never a fallback renderer. | Lane 3's recommendation (`analysis/03-ui-capability-providers.md:389-407`); mirrors `ui-embodiment-plan-v1.mjs:15-24` and ADR-0007 `SUPPORTED`/`ADAPTED`/`NOT_SUPPORTED`; keeps meaning in rows and implementations replaceable. |
 | D4 | Action and event taxonomy | **Twelve declared action kinds; three dispatch classes** (`local`, `read`, `session-post`). A dispatch class names the pre-existing browser seam an action may use; it is not authority — actual authority is resolved downstream by the capability system (C22). No new browser write path: the browser's only writes are `POST /api/circuit/v1/session[/logout]` and Observe/objective `POST /api/circuit/v1/runs`; the observer's `POST /events` and `/events/batch` are DA testimony ingestion, blocked publicly by the gateway 405 (`observe-server.mjs:463-466`; `gateway.mjs:162-164`; `accept.mjs:49`), not a browser route. Same-origin JSON + CSRF, `__Host-sfx-session`, idempotency unchanged. Events are declaration data over a fixed DOM event set; load events may only emit reads. | `run-api.mjs:23-24,62-68,50-52`; `identity-session.mjs:41-46`; `analysis/02-rendering-inventory.md:398-416`. |
@@ -665,7 +665,7 @@ measure page reads in Phase 0 (gate WP0.5) before scaling.
 
 ## 7. Estate and platform work
 
-### 7.1 `sfx-embody` migration pair (declarations and reader)
+### 7.1 estate database migration pair (declarations and reader)
 
 One pair (preflight ending `ROLLBACK`, commit twin ending `COMMIT`, in-transaction proof —
 `sfx-embody/AGENTS.md:25-30`) declares:
@@ -920,7 +920,7 @@ split (C20) and the CAS pointer law (C23)**; **G6 accepted with used-by-Phase-0 
 
 | ID | Work | Repo |
 | --- | --- | --- |
-| P0.1 | Migration pair: contracts, `sidefx_ui` schema, `read-ui-page` capability, home definition + layout + component contracts; SQL mechanics `stage_ui_page`/`promote_ui_page`/`rollback_ui_page`; the `publish-ui-page` publisher workflow (C20) | sfx-embody |
+| P0.1 | Migration pair: contracts, `sidefx_ui` schema, `read-ui-page` capability, home definition + layout + component contracts; SQL mechanics `stage_ui_page`/`promote_ui_page`/`rollback_ui_page`; the `publish-ui-page` publisher workflow (C20) | estate database |
 | P0.2 | Client runtime: `page-runtime.js`, `ui-components.js` (v1 registry), schema/registry validation, refusals, rendering-safety enforcement | sfx-platform |
 | P0.3 | Serving: `readers.page`, `GET /api/circuit/v1/page`, `GET /api/circuit/v1/ui-registry`, generic `/circuit/<slug>` route host, fixture source | sfx-platform |
 | P0.4 | Home conversion: `home.js` mounts the page runtime; `home.html` skeleton/ids kept; `home.featured` retired to the declaration while `home.hero`/`GET /api/circuit/v1/home` stay host route data for the Explorer (C1); signed-in copy rendered from `when`-scoped sections; circuit-preview digest check preserved | sfx-platform |
@@ -1069,7 +1069,7 @@ before Phase 2 claim-bearing waves; G2 only after Phase 1.
 - Public acceptance pins include `pane-layout.js` 200 and removed modules 404; `/circuit` 302;
   `/` is the platform home — `deploy/staging/accept.mjs:46-68`.
 - Reader capabilities are full capabilities with a root terminal scenario declared through
-  `sidefx-capability-authority.v1` — `sfx-embody/sql/migrations/declare-live-scenario-circuit.commit.sql:785`.
+  `sidefx-capability-authority.v1` — estate database migration `declare-live-scenario-circuit.commit.sql:785`.
 
 ---
 
