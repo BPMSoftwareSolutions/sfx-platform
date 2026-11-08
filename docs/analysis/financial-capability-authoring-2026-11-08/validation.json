@@ -1,0 +1,149 @@
+{
+  "recordType": "read-only SQL inspection provenance",
+  "scripts": [
+    {
+      "file": "01-canonical.sql",
+      "database": "sidefx",
+      "observedAt": "2026-11-08T13:57:52.0143530Z",
+      "sha256": "sha256:0e99820fa3aaa6bab8a1c7fe5489f42f998ad80b21eb76a5917a8e1d34af6d8e",
+      "resultCaptureSha256": "sha256:64ae0d99373785c3385f14c2411aeb1e0084d9545c2db1ceaf0d41d82ec67ee3",
+      "resultSetRows": [
+        13,
+        24,
+        13,
+        18,
+        18,
+        13
+      ],
+      "execution": "SUCCEEDED"
+    },
+    {
+      "file": "02-authoring-history.sql",
+      "database": "sidefx",
+      "observedAt": "2026-11-08T13:44:22.5779970Z",
+      "sha256": "sha256:c819ef9b1cf7118378d82b30617b8534e0f28c5384fb6164ca70a05f7bcd7479",
+      "resultCaptureSha256": "sha256:dc5376482b1c7e3687c1e6b74236bdced11a0e9f767c1a203a43a3324b47e71f",
+      "resultSetRows": [
+        23,
+        22,
+        0
+      ],
+      "execution": "SUCCEEDED"
+    },
+    {
+      "file": "03-flight-evidence.sql",
+      "database": "sidefx",
+      "observedAt": "2026-11-08T13:57:29.3802439Z",
+      "sha256": "sha256:74dbd39a11c2a26018e5035d05e65526b9d7c66c5f9f078bf89602a3a78c497a",
+      "resultCaptureSha256": "sha256:a3ac2bb70905a815e9d2f2ac99015fc6257d5b07933352111a26423f118a547a",
+      "resultSetRows": [
+        7,
+        250,
+        103,
+        21
+      ],
+      "execution": "SUCCEEDED"
+    },
+    {
+      "file": "04-run-evidence.sql",
+      "database": "sfx-identity",
+      "observedAt": "2026-11-08T13:43:54.6563073Z",
+      "sha256": "sha256:8287b83a1af32c604870bd7824d2fa40359e38859be893a83a64014d8af443ca",
+      "resultCaptureSha256": "sha256:b065d228cd0775707a11d3ce74c64f1ef3e4e6cf2393f820f99dc527869301d2",
+      "resultSetRows": [
+        93
+      ],
+      "execution": "SUCCEEDED"
+    },
+    {
+      "file": "05-object-history.sql",
+      "database": "sidefx",
+      "observedAt": "2026-11-08T13:49:26.4286570Z",
+      "sha256": "sha256:96f98f027b12d2cadb6a38556cf422c6a43a3b4aab92dd89d24648f0a42b5531",
+      "resultCaptureSha256": "sha256:e9d0d9e5cb8fff2d9647bd44ec672e5098ec0f07a62ba45a99c2e239137e80ec",
+      "resultSetRows": [
+        20,
+        47
+      ],
+      "execution": "SUCCEEDED"
+    },
+    {
+      "file": "06-flight-detail.sql",
+      "database": "sidefx",
+      "observedAt": "2026-11-08T13:48:46.6995991Z",
+      "sha256": "sha256:43d21eb004f178f1f7df03ffb23915555189823259587e6c3b9569255b409e6b",
+      "resultCaptureSha256": "sha256:a6f16ea7159bf666c9d929997e57ce020fc4cb5f0c73aa8ae51b62405a986d1a",
+      "resultSetRows": [
+        25,
+        282
+      ],
+      "execution": "SUCCEEDED"
+    },
+    {
+      "file": "07-authoring-timing.sql",
+      "database": "sidefx",
+      "observedAt": "2026-11-08T13:57:56.6269793Z",
+      "sha256": "sha256:18b580e237755f4d55629027197cd3a56e962b2c5b82f68ba2fe4b0a558792e3",
+      "resultCaptureSha256": "sha256:fe5a7c4a762146177fc9320058b390a7c62cb92d2f00c781433266db194faeb6",
+      "resultSetRows": [
+        9,
+        7,
+        1
+      ],
+      "execution": "SUCCEEDED"
+    }
+  ],
+  "evidenceSha256": "sha256:1b15b90bbbbacdf8ef919a29db696586a54f4ead23d2d857172e678956ef1e0c",
+  "parser": {
+    "name": "Microsoft.SqlServer.TransactSql.ScriptDom.TSql160Parser",
+    "version": "161.9109.0",
+    "scripts": [
+      {
+        "file": "01-canonical.sql",
+        "parseErrors": [],
+        "batches": 1
+      },
+      {
+        "file": "02-authoring-history.sql",
+        "parseErrors": [],
+        "batches": 1
+      },
+      {
+        "file": "03-flight-evidence.sql",
+        "parseErrors": [],
+        "batches": 1
+      },
+      {
+        "file": "04-run-evidence.sql",
+        "parseErrors": [],
+        "batches": 1
+      },
+      {
+        "file": "05-object-history.sql",
+        "parseErrors": [],
+        "batches": 1
+      },
+      {
+        "file": "06-flight-detail.sql",
+        "parseErrors": [],
+        "batches": 1
+      },
+      {
+        "file": "07-authoring-timing.sql",
+        "parseErrors": [],
+        "batches": 1
+      }
+    ]
+  },
+  "offlineVerification": {
+    "command": "python docs/analysis/financial-capability-authoring-2026-11-08/verify.py",
+    "result": "PASSED",
+    "coverage": "Script/evidence hashes, exact source/receipt joins, canonical predicates, operational status populations, delivery metadata, independently recalculated nanosecond timing, model response, local Markdown links."
+  },
+  "sloCatalogueValidation": {
+    "command": "node tools/slo/slo.mjs validate",
+    "result": "PASSED",
+    "objectives": 9,
+    "observations": 10
+  }
+}

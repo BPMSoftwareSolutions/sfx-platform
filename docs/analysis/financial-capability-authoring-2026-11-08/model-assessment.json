@@ -1,0 +1,300 @@
+{
+  "recordType": "bounded advisory System One assessment",
+  "runId": "c5ec99d9-4ed4-982e-0530-020d7f8e5df8",
+  "request": {
+    "id": "financial-authoring-assessment",
+    "capability": "ask-system-one",
+    "namespace": "sidefx:capabilities",
+    "endpoint": "https://sfx-api-test.azurewebsites.net",
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "inputFile": "inputs/financial-authoring-assessment.json",
+    "inputDigest": "sha256:d1856ce0e938a098d4cbc34cac3e8a20bf7606e6b34d8cb7caaf65fabbe67170",
+    "requestDigest": "sha256:ca37de67651ab76dcf333099d8247b22c7f4d17cde8d32624e1e5d7375e95e9e",
+    "idempotencyKey": "935c712f-177f-4327-9e48-043b6651e9e2"
+  },
+  "input": {
+    "state": {
+      "scope": "Read-only authoring analysis, estate34 sidefx and sfx-identity, observed2026-11-08. Classifications are advisory, not acceptance.",
+      "capabilities": [
+        {
+          "id": "analyze-financial-position",
+          "intent": "Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the fallback), compute its valuation, liquidity and leverage ratios, the DCF scenario grid and its convergence, and validate it against the declared checks, with every input's source and every source attempt's testimony",
+          "versions": 3,
+          "scenarios": 1,
+          "inquiries": 3,
+          "selectedFeatureLinks": 1,
+          "dslSources": 2,
+          "earliestDsl": "2026-10-23T02:07:00.779",
+          "runs": 7
+        },
+        {
+          "id": "analyze-financial-position-circuit",
+          "intent": "write a database-defined message to standard output",
+          "versions": 3,
+          "scenarios": 6,
+          "inquiries": 0,
+          "selectedFeatureLinks": 0,
+          "dslSources": 0,
+          "earliestDsl": null,
+          "runs": 8
+        },
+        {
+          "id": "analyze-financial-position-modules",
+          "intent": "Resolve simulated financial fundamentals for a ticker through the governed model lane so the whole analysis runs before any live market request",
+          "versions": 2,
+          "scenarios": 1,
+          "inquiries": 3,
+          "selectedFeatureLinks": 1,
+          "dslSources": 0,
+          "earliestDsl": null,
+          "runs": 11
+        },
+        {
+          "id": "analyze-financial-position-simulation",
+          "intent": "Analyze a financial position from provider-supplied fundamentals, simulated through declared fixture providers so the whole graph runs before any live request",
+          "versions": 2,
+          "scenarios": 1,
+          "inquiries": 3,
+          "selectedFeatureLinks": 1,
+          "dslSources": 0,
+          "earliestDsl": null,
+          "runs": 11
+        },
+        {
+          "id": "deliver-financial-report",
+          "intent": "A worker flight capability: deliver the executive financial report of one generate-executive-financial-report run routed to the worker as a worker-message.v1: the report address (content digest and name) is read from the source run's retained output in the sfx-identity evidence store, the report text from the retained content in the estate, and the report is authored through author-workspace-file into the message's workspace at the worker's scope (docs/reports/Financial/<name>), so the watcher of that workspace creates the file whether or not the report request named a workspace",
+          "versions": 2,
+          "scenarios": 1,
+          "inquiries": 1,
+          "selectedFeatureLinks": 1,
+          "dslSources": 2,
+          "earliestDsl": "2026-10-25T04:04:51.084",
+          "runs": 3
+        },
+        {
+          "id": "fetch-finance15-module",
+          "intent": "Fetch one fundamentals module of one ticker from rapidapi/yahoo-finance15 (GET api/v1/markets/stock/modules, the endpoint the StockScout YahooFinanceService calls) through the RAPID_API_KEY vault credential, returning the parsed response with its provider testimony, or the named transport failure with the provider's redirect location",
+          "versions": 4,
+          "scenarios": 1,
+          "inquiries": 0,
+          "selectedFeatureLinks": 1,
+          "dslSources": 5,
+          "earliestDsl": "2026-10-22T19:55:07.259",
+          "runs": 5
+        },
+        {
+          "id": "fetch-financial-fundamentals",
+          "intent": "Fetch one ticker's financial fundamentals live from the declared primary supplier - the financial-data, statistics, balance-sheet and income-statement modules of rapidapi/yahoo-finance15 v1 stock modules through the RAPID_API_KEY vault credential - and return them in the shape the module normalizer reads, with one attempt per module and a named outcome when evidence is missing",
+          "versions": 2,
+          "scenarios": 1,
+          "inquiries": 2,
+          "selectedFeatureLinks": 1,
+          "dslSources": 2,
+          "earliestDsl": "2026-10-22T19:56:14.717",
+          "runs": 3
+        },
+        {
+          "id": "generate-executive-financial-report",
+          "intent": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+          "versions": 6,
+          "scenarios": 1,
+          "inquiries": 3,
+          "selectedFeatureLinks": 1,
+          "dslSources": 6,
+          "earliestDsl": "2026-10-23T03:35:37.96",
+          "runs": 17
+        },
+        {
+          "id": "normalize-financial-position",
+          "intent": "Gather and normalize one ticker's financial position into the FPA score inputs the way the StockScout reference does - RapidAPI yahoo-finance15 financial-data and statistics first, the scraped Yahoo Finance statements, chart price and key statistics as the fallback when RapidAPI is unavailable or rate-limited, and the reference's own ratios from the statements - naming every input's source and listing any missing input",
+          "versions": 2,
+          "scenarios": 1,
+          "inquiries": 2,
+          "selectedFeatureLinks": 1,
+          "dslSources": 2,
+          "earliestDsl": "2026-10-23T01:26:48.195",
+          "runs": 8
+        },
+        {
+          "id": "read-financial-circuit-fanout",
+          "intent": "Read the declared four-branch fan-out, dispatch bounds, join slots and named refusal path",
+          "versions": 2,
+          "scenarios": 1,
+          "inquiries": 0,
+          "selectedFeatureLinks": 1,
+          "dslSources": 2,
+          "earliestDsl": "2026-10-15T21:49:40.416",
+          "runs": 3
+        },
+        {
+          "id": "read-yahoo-financial-statements",
+          "intent": "Read a ticker's balance sheet, income statement and cash flow from Yahoo Finance the way the StockScout YahooFinanceWebScraper.Financials does - scrape the three statement pages through scrape-web-page and parse each into its periods and its rows by label, one value per period, with the scraped page's testimony",
+          "versions": 2,
+          "scenarios": 1,
+          "inquiries": 2,
+          "selectedFeatureLinks": 1,
+          "dslSources": 1,
+          "earliestDsl": "2026-10-23T01:12:47.055",
+          "runs": 3
+        },
+        {
+          "id": "score-financial-performance",
+          "intent": "Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at an 8% WACC and a 2.5% terminal growth), and weigh liquidity, leverage, profitability, growth, valuation, efficiency, stability and cash flow into a total and a letter grade, with the owner-approved deviations from the reference reported beside the reference values",
+          "versions": 2,
+          "scenarios": 1,
+          "inquiries": 3,
+          "selectedFeatureLinks": 1,
+          "dslSources": 1,
+          "earliestDsl": "2026-10-23T01:40:04.069",
+          "runs": 2
+        },
+        {
+          "id": "simulate-financial-provider-streams",
+          "intent": "write a database-defined message to standard output",
+          "versions": 4,
+          "scenarios": 1,
+          "inquiries": 3,
+          "selectedFeatureLinks": 0,
+          "dslSources": 0,
+          "earliestDsl": null,
+          "runs": 12
+        }
+      ],
+      "timing": {
+        "query_id": "F07.3",
+        "flights": 7,
+        "mean_seconds": 93.5424790571,
+        "median_seconds": 83.4445088,
+        "p90_seconds": 145.235077,
+        "p95_seconds": 145.235077,
+        "min_seconds": 79.6505424,
+        "max_seconds": 145.235077
+      },
+      "timingCoverage": "7 first-original-DSL joined flights, 8 of 13 target capabilities; fanout original source has no joined execution; durations include flight execution only, NOT original intent to accepted completion.",
+      "evidence": {
+        "dslSources": 23,
+        "capabilityDeclarationLedgerRows": 22,
+        "objectLedgerRows": 47,
+        "runs": 93,
+        "exactDeclarationStepReceipts": 21,
+        "draftArtifacts": 0,
+        "sourceHashChecks": "all23match",
+        "featureDescriptions": "All13linkedfeaturesdescribeagreeting;all13embedolderrootscenarioversions",
+        "directFinancialFlightSteps": "7:5PASSEDincludingexpectedREFUSED,2FAILEDfetchmodule",
+        "delivery": "16GENERATEDgeneratorruns;sampledretainedartifactsMarkdownandstdio;3deliveryworkerruns:1DELIVERED2CELL_EXECUTION_FAILED/FINANCIAL_REPORT_NOT_FOUND. HTML delivery not demonstrated."
+      }
+    },
+    "questions": {
+      "authoring_route": {
+        "type": "choice",
+        "instructions": "Which conclusion about authoring is supported by the supplied evidence?",
+        "criteria": {
+          "deterministic_composition_proven_creator_unknown": "DSL sources, deterministic declaration receipts, SQL/provider composition and flights demonstrate an existing authoring path; no target draft artifacts does not identify who/model wrote the original source.",
+          "capability_creation_unavailable": "No reusable capability creation path is evidenced.",
+          "all_model_generated": "The evidence proves every capability was originally created by inference."
+        }
+      },
+      "canonical_alignment": {
+        "type": "choice",
+        "instructions": "Classify the canonical mismatch and next scope.",
+        "criteria": {
+          "repair_canonical_links_preserve_execution": "Align feature promises and pinned scenario links with already retained financial scenarios; repair two stale capability-feature bindings and generic authorities, preserve existing executed work.",
+          "rebuild_all": "Discard all13capabilities and recreate from scratch.",
+          "ignore": "Operational completion makes generic greeting feature descriptions irrelevant."
+        }
+      },
+      "timing_claim": {
+        "type": "choice",
+        "instructions": "What is the justified timing statement?",
+        "criteria": {
+          "stage_only": "93.542479second mean across7joined initial DSL declaration flights, covering8targetcapabilities; fullauthoringintent-to-acceptance duration unknown.",
+          "full_authoring": "The product average complete authoring latency is93.542479seconds.",
+          "no_timing": "No timing can be measured at all."
+        }
+      },
+      "delivery_claim": {
+        "type": "choice",
+        "instructions": "Classify current delivery evidence.",
+        "criteria": {
+          "markdown_delivery_not_html_acceptance": "Markdownretention/stdioandoneworkspacedeliveryareobserved;hostedHTMLfulfillmentnotestablished;twolaterNO_REPORTneedexactsource/inputreconciliation.",
+          "html_fulfilled": "GeneratedstatusproveshostedHTMLdelivery.",
+          "all_regressed": "Twoerrorsproveeveryfinancialcapabilityhasregressed."
+        }
+      },
+      "missing_evidence": {
+        "type": "choice",
+        "instructions": "Under the authoring SLA, how should missing original or current acceptance joins be treated?",
+        "criteria": {
+          "targeted_evidence_work": "Preserveknownworkingpaths;fillpreciseevidencegaps.Unverifieddoesnotestablishblocker;regressionneedscomparableadmittedinput/revisionandevidence.",
+          "block_all": "Stopallauthoringuntilallhistoricalgapsarefilled.",
+          "claim_complete": "Declareall13completelyauthorednow."
+        }
+      }
+    }
+  },
+  "output": {
+    "contractId": "system-one-answers.v1",
+    "status": "ANSWERED",
+    "httpStatus": 200,
+    "model": "jev-1.14.0",
+    "answers": {
+      "authoring_route": {
+        "type": "choice",
+        "choice": "deterministic_composition_proven_creator_unknown",
+        "confidence": 0.98,
+        "probabilities": {
+          "deterministic_composition_proven_creator_unknown": 0.99,
+          "capability_creation_unavailable": 0.01,
+          "all_model_generated": 0
+        }
+      },
+      "canonical_alignment": {
+        "type": "choice",
+        "choice": "repair_canonical_links_preserve_execution",
+        "confidence": 0.83,
+        "probabilities": {
+          "repair_canonical_links_preserve_execution": 0.89,
+          "rebuild_all": 0.09,
+          "ignore": 0.02
+        }
+      },
+      "timing_claim": {
+        "type": "choice",
+        "choice": "stage_only",
+        "confidence": 1,
+        "probabilities": {
+          "stage_only": 1,
+          "full_authoring": 0,
+          "no_timing": 0
+        }
+      },
+      "delivery_claim": {
+        "type": "choice",
+        "choice": "markdown_delivery_not_html_acceptance",
+        "confidence": 1,
+        "probabilities": {
+          "markdown_delivery_not_html_acceptance": 1,
+          "html_fulfilled": 0,
+          "all_regressed": 0
+        }
+      },
+      "missing_evidence": {
+        "type": "choice",
+        "choice": "targeted_evidence_work",
+        "confidence": 1,
+        "probabilities": {
+          "targeted_evidence_work": 1,
+          "block_all": 0,
+          "claim_complete": 0
+        }
+      }
+    },
+    "usage": {
+      "input_tokens": 3473,
+      "output_tokens": 275
+    },
+    "detail": null,
+    "context": null
+  },
+  "claimLimit": "Interpretation of operator-supplied SQL facts; not independent verification, acceptance, or evidence that OV3 autonomously routed this assessment."
+}

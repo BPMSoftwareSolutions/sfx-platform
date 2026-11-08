@@ -1,0 +1,15 @@
+{
+  "recordType": "operator supporting-scope record",
+  "recordedAt": "2026-11-08T14:07:23.404294+00:00",
+  "request": "Authoring analysis of the 13 financial capabilities explicitly supplied by the owner.",
+  "effects": [
+    "Retain read-only SQL inspection, analysis, model assessment and offline research projection/checks under docs/analysis.",
+    "Link this dated analysis from the documentation index and existing authoring SLI baseline register."
+  ],
+  "productImplementationChanges": [],
+  "databaseMutations": [],
+  "capabilityInstallations": [],
+  "newSloTargets": [],
+  "newAttainmentClaims": [],
+  "authorityLimit": "Records the requested documentation/inspection scope. Does not issue estate admission, invent accepted-change identities, or enter an SLO exclusion/attainment ledger. Documentation delivery follows the owner instruction in AGENTS.md."
+}
