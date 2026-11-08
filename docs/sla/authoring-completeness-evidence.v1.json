@@ -1,0 +1,372 @@
+{
+  "document": "authoring-completeness-evidence.v1",
+  "version": "1.0",
+  "id": "AUT-C01",
+  "observedAt": "2026-11-08T04:17:28.461Z",
+  "governingDocument": "authoring-sla.md#authoring-completeness",
+  "provenance": {
+    "method": "Read-only SQL inspection authorized for owner-executed SQL bootstrap",
+    "database": "sidefx",
+    "runId": null,
+    "qualification": "Direct database observation, not an OV3 execution receipt or a qualified 30-day attainment population."
+  },
+  "finding": "Eight MCP-published authoring workflows lack all 24 inquiry columns and all eight debt classifications. Their retained documents contain the same unrelated design-workflow inquiry template.",
+  "counts": {
+    "capabilities": 8,
+    "missingInquiryValues": 24,
+    "unclassifiedDebtValues": 8,
+    "workflowDefinitionMatches": 8,
+    "identityModelBindingMatches": 7,
+    "governingSourceHashMatches": 3
+  },
+  "rows": [
+    {
+      "capability_pk": 111856,
+      "namespace_pk": 3,
+      "capability_id": "authoring-sla-assess-fulfillment-v1",
+      "semantic_object_pk": 245703,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11694,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": null,
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": null,
+      "technical_debt_reason": null
+    },
+    {
+      "capability_pk": 111853,
+      "namespace_pk": 3,
+      "capability_id": "authoring-sla-compile-v1",
+      "semantic_object_pk": 245625,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11691,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": null,
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": null,
+      "technical_debt_reason": null
+    },
+    {
+      "capability_pk": 111851,
+      "namespace_pk": 3,
+      "capability_id": "authoring-sla-design-v1",
+      "semantic_object_pk": 245573,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11689,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": null,
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": null,
+      "technical_debt_reason": null
+    },
+    {
+      "capability_pk": 111852,
+      "namespace_pk": 3,
+      "capability_id": "authoring-sla-draft-variation-v1",
+      "semantic_object_pk": 245599,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11690,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": null,
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": null,
+      "technical_debt_reason": null
+    },
+    {
+      "capability_pk": 111849,
+      "namespace_pk": 3,
+      "capability_id": "authoring-sla-inspect-v1",
+      "semantic_object_pk": 245521,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11687,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": null,
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": null,
+      "technical_debt_reason": null
+    },
+    {
+      "capability_pk": 111854,
+      "namespace_pk": 3,
+      "capability_id": "authoring-sla-install-revision-v1",
+      "semantic_object_pk": 245651,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11692,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": null,
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": null,
+      "technical_debt_reason": null
+    },
+    {
+      "capability_pk": 111855,
+      "namespace_pk": 3,
+      "capability_id": "authoring-sla-readback-v1",
+      "semantic_object_pk": 245677,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11693,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": null,
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": null,
+      "technical_debt_reason": null
+    },
+    {
+      "capability_pk": 111850,
+      "namespace_pk": 3,
+      "capability_id": "authoring-sla-select-evidence-v1",
+      "semantic_object_pk": 245547,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11688,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": null,
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": null,
+      "technical_debt_reason": null
+    }
+  ],
+  "documents": [
+    {
+      "capabilityId": "authoring-sla-inspect-v1",
+      "documentDigest": "sha256:d05da7f799b55f536bab7e33d2093d323a77ee1976c339d9ce19e3bde6db516e",
+      "inquiries": [
+        "Design the missing fulfillment for this capability and record the design flight.",
+        "Start a run of the missing fulfillment design workflow for this capability.",
+        "Which workflow designs the missing fulfillment for a capability?"
+      ]
+    },
+    {
+      "capabilityId": "authoring-sla-select-evidence-v1",
+      "documentDigest": "sha256:305050b8bf463f90e95bee924c9f9254de5fd63351976b47de95267e718301ce",
+      "inquiries": [
+        "Design the missing fulfillment for this capability and record the design flight.",
+        "Start a run of the missing fulfillment design workflow for this capability.",
+        "Which workflow designs the missing fulfillment for a capability?"
+      ]
+    },
+    {
+      "capabilityId": "authoring-sla-design-v1",
+      "documentDigest": "sha256:e995bc6643ddd49f4619ade415cca8a3950c4077570a7c057331f1b459eb8135",
+      "inquiries": [
+        "Design the missing fulfillment for this capability and record the design flight.",
+        "Start a run of the missing fulfillment design workflow for this capability.",
+        "Which workflow designs the missing fulfillment for a capability?"
+      ]
+    },
+    {
+      "capabilityId": "authoring-sla-draft-variation-v1",
+      "documentDigest": "sha256:d2bfad9a19633b3e74e6fe19d6582f716df89daa8f104b5531246ab7ff339119",
+      "inquiries": [
+        "Design the missing fulfillment for this capability and record the design flight.",
+        "Start a run of the missing fulfillment design workflow for this capability.",
+        "Which workflow designs the missing fulfillment for a capability?"
+      ]
+    },
+    {
+      "capabilityId": "authoring-sla-compile-v1",
+      "documentDigest": "sha256:386d83685600e3c1c20eaf6ac23d88d9c6be233b525b4cab3cd23fc08f5aed99",
+      "inquiries": [
+        "Design the missing fulfillment for this capability and record the design flight.",
+        "Start a run of the missing fulfillment design workflow for this capability.",
+        "Which workflow designs the missing fulfillment for a capability?"
+      ]
+    },
+    {
+      "capabilityId": "authoring-sla-install-revision-v1",
+      "documentDigest": "sha256:ffaeaf7f6f82bfe67ec732820aa5e1c0b84cc414da2720b7fbe8fe6182fb8555",
+      "inquiries": [
+        "Design the missing fulfillment for this capability and record the design flight.",
+        "Start a run of the missing fulfillment design workflow for this capability.",
+        "Which workflow designs the missing fulfillment for a capability?"
+      ]
+    },
+    {
+      "capabilityId": "authoring-sla-readback-v1",
+      "documentDigest": "sha256:81f828bb0681228c215675e380a7184e956c763e055b7d8ffb668c44cdfc56a6",
+      "inquiries": [
+        "Design the missing fulfillment for this capability and record the design flight.",
+        "Start a run of the missing fulfillment design workflow for this capability.",
+        "Which workflow designs the missing fulfillment for a capability?"
+      ]
+    },
+    {
+      "capabilityId": "authoring-sla-assess-fulfillment-v1",
+      "documentDigest": "sha256:1e544cf9283bfc2ec5a5401c790bf6f39de38725da93e787c66f43dcf07c51b5",
+      "inquiries": [
+        "Design the missing fulfillment for this capability and record the design flight.",
+        "Start a run of the missing fulfillment design workflow for this capability.",
+        "Which workflow designs the missing fulfillment for a capability?"
+      ]
+    }
+  ],
+  "debtLineage": [
+    {
+      "derivedDebt": false,
+      "derivedFrom": null,
+      "capabilityId": "authoring-sla-assess-fulfillment-v1"
+    },
+    {
+      "derivedDebt": false,
+      "derivedFrom": null,
+      "capabilityId": "authoring-sla-compile-v1"
+    },
+    {
+      "derivedDebt": false,
+      "derivedFrom": null,
+      "capabilityId": "authoring-sla-design-v1"
+    },
+    {
+      "derivedDebt": false,
+      "derivedFrom": null,
+      "capabilityId": "authoring-sla-draft-variation-v1"
+    },
+    {
+      "derivedDebt": false,
+      "derivedFrom": null,
+      "capabilityId": "authoring-sla-inspect-v1"
+    },
+    {
+      "derivedDebt": false,
+      "derivedFrom": null,
+      "capabilityId": "authoring-sla-install-revision-v1"
+    },
+    {
+      "derivedDebt": false,
+      "derivedFrom": null,
+      "capabilityId": "authoring-sla-readback-v1"
+    },
+    {
+      "derivedDebt": false,
+      "derivedFrom": null,
+      "capabilityId": "authoring-sla-select-evidence-v1"
+    }
+  ],
+  "referenceWorkflows": [
+    {
+      "capability_pk": 111597,
+      "namespace_pk": 3,
+      "capability_id": "assign-workflow-run",
+      "semantic_object_pk": 230511,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11435,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": "Assign a unit of work of this workflow run to the workflow runners.",
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": false,
+      "technical_debt_reason": null
+    },
+    {
+      "capability_pk": 111842,
+      "namespace_pk": 3,
+      "capability_id": "design-missing-fulfillment-workflow",
+      "semantic_object_pk": 245368,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11680,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": "Design the missing fulfillment for this capability and record the design flight.",
+      "relevant_inquery_2": "Start a run of the missing fulfillment design workflow for this capability.",
+      "relevant_inquery_3": "Which workflow designs the missing fulfillment for a capability?",
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": false,
+      "technical_debt_reason": null
+    },
+    {
+      "capability_pk": 111598,
+      "namespace_pk": 3,
+      "capability_id": "fly-workflow-run",
+      "semantic_object_pk": 230534,
+      "object_kind": "CAPABILITY",
+      "feature_pk": 11436,
+      "is_mcp_tooling": true,
+      "relevant_inquery_1": "Run the unit of work of a workflow run that this worker message delivers.",
+      "relevant_inquery_2": null,
+      "relevant_inquery_3": null,
+      "skill_md": null,
+      "silent_failures_report_md": null,
+      "silent_failures_resolved_date": null,
+      "generate_summary": false,
+      "is_technical_debt": false,
+      "technical_debt_reason": null
+    }
+  ],
+  "existingMechanisms": [
+    {
+      "objectName": "model.declare_capability_document",
+      "sourceSha256Utf8": "sha256:1783cd5359aceabbb06e714e99419acc0486e9dc4c63587ab79d8293e8ff1bdd"
+    },
+    {
+      "objectName": "model.set_capability_inquiry_examples",
+      "sourceSha256Utf8": "sha256:b1d67aab014dfc264eadbf312c7e4a8231c8fab5aab33eb57f9974d2189ab491"
+    },
+    {
+      "objectName": "analysis.read_mcp_catalog",
+      "sourceSha256Utf8": "sha256:9bd8187ac33a0338ccb874b23a5b1e577d4c837ecbbfaa63d9142595dadf5b0f"
+    },
+    {
+      "objectName": "analysis.read_missing_inquery_hints_in_mcp_catalog",
+      "sourceSha256Utf8": "sha256:c5b30d30889e1fe17f6946e269d128c34139c63e8ed15f28ed3cfb662884e165"
+    },
+    {
+      "objectName": "model.set_capability_mcp_tooling",
+      "sourceSha256Utf8": "sha256:e7ec7bb3dd93f4c496c5e8e5a4a8a4878301c46cbbab9964edd3f0104d2e6d49"
+    },
+    {
+      "objectName": "model.derive_capability_technical_debt",
+      "sourceSha256Utf8": "sha256:7a3bfd51ea849592feb1886b602afe0453acfe410ce92d40a5e0a2950161e8b9"
+    },
+    {
+      "objectName": "model.set_capability_technical_debt",
+      "sourceSha256Utf8": "sha256:0e7c46565880c2ab4ef0cc15cf56af6f4323b1c9d82402b587ad76848ec474f8"
+    }
+  ],
+  "claimLimit": "The earlier definition/binding installation verification passed but did not establish authoring completeness. This is one package with eight failing child artifacts; no accepted-change denominator or historical SLO attainment is inferred.",
+  "nextAction": "Apply the owner-executed catalogue correction, read it back, retain the original omission, then obtain the remaining applicable route/execution evidence through OV3."
+}

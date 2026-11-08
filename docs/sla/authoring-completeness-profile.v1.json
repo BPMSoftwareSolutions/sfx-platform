@@ -1,0 +1,93 @@
+{
+  "document": "authoring-completeness-profile.v1",
+  "version": "1.0",
+  "effectiveFrom": "2026-11-07",
+  "objectiveId": "AUT-AUTHORING-COMPLETENESS",
+  "governingDocument": "authoring-sla.md#authoring-completeness",
+  "owner": "sfx-embody",
+  "applicability": "All canonical capability/workflow authoring deliveries first published, promoted or claimed ready/complete under this revision. Artifact-specific conditions are fixed before outcome.",
+  "unit": "Canonical authoring delivery identity and immutable revision; artifact rows are child diagnostics.",
+  "checks": [
+    {
+      "id": "canonical-authority",
+      "when": "always",
+      "predicate": "Original request, feature, Gherkin/DSL authority, promise and artifact revisions resolve to the same admitted delivery.",
+      "evidence": ["E01", "E02", "E10"],
+      "readMechanisms": ["read-capability-feature-context", "read-declared-capability-document"]
+    },
+    {
+      "id": "scenario-contracts",
+      "when": "always",
+      "predicate": "Each bounded scenario has Input to Event to Outcome, typed contracts, admissible conditions and an identifiable contribution to the promise.",
+      "evidence": ["E02", "E08"],
+      "readMechanisms": ["read-declared-capability-document"]
+    },
+    {
+      "id": "execution-bindings",
+      "when": "always",
+      "predicate": "Required providers, operations, ports, dependencies and effect authority resolve at the declared revisions; fixed-source validation is retained.",
+      "evidence": ["E01", "E02", "E03"],
+      "readMechanisms": ["read-declared-capability-document", "read-declared-object-source"]
+    },
+    {
+      "id": "workflow-composition",
+      "when": "artifact is a workflow",
+      "predicate": "Workflow identity/revision, ordered stages, inputs, expectations, obligations, original-request linkage and resume/effect-reconciliation contracts are retained and resolve.",
+      "evidence": ["E04", "E05", "E09"],
+      "evidenceLimit": "E09 proves recorded starts, not complete resumption. Obtain evidence required by the candidate's readiness claim."
+    },
+    {
+      "id": "model-bindings",
+      "when": "composition uses inference",
+      "predicate": "Each inference stage resolves its workflow revision, scenario/operation, role, model identity and actual invocation binding; context policy is explicit and output grants no authority.",
+      "readMechanisms": ["identity.inference_model", "identity.inference_role", "identity.workflow_model_binding", "AUTHORING_EXECUTION_MAP"],
+      "evidence": ["authoring-completeness-evidence.v1.json#AUT-C01"]
+    },
+    {
+      "id": "catalogue-inquiries",
+      "when": "capability is MCP-published",
+      "predicate": "Three nonempty distinct responsibility-relevant inquiry examples agree between the exact canonical document and model.capability.relevant_inquery_1..3; MCP selection is enabled for the selected capability.",
+      "writer": "model.set_capability_inquiry_examples",
+      "readMechanisms": ["analysis.read_mcp_catalog", "analysis.read_missing_inquery_hints_in_mcp_catalog", "read-declared-capability-document"],
+      "evidence": ["authoring-completeness-evidence.v1.json#AUT-C01"],
+      "verification": "Presence, agreement and revision are deterministic; relevance needs a retained author/reviewer assessment against the responsibility, not a universal model-quality claim."
+    },
+    {
+      "id": "debt-classification",
+      "when": "capability is published",
+      "predicate": "Debt classification is explicit and reconciled with current lineage and any retained owner classification. True classifications have a reason; false classifications may have a null reason.",
+      "writer": "model.derive_capability_technical_debt",
+      "readMechanisms": ["analysis.read_capability_debt_lineage"],
+      "evidence": ["authoring-completeness-evidence.v1.json#AUT-C01"]
+    },
+    {
+      "id": "conditional-publication-data",
+      "when": "admitted profile requires a skill, review surface, summary or failure resolution",
+      "predicate": "Required artifacts/records are retained and revision-linked. A resolution requires actual resolution evidence. Optional skill text, summary preference and absent failure history may be NOT_APPLICABLE with the profile rule and evidence.",
+      "evidence": ["authoring-completeness-evidence.v1.json#AUT-C01"],
+      "rule": "HTML is required only by an applicable review obligation, never as a universal prerequisite for capability creation."
+    },
+    {
+      "id": "readback-and-readiness-evidence",
+      "when": "always",
+      "predicate": "Independent readback matches exact declared bytes and revisions; the actual resolution/execution/replay evidence required for the claimed readiness level is retained. Registration alone does not prove execution, natural-language routing or original-request fulfillment.",
+      "evidence": ["E01", "E02", "E04", "E09"],
+      "readMechanisms": ["read-declared-capability-document", "read-declared-object-source", "read-flight-closure"]
+    }
+  ],
+  "checkResult": {
+    "required": ["deliveryId", "deliveryRevision", "artifactIdentity", "artifactRevision", "profileRevision", "checkId", "disposition", "observedAt", "evidenceRefs", "authorityRef"],
+    "dispositions": ["PASS", "FAIL", "UNVERIFIED", "NOT_APPLICABLE"],
+    "notApplicableRequires": ["predeclared applicability rule", "supporting evidence"],
+    "completeWhen": "Every applicable check is PASS; every omitted conditional check is justified NOT_APPLICABLE.",
+    "incompleteWhen": "Any required value is missing/inconsistent, any check fails or lacks proof, or an applicability disposition lacks evidence."
+  },
+  "repair": {
+    "preserveCompletedWork": true,
+    "resumeFirstUnfinishedObligation": true,
+    "unverifiedIsBlocker": false,
+    "retainOriginalIncompleteClaim": true,
+    "retriesCreateNewDenominatorUnits": false
+  },
+  "qualification": "Governing profile declaration. Existing mechanisms and observed omissions are identified; universal conformance and automatic runtime enforcement are not claimed."
+}

@@ -1,6 +1,6 @@
 # Capability authoring service level agreement
 
-**Status:** governing authoring contract, version 1.0, effective 2026-11-07.
+**Status:** governing authoring contract, version 1.1, effective 2026-11-07.
 **Lifecycle owner:** sfx-embody. Each component remains accountable for its own boundary.
 This agreement sits under the [product contract](product-contract.md).
 
@@ -175,10 +175,67 @@ proven authoring operations.
 | AUT-FULFILLMENT-INTEGRITY | Fulfilled claims have criterion evidence and audience-appropriate delivery readback | 100% of fulfilled claims; zero unsupported claims |
 | AUT-BLOCKER-INTEGRITY | Blocker claims contain the regression evidence required above | 100% of blocker claims; unknown is not blocked |
 | AUT-DETERMINISTIC-REPLAY | Qualified structural replays with fixed source/contracts/profiles/state produce equivalent declared outputs | 100% of qualified replays; inference is not deterministic construction |
+| AUT-AUTHORING-COMPLETENESS | Every published or declared-ready authoring delivery has all applicable profile obligations verified at its exact revisions | 100% of first publication/readiness claims; rolling 30 days; no spendable error budget |
 
 Correctness violations have no spendable error budget. Unknown coverage is not conformance.
 The existing **PLT-CHANGE-INDEPENDENCE** objective remains ≥99.9% of independently accepted product
 changes delivered through estate/identity data only, cumulatively, under its existing register.
+
+### Authoring Completeness
+
+**AUT-AUTHORING-COMPLETENESS is a governing SLO, not a performance proposal.** Its SLI is
+authoring deliveries whose first publication/readiness claim had every applicable obligation
+verified, divided by all first publication/readiness claims in the rolling 30-day window.
+The unit is the canonical authoring delivery identity and immutable revision. Capabilities,
+workflow stages, files, model calls and retries are child diagnostics, not extra denominator units.
+MCP exposure, promotion and explicit ready/complete reports all count as claims; omitting a
+readiness receipt cannot hide a published delivery. Link every published artifact back to its
+delivery; unresolved identities make coverage incomplete, never improve the rate.
+
+The [completeness profile](authoring-completeness-profile.v1.json) specifies the fixed checks
+and conditional obligations. It covers canonical feature and Gherkin/DSL authority; bounded
+scenarios and contracts; admitted executable bindings; workflow composition and applicable
+model identities/roles; catalogue discoverability; revision-consistent readback; and the
+execution evidence required for the claimed readiness level. These reuse the E01–E03/E10
+mechanisms above. Original-request fulfillment remains a separate obligation.
+
+For MCP-published capabilities, three distinct, relevant inquiry examples must be retained in
+the canonical document and the catalogue, and must agree. Template text for another
+responsibility does not qualify. Technical-debt classification must be explicitly derived from
+current lineage. `NULL` is not a completed classification; a false classification can correctly
+have no reason. Required skill references, review surfaces and failure-resolution records are
+checked when the admitted profile requires them. Optional fields can remain empty with an
+evidenced applicability disposition. Filling every nullable column with invented data is not
+completeness. Profiles and applicability are fixed before the outcome, not weakened afterward.
+
+Each check records PASS, FAIL, UNVERIFIED or NOT_APPLICABLE with its exact definition/profile
+revision, source readback or run receipt, authority and observation time. NOT_APPLICABLE needs
+the profile rule and supporting evidence. Only PASS and justified NOT_APPLICABLE satisfy a
+delivery. Known missing data fails; missing proof is UNVERIFIED. Both are incomplete for a
+readiness claim and contribute no good unit. Unknown population/coverage prevents an
+attainment claim; an empty population is unevaluated, not 100%.
+
+Retain the first claim's result. A forward repair can make the current delivery complete but
+does not erase its original incomplete-publication observation. Repeated reads, retries and
+metadata-only repairs cannot manufacture new good denominator units. Preserve earlier source
+revisions, completed stages and evidence. An incomplete check supplies the next bounded work
+item; it does not prohibit creation, discard progress, require global rollback or establish an
+independence blocker. The regression-only blocker rule still applies.
+
+The [catalogue omission evidence](authoring-completeness-evidence.v1.json) records the concrete
+failure behind this objective: eight authoring workflow capabilities were MCP-visible with
+24 missing inquiry values, inherited unrelated document inquiries and eight unset debt flags,
+although their workflow/model-binding/source-hash checks passed. That is one affected package
+with eight failing child artifacts, not eight accepted product changes. It is a diagnostic
+baseline; a qualified 30-day claim population has not been established. The earlier installation
+verification was insufficient to establish authoring completeness.
+
+The estate owns applicability, classification, evidence and completeness decisions. Identity
+supplies its model/role/binding readbacks. A generic consumer may display/export those results;
+it must not acquire this policy. The SQL supplement provides the objective/profile declarations
+and metadata readbacks. Registration of a profile does not prove an automatic assessor or
+publication enforcement is installed. Keep that integration and actual route/execution proof
+as visible work, while continuing the proven authoring paths.
 
 | ID | Performance proposal from the product discussion | Proposed target |
 | --- | --- | --- |

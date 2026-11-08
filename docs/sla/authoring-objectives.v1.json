@@ -1,6 +1,6 @@
 {
   "document": "authoring-objectives.v1",
-  "version": "1.0",
+  "version": "1.1",
   "effectiveFrom": "2026-11-07",
   "governingDocument": "authoring-sla.md",
   "scope": "Core estate authoring; distinct from platform surface availability.",
@@ -132,6 +132,43 @@
         "E01"
       ],
       "measurementStatus": "Historical anchors establish mechanisms within their stated limits; coverage and universal runtime conformance are not established."
+    },
+    {
+      "id": "AUT-AUTHORING-COMPLETENESS",
+      "name": "Authoring Completeness",
+      "status": "governing-requirement",
+      "predicate": "Every first published/promoted/ready authoring delivery has all applicable exact-revision profile obligations verified.",
+      "unit": "First publication/readiness claim per canonical authoring delivery identity and immutable revision; artifacts are child diagnostics, not denominator units.",
+      "target": {
+        "operator": "minimum",
+        "value": 1,
+        "measure": "conforming-fraction"
+      },
+      "window": "rolling-30d",
+      "errorBudget": "none",
+      "owner": "sfx-embody; identity supplies model/role/binding evidence",
+      "profile": "authoring-completeness-profile.v1.json",
+      "evidenceRefs": [
+        "E01",
+        "E02",
+        "E03",
+        "E10",
+        "authoring-completeness-evidence.v1.json#AUT-C01"
+      ],
+      "measurement": {
+        "numerator": "First claims whose delivery satisfies every applicable profile obligation at claim time.",
+        "denominator": "All first publication/promotion/readiness claims in the window, including published deliveries with missing receipts; unresolved delivery identity makes coverage incomplete.",
+        "grouping": [
+          "source",
+          "environment",
+          "profileRevision",
+          "objectiveRevision"
+        ],
+        "unknown": "Missing proof is UNVERIFIED and not good; incomplete population coverage prevents attainment; zero population is unevaluated.",
+        "repair": "Append forward repair evidence and current status; retain the original incomplete claim. Retries and metadata-only repairs do not create new good denominator units.",
+        "classification": "Fix applicability before outcome; preserve completed units and resume missing work. Unverified is not a blocker."
+      },
+      "measurementStatus": "Governing SLO and explicit profile. The observed package omission is a diagnostic baseline; complete claim-population export and runtime enforcement are not established."
     }
   ],
   "performanceProposals": [

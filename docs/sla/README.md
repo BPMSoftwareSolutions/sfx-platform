@@ -5,7 +5,9 @@
 | [product-contract.md](product-contract.md) | Product-wide boundaries, authority/effects, invariants, variability and canonical estate lifecycle. |
 | [authoring-sla.md](authoring-sla.md) | Core authoring service: evidence-linked invariants, boundaries, forward-only progress, controlled variability and regression-based blocker criteria. |
 | [authoring-evidence.v1.json](authoring-evidence.v1.json) | Historical run/flight anchors, connected altitude chains, claim limits and actionable verification tasks. Missing verification is not a blocker. |
-| [authoring-objectives.v1.json](authoring-objectives.v1.json) | Governing correctness requirements and separately identified numerical performance proposals; not yet consumed by the platform tracker. |
+| [authoring-objectives.v1.json](authoring-objectives.v1.json) | Governing authoring SLOs, including 100% Authoring Completeness, and separately identified performance proposals; not yet consumed by the platform tracker. |
+| [authoring-completeness-profile.v1.json](authoring-completeness-profile.v1.json) | Required and conditional readiness checks, applicability, evidence and forward-repair rules owned by the estate. |
+| [authoring-completeness-evidence.v1.json](authoring-completeness-evidence.v1.json) | Actual catalogue omission and lineage readback behind Authoring Completeness; diagnostic evidence, not claimed window attainment. |
 | [change-admission.md](change-admission.md) | Ordered candidate dispositions, primitive qualification, repair counting, exceptions and working-tree application. |
 | [change-admission-policy.v1.json](change-admission-policy.v1.json) | Data-defined decision rules consumed by the offline assessment checker. |
 | [git-comparison-receipt.md](git-comparison-receipt.md) | Reusable Git reconciliation collector, versioned evidence and assessment scope binding. |
