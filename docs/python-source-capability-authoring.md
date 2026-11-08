@@ -49,11 +49,10 @@ The estate already turns C# into capabilities, and Python providers already exis
   `hasError` and `nodes`. Each node carries its index, parent, type, field, named flag, start, end
   and leaf text. This is the same flat shape as `csharp-syntax-tree.v1`, so the stage 2 and stage 3
   statements can be copied rather than rewritten.
-- Provider: a new estate `DEPENDENCY` in `sidefx:dependencies`, bound the way `tree-sitter-csharp` is.
-  Prefer `tree-sitter-python` on the C# parse-port pattern, because it gives the same node shape and
-  tolerates syntax errors. CPython `ast`, declared as a bounded standard library provider in the
-  `python-*` pattern and projected into the same node list, is the alternative. OV3 records which one
-  it declared and why.
+- Provider: a new estate `DEPENDENCY` and provider profile, declared in the language that runs it.
+  Both candidates use conformant kernel languages: `tree-sitter-python` is Node, and CPython `ast`,
+  projected into the same node list, is Python. Stage 1 chose CPython `ast`. Declare its profile in
+  Python rather than as a C# program that starts `python3` (see the product contract's language rule).
 - A syntax error returns `hasError: true`, not a failure.
 
 ### Stage 2: observe
@@ -209,7 +208,7 @@ Verified on 2026-11-08 while building stage 1:
   DSL source belonged. Assemble those steps mechanically from OV3's authored, compiled text.
 
 - **Provider wiring.** A provider-backed capability needs five estate declarations, in order. All five are
-  estate data; `cpython-hashlib-bounded-v1` is the reference.
+  estate database declarations; `cpython-hashlib-bounded-v1` is the reference.
   1. A `DEPENDENCY` in `sidefx:dependencies` that holds the process program.
   2. A platform capability `<dependency>-port.v1` in `sidefx:platform-capabilities`, declared through
      `model-declare-platform-capability`. Its `implementationRef` names the dependency, so a port runs only the
@@ -219,7 +218,12 @@ Verified on 2026-11-08 while building stage 1:
   4. An overlay rule on `run-declared-graph-execute` (`sidefx:capability:run-declared-graph`), declared through
      `model-declare-port-overlay-rule`. It maps the port, as mechanic, to that profile and digest.
   5. The capability, declared from DSL that binds the port.
-- **Execution runtime.** Declared dependencies run their programs in the execution runtime, from the working directory `/opt/sfx/kernel/<digest>`. `python3` is available there (CPython 3.12.16); `node` is not.
+- **Declared language.** `tree-sitter-csharp` and the `cpython-*-bounded-v1` dependencies are C# provider
+  programs that start an operating-system process, `node` or `python3`. The C# program declared for
+  `tree-sitter-python` could not start `node` (first-call flight `be6a070c-780c-cb3b-a3af-bb1609e8f68f`).
+  `parse-csharp-source`, which passed on 2026-10-28, now fails the same way (probe run
+  `500d0529-52c5-6a56-ae7e-f7ca8fc9c53e`). That is a property of those declarations, not of the kernel:
+  its conformant languages are Node, Python and C#, and the declaration selects one.
   `parse-csharp-source` passed on 2026-10-28 and now fails with "trying to start process 'node' … No such
   file or directory" (probe run `500d0529-52c5-6a56-ae7e-f7ca8fc9c53e`). Stage 1 therefore uses the CPython
   `ast` provider `cpython-ast-bounded-v1`, the alternative stage 1 already names.
@@ -234,11 +238,10 @@ Stage 1 status, 2026-11-08: all five declarations are in place, through flights 
 | Plan r19 | `cap-cpython-ast-provider-r1` | Provider declared, with profile digest `sha256:4ba0c66fd30cdd29b547ac75f204ab22abd2bec9028b6cdbc2367bb60831e3bb`; overlay rule added |
 
 The first call still returns `PROVIDER_BINDING_DIVERGENCE: 'cpython-ast-bounded-v1'`. The SDA scheduler raises
-that when a bound profile is absent from the kernel's provider table. In the same session, `python-hashlib`,
-declared on 2026-11-04, ran on the live host. sfx-api keeps its kernels resident, so the likeliest cause is a
-run worker that started before this provider was declared. That is not yet verified. The next check is to repeat
-the first call after the run worker restarts; if it still diverges, compare the provider rows with
-`python-hashlib`'s.
+that when a bound provider profile is absent from the provider table the kernel was given. In the same session
+`python-hashlib`, declared the same way on 2026-11-04, ran. The cause is not established. Next, declare the
+parser's provider profile in Python, as the product contract's language rule requires, and repeat the first
+call. If it still diverges, compare its provider declarations with `python-hashlib`'s.
 
 ## Evidence that shaped this design
 

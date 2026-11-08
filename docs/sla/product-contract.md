@@ -1,12 +1,12 @@
 # Product boundary and lifecycle contract
 
-**Status:** governing specification, version 1.2, effective 2026-11-07.
+**Status:** governing specification, version 1.3, effective 2026-11-08.
 **Ownership:** each component owns and enforces its obligations below. The estate owns the
 feature and request lifecycles. This document does not claim estate registration or completed
-runtime enforcement merely because the specification is present in Git.
+enforcement in operation merely because the specification is present in Git.
 
 The product objective is that at least **99.9% of independently accepted product changes** are
-delivered entirely through estate/identity data, without requiring consumer, host API or kernel
+delivered entirely through estate/identity data, without requiring consumer application, API host or kernel
 implementation changes. A necessary new interaction primitive or boundary-contract extension
 still consumes the exception allowance. Counts of files, rows, commits or flight steps are not
 the unit. Acceptance criteria, scope and identity are fixed before classification.
@@ -27,6 +27,41 @@ with retained handoffs before changing owners. Missing verification is actionabl
 blocker; an authoring blocker requires evidence of regression in a required previously proven path.
 Its correctness requirements and proposed numerical targets are distinguished explicitly.
 
+## Architecture components and vocabulary
+
+The product has four architecture components. Use these names in documentation, plans, requests,
+reports and estate declarations.
+
+| Component | What it is | Where it runs | Source |
+| --- | --- | --- | --- |
+| Consumer application | The SideFX front end: hosted browser, desktop, installed CLI and installer publication. It collects intent and review decisions and presents published results. | User devices; the browser front end is served from sidefx-web-staging | sfx-platform |
+| API host | The host of the declared SideFX API: authentication, admission, transport, and published read, delivery and stream contracts | Remote, on Azure staging | sfx-api |
+| Kernel | The SDA (scenario-driven architecture) kernel: the runtime. It executes admitted mechanics and realizes declared provider profiles. Its conformant languages are Node, Python and C#. | An Azure image | scenario-driven-architecture; delivered by sfx-api |
+| Estate database | The declarations: capabilities, contracts, features and scenarios, dependencies, provider profiles, ports and bindings, flights and evidence | Remote | Meaning owned by sfx-embody; changed only through admitted writers |
+
+Identity data (principals, grants, model identities and conversations) is owned by sfx-dal and
+changed only through its writers. Its boundary is in the table below.
+
+**Declaration determines language, up to the profile schema boundary** (SDA ADR-0019, "The profile
+schema is the architecture boundary"):
+- A provider profile names its language. The kernel's generic resolver turns that declaration into
+  a provider instance and invocation.
+- The kernel runs Node, Python and C# provider profiles. A capability that needs Python or Node
+  declares a Python or Node provider profile.
+- A profile in one language that starts another language as an operating-system process is a
+  declaration choice. Its failures belong to that declaration; they are not evidence about the
+  kernel's languages.
+
+Vocabulary:
+- Say *consumer application*, *API host*, *kernel* or *SDA kernel*, and *estate database*.
+- *Runtime* means the kernel.
+- *Host* means the API host. Estate text saying a provider runs "on the host" means the kernel;
+  correct that text when the declaration is next revised.
+- A *provider* is a declaration in the estate database that the kernel realizes. It is not a fifth
+  component.
+- Do not use *kernel host*, *execution runtime* or *host runtime*. Each one merges separate
+  components.
+
 ## Boundary contracts
 
 All exchanges carry a contract identity/version, request/correlation identity, relevant revisions
@@ -38,14 +73,14 @@ or lifecycle ownership to the transporter.
 | Boundary and owner | Admissible payload | Authority and effects | Receiving obligation and evidence |
 | --- | --- | --- | --- |
 | Estate → consumer via published API; estate owns meaning, platform owns UX | Versioned presentation/data declarations, artifact identities, available actions, eligibility reasons, observations and recovery dispositions | Authorized reads permit display; declarations do not authorize runs | Consumer validates supported primitives, preserves revisions/identity and renders in already mounted client-owned panes. Evidence: declared/supported versions, rendered result or named incompatibility. |
-| Consumer → host API; sfx-api owns admission | Intent, typed input, attachment references, selected action reference, expected revision, effect/retry identity, review decision | Authenticated actor and independently verified scope authorize only the requested effects | Host authenticates and authorizes, preserves input/correlation, returns durable receipt or named refusal. Client identity fields cannot establish authority. Evidence: actor, authority decision, admission/retention receipt. |
-| Host API → estate; sfx-embody owns routing and lifecycle | Published operation reference, opaque typed input, verified actor/authority context, execution constraints | Only admitted operations and effects within scope | Resolve the declared contract without host branches interpreting domain fields or selecting business workflows. Evidence: operation/revision binding and retained request lineage. |
-| Estate → kernel and effect providers; kernel owns mechanics, provider owns its effect | Declared execution structure, resolved bindings, inputs/references and effect constraints | Applicable execution/provider authority permits specified effects only | Kernel executes declared mechanics; providers enforce effect constraints and return receipts. Neither invents domain policy or fulfillment. Evidence: resolved revisions, execution testimony, effect identities and receipts. |
+| Consumer application → API host; sfx-api owns admission | Intent, typed input, attachment references, selected action reference, expected revision, effect/retry identity, review decision | Authenticated actor and independently verified scope authorize only the requested effects | Host authenticates and authorizes, preserves input/correlation, returns durable receipt or named refusal. Client identity fields cannot establish authority. Evidence: actor, authority decision, admission/retention receipt. |
+| API host → estate database; sfx-embody owns routing and lifecycle | Published operation reference, opaque typed input, verified actor/authority context, execution constraints | Only admitted operations and effects within scope | Resolve the declared contract without host branches interpreting domain fields or selecting business workflows. Evidence: operation/revision binding and retained request lineage. |
+| Estate database → kernel and the provider declarations it realizes; kernel owns mechanics, provider owns its effect | Declared execution structure, resolved bindings, inputs/references and effect constraints | Applicable execution/provider authority permits specified effects only | Kernel executes declared mechanics; providers enforce effect constraints and return receipts. Neither invents domain policy or fulfillment. Evidence: resolved revisions, execution testimony, effect identities and receipts. |
 | Identity → authorization consumers; sfx-dal owns canonical identity | Verified actor/model identities, model roles, grants/relationships, scope, expiry, revocation and conversation ownership | Identity authority establishes these facts; models cannot grant themselves permissions | Host/estate/providers enforce scope and validity. Credentials remain in their credential boundary. Evidence: identity revision, authority decision and revocation/expiry readback. |
 | Execution → estate evidence → consumers; estate owns retention and fulfillment | Outcomes, artifacts, effect receipts, checkpoints, failure dispositions and lineage | Testimony establishes observed facts only within its coverage | Retain provenance; distinguish observed, inferred, missing and unverified facts. Evidence: independent readback under original request/run/artifact identities. Exit zero is not fulfillment. |
 
 Missing or incompatible contracts return a named disposition and retained obligation; they do
-not trigger bespoke consumer routing. No direct consumer database access or new host/runtime
+not trigger bespoke consumer routing. No direct consumer database access or new API host or kernel
 implementation is authorized by this specification.
 
 ## Invariants, enforcement and evidence
@@ -133,6 +168,6 @@ fulfillment or implement this lifecycle. Missing register coverage is visible an
 The platform tracker enforces measurement identity, revision binding, source/environment
 separation and coverage checks. Live enforcement of each product boundary remains evidenced by
 its owning component's receipts; this documentation update does not claim an estate migration,
-deployed provider or new runtime behavior. The authoring SLA declares correctness requirements
+deployed provider or new kernel behavior. The authoring SLA declares correctness requirements
 and separately records numerical performance proposals. Other numerical end-to-end targets remain
 undeclared until their units, owners and coverage are established; no proposal implies attainment.

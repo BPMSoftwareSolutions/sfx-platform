@@ -4,6 +4,17 @@ SideFX owns the hosted browser, desktop, installed CLI and installer publication
 API, kernel delivery and API release belong to BPMSoftwareSolutions/sfx-api.
 The installed CLI and shared API client modules live under `clients/api/`.
 
+The product has four architecture components:
+- **Consumer application:** this repository, covering the browser, desktop, CLI and installers.
+- **API host:** sfx-api, remote on Azure staging.
+- **Kernel:** the SDA (scenario-driven architecture) kernel. It is the runtime, on an Azure image,
+  and its conformant languages are Node, Python and C#.
+- **Estate database:** the declarations, whose meaning sfx-embody owns.
+
+Declaration selects language, up to the profile schema boundary. Use only these names; never "kernel
+host" or "execution runtime". The [product contract](docs/sla/product-contract.md#architecture-components-and-vocabulary)
+defines them.
+
 - The browser and desktop consume published API reads and event streams. Fail explicitly when an operation is unavailable.
 - The frontend release builds the gateway image, deploys it to sidefx-web-staging, and rolls back a failed deployment.
 - Demo capabilities are outside release acceptance. When investigating live observer behavior, use evidence from the operational capability under investigation.
