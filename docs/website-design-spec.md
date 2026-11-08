@@ -3,7 +3,7 @@
 > **Historical — retired website (2026-10-07).** This specification describes the Next.js website
 > that the platform revamp retired (D2/P2 accepted 2026-10-06). It is retained as a design record,
 > not current behavior. The current product is the Live Circuit Platform; see the
-> [revamp plan](live-circuit-platform-revamp.md).
+> revamp plan.
 
 **Product:** SideFX — Semantic Intent-Driven Engineering Effects; capability management and engineering platform
 **Domain:** https://www.sidefx.io
@@ -251,7 +251,7 @@ Each page spec lists: purpose, hero (H1 + subhead + CTA), section blocks with di
 
 **Provider slots and marketplaces.** Slots are filled from declared estate providers and from discovery sources — RapidAPI, `landscape.cncf.io` — under §5.13 and §13.4. Discovery is not integration: a listing establishes neither access nor a working binding. The workbench must show which state a slot is in — *discovered*, *candidate*, *bound*, *verified* — and never let a later state be inferred from an earlier one. Credentials are supplied in the user's environment and never appear in the canvas, a saved draft or an export (§1.6).
 
-**Execution.** Any prepared capability runs from the workbench; a composed solution runs when each of its cells can. Results carry the kernel's own disposition, outcome and testimony, and a contract rejection is reported as an execution rather than an error. A capability the estate has not prepared says so in its own words. The execution surface, its refusal vocabulary and its coverage are specified in [`docs/capability-execution.md`](capability-execution.md).
+**Execution.** Any prepared capability runs from the workbench; a composed solution runs when each of its cells can. Results carry the kernel's own disposition, outcome and testimony, and a contract rejection is reported as an execution rather than an error. A capability the estate has not prepared says so in its own words. The execution surface, its refusal vocabulary and its coverage are specified in `docs/capability-execution.md`.
 
 **Trace: two modes that must never be mistaken for each other.** The workbench traces flow through the circuit both ways, and the distinction between them is the single most dangerous thing on the surface to blur.
 

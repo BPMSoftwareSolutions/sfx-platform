@@ -151,7 +151,7 @@ are also deployed. No runtime kernel checkout or estate build is required.
 
 The root Dockerfile/workflow described above still produces the website-only
 image. Building it does not package these services. The older
-`services/capability-api` discussion in [capability-execution.md](capability-execution.md)
+`services/capability-api` discussion in capability-execution.md
 must not be used as an inventory or deployment prescription for the SDA host.
 Use [automatic staging releases](automatic-staging-deployment.md) for normal
 delivery and [the composite runbook](live-circuit-staging-deployment.md) for

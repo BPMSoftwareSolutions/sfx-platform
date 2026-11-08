@@ -72,7 +72,7 @@ Python returns a completed result containing the outcome; C# returns it directly
 The semver result contract is `version-range-satisfaction.v1`, with `status`
 (`SATISFIED` / `NOT_SATISFIED`) and a matching `satisfied` boolean.
 The initial authority failure and subsequent successful live executions are
-recorded in the [boundary request](request-sda-node-provider-authority-collision.md).
+recorded in the boundary request.
 
 | Target | Existing declaration | Expected result |
 | --- | --- | --- |

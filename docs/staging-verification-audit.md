@@ -278,7 +278,7 @@ numbered change above:
 3. **Partly done.** The deployment smoke, a post-acceptance presentation job and
    a pure-processing evidence gate replace the old public, capture and replay
    steps. *Open:* no deterministic execution fixture exists; one must be
-   approved through `sfx-embody`. Until then the objective-v3 Gemini and
+   declared in the estate database. Until then the objective-v3 Gemini and
    market-data journey remains the required execution path, and every receipt
    states that it is not deterministic and names its dependencies.
 4. **Done.** Offline gates, candidate browser qualification, Windows client

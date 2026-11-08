@@ -268,10 +268,6 @@ The frontend image deploys to `sidefx-web-staging`. Desktop installers publish i
 - [Frontend release](docs/frontend-release.md)
 - [Declared API and identity](https://github.com/BPMSoftwareSolutions/sfx-api)
 - [Windows CLI login client](docs/cli-login-client.md)
-- Proposals and planning records, not current behavior: the
-  [run evidence plan](docs/run-evidence-implementation-plan.md), the
-  [Explorer run-evidence design (E1)](docs/explorer-run-evidence-design.md) and
-  [flight recording](docs/sfx-flight-recording/intent.md)
 
 ## Historical documents
 
@@ -280,7 +276,5 @@ contract are marked historical and listed in the [documentation index](docs/READ
 The retired website documents are also retained as historical records, each marked at the top:
 [`website-design-spec.md`](docs/website-design-spec.md), [`architecture.md`](docs/architecture.md),
 [`visual-integration-audit.md`](docs/visual-integration-audit.md),
-[`capability-execution.md`](docs/capability-execution.md),
-[`capability-readiness.md`](docs/capability-readiness.md),
 [`media-operations.md`](docs/media-operations.md). Their subjects are the retired Next.js website;
-its code was removed under [P5](docs/live-circuit-platform-revamp.md) on 2026-10-07.
+its code was removed under P5 on 2026-10-07.

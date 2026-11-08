@@ -44,18 +44,12 @@ Not current behavior until an owner implements and verifies them:
 [circuit-driven UI strategy](sidefx-circuit-driven-ui-strategy.md),
 [requested workspace reads](declared-workspace-reads.md),
 [Estate projection contract](estate-execution-topology-handoff/projection-contract.md),
-[Explorer run evidence design](explorer-run-evidence-design.md),
-[run evidence plan](run-evidence-implementation-plan.md) and [its analysis](run-evidence-plan/analysis/README.md),
-[flight recording](sfx-flight-recording/intent.md),
-[declarative UI product evolution](sfx-website-product-evolution/implementation-strategy.md),
 [observation altitudes ideation](observation-altitudes-intent.md),
-[observation altitudes plan](observation-altitudes-implementation-plan-2026-09-23.md) and [review](observation-altitudes-review.md),
 [circuit layout plan](circuit-layout-flow-alignment-plan-2026-09-23.md),
 [circuit event baseline](circuit-event-material-baseline-2026-09-23.md),
 [replay timing fidelity](replay-timing-fidelity.md),
 [Python source to capability specification](python-source-capability-authoring.md),
-[home page design](home-page-design.md) and
-[Explorer linear view design](explorer-linear-view-design.md).
+[home page design](home-page-design.md).
 
 ## Dated records
 
@@ -63,16 +57,15 @@ Investigations, incidents, releases and requests. Each describes what was true o
 
 - Financial capability authoring: [13-capability analysis, 2026-11-08](analysis/financial-capability-authoring-2026-11-08/README.md), [per-capability evidence](analysis/financial-capability-authoring-2026-11-08/capabilities.md) and [SQL inspection map](analysis/financial-capability-authoring-2026-11-08/sql-map.md). Records the proven declaration workflow, canonical feature/scenario drift, qualified build-stage timing and delivery evidence.
 - OV3 engineering research: [authoring history and reuse findings, 2026-11-07](analysis/ov3-authoring-history-2026-11-07.md), with a [repeatable capability creation procedure](analysis/ov3-authoring-history-2026-11-07.md#repeatable-capability-creation-procedure), [contract readbacks](analysis/ov3-authoring-history-2026-11-07/creation-contracts.json) and [retained evidence projections](analysis/ov3-authoring-history-2026-11-07/evidence.json). Includes the managed-conversation checkpoint, passing precedents, original financial-report continuation point and coverage limits.
-- Investigations: [browser sign-in](analysis/browser-sign-in-2026-10-26.md), [declared observer](analysis/declared-observer-2026-11-01.md), [standalone API comparison](analysis/standalone-api-comparison-2026-10-31.md), [Estate node routing](estate-node-routing-review-20261026.md), [provider integration](provider-integration-2026-10-11.md), [cross-repository open items](cross-repository-open-items.md), [replay timing log](replay-timing-fidelity/timing-log.md), [circuit mapping trace](circuit-mapping-trace-2026-09-23/README.md).
+- Investigations: [browser sign-in](analysis/browser-sign-in-2026-10-26.md), [declared observer](analysis/declared-observer-2026-11-01.md), [standalone API comparison](analysis/standalone-api-comparison-2026-10-31.md), [provider integration](provider-integration-2026-10-11.md), [replay timing log](replay-timing-fidelity/timing-log.md), [circuit mapping trace](circuit-mapping-trace-2026-09-23/README.md).
 - Failures: [browser acceptance 40367073439](browser-acceptance-failure-40367073439.md), [browser acceptance 2026-10-27](ci-browser-acceptance-2026-10-27.md), [evidence completion](ci-evidence-completion-2026-10-29.md), [retention delivery](ci-retention-delivery-2026-10-29.md), [session delivery](ci-session-delivery-2026-10-29.md), [durable acceptance](durable-acceptance-failure-40400381823.md), [Estate delivery](estate-delivery-failure-40418478341.md), [observer concurrency](staging-observer-concurrency.md).
-- Releases and acceptance: [desktop milestone](desktop-ide-milestone.md), [desktop 0.2.2](desktop-release-0.2.2.md), [desktop 0.2.3](desktop-release-0.2.3.md), [landing acceptance](ui-landing-acceptance/README.md), [home and enrollment](website-home-enrollment.md), [staging verification audit](staging-verification-audit.md), which the SLA cites for gate qualification.
-- Requests to other owners: [graph retention](request-per-root-run-graph-retention.md), [Node provider authority](request-sda-node-provider-authority-collision.md).
-- Private Lab, September 2026: [live finance deployment](live-finance-deployment.md), [Lab input ownership](private-lab.md).
+- Releases and acceptance: [desktop milestone](desktop-ide-milestone.md), [desktop 0.2.2](desktop-release-0.2.2.md), [desktop 0.2.3](desktop-release-0.2.3.md), [home and enrollment](website-home-enrollment.md), [staging verification audit](staging-verification-audit.md), which the SLA cites for gate qualification.
+- Requests to other owners: [graph retention](request-per-root-run-graph-retention.md).
 - [Article research](research-for-articles/) about other organizations. It is not a SideFX specification.
 
 ## Historical records
 
 These describe retired surfaces. Do not treat them as current behavior.
 
-- Retired website, removed 2026-10-07: [website design](website-design-spec.md), [architecture](architecture.md), [visual integration audit](visual-integration-audit.md), [capability execution](capability-execution.md), [capability readiness](capability-readiness.md), [media operations](media-operations.md), [Azure website deployment](azure-deployment.md), [revamp plan](live-circuit-platform-revamp.md).
-- Composite staging host, retired 2026-11-01: [automatic staging deployment](automatic-staging-deployment.md), [staging runbook](live-circuit-staging-deployment.md), [kernel targets](kernel-target-deployment.md), [live verification](live-circuit-verification.md), [browser session contract](live-circuit-browser-session.md), [local desktop Estate](local-desktop-estate.md), [staging OpenTelemetry](staging-opentelemetry.md), [Grafana](grafana-oss.md), [provider details](live-circuit-provider-details.md), [API wrapper architecture](sfx-api-wrapper-architecture.md).
+- Retired website, removed 2026-10-07: [website design](website-design-spec.md), [architecture](architecture.md), [visual integration audit](visual-integration-audit.md), [media operations](media-operations.md), [Azure website deployment](azure-deployment.md).
+- Composite staging host, retired 2026-11-01: [automatic staging deployment](automatic-staging-deployment.md), [staging runbook](live-circuit-staging-deployment.md), [kernel targets](kernel-target-deployment.md), [live verification](live-circuit-verification.md), [browser session contract](live-circuit-browser-session.md), [staging OpenTelemetry](staging-opentelemetry.md), [Grafana](grafana-oss.md), [provider details](live-circuit-provider-details.md).

@@ -41,7 +41,7 @@ The output folder remains outside Git. This record supplies its durable identity
 
 Status: **H1 drafted for review, 2026-10-05.** It is not implemented. The
 staging gateway now serves the platform home page at `/`; the Next.js website
-is retired under [the revamp plan](live-circuit-platform-revamp.md)
+is retired under the revamp plan
 (decisions D2–D3, phases P2–P5).
 
 ## Package

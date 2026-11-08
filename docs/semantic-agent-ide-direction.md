@@ -60,10 +60,10 @@ Orchestration stays in the declared circuits. The semantic layer projects meanin
 invent another planning loop or grant execution authority. A UI action and an agent action
 resolve to the same declared operation, with authorization checked for the actual actor.
 
-This preserves the [provider deployment boundary](sfx-website-product-evolution/analysis/15-provider-deployment-boundary.md):
+This preserves the provider deployment boundary:
 providers become consumable first (Stage A), then the platform consumes them (Stage B).
 New IDE presentation belongs in those providers. The
-[per-provider UI contract](sfx-website-product-evolution/analysis/16b-provider-ui-contract.md)
+per-provider UI contract
 remains the design for declaring inspection and edit intents against semantic fields.
 
 ## What makes it an IDE
@@ -222,7 +222,7 @@ justifies it, since filtering a large response after retrieval does not reduce i
 
 ## Hosted UI provenance is a separate acceptance claim
 
-The [October 9 landing acceptance](ui-landing-acceptance/README.md) proves the installed
+The October 9 landing acceptance proves the installed
 `ui-page-landing` circuit called six hosted Azure providers through the local Run API. It does
 not prove that those hosted implementations produced the UI displayed by the browser. That
 release still rendered through its existing pinned region packages, and Stage B consumption

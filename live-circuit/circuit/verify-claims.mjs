@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '..', '..');
-const defaultClaimsDir = path.join(repoRoot, 'docs', 'sfx-website-product-evolution', 'claims');
+const defaultClaimsDir = path.join(here, 'claims');
 
 const args = process.argv.slice(2);
 const options = { fixtures: false };
