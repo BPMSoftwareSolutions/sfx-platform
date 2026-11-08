@@ -47,7 +47,7 @@
       "role": "semantic-read",
       "proposedCapabilityName": "read-estate-execution-topology",
       "actualInstalledCapabilityRef": null,
-      "owner": "estate database; sfx-dal / SFX.Semantics",
+      "owner": "estate database; API host",
       "gap": "authorized selected-estate scope, bounded canonical graph, admitted relationship refs and immutable revision/visibility basis"
     },
     {
@@ -55,7 +55,7 @@
       "role": "semantic-read",
       "proposedCapabilityName": "read-estate-execution-activity",
       "actualInstalledCapabilityRef": null,
-      "owner": "estate database; sfx-dal / SFX.Semantics; platform ingress",
+      "owner": "estate database; API host",
       "gap": "cross-consumer captured admissions, attribution, distinct-instance lifecycle, bounded interval/cursor/late-event/coverage semantics"
     },
     {
@@ -63,7 +63,7 @@
       "role": "semantic-read",
       "proposedCapabilityName": "read-estate-session-activity",
       "actualInstalledCapabilityRef": null,
-      "owner": "estate database; sfx-dal / SFX.Semantics",
+      "owner": "estate database; API host",
       "gap": "authorized captured context and separate interaction evidence; may compose into activity instead of a new capability"
     },
     {
@@ -84,9 +84,9 @@
     }
   ],
   "dependencies": [
-    { "proposedTaskId": "eto-authorized-projection", "owner": "estate database + sfx-dal / SFX.Semantics", "requirements": ["ETO-01", "ETO-02", "ETO-06", "ETO-07"], "requiredOutcome": "Admitted readers and generated projection; owner-qualified snapshot service with exact contracts, authorization, retention/cursor semantics, bounded reads and installed readback evidence", "blocks": "production estate data integration" },
+    { "proposedTaskId": "eto-authorized-projection", "owner": "estate database + API host", "requirements": ["ETO-01", "ETO-02", "ETO-06", "ETO-07"], "requiredOutcome": "Admitted readers and generated projection; owner-qualified snapshot service with exact contracts, authorization, retention/cursor semantics, bounded reads and installed readback evidence", "blocks": "production estate data integration" },
     { "proposedTaskId": "eto-ingress-correlation", "owner": "SFX platform + estate database + identity database", "requirements": ["ETO-03", "ETO-04"], "requiredOutcome": "Recorded authoritative source/client attribution and permitted context across two independent ingress surfaces; identity changes only through owner migrations/regeneration", "blocks": "live multi-consumer provenance and session acceptance" },
-    { "proposedTaskId": "eto-provider-evidence", "owner": "sfx-providers", "requirements": ["ETO-05"], "requiredOutcome": "Selected execution provider receipt/response references and current contract reads qualified with explicit availability and authority basis", "blocks": "complete deployed evidence drill-down" },
+    { "proposedTaskId": "eto-provider-evidence", "owner": "runtime kernel", "requirements": ["ETO-05"], "requiredOutcome": "Selected execution provider receipt/response references and current contract reads qualified with explicit availability and authority basis", "blocks": "complete deployed evidence drill-down" },
     { "proposedTaskId": "eto-invocation-authority", "owner": "estate database + sfx-platform", "requirements": ["ETO-08"], "requiredOutcome": "Separate read and invoke authorization proof, explicit safe invocation and response reconciliation", "blocks": "fresh invocation acceptance and any estate invoke control" },
     { "proposedTaskId": "eto-live-acceptance", "owner": "sfx-platform + user", "requirements": ["ETO-01", "ETO-02", "ETO-03", "ETO-04", "ETO-05", "ETO-06", "ETO-07", "ETO-08"], "requiredOutcome": "Fresh authorized two-surface, concurrent, nested and same-session observations; replay and coverage checks; user observes the actual live flow", "blocks": "final acceptance" }
   ],

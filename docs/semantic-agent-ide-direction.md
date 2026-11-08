@@ -50,11 +50,15 @@ a separate home page is not the IDE landing target.
 | Layer | Responsibility |
 | --- | --- |
 | Estate database | Capability meaning, contracts, instruction construction, bindings, declarations and executable authority. Changes use migration pairs and established writers. |
-| `scenario-driven-architecture` | Execute the declared program and report actual execution. Any new SDA behavior requires a separate request backed by a demonstrated gap. |
-| CodeLightly / `sfx-dal` / `SFX.Semantics` | Generate and project immutable semantic objects from declared readers, preserving identity, references, revisions, provenance and explicit gaps. Generated output is regenerated. |
-| `sfx-providers` | Implement and host model, data and UI providers. Each declared UI provider has its own identically named folder and versioned package, including drill-down. |
-| `sfx-platform` | Generic host, session and transport integration, provider loading and mounts. The target is a thin consumer of hosted UI implementations. |
-| Humans and agents | Read the same semantic objects, prepare changes and invoke the same declared capabilities through their respective authorized identities. |
+| Identity database | Identity, runs and evidence. |
+| Runtime kernel (SDA kernel) | Execute the declared program, including model, data and UI provider profiles, and report actual execution. Any new SDA behavior requires a separate request backed by a demonstrated gap. |
+| API host | Project immutable semantic objects from declared readers to the SFX platform, preserving identity, references, revisions, provenance and explicit gaps. |
+| SFX platform | Session and transport integration, provider loading and mounts, depending only on the API host. The target is a thin consumer of hosted UI implementations. |
+
+Humans and agents read the same semantic objects, prepare changes and invoke the same declared
+capabilities through their respective authorized identities. Today sfx-dal, a legacy data-access
+library and technical debt, generates some semantic projections; it is not a component, and the SFX
+platform never depends on it.
 
 Orchestration stays in the declared circuits. The semantic layer projects meaning; it does not
 invent another planning loop or grant execution authority. A UI action and an agent action
@@ -151,7 +155,7 @@ summary. This is automated candidate qualification against real retained
 evidence. User acceptance requires observing both circuits on the deployed
 scenario page; local checks and screenshots do not establish that acceptance.
 
-The current C# [semantic read slice](../../sfx-dal/semantic/README.md) implements these
+The current C# semantic read slice, generated in sfx-dal (legacy technical debt), implements these
 projections inside a rolled-back SNAPSHOT read session:
 
 | Projection | Installed reader | Current coverage |
@@ -179,16 +183,16 @@ Inactive legacy templates remain inspectable without being presented as active i
 The contracts remain reviewed drafts. Hosted semantic endpoints, browser integration of these
 objects, guarded IDE editing, expanded runtime prompts, other language emitters and full graph
 certification are not delivered by this read slice. The broader
-[semantic projection strategy](../../sfx-dal/docs/semantic-object-projection-strategy.md)
+semantic projection strategy
 is the source for those plans; later implementation evidence takes precedence over its older
 capability-only status statements.
 
 Evidence is useful but bounded:
 
-- [Generation receipt](../../sfx-dal/verification/2026-10-10-semantic-generation.json): three contracts,
+- Generation receipt: three contracts,
   reproducible generation and passing builds.
-- [Capability receipt](../../sfx-dal/verification/2026-10-10-semantic-capability-slice.json): 18 checks pass.
-- [Model-inspection receipt](../../sfx-dal/verification/2026-10-10-semantic-model-inspection.json):
+- Capability receipt: 18 checks pass.
+- Model-inspection receipt:
   the latest captured run passes 7 of 9 checks. Saved-source replay agrees, but a second live
   read differs at the same reported revision, and one session records an unexplained database
   log record. The sessions were rolled back; this is not evidence of a committed estate change.
@@ -236,7 +240,7 @@ declared provider selection → pinned manifest and verified digests
 ```
 
 Retain the selected provider identity/version, manifest digest, actual served asset digests,
-entrypoint, region and visible behavior in the receipt. A generic host may proxy assets; the
+entrypoint, region and visible behavior in the receipt. The API host may proxy assets; the
 URL or presence of an Azure request alone is insufficient evidence of ownership.
 
 Prove this against the deployed provider API in the local Explorer:

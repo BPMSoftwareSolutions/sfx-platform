@@ -1,9 +1,8 @@
 # Flight capability integration
 
-The shared desktop/web flight UI consumes the estate through the existing
-authenticated Run API. Declared capabilities call the private identity provider;
-only that provider uses the generated identity DAL. The platform has no direct
-database access, SDA changes, or alternate telemetry store.
+The shared desktop/web flight UI consumes flights through the API host's authenticated Run API.
+Declared flight capabilities run in the runtime kernel against the identity database. The SFX
+platform has no direct database access, SDA changes or alternate telemetry store.
 
 ## Architectural correction — 2026-10-19
 
@@ -17,15 +16,15 @@ Existing data is sufficient for the first flight:
 - `evidence.flight_recording` holds its immutable snapshot and final agent claim.
 - `evidence.run.flight_recording_id` associates retained execution evidence.
 - `read_flight_recording` returns the snapshot, associated runs, graphs, outputs
-  and claim through the generated identity DAL.
+  and claim from the identity database.
 
-Migration and regeneration belong to sfx-dal, which is legacy technical debt; capability declarations belong to the estate database. The platform calls declared capabilities, rather than SQL or DAL code.
+Flight plans and recordings belong to the identity database; capability declarations belong to the estate database. The platform calls declared capabilities, rather than SQL or DAL code.
 
 ## Adapter bindings
 
 The capability declarations live in the estate database. They are authored as DSL and installed
 through `sfx-api capability author`. Runtime readiness requires both those declarations
-and the pinned identity provider release. All inputs include `principalId`;
+and the identity database's provider profiles. All inputs include `principalId`;
 the UI supplies its current sign-in principal.
 
 | UI operation | Capability | Input |
@@ -40,10 +39,10 @@ the UI supplies its current sign-in principal.
 
 The owner's 2026-10-19 direction is to use the completed provider's existing
 service authentication and add no new ownership restriction or authorization
-gate. The private provider authenticates the admitted service credential and
-passes the supplied principal to the generated DAL. Recording detail retains
+gate. The declared capability authenticates the admitted service credential and
+passes the supplied principal to the identity database. Recording detail retains
 the UI's existing returned-principal consistency check. This service-caller
-model must not be described as end-user authorization enforced by the provider.
+model must not be described as end-user authorization enforced by the capability.
 
 Azure Key Vault supplies `SFX_EVIDENCE_SERVICE_KEY` to the execution host and
 the matching `SFX_EVIDENCE_CALLERS` registry to identity. The declared external
@@ -61,7 +60,7 @@ result unchanged. No extra owner service envelope is needed.
 
 All operations use `POST /api/circuit/v1/runs`, then its existing run status and
 output reads. The desktop already proxies that route. The old
-`/api/circuit/v1/flights/*` frontend facade was removed. Private provider routes
+`/api/circuit/v1/flights/*` frontend facade was removed. The identity database's provider profiles
 are the capability implementation, not a second UI transport. Runtime errors
 retain the failure code and run ID.
 
@@ -132,8 +131,9 @@ recording remains a retrospective persistence example, not pre-run acceptance.
 That earlier missing-capability result is historical. A later declared read,
 run `7637afb6-50c5-456b-bec3-f75e1fa7ad7e`, found the reader installed with a
 cross-database SQL binding. The current DSL replaces that binding with the
-completed identity provider. Provider source `9cd7d386652c1bedeadd42df79fad61cb405c745`
-and generated DAL `4569556d530c9ec5808b499b2803a8663dab6bc0` are pinned for release.
+identity database's provider profiles. Provider source `9cd7d386652c1bedeadd42df79fad61cb405c745`
+and the identity database's flight-recording migration (sfx-dal commit
+`4569556d530c9ec5808b499b2803a8663dab6bc0`, legacy technical debt) were pinned for release.
 Both staging evidence credential settings are already configured.
 
 The backend has since completed F6C6 and reports recording

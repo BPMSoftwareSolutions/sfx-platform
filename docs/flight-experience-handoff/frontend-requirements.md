@@ -4,7 +4,7 @@
 
 Initially, the Frontier agent saves a plan on the backend. The user reviews that saved
 revision in the frontend and clicks **Record**. The frontend invokes declared flight
-capabilities through the existing estate runtime; their generated DAL persists the snapshot. Existing capture
+capabilities through the API host; the runtime kernel executes them and the identity database persists the snapshot. Existing capture
 infrastructure retains actual execution evidence.
 
 The owner's 2026-10-19 correction supersedes the original transport proposal and
@@ -59,16 +59,12 @@ reviewed revision. Request dispatch alone cannot establish a saved recording.
 
 ## Backend reconciliation on 2026-10-19
 
-Owner evidence lives in the sibling `sfx-dal` repository:
-`identity/README.md`, `identity/verification/flight-recording-preflight.json`,
-`flight-recording-install.json`, `flight-recording-generation.json` and
-`first-flight-recording.json`. Inspect those sources and current implementation when
-binding services; this table records a handoff baseline, not a permanent readiness claim.
+The identity database holds the flight plan and recording tables. Bind services only to what the
+API host projects from them; this table records a handoff baseline, not a permanent readiness claim.
 
-The owner reports migration 006 installed, nine preflight result sets, and generated
-DAL with 19 tables and 21 typed procedures, Release build clean. The README documents
-the explicit-column repair to `evidence.register_run`, plan/recording tables and
-`evidence.run.flight_recording_id`.
+The identity database's flight-recording migration 006 was reported installed: nine preflight result
+sets, 19 tables and 21 typed procedures, including the explicit-column repair to
+`evidence.register_run`, the plan and recording tables and `evidence.run.flight_recording_id`.
 
 | Logical need | Owner procedure available in reported installed schema | Integration still to prove |
 | --- | --- | --- |
@@ -76,14 +72,12 @@ the explicit-column repair to `evidence.register_run`, plan/recording tables and
 | W02 Record | evidence.begin_flight_recording | Declared capability, caller recording UUID and actual snapshot readback |
 | W03 Associate run | evidence.attach_run_to_recording | Declared capability and existing run foreign-key association |
 | W04 Close and retain claim | evidence.complete_flight_recording | Declared capability and retained claim readback |
-| R05 Recording detail | evidence.read_flight_recording | Hosted generated DAL, authorized transport and UI projection |
+| R05 Recording detail | evidence.read_flight_recording | Identity database read, API host projection and SFX platform UI |
 | Other proposed operations | Reconcile against these procedures and existing services | No assumption that every logical read/write needs a new procedure or already exists |
 
-Schema installation and a generated DAL build do not establish hosted readiness.
-The identity host is in `sfx-providers/providers/cli-login/host/LoginHost.csproj`.
-The platform no longer builds or releases it. Its former `deploy/staging` build, source
-pins and publication scripts retired with the composite release on 2026-11-01, and API
-hosting belongs to `sfx-api`. Do not assume a deployed host contains a new generated
+Schema installation does not establish hosted readiness. Sign-in goes through the API host's
+declared session routes. The SFX platform's former `deploy/staging` build, source pins and
+publication scripts retired with the composite release on 2026-11-01. Do not assume a deployed host contains a new generated
 assembly until its owner's release evidence shows it.
 
 The UI consumers are `desktop/src/ui/` and `live-circuit/circuit/estate*`.

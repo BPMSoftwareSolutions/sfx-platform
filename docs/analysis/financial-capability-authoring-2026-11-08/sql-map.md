@@ -1,7 +1,7 @@
 # SQL inspection map
 
 **Dated record — 2026-11-08.** These queries reproduce the [analysis](README.md).
-All seven scripts were executed successfully against their named staging database.
+The seven baseline scripts were executed successfully against their named staging database.
 [Validation](validation.json) retains the exact script/capture hashes and read times.
 
 Open each script in SSMS or another SQL client and execute the entire batch. Use
@@ -107,3 +107,16 @@ The second command checks the committed snapshot, hashes, attribution and timing
 calculations offline. It issues no database or API requests. System One's analysis
 request/response is retained separately in `model-assessment.json`; its choices
 are not counted as additional empirical evidence.
+
+## Delivery continuation readback
+
+[08-delivery-readback.sql](08-delivery-readback.sql) runs in `sidefx` and contains the exact read-only queries used during the continuation. It inspects current state; it does not recreate the earlier baseline.
+
+| Result | Evidence | Claim limit |
+| --- | --- | --- |
+| F08.1 | Current capability and feature revisions for all 13 family members, selected bindings, inquiries and retained feature versions | Compare exact revision pairs with [delivery-current-evidence.json](delivery-current-evidence.json). Its family capture preceded the separate inquiry repair; that flight has its own independent readback. |
+| F08.2 | Current circuit scenario variants | The reconciliation receipt records the exact variant-set digest; a scenario revision alone is insufficient. |
+| F08.3 | Bounded authoring-unit table and declaration discovery | Missing matches are unresolved joins, not proof of unavailable tooling. |
+| F08.4 | Retained artifact-kind inventory | Discovery does not establish an accepted authoring unit or its full lifecycle endpoints. |
+
+The [continuation report](delivery-progress.md) separates structural reconciliation from the original HTML delivery and full authoring SLO fulfillment.

@@ -10,7 +10,7 @@
       "title": "Map flight objects and services to owned capabilities",
       "owners": [
         "estate database",
-        "sfx-dal"
+        "identity database"
       ],
       "requires": [],
       "contracts": [
@@ -52,7 +52,7 @@
       "id": "flight-plan-storage",
       "title": "Persist a current plan and immutable revisions",
       "owners": [
-        "sfx-dal",
+        "identity database",
         "estate database"
       ],
       "requires": [
@@ -84,7 +84,7 @@
       "title": "Start recording from the reviewed plan",
       "owners": [
         "sfx-platform",
-        "sfx-dal",
+        "identity database",
         "estate database"
       ],
       "requires": [
@@ -182,7 +182,7 @@
       "title": "Evaluate claims and link before and after verification",
       "owners": [
         "estate database",
-        "sfx-dal",
+        "identity database",
         "sfx-platform"
       ],
       "requires": [
@@ -218,7 +218,7 @@
       "title": "Retain recordings and replay their captured evidence",
       "owners": [
         "sfx-platform",
-        "sfx-dal"
+        "identity database"
       ],
       "requires": [
         "flight-record-lifecycle"
@@ -253,7 +253,7 @@
       "owners": [
         "sfx-platform",
         "estate database",
-        "sfx-dal"
+        "identity database"
       ],
       "requires": [
         "flight-live-monitor",

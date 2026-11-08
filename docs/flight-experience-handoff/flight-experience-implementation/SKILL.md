@@ -20,21 +20,21 @@ Load the running desktop and web app and inspect Estate before changing UI. Pres
 
 ## Respect ownership
 
-the estate database owns capability semantics. sfx-dal holds identity migrations and the regenerated DAL today; it is legacy technical debt, and the consumer application never depends on it. sfx-platform owns UI/delivery. Invoke declared flight capabilities through the existing estate runtime; provider bindings use the generated DAL. Existing capture retains telemetry. No bespoke flight HTTP API or SDA behavior change is required. A design contract does not authorize cross-repository schema edits or production writes.
+the estate database owns capability semantics. The identity database owns identity, runs and evidence. sfx-dal, its legacy data-access library, is technical debt, and the SFX platform never depends on it. The SFX platform owns UI/delivery. Invoke declared flight capabilities through the API host; the runtime kernel executes them against the identity database. Existing capture retains telemetry. No bespoke flight HTTP API or SDA behavior change is required. A design contract does not authorize cross-repository schema edits or production writes.
 
 The owner's 2026-10-19 correction and [current integration](../../flight-service-integration.md)
 supersede the initial Identity Host transport proposal. Extra plan/occurrence identities,
 reviews, assessments and task links are enhancements, not first-flight prerequisites.
 
-The identity transport lives in sfx-providers at `providers/cli-login/host/LoginHost.csproj`.
-The platform no longer packages provider or DAL releases; its `deploy/staging` path retired with
-the composite release on 2026-11-01. A local generated DAL build does not prove hosted readiness.
+Sign-in goes through the API host's declared session routes.
+The SFX platform no longer packages provider or DAL releases; its `deploy/staging` path retired with
+the composite release on 2026-11-01. A local build does not prove hosted readiness.
 
 ## Implement the exact start boundary
 
 Frontier saves a scoped current plan first. The frontend reviews its revision and digest. Opening or preloading invokes readers only, not the planned steps. Record calls the declared begin capability and reads back its immutable snapshot through the declared reader.
 
-Use the UI's current sign-in principal with the existing service-authenticated identity provider. The owner's 2026-10-19 direction is to add no new ownership restriction or authorization gate to this delivery; see the current integration document for the service-caller boundary. Use the installed writer's stable agent scope and optional caller recording UUID. Display the revision actually snapshotted; do not claim an atomic reviewed-revision check that the writer does not implement. Reconcile an unknown outcome using the known run or recording ID without automatically resubmitting. Show Recording only after successful readback.
+Use the UI's current sign-in principal. The declared flight capabilities reach the identity database through its service-authenticated provider profiles. The owner's 2026-10-19 direction is to add no new ownership restriction or authorization gate to this delivery; see the current integration document for the service-caller boundary. Use the installed writer's stable agent scope and optional caller recording UUID. Display the revision actually snapshotted; do not claim an atomic reviewed-revision check that the writer does not implement. Reconcile an unknown outcome using the known run or recording ID without automatically resubmitting. Show Recording only after successful readback.
 
 Future OV3 submission uses the same owned plan semantics and does not silently start recording.
 

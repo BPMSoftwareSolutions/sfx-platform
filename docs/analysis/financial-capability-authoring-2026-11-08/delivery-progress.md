@@ -1,13 +1,107 @@
 # Financial authoring delivery continuation
 
-**Dated execution record — 2026-11-08, observed through 15:24 UTC.**
+**Dated execution record — 2026-11-08, with subsequent delivery evidence recorded below.**
 Governing requirements remain in the [authoring SLA](../../sla/authoring-sla.md).
 The owner authorized the four obligations in the [inspection](README.md#cheapest-next-estate-work).
 This delivery remains **incomplete**. There is no full-family readiness or HTML-delivery claim.
 
-## Resumption after renewed sign-in
+## Current contribution: thirteen canonical reconciliations
 
-**Current observation, 2026-11-08:** the writer repair is installed. **11 of 13** financial
+**Observed 2026-11-08, after renewed sign-in:** all **13/13** named financial
+capabilities have installed feature source, current bound `CONFORMANT` results and
+independent feature-context readbacks. All thirteen capability/feature revision pairs
+match the separately read current family. The three zero-inquiry records now have
+three retained OV3-authored inquiries each and remain non-MCP capabilities.
+The original HTML delivery and full authoring completeness remain open.
+
+[Current evidence](delivery-current-evidence.json) retains exact identities,
+expectations, results and timestamps. [SQL inspection](08-delivery-readback.sql)
+reproduces the current family references, circuit variants and bounded discovery of
+authoring-unit/acceptance records. These are current-state queries; they do not
+reconstruct the earlier snapshots automatically.
+
+- Generic authority/binding continuation: flight `9e35f3ab-d798-44fb-b4a7-8fa02d45cf07`,
+  nine passed steps. Earlier committed meaning, interface and long feature source
+  survived its predecessor's missing-binding failure.
+- Circuit variant reconciliation: flight `1d555a97-fc89-4141-b2af-0123dfe3ca6d`,
+  three passed steps. The existing admitted writer adds the source-backed
+  `NORMALIZED` and `NO_EVIDENCE` labels, preserving `SUCCESS`, null classifications,
+  nonterminal behavior and scenario version `113547`. Its receipt records the exact
+  variant-set verification; the capability version alone does not identify that set.
+- Inquiry repair: flight `64ff3b59-878d-430a-b867-2aeca73ad656`, two passed steps,
+  including an independent check of all three inquiry sets and unchanged exposure.
+
+The history-preserving meaning writer and long-text adapter generator are installed.
+Their existing procedures were promoted through OV3 as reusable capabilities.
+Both generic capabilities retain all four prior feature versions plus their new
+feature version. The circuit's 6,369-character feature has verified retained bytes.
+
+The PDF provider build also completed: flight
+`f794fb86-221e-4c0c-9479-1fd6c9d08256`, three passed steps. It declares
+`python-pdf-page-libraries-v1` and `python-pdf-page-operation`; declaration is not
+runtime qualification. The original 1,852,116-byte Berkshire PDF was independently
+resolved by owner, artifact identity, media type and byte digest. OV3 is authoring
+the reusable owned-HTML delivery composition from that retained source.
+**The report is not yet delivered to online Content.**
+
+The current evidence is structural conformance, discovery repair and installed-build
+evidence, not execution of every financial case or full authoring SLO attainment.
+Original accepted authoring-unit, exact-revision completeness and acceptance joins
+remain explicit work. No consumer, API host or kernel implementation changed.
+
+### Reuse findings that must survive resumption
+
+`model.declare_capability_feature` updates an existing current binding; it does not
+insert a missing one. Use admitted `capability-feature-repointing` when the newly
+selected capability version has no binding, then reuse the feature writer.
+
+The declared-change adapter for `model-declare-semantic-object` extracts
+`semantics_json` with `JSON_QUERY`: its payload is an object. Supplying a JSON string
+caused `SEMANTIC_OBJECT_SEMANTICS_INVALID`; the same retained PDF provider source
+installed when sent through the actual object contract.
+
+Use the existing `scenario-variant-reconciliation` writer before considering a
+scenario/graph rebuild. Its expected-version guard, preservation checks, exact-set
+readback and orphan check were exercised in the circuit flight above.
+
+## Retained execution and outstanding PDF binding
+
+The current evidence packet is also committed in the estate as
+`financial-family-current-evidence:2026-11-08`, digest
+`sha256:67088a1d6a1c63955ee94582fc2258f7acf86131dad86164856d87401c3655f9`
+(run `2aa1a5f6-5d9a-7e96-f977-e6f44b207c1e`). The managed child thread
+`e9ba7529-1c5f-488d-a50d-730af3b5a1ec` advanced to revision **5**
+(run `a382e333-3988-df73-43b0-583acd3f0c7d`); its completed contributions and remaining obligations are preserved.
+
+The reusable `render-owned-pdf-html-page` workflow is installed. Its feature was
+independently read back as bound `CONFORMANT` in run
+`bf65c5b2-d689-5824-0370-666da12271ca`. That flight incorrectly expected a
+`status` field from the document reader; the reader actually returned
+`documentInstalled: true`. The correct expectation passed in original-report
+flight `6edf0ced-00d1-4f23-a87b-5595c32c7716`
+(run `bb1c2854-aba7-50a7-51b4-8f612a88590f`).
+
+That report flight stopped with
+`SEMANTIC_EXECUTION_GRAPH_OVERLAY_BINDING_MISSING: python-pdf-page-libraries-v1-port.v1`.
+The PDF dependency and operation declarations exist, but their missing port admission
+is not established by declaration alone. **The Berkshire HTML is not delivered.**
+OV3 received the exact failure and the proven Markdown dependency binding as its
+bounded repair task. The first natural-language attempt,
+`8f7b5212-9a6f-5fa8-d5bb-f972f99ec095`, timed out after 30 seconds in
+`intent-compose`, before model work or writes; a shorter scoped continuation was submitted.
+
+The new workflow was initially MCP-exposed with one inquiry. This is an incomplete
+publication under the three-inquiry requirement, even though its feature conformance
+passed. OV3-authored replacement inquiries are retained for forward repair; do not
+erase the initial observation or claim full authoring completeness.
+
+The signed-in staging Content library was inspected online and loaded 51 pages
+with a partial-coverage notice. Searching loaded pages for Berkshire returned none.
+This is a browser observation, not proof of global artifact absence.
+
+## Earlier resumption: eleven canonical reconciliations
+
+**Earlier observation, 2026-11-08:** the writer repair is installed. **11 of 13** financial
 capabilities now have committed features, current bound `CONFORMANT` checks and independent
 feature-context readbacks. This supersedes the session-waiting and scorer-drift status
 below; those earlier observations remain historical evidence.
