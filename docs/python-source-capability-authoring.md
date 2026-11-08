@@ -208,11 +208,37 @@ Verified on 2026-11-08 while building stage 1:
   payloads between turns. Its recorded steps held placeholders where the dependency definition and
   DSL source belonged. Assemble those steps mechanically from OV3's authored, compiled text.
 
-Stage 1 result: promise `cap-parse-python-source-build-r1` is retained (digest
-`sha256:457aacaa32a1c3777dde21666bf2e57567b50682dad7529758bb1893768b03db`). The build plan for agent
-`ov3-parse-python-source` is revision 11, digest
-`5b4ac1d50f31d557c6d4f30667df72a211c83e906676597d3de80a6fe7eaedeb`, and reviewed `CONFORMANT`
-with no findings. It awaits owner approval.
+- **Provider wiring.** A provider-backed capability needs five estate declarations, in order. All five are
+  estate data; `cpython-hashlib-bounded-v1` is the reference.
+  1. A `DEPENDENCY` in `sidefx:dependencies` that holds the process program.
+  2. A platform capability `<dependency>-port.v1` in `sidefx:platform-capabilities`, declared through
+     `model-declare-platform-capability`. Its `implementationRef` names the dependency, so a port runs only the
+     dependency it names. The capability's own binding config does not change that.
+  3. A `PROVIDER` in `sidefx:providers`, declared through `model-declare-provider-identity`. Its profile's
+     `profileDigest` is the SHA-256 of the profile serialized without that field, in declaration key order.
+  4. An overlay rule on `run-declared-graph-execute` (`sidefx:capability:run-declared-graph`), declared through
+     `model-declare-port-overlay-rule`. It maps the port, as mechanic, to that profile and digest.
+  5. The capability, declared from DSL that binds the port.
+- **Kernel runtimes.** `python3` runs on the kernel host (CPython 3.12.16); `node` does not.
+  `parse-csharp-source` passed on 2026-10-28 and now fails with "trying to start process 'node' … No such
+  file or directory" (probe run `500d0529-52c5-6a56-ae7e-f7ca8fc9c53e`). Stage 1 therefore uses the CPython
+  `ast` provider `cpython-ast-bounded-v1`, the alternative stage 1 already names.
+
+Stage 1 status, 2026-11-08: all five declarations are in place, through flights whose promises closed:
+
+| Flight | Promise | Result |
+| --- | --- | --- |
+| `e026d7c3-76f5-f363-b713-888b1b72bc94` | `cap-parse-python-source-build-r2` | Dependency `cpython-ast-bounded-v1` declared |
+| Plan r16 | `cap-cpython-ast-port-r1` | Port `cpython-ast-bounded-v1-port.v1` declared |
+| Plan r17 | `cap-parse-python-source-build-r3` | Capability declared; document `sha256:f2e9530ec27a6ed1aeb71f2ce3435f43c20494b33c10e0e509887865cb3796cf` |
+| Plan r19 | `cap-cpython-ast-provider-r1` | Provider declared, with profile digest `sha256:4ba0c66fd30cdd29b547ac75f204ab22abd2bec9028b6cdbc2367bb60831e3bb`; overlay rule added |
+
+The first call still returns `PROVIDER_BINDING_DIVERGENCE: 'cpython-ast-bounded-v1'`. The SDA scheduler raises
+that when a bound profile is absent from the kernel's provider table. In the same session, `python-hashlib`,
+declared on 2026-11-04, ran on the live host. sfx-api keeps its kernels resident, so the likeliest cause is a
+run worker that started before this provider was declared. That is not yet verified. The next check is to repeat
+the first call after the run worker restarts; if it still diverges, compare the provider rows with
+`python-hashlib`'s.
 
 ## Evidence that shaped this design
 
