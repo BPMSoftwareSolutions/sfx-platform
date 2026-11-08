@@ -8,8 +8,8 @@
     {
       "file": "01-draft-metrics.sql",
       "database": "sidefx",
-      "sha256": "796d5b953c3d4a6b1a06e56967395368724e1804f587d0657397f858839c1e47",
-      "observedAt": "2026-11-08T13:29:15.8145317Z",
+      "sha256": "9a9ff42c8a7462beeec1a77277a46bb70ba5ff1c4987fdbac091c2e5edc94b04",
+      "observedAt": "2026-11-08T13:35:02.7459025Z",
       "resultSetRows": [
         40,
         1,
@@ -23,20 +23,20 @@
         40
       ],
       "execution": "SUCCEEDED",
-      "resultCaptureSha256": "6210a15b5af9002127950863437cdcede7976bddfb38e41692cae724caaa0773"
+      "resultCaptureSha256": "a005c116e61c3809bd2cb39976030d77e1beea9b28b284d801354ed23f1fbfce"
     },
     {
       "file": "02-retained-sources.sql",
       "database": "sidefx",
-      "sha256": "1e961e39b1817dd007142fb12c2e3a88898924df4dae91b43efb29798cbf14da",
-      "observedAt": "2026-11-08T13:29:17.4562816Z",
+      "sha256": "c38255eee8f5842e79e86ae4d94f460702b1ce16fd8957429942f37683154d17",
+      "observedAt": "2026-11-08T13:35:02.4723831Z",
       "resultSetRows": [
         100,
         74,
         1
       ],
       "execution": "SUCCEEDED",
-      "resultCaptureSha256": "79dff4cb5001d0408198065757ba0966817e048a19a48c3ebc453e718721f5c8"
+      "resultCaptureSha256": "912a6ff7584433ee7eac50a53826f54b27a4ae5bdb25439fe18fa83c96615254"
     },
     {
       "file": "03-flights.sql",
@@ -4031,5 +4031,30 @@
     "sloCatalogue": "9 objectives, 10 observations valid",
     "embeddedJsonField": "Q12 text -> $.draftId inspected: e711e93f-1722-476f-98f8-aba9f5d8a5cb",
     "lineEndings": "UTF-8 LF; committed script hashes must match executed scripts."
-  }
+  },
+  "maintenanceVerifications": [
+    {
+      "observedAt": "2026-11-08T13:35:53.411557+00:00",
+      "scope": "Readability cleanup of Q01 and Q02; same pinned inputs and complete result sets.",
+      "sqlParser": "TSql160Parser: both scripts parse without errors",
+      "scripts": [
+        {
+          "file": "01-draft-metrics.sql",
+          "previousSha256": "796d5b953c3d4a6b1a06e56967395368724e1804f587d0657397f858839c1e47",
+          "previousResultCaptureSha256": "6210a15b5af9002127950863437cdcede7976bddfb38e41692cae724caaa0773",
+          "resultSetsCompared": 10,
+          "rowsCompared": 189,
+          "comparison": "IDENTICAL_COLUMNS_AND_ROW_MULTISET"
+        },
+        {
+          "file": "02-retained-sources.sql",
+          "previousSha256": "1e961e39b1817dd007142fb12c2e3a88898924df4dae91b43efb29798cbf14da",
+          "previousResultCaptureSha256": "79dff4cb5001d0408198065757ba0966817e048a19a48c3ebc453e718721f5c8",
+          "resultSetsCompared": 3,
+          "rowsCompared": 175,
+          "comparison": "IDENTICAL_COLUMNS_AND_ROW_MULTISET"
+        }
+      ]
+    }
+  ]
 }
