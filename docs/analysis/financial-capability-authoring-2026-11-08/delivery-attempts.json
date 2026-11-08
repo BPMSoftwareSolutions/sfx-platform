@@ -1,0 +1,2826 @@
+{
+  "recordType": "financial-delivery-client-attempt-observations",
+  "recordVersion": 1,
+  "recordedAt": "2026-11-08T15:34:31.702Z",
+  "scope": {
+    "storePrefix": "financial-",
+    "createdAtFrom": "2026-11-08T14:19:00.000Z",
+    "selection": "Retained local request manifests created for this delivery continuation; earlier analysis excluded."
+  },
+  "limits": [
+    "Client attempt start/finish times are not provider execution duration or original owner-request time.",
+    "Client exit zero does not mean fulfilled, accepted or delivered.",
+    "Null output or usage is unobserved, not zero compute or proof of missing work.",
+    "No final acceptance or canonical authoring-unit join is established by these client records."
+  ],
+  "attemptCount": 71,
+  "pendingCount": 2,
+  "attempts": [
+    {
+      "store": "financial-family-delivery-20261108",
+      "requestId": "financial-canonical-reconciliation",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:56518109ee75e4b1d88ecfd5e8a6c335722410e894f562abc10f3a66b3c2cff9",
+      "requestDigest": "sha256:76610f65e892e7c25737f30506a0c74f7558202dc4ec7ba11610b5b5a54a7d4d",
+      "idempotencyKey": "47147148-8875-4cf5-9edf-603e07fc72a5",
+      "attemptId": "a0d59c7b-5394-453d-b8c9-0240f2f78c85",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:76610f65e892e7c25737f30506a0c74f7558202dc4ec7ba11610b5b5a54a7d4d",
+        "idempotencyKey": "47147148-8875-4cf5-9edf-603e07fc72a5",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:19:10.358Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:76610f65e892e7c25737f30506a0c74f7558202dc4ec7ba11610b5b5a54a7d4d",
+        "operation": "submit",
+        "runId": "cb6dfefa-d2ea-0a03-4ccb-d8e709e0a60b",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:21:01.828Z"
+      },
+      "sourceCaptureDigest": "sha256:dcdb9a8e3976123a0a08dfc4b70c44e95653adfc61fd5d1b370de327fb47af49",
+      "observedOutput": {
+        "contractId": "objective-pursuit.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": "NO_PROGRESS",
+        "disposition": "RETURNED",
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-checkpoint-20261108",
+      "requestId": "retain-financial-delivery-checkpoint",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:d8ebccf390733bf8233052976410b3b8fef54666e97619cef5a54e7d5f0f0fa1",
+      "requestDigest": "sha256:1f118951cc77095f5071fc4d5b81f491a16f6d7a03fa7c7a32739e6ad48e7aca",
+      "idempotencyKey": "b5f311d5-14e8-457c-b700-de73cad6902d",
+      "attemptId": "74820902-22d9-4de4-b85b-0f1de20749d5",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:1f118951cc77095f5071fc4d5b81f491a16f6d7a03fa7c7a32739e6ad48e7aca",
+        "idempotencyKey": "b5f311d5-14e8-457c-b700-de73cad6902d",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:22:24.749Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:1f118951cc77095f5071fc4d5b81f491a16f6d7a03fa7c7a32739e6ad48e7aca",
+        "operation": "submit",
+        "runId": "e754225f-6d6b-6f9f-39b5-6a13d14fe97c",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:23:14.731Z"
+      },
+      "sourceCaptureDigest": "sha256:a60d35f4fd17f8c89c5b600fbfad30f1406a7ae41da0f46014b9184ea54ba40e",
+      "observedOutput": {
+        "contractId": "objective-pursuit.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": "NO_PROGRESS",
+        "disposition": "RETURNED",
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-route-evidence-20261108",
+      "requestId": "actual-authority-kinds",
+      "capability": "read-harness-authoring-state",
+      "inputDigest": "sha256:f6c643cd6036afcc84332f5b1c2d7ac1cfac886afcef103b406b65e47fa4085c",
+      "requestDigest": "sha256:676b4058badadfe2aaefb2a06c4244633cef3de9cdd0d9d5b3ac28b9a934c053",
+      "idempotencyKey": "2cefaead-def0-455f-bf50-ee08753dfb8f",
+      "attemptId": "f75ce8aa-bff9-45f5-91a9-162b666eaaa3",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:676b4058badadfe2aaefb2a06c4244633cef3de9cdd0d9d5b3ac28b9a934c053",
+        "idempotencyKey": "2cefaead-def0-455f-bf50-ee08753dfb8f",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:22:59.361Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:676b4058badadfe2aaefb2a06c4244633cef3de9cdd0d9d5b3ac28b9a934c053",
+        "operation": "submit",
+        "runId": "eb49e7b6-4f36-e933-1aa0-f254f19c3579",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:24:06.376Z"
+      },
+      "sourceCaptureDigest": "sha256:e3f17e2f9d918cb6286ca921cb7b0b68e61356cecf7de42e210b047d85df900e",
+      "observedOutput": {
+        "contractId": "harness-authoring-state.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-route-evidence-20261108",
+      "requestId": "authoring-workflow-contract",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:ce5252cffdc44ec338675f9dc06b639bab7e25264b49c008d9788316bd7bbc4c",
+      "requestDigest": "sha256:f8897e133ac9d1fb3fb0b6ccf2acdbbd2e423116b92cef448adeb3e7a44c8cde",
+      "idempotencyKey": "eb960e3a-e05e-484d-998c-4c807b146684",
+      "attemptId": "fea23545-533d-4fff-99a8-8a28dc49ed60",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:f8897e133ac9d1fb3fb0b6ccf2acdbbd2e423116b92cef448adeb3e7a44c8cde",
+        "idempotencyKey": "eb960e3a-e05e-484d-998c-4c807b146684",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:24:10.676Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:f8897e133ac9d1fb3fb0b6ccf2acdbbd2e423116b92cef448adeb3e7a44c8cde",
+        "operation": "submit",
+        "runId": "d43fa670-fee9-4fe9-56cf-6045917ec7b7",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:24:20.057Z"
+      },
+      "sourceCaptureDigest": "sha256:1fbd1c2c3c6e6949585dd91d969988915a185f5e38db656f78ad2145a7c34997",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-selected-route-20261108",
+      "requestId": "select-canonical-repair-writers",
+      "capability": "ask-system-one",
+      "inputDigest": "sha256:5b7e47c65f5098c8c047a7775f706fece1a598a84b8bd8274a329cd34b95ab04",
+      "requestDigest": "sha256:9db1868b6af0357153b58a8bc210c59bfeb0122713289a39c580b3400ffe922e",
+      "idempotencyKey": "7b0a3d26-b364-45af-83df-a62b13f0350d",
+      "attemptId": "aaccc8dc-3938-4ac1-a1ad-fee6810019a7",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:9db1868b6af0357153b58a8bc210c59bfeb0122713289a39c580b3400ffe922e",
+        "idempotencyKey": "7b0a3d26-b364-45af-83df-a62b13f0350d",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:25:20.894Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:9db1868b6af0357153b58a8bc210c59bfeb0122713289a39c580b3400ffe922e",
+        "operation": "submit",
+        "runId": "ce866747-c573-e0b4-f6eb-d76ddb2db8c1",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:25:31.510Z"
+      },
+      "sourceCaptureDigest": "sha256:c5fc25c4b860260eeb6b7e1da4b9f096bfd0cce4d4ed8247f8def308b605b544",
+      "observedOutput": {
+        "contractId": "system-one-answers.v1",
+        "status": "CONTEXT_EXCEEDED",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-selected-route-20261108",
+      "requestId": "conversation-contract",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:8a5b2aadfb8d14f445fd94f92b1c08744e724f55938154f2fba541ea01298541",
+      "requestDigest": "sha256:c818afca8f83ecf5f9a08f617bead57e69376f37595d37932cacce7ed026a1e3",
+      "idempotencyKey": "69ffc04f-710c-48e7-880e-9858a50c4ec5",
+      "attemptId": "f789d7b9-6a3a-4550-8c79-dfb4e00aa01f",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:c818afca8f83ecf5f9a08f617bead57e69376f37595d37932cacce7ed026a1e3",
+        "idempotencyKey": "69ffc04f-710c-48e7-880e-9858a50c4ec5",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:25:35.532Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:c818afca8f83ecf5f9a08f617bead57e69376f37595d37932cacce7ed026a1e3",
+        "operation": "submit",
+        "runId": "a70cb0f8-a5ce-ef2c-ec2a-2b8726142396",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:25:45.954Z"
+      },
+      "sourceCaptureDigest": "sha256:fb86427d2ba3a001b3ab2b2c1ebc842a1f548aa48b1fcdd2817c1868732a5267",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-selected-route-20261108",
+      "requestId": "workflow-contract",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:ce5252cffdc44ec338675f9dc06b639bab7e25264b49c008d9788316bd7bbc4c",
+      "requestDigest": "sha256:3d26da965ebed7445054c68b22e0df0fa12e60070207ec1cfab1ab8e5af8ce4a",
+      "idempotencyKey": "7af7364b-c112-4aea-ae2c-e685d503fded",
+      "attemptId": "bd262351-6c45-4066-9a11-a86f7a621991",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:3d26da965ebed7445054c68b22e0df0fa12e60070207ec1cfab1ab8e5af8ce4a",
+        "idempotencyKey": "7af7364b-c112-4aea-ae2c-e685d503fded",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:25:51.955Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:3d26da965ebed7445054c68b22e0df0fa12e60070207ec1cfab1ab8e5af8ce4a",
+        "operation": "submit",
+        "runId": "6e5387f4-a1af-e9e8-9799-c4395e0d5fd7",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:26:00.487Z"
+      },
+      "sourceCaptureDigest": "sha256:eed6856616c3c506d64d079586e8ada3b4079c55ab55c47d9d5e3a59f5baa610",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-fork-20261108",
+      "requestId": "fork-financial-delivery-thread",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:4c1ef26474a356cf697cc0a08852fd541a99741aeaccf3356c1521710a6abac7",
+      "requestDigest": "sha256:468bac7e7158f4681a01945ec027bb3e9bb90936d4b56e6ab030fb080d24ea3f",
+      "idempotencyKey": "9bf797fc-47a1-4721-a52a-75e08d09da0e",
+      "attemptId": "3be2e9e6-3016-43da-833d-24f888a72757",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:468bac7e7158f4681a01945ec027bb3e9bb90936d4b56e6ab030fb080d24ea3f",
+        "idempotencyKey": "9bf797fc-47a1-4721-a52a-75e08d09da0e",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:27:03.163Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:468bac7e7158f4681a01945ec027bb3e9bb90936d4b56e6ab030fb080d24ea3f",
+        "operation": "submit",
+        "runId": "78002bf0-e8e1-9bda-9146-8e5da5ef7903",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:27:55.076Z"
+      },
+      "sourceCaptureDigest": "sha256:5580e6c94a76fe6e7aedbb8724824720a56058d825b23706092bbd2697089df2",
+      "observedOutput": {
+        "contractId": "objective-pursuit.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": "NO_PROGRESS",
+        "disposition": "RETURNED",
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-bounded-selector-20261108",
+      "requestId": "select-bounded-canonical-writers",
+      "capability": "ask-system-one",
+      "inputDigest": "sha256:c59cd97332a9a14db172675b2e78e6728a3b32dcbf27c876c2737656111bb6b3",
+      "requestDigest": "sha256:13923de00f38061056ca818a02bf3c496bd49bc75d997237f33b0832ccf5be03",
+      "idempotencyKey": "fc0a4b87-7414-4d7a-af39-5937cdc727fb",
+      "attemptId": "41de0d41-16eb-408d-9a3f-f3a6552f72b9",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:13923de00f38061056ca818a02bf3c496bd49bc75d997237f33b0832ccf5be03",
+        "idempotencyKey": "fc0a4b87-7414-4d7a-af39-5937cdc727fb",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:27:15.554Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:13923de00f38061056ca818a02bf3c496bd49bc75d997237f33b0832ccf5be03",
+        "operation": "submit",
+        "runId": "a84a2176-67df-8776-5e2c-79813d678cf3",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:27:29.357Z"
+      },
+      "sourceCaptureDigest": "sha256:d07d767fbbd6bea88a6baab902f7e9e382741dacd55ecfd4ef6d265429b9ff6b",
+      "observedOutput": {
+        "contractId": "system-one-answers.v1",
+        "status": "ANSWERED",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": {
+          "input_tokens": 5091,
+          "output_tokens": 360
+        }
+      }
+    },
+    {
+      "store": "financial-family-small-checkpoint-20261108",
+      "requestId": "checkpoint-financial-delivery-thread",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:e7f648cfe2e724c6f7acdeeb11ddd0c5acb848d8d051c99374ff862a51ae29db",
+      "requestDigest": "sha256:1f74b187b993c74b8203cfb6881901894dd23f4a86e441a9554a0bb22bfe3c27",
+      "idempotencyKey": "898b1f8a-3a9c-43ed-91fb-e31e82c8a8d2",
+      "attemptId": "03976bf6-8fd7-4ac9-ae6e-6aaf4c4d84f5",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:1f74b187b993c74b8203cfb6881901894dd23f4a86e441a9554a0bb22bfe3c27",
+        "idempotencyKey": "898b1f8a-3a9c-43ed-91fb-e31e82c8a8d2",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:31:22.222Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:1f74b187b993c74b8203cfb6881901894dd23f4a86e441a9554a0bb22bfe3c27",
+        "operation": "submit",
+        "runId": "55212ee0-256a-b764-404e-cb565010f133",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:32:35.289Z"
+      },
+      "sourceCaptureDigest": "sha256:48e2bf1e2aa41163f48d9fa5d86f05a3d71ee4fb40ea25e73ca3577302625541",
+      "observedOutput": {
+        "contractId": "objective-pursuit.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": "ANSWERED",
+        "disposition": "CALL_FAILED",
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-flight-tools-20261108",
+      "requestId": "flight-tool-catalog",
+      "capability": "read-mcp-catalog",
+      "inputDigest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "requestDigest": "sha256:a8c39e48dd1bc02723c938a30b8962a484475a0efe2448ff4210be5b77e9db20",
+      "idempotencyKey": "bd82b6fa-35b9-45fd-b0c3-a80765b055b4",
+      "attemptId": "a9616de7-0e9e-4fb4-824c-e91ee1ee8873",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:a8c39e48dd1bc02723c938a30b8962a484475a0efe2448ff4210be5b77e9db20",
+        "idempotencyKey": "bd82b6fa-35b9-45fd-b0c3-a80765b055b4",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:31:27.552Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:a8c39e48dd1bc02723c938a30b8962a484475a0efe2448ff4210be5b77e9db20",
+        "operation": "submit",
+        "runId": "73a2a281-5146-0ba8-d2f1-638768d45e00",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:32:31.722Z"
+      },
+      "sourceCaptureDigest": "sha256:f4e05f0a7205366778af64d1b5006244a2e865ea108f98c4126da0c59c9b4953",
+      "observedOutput": {
+        "contractId": "read-mcp-catalog-result.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-flight-contracts-20261108",
+      "requestId": "record-flight-plan",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:5749df99914c4f509d49010c54de2eb7d70fe986d81d99d5ec5beaba6df4593f",
+      "requestDigest": "sha256:f78b348f0c0f7b61b3c2c73cee4311c98d4640cd8a1ff580fba4b268bab8e1e4",
+      "idempotencyKey": "3aa63173-5a43-40dc-a4dc-9f00bde0efa8",
+      "attemptId": "7f497931-a5a5-469c-bb49-47dabf8f8911",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:f78b348f0c0f7b61b3c2c73cee4311c98d4640cd8a1ff580fba4b268bab8e1e4",
+        "idempotencyKey": "3aa63173-5a43-40dc-a4dc-9f00bde0efa8",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:34:32.872Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:f78b348f0c0f7b61b3c2c73cee4311c98d4640cd8a1ff580fba4b268bab8e1e4",
+        "operation": "submit",
+        "runId": "45fd1198-03a5-96ab-8479-4c00d0eca7c9",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:34:44.909Z"
+      },
+      "sourceCaptureDigest": "sha256:6154455561057de182ab016a3b1e2560c71d6408e07f30b926b84d7590aec344",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-flight-contracts-20261108",
+      "requestId": "review-flight-plan",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:5f66928759f2718830715e2fa4367ebcc452ec88378e3cbd5c3f566937c52f72",
+      "requestDigest": "sha256:1be69077b55fa146bbe9fedab2516918a47529c1858db107ff0d0fb85d4f557c",
+      "idempotencyKey": "45b6bbbd-ef52-4b60-907e-8a005bcdcd4d",
+      "attemptId": "ece6c974-e271-4abb-8aa7-ddb19039f224",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:1be69077b55fa146bbe9fedab2516918a47529c1858db107ff0d0fb85d4f557c",
+        "idempotencyKey": "45b6bbbd-ef52-4b60-907e-8a005bcdcd4d",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:34:51.591Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:1be69077b55fa146bbe9fedab2516918a47529c1858db107ff0d0fb85d4f557c",
+        "operation": "submit",
+        "runId": "2811c7e9-65bd-3665-cb8d-69ab6752a42e",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:35:01.806Z"
+      },
+      "sourceCaptureDigest": "sha256:c443ab7c717c47089015769a7947a8536683ba7c0258b04267602643228173e5",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-flight-contracts-20261108",
+      "requestId": "approve-flight-plan",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:ff0db4c001eba763d26b2309f38b8ccecc7917314d812389a8f99defbdc99fe9",
+      "requestDigest": "sha256:9342a3b09533c88817aef0f8855aadfeec148808e78aa8a58daa9fd192f7bb8a",
+      "idempotencyKey": "7ddd67d1-efd8-4d2e-82b5-f3fcded6551e",
+      "attemptId": "7b2c9ba4-5eb2-49e5-b558-5339566a95ce",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:9342a3b09533c88817aef0f8855aadfeec148808e78aa8a58daa9fd192f7bb8a",
+        "idempotencyKey": "7ddd67d1-efd8-4d2e-82b5-f3fcded6551e",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:35:08.631Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:9342a3b09533c88817aef0f8855aadfeec148808e78aa8a58daa9fd192f7bb8a",
+        "operation": "submit",
+        "runId": "fe944567-3682-b8ff-ea7b-f988ba38dbbc",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:35:18.679Z"
+      },
+      "sourceCaptureDigest": "sha256:cf0525638be24a1f71cabb6b5860dbe8bc7950a319ee95bf9fa9025276dfa6bf",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-original-html-recovery-20261108",
+      "requestId": "recover-original-html-delivery",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:b05bb2cd8f59ad3549a384c7d1b66db0bb784308d69e44ca6eeb407e03041830",
+      "requestDigest": "sha256:594e959fa362f62e3d0d64ed01cb92cd48336d5e819d7ff927931428afff9b3a",
+      "idempotencyKey": "181695d8-ec32-4b68-9e78-be2c3e5ae33e",
+      "attemptId": "86c9bc31-0617-489a-8c24-c078d2541319",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:594e959fa362f62e3d0d64ed01cb92cd48336d5e819d7ff927931428afff9b3a",
+        "idempotencyKey": "181695d8-ec32-4b68-9e78-be2c3e5ae33e",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:35:10.071Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:594e959fa362f62e3d0d64ed01cb92cd48336d5e819d7ff927931428afff9b3a",
+        "operation": "submit",
+        "runId": "52d3a039-99ca-167e-30cc-bf89782413ad",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:36:14.545Z"
+      },
+      "sourceCaptureDigest": "sha256:ad252648a5a94c576ed86a7fd5a3b60a9840672e95a8ed0e05721889542fefa8",
+      "observedOutput": {
+        "contractId": "objective-pursuit.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": "ANSWERED",
+        "disposition": "RETURNED",
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-score-plan-20261108",
+      "requestId": "prepare-score-canonical-repair-flight",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:534a027197fdeae96f1b47bac069423b5e92ca946a8bd2f47440333b3c436599",
+      "requestDigest": "sha256:9a3a323f82aa3ba56376f43d198bed5497b2957ae8c979be765e0daf13d4186e",
+      "idempotencyKey": "ae4ffa3d-85a1-4177-8a55-f58ada4d8b91",
+      "attemptId": "1df8b55e-1b0b-40c8-8a10-151334820e34",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:9a3a323f82aa3ba56376f43d198bed5497b2957ae8c979be765e0daf13d4186e",
+        "idempotencyKey": "ae4ffa3d-85a1-4177-8a55-f58ada4d8b91",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:36:22.757Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:9a3a323f82aa3ba56376f43d198bed5497b2957ae8c979be765e0daf13d4186e",
+        "operation": "submit",
+        "runId": "65db3648-e2b0-c70b-9840-e15cb1d54fbe",
+        "clientExitCode": null,
+        "signal": "SIGTERM",
+        "clientError": "CLIENT_PROCESS_TIMEOUT",
+        "finishedAt": "2026-11-08T14:39:38.313Z"
+      },
+      "sourceCaptureDigest": null,
+      "observedOutput": null
+    },
+    {
+      "store": "financial-family-checkpoint-shape-20261108",
+      "requestId": "checkpoint-with-proven-record-shape",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:385b9df8cee06f4c6a8ed46c7d447b176adf5064c7ed4f03fe7ee353d3cd9243",
+      "requestDigest": "sha256:c517768204885eca2b51cf1ea15091868f138cdaec791c9834410d730153e33e",
+      "idempotencyKey": "fcd8a973-8c7a-4ed7-b86e-2e6dad6a4aed",
+      "attemptId": "46b62947-1aea-4ada-8467-a6689f2b6e6e",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:c517768204885eca2b51cf1ea15091868f138cdaec791c9834410d730153e33e",
+        "idempotencyKey": "fcd8a973-8c7a-4ed7-b86e-2e6dad6a4aed",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:37:37.544Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:c517768204885eca2b51cf1ea15091868f138cdaec791c9834410d730153e33e",
+        "operation": "submit",
+        "runId": "4c8ff9a3-c072-611d-d27d-97a6fd81e34f",
+        "clientExitCode": 1,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:39:38.712Z"
+      },
+      "sourceCaptureDigest": null,
+      "observedOutput": null
+    },
+    {
+      "store": "financial-original-pdf-selection-20261108",
+      "requestId": "select-original-pdf-evidence",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:db000ed788eb8870248dafd8c6157b48716c308dda83d2794955e0d1f606da52",
+      "requestDigest": "sha256:f305a66fdb8e944e28d509ff1677ee6710437ad6e345e51e1d3c2c1a5bb8061e",
+      "idempotencyKey": "706a3daf-29ff-4a72-a4e0-30404a60d14a",
+      "attemptId": "b66ec8c8-1770-4ee8-8038-0fcaa6c269b2",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:f305a66fdb8e944e28d509ff1677ee6710437ad6e345e51e1d3c2c1a5bb8061e",
+        "idempotencyKey": "706a3daf-29ff-4a72-a4e0-30404a60d14a",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:38:45.555Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:f305a66fdb8e944e28d509ff1677ee6710437ad6e345e51e1d3c2c1a5bb8061e",
+        "operation": "submit",
+        "runId": "42cfe42e-18b8-1534-cc38-c418edfa4eba",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:41:09.127Z"
+      },
+      "sourceCaptureDigest": "sha256:35acd87ca7c1d135ba80384278627dbf883777e948a5a7ac797c9d2f81bf8704",
+      "observedOutput": {
+        "contractId": "objective-pursuit.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": "ANSWERED",
+        "disposition": "RETURNED",
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-concrete-readback-20261108",
+      "requestId": "original-execution",
+      "capability": "read-retained-artifact",
+      "inputDigest": "sha256:67e7846538ad7a82302b0251375b5bff60fec377e62be6544f6119b45f5e6293",
+      "requestDigest": "sha256:6bc139bce73e124972d3f89a3be993daf56129afe272e2ccecc2eb6ec88189b4",
+      "idempotencyKey": "ce90fa99-8160-4b0f-94c9-758cfae3af55",
+      "attemptId": "1b413301-9249-41b9-bd8c-d25568cd7188",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:6bc139bce73e124972d3f89a3be993daf56129afe272e2ccecc2eb6ec88189b4",
+        "idempotencyKey": "ce90fa99-8160-4b0f-94c9-758cfae3af55",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:45:25.598Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:6bc139bce73e124972d3f89a3be993daf56129afe272e2ccecc2eb6ec88189b4",
+        "operation": "submit",
+        "runId": "6e1e54dc-3077-f6b5-4189-fdbaa102336d",
+        "clientExitCode": 1,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:45:32.499Z"
+      },
+      "sourceCaptureDigest": "sha256:7b74f5dfb29ffd768169527c83996be83d56b189041e64014731dc67544eab81",
+      "observedOutput": null
+    },
+    {
+      "store": "financial-concrete-readback-20261108",
+      "requestId": "current-score-plan",
+      "capability": "read-flight-plan",
+      "inputDigest": "sha256:b6e46f806733abb1f808335f4fe02c8ad661893c802dce7f817091efc8bb33b6",
+      "requestDigest": "sha256:afc03002491a6f27b8f5c66aa43ee85f9d6c173b57c75148397096775ea3a306",
+      "idempotencyKey": "6970532c-476b-4aef-9a68-cebee64c301a",
+      "attemptId": "04ae042d-189b-4fce-8438-9fba50d04dee",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:afc03002491a6f27b8f5c66aa43ee85f9d6c173b57c75148397096775ea3a306",
+        "idempotencyKey": "6970532c-476b-4aef-9a68-cebee64c301a",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:45:34.065Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:afc03002491a6f27b8f5c66aa43ee85f9d6c173b57c75148397096775ea3a306",
+        "operation": "submit",
+        "runId": "3789ad0d-4acd-e8dd-cfb6-f989bbae70be",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:45:41.910Z"
+      },
+      "sourceCaptureDigest": "sha256:926f9079a3a5a24dfaab8fb5272e2c1463c6ee3c0c1d5a8cdd89628f23243067",
+      "observedOutput": {
+        "contractId": null,
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-concrete-readback-20261108",
+      "requestId": "score-plan-review",
+      "capability": "review-flight-plan",
+      "inputDigest": "sha256:b6e46f806733abb1f808335f4fe02c8ad661893c802dce7f817091efc8bb33b6",
+      "requestDigest": "sha256:80abbaf2f945dec94779c71bf2ab3758be5310f9f692c9fd3c66e1b76da3e3be",
+      "idempotencyKey": "11e4e7f7-de3c-4242-9bd6-45ac926aacc2",
+      "attemptId": "ea0fcb97-f3ad-42be-ae9a-59569a3ae068",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:80abbaf2f945dec94779c71bf2ab3758be5310f9f692c9fd3c66e1b76da3e3be",
+        "idempotencyKey": "11e4e7f7-de3c-4242-9bd6-45ac926aacc2",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:45:43.591Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:80abbaf2f945dec94779c71bf2ab3758be5310f9f692c9fd3c66e1b76da3e3be",
+        "operation": "submit",
+        "runId": "ecd09dce-a2d5-4645-e098-6c1b4aac0830",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:45:56.074Z"
+      },
+      "sourceCaptureDigest": "sha256:6d5d4c5abe1fd72627e7242a564d53a7613c678cf2b5bcfc0476505215e6b286",
+      "observedOutput": {
+        "contractId": "flight-review.v1",
+        "status": null,
+        "verdict": "NOT_CONFORMANT",
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-bounded-design-contracts-20261108",
+      "requestId": "design-feature-gherkin",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:aaa8abbb7289d930c5c115b8d4dd6811e515c173f7d5cf141ebd833ab4c0de6e",
+      "requestDigest": "sha256:0dd599f479bb230bba2f749584ca2863976884da81b533a8b470823b0021e19f",
+      "idempotencyKey": "6310094d-2ed0-41e2-97d7-b3e5097b50f1",
+      "attemptId": "8367630f-8e35-4655-ac81-3f4e7b83622b",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:0dd599f479bb230bba2f749584ca2863976884da81b533a8b470823b0021e19f",
+        "idempotencyKey": "6310094d-2ed0-41e2-97d7-b3e5097b50f1",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:45:59.400Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:0dd599f479bb230bba2f749584ca2863976884da81b533a8b470823b0021e19f",
+        "operation": "submit",
+        "runId": "ad76d7ae-0d52-c823-e835-861390338ae0",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:46:07.177Z"
+      },
+      "sourceCaptureDigest": "sha256:fcaa915f9e5bba247594bcf897b624fd0f916a6cb1fb4dabc4e9d9c5f4607d6e",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-bounded-design-contracts-20261108",
+      "requestId": "draft-capability-design",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:9073f179fbc06e20641d1ad2dd802d2d829667c488a203e0adca2e388e829269",
+      "requestDigest": "sha256:9dd73f0616bda1f5ddecaa570981d1f0ca88ce30e24d37163c614b89adf3aa62",
+      "idempotencyKey": "2f3ed08d-a4bf-411f-acf3-ba610d8da72d",
+      "attemptId": "e5ae8b46-da4b-4160-8c30-ff1572e0f3e2",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:9dd73f0616bda1f5ddecaa570981d1f0ca88ce30e24d37163c614b89adf3aa62",
+        "idempotencyKey": "2f3ed08d-a4bf-411f-acf3-ba610d8da72d",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:46:09.245Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:9dd73f0616bda1f5ddecaa570981d1f0ca88ce30e24d37163c614b89adf3aa62",
+        "operation": "submit",
+        "runId": "20db6cf4-cb82-7ad6-32cb-00263b90e27f",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:46:16.411Z"
+      },
+      "sourceCaptureDigest": "sha256:2cfaa3ecc629d4d406a75f1cae3440c88d0e4ccf1b336a8a0b2675dc35499eb3",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-bounded-design-contracts-20261108",
+      "requestId": "read-flight-execution",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:683044486cec224d74d377067ec744b2a60db18bd7404026299b4b2aa06a6ece",
+      "requestDigest": "sha256:e9e1c8ae300408da1c09290edc0e3a982c820cd1ef587e85726505d7610a5c41",
+      "idempotencyKey": "57e55be2-916d-4224-bc30-966ed23bf76b",
+      "attemptId": "af833149-404f-4d77-8319-71504bdb95ac",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:e9e1c8ae300408da1c09290edc0e3a982c820cd1ef587e85726505d7610a5c41",
+        "idempotencyKey": "57e55be2-916d-4224-bc30-966ed23bf76b",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:46:18.315Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:e9e1c8ae300408da1c09290edc0e3a982c820cd1ef587e85726505d7610a5c41",
+        "operation": "submit",
+        "runId": "cec66312-d5b0-11ed-e904-1f739e4a0aa6",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:46:24.290Z"
+      },
+      "sourceCaptureDigest": "sha256:58096665ceccb50c82e8f3ffe2cdd5a34128342e4ede25db7fe3e905f08209f0",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-bounded-design-contracts-20261108",
+      "requestId": "ask-model",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:0285f9aa4c38e54b6f9cc82645847ab553cf9f3b4e487da9dc60462b0a9fb07e",
+      "requestDigest": "sha256:d78fd036b0b3f49f4367825f01f7dee075d4f7c74c432781bfbd9b41d541f850",
+      "idempotencyKey": "1e981a82-680a-458c-ac22-3289416279aa",
+      "attemptId": "d300effb-3b5a-4582-b26b-74216e376336",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:d78fd036b0b3f49f4367825f01f7dee075d4f7c74c432781bfbd9b41d541f850",
+        "idempotencyKey": "1e981a82-680a-458c-ac22-3289416279aa",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:46:26.200Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:d78fd036b0b3f49f4367825f01f7dee075d4f7c74c432781bfbd9b41d541f850",
+        "operation": "submit",
+        "runId": "0148dc80-731d-757a-0fc5-ebb6637a4c24",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:46:31.887Z"
+      },
+      "sourceCaptureDigest": "sha256:8c3a037c87f22bbc2fb2c4ffcf258f3d4c719e892cfeb02d96fd0c3d4697f9f6",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-bounded-design-contracts-20261108",
+      "requestId": "read-capability-feature-context",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:3911d3450c4d3d41392683e4114932e9c5c84caa107450714ecbfac0127e8684",
+      "requestDigest": "sha256:f80f0a17741c645bf5e9a149b273a97e7ed348d407eff42f2ad388ba2da0f68e",
+      "idempotencyKey": "63447f57-4053-4b20-83e0-23f524bcd25d",
+      "attemptId": "fc215c49-ba1c-4ce1-8125-787e41f05cc8",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:f80f0a17741c645bf5e9a149b273a97e7ed348d407eff42f2ad388ba2da0f68e",
+        "idempotencyKey": "63447f57-4053-4b20-83e0-23f524bcd25d",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:46:33.650Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:f80f0a17741c645bf5e9a149b273a97e7ed348d407eff42f2ad388ba2da0f68e",
+        "operation": "submit",
+        "runId": "3432c9d7-5b25-659b-663d-f218d7cace76",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:46:39.583Z"
+      },
+      "sourceCaptureDigest": "sha256:744787548ce1ab9dd5c19380fb1f66f87df0442cfc8f7bd54d0f37a6691f0f07",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-bounded-design-contracts-20261108",
+      "requestId": "check-capability-feature-conformance",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:378985facae688ed5f5e760cb4802d6293285c43aa8159aec1e9bb123a97b10f",
+      "requestDigest": "sha256:1f79ac02ecc9bad1d8e959595a2a5fe2c9997493d4168de9208563716656ccbd",
+      "idempotencyKey": "2d1294bf-f29a-435c-9a2c-8ac35eddba83",
+      "attemptId": "d26d3a10-6264-4729-9531-30dbce51ae74",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:1f79ac02ecc9bad1d8e959595a2a5fe2c9997493d4168de9208563716656ccbd",
+        "idempotencyKey": "2d1294bf-f29a-435c-9a2c-8ac35eddba83",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:46:41.274Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:1f79ac02ecc9bad1d8e959595a2a5fe2c9997493d4168de9208563716656ccbd",
+        "operation": "submit",
+        "runId": "929b5392-2ab6-2bcf-a986-4f7667eb6fc4",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:46:46.954Z"
+      },
+      "sourceCaptureDigest": "sha256:eecad3b7271ed727ae7bedc3af5fd649273a43a99a2c70e747008f5f4a59f55a",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-concrete-authoring-20261108",
+      "requestId": "score-gherkin",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:3dbd532895e30ded1aa9bfa596daa75e61ca1b5b2176c6256857530a2200e681",
+      "requestDigest": "sha256:a31b8340a2908d84e289ee761e74b4a75a3f5daf84a779446a9890ec0e00a20c",
+      "idempotencyKey": "7ffa3b6c-38ba-4e50-94e9-a4f7803eebd8",
+      "attemptId": "bef12b3f-9b43-4b26-94a4-6feb9f85ccf5",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:a31b8340a2908d84e289ee761e74b4a75a3f5daf84a779446a9890ec0e00a20c",
+        "idempotencyKey": "7ffa3b6c-38ba-4e50-94e9-a4f7803eebd8",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:47:36.397Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:a31b8340a2908d84e289ee761e74b4a75a3f5daf84a779446a9890ec0e00a20c",
+        "operation": "submit",
+        "runId": "8577c72b-6191-e7f6-6804-395e15a0c9aa",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:48:18.063Z"
+      },
+      "sourceCaptureDigest": "sha256:495da5c51048cc944f7a35d8ab806b8086cb92cb7584ee849f1e4290e93fb4ad",
+      "observedOutput": {
+        "contractId": "objective-pursuit.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": "ANSWERED",
+        "disposition": "NO_DISPATCH_EVIDENCE",
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-concrete-authoring-20261108",
+      "requestId": "original-flight-plan",
+      "capability": "read-flight-plan",
+      "inputDigest": "sha256:9db5a1c6840a47d249e6d1c5f8641d4b9313915b641a853f2d98a84b8095b30c",
+      "requestDigest": "sha256:76089337bdbe1089b0d0dfe474486923dedbef50f05fc2dcdd7f900e757ffedc",
+      "idempotencyKey": "10d70c83-978b-489e-bc0e-e325b47689f5",
+      "attemptId": "d4de7942-fee5-42ee-8b1d-c64379214eb5",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:76089337bdbe1089b0d0dfe474486923dedbef50f05fc2dcdd7f900e757ffedc",
+        "idempotencyKey": "10d70c83-978b-489e-bc0e-e325b47689f5",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:48:20.089Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:76089337bdbe1089b0d0dfe474486923dedbef50f05fc2dcdd7f900e757ffedc",
+        "operation": "submit",
+        "runId": "83b61ee5-38e4-9b9d-fd81-03db2212fd7c",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:48:29.605Z"
+      },
+      "sourceCaptureDigest": "sha256:c5be4ab9c221b1c68aa26d64b6044e41e435a64c04b26a82fc2563108f8ea61b",
+      "observedOutput": {
+        "contractId": null,
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-concrete-authoring-20261108",
+      "requestId": "full-original-execution",
+      "capability": "read-retained-artifact",
+      "inputDigest": "sha256:9010b89cf99bd2d98cc5581528b7485c04deec8692bcbe033292d85309144e41",
+      "requestDigest": "sha256:4b578c0ea1b4924829a2a527918586c1e41dd80337afa869ef0eade8dbcd00cd",
+      "idempotencyKey": "bffb04d2-41a3-45b5-9437-29fba3c1c462",
+      "attemptId": "ad192758-02cc-419b-8ce8-0c166464a2cd",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:4b578c0ea1b4924829a2a527918586c1e41dd80337afa869ef0eade8dbcd00cd",
+        "idempotencyKey": "bffb04d2-41a3-45b5-9437-29fba3c1c462",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:48:31.329Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:4b578c0ea1b4924829a2a527918586c1e41dd80337afa869ef0eade8dbcd00cd",
+        "operation": "submit",
+        "runId": "38fc32bb-f035-4074-eee4-8f19ba0bbaaf",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:48:38.141Z"
+      },
+      "sourceCaptureDigest": "sha256:b7a5bd091e183fd492341f81f2c6858605888daae20f2f1d64c0f515b19da2a3",
+      "observedOutput": {
+        "contractId": "retained-artifact.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-concrete-authoring-20261108",
+      "requestId": "html-writer-recipe",
+      "capability": "read-retained-artifact",
+      "inputDigest": "sha256:c7252133f05db49a33c64c64c6874b86477bbcdc9d7016691451f7d43a10a98b",
+      "requestDigest": "sha256:bad478032646b63103b43ef345a96abc765df1c571b69ba8cb65add565b388eb",
+      "idempotencyKey": "4424c9b1-e7b3-40e3-8488-e8473dd6e7bf",
+      "attemptId": "1a04d5fa-f4bd-477e-a54d-57dd79c0863b",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:bad478032646b63103b43ef345a96abc765df1c571b69ba8cb65add565b388eb",
+        "idempotencyKey": "4424c9b1-e7b3-40e3-8488-e8473dd6e7bf",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:48:39.791Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:bad478032646b63103b43ef345a96abc765df1c571b69ba8cb65add565b388eb",
+        "operation": "submit",
+        "runId": "d52c5752-1106-f00a-c751-2b6a2ad87b86",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:48:45.542Z"
+      },
+      "sourceCaptureDigest": "sha256:ca755b41e40e7a898042610e62adb0e938a9bf059b165b19ceefe46f9ed057f9",
+      "observedOutput": {
+        "contractId": "retained-artifact.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-resume-concrete-20261108",
+      "requestId": "resume-known-pdf",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:352c353297a67654b7cbbb52d231aeded3b2f0fb747cd0fc45673763aba88899",
+      "requestDigest": "sha256:88a1618fa490566c31a7c1669ed7ef4de5126c19cfaa55f1817cacfd82afe6bd",
+      "idempotencyKey": "ae49c432-1ba8-4c35-9bed-8fb8da9febe4",
+      "attemptId": "6e1bdd10-591a-4035-a5d9-d50f801acb43",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:88a1618fa490566c31a7c1669ed7ef4de5126c19cfaa55f1817cacfd82afe6bd",
+        "idempotencyKey": "ae49c432-1ba8-4c35-9bed-8fb8da9febe4",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:50:27.956Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:88a1618fa490566c31a7c1669ed7ef4de5126c19cfaa55f1817cacfd82afe6bd",
+        "operation": "submit",
+        "runId": "3b2b3950-ed19-89ca-5d64-2d915655a2a9",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:51:40.854Z"
+      },
+      "sourceCaptureDigest": "sha256:d6a7ca50297381ac82766e48a592035404e6e01de9cd2bc51af3b22bc1652873",
+      "observedOutput": {
+        "contractId": "objective-pursuit.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": "NO_PROGRESS",
+        "disposition": "RETURNED",
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-score-promise-20261108",
+      "requestId": "retain-score-promise",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:725b50f0f939f6d6abdd744024e497e4c33e8327ea7e17389563202b0e144ac7",
+      "requestDigest": "sha256:950d3b907ecdd1793683de64d949977d02b8b6b8cc936433f3074e907adefc09",
+      "idempotencyKey": "900478ba-511f-428c-b54d-1d48d08659a7",
+      "attemptId": "88a5b1a3-81a7-4b2c-ae25-8f74829e0fa3",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:950d3b907ecdd1793683de64d949977d02b8b6b8cc936433f3074e907adefc09",
+        "idempotencyKey": "900478ba-511f-428c-b54d-1d48d08659a7",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:51:25.388Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:950d3b907ecdd1793683de64d949977d02b8b6b8cc936433f3074e907adefc09",
+        "operation": "submit",
+        "runId": "886af2ce-48e8-a3ba-d3b1-958c970a3fe7",
+        "clientExitCode": null,
+        "signal": "SIGTERM",
+        "clientError": "CLIENT_PROCESS_TIMEOUT",
+        "finishedAt": "2026-11-08T14:53:20.793Z"
+      },
+      "sourceCaptureDigest": null,
+      "observedOutput": null
+    },
+    {
+      "store": "financial-resume-concrete-20261108",
+      "requestId": "authoring-writer",
+      "capability": "read-harness-authoring-state",
+      "inputDigest": "sha256:1ebc23903f516a4c62426ad73874c9b5e3e248cc62aca81ef2c2cdbf0ce4a58f",
+      "requestDigest": "sha256:1e281c59f84f1bb3c2a0d8bbcbf8055c7bcac6fd2237520ebdd16e0c8b742c6e",
+      "idempotencyKey": "fab6efa0-365c-4ab1-9946-889bf490444e",
+      "attemptId": "a7463cac-f441-4b24-a9a7-71537a6be899",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:1e281c59f84f1bb3c2a0d8bbcbf8055c7bcac6fd2237520ebdd16e0c8b742c6e",
+        "idempotencyKey": "fab6efa0-365c-4ab1-9946-889bf490444e",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:51:44.682Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:1e281c59f84f1bb3c2a0d8bbcbf8055c7bcac6fd2237520ebdd16e0c8b742c6e",
+        "operation": "submit",
+        "runId": "137de5e3-5e33-58fd-ca05-faad1ba72f98",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:53:04.268Z"
+      },
+      "sourceCaptureDigest": "sha256:1a3526ebb58286ef651faaa2629e7fd9ec3f92de0279f18249694c5fc56e8195",
+      "observedOutput": {
+        "contractId": "harness-authoring-state.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-resume-concrete-20261108",
+      "requestId": "flight-closure-contract",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:e91c461c355b73b8010fb902b887e2b8af6cfd5b5ce57d160b388a60092afc15",
+      "requestDigest": "sha256:bcf23c2f8d01a8c4259005560c9921c4c8bcf8a6bf31e245d4cde9b7a767fab8",
+      "idempotencyKey": "2f90c331-ea6f-4c22-9850-6290d76f2435",
+      "attemptId": "e83a6872-7daf-44c2-b51a-27cad2d8e648",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:bcf23c2f8d01a8c4259005560c9921c4c8bcf8a6bf31e245d4cde9b7a767fab8",
+        "idempotencyKey": "2f90c331-ea6f-4c22-9850-6290d76f2435",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:53:07.102Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:bcf23c2f8d01a8c4259005560c9921c4c8bcf8a6bf31e245d4cde9b7a767fab8",
+        "operation": "submit",
+        "runId": "40d514cc-3357-2e65-2b1a-7de5eef3d1ec",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:54:21.228Z"
+      },
+      "sourceCaptureDigest": "sha256:40273c4d3ae958948abd00ab99827695c55a254780b8d19bf125f602e931dd73",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-feature-context-20261108",
+      "requestId": "score-feature-context",
+      "capability": "read-capability-feature-context",
+      "inputDigest": "sha256:91983b5ccd33d53a9a3667fac849bf3401cf3500f0aea6d06093ede1735e6784",
+      "requestDigest": "sha256:943c663a3e51400dcb1a89019e0a6c43fa182b4e2c615ab403084e87c20d70a6",
+      "idempotencyKey": "8b307730-8ab5-48aa-9a8a-a4b1bbfa0fe6",
+      "attemptId": "4c0afdd8-f897-48e7-a4ea-22251b5092d8",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:943c663a3e51400dcb1a89019e0a6c43fa182b4e2c615ab403084e87c20d70a6",
+        "idempotencyKey": "8b307730-8ab5-48aa-9a8a-a4b1bbfa0fe6",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:54:37.175Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:943c663a3e51400dcb1a89019e0a6c43fa182b4e2c615ab403084e87c20d70a6",
+        "operation": "submit",
+        "runId": "be77353a-1fb6-e341-8ded-45605bd823a9",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:54:49.121Z"
+      },
+      "sourceCaptureDigest": "sha256:ba3d5e443ed6fd27edb66c552083e0e6ae9f957b5abc4a27daffafaaa9c76914",
+      "observedOutput": {
+        "contractId": "read-capability-feature-context-result.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-feature-context-20261108",
+      "requestId": "original-closure",
+      "capability": "read-flight-closure",
+      "inputDigest": "sha256:59cbbb461b298d91427c75d419fa16a085012a95a5d24d2ba73d3ee62d66288d",
+      "requestDigest": "sha256:19407c01ed430c0d9ed999ccd18aac63b607a2e102b3581a2146f835a3947bfb",
+      "idempotencyKey": "041dc46a-ceba-4926-a1f8-b512c4538e5d",
+      "attemptId": "b872ea6e-44f4-46de-a706-dd0bab7783c9",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:19407c01ed430c0d9ed999ccd18aac63b607a2e102b3581a2146f835a3947bfb",
+        "idempotencyKey": "041dc46a-ceba-4926-a1f8-b512c4538e5d",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:54:51.400Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:19407c01ed430c0d9ed999ccd18aac63b607a2e102b3581a2146f835a3947bfb",
+        "operation": "submit",
+        "runId": "5970e605-470e-a654-3747-9300ef820499",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:55:02.458Z"
+      },
+      "sourceCaptureDigest": "sha256:068a2f7e6d44b0ddaeff45fd90c499cfd639dfca0eacfdf096e9648a96700970",
+      "observedOutput": {
+        "contractId": "flight-closure.v1",
+        "status": null,
+        "verdict": "PROMISE_NOT_CLOSED",
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-concrete-score-plan-20261108",
+      "requestId": "record-concrete-score-plan",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:71195cb75147866e014f222daaf9aafbabd721035e5c79af813590bc1f6ac99f",
+      "requestDigest": "sha256:006e69ad20a354cbc694332cbe03f01ff8cef881cd237c54051c35afc23242af",
+      "idempotencyKey": "8c560b0d-d939-43bf-a9b2-f258b6f9602f",
+      "attemptId": "b676d40b-f936-4a9a-b7e8-ae30e813f5b7",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:006e69ad20a354cbc694332cbe03f01ff8cef881cd237c54051c35afc23242af",
+        "idempotencyKey": "8c560b0d-d939-43bf-a9b2-f258b6f9602f",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:56:33.024Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:006e69ad20a354cbc694332cbe03f01ff8cef881cd237c54051c35afc23242af",
+        "operation": "submit",
+        "runId": "aee69c92-77c1-b833-4024-562a1003aff9",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:57:24.335Z"
+      },
+      "sourceCaptureDigest": "sha256:6aabdd1428adcf26344602d220200afb4257809ad4104de9a413b0d5666ac944",
+      "observedOutput": {
+        "contractId": "objective-pursuit.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": "MODEL_UNAVAILABLE",
+        "disposition": "NO_DISPATCH_EVIDENCE",
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-pdf-route-contracts-20261108",
+      "requestId": "list-capabilities",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:2e16a8e41aaee43d4cf142552d5c1b5e7a3bb191ef2d497a4db1a5234d6e4c86",
+      "requestDigest": "sha256:73944ac373dc787623bb6f52074b6a3eceb8427a19607378bfd25395d080363f",
+      "idempotencyKey": "16879cb9-1d7d-421a-8102-e6b74389b9e6",
+      "attemptId": "fdebec3a-0fdb-4b5f-baed-f5977cb63ade",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:73944ac373dc787623bb6f52074b6a3eceb8427a19607378bfd25395d080363f",
+        "idempotencyKey": "16879cb9-1d7d-421a-8102-e6b74389b9e6",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:57:51.830Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:73944ac373dc787623bb6f52074b6a3eceb8427a19607378bfd25395d080363f",
+        "operation": "submit",
+        "runId": "a8646a62-e3f1-dc14-91e5-0b981636c799",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:58:07.984Z"
+      },
+      "sourceCaptureDigest": "sha256:77d2f85263c50e79962e144a8c499c49e9da7a39f1b482ae3f18d4429710bb6d",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-pdf-route-contracts-20261108",
+      "requestId": "read-provider-registry",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:f3ffb6058164529cc541cdadfb6a8a78abc7afb836e0800f347c65afcfe5d076",
+      "requestDigest": "sha256:8e31e328270c8076f26475df4d7c0d4dc4f91ae23a71db579366930f8aa54326",
+      "idempotencyKey": "d857e3cb-880c-45bf-8f13-4830c1e05fff",
+      "attemptId": "4c09a3b4-b561-4402-bb04-b68508b0d36d",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:8e31e328270c8076f26475df4d7c0d4dc4f91ae23a71db579366930f8aa54326",
+        "idempotencyKey": "d857e3cb-880c-45bf-8f13-4830c1e05fff",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:58:09.744Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:8e31e328270c8076f26475df4d7c0d4dc4f91ae23a71db579366930f8aa54326",
+        "operation": "submit",
+        "runId": "a4606807-97ce-05e3-d51f-38f176f9e55f",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:58:18.684Z"
+      },
+      "sourceCaptureDigest": "sha256:cf20ca61a6dd6f9647df6b7ccfc102da95cc654374cc28b45f27b27a3c37ea1f",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-pdf-route-contracts-20261108",
+      "requestId": "read-declared-object-source",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:c50d246702734ddcf56034ead197d5a4505f00e0a0e830852fa222ff3c9e13bc",
+      "requestDigest": "sha256:071ae82483e78f77e53a74b712b2639233e8b790578a8b38379c87238edc28f8",
+      "idempotencyKey": "8b07ffb6-bc0a-45c3-bf98-21e1a1c390cd",
+      "attemptId": "e7765677-ba1b-4426-ae91-68cc16c60ecb",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:071ae82483e78f77e53a74b712b2639233e8b790578a8b38379c87238edc28f8",
+        "idempotencyKey": "8b07ffb6-bc0a-45c3-bf98-21e1a1c390cd",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:58:20.495Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:071ae82483e78f77e53a74b712b2639233e8b790578a8b38379c87238edc28f8",
+        "operation": "submit",
+        "runId": "9f49200c-9219-dca5-607c-9dd378c9b6d6",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:58:34.274Z"
+      },
+      "sourceCaptureDigest": "sha256:614c5264463be591ddcf97fa127a43b0e229caa840eaa782a6e216e8d90815da",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-pdf-route-contracts-20261108",
+      "requestId": "read-artifacts",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:e9bce0017f1a86269d490fff6d82997263bc013c69423226557cd87574381ae7",
+      "requestDigest": "sha256:ba6cf3712317f742b017b2c3946ee52f59a1f13fe7f201233491c90ef9b5373a",
+      "idempotencyKey": "0b0188ed-ba4b-4be5-b022-331a68b683f9",
+      "attemptId": "559ecba8-5c35-4b71-9a9d-754f9a886a57",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:ba6cf3712317f742b017b2c3946ee52f59a1f13fe7f201233491c90ef9b5373a",
+        "idempotencyKey": "0b0188ed-ba4b-4be5-b022-331a68b683f9",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:58:36.009Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:ba6cf3712317f742b017b2c3946ee52f59a1f13fe7f201233491c90ef9b5373a",
+        "operation": "submit",
+        "runId": "1da5190a-8c9b-ae74-0572-b6a829a7cdce",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:58:45.754Z"
+      },
+      "sourceCaptureDigest": "sha256:0cadc49948c22d05342aae362580061abf8a72214990eb52fbf0b348717328c3",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-score-record-exact-20261108",
+      "requestId": "record-ov3-plan",
+      "capability": "record-flight-plan",
+      "inputDigest": "sha256:8c87834125b6b650edf3637d6c01997c5c591ec1bc2a872323335e2ac32c31b2",
+      "requestDigest": "sha256:17fd7e372578cf967e3e5ea0e504de95d4acdbd2bbc4ca223c8fc7a5f5e34bbd",
+      "idempotencyKey": "0dc914da-b194-4296-a304-0d80cf1d07a2",
+      "attemptId": "c47e08e1-4ae9-44ac-b93e-d69afa48db61",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:17fd7e372578cf967e3e5ea0e504de95d4acdbd2bbc4ca223c8fc7a5f5e34bbd",
+        "idempotencyKey": "0dc914da-b194-4296-a304-0d80cf1d07a2",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:59:07.379Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:17fd7e372578cf967e3e5ea0e504de95d4acdbd2bbc4ca223c8fc7a5f5e34bbd",
+        "operation": "submit",
+        "runId": "3de024de-1647-c1ca-e2b1-763e40f03de7",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:59:21.154Z"
+      },
+      "sourceCaptureDigest": "sha256:02f81adf18a211a029d5a51becf5876895a1c98adfda4426ee9e2477a7cffb7f",
+      "observedOutput": {
+        "contractId": null,
+        "status": "RECORDED",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-score-record-exact-20261108",
+      "requestId": "review-ov3-plan",
+      "capability": "review-flight-plan",
+      "inputDigest": "sha256:b6e46f806733abb1f808335f4fe02c8ad661893c802dce7f817091efc8bb33b6",
+      "requestDigest": "sha256:6ece6a09a6fcbbeac074e2f0064a09824eb03f3bc1e35eac66df2d9ebe2c1af2",
+      "idempotencyKey": "1c37b67d-b102-4cdb-9fe8-19ea6a231566",
+      "attemptId": "f5c1af8d-741f-4428-9345-d369b1d56c4d",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:6ece6a09a6fcbbeac074e2f0064a09824eb03f3bc1e35eac66df2d9ebe2c1af2",
+        "idempotencyKey": "1c37b67d-b102-4cdb-9fe8-19ea6a231566",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T14:59:24.271Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:6ece6a09a6fcbbeac074e2f0064a09824eb03f3bc1e35eac66df2d9ebe2c1af2",
+        "operation": "submit",
+        "runId": "f663de4a-7eb0-2093-17ba-b2fb00e442f9",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T14:59:43.102Z"
+      },
+      "sourceCaptureDigest": "sha256:a29f042be21e67d00b59609fd0d5129c03812fdfe7e941df971467da944d0e00",
+      "observedOutput": {
+        "contractId": "flight-review.v1",
+        "status": null,
+        "verdict": "NOT_CONFORMANT",
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-score-execution-plan-20261108",
+      "requestId": "record-execution-plan",
+      "capability": "record-flight-plan",
+      "inputDigest": "sha256:91b23ae2f00de7c28ae92bfd8a7245f83f1df1b0ee4dc93772e74693c80679b9",
+      "requestDigest": "sha256:510ea83dc87e61d6ac129e4efd8cc924eac0f65d80bf9c3bcab8a817b3fcf797",
+      "idempotencyKey": "36c5d757-4104-4a9c-96e7-ad6c9b3ead7b",
+      "attemptId": "c604a31b-9056-4b65-8948-1aa531a8abb6",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:510ea83dc87e61d6ac129e4efd8cc924eac0f65d80bf9c3bcab8a817b3fcf797",
+        "idempotencyKey": "36c5d757-4104-4a9c-96e7-ad6c9b3ead7b",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:00:15.878Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:510ea83dc87e61d6ac129e4efd8cc924eac0f65d80bf9c3bcab8a817b3fcf797",
+        "operation": "submit",
+        "runId": "355a7803-d9aa-4288-59a2-6cda4b32269e",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:00:29.834Z"
+      },
+      "sourceCaptureDigest": "sha256:9373db2335a07c42c745f614341ce25123dd5b01b54ab6774723e1cc5bac82fc",
+      "observedOutput": {
+        "contractId": null,
+        "status": "RECORDED",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-score-execution-plan-20261108",
+      "requestId": "review-execution-plan",
+      "capability": "review-flight-plan",
+      "inputDigest": "sha256:b6e46f806733abb1f808335f4fe02c8ad661893c802dce7f817091efc8bb33b6",
+      "requestDigest": "sha256:fa01250f10d330906c70c2f7b5b7f8eaa5abb92ebdd2eba0d38f4b4ac7c45f18",
+      "idempotencyKey": "51c29b22-d528-493e-a5de-0f5ec390859c",
+      "attemptId": "476b205f-4bde-4d0f-8de7-087c7b1b5a2f",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:fa01250f10d330906c70c2f7b5b7f8eaa5abb92ebdd2eba0d38f4b4ac7c45f18",
+        "idempotencyKey": "51c29b22-d528-493e-a5de-0f5ec390859c",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:00:33.005Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:fa01250f10d330906c70c2f7b5b7f8eaa5abb92ebdd2eba0d38f4b4ac7c45f18",
+        "operation": "submit",
+        "runId": "4f48f51a-08a6-f7b6-5024-7ba156fe963e",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:00:53.381Z"
+      },
+      "sourceCaptureDigest": "sha256:7302ed12a31dc6ca829e52c838304cb76d874f5aae09d87966e0631b5ff782b0",
+      "observedOutput": {
+        "contractId": "flight-review.v1",
+        "status": null,
+        "verdict": "CONFORMANT",
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-checkpoint-progress-20261108",
+      "requestId": "checkpoint-retained-progress",
+      "capability": "manage-conversation",
+      "inputDigest": "sha256:673da1f75983cd6d0c4a98b4160e53df61178fe2d75219b3ff7fb088867f5369",
+      "requestDigest": "sha256:8c626cd8d729fdea71e892b2dba189df0f1d3b214633a71bd6b93c42b3092c15",
+      "idempotencyKey": "93dca1ee-be78-4db7-b783-fb8228ab3d76",
+      "attemptId": "d9ffcc4f-a8fc-41eb-a5ae-503f2b6f76f0",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:8c626cd8d729fdea71e892b2dba189df0f1d3b214633a71bd6b93c42b3092c15",
+        "idempotencyKey": "93dca1ee-be78-4db7-b783-fb8228ab3d76",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:01:37.678Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:8c626cd8d729fdea71e892b2dba189df0f1d3b214633a71bd6b93c42b3092c15",
+        "operation": "submit",
+        "runId": "9c9eb0b6-f521-3950-a15b-10b796fb84cd",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:02:08.198Z"
+      },
+      "sourceCaptureDigest": "sha256:3d1a7c040d2621183fee6d8bf40cf3ca393e610bc85d755e19ceec68ef165a1b",
+      "observedOutput": {
+        "contractId": "conversation-result.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-feature-writer-source-20261108",
+      "requestId": "feature-writer-source",
+      "capability": "read-declared-object-source",
+      "inputDigest": "sha256:08fc07cea8176fce01181ec899fe5f8cd4f61acca4df14f3e33b2f12e370562d",
+      "requestDigest": "sha256:8a06896afa5f8b53769ec97855813b19973a530f63a9b9150845006f37e9e2b6",
+      "idempotencyKey": "dd517689-e398-411a-891a-4f64e318329a",
+      "attemptId": "1cc526b0-e767-4f91-93ce-803818858782",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:8a06896afa5f8b53769ec97855813b19973a530f63a9b9150845006f37e9e2b6",
+        "idempotencyKey": "dd517689-e398-411a-891a-4f64e318329a",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:02:12.175Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:8a06896afa5f8b53769ec97855813b19973a530f63a9b9150845006f37e9e2b6",
+        "operation": "submit",
+        "runId": "3bf22dc7-7e1d-69cc-d232-3515f01fc5d2",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:02:24.749Z"
+      },
+      "sourceCaptureDigest": "sha256:2f4fd057d6a50522a8ebc625adfbd89316dc1f6141196461764453c99f400c21",
+      "observedOutput": {
+        "contractId": "sidefx-declared-object-source.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-pdf-capabilities-20261108",
+      "requestId": "pdf-capabilities",
+      "capability": "list-capabilities",
+      "inputDigest": "sha256:5e09a31085ed0b0d3e44b2e6248aea32ee404e1340f7da0c5242ed71e39551fb",
+      "requestDigest": "sha256:8df411eabb32bc6dc504252ca982aa5ad1923e94bdec9feb8f488972f12f62f3",
+      "idempotencyKey": "795976c3-9729-4e13-9aad-e3b1e3072d1d",
+      "attemptId": "fa10299e-303b-4d74-ad4e-fc8cd36321a4",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:8df411eabb32bc6dc504252ca982aa5ad1923e94bdec9feb8f488972f12f62f3",
+        "idempotencyKey": "795976c3-9729-4e13-9aad-e3b1e3072d1d",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:02:12.274Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:8df411eabb32bc6dc504252ca982aa5ad1923e94bdec9feb8f488972f12f62f3",
+        "operation": "submit",
+        "runId": "17ebe159-a2f8-19f9-f84d-81776ab41fbd",
+        "clientExitCode": 1,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:02:26.628Z"
+      },
+      "sourceCaptureDigest": "sha256:b738e473c3c6ff028f702f9875cff5bf0297cd6ab0afc58be717b2f706b80204",
+      "observedOutput": null
+    },
+    {
+      "store": "financial-fly-contract-20261108",
+      "requestId": "fly-contract",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:339cb998f25e9ed0a72799885bf8a28bf77ee804f3d82b7d8229b6f8db573910",
+      "requestDigest": "sha256:bb98943fcd53ab400f6731b55160b48343830cfc81ba57658a09491d217419eb",
+      "idempotencyKey": "f9c8945c-5401-498e-b519-527b1f1062b7",
+      "attemptId": "4377049c-66b2-4555-89f5-3f1d65d4586e",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:bb98943fcd53ab400f6731b55160b48343830cfc81ba57658a09491d217419eb",
+        "idempotencyKey": "f9c8945c-5401-498e-b519-527b1f1062b7",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:02:13.286Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:bb98943fcd53ab400f6731b55160b48343830cfc81ba57658a09491d217419eb",
+        "operation": "submit",
+        "runId": "7aaeae4b-1ee4-fdb8-8fa4-67335cfa0195",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:02:26.171Z"
+      },
+      "sourceCaptureDigest": "sha256:519e5f1c546d4b250c47e5e8cd289b7bc06b277c832a5b0196eee74ea55dee77",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-score-approval-20261108",
+      "requestId": "approve-score-revision-3",
+      "capability": "approve-flight-plan",
+      "inputDigest": "sha256:4f7b4468023fe6f27530674bfc1786e489e7334e8aecec68f7dce6c112769b85",
+      "requestDigest": "sha256:dd96c5779b88c057267366f324ecb0eb1ca50a8c59e24a0b533a567efb258f48",
+      "idempotencyKey": "a5b3dd13-b7d3-4d47-89be-103d9a31612b",
+      "attemptId": "62497324-0553-4e9d-8dc7-2436d95948a9",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:dd96c5779b88c057267366f324ecb0eb1ca50a8c59e24a0b533a567efb258f48",
+        "idempotencyKey": "a5b3dd13-b7d3-4d47-89be-103d9a31612b",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:02:45.663Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:dd96c5779b88c057267366f324ecb0eb1ca50a8c59e24a0b533a567efb258f48",
+        "operation": "submit",
+        "runId": "80161829-3b2f-23b2-942f-5e2040b7b64f",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:03:03.720Z"
+      },
+      "sourceCaptureDigest": "sha256:a364f0607fc4c947af784d7ca03bacb9856ba0a3eb6b59faa3afcec1bd89689a",
+      "observedOutput": {
+        "contractId": "flight-plan-approval-result.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-family-feature-authoring-20261108",
+      "requestId": "author-family-features",
+      "capability": "request-capability-from-objective-v3",
+      "inputDigest": "sha256:aac9043ca2d3438c6d8db68d1639978a755961fa00812648ea75867a087e8488",
+      "requestDigest": "sha256:7edad9ff3556ccd5064281d26c175d9d04a41d8c07ac2e7b95032a4f17f105a3",
+      "idempotencyKey": "7c79be40-c1ff-49c7-83ef-8ce60dd18053",
+      "attemptId": "ea47254d-7ad4-4a3e-9080-e39854df357d",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:7edad9ff3556ccd5064281d26c175d9d04a41d8c07ac2e7b95032a4f17f105a3",
+        "idempotencyKey": "7c79be40-c1ff-49c7-83ef-8ce60dd18053",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:04:34.587Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:7edad9ff3556ccd5064281d26c175d9d04a41d8c07ac2e7b95032a4f17f105a3",
+        "operation": "submit",
+        "runId": "d2a09cad-c07a-a630-4ac3-f34111ce4bef",
+        "clientExitCode": 1,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:06:40.752Z"
+      },
+      "sourceCaptureDigest": null,
+      "observedOutput": null
+    },
+    {
+      "store": "financial-score-flight-20261108",
+      "requestId": "fly-score-revision-3",
+      "capability": "fly-flight-plan",
+      "inputDigest": "sha256:480261c36e9a06882eb6273bdf866984a6f4ea0acb5fbe252c24db1f3407fbba",
+      "requestDigest": "sha256:611d29bad56054fa2a4b7165fccef0375e97fbd440837d493fe64b39c7f52298",
+      "idempotencyKey": "f67c09ab-bf19-4b93-af80-3653a0467330",
+      "attemptId": "88b10089-c0e2-4ab7-8cb3-6e6fa02aa569",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:611d29bad56054fa2a4b7165fccef0375e97fbd440837d493fe64b39c7f52298",
+        "idempotencyKey": "f67c09ab-bf19-4b93-af80-3653a0467330",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:05:09.926Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:611d29bad56054fa2a4b7165fccef0375e97fbd440837d493fe64b39c7f52298",
+        "operation": "submit",
+        "runId": "23a50436-54cc-c3db-bbf1-6b5e37637eda",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:05:36.890Z"
+      },
+      "sourceCaptureDigest": "sha256:9e842f42831344d181dea267657cfd885962ba1e678c579c6fa957085b4e034c",
+      "observedOutput": {
+        "contractId": "flight-execution.v1",
+        "status": "DEVIATED",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": "2026-11-08T15:05:14.3696528",
+        "endedAt": "2026-11-08T15:05:22.6376568",
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-propose-capability-circuit-contract-20261108",
+      "requestId": "propose-capability-circuit",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:ae412b7d87302ed720df48178f25e69cc636f325bd5134839cad2fe1ade06c72",
+      "requestDigest": "sha256:3ff0410108b767df4b1a3fea2d04c94f3267f311226fa81620e1ab4d36ae88bc",
+      "idempotencyKey": "9a787a97-1be6-4065-afc9-871211591ad2",
+      "attemptId": "6657d1d6-516a-4af2-a566-5bff6a8582b8",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:3ff0410108b767df4b1a3fea2d04c94f3267f311226fa81620e1ab4d36ae88bc",
+        "idempotencyKey": "9a787a97-1be6-4065-afc9-871211591ad2",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:06:47.610Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:3ff0410108b767df4b1a3fea2d04c94f3267f311226fa81620e1ab4d36ae88bc",
+        "operation": "submit",
+        "runId": "493a82de-9c30-4b85-e355-cdb48702e1bf",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:07:39.632Z"
+      },
+      "sourceCaptureDigest": "sha256:df6d5d5bc4b80f2237690644cc761e890c3803b4c2762fe261c5300c53f29752",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-read-declared-identities-contract-20261108",
+      "requestId": "read-declared-identities",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:7145a9b2403173f2c88f7c50c75d230824abcd266075902d66cb5a2c84b4459a",
+      "requestDigest": "sha256:3002a9390c7b88ac6d8d2f053a7914812eaaf35139ee68abaa57b3a9aec43c6c",
+      "idempotencyKey": "f2a09fec-9c20-4b9f-b389-e4b6fc424dae",
+      "attemptId": "afb8ed5e-84a6-4715-aed7-aa9947a0f143",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:3002a9390c7b88ac6d8d2f053a7914812eaaf35139ee68abaa57b3a9aec43c6c",
+        "idempotencyKey": "f2a09fec-9c20-4b9f-b389-e4b6fc424dae",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:06:47.861Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:3002a9390c7b88ac6d8d2f053a7914812eaaf35139ee68abaa57b3a9aec43c6c",
+        "operation": "submit",
+        "runId": "29f0c232-4b08-14ce-414f-199c750b8dfd",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:07:47.339Z"
+      },
+      "sourceCaptureDigest": "sha256:25d8e1226c29186b9d389436449b3a510bfa2fa92b819f4429e54a6a10e8e0ea",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-score-conformance-after-20261108",
+      "requestId": "score-conformance-after",
+      "capability": "check-capability-feature-conformance",
+      "inputDigest": "sha256:91983b5ccd33d53a9a3667fac849bf3401cf3500f0aea6d06093ede1735e6784",
+      "requestDigest": "sha256:9793c7375a906abaf4c6c97c6b406adf4ad547ce63c2f41c57039e886968edc6",
+      "idempotencyKey": "09394189-440d-4fd1-8dae-0e5849fe1fe5",
+      "attemptId": "026e8edd-1a3d-4a5f-b7ff-38888569d9a6",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:9793c7375a906abaf4c6c97c6b406adf4ad547ce63c2f41c57039e886968edc6",
+        "idempotencyKey": "09394189-440d-4fd1-8dae-0e5849fe1fe5",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:07:55.073Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:9793c7375a906abaf4c6c97c6b406adf4ad547ce63c2f41c57039e886968edc6",
+        "operation": "submit",
+        "runId": "c8ad7140-00ed-85a4-5672-87b201698e6a",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:08:27.927Z"
+      },
+      "sourceCaptureDigest": "sha256:81e5fe469f4dcaa6a5869cea140bedc9524ecef50c9f70e0b41a487611fd2466",
+      "observedOutput": {
+        "contractId": "capability-feature-conformance.v1",
+        "status": "DRIFT",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-score-feature-after-20261108",
+      "requestId": "score-feature-after",
+      "capability": "read-capability-feature-context",
+      "inputDigest": "sha256:91983b5ccd33d53a9a3667fac849bf3401cf3500f0aea6d06093ede1735e6784",
+      "requestDigest": "sha256:f228a0d6626fba4f2ad0bc1c772df1865ec9e6e9d6f4f62f1feaa0262dcfb1e5",
+      "idempotencyKey": "caf426b3-3bd7-4187-b15f-7eeebafe4c5e",
+      "attemptId": "60c3d006-adbb-4e26-ae5e-c66568d59dcd",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:f228a0d6626fba4f2ad0bc1c772df1865ec9e6e9d6f4f62f1feaa0262dcfb1e5",
+        "idempotencyKey": "caf426b3-3bd7-4187-b15f-7eeebafe4c5e",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:07:55.704Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:f228a0d6626fba4f2ad0bc1c772df1865ec9e6e9d6f4f62f1feaa0262dcfb1e5",
+        "operation": "submit",
+        "runId": "dc6e4647-4290-259a-de2d-6194695523f0",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:08:31.844Z"
+      },
+      "sourceCaptureDigest": "sha256:b5c3fa5b9765d8a3abe6d13ed11f9d797dfc1b612f42d83ed8d7b310993bca9d",
+      "observedOutput": {
+        "contractId": "read-capability-feature-context-result.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-conformance-grammar-20261108",
+      "requestId": "conformance-grammar",
+      "capability": "read-declared-object-source",
+      "inputDigest": "sha256:ed382d992c3680971aa1f85926022e867cb30cbc9cb05818b99099a777c1c8e4",
+      "requestDigest": "sha256:0058dc23634254786b47d72d6741dad3fd2bcebc9df583a836983f1dbe502948",
+      "idempotencyKey": "97eee044-aef9-4784-9065-81a325c586d3",
+      "attemptId": "f19c99d0-fbd8-422b-866f-e8cd044795c3",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:0058dc23634254786b47d72d6741dad3fd2bcebc9df583a836983f1dbe502948",
+        "idempotencyKey": "97eee044-aef9-4784-9065-81a325c586d3",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:10:33.882Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:0058dc23634254786b47d72d6741dad3fd2bcebc9df583a836983f1dbe502948",
+        "operation": "submit",
+        "runId": "5fd66d4b-c83c-c181-532b-8c4c6972931a",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:10:49.628Z"
+      },
+      "sourceCaptureDigest": "sha256:1a60cae5e2ac83d0fb65aa8189f0bb589aec5fba6abee97b6f90a79dedf9c584",
+      "observedOutput": {
+        "contractId": "sidefx-declared-object-source.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-revision-drafter-contract-20261108",
+      "requestId": "revision-drafter-contract",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:63f7b7a4a1dd75d994b9d9bba66167c1ebc41a00dfd7c8a79bb71ec39e460e29",
+      "requestDigest": "sha256:a916f2957531b474f84509187c7e51e4c85a49a3bb246327d394a1e8f3701f91",
+      "idempotencyKey": "34a903b5-b011-4b2d-8f73-f68fe14c97f0",
+      "attemptId": "23ee54de-05d3-410e-a759-3ff228c4e0e6",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:a916f2957531b474f84509187c7e51e4c85a49a3bb246327d394a1e8f3701f91",
+        "idempotencyKey": "34a903b5-b011-4b2d-8f73-f68fe14c97f0",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:10:33.986Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:a916f2957531b474f84509187c7e51e4c85a49a3bb246327d394a1e8f3701f91",
+        "operation": "submit",
+        "runId": "12f4bad3-a494-182b-08db-75f415b05b12",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:10:48.491Z"
+      },
+      "sourceCaptureDigest": "sha256:c6d59ada38ec0247714daea8bcdbed4090bdf5a68c4a8721cf62b27529598dfe",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-specialist-contract-20261108",
+      "requestId": "specialist-contract",
+      "capability": "read-declared-capability-document",
+      "inputDigest": "sha256:beae90747e88d502e8dff74b5e778b5c072ee9880a4fdfa60cb6503d927c9110",
+      "requestDigest": "sha256:0b53813ba646dcf3405300ab23b5520af306c5a02ed9d09541c314c553518987",
+      "idempotencyKey": "9ac1d7ec-3854-4f7d-a2c0-0949521fea51",
+      "attemptId": "954e1e9c-a6f4-4277-9dcb-0aaffea22ade",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:0b53813ba646dcf3405300ab23b5520af306c5a02ed9d09541c314c553518987",
+        "idempotencyKey": "9ac1d7ec-3854-4f7d-a2c0-0949521fea51",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:10:35.069Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:0b53813ba646dcf3405300ab23b5520af306c5a02ed9d09541c314c553518987",
+        "operation": "submit",
+        "runId": "5d0ad2ab-2b75-6b31-cdbf-3b6db6fc7ed9",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:10:52.339Z"
+      },
+      "sourceCaptureDigest": "sha256:e70ed8dc95a1456bd5e3dbccfd27397cad818bc7c6424e7db8644a86ab922271",
+      "observedOutput": {
+        "contractId": null,
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-pdf-circuit-proposal-20261108",
+      "requestId": "propose-owned-pdf-circuit",
+      "capability": "propose-capability-circuit",
+      "inputDigest": "sha256:c63e27883a1dc767aedcd0283b47a4a148705575add530ee18d659f9e2635212",
+      "requestDigest": "sha256:a39e21ad3badcba681d0fba32ac0fb130bdbb3d562fa423281087fd20a458809",
+      "idempotencyKey": "838e8027-163c-4dd2-bc35-3c7c99d29d44",
+      "attemptId": "ac764c55-594c-44b2-82b1-845c17c5bf77",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:a39e21ad3badcba681d0fba32ac0fb130bdbb3d562fa423281087fd20a458809",
+        "idempotencyKey": "838e8027-163c-4dd2-bc35-3c7c99d29d44",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:11:33.479Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:a39e21ad3badcba681d0fba32ac0fb130bdbb3d562fa423281087fd20a458809",
+        "operation": "submit",
+        "runId": "8a890db9-afa1-db32-31e8-659c9f40c6d2",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:11:58.413Z"
+      },
+      "sourceCaptureDigest": "sha256:4bc31532091de0d203fa799c33d2bbaf8ef12eb2f47d11b83f0fa0b97fd171b7",
+      "observedOutput": {
+        "contractId": "circuit-proposal.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-authoring-writer-revision-20261108",
+      "requestId": "draft-feature-text-preservation",
+      "capability": "draft-object-revision-from-spec",
+      "inputDigest": "sha256:5c68b1c672fdf83f98fee6278a5d4d10d489efabfbaeaf6734eedc89bdea58e4",
+      "requestDigest": "sha256:7bfa458b6820c32a9c677f042d97e12f95de8309c8196e044b5142a1514b11e2",
+      "idempotencyKey": "d0e24b92-a233-46ca-a823-f6d16086e293",
+      "attemptId": "6c9defe8-b483-41f9-9dbf-41ccaaf76b8f",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:7bfa458b6820c32a9c677f042d97e12f95de8309c8196e044b5142a1514b11e2",
+        "idempotencyKey": "d0e24b92-a233-46ca-a823-f6d16086e293",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:13:43.269Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:7bfa458b6820c32a9c677f042d97e12f95de8309c8196e044b5142a1514b11e2",
+        "operation": "submit",
+        "runId": "1a9f7a14-88c4-2f53-d1f9-e41847144886",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:14:08.647Z"
+      },
+      "sourceCaptureDigest": "sha256:8b10d0bebf9f3caaf57cdff94729a4f5a30440babb99ff74afc3a5a1df395de3",
+      "observedOutput": {
+        "contractId": "object-revision-draft-result.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": true,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-writer-install-plan-20261108",
+      "requestId": "record-writer-revision-plan",
+      "capability": "install-engineering-revision",
+      "inputDigest": "sha256:d7cfdf4ab7799aba877b072f03c32ba34d1f39fadc6c31128a3cedd9fca934cc",
+      "requestDigest": "sha256:9f227ea03a80fd2065d0b3547e0e98f47b2d4396c765f4f72d36c15dde397f1a",
+      "idempotencyKey": "3997c6e7-e56d-4236-88f0-5ee9dc315bbc",
+      "attemptId": "a2a475e7-e70e-4d64-81a5-051826e9e65b",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:9f227ea03a80fd2065d0b3547e0e98f47b2d4396c765f4f72d36c15dde397f1a",
+        "idempotencyKey": "3997c6e7-e56d-4236-88f0-5ee9dc315bbc",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:16:05.556Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:9f227ea03a80fd2065d0b3547e0e98f47b2d4396c765f4f72d36c15dde397f1a",
+        "operation": "submit",
+        "runId": "3299ad71-c8b8-50ef-3515-8187bc44273a",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:16:17.134Z"
+      },
+      "sourceCaptureDigest": "sha256:d0040418a7c9bad06e81a26bd4b30f14d3f99cb32f37fa2288e9dc4390f41091",
+      "observedOutput": {
+        "contractId": "workflow-run.v1",
+        "status": "RECORDED",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-writer-install-plan-20261108",
+      "requestId": "read-writer-candidate",
+      "capability": "read-retained-artifact",
+      "inputDigest": "sha256:71b339e8500569312802443df39888ace10063a245cbee9dfe3569c68df9aa55",
+      "requestDigest": "sha256:47872c787ea71ea17931c4288873cef848441cb920084fcb6f4aa0bd30111ad4",
+      "idempotencyKey": "cd6a85fa-5614-4f0f-a112-3082decf573e",
+      "attemptId": "fb3f71c2-0ad9-4150-adc9-95c0782bf340",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:47872c787ea71ea17931c4288873cef848441cb920084fcb6f4aa0bd30111ad4",
+        "idempotencyKey": "cd6a85fa-5614-4f0f-a112-3082decf573e",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:16:19.456Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:47872c787ea71ea17931c4288873cef848441cb920084fcb6f4aa0bd30111ad4",
+        "operation": "submit",
+        "runId": "0f45bf9b-7dc3-b40c-c8e9-ed0d1cb1122e",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:16:29.230Z"
+      },
+      "sourceCaptureDigest": "sha256:7fcc408337de297defd3f798490bfab0e2e9ecbeb71b7ee9215ec4770885722f",
+      "observedOutput": {
+        "contractId": "retained-artifact.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-status-selection-20261108",
+      "requestId": "select-status-reconciliation",
+      "capability": "ask-system-one",
+      "inputDigest": "sha256:6f7bbb1c22388594e7e6948b918c3ce44e0e12b1c86c8dc7a9f1152cfbaffa91",
+      "requestDigest": "sha256:0bd0317466768bbe4fe4257f5b8a2200981804e16a2a08b4d7b381ca95b6fe88",
+      "idempotencyKey": "fd40d8cd-a4e1-45bf-b52f-78e44c3779d6",
+      "attemptId": "d75698f1-b9c7-4073-adf6-49287bd40369",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:0bd0317466768bbe4fe4257f5b8a2200981804e16a2a08b4d7b381ca95b6fe88",
+        "idempotencyKey": "fd40d8cd-a4e1-45bf-b52f-78e44c3779d6",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:17:07.816Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:0bd0317466768bbe4fe4257f5b8a2200981804e16a2a08b4d7b381ca95b6fe88",
+        "operation": "submit",
+        "runId": "8cdac803-53b4-446c-d620-86611c94602a",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:17:17.915Z"
+      },
+      "sourceCaptureDigest": "sha256:c7624f1820bf8312fb8fe9aaa6673dd6f30ef9e5f13795f648d3d9bdcab04286",
+      "observedOutput": {
+        "contractId": "system-one-answers.v1",
+        "status": "ANSWERED",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": {
+          "input_tokens": 875,
+          "output_tokens": 71
+        }
+      }
+    },
+    {
+      "store": "financial-authoring-writer-correction-20261108",
+      "requestId": "correct-scalar-feature-extraction",
+      "capability": "draft-object-revision-from-spec",
+      "inputDigest": "sha256:e396256987441b758d47c0b34908848fecf8fe39735793179bccdf68eff2c650",
+      "requestDigest": "sha256:d851b057cd03b147f05fa3ed2522bc86d273c0624dd764418eb4e3d553456edb",
+      "idempotencyKey": "7133b6eb-0be3-433e-9129-9cd452f630ac",
+      "attemptId": "1ebf4959-b97b-4bf6-bced-020a787dd5bf",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:d851b057cd03b147f05fa3ed2522bc86d273c0624dd764418eb4e3d553456edb",
+        "idempotencyKey": "7133b6eb-0be3-433e-9129-9cd452f630ac",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:18:58.543Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:d851b057cd03b147f05fa3ed2522bc86d273c0624dd764418eb4e3d553456edb",
+        "operation": "submit",
+        "runId": "948f5c21-5669-3599-de9d-b66c1017aad0",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:19:28.383Z"
+      },
+      "sourceCaptureDigest": "sha256:9aba90d2a333fee993f5f94c4332256a58119f61f317bf0be6bcaef438617276",
+      "observedOutput": {
+        "contractId": "object-revision-draft-result.v1",
+        "status": null,
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": true,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-generic-declaration-writer-20261108",
+      "requestId": "generic-declaration-writer",
+      "capability": "read-declared-object-source",
+      "inputDigest": "sha256:3cf0973503550433283eae8efcc22289160d66212ff388add9eea9c7f73f674b",
+      "requestDigest": "sha256:d72275eb4847dec78bb712ff05d46c4480874e03a414d8dfb9d2c19d728a5c7f",
+      "idempotencyKey": "73e27f05-90fa-4d9f-a135-b96eec52c70b",
+      "attemptId": "ba8c9a8c-31bd-4d9a-9079-989cac246845",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:d72275eb4847dec78bb712ff05d46c4480874e03a414d8dfb9d2c19d728a5c7f",
+        "idempotencyKey": "73e27f05-90fa-4d9f-a135-b96eec52c70b",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:20:46.371Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:d72275eb4847dec78bb712ff05d46c4480874e03a414d8dfb9d2c19d728a5c7f",
+        "operation": "submit",
+        "runId": "6eb962e8-5d85-3d14-22ac-eda881c07cfe",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:20:57.454Z"
+      },
+      "sourceCaptureDigest": "sha256:4b0bc093e709047796337b30b43bc7f34464e7a95322f133f3b5d9478b2a84fb",
+      "observedOutput": {
+        "contractId": "sidefx-declared-object-source.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-scorer-procedure-20261108",
+      "requestId": "scorer-procedure",
+      "capability": "read-declared-object-source",
+      "inputDigest": "sha256:af364332a78005e72abb4d776c24b7930fce3a10ef04bac9b99f89f9ea780a03",
+      "requestDigest": "sha256:3669cdd999ff69ef881871dd018ca4d6ab0589ed8b23e032912eb58f6b87412c",
+      "idempotencyKey": "0be90e15-3025-42bb-a32c-637b99386af1",
+      "attemptId": "384f75b8-e381-4ed1-a1e9-8d30c289deb0",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:3669cdd999ff69ef881871dd018ca4d6ab0589ed8b23e032912eb58f6b87412c",
+        "idempotencyKey": "0be90e15-3025-42bb-a32c-637b99386af1",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:20:46.495Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:3669cdd999ff69ef881871dd018ca4d6ab0589ed8b23e032912eb58f6b87412c",
+        "operation": "submit",
+        "runId": "5c81a46e-e2a6-5262-b16b-d957b96fbe1a",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:20:58.505Z"
+      },
+      "sourceCaptureDigest": "sha256:07717cee3dfa4cef4c6fda3bd5d8596d05cb7a65c671ef088501f03c71822aa4",
+      "observedOutput": {
+        "contractId": "sidefx-declared-object-source.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-writer-corrected-plan-20261108",
+      "requestId": "read-corrected-candidate",
+      "capability": "read-retained-artifact",
+      "inputDigest": "sha256:20af7c385b9d1bc3e06d670997ec750b12a697b13a8f655bb7271c614d5d993f",
+      "requestDigest": "sha256:99652a31ec28ae83a217be7d33900b2366684c95d96b0a33690b587de3a6a42d",
+      "idempotencyKey": "7885f07f-f123-4c58-bcac-1855f270e8a8",
+      "attemptId": "7981cb21-59d8-4465-b1c9-8ad040788293",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:99652a31ec28ae83a217be7d33900b2366684c95d96b0a33690b587de3a6a42d",
+        "idempotencyKey": "7885f07f-f123-4c58-bcac-1855f270e8a8",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:21:56.898Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:99652a31ec28ae83a217be7d33900b2366684c95d96b0a33690b587de3a6a42d",
+        "operation": "submit",
+        "runId": "9eb6b278-1932-db3b-f4da-8e94502db3af",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:22:03.919Z"
+      },
+      "sourceCaptureDigest": "sha256:83044f6d54adb99bfc2d620a125b2cce5866467db335db2924ce0b005f172ab9",
+      "observedOutput": {
+        "contractId": "retained-artifact.v1",
+        "status": "READ",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-writer-corrected-plan-20261108",
+      "requestId": "record-corrected-install-plan",
+      "capability": "install-engineering-revision",
+      "inputDigest": "sha256:6ec2cf385a1277fd7cd787e5f4831519ecb9001467d4b22e663306a9e0eade98",
+      "requestDigest": "sha256:a3b48be2dc1559d9363c2fdd6a2072fe454960f6ad3b1dc5ce392594b95750b2",
+      "idempotencyKey": "fa138d2e-bf47-4596-aaf5-b2ff860ce135",
+      "attemptId": "f296b7fa-1907-45e8-a88f-ae1e7c2bf189",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:a3b48be2dc1559d9363c2fdd6a2072fe454960f6ad3b1dc5ce392594b95750b2",
+        "idempotencyKey": "fa138d2e-bf47-4596-aaf5-b2ff860ce135",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:22:05.489Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:a3b48be2dc1559d9363c2fdd6a2072fe454960f6ad3b1dc5ce392594b95750b2",
+        "operation": "submit",
+        "runId": "e3444a8d-8f13-50a3-e377-b24109fff25d",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:22:21.229Z"
+      },
+      "sourceCaptureDigest": "sha256:1ae35697ce935b6d7fb4c69e044bb3ee01b78a1f4ef3a125d33ed622af6ce85e",
+      "observedOutput": {
+        "contractId": "workflow-run.v1",
+        "status": "RECORDED",
+        "verdict": null,
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    },
+    {
+      "store": "financial-writer-corrected-plan-20261108",
+      "requestId": "review-corrected-install-plan",
+      "capability": "review-flight-plan",
+      "inputDigest": "sha256:afbb9d4e7aa4639bcd9fde4826e2276e9de1c71e0faf934443b495fc9d56b5a3",
+      "requestDigest": "sha256:a0c09d4302054c478b218ea43846072343551af0cdb4c2b8b17b81e42b25b551",
+      "idempotencyKey": "2f405624-8f71-43f1-980e-b7393b303153",
+      "attemptId": "d6556b6b-5c00-4d0b-b3e7-cdaa2137ec20",
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:a0c09d4302054c478b218ea43846072343551af0cdb4c2b8b17b81e42b25b551",
+        "idempotencyKey": "2f405624-8f71-43f1-980e-b7393b303153",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:22:23.265Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:a0c09d4302054c478b218ea43846072343551af0cdb4c2b8b17b81e42b25b551",
+        "operation": "submit",
+        "runId": "9cf3a352-77c8-9c20-77e9-0b2fe11317ce",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:22:35.891Z"
+      },
+      "sourceCaptureDigest": "sha256:c70c082e9312a968c7dffe0bf4f8b0d1e91bb0092b7dac3ced7a04f5dc516c85",
+      "observedOutput": {
+        "contractId": "flight-review.v1",
+        "status": null,
+        "verdict": "CONFORMANT",
+        "pursuitDisposition": null,
+        "disposition": null,
+        "ready": null,
+        "startedAt": null,
+        "endedAt": null,
+        "usage": null
+      }
+    }
+  ],
+  "pending": [
+    {
+      "store": "financial-writer-fly-20261108",
+      "requestId": "approve-corrected-writer",
+      "capability": "approve-flight-plan",
+      "requestDigest": "sha256:7de07e7845e071b790b9c943cd8db6ab87d2af4caea75a95b62c85e000fa2efc",
+      "idempotencyKey": "6fcddbad-1e10-47ac-ad12-99d21ee54f1d",
+      "preparedAt": "2026-11-08T15:23:54.509Z",
+      "admitted": false
+    },
+    {
+      "store": "financial-writer-fly-20261108",
+      "requestId": "fly-corrected-writer",
+      "capability": "fly-flight-plan",
+      "requestDigest": "sha256:17b711f41be98c1475b80e3c22564aff579dca1f712e05182c03f24c641e0c9b",
+      "idempotencyKey": "37d10454-5f84-47ab-98c7-dc961953d2d7",
+      "preparedAt": "2026-11-08T15:23:54.509Z",
+      "admitted": false
+    }
+  ]
+}

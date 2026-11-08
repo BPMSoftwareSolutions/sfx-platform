@@ -6,6 +6,10 @@ Scope: the owner's 13 named capabilities, selected estate **34** in staging `sid
 with operational evidence from `sfx-identity`. This inspection changed no estate,
 identity, host, kernel or consumer implementation and invoked none of the financial capabilities.
 
+The subsequent owner-authorized execution is recorded separately in
+[delivery progress](delivery-progress.md). Its mutations and incomplete verification
+do not replace this inspection's pinned baseline.
+
 **The family has a proven construction path. Its canonical feature records have not
 kept up with its executable financial behavior.** All 13 linked feature descriptions
 still describe a greeting, and all 13 embed an older root-scenario revision. Existing

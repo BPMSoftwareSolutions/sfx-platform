@@ -1,0 +1,1155 @@
+{
+  "recordType": "financial-authoring-delivery-progress",
+  "recordVersion": 1,
+  "observedThrough": "2026-11-08T15:24:00Z",
+  "recordedAt": "2026-11-08T15:33:16.606Z",
+  "status": "INCOMPLETE",
+  "governingSla": "../../sla/authoring-sla.md",
+  "environment": "https://sfx-api-test.azurewebsites.net",
+  "baselineCommit": "7e18c06",
+  "requestRunId": "cb6dfefa-d2ea-0a03-4ccb-d8e709e0a60b",
+  "implementationBoundary": "estate",
+  "obligations": [
+    {
+      "id": "O1",
+      "status": "IN_PROGRESS",
+      "completed": [
+        "Scorer financial feature committed and pinned to current scenario.",
+        "Twelve remaining feature proposals retained."
+      ],
+      "remaining": [
+        "Scorer conformance and truthful output-contract cases.",
+        "Twelve feature reconciliations.",
+        "Two authority/binding defects.",
+        "Applicable inquiry reconciliation."
+      ]
+    },
+    {
+      "id": "O2",
+      "status": "IN_PROGRESS",
+      "completed": [
+        "Exact scorer conformance and feature readbacks."
+      ],
+      "remaining": [
+        "Current-revision completeness for the entire family.",
+        "Canonical unit/revision/acceptance joins."
+      ]
+    },
+    {
+      "id": "O3",
+      "status": "OPEN",
+      "completed": [
+        "Recovered original whole PDF writer receipt."
+      ],
+      "remaining": [
+        "Resolve actual retained generated output or admitted conversion dependency.",
+        "Private full-report HTML and online readback."
+      ]
+    },
+    {
+      "id": "O4",
+      "status": "IN_PROGRESS",
+      "completed": [
+        "Managed child thread checkpoint revision 2.",
+        "Local request attempts and stage receipts retained."
+      ],
+      "remaining": [
+        "Update managed checkpoint with subsequent flight and repair.",
+        "Original request-start and canonical authoring-unit identity join.",
+        "Final acceptance receipt and lifecycle endpoints."
+      ]
+    }
+  ],
+  "managedCheckpoint": {
+    "runId": "9c9eb0b6-f521-3950-a15b-10b796fb84cd",
+    "sourceCaptureDigest": "sha256:3d1a7c040d2621183fee6d8bf40cf3ca393e610bc85d755e19ceec68ef165a1b",
+    "clientAttempt": {
+      "started": {
+        "schema": "sidefx.request-attempt.v1",
+        "requestDigest": "sha256:8c626cd8d729fdea71e892b2dba189df0f1d3b214633a71bd6b93c42b3092c15",
+        "idempotencyKey": "93dca1ee-be78-4db7-b783-fb8228ab3d76",
+        "operation": "submit",
+        "runId": null,
+        "startedAt": "2026-11-08T15:01:37.678Z",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+      },
+      "result": {
+        "schema": "sidefx.request-attempt-result.v1",
+        "requestDigest": "sha256:8c626cd8d729fdea71e892b2dba189df0f1d3b214633a71bd6b93c42b3092c15",
+        "operation": "submit",
+        "runId": "9c9eb0b6-f521-3950-a15b-10b796fb84cd",
+        "clientExitCode": 0,
+        "signal": null,
+        "clientError": null,
+        "finishedAt": "2026-11-08T15:02:08.198Z"
+      }
+    },
+    "output": {
+      "contractId": "conversation-result.v1",
+      "status": "READ",
+      "conversationId": "C49DB847-14D0-4170-B681-C989C678D704",
+      "principalId": "565DE6D4-EBCD-408B-9359-04D21DC62183",
+      "objective": "Repair OV3 process drift today by composing existing estate capabilities around durable, resumable five-altitude progress, using System One on dense registry and run/flight evidence and deterministic computation for scaffolding, state transitions and metrics. Preserve completed work; never restart or discard completed altitudes because a later altitude fails.",
+      "sourceRefs": [
+        {
+          "kind": "run",
+          "runId": "fa72b8b4-f73f-a514-950e-69cbff8334e3",
+          "role": "complete declared registry read: 813 entries"
+        },
+        {
+          "kind": "run",
+          "runId": "0fc9d4dd-2e39-863d-cd9d-2749ce2ad8d0",
+          "role": "truncated discovery and repeated-read failure"
+        },
+        {
+          "kind": "run",
+          "runId": "03580b04-39fa-ca56-46e3-0aa7aa7c1d82",
+          "role": "unfulfilled speculative readiness-reader draft; do not fly"
+        }
+      ],
+      "conversationState": "OPEN",
+      "conversationRevision": 5,
+      "threadId": "E9BA7529-1C5F-488D-A50D-730AF3B5A1EC",
+      "parentThreadId": "C49DB847-14D0-4170-B681-C989C678D704",
+      "responsibility": "Fulfill the owner's authorized financial-family repair: O1 canonical feature/scenario/authority/binding/inquiry reconciliation for the retained13capability family; O2 exact-revision completeness evidence; O3 resume original retained PDF/report request owned-document-html-discovery-r1 and deliver privately online; O4 durable unit/revision/stage timing and acceptance records.",
+      "agentId": "ov3-financial-family-reconciliation-20261108",
+      "threadState": "OPEN",
+      "threadRevision": 2,
+      "inheritedContext": {
+        "originalAuthorizedRun": "cb6dfefa-d2ea-0a03-4ccb-d8e709e0a60b",
+        "evidenceCommit": "commit7e18c06",
+        "originalPdfFlight": "f7231edd-445d-4549-a978-cf9249a7f6fc",
+        "nextOperation": "select the actual admitted writer",
+        "preserveCheckpointByReference": true
+      },
+      "checkpoint": {
+        "nextAction": "Reconcile the current scorer flight review, approve the exact conformant plan under delegated authority and fly it. Preserve the operation/source hashes and independently read resulting feature and scenario references.",
+        "summary": "Authorized financial-family reconciliation remains open. OV3 authored the scorer feature and retained its promise; the concrete plan is revision 3 pending exact review/clearance. Original Berkshire PDF identity and verified whole bytes are recovered. No family completeness or HTML delivery is claimed.",
+        "evidenceRefs": [
+          {
+            "runId": "8577c72b-6191-e7f6-6804-395e15a0c9aa",
+            "kind": "OV3_AUTHORED_FEATURE"
+          },
+          {
+            "runId": "886af2ce-48e8-a3ba-d3b1-958c970a3fe7",
+            "kind": "PROMISE_COMMITTED"
+          },
+          {
+            "planRevision": 3,
+            "kind": "PLAN_RECORDED",
+            "runId": "355a7803-d9aa-4288-59a2-6cda4b32269e",
+            "planDigest": "b927ae921b909dabcf597f65c50b85d7be8425f96d84c74e08b759171bc7d8fb",
+            "recordedAt": "2026-11-08T15:00:21.7713274Z"
+          },
+          {
+            "runId": "85f94a92-6660-004e-3cc8-ddae9de2e664",
+            "kind": "ORIGINAL_PDF_WRITER_RECEIPT"
+          },
+          {
+            "closed": 1,
+            "kind": "ORIGINAL_FLIGHT_CLOSURE",
+            "runId": "5970e605-470e-a654-3747-9300ef820499",
+            "total": 3
+          }
+        ],
+        "governingProcess": {
+          "sla": "docs/sla/authoring-sla.md",
+          "baselineCommit": "7e18c06",
+          "forwardOnly": true,
+          "implementationBoundary": "estate"
+        },
+        "obligations": [
+          {
+            "completed": "OV3 scorer Gherkin authored and flight promise retained",
+            "status": "OPEN",
+            "scope": "Reconcile all 13 financial capability features, scenario revisions, two authority/binding defects and applicable inquiries",
+            "id": "O1",
+            "next": "Review and fly exact scorer reconciliation, retain readback, then reconcile remaining family members"
+          },
+          {
+            "status": "OPEN",
+            "scope": "Exact current-revision completeness evidence",
+            "id": "O2",
+            "limit": "Historical operational runs are not current complete acceptance"
+          },
+          {
+            "completed": "Original whole PDF VERIFIED; identity recovered from actual writer receipt",
+            "byteLength": 1852116,
+            "originalFlight": "f7231edd-445d-4549-a978-cf9249a7f6fc",
+            "status": "OPEN",
+            "next": "Resolve retained generated output or PDF provider route and deliver private full HTML with online readback; multipart finalizer is not a prerequisite for this complete original",
+            "contentDigest": "sha256:6aa0a501680c50a57e0a1a2e841b46800e1fed828a8a7889d83d8eae7953e4bb",
+            "id": "O3",
+            "sourceArtifactId": "bf5b44b2-935d-4f03-a4ee-12908fa8b261",
+            "scope": "Original private financial-report HTML delivery"
+          },
+          {
+            "unknown": [
+              "Original owner-request timestamp",
+              "Final acceptance timestamp",
+              "Full authoring SLI"
+            ],
+            "status": "IN_PROGRESS",
+            "scope": "Retain lifecycle identity, stage receipts, times and waiting dispositions",
+            "id": "O4"
+          }
+        ],
+        "authority": {
+          "basis": "Owner said Proceed for four obligations and previously delegated approval and flight to the assistant.",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "requestRunId": "cb6dfefa-d2ea-0a03-4ccb-d8e709e0a60b"
+        }
+      },
+      "coveredThroughSequence": 0,
+      "totalTurns": 0
+    }
+  },
+  "scorer": {
+    "flight": {
+      "runId": "23a50436-54cc-c3db-bbf1-6b5e37637eda",
+      "sourceCaptureDigest": "sha256:9e842f42831344d181dea267657cfd885962ba1e678c579c6fa957085b4e034c",
+      "clientAttempt": {
+        "started": {
+          "schema": "sidefx.request-attempt.v1",
+          "requestDigest": "sha256:611d29bad56054fa2a4b7165fccef0375e97fbd440837d493fe64b39c7f52298",
+          "idempotencyKey": "f67c09ab-bf19-4b93-af80-3653a0467330",
+          "operation": "submit",
+          "runId": null,
+          "startedAt": "2026-11-08T15:05:09.926Z",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+        },
+        "result": {
+          "schema": "sidefx.request-attempt-result.v1",
+          "requestDigest": "sha256:611d29bad56054fa2a4b7165fccef0375e97fbd440837d493fe64b39c7f52298",
+          "operation": "submit",
+          "runId": "23a50436-54cc-c3db-bbf1-6b5e37637eda",
+          "clientExitCode": 0,
+          "signal": null,
+          "clientError": null,
+          "finishedAt": "2026-11-08T15:05:36.890Z"
+        }
+      },
+      "output": {
+        "contractId": "flight-execution.v1",
+        "promiseId": "financial-score-canonical-r1",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "agentId": "ov3-financial-score-canonical-20261108",
+        "planRevision": 3,
+        "planDigest": "b927ae921b909dabcf597f65c50b85d7be8425f96d84c74e08b759171bc7d8fb",
+        "workClass": "engineering",
+        "flightType": "execution",
+        "status": "DEVIATED",
+        "clearance": {
+          "contractId": "flight-clearance.v1",
+          "promiseId": "financial-score-canonical-r1",
+          "planRevision": 3,
+          "planDigest": "b927ae921b909dabcf597f65c50b85d7be8425f96d84c74e08b759171bc7d8fb",
+          "workClass": "engineering",
+          "policyWorkClass": "default",
+          "policyDigest": "sha256:4c0d1bfded0e1a90b3f394d8b21efd691c1041189e5fa3213eebe0f860e73cf0",
+          "status": "CLEARED",
+          "reviewVerdict": "CONFORMANT",
+          "approvalDecision": "APPROVED",
+          "requirements": [
+            {
+              "requirement": "OV3_CONFORMANT",
+              "satisfied": true,
+              "evidenceDigest": "sha256:ccc3dfcb913bd49c0ae15566abd743152728bbac82f9b27e29dbc71b49bb83c4"
+            },
+            {
+              "requirement": "OWNER_APPROVAL",
+              "satisfied": true,
+              "evidenceDigest": "sha256:f2ebfa2a481d325cafa0648002ef7d90d6961a0c2c3c6501e4009174912328dd"
+            }
+          ],
+          "missing": []
+        },
+        "steps": [
+          {
+            "stepId": "read-baseline-digest",
+            "capabilityId": "read-declared-capability-document",
+            "status": "PASSED",
+            "disposition": "terminated",
+            "obligationIds": [
+              "baseline-digest-established"
+            ],
+            "expect": {
+              "path": "$.documentDigest",
+              "equals": "sha256:1bf3ff56fd5b78967cbf74ee3c3da20a51da7b4679b55a8245996f1c0d390384"
+            },
+            "actual": "sha256:1bf3ff56fd5b78967cbf74ee3c3da20a51da7b4679b55a8245996f1c0d390384",
+            "completedAt": "2026-11-08T15:05:18.3053258",
+            "flightId": "ca8e840d-d97f-45b0-a024-baec69e0208b",
+            "ordinal": 0,
+            "retention": {
+              "disposition": "COMMITTED"
+            }
+          },
+          {
+            "stepId": "apply-feature-text",
+            "capabilityId": "apply-declared-change",
+            "status": "PASSED",
+            "disposition": "terminated",
+            "obligationIds": [
+              "feature-text-applied"
+            ],
+            "expect": {
+              "path": "$.disposition",
+              "equals": "COMMITTED"
+            },
+            "actual": "COMMITTED",
+            "completedAt": "2026-11-08T15:05:21.1932208",
+            "flightId": "ca8e840d-d97f-45b0-a024-baec69e0208b",
+            "ordinal": 1,
+            "retention": {
+              "disposition": "COMMITTED"
+            }
+          },
+          {
+            "stepId": "read-operational-hash",
+            "capabilityId": "read-declared-capability-document",
+            "status": "FAILED",
+            "disposition": "terminated",
+            "obligationIds": [
+              "operational-hash-unchanged"
+            ],
+            "expect": {
+              "path": "$.documentDigest",
+              "equals": "sha256:1bf3ff56fd5b78967cbf74ee3c3da20a51da7b4679b55a8245996f1c0d390384"
+            },
+            "actual": "sha256:4a69d0e1f098087f3c481372c29bb0b5b4a52dd2888b2c1727a1bc1c954aab77",
+            "reasonCode": "EXPECTATION_NOT_MET",
+            "completedAt": "2026-11-08T15:05:21.5482644",
+            "flightId": "ca8e840d-d97f-45b0-a024-baec69e0208b",
+            "ordinal": 2,
+            "retention": {
+              "disposition": "COMMITTED"
+            }
+          },
+          {
+            "stepId": "check-feature-conformance",
+            "capabilityId": "check-capability-feature-conformance",
+            "status": "NOT_RUN",
+            "obligationIds": [
+              "independent-readback-agrees"
+            ],
+            "expect": {
+              "path": "$.status",
+              "equals": "CONFORMANT"
+            },
+            "reasonCode": "EARLIER_STEP_NOT_PASSED",
+            "completedAt": "2026-11-08T15:05:21.9118896",
+            "flightId": "ca8e840d-d97f-45b0-a024-baec69e0208b",
+            "ordinal": 3,
+            "retention": {
+              "disposition": "COMMITTED"
+            }
+          },
+          {
+            "stepId": "read-feature-context",
+            "capabilityId": "read-capability-feature-context",
+            "status": "NOT_RUN",
+            "obligationIds": [
+              "independent-readback-agrees"
+            ],
+            "expect": {
+              "path": "$.status",
+              "equals": "READ"
+            },
+            "reasonCode": "EARLIER_STEP_NOT_PASSED",
+            "completedAt": "2026-11-08T15:05:22.2427033",
+            "flightId": "ca8e840d-d97f-45b0-a024-baec69e0208b",
+            "ordinal": 4,
+            "retention": {
+              "disposition": "COMMITTED"
+            }
+          }
+        ],
+        "flightId": "ca8e840d-d97f-45b0-a024-baec69e0208b",
+        "flightRecordingId": "ca8e840d-d97f-45b0-a024-baec69e0208b",
+        "recordingBegun": {
+          "disposition": "terminated",
+          "result": {
+            "status": "BEGUN",
+            "flight_recording_id": "ca8e840d-d97f-45b0-a024-baec69e0208b",
+            "plan_revision": 3,
+            "started_at": "2026-11-08T15:05:16.6111979Z"
+          }
+        },
+        "startedAt": "2026-11-08T15:05:14.3696528",
+        "endedAt": "2026-11-08T15:05:22.6376568",
+        "retention": {
+          "artifactKind": "flight-execution:financial-score-canonical-r1",
+          "disposition": "COMMITTED"
+        }
+      }
+    },
+    "writeReceipt": {
+      "contractId": "declared-change-receipt.v1",
+      "changeId": "install-capability-authoring-change",
+      "changeKind": "capability-authoring",
+      "authorityDigest": "sha256:721bd89b7e131994839b36a884d82053e4c0049f4ec5e96c1a8aaa7783d99e04",
+      "parametersDigest": "sha256:c50152b5b5ec8156e8ab997cc76867381cdffa517064162f2f585df23e97f884",
+      "modelId": "34",
+      "mode": "install",
+      "disposition": "COMMITTED",
+      "guardsRestored": 0,
+      "before": {
+        "disposition": "ADMITTED",
+        "reason": "CAPABILITY_AUTHORING_ADMITTED"
+      },
+      "result": [
+        [
+          {
+            "declared_scenario": "score-financial-performance",
+            "scenario_version_pk": "114034"
+          }
+        ],
+        [
+          {
+            "action": "DECLARE_CAPABILITY_DOCUMENT",
+            "disposition": "REDECLARED",
+            "capability_id": "score-financial-performance",
+            "document_digest": "4a69d0e1f098087f3c481372c29bb0b5b4a52dd2888b2c1727a1bc1c954aab77",
+            "contracts_declared": "2",
+            "scenarios_declared": "1",
+            "meaning_declared": "0",
+            "interface_declared": "0"
+          }
+        ],
+        [
+          {
+            "result_set": "already_repointed",
+            "capability_id": "score-financial-performance",
+            "capability_pk": "111537",
+            "selected_capability_version_pk": "4952551",
+            "feature_version_pk": "183877",
+            "pin_updates": "0",
+            "pin_inserts": "0",
+            "binding_action": "NONE",
+            "changes_made": "0"
+          }
+        ],
+        [
+          {
+            "result_set": "repoint_capability_feature_pins",
+            "scenario_id": "score-financial-performance",
+            "declared_scenario_version_pk": "114034",
+            "target_scenario_version_pk": "114034",
+            "disposition": "UNCHANGED"
+          }
+        ],
+        [
+          {
+            "action": "MCP_TOOLING_SET",
+            "namespace_id": "sidefx:capabilities",
+            "capability_id": "score-financial-performance",
+            "is_mcp_tooling": "true",
+            "disposition": "UNCHANGED"
+          }
+        ],
+        [
+          {
+            "result_set": "capability_authoring_applied",
+            "capability_id": "score-financial-performance",
+            "writer": "model.declare_capability_document"
+          }
+        ]
+      ]
+    },
+    "documentComparison": {
+      "method": "JSON.stringify equality of both parsed read-declared-capability-document outputs",
+      "equal": true,
+      "beforeByteDigest": "sha256:1bf3ff56fd5b78967cbf74ee3c3da20a51da7b4679b55a8245996f1c0d390384",
+      "afterByteDigest": "sha256:4a69d0e1f098087f3c481372c29bb0b5b4a52dd2888b2c1727a1bc1c954aab77",
+      "decodedJsonUtf8Digest": "sha256:1bf3ff56fd5b78967cbf74ee3c3da20a51da7b4679b55a8245996f1c0d390384",
+      "limitation": "Decoded equality does not satisfy the failed byte-digest expectation.",
+      "document": {
+        "document": "sidefx-capability-authority.v1",
+        "capabilityId": "score-financial-performance",
+        "meaning": {
+          "intent": "Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at an 8% WACC and a 2.5% terminal growth), and weigh liquidity, leverage, profitability, growth, valuation, efficiency, stability and cash flow into a total and a letter grade, with the owner-approved deviations from the reference reported beside the reference values",
+          "outcome": "fpa-score.v1 with the status (SCORED, PARTIAL or NO_EVIDENCE), the score out of 7.75, the grade, every component, the overvaluation penalty, the DCF and its assumptions, the reference deviations and the sourced inputs"
+        },
+        "cli": {
+          "input": {
+            "type": "json",
+            "contract": "score-financial-performance-request.v1"
+          },
+          "display": {
+            "select": "outcome",
+            "as": "json"
+          }
+        },
+        "contracts": [
+          {
+            "id": "score-financial-performance-request.v1",
+            "schema": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "ticker"
+              ],
+              "properties": {
+                "ticker": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24,
+                  "pattern": "^[A-Za-z0-9.^=-]{1,24}$"
+                }
+              }
+            }
+          },
+          {
+            "id": "fpa-score.v1",
+            "schema": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        ],
+        "scenarios": [
+          {
+            "scenarioId": "score-financial-performance",
+            "name": "Score financial performance",
+            "inputId": "score-financial-performance-request",
+            "inputContract": "score-financial-performance-request.v1",
+            "eventId": "score-financial-performance-requested",
+            "eventAuthority": "score-financial-performance.v1",
+            "outcomeId": "score-financial-performance-outcome",
+            "outcomeContract": "fpa-score.v1",
+            "root": true,
+            "terminal": true,
+            "given": "a ticker",
+            "when": "the financial position is normalized, valued by the DCF and weighed into the FPA score",
+            "then": "the score, the grade, the components, the DCF and the sourced inputs",
+            "operations": [
+              {
+                "operationId": "score-financial-performance.prepare",
+                "kind": "invoke-port",
+                "portId": "score-financial-performance-prepare-port"
+              },
+              {
+                "operationId": "score-financial-performance.normalize",
+                "kind": "invoke-port",
+                "portId": "score-financial-performance-dispatch-port"
+              },
+              {
+                "operationId": "score-financial-performance.return",
+                "kind": "invoke-port",
+                "portId": "score-financial-performance-return-port"
+              }
+            ],
+            "portBindings": [
+              {
+                "portId": "score-financial-performance-prepare-port",
+                "platformCapabilityId": "sda-embodiment-plan-port.v1",
+                "configuration": {
+                  "statement": "EXEC analysis.finance_fpa_score_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'prepare';",
+                  "resultColumn": "value",
+                  "providerId": "sda-declared-read-graph-provider.v1"
+                }
+              },
+              {
+                "portId": "score-financial-performance-dispatch-port",
+                "platformCapabilityId": "sda-node-consumer-runtime.v1",
+                "configuration": {
+                  "authoritySource": "DATABASE",
+                  "capabilityIdPath": "executionTarget",
+                  "requestPath": "dispatchRequest",
+                  "namespacePath": "executionNamespace",
+                  "scenarioPath": "executionScenario",
+                  "resultPath": "result",
+                  "lineageMode": "retain-nested-execution",
+                  "providerId": "ScenarioKernel.NodePlatform"
+                }
+              },
+              {
+                "portId": "score-financial-performance-return-port",
+                "platformCapabilityId": "sda-embodiment-plan-port.v1",
+                "configuration": {
+                  "statement": "EXEC analysis.finance_fpa_score_step @input=@input,@estate_model_pk=@estate_model_pk,@step=N'return';",
+                  "resultColumn": "value",
+                  "providerId": "sda-declared-read-graph-provider.v1"
+                }
+              }
+            ]
+          }
+        ],
+        "inquiries": [
+          "Score the financial performance of this ticker.",
+          "What is the FPA score and grade of this stock?",
+          "Is this stock overvalued against its DCF intrinsic value?"
+        ]
+      }
+    },
+    "conformance": {
+      "runId": "c8ad7140-00ed-85a4-5672-87b201698e6a",
+      "sourceCaptureDigest": "sha256:81e5fe469f4dcaa6a5869cea140bedc9524ecef50c9f70e0b41a487611fd2466",
+      "clientAttempt": {
+        "started": {
+          "schema": "sidefx.request-attempt.v1",
+          "requestDigest": "sha256:9793c7375a906abaf4c6c97c6b406adf4ad547ce63c2f41c57039e886968edc6",
+          "idempotencyKey": "09394189-440d-4fd1-8dae-0e5849fe1fe5",
+          "operation": "submit",
+          "runId": null,
+          "startedAt": "2026-11-08T15:07:55.073Z",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+        },
+        "result": {
+          "schema": "sidefx.request-attempt-result.v1",
+          "requestDigest": "sha256:9793c7375a906abaf4c6c97c6b406adf4ad547ce63c2f41c57039e886968edc6",
+          "operation": "submit",
+          "runId": "c8ad7140-00ed-85a4-5672-87b201698e6a",
+          "clientExitCode": 0,
+          "signal": null,
+          "clientError": null,
+          "finishedAt": "2026-11-08T15:08:27.927Z"
+        }
+      },
+      "output": {
+        "contractId": "capability-feature-conformance.v1",
+        "mode": "bound",
+        "status": "DRIFT",
+        "capabilityId": "score-financial-performance",
+        "capabilityVersionPk": 4952551,
+        "estateModelPk": 34,
+        "feature": {
+          "source": "binding",
+          "featureVersionPk": 183877,
+          "contentDigest": "sha256:34d94cd5aaf26e7b09666c9dc76c1232ad89a21585f4e29debc1872cf81f79db",
+          "bytesVerified": true
+        },
+        "parse": {
+          "scenarios": 1,
+          "pickles": 1,
+          "cases": 0
+        },
+        "scenarios": [
+          {
+            "scenarioId": "score-financial-performance",
+            "root": true,
+            "cases": 0,
+            "variants": "RETURNED",
+            "operations": "score-financial-performance.normalize,score-financial-performance.prepare,score-financial-performance.return",
+            "declared": {
+              "input": "score-financial-performance-request",
+              "inputContract": "score-financial-performance-request.v1",
+              "event": "score-financial-performance-requested",
+              "eventAuthority": "score-financial-performance.v1",
+              "outcome": "score-financial-performance-outcome",
+              "outcomeContract": "fpa-score.v1",
+              "terminal": true
+            }
+          }
+        ],
+        "pickles": [
+          {
+            "line": 8,
+            "steps": 3,
+            "request": false,
+            "assertions": 0
+          }
+        ],
+        "findings": [
+          {
+            "code": "CASE_ASSERTION_MISSING",
+            "line": 8
+          },
+          {
+            "code": "CASE_IDENTITY_MISSING",
+            "line": 8
+          },
+          {
+            "code": "CASE_REQUEST_MISSING",
+            "line": 8
+          },
+          {
+            "code": "FEATURE_CAPABILITY_MISMATCH",
+            "line": 1,
+            "declaredValue": "score-financial-performance"
+          },
+          {
+            "code": "FEATURE_PIN_UNTAGGED",
+            "scenarioId": "score-financial-performance"
+          },
+          {
+            "code": "ROOT_SCENARIO_MISMATCH",
+            "line": 1,
+            "declaredValue": "score-financial-performance"
+          },
+          {
+            "code": "SCENARIO_NOT_IN_FEATURE",
+            "scenarioId": "score-financial-performance",
+            "declaredValue": "score-financial-performance"
+          },
+          {
+            "code": "SCENARIO_TAG_MISSING",
+            "line": 8
+          }
+        ],
+        "summary": {
+          "signature": "status=DRIFT;CASE_ASSERTION_MISSING=1;CASE_IDENTITY_MISSING=1;CASE_REQUEST_MISSING=1;FEATURE_CAPABILITY_MISMATCH=1;FEATURE_PIN_UNTAGGED=1;ROOT_SCENARIO_MISMATCH=1;SCENARIO_NOT_IN_FEATURE=1;SCENARIO_TAG_MISSING=1"
+        }
+      }
+    },
+    "featureContext": {
+      "runId": "dc6e4647-4290-259a-de2d-6194695523f0",
+      "sourceCaptureDigest": "sha256:b5c3fa5b9765d8a3abe6d13ed11f9d797dfc1b612f42d83ed8d7b310993bca9d",
+      "clientAttempt": {
+        "started": {
+          "schema": "sidefx.request-attempt.v1",
+          "requestDigest": "sha256:f228a0d6626fba4f2ad0bc1c772df1865ec9e6e9d6f4f62f1feaa0262dcfb1e5",
+          "idempotencyKey": "caf426b3-3bd7-4187-b15f-7eeebafe4c5e",
+          "operation": "submit",
+          "runId": null,
+          "startedAt": "2026-11-08T15:07:55.704Z",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+        },
+        "result": {
+          "schema": "sidefx.request-attempt-result.v1",
+          "requestDigest": "sha256:f228a0d6626fba4f2ad0bc1c772df1865ec9e6e9d6f4f62f1feaa0262dcfb1e5",
+          "operation": "submit",
+          "runId": "dc6e4647-4290-259a-de2d-6194695523f0",
+          "clientExitCode": 0,
+          "signal": null,
+          "clientError": null,
+          "finishedAt": "2026-11-08T15:08:31.844Z"
+        }
+      },
+      "output": {
+        "contractId": "read-capability-feature-context-result.v1",
+        "status": "READ",
+        "capabilityId": "score-financial-performance",
+        "capabilityPk": 111537,
+        "featurePk": 11376,
+        "estateModelPk": 34,
+        "featureVersionCount": 2,
+        "featureVersions": [
+          {
+            "featureVersionPk": 183342,
+            "featurePk": 11376,
+            "capabilityPk": 111537,
+            "definitionPk": 247495,
+            "sourceProfile": "parsed-feature-declaration.v1",
+            "scenarioCount": 1,
+            "capabilityReferenceCount": 0,
+            "estateReferenceCount": 0,
+            "selectedEstateReferenceCount": 0
+          },
+          {
+            "featureVersionPk": 183877,
+            "featurePk": 11376,
+            "capabilityPk": 111537,
+            "definitionPk": 267214,
+            "sourceProfile": "parsed-feature-declaration.v1",
+            "scenarioCount": 1,
+            "capabilityReferenceCount": 0,
+            "estateReferenceCount": 1,
+            "selectedEstateReferenceCount": 1
+          }
+        ],
+        "referenceConstraintCount": 3,
+        "referenceConstraints": [
+          {
+            "constraintName": "FK_ecf_feature",
+            "schemaName": "model",
+            "tableName": "estate_capability_feature",
+            "columns": [
+              {
+                "columnName": "capability_pk",
+                "referencedColumnName": "capability_pk"
+              },
+              {
+                "columnName": "feature_version_pk",
+                "referencedColumnName": "feature_version_pk"
+              }
+            ]
+          },
+          {
+            "constraintName": "FK_model_capability_feature_fv",
+            "schemaName": "model",
+            "tableName": "capability_feature",
+            "columns": [
+              {
+                "columnName": "capability_pk",
+                "referencedColumnName": "capability_pk"
+              },
+              {
+                "columnName": "feature_version_pk",
+                "referencedColumnName": "feature_version_pk"
+              }
+            ]
+          },
+          {
+            "constraintName": "FK_model_feature_scenario_fv",
+            "schemaName": "model",
+            "tableName": "feature_scenario",
+            "columns": [
+              {
+                "columnName": "capability_pk",
+                "referencedColumnName": "capability_pk"
+              },
+              {
+                "columnName": "feature_version_pk",
+                "referencedColumnName": "feature_version_pk"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "sourceRead": {
+      "runId": "5c81a46e-e2a6-5262-b16b-d957b96fbe1a",
+      "sourceCaptureDigest": "sha256:07717cee3dfa4cef4c6fda3bd5d8596d05cb7a65c671ef088501f03c71822aa4",
+      "clientAttempt": {
+        "started": {
+          "schema": "sidefx.request-attempt.v1",
+          "requestDigest": "sha256:3669cdd999ff69ef881871dd018ca4d6ab0589ed8b23e032912eb58f6b87412c",
+          "idempotencyKey": "0be90e15-3025-42bb-a32c-637b99386af1",
+          "operation": "submit",
+          "runId": null,
+          "startedAt": "2026-11-08T15:20:46.495Z",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+        },
+        "result": {
+          "schema": "sidefx.request-attempt-result.v1",
+          "requestDigest": "sha256:3669cdd999ff69ef881871dd018ca4d6ab0589ed8b23e032912eb58f6b87412c",
+          "operation": "submit",
+          "runId": "5c81a46e-e2a6-5262-b16b-d957b96fbe1a",
+          "clientExitCode": 0,
+          "signal": null,
+          "clientError": null,
+          "finishedAt": "2026-11-08T15:20:58.505Z"
+        }
+      },
+      "output": {
+        "contractId": "sidefx-declared-object-source.v1",
+        "status": "READ",
+        "objectName": "analysis.finance_fpa_score_step",
+        "schema": "analysis",
+        "kind": "PROCEDURE",
+        "definitionDigest": "sha256:bc839d6625f83f4ba432d942ca5e79e28788c45a1c0aa18498346b949f4e854e",
+        "bodyBytes": 18215
+      }
+    },
+    "actualProcedureStatuses": [
+      "SCORED",
+      "PARTIAL",
+      "NO_EVIDENCE"
+    ],
+    "systemOneSelection": {
+      "runId": "8cdac803-53b4-446c-d620-86611c94602a",
+      "sourceCaptureDigest": "sha256:c7624f1820bf8312fb8fe9aaa6673dd6f30ef9e5f13795f648d3d9bdcab04286",
+      "clientAttempt": {
+        "started": {
+          "schema": "sidefx.request-attempt.v1",
+          "requestDigest": "sha256:0bd0317466768bbe4fe4257f5b8a2200981804e16a2a08b4d7b381ca95b6fe88",
+          "idempotencyKey": "fd40d8cd-a4e1-45bf-b52f-78e44c3779d6",
+          "operation": "submit",
+          "runId": null,
+          "startedAt": "2026-11-08T15:17:07.816Z",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+        },
+        "result": {
+          "schema": "sidefx.request-attempt-result.v1",
+          "requestDigest": "sha256:0bd0317466768bbe4fe4257f5b8a2200981804e16a2a08b4d7b381ca95b6fe88",
+          "operation": "submit",
+          "runId": "8cdac803-53b4-446c-d620-86611c94602a",
+          "clientExitCode": 0,
+          "signal": null,
+          "clientError": null,
+          "finishedAt": "2026-11-08T15:17:17.915Z"
+        }
+      },
+      "output": {
+        "contractId": "system-one-answers.v1",
+        "status": "ANSWERED",
+        "httpStatus": 200,
+        "model": "jev-1.14.0",
+        "answers": {
+          "next_route": {
+            "type": "choice",
+            "choice": "inspect_and_reconcile_output_contract",
+            "confidence": 0.96,
+            "probabilities": {
+              "inspect_and_reconcile_output_contract": 0.97,
+              "unknown_needs_more_evidence": 0.03,
+              "repair_checker_only": 0,
+              "weaken_status_assertion": 0
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 875,
+          "output_tokens": 71
+        },
+        "detail": null,
+        "context": null
+      }
+    }
+  },
+  "familyProposals": {
+    "path": "delivery-feature-proposals.json",
+    "count": 12,
+    "status": "UNQUALIFIED_NOT_INSTALLED",
+    "authoringRunId": "d2a09cad-c07a-a630-4ac3-f34111ce4bef"
+  },
+  "writerRepair": {
+    "status": "REVIEWED_NOT_INSTALLED",
+    "rejected": {
+      "runId": "1a9f7a14-88c4-2f53-d1f9-e41847144886",
+      "draftId": "d95d2919-cb0c-4abf-8e7b-522da8a536f8",
+      "candidateDigest": "sha256:200171352aa72df229fb6287634117496fbc2e4ed283fa16e039338ff372fc5b",
+      "reason": "JSON_QUERY scalar guard drops valid feature strings; installation preflight did not prove extraction behavior.",
+      "approval": "NOT_APPROVED",
+      "installation": "NOT_INSTALLED"
+    },
+    "corrected": {
+      "draft": {
+        "runId": "948f5c21-5669-3599-de9d-b66c1017aad0",
+        "sourceCaptureDigest": "sha256:9aba90d2a333fee993f5f94c4332256a58119f61f317bf0be6bcaef438617276",
+        "clientAttempt": {
+          "started": {
+            "schema": "sidefx.request-attempt.v1",
+            "requestDigest": "sha256:d851b057cd03b147f05fa3ed2522bc86d273c0624dd764418eb4e3d553456edb",
+            "idempotencyKey": "7133b6eb-0be3-433e-9129-9cd452f630ac",
+            "operation": "submit",
+            "runId": null,
+            "startedAt": "2026-11-08T15:18:58.543Z",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+          },
+          "result": {
+            "schema": "sidefx.request-attempt-result.v1",
+            "requestDigest": "sha256:d851b057cd03b147f05fa3ed2522bc86d273c0624dd764418eb4e3d553456edb",
+            "operation": "submit",
+            "runId": "948f5c21-5669-3599-de9d-b66c1017aad0",
+            "clientExitCode": 0,
+            "signal": null,
+            "clientError": null,
+            "finishedAt": "2026-11-08T15:19:28.383Z"
+          }
+        },
+        "output": {
+          "contractId": "object-revision-draft-result.v1",
+          "nextAction": {
+            "capabilityId": "install-engineering-revision",
+            "input": {
+              "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+              "runKey": "209573de-b3ab-4f07-9444-7437bd21b34d",
+              "parameters": {
+                "objectName": "model.install_capability_authoring_change",
+                "sourceDigest": "sha256:cd58d7c16bdc82535946b93a0abd1cbdac45b2e86858418307efe574f4e671d0",
+                "afterDigest": "sha256:1fa71830dbd9e2f32e9b6bd3a48fa16b09603648b48afa07f2c64cbf1a7cd17e",
+                "note": "Install tested revision and verify source."
+              }
+            }
+          },
+          "ownerPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "draftId": "209573de-b3ab-4f07-9444-7437bd21b34d",
+          "draftArtifactId": "ba22f0dd-1520-49ef-8c5f-129a6f7f903a",
+          "baseObjectName": "model.install_capability_authoring_change",
+          "baseDigest": "sha256:9714e88260f93110f1489efd7ab353fe1e9bcfffcaa0639974e28be72460fc6b",
+          "mode": "edits",
+          "editCount": 1,
+          "candidateDigest": "sha256:cd58d7c16bdc82535946b93a0abd1cbdac45b2e86858418307efe574f4e671d0",
+          "preflightDisposition": "APPLIED_AND_ROLLED_BACK",
+          "installedDigestAfterPreflight": "sha256:1fa71830dbd9e2f32e9b6bd3a48fa16b09603648b48afa07f2c64cbf1a7cd17e",
+          "ready": true,
+          "diagnostics": [],
+          "next": "Prepared. Use nextAction to record the reviewable install plan. The separate cleared flight installs and reads it back."
+        }
+      },
+      "plan": {
+        "runId": "e3444a8d-8f13-50a3-e377-b24109fff25d",
+        "sourceCaptureDigest": "sha256:1ae35697ce935b6d7fb4c69e044bb3ee01b78a1f4ef3a125d33ed622af6ce85e",
+        "clientAttempt": {
+          "started": {
+            "schema": "sidefx.request-attempt.v1",
+            "requestDigest": "sha256:a3b48be2dc1559d9363c2fdd6a2072fe454960f6ad3b1dc5ce392594b95750b2",
+            "idempotencyKey": "fa138d2e-bf47-4596-aaf5-b2ff860ce135",
+            "operation": "submit",
+            "runId": null,
+            "startedAt": "2026-11-08T15:22:05.489Z",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+          },
+          "result": {
+            "schema": "sidefx.request-attempt-result.v1",
+            "requestDigest": "sha256:a3b48be2dc1559d9363c2fdd6a2072fe454960f6ad3b1dc5ce392594b95750b2",
+            "operation": "submit",
+            "runId": "e3444a8d-8f13-50a3-e377-b24109fff25d",
+            "clientExitCode": 0,
+            "signal": null,
+            "clientError": null,
+            "finishedAt": "2026-11-08T15:22:21.229Z"
+          }
+        },
+        "output": {
+          "contractId": "workflow-run.v1",
+          "status": "RECORDED",
+          "code": null,
+          "workflowCapabilityId": "install-engineering-revision",
+          "workflowCapabilityDigest": "sha256:e2d7d0a72599f45a77c8a0f1e1d8ccad2f0a35d0b95d409e23f3348b239f6044",
+          "workflowDeclarationDigest": "sha256:eef7badc9471bfd9e153cc79531a1e83b7a157bf55fbb40d527b69ec7e319f5d",
+          "workflowRunKey": "209573de-b3ab-4f07-9444-7437bd21b34d",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "agentId": "workflow:install-engineering-revision/209573de-b3ab-4f07-9444-7437bd21b34d",
+          "promiseId": "wf-install-engineering-revision",
+          "workClass": "workflow-run",
+          "objective": "Install one retained, preflighted engineering revision by digest, with EXECUTE granted to the reader, and read the object back at its after-digest. Workflow run 209573de-b3ab-4f07-9444-7437bd21b34d of install-engineering-revision.",
+          "stageCount": 2,
+          "planRevision": 1,
+          "planDigest": "3d25b67fa5428f65645231b9651c27e5a4cdc0bdb095bb38b804a8e068c903ab",
+          "next": "Review the run with review-flight-plan (agentId workflow:install-engineering-revision/209573de-b3ab-4f07-9444-7437bd21b34d), approve it with approve-flight-plan and this planDigest, then: Fly the current flight plan of agent workflow:install-engineering-revision/209573de-b3ab-4f07-9444-7437bd21b34d."
+        }
+      },
+      "review": {
+        "runId": "9cf3a352-77c8-9c20-77e9-0b2fe11317ce",
+        "sourceCaptureDigest": "sha256:c70c082e9312a968c7dffe0bf4f8b0d1e91bb0092b7dac3ced7a04f5dc516c85",
+        "clientAttempt": {
+          "started": {
+            "schema": "sidefx.request-attempt.v1",
+            "requestDigest": "sha256:a0c09d4302054c478b218ea43846072343551af0cdb4c2b8b17b81e42b25b551",
+            "idempotencyKey": "2f405624-8f71-43f1-980e-b7393b303153",
+            "operation": "submit",
+            "runId": null,
+            "startedAt": "2026-11-08T15:22:23.265Z",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183"
+          },
+          "result": {
+            "schema": "sidefx.request-attempt-result.v1",
+            "requestDigest": "sha256:a0c09d4302054c478b218ea43846072343551af0cdb4c2b8b17b81e42b25b551",
+            "operation": "submit",
+            "runId": "9cf3a352-77c8-9c20-77e9-0b2fe11317ce",
+            "clientExitCode": 0,
+            "signal": null,
+            "clientError": null,
+            "finishedAt": "2026-11-08T15:22:35.891Z"
+          }
+        },
+        "output": {
+          "contractId": "flight-review.v1",
+          "promiseId": "wf-install-engineering-revision",
+          "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+          "agentId": "workflow:install-engineering-revision/209573de-b3ab-4f07-9444-7437bd21b34d",
+          "planRevision": 1,
+          "planDigest": "3d25b67fa5428f65645231b9651c27e5a4cdc0bdb095bb38b804a8e068c903ab",
+          "flightType": "execution",
+          "workClass": "workflow-run",
+          "verdict": "CONFORMANT",
+          "findingCount": 0,
+          "findings": [],
+          "reviewedAt": "2026-11-08T15:22:27.6185320",
+          "retention": {
+            "artifactKind": "flight-review:wf-install-engineering-revision",
+            "disposition": "COMMITTED"
+          }
+        }
+      },
+      "sourceInspection": {
+        "runId": "9eb6b278-1932-db3b-f4da-8e94502db3af",
+        "sourceCaptureDigest": "sha256:83044f6d54adb99bfc2d620a125b2cce5866467db335db2924ce0b005f172ab9",
+        "contentDigest": "sha256:cd58d7c16bdc82535946b93a0abd1cbdac45b2e86858418307efe574f4e671d0",
+        "byteLength": 1706,
+        "extraction": "OPENJSON(@document) WITH ([value] nvarchar(max) '$.feature.text')",
+        "qualification": "Source inspected; installation preflight only. Long-feature retention still requires behavioral evidence."
+      }
+    }
+  },
+  "originalReport": {
+    "writerRunId": "85f94a92-6660-004e-3cc8-ddae9de2e664",
+    "writerReceipt": {
+      "contractId": "declared-change-receipt.v1",
+      "changeId": "install-artifact-change",
+      "changeKind": "artifact-change",
+      "authorityDigest": "sha256:721bd89b7e131994839b36a884d82053e4c0049f4ec5e96c1a8aaa7783d99e04",
+      "parametersDigest": "sha256:af555703fa3c7d07dfbe745e68c2ae47ed678df527988e2d52cbcd387fda1883",
+      "modelId": "34",
+      "mode": "install",
+      "disposition": "COMMITTED",
+      "guardsRestored": 0,
+      "before": {
+        "disposition": "ADMITTED",
+        "reason": "artifact-change_ADMITTED"
+      },
+      "result": [
+        [
+          {
+            "value": "{\"result_set\":\"artifact\",\"action\":\"MINTED\",\"artifactId\":\"bf5b44b2-935d-4f03-a4ee-12908fa8b261\",\"contentDigest\":\"sha256:6aa0a501680c50a57e0a1a2e841b46800e1fed828a8a7889d83d8eae7953e4bb\",\"byteLength\":1852116,\"artifactKind\":\"source-file\",\"name\":\"berkshire-2024-annual-report.pdf\",\"mediaType\":\"application\\/pdf\",\"ownerPrincipalId\":\"565de6d4-ebcd-408b-9359-04d21dc62183\",\"scope\":\"principal\",\"collectionId\":null,\"collectionKey\":null}"
+          }
+        ]
+      ]
+    },
+    "artifact": {
+      "result_set": "artifact",
+      "action": "MINTED",
+      "artifactId": "bf5b44b2-935d-4f03-a4ee-12908fa8b261",
+      "contentDigest": "sha256:6aa0a501680c50a57e0a1a2e841b46800e1fed828a8a7889d83d8eae7953e4bb",
+      "byteLength": 1852116,
+      "artifactKind": "source-file",
+      "name": "berkshire-2024-annual-report.pdf",
+      "mediaType": "application/pdf",
+      "ownerPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "scope": "principal",
+      "collectionId": null,
+      "collectionKey": null
+    },
+    "originalFlightId": "f7231edd-445d-4549-a978-cf9249a7f6fc",
+    "originalPromiseId": "owned-document-html-discovery-r1",
+    "originalClosureRunId": "5970e605-470e-a654-3747-9300ef820499",
+    "closedDiscoveryObligations": 1,
+    "totalDiscoveryObligations": 3,
+    "retainedExecutionDigest": "sha256:8a8e5d018af031be1c36b0f3f90734cf05d1c77dfa0095c390f7a71cdef4b909",
+    "proposalRunId": "8a890db9-afa1-db32-31e8-659c9f40c6d2",
+    "proposalQualification": "UNQUALIFIED_NOT_EXECUTABLE",
+    "htmlDelivered": false,
+    "onlineReadback": null
+  },
+  "waiting": {
+    "disposition": "WAITING_FOR_SESSION_RENEWAL",
+    "clientCode": "REQUEST_IDENTITY_UNAVAILABLE",
+    "observedAt": "2026-11-08T15:23:54.509Z",
+    "isAuthoringRegressionBlocker": false,
+    "approvalDelegated": true,
+    "approvalAndFlightAdmitted": false,
+    "preparedBatchPath": "C:/temp/financial-writer-fly-20261108",
+    "manifestDigest": "sha256:7621b1cc9c51c051c212989769ecc8eb829ac33f29f4c895b029a93824d4881d",
+    "requests": [
+      {
+        "id": "approve-corrected-writer",
+        "capability": "approve-flight-plan",
+        "inputDigest": "sha256:4134032452993403a96933e1f712c210874312dea26f7076a99a54f2fe089ee8",
+        "requestDigest": "sha256:7de07e7845e071b790b9c943cd8db6ab87d2af4caea75a95b62c85e000fa2efc",
+        "idempotencyKey": "6fcddbad-1e10-47ac-ad12-99d21ee54f1d"
+      },
+      {
+        "id": "fly-corrected-writer",
+        "capability": "fly-flight-plan",
+        "inputDigest": "sha256:a4952c32607d6df0a22a7bb6db73e41af8f47d99f8978c7372c91a9869b969a6",
+        "requestDigest": "sha256:17b711f41be98c1475b80e3c22564aff579dca1f712e05182c03f24c641e0c9b",
+        "idempotencyKey": "37d10454-5f84-47ab-98c7-dc961953d2d7"
+      }
+    ]
+  },
+  "measurementLimits": {
+    "originalOwnerRequestStartedAt": null,
+    "canonicalAcceptedAuthoringUnitId": null,
+    "finalAcceptanceAt": null,
+    "fullAuthoringSli": null,
+    "reason": "Stage timestamps and thread identity do not supply the missing original-unit/lifecycle joins."
+  },
+  "resume": [
+    "Reconcile the retained approval/flight batch after session renewal; preserve idempotency keys.",
+    "Fly only corrected draft 209573de-b3ab-4f07-9444-7437bd21b34d; read actual installed source and qualify long feature text.",
+    "Use OV3 to reconcile typed business statuses, correct feature tags/cases, remaining authority/binding and inquiry defects.",
+    "Retain exact completeness evidence and continue the original private HTML obligation.",
+    "Update the managed checkpoint and lifecycle identity/timing joins without resetting completed work."
+  ],
+  "clientAttemptObservations": {
+    "path": "delivery-attempts.json",
+    "attemptCount": 71,
+    "preparedWithoutAttempt": 2,
+    "initialDeliverySubmissionStartedAt": "2026-11-08T14:19:10.358Z",
+    "limit": "Client observations are separate from original request-start, accepted-unit identity and full lifecycle authoring SLI."
+  }
+}
