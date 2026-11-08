@@ -186,6 +186,34 @@ OV3 receives one request per stage, in order, with this document attached. Progr
 managed-conversation checkpoint and in the estate's retained receipts, not in this document. Under
 the SLA, completed stages stay completed when a later stage fails.
 
+### Build flight mechanics
+
+Verified on 2026-11-08 while building stage 1:
+
+- **Plan format.** `record-flight-plan` takes `stepsJson` as a JSON array; the identity store
+  rejects anything else. The first element is the header `{stepId: "plan-header", contractId:
+  "estate-flight-plan.v1", promiseId, flightType, workClass, unknowns}`. Each step carries
+  `stepId`, `capabilityId`, `historicalBasis`, `input`, `obligationIds` and `expect {path, equals}`.
+  `analysis.capability_flight_plan_prepare` is the reference for the build-step inputs.
+- **Promise.** A promise is a `flight-promise.v1` document retained through `apply-declared-change`
+  as a `content-artifact-change`, with artifact kind `flight-promise:<promiseId>`. Without it the
+  review returns `PROMISE_NOT_FOUND`.
+- **One plan per agent.** Plans are stored per principal and agent, and recording replaces that
+  agent's current plan. Give each build its own agent ID.
+- **Build first, then first call.** A first call of a capability that the same plan declares
+  returns `STEP_CAPABILITY_UNKNOWN`. Plan the first call as a separate flight after the build.
+- **Writer inputs.** `model-declare-semantic-object` takes `object_kind`, `namespace_id`,
+  `declared_id` and `semantics_json`, the semantics object as JSON text. It reports `$.status`.
+- **OV3 and large payloads.** OV3 authored and compiled the DSL, but it can't carry multi-kilobyte
+  payloads between turns. Its recorded steps held placeholders where the dependency definition and
+  DSL source belonged. Assemble those steps mechanically from OV3's authored, compiled text.
+
+Stage 1 result: promise `cap-parse-python-source-build-r1` is retained (digest
+`sha256:457aacaa32a1c3777dde21666bf2e57567b50682dad7529758bb1893768b03db`). The build plan for agent
+`ov3-parse-python-source` is revision 11, digest
+`5b4ac1d50f31d557c6d4f30667df72a211c83e906676597d3de80a6fe7eaedeb`, and reviewed `CONFORMANT`
+with no findings. It awaits owner approval.
+
 ## Evidence that shaped this design
 
 These dated observations from 2026-11-07 and 2026-11-08 are supporting evidence only.
