@@ -69,20 +69,20 @@ because it is listed here. Preserve exact historical expectations and revisions 
 ## Boundary ownership and forward handoffs
 
 Feature, scenario, capability/profile, resolution/execution and evidence are **altitudes**.
-The four architecture components are the consumer application, API host, kernel and estate database.
-The [product contract](product-contract.md#architecture-components-and-vocabulary) defines them and
-their vocabulary. The **ownership boundaries** below follow those components, plus identity, owned by
-sfx-dal. A provider is a declaration in the estate database that the kernel realizes; its row states
+The four architecture components are the consumer application, API host, kernel and estate. The
+estate is its estate database and identity database. The
+[product contract](product-contract.md#architecture-components-and-vocabulary) defines them, their
+flow and their vocabulary. The **ownership boundaries** below follow those components. A provider is a declaration in the estate database that the kernel realizes; its row states
 what that declaration may do. Several altitudes can be completed within one implementation boundary.
 
 | Boundary | Its work | Meaning it does not acquire |
 | --- | --- | --- |
-| Estate database — sfx-embody | Canonical meaning, authoring workflow, composition, model routing, recovery, qualification and fulfillment; dependency and provider declarations, port bindings and the capabilities over them | Consumer application, API host or kernel implementation ownership |
-| Identity — sfx-dal | Principal/model identities, roles, grants, ownership and durable conversations through its writers | Estate domain lifecycle decisions |
+| Estate: estate database — sfx-embody | Canonical meaning, authoring workflow, composition, model routing, recovery, qualification and fulfillment; dependency and provider declarations, port bindings and the capabilities over them | Consumer application, API host or kernel implementation ownership |
+| Estate: identity database — written today through sfx-dal, legacy technical debt | Principal/model identities, roles, grants, ownership and durable conversations through its writers | Estate domain lifecycle decisions |
 | API host — sfx-api | Authentication, generic admission/transport and published delivery/read/stream contracts | Capability-specific authoring, routing or acceptance policy |
 | Kernel — the SDA runtime | Execute admitted mechanics, realize declared provider profiles in Node, Python or C#, and return testimony | Domain meaning, feature acceptance or workflow invention |
 | Provider — an estate declaration the kernel realizes | Enforce its effect contract and return receipts when the kernel executes it | Expanded effect authority, feature fulfillment or ownership of its estate declaration |
-| Consumer application — sfx-platform | Collect intent/review decisions and present published progress/results | Authoring orchestration, estate acceptance calculations or database access |
+| Consumer application — sfx-platform | Collect intent/review decisions and present published progress/results, depending only on the API host | Authoring orchestration, estate acceptance calculations or database access |
 
 Calling an existing published API/provider does not open implementation work in that boundary.
 

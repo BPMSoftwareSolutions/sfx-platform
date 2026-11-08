@@ -1,5 +1,10 @@
 # Live Circuit provider details: the DAL read and write procedures
 
+> **Historical record — composite staging host, retired 2026-11-01.** This describes a retrieval service
+> built from sfx-dal and DAL repositories made "available to platform services". That is the access
+> the [product contract](sla/product-contract.md#architecture-components-and-vocabulary) now forbids:
+> the consumer application depends only on the API host. Do not follow it.
+
 How to read and write provider information from the Live Circuit Explorer using
 the estate's provider-details procedures.
 

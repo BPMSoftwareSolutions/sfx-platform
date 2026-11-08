@@ -20,7 +20,7 @@ Load the running desktop and web app and inspect Estate before changing UI. Pres
 
 ## Respect ownership
 
-sfx-embody owns capability semantics. sfx-dal owns identity migrations and regenerated DAL. sfx-platform owns UI/delivery. Invoke declared flight capabilities through the existing estate runtime; provider bindings use the generated DAL. Existing capture retains telemetry. No bespoke flight HTTP API or SDA behavior change is required. A design contract does not authorize cross-repository schema edits or production writes.
+sfx-embody owns capability semantics. sfx-dal holds identity migrations and the regenerated DAL today; it is legacy technical debt, and the consumer application never depends on it. sfx-platform owns UI/delivery. Invoke declared flight capabilities through the existing estate runtime; provider bindings use the generated DAL. Existing capture retains telemetry. No bespoke flight HTTP API or SDA behavior change is required. A design contract does not authorize cross-repository schema edits or production writes.
 
 The owner's 2026-10-19 correction and [current integration](../../flight-service-integration.md)
 supersede the initial Identity Host transport proposal. Extra plan/occurrence identities,

@@ -18,7 +18,7 @@ workflow. Canonical assessments, authority, obligations and acceptance remain es
    article type or profile is not proof that a primitive is missing.
 3. **Assign delivery ownership explicitly.** The [content-delivery boundary](content-delivery-boundary.v1.json)
    assigns accountable host ownership to sfx-api, provider implementation to its declared provider,
-   lifecycle/profile meaning to sfx-embody, identity facts to sfx-dal and consumer UX to sfx-platform.
+   lifecycle/profile meaning to sfx-embody, identity facts to the identity database (written today through sfx-dal, legacy debt) and consumer UX to sfx-platform.
    First compare existing published mechanisms against those operations. Operational registration
    and receipts remain required; an unregistered binding becomes a named implementation obligation,
    not an unresolved ownership debate.

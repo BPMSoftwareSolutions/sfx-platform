@@ -50,9 +50,9 @@ For plan review, manual recording and evaluation, also use the
    final graphs without capture markers, or later returns cannot populate earlier playback.
    Resume live via the owner cursor, refreshed authorization and explicit coverage/gaps.
 8. For concrete gaps, update the requirement-to-binding/owner/acceptance map and PM metadata.
-   `sfx-embody` owns meaning/readers through migration pairs; `sfx-dal / SFX.Semantics` owns
-   projections and identity/DAL changes through migrations/regeneration; `sfx-providers` owns
-   provider evidence; platform owns host/transport/UI. Request SDA changes only with a reproducer
+   `sfx-embody` owns meaning/readers through migration pairs; `sfx-dal / SFX.Semantics`, legacy
+   technical debt, holds projections and identity/DAL changes today; `sfx-providers` owns provider
+   evidence; the consumer application owns UI and depends only on the API host. Request SDA changes only with a reproducer
    proving a missing runtime behavior. Never reactivate withdrawn hosted `ui-page-landing`.
 
 ## Verification and handoff

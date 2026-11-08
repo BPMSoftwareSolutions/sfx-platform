@@ -9,18 +9,21 @@ The product has four architecture components:
 - **API host:** sfx-api, remote on Azure staging.
 - **Kernel:** the SDA (scenario-driven architecture) kernel. It is the runtime, on an Azure image,
   and its conformant languages are Node, Python and C#.
-- **Estate database:** the declarations, whose meaning sfx-embody owns.
+- **Estate:** two connected databases. The estate database holds the declarations, whose meaning
+  sfx-embody owns. The identity database gives the estate its identities.
 
-Declaration selects language, up to the profile schema boundary. Use only these names; never "kernel
-host" or "execution runtime". The [product contract](docs/sla/product-contract.md#architecture-components-and-vocabulary)
-defines them.
+Declaration selects language, up to the profile schema boundary. This repository's only data
+dependency is the API host. It holds no database client, connection string or data-access library.
+Use only these names; never "kernel host" or "execution runtime". The
+[product contract](docs/sla/product-contract.md#architecture-components-and-vocabulary) defines them.
 
 - The browser and desktop consume published API reads and event streams. Fail explicitly when an operation is unavailable.
 - The frontend release builds the gateway image, deploys it to sidefx-web-staging, and rolls back a failed deployment.
 - Demo capabilities are outside release acceptance. When investigating live observer behavior, use evidence from the operational capability under investigation.
 - Desktop publishes independently after native qualification and signature verification. Both the frontend and desktop publication use the independently published installer catalogue.
 - Windows client checks exercise the installed CLI. Platform does not promote SDA commits, host a kernel, or deploy an API.
-- Capability meaning belongs to sfx-embody. Identity schema changes belong to sfx-dal.
+- Capability meaning belongs to sfx-embody. sfx-dal holds the identity database's schema and writers
+  today. It is legacy technical debt to be retired; never add a dependency on it.
 
 - Explorer's product direction is the [semantic agent IDE](docs/semantic-agent-ide-direction.md):
   estate-defined programs, shared semantic objects for humans and agents, hosted UI providers

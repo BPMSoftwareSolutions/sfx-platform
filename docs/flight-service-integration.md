@@ -19,7 +19,7 @@ Existing data is sufficient for the first flight:
 - `read_flight_recording` returns the snapshot, associated runs, graphs, outputs
   and claim through the generated identity DAL.
 
-Migration and regeneration belong to sfx-dal; capability declarations belong to
+Migration and regeneration belong to sfx-dal, which is legacy technical debt; capability declarations belong to
 sfx-embody. The platform calls declared capabilities, rather than SQL or DAL code.
 
 ## Adapter bindings

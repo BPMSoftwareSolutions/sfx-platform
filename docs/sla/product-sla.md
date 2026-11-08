@@ -297,7 +297,7 @@ a component summary, not a replacement for those contracts.
 | --- | --- |
 | Estate (sfx-embody) | Preserve published contracts. Compatible variation of workflows, schemas, models, decisions, presentation compositions and lifecycle policies must not require a consumer, host or kernel implementation change. Supply available actions, eligibility reasons and recovery dispositions as data. |
 | Declared API (sfx-api) | Refuse unavailable operations with a named code. Keep session read, logout and revocation semantics stable. Provide stream cursors and gap signals. Provide run read-back by ID. Only independently attributed dependency failures are excluded from platform availability. |
-| Identity (sfx-dal) | Establish verified identities, scope, expiry and revocation facts. |
+| Identity database (written today through sfx-dal, legacy debt) | Establish verified identities, scope, expiry and revocation facts. |
 | Kernel (scenario-driven-architecture) | Execute the declared mechanics and report actual execution. |
 | Platform consumers, host and CLI | Support compatible variation without feature-specific changes. Fail explicitly. Preserve identities, revisions, digests and receipts. Mount panes before reading. Never admit a run from a read. |
 

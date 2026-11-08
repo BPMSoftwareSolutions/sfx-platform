@@ -1,6 +1,6 @@
 # Product boundary and lifecycle contract
 
-**Status:** governing specification, version 1.3, effective 2026-11-08.
+**Status:** governing specification, version 1.4, effective 2026-11-08.
 **Ownership:** each component owns and enforces its obligations below. The estate owns the
 feature and request lifecycles. This document does not claim estate registration or completed
 enforcement in operation merely because the specification is present in Git.
@@ -29,18 +29,32 @@ Its correctness requirements and proposed numerical targets are distinguished ex
 
 ## Architecture components and vocabulary
 
-The product has four architecture components. Use these names in documentation, plans, requests,
-reports and estate declarations.
+The product has four architecture components. The estate is two connected databases: the estate
+database and the identity database, which gives the estate its identities. Use these names in
+documentation, plans, requests, reports and estate declarations.
 
 | Component | What it is | Where it runs | Source |
 | --- | --- | --- | --- |
 | Consumer application | The SideFX front end: hosted browser, desktop, installed CLI and installer publication. It collects intent and review decisions and presents published results. | User devices; the browser front end is served from sidefx-web-staging | sfx-platform |
 | API host | The host of the declared SideFX API: authentication, admission, transport, and published read, delivery and stream contracts | Remote, on Azure staging | sfx-api |
 | Kernel | The SDA (scenario-driven architecture) kernel: the runtime. It executes admitted mechanics and realizes declared provider profiles. Its conformant languages are Node, Python and C#. | An Azure image | scenario-driven-architecture; delivered by sfx-api |
-| Estate database | The declarations: capabilities, contracts, features and scenarios, dependencies, provider profiles, ports and bindings, flights and evidence | Remote | Meaning owned by sfx-embody; changed only through admitted writers |
+| Estate: estate database | The declarations: capabilities, contracts, features and scenarios, dependencies, provider profiles, ports and bindings, flights and evidence | Remote, in the cloud | Meaning owned by sfx-embody; changed only through admitted writers |
+| Estate: identity database | The estate's identities: principals, roles and grants, model identities and durable conversations | Remote, in the cloud | Schema and writers held today in sfx-dal, legacy technical debt to be retired |
 
-Identity data (principals, grants, model identities and conversations) is owned by sfx-dal and
-changed only through its writers. Its boundary is in the table below.
+**Flow.** Everything except the consumer application runs in the cloud. The consumer application
+calls the API host. The API host admits the request, and the kernel executes it against the
+estate. Results return to the consumer application only as API projections: published reads, run
+results and event streams.
+
+**The consumer application depends only on the API host.** It reads and changes estate and identity
+data only through what the API projects. Neither it nor any service it deploys holds a database
+client, connection string, database credential or data-access library, sfx-dal included. When the
+consumer application needs something the API does not project, it requests it from the API host or
+the estate owner. It does not reach around the API.
+
+**sfx-dal is legacy technical debt.** It is the data-access layer that holds the identity database's
+schema and generated writers today. Nothing takes a new dependency on it, and it is to be retired.
+Until then, identity schema changes still land there.
 
 **Declaration determines language, up to the profile schema boundary** (SDA ADR-0019, "The profile
 schema is the architecture boundary"):
@@ -53,7 +67,8 @@ schema is the architecture boundary"):
   kernel's languages.
 
 Vocabulary:
-- Say *consumer application*, *API host*, *kernel* or *SDA kernel*, and *estate database*.
+- Say *consumer application*, *API host*, *kernel* or *SDA kernel*, and *estate*. The estate's two
+  databases are the *estate database* and the *identity database*.
 - *Runtime* means the kernel.
 - *Host* means the API host. Estate text saying a provider runs "on the host" means the kernel;
   correct that text when the declaration is next revised.
@@ -76,7 +91,7 @@ or lifecycle ownership to the transporter.
 | Consumer application → API host; sfx-api owns admission | Intent, typed input, attachment references, selected action reference, expected revision, effect/retry identity, review decision | Authenticated actor and independently verified scope authorize only the requested effects | Host authenticates and authorizes, preserves input/correlation, returns durable receipt or named refusal. Client identity fields cannot establish authority. Evidence: actor, authority decision, admission/retention receipt. |
 | API host → estate database; sfx-embody owns routing and lifecycle | Published operation reference, opaque typed input, verified actor/authority context, execution constraints | Only admitted operations and effects within scope | Resolve the declared contract without host branches interpreting domain fields or selecting business workflows. Evidence: operation/revision binding and retained request lineage. |
 | Estate database → kernel and the provider declarations it realizes; kernel owns mechanics, provider owns its effect | Declared execution structure, resolved bindings, inputs/references and effect constraints | Applicable execution/provider authority permits specified effects only | Kernel executes declared mechanics; providers enforce effect constraints and return receipts. Neither invents domain policy or fulfillment. Evidence: resolved revisions, execution testimony, effect identities and receipts. |
-| Identity → authorization consumers; sfx-dal owns canonical identity | Verified actor/model identities, model roles, grants/relationships, scope, expiry, revocation and conversation ownership | Identity authority establishes these facts; models cannot grant themselves permissions | Host/estate/providers enforce scope and validity. Credentials remain in their credential boundary. Evidence: identity revision, authority decision and revocation/expiry readback. |
+| Identity database → authorization consumers; the identity database holds canonical identity (written today through sfx-dal, legacy debt) | Verified actor/model identities, model roles, grants/relationships, scope, expiry, revocation and conversation ownership | Identity authority establishes these facts; models cannot grant themselves permissions | Host/estate/providers enforce scope and validity. Credentials remain in their credential boundary. Evidence: identity revision, authority decision and revocation/expiry readback. |
 | Execution → estate evidence → consumers; estate owns retention and fulfillment | Outcomes, artifacts, effect receipts, checkpoints, failure dispositions and lineage | Testimony establishes observed facts only within its coverage | Retain provenance; distinguish observed, inferred, missing and unverified facts. Evidence: independent readback under original request/run/artifact identities. Exit zero is not fulfillment. |
 
 Missing or incompatible contracts return a named disposition and retained obligation; they do
@@ -96,6 +111,7 @@ implementation is authorized by this specification.
 | Transition legality | Each lifecycle transition satisfies declared preconditions, authority and evidence | Estate transition capability | Prior/resulting state and revision, transition identity, authority receipt |
 | Fulfillment integrity | Every required criterion has accepted evidence and deliverables are accessible to the intended audience | Estate fulfillment workflow | Criterion-level results and audience-appropriate delivery readback |
 | Boundary independence | Compatible estate variation requires no consumer/host/kernel implementation change | Contract qualification and estate acceptance | Estate revisions exercised against application build identities |
+| API-only consumer dependency | The consumer application reaches estate and identity data only through API projections, with no database client, credential or data-access library | Consumer application build and API host admission | Consumer dependency manifests and deployed configuration free of database access; API receipts for every read and change |
 
 Digests establish byte identity, not permission, correctness or fulfillment. The platform tracker
 can validate an evidence projection's shape and consistency; it cannot attest that an external
