@@ -1,6 +1,6 @@
 # Capability authoring service level agreement
 
-**Status:** governing authoring contract, version 1.4, effective 2026-11-08.
+**Status:** governing authoring contract, version 1.5, effective 2026-11-08.
 **Ownership:** the estate database owns the declarations; the identity database owns identity, runs and
 evidence. Each of the five architecture components is accountable for its own boundary.
 This agreement sits under the [product contract](product-contract.md).
@@ -128,6 +128,13 @@ System One reduces dense registry/run/flight evidence and makes typed choices. L
 receives the bounded variation and relevant references. Model identity, role, context and usage
 belong to declared estate/identity records; an API key is not conversation identity. Model text
 cannot expand authority, alter acceptance criteria or silently close an obligation.
+
+The [typed objective-turn control contract](objective-turn-control.md) applies to
+every turn: deterministic estate state and admission, System One selection among
+typed admissible actions, and generative models only for bounded variability.
+Free-form model tool selection and a repeated-call stop are not a substitute for
+contracted progress, recovery and evidence-based fulfillment. Its recorded failure
+and source revision distinguish the required correction from installed behavior.
 
 Select the construction route in this order:
 
