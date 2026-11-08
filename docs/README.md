@@ -53,6 +53,7 @@ Not current behavior until an owner implements and verifies them:
 [circuit layout plan](circuit-layout-flow-alignment-plan-2026-09-23.md),
 [circuit event baseline](circuit-event-material-baseline-2026-09-23.md),
 [replay timing fidelity](replay-timing-fidelity.md),
+[Python source to capability specification](python-source-capability-authoring.md),
 [home page design](home-page-design.md) and
 [Explorer linear view design](explorer-linear-view-design.md).
 

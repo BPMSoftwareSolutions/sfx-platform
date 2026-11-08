@@ -1,6 +1,6 @@
 # Capability authoring service level agreement
 
-**Status:** governing authoring contract, version 1.1, effective 2026-11-07.
+**Status:** governing authoring contract, version 1.2, effective 2026-11-08.
 **Lifecycle owner:** sfx-embody. Each component remains accountable for its own boundary.
 This agreement sits under the [product contract](product-contract.md).
 
@@ -74,14 +74,23 @@ altitudes can be completed within one implementation boundary.
 
 | Boundary | Its work | Meaning it does not acquire |
 | --- | --- | --- |
-| Estate — sfx-embody | Canonical meaning, authoring workflow, composition, model routing, recovery, qualification and fulfillment | Consumer/host/kernel implementation ownership |
+| Estate — sfx-embody | Canonical meaning, authoring workflow, composition, model routing, recovery, qualification and fulfillment; dependency and provider declarations, port bindings and the capabilities over them | Consumer/host/kernel implementation ownership |
 | Identity — sfx-dal | Principal/model identities, roles, grants, ownership and durable conversations through its writers | Estate domain lifecycle decisions |
 | Host — sfx-api | Authentication, generic admission/transport and published delivery/read/stream contracts | Capability-specific authoring, routing or acceptance policy |
 | Kernel | Execute admitted mechanics and return testimony | Domain meaning, feature acceptance or workflow invention |
-| Effect provider | Enforce its effect contract and return receipts | Expanded effect authority or feature fulfillment |
+| Effect provider | Enforce its effect contract and return receipts when executing a declared dependency | Expanded effect authority, feature fulfillment or ownership of its estate declaration |
 | Consumer — sfx-platform | Collect intent/review decisions and present published progress/results | Authoring orchestration, estate acceptance calculations or database access |
 
 Calling an existing published API/provider does not open implementation work in that boundary.
+
+**Adding a provider is estate work.** Declaring a `DEPENDENCY` in `sidefx:dependencies`, binding it
+to a port and authoring capabilities over it are estate data changes. `tree-sitter-csharp`
+(`parse-csharp-source`) and `cpython-hashlib-bounded-v1` (`python-hashlib`) were introduced this way;
+sfx-api source references neither. Where a capability says a provider runs "on the host", it names
+the execution runtime of a declared dependency, not the Host — sfx-api boundary. Presume estate
+work. Claim implementation work in another boundary only with evidence that no admitted port or
+runtime can execute the declared dependency, recorded with the same four elements as a blocker.
+
 For a genuine cross-component implementation change, close and retain the current contribution
 before activating the next owner. Do not split one product change into artificial acceptance
 units to conceal required boundary changes.
