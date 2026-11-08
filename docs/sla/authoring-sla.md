@@ -1,6 +1,6 @@
 # Capability authoring service level agreement
 
-**Status:** governing authoring contract, version 1.5, effective 2026-11-08.
+**Status:** governing authoring contract, version 1.6, effective 2026-11-08.
 **Ownership:** the estate database owns the declarations; the identity database owns identity, runs and
 evidence. Each of the five architecture components is accountable for its own boundary.
 This agreement sits under the [product contract](product-contract.md).
@@ -135,6 +135,10 @@ typed admissible actions, and generative models only for bounded variability.
 Free-form model tool selection and a repeated-call stop are not a substitute for
 contracted progress, recovery and evidence-based fulfillment. Its recorded failure
 and source revision distinguish the required correction from installed behavior.
+The observed generative action loop is classified as open technical debt
+`AUT-DEBT-OBJECTIVE-CONTROL-001` in that contract. Model names may vary through
+identity bindings; the separation of deterministic control, typed System One selection
+and bounded generative variability is invariant. Fixed transitions require no inference.
 
 Select the construction route in this order:
 
@@ -201,8 +205,14 @@ proven authoring operations.
 | AUT-BLOCKER-INTEGRITY | Blocker claims contain the regression evidence required above | 100% of blocker claims; unknown is not blocked |
 | AUT-DETERMINISTIC-REPLAY | Qualified structural replays with fixed source/contracts/profiles/state produce equivalent declared outputs | 100% of qualified replays; inference is not deterministic construction |
 | AUT-AUTHORING-COMPLETENESS | Every published or declared-ready authoring delivery has all applicable profile obligations verified at its exact revisions | 100% of first publication/readiness claims; rolling 30 days; no spendable error budget |
+| AUT-LOOP-CONTROL-INTEGRITY | Every loop attempt obeys typed action/state/authority control; inferred action selection uses System One and generative outputs remain bounded candidates | 100% of loop attempts; rolling 30 days; no spendable error budget |
+| AUT-LOOP-PROGRESS-INTEGRITY | Every issued turn disposition has verified progress or a legal, retained recovery/wait/continuation; no-progress cannot silently abandon or fulfill the request | 100% of turn dispositions; rolling 30 days; no spendable error budget |
 
 Correctness violations have no spendable error budget. Unknown coverage is not conformance.
+The [agent-loop indicators](agent-loop-slis.md) define these two objectives, population
+coverage, failure counting, performance diagnostics and the observed debt baseline.
+Progress integrity measures correct handling of progress and failure; it is not a claim
+that every turn successfully advances delivery or that every request finishes on time.
 The existing **PLT-CHANGE-INDEPENDENCE** objective remains ≥99.9% of independently accepted product
 changes delivered through estate/identity data only, cumulatively, under its existing register.
 

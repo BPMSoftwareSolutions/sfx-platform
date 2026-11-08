@@ -1,6 +1,6 @@
 # Product boundary and lifecycle contract
 
-**Status:** governing specification, version 1.5, effective 2026-11-08.
+**Status:** governing specification, version 1.6, effective 2026-11-08.
 **Ownership:** each component owns and enforces its obligations below. The estate owns the
 feature and request lifecycles. This document does not claim estate registration or completed
 enforcement in operation merely because the specification is present in Git.
@@ -70,6 +70,24 @@ Vocabulary:
 - Do not use *kernel host*, *execution runtime* or *host runtime*.
 
 ## Boundary contracts
+
+### Strategic control rule
+
+Deterministic estate capabilities own workflow state, legal transitions, authority,
+argument binding, progress recording and fulfillment checks. System One makes bounded
+inference selections among the typed actions admitted by that state. DeepSeek and other
+generative models resolve explicitly scoped variability; their outputs are candidates,
+not control authority. A fixed transition needs no model call. Every inferred next-action
+decision uses the declared System One role and is validated before dispatch.
+
+The [objective-turn control contract](objective-turn-control.md) applies this rule to
+the agent loop. Its current free-form generative controller is **open technical debt**,
+not an alternative conforming architecture. The estate owns its repair and identity
+supplies model/role bindings and evidence through existing contracts. This does not move
+lifecycle meaning into the consumer, API host or runtime kernel. Compatible changes to
+workflow, action sets, model bindings and recovery remain estate/identity data changes.
+
+### Exchanges
 
 All exchanges carry a contract identity/version, request/correlation identity, relevant revisions
 and provenance. Mutations also carry an effect identity, expected revision and authority basis.

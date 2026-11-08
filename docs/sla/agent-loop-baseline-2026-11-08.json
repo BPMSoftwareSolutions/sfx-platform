@@ -1,0 +1,361 @@
+{
+  "document": "agent-loop-diagnostic-baseline.v1",
+  "version": "1.0",
+  "observedDate": "2026-11-08",
+  "status": "diagnostic-not-window-attainment",
+  "governingDefinitions": "agent-loop-slis.md",
+  "debtId": "AUT-DEBT-OBJECTIVE-CONTROL-001",
+  "population": {
+    "environment": "staging",
+    "selection": "One deliberately selected failed repair request; not a representative sample.",
+    "runCount": 1,
+    "originalRequestPopulationComplete": false
+  },
+  "sources": {
+    "loop": {
+      "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+      "capabilityId": "request-capability-from-objective-v3",
+      "url": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=request-capability-from-objective-v3&run=6f891600-ebec-8848-b8b9-22a780323cce",
+      "captureContractId": "sfx-api-run-evidence.v1",
+      "captureSha256": "sha256:43836543ee2d792483090be4750617e6769652d855b56b83d59c992656c889b8",
+      "captureBytes": 4281944,
+      "projection": "The retained fields below are copied from /state, /gaps, /output and the named event pointers. The byte digest identifies the full source capture, not this projection."
+    },
+    "controller": {
+      "runId": "82355b78-8644-55b0-5841-6111a1811481",
+      "url": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=read-declared-object-source&run=82355b78-8644-55b0-5841-6111a1811481",
+      "status": "READ",
+      "objectName": "analysis.objective_agent_step",
+      "definitionDigest": "sha256:b790feac9949d5ed0309a70e1588622e5e3b514417b8dd9196de3f923c1bdc3f",
+      "bodyBytes": 59216,
+      "evidenceLimit": "Independent source read after the failure; not an atomic revision binding inside every recorded turn. Do not treat the readback as complete per-turn revision coverage."
+    }
+  },
+  "retained": {
+    "state": {
+      "runId": "6f891600-ebec-8848-b8b9-22a780323cce",
+      "state": "completed",
+      "capability": {
+        "object": "capability",
+        "operation": "observe",
+        "subject": "request-capability-from-objective-v3",
+        "namespace": "sidefx:capabilities",
+        "probeInput": null
+      },
+      "exitCode": 0,
+      "startedAt": "2026-11-08T18:08:47.848Z",
+      "endedAt": "2026-11-08T18:10:23.965Z",
+      "partial": false,
+      "output": {
+        "available": true
+      }
+    },
+    "gaps": [],
+    "output": {
+      "contractId": "objective-pursuit.v1",
+      "conversationId": "financial-pdf-provider-binding-20261108",
+      "pursuitDisposition": "NO_PROGRESS",
+      "objectiveFulfillment": "NOT_FULFILLED",
+      "disposition": "RETURNED",
+      "callsFailed": 0,
+      "callsDeviated": 0,
+      "turnCount": 16,
+      "turns": [
+        {
+          "turn": 1,
+          "action": "CALL",
+          "capability": "read-run-terminal-states",
+          "input": {
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "runId": "8f7b5212-9a6f-5fa8-d5bb-f972f99ec095"
+          },
+          "disposition": "terminated",
+          "status": "READ",
+          "reason": "The objective says the full repair scope is retained in failed run 8f7b5212-9a6f-5fa8-d5bb-f972f99ec095; resolve that run's evidence before authoring anything."
+        },
+        {
+          "turn": 2,
+          "action": "CALL",
+          "capability": "read-harness-authoring-state",
+          "input": {
+            "changeKind": "intent-compose",
+            "includeDefinitions": true
+          },
+          "disposition": "terminated",
+          "status": "READ",
+          "reason": "The failed run timed out at intent-compose; read the registered intent-compose change kind, its admission read, contracts and installer before authoring the missing port binding declaration."
+        },
+        {
+          "turn": 3,
+          "action": "CALL",
+          "capability": "read-harness-authoring-state",
+          "input": {
+            "procedureName": "python-pdf-page-operation",
+            "includeDefinitions": true
+          },
+          "disposition": "terminated",
+          "status": "READ",
+          "reason": "The intent-compose change kind is not registered (matchingKindCount 0), so I need the actual installed state of the PDF operation and its port before authoring declarations; reading the authoring state for the named procedure is the cheapest next evidence."
+        },
+        {
+          "turn": 4,
+          "action": "CALL",
+          "capability": "read-harness-authoring-state",
+          "input": {
+            "procedureName": "python-markdown-page-operation",
+            "includeDefinitions": true
+          },
+          "disposition": "terminated",
+          "status": "READ",
+          "reason": "The objective says to reuse the exact admitted construction of python-markdown-page-operation and its dependency; I need its registered change kinds, installer and admission definitions to author the missing PDF port binding the same way."
+        },
+        {
+          "turn": 5,
+          "action": "CALL",
+          "capability": "read-engineering-change-history",
+          "input": {
+            "objectName": "python-markdown-page-operation",
+            "limit": 50
+          },
+          "disposition": "terminated",
+          "reason": "The authoring-state reads were truncated and did not surface the admitted port-binding construction for the markdown operation; the engineering change ledger should show the exact change kind and object that declared python-markdown-page-libraries-v1-port.v1, which is the construction to reuse for the PDF port."
+        },
+        {
+          "turn": 6,
+          "action": "CALL",
+          "capability": "read-engineering-change-history",
+          "input": {
+            "objectName": "python-pdf-page-operation",
+            "limit": 50
+          },
+          "disposition": "terminated",
+          "reason": "Need the installed PDF operation's change history and digests to compare against the proven markdown construction before authoring the missing port binding declaration."
+        },
+        {
+          "turn": 7,
+          "action": "CALL",
+          "capability": "read-engineering-change-history",
+          "input": {
+            "capabilityId": "python-markdown-page-operation",
+            "limit": 50
+          },
+          "disposition": "terminated",
+          "reason": "The markdown operation's history by object name returned only two capability-from-dsl changes; reading by capabilityId should surface the port-binding declaration (python-markdown-page-libraries-v1-port.v1) whose exact admitted construction the PDF repair must reuse."
+        },
+        {
+          "turn": 8,
+          "action": "CALL",
+          "capability": "read-mcp-catalog",
+          "input": {},
+          "blocked": "TOOL_SCHEMA_RESOLVED",
+          "detail": "The tool is available. Its declared input schema will appear in the next turn. Submit a conforming call.",
+          "reason": "The suggested list omits the semantic-declaration and object-source readers I need to inspect the installed port and the proven markdown binding; reading the MCP catalog names the exact registered capabilityIds before I call them."
+        },
+        {
+          "turn": 9,
+          "action": "CALL",
+          "capability": "read-mcp-catalog",
+          "input": {},
+          "disposition": "terminated",
+          "status": "READ",
+          "reason": "The catalog schema is now resolved; reading it to find the exact capabilities for declaring the missing port binding and its overlay."
+        },
+        {
+          "turn": 10,
+          "action": "CALL",
+          "capability": "read-harness-authoring-state",
+          "input": {
+            "changeKind": "capability-from-dsl",
+            "includeDefinitions": true
+          },
+          "disposition": "terminated",
+          "status": "READ",
+          "reason": "The markdown operation was installed via the capability-from-dsl change kind; I need its exact registration, admission and installer contract to author the same declaration for the PDF port binding."
+        },
+        {
+          "turn": 11,
+          "action": "CALL",
+          "capability": "read-engineering-change-history",
+          "input": {
+            "objectName": "python-pdf-page-operation",
+            "changeKind": "capability-from-dsl",
+            "limit": 50
+          },
+          "disposition": "terminated",
+          "reason": "The object-scoped history for python-pdf-page-operation returned zero changes, but the markdown counterpart was installed via capability-from-dsl. Before authoring, check whether the PDF operation's install was recorded under a different object name or kind so I reuse the exact admitted construction rather than inventing one."
+        },
+        {
+          "turn": 12,
+          "action": "CALL",
+          "capability": "read-harness-authoring-state",
+          "input": {
+            "changeKind": "capability-from-dsl",
+            "procedureName": "python-pdf-page-operation",
+            "includeDefinitions": true
+          },
+          "disposition": "terminated",
+          "status": "READ",
+          "reason": "Need the installed capability-from-dsl registration and definitions relevant to the PDF operation to see how the missing port binding is declared; the markdown precedent was read, now read the PDF side with the same kind filter."
+        },
+        {
+          "turn": 13,
+          "action": "CALL",
+          "capability": "read-engineering-change-history",
+          "input": {
+            "objectName": "python-pdf-page-operation",
+            "limit": 50
+          },
+          "blocked": "REPEATED_CALL",
+          "detail": "This exact call already ran in an earlier turn; its result is above. Change the input, call another tool, or answer.",
+          "reason": "Turn 6 already read this exact history and returned zero changes; repeating it yields no new evidence. Instead, resolve the installed PDF operation's actual identity and its missing port binding through the capability reference resolver, which reads the estate model directly."
+        },
+        {
+          "turn": 14,
+          "action": "CALL",
+          "capability": "read-capability-emergence",
+          "input": {
+            "capabilityId": "python-pdf-page-operation"
+          },
+          "disposition": "terminated",
+          "reason": "History reads for python-pdf-page-operation returned nothing; emergence reads the object's creation and declarations directly, which is the evidence needed to locate the installed capability and its missing port binding before authoring."
+        },
+        {
+          "turn": 15,
+          "action": "CALL",
+          "capability": "read-capability-emergence",
+          "input": {
+            "capabilityId": "python-markdown-page-operation"
+          },
+          "disposition": "terminated",
+          "reason": "The PDF operation's emergence shows it exists with a definition digest but no capability-from-dsl change; I need the markdown operation's birth evidence to find the exact admitted construction (DSL source) to reuse for the missing port binding."
+        },
+        {
+          "turn": 16,
+          "action": "CALL",
+          "capability": "read-harness-authoring-state",
+          "input": {
+            "changeKind": "capability-from-dsl",
+            "includeDefinitions": true
+          },
+          "blocked": "REPEATED_CALL",
+          "detail": "This exact call already ran in an earlier turn; its result is above. Change the input, call another tool, or answer.",
+          "reason": "I need the exact capability-from-dsl payload contract and installer/admission definitions to author the missing python-pdf-page-libraries-v1-port.v1 declaration; the earlier read was truncated, so I re-read with definitions to capture the full contract before drafting."
+        }
+      ]
+    },
+    "intentReceipt": {
+      "sourcePointer": "/events/115/payload/outcomeShape/payload/intent",
+      "value": {
+        "status": "ANSWERED",
+        "choice": "agent-loop",
+        "confidence": 0.7,
+        "noul": 0.14,
+        "agentId": null,
+        "usage": {
+          "input_tokens": 4739,
+          "output_tokens": 896
+        },
+        "model": "jev-1.14.0"
+      }
+    },
+    "firstTurnModelReceipt": {
+      "sourcePointer": "/events/173/payload/outcomeShape/payload/context/modelRequestFacts",
+      "value": {
+        "requestId": "objective-agent-turn",
+        "requestLineage": [
+          "objective-circuit.v1",
+          "objective-context:{\"conversationId\":\"financial-pdf-provider-binding-20261108\",\"turn\":1}"
+        ],
+        "role": "objective-agent-turn",
+        "modelProviderId": "deepseek/deepseek-flash",
+        "dialect": "openai-chat-completions",
+        "model": "deepseek-flash",
+        "format": "json",
+        "startedAt": "2026-11-08T18:09:14.3652150Z"
+      }
+    }
+  },
+  "calculations": {
+    "runElapsedSeconds": {
+      "value": 96.117,
+      "formula": "(Date.parse(retained.state.endedAt) - Date.parse(retained.state.startedAt)) / 1000",
+      "interpretation": "Single remote-run wall time; not total original-request latency or compute cost."
+    },
+    "turnCount": {
+      "value": 16,
+      "formula": "retained.output.turns.length",
+      "crossCheck": "Must equal retained.output.turnCount."
+    },
+    "executedToolCalls": {
+      "value": 13,
+      "formula": "Count turns where action == CALL, disposition == terminated and blocked is absent."
+    },
+    "rejectedRepeatSelections": {
+      "value": 2,
+      "formula": "Count turns where blocked == REPEATED_CALL.",
+      "interpretation": "Rejected proposals, not duplicate executed effects or every possible redundant read."
+    },
+    "schemaResolutionInterruptions": {
+      "value": 1,
+      "formula": "Count turns where blocked == TOOL_SCHEMA_RESOLVED.",
+      "interpretation": "Schema resolved and execution deferred; not evidence that the tool was unavailable."
+    },
+    "distinctExecutedCapabilities": {
+      "value": 5,
+      "formula": "Distinct capability values among executedToolCalls."
+    },
+    "fulfilledRunsInSample": {
+      "value": 0,
+      "eligible": 1,
+      "formula": "Count retained objectiveFulfillment == FULFILLED.",
+      "interpretation": "Diagnostic run outcome only; not the original-request cohort fulfillment SLI."
+    }
+  },
+  "findings": [
+    {
+      "claim": "Host completion did not fulfill the objective.",
+      "evidencePointers": [
+        "/retained/state/state",
+        "/retained/state/exitCode",
+        "/retained/output/objectiveFulfillment",
+        "/retained/output/pursuitDisposition"
+      ]
+    },
+    {
+      "claim": "Capability names were supplied in procedureName fields.",
+      "evidencePointers": [
+        "/retained/output/turns/2/input",
+        "/retained/output/turns/3/input",
+        "/retained/output/turns/11/input"
+      ]
+    },
+    {
+      "claim": "The final rejected repeat used the same action and input as turn 10; its model-supplied reason cites an earlier truncated read.",
+      "evidencePointers": [
+        "/retained/output/turns/9",
+        "/retained/output/turns/15"
+      ],
+      "evidenceLimit": "The reason is retained model testimony. It is not an independent measurement of truncation volume or completeness of the selected evidence."
+    },
+    {
+      "claim": "System One selected entry to agent-loop; the first objective-agent-turn receipt names deepseek/deepseek-flash.",
+      "evidencePointers": [
+        "/retained/intentReceipt",
+        "/retained/firstTurnModelReceipt"
+      ],
+      "evidenceLimit": "These receipts do not independently identify every turn provider or establish total model calls/tokens."
+    }
+  ],
+  "coverage": {
+    "turnHistory": "All 16 turns in the retained output; source state.partial is false and gaps is empty. This does not establish complete SLI field/population coverage.",
+    "exactTurnBindingRevisions": "UNVERIFIED: no complete per-attempt controller/contract and identity-role revision inventory in this projection.",
+    "originalRequestLatency": "UNVERIFIED: this repair run is not the beginning or fulfillment of the original report request.",
+    "productiveAdvancement": "UNVERIFIED: no complete per-turn declared progress predicates and assessments; do not assign zero value to all successful reads.",
+    "continuation": "NO_PROGRESS is observed; this projection contains no typed continuation receipt. No assertion that all external checkpoint stores were exhaustively searched.",
+    "totalModelUsage": null,
+    "billedCost": null,
+    "frontierInterventionUsage": null,
+    "usageLimit": "The single intent usage receipt is retained, not summed across repeated event copies. Full-run provider receipts and prices are not established.",
+    "governingSloAttainment": "NOT_EVALUATED: historical diagnostic, incomplete qualified population and revision bindings; neither 100% attainment nor a 30-day violation rate can be computed from this sample."
+  }
+}

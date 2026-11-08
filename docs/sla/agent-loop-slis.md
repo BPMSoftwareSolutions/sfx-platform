@@ -1,0 +1,86 @@
+# Agent-loop objectives and indicators
+
+**Status:** governing measurement definitions, version 1.0, effective 2026-11-08.
+Targets are mirrored in [authoring-objectives.v1.json](authoring-objectives.v1.json).
+The [control contract](objective-turn-control.md) defines the required architecture
+and open debt `AUT-DEBT-OBJECTIVE-CONTROL-001`. Definition in Git does not establish
+estate registration, installed measurement automation or achieved attainment.
+Loop-control and progress-integrity requirements apply to every objective-agent
+loop, including requests that use existing capabilities without authoring new ones.
+
+## Governing SLOs
+
+| Objective | Good observation / eligible population | Target |
+| --- | --- | --- |
+| AUT-LOOP-CONTROL-INTEGRITY | Loop attempts with exact state/contract/authority bindings and enforced typed control / all admitted loop attempts | 100%, rolling 30 days; no error budget |
+| AUT-LOOP-PROGRESS-INTEGRITY | Issued turn dispositions with evidenced progress or legal retained recovery, wait or continuation / all issued turn dispositions | 100%, rolling 30 days; no error budget |
+
+A control observation is good when deterministic transitions stay within their
+declared preconditions; any inferred action comes from the System One role's
+admissible action set; generated variation is separately validated; and only
+authorized, revision-bound effects dispatch. Rejecting an invalid model output
+without effects and taking the declared recovery can satisfy control integrity.
+This measures the controller, not a promise that a model never gives a bad answer.
+
+A progress-handling observation is good only with a declared progress predicate
+and actual supporting result, or a legal recovery/wait/continuation carrying its
+reason, unfinished obligation and next action or external resume condition.
+Changing a counter, rewriting a plan or labelling another identical read as
+"recovery" does not qualify. An unchanged retry requires a declared transient
+retry condition, bounded attempt policy and prior-effect reconciliation.
+`NO_PROGRESS` without a retained continuation is bad; a budget stop with a valid
+continuation preserves the request but does not count as productive advancement
+or fulfillment. A `FULFILLED` disposition additionally requires delivery evidence.
+
+Use `(originalRequestId, workflowRevision, turnId, attemptId)` as the loop-attempt
+key. Retries and resumed attempts remain linked to the original request and are
+included; duplicate observations of the same attempt count once. Multiple telemetry
+events are not multiple turns. Reconcile attempt/disposition exports against run
+and checkpoint inventories. Missing records or unidentified attempts make population
+coverage incomplete. Open turns remain in the control population and are separately
+reported by age; a disposition-only rate must never imply timely completion.
+Assign control observations to the window by attempt admission time and progress
+observations by first disposition time. Report each observation's assessment time;
+late evidence appends a correction without erasing the original assessment.
+
+Group by source, environment, controller/contract revision, role-binding revision
+and declared request class. Record PASS, FAIL, UNVERIFIED with reasons and evidence.
+Missing proof is not good; incomplete population coverage prevents an attainment
+claim. Zero eligible observations is unevaluated. Preserve first observations and
+append corrections; never erase a failure after repair. Apply the requirements to
+their effective revisions; older runs supply diagnostic comparisons, not retroactive
+SLO attainment. The estate owns assessments; the consumer displays published results.
+
+## Diagnostic and performance SLIs
+
+| Indicator | Calculation and interpretation |
+| --- | --- |
+| Productive advancement | Attempts meeting a predeclared obligation-progress or named-unknown-resolution predicate / all disposed attempts. Report recovery, wait, rejection and no-progress separately. A successful read alone is not evidence of advancement. |
+| Repeated selection | Exact previously attempted action/input/relevant-revision signatures selected again / all action proposals; classify justified transient retries separately. Also report rejected repeats and duplicate effects separately. |
+| Selection validity | Selections admitted by typed state/identity/contract checks / all inference selections. Include invalid, undecodable and insufficient-confidence outputs. |
+| Evidence reduction | Truncated/oversized results followed by qualified continuation/projection/reduction / all such results. Retain coverage and source references; truncation is not absence. |
+| Fulfillment and abandonment | Evidence-backed fulfilled requests, open requests, cancellations and requests ended without valid continuation, against the original admitted cohort. `completed` host runs and zero tool errors are not fulfillment. |
+| Request latency | Original admission to evidence-backed fulfillment; report completed p50/p95 with sample size, failures and open-request ages. Do not reset the clock on retry or resume. |
+| Turn and recovery latency | Turn start to retained disposition; interruption/failure to first verified continuation. Keep model, execution, queue and owner-wait intervals separate when evidence permits. |
+| Work per request | Turns, distinct tools, duplicate reads, model calls and failed/retry attempts per original request. Report fulfilled and unfulfilled cohorts; zero fulfilled requests makes per-fulfilled-unit cost undefined. |
+| Model usage and cost | Deduplicated provider receipts by role/model revision: input, output, cached tokens and billed cost where known. Include failed attempts; unknown totals or prices stay unknown. Wall time is not compute cost. |
+| Frontier intervention | Requests needing an external assistant/person to author repair implementation or manually coordinate recovery / admitted requests, with intervention kind and attributable usage. Ordinary owner approval/input is separate. |
+| Coverage | Enumerated requests/turns with resolved identity, revisions, disposition, timestamps and usage / the corresponding eligible population; publish missing fields and gaps. |
+
+Completion, recovery, agency and efficiency targets remain governed by the existing
+explicitly **proposed** `AUT-COMPLETION`, `AUT-RECOVERY`, `AUT-AGENCY` and
+`AUT-EFFICIENCY` entries until their class-specific budgets and measurement bindings
+are activated. "Minutes" is the delivery aspiration, not an invented measured p95
+commitment. The two correctness SLOs above are governing now.
+
+## Actual diagnostic baseline
+
+[The retained baseline](agent-loop-baseline-2026-11-08.json) reproduces run
+`6f891600-ebec-8848-b8b9-22a780323cce`: **96.117 seconds**, **16 turns**,
+**13 executed tool calls**, **two rejected repeats**, and **one schema-resolution
+interruption**. The host completed with exit zero; the objective was
+`NOT_FULFILLED` and the pursuit ended `NO_PROGRESS`. This is one deliberately
+selected failure case, not a representative sample or rolling-window attainment.
+Total model usage and full original-request latency are not established by that
+run's wall-clock interval. The baseline retains exact calculation rules and source
+fields so these observations can be independently inspected.

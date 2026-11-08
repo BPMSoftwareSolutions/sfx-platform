@@ -1,7 +1,7 @@
 {
   "document": "authoring-completeness-profile.v1",
-  "version": "1.0",
-  "effectiveFrom": "2026-11-07",
+  "version": "1.1",
+  "effectiveFrom": "2026-11-08",
   "objectiveId": "AUT-AUTHORING-COMPLETENESS",
   "governingDocument": "authoring-sla.md#authoring-completeness",
   "owner": "estate database",
@@ -42,6 +42,16 @@
       "predicate": "Each inference stage resolves its workflow revision, scenario/operation, role, model identity and actual invocation binding; context policy is explicit and output grants no authority.",
       "readMechanisms": ["identity.inference_model", "identity.inference_role", "identity.workflow_model_binding", "AUTHORING_EXECUTION_MAP"],
       "evidence": ["authoring-completeness-evidence.v1.json#AUT-C01"]
+    },
+    {
+      "id": "objective-turn-control",
+      "when": "composition controls objective-agent turns",
+      "predicate": "Exact workflow/model-role bindings enforce deterministic state and authority, System One typed selection for inferred control, bounded generative variation, declared progress predicates and retained legal recovery; claimed fulfillment has delivery evidence.",
+      "contract": "objective-turn-control.md",
+      "objectives": ["AUT-LOOP-CONTROL-INTEGRITY", "AUT-LOOP-PROGRESS-INTEGRITY"],
+      "indicators": "agent-loop-slis.md",
+      "evidence": ["agent-loop-baseline-2026-11-08.json"],
+      "evidenceLimit": "The baseline proves the observed debt, not repaired conformance. Obtain exact-revision readback and the control contract's qualification evidence. Existing historical claims retain their original profile revision; this check does not retroactively rewrite them or block unrelated proven capability creation."
     },
     {
       "id": "catalogue-inquiries",

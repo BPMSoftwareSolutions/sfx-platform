@@ -4,7 +4,9 @@
 | --- | --- |
 | [product-contract.md](product-contract.md) | Product-wide boundaries, authority/effects, invariants, variability and canonical estate lifecycle. |
 | [authoring-sla.md](authoring-sla.md) | Core authoring service: evidence-linked invariants, boundaries, forward-only progress, controlled variability and regression-based blocker criteria. |
-| [objective-turn-control.md](objective-turn-control.md) | Evidence-backed owner requirement: deterministic state transitions, System One typed action selection, bounded generative variation and resumable recovery. Implementation and qualification remain separate. |
+| [objective-turn-control.md](objective-turn-control.md) | Strategic control contract and open controller debt: deterministic transitions, System One typed selection, bounded generative variation, recovery and evidence required to retire the debt. |
+| [agent-loop-slis.md](agent-loop-slis.md) | Governing loop-control and progress-integrity SLOs, diagnostic/performance indicators, counting rules and coverage limits. |
+| [agent-loop-baseline-2026-11-08.json](agent-loop-baseline-2026-11-08.json) | Exact failed-run diagnostic baseline and reproducible calculations; not rolling-window attainment. |
 | [authoring-evidence.v1.json](authoring-evidence.v1.json) | Historical run/flight anchors, connected altitude chains, claim limits and actionable verification tasks. Missing verification is not a blocker. |
 | [authoring-objectives.v1.json](authoring-objectives.v1.json) | Governing authoring SLOs, including 100% Authoring Completeness, and separately identified performance proposals; not yet consumed by the platform tracker. |
 | [authoring-completeness-profile.v1.json](authoring-completeness-profile.v1.json) | Required and conditional readiness checks, applicability, evidence and forward-repair rules owned by the estate. |

@@ -6,6 +6,28 @@ controller is installed. The estate owns its implementation; identity owns the
 model/role bindings and retained run evidence. No consumer, API host or runtime
 kernel implementation change is authorized by this contract.
 
+## Current state is technical debt
+
+**`AUT-DEBT-OBJECTIVE-CONTROL-001` — OPEN.** The observed controller assigns
+next-action choice and a completion hint to a general generative model, with System
+One used at entry. That implementation contradicts the required control separation.
+It is not grandfathered as conforming merely because it is deployed or guarded by
+JSON validation and repeated-call rejection. The evidence below establishes this
+classification; it does not establish a universal lack of capability in either model.
+
+The estate database owns the controller, composition and recovery repair. Identity
+owns any required model/role binding changes and retained evidence. Use existing
+published contracts and forward-only handoffs; one implementation boundary is active
+per canonical change. OV3 owns construction, qualification and resumption of the
+original request. A frontier assistant repeatedly selecting tools, supplying integration
+code or coordinating manual recovery is intervention to measure, not proof of OV3 agency.
+
+Debt is retired only after the exact repaired revisions and model/role bindings are
+read back, the qualification cases below pass, and the retained operational request
+is fulfilled with audience delivery evidence. Keep the original failed observations
+and link the repair; documentation, a model swap or successful compilation cannot close
+the debt. The debt itself does not block unrelated proven work or roll back completed work.
+
 ## Evidence behind the correction
 
 Run `6f891600-ebec-8848-b8b9-22a780323cce` ended `NO_PROGRESS` after 16 turns
@@ -38,6 +60,17 @@ they do not implement state-bound progress and recovery.
 
 This applies to every objective turn, not only initial intent routing. A model-name
 swap that preserves free-form tool control does not satisfy the contract.
+A fixed deterministic transition does not need inference. When a choice requires
+inference, System One receives a bounded, typed state and admissible action set.
+Its output is still validated; the model's name or confidence does not confer type
+correctness, authority or semantic truth.
+
+The invariants are identity kinds, state/transition rules, ownership, authority,
+retention, progress predicates and evidence-based closure. The variants are the
+request's domain, data volume, eligible capability revisions, action candidates,
+bounded authoring task and selected model binding. The estate declares that
+variability through the invariant contracts. Provider names are replaceable data;
+generative reasoning must not acquire control authority when a provider changes.
 
 ## Types, progress and recovery
 
@@ -63,8 +96,10 @@ swap that preserves free-form tool control does not satisfy the contract.
   waiting disposition. Unverified work alone is not a blocker.
 
 The existing durability, retry-integrity, fulfillment-integrity and authoring
-completeness objectives apply. This contract adds no invented latency target or
-claim of universal inference correctness.
+completeness objectives apply, together with `AUT-LOOP-CONTROL-INTEGRITY` and
+`AUT-LOOP-PROGRESS-INTEGRITY`. The [agent-loop SLI definitions](agent-loop-slis.md)
+separate these correctness commitments from fulfillment, latency and compute
+performance. No universal inference-correctness or unmeasured latency claim is made.
 
 ## Required qualification
 

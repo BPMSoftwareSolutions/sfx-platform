@@ -1,9 +1,9 @@
 {
   "document": "authoring-objectives.v1",
-  "version": "1.1",
-  "effectiveFrom": "2026-11-07",
+  "version": "1.2",
+  "effectiveFrom": "2026-11-08",
   "governingDocument": "authoring-sla.md",
-  "scope": "Core estate authoring; distinct from platform surface availability.",
+  "scope": "Core estate authoring and objective-turn control. Loop-integrity requirements cover every objective-agent loop, including requests fulfilled through existing capabilities; distinct from platform surface availability.",
   "correctnessRequirements": [
     {
       "id": "AUT-DURABILITY",
@@ -169,6 +169,52 @@
         "classification": "Fix applicability before outcome; preserve completed units and resume missing work. Unverified is not a blocker."
       },
       "measurementStatus": "Governing SLO and explicit profile. The observed package omission is a diagnostic baseline; complete claim-population export and runtime enforcement are not established."
+    },
+    {
+      "id": "AUT-LOOP-CONTROL-INTEGRITY",
+      "name": "Typed agent-loop control integrity",
+      "status": "governing-requirement",
+      "predicate": "Each admitted loop attempt obeys exact typed state, action, revision and authority contracts; any inferred next action uses the declared System One role and generative variation supplies only validated candidates.",
+      "unit": "Loop attempt keyed by originalRequestId, workflowRevision, turnId and attemptId; include retries and open attempts, deduplicate telemetry.",
+      "target": { "operator": "minimum", "value": 1, "measure": "conforming-fraction" },
+      "window": "rolling-30d",
+      "errorBudget": "none",
+      "owner": "estate database; identity database supplies model/role bindings and run evidence",
+      "contract": "objective-turn-control.md",
+      "indicators": "agent-loop-slis.md",
+      "evidenceRefs": ["agent-loop-baseline-2026-11-08.json"],
+      "measurement": {
+        "numerator": "Attempts with verified typed state/action/authority enforcement, declared System One selection when inference is required, validated bounded variation and legal dispatch or rejection/recovery. Fixed deterministic transitions need no inference.",
+        "denominator": "All admitted loop attempts in the window by attempt admission time, including invalid selections, failures, retries and still-open attempts.",
+        "grouping": ["source", "environment", "controllerContractRevision", "roleBindingRevision", "requestClass"],
+        "unknown": "Missing proof is UNVERIFIED and not good. Reconcile with run/checkpoint inventories; incomplete population coverage prevents attainment; zero population is unevaluated.",
+        "repair": "Retain original observations; append repair and requalification. A rejected invalid model output with no effects and a legal retained recovery can pass controller integrity while failing the selection-validity diagnostic.",
+        "classification": "Apply to the effective objective/controller revisions; historical failure evidence is diagnostic, not retroactive window attainment. A model name or confidence does not prove type correctness."
+      },
+      "measurementStatus": "Governing requirement. AUT-DEBT-OBJECTIVE-CONTROL-001 is open; installed typed enforcement and complete measurement coverage are not established."
+    },
+    {
+      "id": "AUT-LOOP-PROGRESS-INTEGRITY",
+      "name": "Agent-loop progress and continuation integrity",
+      "status": "governing-requirement",
+      "predicate": "Every issued turn disposition has evidenced obligation progress or a legal retained recovery, wait or continuation; no-progress cannot silently abandon or fulfill the original request.",
+      "unit": "First issued disposition per originalRequestId, workflowRevision, turnId and attemptId; later corrections remain linked and do not erase failures.",
+      "target": { "operator": "minimum", "value": 1, "measure": "conforming-fraction" },
+      "window": "rolling-30d",
+      "errorBudget": "none",
+      "owner": "estate database; identity database retains dispositions, checkpoints and evidence",
+      "contract": "objective-turn-control.md",
+      "indicators": "agent-loop-slis.md",
+      "evidenceRefs": ["agent-loop-baseline-2026-11-08.json"],
+      "measurement": {
+        "numerator": "Dispositions with verified predeclared progress predicates or legal retained reason, unfinished obligation and executable next action/external resume condition; fulfillment additionally requires acceptance and audience delivery evidence.",
+        "denominator": "All first issued turn dispositions in the window by disposition time, including no-progress, recovery, wait, rejected and failed attempts.",
+        "grouping": ["source", "environment", "controllerContractRevision", "roleBindingRevision", "requestClass"],
+        "unknown": "Missing proof is UNVERIFIED and not good. Reconcile dispositions with attempts and checkpoints; report open-attempt count/age separately. Incomplete population coverage prevents attainment; zero population is unevaluated.",
+        "repair": "Preserve first observations and completed effects. Retained continuation is not productive advancement or fulfillment; repeat cycles cannot be relabelled as recovery.",
+        "classification": "Measures correct handling, not universal productive advancement or timely completion. Historical diagnostics do not retrospectively establish SLO attainment."
+      },
+      "measurementStatus": "Governing requirement. The failed retained run supplies a diagnostic baseline; automated progress assessment and complete window coverage are not established."
     }
   ],
   "performanceProposals": [
@@ -245,7 +291,7 @@
     "qualification": "Use its existing population and rules; do not create a duplicate denominator."
   },
   "measurementRules": {
-    "population": "Admitted scope/promise units, not files, steps, calls or retries. Classification precedes outcomes.",
+    "population": "Request-level completion, agency and efficiency use admitted scope/promise units, not files, steps, calls or retries. Each correctness objective declares its own eligible population; loop-integrity objectives count attempts/dispositions. Classification precedes outcomes.",
     "timedCohort": "Every unit whose declared deadline is due in the window; failed and overdue open units are bad outcomes.",
     "recovery": "Separate eligible interruption opportunity population.",
     "grouping": "Separate source, environment, profile and revision; publish qualified coverage.",

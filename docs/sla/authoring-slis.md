@@ -9,6 +9,11 @@ an SLO sets the required result. Start with retained estate evidence and keep it
 visible. The [baseline register](authoring-sli-baselines/README.md) contains actual measurements,
 source identities, coverage and reproducible calculation rules.
 
+The [agent-loop indicators](agent-loop-slis.md) specialize these rules for typed
+control, progress handling, repeated discovery, inference roles, fulfillment and
+frontier intervention. Their [observed baseline](agent-loop-baseline-2026-11-08.json)
+records the failure behind the current controller debt; it is not window attainment.
+
 ## What “completely authored” measures
 
 The primary duration is the elapsed time from admission of the original canonical authoring
