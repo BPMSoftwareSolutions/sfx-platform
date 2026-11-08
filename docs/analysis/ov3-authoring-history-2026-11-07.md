@@ -3,6 +3,10 @@
 Authoring requirements now live in the governing [capability authoring SLA](../sla/authoring-sla.md).
 This dated record supports it; missing verification is actionable work, not a blocker.
 
+**Formal inspection:** the [complete SQL inspection map](../sla/authoring-sql-inspection/README.md)
+links this report and its two JSON evidence files to executable queries, original readbacks,
+expected results and explicit non-SQL evidence limits.
+
 > **Dated record — 2026-11-07.** Findings from staging estate readbacks, with partial
 > historical coverage. The [product contract](../sla/product-contract.md),
 > [platform SLA](../sla/product-sla.md) and [change admission contract](../sla/change-admission.md)

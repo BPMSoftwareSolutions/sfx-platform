@@ -1,0 +1,611 @@
+{
+  "format": "authoring-sql-inspection-map.v1",
+  "sourceFiles": [
+    {
+      "path": "docs/analysis/ov3-authoring-history-2026-11-07/creation-contracts.json",
+      "sha256": "7ce71ff38195cffdbeb36431e546d18d818b2c8d6f2bef7c8f8c65e726a94efe"
+    },
+    {
+      "path": "docs/analysis/ov3-authoring-history-2026-11-07/evidence.json",
+      "sha256": "fab63434d138a449d1b269fcb9a633352fc91234da69c8962350ae448b047464"
+    },
+    {
+      "path": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "sha256": "f2effd755148e7bab6205785e6b25c54f9cc018bf0502539abfa0f0d4e940afe"
+    },
+    {
+      "path": "docs/sla/authoring-sli-baselines/2026-11-08.json",
+      "sha256": "261cc2d8eb4980f88b91d0bc5fbab1eac77cf163bdd90e17c8a88676976f6eef"
+    },
+    {
+      "path": "docs/sla/authoring-sli-baselines/2026-11-08.md",
+      "sha256": "0b08f9eff9507fa7346d465710c3b1fecf591a9f6b46e14ea68c052b006b4bf1"
+    }
+  ],
+  "scalarCount": 2362,
+  "emptyContainerCount": 25,
+  "exactOriginalScalarLocators": 1461,
+  "groups": {
+    "DRAFT": {
+      "scripts": [
+        "01-draft-metrics.sql",
+        "02-retained-sources.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "queries": "Q01.1–Q01.10; Q02.1; Q08.14",
+      "qualification": "Pinned 40-draft cohort, per-row timings/readiness, all/status/capability statistics, diagnostics and source bytes."
+    },
+    "BUILD": {
+      "scripts": [
+        "03-flights.sql",
+        "02-retained-sources.sql",
+        "09-identity-state.sql"
+      ],
+      "queries": "Q03.1–Q03.8; Q02.3; Q09.3",
+      "qualification": "Four pinned draft/build pairs; fifth failed flight kept separate. Step expectations and promise obligations qualify build scope only."
+    },
+    "LEDGER": {
+      "scripts": [
+        "04-ledger.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "queries": "Q04.1–Q04.3; Q08.2–Q08.3; Q08.14",
+      "qualification": "790 changes in the original inclusive-start/exclusive-end window; original installedNow comes from the retained output, not current source."
+    },
+    "LINEAGE": {
+      "scripts": [
+        "05-step-lineage.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "queries": "Q05 result value; Q08.4",
+      "qualification": "18 identities, 786 retained step registrations; no event-date or expectation-path filter. Historical registration cutoff; current declaration lookup is separate."
+    },
+    "ACTIVITY": {
+      "scripts": [
+        "11-activity.sql",
+        "08-identity-readbacks.sql",
+        "01-draft-metrics.sql"
+      ],
+      "queries": "Q11 cases 1/2/3; Q08.5; Q08.14; Q01.10",
+      "qualification": "Original as-of interval, retained expected population and direct returned drafts. Empty activity is not proof of no execution."
+    },
+    "MODEL": {
+      "scripts": [
+        "08-identity-readbacks.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "queries": "Q08.6; Q12.1",
+      "qualification": "Exact observed model answers, choice/confidence/probabilities and token usage. Does not independently establish truth of the choice."
+    },
+    "FLIGHT": {
+      "scripts": [
+        "03-flights.sql",
+        "09-identity-state.sql",
+        "10-estate-retention.sql",
+        "02-retained-sources.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "queries": "Q03.1–Q03.8; Q09.3–Q09.4; Q10.2–Q10.3; Q02.3; Q08.12",
+      "qualification": "Pinned report bytes and flight evidence, including financial failure and two untimed precedents. Missing joins are not zero-duration successes."
+    },
+    "HISTORY": {
+      "scripts": [
+        "06-history-batches.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "queries": "Q06.1–Q06.7; Q08.11",
+      "qualification": "Exact job manifest and 17 pinned batch bodies, 29 planned batches, 18729 mixed rows; fixtures and compile=false qualified separately."
+    },
+    "CONTRACT": {
+      "scripts": [
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "queries": "Q07.1–Q07.4; Q08.9–Q08.10; Q12.1",
+      "qualification": "Pinned declared contracts, admitted DSL change-kind authority, current module byte comparison and original promotion source. Source inspection is not invocation proof."
+    },
+    "CHECKPOINT": {
+      "scripts": [
+        "08-identity-readbacks.sql",
+        "09-identity-state.sql",
+        "10-estate-retention.sql"
+      ],
+      "queries": "Q08.8; Q09.1–Q09.2; Q10.1",
+      "qualification": "Original revision-9 checkpoint versus current conversation/thread; original OV3 report retention through separate objective-pursuit artifacts."
+    },
+    "REGISTRY": {
+      "scripts": [
+        "08-identity-readbacks.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "queries": "Q08.7; Q08.6; Q12.1",
+      "qualification": "813 selected entries grouped by namespaceId (717/96), not by mode. Five bounded model batch results."
+    },
+    "OV3": {
+      "scripts": [
+        "08-identity-readbacks.sql",
+        "10-estate-retention.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "queries": "Q08.1; Q08.13–Q08.14; Q10.1; Q12.1",
+      "qualification": "Corrected report, superseded run, failed research attempts and retained continuation; an outer OV3 run may contain nested work."
+    },
+    "LIMIT": {
+      "scripts": [
+        "01-draft-metrics.sql",
+        "03-flights.sql",
+        "06-history-batches.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "queries": "Q01; Q03; Q06; Q08",
+      "qualification": "Interpretation/measurement qualification. No SQL-computed full-authoring mean or product acceptance is asserted."
+    },
+    "PROCESS": {
+      "scripts": [
+        "07-contracts.sql",
+        "03-flights.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "queries": "Q07; Q03; Q08.8",
+      "qualification": "Prescribed route, lifecycle and resume rules. Inspect cited contracts/precedents; this is not proof that the complete autonomous workflow was installed."
+    },
+    "EXTERNAL": {
+      "scripts": [],
+      "queries": null,
+      "qualification": "Report provenance, client request/file hashes or conversation/tool-policy observations. These require original file/transport/tool evidence, not a fabricated SQL lookup."
+    },
+    "META": {
+      "scripts": [],
+      "queries": null,
+      "qualification": "Document identity, scope or measurement definition; validate the pinned report bytes and governing document, not an invented estate row."
+    }
+  },
+  "markdownSections": [
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "OV3 authoring history and reuse findings",
+      "startLine": 1,
+      "endLine": 25,
+      "groups": [
+        "CONTRACT",
+        "LEDGER",
+        "ACTIVITY"
+      ],
+      "sqlFiles": [
+        "01-draft-metrics.sql",
+        "04-ledger.sql",
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "11-activity.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "qualification": [
+        "Pinned declared contracts, admitted DSL change-kind authority, current module byte comparison and original promotion source. Source inspection is not invocation proof.",
+        "790 changes in the original inclusive-start/exclusive-end window; original installedNow comes from the retained output, not current source.",
+        "Original as-of interval, retained expected population and direct returned drafts. Empty activity is not proof of no execution."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Durable evidence and how to recover it",
+      "startLine": 26,
+      "endLine": 56,
+      "groups": [
+        "CHECKPOINT",
+        "EXTERNAL"
+      ],
+      "sqlFiles": [
+        "08-identity-readbacks.sql",
+        "09-identity-state.sql",
+        "10-estate-retention.sql"
+      ],
+      "qualification": [
+        "Original revision-9 checkpoint versus current conversation/thread; original OV3 report retention through separate objective-pursuit artifacts.",
+        "Report provenance, client request/file hashes or conversation/tool-policy observations. These require original file/transport/tool evidence, not a fabricated SQL lookup."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Recorded authoring and engineering changes",
+      "startLine": 57,
+      "endLine": 58,
+      "groups": [
+        "LEDGER"
+      ],
+      "sqlFiles": [
+        "04-ledger.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "qualification": [
+        "790 changes in the original inclusive-start/exclusive-end window; original installedNow comes from the retained output, not current source."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Correction about the research report publication",
+      "startLine": 59,
+      "endLine": 77,
+      "groups": [
+        "EXTERNAL"
+      ],
+      "sqlFiles": [],
+      "qualification": [
+        "Report provenance, client request/file hashes or conversation/tool-policy observations. These require original file/transport/tool evidence, not a fabricated SQL lookup."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Engineering ledger",
+      "startLine": 78,
+      "endLine": 103,
+      "groups": [
+        "LEDGER"
+      ],
+      "sqlFiles": [
+        "04-ledger.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "qualification": [
+        "790 changes in the original inclusive-start/exclusive-end window; original installedNow comes from the retained output, not current source."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Passing flight-step precedents",
+      "startLine": 104,
+      "endLine": 128,
+      "groups": [
+        "LINEAGE"
+      ],
+      "sqlFiles": [
+        "05-step-lineage.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "qualification": [
+        "18 identities, 786 retained step registrations; no event-date or expectation-path filter. Historical registration cutoff; current declaration lookup is separate."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "A concrete workflow composition precedent",
+      "startLine": 129,
+      "endLine": 144,
+      "groups": [
+        "FLIGHT"
+      ],
+      "sqlFiles": [
+        "02-retained-sources.sql",
+        "03-flights.sql",
+        "08-identity-readbacks.sql",
+        "09-identity-state.sql",
+        "10-estate-retention.sql"
+      ],
+      "qualification": [
+        "Pinned report bytes and flight evidence, including financial failure and two untimed precedents. Missing joins are not zero-duration successes."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Why the recent drafter route was unsuitable",
+      "startLine": 145,
+      "endLine": 169,
+      "groups": [
+        "CONTRACT",
+        "DRAFT",
+        "MODEL",
+        "REGISTRY"
+      ],
+      "sqlFiles": [
+        "01-draft-metrics.sql",
+        "02-retained-sources.sql",
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "qualification": [
+        "Pinned declared contracts, admitted DSL change-kind authority, current module byte comparison and original promotion source. Source inspection is not invocation proof.",
+        "Pinned 40-draft cohort, per-row timings/readiness, all/status/capability statistics, diagnostics and source bytes.",
+        "Exact observed model answers, choice/confidence/probabilities and token usage. Does not independently establish truth of the choice.",
+        "813 selected entries grouped by namespaceId (717/96), not by mode. Five bounded model batch results."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "What happened to the original financial-report request",
+      "startLine": 170,
+      "endLine": 193,
+      "groups": [
+        "FLIGHT"
+      ],
+      "sqlFiles": [
+        "02-retained-sources.sql",
+        "03-flights.sql",
+        "08-identity-readbacks.sql",
+        "09-identity-state.sql",
+        "10-estate-retention.sql"
+      ],
+      "qualification": [
+        "Pinned report bytes and flight evidence, including financial failure and two untimed precedents. Missing joins are not zero-duration successes."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Run-history discrepancies and incomplete coverage",
+      "startLine": 194,
+      "endLine": 215,
+      "groups": [
+        "ACTIVITY",
+        "HISTORY"
+      ],
+      "sqlFiles": [
+        "01-draft-metrics.sql",
+        "06-history-batches.sql",
+        "08-identity-readbacks.sql",
+        "11-activity.sql"
+      ],
+      "qualification": [
+        "Original as-of interval, retained expected population and direct returned drafts. Empty activity is not proof of no execution.",
+        "Exact job manifest and 17 pinned batch bodies, 29 planned batches, 18729 mixed rows; fixtures and compile=false qualified separately."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Decisions and continuation",
+      "startLine": 216,
+      "endLine": 217,
+      "groups": [
+        "PROCESS"
+      ],
+      "sqlFiles": [
+        "03-flights.sql",
+        "07-contracts.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "qualification": [
+        "Prescribed route, lifecycle and resume rules. Inspect cited contracts/precedents; this is not proof that the complete autonomous workflow was installed."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Repeatable capability creation procedure",
+      "startLine": 218,
+      "endLine": 233,
+      "groups": [
+        "PROCESS",
+        "CONTRACT"
+      ],
+      "sqlFiles": [
+        "03-flights.sql",
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "qualification": [
+        "Prescribed route, lifecycle and resume rules. Inspect cited contracts/precedents; this is not proof that the complete autonomous workflow was installed.",
+        "Pinned declared contracts, admitted DSL change-kind authority, current module byte comparison and original promotion source. Source inspection is not invocation proof."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Select the construction route in this order",
+      "startLine": 234,
+      "endLine": 247,
+      "groups": [
+        "PROCESS",
+        "CONTRACT"
+      ],
+      "sqlFiles": [
+        "03-flights.sql",
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "qualification": [
+        "Prescribed route, lifecycle and resume rules. Inspect cited contracts/precedents; this is not proof that the complete autonomous workflow was installed.",
+        "Pinned declared contracts, admitted DSL change-kind authority, current module byte comparison and original promotion source. Source inspection is not invocation proof."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Preserve progress through every altitude",
+      "startLine": 248,
+      "endLine": 282,
+      "groups": [
+        "PROCESS",
+        "CHECKPOINT"
+      ],
+      "sqlFiles": [
+        "03-flights.sql",
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "09-identity-state.sql",
+        "10-estate-retention.sql"
+      ],
+      "qualification": [
+        "Prescribed route, lifecycle and resume rules. Inspect cited contracts/precedents; this is not proof that the complete autonomous workflow was installed.",
+        "Original revision-9 checkpoint versus current conversation/thread; original OV3 report retention through separate objective-pursuit artifacts."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Exact existing procedure promotion route",
+      "startLine": 283,
+      "endLine": 308,
+      "groups": [
+        "CONTRACT"
+      ],
+      "sqlFiles": [
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "qualification": [
+        "Pinned declared contracts, admitted DSL change-kind authority, current module byte comparison and original promotion source. Source inspection is not invocation proof."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Exact existing DSL declaration route",
+      "startLine": 309,
+      "endLine": 329,
+      "groups": [
+        "CONTRACT"
+      ],
+      "sqlFiles": [
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "qualification": [
+        "Pinned declared contracts, admitted DSL change-kind authority, current module byte comparison and original promotion source. Source inspection is not invocation proof."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Observed four-step build and its exact scope",
+      "startLine": 330,
+      "endLine": 349,
+      "groups": [
+        "BUILD"
+      ],
+      "sqlFiles": [
+        "02-retained-sources.sql",
+        "03-flights.sql",
+        "09-identity-state.sql"
+      ],
+      "qualification": [
+        "Four pinned draft/build pairs; fifth failed flight kept separate. Step expectations and promise obligations qualify build scope only."
+      ]
+    },
+    {
+      "file": "docs/analysis/ov3-authoring-history-2026-11-07.md",
+      "heading": "Resume rules and completion predicates",
+      "startLine": 350,
+      "endLine": 407,
+      "groups": [
+        "PROCESS",
+        "CHECKPOINT"
+      ],
+      "sqlFiles": [
+        "03-flights.sql",
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "09-identity-state.sql",
+        "10-estate-retention.sql"
+      ],
+      "qualification": [
+        "Prescribed route, lifecycle and resume rules. Inspect cited contracts/precedents; this is not proof that the complete autonomous workflow was installed.",
+        "Original revision-9 checkpoint versus current conversation/thread; original OV3 report retention through separate objective-pursuit artifacts."
+      ]
+    },
+    {
+      "file": "docs/sla/authoring-sli-baselines/2026-11-08.md",
+      "heading": "Historical authoring SLIs: first measured baseline",
+      "startLine": 1,
+      "endLine": 22,
+      "groups": [
+        "DRAFT",
+        "BUILD",
+        "OV3",
+        "LIMIT"
+      ],
+      "sqlFiles": [
+        "01-draft-metrics.sql",
+        "02-retained-sources.sql",
+        "03-flights.sql",
+        "06-history-batches.sql",
+        "08-identity-readbacks.sql",
+        "09-identity-state.sql",
+        "10-estate-retention.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "qualification": [
+        "Pinned 40-draft cohort, per-row timings/readiness, all/status/capability statistics, diagnostics and source bytes.",
+        "Four pinned draft/build pairs; fifth failed flight kept separate. Step expectations and promise obligations qualify build scope only.",
+        "Corrected report, superseded run, failed research attempts and retained continuation; an outer OV3 run may contain nested work.",
+        "Interpretation/measurement qualification. No SQL-computed full-authoring mean or product acceptance is asserted."
+      ]
+    },
+    {
+      "file": "docs/sla/authoring-sli-baselines/2026-11-08.md",
+      "heading": "Retained draft attempts",
+      "startLine": 23,
+      "endLine": 60,
+      "groups": [
+        "DRAFT"
+      ],
+      "sqlFiles": [
+        "01-draft-metrics.sql",
+        "02-retained-sources.sql",
+        "08-identity-readbacks.sql"
+      ],
+      "qualification": [
+        "Pinned 40-draft cohort, per-row timings/readiness, all/status/capability statistics, diagnostics and source bytes."
+      ]
+    },
+    {
+      "file": "docs/sla/authoring-sli-baselines/2026-11-08.md",
+      "heading": "Four exact draft-to-build joins",
+      "startLine": 61,
+      "endLine": 85,
+      "groups": [
+        "BUILD"
+      ],
+      "sqlFiles": [
+        "02-retained-sources.sql",
+        "03-flights.sql",
+        "09-identity-state.sql"
+      ],
+      "qualification": [
+        "Four pinned draft/build pairs; fifth failed flight kept separate. Step expectations and promise obligations qualify build scope only."
+      ]
+    },
+    {
+      "file": "docs/sla/authoring-sli-baselines/2026-11-08.md",
+      "heading": "Coverage and limits",
+      "startLine": 86,
+      "endLine": 110,
+      "groups": [
+        "HISTORY",
+        "FLIGHT",
+        "LIMIT"
+      ],
+      "sqlFiles": [
+        "01-draft-metrics.sql",
+        "02-retained-sources.sql",
+        "03-flights.sql",
+        "06-history-batches.sql",
+        "08-identity-readbacks.sql",
+        "09-identity-state.sql",
+        "10-estate-retention.sql"
+      ],
+      "qualification": [
+        "Exact job manifest and 17 pinned batch bodies, 29 planned batches, 18729 mixed rows; fixtures and compile=false qualified separately.",
+        "Pinned report bytes and flight evidence, including financial failure and two untimed precedents. Missing joins are not zero-duration successes.",
+        "Interpretation/measurement qualification. No SQL-computed full-authoring mean or product acceptance is asserted."
+      ]
+    },
+    {
+      "file": "docs/sla/authoring-sli-baselines/2026-11-08.md",
+      "heading": "Evidence-driven improvement",
+      "startLine": 111,
+      "endLine": 133,
+      "groups": [
+        "MODEL",
+        "PROCESS"
+      ],
+      "sqlFiles": [
+        "03-flights.sql",
+        "07-contracts.sql",
+        "08-identity-readbacks.sql",
+        "12-inspect-run-field.sql"
+      ],
+      "qualification": [
+        "Exact observed model answers, choice/confidence/probabilities and token usage. Does not independently establish truth of the choice.",
+        "Prescribed route, lifecycle and resume rules. Inspect cited contracts/precedents; this is not proof that the complete autonomous workflow was installed."
+      ]
+    }
+  ],
+  "coverageMeaning": "Every JSON scalar, empty collection and Markdown section is mapped. This does not claim every prose recommendation or external observation can be proved by SQL."
+}

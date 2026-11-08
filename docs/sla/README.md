@@ -10,6 +10,7 @@
 | [authoring-completeness-evidence.v1.json](authoring-completeness-evidence.v1.json) | Actual catalogue omission and lineage readback behind Authoring Completeness; diagnostic evidence, not claimed window attainment. |
 | [authoring-slis.md](authoring-slis.md) | Authoring timing, completeness, rework, recovery, compute and coverage indicators; repeatable historical analysis and continuous improvement. |
 | [Authoring SLI baselines](authoring-sli-baselines/README.md) | Measured historical draft/build durations, failures, provenance and explicit coverage; full-authoring timing requires the canonical admission/qualification join. |
+| [Authoring SQL inspection](authoring-sql-inspection/README.md) | Executable SQL, field-level report mapping, expected results and live reconciliation for the authoring-history and SLI reports. |
 | [change-admission.md](change-admission.md) | Ordered candidate dispositions, primitive qualification, repair counting, exceptions and working-tree application. |
 | [change-admission-policy.v1.json](change-admission-policy.v1.json) | Data-defined decision rules consumed by the offline assessment checker. |
 | [git-comparison-receipt.md](git-comparison-receipt.md) | Reusable Git reconciliation collector, versioned evidence and assessment scope binding. |
