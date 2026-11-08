@@ -1,0 +1,1399 @@
+{
+  "document": "authoring-sli-baseline.v1",
+  "baselineId": "AUT-SLI-2026-11-08-01",
+  "recordedAt": "2026-11-08T05:02:04.029Z",
+  "status": "measured-stage-baseline-not-SLO-attainment",
+  "governingDocument": "../authoring-sla.md",
+  "measurementDefinitions": "../authoring-slis.md",
+  "source": {
+    "endpoint": "https://sfx-api-test.azurewebsites.net",
+    "environment": "staging",
+    "scope": "One principal, retained capability-draft artifacts; four purposively selected completed build flights",
+    "ownerPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "sourceRevision": "Per-artifact and execution digests retained below; no whole-estate revision inferred.",
+    "populationStart": "Not a full admitted-authoring-unit population"
+  },
+  "calculation": {
+    "duration": "(end UTC ticks - start UTC ticks) / 10000000; preserve 100ns source precision, report rounded values separately",
+    "mean": "sum(durationSeconds) / n",
+    "median": "Sorted middle value, or mean of middle two for even n",
+    "percentile": "Nearest rank: sorted[ceil(p*n)-1]; small n=4 p90 and p95 both equal maximum",
+    "deduplication": "draftId for attempts; flightId for build executions; no retry becomes a new canonical authoring delivery",
+    "missing": "Missing endpoints/joins excluded from timed stage cohort and reported as coverage gaps, never replaced with zero",
+    "sumAttemptSeconds": "Sum of individual attempt elapsed intervals, not CPU/model/token spend or calendar duration"
+  },
+  "drafts": {
+    "readRunId": "18ac8594-d915-bd33-39d5-7f60902c7843",
+    "ownerPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "listed": 40,
+    "read": 40,
+    "digestVerified": 40,
+    "range": {
+      "firstDraftStartedAt": "2026-10-22T17:28:37.9636612Z",
+      "lastDraftRecordedAt": "2026-11-07T21:06:45.3676254Z"
+    },
+    "statistics": {
+      "all": {
+        "n": 40,
+        "meanSeconds": 61.74384621750001,
+        "medianSeconds": 37.445345200000006,
+        "p90Seconds": 120.3617638,
+        "p95Seconds": 226.9134348,
+        "minSeconds": 23.2790173,
+        "maxSeconds": 265.7760007,
+        "sumAttemptSeconds": 2469.7538487
+      },
+      "ready": {
+        "n": 16,
+        "meanSeconds": 66.8943683,
+        "medianSeconds": 36.1606586,
+        "p90Seconds": 242.2476536,
+        "p95Seconds": 265.7760007,
+        "minSeconds": 23.2790173,
+        "maxSeconds": 265.7760007,
+        "sumAttemptSeconds": 1070.3098928
+      },
+      "notReady": {
+        "n": 24,
+        "meanSeconds": 58.310164829166666,
+        "medianSeconds": 39.80251925,
+        "p90Seconds": 120.3617638,
+        "p95Seconds": 170.4400477,
+        "minSeconds": 27.7561574,
+        "maxSeconds": 226.9134348,
+        "sumAttemptSeconds": 1399.4439559
+      }
+    },
+    "byCapability": [
+      {
+        "capabilityId": "count-owned-artifacts-by-kind",
+        "attempts": 1,
+        "ready": 1,
+        "notReady": 0,
+        "diagnostics": [],
+        "n": 1,
+        "meanSeconds": 53.1175525,
+        "medianSeconds": 53.1175525,
+        "p90Seconds": 53.1175525,
+        "p95Seconds": 53.1175525,
+        "minSeconds": 53.1175525,
+        "maxSeconds": 53.1175525,
+        "sumAttemptSeconds": 53.1175525
+      },
+      {
+        "capabilityId": "draft-object-revision-from-spec",
+        "attempts": 3,
+        "ready": 1,
+        "notReady": 2,
+        "diagnostics": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "n": 3,
+        "meanSeconds": 213.20037870000002,
+        "medianSeconds": 226.9134348,
+        "p90Seconds": 242.2476536,
+        "p95Seconds": 242.2476536,
+        "minSeconds": 170.4400477,
+        "maxSeconds": 242.2476536,
+        "sumAttemptSeconds": 639.6011361000001
+      },
+      {
+        "capabilityId": "read-run-model-attempts",
+        "attempts": 2,
+        "ready": 0,
+        "notReady": 2,
+        "diagnostics": [
+          "PROCEDURE_OBJECT_MISMATCH",
+          "STATEMENT_DOES_NOT_EXECUTE_PROCEDURE",
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "n": 2,
+        "meanSeconds": 64.503047,
+        "medianSeconds": 64.503047,
+        "p90Seconds": 72.790343,
+        "p95Seconds": 72.790343,
+        "minSeconds": 56.215751,
+        "maxSeconds": 72.790343,
+        "sumAttemptSeconds": 129.006094
+      },
+      {
+        "capabilityId": "csharp-missing-positive-integer",
+        "attempts": 2,
+        "ready": 1,
+        "notReady": 1,
+        "diagnostics": [
+          "PROCEDURE_OBJECT_MISMATCH",
+          "STATEMENT_DOES_NOT_EXECUTE_PROCEDURE"
+        ],
+        "n": 2,
+        "meanSeconds": 193.06888225,
+        "medianSeconds": 193.06888225,
+        "p90Seconds": 265.7760007,
+        "p95Seconds": 265.7760007,
+        "minSeconds": 120.3617638,
+        "maxSeconds": 265.7760007,
+        "sumAttemptSeconds": 386.1377645
+      },
+      {
+        "capabilityId": "csharp-widest-vertical-path",
+        "attempts": 2,
+        "ready": 1,
+        "notReady": 1,
+        "diagnostics": [
+          "PROCEDURE_OBJECT_MISMATCH",
+          "STATEMENT_DOES_NOT_EXECUTE_PROCEDURE"
+        ],
+        "n": 2,
+        "meanSeconds": 69.96930784999999,
+        "medianSeconds": 69.96930784999999,
+        "p90Seconds": 84.892749,
+        "p95Seconds": 84.892749,
+        "minSeconds": 55.0458667,
+        "maxSeconds": 84.892749,
+        "sumAttemptSeconds": 139.93861569999999
+      },
+      {
+        "capabilityId": "csharp-maximum-adjacent-gap",
+        "attempts": 1,
+        "ready": 1,
+        "notReady": 0,
+        "diagnostics": [],
+        "n": 1,
+        "meanSeconds": 50.8550431,
+        "medianSeconds": 50.8550431,
+        "p90Seconds": 50.8550431,
+        "p95Seconds": 50.8550431,
+        "minSeconds": 50.8550431,
+        "maxSeconds": 50.8550431,
+        "sumAttemptSeconds": 50.8550431
+      },
+      {
+        "capabilityId": "render-scenario-topology-page",
+        "attempts": 2,
+        "ready": 1,
+        "notReady": 1,
+        "diagnostics": [
+          "DSL_FEATURE_DRIFT",
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "n": 2,
+        "meanSeconds": 38.9047505,
+        "medianSeconds": 38.9047505,
+        "p90Seconds": 44.9430388,
+        "p95Seconds": 44.9430388,
+        "minSeconds": 32.8664622,
+        "maxSeconds": 44.9430388,
+        "sumAttemptSeconds": 77.809501
+      },
+      {
+        "capabilityId": "capability-registry-publish",
+        "attempts": 1,
+        "ready": 1,
+        "notReady": 0,
+        "diagnostics": [],
+        "n": 1,
+        "meanSeconds": 30.3442336,
+        "medianSeconds": 30.3442336,
+        "p90Seconds": 30.3442336,
+        "p95Seconds": 30.3442336,
+        "minSeconds": 30.3442336,
+        "maxSeconds": 30.3442336,
+        "sumAttemptSeconds": 30.3442336
+      },
+      {
+        "capabilityId": "finalize-owned-artifact-parts",
+        "attempts": 1,
+        "ready": 0,
+        "notReady": 1,
+        "diagnostics": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "n": 1,
+        "meanSeconds": 36.9985714,
+        "medianSeconds": 36.9985714,
+        "p90Seconds": 36.9985714,
+        "p95Seconds": 36.9985714,
+        "minSeconds": 36.9985714,
+        "maxSeconds": 36.9985714,
+        "sumAttemptSeconds": 36.9985714
+      },
+      {
+        "capabilityId": "select-retained-evidence-with-system-one",
+        "attempts": 1,
+        "ready": 0,
+        "notReady": 1,
+        "diagnostics": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "n": 1,
+        "meanSeconds": 75.0397444,
+        "medianSeconds": 75.0397444,
+        "p90Seconds": 75.0397444,
+        "p95Seconds": 75.0397444,
+        "minSeconds": 75.0397444,
+        "maxSeconds": 75.0397444,
+        "sumAttemptSeconds": 75.0397444
+      },
+      {
+        "capabilityId": "read-retained-evidence-passages",
+        "attempts": 7,
+        "ready": 2,
+        "notReady": 5,
+        "diagnostics": [
+          "PROCEDURE_PREFLIGHT_FAILED",
+          "DSL_SYNTAX"
+        ],
+        "n": 7,
+        "meanSeconds": 39.2133786,
+        "medianSeconds": 37.892119,
+        "p90Seconds": 50.4708538,
+        "p95Seconds": 50.4708538,
+        "minSeconds": 31.8872817,
+        "maxSeconds": 50.4708538,
+        "sumAttemptSeconds": 274.4936502
+      },
+      {
+        "capabilityId": "resolve-fulfillment-workflow-route",
+        "attempts": 2,
+        "ready": 0,
+        "notReady": 2,
+        "diagnostics": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "n": 2,
+        "meanSeconds": 42.97504215,
+        "medianSeconds": 42.97504215,
+        "p90Seconds": 50.8497311,
+        "p95Seconds": 50.8497311,
+        "minSeconds": 35.1003532,
+        "maxSeconds": 50.8497311,
+        "sumAttemptSeconds": 85.9500843
+      },
+      {
+        "capabilityId": "deliver-generated-html-to-private-content",
+        "attempts": 2,
+        "ready": 2,
+        "notReady": 0,
+        "diagnostics": [],
+        "n": 2,
+        "meanSeconds": 42.35003045,
+        "medianSeconds": 42.35003045,
+        "p90Seconds": 54.5024687,
+        "p95Seconds": 54.5024687,
+        "minSeconds": 30.1975922,
+        "maxSeconds": 54.5024687,
+        "sumAttemptSeconds": 84.7000609
+      },
+      {
+        "capabilityId": "verify-hosted-execution-receipt",
+        "attempts": 2,
+        "ready": 2,
+        "notReady": 0,
+        "diagnostics": [],
+        "n": 2,
+        "meanSeconds": 36.1606586,
+        "medianSeconds": 36.1606586,
+        "p90Seconds": 36.3977204,
+        "p95Seconds": 36.3977204,
+        "minSeconds": 35.9235968,
+        "maxSeconds": 36.3977204,
+        "sumAttemptSeconds": 72.3213172
+      },
+      {
+        "capabilityId": "publication-lifecycle",
+        "attempts": 5,
+        "ready": 1,
+        "notReady": 4,
+        "diagnostics": [
+          "DSL_SYNTAX",
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "n": 5,
+        "meanSeconds": 30.876252920000002,
+        "medianSeconds": 28.7314829,
+        "p90Seconds": 38.9594564,
+        "p95Seconds": 38.9594564,
+        "minSeconds": 27.7561574,
+        "maxSeconds": 38.9594564,
+        "sumAttemptSeconds": 154.3812646
+      },
+      {
+        "capabilityId": "verify-publication-delivery",
+        "attempts": 1,
+        "ready": 1,
+        "notReady": 0,
+        "diagnostics": [],
+        "n": 1,
+        "meanSeconds": 31.0434373,
+        "medianSeconds": 31.0434373,
+        "p90Seconds": 31.0434373,
+        "p95Seconds": 31.0434373,
+        "minSeconds": 31.0434373,
+        "maxSeconds": 31.0434373,
+        "sumAttemptSeconds": 31.0434373
+      },
+      {
+        "capabilityId": "content-delivery-boundary",
+        "attempts": 1,
+        "ready": 1,
+        "notReady": 0,
+        "diagnostics": [],
+        "n": 1,
+        "meanSeconds": 23.2790173,
+        "medianSeconds": 23.2790173,
+        "p90Seconds": 23.2790173,
+        "p95Seconds": 23.2790173,
+        "minSeconds": 23.2790173,
+        "maxSeconds": 23.2790173,
+        "sumAttemptSeconds": 23.2790173
+      },
+      {
+        "capabilityId": "advance-canonical-engineering-workflow",
+        "attempts": 4,
+        "ready": 0,
+        "notReady": 4,
+        "diagnostics": [
+          "DSL_SYNTAX",
+          "DSL_CONTRACT_INVALID",
+          "DSL_REQUIRED_MISSING"
+        ],
+        "n": 4,
+        "meanSeconds": 31.18419015,
+        "medianSeconds": 31.18364155,
+        "p90Seconds": 32.0512947,
+        "p95Seconds": 32.0512947,
+        "minSeconds": 30.3181828,
+        "maxSeconds": 32.0512947,
+        "sumAttemptSeconds": 124.7367606
+      }
+    ],
+    "rows": [
+      {
+        "draftId": "56924a73-2b85-4476-b33a-589b910460c6",
+        "capabilityId": "count-owned-artifacts-by-kind",
+        "artifactId": "21ae55aa-9d2b-4869-8453-770093dad7c0",
+        "contentDigest": "sha256:0a239a3ed6e714a8c38ea6ef49a47b36f647aec701aa2dcb7c17d8c9e98a24c2",
+        "readRunId": "9520c2d9-84bc-ddbf-beb2-4ecaa78092a3",
+        "startedAt": "2026-10-22T17:28:37.9636612Z",
+        "recordedAt": "2026-10-22T17:29:31.0812137Z",
+        "durationSeconds": 53.1175525,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-22T17:29:31.573"
+      },
+      {
+        "draftId": "af6f313b-d43f-4f6a-8770-12b53e45bf8d",
+        "capabilityId": "draft-object-revision-from-spec",
+        "artifactId": "7be3bac3-f439-43b0-a52b-419be1e4ebef",
+        "contentDigest": "sha256:ab80209a728442c6934b3d8b98d6def0f1b806c60529f77ed907408dc8fbb843",
+        "readRunId": "d76106ef-ef7f-9338-6215-056f26e127f1",
+        "startedAt": "2026-10-26T21:33:47.2143656Z",
+        "recordedAt": "2026-10-26T21:36:37.6544133Z",
+        "durationSeconds": 170.4400477,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-26T21:36:38.131"
+      },
+      {
+        "draftId": "8ef01851-1485-480e-b6f3-3426139e9afa",
+        "capabilityId": "draft-object-revision-from-spec",
+        "artifactId": "ebd3ed9f-c618-4c20-9d5e-fc9b2b55d929",
+        "contentDigest": "sha256:638ee244c0ba3b7d753475a3699bf8fcc6cc977a25946ede2de2fe5dfa07b825",
+        "readRunId": "ac4da71a-efa6-6eee-33f4-d58fcd388ffe",
+        "startedAt": "2026-10-26T21:40:42.8907568Z",
+        "recordedAt": "2026-10-26T21:44:29.8041916Z",
+        "durationSeconds": 226.9134348,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-26T21:44:30.230"
+      },
+      {
+        "draftId": "1d4ade19-030d-4a53-970a-8beea21aa1dc",
+        "capabilityId": "draft-object-revision-from-spec",
+        "artifactId": "f3e9e952-f357-412a-a9e3-82453db03fbc",
+        "contentDigest": "sha256:91db2eefc33b395529b6849b9f0467b4655818789c8852e664fe35b55e6fa4ce",
+        "readRunId": "ce6ff6d7-de5e-97bc-219b-1e507a94530a",
+        "startedAt": "2026-10-26T21:59:02.0138503Z",
+        "recordedAt": "2026-10-26T22:03:04.2615039Z",
+        "durationSeconds": 242.2476536,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-26T22:03:04.682"
+      },
+      {
+        "draftId": "ad94c3f3-2290-49d6-b7c8-fe979cc989a5",
+        "capabilityId": "read-run-model-attempts",
+        "artifactId": "370f905e-e2f5-4d5f-8813-b6151871d384",
+        "contentDigest": "sha256:d3531151b673a7087318d0facf4836eb4c19c10fb8b0ef37d708eeb9aa5e2227",
+        "readRunId": "d7eb7feb-de7a-266f-9b04-bc2aa59904c7",
+        "startedAt": "2026-10-27T04:01:48.5002747Z",
+        "recordedAt": "2026-10-27T04:02:44.7160257Z",
+        "durationSeconds": 56.215751,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_OBJECT_MISMATCH",
+          "STATEMENT_DOES_NOT_EXECUTE_PROCEDURE"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-27T04:02:45.576"
+      },
+      {
+        "draftId": "bee2df13-659b-495a-996c-111c0374d2a9",
+        "capabilityId": "read-run-model-attempts",
+        "artifactId": "42eeda4f-d454-4eff-9237-ca6b1cf05b3b",
+        "contentDigest": "sha256:712f5b3000ca404b00036a6c3fccacdc27a5fd6ac0c58eaf60f4536f7038e24a",
+        "readRunId": "cc9cbda2-02f6-3378-aa7a-0f62f7ad5dab",
+        "startedAt": "2026-10-27T04:07:14.4452802Z",
+        "recordedAt": "2026-10-27T04:08:27.2356232Z",
+        "durationSeconds": 72.790343,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-27T04:08:28.237"
+      },
+      {
+        "draftId": "b06a0f9b-37dc-4a84-a370-00531f4fda18",
+        "capabilityId": "csharp-missing-positive-integer",
+        "artifactId": "f0f14416-831f-4b1e-acce-de347c02f64a",
+        "contentDigest": "sha256:c9c4372e8af42d4727da4db65fe8425d5c264b1492a77d8d6264196c1a04dea8",
+        "readRunId": "d88fd772-71fb-3938-9322-89fa2110492c",
+        "startedAt": "2026-10-28T13:04:52.1780850Z",
+        "recordedAt": "2026-10-28T13:06:52.5398488Z",
+        "durationSeconds": 120.3617638,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_OBJECT_MISMATCH",
+          "STATEMENT_DOES_NOT_EXECUTE_PROCEDURE"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-28T13:06:53.193"
+      },
+      {
+        "draftId": "e0f4f41e-0cab-45ac-8f76-5ce0c5b56d68",
+        "capabilityId": "csharp-missing-positive-integer",
+        "artifactId": "b6282862-40d5-4228-b24d-0d0721a0cf42",
+        "contentDigest": "sha256:f9f36f2ec19a9a04637287258a08b46196fece49ef42d2201d295441abadda4b",
+        "readRunId": "fa58f780-69c3-9381-abac-2f0eb4f702a9",
+        "startedAt": "2026-10-28T13:09:19.5846555Z",
+        "recordedAt": "2026-10-28T13:13:45.3606562Z",
+        "durationSeconds": 265.7760007,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-28T13:13:46.065"
+      },
+      {
+        "draftId": "96c84b1e-050a-493a-8590-b75f65d53482",
+        "capabilityId": "csharp-widest-vertical-path",
+        "artifactId": "e3830fdc-b37a-4a60-933c-37299bb635e0",
+        "contentDigest": "sha256:891f4fd52be2d3fbb9af1e79d28bb46b69d969e0c4f97c4185d5140cd945c3fa",
+        "readRunId": "32cc1309-7f36-4f35-4489-441af19cd841",
+        "startedAt": "2026-10-28T23:14:16.0011490Z",
+        "recordedAt": "2026-10-28T23:15:11.0470157Z",
+        "durationSeconds": 55.0458667,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_OBJECT_MISMATCH",
+          "STATEMENT_DOES_NOT_EXECUTE_PROCEDURE"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-28T23:15:13.457"
+      },
+      {
+        "draftId": "7d836557-7ec6-4de5-ac22-779178765ef0",
+        "capabilityId": "csharp-widest-vertical-path",
+        "artifactId": "32b46c9a-b721-4882-8708-21f448922d63",
+        "contentDigest": "sha256:692122e3cdba268d6e90c3c48daec96f759ab1b8cb3ec3bce82e2d34047390f9",
+        "readRunId": "6691f956-e077-f7a1-82e8-c51c44386194",
+        "startedAt": "2026-10-28T23:18:40.2072410Z",
+        "recordedAt": "2026-10-28T23:20:05.0999900Z",
+        "durationSeconds": 84.892749,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-28T23:20:05.828"
+      },
+      {
+        "draftId": "d39be3e0-7357-4917-98ea-935f225cdf28",
+        "capabilityId": "csharp-maximum-adjacent-gap",
+        "artifactId": "ffdc752d-8bf9-4dca-a94e-181b2ee75ca3",
+        "contentDigest": "sha256:858e58493533cc32501d5358007c0967a229d5821d8c0665630ab84325a33346",
+        "readRunId": "5b46447c-2aa1-18ed-a828-91f4f949c2d2",
+        "startedAt": "2026-10-29T01:27:18.6572271Z",
+        "recordedAt": "2026-10-29T01:28:09.5122702Z",
+        "durationSeconds": 50.8550431,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-10-29T01:28:10.278"
+      },
+      {
+        "draftId": "1af68e98-1a9c-446d-ad83-709ea03d6dc4",
+        "capabilityId": "render-scenario-topology-page",
+        "artifactId": "2843d0e9-7901-427b-8eab-a71b6c58d9d1",
+        "contentDigest": "sha256:5f3c5abcc5c74f0962a2faab35438fe887b66a35c8fd23f17bac5eb1ab9a32ca",
+        "readRunId": "ced1ffd4-8a71-6e5e-c846-70072de88aa2",
+        "startedAt": "2026-11-05T02:45:07.3545777Z",
+        "recordedAt": "2026-11-05T02:45:40.2210399Z",
+        "durationSeconds": 32.8664622,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-05T02:45:40.411"
+      },
+      {
+        "draftId": "ad2a0549-8787-4c5b-9d34-d110151e4836",
+        "capabilityId": "render-scenario-topology-page",
+        "artifactId": "641fe36d-da49-4e5e-89c5-fb3bd8698c1b",
+        "contentDigest": "sha256:81f538448d9a66b302597834ed735ac8dedc714d2b42c9768327ef7fcf6abb5f",
+        "readRunId": "23158a4c-1d3a-f94f-4010-ddfeddda0a64",
+        "startedAt": "2026-11-05T02:49:12.5164757Z",
+        "recordedAt": "2026-11-05T02:49:57.4595145Z",
+        "durationSeconds": 44.9430388,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_FEATURE_DRIFT",
+          "DSL_FEATURE_DRIFT",
+          "DSL_FEATURE_DRIFT",
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-05T02:49:57.884"
+      },
+      {
+        "draftId": "e63a118e-5492-4963-ba88-21821d7d5eb3",
+        "capabilityId": "capability-registry-publish",
+        "artifactId": "09bb8bf8-2b12-4e07-9a47-382932e8686c",
+        "contentDigest": "sha256:65778854f90cd1d8f4a5c506eeb9ba5eb5d23adca4786c37e5c025738ea6b689",
+        "readRunId": "18ddbf6e-b42a-8d1a-e844-487f4d18a638",
+        "startedAt": "2026-11-06T03:52:17.1953541Z",
+        "recordedAt": "2026-11-06T03:52:47.5395877Z",
+        "durationSeconds": 30.3442336,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T03:52:47.789"
+      },
+      {
+        "draftId": "d8a3b0b6-b16d-4e13-99cf-2f6cc22fae54",
+        "capabilityId": "finalize-owned-artifact-parts",
+        "artifactId": "43a1cbf8-c892-45d8-b969-0cdd5f839a36",
+        "contentDigest": "sha256:85061eeae6adad1e1932c125786cc9907a29e5c21ac510defaa75711f564ad57",
+        "readRunId": "58ae941d-557a-0d74-9774-d88ea969d3f2",
+        "startedAt": "2026-11-06T14:35:36.9363490Z",
+        "recordedAt": "2026-11-06T14:36:13.9349204Z",
+        "durationSeconds": 36.9985714,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T14:36:14.437"
+      },
+      {
+        "draftId": "8dfda492-96d7-4c18-878e-858c87658075",
+        "capabilityId": "select-retained-evidence-with-system-one",
+        "artifactId": "b7638299-2ac4-4fbc-8f1b-9b1a6549dfb2",
+        "contentDigest": "sha256:fb174613c0310c290f885d6a59b5a44ed758112e11e2eed917eef2649130ff94",
+        "readRunId": "82146167-e694-891f-9faa-05f1522f5fdc",
+        "startedAt": "2026-11-06T17:41:20.3390789Z",
+        "recordedAt": "2026-11-06T17:42:35.3788233Z",
+        "durationSeconds": 75.0397444,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T17:42:35.898"
+      },
+      {
+        "draftId": "b5a94896-2024-4cf1-9461-10682a79c026",
+        "capabilityId": "read-retained-evidence-passages",
+        "artifactId": "3a4bf48a-ef5b-49a7-aee7-af0b72e788d0",
+        "contentDigest": "sha256:af55950f1d241b9c6e0abbafbe9ba0c6c5b58028b255a7d9d8dbf4efa5314f6c",
+        "readRunId": "c507544e-8d70-9646-43c4-cebcc0f0ef42",
+        "startedAt": "2026-11-06T17:46:24.7804551Z",
+        "recordedAt": "2026-11-06T17:47:02.6725741Z",
+        "durationSeconds": 37.892119,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T17:47:02.919"
+      },
+      {
+        "draftId": "78907919-9bc9-4f2a-9e09-fc0f3d356796",
+        "capabilityId": "read-retained-evidence-passages",
+        "artifactId": "a92f0761-59f1-4ed0-a04c-8e2572bdc689",
+        "contentDigest": "sha256:b9a7976dd13a7057b52c040fa268c4fa2677d9eca23f2193b974a750d47170ed",
+        "readRunId": "01bfae80-9874-d56f-0259-4a8363ed8656",
+        "startedAt": "2026-11-06T17:47:53.0542457Z",
+        "recordedAt": "2026-11-06T17:48:43.5250995Z",
+        "durationSeconds": 50.4708538,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T17:48:43.856"
+      },
+      {
+        "draftId": "cba8a922-4847-4a57-9aaf-b34be3e18133",
+        "capabilityId": "read-retained-evidence-passages",
+        "artifactId": "291508f6-5705-4e33-9790-5d5f5f5e296f",
+        "contentDigest": "sha256:fbd85a5fd7056a610e778f9e36c1853257b367f4e927653e54488b267569f01e",
+        "readRunId": "2abae2f5-6b25-6a69-42d1-55ac08019308",
+        "startedAt": "2026-11-06T17:50:20.9058365Z",
+        "recordedAt": "2026-11-06T17:51:04.3687676Z",
+        "durationSeconds": 43.4629311,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T17:51:04.864"
+      },
+      {
+        "draftId": "bf6efd16-a895-42f2-8a2a-3061bd949e19",
+        "capabilityId": "read-retained-evidence-passages",
+        "artifactId": "1686bc82-c6e6-464b-b5e7-498cfc792f46",
+        "contentDigest": "sha256:a0a2c9603a919fba0dc03e2e00b42b9b548095f2e4dbc692c414a8b3c5338265",
+        "readRunId": "85f7ce0c-93fd-2eda-c6e5-3a4f033c7b72",
+        "startedAt": "2026-11-06T17:51:42.6158231Z",
+        "recordedAt": "2026-11-06T17:52:23.2614052Z",
+        "durationSeconds": 40.6455821,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T17:52:23.416"
+      },
+      {
+        "draftId": "9aca71db-f3b8-407b-8f84-7a53ecf9ef00",
+        "capabilityId": "read-retained-evidence-passages",
+        "artifactId": "bbe00330-41c6-4724-851a-ff1fbb709b1e",
+        "contentDigest": "sha256:430738b5ddb17884e859044dc970668443db24f6950087bbe86dca65f836d07b",
+        "readRunId": "0e21336e-ff3f-f20a-d02d-aa981af41a8c",
+        "startedAt": "2026-11-06T17:53:15.7292016Z",
+        "recordedAt": "2026-11-06T17:53:52.7212457Z",
+        "durationSeconds": 36.9920441,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T17:53:52.940"
+      },
+      {
+        "draftId": "67fd65cd-0e2f-4a19-bf51-2b00758e8729",
+        "capabilityId": "read-retained-evidence-passages",
+        "artifactId": "8735ff5b-0fb7-4aa3-b8db-f4d3a943a39b",
+        "contentDigest": "sha256:05b0f3eb4aff83105d52f68b28615203ffdda26fbb0f2659ab53baf20a34bbb2",
+        "readRunId": "dd744d0b-4343-8182-286a-e3e523477e13",
+        "startedAt": "2026-11-06T17:56:57.0806529Z",
+        "recordedAt": "2026-11-06T17:57:30.2234913Z",
+        "durationSeconds": 33.1428384,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T17:57:30.601"
+      },
+      {
+        "draftId": "cff1d3bb-12ba-4501-ae48-b47c546db235",
+        "capabilityId": "read-retained-evidence-passages",
+        "artifactId": "62957f15-8b94-4452-b895-2d48d6ff06cc",
+        "contentDigest": "sha256:837459bd9281adc75d5d9be1cb4f38477c877286a3a47fc42a6246be7891ae4c",
+        "readRunId": "81f128d3-ddd4-52fe-33da-558ea341a1bf",
+        "startedAt": "2026-11-06T18:01:17.3714457Z",
+        "recordedAt": "2026-11-06T18:01:49.2587274Z",
+        "durationSeconds": 31.8872817,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_SYNTAX",
+          "DSL_SYNTAX"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T18:01:49.437"
+      },
+      {
+        "draftId": "7716ab09-8c45-4db8-acb0-8f800ef47a64",
+        "capabilityId": "resolve-fulfillment-workflow-route",
+        "artifactId": "956f7d2a-314a-458b-a35d-1c372639b8b5",
+        "contentDigest": "sha256:d330f6bd14c8ae998b1aeccf5fd725b0abb5a619b27fc22921882923af9b2307",
+        "readRunId": "b4a2562b-785b-e914-4fa4-2e54a073acd8",
+        "startedAt": "2026-11-06T22:24:39.7443287Z",
+        "recordedAt": "2026-11-06T22:25:14.8446819Z",
+        "durationSeconds": 35.1003532,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T22:25:15.142"
+      },
+      {
+        "draftId": "ed78bb69-aabf-4951-965e-2eb5ee73202c",
+        "capabilityId": "resolve-fulfillment-workflow-route",
+        "artifactId": "a2812031-f3c3-4b13-bdcd-755786e3b01e",
+        "contentDigest": "sha256:d50ffde4c79a3e05d9a5e623e42b4a49c837c3bf4ff87b04ffa32eeace75ff19",
+        "readRunId": "c670f60c-082a-7b3d-fb64-8b70d942de6e",
+        "startedAt": "2026-11-06T22:27:52.1107422Z",
+        "recordedAt": "2026-11-06T22:28:42.9604733Z",
+        "durationSeconds": 50.8497311,
+        "ready": false,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-06T22:28:43.091"
+      },
+      {
+        "draftId": "f85c8b18-4810-46bc-8dc4-3c55b4516ccc",
+        "capabilityId": "deliver-generated-html-to-private-content",
+        "artifactId": "f3a9d9b2-f27b-48a3-93c3-9afc6f965c19",
+        "contentDigest": "sha256:cd21fab771760ca75975051a0b5494f6e3ed628e9032ce5f3ad4ff5c59226976",
+        "readRunId": "d8177c67-72fe-ac63-bf0d-9468ef6ac421",
+        "startedAt": "2026-11-07T00:55:38.3140017Z",
+        "recordedAt": "2026-11-07T00:56:08.5115939Z",
+        "durationSeconds": 30.1975922,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T00:56:08.754"
+      },
+      {
+        "draftId": "b0dc7a98-0eca-44b3-a480-57adeec6ec1d",
+        "capabilityId": "deliver-generated-html-to-private-content",
+        "artifactId": "5a41137b-9f89-4626-8aa8-7ce48edaa8d5",
+        "contentDigest": "sha256:49a16420da14d3fbfcfbfabaf3bd2bc4ee210b254dd5e246800fc132305dc46c",
+        "readRunId": "6f9c728d-e644-fccb-af24-bfcd129f82e2",
+        "startedAt": "2026-11-07T00:58:44.1131710Z",
+        "recordedAt": "2026-11-07T00:59:38.6156397Z",
+        "durationSeconds": 54.5024687,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T00:59:38.931"
+      },
+      {
+        "draftId": "d1804a19-e110-4937-9a01-faf11d5f7269",
+        "capabilityId": "verify-hosted-execution-receipt",
+        "artifactId": "e3690ed6-af32-4726-a99c-1aada50f58cc",
+        "contentDigest": "sha256:6f3d3925aa7a38c540bac45bea0a83470a4eaf6b3ad7d7ed32cedbfee0432c22",
+        "readRunId": "058c6dfc-adee-d7b2-b7de-a54067a6427f",
+        "startedAt": "2026-11-07T17:02:42.6199664Z",
+        "recordedAt": "2026-11-07T17:03:19.0176868Z",
+        "durationSeconds": 36.3977204,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T17:03:19.314"
+      },
+      {
+        "draftId": "e711e93f-1722-476f-98f8-aba9f5d8a5cb",
+        "capabilityId": "verify-hosted-execution-receipt",
+        "artifactId": "b800d3a0-4ad0-4fd7-8d6f-f68a0e80d941",
+        "contentDigest": "sha256:884e8fc8900fdca2578aac703c54bec0ffc02a15a41d9e08daca3deb5f74c2bb",
+        "readRunId": "947545f5-eff9-85a8-cc79-31fe889f11ad",
+        "startedAt": "2026-11-07T17:32:42.8881458Z",
+        "recordedAt": "2026-11-07T17:33:18.8117426Z",
+        "durationSeconds": 35.9235968,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T17:33:19.038"
+      },
+      {
+        "draftId": "f8c67fc1-b59d-4781-b451-db2c3e42a9e2",
+        "capabilityId": "publication-lifecycle",
+        "artifactId": "8bb7935c-7dd2-46b8-920e-076f87df4145",
+        "contentDigest": "sha256:0da66dab14a186c60af0631b606e690ca9b8198a10c7619c7d9299165b310878",
+        "readRunId": "4b9629a8-1ea1-aa8a-bf2f-8eacf964a207",
+        "startedAt": "2026-11-07T17:36:38.5509624Z",
+        "recordedAt": "2026-11-07T17:37:17.5104188Z",
+        "durationSeconds": 38.9594564,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_SYNTAX",
+          "DSL_SYNTAX"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T17:37:17.771"
+      },
+      {
+        "draftId": "3abb2b7b-aaf7-4392-aef4-0a93a05b2a25",
+        "capabilityId": "publication-lifecycle",
+        "artifactId": "fdd28030-cc12-49b2-b94c-163bfaa87bd6",
+        "contentDigest": "sha256:92b8dd9b34bacf78e6c394b921215fe9efb7583883f3b187a058342562e9fba7",
+        "readRunId": "0be7088f-eeff-7ffe-7d47-1d6104a472fd",
+        "startedAt": "2026-11-07T17:37:28.4411676Z",
+        "recordedAt": "2026-11-07T17:37:56.1973250Z",
+        "durationSeconds": 27.7561574,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_SYNTAX",
+          "DSL_SYNTAX"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T17:37:56.450"
+      },
+      {
+        "draftId": "16a3a2c8-f49d-4b2c-b011-343baa38b58f",
+        "capabilityId": "verify-publication-delivery",
+        "artifactId": "5134183a-a7d1-4130-8ad6-5edff0acb7d9",
+        "contentDigest": "sha256:adc8acaf5a233143ac2ce45fd8ced6e5c857adfa8935e780825bdf85a2846bb5",
+        "readRunId": "54253c20-0846-6302-6107-960dab931ef9",
+        "startedAt": "2026-11-07T17:40:38.0047275Z",
+        "recordedAt": "2026-11-07T17:41:09.0481648Z",
+        "durationSeconds": 31.0434373,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T17:41:09.352"
+      },
+      {
+        "draftId": "514f32c9-a7a4-4719-8148-c15a333e3111",
+        "capabilityId": "publication-lifecycle",
+        "artifactId": "5d9e84eb-a965-46ea-b8e8-d7f289b77ac9",
+        "contentDigest": "sha256:45f92fb057c40f37b34327f50c2df423796e8258f9f051c5fe2efd052d909b19",
+        "readRunId": "2ad41d14-6050-c15b-1c39-ba0dea587a58",
+        "startedAt": "2026-11-07T17:44:18.3032819Z",
+        "recordedAt": "2026-11-07T17:44:46.8605695Z",
+        "durationSeconds": 28.5572876,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_SYNTAX",
+          "DSL_SYNTAX"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T17:44:47.129"
+      },
+      {
+        "draftId": "a730daf2-3f3f-4408-b1ce-ac7c3925a78d",
+        "capabilityId": "content-delivery-boundary",
+        "artifactId": "e21937fe-83da-49ce-9f9c-e2058576fd28",
+        "contentDigest": "sha256:2042955b3c568ebc54a7bd2ebc5bd55348eda59d7eab66e443b078f496c1b555",
+        "readRunId": "012a002d-0889-49f4-e8fc-d6de8d124cc7",
+        "startedAt": "2026-11-07T17:49:48.0255082Z",
+        "recordedAt": "2026-11-07T17:50:11.3045255Z",
+        "durationSeconds": 23.2790173,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T17:50:11.491"
+      },
+      {
+        "draftId": "38b557b7-366b-4edf-8dc9-9c147394ff6f",
+        "capabilityId": "publication-lifecycle",
+        "artifactId": "651338e6-e04e-4639-a7bc-4a6ff8436b9a",
+        "contentDigest": "sha256:7fcc42cc1b2e72f15344c9b74872079c4906d215a927d4589e6b2ad85a8471ac",
+        "readRunId": "c5c4081f-6d27-11d6-2957-c247a1409648",
+        "startedAt": "2026-11-07T17:54:38.5287956Z",
+        "recordedAt": "2026-11-07T17:55:08.9056759Z",
+        "durationSeconds": 30.3768803,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_SYNTAX",
+          "PROCEDURE_PREFLIGHT_FAILED"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T17:55:09.277"
+      },
+      {
+        "draftId": "c0ded915-9c3e-470f-9249-6794dd2b2dcf",
+        "capabilityId": "publication-lifecycle",
+        "artifactId": "1f521c98-101b-45c1-bc77-47677c1796b0",
+        "contentDigest": "sha256:f43933004d02c0122de9fd0dafa2cd8236398bd90a631090c4db54923abc32b7",
+        "readRunId": "b0818bcd-aea3-d687-6b8b-ba3f066bb8b2",
+        "startedAt": "2026-11-07T17:55:19.0302215Z",
+        "recordedAt": "2026-11-07T17:55:47.7617044Z",
+        "durationSeconds": 28.7314829,
+        "ready": true,
+        "compileStatus": "COMPILED",
+        "diagnosticCodes": [],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T17:55:47.903"
+      },
+      {
+        "draftId": "4b79803c-4dfb-44a6-9581-b61968ad1d5c",
+        "capabilityId": "advance-canonical-engineering-workflow",
+        "artifactId": "27738284-38e4-467c-924d-b09b5061bc65",
+        "contentDigest": "sha256:82869ef5d8938ce5e197a5a09293cb534e47138796fee9c8a87078530bddf388",
+        "readRunId": "0d7ed0f9-d163-010c-a68d-35c67babba3d",
+        "startedAt": "2026-11-07T20:59:34.3474890Z",
+        "recordedAt": "2026-11-07T21:00:04.6656718Z",
+        "durationSeconds": 30.3181828,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_SYNTAX",
+          "DSL_CONTRACT_INVALID",
+          "DSL_REQUIRED_MISSING"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T21:00:05.017"
+      },
+      {
+        "draftId": "7762d480-0374-4698-9c05-20e4a4ece7a8",
+        "capabilityId": "advance-canonical-engineering-workflow",
+        "artifactId": "3ef178c6-60c3-42c3-9695-8639aaad2b6a",
+        "contentDigest": "sha256:1e7c0e4e438226ddfbbc8493dddbabd6dd778148418d48e2c088a714ecdb6c55",
+        "readRunId": "92d19d0e-9842-227d-142b-b90a0e3aa5c3",
+        "startedAt": "2026-11-07T21:00:54.1507648Z",
+        "recordedAt": "2026-11-07T21:01:25.8647729Z",
+        "durationSeconds": 31.7140081,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_CONTRACT_INVALID",
+          "DSL_REQUIRED_MISSING"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T21:01:26.029"
+      },
+      {
+        "draftId": "d55a5617-e661-40ec-a861-fbaee185e82b",
+        "capabilityId": "advance-canonical-engineering-workflow",
+        "artifactId": "61b7a9ca-e747-4051-b518-2882172f225a",
+        "contentDigest": "sha256:62c92794bbbe06162fa9f9ecc4513001a28b7215df17b1d2cae1c0e687a2ea23",
+        "readRunId": "faac23bd-c53e-bd2d-4c64-19c95bbffeb0",
+        "startedAt": "2026-11-07T21:03:15.6010864Z",
+        "recordedAt": "2026-11-07T21:03:47.6523811Z",
+        "durationSeconds": 32.0512947,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_CONTRACT_INVALID",
+          "DSL_REQUIRED_MISSING"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T21:03:47.982"
+      },
+      {
+        "draftId": "e58d6f1b-07d5-49ca-b797-ff0c2cc8a6fb",
+        "capabilityId": "advance-canonical-engineering-workflow",
+        "artifactId": "c5b0cc7d-c81a-425f-8924-9e391e2cc85f",
+        "contentDigest": "sha256:10487bee82dedb6262e56f8f77606a723c5fe25b8e6b191a18b702b104fa1ab9",
+        "readRunId": "1e882a4e-1743-87f0-9387-932b687aa798",
+        "startedAt": "2026-11-07T21:06:14.7143504Z",
+        "recordedAt": "2026-11-07T21:06:45.3676254Z",
+        "durationSeconds": 30.653275,
+        "ready": false,
+        "compileStatus": "REFUSED",
+        "diagnosticCodes": [
+          "DSL_CONTRACT_INVALID",
+          "DSL_REQUIRED_MISSING"
+        ],
+        "modelProvider": "google/gemini-select",
+        "producedAt": "2026-11-07T21:06:45.670"
+      }
+    ],
+    "qualification": "All 40 capability-draft artifacts returned for this principal at the observation time. Not all authoring routes, owners, or failed invocations that produced no artifact. Capability names are grouping keys, not canonical delivery units. Mixed capability responsibilities; not a product acceptance cohort. Readiness is historical draft ready flag, not AUT-AUTHORING-COMPLETENESS."
+  },
+  "builds": {
+    "rows": [
+      {
+        "capabilityId": "verify-hosted-execution-receipt",
+        "draftId": "e711e93f-1722-476f-98f8-aba9f5d8a5cb",
+        "draftDigest": "sha256:884e8fc8900fdca2578aac703c54bec0ffc02a15a41d9e08daca3deb5f74c2bb",
+        "draftReadRunId": "947545f5-eff9-85a8-cc79-31fe889f11ad",
+        "draftStartedAt": "2026-11-07T17:32:42.8881458Z",
+        "draftRecordedAt": "2026-11-07T17:33:18.8117426Z",
+        "draftReady": true,
+        "modelProvider": "google/gemini-select",
+        "flightId": "ca549af1-3ef6-4af4-8b2e-7b5cd9b3f3c5",
+        "promiseId": "cap-verify-hosted-execution-receipt-build-e711e93f",
+        "flightStartedAt": "2026-11-07T18:30:32.1308150",
+        "flightEndedAt": "2026-11-07T18:32:02.7277180",
+        "executionDigest": "sha256:fb0b0fdffa748834c5e0afbca3addd086af9a5ec533513df198a8d91abd7168a",
+        "reportDigest": "sha256:2f973caceca02cf3928c2474bc5bff7a6b2bebfde3535ed91b11ae0b48ee7b7f",
+        "status": "COMPLETE",
+        "obligationCount": 2,
+        "obligationsClosed": 2,
+        "draftAttemptSeconds": 35.9235968,
+        "preBuildIntervalSeconds": 3433.3190724,
+        "buildSeconds": 90.596903,
+        "finalDraftStartToBuildEndSeconds": 3559.8395722,
+        "scopeLimit": "Historical build promise only; not current Authoring Completeness or original feature fulfillment."
+      },
+      {
+        "capabilityId": "publication-lifecycle",
+        "draftId": "c0ded915-9c3e-470f-9249-6794dd2b2dcf",
+        "draftDigest": "sha256:f43933004d02c0122de9fd0dafa2cd8236398bd90a631090c4db54923abc32b7",
+        "draftReadRunId": "b0818bcd-aea3-d687-6b8b-ba3f066bb8b2",
+        "draftStartedAt": "2026-11-07T17:55:19.0302215Z",
+        "draftRecordedAt": "2026-11-07T17:55:47.7617044Z",
+        "draftReady": true,
+        "modelProvider": "google/gemini-select",
+        "flightId": "38231a6c-d74b-40a8-b8f6-b80408e5f6c2",
+        "promiseId": "cap-publication-lifecycle-build-c0ded915",
+        "flightStartedAt": "2026-11-07T18:33:34.8030883",
+        "flightEndedAt": "2026-11-07T18:35:06.8603954",
+        "executionDigest": "sha256:94b88ebe3ac87b58d8436d0f7fbac17d59da2bf67bd738a797af17c161f7311e",
+        "reportDigest": "sha256:af3f43a60ad2ace81c347606572e0f59a4e9a161773b2c115bb08ece71beaa7a",
+        "status": "COMPLETE",
+        "obligationCount": 2,
+        "obligationsClosed": 2,
+        "draftAttemptSeconds": 28.7314829,
+        "preBuildIntervalSeconds": 2267.0413839,
+        "buildSeconds": 92.0573071,
+        "finalDraftStartToBuildEndSeconds": 2387.8301739,
+        "scopeLimit": "Historical build promise only; not current Authoring Completeness or original feature fulfillment."
+      },
+      {
+        "capabilityId": "verify-publication-delivery",
+        "draftId": "16a3a2c8-f49d-4b2c-b011-343baa38b58f",
+        "draftDigest": "sha256:adc8acaf5a233143ac2ce45fd8ced6e5c857adfa8935e780825bdf85a2846bb5",
+        "draftReadRunId": "54253c20-0846-6302-6107-960dab931ef9",
+        "draftStartedAt": "2026-11-07T17:40:38.0047275Z",
+        "draftRecordedAt": "2026-11-07T17:41:09.0481648Z",
+        "draftReady": true,
+        "modelProvider": "google/gemini-select",
+        "flightId": "8ac51e63-5e3b-4fd6-8d02-08af1a552919",
+        "promiseId": "cap-verify-publication-delivery-build-16a3a2c8",
+        "flightStartedAt": "2026-11-07T18:36:21.6038569",
+        "flightEndedAt": "2026-11-07T18:37:41.6418194",
+        "executionDigest": "sha256:916590e4ccd55e53aa0c839c9f9f09012a165e3e9537524ed346ab0394faa0f5",
+        "reportDigest": "sha256:7eb51e0eea633b23c226d369b83b534d827796db415d4ded81c1b06c3d89de42",
+        "status": "COMPLETE",
+        "obligationCount": 2,
+        "obligationsClosed": 2,
+        "draftAttemptSeconds": 31.0434373,
+        "preBuildIntervalSeconds": 3312.5556921,
+        "buildSeconds": 80.0379625,
+        "finalDraftStartToBuildEndSeconds": 3423.6370919,
+        "scopeLimit": "Historical build promise only; not current Authoring Completeness or original feature fulfillment."
+      },
+      {
+        "capabilityId": "content-delivery-boundary",
+        "draftId": "a730daf2-3f3f-4408-b1ce-ac7c3925a78d",
+        "draftDigest": "sha256:2042955b3c568ebc54a7bd2ebc5bd55348eda59d7eab66e443b078f496c1b555",
+        "draftReadRunId": "012a002d-0889-49f4-e8fc-d6de8d124cc7",
+        "draftStartedAt": "2026-11-07T17:49:48.0255082Z",
+        "draftRecordedAt": "2026-11-07T17:50:11.3045255Z",
+        "draftReady": true,
+        "modelProvider": "google/gemini-select",
+        "flightId": "9fd2358d-4aaa-42cd-8e37-76c7fcf7b855",
+        "promiseId": "cap-content-delivery-boundary-build-a730daf2",
+        "flightStartedAt": "2026-11-07T18:39:52.7076454",
+        "flightEndedAt": "2026-11-07T18:41:22.0490270",
+        "executionDigest": "sha256:c4ecb8bdafae54b0dcff5469fd77d29bbeb29de8dab2c9390b5cfb8974584e31",
+        "reportDigest": "sha256:3bc7c8963cc3c226748b5e61568f51d9f4088e697362cd357f99e35dfbc82ac1",
+        "status": "COMPLETE",
+        "obligationCount": 2,
+        "obligationsClosed": 2,
+        "draftAttemptSeconds": 23.2790173,
+        "preBuildIntervalSeconds": 2981.4031199,
+        "buildSeconds": 89.3413816,
+        "finalDraftStartToBuildEndSeconds": 3094.0235188,
+        "scopeLimit": "Historical build promise only; not current Authoring Completeness or original feature fulfillment."
+      }
+    ],
+    "statistics": {
+      "draftAttemptSeconds": {
+        "n": 4,
+        "mean": 29.744383574999997,
+        "median": 29.8874601,
+        "min": 23.2790173,
+        "max": 35.9235968,
+        "p90NearestRank": 35.9235968,
+        "p95NearestRank": 35.9235968
+      },
+      "preBuildIntervalSeconds": {
+        "n": 4,
+        "mean": 2998.579817075,
+        "median": 3146.9794060000004,
+        "min": 2267.0413839,
+        "max": 3433.3190724,
+        "p90NearestRank": 3433.3190724,
+        "p95NearestRank": 3433.3190724
+      },
+      "buildSeconds": {
+        "n": 4,
+        "mean": 88.00838855,
+        "median": 89.9691423,
+        "min": 80.0379625,
+        "max": 92.0573071,
+        "p90NearestRank": 92.0573071,
+        "p95NearestRank": 92.0573071
+      },
+      "finalDraftStartToBuildEndSeconds": {
+        "n": 4,
+        "mean": 3116.3325892000003,
+        "median": 3258.8303053500003,
+        "min": 2387.8301739,
+        "max": 3559.8395722,
+        "p90NearestRank": 3559.8395722,
+        "p95NearestRank": 3559.8395722
+      }
+    },
+    "timezone": "Unqualified flight timestamp strings interpreted as estate UTC, consistent with adjacent UTC recording timestamps. Draft timestamps explicitly UTC.",
+    "qualification": "Purposive selection of four known successful build flights from one owner and one day; no overall completion-rate or full-authoring SLA attainment inferred."
+  },
+  "buildReports": [
+    {
+      "capabilityId": "publication-lifecycle",
+      "runId": "5f3aa01d-09aa-ffef-e8ea-cc9fcb082fa7",
+      "contractId": "flight-execution-report-md.v1",
+      "flightId": "38231a6c-d74b-40a8-b8f6-b80408e5f6c2",
+      "promiseId": "cap-publication-lifecycle-build-c0ded915",
+      "status": "COMPLETE",
+      "obligationsClosed": 2,
+      "obligationCount": 2,
+      "gapCount": 0,
+      "executionDigest": "sha256:94b88ebe3ac87b58d8436d0f7fbac17d59da2bf67bd738a797af17c161f7311e",
+      "reportDigest": "sha256:af3f43a60ad2ace81c347606572e0f59a4e9a161773b2c115bb08ece71beaa7a",
+      "markdown": "# Flight Execution Report — cap-publication-lifecycle-build-c0ded915\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-08T04:43:40.8727668Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `38231a6c-d74b-40a8-b8f6-b80408e5f6c2` |\n| Agent | `ov3-publication-extraction-20261107` |\n| Promise | `cap-publication-lifecycle-build-c0ded915` |\n| Plan | revision 1, digest `b2f5e261eed13acf4b4e2a03f38e20613284aed41a48b87fc8f0882786919c07` |\n| Status | **COMPLETE** |\n| Execution | `sha256:94b88ebe3ac87b58d8436d0f7fbac17d59da2bf67bd738a797af17c161f7311e` (retained 2026-11-07T18:35:07.095) |\n| Started / ended | 2026-11-07T18:33:34.8030883 / 2026-11-07T18:35:06.8603954 |\n| Recording | opened 2026-11-07T18:33:36.1241712Z, closed 2026-11-07T18:35:07.8341693Z |\n| Obligations | 2/2 closed |\n\n## Objective\n\nBuild publication-lifecycle from draft c0ded915-9c3e-470f-9249-6794dd2b2dcf: Establish the estate-owned publication lifecycle for content items and return the typed result of a publication request\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `install-procedure` | `apply-engineering-change` | `$.disposition` = `COMMITTED` | `COMMITTED` | PASSED |  | 1 |\n| 1 | `prove-procedure` | `read-declared-object-source` | `$.definitionDigest` = `sha256:042b59208f1d41a88d02e664111ea7a28757ea4ea5c77cb402c163e3597fa63e` | `sha256:042b59208f1d41a88d02e664111ea7a28757ea4ea5c77cb402c163e3597fa63e` | PASSED |  | 1 |\n| 2 | `declare-capability` | `apply-declared-change` | `$.disposition` = `COMMITTED` | `COMMITTED` | PASSED |  | 1 |\n| 3 | `prove-declared` | `read-declared-capability-document` | `$.document.scenarios[0].operations[0].operationId` = `publication-lifecycle.vault` | `publication-lifecycle.vault` | PASSED |  | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| O1 | CLOSED | 0, 1 | analysis.compute_publication_lifecycle is installed with EXECUTE for the reader and its definition is the one draft c0ded915-9c3e-470f-9249-6794dd2b2dcf preflighted. |\n| O2 | CLOSED | 2, 3 | publication-lifecycle is declared from the draft DSL. |\n\n## Gaps\n\nNone: every planned step passed and the recording closed.\n\n## Improvement\n\nNothing to improve from this flight's rows.\n\n## Repeatability\n\n- Deterministic capability steps: 4\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: (none)\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+      "retention": {
+        "artifactKind": "flight-execution-report:cap-publication-lifecycle-build-c0ded915",
+        "disposition": "COMMITTED"
+      }
+    },
+    {
+      "capabilityId": "content-delivery-boundary",
+      "runId": "1d5cc925-17fe-9933-c55f-cf6aafc555d2",
+      "contractId": "flight-execution-report-md.v1",
+      "flightId": "9fd2358d-4aaa-42cd-8e37-76c7fcf7b855",
+      "promiseId": "cap-content-delivery-boundary-build-a730daf2",
+      "status": "COMPLETE",
+      "obligationsClosed": 2,
+      "obligationCount": 2,
+      "gapCount": 0,
+      "executionDigest": "sha256:c4ecb8bdafae54b0dcff5469fd77d29bbeb29de8dab2c9390b5cfb8974584e31",
+      "reportDigest": "sha256:3bc7c8963cc3c226748b5e61568f51d9f4088e697362cd357f99e35dfbc82ac1",
+      "markdown": "# Flight Execution Report — cap-content-delivery-boundary-build-a730daf2\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-08T04:50:19.4217572Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `9fd2358d-4aaa-42cd-8e37-76c7fcf7b855` |\n| Agent | `ov3-content-host-extraction-20261107` |\n| Promise | `cap-content-delivery-boundary-build-a730daf2` |\n| Plan | revision 1, digest `fd3ea1d55019925ad4d0eef34934b8f83c31102bb9165618dd82c73b0eb79aba` |\n| Status | **COMPLETE** |\n| Execution | `sha256:c4ecb8bdafae54b0dcff5469fd77d29bbeb29de8dab2c9390b5cfb8974584e31` (retained 2026-11-07T18:41:22.284) |\n| Started / ended | 2026-11-07T18:39:52.7076454 / 2026-11-07T18:41:22.0490270 |\n| Recording | opened 2026-11-07T18:39:54.7212433Z, closed 2026-11-07T18:41:22.9184417Z |\n| Obligations | 2/2 closed |\n\n## Objective\n\nBuild content-delivery-boundary from draft a730daf2-3f3f-4408-b1ce-ac7c3925a78d: Preflight the four content-delivery boundary operations (issue-private-view, redeem-private-view, read-document-and-declared-assets, resolve-public-address) for a published revision with bound digests\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `install-procedure` | `apply-engineering-change` | `$.disposition` = `COMMITTED` | `COMMITTED` | PASSED |  | 1 |\n| 1 | `prove-procedure` | `read-declared-object-source` | `$.definitionDigest` = `sha256:26cf292bcf6aa5f195b1009960c366210e4bad5e5931b0c11bd981573b699064` | `sha256:26cf292bcf6aa5f195b1009960c366210e4bad5e5931b0c11bd981573b699064` | PASSED |  | 1 |\n| 2 | `declare-capability` | `apply-declared-change` | `$.disposition` = `COMMITTED` | `COMMITTED` | PASSED |  | 1 |\n| 3 | `prove-declared` | `read-declared-capability-document` | `$.document.scenarios[0].operations[0].operationId` = `content-delivery-boundary.vault` | `content-delivery-boundary.vault` | PASSED |  | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| O1 | CLOSED | 0, 1 | analysis.compute_content_delivery_boundary is installed with EXECUTE for the reader and its definition is the one draft a730daf2-3f3f-4408-b1ce-ac7c3925a78d preflighted. |\n| O2 | CLOSED | 2, 3 | content-delivery-boundary is declared from the draft DSL. |\n\n## Gaps\n\nNone: every planned step passed and the recording closed.\n\n## Improvement\n\nNothing to improve from this flight's rows.\n\n## Repeatability\n\n- Deterministic capability steps: 4\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: (none)\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+      "retention": {
+        "artifactKind": "flight-execution-report:cap-content-delivery-boundary-build-a730daf2",
+        "disposition": "COMMITTED"
+      }
+    },
+    {
+      "capabilityId": "verify-hosted-execution-receipt",
+      "runId": "e3fec2ef-f40d-4c31-093e-c98f0ebb9c03",
+      "contractId": "flight-execution-report-md.v1",
+      "flightId": "ca549af1-3ef6-4af4-8b2e-7b5cd9b3f3c5",
+      "promiseId": "cap-verify-hosted-execution-receipt-build-e711e93f",
+      "status": "COMPLETE",
+      "obligationsClosed": 2,
+      "obligationCount": 2,
+      "gapCount": 0,
+      "executionDigest": "sha256:fb0b0fdffa748834c5e0afbca3addd086af9a5ec533513df198a8d91abd7168a",
+      "reportDigest": "sha256:2f973caceca02cf3928c2474bc5bff7a6b2bebfde3535ed91b11ae0b48ee7b7f",
+      "markdown": "# Flight Execution Report — cap-verify-hosted-execution-receipt-build-e711e93f\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-08T04:50:37.9398236Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `ca549af1-3ef6-4af4-8b2e-7b5cd9b3f3c5` |\n| Agent | `ov3-hosted-receipt-extraction-20261107` |\n| Promise | `cap-verify-hosted-execution-receipt-build-e711e93f` |\n| Plan | revision 1, digest `8d7203ef55b4b1c90df84dbc6882988fb58cd3d628924d6d1ac49a26885f2aa8` |\n| Status | **COMPLETE** |\n| Execution | `sha256:fb0b0fdffa748834c5e0afbca3addd086af9a5ec533513df198a8d91abd7168a` (retained 2026-11-07T18:32:03.119) |\n| Started / ended | 2026-11-07T18:30:32.1308150 / 2026-11-07T18:32:02.7277180 |\n| Recording | opened 2026-11-07T18:30:33.4709775Z, closed 2026-11-07T18:32:03.7360102Z |\n| Obligations | 2/2 closed |\n\n## Objective\n\nBuild verify-hosted-execution-receipt from draft e711e93f-1722-476f-98f8-aba9f5d8a5cb: Move the hosted execution acceptance decision out of the sfx-api command-line client and into the estate by verifying a hosted execution receipt against its profile digest, attempt and host origin\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `install-procedure` | `apply-engineering-change` | `$.disposition` = `COMMITTED` | `COMMITTED` | PASSED |  | 1 |\n| 1 | `prove-procedure` | `read-declared-object-source` | `$.definitionDigest` = `sha256:a147f9693f017fac616f484a575123942420acc3d561c50132358090cabdb2c6` | `sha256:a147f9693f017fac616f484a575123942420acc3d561c50132358090cabdb2c6` | PASSED |  | 1 |\n| 2 | `declare-capability` | `apply-declared-change` | `$.disposition` = `COMMITTED` | `COMMITTED` | PASSED |  | 1 |\n| 3 | `prove-declared` | `read-declared-capability-document` | `$.document.scenarios[0].operations[0].operationId` = `verify-hosted-execution-receipt.vault` | `verify-hosted-execution-receipt.vault` | PASSED |  | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| O1 | CLOSED | 0, 1 | analysis.verify_hosted_execution_receipt is installed with EXECUTE for the reader and its definition is the one draft e711e93f-1722-476f-98f8-aba9f5d8a5cb preflighted. |\n| O2 | CLOSED | 2, 3 | verify-hosted-execution-receipt is declared from the draft DSL. |\n\n## Gaps\n\nNone: every planned step passed and the recording closed.\n\n## Improvement\n\nNothing to improve from this flight's rows.\n\n## Repeatability\n\n- Deterministic capability steps: 4\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: (none)\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+      "retention": {
+        "artifactKind": "flight-execution-report:cap-verify-hosted-execution-receipt-build-e711e93f",
+        "disposition": "COMMITTED"
+      }
+    },
+    {
+      "capabilityId": "verify-publication-delivery",
+      "runId": "b0cee65f-7ab3-e0e9-1971-e9b4e3bad959",
+      "contractId": "flight-execution-report-md.v1",
+      "flightId": "8ac51e63-5e3b-4fd6-8d02-08af1a552919",
+      "promiseId": "cap-verify-publication-delivery-build-16a3a2c8",
+      "status": "COMPLETE",
+      "obligationsClosed": 2,
+      "obligationCount": 2,
+      "gapCount": 0,
+      "executionDigest": "sha256:916590e4ccd55e53aa0c839c9f9f09012a165e3e9537524ed346ab0394faa0f5",
+      "reportDigest": "sha256:7eb51e0eea633b23c226d369b83b534d827796db415d4ded81c1b06c3d89de42",
+      "markdown": "# Flight Execution Report — cap-verify-publication-delivery-build-16a3a2c8\n\nGenerated by `generate-flight-execution-report-md` at 2026-11-08T04:50:56.5693786Z from estate rows: the flight execution, its step rows, its recording and plan snapshot, and its promise.\n\n| | |\n| --- | --- |\n| Flight | `8ac51e63-5e3b-4fd6-8d02-08af1a552919` |\n| Agent | `ov3-delivery-policy-extraction-20261107` |\n| Promise | `cap-verify-publication-delivery-build-16a3a2c8` |\n| Plan | revision 1, digest `3d13dee0c79efca71ee6580e49d7d9101dfcee326754ee9797e61a4e3a1502f4` |\n| Status | **COMPLETE** |\n| Execution | `sha256:916590e4ccd55e53aa0c839c9f9f09012a165e3e9537524ed346ab0394faa0f5` (retained 2026-11-07T18:37:41.954) |\n| Started / ended | 2026-11-07T18:36:21.6038569 / 2026-11-07T18:37:41.6418194 |\n| Recording | opened 2026-11-07T18:36:22.9318231Z, closed 2026-11-07T18:37:42.5676370Z |\n| Obligations | 2/2 closed |\n\n## Objective\n\nBuild verify-publication-delivery from draft 16a3a2c8-f49d-4b2c-b011-343baa38b58f: Verify one delivery of one publication revision against expected bytes, media type, consumer download and a published trusted rendering-policy projection, and retain a delivery receipt\n\n## Plan against execution\n\n| # | Step | Capability | Expected | Actual | Status | Reason | Attempts |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| 0 | `install-procedure` | `apply-engineering-change` | `$.disposition` = `COMMITTED` | `COMMITTED` | PASSED |  | 1 |\n| 1 | `prove-procedure` | `read-declared-object-source` | `$.definitionDigest` = `sha256:c492c0f0fed854c762b6de350e5b9f651ae4d0d90f1edc30be814ffe06b72116` | `sha256:c492c0f0fed854c762b6de350e5b9f651ae4d0d90f1edc30be814ffe06b72116` | PASSED |  | 1 |\n| 2 | `declare-capability` | `apply-declared-change` | `$.disposition` = `COMMITTED` | `COMMITTED` | PASSED |  | 1 |\n| 3 | `prove-declared` | `read-declared-capability-document` | `$.document.scenarios[0].operations[0].operationId` = `verify-publication-delivery.vault` | `verify-publication-delivery.vault` | PASSED |  | 1 |\n\n## Promise obligations\n\n| Obligation | Status | Steps | Required result |\n| --- | --- | --- | --- |\n| O1 | CLOSED | 0, 1 | analysis.verify_publication_delivery is installed with EXECUTE for the reader and its definition is the one draft 16a3a2c8-f49d-4b2c-b011-343baa38b58f preflighted. |\n| O2 | CLOSED | 2, 3 | verify-publication-delivery is declared from the draft DSL. |\n\n## Gaps\n\nNone: every planned step passed and the recording closed.\n\n## Improvement\n\nNothing to improve from this flight's rows.\n\n## Repeatability\n\n- Deterministic capability steps: 4\n- Model-authoring steps: 0\n- Model-mediated steps: 0\n- First deviation: (none)\n\n## Trace\n\nNo runs are attached to this recording, so the per-run trace is not part of these rows. The step rows and the execution above are what the estate holds for this flight.\n",
+      "retention": {
+        "artifactKind": "flight-execution-report:cap-verify-publication-delivery-build-16a3a2c8",
+        "disposition": "COMMITTED"
+      }
+    }
+  ],
+  "systemOne": {
+    "runId": "aa302c8d-5386-2a91-9bd8-6770eb6cab24",
+    "state": {
+      "runId": "aa302c8d-5386-2a91-9bd8-6770eb6cab24",
+      "state": "completed",
+      "capability": {
+        "object": "capability",
+        "operation": "observe",
+        "subject": "ask-system-one",
+        "namespace": "sidefx:capabilities",
+        "probeInput": null
+      },
+      "exitCode": 0,
+      "startedAt": "2026-11-08T05:00:08.796Z",
+      "endedAt": "2026-11-08T05:00:11.872Z",
+      "partial": false,
+      "output": {
+        "available": true
+      }
+    },
+    "output": {
+      "contractId": "system-one-answers.v1",
+      "status": "ANSWERED",
+      "httpStatus": 200,
+      "model": "jev-1.14.0",
+      "answers": {
+        "first_improvement": {
+          "type": "choice",
+          "choice": "stage_handoffs",
+          "confidence": 0.76,
+          "probabilities": {
+            "stage_handoffs": 0.82,
+            "faster_build": 0.03,
+            "blame_human": 0,
+            "no_evidence": 0.15
+          }
+        },
+        "draft_rework": {
+          "type": "choice",
+          "choice": "route_and_scaffold",
+          "confidence": 1,
+          "probabilities": {
+            "route_and_scaffold": 1,
+            "more_unbounded_context": 0,
+            "rollback": 0,
+            "unavailable": 0
+          }
+        },
+        "claim_scope": {
+          "type": "choice",
+          "choice": "stage_baseline",
+          "confidence": 1,
+          "probabilities": {
+            "stage_baseline": 1,
+            "full_service": 0,
+            "no_numbers": 0
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 2884,
+        "output_tokens": 166
+      },
+      "detail": null,
+      "context": {
+        "parentConversationId": "348deb16-9c0a-4c7a-8c3a-3d8cf210f6c3",
+        "roleId": "authoring-sla.evidence-selector.v1"
+      }
+    }
+  },
+  "coverage": {
+    "listedDrafts": 40,
+    "readDraftBodies": 40,
+    "verifiedDraftBodyDigests": 40,
+    "draftCapabilityNames": 18,
+    "buildFlightsWithExactDraftJoin": 4,
+    "fullAuthoringQualifiedUnits": null,
+    "fullAuthoringMeanSeconds": null,
+    "fullAuthoringCoverage": "Not established: original canonical admission and complete exact-revision authoring qualification not joined. No universal full-authoring mean can be reported.",
+    "completionRates": "40% is historical ready draft attempts / retained draft attempts only; not unit completion, first-pass success, feature acceptance or AUT-AUTHORING-COMPLETENESS.",
+    "unobserved": "Other owners, non-drafter routes, failed invocations that retained no draft, complete admitted/open/cancelled population, pause reasons, exact inference revisions and usage.",
+    "legacyExport": {
+      "evidence": "../../analysis/ov3-authoring-history-2026-11-07/evidence.json",
+      "changeRecords": 790,
+      "exportRetainedBatches": 17,
+      "exportPlannedBatches": 29,
+      "exportRows": 18729,
+      "qualification": "Change records and partial export rows are not unique qualified authoring units."
+    }
+  },
+  "nextEvidenceActions": [
+    {
+      "owner": "sfx-embody",
+      "action": "Join admitted request/promise identity, retained stages and first exact-revision completeness qualification, preserving failed/open/cancelled units and profile revisions."
+    },
+    {
+      "owner": "sfx-embody",
+      "action": "Attribute the observed between-stage intervals using plan/review/clearance/continuation evidence; distinguish active work, explicit owner review, queue and unattended time before optimizing."
+    },
+    {
+      "owner": "sfx-embody",
+      "action": "Use retained preflight and DSL diagnostics to select the proven authoring route and deterministic scaffold; reuse completed drafts and validate only changed obligations."
+    },
+    {
+      "owner": "sfx-embody",
+      "action": "Append a comparable baseline after an authorized improvement, including coverage and completeness; do not overwrite this observation."
+    }
+  ],
+  "ov3Report": {
+    "runId": "6074ce02-baf0-f016-f881-408e3c807bc6",
+    "state": "completed",
+    "reply": "# Corrected SLI summary — supersedes the prior report in conversation 348deb16-9c0a-4c7a-8c3a-3d8cf210f6c3\n\nThe earlier summary is **superseded**: it omitted the numeric aggregates and mixed the draft cohort dates with the older export window. The figures below are the authoritative measurements for this objective.\n\n## Draft cohort\n- **40** capability-draft artifacts for owner `565de6d4-ebcd-408b-9359-04d21dc62183`, returned by read-artifacts run `18ac8594-d915-bd33-39d5-7f60902c7843`; all 40 bodies independently read and SHA-256 verified.\n- **18** capability names.\n- Actual draft start/end range: **2026-10-22T17:28:37.9636612Z** through **2026-11-07T21:06:45.3676254Z**. **NOT October 7.**\n- All report modelProvider `google/gemini-select`; exact inference revisions/token spend unknown.\n\n## Draft attempt seconds (n=40)\n| metric | value |\n|---|---|\n| mean | 61.7438462175 |\n| median | 37.4453452 |\n| nearest-rank p90 | 120.3617638 |\n| p95 | 226.9134348 |\n| min | 23.2790173 |\n| max | 265.7760007 |\n\nReady=true **16**, false **24** — exactly **40%** ready. This is **not** authoring-unit success or Authoring Completeness attainment. No estimate for failures that produced no retained artifact.\n\n## Failure codes (by distinct attempt; can overlap)\nPROCEDURE_PREFLIGHT_FAILED **13**; PROCEDURE_OBJECT_MISMATCH **3**; STATEMENT_DOES_NOT_EXECUTE_PROCEDURE **3**; DSL_FEATURE_DRIFT **1**; DSL_SYNTAX **6**; DSL_CONTRACT_INVALID **4**; DSL_REQUIRED_MISSING **4**.\n\nBy capability: publication-lifecycle **5** drafts (1 ready, 4 not-ready); read-retained-evidence-passages **7** (2 ready, 5 not-ready); advance-canonical-engineering-workflow **4** (0 ready).\n\n## Four separately selected completed build flights\n| flight | duration |\n|---|---|\n| hosted-receipt `ca549af1-3ef6-4af4-8b2e-7b5cd9b3f3c5` | 90.596903 s |\n| publication-lifecycle `38231a6c-d74b-40a8-b8f6-b80408e5f6c2` | 92.0573071 s |\n| publication-delivery `8ac51e63-5e3b-4fd6-8d02-08af1a552919` | 80.0379625 s |\n| content-boundary `9fd2358d-4aaa-42cd-8e37-76c7fcf7b855` | 89.3413816 s |\n\nAll **16** planned steps PASSED with **1** attempt and **8/8** build obligations closed. These are **selected successes, not a population completion rate**.\n\n## Joined means for those four exact final drafts/builds\n- final draft startedAt→recordedAt: **29.744383575 s**\n- recorded draft→flight start: **2998.579817075 s** (49.9763302846 min)\n- flight start→end: **88.00838855 s**\n- final draft START→build END: **3116.3325892 s** (51.9388764867 min)\n\nThe last metric starts at the final successful draft **START**, not draft ready; it excludes earlier failed drafts and original request admission. Between-stage time is **unclassified work/wait**, not proven human or idle delay.\n\n## What is not established\nFull original-admission→complete authoring qualification mean is **not established**. Missing: original canonical unit/admission and exact-revision completeness joins, other routes, open/cancelled population, and failed invocations. Missing evidence is work, not a blocker. The earlier **790** change records and **17/29** export batches (**18,729** rows) cover a **different incomplete history source** — do not merge denominators or dates.\n\n## System One\nRun `aa302c8d-5386-2a91-9bd8-6770eb6cab24`, jev-1.14.0, **2884** input + **166** output tokens: selected stage_handoffs as first investigation (confidence .76), route_and_scaffold for draft rework (1), stage_baseline claim scope (1). Recommend attributing stage intervals and reusing known scaffolds/routes; **no claim of established causal savings**.\n\nThis analysis only; it does not authorize new implementation.",
+    "retention": {
+      "memoryKind": "agent-memory:565de6d4-ebcd-408b-9359-04d21dc62183",
+      "memoryFactsAdded": 7,
+      "memoryDisposition": "COMMITTED",
+      "recordKind": "objective-pursuit:348deb16-9c0a-4c7a-8c3a-3d8cf210f6c3",
+      "recordDisposition": "COMMITTED",
+      "turnKind": "objective-pursuit:348deb16-9c0a-4c7a-8c3a-3d8cf210f6c3#<turn>"
+    },
+    "supersedes": {
+      "runId": "f0db9bf8-e24d-770a-e561-e0a356b853e1",
+      "reason": "Earlier report omitted numeric aggregates and mixed the actual draft dates with the older export window; corrected exact metrics were retained in the same conversation."
+    }
+  },
+  "researchContinuation": {
+    "conversationId": "348deb16-9c0a-4c7a-8c3a-3d8cf210f6c3",
+    "resumeFrom": "Use this measured baseline, digest-bound draft bodies, exact flight joins and corrected OV3 report before new discovery.",
+    "earlyUnsuccessfulResearchRuns": [
+      {
+        "runId": "63667681-6526-839c-53ae-7d421acfe74e",
+        "disposition": "NO_PROGRESS",
+        "lesson": "Repeated unavailable trace decoding and discovery did not establish numeric SLIs. Existing retained drafts and flight reports supplied the measurements."
+      },
+      {
+        "runId": "5f3aa01d-09aa-ffef-e8ea-cc9fcb082fa7",
+        "disposition": "NO_PROGRESS",
+        "lesson": "Wrong recording identifier was repeated, but the nested publication build report was retained and recovered. Run identity is not flight-recording identity. CLI event coverage was incomplete; published state/output reads recovered the completed result."
+      },
+      {
+        "runId": "88cb0e7a-6dd4-9472-a08c-072b4a3af268",
+        "disposition": "CONTEXT_EXCEEDED",
+        "lesson": "The initial 105790-byte raw packet exceeded the selected System One request limit. Projection/batching succeeded; do not infer model context capacity from bytes alone."
+      }
+    ],
+    "contextRouting": "The final report succeeded when the compact exact metrics were included in the natural-language objective. Do not assume an arbitrary payload field is visible to OV3 reasoning; the earlier payload-based report omitted its exact values."
+  }
+}

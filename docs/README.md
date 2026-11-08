@@ -8,6 +8,7 @@ Only the documents in [`sla/`](sla/README.md) govern the product:
 | --- | --- |
 | [Product boundary and lifecycle contract](sla/product-contract.md) | Component boundaries, invariants, ownership and the estate request and feature lifecycle. |
 | [Capability authoring SLA](sla/authoring-sla.md), [evidence register](sla/authoring-evidence.v1.json) and [objective declarations](sla/authoring-objectives.v1.json) | Evidence-linked authoring invariants, forward-only boundary handoffs, regression-based blockers and service objectives. |
+| [Authoring SLIs](sla/authoring-slis.md) and [measured baseline register](sla/authoring-sli-baselines/README.md) | Historical timing, rework and coverage evidence for continuous improvement; observations retain their exact measurement scope. |
 | [Platform service level agreement](sla/product-sla.md) and [SLO catalogue](sla/slo-catalogue.json) | What the hosted browser, desktop, installed CLI and installer publication promise, and how that is measured. |
 | [Change admission contract](sla/change-admission.md) | How a candidate change is dispositioned before it is admitted. |
 | [Content delivery boundary](sla/content-delivery-boundary.v1.json) and [primitive inventory](sla/primitive-inventory.v1.json) | Content delivery ownership and the supported interaction primitives. |

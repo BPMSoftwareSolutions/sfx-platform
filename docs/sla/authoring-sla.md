@@ -161,6 +161,12 @@ not disappear because an agent omitted it from context.
 
 ## Objectives and measurement
 
+The [authoring SLI definitions](authoring-slis.md) distinguish original-unit qualification,
+drafting, build execution, intervals between stages, rework and coverage. The visible
+[baseline register](authoring-sli-baselines/README.md) records actual historical measurements
+and their sources. Reuse these observations for continuous improvement; neither missing joins
+nor proposed performance targets prevent measurement of the evidence already retained.
+
 [Objective declarations](authoring-objectives.v1.json) mirror these tables. Correctness requirements
 are governing. Numerical performance proposals are expressly proposed, not measured attainment
 or already approved commitments. Missing measurement is an integration task, not a blocker to

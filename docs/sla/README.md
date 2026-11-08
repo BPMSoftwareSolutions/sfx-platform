@@ -8,6 +8,8 @@
 | [authoring-objectives.v1.json](authoring-objectives.v1.json) | Governing authoring SLOs, including 100% Authoring Completeness, and separately identified performance proposals; not yet consumed by the platform tracker. |
 | [authoring-completeness-profile.v1.json](authoring-completeness-profile.v1.json) | Required and conditional readiness checks, applicability, evidence and forward-repair rules owned by the estate. |
 | [authoring-completeness-evidence.v1.json](authoring-completeness-evidence.v1.json) | Actual catalogue omission and lineage readback behind Authoring Completeness; diagnostic evidence, not claimed window attainment. |
+| [authoring-slis.md](authoring-slis.md) | Authoring timing, completeness, rework, recovery, compute and coverage indicators; repeatable historical analysis and continuous improvement. |
+| [Authoring SLI baselines](authoring-sli-baselines/README.md) | Measured historical draft/build durations, failures, provenance and explicit coverage; full-authoring timing requires the canonical admission/qualification join. |
 | [change-admission.md](change-admission.md) | Ordered candidate dispositions, primitive qualification, repair counting, exceptions and working-tree application. |
 | [change-admission-policy.v1.json](change-admission-policy.v1.json) | Data-defined decision rules consumed by the offline assessment checker. |
 | [git-comparison-receipt.md](git-comparison-receipt.md) | Reusable Git reconciliation collector, versioned evidence and assessment scope binding. |
