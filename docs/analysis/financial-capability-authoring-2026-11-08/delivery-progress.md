@@ -5,7 +5,37 @@ Governing requirements remain in the [authoring SLA](../../sla/authoring-sla.md)
 The owner authorized the four obligations in the [inspection](README.md#cheapest-next-estate-work).
 This delivery remains **incomplete**. There is no full-family readiness or HTML-delivery claim.
 
-## Retained request and completed contribution
+## Resumption after renewed sign-in
+
+**Current observation, 2026-11-08:** the writer repair is installed. **11 of 13** financial
+capabilities now have committed features, current bound `CONFORMANT` checks and independent
+feature-context readbacks. This supersedes the session-waiting and scorer-drift status
+below; those earlier observations remain historical evidence.
+
+The three completed reconciliation flights are `2e54c420-81e6-4b06-9e32-b07081999ad2`
+(4/4 steps), `2396d419-b634-4136-83af-129054a3ea0b` (20/20), and
+`ef4c6faa-c0b6-4e34-9c55-342d76a35950` (20/20). Their exact revisions, feature
+source digests, readbacks, timestamps and claim limits are retained in
+[delivery-resumption.json](delivery-resumption.json). The repaired writer also retained
+4,262- and 4,686-character features with verified bytes: behavioral evidence beyond
+installation preflight.
+
+The two generic authorities remain unfinished. Read `79e43b26-ae11-7507-cda8-8755cfe13795`
+found two historical feature versions per target that the existing meaning writer would
+delete. OV3 authored a preservation revision and corrected its installation header;
+its draft is ready, not installed in this observation. This establishes a preservation
+defect in the proposed reuse path, not capability unavailability.
+
+Original private Berkshire HTML remains undelivered. Its exact original request and
+whole PDF are recovered. Two broad OV3 continuations repeated discovery and ended
+`NO_PROGRESS`; neither is counted as repair or delivery. Narrow authoring continues
+from retained inputs. Full completeness and original-request acceptance remain open:
+**11/13 structural conformance is not authoring SLO attainment.** No consumer, host or
+kernel implementation changed.
+
+## Earlier observation through 15:24 UTC
+
+### Retained request and completed contribution
 
 The authorized OV3 request is `cb6dfefa-d2ea-0a03-4ccb-d8e709e0a60b`.
 Managed conversation `c49db847-14d0-4170-b681-c989c678d704` now has child thread
