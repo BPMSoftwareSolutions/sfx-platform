@@ -6,3 +6,4 @@ clients/api/login-input/obj/
 .env
 .env.*
 outputs/
+.tmp/
