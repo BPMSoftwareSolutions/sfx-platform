@@ -6,6 +6,10 @@ Run `036ff7e4-b3f0-0745-6d72-3e992b40c243` is the owner's new screenshot.
 receipts and the raw trace envelope's digest. All 1,159 events were available with
 no reported gaps.
 
+[Read-only SQL inspection](sql-inspection/README.md) maps each statement below to
+identity trace evidence or estate declarations/retained records, with executed
+query verification and direct artifact-digest joins.
+
 The run used one objective turn and one EV2 invocation. Admission to retained
 completion was **21.91 seconds**; native start to exit was **16.26 seconds**.
 EV2 began **10.00 seconds** after admission and its root invocation took **1.64
