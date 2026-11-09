@@ -1,0 +1,115 @@
+{
+  "format": "ov3-structured-objective-repair.v1",
+  "repairId": "ov3-structured-objective-20261108.1",
+  "baseCandidate": "ov3-typed-loop-20261108.1",
+  "requiresRepair": "ov3-session-state-20261108.1",
+  "candidateDigest": "sha256:db702fd72d672b9c7270a3adf4e7ab0393ffa0a3171a1e29e5a56471d61e6bc2",
+  "workflowRevision": "sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+  "featureDigest": "sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d",
+  "modules": [
+    {
+      "name": "analysis.objective_contract_validate_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/validate-contract.sql",
+      "script": "02-install-validator.sql",
+      "sourceDigestUtf8": "sha256:a50220498a7458a020a0962f8d3b2625469374c853c76771a22473862cb3ce27",
+      "definitionDigestUtf16le": "sha256:8cfe31c268fe6297a024309403b27bfed44b83fb26725a0c2d51ec70ec077ace"
+    },
+    {
+      "name": "analysis.objective_handoff_assert_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/assert-handoff.sql",
+      "script": "03-install-handoff.sql",
+      "sourceDigestUtf8": "sha256:6094b7c4bd02b85788790dd2c01f9e23c3dd8390e948925973b81044c44edb16",
+      "definitionDigestUtf16le": "sha256:2bf23a176284aabe73927c9586babad11d7267d0851749894d81a7bfac75c7f8"
+    },
+    {
+      "name": "analysis.objective_contract_entry_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/entry.sql",
+      "script": "04-install-entry.sql",
+      "sourceDigestUtf8": "sha256:4ac30dfcd79a9450daec5cd5a9515845d48d022cdfa08812a7ea909a30b598e4",
+      "definitionDigestUtf16le": "sha256:1c145c605a6c4d7b7f3717670b8e5207e1ea2fbf8dc78c17f5ea30d72c5fe754"
+    },
+    {
+      "name": "analysis.read_objective_contract_indicators_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/indicators.sql",
+      "script": "05-install-indicators.sql",
+      "sourceDigestUtf8": "sha256:72737d2ca4e6c58fe73bf642459f5fd338b38622ab3246b3e2670472ae10c6d7",
+      "definitionDigestUtf16le": "sha256:2995a947afbcc8bb6afeea29bce38ecd130194a3709c51df22765482efbcb642"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/controller.sql",
+      "script": "06-activate-controller.sql",
+      "sourceDigestUtf8": "sha256:d5dc3b134a769541465d3e31343ae383ffa4e822fa22d98f802e953ac6e449a6",
+      "definitionDigestUtf16le": "sha256:dcd8c68ae78af30ba56b246359f00dd6db83162b0b1a01f99ba27829a30cbd29"
+    }
+  ],
+  "executionOrder": [
+    "00-progress.sql",
+    "01-retain-contract.sql",
+    "02-install-validator.sql",
+    "03-install-handoff.sql",
+    "04-install-entry.sql",
+    "05-install-indicators.sql",
+    "06-activate-controller.sql",
+    "07-readback.sql",
+    "08-inspect-indicators.sql"
+  ],
+  "files": [
+    {
+      "file": "00-progress.sql",
+      "sha256": "d1cffd9562848432799b9b772106e28d3472ca8ded4cfac979cdc58b46f1b823",
+      "bytes": 3234
+    },
+    {
+      "file": "01-retain-contract.sql",
+      "sha256": "76d89c138da0e7f073bad422cabd55410cf35bf05b87d80fa193f0fc553aa9bf",
+      "bytes": 267611
+    },
+    {
+      "file": "02-install-validator.sql",
+      "sha256": "51e31d4de22bf0914632b68a155daffb4fae232e0f33ea02e61b31ee4a7f2f1f",
+      "bytes": 3343
+    },
+    {
+      "file": "03-install-handoff.sql",
+      "sha256": "2723d9ecbd93b1e002ae7e7ea78eca917de4ad52b5822f0d6e62ae74a59a0c52",
+      "bytes": 3323
+    },
+    {
+      "file": "04-install-entry.sql",
+      "sha256": "fafdd6f91fe89058e8ce740d7645c509eb466c924352d71cf89107b9d6144bb7",
+      "bytes": 3321
+    },
+    {
+      "file": "05-install-indicators.sql",
+      "sha256": "a832a9705e5903defb44cb4825b53e634bc850ba3e10c169c9777bcdea92d56d",
+      "bytes": 3386
+    },
+    {
+      "file": "06-activate-controller.sql",
+      "sha256": "05f726c4dac8f74c7e1f410969c6460584e1ea3d95e42889038486e4921b0469",
+      "bytes": 31355
+    },
+    {
+      "file": "07-readback.sql",
+      "sha256": "91e346a79b8c6e451116e75c100a16381021069871191acbff41d0feb8f41f5e",
+      "bytes": 28758
+    },
+    {
+      "file": "08-inspect-indicators.sql",
+      "sha256": "a45ee8e21cb1047550f27bef4077f52511d1f3918a6217d824252125df4cc1f1",
+      "bytes": 809
+    }
+  ],
+  "pendingContinuation": {
+    "sourceRunId": "7a864326-e5a4-ba35-896a-a8f98c777f8d",
+    "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+    "resumeInputDigest": "sha256:79bfda1b6df3b3a39d29b01151a0bc47531c6c827f116d5572104a089e224282"
+  },
+  "authority": "Owner executes SQL; no live install or SLO attainment claimed."
+}

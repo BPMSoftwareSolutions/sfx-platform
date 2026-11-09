@@ -6,8 +6,10 @@ Only the documents in [`sla/`](sla/README.md) govern the product:
 
 | Document | Governs |
 | --- | --- |
+| [OV3 objective and route taxonomy](sla/objective-routing-taxonomy.md) | Governing foundation for every feature, request, UX, capability, procedure and workflow: invariant inheritance, permitted variability, routing and evidence. |
 | [Product boundary and lifecycle contract](sla/product-contract.md) | The five architecture components and their vocabulary, component boundaries, invariants, ownership and the estate request and feature lifecycle. |
 | [Capability authoring SLA](sla/authoring-sla.md), [evidence register](sla/authoring-evidence.v1.json) and [objective declarations](sla/authoring-objectives.v1.json) | Evidence-linked authoring invariants, forward-only boundary handoffs, regression-based blockers and service objectives. |
+| [Deterministic authoring workloads](sla/authoring-workloads.md) and [workload catalogue](sla/authoring-workloads.v1.json) | Maintained estate-engineering stages, bounded contributions, durable resume, native composition closure and proposed workload budgets. |
 | [Authoring SLIs](sla/authoring-slis.md) and [measured baseline register](sla/authoring-sli-baselines/README.md) | Historical timing, rework and coverage evidence for continuous improvement; observations retain their exact measurement scope. |
 | [Platform service level agreement](sla/product-sla.md) and [SLO catalogue](sla/slo-catalogue.json) | What the hosted browser, desktop, installed CLI and installer publication promise, and how that is measured. |
 | [Change admission contract](sla/change-admission.md) | How a candidate change is dispositioned before it is admitted. |

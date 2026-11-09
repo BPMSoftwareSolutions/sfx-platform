@@ -1,0 +1,35 @@
+{
+  "document": "objective-loop-repair-installation-observation.v1",
+  "recordedAt": "2026-11-08T21:51:29.673Z",
+  "repairId": "ov3-session-state-20261108.1",
+  "parentDeliveryId": "ov3-typed-loop-20261108.1",
+  "reportedFailure": {
+    "script": "03-activate-controller-repair.sql",
+    "line": 36,
+    "message": "LOOP_STATE_REPAIR_MODULE_MISMATCH_objective_loop_state_assert_v1",
+    "source": "owner execution report"
+  },
+  "readback": {
+    "endpoint": "https://sfx-api-test.azurewebsites.net",
+    "runId": "9918076f-48d1-edc4-f6ac-125f0c683256",
+    "capabilityId": "read-declared-object-source",
+    "input": {
+      "kind": "PROCEDURE",
+      "objectName": "analysis.objective_loop_state_assert_v1"
+    },
+    "result": {
+      "contractId": "sidefx-declared-object-source.v1",
+      "status": "NOT_FOUND",
+      "objectName": "analysis.objective_loop_state_assert_v1",
+      "kind": "PROCEDURE"
+    }
+  },
+  "finding": "The live source read reports the validator as NOT_FOUND. The activation guard uses the same mismatch code for a missing module and a differing module. This observation does not establish whether step 02c was skipped, failed or executed against another target.",
+  "nextOwnerAction": [
+    "02c-install-state-validator.sql",
+    "03-activate-controller-repair.sql",
+    "04-readback.sql"
+  ],
+  "preservation": "No SQL source changed and no staging mutation performed during diagnosis. Previously committed units stay in place.",
+  "operationalQualification": "PENDING"
+}

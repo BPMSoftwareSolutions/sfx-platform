@@ -1,0 +1,170 @@
+[
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-intent-vault",
+    "digest": "f7b988c7386127ff274848cd9386a2311832a596ab94858139c09b8f4b6543ca"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-intent-credential",
+    "digest": "7ef57c469fcf4590c32bc6d569c93e3e90c2f0f1b4a182084b22a77dfce5379f"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-intent-open",
+    "digest": "0dc80c2abf86a4b3502a9565c4458631dc2ae9c49170895fc90450b805bedb8b"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-intent-compose",
+    "digest": "4b816b23fe67bac7e7f9cdcca7a7d510c0cedd045a9611442a66d074038ec617"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-intent-ask",
+    "digest": "67949f984eaf86ea8a61cf01efae87c81b30b541c7872a2578003c8a106733a7"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-intent-decide-vault",
+    "digest": "4739521745557f0c1dc6ac6b0f6a948edcb7be8a8767f9837777c5feb363dda7"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-intent-decide-credential",
+    "digest": "95fb4162417129956a37bd780ab4f266e2b38806ada96cdaf5d904dae8185ace"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-intent-decide-open",
+    "digest": "0d9364fa92da4149a9ceab9e0069e9910d227b018c49a1d398dc1775c64cdcda"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-intent-decide",
+    "digest": "f40cbed0788e423da350b4919b3229781eeb65784bed22e8db6ce9828207f886"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-compose-port",
+    "digest": "cf7beaf467b1315425ee108c04e11e78e47eec6e1a21d57ff7cf72ee2b329dac"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-compose-model-port",
+    "digest": "a61bf7736bd981a16af632ca17d9363bda95494c06547e607fc5afe1190defcd"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-model-port",
+    "digest": "794710972f63eff69535ee2225d093eb14b7316648dccce2b2513c0a8fca2dee"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-decide-port",
+    "digest": "4b4b65257a1eb7477349cb1f8cceba37982aad9c07bbe10c5ec46b79034603e3"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-dispatch-port",
+    "digest": "3a898feb4aae4bc681622c26b603725d7ad05122f5657daf03af778c2d2bc5bf"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-observe-port",
+    "digest": "2c1237af127e2c79fe253fa51b67cb3db27726a8e97df8281f40044bdec70740"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-route-port",
+    "digest": "85e5d685a30d93fa42d6a4079e8f10686f84d8e9e925ed0761d7224f250bfac5"
+  },
+  {
+    "kind": "SCENARIO",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-turn",
+    "digest": "d1642a1563b1ddf96fa735ffed18e55a3be8a293170c0b89ea9ed0a39f5063ce"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-remember-port",
+    "digest": "236a2f063f8ea2cda9683c049a7c27c52fe58282a71df3142dd6cbc9de066f9b"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-finish-dispatch-port",
+    "digest": "7cea1c3621a156c3237f2cc88cd1ac11ebd71125f05f1518cf97996d450b8bcf"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-record-port",
+    "digest": "eef3eb7546c2a27de6721bb04fa48f1a0721608dcc83fa4e70ebf6bdc10e7815"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-return-port",
+    "digest": "13eb3eec215aa1dffd1b3b11163aa3f6b63522360195f252d53e6f6f7f445281"
+  },
+  {
+    "kind": "SCENARIO",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-finish",
+    "digest": "fbd09f449275698597126e9e64b26b4815a646a04246f07a1caa3ce8ea96e24b"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-routed-fly",
+    "digest": "ed2936a0a601c434c198dff69cf67f4f57786e30504053e53a94b05c01781242"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-routed-vault",
+    "digest": "57fae939237cd21ae254d3ca4b32a8683391e7e682d5befdf98f27113821299a"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-routed-credential",
+    "digest": "14ce1a5991d35973b888289b16ca9bc9261b014445d7438439e4f3a509d43f70"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-routed-open",
+    "digest": "d62a0c9913e0f9fc906223368ab08163b06c93b3c14120c89f61e4f96336ff73"
+  },
+  {
+    "kind": "PORT",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-routed-reply",
+    "digest": "971fe072139cafcd83242e5e6c3c12cae64c37e42e73c07e6afc6fb3ef4917d4"
+  },
+  {
+    "kind": "SCENARIO",
+    "namespace": "sidefx:capability:request-capability-from-objective-v3",
+    "id": "request-capability-from-objective-v3-routed",
+    "digest": "52740bc10019b24035ad2540fc8e7ed17036f8d11b5b21a59fbd3d3fbf0f6745"
+  }
+]

@@ -1,9 +1,17 @@
 # Product boundary and lifecycle contract
 
-**Status:** governing specification, version 1.6, effective 2026-11-08.
+**Status:** governing specification, version 1.7, effective 2026-11-08.
 **Ownership:** each component owns and enforces its obligations below. The estate owns the
 feature and request lifecycles. This document does not claim estate registration or completed
 enforcement in operation merely because the specification is present in Git.
+
+The [OV3 objective and route taxonomy](objective-routing-taxonomy.md) defines the
+stable invariants that streamline variability across features, requests, UX,
+capabilities, stored procedures, workflows and model roles. Every route inherits
+the universal predicates, adds its own fixed obligations, and names the variation
+it can resolve. Engineering definitions must link these contracts to enforcement
+and actual evidence; missing verification is unfinished work, not permission to
+invent a blocker or rebuild completed contributions.
 
 The product objective is that at least **99.9% of independently accepted product changes** are
 delivered entirely through estate/identity data, without requiring SFX platform, API host or runtime kernel

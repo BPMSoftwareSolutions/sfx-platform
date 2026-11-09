@@ -1,0 +1,177 @@
+{
+  "contractId": "objective-pursuit.v1",
+  "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "objective": "I have executed the modular typed objective-loop repair, including reconciliation, activation bindings, activation and independent readback. OV3: own a bounded verification that System One now drives next-action inference in the active objective-agent-turn loop, while DeepSeek handles only bounded argument/reply variability. Verify the selected workflow and actual execution, not only the initial intent router or a proposed profile. The candidate is ov3-typed-loop-20261108.1; the retained activation composition checkpoint has suffix .activation and the activation control profile has suffix .activation.1. Its complete feature digest is sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d. The reviewed controller is analysis.objective_agent_step_typed_v1. Use your existing estate verification/read capabilities and retained run/cell/model receipts. This request may serve as a harmless operational probe. Establish (1) the selected turn routes to the typed controller, with exact revision evidence; (2) System One selects typed, state/revision-bound admissible action references inside the turn loop, not merely once at entry; (3) deterministic estate contracts validate and resolve the selection before dispatch; (4) DeepSeek's active roles are objective-argument-variation and objective-reply-variation with no control authority, and actual model requests show it receives bounded argument or reply work rather than choosing tool identity, lifecycle transitions, or fulfillment. Distinguish binding/source proof from observed execution. Use one bounded evidence pass; narrow any truncated results and use actual declared procedure identities, not capability names as procedure names. Return VERIFIED, REFUTED, or UNVERIFIED for each claim with exact run/cell/model-role/revision evidence and a concise overall conclusion. A model name, successful installation or self-assertion is not proof. If a claim lacks evidence, identify the exact remaining verification instead of treating unverified as unavailable. This is verification: do not install changes, fly repair plans, rebuild capabilities, or broaden into the old report-delivery repair. Retain the verification result through your existing evidence mechanisms.",
+  "status": "RETURNED",
+  "pursuitDisposition": "CONTINUATION_REQUIRED",
+  "reply": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
+  "continuation": {
+    "contractId": "objective-loop-continuation.v1",
+    "originalRequestId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+    "reason": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED",
+    "nextObligation": "Resume the first unfinished obligation using this conversationId; retain the original objective and prior effects.",
+    "resumeInput": {
+      "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+      "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "objective": "I have executed the modular typed objective-loop repair, including reconciliation, activation bindings, activation and independent readback. OV3: own a bounded verification that System One now drives next-action inference in the active objective-agent-turn loop, while DeepSeek handles only bounded argument/reply variability. Verify the selected workflow and actual execution, not only the initial intent router or a proposed profile. The candidate is ov3-typed-loop-20261108.1; the retained activation composition checkpoint has suffix .activation and the activation control profile has suffix .activation.1. Its complete feature digest is sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d. The reviewed controller is analysis.objective_agent_step_typed_v1. Use your existing estate verification/read capabilities and retained run/cell/model receipts. This request may serve as a harmless operational probe. Establish (1) the selected turn routes to the typed controller, with exact revision evidence; (2) System One selects typed, state/revision-bound admissible action references inside the turn loop, not merely once at entry; (3) deterministic estate contracts validate and resolve the selection before dispatch; (4) DeepSeek's active roles are objective-argument-variation and objective-reply-variation with no control authority, and actual model requests show it receives bounded argument or reply work rather than choosing tool identity, lifecycle transitions, or fulfillment. Distinguish binding/source proof from observed execution. Use one bounded evidence pass; narrow any truncated results and use actual declared procedure identities, not capability names as procedure names. Return VERIFIED, REFUTED, or UNVERIFIED for each claim with exact run/cell/model-role/revision evidence and a concise overall conclusion. A model name, successful installation or self-assertion is not proof. If a claim lacks evidence, identify the exact remaining verification instead of treating unverified as unavailable. This is verification: do not install changes, fly repair plans, rebuild capabilities, or broaden into the old report-delivery repair. Retain the verification result through your existing evidence mechanisms."
+    }
+  },
+  "disposition": "NO_DISPATCH_EVIDENCE",
+  "objectiveFulfillment": "NOT_FULFILLED",
+  "callsFailed": 0,
+  "callsDeviated": 0,
+  "calls": [],
+  "summaryStatus": "UNAVAILABLE",
+  "summaryDisposition": "CONTINUATION_REQUIRED",
+  "summary": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
+  "turnCount": 34,
+  "turns": [
+    {
+      "turn": 1,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 2,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 3,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 4,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 5,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 6,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 7,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 8,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 9,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 10,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 11,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 12,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 13,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 14,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 15,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 16,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 17,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 18,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 19,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 20,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 21,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 22,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 23,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 24,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 25,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 26,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 27,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 28,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 29,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 30,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 31,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 32,
+      "action": "CONTROL"
+    },
+    {
+      "turn": 33,
+      "action": "CONTROL",
+      "detail": "OBJECTIVE_UNGROUNDED_QUOTE"
+    },
+    {
+      "turn": 34,
+      "action": "CONTROL",
+      "detail": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED"
+    }
+  ],
+  "remembered": [],
+  "retention": {
+    "memoryKind": "agent-memory:565de6d4-ebcd-408b-9359-04d21dc62183",
+    "memoryFactsAdded": 0,
+    "recordKind": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+    "recordDisposition": "COMMITTED",
+    "turnKind": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#<turn>"
+  }
+}

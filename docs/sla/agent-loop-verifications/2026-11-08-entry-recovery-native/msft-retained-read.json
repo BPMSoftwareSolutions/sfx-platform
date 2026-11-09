@@ -1,0 +1,168 @@
+{
+  "readerRunId": "61d610a2-aedc-14fb-5075-7640a4c44111",
+  "source": "sql-database-reader",
+  "projection": "Only the exact MSFT conversation and its turn from the retained response; hashes are estate content digests, not hashes of this JSON serialization.",
+  "rows": [
+    {
+      "retainedRef": "objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c",
+      "contentDigest": "07A270F5C7A210644BE92C0249D45786F660AE0F5A9C447EB564D8FBE409D44D",
+      "record": {
+        "contractId": "objective-pursuit-record.v1",
+        "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "objective": "What's MSFT price today?",
+        "disposition": "CONTINUATION_REQUIRED",
+        "continuation": {
+          "contractId": "objective-loop-continuation.v1",
+          "originalRequestId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+          "reason": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED",
+          "nextObligation": "Resume the first unfinished obligation using this conversationId; retain the original objective and prior effects.",
+          "resumeInput": {
+            "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "objective": "What's MSFT price today?"
+          }
+        },
+        "originalRequest": {
+          "contractId": "agent-objective-request.v1",
+          "payload": {
+            "objective": "What's MSFT price today?"
+          },
+          "route": "LOOP",
+          "intent": {
+            "status": "ANSWERED",
+            "choice": "agent-loop",
+            "confidence": 1,
+            "noul": 0.07,
+            "agentId": null,
+            "usage": {
+              "input_tokens": 1438,
+              "output_tokens": 284
+            },
+            "model": "jev-1.14.0"
+          },
+          "rankedCapabilities": [
+            "resolve-equity-market-price-evidence-v2",
+            "list-capabilities",
+            "analyze-financial-position-modules",
+            "normalize-financial-position",
+            "read-capability-details",
+            "read-topology-conformance",
+            "simulate-financial-provider-streams"
+          ],
+          "memoryFacts": [
+            {
+              "fact": "resolve-equity-market-price refers to resolve-equity-market-price-evidence-v2",
+              "learnedAt": "2026-10-26T16:51:51.2069670",
+              "conversationId": "49530db9-9c38-43ec-a62a-d1c04ebb4c43"
+            },
+            {
+              "fact": "resolve-equity-market-price-evidence refers to resolve-equity-market-price-evidence-v2",
+              "learnedAt": "2026-10-26T17:28:52.0288969",
+              "conversationId": "554e1c60-4ea6-4719-b713-6e1c7ec59adc"
+            },
+            {
+              "fact": "MSFT price lookups resolve through resolve-equity-market-price-evidence-v2 with contract live-equity-price-request.v1 (symbol + region US).",
+              "learnedAt": "2026-11-02T01:05:36.8095366",
+              "conversationId": "ebe3c841-bff1-40c8-92df-66f5a3bd3bf0"
+            }
+          ],
+          "status": "LOOP"
+        },
+        "turnKind": "objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c#<turn>",
+        "turns": [
+          {
+            "turn": 1,
+            "action": "CONTROL",
+            "detail": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED"
+          }
+        ],
+        "remembered": [],
+        "startedAt": "2026-11-08T23:37:06.8777120",
+        "endedAt": "2026-11-08T23:38:07.5347530"
+      }
+    },
+    {
+      "retainedRef": "objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c#1",
+      "contentDigest": "4E2415377477ED90796360E0AE2C34424B39C02688F30DE496F2D8D184773E47",
+      "record": {
+        "turn": 1,
+        "action": "CONTROL",
+        "detail": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED",
+        "control": {
+          "contractId": "objective-loop-control.v1",
+          "originalRequestId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+          "turnId": 1,
+          "attemptId": 1,
+          "controllerRevision": "sha256:dcd8c68ae78af30ba56b246359f00dd6db83162b0b1a01f99ba27829a30cbd29",
+          "stateDigest": "sha256:2767134f39706ee20479d77c6b9018817eedf82af8c080f78a7030aa50cf67ce",
+          "startedAt": "2026-11-08T23:37:07.3797863",
+          "cataloguePage": 0,
+          "eligibleCapabilityCount": 273,
+          "admissibleChoices": {
+            "INTERPRET_OBJECTIVE": "The supplied objective can be interpreted into grounded obligations, constraints, acceptance and explicit unknowns. Author only this candidate; no business action is authorized.",
+            "RETAIN_CONTINUATION": "Interpretation requires a concrete missing owner decision. Preserve the request."
+          },
+          "segmentStart": 1,
+          "selectorCapability": "ask-system-one",
+          "selectorRole": "objective-agent-control.v1",
+          "variationRole": "objective-argument-variation",
+          "objectiveState": {
+            "stage": "ENTRY",
+            "attempt": 0
+          },
+          "selectorReceipt": {
+            "contractId": "system-one-answers.v1",
+            "status": "ANSWERED",
+            "httpStatus": 200,
+            "model": "jev-1.14.0",
+            "answers": {
+              "next": {
+                "type": "choice",
+                "choice": "INTERPRET_OBJECTIVE",
+                "confidence": 0.7,
+                "probabilities": {
+                  "INTERPRET_OBJECTIVE": 0.85,
+                  "RETAIN_CONTINUATION": 0.15
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 419,
+              "output_tokens": 51
+            },
+            "detail": null,
+            "context": {
+              "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+              "turn": 1,
+              "stateDigest": "sha256:2767134f39706ee20479d77c6b9018817eedf82af8c080f78a7030aa50cf67ce"
+            }
+          },
+          "selectedAction": "RETAIN_CONTINUATION",
+          "recoveryReason": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED",
+          "variationReceipt": {
+            "requestLineage": [
+              "objective-context:{\"conversationId\":\"e80a7608-df81-4020-bbc9-9cd85711a06c\",\"turn\":\"1\",\"stateDigest\":\"sha256:2767134f39706ee20479d77c6b9018817eedf82af8c080f78a7030aa50cf67ce\"}"
+            ],
+            "evidenceKind": "FIXED_CONTROL_TRANSITION_NO_INFERENCE"
+          },
+          "plannedAt": "2026-11-08T23:37:29.0248338",
+          "progressDisposition": "CONTROL_TRANSITION",
+          "continuation": {
+            "contractId": "objective-loop-continuation.v1",
+            "originalRequestId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+            "reason": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED",
+            "nextObligation": "Resume the first unfinished obligation using this conversationId; retain the original objective and prior effects.",
+            "resumeInput": {
+              "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+              "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+              "objective": "What's MSFT price today?"
+            }
+          },
+          "observedAt": "2026-11-08T23:37:44.8020656",
+          "resultDisposition": "terminated"
+        }
+      }
+    }
+  ]
+}

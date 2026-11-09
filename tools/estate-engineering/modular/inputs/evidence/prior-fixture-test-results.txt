@@ -1,0 +1,16 @@
+PASS isolated test database selected
+PASS empty candidate identifies feature as next step
+PASS feature and source commit before compilation
+PASS compile failure preserves both earlier committed altitudes
+PASS failed compile remains the resume target
+PASS completed compilation reused without compiler call on replay
+PASS each module and model-binding contribution commits before activation
+PASS one engineering receipt per newly installed module
+PASS activation failure preserves all earlier modules and bindings
+PASS replaying completed scripts does not reinstall modules or duplicate receipts
+PASS activation resumes from retained compilation and points to independent readback
+PASS activation replay preserves prior installation evidence
+PASS independent readback failure cannot undo activation or installed modules
+PASS port drift fails exact readback without undoing completed work
+PASS readback checks definitions without writing installation receipts
+PASS outer packet transaction rejected

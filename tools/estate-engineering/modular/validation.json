@@ -1,0 +1,62 @@
+{
+  "document": "estate-engineering-packet-qualification.v1",
+  "packetRevision": 2,
+  "recordedAt": "2026-11-08T20:24:28.079Z",
+  "manifestDigest": "sha256:e167fe0f07b47011fef93a37171bd19e104d5a9709db0b80d58cbc3019209701",
+  "staticRegression": {
+    "status": "PASSED",
+    "checks": 7,
+    "command": "node --test tools/estate-engineering/modular/packet.test.mjs",
+    "scope": "Byte/digest preservation, additive-membership evidence regression, activation guards, workload contracts and relocated offline regeneration. Not native SQL execution."
+  },
+  "sqlSyntax": {
+    "status": "PASSED",
+    "scripts": 12,
+    "method": "SQL Server SET PARSEONLY via isolated LocalDB SfxTypedLoopFixture",
+    "scope": "Syntax only; does not resolve all native estate objects or prove installation."
+  },
+  "sqlReconciliationFixture": {
+    "status": "PASSED",
+    "checks": 5,
+    "generator": "prepare-reconciliation-fixture.mjs",
+    "executedScripts": [
+      "06a-reconcile-activation.sql",
+      "06b-bind-activation.sql"
+    ],
+    "scope": "Actual delivered SQL with database-name guard redirected only to the historical isolated fixture. Test doubles for schema/port data, declaration writer and feature conformance.",
+    "results": [
+      "Rejected composition preserves prior checkpoints",
+      "All six scenarios retained",
+      "Replay reuses retained content",
+      "Forward bindings preserve base profile",
+      "Forward binding replay does not duplicate selected definitions"
+    ]
+  },
+  "platformCatalogue": {
+    "status": "PASSED",
+    "command": "node tools/slo/slo.mjs validate",
+    "objectives": 9,
+    "observations": 10
+  },
+  "targetEstateActivation": {
+    "status": "NOT_EXECUTED_BY_ASSISTANT",
+    "next": [
+      "06a-reconcile-activation.sql",
+      "06b-bind-activation.sql",
+      "06-activate-workflow.sql",
+      "07-readback.sql"
+    ]
+  },
+  "operationalFulfillment": {
+    "status": "NOT_ESTABLISHED"
+  },
+  "sloAttainment": {
+    "status": "UNEVALUATED"
+  },
+  "artifactInputs": {
+    "build-modular.mjs": "sha256:e08b3ddf4f4ada94ce527b647c64a9142bcfb50b5f8bf0cce735afe44afd3338",
+    "build-activation.mjs": "sha256:a7ce8bad9d834629778581c5abda1d4f50222226a94faab87a42bf3aa2570be2",
+    "prepare-reconciliation-fixture.mjs": "sha256:b2f3f5f17a592e7bff42b351e2e6e1ce2fdddb05d900a710c0fd9e66ae86fe67",
+    "packet.test.mjs": "sha256:822af6e66002223175df4e0c45ed37b5fc6c998a903c99e0595e4c709df98f91"
+  }
+}

@@ -1,0 +1,260 @@
+{
+  "document": "structured-objective-native-verification.v1",
+  "recordedAt": "2026-11-08T23:17:20.421Z",
+  "candidateId": "ov3-structured-objective-20261108.1",
+  "candidateDigest": "sha256:db702fd72d672b9c7270a3adf4e7ab0393ffa0a3171a1e29e5a56471d61e6bc2",
+  "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "priorRunId": "7a864326-e5a4-ba35-896a-a8f98c777f8d",
+  "runIds": [
+    "81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b",
+    "ba4dac78-e442-6a1b-c79c-89c558efe77f"
+  ],
+  "scope": "Same retained objective resumed twice through OV3. Read-only verification; no installed changes or flights.",
+  "overall": "NOT_FULFILLED",
+  "controller": {
+    "objectName": "analysis.objective_agent_step_typed_v1",
+    "expectedDigest": "sha256:dcd8c68ae78af30ba56b246359f00dd6db83162b0b1a01f99ba27829a30cbd29",
+    "observedDigest": "sha256:dcd8c68ae78af30ba56b246359f00dd6db83162b0b1a01f99ba27829a30cbd29",
+    "status": "EXACT_NATIVE_REVISION_OBSERVED"
+  },
+  "originalObjective": {
+    "digestUtf8": "sha256:1a5b5c709fc65a008439595cf07d85ebdaf989522cddf5abde68526d1df16607",
+    "exactTextPreservedInBothOutcomes": true,
+    "previousTurnsRetained": 32,
+    "newTurns": [
+      33,
+      34,
+      35
+    ],
+    "acceptedSemanticContract": false
+  },
+  "claims": [
+    {
+      "id": "objective-intact",
+      "status": "SOURCE_PRESERVATION_VERIFIED",
+      "evidence": [
+        "first-run-output.json",
+        "correction-run-output.json",
+        "retained-turn-read.json"
+      ],
+      "limit": "Original text, conversation and prior turns preserved; no accepted semantic contract was established."
+    },
+    {
+      "id": "system-one-controls-loop",
+      "status": "ENTRY_LOOP_SELECTION_OBSERVED",
+      "evidence": [
+        "selected-events.json",
+        "retained-turn-read.json"
+      ],
+      "limit": "Actual jev-1.14.0 selections inside objective-agent-turn at turns 33-35; business action selection/dispatch was not reached."
+    },
+    {
+      "id": "deepseek-bounded-variability",
+      "status": "ENTRY_VARIATION_OBSERVED",
+      "evidence": [
+        "retained-turn-read.json"
+      ],
+      "limit": "Actual objective-entry-variation receipt: deepseek/deepseek-flash, HTTP 200, 1186 input and 1945 output tokens. Downstream argument/reply roles did not execute."
+    },
+    {
+      "id": "variability-decreases-downstream",
+      "status": "UNVERIFIED_NOT_REACHED",
+      "evidence": [
+        "retained-turn-read.json",
+        "system-one-assessment.json"
+      ],
+      "limit": "No ACTIVE objective contract or 3-to-1-to-0 handoff chain was produced; fixture results cannot substitute."
+    }
+  ],
+  "observations": [
+    {
+      "turn": 33,
+      "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#33",
+      "contentDigest": "sha256:040fd27cf35dc706717499db8d7274cd20331d21e9c93b26c83296b736231f57",
+      "stage": "ENTRY",
+      "interpretationAttempt": 1,
+      "reason": "OBJECTIVE_UNGROUNDED_QUOTE",
+      "selection": {
+        "next": {
+          "type": "choice",
+          "choice": "INTERPRET_OBJECTIVE",
+          "confidence": 0.88,
+          "probabilities": {
+            "INTERPRET_OBJECTIVE": 0.94,
+            "RETAIN_CONTINUATION": 0.06
+          }
+        }
+      },
+      "selectorModel": "jev-1.14.0",
+      "variationReceipt": {
+        "requestId": "objective-entry-variation",
+        "requestLineage": [
+          "objective-circuit.v1",
+          "objective-context:{\"conversationId\":\"c70a85e0-72a4-4980-8cb7-f5f74b7fb640\",\"turn\":33,\"stateDigest\":\"sha256:44fe5bf16ae32423847e77a54882d3be496fa43bc51c49b6534005c30cdca452\"}"
+        ],
+        "modelProviderId": "deepseek/deepseek-flash",
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "usage": {
+          "inputTokens": 1186,
+          "outputTokens": 1945,
+          "cachedInputTokens": 0
+        },
+        "startedAt": "2026-11-08T23:03:05.3763303Z",
+        "completedAt": "2026-11-08T23:03:13.9235579Z"
+      }
+    },
+    {
+      "turn": 34,
+      "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#34",
+      "contentDigest": "sha256:ffa5ceac5e9ea00eb2ee9503d8fe559065e6730ce6e8100d6a43921a240a1d1e",
+      "stage": "ENTRY",
+      "interpretationAttempt": 1,
+      "reason": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED",
+      "selection": {
+        "next": {
+          "type": "choice",
+          "choice": "INTERPRET_OBJECTIVE",
+          "confidence": 0.74,
+          "probabilities": {
+            "INTERPRET_OBJECTIVE": 0.87,
+            "RETAIN_CONTINUATION": 0.13
+          }
+        }
+      },
+      "selectorModel": "jev-1.14.0",
+      "variationReceipt": {
+        "requestLineage": [
+          "objective-context:{\"conversationId\":\"c70a85e0-72a4-4980-8cb7-f5f74b7fb640\",\"turn\":\"34\",\"stateDigest\":\"sha256:dcac5725890385f6c26ca062c9b1fc969ef41bef7e80899a4686d8f6ca4a50b8\"}"
+        ],
+        "evidenceKind": "FIXED_CONTROL_TRANSITION_NO_INFERENCE"
+      }
+    },
+    {
+      "turn": 35,
+      "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#35",
+      "contentDigest": "sha256:bc54a83df0e8ec49e310d3ef74b4495ea7914ab8cc0e263bbe307c983c1b45dc",
+      "stage": "ENTRY",
+      "interpretationAttempt": 1,
+      "reason": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED",
+      "selection": {
+        "next": {
+          "type": "choice",
+          "choice": "INTERPRET_OBJECTIVE",
+          "confidence": 0.74,
+          "probabilities": {
+            "INTERPRET_OBJECTIVE": 0.87,
+            "RETAIN_CONTINUATION": 0.13
+          }
+        }
+      },
+      "selectorModel": "jev-1.14.0",
+      "variationReceipt": {
+        "requestLineage": [
+          "objective-context:{\"conversationId\":\"c70a85e0-72a4-4980-8cb7-f5f74b7fb640\",\"turn\":\"35\",\"stateDigest\":\"sha256:dcac5725890385f6c26ca062c9b1fc969ef41bef7e80899a4686d8f6ca4a50b8\"}"
+        ],
+        "evidenceKind": "FIXED_CONTROL_TRANSITION_NO_INFERENCE"
+      }
+    }
+  ],
+  "findings": [
+    {
+      "code": "ENTRY_WORKFLOW_POLICY_MISTAKEN_FOR_USER_SOURCE",
+      "atTurn": 33,
+      "candidatePath": "$.constraints[10].sourceQuote",
+      "quote": "Original attachments are retained; interpret their references, do not ingest or invent their contents.",
+      "origin": "analysis.objective_contract_entry_v1 proposal.evidencePolicy",
+      "inOriginalObjective": false,
+      "disposition": "OBJECTIVE_UNGROUNDED_QUOTE; candidate preserved, not admitted"
+    },
+    {
+      "code": "KNOWN_CORRECTION_STOPPED_BY_CONFIDENCE_POLICY",
+      "atTurns": [
+        34,
+        35
+      ],
+      "selection": "INTERPRET_OBJECTIVE",
+      "confidence": 0.74,
+      "minimum": 0.8,
+      "stateDigest": "sha256:dcac5725890385f6c26ca062c9b1fc969ef41bef7e80899a4686d8f6ca4a50b8",
+      "disposition": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED; no second generative attempt",
+      "interpretation": "The model selected retry; deterministic confidence policy stopped it. It did not identify missing owner authority."
+    }
+  ],
+  "systemOneAssessment": {
+    "runId": "8d444949-84b6-f2e5-9662-3fc61d0f4fc5",
+    "model": "jev-1.14.0",
+    "sourceReadRunId": "4887b571-6c61-e77f-59ff-20e28f39bd53",
+    "result": "system-one-assessment.json",
+    "limit": "Evidence interpretation only, not installation or acceptance authority. Its full loop-control classification was UNVERIFIED at confidence 0.2; retain that uncertainty."
+  },
+  "remainingEstateContribution": [
+    "Distinguish user source provenance from workflow instructions during interpretation; report the offending field so correction can be targeted.",
+    "Route correction of a known deterministic validation defect through an explicit retained retry, without a fresh ambiguous inference decision about permission to retry. Preserve source validation, authority and completed work.",
+    "Resume this same verification and demonstrate accepted meaning, actual business selection/variation and retained narrowing handoffs before closure."
+  ],
+  "sla": {
+    "repairStatus": "OPEN",
+    "objectives": [
+      "AUT-AUTHORING-COMPLETENESS",
+      "AUT-LOOP-CONTROL-INTEGRITY",
+      "AUT-LOOP-PROGRESS-INTEGRITY",
+      "AUT-PROGRESS-PRESERVATION"
+    ],
+    "workloadRequirements": [
+      "AUT-OBJECTIVE-ENTRY",
+      "AUT-OBJECTIVE-NARROWING",
+      "AUT-OBJECTIVE-RESUME"
+    ],
+    "sloAttainment": "NOT_ESTABLISHED",
+    "denominatorReset": false,
+    "classification": "Observed unfinished entry/recovery path, not a claim that authoring tooling is unavailable."
+  },
+  "files": [
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/first-run-state.json",
+      "digest": "sha256:09ba10165b35215b6108da8fb63362b427f9275f167c1d2d77c084c7b377b26f",
+      "bytes": 437
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/first-run-output.json",
+      "digest": "sha256:ad02547e54d0d35d61095090122882296354277ad45d3f06d559de0a00807036",
+      "bytes": 8163
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/correction-run-state.json",
+      "digest": "sha256:2d1c7a4b6d7ad2a2289a9167be3e8296e937c8117f7dffb6f1b50cbd5581b03e",
+      "bytes": 437
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/correction-run-output.json",
+      "digest": "sha256:b9c7ef819f4ec9bdd0a70bd33afadb92b35f72d91a13fe19548d502696f32218",
+      "bytes": 8174
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/retained-turn-read-input.json",
+      "digest": "sha256:8b8edf54e15b58617b3f5c99ddfcc212cba2a70ad679f28e832b0c64c20ef6f0",
+      "bytes": 838
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/retained-turn-read.json",
+      "digest": "sha256:e946e63a1076bad4ffdd8b4b26117ecc44a743dfb4ddeee1fe165287330deda6",
+      "bytes": 39741
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/system-one-assessment-input.json",
+      "digest": "sha256:3a6125eac8158af2c666b7086ed47337877eff6e0b7023aeeccb0002369d044c",
+      "bytes": 79740
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/system-one-assessment.json",
+      "digest": "sha256:6f1e3221e2316edffb152f0fcd1ad5086a0dc4c1a069ef1fa8de6169865c377a",
+      "bytes": 1168
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/selected-events.json",
+      "digest": "sha256:372d2124f8d3a402bf168e4ba367c6d2c01f5949bcb3a309292095956fe1754b",
+      "bytes": 42089
+    }
+  ]
+}

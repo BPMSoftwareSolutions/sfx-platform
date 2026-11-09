@@ -53,11 +53,24 @@ SLO attainment. The estate owns assessments; the consumer displays published res
 
 ## Diagnostic and performance SLIs
 
+Classify every observation using the [objective and route taxonomy](objective-routing-taxonomy.md).
+Report universal invariant coverage and route-specific contract coverage separately.
+A fixed transition is not an inference selection; exclude it from the inference-choice
+denominator and count any control-model call on that transition as a defect. Retain
+its rule, source/candidate/state revisions, validation diagnosis and resulting progress.
+Source-provenance rejection and correction outcomes must distinguish contamination
+by workflow policy from ambiguous user meaning. Native MSFT and retry failures remain
+in their original request cohorts after repair; they cannot become new successful units.
+
 | Indicator | Calculation and interpretation |
 | --- | --- |
 | Productive advancement | Attempts meeting a predeclared obligation-progress or named-unknown-resolution predicate / all disposed attempts. Report recovery, wait, rejection and no-progress separately. A successful read alone is not evidence of advancement. |
 | Repeated selection | Exact previously attempted action/input/relevant-revision signatures selected again / all action proposals; classify justified transient retries separately. Also report rejected repeats and duplicate effects separately. |
 | Selection validity | Selections admitted by typed state/identity/contract checks / all inference selections. Include invalid, undecodable and insufficient-confidence outputs. |
+| Structured-objective coverage | Requests with a retained, validated semantic objective revision and source/criterion/unknown links before downstream selection / requests entering that path. Raw text in a JSON envelope does not qualify. |
+| Invariant preservation | Downstream handoffs retaining all established upstream constraints and limiting inference to declared unresolved decisions / all downstream handoffs. Record unauthorized scope expansion and explicit forward revisions separately. |
+| Variation reduction | Per obligation and contract revision, record the unresolved decision/field set before and after a stage, the values resolved with evidence, and decisions reopened with their revision authority. Do not compare unlike choice sets as a universal entropy metric or substitute increasing confidence. |
+| Confidence rejection and recovery | Rejections by model/role, task, candidate-count band and threshold revision; report subsequent verified progress versus unchanged repeated selection. A low confidence does not establish a type error or the absence of a route. |
 | Evidence reduction | Truncated/oversized results followed by qualified continuation/projection/reduction / all such results. Retain coverage and source references; truncation is not absence. |
 | Fulfillment and abandonment | Evidence-backed fulfilled requests, open requests, cancellations and requests ended without valid continuation, against the original admitted cohort. `completed` host runs and zero tool errors are not fulfillment. |
 | Request latency | Original admission to evidence-backed fulfillment; report completed p50/p95 with sample size, failures and open-request ages. Do not reset the clock on retry or resume. |
@@ -72,6 +85,23 @@ explicitly **proposed** `AUT-COMPLETION`, `AUT-RECOVERY`, `AUT-AGENCY` and
 `AUT-EFFICIENCY` entries until their class-specific budgets and measurement bindings
 are activated. "Minutes" is the delivery aspiration, not an invented measured p95
 commitment. The two correctness SLOs above are governing now.
+
+## Structured-objective measurement binding
+
+The [structured-objective amendment](../../tools/estate-engineering/structured-objective/README.md)
+adds `analysis.read_objective_contract_indicators_v1` and
+[inspection SQL](../../tools/estate-engineering/structured-objective/08-inspect-indicators.sql).
+It reads first retained turn observations, recomputes objective bindings and checks
+each handoff pair. Missing objective/edge coverage remains uncovered. The local
+3 → 1 → 0 fixture result measures unresolved decision fields per decision chain,
+not semantic entropy, inference accuracy, fulfillment or rolling-window attainment.
+Later turns choose new contributions under the same accepted meaning.
+
+Preserve failed and uncovered attempts. Join identity run/attempt inventory, exact
+model-role bindings, semantic assessment and delivery evidence before publishing
+attainment; retained turns alone cannot establish denominator coverage. Empty
+observations remain unevaluated. The original controller debt stays open until
+operational qualification and the original outcome are proven.
 
 ## Actual diagnostic baseline
 

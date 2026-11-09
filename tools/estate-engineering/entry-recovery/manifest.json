@@ -1,0 +1,81 @@
+{
+  "format": "ov3-entry-recovery-repair.v1",
+  "repairId": "ov3-entry-recovery-20261108.1",
+  "baseCandidate": "ov3-typed-loop-20261108.1",
+  "requiresRepair": "ov3-structured-objective-20261108.1",
+  "candidateDigest": "sha256:88ed2ed5a3c20e8b90e6676aa9bef92368e3f56490265e066dce518b474c342e",
+  "workflowRevision": "sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+  "featureDigest": "sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d",
+  "modules": [
+    {
+      "name": "analysis.objective_entry_transition_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/transition.sql",
+      "script": "02-install-transition.sql",
+      "sourceDigestUtf8": "sha256:64a67d9059a22215dcf707bc5456297c5330a28c979abb4b7ff2c487914f5e5f",
+      "definitionDigestUtf16le": "sha256:ca32d49d4f1fe980c61d715c791495262a842997c54642873321fdcb8e2cf988"
+    },
+    {
+      "name": "analysis.objective_contract_entry_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/entry.sql",
+      "script": "03-activate-entry.sql",
+      "sourceDigestUtf8": "sha256:107832b0b9a89ec44417c7d28e38530c04b66418f7301328684fd38a388ee624",
+      "definitionDigestUtf16le": "sha256:6584343f62f40f7289247c44a3743b79e348e030eabc3d44ae6a2a6026d7adbd"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/controller.sql",
+      "script": "03-activate-entry.sql",
+      "sourceDigestUtf8": "sha256:7082da7f280112c556d3db196c4d81d52d7ecbd463a8942d8430a1e89db69d65",
+      "definitionDigestUtf16le": "sha256:6d43d3121dd4e346c774f3d458d052d9ad4c3fcd783685a970561ed8c96bd988"
+    }
+  ],
+  "executionOrder": [
+    "00-progress.sql",
+    "01-retain-contract.sql",
+    "02-install-transition.sql",
+    "03-activate-entry.sql",
+    "04-readback.sql",
+    "05-inspect-evidence.sql"
+  ],
+  "files": [
+    {
+      "file": "00-progress.sql",
+      "sha256": "ff7a0f2e5ec2b009c9b40d14806afad20df070a6951e905218e0550457440aaa",
+      "bytes": 2105
+    },
+    {
+      "file": "01-retain-contract.sql",
+      "sha256": "d98000f3910e261c887068f46149e062fef9a54df0764d3b29375998dc48b5a9",
+      "bytes": 304762
+    },
+    {
+      "file": "02-install-transition.sql",
+      "sha256": "e46c3295ba5140385f4840c4a188960f5f98c4ea151d31bfc6aa2b6439758e38",
+      "bytes": 6027
+    },
+    {
+      "file": "03-activate-entry.sql",
+      "sha256": "837eea507beb50f20912a4600f9d3c0fa2d36bf7e780dedfeb6dc525313917cb",
+      "bytes": 30872
+    },
+    {
+      "file": "04-readback.sql",
+      "sha256": "ab942917d677a2e9914a5d6d1de0d5286cb4d9cc3bb39415a3e49c63e786f694",
+      "bytes": 30139
+    },
+    {
+      "file": "05-inspect-evidence.sql",
+      "sha256": "d75acb0f35b04824771ffd5a6837d99621c60b18ca1baa5dd36a27e67a23da58",
+      "bytes": 1581
+    }
+  ],
+  "pendingContinuation": {
+    "sourceRunId": "ba4dac78-e442-6a1b-c79c-89c558efe77f",
+    "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+    "resumeInputDigest": "sha256:6aec555aeba9dfc5329dd19955feb5ab20383f6b2c1cedc92b47db3e9d516b11"
+  },
+  "authority": "Owner executes maintained SQL; native verification and SLO attainment remain open."
+}

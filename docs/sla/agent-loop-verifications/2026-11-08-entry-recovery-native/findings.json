@@ -1,0 +1,80 @@
+{
+  "document": "objective-entry-defects.v1",
+  "runId": "ba4dac78-e442-6a1b-c79c-89c558efe77f",
+  "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "runState": {
+    "runId": "ba4dac78-e442-6a1b-c79c-89c558efe77f",
+    "state": "completed",
+    "capability": {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "probeInput": null
+    },
+    "exitCode": 0,
+    "startedAt": "2026-11-08T23:08:48.400Z",
+    "endedAt": "2026-11-08T23:11:14.351Z",
+    "partial": false,
+    "output": {
+      "available": true
+    }
+  },
+  "outcome": "NOT_FULFILLED",
+  "defects": [
+    {
+      "id": "SOURCE_PROVENANCE",
+      "code": "OBJECTIVE_UNGROUNDED_QUOTE",
+      "runId": "81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b",
+      "turn": 33,
+      "path": "$.constraints[10].sourceQuote",
+      "evidence": [
+        "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native-verification.json",
+        "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/retained-turn-read.json"
+      ]
+    },
+    {
+      "id": "DETERMINISTIC_RETRY",
+      "code": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED",
+      "runId": "ba4dac78-e442-6a1b-c79c-89c558efe77f",
+      "turn": 35,
+      "confidence": 0.74,
+      "threshold": 0.8,
+      "evidence": [
+        "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native-verification.json",
+        "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/retained-turn-read.json"
+      ]
+    },
+    {
+      "id": "INITIAL_ENTRY_GATE",
+      "code": "OBJECTIVE_ENTRY_SELECTION_UNQUALIFIED",
+      "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+      "turn": 1,
+      "confidence": 0.7,
+      "threshold": 0.8,
+      "priceCapabilityCalled": false,
+      "evidence": [
+        "docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-native/msft-retained-read.json"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native-verification.json",
+      "sha256": "5d251ad3fd3307b529639863db7d806ce89580bd4d27037181c1b3f74269319d"
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/retained-turn-read.json",
+      "sha256": "e946e63a1076bad4ffdd8b4b26117ecc44a743dfb4ddeee1fe165287330deda6"
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native/correction-run-state.json",
+      "sha256": "2d1c7a4b6d7ad2a2289a9167be3e8296e937c8117f7dffb6f1b50cbd5581b03e"
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-native/msft-retained-read.json",
+      "sha256": "705c095a124405b364b7b114a2478dd571b2dd3793b893df2cfd1485880500fa"
+    }
+  ],
+  "scope": "Observed entry defects. Host completion is not request fulfillment. No successful repaired native execution claimed."
+}

@@ -1,0 +1,44 @@
+{
+  "contractId": "objective-loop-control-profile.v1",
+  "revision": "2026-11-08.1",
+  "owner": "estate database",
+  "capabilityId": "request-capability-from-objective-v3",
+  "selector": {
+    "capabilityId": "ask-system-one",
+    "role": "objective-agent-control.v1",
+    "minimumConfidence": 0.8
+  },
+  "variation": {
+    "roles": [
+      "objective-argument-variation",
+      "objective-reply-variation"
+    ],
+    "modelProviderId": "deepseek/deepseek-flash",
+    "route": "existing governed model invocation with declared MODEL_SELECTION rows",
+    "controlAuthority": false,
+    "maximumSelectedEvidenceCharacters": 4000
+  },
+  "continuation": {
+    "segmentTurnBudget": 32,
+    "requestTurnLimit": null,
+    "automaticSchedulerInstalled": false,
+    "originalIdentityPreserved": true
+  },
+  "catalogue": {
+    "pageSize": 64,
+    "scope": "all admitted MCP tools or explicit caller scope; ranking affects order only"
+  },
+  "identityRules": [
+    {
+      "parameter": "procedureName",
+      "kind": "PROCEDURE",
+      "qualifiedParts": 2
+    }
+  ],
+  "sloIds": [
+    "AUT-LOOP-CONTROL-INTEGRITY",
+    "AUT-LOOP-PROGRESS-INTEGRITY"
+  ],
+  "qualificationStatus": "INSTALLABLE_REVISION_REQUIRES_OPERATIONAL_QUALIFICATION",
+  "debtId": "AUT-DEBT-OBJECTIVE-CONTROL-001"
+}

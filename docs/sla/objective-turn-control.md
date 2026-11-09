@@ -6,14 +6,60 @@ controller is installed. The estate owns its implementation; identity owns the
 model/role bindings and retained run evidence. No consumer, API host or runtime
 kernel implementation change is authorized by this contract.
 
+The [objective and route taxonomy](objective-routing-taxonomy.md) governs which
+invariants every request inherits and which variability each route admits. This
+controller contract implements that foundation; it must not replace deterministic
+workflow obligations with inference votes. Fixed steps require zero control-model
+calls; genuine route/review choices remain typed, state-bound inference.
+
 ## Current state is technical debt
 
-**`AUT-DEBT-OBJECTIVE-CONTROL-001` — OPEN.** The observed controller assigns
-next-action choice and a completion hint to a general generative model, with System
-One used at entry. That implementation contradicts the required control separation.
-It is not grandfathered as conforming merely because it is deployed or guarded by
-JSON validation and repeated-call rejection. The evidence below establishes this
-classification; it does not establish a universal lack of capability in either model.
+**`AUT-DEBT-OBJECTIVE-CONTROL-001` — OPEN.** The original observed controller
+assigned next-action choice and a completion hint to a general generative model,
+with System One used at entry. That implementation contradicted the required
+control separation. The historical evidence below establishes that classification;
+it does not establish a universal lack of capability in either model.
+
+The [2026-11-08 verification](agent-loop-verifications/2026-11-08-control-verification.json)
+records progress after the owner installed the modular repair: native run
+955d4235-38b1-74b7-f1d7-70dc21c76024 invoked System One from the turn's select
+operation, beyond entry routing. The returned model was jev-1.14.0. Independent
+selected-role reads bound DeepSeek to argument/reply variability with
+controlAuthority=false at workflow revision
+sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9.
+The run then failed at prepare-variation because SQL session context exceeded its
+1 MB limit. DeepSeek variability execution and end-to-end admission/dispatch remain
+unverified. This failed verification does not undo the completed installation or
+close the debt.
+
+The separately maintained [session-state repair](../../tools/estate-engineering/session-state-repair/README.md)
+addresses that observed storage regression without rebuilding the selected workflow.
+Its isolated [qualification record](../../tools/estate-engineering/session-state-repair/qualification.json)
+is local SQL evidence. The owner subsequently reported installation/readback complete;
+the [resumed observations](agent-loop-verifications/2026-11-08-resumed-control-observations.json)
+show the formerly failing phase completing. At that snapshot, DeepSeek execution
+and full operational qualification remained unproved. Preserve the original failure.
+
+The subsequent [structured-objective native verification](agent-loop-verifications/2026-11-08-structured-objective-native-verification.md)
+matches the delivered controller revision and preserves the original objective and
+32 prior turns. System One selected entry transitions in turns 33–35; DeepSeek
+actually executed bounded entry interpretation. Its candidate mistakenly attributed
+a workflow attachment policy to the user's source, which the provenance validator
+rejected. System One then selected retry at confidence 0.74, below the controller's
+0.8 gate. A resumed attempt retained the same candidate and repeated that rejection.
+No accepted semantic contract or downstream narrowing chain was reached. The exact
+unfinished estate contribution is source-provenance separation and deterministic
+recovery for a known validation defect; it is not missing owner authority or tooling.
+The complete original verification and downstream operational proof remain open.
+
+The subsequent [MSFT readback](agent-loop-verifications/2026-11-08-entry-recovery-native/msft-retained-read.json)
+shows the same defect before any interpretation: the existing price capability was
+ranked, but an `INTERPRET_OBJECTIVE` selection at .70 was rejected by the .80 entry
+gate. No quote capability was invoked. The maintained
+[entry-recovery amendment](../../tools/estate-engineering/entry-recovery/README.md)
+therefore covers deterministic initial interpretation as well as proven validation
+retry and source-provenance separation. It is pending owner execution and native
+verification; this documentation does not claim the MSFT request is fulfilled.
 
 The estate database owns the controller, composition and recovery repair. Identity
 owns any required model/role binding changes and retained evidence. Use existing
@@ -47,7 +93,159 @@ Dispatch has availability, authority, JSON and repeated-call checks. A second
 repeated-call rejection sets `NO_PROGRESS`. Those guards prevent some bad calls;
 they do not implement state-bound progress and recovery.
 
+## Natural-language entry and progressive constraint
+
+**Governing owner direction:** natural language is the first point of variability.
+Interpret it at the estate entry, retain a validated structured objective contract,
+and drive all downstream inference through structured, revision-bound inputs and
+outputs. As work moves downstream, permitted semantic freedom must narrow and
+established invariants must accumulate. This is an implementation obligation;
+the existing typed-choice interface alone does not establish that it is delivered.
+
+```text
+Natural-language objective                         greatest interpretation freedom
+          |
+          v
+Estate entry inference (declared model/role)
+          |
+          v
+Validate + retain structured objective contract
+  request identity, intended outcome, constraints,
+  source references, acceptance criteria, explicit unknowns
+          |
+          v
+Typed obligations + current evidence               objective meaning is retained
+          |
+          v
+System One: choose an eligible workflow/action     only declared choices remain
+          |
+          v
+Deterministic resolution + admission               capability/revision/authority fixed
+          |
+          v
+Bounded variation, only where required             only unresolved permitted values
+  DeepSeek: schema-bound argument/content/reply candidate
+          |
+          v
+Deterministic validation + admitted execution      no inferred dispatch authority
+          |
+          v
+Retained evidence + criterion evaluation           fulfilled or typed remaining work
+          |
+          +----> resume the first unfinished obligation
+```
+
+The structured objective is a retained semantic contract, not merely JSON wrapping
+the original text. Its eventual schema identity must resolve through the canonical
+estate declarations; this diagram does not invent or claim an installed contract.
+The original text and attachments stay available as source evidence. They do not
+become an instruction to reinterpret the whole objective on every downstream turn.
+
+Each handoff names the exact upstream contract/revision, established facts and
+constraints, remaining decision or fields, allowed output schema and validation
+obligations. A later model may resolve only that remaining variation. It may not
+silently replace the accepted objective, reopen settled decisions, broaden authority,
+choose an undeclared capability, or change acceptance criteria. Model-generated
+document/code content can remain variable text inside a typed task and result;
+its semantics still require the applicable qualification, beyond JSON validity.
+
+Within an unchanged contract revision, later stages preserve all established
+invariants and narrow the permitted decision scope. New evidence, a changed user
+request or an invalidated assumption may require an explicit, evidenced forward
+revision. Retain prior outputs, identify affected obligations, and requalify only
+the affected contribution. Do not reset the entire request or conceal a scope
+expansion in a model prompt. Confidence need not increase monotonically; increasing
+invariant stability is evidenced by preserved contracts and resolved obligations.
+
+This ownership remains in the estate. Identity binds model/role identity and retains
+run evidence. Consumer and API carry the request and published results; the kernel
+executes the admitted estate composition. None acquires objective interpretation.
+
+The observed front-door route model is System One, `jev-1.14.0`, through
+`ask-system-one`. It receives natural language with estate-built typed questions.
+The installed structured-objective revision adds a separate DeepSeek entry proposal
+and System One semantic review, but native verification has not yet accepted a
+candidate or reached business selection. Bounded entry variation is observed;
+downstream argument/reply execution remains unproved in this verification. The
+entry-recovery amendment preserves that division and removes inference gates on
+required initial interpretation and deterministic correction.
+
+## Maintained structured-objective amendment
+
+The [modular SQL amendment](../../tools/estate-engineering/structured-objective/README.md)
+implements progressive constraint as a forward contribution to the existing
+delivery. Its source, manifest, qualification and nine workload units are maintained
+in engineering tools. `AUT-OBJECTIVE-ENTRY`, `AUT-OBJECTIVE-NARROWING` and
+`AUT-OBJECTIVE-RESUME` are runtime completeness requirements. Completed work and
+original observations remain retained.
+
+Unit 01 declares schema `structured-objective.v1` under
+`OBJECTIVE_CONTRACT_SCHEMA / sidefx:objective-control`. The existing graph and
+artifact-retention path are reused. System One remains entry router and typed
+reviewer/selector. Its declared interface does not generate text: estate role
+`objective-entry-variation` uses the existing DeepSeek provider to propose meaning,
+with no control authority. Deterministic schema/provenance checks and state-bound
+System One review precede business selection. Failed review preserves the candidate
+and correction obligation.
+
+An accepted revision fixes meaning, owner and original request identity. Selection
+fixes the obligation and exact action; variation resolves remaining arguments/reply.
+Every handoff must preserve prior fixed values, resolve removed decision fields and
+introduce no undeclared scope. Semantic faithfulness and useful progress remain
+separate obligations: smaller JSON and higher confidence do not prove them. Changed
+requirements require explicit forward amendment with prior work preserved.
+
+The isolated SQL qualification exercises these guards and the actual three-turn
+path through retention/dispatch, including fresh invocation recovery. Native model
+receipts, population coverage, semantic assessment and fulfillment are still
+required. This record does not claim installation or SLO attainment.
+
 ## Invariant division of responsibility
+
+### Historical entry and turn flow before the structured-objective amendment
+
+The first inference model in the observed OV3 route is System One (`jev-1.14.0`),
+invoked through `ask-system-one`. The consumer/API transport does not translate the
+objective into estate meaning. The kernel executes the estate-declared composition.
+Estate SQL preserves the natural-language objective and prepares typed questions,
+catalogue choices and context. No DeepSeek translation precedes this entry inference.
+
+```text
+Natural-language objective
+  -> consumer -> declared API -> kernel executes estate composition
+  -> estate SQL prepares intent questions, tool/memory candidates
+  -> System One: entry route, tool ranking, memory selection
+       |-- admitted flight route -> existing flight workflow
+       `-- objective-agent-turn loop:
+             estate SQL: objective + retained evidence + revision-bound actions
+               -> System One: choose action reference and evidence reference
+               -> deterministic checks: state/turn, response, confidence, membership
+                    |-- rejected -> retained recovery/continuation -> next turn
+                    `-- admitted -> DeepSeek: bounded arguments or reply only
+                                      -> deterministic validation and authority
+                                      -> admitted capability/evidence/next turn
+```
+
+In that earlier revision the natural-language objective remained natural language. The finite choice schema,
+action identities, context binding and deterministic checks constrain the interface;
+they do not prove the semantic choice is correct. Generative variation cannot select
+the next capability, grant authority or independently declare fulfillment.
+
+The delivered controller separately hard-codes a selection-confidence minimum of
+0.8. In resumed run `7a864326-e5a4-ba35-896a-a8f98c777f8d`, System One's first two
+turn selections returned 0.14 and 0.19 (events 177 and 393). The controller therefore
+prepared deterministic transitions (events 186 and 402) instead of variability calls.
+This is confidence rejection, not evidence that the selected references were ill-typed.
+Calibration of 0.8 for this many-candidate action-selection task has not been
+established. Type conformance, semantic usefulness, confidence policy and actual
+progress require separate evidence; neither a threshold nor a model name proves them.
+
+The [observed storage-phase recovery](agent-loop-verifications/2026-11-08-resumed-control-observations.json)
+does not establish end-to-end verification.
+The separately scoped probe `81266d0c-2824-77a4-7e66-e286b8332e37` failed at compose
+with a lock timeout (event 120), before its turn-selection/variation path. It supplies
+no proof of DeepSeek variability execution. Retain both observations without closing
+the original verification or erasing the completed installation.
 
 | Responsibility | Required owner and behavior |
 | --- | --- |
@@ -73,6 +271,15 @@ variability through the invariant contracts. Provider names are replaceable data
 generative reasoning must not acquire control authority when a provider changes.
 
 ## Types, progress and recovery
+
+Controller payload size must not consume SQL session context proportionally. Keep
+large state in estate storage, with bounded session identity and explicit integrity
+checks. A storage repair must preserve the original request, committed outputs,
+selected workflow and model authority. Transactional references must not outlive
+rolled-back payload writes. Ephemeral session-cache availability cannot substitute
+for retained request, turn and effect evidence when resuming another execution.
+Preserve the existing bounded variation inputs; moving storage does not authorize
+sending the full cache or catalogue to a generative model.
 
 - Action references are revision-bound members of the current admissible set.
   Capability, procedure, artifact, flight and authoring-unit identities have

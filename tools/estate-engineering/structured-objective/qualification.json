@@ -1,0 +1,66 @@
+{
+  "document": "objective-structured-qualification.v1",
+  "repairId": "ov3-structured-objective-20261108.1",
+  "candidateDigest": "sha256:db702fd72d672b9c7270a3adf4e7ab0393ffa0a3171a1e29e5a56471d61e6bc2",
+  "recordedAt": "2026-11-08T22:55:41.798Z",
+  "environment": "isolated LocalDB SfxTypedLoopFixture; not staging",
+  "localSqlQualification": "PASSED",
+  "passedChecks": [
+    "PASS grounded semantic candidate with explicit unknowns",
+    "PASS authority injection, invented quote, wrong identity and duplicate-key rejection",
+    "PASS progressive narrowing 3 -> 1 -> 0 unresolved decision fields",
+    "PASS immutable meaning, no expanded authority, exact revision and no dropped decisions",
+    "PASS entry proposal is retained for review, never self-admitted",
+    "PASS accepted contract resumes with exact meaning; raw objective removed downstream",
+    "PASS tampered retained meaning rejected",
+    "PASS actual controller passes one obligation and fixed constraints to bounded variation",
+    "PASS actual controller rejects stale context and undeclared obligations; preserves confidence gate",
+    "PASS complete three-turn SQL path: proposal, review, constrained selection, retained intent, dispatch and observation",
+    "PASS fresh invocation recovers accepted revision and continues after completed turns",
+    "PASS full packet replay preserves engineering receipts",
+    "PASS later-unit conflict preserves completed helper and controller revisions"
+  ],
+  "fixtureDoubles": [
+    "model response and System One selection receipts",
+    "declared artifact writer",
+    "feature conformance and selected declaration tables",
+    "model request composition and operator bindings"
+  ],
+  "actualModules": [
+    {
+      "name": "analysis.objective_contract_validate_v1",
+      "definitionDigestUtf16le": "sha256:8cfe31c268fe6297a024309403b27bfed44b83fb26725a0c2d51ec70ec077ace"
+    },
+    {
+      "name": "analysis.objective_handoff_assert_v1",
+      "definitionDigestUtf16le": "sha256:2bf23a176284aabe73927c9586babad11d7267d0851749894d81a7bfac75c7f8"
+    },
+    {
+      "name": "analysis.objective_contract_entry_v1",
+      "definitionDigestUtf16le": "sha256:1c145c605a6c4d7b7f3717670b8e5207e1ea2fbf8dc78c17f5ea30d72c5fe754"
+    },
+    {
+      "name": "analysis.read_objective_contract_indicators_v1",
+      "definitionDigestUtf16le": "sha256:2995a947afbcc8bb6afeea29bce38ecd130194a3709c51df22765482efbcb642"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "definitionDigestUtf16le": "sha256:dcd8c68ae78af30ba56b246359f00dd6db83162b0b1a01f99ba27829a30cbd29"
+    }
+  ],
+  "preservation": "Prior packet SQL bytes unchanged; exact replay does not add receipts; later-unit conflict preserves completed modules.",
+  "evidence": {
+    "file": "qualification/fixture-results.txt",
+    "sha256": "7d13d4a585508650446614f111bff93e2f7d3ecdb1dcb55b73a2655b876f81b1"
+  },
+  "nativeQualification": "PENDING_OWNER_INSTALL_AND_OV3_RESUME",
+  "sloAttainment": "NOT_ESTABLISHED",
+  "nextProof": [
+    "exact staging readback",
+    "same original conversation resumed without overlapping execution",
+    "actual System One semantic review and action selection",
+    "actual DeepSeek entry/argument/reply roles with no control authority",
+    "retained narrowing plus independent semantic/delivery assessment",
+    "complete identity run/attempt population joins"
+  ]
+}

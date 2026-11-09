@@ -1,0 +1,100 @@
+{
+  "format": "ov3-session-state-repair.v1",
+  "repairId": "ov3-session-state-20261108.1",
+  "baseCandidate": "ov3-typed-loop-20261108.1",
+  "candidateDigest": "sha256:c9db9a63f368d6d1f2e1706b946b7aac9a074acd675f31e10623dd23a8ebccc7",
+  "workflowRevision": "sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+  "featureDigest": "sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d",
+  "executionOrder": [
+    "00-progress.sql",
+    "01-retain-repair.sql",
+    "02-create-state-reference.sql",
+    "02a-install-state-reader.sql",
+    "02b-install-state-writer.sql",
+    "02c-install-state-validator.sql",
+    "03-activate-controller-repair.sql",
+    "04-readback.sql"
+  ],
+  "modules": [
+    {
+      "name": "analysis.objective_loop_state_get_v1",
+      "kind": "FUNCTION",
+      "source": "inputs/state-reader.sql",
+      "script": "02a-install-state-reader.sql",
+      "sourceDigestUtf8": "sha256:ed2fc235d8226b022d91aa6992558dc7200ec861da0b686e2c49b4a018b2b6da",
+      "definitionDigestUtf16le": "sha256:b34029c4e1a6c0f43d9d1b03d458a4ba37620b8ede256a04fabe487490880d2c"
+    },
+    {
+      "name": "analysis.objective_loop_state_put_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/state-writer.sql",
+      "script": "02b-install-state-writer.sql",
+      "sourceDigestUtf8": "sha256:328140398cf824ad36336f28513c6f0e6dbec77e615a21f76283f9851efc5bb0",
+      "definitionDigestUtf16le": "sha256:18039ebc0f88167a3305856fe481e4075d42ecff27e68608db71da59f9402349"
+    },
+    {
+      "name": "analysis.objective_loop_state_assert_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/state-validator.sql",
+      "script": "02c-install-state-validator.sql",
+      "sourceDigestUtf8": "sha256:c0873d846ae4898be1b2ad0195ae4ded68897aa7956adc86664344d89690ad3a",
+      "definitionDigestUtf16le": "sha256:ac34e41ddb7dec9769d63558a80d4a012a936f5d05ea5a680ea338b5dff06eff"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/controller-repaired.sql",
+      "script": "03-activate-controller-repair.sql",
+      "sourceDigestUtf8": "sha256:8db0c2d2914504b7e6d2fa1c0891599b7ecfab9d93528ea6417c3c6261f48627",
+      "definitionDigestUtf16le": "sha256:44032102acdb2e25d23868b4de2169703ff007f090e250ad7f1ecdc636e357e6"
+    }
+  ],
+  "files": [
+    {
+      "file": "00-progress.sql",
+      "sha256": "addc6bd24ed8b27095b4e0704abfc77c5f933949daa3280e87b784caad0a1e96",
+      "bytes": 14044
+    },
+    {
+      "file": "01-retain-repair.sql",
+      "sha256": "fe1dd84a0476d3f4836ef6d2b451abaa0c3da26a2eac08ea18e353ed17d7956f",
+      "bytes": 228630
+    },
+    {
+      "file": "02-create-state-reference.sql",
+      "sha256": "cd63f7a18daf7929939bd9239ff1724be1282b5773182e896f11ed152ecd3bf0",
+      "bytes": 4071
+    },
+    {
+      "file": "02a-install-state-reader.sql",
+      "sha256": "5dd8505ca85a9e93965ff21064a74a1b647b93e3af54bb620afb8b5db93e1d71",
+      "bytes": 4979
+    },
+    {
+      "file": "02b-install-state-writer.sql",
+      "sha256": "1ef72c4c166f8e2a7d383f4e1a93a75a4ccf9ddb55f2343621992b4977be4f00",
+      "bytes": 4983
+    },
+    {
+      "file": "02c-install-state-validator.sql",
+      "sha256": "efb6fada8851a942c24366c125dd56e298069e08cd26fb41188e5726b4cc5d9a",
+      "bytes": 5003
+    },
+    {
+      "file": "03-activate-controller-repair.sql",
+      "sha256": "17a790eaf133400cc90d3da95a22426a4f0a9953956b7dc85b5c768435fe3455",
+      "bytes": 18404
+    },
+    {
+      "file": "04-readback.sql",
+      "sha256": "c29372f75d6069a032e767bde7008ec5fd29b341c6c8462ee290bb5c076d303a",
+      "bytes": 15419
+    }
+  ],
+  "pendingContinuation": {
+    "sourceRunId": "955d4235-38b1-74b7-f1d7-70dc21c76024",
+    "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+    "resumeInputDigest": "sha256:3f37a8c2a8f714da62fc15255980867bfc769d2a1d167f60a9cfb5a5b1112dae"
+  },
+  "authority": "Owner executes SQL; no target installation or OV3 continuation performed by this build."
+}

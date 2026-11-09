@@ -1,0 +1,63 @@
+{
+  "document": "objective-loop-resumed-observation.v1",
+  "recordedAt": "2026-11-08T22:17:01.770Z",
+  "runId": "7a864326-e5a4-ba35-896a-a8f98c777f8d",
+  "priorRunId": "955d4235-38b1-74b7-f1d7-70dc21c76024",
+  "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "scope": "Partial observer snapshot; not a terminal outcome or completed verification.",
+  "observedThrough": {
+    "cursor": 3791,
+    "at": "2026-11-08T22:09:56.193Z"
+  },
+  "entryCapability": "ask-system-one",
+  "turnSelections": 17,
+  "askModelInvocations": 0,
+  "firstTwoSelections": [
+    {
+      "eventId": "urn:sfx-api:run-event:7a864326-e5a4-ba35-896a-a8f98c777f8d:177",
+      "model": "jev-1.14.0",
+      "next": "C111459V4942374",
+      "confidence": 0.14,
+      "context": {
+        "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+        "turn": 1,
+        "stateDigest": "sha256:f787dbeb2cf4e3c90f87c4abc3edd0a1ec30a4fe2a852381fd1542d073f18904"
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:7a864326-e5a4-ba35-896a-a8f98c777f8d:393",
+      "model": "jev-1.14.0",
+      "next": "C111592V4962691",
+      "confidence": 0.19,
+      "context": {
+        "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+        "turn": 2,
+        "stateDigest": "sha256:b4db7b6b76567ba981e2f5fa1983d024d6144523825fd3e564398e2470f8c9f6"
+      }
+    }
+  ],
+  "deterministicTransitions": [
+    {
+      "eventId": "urn:sfx-api:run-event:7a864326-e5a4-ba35-896a-a8f98c777f8d:186",
+      "requestId": "objective-control-transition"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:7a864326-e5a4-ba35-896a-a8f98c777f8d:402",
+      "requestId": "objective-control-transition"
+    }
+  ],
+  "claims": {
+    "storageFailurePassed": "OBSERVED_PREPARE_VARIATION_COMPLETED",
+    "systemOneInLoop": "OBSERVED",
+    "deepSeekOnlyVariability": "BINDING_AND_SOURCE_ONLY_RUNTIME_UNVERIFIED",
+    "structuredSemanticObjective": "NOT_ESTABLISHED_BY_CURRENT_RAW_OBJECTIVE_WRAPPER",
+    "overallVerification": "OPEN"
+  },
+  "separateProbe": {
+    "runId": "81266d0c-2824-77a4-7e66-e286b8332e37",
+    "failureEvent": 120,
+    "failedCell": "request-capability-from-objective-v3.compose",
+    "reason": "Lock request time out period exceeded.",
+    "qualification": "Failed before turn selection; no DeepSeek execution proof."
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "format": "ov3-modular-delivery.v1",
+  "candidateId": "ov3-typed-loop-20261108.1",
+  "capabilityId": "request-capability-from-objective-v3",
+  "featureDigest": "sha256:06f70f69e39795d9e8ade49bc1811cc6d962f8f4d0ab429f9cd01c264437f1c6",
+  "dslDigest": "sha256:6e6bbae1b204e51924dd097f13381ac37215d6bf59f63f4e636a11758475b6fb",
+  "transactionPolicy": "one independently committed unit per write script; no outer packet transaction",
+  "activeBoundary": "estate database",
+  "liveWrites": 0,
+  "files": [
+    {
+      "file": "00-progress.sql",
+      "title": "Inspect committed progress and identify the next step",
+      "altitude": "read only",
+      "sha256": "d6541dddb59a5019f4e6fbcd17816e5630fd5185183b0823e575cf4e1890b927",
+      "bytes": 8823
+    },
+    {
+      "file": "01-retain-feature.sql",
+      "title": "Retain the canonical feature candidate",
+      "altitude": "canonical feature",
+      "sha256": "01b2ee42fa5f72694df34e65b8c723a552626b25652b6076f69e86354f6fbad2",
+      "bytes": 12004
+    },
+    {
+      "file": "02-retain-workflow-source.sql",
+      "title": "Retain scenarios, contracts and DSL twin",
+      "altitude": "scenario and capability schema",
+      "sha256": "076e2d5176e8825b3264cc9d55f4269c7a0eb32dd539d1de69975ee14c3ca21a",
+      "bytes": 55968
+    },
+    {
+      "file": "03-compile-workflow.sql",
+      "title": "Compile and retain the exact workflow revision",
+      "altitude": "capability and profile schema",
+      "sha256": "13f628b8c6a2525d13794d7c68af9723f22ce169d83dc32ec7d0ef4cb0535d8b",
+      "bytes": 8162
+    },
+    {
+      "file": "04a-install-json-identity.sql",
+      "title": "Install analysis.objective_loop_canonical_json_v1",
+      "altitude": "resolution and executable implementation",
+      "sha256": "babe5a9636d1ca3a60e5ae7026f0b9a1749557f84d5fad9d63eab03c91b6e2a3",
+      "bytes": 7391
+    },
+    {
+      "file": "04b-install-controller.sql",
+      "title": "Install analysis.objective_agent_step_typed_v1",
+      "altitude": "resolution and executable implementation",
+      "sha256": "cc9b9ac24fdbb73c4ac0507e3a69fdadb68a5f7774c37ee38f009b0bb8efd373",
+      "bytes": 101352
+    },
+    {
+      "file": "04c-install-indicators.sql",
+      "title": "Install analysis.read_objective_loop_indicators_v1",
+      "altitude": "resolution and executable implementation",
+      "sha256": "f1dcd1e1b262ff52ab468e088cfdcb7800dc7f4df092f3005a08c93bf77f2465",
+      "bytes": 9187
+    },
+    {
+      "file": "05-bind-models-and-profile.sql",
+      "title": "Bind bounded inference roles and the control profile",
+      "altitude": "profile binding",
+      "sha256": "36b6bcbd16a945fd95e8507619492f382a75bf4077c5533ecf46bb0a4d3fac4d",
+      "bytes": 15654
+    },
+    {
+      "file": "06-activate-workflow.sql",
+      "title": "Activate the exact compiled workflow",
+      "altitude": "resolution and activation",
+      "sha256": "62e4b507243a0d3417a973a4e0d33832d70d4ab7e5b2802570862fae40badeb5",
+      "bytes": 17175
+    },
+    {
+      "file": "07-readback.sql",
+      "title": "Independently read back activated declarations",
+      "altitude": "independent readback; operational flight evidence remains open",
+      "sha256": "bbb850ecf0359f4b3a400992ed9f20d4827754f02b9abb5f56f84b268e6c8754",
+      "bytes": 14192
+    }
+  ]
+}

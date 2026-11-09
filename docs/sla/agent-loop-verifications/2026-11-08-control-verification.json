@@ -1,0 +1,129 @@
+{
+  "document": "objective-control-verification.v1",
+  "recordedAt": "2026-11-08T20:33:38.626Z",
+  "status": "PARTIAL_EVIDENCE_VERIFICATION_RUN_FAILED",
+  "endpoint": "https://sfx-api-test.azurewebsites.net",
+  "runId": "955d4235-38b1-74b7-f1d7-70dc21c76024",
+  "runUrl": "https://sidefx-web-staging.azurewebsites.net/circuit/explorer?capability=request-capability-from-objective-v3&run=955d4235-38b1-74b7-f1d7-70dc21c76024",
+  "request": "Have OV3 verify that System One drives the objective-agent-turn loop and DeepSeek handles only variability.",
+  "requestOwnership": "Submitted as a natural-language OV3 objective; no implementation or installation was performed during this verification.",
+  "runState": {
+    "runId": "955d4235-38b1-74b7-f1d7-70dc21c76024",
+    "state": "failed",
+    "capability": {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "probeInput": null
+    },
+    "exitCode": 1,
+    "failure": {
+      "code": "RUN_FAILED",
+      "message": "failed"
+    },
+    "startedAt": "2026-11-08T20:29:24.759Z",
+    "endedAt": "2026-11-08T20:29:50.962Z",
+    "partial": false,
+    "output": {
+      "available": false
+    }
+  },
+  "eventsAvailable": 194,
+  "eventGaps": [],
+  "fullEnvelopeDigest": "sha256:bc69076d9675c2c08abfbe21a5e7e89428f8ab76df81860b30d323e5a98e0da5",
+  "retainedOperatorStore": "C:/temp/ov3-verify-loop-control-20261108/",
+  "graph": {
+    "eventId": "urn:sfx-api:run-event:955d4235-38b1-74b7-f1d7-70dc21c76024:9",
+    "canonicalGraphDigest": "sha256:f9a9f045331e1f60ddfb40e9a65f91ea082a6f24da4cfdf8404e94864dec909b"
+  },
+  "claims": [
+    {
+      "claim": "System One performs next-action inference inside the objective turn, beyond entry intent routing.",
+      "status": "OBSERVED_IN_FIRST_TURN",
+      "evidence": [
+        "urn:sfx-api:run-event:955d4235-38b1-74b7-f1d7-70dc21c76024:122",
+        "urn:sfx-api:run-event:955d4235-38b1-74b7-f1d7-70dc21c76024:177",
+        "urn:sfx-api:run-event:955d4235-38b1-74b7-f1d7-70dc21c76024:184"
+      ],
+      "limits": "One first-turn selection; no completed dispatch or multi-turn recovery proof."
+    },
+    {
+      "claim": "DeepSeek is bound to bounded argument and reply variability without control authority.",
+      "status": "DECLARATION_VERIFIED",
+      "evidence": [
+        "315ccac4-c0ea-86fb-60c9-83e393ffd4ee",
+        "e37da027-e25d-a778-c349-8282590d23c8"
+      ],
+      "limits": "Both selected role definitions name deepseek/deepseek-flash and controlAuthority=false. No DeepSeek invocation occurred before this probe failed; runtime-only-variability enforcement remains unverified."
+    },
+    {
+      "claim": "Deterministic admission, successful variation, dispatch and continued loop operate end to end.",
+      "status": "UNVERIFIED",
+      "evidence": [
+        "urn:sfx-api:run-event:955d4235-38b1-74b7-f1d7-70dc21c76024:186",
+        "urn:sfx-api:run-event:955d4235-38b1-74b7-f1d7-70dc21c76024:194"
+      ],
+      "limits": "prepare-variation failed before the remaining path could be exercised."
+    }
+  ],
+  "selection": {
+    "eventId": "urn:sfx-api:run-event:955d4235-38b1-74b7-f1d7-70dc21c76024:177",
+    "invokingCell": "cell:mechanic:request-capability-from-objective-v3.select",
+    "model": "jev-1.14.0",
+    "status": "ANSWERED",
+    "next": "C111459V4942374",
+    "confidence": 0.14,
+    "evidenceChoice": "NONE",
+    "context": {
+      "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+      "turn": 1,
+      "stateDigest": "sha256:06bff6ce86283da793912081d8d1c907f038f5561af3cde939962b4b456a8e46"
+    },
+    "usage": {
+      "input_tokens": 10792,
+      "output_tokens": 1433
+    }
+  },
+  "selectedRoles": [
+    {
+      "runId": "315ccac4-c0ea-86fb-60c9-83e393ffd4ee",
+      "objectKind": "MODEL_SELECTION",
+      "namespace": "sidefx:model-providers",
+      "id": "objective-argument-variation",
+      "definitionDigest": "sha256:8bde371ff9eb9e138cdaa0665621fef3daa3a2cb4615055f2a9ffc06c62c761a",
+      "semantics": {
+        "modelProviderId": "deepseek/deepseek-flash",
+        "workflowId": "request-capability-from-objective-v3",
+        "workflowRevision": "sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+        "roleId": "objective-argument-variation",
+        "controlAuthority": false,
+        "responsibility": "Bounded variation only; System One selects actions and deterministic estate contracts admit effects."
+      }
+    },
+    {
+      "runId": "e37da027-e25d-a778-c349-8282590d23c8",
+      "objectKind": "MODEL_SELECTION",
+      "namespace": "sidefx:model-providers",
+      "id": "objective-reply-variation",
+      "definitionDigest": "sha256:ab093767ae66974a9920ceb9ea4741ced4d609d447bbd075897a23cbcefec0e3",
+      "semantics": {
+        "modelProviderId": "deepseek/deepseek-flash",
+        "workflowId": "request-capability-from-objective-v3",
+        "workflowRevision": "sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+        "roleId": "objective-reply-variation",
+        "controlAuthority": false,
+        "responsibility": "Bounded variation only; System One selects actions and deterministic estate contracts admit effects."
+      }
+    }
+  ],
+  "failure": {
+    "eventId": "urn:sfx-api:run-event:955d4235-38b1-74b7-f1d7-70dc21c76024:186",
+    "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.prepare-variation:1",
+    "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.prepare-variation",
+    "code": "CELL_EXECUTION_FAILED",
+    "message": "The value was not set for key 'oag_c70a85e0-72a4-4980-8cb7-f5f74b7fb640_ctl#26' because the total size of keys and values in the session context would exceed the 1 MB limit.\nThe value was not set for key 'oag_c70a85e0-72a4-4980-8cb7-f5f74b7fb640_ctl#27' because the total size of keys and values in the session context would exceed the 1 MB limit."
+  },
+  "nextObligation": "Repair the estate controller state-storage failure and resume this retained verification objective; prove the DeepSeek variation and deterministic dispatch paths with actual receipts. Preserve completed installation and original evidence.",
+  "acceptance": "No claim of full control integrity, original-request fulfillment, controller-debt closure or rolling SLO attainment."
+}

@@ -1,0 +1,797 @@
+{
+  "document": "native-event-projection.v1",
+  "runId": "81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b",
+  "sourceTraceDigest": "sha256:e2edd8deb4877d6a49ee3242d668b242dbd781b9e3228ddb3635bd46fa3c6001",
+  "completeRunInventory": false,
+  "events": [
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:177",
+      "cursor": 177,
+      "at": "2026-11-08T23:02:38.312Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:02:38.312Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 31.648009,
+        "startedAt": "2026-11-08T23:02:38.2808660Z",
+        "completedAt": "2026-11-08T23:02:38.3125135Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "ANSWERED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:02:38.312Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:99b908464c551e4b7cffa662bab16d469d6e582a3460471ccb96e672e8799d16",
+            "byteLength": 10618
+          }
+        },
+        "outcomeShape": {
+          "contractId": "system-one-answers.v1",
+          "payload": {
+            "contractId": "system-one-answers.v1",
+            "status": "ANSWERED",
+            "httpStatus": 200,
+            "model": "jev-1.14.0",
+            "answers": {
+              "next": {
+                "type": "choice",
+                "choice": "INTERPRET_OBJECTIVE",
+                "confidence": 0.88,
+                "probabilities": {
+                  "INTERPRET_OBJECTIVE": 0.94,
+                  "RETAIN_CONTINUATION": 0.06
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 892,
+              "output_tokens": 51
+            },
+            "detail": null,
+            "context": {
+              "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+              "turn": 33,
+              "stateDigest": "sha256:44fe5bf16ae32423847e77a54882d3be496fa43bc51c49b6534005c30cdca452"
+            }
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:184",
+      "cursor": 184,
+      "at": "2026-11-08T23:02:38.314Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:02:38.313Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:1",
+        "logicalOrder": 50,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 270.425056,
+        "startedAt": "2026-11-08T23:02:38.0433884Z",
+        "completedAt": "2026-11-08T23:02:38.3138132Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.select",
+        "disposition": "completed",
+        "outcomeVariant": "terminated",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1",
+        "providerProfileId": "generic-capability-invocation-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:02:38.313Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.select"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payload": {
+            "executionTarget": "ask-system-one",
+            "executionNamespace": "sidefx:capabilities",
+            "executionScenario": "ask-system-one",
+            "inputType": "json",
+            "dispatchRequest": {
+              "state": {
+                "contractId": "objective-entry-state.v1",
+                "stage": "ENTRY",
+                "sourceObjective": "I have executed the modular typed objective-loop repair, including reconciliation, activation bindings, activation and independent readback. OV3: own a bounded verification that System One now drives next-action inference in the active objective-agent-turn loop, while DeepSeek handles only bounded argument/reply variability. Verify the selected workflow and actual execution, not only the initial intent router or a proposed profile. The candidate is ov3-typed-loop-20261108.1; the retained activation composition checkpoint has suffix .activation and the activation control profile has suffix .activation.1. Its complete feature digest is sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d. The reviewed controller is analysis.objective_agent_step_typed_v1. Use your existing estate verification/read capabilities and retained run/cell/model receipts. This request may serve as a harmless operational probe. Establish (1) the selected turn routes to the typed controller, with exact revision evidence; (2) System One selects typed, state/revision-bound admissible action references inside the turn loop, not merely once at entry; (3) deterministic estate contracts validate and resolve the selection before dispatch; (4) DeepSeek's active roles are objective-argument-variation and objective-reply-variation with no control authority, and actual model requests show it receives bounded argument or reply work rather than choosing tool identity, lifecycle transitions, or fulfillment. Distinguish binding/source proof from observed execution. Use one bounded evidence pass; narrow any truncated results and use actual declared procedure identities, not capability names as procedure names. Return VERIFIED, REFUTED, or UNVERIFIED for each claim with exact run/cell/model-role/revision evidence and a concise overall conclusion. A model name, successful installation or self-assertion is not proof. If a claim lacks evidence, identify the exact remaining verification instead of treating unverified as unavailable. This is verification: do not install changes, fly repair plans, rebuild capabilities, or broaden into the old report-delivery repair. Retain the verification result through your existing evidence mechanisms."
+              },
+              "questions": {
+                "next": {
+                  "type": "choice",
+                  "instructions": "Review the entry interpretation against the exact source. Choose only the declared entry transition. Do not select a business capability.",
+                  "criteria": {
+                    "INTERPRET_OBJECTIVE": "The supplied objective can be interpreted into grounded obligations, constraints, acceptance and explicit unknowns. Author only this candidate; no business action is authorized.",
+                    "RETAIN_CONTINUATION": "Interpretation requires a concrete missing owner decision. Preserve the request."
+                  }
+                }
+              },
+              "context": {
+                "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+                "turn": 33,
+                "stateDigest": "sha256:44fe5bf16ae32423847e77a54882d3be496fa43bc51c49b6534005c30cdca452"
+              }
+            }
+          }
+        },
+        "outcomeShape": {
+          "contractId": "semantic-value.v1",
+          "payload": {
+            "executionTarget": "ask-system-one",
+            "disposition": "terminated",
+            "result": {
+              "contractId": "system-one-answers.v1",
+              "status": "ANSWERED",
+              "httpStatus": 200,
+              "model": "jev-1.14.0",
+              "answers": {
+                "next": {
+                  "type": "choice",
+                  "choice": "INTERPRET_OBJECTIVE",
+                  "confidence": 0.88,
+                  "probabilities": {
+                    "INTERPRET_OBJECTIVE": 0.94,
+                    "RETAIN_CONTINUATION": 0.06
+                  }
+                }
+              },
+              "usage": {
+                "input_tokens": 892,
+                "output_tokens": 51
+              },
+              "detail": null,
+              "context": {
+                "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+                "turn": 33,
+                "stateDigest": "sha256:44fe5bf16ae32423847e77a54882d3be496fa43bc51c49b6534005c30cdca452"
+              }
+            }
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:186",
+      "cursor": 186,
+      "at": "2026-11-08T23:02:51.523Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:02:51.522Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.prepare-variation:1",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:1",
+        "logicalOrder": 52,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 13208.404995,
+        "startedAt": "2026-11-08T23:02:38.3139842Z",
+        "completedAt": "2026-11-08T23:02:51.5223887Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.prepare-variation",
+        "disposition": "completed",
+        "outcomeVariant": "SUCCESS",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.prepare-variation:1",
+        "providerProfileId": "sda-declared-read-graph-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:02:51.522Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.prepare-variation"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payload": {
+            "executionTarget": "ask-system-one",
+            "disposition": "terminated",
+            "result": {
+              "contractId": "system-one-answers.v1",
+              "status": "ANSWERED",
+              "httpStatus": 200,
+              "model": "jev-1.14.0",
+              "answers": {
+                "next": {
+                  "type": "choice",
+                  "choice": "INTERPRET_OBJECTIVE",
+                  "confidence": 0.88,
+                  "probabilities": {
+                    "INTERPRET_OBJECTIVE": 0.94,
+                    "RETAIN_CONTINUATION": 0.06
+                  }
+                }
+              },
+              "usage": {
+                "input_tokens": 892,
+                "output_tokens": 51
+              },
+              "detail": null,
+              "context": {
+                "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+                "turn": 33,
+                "stateDigest": "sha256:44fe5bf16ae32423847e77a54882d3be496fa43bc51c49b6534005c30cdca452"
+              }
+            }
+          }
+        },
+        "outcomeShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:1efdaac20b6f93e33f841181ef81c1d96e7839df2d3cfe5a0f836478398978bb",
+            "byteLength": 5640
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:188",
+      "cursor": 188,
+      "at": "2026-11-08T23:03:04.378Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:03:04.378Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.compose-model:1",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:1",
+        "logicalOrder": 54,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 12855.454994,
+        "startedAt": "2026-11-08T23:02:51.5226636Z",
+        "completedAt": "2026-11-08T23:03:04.3781177Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.compose-model",
+        "disposition": "completed",
+        "outcomeVariant": "SUCCESS",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.compose-model:1",
+        "providerProfileId": "sda-declared-read-graph-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:03:04.378Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.compose-model"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:1efdaac20b6f93e33f841181ef81c1d96e7839df2d3cfe5a0f836478398978bb",
+            "byteLength": 5640
+          }
+        },
+        "outcomeShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:23589261be3cceeff90ba5957f4b49b48387a975ff043ca26f6df14583b737f4",
+            "byteLength": 5784
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:197",
+      "cursor": 197,
+      "at": "2026-11-08T23:03:05.331Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:03:05.330Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.vault:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:scenario:ask-model:1",
+        "logicalOrder": 0,
+        "cellId": "cell:mechanic:ask-model.vault",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 4.293203,
+        "startedAt": "2026-11-08T23:03:05.3262838Z",
+        "completedAt": "2026-11-08T23:03:05.3305768Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "ask-model/scenario/ask-model/operation/ask-model.vault",
+        "disposition": "completed",
+        "outcomeVariant": "SUCCESS",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.vault:1",
+        "providerProfileId": "sfx-vault-file-host",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:03:05.330Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-model/scenario/ask-model/operation/ask-model.vault"
+          }
+        },
+        "inputShape": {
+          "contractId": "model-ask-request.v1",
+          "payloadRef": {
+            "digest": "sha256:1efdaac20b6f93e33f841181ef81c1d96e7839df2d3cfe5a0f836478398978bb",
+            "byteLength": 5640
+          }
+        },
+        "outcomeShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:1e3cbafb8a30fae77913eccbb6b4aced26ee03c4971f82b9957398c17b8b4835",
+            "byteLength": 10358
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:245",
+      "cursor": 245,
+      "at": "2026-11-08T23:03:13.929Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:03:13.929Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.normalize:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:scenario:ask-model:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-model.normalize",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 46.719481,
+        "startedAt": "2026-11-08T23:03:13.8822282Z",
+        "completedAt": "2026-11-08T23:03:13.9289471Z",
+        "outcomeContractId": "model-ask-evidence.v1",
+        "semanticAddress": "ask-model/scenario/ask-model/operation/ask-model.normalize",
+        "disposition": "completed",
+        "outcomeVariant": "MODEL_RESPONSE_OBTAINED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.normalize:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:03:13.929Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-model/scenario/ask-model/operation/ask-model.normalize"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:5dd7ed559ccc555cf25cf6175d75a13882ecb86320ff4e186cd964580f87bea3",
+            "byteLength": 34240
+          }
+        },
+        "outcomeShape": {
+          "contractId": "model-ask-evidence.v1",
+          "payloadRef": {
+            "digest": "sha256:381224674f1417ad98f712c40c3823363e207fda02f3454174b231a456ec3bfa",
+            "byteLength": 37927
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:252",
+      "cursor": 252,
+      "at": "2026-11-08T23:03:13.932Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:03:13.932Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:1",
+        "logicalOrder": 56,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 9553.486231,
+        "startedAt": "2026-11-08T23:03:04.3784326Z",
+        "completedAt": "2026-11-08T23:03:13.9319187Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.model",
+        "disposition": "completed",
+        "outcomeVariant": "terminated",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "providerProfileId": "generic-capability-invocation-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:03:13.932Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.model"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:23589261be3cceeff90ba5957f4b49b48387a975ff043ca26f6df14583b737f4",
+            "byteLength": 5784
+          }
+        },
+        "outcomeShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:8fd2dab66148b6094d08b1707e6fd7b50983dd6216dcdc7e46f7a622ce69d231",
+            "byteLength": 37995
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:254",
+      "cursor": 254,
+      "at": "2026-11-08T23:03:26.370Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:03:26.370Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.decide:1",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:1",
+        "logicalOrder": 58,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 12437.186319,
+        "startedAt": "2026-11-08T23:03:13.9325658Z",
+        "completedAt": "2026-11-08T23:03:26.3697513Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.decide",
+        "disposition": "completed",
+        "outcomeVariant": "SUCCESS",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.decide:1",
+        "providerProfileId": "sda-declared-read-graph-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:03:26.370Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.decide"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:8fd2dab66148b6094d08b1707e6fd7b50983dd6216dcdc7e46f7a622ce69d231",
+            "byteLength": 37995
+          }
+        },
+        "outcomeShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:a9eee1ccdadaf84a984d6afdf7d2eaa8e8f217125e1c1eba6d1d07e0fae7736c",
+            "byteLength": 21754
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:308",
+      "cursor": 308,
+      "at": "2026-11-08T23:03:40.658Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:03:40.654Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.issue:1",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:1",
+        "logicalOrder": 62,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 13412.687954,
+        "startedAt": "2026-11-08T23:03:27.2414733Z",
+        "completedAt": "2026-11-08T23:03:40.6541606Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.issue",
+        "disposition": "completed",
+        "outcomeVariant": "SUCCESS",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.issue:1",
+        "providerProfileId": "sda-declared-read-graph-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:03:40.654Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.issue"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payload": {
+            "executionTarget": "apply-declared-change",
+            "disposition": "terminated",
+            "result": {
+              "contractId": "declared-change-receipt.v1",
+              "changeId": "install-content-artifact-change",
+              "changeKind": "content-artifact-change",
+              "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+              "parametersDigest": "sha256:9fe7055c72163a8aeffbda7c0705750090a9a3ff79a50ded8164bfbd0774bbc1",
+              "modelId": "34",
+              "mode": "install",
+              "disposition": "COMMITTED",
+              "guardsRestored": 0,
+              "before": {
+                "disposition": "ADMITTED",
+                "reason": "content-artifact-change_ADMITTED"
+              },
+              "result": [
+                [
+                  {
+                    "value": "{\"result_set\":\"content_artifact\",\"action\":\"MINTED\",\"content_digest\":\"sha256:3b65f09a39f57244fe4e0b369a47f4256d65f98eb21c29b351c254556bdec97a\",\"byte_length\":20284,\"artifact_kind\":\"objective-dispatch:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#33\"}"
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "outcomeShape": {
+          "contractId": "semantic-value.v1",
+          "payload": {
+            "executionTarget": "read-dsl-authoring-fingerprint",
+            "executionNamespace": "sidefx:capabilities",
+            "executionScenario": "read-dsl-authoring-fingerprint",
+            "inputType": "json",
+            "dispatchRequest": {
+              "capabilityId": "request-capability-from-objective-v5"
+            }
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:380",
+      "cursor": 380,
+      "at": "2026-11-08T23:04:03.930Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:04:03.930Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.route:1",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:1",
+        "logicalOrder": 70,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 10410.354042,
+        "startedAt": "2026-11-08T23:03:53.5199466Z",
+        "completedAt": "2026-11-08T23:04:03.9303000Z",
+        "outcomeContractId": "objective-pursuit-request.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.route",
+        "disposition": "completed",
+        "outcomeVariant": "CONTINUE",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.route:1",
+        "providerProfileId": "sda-declared-read-graph-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:04:03.930Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.route"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payload": {
+            "executionTarget": "apply-declared-change",
+            "disposition": "terminated",
+            "result": {
+              "contractId": "declared-change-receipt.v1",
+              "changeId": "install-content-artifact-change",
+              "changeKind": "content-artifact-change",
+              "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+              "parametersDigest": "sha256:6bc4f26c01fd35129c55d3a7c526d35700400832ed350369310a54f3bba5898f",
+              "modelId": "34",
+              "mode": "install",
+              "disposition": "COMMITTED",
+              "guardsRestored": 0,
+              "before": {
+                "disposition": "ADMITTED",
+                "reason": "content-artifact-change_ADMITTED"
+              },
+              "result": [
+                [
+                  {
+                    "value": "{\"result_set\":\"content_artifact\",\"action\":\"MINTED\",\"content_digest\":\"sha256:040fd27cf35dc706717499db8d7274cd20331d21e9c93b26c83296b736231f57\",\"byte_length\":11574,\"artifact_kind\":\"objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#33\"}"
+                  }
+                ]
+              ]
+            }
+          }
+        },
+        "outcomeShape": {
+          "contractId": "objective-pursuit-request.v1",
+          "payload": {
+            "pursuit": "continue",
+            "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+            "turn": 33,
+            "route": "CONTINUE",
+            "status": "CONTINUE"
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:448",
+      "cursor": 448,
+      "at": "2026-11-08T23:04:16.577Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:04:16.577Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:3",
+        "logicalOrder": 76,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 266.749003,
+        "startedAt": "2026-11-08T23:04:16.3107846Z",
+        "completedAt": "2026-11-08T23:04:16.5775334Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.select",
+        "disposition": "completed",
+        "outcomeVariant": "terminated",
+        "iterationId": "iteration:request-capability-from-objective-v3.recurrence.request-capability-from-objective-v3-turn:1",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2",
+        "providerProfileId": "generic-capability-invocation-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:04:16.577Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.select"
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:450",
+      "cursor": 450,
+      "at": "2026-11-08T23:04:29.276Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:04:29.276Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.prepare-variation:2",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:3",
+        "logicalOrder": 78,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 12698.538729,
+        "startedAt": "2026-11-08T23:04:16.5777100Z",
+        "completedAt": "2026-11-08T23:04:29.2762481Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.prepare-variation",
+        "disposition": "completed",
+        "outcomeVariant": "SUCCESS",
+        "iterationId": "iteration:request-capability-from-objective-v3.recurrence.request-capability-from-objective-v3-turn:1",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.prepare-variation:2",
+        "providerProfileId": "sda-declared-read-graph-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:04:29.276Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.prepare-variation"
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:470",
+      "cursor": 470,
+      "at": "2026-11-08T23:04:55.961Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:04:55.961Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.decide:2",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-turn:3",
+        "logicalOrder": 84,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 13090.125542,
+        "startedAt": "2026-11-08T23:04:42.8707709Z",
+        "completedAt": "2026-11-08T23:04:55.9608959Z",
+        "outcomeContractId": "semantic-value.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.decide",
+        "disposition": "completed",
+        "outcomeVariant": "SUCCESS",
+        "iterationId": "iteration:request-capability-from-objective-v3.recurrence.request-capability-from-objective-v3-turn:1",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.decide:2",
+        "providerProfileId": "sda-declared-read-graph-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:04:55.961Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-turn/operation/request-capability-from-objective-v3.decide"
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:672",
+      "cursor": 672,
+      "at": "2026-11-08T23:06:14.835Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-08T23:06:14.835Z",
+        "cellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.return:1",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "parentCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:scenario:request-capability-from-objective-v3-finish:1",
+        "logicalOrder": 108,
+        "cellId": "cell:mechanic:request-capability-from-objective-v3.return",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 11538.160721,
+        "startedAt": "2026-11-08T23:06:03.2970461Z",
+        "completedAt": "2026-11-08T23:06:14.8352062Z",
+        "outcomeContractId": "objective-pursuit.v1",
+        "semanticAddress": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-finish/operation/request-capability-from-objective-v3.return",
+        "disposition": "completed",
+        "outcomeVariant": "NO_DISPATCH_EVIDENCE",
+        "iterationId": "iteration:request-capability-from-objective-v3.recurrence.request-capability-from-objective-v3-turn:1",
+        "occurrenceId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.return:1",
+        "providerProfileId": "sda-declared-read-graph-provider.v1",
+        "kind": "testimony",
+        "occurredAt": "2026-11-08T23:06:14.835Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "request-capability-from-objective-v3/scenario/request-capability-from-objective-v3-finish/operation/request-capability-from-objective-v3.return"
+          }
+        }
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:81b33fa0-dabd-ce0b-99cc-4e30a8e03d5b:680",
+      "cursor": 680,
+      "at": "2026-11-08T23:06:15.879Z",
+      "kind": "execution-outcome-returned.v1",
+      "payload": {
+        "observationType": "execution-outcome-returned.v1",
+        "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "outcomeContractId": "objective-pursuit.v1",
+        "disposition": "completed",
+        "outcomeVariant": "NO_DISPATCH_EVIDENCE",
+        "kind": "return",
+        "occurredAt": "2026-11-08T23:06:15.879Z"
+      },
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3"
+    }
+  ]
+}

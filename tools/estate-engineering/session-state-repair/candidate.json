@@ -1,0 +1,55 @@
+{
+  "contractId": "objective-loop-storage-repair.v1",
+  "repairId": "ov3-session-state-20261108.1",
+  "capabilityId": "request-capability-from-objective-v3",
+  "priorControllerDefinitionDigestUtf16le": "sha256:9420b55de4e46bb0846adae50928580a880ce3fff0787c230b571bbf34e53d37",
+  "priorControllerSourceDigestUtf8": "sha256:de43a01a3ed2c39a813a034f8a43f1cefb24b7ecdcfbf02c91c88bb546b25449",
+  "priorProfileDefinitionDigest": "sha256:596a6d96e2120713de8be8eb835695244d65ee115c89b0c3860734cfb75ceec6",
+  "profileId": "ov3-typed-loop-20261108.1.activation.1",
+  "workflowRevision": "sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+  "featureDigest": "sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d",
+  "modules": [
+    {
+      "name": "analysis.objective_loop_state_get_v1",
+      "kind": "FUNCTION",
+      "source": "inputs/state-reader.sql",
+      "script": "02a-install-state-reader.sql",
+      "sourceDigestUtf8": "sha256:ed2fc235d8226b022d91aa6992558dc7200ec861da0b686e2c49b4a018b2b6da",
+      "definitionDigestUtf16le": "sha256:b34029c4e1a6c0f43d9d1b03d458a4ba37620b8ede256a04fabe487490880d2c"
+    },
+    {
+      "name": "analysis.objective_loop_state_put_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/state-writer.sql",
+      "script": "02b-install-state-writer.sql",
+      "sourceDigestUtf8": "sha256:328140398cf824ad36336f28513c6f0e6dbec77e615a21f76283f9851efc5bb0",
+      "definitionDigestUtf16le": "sha256:18039ebc0f88167a3305856fe481e4075d42ecff27e68608db71da59f9402349"
+    },
+    {
+      "name": "analysis.objective_loop_state_assert_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/state-validator.sql",
+      "script": "02c-install-state-validator.sql",
+      "sourceDigestUtf8": "sha256:c0873d846ae4898be1b2ad0195ae4ded68897aa7956adc86664344d89690ad3a",
+      "definitionDigestUtf16le": "sha256:ac34e41ddb7dec9769d63558a80d4a012a936f5d05ea5a680ea338b5dff06eff"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/controller-repaired.sql",
+      "script": "03-activate-controller-repair.sql",
+      "sourceDigestUtf8": "sha256:8db0c2d2914504b7e6d2fa1c0891599b7ecfab9d93528ea6417c3c6261f48627",
+      "definitionDigestUtf16le": "sha256:44032102acdb2e25d23868b4de2169703ff007f090e250ad7f1ecdc636e357e6"
+    }
+  ],
+  "stateReferenceSourceDigestUtf8": "sha256:090036710f9929c6d75435f58ff63f0fc4db17a5627703539000c1e57e5683cb",
+  "stateReferenceCheckDigestUtf8": "sha256:c0ad755608fdf334fe461436c6a1bd9d840e57a2e5e531547de722d934282646",
+  "profileSourceDigestUtf8": "sha256:c313ef7fc2fc5588e832a90f44dc60cc9f73035393a31869adc975c6882a1fff",
+  "sourceRunId": "955d4235-38b1-74b7-f1d7-70dc21c76024",
+  "originalConversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "originalInputDigestUtf8": "sha256:be798b69ecdeb90e1eb4c9d32326ec2b677c6acc0a89ce3b05a6fac0718912a8",
+  "resumeInputDigestUtf8": "sha256:3f37a8c2a8f714da62fc15255980867bfc769d2a1d167f60a9cfb5a5b1112dae",
+  "completedWork": "Previous candidate checkpoints, feature, workflow document, model selections and retained evidence are preserved.",
+  "effectBoundary": "estate database",
+  "operationalAcceptance": "pending owner execution and OV3 continuation"
+}

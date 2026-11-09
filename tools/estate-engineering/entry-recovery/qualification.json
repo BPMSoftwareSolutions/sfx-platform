@@ -1,0 +1,66 @@
+{
+  "document": "objective-entry-recovery-qualification.v1",
+  "repairId": "ov3-entry-recovery-20261108.1",
+  "candidateDigest": "sha256:88ed2ed5a3c20e8b90e6676aa9bef92368e3f56490265e066dce518b474c342e",
+  "recordedAt": "2026-11-08T23:57:43.340Z",
+  "environment": "isolated LocalDB SfxTypedLoopFixture; not staging",
+  "localSqlQualification": "PASSED",
+  "passedChecks": [
+    "PASS native turn-35 candidate retained; exact offending quote diagnosed; .74 is not a retry gate or fabricated selector receipt",
+    "PASS unknown failure, exhausted budget and changed source/candidate cannot acquire a correction dispatch",
+    "PASS actual MSFT controller entry calls no selector; exact source reaches bounded interpretation; unexpected and duplicate returns rejected",
+    "PASS corrected proposal requires separate semantic review; review confidence and business guards are unchanged",
+    "PASS grounded semantic candidate with explicit unknowns",
+    "PASS authority injection, invented quote, wrong identity and duplicate-key rejection",
+    "PASS progressive narrowing 3 -> 1 -> 0 unresolved decision fields",
+    "PASS immutable meaning, no expanded authority, exact revision and no dropped decisions",
+    "PASS entry proposal is retained for review, never self-admitted",
+    "PASS accepted contract resumes with exact meaning; raw objective removed downstream",
+    "PASS tampered retained meaning rejected",
+    "PASS actual controller passes one obligation and fixed constraints to bounded variation",
+    "PASS actual controller rejects stale context and undeclared obligations; preserves confidence gate",
+    "PASS complete three-turn SQL path: proposal, review, constrained selection, retained intent, dispatch and observation",
+    "PASS fresh invocation recovers accepted revision and continues after completed turns",
+    "PASS forward packet exact replay adds no engineering effects",
+    "PASS later activation conflict preserves completed helper and entry revisions"
+  ],
+  "fixtureDoubles": [
+    "System One selections and model responses",
+    "artifact writer",
+    "selected definitions and feature conformance",
+    "model request composer and operator bindings"
+  ],
+  "actualModules": [
+    {
+      "name": "analysis.objective_entry_transition_v1",
+      "definitionDigestUtf16le": "sha256:ca32d49d4f1fe980c61d715c791495262a842997c54642873321fdcb8e2cf988"
+    },
+    {
+      "name": "analysis.objective_contract_entry_v1",
+      "definitionDigestUtf16le": "sha256:6584343f62f40f7289247c44a3743b79e348e030eabc3d44ae6a2a6026d7adbd"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "definitionDigestUtf16le": "sha256:6d43d3121dd4e346c774f3d458d052d9ad4c3fcd783685a970561ed8c96bd988"
+    }
+  ],
+  "nativeFailureInputs": [
+    "actual retained verification turn 35 candidate/control",
+    "exact original MSFT question; original .70 rejection retained separately"
+  ],
+  "preservation": "Prior packet bytes remain unchanged; exact replay adds no receipts; conflict in activation preserves completed contributions.",
+  "evidence": {
+    "file": "qualification/fixture-results.txt",
+    "sha256": "8f6eaafe0821c2365cd007ebc91806dc3ca41359c2090b978f48ff9c57a2b0bd"
+  },
+  "nativeQualification": "PENDING_OWNER_INSTALL_AND_OV3_RESUME",
+  "sloAttainment": "NOT_ESTABLISHED",
+  "nextProof": [
+    "exact staging module/profile/dependency readback",
+    "resume original verification with same objective and prior turns",
+    "resume original MSFT request and demonstrate actual sourced quote/delivery",
+    "native semantic review and System One route selection",
+    "actual bounded DeepSeek roles and invariant-preserving downstream handoffs",
+    "independent semantic/fulfillment assessment; complete measurement population"
+  ]
+}

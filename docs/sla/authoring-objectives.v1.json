@@ -1,6 +1,7 @@
 {
   "document": "authoring-objectives.v1",
-  "version": "1.2",
+  "workloadContract": "authoring-workloads.v1.json",
+  "version": "1.3",
   "effectiveFrom": "2026-11-08",
   "governingDocument": "authoring-sla.md",
   "scope": "Core estate authoring and objective-turn control. Loop-integrity requirements cover every objective-agent loop, including requests fulfilled through existing capabilities; distinct from platform surface availability.",

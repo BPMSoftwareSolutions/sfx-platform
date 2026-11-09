@@ -1,0 +1,23 @@
+[
+  {
+    "name": "analysis.objective_loop_canonical_json_v1",
+    "kind": "FUNCTION",
+    "sourceDigestUtf8": "sha256:ec66c55092882ee53237e6ee2d801af8a362b4f8550b51e1ecfcbc50e67ecabf",
+    "sourceDigestUtf16le": "sha256:faeb3befbb397a9392132e30c8e3696fe333eb43f4ee946217e89c4b0fff5b8f",
+    "definitionDigestUtf16le": "sha256:7cb877f5169b10b4a8af8555ab15ba6d13fbe209280ab653d716d23b9ec8e536"
+  },
+  {
+    "name": "analysis.objective_agent_step_typed_v1",
+    "kind": "PROCEDURE",
+    "sourceDigestUtf8": "sha256:6e10bbb94e8f4df92d1704c567b3741222485539925c4d17783378613a3375c4",
+    "sourceDigestUtf16le": "sha256:a388671f1f9fb39fad56461efc7a0c4b5da06136675240b4cad9e7c63416f400",
+    "definitionDigestUtf16le": "sha256:9420b55de4e46bb0846adae50928580a880ce3fff0787c230b571bbf34e53d37"
+  },
+  {
+    "name": "analysis.read_objective_loop_indicators_v1",
+    "kind": "PROCEDURE",
+    "sourceDigestUtf8": "sha256:5e8671926ecff10126e184a83f9591ed1731007ef4b8b064669dd1d966ebb4b9",
+    "sourceDigestUtf16le": "sha256:766bbb73098954ad79fd277e394775d6f6c0a332ad39a69b2b680a4e12b8fec6",
+    "definitionDigestUtf16le": "sha256:37a52ee52dbe01104585dace806dfa53b299550f42b1f33a9ae0ff608047451c"
+  }
+]

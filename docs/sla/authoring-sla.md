@@ -1,9 +1,23 @@
 # Capability authoring service level agreement
 
-**Status:** governing authoring contract, version 1.6, effective 2026-11-08.
+**Status:** governing authoring contract, version 1.8, effective 2026-11-08.
 **Ownership:** the estate database owns the declarations; the identity database owns identity, runs and
 evidence. Each of the five architecture components is accountable for its own boundary.
 This agreement sits under the [product contract](product-contract.md).
+
+The [objective and route taxonomy](objective-routing-taxonomy.md) supplies the
+foundational invariants and permitted variability for every feature, request, UX,
+capability, procedure, workflow and model workload. Invariants streamline variation;
+they are stable contracts, not mandatory engineering ceremonies for ordinary requests.
+Each authoring unit must identify inherited and route-specific invariants, typed
+variation, enforcement, legal transitions and actual evidence. Existing operational
+definitions are reconciled forward without erasing their proven work.
+
+The [deterministic authoring workload contract](authoring-workloads.md) and
+[workload catalogue](authoring-workloads.v1.json) apply these rules to the maintained
+00–06 estate-engineering stages and independent readback. They define each unit's
+inputs, outputs, ownership, replay and measurement obligations. Numerical workload
+budgets remain explicitly proposed until qualified measurement and activation.
 
 OV3 owns an authorized authoring request through delivery. It retains the request, inputs,
 completed work and evidence; advances through explicit boundaries; and resumes unfinished work
@@ -140,6 +154,15 @@ The observed generative action loop is classified as open technical debt
 identity bindings; the separation of deterministic control, typed System One selection
 and bounded generative variability is invariant. Fixed transitions require no inference.
 
+Natural-language interpretation begins at the estate front door and must produce a
+retained structured objective contract. Downstream inference preserves that meaning,
+operates on typed obligations/state, and progressively narrows unresolved decisions.
+Each successful altitude adds stable invariants; later models cannot silently reopen
+them. Evidence-driven changes use explicit forward revisions while preserving prior
+work. The [entry and progressive-constraint rule](objective-turn-control.md#natural-language-entry-and-progressive-constraint)
+defines the required handoffs and distinguishes this obligation from the currently
+observed typed routing around a raw objective.
+
 Select the construction route in this order:
 
 | Established condition | Existing route | Retained result |
@@ -256,6 +279,16 @@ metadata-only repairs cannot manufacture new good denominator units. Preserve ea
 revisions, completed stages and evidence. An incomplete check supplies the next bounded work
 item; it does not prohibit creation, discard progress, require global rollback or establish an
 independence blocker. The regression-only blocker rule still applies.
+
+Operational completeness includes the applicable state-capacity, transaction,
+integrity, isolation, model-variation and resumption requirements in the
+[workload contract](authoring-workloads.md#state-capacity-and-recovery-requirements).
+A discovered failure must update the maintained engineering packet, workload
+catalogue, qualification cases and original delivery obligation together. A loose
+repair download or passing local fixture cannot discharge that obligation. The
+session-state amendment and its native failure are registered under the original
+typed-loop delivery; its operational qualification remains open pending the owner
+execution and resumed OV3 proof. Completed installation remains preserved.
 
 The [catalogue omission evidence](authoring-completeness-evidence.v1.json) records the concrete
 failure behind this objective: eight authoring workflow capabilities were MCP-visible with

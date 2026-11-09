@@ -1,0 +1,60 @@
+{
+  "contractId": "objective-structured-repair.v1",
+  "repairId": "ov3-structured-objective-20261108.1",
+  "baseCandidate": "ov3-typed-loop-20261108.1",
+  "requiresRepair": "ov3-session-state-20261108.1",
+  "workflowRevision": "sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+  "featureDigest": "sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d",
+  "modules": [
+    {
+      "name": "analysis.objective_contract_validate_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/validate-contract.sql",
+      "script": "02-install-validator.sql",
+      "sourceDigestUtf8": "sha256:a50220498a7458a020a0962f8d3b2625469374c853c76771a22473862cb3ce27",
+      "definitionDigestUtf16le": "sha256:8cfe31c268fe6297a024309403b27bfed44b83fb26725a0c2d51ec70ec077ace"
+    },
+    {
+      "name": "analysis.objective_handoff_assert_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/assert-handoff.sql",
+      "script": "03-install-handoff.sql",
+      "sourceDigestUtf8": "sha256:6094b7c4bd02b85788790dd2c01f9e23c3dd8390e948925973b81044c44edb16",
+      "definitionDigestUtf16le": "sha256:2bf23a176284aabe73927c9586babad11d7267d0851749894d81a7bfac75c7f8"
+    },
+    {
+      "name": "analysis.objective_contract_entry_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/entry.sql",
+      "script": "04-install-entry.sql",
+      "sourceDigestUtf8": "sha256:4ac30dfcd79a9450daec5cd5a9515845d48d022cdfa08812a7ea909a30b598e4",
+      "definitionDigestUtf16le": "sha256:1c145c605a6c4d7b7f3717670b8e5207e1ea2fbf8dc78c17f5ea30d72c5fe754"
+    },
+    {
+      "name": "analysis.read_objective_contract_indicators_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/indicators.sql",
+      "script": "05-install-indicators.sql",
+      "sourceDigestUtf8": "sha256:72737d2ca4e6c58fe73bf642459f5fd338b38622ab3246b3e2670472ae10c6d7",
+      "definitionDigestUtf16le": "sha256:2995a947afbcc8bb6afeea29bce38ecd130194a3709c51df22765482efbcb642"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/controller.sql",
+      "script": "06-activate-controller.sql",
+      "sourceDigestUtf8": "sha256:d5dc3b134a769541465d3e31343ae383ffa4e822fa22d98f802e953ac6e449a6",
+      "definitionDigestUtf16le": "sha256:dcd8c68ae78af30ba56b246359f00dd6db83162b0b1a01f99ba27829a30cbd29"
+    }
+  ],
+  "priorControllerDigestUtf16le": "sha256:44032102acdb2e25d23868b4de2169703ff007f090e250ad7f1ecdc636e357e6",
+  "priorProfileDigestUtf8": "sha256:c313ef7fc2fc5588e832a90f44dc60cc9f73035393a31869adc975c6882a1fff",
+  "profileDigestUtf8": "sha256:cb946256a3efd373a86304d4ad51dc7e0982a0e8e1db06350e3e331e368b5011",
+  "schemaDigestUtf8": "sha256:b2d32898ecb1002f1667647f501462fa931faf13f483eb85366ff9897d7be419",
+  "featureSourceDigestUtf8": "sha256:de5b52316bc0e98908799854e5026962f2e6a2bb376b719d690991a444bfd393",
+  "scope": "Estate-only module/profile amendment within existing turn graph. Existing compiled feature/workflow, roles, payload storage, effects and receipts are preserved.",
+  "qualification": "Pending exact installation and resumed OV3 verification; local fixtures cannot establish native model performance.",
+  "sourceRunId": "7a864326-e5a4-ba35-896a-a8f98c777f8d",
+  "originalConversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "resumeInputDigest": "sha256:79bfda1b6df3b3a39d29b01151a0bc47531c6c827f116d5572104a089e224282"
+}

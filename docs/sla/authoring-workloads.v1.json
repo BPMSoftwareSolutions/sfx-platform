@@ -1,0 +1,1702 @@
+{
+  "document": "authoring-workloads.v1",
+  "version": "1.3",
+  "effectiveFrom": "2026-11-08",
+  "governingDocument": "authoring-workloads.md",
+  "implementationBoundary": "estate database",
+  "deliveryKind": "owner-executed SQL artifacts; offline packet generator; no platform data dependency",
+  "requirements": {
+    "status": "governing-requirement",
+    "parentObjectives": [
+      "AUT-DURABILITY",
+      "AUT-BOUNDARY-INTEGRITY",
+      "AUT-PROGRESS-PRESERVATION",
+      "AUT-RETRY-INTEGRITY",
+      "AUT-DETERMINISTIC-REPLAY",
+      "AUT-AUTHORING-COMPLETENESS"
+    ],
+    "preservePriorCommits": true,
+    "outerPacketTransactionAllowed": false,
+    "exactReplayDuplicateEffects": 0,
+    "unreportedInferenceCalls": 0,
+    "completionRequiresExactReadback": true
+  },
+  "measurements": {
+    "status": "contract-defined-not-runtime-instrumented",
+    "scopeKeys": [
+      "environment",
+      "candidateId",
+      "candidateRevision",
+      "workloadId",
+      "workloadContractRevision",
+      "dependencyRevisionSet"
+    ],
+    "attemptFields": [
+      "requestId",
+      "attemptId",
+      "candidateId",
+      "candidateRevision",
+      "workloadId",
+      "workloadContractRevision",
+      "environment",
+      "inputDigests",
+      "dependencyDigests",
+      "admittedAt",
+      "startedAt",
+      "endedAt",
+      "committedAt",
+      "readbackAt",
+      "lockWaitMs",
+      "status",
+      "reason",
+      "outputDigests",
+      "reusedCheckpoint",
+      "effects",
+      "inferenceCalls",
+      "inputTokens",
+      "outputTokens",
+      "nativeEvidenceRefs"
+    ],
+    "zeroObservations": "UNEVALUATED",
+    "missingEvidence": "UNCOVERED",
+    "deadlineDenominator": "All eligible attempts whose deadline elapsed in the window, including failed and unresolved overdue attempts. Pending not-yet-due attempts reported separately.",
+    "deadlineNumerator": "Denominator attempts with exact-revision successful contribution readback by their admitted-at deadline.",
+    "retryRule": "Each retry is a separate attempt; retain original request elapsed time and cumulative compute.",
+    "distributionRule": "Report success/failure coverage and censored counts; success-only p95 is not the delivery SLI.",
+    "repairFields": [
+      "parentDeliveryId",
+      "repairId",
+      "originalRunId",
+      "originalConversationId",
+      "affectedRevision",
+      "failedWorkloadId",
+      "requirementId",
+      "localOrOperationalEvidence",
+      "resumedRunId",
+      "remainingObligations"
+    ]
+  },
+  "workloads": [
+    {
+      "id": "AUT-WORK-00",
+      "script": "00-progress.sql",
+      "sequence": 0,
+      "access": "read-only",
+      "inputs": [
+        "candidate identity",
+        "retained and selected revisions"
+      ],
+      "outputs": [
+        "availability and next unfinished unit"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no work admission",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 5,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-01",
+      "script": "01-retain-feature.sql",
+      "sequence": 1,
+      "access": "write",
+      "inputs": [
+        "feature bytes",
+        "candidate identity"
+      ],
+      "outputs": [
+        "feature content digest",
+        "feature checkpoint"
+      ],
+      "permittedEffect": "retain exact feature contribution",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-02",
+      "script": "02-retain-workflow-source.sql",
+      "sequence": 2,
+      "access": "write",
+      "inputs": [
+        "feature checkpoint",
+        "DSL bytes",
+        "preserved bindings"
+      ],
+      "outputs": [
+        "source checkpoint",
+        "dependency digests"
+      ],
+      "permittedEffect": "retain exact source contribution",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-03",
+      "script": "03-compile-workflow.sql",
+      "sequence": 3,
+      "access": "write",
+      "inputs": [
+        "source checkpoint",
+        "native compiler contract"
+      ],
+      "outputs": [
+        "compiler result",
+        "document digest"
+      ],
+      "permittedEffect": "retain native compiled contribution",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 30,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-04a",
+      "script": "04a-install-json-identity.sql",
+      "sequence": 4,
+      "access": "write",
+      "inputs": [
+        "compiled contribution",
+        "function source"
+      ],
+      "outputs": [
+        "installed function",
+        "source and metadata digests"
+      ],
+      "permittedEffect": "install reviewed JSON identity function",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-04b",
+      "script": "04b-install-controller.sql",
+      "sequence": 5,
+      "access": "write",
+      "inputs": [
+        "compiled contribution",
+        "04a",
+        "controller source"
+      ],
+      "outputs": [
+        "installed controller",
+        "permissions and change receipt"
+      ],
+      "permittedEffect": "install reviewed controller without activation",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 30,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-04c",
+      "script": "04c-install-indicators.sql",
+      "sequence": 6,
+      "access": "write",
+      "inputs": [
+        "compiled contribution",
+        "diagnostic source"
+      ],
+      "outputs": [
+        "installed diagnostic procedure",
+        "change receipt"
+      ],
+      "permittedEffect": "install indicator reader",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-05",
+      "script": "05-bind-models-and-profile.sql",
+      "sequence": 7,
+      "access": "write",
+      "inputs": [
+        "compiled contribution",
+        "installed modules"
+      ],
+      "outputs": [
+        "base model selections",
+        "base control profile"
+      ],
+      "permittedEffect": "bind contribution revision",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-06a",
+      "script": "06a-reconcile-activation.sql",
+      "sequence": 8,
+      "access": "write",
+      "inputs": [
+        "compiled contribution",
+        "selected scenario closure",
+        "preserved definitions"
+      ],
+      "outputs": [
+        "complete document",
+        "complete feature",
+        "composition checkpoint"
+      ],
+      "permittedEffect": "retain complete native activation composition",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 30,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-06b",
+      "script": "06b-bind-activation.sql",
+      "sequence": 9,
+      "access": "write",
+      "inputs": [
+        "composition checkpoint",
+        "matching base bindings"
+      ],
+      "outputs": [
+        "revised model selections",
+        "activation control profile"
+      ],
+      "permittedEffect": "forward rebind exact composition revision",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-06",
+      "script": "06-activate-workflow.sql",
+      "sequence": 10,
+      "access": "write",
+      "inputs": [
+        "complete document",
+        "feature",
+        "modules",
+        "activation bindings"
+      ],
+      "outputs": [
+        "selected document",
+        "native installed feature conformance"
+      ],
+      "permittedEffect": "atomic native activation",
+      "unchangedReplay": "Read and verify retained matching work; no duplicate completed effect",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 45,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-07",
+      "script": "07-readback.sql",
+      "sequence": 11,
+      "access": "read-only",
+      "inputs": [
+        "retained activation revision",
+        "selected declarations"
+      ],
+      "outputs": [
+        "exact readback",
+        "diagnostic coverage"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no work admission",
+      "conflict": "Preserve prior work; explicit forward amendment and affected requalification",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 10,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      },
+      "packetId": "ov3-typed-loop-20261108.1"
+    },
+    {
+      "id": "AUT-WORK-STATE-00",
+      "packetId": "ov3-session-state-20261108.1",
+      "script": "00-progress.sql",
+      "sequence": 0,
+      "access": "read-only",
+      "inputs": [
+        "repair identity",
+        "installed and retained revisions"
+      ],
+      "outputs": [
+        "next unfinished unit"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no work admission",
+      "conflict": "Preserve completed work; retain the discrepancy and resume the affected unit with a forward revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 5,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-STATE-01",
+      "packetId": "ov3-session-state-20261108.1",
+      "script": "01-retain-repair.sql",
+      "sequence": 1,
+      "access": "write",
+      "inputs": [
+        "reviewed repair and prior controller bytes",
+        "original verification identity"
+      ],
+      "outputs": [
+        "retained candidate, sources and continuation input"
+      ],
+      "permittedEffect": "retain repair with original delivery lineage",
+      "unchangedReplay": "Verify and reuse matching completed contribution; no duplicate completed effects",
+      "conflict": "Preserve completed work; retain the discrepancy and resume the affected unit with a forward revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-STATE-02",
+      "packetId": "ov3-session-state-20261108.1",
+      "script": "02-create-state-reference.sql",
+      "sequence": 2,
+      "access": "write",
+      "inputs": [
+        "retained repair",
+        "private reference schema"
+      ],
+      "outputs": [
+        "verified transactional reference table"
+      ],
+      "permittedEffect": "create missing reviewed table; preserve matching table and existing rows",
+      "unchangedReplay": "Verify and reuse matching completed contribution; no duplicate completed effects",
+      "conflict": "Preserve completed work; retain the discrepancy and resume the affected unit with a forward revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-STATE-02a",
+      "packetId": "ov3-session-state-20261108.1",
+      "script": "02a-install-state-reader.sql",
+      "sequence": 3,
+      "access": "write",
+      "inputs": [
+        "retained reader source",
+        "reference table"
+      ],
+      "outputs": [
+        "exact installed reader and receipt"
+      ],
+      "permittedEffect": "install content-backed reader",
+      "unchangedReplay": "Verify and reuse matching completed contribution; no duplicate completed effects",
+      "conflict": "Preserve completed work; retain the discrepancy and resume the affected unit with a forward revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-STATE-02b",
+      "packetId": "ov3-session-state-20261108.1",
+      "script": "02b-install-state-writer.sql",
+      "sequence": 4,
+      "access": "write",
+      "inputs": [
+        "retained writer source",
+        "reference table"
+      ],
+      "outputs": [
+        "exact installed writer and receipt"
+      ],
+      "permittedEffect": "install transactional writer preserving caller transactions",
+      "unchangedReplay": "Verify and reuse matching completed contribution; no duplicate completed effects",
+      "conflict": "Preserve completed work; retain the discrepancy and resume the affected unit with a forward revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-STATE-02c",
+      "packetId": "ov3-session-state-20261108.1",
+      "script": "02c-install-state-validator.sql",
+      "sequence": 5,
+      "access": "write",
+      "inputs": [
+        "retained validator source",
+        "reference table"
+      ],
+      "outputs": [
+        "exact installed validator and receipt"
+      ],
+      "permittedEffect": "install reference-integrity validator",
+      "unchangedReplay": "Verify and reuse matching completed contribution; no duplicate completed effects",
+      "conflict": "Preserve completed work; retain the discrepancy and resume the affected unit with a forward revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-STATE-03",
+      "packetId": "ov3-session-state-20261108.1",
+      "script": "03-activate-controller-repair.sql",
+      "sequence": 6,
+      "access": "write",
+      "inputs": [
+        "exact prior or repaired controller/profile",
+        "installed helpers",
+        "unchanged workflow and role bindings"
+      ],
+      "outputs": [
+        "matching forward controller/profile revision"
+      ],
+      "permittedEffect": "advance storage access and profile atomically; preserve workflow, feature, roles and completed receipts",
+      "unchangedReplay": "Verify and reuse matching completed contribution; no duplicate completed effects",
+      "conflict": "Preserve completed work; retain the discrepancy and resume the affected unit with a forward revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 30,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-STATE-04",
+      "packetId": "ov3-session-state-20261108.1",
+      "script": "04-readback.sql",
+      "sequence": 7,
+      "access": "read-only",
+      "inputs": [
+        "exact repair revision",
+        "selected modules, schema, feature, workflow and roles"
+      ],
+      "outputs": [
+        "independent installation readback",
+        "remaining OV3 verification obligation"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no work admission",
+      "conflict": "Preserve completed work; retain the discrepancy and resume the affected unit with a forward revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 10,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-OBJECTIVE-00",
+      "packetId": "ov3-structured-objective-20261108.1",
+      "script": "00-progress.sql",
+      "sequence": 0,
+      "access": "read-only",
+      "inputs": [
+        "retained candidate and module metadata"
+      ],
+      "outputs": [
+        "progress and first unfinished unit"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh diagnostic read; no work admission",
+      "conflict": "Refuse only this unit; preserve completed contributions and identify exact conflicting revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-OBJECTIVE-01",
+      "packetId": "ov3-structured-objective-20261108.1",
+      "script": "01-retain-contract.sql",
+      "sequence": 1,
+      "access": "write",
+      "inputs": [
+        "reviewed semantic schema, feature addendum and exact module sources"
+      ],
+      "outputs": [
+        "immutable source objects and candidate/schema declarations"
+      ],
+      "permittedEffect": "retain candidate, prior sources, semantic schema and feature addendum",
+      "unchangedReplay": "Reuse matching source/module/declaration; no duplicate engineering receipt",
+      "conflict": "Refuse only this unit; preserve completed contributions and identify exact conflicting revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-OBJECTIVE-02",
+      "packetId": "ov3-structured-objective-20261108.1",
+      "script": "02-install-validator.sql",
+      "sequence": 2,
+      "access": "write",
+      "inputs": [
+        "retained validator source"
+      ],
+      "outputs": [
+        "exact validator module readback"
+      ],
+      "permittedEffect": "install independent strict semantic-candidate validator",
+      "unchangedReplay": "Reuse matching source/module/declaration; no duplicate engineering receipt",
+      "conflict": "Refuse only this unit; preserve completed contributions and identify exact conflicting revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-OBJECTIVE-03",
+      "packetId": "ov3-structured-objective-20261108.1",
+      "script": "03-install-handoff.sql",
+      "sequence": 3,
+      "access": "write",
+      "inputs": [
+        "retained handoff guard source"
+      ],
+      "outputs": [
+        "exact handoff guard readback"
+      ],
+      "permittedEffect": "install independent invariant and decision-scope guard",
+      "unchangedReplay": "Reuse matching source/module/declaration; no duplicate engineering receipt",
+      "conflict": "Refuse only this unit; preserve completed contributions and identify exact conflicting revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-OBJECTIVE-04",
+      "packetId": "ov3-structured-objective-20261108.1",
+      "script": "04-install-entry.sql",
+      "sequence": 4,
+      "access": "write",
+      "inputs": [
+        "retained entry source and prior storage helpers"
+      ],
+      "outputs": [
+        "exact entry module readback"
+      ],
+      "permittedEffect": "install independently retained entry/review/resume procedure",
+      "unchangedReplay": "Reuse matching source/module/declaration; no duplicate engineering receipt",
+      "conflict": "Refuse only this unit; preserve completed contributions and identify exact conflicting revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-OBJECTIVE-05",
+      "packetId": "ov3-structured-objective-20261108.1",
+      "script": "05-install-indicators.sql",
+      "sequence": 5,
+      "access": "write",
+      "inputs": [
+        "retained indicator reader source"
+      ],
+      "outputs": [
+        "exact read-only indicator procedure"
+      ],
+      "permittedEffect": "install independent diagnostic projection",
+      "unchangedReplay": "Reuse matching source/module/declaration; no duplicate engineering receipt",
+      "conflict": "Refuse only this unit; preserve completed contributions and identify exact conflicting revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-OBJECTIVE-06",
+      "packetId": "ov3-structured-objective-20261108.1",
+      "script": "06-activate-controller.sql",
+      "sequence": 6,
+      "access": "write",
+      "inputs": [
+        "all prior modules and exact selected workflow/profile/roles"
+      ],
+      "outputs": [
+        "controller, entry role and profile readback"
+      ],
+      "permittedEffect": "atomically activate this controller/profile amendment; preserve completed modules and prior declarations",
+      "unchangedReplay": "Reuse matching source/module/declaration; no duplicate engineering receipt",
+      "conflict": "Refuse only this unit; preserve completed contributions and identify exact conflicting revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-OBJECTIVE-07",
+      "packetId": "ov3-structured-objective-20261108.1",
+      "script": "07-readback.sql",
+      "sequence": 7,
+      "access": "read-only",
+      "inputs": [
+        "exact module/schema/profile/workflow/role selections"
+      ],
+      "outputs": [
+        "native installation readback; operational verification still pending"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh diagnostic read; no work admission",
+      "conflict": "Refuse only this unit; preserve completed contributions and identify exact conflicting revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-OBJECTIVE-08",
+      "packetId": "ov3-structured-objective-20261108.1",
+      "script": "08-inspect-indicators.sql",
+      "sequence": 8,
+      "access": "read-only",
+      "inputs": [
+        "retained original conversation turn evidence"
+      ],
+      "outputs": [
+        "structural handoff diagnostics with uncovered/unevaluated status"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh diagnostic read; no work admission",
+      "conflict": "Refuse only this unit; preserve completed contributions and identify exact conflicting revision",
+      "inferenceCalls": 0,
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-ENTRY-00",
+      "packetId": "ov3-entry-recovery-20261108.1",
+      "script": "00-progress.sql",
+      "sequence": 0,
+      "access": "read-only",
+      "inputs": [
+        "retained candidate and installed module revisions"
+      ],
+      "outputs": [
+        "progress without work admission"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no admission",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-ENTRY-01",
+      "packetId": "ov3-entry-recovery-20261108.1",
+      "script": "01-retain-contract.sql",
+      "sequence": 1,
+      "access": "write",
+      "inputs": [
+        "prior selected dependency revisions",
+        "exact prior/new sources and governing taxonomy"
+      ],
+      "outputs": [
+        "retained candidate, source history and feature/taxonomy refs"
+      ],
+      "permittedEffect": "retain content/declaration only",
+      "unchangedReplay": "Verify exact completed revision; no duplicate effects",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-ENTRY-02",
+      "packetId": "ov3-entry-recovery-20261108.1",
+      "script": "02-install-transition.sql",
+      "sequence": 2,
+      "access": "write",
+      "inputs": [
+        "retained candidate and validator"
+      ],
+      "outputs": [
+        "exact deterministic transition/diagnostic helper and receipt"
+      ],
+      "permittedEffect": "install helper only",
+      "unchangedReplay": "Verify exact completed revision; no duplicate effects",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-ENTRY-03",
+      "packetId": "ov3-entry-recovery-20261108.1",
+      "script": "03-activate-entry.sql",
+      "sequence": 3,
+      "access": "write",
+      "inputs": [
+        "matching prior or new entry/controller/profile and installed helper"
+      ],
+      "outputs": [
+        "compatible entry/controller/profile revision and receipts"
+      ],
+      "permittedEffect": "atomic amendment of this compatible unit only",
+      "unchangedReplay": "Verify exact completed revision; no duplicate effects",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-ENTRY-04",
+      "packetId": "ov3-entry-recovery-20261108.1",
+      "script": "04-readback.sql",
+      "sequence": 4,
+      "access": "read-only",
+      "inputs": [
+        "exact module/schema/workflow/profile/role selections"
+      ],
+      "outputs": [
+        "independent native installation readback; operational acceptance remains open"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no admission",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-ENTRY-05",
+      "packetId": "ov3-entry-recovery-20261108.1",
+      "script": "05-inspect-evidence.sql",
+      "sequence": 5,
+      "access": "read-only",
+      "inputs": [
+        "retained original verification and MSFT turn evidence"
+      ],
+      "outputs": [
+        "entry/control and narrowing diagnostics; no attainment claim"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no admission",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    }
+  ],
+  "maintenance": {
+    "status": "governing-requirement",
+    "repairBelongsToOriginalDelivery": true,
+    "preserveDeliveredSqlBytes": true,
+    "allDeliveredUnitsRequireWorkloadContracts": true,
+    "operationalQualificationRequiredForOperationalReadiness": true,
+    "localTestsCloseOperationalObligation": false,
+    "repairCreatesNewSloDenominatorUnit": false,
+    "validator": "tools/estate-engineering/check-maintenance.mjs"
+  },
+  "packets": [
+    {
+      "id": "ov3-typed-loop-20261108.1",
+      "directory": "tools/estate-engineering/modular",
+      "manifest": "manifest.json",
+      "tests": "packet.test.mjs",
+      "qualification": "validation.json",
+      "contribution": "Typed controller construction, composition, activation and declaration readback; operational completeness remains a separate required contribution."
+    },
+    {
+      "id": "ov3-session-state-20261108.1",
+      "directory": "tools/estate-engineering/session-state-repair",
+      "manifest": "manifest.json",
+      "tests": "package.test.mjs",
+      "qualification": "qualification.json",
+      "repairs": "ov3-typed-loop-20261108.1",
+      "contribution": "Forward state-storage correction of the original incomplete operational delivery; preserves completed units.",
+      "qualificationScripts": [
+        "storage-tests.sql"
+      ]
+    },
+    {
+      "id": "ov3-structured-objective-20261108.1",
+      "directory": "tools/estate-engineering/structured-objective",
+      "manifest": "manifest.json",
+      "tests": "package.test.mjs",
+      "qualification": "qualification.json",
+      "repairs": "ov3-typed-loop-20261108.1",
+      "requiresRepair": "ov3-session-state-20261108.1",
+      "qualificationScripts": [
+        "contract-tests.sql"
+      ],
+      "contribution": "Retained semantic objective, typed review, invariant-preserving downstream handoffs and exact diagnostic queries; native verification remains required."
+    },
+    {
+      "id": "ov3-entry-recovery-20261108.1",
+      "directory": "tools/estate-engineering/entry-recovery",
+      "manifest": "manifest.json",
+      "tests": "package.test.mjs",
+      "qualification": "qualification.json",
+      "repairs": "ov3-typed-loop-20261108.1",
+      "requiresRepair": "ov3-structured-objective-20261108.1",
+      "qualificationScripts": [
+        "regression-tests.sql"
+      ],
+      "contribution": "Source-separated entry interpretation and state-bound deterministic initial/retry transitions; preserves prior installation and qualification requirements."
+    }
+  ],
+  "runtimeRequirements": [
+    {
+      "id": "AUT-STATE-CAPACITY",
+      "when": "stateful objective-loop workloads",
+      "predicate": "Payload growth does not consume SQL session context proportionally; declared workload sizes must roundtrip exactly without truncation. The repaired profile uses one 16-byte session identity.",
+      "objectives": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-DURABILITY"
+      ],
+      "indicators": [
+        "payloadBytes",
+        "sessionIdentityBytes",
+        "roundtripIntegrity",
+        "capacityFailureCount"
+      ]
+    },
+    {
+      "id": "AUT-STATE-TRANSACTION",
+      "when": "state write, replace or clear",
+      "predicate": "Payload and reference changes share a transaction; failed writes preserve previously committed state; nested caller transactions are never committed by the helper.",
+      "objectives": [
+        "AUT-PROGRESS-PRESERVATION",
+        "AUT-DURABILITY"
+      ],
+      "indicators": [
+        "priorStatePreserved",
+        "callerTransactionPreserved",
+        "danglingReferenceCount"
+      ]
+    },
+    {
+      "id": "AUT-STATE-INTEGRITY",
+      "when": "state read and phase entry",
+      "predicate": "Existing references resolve to exact bytes; missing/corrupt referenced bytes fail explicitly, without inventing fresh state.",
+      "objectives": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY"
+      ],
+      "indicators": [
+        "referenceIntegrity",
+        "explicitFailureDisposition"
+      ]
+    },
+    {
+      "id": "AUT-STATE-ISOLATION",
+      "when": "nested conversations or separate SQL sessions",
+      "predicate": "A child clear preserves parent state; separate SQL sessions cannot obtain another session frame through the reader.",
+      "objectives": [
+        "AUT-BOUNDARY-INTEGRITY",
+        "AUT-PROGRESS-PRESERVATION"
+      ],
+      "indicators": [
+        "crossSessionExposureCount",
+        "parentStatePreserved"
+      ]
+    },
+    {
+      "id": "AUT-STATE-VARIATION",
+      "when": "loop selection prepares model variability",
+      "predicate": "State storage changes do not widen generative input or control authority. System One selects admissible typed actions; DeepSeek receives only bounded variation and deterministic contracts retain admission authority.",
+      "objectives": [
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-AUTHORING-COMPLETENESS"
+      ],
+      "indicators": [
+        "selectorRoleRevision",
+        "variationRoleRevision",
+        "variationInputBytes",
+        "selectionValidation",
+        "dispatchEvidence"
+      ]
+    },
+    {
+      "id": "AUT-STATE-RESUMPTION",
+      "when": "repair or interrupted verification",
+      "predicate": "Retain original request, failed run, conversation, committed outputs and unfinished obligation. Resume the same obligation through OV3 and retain actual execution evidence before operational closure.",
+      "objectives": [
+        "AUT-PROGRESS-PRESERVATION",
+        "AUT-RETRY-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY",
+        "AUT-AUTHORING-COMPLETENESS"
+      ],
+      "indicators": [
+        "originalRequestLink",
+        "retainedOutputReuse",
+        "duplicateEffectCount",
+        "resumedRunId",
+        "remainingObligations"
+      ]
+    },
+    {
+      "id": "AUT-OBJECTIVE-ENTRY",
+      "when": "Natural-language objective entering the agent turn loop",
+      "predicate": "No business action precedes a retained semantic objective with grounded obligations, acceptance, constraints, explicit unknowns, request/owner identity and typed semantic review.",
+      "indicators": [
+        "acceptedObjectiveCoverage",
+        "entryReviewDisposition",
+        "originalRequestDigest",
+        "objectiveRevision"
+      ],
+      "objectives": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY",
+        "AUT-PROGRESS-PRESERVATION"
+      ]
+    },
+    {
+      "id": "AUT-OBJECTIVE-NARROWING",
+      "when": "Selection, argument/reply variation and dispatch in an unchanged objective revision",
+      "predicate": "Every downstream handoff preserves established fixed values and narrows remaining decision scope; removed decisions have explicit resolutions. No raw objective is reinterpreted downstream. Typed scope conformance does not substitute for semantic assessment.",
+      "indicators": [
+        "invariantPreservation",
+        "remainingDecisionFields",
+        "narrowingEdges",
+        "scopeExpansionAttempts",
+        "semanticAssessmentCoverage"
+      ],
+      "objectives": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY",
+        "AUT-PROGRESS-PRESERVATION"
+      ]
+    },
+    {
+      "id": "AUT-OBJECTIVE-RESUME",
+      "when": "Interrupted interpretation or execution; changed requirements",
+      "predicate": "Recover the latest retained objective stage under the same request identity; preserve candidate history, accepted meaning and completed effects. A changed objective requires explicit forward amendment, never a silent overwrite.",
+      "indicators": [
+        "retainedStageReuse",
+        "candidateAttempts",
+        "revisionDriftRejection",
+        "duplicateEffectCount"
+      ],
+      "objectives": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY",
+        "AUT-PROGRESS-PRESERVATION"
+      ]
+    },
+    {
+      "id": "AUT-OBJECTIVE-PROVENANCE",
+      "when": "Entry interpretation and correction",
+      "predicate": "Only exact original user source grounds user quotations; workflow instructions and prior candidates are separate compartments. Retain source/candidate digests and exact validation diagnostics; no candidate self-admits.",
+      "indicators": [
+        "sourceQuoteRejection",
+        "diagnosticFieldPath",
+        "sourceObjectiveDigest",
+        "candidateDigest",
+        "entryReviewDisposition"
+      ],
+      "objectives": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY"
+      ],
+      "taxonomy": {
+        "invariants": [
+          "OI-01",
+          "OI-02",
+          "OI-03",
+          "OI-06"
+        ],
+        "variants": [
+          "OV-01",
+          "OV-02",
+          "OV-04"
+        ],
+        "routes": [
+          "OR-01",
+          "OR-05"
+        ]
+      }
+    },
+    {
+      "id": "AUT-OBJECTIVE-FIXED-TRANSITIONS",
+      "when": "Required initial interpretation, known validation correction and budget disposition",
+      "predicate": "Fixed steps derive from retained state without control-model calls or confidence votes. Reproduce known failure, bind unchanged source/candidate, enforce attempt budget and preserve semantic/business admission. Retain a deterministic decision, never a fabricated selector receipt.",
+      "indicators": [
+        "fixedStepModelCalls",
+        "transitionRuleId",
+        "reproducedFailure",
+        "completedAttempts",
+        "resumedProgress",
+        "unexpectedReturnRejection"
+      ],
+      "objectives": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY",
+        "AUT-RETRY-INTEGRITY",
+        "AUT-PROGRESS-PRESERVATION"
+      ],
+      "taxonomy": {
+        "invariants": [
+          "OI-05",
+          "OI-06",
+          "OI-08",
+          "OI-09"
+        ],
+        "variants": [
+          "OV-04",
+          "OV-05"
+        ],
+        "routes": [
+          "OR-01",
+          "OR-05"
+        ]
+      }
+    }
+  ],
+  "repairs": [
+    {
+      "id": "ov3-session-state-20261108.1",
+      "parentDeliveryId": "ov3-typed-loop-20261108.1",
+      "owner": "estate database",
+      "status": "OPEN",
+      "affectedWorkloads": [
+        "AUT-WORK-04b",
+        "AUT-WORK-05",
+        "AUT-WORK-06",
+        "AUT-WORK-07"
+      ],
+      "requirementIds": [
+        "AUT-STATE-CAPACITY",
+        "AUT-STATE-TRANSACTION",
+        "AUT-STATE-INTEGRITY",
+        "AUT-STATE-ISOLATION",
+        "AUT-STATE-VARIATION",
+        "AUT-STATE-RESUMPTION"
+      ],
+      "objectiveIds": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-DURABILITY",
+        "AUT-PROGRESS-PRESERVATION",
+        "AUT-RETRY-INTEGRITY",
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY"
+      ],
+      "finding": "Installed controller failed the original operational verification at prepare-variation when SQL session context exceeded 1 MB. Completed construction and installation are preserved; operational authoring completeness was not achieved.",
+      "observedFailure": {
+        "report": "docs/sla/agent-loop-verifications/2026-11-08-control-verification.json",
+        "runId": "955d4235-38b1-74b7-f1d7-70dc21c76024",
+        "eventId": "urn:sfx-api:run-event:955d4235-38b1-74b7-f1d7-70dc21c76024:186",
+        "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+        "outcome": "FAILED"
+      },
+      "localQualification": "tools/estate-engineering/session-state-repair/qualification.json",
+      "continuationInput": "tools/estate-engineering/session-state-repair/resume-input.json",
+      "closure": {
+        "status": "OWNER_REPORTED_INSTALLED_OPERATIONAL_VERIFICATION_OPEN",
+        "installationEvidence": null,
+        "resumedExecutionEvidence": "docs/sla/agent-loop-verifications/2026-11-08-resumed-control-observations.json",
+        "requiredProof": [
+          "exact repaired module, profile and preserved workflow/role readback",
+          "original verification resumed with prior failed run and conversation linkage",
+          "System One selection inside the loop with exact state/action revision",
+          "deterministic admission or safe rejection and retained continuation",
+          "actual DeepSeek bounded variability request and output validation with no control authority"
+        ],
+        "localTestsSufficient": false,
+        "installationStatus": "Owner reported 02c, 03 and 04 complete; independent exact-revision native readback receipt not yet included here."
+      },
+      "measurement": {
+        "originalFailureRetained": true,
+        "repairsCreateNewDenominatorUnits": false,
+        "windowAttainment": "NOT_ESTABLISHED",
+        "note": "Diagnostic failure and local repair qualification. The complete first-readiness-claim inventory and estate assessment are not supplied; this record does not invent a window ratio or accept the delivery."
+      },
+      "installationObservations": [
+        "docs/sla/agent-loop-verifications/2026-11-08-storage-validator-install-readback.json"
+      ]
+    },
+    {
+      "id": "ov3-structured-objective-20261108.1",
+      "parentDeliveryId": "ov3-typed-loop-20261108.1",
+      "owner": "estate database",
+      "status": "OPEN",
+      "affectedWorkloads": [
+        "AUT-WORK-04b",
+        "AUT-WORK-05",
+        "AUT-WORK-06",
+        "AUT-WORK-07"
+      ],
+      "requirementIds": [
+        "AUT-OBJECTIVE-ENTRY",
+        "AUT-OBJECTIVE-NARROWING",
+        "AUT-OBJECTIVE-RESUME"
+      ],
+      "objectiveIds": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY",
+        "AUT-PROGRESS-PRESERVATION"
+      ],
+      "finding": "The resumed loop carries raw objective text; typed choice alone does not establish a retained semantic objective. Partial observations do not establish a terminal failure or a regression blocker.",
+      "observedGap": {
+        "report": "docs/sla/agent-loop-verifications/2026-11-08-resumed-control-observations.json",
+        "runId": "7a864326-e5a4-ba35-896a-a8f98c777f8d",
+        "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+        "claimKey": "structuredSemanticObjective",
+        "claimValue": "NOT_ESTABLISHED_BY_CURRENT_RAW_OBJECTIVE_WRAPPER",
+        "terminalOutcomeClaimed": false
+      },
+      "localQualification": "tools/estate-engineering/structured-objective/qualification.json",
+      "continuationInput": "tools/estate-engineering/structured-objective/resume-input.json",
+      "closure": {
+        "status": "OWNER_REPORTED_INSTALLED_NATIVE_VERIFICATION_INCOMPLETE",
+        "localTestsSufficient": false,
+        "requiredProof": [
+          "exact new module/schema/profile/model-role readback",
+          "original verification resumed under same conversation; no overlapping run",
+          "native entry proposal and typed semantic review",
+          "structured objective retained and reused across turns",
+          "actual System One selection and bounded DeepSeek variation",
+          "retained invariant-preserving narrowing with independently assessed semantic correctness",
+          "original requested verification fulfilled with evidence"
+        ],
+        "resumedExecutionEvidence": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native-verification.json",
+        "installationStatus": "Owner reported 01-07 complete. Native retained turns match the delivered controller digest; full dependency readback not independently retained here.",
+        "remainingEstateContribution": [
+          "Distinguish user source provenance from workflow instructions during interpretation; report the offending field so correction can be targeted.",
+          "Route correction of a known deterministic validation defect through an explicit retained retry, without a fresh ambiguous inference decision about permission to retry. Preserve source validation, authority and completed work.",
+          "Resume this same verification and demonstrate accepted meaning, actual business selection/variation and retained narrowing handoffs before closure."
+        ]
+      },
+      "measurement": {
+        "originalFailureRetained": true,
+        "repairsCreateNewDenominatorUnits": false,
+        "windowAttainment": "NOT_ESTABLISHED",
+        "latestNativeVerification": "docs/sla/agent-loop-verifications/2026-11-08-structured-objective-native-verification.json"
+      }
+    },
+    {
+      "id": "ov3-entry-recovery-20261108.1",
+      "parentDeliveryId": "ov3-typed-loop-20261108.1",
+      "owner": "estate database",
+      "status": "OPEN",
+      "affectedWorkloads": [
+        "AUT-WORK-04b",
+        "AUT-WORK-05",
+        "AUT-WORK-06",
+        "AUT-WORK-07"
+      ],
+      "requirementIds": [
+        "AUT-OBJECTIVE-PROVENANCE",
+        "AUT-OBJECTIVE-FIXED-TRANSITIONS"
+      ],
+      "objectiveIds": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY",
+        "AUT-RETRY-INTEGRITY",
+        "AUT-PROGRESS-PRESERVATION"
+      ],
+      "finding": "Native provenance contamination and confidence-gated deterministic retry; MSFT separately stopped at initial interpretation gate before any quote read.",
+      "observedDefect": {
+        "report": "docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-native/findings.json",
+        "runId": "ba4dac78-e442-6a1b-c79c-89c558efe77f",
+        "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+        "runState": "completed",
+        "outcome": "NOT_FULFILLED",
+        "defectIds": [
+          "SOURCE_PROVENANCE",
+          "DETERMINISTIC_RETRY",
+          "INITIAL_ENTRY_GATE"
+        ]
+      },
+      "localQualification": "tools/estate-engineering/entry-recovery/qualification.json",
+      "continuationInput": "tools/estate-engineering/entry-recovery/resume-input.json",
+      "closure": {
+        "status": "PENDING_OWNER_EXECUTION_AND_NATIVE_RESUME",
+        "localTestsSufficient": false,
+        "requiredProof": [
+          "exact staging readback",
+          "original verification and original MSFT request resumed",
+          "native correction succeeds and semantic review remains enforced",
+          "actual route dispatch and bounded variation",
+          "retained downstream narrowing and original fulfillment evidence"
+        ]
+      },
+      "measurement": {
+        "originalFailureRetained": true,
+        "repairsCreateNewDenominatorUnits": false,
+        "windowAttainment": "NOT_ESTABLISHED"
+      }
+    }
+  ],
+  "deliveryChains": [
+    {
+      "deliveryId": "ov3-typed-loop-20261108.1",
+      "packetOrder": [
+        "ov3-typed-loop-20261108.1",
+        "ov3-session-state-20261108.1",
+        "ov3-structured-objective-20261108.1",
+        "ov3-entry-recovery-20261108.1"
+      ],
+      "rule": "The maintained delivery includes its forward amendment. Reuse completed units; do not regenerate or reinstall the prior controller to erase the amendment.",
+      "operationalClosure": "Require the linked repair closure evidence; neither base packet nor local tests alone declare this delivery operationally complete."
+    }
+  ],
+  "foundation": {
+    "contract": "objective-routing-taxonomy.md",
+    "principle": "Invariants streamline permitted variability across feature, request, UX and engineering units.",
+    "engineeringRouteFamilies": [
+      "OR-04",
+      "OR-05"
+    ],
+    "inheritedInvariants": [
+      "OI-01",
+      "OI-04",
+      "OI-05",
+      "OI-08",
+      "OI-09",
+      "OI-10"
+    ],
+    "variationDimensions": [
+      "OV-03",
+      "OV-05",
+      "OV-06"
+    ],
+    "resolution": "Deterministic SQL under retained candidate/revision/authority; zero inference in these installation units.",
+    "runtimeInheritance": "Runtime capabilities additionally enforce applicable universal and route-specific predicates; precise predicate assignments are in runtimeRequirements and each packet candidate."
+  }
+}

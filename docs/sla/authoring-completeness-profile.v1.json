@@ -1,6 +1,6 @@
 {
   "document": "authoring-completeness-profile.v1",
-  "version": "1.1",
+  "version": "1.4",
   "effectiveFrom": "2026-11-08",
   "objectiveId": "AUT-AUTHORING-COMPLETENESS",
   "governingDocument": "authoring-sla.md#authoring-completeness",
@@ -12,45 +12,80 @@
       "id": "canonical-authority",
       "when": "always",
       "predicate": "Original request, feature, Gherkin/DSL authority, promise and artifact revisions resolve to the same admitted delivery.",
-      "evidence": ["E01", "E02", "E10"],
-      "readMechanisms": ["read-capability-feature-context", "read-declared-capability-document"]
+      "evidence": [
+        "E01",
+        "E02",
+        "E10"
+      ],
+      "readMechanisms": [
+        "read-capability-feature-context",
+        "read-declared-capability-document"
+      ]
     },
     {
       "id": "scenario-contracts",
       "when": "always",
       "predicate": "Each bounded scenario has Input to Event to Outcome, typed contracts, admissible conditions and an identifiable contribution to the promise.",
-      "evidence": ["E02", "E08"],
-      "readMechanisms": ["read-declared-capability-document"]
+      "evidence": [
+        "E02",
+        "E08"
+      ],
+      "readMechanisms": [
+        "read-declared-capability-document"
+      ]
     },
     {
       "id": "execution-bindings",
       "when": "always",
       "predicate": "Required providers, operations, ports, dependencies and effect authority resolve at the declared revisions; fixed-source validation is retained.",
-      "evidence": ["E01", "E02", "E03"],
-      "readMechanisms": ["read-declared-capability-document", "read-declared-object-source"]
+      "evidence": [
+        "E01",
+        "E02",
+        "E03"
+      ],
+      "readMechanisms": [
+        "read-declared-capability-document",
+        "read-declared-object-source"
+      ]
     },
     {
       "id": "workflow-composition",
       "when": "artifact is a workflow",
       "predicate": "Workflow identity/revision, ordered stages, inputs, expectations, obligations, original-request linkage and resume/effect-reconciliation contracts are retained and resolve.",
-      "evidence": ["E04", "E05", "E09"],
+      "evidence": [
+        "E04",
+        "E05",
+        "E09"
+      ],
       "evidenceLimit": "E09 proves recorded starts, not complete resumption. Obtain evidence required by the candidate's readiness claim."
     },
     {
       "id": "model-bindings",
       "when": "composition uses inference",
       "predicate": "Each inference stage resolves its workflow revision, scenario/operation, role, model identity and actual invocation binding; context policy is explicit and output grants no authority.",
-      "readMechanisms": ["identity.inference_model", "identity.inference_role", "identity.workflow_model_binding", "AUTHORING_EXECUTION_MAP"],
-      "evidence": ["authoring-completeness-evidence.v1.json#AUT-C01"]
+      "readMechanisms": [
+        "identity.inference_model",
+        "identity.inference_role",
+        "identity.workflow_model_binding",
+        "AUTHORING_EXECUTION_MAP"
+      ],
+      "evidence": [
+        "authoring-completeness-evidence.v1.json#AUT-C01"
+      ]
     },
     {
       "id": "objective-turn-control",
       "when": "composition controls objective-agent turns",
       "predicate": "Exact workflow/model-role bindings enforce deterministic state and authority, System One typed selection for inferred control, bounded generative variation, declared progress predicates and retained legal recovery; claimed fulfillment has delivery evidence.",
       "contract": "objective-turn-control.md",
-      "objectives": ["AUT-LOOP-CONTROL-INTEGRITY", "AUT-LOOP-PROGRESS-INTEGRITY"],
+      "objectives": [
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY"
+      ],
       "indicators": "agent-loop-slis.md",
-      "evidence": ["agent-loop-baseline-2026-11-08.json"],
+      "evidence": [
+        "agent-loop-baseline-2026-11-08.json"
+      ],
       "evidenceLimit": "The baseline proves the observed debt, not repaired conformance. Obtain exact-revision readback and the control contract's qualification evidence. Existing historical claims retain their original profile revision; this check does not retroactively rewrite them or block unrelated proven capability creation."
     },
     {
@@ -58,8 +93,14 @@
       "when": "capability is MCP-published",
       "predicate": "Three nonempty distinct responsibility-relevant inquiry examples agree between the exact canonical document and model.capability.relevant_inquery_1..3; MCP selection is enabled for the selected capability.",
       "writer": "model.set_capability_inquiry_examples",
-      "readMechanisms": ["analysis.read_mcp_catalog", "analysis.read_missing_inquery_hints_in_mcp_catalog", "read-declared-capability-document"],
-      "evidence": ["authoring-completeness-evidence.v1.json#AUT-C01"],
+      "readMechanisms": [
+        "analysis.read_mcp_catalog",
+        "analysis.read_missing_inquery_hints_in_mcp_catalog",
+        "read-declared-capability-document"
+      ],
+      "evidence": [
+        "authoring-completeness-evidence.v1.json#AUT-C01"
+      ],
       "verification": "Presence, agreement and revision are deterministic; relevance needs a retained author/reviewer assessment against the responsibility, not a universal model-quality claim."
     },
     {
@@ -67,28 +108,128 @@
       "when": "capability is published",
       "predicate": "Debt classification is explicit and reconciled with current lineage and any retained owner classification. True classifications have a reason; false classifications may have a null reason.",
       "writer": "model.derive_capability_technical_debt",
-      "readMechanisms": ["analysis.read_capability_debt_lineage"],
-      "evidence": ["authoring-completeness-evidence.v1.json#AUT-C01"]
+      "readMechanisms": [
+        "analysis.read_capability_debt_lineage"
+      ],
+      "evidence": [
+        "authoring-completeness-evidence.v1.json#AUT-C01"
+      ]
     },
     {
       "id": "conditional-publication-data",
       "when": "admitted profile requires a skill, review surface, summary or failure resolution",
       "predicate": "Required artifacts/records are retained and revision-linked. A resolution requires actual resolution evidence. Optional skill text, summary preference and absent failure history may be NOT_APPLICABLE with the profile rule and evidence.",
-      "evidence": ["authoring-completeness-evidence.v1.json#AUT-C01"],
+      "evidence": [
+        "authoring-completeness-evidence.v1.json#AUT-C01"
+      ],
       "rule": "HTML is required only by an applicable review obligation, never as a universal prerequisite for capability creation."
     },
     {
       "id": "readback-and-readiness-evidence",
       "when": "always",
       "predicate": "Independent readback matches exact declared bytes and revisions; the actual resolution/execution/replay evidence required for the claimed readiness level is retained. Registration alone does not prove execution, natural-language routing or original-request fulfillment.",
-      "evidence": ["E01", "E02", "E04", "E09"],
-      "readMechanisms": ["read-declared-capability-document", "read-declared-object-source", "read-flight-closure"]
+      "evidence": [
+        "E01",
+        "E02",
+        "E04",
+        "E09"
+      ],
+      "readMechanisms": [
+        "read-declared-capability-document",
+        "read-declared-object-source",
+        "read-flight-closure"
+      ]
+    },
+    {
+      "id": "state-capacity-and-recovery",
+      "when": "stateful capabilities or workflows are claimed operationally ready",
+      "predicate": "Required workload volume, state integrity/isolation, transaction preservation and same-obligation recovery are qualified at exact revisions. Module installation or fixture-only evidence cannot establish operational readiness.",
+      "workloadContract": "authoring-workloads.v1.json",
+      "requirementIds": [
+        "AUT-STATE-CAPACITY",
+        "AUT-STATE-TRANSACTION",
+        "AUT-STATE-INTEGRITY",
+        "AUT-STATE-ISOLATION",
+        "AUT-STATE-VARIATION",
+        "AUT-STATE-RESUMPTION"
+      ],
+      "evidence": [
+        "agent-loop-verifications/2026-11-08-control-verification.json"
+      ],
+      "verification": "Retain real failed-path evidence and the linked repair; require exact installation readback and resumed operational receipts. Prospective qualification requirements do not rewrite historical evidence or reset the original SLO unit."
+    },
+    {
+      "id": "structured-objective-progressive-constraint",
+      "when": "Objective-agent-turn authoring and operational verification",
+      "requirementIds": [
+        "AUT-OBJECTIVE-ENTRY",
+        "AUT-OBJECTIVE-NARROWING",
+        "AUT-OBJECTIVE-RESUME"
+      ],
+      "predicate": "Accepted semantic objective, exact revision and invariant-preserving downstream scope; native semantic assessment and original-request resumption required.",
+      "evidenceRefs": [
+        "objective-turn-control.md",
+        "agent-loop-slis.md",
+        "authoring-workloads.v1.json",
+        "../../tools/estate-engineering/structured-objective/qualification.json"
+      ],
+      "verification": "Fixture structure is not native model correctness. Keep original observations and require exact installation, operational handoffs and estate assessment; unverified proof is actionable work, not a regression blocker."
+    },
+    {
+      "id": "objective-entry-provenance-and-fixed-transitions",
+      "when": "Natural-language objective entry and retry in a workflow claiming operational readiness",
+      "predicate": "Source provenance and deterministic workflow steps obey the governing objective/route taxonomy; native original-request resumption and semantic/business qualification remain required.",
+      "requirementIds": [
+        "AUT-OBJECTIVE-PROVENANCE",
+        "AUT-OBJECTIVE-FIXED-TRANSITIONS"
+      ],
+      "evidence": [
+        "docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-native/findings.json"
+      ],
+      "readMechanisms": [
+        "sql-database-reader",
+        "read-run-cell-testimony"
+      ]
+    },
+    {
+      "id": "invariant-and-variation-taxonomy",
+      "when": "Every canonical feature/capability/workflow delivery and its engineering/model/UX units under this effective revision",
+      "predicate": "Canonical definitions inherit universal request invariants, declare route-specific invariants and allowed typed variability, identify ownership and deterministic versus inferred transitions, and link their exact revisions to qualification evidence. Existing proven work is reconciled forward; unverified mappings are unfinished qualification, not evidence of unavailable capabilities.",
+      "governingContract": "objective-routing-taxonomy.md#mandatory-traceability-for-every-engineering-unit",
+      "evidence": [
+        "authoring-evidence.v1.json",
+        "agent-loop-verifications/2026-11-08-entry-recovery-native/findings.json"
+      ],
+      "readMechanisms": [
+        "read-capability-feature-context",
+        "read-declared-capability-document",
+        "sql-database-reader"
+      ]
     }
   ],
   "checkResult": {
-    "required": ["deliveryId", "deliveryRevision", "artifactIdentity", "artifactRevision", "profileRevision", "checkId", "disposition", "observedAt", "evidenceRefs", "authorityRef"],
-    "dispositions": ["PASS", "FAIL", "UNVERIFIED", "NOT_APPLICABLE"],
-    "notApplicableRequires": ["predeclared applicability rule", "supporting evidence"],
+    "required": [
+      "deliveryId",
+      "deliveryRevision",
+      "artifactIdentity",
+      "artifactRevision",
+      "profileRevision",
+      "checkId",
+      "disposition",
+      "observedAt",
+      "evidenceRefs",
+      "authorityRef"
+    ],
+    "dispositions": [
+      "PASS",
+      "FAIL",
+      "UNVERIFIED",
+      "NOT_APPLICABLE"
+    ],
+    "notApplicableRequires": [
+      "predeclared applicability rule",
+      "supporting evidence"
+    ],
     "completeWhen": "Every applicable check is PASS; every omitted conditional check is justified NOT_APPLICABLE.",
     "incompleteWhen": "Any required value is missing/inconsistent, any check fails or lacks proof, or an applicability disposition lacks evidence."
   },

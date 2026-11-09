@@ -1,0 +1,67 @@
+{
+  "document": "objective-loop-storage-qualification.v1",
+  "recordedAt": "2026-11-08T21:11:18.086Z",
+  "repairId": "ov3-session-state-20261108.1",
+  "candidateDigest": "sha256:c9db9a63f368d6d1f2e1706b946b7aac9a074acd675f31e10623dd23a8ebccc7",
+  "status": "LOCAL_SQL_PASSED_OWNER_INSTALL_AND_OV3_RESUME_PENDING",
+  "environment": {
+    "kind": "isolated-localdb",
+    "server": "(localdb)\\SfxTypedLoopQualification",
+    "database": "SfxTypedLoopFixture"
+  },
+  "verificationScope": {
+    "nativeSessionContext": true,
+    "originalNativeChunkWriter": true,
+    "actualRepairedControllerSelectAndVariationPhases": true,
+    "fixtureDoubles": [
+      "model.declare_semantic_object and selected-definition views",
+      "analysis.compose_objective_model_request",
+      "analysis.check_capability_feature_conformance"
+    ],
+    "stagingInstallationPerformed": false,
+    "liveModelCallsPerformed": false,
+    "operationalQualification": false,
+    "sloAttainment": "NOT_ESTABLISHED"
+  },
+  "staticTests": {
+    "command": "node --test tools/estate-engineering/session-state-repair/package.test.mjs",
+    "passed": 5,
+    "failed": 0
+  },
+  "sqlParse": {
+    "deliveredUnits": 8,
+    "passed": true
+  },
+  "sqlChecks": [
+    "original chunked writer reproduces the native 1 MB limit",
+    "multi-megabyte Unicode payload roundtrips with a 16-byte session identity",
+    "identical state write reuses the existing content address",
+    "replacement and cleanup preserve earlier payloads",
+    "missing referenced payload fails explicitly",
+    "invalid session identity type fails explicitly",
+    "caller commit and aborted replacements/clear preserve the correct completed state",
+    "child frame cleanup preserves the parent frame",
+    "repaired prepare-variation handles large state without forwarding bulk cache to variation",
+    "low-confidence selection remains deterministic and makes no model dispatch",
+    "full repair replay preserves receipts",
+    "profile conflict refuses activation without undoing completed units"
+  ],
+  "separateConnectionCheck": {
+    "passed": true,
+    "assertion": "SESSION_CONTEXT(ov3-loop-state-v1) and state_get(oag_fixture_tx) are NULL in a separate sqlcmd connection"
+  },
+  "payloadBytes": 4800026,
+  "sessionIdentityBytes": 16,
+  "evidence": {
+    "file": "qualification/fixture-results.txt",
+    "sha256": "372e3cb9c79f50b2fcac04bbffb09e2507d99b3768930261c9795d16b129445f"
+  },
+  "preserved": {
+    "originalWorkflow": "sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+    "originalFeature": "sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d",
+    "activeModelRolesUnchanged": true,
+    "priorControllerSourceRetained": true,
+    "originalRunId": "955d4235-38b1-74b7-f1d7-70dc21c76024"
+  },
+  "nextAction": "Owner executes ordered SQL units; OV3 then resumes the original verification with resume-input.json."
+}

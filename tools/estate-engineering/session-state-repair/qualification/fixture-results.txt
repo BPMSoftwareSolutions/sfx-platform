@@ -1,0 +1,57 @@
+status                    next_script                  
+------------------------- -----------------------------
+REPAIR_CANDIDATE_RETAINED 02-create-state-reference.sql
+status                         next_script                 
+------------------------------ ----------------------------
+STATE_REFERENCE_STORE_VERIFIED 02a-install-state-reader.sql
+status                  next_script                 
+----------------------- ----------------------------
+STORAGE_HELPER_VERIFIED 02b-install-state-writer.sql
+status                  next_script                    
+----------------------- -------------------------------
+STORAGE_HELPER_VERIFIED 02c-install-state-validator.sql
+status                  next_script                      
+----------------------- ---------------------------------
+STORAGE_HELPER_VERIFIED 03-activate-controller-repair.sql
+status                                               next_script    
+---------------------------------------------------- ---------------
+STORAGE_REPAIR_ACTIVATED_NOT_OPERATIONALLY_QUALIFIED 04-readback.sql
+status                                              conversation_id                      prior_failed_run_id                  resume_input_digest                                                     next_obligation                                                                                               
+--------------------------------------------------- ------------------------------------ ------------------------------------ ----------------------------------------------------------------------- --------------------------------------------------------------------------------------------------------------
+STORAGE_REPAIR_READBACK_VERIFIED_OV3_RESUME_PENDING c70a85e0-72a4-4980-8cb7-f5f74b7fb640 955d4235-38b1-74b7-f1d7-70dc21c76024 sha256:3f37a8c2a8f714da62fc15255980867bfc769d2a1d167f60a9cfb5a5b1112dae Resume the retained verification through OV3 after this readback. No runtime model-role proof is claimed here.
+PASS original chunked writer reproduces the native 1 MB limit
+PASS multi-megabyte Unicode payload roundtrips with a 16-byte session identity
+PASS identical state write reuses the existing content address
+PASS replacement and cleanup preserve earlier payloads
+PASS missing referenced payload fails explicitly
+PASS invalid session identity type fails explicitly
+PASS caller commit and aborted replacements/clear preserve the correct completed state
+PASS child frame cleanup preserves the parent frame
+PASS repaired prepare-variation handles large state without forwarding bulk cache to variation
+PASS low-confidence selection remains deterministic and makes no model dispatch
+large_payload_bytes  session_identity_bytes qualification                        
+-------------------- ---------------------- -------------------------------------
+             4800026                     16 FIXTURE_PASSED_NOT_NATIVE_MODEL_PROOF
+status                    next_script                  
+------------------------- -----------------------------
+REPAIR_CANDIDATE_RETAINED 02-create-state-reference.sql
+status                         next_script                 
+------------------------------ ----------------------------
+STATE_REFERENCE_STORE_VERIFIED 02a-install-state-reader.sql
+status                  next_script                 
+----------------------- ----------------------------
+STORAGE_HELPER_VERIFIED 02b-install-state-writer.sql
+status                  next_script                    
+----------------------- -------------------------------
+STORAGE_HELPER_VERIFIED 02c-install-state-validator.sql
+status                  next_script                      
+----------------------- ---------------------------------
+STORAGE_HELPER_VERIFIED 03-activate-controller-repair.sql
+status                                               next_script    
+---------------------------------------------------- ---------------
+STORAGE_REPAIR_ACTIVATED_NOT_OPERATIONALLY_QUALIFIED 04-readback.sql
+status                                              conversation_id                      prior_failed_run_id                  resume_input_digest                                                     next_obligation                                                                                               
+--------------------------------------------------- ------------------------------------ ------------------------------------ ----------------------------------------------------------------------- --------------------------------------------------------------------------------------------------------------
+STORAGE_REPAIR_READBACK_VERIFIED_OV3_RESUME_PENDING c70a85e0-72a4-4980-8cb7-f5f74b7fb640 955d4235-38b1-74b7-f1d7-70dc21c76024 sha256:3f37a8c2a8f714da62fc15255980867bfc769d2a1d167f60a9cfb5a5b1112dae Resume the retained verification through OV3 after this readback. No runtime model-role proof is claimed here.
+PASS full repair replay preserves receipts
+PASS profile conflict refuses activation without undoing completed units
