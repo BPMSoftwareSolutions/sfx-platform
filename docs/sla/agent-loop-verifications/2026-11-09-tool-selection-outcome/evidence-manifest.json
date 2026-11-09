@@ -1,0 +1,50 @@
+{
+  "document": "retained-native-verification-evidence.v1",
+  "files": [
+    {
+      "file": "README.md",
+      "sha256": "5d0a55a25a38c2e335c4e6b58fde6d76aeeeabcea9d24ffc48def22925ea5e26"
+    },
+    {
+      "file": "findings.json",
+      "sha256": "c8902e609967c25885b14c0cbeb6eff408f9100ac685885706e3f4a76070844b"
+    },
+    {
+      "file": "msft-input.json",
+      "sha256": "f729eddfd47d2af6602848473f3a6422b6f5da9b07db9b9c5b0e1f5b0b122cc4"
+    },
+    {
+      "file": "msft-run.json",
+      "sha256": "b532113ad570ac49cef3b19a3b07349c80f9a55de225ab8b92155ab89d72a8bf"
+    },
+    {
+      "file": "msft-source.json",
+      "sha256": "119100930d445eebbb8b164add2dbdce644a0ab1bff0eafb0e072cf93ab84b09"
+    },
+    {
+      "file": "readback-input.json",
+      "sha256": "b4e3581d7ce033e5fab210941011319d91f41e7e15682848a0ba93fd45ab0ded"
+    },
+    {
+      "file": "readback.json",
+      "sha256": "4d39479b722c204935973ae852ec1d1c298b359fc5af0de4608bd6573773f11d"
+    },
+    {
+      "file": "reproduction.json",
+      "sha256": "9923d75b0d25172298ed10bc2dedddcd0d26edc3413d6fadf164f2ced3679795"
+    },
+    {
+      "file": "verification-input.json",
+      "sha256": "9f0b4e75b36da4a5fcceeea1face41ba434653a07b84f6a6f6c0141708a7665c"
+    },
+    {
+      "file": "verification-run.json",
+      "sha256": "0cad5e614741c286947a7b0fa1adb1a594c2f2b7e0e4e9e749ff59a21dc4e659"
+    },
+    {
+      "file": "verification-source.json",
+      "sha256": "b4e2f7db11693e03c7827abbab9154eb4de26ef2e1c64fcc186a2ae8539687b7"
+    }
+  ],
+  "claim": "Read-only observations; no estate acceptance issued"
+}

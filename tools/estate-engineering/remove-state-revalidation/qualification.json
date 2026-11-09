@@ -1,0 +1,12 @@
+{
+  "repairId": "ov3-remove-state-revalidation-20261109.1",
+  "candidateDigest": "sha256:0513579a4e92ab0b77071a7a040b8a811ab009a7e086060156c368805b79122b",
+  "localQualification": "SOURCE_REMOVAL_VERIFIED",
+  "scope": "Offline exact source comparison and small installer integrity; no SQL execution or runtime validation added.",
+  "evidence": {
+    "file": "qualification/source-tests.txt",
+    "sha256": "ceba24538c5624a8d8401e7148295405c4f75c7efd0dab66a3cd53fb856fd41b"
+  },
+  "nativeQualification": "PENDING_OWNER_INSTALL_AND_ONLINE_LATENCY",
+  "sloAttainment": "NOT_ESTABLISHED"
+}

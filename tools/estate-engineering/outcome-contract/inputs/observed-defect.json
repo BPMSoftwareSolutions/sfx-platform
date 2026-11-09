@@ -1,0 +1,24 @@
+{
+  "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+  "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+  "runState": {
+    "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+    "state": "completed"
+  },
+  "outcome": "NOT_FULFILLED",
+  "defects": [
+    {
+      "id": "MODEL_CONFIDENCE_OVERRIDES_OUTCOME",
+      "evidence": [
+        "docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/findings.json"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-09-tool-selection-outcome/findings.json",
+      "sha256": "c8902e609967c25885b14c0cbeb6eff408f9100ac685885706e3f4a76070844b"
+    }
+  ],
+  "preservation": "Successful price result retained; no replay of completed business effect."
+}

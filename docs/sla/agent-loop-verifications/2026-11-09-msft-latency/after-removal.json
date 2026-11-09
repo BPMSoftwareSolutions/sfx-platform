@@ -1,0 +1,359 @@
+{
+  "runId": "036ff7e4-b3f0-0745-6d72-3e992b40c243",
+  "conversationId": "be78cfa1-b4cb-4884-a6e9-be68d85a443e",
+  "objective": "What's MSFT's market price today?",
+  "runRowReadback": "e02ffb1d-1847-7396-53b2-63050558e5b4",
+  "state": {
+    "runId": "036ff7e4-b3f0-0745-6d72-3e992b40c243",
+    "state": "completed",
+    "capability": {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "probeInput": null
+    },
+    "exitCode": 0,
+    "startedAt": "2026-11-09T14:43:23.840Z",
+    "endedAt": "2026-11-09T14:43:40.100Z",
+    "partial": false,
+    "output": {
+      "available": true
+    }
+  },
+  "admittedAt": "2026-11-09T14:43:23.7519495Z",
+  "completedAt": "2026-11-09T14:43:45.6661802Z",
+  "admissionToCompletionSeconds": 21.915,
+  "nativeSeconds": 16.26,
+  "admissionToBusinessInvocationSeconds": 9.999,
+  "objectiveTurns": 1,
+  "pursuitDisposition": "ANSWERED",
+  "gaps": [],
+  "eventCount": 1159,
+  "cells": [
+    {
+      "cursor": 10,
+      "at": "2026-11-09T14:43:27.008Z",
+      "operation": "intent-vault",
+      "seconds": 0.0015893729999999998
+    },
+    {
+      "cursor": 12,
+      "at": "2026-11-09T14:43:27.008Z",
+      "operation": "intent-credential",
+      "seconds": 0.00031381700000000003
+    },
+    {
+      "cursor": 14,
+      "at": "2026-11-09T14:43:27.009Z",
+      "operation": "intent-open",
+      "seconds": 0.00026234
+    },
+    {
+      "cursor": 16,
+      "at": "2026-11-09T14:43:27.679Z",
+      "operation": "intent-compose",
+      "seconds": 0.6695193880000001
+    },
+    {
+      "cursor": 80,
+      "at": "2026-11-09T14:43:29.042Z",
+      "operation": "intent-ask",
+      "seconds": 1.360598054
+    },
+    {
+      "cursor": 82,
+      "at": "2026-11-09T14:43:29.042Z",
+      "operation": "intent-decide-vault",
+      "seconds": 0.00036341
+    },
+    {
+      "cursor": 112,
+      "at": "2026-11-09T14:43:29.050Z",
+      "operation": "intent-decide-credential",
+      "seconds": 0.00750522
+    },
+    {
+      "cursor": 114,
+      "at": "2026-11-09T14:43:29.050Z",
+      "operation": "intent-decide-open",
+      "seconds": 0.000334816
+    },
+    {
+      "cursor": 116,
+      "at": "2026-11-09T14:43:29.184Z",
+      "operation": "intent-decide",
+      "seconds": 0.11819578900000001
+    },
+    {
+      "cursor": 120,
+      "at": "2026-11-09T14:43:29.975Z",
+      "operation": "compose",
+      "seconds": 0.802685186
+    },
+    {
+      "cursor": 184,
+      "at": "2026-11-09T14:43:30.388Z",
+      "operation": "select",
+      "seconds": 0.416920303
+    },
+    {
+      "cursor": 186,
+      "at": "2026-11-09T14:43:30.487Z",
+      "operation": "prepare-variation",
+      "seconds": 0.098636814
+    },
+    {
+      "cursor": 188,
+      "at": "2026-11-09T14:43:30.501Z",
+      "operation": "compose-model",
+      "seconds": 0.012092521
+    },
+    {
+      "cursor": 252,
+      "at": "2026-11-09T14:43:32.693Z",
+      "operation": "model",
+      "seconds": 2.1934172199999997
+    },
+    {
+      "cursor": 254,
+      "at": "2026-11-09T14:43:32.990Z",
+      "operation": "decide",
+      "seconds": 0.29528439300000003
+    },
+    {
+      "cursor": 306,
+      "at": "2026-11-09T14:43:33.736Z",
+      "operation": "retain-intent",
+      "seconds": 0.7470926170000001
+    },
+    {
+      "cursor": 308,
+      "at": "2026-11-09T14:43:33.750Z",
+      "operation": "issue",
+      "seconds": 0.009805471999999999
+    },
+    {
+      "cursor": 1018,
+      "at": "2026-11-09T14:43:35.485Z",
+      "operation": "act",
+      "seconds": 1.63976271
+    },
+    {
+      "cursor": 1020,
+      "at": "2026-11-09T14:43:35.485Z",
+      "operation": "observe",
+      "seconds": 0.025229495
+    },
+    {
+      "cursor": 1072,
+      "at": "2026-11-09T14:43:35.661Z",
+      "operation": "retain",
+      "seconds": 0.24633982299999999
+    },
+    {
+      "cursor": 1074,
+      "at": "2026-11-09T14:43:35.674Z",
+      "operation": "route",
+      "seconds": 0.015317003
+    },
+    {
+      "cursor": 1078,
+      "at": "2026-11-09T14:43:35.698Z",
+      "operation": "remember-prepare",
+      "seconds": 0.022229073
+    },
+    {
+      "cursor": 1094,
+      "at": "2026-11-09T14:43:36.090Z",
+      "operation": "remember",
+      "seconds": 0.39001063199999997
+    },
+    {
+      "cursor": 1096,
+      "at": "2026-11-09T14:43:36.106Z",
+      "operation": "record-prepare",
+      "seconds": 0.015355474
+    },
+    {
+      "cursor": 1148,
+      "at": "2026-11-09T14:43:36.454Z",
+      "operation": "record",
+      "seconds": 0.35103354999999997
+    },
+    {
+      "cursor": 1150,
+      "at": "2026-11-09T14:43:36.514Z",
+      "operation": "return",
+      "seconds": 0.057313924
+    }
+  ],
+  "invocations": [
+    {
+      "cursor": 18,
+      "at": "2026-11-09T14:43:27.680Z",
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1",
+      "capability": "ask-system-one"
+    },
+    {
+      "cursor": 33,
+      "at": "2026-11-09T14:43:28.291Z",
+      "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1",
+      "capability": "http-exchange"
+    },
+    {
+      "cursor": 122,
+      "at": "2026-11-09T14:43:29.976Z",
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1",
+      "capability": "ask-system-one"
+    },
+    {
+      "cursor": 137,
+      "at": "2026-11-09T14:43:30.050Z",
+      "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1:cell:mechanic:ask-system-one.exchange:1",
+      "capability": "http-exchange"
+    },
+    {
+      "cursor": 190,
+      "at": "2026-11-09T14:43:30.501Z",
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+      "capability": "ask-model"
+    },
+    {
+      "cursor": 205,
+      "at": "2026-11-09T14:43:31.084Z",
+      "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.exchange:1",
+      "capability": "http-exchange"
+    },
+    {
+      "cursor": 256,
+      "at": "2026-11-09T14:43:32.990Z",
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain-intent:1",
+      "capability": "apply-declared-change"
+    },
+    {
+      "cursor": 310,
+      "at": "2026-11-09T14:43:33.750Z",
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1",
+      "capability": "resolve-equity-market-price-evidence-v2"
+    },
+    {
+      "cursor": 423,
+      "at": "2026-11-09T14:43:34.204Z",
+      "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.4:1",
+      "capability": "http-exchange"
+    },
+    {
+      "cursor": 769,
+      "at": "2026-11-09T14:43:34.684Z",
+      "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.9:1",
+      "capability": "skip-provider-exchange"
+    },
+    {
+      "cursor": 973,
+      "at": "2026-11-09T14:43:35.242Z",
+      "rootExecutionId": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.14:1",
+      "capability": "skip-provider-exchange"
+    },
+    {
+      "cursor": 1022,
+      "at": "2026-11-09T14:43:35.485Z",
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:1",
+      "capability": "apply-declared-change"
+    },
+    {
+      "cursor": 1080,
+      "at": "2026-11-09T14:43:35.698Z",
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.remember:1",
+      "capability": "read-dsl-authoring-fingerprint"
+    },
+    {
+      "cursor": 1098,
+      "at": "2026-11-09T14:43:36.106Z",
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.record:1",
+      "capability": "apply-declared-change"
+    }
+  ],
+  "modelReceipts": [
+    {
+      "cursor": 73,
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1",
+      "model": "jev-1.14.0",
+      "usage": {
+        "input_tokens": 1176,
+        "output_tokens": 260
+      },
+      "answers": {
+        "route": {
+          "choice": "agent-loop",
+          "confidence": 1
+        },
+        "is_flight": {},
+        "tools": {
+          "choice": "resolve-equity-market-price-evidence-v2",
+          "confidence": 0.95
+        },
+        "memory": {
+          "choice": "m504",
+          "confidence": 0.85
+        }
+      }
+    },
+    {
+      "cursor": 177,
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1",
+      "model": "jev-1.14.0",
+      "usage": {
+        "input_tokens": 4601,
+        "output_tokens": 1418
+      },
+      "answers": {
+        "next": {
+          "choice": "C101005V2351410",
+          "confidence": 0.92
+        },
+        "coverage": {
+          "choice": "ATOMIC",
+          "confidence": 0.92
+        }
+      }
+    },
+    {
+      "cursor": 252,
+      "rootExecutionId": "execution:graph:request-capability-from-objective-v3",
+      "model": "deepseek-flash",
+      "role": "objective-argument-variation",
+      "usage": {
+        "inputTokens": 996,
+        "outputTokens": 65,
+        "cachedInputTokens": 256
+      },
+      "structuredValue": {
+        "status": "READY",
+        "arguments": {
+          "contractId": "live-equity-price-request.v1",
+          "payload": {
+            "symbol": "MSFT",
+            "region": "US"
+          }
+        },
+        "reason": "Objective asks for MSFT's market price; symbol MSFT is established from the request and region US is the only allowed value in the schema."
+      }
+    }
+  ],
+  "preDispatchWriter": {
+    "cursor": 306,
+    "changeKind": "content-artifact-change",
+    "source": "The controller issue step returns the retained objective-dispatch intent. Source: tools/estate-engineering/remove-state-revalidation/inputs/controller.sql, turn-plan and turn-issue."
+  },
+  "provenance": {
+    "rawFile": "C:/temp/ov3-msft-latency-20261109/036ff7e4-b3f0-0745-6d72-3e992b40c243.json",
+    "sha256": "f3b099aec4cc9775d56bd504da166420563c2f452b2cf5fb6061c1097b51a30d",
+    "projection": "Only timings, invocation identities, selected model fields and the content-write receipt kind; HTTP headers and unrelated payloads omitted."
+  },
+  "limits": [
+    "One online run; no percentile attainment.",
+    "Browser visible-reply time was not captured.",
+    "Improved latency does not establish all outcome-contract variants or prose UX."
+  ]
+}

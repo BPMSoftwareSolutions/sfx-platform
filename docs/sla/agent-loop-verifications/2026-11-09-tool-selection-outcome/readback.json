@@ -1,0 +1,327 @@
+{
+  "runId": "63dd9488-4279-58f6-58b2-5b8ac4760924",
+  "state": {
+    "runId": "63dd9488-4279-58f6-58b2-5b8ac4760924",
+    "state": "completed",
+    "capability": {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "sql-database-reader",
+      "namespace": "sidefx:capabilities",
+      "probeInput": null
+    },
+    "exitCode": 0,
+    "startedAt": "2026-11-09T03:57:35.025Z",
+    "endedAt": "2026-11-09T03:57:54.901Z",
+    "partial": false,
+    "output": {
+      "available": true
+    }
+  },
+  "output": {
+    "contractId": "sql-database-reader-result.v1",
+    "status": "READ",
+    "value": {
+      "modules": [
+        {
+          "name": "analysis.objective_tool_selection_v1",
+          "definitionDigest": "sha256:e55ebff633e3e3527e4569574ea3a9837a863aa57d87f85d08b668b7b0c6b920"
+        },
+        {
+          "name": "analysis.objective_agent_step_typed_v1",
+          "definitionDigest": "sha256:b6507cf735ed8ab32864f295339e1bd128ecdf64b242edfe6a22092ec74f8534"
+        }
+      ],
+      "turns": [
+        {
+          "retainedRef": "objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c#2",
+          "contentDigest": "sha256:13bb0ba9e43307b98cfae6ddc4c57ca43335fce87cc5a912650b3c744072da35",
+          "turnId": "2",
+          "action": "CALL",
+          "capability": "resolve-equity-market-price-evidence-v2",
+          "controllerRevision": "sha256:b6507cf735ed8ab32864f295339e1bd128ecdf64b242edfe6a22092ec74f8534",
+          "selectorCharacters": "14425",
+          "objectiveRevision": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67",
+          "originalObjectiveDigest": "sha256:196c0df8f1b38b59d2552afd25e74d6af4cd6d3dca238e4359bc69e7621ea728",
+          "originalRequestDigest": "sha256:72d6eee83e47779f3bb7b5e0ed509daee4fd1bf14c13f4c6710e29ca16ec15c7",
+          "selectorReceipt": {
+            "contractId": "system-one-answers.v1",
+            "status": "ANSWERED",
+            "httpStatus": 200,
+            "model": "jev-1.14.0",
+            "answers": {
+              "next": {
+                "type": "choice",
+                "choice": "C101005V2351410",
+                "confidence": 0.91,
+                "probabilities": {
+                  "C100609V4242053": 0,
+                  "C101005V2351410": 0.91,
+                  "C101046V4242048": 0,
+                  "C111231V4021952": 0,
+                  "C111238V4081960": 0,
+                  "C111261V4201994": 0,
+                  "C111262V4201996": 0,
+                  "C111264V4962755": 0,
+                  "C111273V4242018": 0,
+                  "C111287V4242055": 0,
+                  "C111318V4442101": 0,
+                  "C111331V4882222": 0,
+                  "C111334V4952552": 0.02,
+                  "C111374V4852170": 0,
+                  "C111387V5233183": 0,
+                  "C111408V4962756": 0,
+                  "C111413V4942364": 0,
+                  "C111430V4922304": 0,
+                  "C111431V4922306": 0,
+                  "C111432V4922308": 0,
+                  "C111433V4922310": 0,
+                  "C111434V4922312": 0,
+                  "C111437V4962783": 0,
+                  "C111442V4942333": 0,
+                  "C111453V4942371": 0,
+                  "C111459V4942374": 0,
+                  "C111460V4942377": 0,
+                  "C111482V4942421": 0,
+                  "C111483V4942423": 0,
+                  "C111485V4942427": 0,
+                  "C111495V4942449": 0,
+                  "C111496V4942451": 0,
+                  "C111497V4942453": 0,
+                  "C111499V4942457": 0,
+                  "C111505V4942474": 0,
+                  "C111506V4942476": 0,
+                  "C111510V4942484": 0,
+                  "C111513V4942492": 0,
+                  "C111529V4952532": 0,
+                  "C111536V4952549": 0,
+                  "C111539V4952558": 0,
+                  "C111577V4952656": 0,
+                  "C111579V4952660": 0,
+                  "C111582V4952667": 0,
+                  "C111585V4962706": 0,
+                  "C111597V4962703": 0,
+                  "C111599V4962708": 0,
+                  "C111607V4962726": 0,
+                  "C111608V4962728": 0,
+                  "C111609V4962730": 0,
+                  "C111636V4962816": 0,
+                  "C111638V4962779": 0,
+                  "C111645V4962795": 0,
+                  "C111694V4962887": 0,
+                  "C111742V5002997": 0,
+                  "C111765V5003041": 0,
+                  "C111849V5233156": 0,
+                  "C111850V5233158": 0,
+                  "C111851V5233160": 0,
+                  "C111852V5233162": 0,
+                  "C111853V5233164": 0,
+                  "C111854V5233166": 0,
+                  "C111855V5233168": 0,
+                  "C111856V5233170": 0,
+                  "GENERAL_WORKFLOW": 0.07
+                }
+              },
+              "coverage": {
+                "type": "choice",
+                "choice": "ATOMIC",
+                "confidence": 0.86,
+                "probabilities": {
+                  "ATOMIC": 0.93,
+                  "COMPOSITE": 0.07
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 4696,
+              "output_tokens": 1418
+            },
+            "detail": null,
+            "context": {
+              "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+              "turn": 2,
+              "stateDigest": "sha256:8e5bf953212128636fc3e32b818ec67b2b0402368be84f6fa0b01a5cf5a6ddae"
+            }
+          },
+          "handoffs": [
+            {
+              "requestId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+              "contractRevision": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67"
+              },
+              "remaining": [
+                "obligation",
+                "action",
+                "arguments"
+              ]
+            },
+            {
+              "requestId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+              "contractRevision": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67",
+                "obligation": "request",
+                "action": "C101005V2351410"
+              },
+              "remaining": [
+                "arguments"
+              ]
+            },
+            {
+              "requestId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+              "contractRevision": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67",
+                "obligation": "request",
+                "action": "C101005V2351410",
+                "arguments": "sha256:679e9abc859ca4692a361433c79522c0bc0b67e583d00b29a10781aef46bb2a6"
+              },
+              "remaining": []
+            }
+          ],
+          "variationReceipt": {
+            "requestId": "objective-argument-variation",
+            "requestLineage": [
+              "objective-circuit.v1",
+              "objective-context:{\"conversationId\":\"e80a7608-df81-4020-bbc9-9cd85711a06c\",\"turn\":2,\"stateDigest\":\"sha256:8e5bf953212128636fc3e32b818ec67b2b0402368be84f6fa0b01a5cf5a6ddae\"}"
+            ],
+            "modelProviderId": "deepseek/deepseek-flash",
+            "model": "deepseek-flash",
+            "httpStatus": 200,
+            "usage": {
+              "inputTokens": 979,
+              "outputTokens": 64,
+              "cachedInputTokens": 0
+            },
+            "startedAt": "2026-11-09T03:52:15.8138335Z",
+            "completedAt": "2026-11-09T03:52:17.1387842Z"
+          },
+          "toolSelection": {
+            "mode": "BOUND"
+          }
+        },
+        {
+          "retainedRef": "objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c#3",
+          "contentDigest": "sha256:09787fb65cc857481633ca45d6721cabe8468d85adb5af803a3a81d99cbaf6f4",
+          "turnId": "3",
+          "action": "CONTROL",
+          "controllerRevision": "sha256:b6507cf735ed8ab32864f295339e1bd128ecdf64b242edfe6a22092ec74f8534",
+          "selectorCharacters": "3270",
+          "recoveryReason": "SELECTION_CONFIDENCE_UNQUALIFIED",
+          "objectiveRevision": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67",
+          "originalObjectiveDigest": "sha256:196c0df8f1b38b59d2552afd25e74d6af4cd6d3dca238e4359bc69e7621ea728",
+          "originalRequestDigest": "sha256:72d6eee83e47779f3bb7b5e0ed509daee4fd1bf14c13f4c6710e29ca16ec15c7",
+          "selectorReceipt": {
+            "contractId": "system-one-answers.v1",
+            "status": "ANSWERED",
+            "httpStatus": 200,
+            "model": "jev-1.14.0",
+            "answers": {
+              "next": {
+                "type": "choice",
+                "choice": "REVIEW_RESULT",
+                "confidence": 0.18,
+                "probabilities": {
+                  "REVIEW_RESULT": 0.59,
+                  "RETAIN_CONTINUATION": 0.41
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 1464,
+              "output_tokens": 41
+            },
+            "detail": null,
+            "context": {
+              "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+              "turn": 3,
+              "stateDigest": "sha256:1429fa149ac9ae1340ade0398e46750063d5c049e592df58e3ae5fff5da84501"
+            }
+          },
+          "handoffs": [
+            {
+              "requestId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+              "contractRevision": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:7b1e7cdc1439860d933fb93678b952ebcfacaafd0930ea926316ed32d228cc67"
+              },
+              "remaining": [
+                "obligation",
+                "action",
+                "arguments"
+              ]
+            }
+          ],
+          "variationReceipt": {
+            "requestLineage": [
+              "objective-context:{\"conversationId\":\"e80a7608-df81-4020-bbc9-9cd85711a06c\",\"turn\":\"3\",\"stateDigest\":\"sha256:1429fa149ac9ae1340ade0398e46750063d5c049e592df58e3ae5fff5da84501\"}"
+            ],
+            "evidenceKind": "FIXED_CONTROL_TRANSITION_NO_INFERENCE"
+          },
+          "toolSelection": {
+            "mode": "REVIEW",
+            "resultTurn": 2,
+            "resultDigest": "sha256:13bb0ba9e43307b98cfae6ddc4c57ca43335fce87cc5a912650b3c744072da35",
+            "result": {
+              "contractId": "equity-market-price-evidence.v1",
+              "disposition": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+              "payload": {
+                "symbol": "MSFT",
+                "region": "US",
+                "currency": "USD",
+                "observedPrice": 530.61,
+                "observedMarketTime": 1793998801,
+                "marketState": "CLOSED",
+                "exchange": "NMS",
+                "sourceAttribution": "Nasdaq Real Time Price"
+              },
+              "providerTestimony": {
+                "bindingId": "rapidapi-davethebeast-yahoo-finance166-stock-price.v1-EDITED",
+                "providerId": "rapidapi/davethebeast/yahoo-finance166",
+                "nativeShape": "quoteSummary.result.0.price"
+              }
+            }
+          }
+        },
+        {
+          "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#68",
+          "contentDigest": "sha256:8f1c059101c92da341a680af43667d8d81bd7aedb4a2c49f857a7de6a1ee9a74",
+          "turnId": "68",
+          "action": "CONTROL",
+          "controllerRevision": "sha256:b6507cf735ed8ab32864f295339e1bd128ecdf64b242edfe6a22092ec74f8534",
+          "selectorCharacters": "24477",
+          "recoveryReason": "SELECTOR_PROJECTION_BUDGET_EXCEEDED",
+          "objectiveRevision": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec",
+          "originalObjectiveDigest": "sha256:af1ca530b989fcc2b866d8d30d4528a97f3d822f1a31ccbf6743ed4636106cad",
+          "originalRequestDigest": "sha256:7612862e7c258da5c025f009f91c3180cac2b6cfe639e92291e190784731b549",
+          "handoffs": [
+            {
+              "requestId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+              "contractRevision": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec",
+              "fixed": {
+                "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+                "meaning": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec"
+              },
+              "remaining": [
+                "obligation",
+                "action",
+                "arguments"
+              ]
+            }
+          ],
+          "variationReceipt": {
+            "requestLineage": [
+              "objective-context:{\"conversationId\":\"c70a85e0-72a4-4980-8cb7-f5f74b7fb640\",\"turn\":\"68\",\"stateDigest\":\"sha256:d770e5502e464700d33db7a0a885ba602a57565d342ebf700a52fb1fe1bc7ce0\"}"
+            ],
+            "evidenceKind": "FIXED_CONTROL_TRANSITION_NO_INFERENCE"
+          }
+        }
+      ]
+    }
+  }
+}

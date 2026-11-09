@@ -1,0 +1,36 @@
+{
+  "format": "objective-state-revalidation-removal.v1",
+  "repairId": "ov3-remove-state-revalidation-20261109.1",
+  "baseCandidate": "ov3-typed-loop-20261108.1",
+  "requiresRepair": "ov3-outcome-contract-20261109.1",
+  "candidateDigest": "sha256:0513579a4e92ab0b77071a7a040b8a811ab009a7e086060156c368805b79122b",
+  "executionOrder": [
+    "01-remove-state-revalidation.sql",
+    "02-readback.sql"
+  ],
+  "files": [
+    {
+      "file": "01-remove-state-revalidation.sql",
+      "sha256": "0ece00de1fafd1c62cebcdcc93f6c1babcc8915b8f5b16a1dab24de61327def5",
+      "bytes": 3426
+    },
+    {
+      "file": "02-readback.sql",
+      "sha256": "1ff3b564d7be99e2197415cf90b4ad1fcb91fb92b1285890c19d3410e6b7003e",
+      "bytes": 865
+    }
+  ],
+  "modules": [
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "source": "inputs/controller.sql",
+      "sourceDigestUtf8": "sha256:6d9309e50d2a887dcbcc127952080ae232dcdcd257d7ab16b74a9b437ffd3b75",
+      "definitionDigestUtf16le": "sha256:235a9001644f1bfa8b72a645e0f7b0a3508a6fee39a9bf8f48caec0ccb47ec31"
+    }
+  ],
+  "pendingContinuation": {
+    "sourceRunId": "9acf3f2d-b1f7-583a-6d13-a29ec06bb072",
+    "conversationId": "d898289b-64a6-4933-b17f-9b278fbd0a9b",
+    "resumeInputDigest": "sha256:42aa36c91e1a455abe1f363b7151921d9771bb5d260174d0403caf9642b1c73d"
+  }
+}

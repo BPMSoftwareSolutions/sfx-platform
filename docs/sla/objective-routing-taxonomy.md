@@ -104,11 +104,12 @@ is low. Do not relabel missing measurements as missing tooling.
    reasons. Catalogue ranking is a cost aid, not evidence that other tools do not exist.
 3. A uniquely determined admitted transition follows deterministically. Where
    genuine alternatives remain, System One selects among those typed references.
-   Its result is validated against the same state/revision. Confidence policy must
-   be qualified for that task; confidence cannot replace conformance or progress.
+   Its result is validated against the same state/revision. Confidence is not a
+   gate: no threshold stops the request or decides success.
 4. Fix the selected obligation/route; resolve only its remaining typed variation.
    Validate and admit effects, execute and retain evidence before advancing.
-5. Success advances the satisfied contribution. A known recoverable failure takes
+5. Success is the invoked capability's declared success outcome; it advances the
+   satisfied contribution. A known recoverable failure takes
    the declared recovery edge. Unknown failure retains its diagnostic obligation.
    A real missing owner decision/authority yields a specific wait. An exhausted
    budget yields retained continuation, never fulfillment or a demand to recreate data.
@@ -116,10 +117,10 @@ is low. Do not relabel missing measurements as missing tooling.
    the same request. Changed meaning/authority requires an explicit forward revision.
    Fulfillment requires the original acceptance and delivery evidence.
 
-The current .80 semantic-review/business-selection gates are implementation facts,
-not universal SLA thresholds. Their calibration remains debt. This repair removes
-the inappropriate **initial interpretation/retry** gates; it does not silently
-lower other thresholds or establish downstream operational success.
+The owner never authorized the .80 semantic-review, business-selection and result-review
+gates. They are defects to remove, not thresholds to calibrate: outcome contracts
+determine success ([owner decision](objective-turn-control.md#outcome-contracts-determine-success),
+2026-11-09).
 
 ## Mandatory traceability for every engineering unit
 

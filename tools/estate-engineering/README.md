@@ -50,9 +50,22 @@ execution path, preserves completed work and keeps EV2 solely as a regression ca
 The original verification and MSFT continuation identities are included. Native
 acceptance remains open until owner installation and OV3's resumed evidence.
 
+The [outcome-contract amendment](outcome-contract/README.md) follows that installation.
+Execute its **01 → 02 → 03 → 04** in `sidefx`. It removes parent confidence voting,
+consumes the invoked capability's declared outcome, and reuses retained successful
+results without redispatch. Its units and original failed delivery remain linked in
+the workload catalogue. The earlier selection packet is historical input to this
+amendment; its result-review requirement is superseded by the owner's outcome rule.
+
+The [state-revalidation removal](remove-state-revalidation/README.md) follows the
+installed outcome-contract controller. Run only its **01 → 02** in `sidefx`.
+It removes the added per-phase assertion calls and their key-list construction;
+it adds no runtime check and preserves stored results. The earlier scripts remain
+historical installation records, not instructions to reinstate those calls.
+
 ```powershell
 node tools/estate-engineering/check-maintenance.mjs
-node --test --test-concurrency=1 tools/estate-engineering/maintenance.test.mjs tools/estate-engineering/modular/packet.test.mjs tools/estate-engineering/session-state-repair/package.test.mjs tools/estate-engineering/structured-objective/package.test.mjs tools/estate-engineering/entry-recovery/package.test.mjs tools/estate-engineering/two-turn-route/package.test.mjs
+node --test --test-concurrency=1 tools/estate-engineering/maintenance.test.mjs tools/estate-engineering/modular/packet.test.mjs tools/estate-engineering/session-state-repair/package.test.mjs tools/estate-engineering/structured-objective/package.test.mjs tools/estate-engineering/entry-recovery/package.test.mjs tools/estate-engineering/two-turn-route/package.test.mjs tools/estate-engineering/outcome-contract/package.test.mjs
 ```
 
 The checker detects unregistered SQL delivery units, missing workload requirements,

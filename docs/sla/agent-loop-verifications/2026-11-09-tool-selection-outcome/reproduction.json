@@ -1,0 +1,55 @@
+{
+  "recordedAt": "2026-11-09T12:33:42.695Z",
+  "method": "Run retained invariants.mjs on copies of retained query outputs and decoded trace summaries. No SQL or network calls.",
+  "scope": "Reproduces a2/a3 from a1 and retained query outputs; does not independently decode or digest-check the omitted Q06 raw chunk export.",
+  "analyzerDigest": "sha256:0096dacfc12cf1bd6fef71d227288f68fe4214195fed76f4d5cfcb26569ca44e",
+  "inputDigests": [
+    {
+      "file": "q03-v75.json",
+      "digest": "sha256:9cf6cc8655429eb18f3df694551b05520e617f35363bba48f4cb25428f6b2f9a"
+    },
+    {
+      "file": "q03-v76.json",
+      "digest": "sha256:3e8094b7d2ebab323878498b1292346757915275e047512df53cbcb8a911377c"
+    },
+    {
+      "file": "q04-live.json",
+      "digest": "sha256:871526152dddaac48daf81da6b10c1cf48351afbcb212990de1d8634f0d66f3b"
+    },
+    {
+      "file": "q04-v75.json",
+      "digest": "sha256:65123adc0a7bfbc98cee0fbedf1e700036df3a4145b1487e185bd5994f79a304"
+    },
+    {
+      "file": "q05-identity.json",
+      "digest": "sha256:a63c83f37e2dc2eafaf08a96bb47cb7a6ba685d412155e7bbcf3b686910db7b3"
+    },
+    {
+      "file": "a1-trace-summaries.json",
+      "digest": "sha256:bf580853608f36d87fb44d0172da63a35bc2a33321cad10a09d83bf5859cbb4e"
+    },
+    {
+      "file": "q08-v75.json",
+      "digest": "sha256:8d5a4d531c5ac16f15388c38d22042fc6896e52fda21cebcc80dcd6aed7064ec"
+    },
+    {
+      "file": "q09-v75.json",
+      "digest": "sha256:f5bc45f59787f4f5d139ac0ba94fbfaeba10a947fd0474037d87ac6ec5c6eb30"
+    }
+  ],
+  "exitCode": 0,
+  "comparisons": [
+    {
+      "file": "a2-invariant-evidence.json",
+      "retained": "sha256:5f59ea8090a41cb1541017274cf16daff4cd272df4ba3fb0a5dfcd2f26453205",
+      "recomputed": "sha256:5f59ea8090a41cb1541017274cf16daff4cd272df4ba3fb0a5dfcd2f26453205",
+      "byteIdentical": true
+    },
+    {
+      "file": "a3-not-answered-runs.json",
+      "retained": "sha256:a76942fda51dd935868c9f41214552e7fd0e05d71a53a26b48482dbccc82305d",
+      "recomputed": "sha256:a76942fda51dd935868c9f41214552e7fd0e05d71a53a26b48482dbccc82305d",
+      "byteIdentical": true
+    }
+  ]
+}

@@ -66,11 +66,11 @@ in their original request cohorts after repair; they cannot become new successfu
 | --- | --- |
 | Productive advancement | Attempts meeting a predeclared obligation-progress or named-unknown-resolution predicate / all disposed attempts. Report recovery, wait, rejection and no-progress separately. A successful read alone is not evidence of advancement. |
 | Repeated selection | Exact previously attempted action/input/relevant-revision signatures selected again / all action proposals; classify justified transient retries separately. Also report rejected repeats and duplicate effects separately. |
-| Selection validity | Selections admitted by typed state/identity/contract checks / all inference selections. Include invalid, undecodable and insufficient-confidence outputs. |
+| Selection validity | Selections admitted by typed state/identity/contract checks / all inference selections. Include invalid and undecodable outputs. Confidence does not make a selection invalid. |
 | Structured-objective coverage | Requests with a retained, validated semantic objective revision and source/criterion/unknown links before downstream selection / requests entering that path. Raw text in a JSON envelope does not qualify. |
 | Invariant preservation | Downstream handoffs retaining all established upstream constraints and limiting inference to declared unresolved decisions / all downstream handoffs. Record unauthorized scope expansion and explicit forward revisions separately. |
 | Variation reduction | Per obligation and contract revision, record the unresolved decision/field set before and after a stage, the values resolved with evidence, and decisions reopened with their revision authority. Do not compare unlike choice sets as a universal entropy metric or substitute increasing confidence. |
-| Confidence rejection and recovery | Rejections by model/role, task, candidate-count band and threshold revision; report subsequent verified progress versus unchanged repeated selection. A low confidence does not establish a type error or the absence of a route. |
+| Outcome-determined success | Invocations judged by the invoked capability's declared outcome contract / all invocations. Report returns that do not name their declared contract, and requests stopped by a confidence threshold, as defects ([owner decision](objective-turn-control.md#outcome-contracts-determine-success)). |
 | Evidence reduction | Truncated/oversized results followed by qualified continuation/projection/reduction / all such results. Retain coverage and source references; truncation is not absence. |
 | Fulfillment and abandonment | Evidence-backed fulfilled requests, open requests, cancellations and requests ended without valid continuation, against the original admitted cohort. `completed` host runs and zero tool errors are not fulfillment. |
 | Request latency | Original admission to evidence-backed fulfillment; report completed p50/p95 with sample size, failures and open-request ages. Do not reset the clock on retry or resume. |
@@ -104,6 +104,16 @@ observations remain unevaluated. The original controller debt stays open until
 operational qualification and the original outcome are proven.
 
 ## Actual diagnostic baseline
+
+The owner requires simple online price lookups to deliver an answer in **less than
+15 seconds** (2026-11-09). Measure ordinary request admission through visible reply;
+retain server execution/completion and UI delivery intervals separately. Do not
+reset the clock at a later turn or count replaying an old price as a fresh lookup.
+The [two native MSFT runs](agent-loop-verifications/2026-11-09-msft-latency/README.md)
+took 130.10 and 92.81 seconds to retained completion and both miss that target.
+These two observations establish a regression, not a p95 or rolling-window result.
+The per-phase state revalidation is to be removed under the owner's correction;
+it is not a required SLO-preservation mechanism.
 
 [The retained baseline](agent-loop-baseline-2026-11-08.json) reproduces run
 `6f891600-ebec-8848-b8b9-22a780323cce`: **96.117 seconds**, **16 turns**,

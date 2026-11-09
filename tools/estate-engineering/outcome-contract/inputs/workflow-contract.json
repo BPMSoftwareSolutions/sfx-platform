@@ -1,0 +1,18 @@
+{
+  "contractId": "objective-outcome-consumption.v1",
+  "authority": "Outcome contracts determine success. No post-result model confidence gate.",
+  "scope": "Every selected capability, including workflows, compositions and model orchestrations. Internal implementation remains behind the child boundary.",
+  "steps": [
+    "System One selects a capability that covers the request",
+    "DeepSeek supplies bounded arguments when needed",
+    "admitted invocation with pinned outcome contract",
+    "consume declared outcome classification",
+    "retain and deliver successful outcome; preserve typed non-success and unfinished work"
+  ],
+  "selection": "System One choice must be in the admitted set; model confidence is diagnostic and never grants or withholds outcome success.",
+  "outcome": "Exact capability/scenario/contract revision, schema digest, declared discriminator and variant classification",
+  "presentation": "Return the exact structured outcome; no additional model invocation or semantic confidence decision.",
+  "ownership": "A child owns its internal verification and orchestration. A component success closes only the scope delegated to it.",
+  "legacyAtomicMeaning": "ATOMIC_TOOL_REQUEST means one delegated boundary covers the whole objective, regardless of internal child complexity.",
+  "nativeAcceptance": "Required after owner install; local SQL fixture success is not native attainment."
+}

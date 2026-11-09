@@ -1,0 +1,20 @@
+TAP version 13
+# Subtest: controller differs only by removal of the two assertions and their key list
+ok 1 - controller differs only by removal of the two assertions and their key list
+  ---
+  duration_ms: 2.3715
+  ...
+# Subtest: installer is a small amendment to the exact installed controller
+ok 2 - installer is a small amendment to the exact installed controller
+  ---
+  duration_ms: 2.611
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 289.5781
