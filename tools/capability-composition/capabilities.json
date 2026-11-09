@@ -1,0 +1,202 @@
+{
+  "contractId": "capability-composition-package.v1",
+  "packageId": "capability-composition-20261109.1",
+  "owner": "estate database",
+  "scaffold": "sql-procedure-capability-scaffold.v1",
+  "isMcpTooling": true,
+  "sharedSample": {
+    "capabilityId": "count-integer-items",
+    "feature": {
+      "intent": "Report the number of items in an integer list",
+      "outcome": "count-integer-items.v1 with status COUNTED and the item count",
+      "inquiries": ["How many integers are in this list?", "Count the items in these numbers.", "What is the length of this integer array?"],
+      "given": "an integer list",
+      "when": "the items are counted",
+      "then": "the count"
+    },
+    "contracts": {
+      "input": {"schema": {"type": "object", "additionalProperties": false, "required": ["items"], "properties": {"items": {"type": "array", "items": {"type": "integer"}}}}},
+      "output": {"schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "count-integer-items.v1"}, "status": {"enum": ["COUNTED", "REFUSED"]}, "count": {"type": "integer"}}}},
+      "variants": [{"variantId": "COUNTED", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+    }
+  },
+  "capabilities": [
+    {
+      "capabilityId": "compose-capability-feature",
+      "procedureFile": "procedures/01-feature.sql",
+      "procedureName": "analysis.capability_composition_feature",
+      "feature": {
+        "intent": "Compose and check the feature altitude of a capability: its intent, outcome statement, three example inquiries and given, when and then",
+        "outcome": "capability-feature.v1 with status COMPOSED or REFUSED, the normalized feature, its capability DSL lines and digest, and diagnostics that name the feature altitude",
+        "inquiries": ["Is this capability feature complete enough to declare?", "Write the DSL feature lines for this capability intent and its inquiries.", "Which feature rule does this capability description break?"],
+        "given": "a capability id and its feature: intent, outcome, three inquiries, given, when and then",
+        "when": "each line is checked as one non-empty line and the three inquiries as distinct questions",
+        "then": "the composed feature lines and digest, or the feature diagnostics"
+      },
+      "contracts": {
+        "input": {"contractId": "capability-feature-request.v1", "schema": {"type": "object", "additionalProperties": false, "required": ["capabilityId", "feature"], "properties": {"capabilityId": {"type": "string"}, "feature": {"type": "object"}}}},
+        "output": {"contractId": "capability-feature.v1", "schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "capability-feature.v1"}, "status": {"enum": ["COMPOSED", "REFUSED"]}}}},
+        "variants": [{"variantId": "COMPOSED", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+      },
+      "proofSample": "feature",
+      "proof": {"cases": [{"name": "sample-feature", "expectPath": "$.status", "expectEquals": "COMPOSED"}]}
+    },
+    {
+      "capabilityId": "compose-capability-contracts",
+      "procedureFile": "procedures/02-contracts.sql",
+      "procedureName": "analysis.capability_composition_contracts",
+      "feature": {
+        "intent": "Compose and check the contract altitude of a capability: its closed input contract, its outcome contract and the outcome variants an outcome contract can identify",
+        "outcome": "capability-contracts.v1 with status COMPOSED or REFUSED, the contract ids, schemas, variants and their discriminator property, the DSL contract lines and diagnostics that name the contract altitude",
+        "inquiries": ["Are these input and outcome contracts declarable for my capability?", "Which outcome property identifies the success and failure variants?", "Why would an outcome contract fail to recognize this capability's result?"],
+        "given": "a capability id, its input and outcome schemas and optional outcome variants",
+        "when": "the input schema is checked closed, the ids checked, and one required outcome property is found whose enum or const holds every variant",
+        "then": "the composed contract lines, variants and discriminator, or the contract diagnostics"
+      },
+      "contracts": {
+        "input": {"contractId": "capability-contracts-request.v1", "schema": {"type": "object", "additionalProperties": false, "required": ["capabilityId", "contracts"], "properties": {"capabilityId": {"type": "string"}, "contracts": {"type": "object"}}}},
+        "output": {"contractId": "capability-contracts.v1", "schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "capability-contracts.v1"}, "status": {"enum": ["COMPOSED", "REFUSED"]}}}},
+        "variants": [{"variantId": "COMPOSED", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+      },
+      "proofSample": "contracts",
+      "proof": {"cases": [{"name": "sample-contracts", "expectPath": "$.contracts.discriminator", "expectEquals": "status"}]}
+    },
+    {
+      "capabilityId": "compose-capability-mechanic",
+      "procedureFile": "procedures/03-mechanic.sql",
+      "procedureName": "analysis.capability_composition_mechanic",
+      "feature": {
+        "intent": "Compose and check the execution altitude of a capability: the one analysis procedure its run-statement port executes, given as source, renamed from an installed procedure, or generated as the executable scaffold",
+        "outcome": "capability-mechanic.v1 with status COMPOSED or REFUSED, the procedure name, normalized source and UTF-8 digest, its origin, and diagnostics that name the execution altitude",
+        "inquiries": ["Generate an executable scaffold procedure for this capability's outcome contract.", "Will the engineering-change writer accept this capability procedure?", "Rename this installed procedure for a cloned capability."],
+        "given": "a capability id, its outcome contract and a procedure source, an installed procedure with renames, or nothing",
+        "when": "the source is normalized to CREATE OR ALTER and checked as one ASCII procedure with the port parameters, the outcome contract id and no refused token",
+        "then": "the composed procedure source and digest, or the execution diagnostics"
+      },
+      "contracts": {
+        "input": {"contractId": "capability-mechanic-request.v1", "schema": {"type": "object", "additionalProperties": false, "required": ["capabilityId", "outcome"], "properties": {"capabilityId": {"type": "string"}, "outcome": {"type": "object"}, "mechanic": {"type": "object"}}}},
+        "output": {"contractId": "capability-mechanic.v1", "schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "capability-mechanic.v1"}, "status": {"enum": ["COMPOSED", "REFUSED"]}}}},
+        "variants": [{"variantId": "COMPOSED", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+      },
+      "proofSample": "mechanic",
+      "proof": {"cases": [{"name": "sample-scaffold-mechanic", "expectPath": "$.mechanic.origin", "expectEquals": "scaffold"}]}
+    },
+    {
+      "capabilityId": "compose-capability-proof",
+      "procedureFile": "procedures/04-proof.sql",
+      "procedureName": "analysis.capability_composition_proof",
+      "feature": {
+        "intent": "Compose and check the evidence altitude of a capability: first-call cases with an input the input contract admits and the scalar expected at a path of the outcome",
+        "outcome": "capability-proof.v1 with status COMPOSED or REFUSED, the normalized cases, the first case as the draft sample, a digest and diagnostics that name the evidence altitude",
+        "inquiries": ["Are these first-call cases admissible for this capability's input contract?", "Write the proof sample and expectation for this capability draft.", "Why would review-flight-plan refuse this first-call input?"],
+        "given": "a capability id, its input contract and first-call cases",
+        "when": "each input is checked against the required and declared members and each expectation for a $ path and a scalar",
+        "then": "the composed proof cases and sample, or the evidence diagnostics"
+      },
+      "contracts": {
+        "input": {"contractId": "capability-proof-request.v1", "schema": {"type": "object", "additionalProperties": false, "required": ["capabilityId", "proof"], "properties": {"capabilityId": {"type": "string"}, "inputContract": {"type": "object"}, "proof": {"type": "object"}}}},
+        "output": {"contractId": "capability-proof.v1", "schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "capability-proof.v1"}, "status": {"enum": ["COMPOSED", "REFUSED"]}}}},
+        "variants": [{"variantId": "COMPOSED", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+      },
+      "proofSample": "proof",
+      "proof": {"cases": [{"name": "sample-proof", "expectPath": "$.sample.expectEquals", "expectEquals": "3"}]}
+    },
+    {
+      "capabilityId": "compose-capability-candidate",
+      "procedureFile": "procedures/05-assemble.sql",
+      "procedureName": "analysis.capability_composition_assemble",
+      "feature": {
+        "intent": "Assemble a capability candidate from its feature, contract, execution and evidence altitudes on the invariant SQL-procedure scaffold and compile it",
+        "outcome": "capability-candidate.v1 with status COMPOSED or REFUSED, each altitude's status and digest, the DSL and compile receipt, the procedure source and digest, the proof, and diagnostics that name their altitude",
+        "inquiries": ["Assemble and compile this capability from its altitudes.", "Which altitude makes this capability candidate fail?", "Customize this capability's mechanic and check that it still compiles."],
+        "given": "a capability composition: capability id, feature, contracts, mechanic and proof",
+        "when": "each altitude is composed by its own procedure, the invariant scenario and bindings are emitted and the DSL is compiled",
+        "then": "a compiled candidate ready for preflight, or diagnostics attributed to the altitude that failed"
+      },
+      "contracts": {
+        "input": {"contractId": "capability-composition-request.v1", "schema": {"type": "object", "additionalProperties": false, "required": ["capabilityId", "feature", "contracts", "mechanic", "proof"], "properties": {"capabilityId": {"type": "string"}, "feature": {"type": "object"}, "contracts": {"type": "object"}, "mechanic": {"type": "object"}, "proof": {"type": "object"}, "contractId": {"type": "string"}, "status": {"type": "string"}, "source": {"type": "object"}, "scaffold": {"type": "object"}, "diagnostics": {"type": "array"}}}},
+        "output": {"contractId": "capability-candidate.v1", "schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "capability-candidate.v1"}, "status": {"enum": ["COMPOSED", "REFUSED"]}}}},
+        "variants": [{"variantId": "COMPOSED", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+      },
+      "proofSample": "candidate",
+      "proof": {"cases": [{"name": "sample-candidate", "expectPath": "$.compile.status", "expectEquals": "COMPILED"}]}
+    },
+    {
+      "capabilityId": "decompose-capability",
+      "procedureFile": "procedures/06-decompose.sql",
+      "procedureName": "analysis.capability_composition_decompose",
+      "feature": {
+        "intent": "Decompose a declared capability into its composition altitudes from its retained DSL and the compiled canonical document, and check it against the invariant SQL-procedure scaffold",
+        "outcome": "capability-composition.v1 with status DECOMPOSED or REFUSED, the feature, contracts and mechanic reference, scaffold conformance with deviations, lineage to the declaring change and the installed definition digest",
+        "inquiries": ["What are the feature, contracts and procedure of this capability?", "Does this capability follow the standard SQL procedure scaffold?", "Was this capability declared from its retained DSL, and which procedure runs it?"],
+        "given": "a declared capability id",
+        "when": "its newest retained DSL is compiled and projected onto the feature, contract, scenario, binding and execution altitudes",
+        "then": "the capability composition and its scaffold conformance and lineage"
+      },
+      "contracts": {
+        "input": {"contractId": "capability-decompose-request.v1", "schema": {"type": "object", "additionalProperties": false, "required": ["capabilityId"], "properties": {"capabilityId": {"type": "string"}, "includeSource": {"type": "boolean"}}}},
+        "output": {"contractId": "capability-composition.v1", "schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "capability-composition.v1"}, "status": {"enum": ["DECOMPOSED", "REFUSED"]}}}},
+        "variants": [{"variantId": "DECOMPOSED", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+      },
+      "proof": {"cases": [{"name": "decompose-source", "input": {"capabilityId": "csharp-widest-vertical-path"}, "expectPath": "$.scaffold.conformant", "expectEquals": true}]}
+    },
+    {
+      "capabilityId": "compose-capability-clone",
+      "procedureFile": "procedures/07-clone.sql",
+      "procedureName": "analysis.capability_composition_clone",
+      "feature": {
+        "intent": "Compose a clone of a declared SQL-procedure capability under a new identity at every altitude and prove that its compiled document equals the source under the identity map",
+        "outcome": "capability-candidate.v1 with status COMPOSED or REFUSED and a clone member: the identity map, source lineage and an EQUIVALENT or DIFFERENT verdict for the feature, contracts, scenario, binding and whole document",
+        "inquiries": ["Clone this capability under a new id.", "Is the cloned capability equivalent to its source at every altitude?", "Copy this capability and its procedure so I can customize the copy."],
+        "given": "a source capability id, a target id and first-call proof cases",
+        "when": "the source is decomposed, its identity mapped in every altitude and its procedure renamed, and the target is assembled and compared with the source",
+        "then": "a compiled clone candidate with per-altitude fidelity, or the diagnostics of the altitude that failed"
+      },
+      "contracts": {
+        "input": {"contractId": "capability-clone-request.v1", "schema": {"type": "object", "additionalProperties": false, "required": ["sourceCapabilityId", "targetCapabilityId", "proof"], "properties": {"sourceCapabilityId": {"type": "string"}, "targetCapabilityId": {"type": "string"}, "procedureName": {"type": "string"}, "proof": {"type": "object"}}}},
+        "output": {"contractId": "capability-candidate.v1", "schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "capability-candidate.v1"}, "status": {"enum": ["COMPOSED", "REFUSED"]}}}},
+        "variants": [{"variantId": "COMPOSED", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+      },
+      "proof": {"cases": [{"name": "clone-source", "input": {"sourceCapabilityId": "csharp-widest-vertical-path", "targetCapabilityId": "csharp-widest-vertical-path-composed", "proof": {"cases": [{"name": "s2-f2", "input": {"x": [3, 9, 1, 1, 5, 8], "y": [1, 0, 8, 4, 3, 4]}, "expectPath": "$.result", "expectEquals": 3}]}}, "expectPath": "$.clone.fidelity[4].verdict", "expectEquals": "EQUIVALENT"}]}
+    },
+    {
+      "capabilityId": "compose-capability-scaffold",
+      "procedureFile": "procedures/08-scaffold.sql",
+      "procedureName": "analysis.capability_composition_scaffold",
+      "feature": {
+        "intent": "Compose a new capability as an executable scaffold: its feature and contracts on the invariant SQL-procedure scaffold with a procedure that returns the declared outcome, ready to build and call before any logic exists",
+        "outcome": "capability-candidate.v1 with status COMPOSED or REFUSED, the scaffold procedure, its outcome-envelope proof, the compiled DSL and diagnostics that name their altitude",
+        "inquiries": ["Start a new capability from its feature and contracts.", "Give me an executable skeleton for this capability.", "Scaffold a capability I can build now and customize later."],
+        "given": "a new capability id, its feature and contracts and an optional sample input",
+        "when": "the scaffold procedure and the outcome-envelope proof are generated and the candidate is assembled and compiled",
+        "then": "an executable scaffold candidate whose first call returns its outcome contract"
+      },
+      "contracts": {
+        "input": {"contractId": "capability-scaffold-request.v1", "schema": {"type": "object", "additionalProperties": false, "required": ["capabilityId", "feature", "contracts"], "properties": {"capabilityId": {"type": "string"}, "feature": {"type": "object"}, "contracts": {"type": "object"}, "sampleInput": {"type": "object"}, "procedureName": {"type": "string"}}}},
+        "output": {"contractId": "capability-candidate.v1", "schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "capability-candidate.v1"}, "status": {"enum": ["COMPOSED", "REFUSED"]}}}},
+        "variants": [{"variantId": "COMPOSED", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+      },
+      "proofSample": "scaffold",
+      "proof": {"cases": [{"name": "sample-scaffold", "expectPath": "$.proof.expectEquals", "expectEquals": "count-integer-items.v1"}]}
+    },
+    {
+      "capabilityId": "compose-capability-draft",
+      "procedureFile": "procedures/09-draft.sql",
+      "procedureName": "analysis.capability_composition_draft",
+      "feature": {
+        "intent": "Record a composed capability candidate as the capability-draft.v1 document plan-capability-flight builds from, once its procedure source is retained and preflighted",
+        "outcome": "capability-composition-draft.v1 with status RECORDABLE or REFUSED, the draft document with its readiness, the artifact-change members to retain it and diagnostics",
+        "inquiries": ["Turn this composed candidate into a capability draft I can plan a flight for.", "Is this candidate's preflight receipt enough to mark the draft ready?", "Why is this composed capability draft not ready?"],
+        "given": "the owner principal, a composed candidate and the preflight receipt of its procedure source",
+        "when": "the candidate digests, the retained source and the preflight disposition and after digest are checked",
+        "then": "a ready capability draft to retain for plan-capability-flight, or the reason it is not ready"
+      },
+      "contracts": {
+        "input": {"contractId": "capability-composition-draft-request.v1", "schema": {"type": "object", "additionalProperties": false, "required": ["ownerPrincipalId", "candidate", "preflight"], "properties": {"ownerPrincipalId": {"type": "string"}, "candidate": {"type": "object"}, "preflight": {"type": "object"}}}},
+        "output": {"contractId": "capability-composition-draft.v1", "schema": {"type": "object", "required": ["contractId", "status"], "properties": {"contractId": {"const": "capability-composition-draft.v1"}, "status": {"enum": ["RECORDABLE", "REFUSED"]}}}},
+        "variants": [{"variantId": "RECORDABLE", "classification": "success"}, {"variantId": "REFUSED", "classification": "failure"}]
+      },
+      "proof": {"cases": [{"name": "refuse-uncomposed", "input": {"ownerPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183", "candidate": {"contractId": "capability-candidate.v1", "status": "REFUSED"}, "preflight": {}}, "expectPath": "$.diagnostics[0].code", "expectEquals": "DRAFT_CANDIDATE_NOT_COMPOSED"}]}
+    }
+  ]
+}

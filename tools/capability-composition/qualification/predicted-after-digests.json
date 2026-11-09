@@ -1,0 +1,65 @@
+﻿[
+    {
+        "capabilityId":  "compose-capability-feature",
+        "procedureName":  "analysis.capability_composition_feature",
+        "sourceDigest":  "sha256:91d0b31ccd800e415e55eb18d770c91496a552524b8ca63d7ed0c1a22cfb08f0",
+        "predictedAfterDigest":  "sha256:e35623265648585fc2fc20a3f134d31fda444e8c3f462398247aab7429c8a53f",
+        "storedHead":  "CREATE   PROCEDURE analysis.capability_c"
+    },
+    {
+        "capabilityId":  "compose-capability-contracts",
+        "procedureName":  "analysis.capability_composition_contracts",
+        "sourceDigest":  "sha256:0f69af7158d6ff092c51b43714a0f3261b7812d7a4afaef3a8603371654ebae6",
+        "predictedAfterDigest":  "sha256:1f0b8764e1693e5c49a0b63b9a84fe6b02dc71e4c3e53fa46f02a3b1c6b32ef7",
+        "storedHead":  "CREATE   PROCEDURE analysis.capability_c"
+    },
+    {
+        "capabilityId":  "compose-capability-mechanic",
+        "procedureName":  "analysis.capability_composition_mechanic",
+        "sourceDigest":  "sha256:16686a4d69531251ff3a6737fadf717dad523d72c199fe96c0df78d695b9aae9",
+        "predictedAfterDigest":  "sha256:d5c7c2624c9ac2f7f301fbdf71e9cfd94cd784d956f4dc8b8d4badb692b67f9d",
+        "storedHead":  "CREATE   PROCEDURE analysis.capability_c"
+    },
+    {
+        "capabilityId":  "compose-capability-proof",
+        "procedureName":  "analysis.capability_composition_proof",
+        "sourceDigest":  "sha256:25a85097e7630e4fa453ce51715cded6db07857db75a28acb2803da4675337be",
+        "predictedAfterDigest":  "sha256:ba24a4f9bd066681f8f3c06a2f238f40ab37d8d6b1ee605a146c7918ddf18f58",
+        "storedHead":  "CREATE   PROCEDURE analysis.capability_c"
+    },
+    {
+        "capabilityId":  "compose-capability-candidate",
+        "procedureName":  "analysis.capability_composition_assemble",
+        "sourceDigest":  "sha256:ca570722c1de1130ec221b411bfb03866a0f543a672590c6eae388e6d226921d",
+        "predictedAfterDigest":  "sha256:cb4bbd45b95a5dc7d60f994d5080a7d22410819319afc1142bf4768a1cfda680",
+        "storedHead":  "CREATE   PROCEDURE analysis.capability_c"
+    },
+    {
+        "capabilityId":  "decompose-capability",
+        "procedureName":  "analysis.capability_composition_decompose",
+        "sourceDigest":  "sha256:28e1c579bc2964829bb4bf832d0994a652e88bbc275bf156e6f0697dbd0414ec",
+        "predictedAfterDigest":  "sha256:38b0cba24a04b1732bef412f5bf1cf8a3a7209e8896c57773f5df8842a5c45ce",
+        "storedHead":  "CREATE   PROCEDURE analysis.capability_c"
+    },
+    {
+        "capabilityId":  "compose-capability-clone",
+        "procedureName":  "analysis.capability_composition_clone",
+        "sourceDigest":  "sha256:16c5fc5e762423fbf83599444d0817f83de77f7aaaa1ed48def86762e8586fea",
+        "predictedAfterDigest":  "sha256:c3fe7833892de464b56f5cb187aa52be31ff7dac80694fdf57c5c35c2aed9dfc",
+        "storedHead":  "CREATE   PROCEDURE analysis.capability_c"
+    },
+    {
+        "capabilityId":  "compose-capability-scaffold",
+        "procedureName":  "analysis.capability_composition_scaffold",
+        "sourceDigest":  "sha256:b5e811e0cf31b127723ec2b2bb05cb68bcbcf1771b2de779cdc6ddf0fdbf6e73",
+        "predictedAfterDigest":  "sha256:eda7ca545e81bd513a8c5c6210c56a80dd4c9430f45e61135fbcc314cc6837fc",
+        "storedHead":  "CREATE   PROCEDURE analysis.capability_c"
+    },
+    {
+        "capabilityId":  "compose-capability-draft",
+        "procedureName":  "analysis.capability_composition_draft",
+        "sourceDigest":  "sha256:a23aa5efd97c42af6ed9eae3d25a33b21accfce0fb5971f5e2a7a9b964138955",
+        "predictedAfterDigest":  "sha256:66446f310d0bf9c096dff20a8fa78c3c22333eb0ba0470e20080932b1d8b2c6d",
+        "storedHead":  "CREATE   PROCEDURE analysis.capability_c"
+    }
+]

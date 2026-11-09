@@ -1,0 +1,223 @@
+{
+ "note": "Composed in the forensic estate copy sidefx-v75-working (estate model 34) on 2026-11-09 by analysis.capability_composition_clone; not yet built in the live estate.",
+ "candidate": {
+  "contractId": "capability-candidate.v1",
+  "status": "COMPOSED",
+  "capabilityId": "csharp-widest-vertical-path-composed",
+  "capabilityExists": false,
+  "altitudes": [
+   {
+    "altitude": "feature",
+    "status": "COMPOSED",
+    "digest": "sha256:8b17e39dc81c0159ac8879126e1d2b55d686f749e3704d30ecff50751e2f86cf"
+   },
+   {
+    "altitude": "contracts",
+    "status": "COMPOSED",
+    "digest": "sha256:90fbcc6611af45e84eaaa2526000b9caea431b04a384960a9e886b6a1cf5c62d"
+   },
+   {
+    "altitude": "scenario",
+    "status": "COMPOSED",
+    "digest": "sha256:041e629acf2b9d49f1eba440fcedd82f341b3a155fae6fac891c9822712a4eef"
+   },
+   {
+    "altitude": "binding",
+    "status": "COMPOSED",
+    "digest": "sha256:ea8d128940b670b1a97ebfb333425a55bc5407a5117b54777e169c847f0ea602"
+   },
+   {
+    "altitude": "mechanic",
+    "status": "COMPOSED",
+    "digest": "sha256:88ab3740c06bcdcaebef86066d9cd592d833e60831a4603fd04d78c799d0ce2f"
+   },
+   {
+    "altitude": "proof",
+    "status": "COMPOSED",
+    "digest": "sha256:20c6a5356fab3bad6a1f17fa16048d0f5fa7ef33e48eabfc07254112988d5081"
+   },
+   {
+    "altitude": "compile",
+    "status": "COMPILED",
+    "digest": "sha256:9938fcbdd9fb0b65f540a94494c325eccc119e1ad2352a06f7d771ba4613196d"
+   }
+  ],
+  "scaffold": "sql-procedure-capability-scaffold.v1",
+  "dsl": "capability csharp-widest-vertical-path-composed\nintent: Compute the widest vertical path between points given by 32-bit integer x and y coordinates according to the specimen C# Solution logic\noutcome: csharp-widest-vertical-path-composed.v1 with the maximum horizontal gap between adjacent sorted x coordinates\ninquiry: What is the widest vertical path for these coordinates?\ninquiry: What is the maximum width between adjacent points?\ninquiry: Run the C# widest vertical path specimen on these arrays.\ninput contract csharp-widest-vertical-path-composed-request.v1 {\"type\":\"object\",\"additionalProperties\":false,\"properties\":{\"x\":{\"type\":[\"array\",\"null\"],\"items\":{\"type\":\"integer\"}},\"y\":{\"type\":[\"array\",\"null\"],\"items\":{\"type\":\"integer\"}}}}\noutput contract csharp-widest-vertical-path-composed.v1 {\"type\":\"object\",\"additionalProperties\":true}\ncli display outcome as json\nscenario csharp-widest-vertical-path-composed root terminal\ngiven: coordinate arrays x and y\nwhen: x is sorted and the maximum unchecked 32-bit difference is computed\nthen: the widest vertical path width\noperation csharp-widest-vertical-path-composed.vault kind invoke-port port csharp-widest-vertical-path-composed-vault\noperation csharp-widest-vertical-path-composed.credential kind invoke-port port csharp-widest-vertical-path-composed-credential\noperation csharp-widest-vertical-path-composed.open kind invoke-port port csharp-widest-vertical-path-composed-open\noperation csharp-widest-vertical-path-composed.compute kind invoke-port port csharp-widest-vertical-path-composed-port\nplatform bind csharp-widest-vertical-path-composed-vault\nplatform: sfx-vault-host-read-port.v1\nconfig: {\"providerId\":\"sfx-vault-file-host\",\"dependency\":{\"objectKind\":\"DEPENDENCY\",\"namespace\":\"sidefx:dependencies\",\"id\":\"sfx-vault-file\"}}\nplatform bind csharp-widest-vertical-path-composed-credential\nplatform: sfx-estate-credential-port.v1\nconfig: {\"providerId\":\"sfx-estate-database-credential\",\"dependency\":{\"objectKind\":\"DEPENDENCY\",\"namespace\":\"sidefx:dependencies\",\"id\":\"sfx-estate-database\"}}\nplatform bind csharp-widest-vertical-path-composed-open\nplatform: sfx-vault-reference-open-port.v1\nconfig: {\"providerId\":\"sfx-vault-secret-service-reference\",\"dependency\":{\"objectKind\":\"DEPENDENCY\",\"namespace\":\"sidefx:dependencies\",\"id\":\"sfx-vault-secret-service\"}}\nplatform bind csharp-widest-vertical-path-composed-port\nplatform: sfx-estate-run-statement-port.v1\nconfig: {\"providerId\":\"sfx-estate-database-run-statement\",\"dependency\":{\"objectKind\":\"DEPENDENCY\",\"namespace\":\"sidefx:dependencies\",\"id\":\"sfx-estate-database\"},\"statement\":\"SET ARITHABORT ON;\\nDECLARE @estate_model_pk bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1);\\nEXEC analysis.compute_csharp_widest_vertical_path_composed @input=@input,@estate_model_pk=@estate_model_pk;\",\"resultColumn\":\"value\",\"commandTimeout\":120}",
+  "dslDigest": "sha256:e307bc79cb34322ac05ae20494f71078a9d54911e1c0dc8424b71550f04ad82f",
+  "compile": {
+   "status": "COMPILED",
+   "documentDigest": "sha256:9938fcbdd9fb0b65f540a94494c325eccc119e1ad2352a06f7d771ba4613196d"
+  },
+  "procedure": {
+   "name": "analysis.compute_csharp_widest_vertical_path_composed",
+   "origin": "clone",
+   "sourceDigest": "sha256:88ab3740c06bcdcaebef86066d9cd592d833e60831a4603fd04d78c799d0ce2f",
+   "source": "CREATE OR ALTER PROCEDURE analysis.compute_csharp_widest_vertical_path_composed\n @input nvarchar(max),@estate_model_pk bigint\nWITH EXECUTE AS OWNER\nAS\nBEGIN\n SET NOCOUNT ON;\n -- Compute the widest vertical path for x coordinates with unchecked 32-bit subtraction.\n IF @input IS NULL OR ISJSON(@input)<>1 THROW 51000,N'INVALID_INPUT',1;\n IF JSON_QUERY(@input,N'$.x') IS NULL THROW 51000,N'System.ArgumentNullException',1;\n\n DECLARE @max int = (\n  SELECT ISNULL(MAX(w.width), 0)\n  FROM (\n   SELECT\n    CASE\n     WHEN ((CAST(s.val AS bigint) - CAST(s.prev AS bigint)) & CAST(0xFFFFFFFF AS bigint)) >= 2147483648\n     THEN ((CAST(s.val AS bigint) - CAST(s.prev AS bigint)) & CAST(0xFFFFFFFF AS bigint)) - 4294967296\n     ELSE ((CAST(s.val AS bigint) - CAST(s.prev AS bigint)) & CAST(0xFFFFFFFF AS bigint))\n    END AS width\n   FROM (\n    SELECT CAST(value AS int) AS val,\n           LAG(CAST(value AS int)) OVER (ORDER BY CAST(value AS int) ASC) AS prev\n    FROM OPENJSON(@input, N'$.x')\n   ) s\n   WHERE s.prev IS NOT NULL\n  ) w\n );\n\n IF @max < 0 SET @max = 0;\n\n SELECT (\n  SELECT N'csharp-widest-vertical-path-composed.v1' AS contractId,\n         @max AS result\n  FOR JSON PATH,WITHOUT_ARRAY_WRAPPER\n ) AS value;\nEND;"
+  },
+  "proof": {
+   "sampleInput": {
+    "x": [
+     8,
+     9,
+     7,
+     9
+    ],
+    "y": [
+     7,
+     9,
+     4,
+     7
+    ]
+   },
+   "expectPath": "$.result",
+   "expectEquals": "1",
+   "cases": [
+    {
+     "name": "s2-f1",
+     "input": {
+      "x": [
+       8,
+       9,
+       7,
+       9
+      ],
+      "y": [
+       7,
+       9,
+       4,
+       7
+      ]
+     },
+     "expectPath": "$.result",
+     "expectEquals": 1
+    },
+    {
+     "name": "s2-f2",
+     "input": {
+      "x": [
+       3,
+       9,
+       1,
+       1,
+       5,
+       8
+      ],
+      "y": [
+       1,
+       0,
+       8,
+       4,
+       3,
+       4
+      ]
+     },
+     "expectPath": "$.result",
+     "expectEquals": 3
+    },
+    {
+     "name": "s2-f3",
+     "input": {
+      "x": [
+       10,
+       1
+      ],
+      "y": [
+       0,
+       0
+      ]
+     },
+     "expectPath": "$.result",
+     "expectEquals": 9
+    },
+    {
+     "name": "s2-b1",
+     "input": {
+      "x": [],
+      "y": []
+     },
+     "expectPath": "$.result",
+     "expectEquals": 0
+    },
+    {
+     "name": "s2-b2",
+     "input": {
+      "x": [
+       4
+      ],
+      "y": [
+       1
+      ]
+     },
+     "expectPath": "$.result",
+     "expectEquals": 0
+    }
+   ]
+  },
+  "contracts": {
+   "input": "csharp-widest-vertical-path-composed-request.v1",
+   "output": "csharp-widest-vertical-path-composed.v1"
+  },
+  "diagnostics": [],
+  "next": "retain procedure.source as an engineering-revision artifact, preflight it, then record the capability draft with capability_composition_draft",
+  "clone": {
+   "sourceCapabilityId": "csharp-widest-vertical-path",
+   "targetCapabilityId": "csharp-widest-vertical-path-composed",
+   "identityMap": [
+    {
+     "from": "analysis.compute_csharp_widest_vertical_path",
+     "to": "analysis.compute_csharp_widest_vertical_path_composed",
+     "kind": "sql"
+    },
+    {
+     "from": "csharp-widest-vertical-path",
+     "to": "csharp-widest-vertical-path-composed",
+     "kind": "kebab"
+    }
+   ],
+   "source": {
+    "dslDigest": "sha256:00b067e9cc1bec1d41c80bcee624e265ad00173243e300eeab20f1cde8af4ea2",
+    "documentDigest": "sha256:089788f8d8fe7bd36bb6d79b21b4130a6416925e18491a47036e24e273cd87dd",
+    "procedureName": "analysis.compute_csharp_widest_vertical_path",
+    "definitionDigest": "sha256:5bfefa8b615ff2f798f621328ee382f1d632416a2935a49b017559b8fff77b4d",
+    "declaredFromRetainedDsl": true,
+    "declaration": {
+     "changeId": "b2c031ef-08b8-42f9-b982-e7293663f1dd",
+     "changedAt": "2026-10-28T23:51:47.821"
+    }
+   },
+   "fidelity": [
+    {
+     "n": 1,
+     "altitude": "feature",
+     "verdict": "EQUIVALENT",
+     "targetDigest": "sha256:a0905ecdfb229ccd14756697d0b3cbeedf49810b14a426f9793cc4fd07ab9492"
+    },
+    {
+     "n": 2,
+     "altitude": "contracts",
+     "verdict": "EQUIVALENT",
+     "targetDigest": "sha256:9ba5ecad0d74832abe3411b00f9bf25feb981e13a23396f80f61af31e0924f56"
+    },
+    {
+     "n": 3,
+     "altitude": "scenario",
+     "verdict": "EQUIVALENT",
+     "targetDigest": "sha256:a631e97ec55ddca7faf018dc2ffc2b8e6e0b8dac99736730b2dfeb1c50b39ab9"
+    },
+    {
+     "n": 4,
+     "altitude": "binding",
+     "verdict": "EQUIVALENT",
+     "targetDigest": "sha256:e34dc0f2c6b11d1c336a3f6aab3591e3f4a4c8eec5a86fbd4ec9e7427260d1aa"
+    },
+    {
+     "n": 5,
+     "altitude": "document",
+     "verdict": "EQUIVALENT",
+     "targetDigest": "sha256:9938fcbdd9fb0b65f540a94494c325eccc119e1ad2352a06f7d771ba4613196d"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,164 @@
+﻿{
+    "contractId":  "capability-composition-qualification.v1",
+    "database":  "sidefx-v75-working (forensic estate copy, estate model 34)",
+    "executedAtUtc":  "2026-11-09T22:57:38.9184208Z",
+    "script":  "qualification/qualify.sql",
+    "scriptSha256":  "8ff7c5c0e602e4da049d15e8bc26c39095f154a21a680f62385bc8b9e552a2a5",
+    "summary":  "cases=22 passed=22",
+    "cases":  [
+                  {
+                      "n":  1,
+                      "name":  "decompose source",
+                      "expected":  "DECOMPOSED",
+                      "actual":  "DECOMPOSED",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  2,
+                      "name":  "decompose scaffold conformance",
+                      "expected":  "true",
+                      "actual":  "true",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  3,
+                      "name":  "clone composes",
+                      "expected":  "COMPOSED",
+                      "actual":  "COMPOSED",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  4,
+                      "name":  "clone feature fidelity",
+                      "expected":  "EQUIVALENT",
+                      "actual":  "EQUIVALENT",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  5,
+                      "name":  "clone contracts fidelity",
+                      "expected":  "EQUIVALENT",
+                      "actual":  "EQUIVALENT",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  6,
+                      "name":  "clone scenario fidelity",
+                      "expected":  "EQUIVALENT",
+                      "actual":  "EQUIVALENT",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  7,
+                      "name":  "clone binding fidelity",
+                      "expected":  "EQUIVALENT",
+                      "actual":  "EQUIVALENT",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  8,
+                      "name":  "clone document fidelity",
+                      "expected":  "EQUIVALENT",
+                      "actual":  "EQUIVALENT",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  9,
+                      "name":  "clone renamed procedure",
+                      "expected":  "analysis.compute_csharp_widest_vertical_path_composed",
+                      "actual":  "analysis.compute_csharp_widest_vertical_path_composed",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  10,
+                      "name":  "clone of an unretained source refuses",
+                      "expected":  "DECOMPOSE_SOURCE_DSL_NOT_RETAINED",
+                      "actual":  "DECOMPOSE_SOURCE_DSL_NOT_RETAINED",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  11,
+                      "name":  "scaffold composes",
+                      "expected":  "COMPOSED",
+                      "actual":  "COMPOSED",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  12,
+                      "name":  "scaffold mechanic origin",
+                      "expected":  "scaffold",
+                      "actual":  "scaffold",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  13,
+                      "name":  "scaffold proof is the outcome envelope",
+                      "expected":  "count-integer-items.v1",
+                      "actual":  "count-integer-items.v1",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  14,
+                      "name":  "customized mechanic composes",
+                      "expected":  "COMPOSED",
+                      "actual":  "COMPOSED",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  15,
+                      "name":  "customized candidate compiles",
+                      "expected":  "COMPILED",
+                      "actual":  "COMPILED",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  16,
+                      "name":  "fault: mechanic returns another contract",
+                      "expected":  "MECHANIC_OUTCOME_CONTRACT_NOT_RETURNED",
+                      "actual":  "MECHANIC_OUTCOME_CONTRACT_NOT_RETURNED",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  17,
+                      "name":  "fault: proof input off contract",
+                      "expected":  "proof",
+                      "actual":  "proof",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  18,
+                      "name":  "fault: variants without discriminator",
+                      "expected":  "CONTRACTS_VARIANT_DISCRIMINATOR_MISSING",
+                      "actual":  "CONTRACTS_VARIANT_DISCRIMINATOR_MISSING",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  19,
+                      "name":  "fault: two inquiries",
+                      "expected":  "FEATURE_INQUIRIES_INVALID",
+                      "actual":  "FEATURE_INQUIRIES_INVALID",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  20,
+                      "name":  "fault: open input contract",
+                      "expected":  "CONTRACTS_INPUT_NOT_CLOSED",
+                      "actual":  "CONTRACTS_INPUT_NOT_CLOSED",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  21,
+                      "name":  "fault: capability id",
+                      "expected":  "FEATURE_CAPABILITY_ID_INVALID",
+                      "actual":  "FEATURE_CAPABILITY_ID_INVALID",
+                      "verdict":  "PASS"
+                  },
+                  {
+                      "n":  22,
+                      "name":  "draft refuses an uncomposed candidate",
+                      "expected":  "DRAFT_CANDIDATE_NOT_COMPOSED",
+                      "actual":  "DRAFT_CANDIDATE_NOT_COMPOSED",
+                      "verdict":  "PASS"
+                  }
+              ]
+}
