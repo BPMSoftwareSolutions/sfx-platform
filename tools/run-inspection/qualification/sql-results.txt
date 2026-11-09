@@ -1,0 +1,4 @@
+PASS generic run, repeated capability, native input array/string forms, incomplete-index reporting and idempotent ingestion
+PASS retained failed run with no nested invocations returns an indexed empty chain
+PASS exact seven columns and all 14 rows from the owner-provided native call chain
+PASS public reader has exactly one parameter: @run_id

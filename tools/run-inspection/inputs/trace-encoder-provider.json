@@ -1,0 +1,280 @@
+{
+  "providerId": "sfx-api-run-trace-encode",
+  "name": "Run trace chunk encoding: brotli-compressed events and their SHA-256 (declared dependency provider)",
+  "declarationProfile": "sda-platform-capability-catalog.v1",
+  "effectClassification": "observation",
+  "profile": {
+    "profileType": "sda-provider-profile.v2",
+    "profileId": "sfx-api-run-trace-encode",
+    "profileDigest": "sha256:962585ff631ee4ea0ee559a58bc904c10aeee3758674b88892bd01b2e25858d9",
+    "providerId": "sfx-api-run-trace-encode",
+    "mechanicIds": [
+      "sfx-api-run-trace-encode-port.v1"
+    ],
+    "implementationRef": "sidefx:dependencies/sfx-api-run-trace",
+    "sourceAuthorityDigest": "sha256:7a30d691086aa546f8feb80c3a1e6153038eaedbafd4907414f132002fb97d30",
+    "effectClassification": "observation",
+    "determinism": "testimony-governed",
+    "conformanceRefs": [
+      "sidefx:capabilities/append-api-run-trace"
+    ],
+    "physicalPrimitiveProfiles": []
+  },
+  "dependency": {
+    "objectKind": "DEPENDENCY",
+    "namespace": "sidefx:dependencies",
+    "id": "sfx-api-run-trace",
+    "definitionDigest": "sha256:7a30d691086aa546f8feb80c3a1e6153038eaedbafd4907414f132002fb97d30",
+    "operationId": "encode-chunk"
+  },
+  "providerProfiles": [
+    {
+      "providerProfileId": "sfx-api-run-trace-encode",
+      "language": "csharp",
+      "providerModule": "System.IO.Compression.BrotliStream",
+      "providerAssembly": "System.IO.Compression.Brotli",
+      "providerExport": ".ctor",
+      "factory": true,
+      "effectClassification": "observation",
+      "operations": [
+        {
+          "operationId": "encode-chunk",
+          "parameters": [
+            {
+              "name": "events",
+              "source": "input",
+              "path": "events",
+              "encoding": "json-text"
+            },
+            {
+              "name": "runId",
+              "source": "input",
+              "path": "runId"
+            },
+            {
+              "name": "firstCursor",
+              "source": "input",
+              "path": "firstCursor"
+            },
+            {
+              "name": "lastCursor",
+              "source": "input",
+              "path": "lastCursor"
+            },
+            {
+              "name": "recordCount",
+              "source": "input",
+              "path": "recordCount"
+            }
+          ],
+          "result": {
+            "from": "value"
+          },
+          "program": [
+            {
+              "bind": "encoding",
+              "invocation": "new System.Text.UTF8Encoding"
+            },
+            {
+              "bind": "plain",
+              "invocation": "encoding.GetBytes",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "events"
+                }
+              ]
+            },
+            {
+              "bind": "plainLength",
+              "invocation": "plain.$computed.$read",
+              "selector": {
+                "op": "literal",
+                "value": "Length"
+              }
+            },
+            {
+              "bind": "buffer",
+              "invocation": "new System.IO.MemoryStream"
+            },
+            {
+              "bind": "compressor",
+              "invocation": "new System.IO.Compression.BrotliStream, System.IO.Compression.Brotli",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "buffer"
+                },
+                {
+                  "op": "literal",
+                  "value": 0
+                }
+              ]
+            },
+            {
+              "invocation": "compressor.Write",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "plain"
+                },
+                {
+                  "op": "literal",
+                  "value": 0
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "plainLength"
+                }
+              ]
+            },
+            {
+              "invocation": "compressor.Dispose"
+            },
+            {
+              "bind": "content",
+              "invocation": "buffer.ToArray"
+            },
+            {
+              "bind": "hasher",
+              "invocation": "new System.Security.Cryptography.SHA256Managed, System.Security.Cryptography"
+            },
+            {
+              "bind": "digest",
+              "invocation": "hasher.ComputeHash",
+              "arguments": [
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "content"
+                }
+              ]
+            },
+            {
+              "bind": "value",
+              "invocation": "new System.Text.Json.Nodes.JsonObject, System.Text.Json",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": null
+                }
+              ]
+            },
+            {
+              "invocation": "value.Add",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "runId"
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "runId"
+                }
+              ]
+            },
+            {
+              "invocation": "value.Add",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "firstCursor"
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "firstCursor"
+                }
+              ]
+            },
+            {
+              "invocation": "value.Add",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "lastCursor"
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "lastCursor"
+                }
+              ]
+            },
+            {
+              "invocation": "value.Add",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "recordCount"
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "recordCount"
+                }
+              ]
+            },
+            {
+              "invocation": "value.Add",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "content"
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "content"
+                }
+              ]
+            },
+            {
+              "invocation": "value.Add",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "digest"
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "digest"
+                }
+              ]
+            },
+            {
+              "invocation": "value.Add",
+              "arguments": [
+                {
+                  "op": "literal",
+                  "value": "nativeEvents"
+                },
+                {
+                  "op": "path",
+                  "from": "scope",
+                  "path": "events"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "capabilities": [
+    {
+      "capabilityId": "sfx-api-run-trace-encode-port.v1",
+      "kind": "graph-profile",
+      "projectionTarget": "csharp",
+      "status": "DECLARED",
+      "implementationRef": "sidefx:dependencies/sfx-api-run-trace#operations/encode-chunk/programs/csharp",
+      "conformanceRef": "sidefx:capabilities/append-api-run-trace"
+    }
+  ]
+}

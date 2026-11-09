@@ -1,0 +1,77 @@
+{
+  "runId": "752a348b-0999-ca1e-35c7-4ac2942c8546",
+  "state": "completed",
+  "receipt": {
+    "contractId": "declared-change-receipt.v1",
+    "changeId": "install-capability-authoring-change",
+    "changeKind": "capability-authoring",
+    "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+    "parametersDigest": "sha256:924a6d540905ad8524757299f60cff0771748615f6e9e7b1b49fff73fb846d87",
+    "modelId": "34",
+    "mode": "install",
+    "disposition": "COMMITTED",
+    "guardsRestored": 0,
+    "before": {
+      "disposition": "ADMITTED",
+      "reason": "CAPABILITY_AUTHORING_ADMITTED"
+    },
+    "result": [
+      [
+        {
+          "declared_scenario": "append-api-run-trace",
+          "scenario_version_pk": "114368"
+        }
+      ],
+      [
+        {
+          "action": "capability_envelope_declared",
+          "capability_pk": "111725",
+          "version_pk": "5253190",
+          "definition_pk": "267578",
+          "digest": "5a0aaaa69c25acd12846e3a260455f7c204ef1a97ca21606f9a5bf0215a4dfca"
+        }
+      ],
+      [
+        {
+          "action": "DECLARE_CAPABILITY_DOCUMENT",
+          "disposition": "REDECLARED",
+          "capability_id": "append-api-run-trace",
+          "document_digest": "4f4ee98b678385ba52d9e0ed9dcc2753129b10c296aa2418eb975fa661101328",
+          "contracts_declared": "2",
+          "scenarios_declared": "1",
+          "meaning_declared": "0",
+          "interface_declared": "1"
+        }
+      ],
+      [
+        {
+          "result_set": "repointed",
+          "capability_id": "append-api-run-trace",
+          "capability_pk": "111725",
+          "selected_capability_version_pk": "5253190",
+          "feature_version_pk": "183608",
+          "pin_updates": "0",
+          "pin_inserts": "0",
+          "binding_action": "REPOINTED",
+          "changes_made": "1"
+        }
+      ],
+      [
+        {
+          "result_set": "repoint_capability_feature_pins",
+          "scenario_id": "append-api-run-trace",
+          "declared_scenario_version_pk": "114368",
+          "target_scenario_version_pk": "114368",
+          "disposition": "UNCHANGED"
+        }
+      ],
+      [
+        {
+          "result_set": "capability_authoring_applied",
+          "capability_id": "append-api-run-trace",
+          "writer": "model.declare_capability_document"
+        }
+      ]
+    ]
+  }
+}

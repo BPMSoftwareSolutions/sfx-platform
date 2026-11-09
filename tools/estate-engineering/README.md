@@ -63,6 +63,13 @@ It removes the added per-phase assertion calls and their key-list construction;
 it adds no runtime check and preserves stored results. The earlier scripts remain
 historical installation records, not instructions to reinstate those calls.
 
+The [single-selection amendment](single-selection/README.md) follows that installed
+removal. Run **01-retain-sources.sql → 02-activate.sql → 03-readback.sql** in
+`sidefx`. It removes the extra front-door inference and pre-dispatch artifact
+invocation, preserves results and historical recovery, and adds no request-time
+checks. The generic selector remains the inference entry. The under-15-second
+online target requires a fresh native observation after installation.
+
 ```powershell
 node tools/estate-engineering/check-maintenance.mjs
 node --test --test-concurrency=1 tools/estate-engineering/maintenance.test.mjs tools/estate-engineering/modular/packet.test.mjs tools/estate-engineering/session-state-repair/package.test.mjs tools/estate-engineering/structured-objective/package.test.mjs tools/estate-engineering/entry-recovery/package.test.mjs tools/estate-engineering/two-turn-route/package.test.mjs tools/estate-engineering/outcome-contract/package.test.mjs

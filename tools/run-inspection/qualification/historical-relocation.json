@@ -1,0 +1,6 @@
+{
+  "originalPath": "docs/sla/agent-loop-verifications/2026-11-09-msft-latency/sql-inspection/03-call-chain.sql",
+  "preservedPath": "docs/sla/agent-loop-verifications/2026-11-09-msft-latency/sql-inspection/03-call-chain.snapshot.sql",
+  "sha256": "cb1f151959461810e0d625e86d77c97c28c97477b0e4122a8a381aa20a9fac5e",
+  "historicalValidation": "docs/sla/agent-loop-verifications/2026-11-09-msft-latency/sql-inspection/validation.json"
+}

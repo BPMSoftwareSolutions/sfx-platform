@@ -1,0 +1,14 @@
+{
+  "contractId": "sql-database-reader-result.v1",
+  "status": "READ",
+  "value": [
+    {
+      "expected": "3e6785fdfc292aa02f69eee9172272c766872abf2d8e6fce5297705085908b37",
+      "actual": "3e6785fdfc292aa02f69eee9172272c766872abf2d8e6fce5297705085908b37"
+    },
+    {
+      "expected": "1fc2ff9db05a575a758e6fb342af3a673a5d2e3e22b00d6f3dc3076ea6ee4cfd",
+      "actual": "1fc2ff9db05a575a758e6fb342af3a673a5d2e3e22b00d6f3dc3076ea6ee4cfd"
+    }
+  ]
+}

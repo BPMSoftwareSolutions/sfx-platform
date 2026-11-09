@@ -426,6 +426,19 @@ performance. No universal inference-correctness or unmeasured latency claim is m
 
 ## Required qualification
 
+Owner correction, 2026-11-09: catalogue preparation is deterministic; it must not
+make a preliminary inference call that repeats the turn's capability selection.
+Once System One selects the delegated capability and bounded arguments are ready,
+the generic invocation consumes that envelope directly. A separate dispatch-intent
+artifact invocation and its readback are not prerequisites. Retain actual outcomes
+with their source request, preserve historical dispatch records, and resume from
+completed work. This correction adds no runtime validation, confidence gate or
+defensive retry. It applies equally to a simple capability, workflow or inference
+composition. The maintained [single-selection SQL](../../tools/estate-engineering/single-selection/README.md)
+implements that forward amendment; installation and fresh online latency evidence
+remain distinct from compilation. This rule supersedes earlier packet descriptions
+that require the removed preliminary calls.
+
 OV3 must retain canonical feature/scenario and workflow/model-role bindings for
 the repaired controller, then prove: typed rejection of capability-as-procedure
 input; continuation after truncated evidence; no unchanged discovery cycle;

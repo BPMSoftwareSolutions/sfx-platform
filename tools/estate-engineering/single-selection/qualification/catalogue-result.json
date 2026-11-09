@@ -1,0 +1,16 @@
+{
+  "objective": "What's MSFT's market price today?",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "conversationId": "be78cfa1-b4cb-4884-a6e9-be68d85a443e",
+  "resumeFromRunId": "036ff7e4-b3f0-0745-6d72-3e992b40c243",
+  "rankedCapabilities": [
+    "list-capabilities",
+    "read-capability-details",
+    "read-topology-conformance",
+    "resolve-equity-market-price-evidence-v2",
+    "analyze-financial-position-modules",
+    "normalize-financial-position"
+  ],
+  "route": "LOOP",
+  "status": "LOOP"
+}

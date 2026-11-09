@@ -1,0 +1,68 @@
+{
+  "runId": "db0bde09-ec21-c062-0fc9-d6ef4a4cb53a",
+  "state": "completed",
+  "receipt": {
+    "contractId": "declared-change-receipt.v1",
+    "changeId": "install-capability-authoring-change",
+    "changeKind": "capability-authoring",
+    "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+    "parametersDigest": "sha256:a1fb5661f501aa1348300f8709f666656dd3e925b3298be00ce6d4d3454772e8",
+    "modelId": "34",
+    "mode": "install",
+    "disposition": "COMMITTED",
+    "guardsRestored": 0,
+    "before": {
+      "disposition": "ADMITTED",
+      "reason": "CAPABILITY_AUTHORING_ADMITTED"
+    },
+    "result": [
+      [
+        {
+          "declared_scenario": "append-api-run-trace",
+          "scenario_version_pk": "114368"
+        }
+      ],
+      [
+        {
+          "action": "DECLARE_CAPABILITY_DOCUMENT",
+          "disposition": "REDECLARED",
+          "capability_id": "append-api-run-trace",
+          "document_digest": "9cb3c8966d180c53b57ecd3f0b54f0942eb1c7f317b7b973d4b23f491c096780",
+          "contracts_declared": "2",
+          "scenarios_declared": "1",
+          "meaning_declared": "0",
+          "interface_declared": "0"
+        }
+      ],
+      [
+        {
+          "result_set": "already_repointed",
+          "capability_id": "append-api-run-trace",
+          "capability_pk": "111725",
+          "selected_capability_version_pk": "5253190",
+          "feature_version_pk": "183608",
+          "pin_updates": "0",
+          "pin_inserts": "0",
+          "binding_action": "NONE",
+          "changes_made": "0"
+        }
+      ],
+      [
+        {
+          "result_set": "repoint_capability_feature_pins",
+          "scenario_id": "append-api-run-trace",
+          "declared_scenario_version_pk": "114368",
+          "target_scenario_version_pk": "114368",
+          "disposition": "UNCHANGED"
+        }
+      ],
+      [
+        {
+          "result_set": "capability_authoring_applied",
+          "capability_id": "append-api-run-trace",
+          "writer": "model.declare_capability_document"
+        }
+      ]
+    ]
+  }
+}

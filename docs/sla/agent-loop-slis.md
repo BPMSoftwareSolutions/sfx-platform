@@ -115,6 +115,16 @@ These two observations establish a regression, not a p95 or rolling-window resul
 The per-phase state revalidation is to be removed under the owner's correction;
 it is not a required SLO-preservation mechanism.
 
+After that removal, [run 036ff7e4](agent-loop-verifications/2026-11-09-msft-latency/after-removal.md)
+took 16.26 seconds natively and 21.915 seconds from admission to retained completion.
+Its duplicate initial System One call and pre-dispatch artifact invocation are
+removed by the maintained [single-selection amendment](../../tools/estate-engineering/single-selection/README.md).
+For a fresh one-capability request, measure one initial selection, bounded argument
+inference, direct child invocation and outcome delivery. Count the removed calls
+as zero; downstream inference owned by the selected child is reported separately.
+The prior 21.915-second observation remains a miss. Static subtraction of removed
+call time does not establish under-15-second visible delivery or window attainment.
+
 [The retained baseline](agent-loop-baseline-2026-11-08.json) reproduces run
 `6f891600-ebec-8848-b8b9-22a780323cce`: **96.117 seconds**, **16 turns**,
 **13 executed tool calls**, **two rejected repeats**, and **one schema-resolution

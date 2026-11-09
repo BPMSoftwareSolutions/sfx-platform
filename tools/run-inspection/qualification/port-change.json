@@ -1,0 +1,27 @@
+{
+  "runId": "bd736953-77b9-b845-9ce8-0d209cfed32d",
+  "state": "completed",
+  "receipt": {
+    "contractId": "declared-change-receipt.v1",
+    "changeId": "install-model-replace-port-configuration",
+    "changeKind": "model-replace-port-configuration",
+    "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+    "parametersDigest": "sha256:4bd417b5cf9d340dbcb94ad37fda5d37eb1d00e4f571c54e3d9dedc3a4f96e8b",
+    "modelId": "34",
+    "mode": "install",
+    "disposition": "COMMITTED",
+    "guardsRestored": 0,
+    "before": {
+      "disposition": "ADMITTED",
+      "reason": "model-replace-port-configuration_ADMITTED"
+    },
+    "result": [
+      [
+        {
+          "result_set": "port_configuration_replaced",
+          "port_id": "append-api-run-trace-append-prepare"
+        }
+      ]
+    ]
+  }
+}

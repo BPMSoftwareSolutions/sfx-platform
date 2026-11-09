@@ -1,5 +1,15 @@
 # SQL inspection of the calls before EV2
 
+**Reusable inspection supersedes the embedded-query workflow.**
+[03-call-chain.sql](03-call-chain.sql) now invokes
+`evidence.inspect_run_call_chain` with only `@run_id`, returning the seven requested columns.
+Complete the one-time infrastructure installation/backfill using the maintained
+[run-inspection tool](../../../../../tools/run-inspection/README.md).
+The exact formerly verified query is retained unchanged as
+[03-call-chain.snapshot.sql](03-call-chain.snapshot.sql). The historical claims,
+column names and validation hashes below describe that snapshot. Reproduction
+regenerates the snapshot file and cannot overwrite the generic invocation.
+
 All scripts are read-only. Open each in SSMS or Azure Data Studio against the
 database named below. No installation or new runtime validation is involved.
 
@@ -10,14 +20,17 @@ Request: `What's MSFT's market price today?`
 | Script | Database | Inspection |
 | --- | --- | --- |
 | [01-run.sql](01-run.sql) | `sfx-identity` | Enclosing OV3 request, timestamps, one business turn, actual EV2 arguments/result and delivered reply. |
-| [03-call-chain.sql](03-call-chain.sql) | `sfx-identity` | Actual invocation order, counts, model answers and dispatch-write receipt. Set `@view` as described below. Ready to run; no file import needed. |
+| [03-call-chain.sql](03-call-chain.sql) | `sfx-identity` | Generic stored-procedure invocation after one-time installation and historical backfill. |
+| [03-call-chain.snapshot.sql](03-call-chain.snapshot.sql) | `sfx-identity` | Historical standalone MSFT inspection, with the originally verified embedded projection. No installation needed. |
 | [04-retained-intent-and-result.sql](04-retained-intent-and-result.sql) | `sidefx` | The committed dispatch intent and actual business result. Connects the trace's artifact digest to retained bytes and exact selected capability revision. |
 | [05-estate-wiring-and-source.sql](05-estate-wiring-and-source.sql) | `sidefx` | Current OV3/EV2 wiring, input/outcome contracts, controller source and installation history. Set `@view` below. These are declarations/source, not execution evidence. |
 | [02-export-native-trace.sql](02-export-native-trace.sql) | `sfx-identity` | Optional export to independently reproduce script 03 from native trace chunks. |
 
-## Claim-to-query map
+## Historical snapshot claim-to-query map
 
-Script 03 starts with `DECLARE @view nvarchar(20)=N'calls';`. Change just the value.
+In this historical table, **03** means `03-call-chain.snapshot.sql`, which starts
+with `DECLARE @view nvarchar(20)=N'calls';`. The generic procedure uses the parameters
+described in the maintained run-inspection guide above.
 
 | Claim | Query/view | Actual evidence to inspect |
 | --- | --- | --- |
@@ -72,7 +85,7 @@ To reproduce, save the full JSON cell from 02, then run locally:
 node prepare-trace.mjs C:/path/to/export.json
 ```
 
-This regenerates 03 and the two JSON companions. It does not access a database,
+This regenerates the archived snapshot SQL and the two JSON companions. It does not access a database,
 install a decoder, or change OV3. The ready-to-run 03 supplied here already matches
 the live chunks, so this reproduction step is optional for ordinary inspection.
 

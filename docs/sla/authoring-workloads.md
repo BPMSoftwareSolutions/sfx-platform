@@ -63,6 +63,14 @@ work even if activation fails. Lexical filename order is not execution order:
 
 ## Repair is part of the original workload
 
+The [single-selection amendment](../../tools/estate-engineering/single-selection/README.md)
+retains sources, activates the coupled controller/workflow change, then reads it
+back. It preserves earlier completed installation and request evidence. Its source
+and graph checks occur during authoring; it introduces no runtime checks. The
+existing native compiler qualifies the four-scenario DSL contribution, while the
+complete document preserves the two existing summary scenarios. Online latency
+qualification follows owner installation and remains part of the original repair.
+
 A workload that fails required operational qualification remains incomplete for
 operational readiness even when its construction and installation succeeded.
 Preserve those successful contributions. Record the failure and a forward repair

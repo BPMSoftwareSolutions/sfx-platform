@@ -1,0 +1,39 @@
+{
+  "runId": "036ff7e4-b3f0-0745-6d72-3e992b40c243",
+  "conversationId": "be78cfa1-b4cb-4884-a6e9-be68d85a443e",
+  "runState": {
+    "runId": "036ff7e4-b3f0-0745-6d72-3e992b40c243",
+    "state": "completed",
+    "capability": {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "probeInput": null
+    },
+    "exitCode": 0,
+    "startedAt": "2026-11-09T14:43:23.840Z",
+    "endedAt": "2026-11-09T14:43:40.100Z",
+    "partial": false,
+    "output": {
+      "available": true
+    }
+  },
+  "outcome": "LATENCY_TARGET_MISSED",
+  "defects": [
+    {
+      "id": "DUPLICATE_SELECTION_AND_DISPATCH_WRITE",
+      "evidence": [
+        "native cursors 18, 122: two System One calls",
+        "native cursor 256: pre-dispatch apply-declared-change",
+        "admission-to-completion: 21.915 seconds"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-09-msft-latency/after-removal.json",
+      "sha256": "b1069a9da1f2a3de23a6e95e970716fad4ddef900a164c0f86d1c609b832ce71"
+    }
+  ]
+}

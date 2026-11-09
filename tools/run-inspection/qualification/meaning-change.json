@@ -1,0 +1,29 @@
+{
+  "runId": "accc28f5-abf9-565b-aa7d-1ea4ed4a20e4",
+  "state": "completed",
+  "receipt": {
+    "contractId": "declared-change-receipt.v1",
+    "changeId": "install-model-author-capability-meaning",
+    "changeKind": "model-author-capability-meaning",
+    "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+    "parametersDigest": "sha256:fca2d3ad3a30650854c17ab58d186b684ebeb72c96c779823b08ee18b433461c",
+    "modelId": "34",
+    "mode": "install",
+    "disposition": "COMMITTED",
+    "guardsRestored": 0,
+    "before": {
+      "disposition": "ADMITTED",
+      "reason": "model-author-capability-meaning_ADMITTED"
+    },
+    "result": [
+      [
+        {
+          "action": "AUTHOR_CAPABILITY_MEANING",
+          "capability_id": "append-api-run-trace",
+          "capability_definition_pk": "267576",
+          "canonical_feature_version_pk": "183608"
+        }
+      ]
+    ]
+  }
+}

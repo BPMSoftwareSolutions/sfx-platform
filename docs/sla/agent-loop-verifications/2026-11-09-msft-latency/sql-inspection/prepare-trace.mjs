@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import assert from 'node:assert/strict';
 const dir=new URL('./',import.meta.url),input=process.argv[2];
-if(!input)throw Error('Supply the full native chunk JSON export. The generated 03-call-chain.sql is already ready to run.');
+if(!input)throw Error('Supply the full native chunk JSON export. The generated 03-call-chain.snapshot.sql is already ready to run.');
 const raw=fs.readFileSync(input),exported=JSON.parse(raw.toString('utf8').replace(/^\uFEFF/,''));
 let chunks=exported.value?.chunks??exported.value??exported;
 if(typeof chunks==='string')chunks=JSON.parse(chunks);
@@ -49,7 +49,7 @@ const literal='CONVERT(nvarchar(max),'+parts.shift()+')'+parts.map(p=>'\n +'+p).
 const template=fs.readFileSync(new URL('03-call-chain.template.sql',dir),'utf8');
 // cursor_id alone is not unique in this projected relational view.
 const sql=template.replace('cursor_id bigint PRIMARY KEY','cursor_id bigint').replace('/* SNAPSHOT */',literal);
-fs.writeFileSync(new URL('03-call-chain.sql',dir),sql);
+fs.writeFileSync(new URL('03-call-chain.snapshot.sql',dir),sql);
 fs.writeFileSync(new URL('trace-snapshot.json',dir),JSON.stringify(snapshot,null,2)+'\n');
 fs.writeFileSync(new URL('trace-provenance.json',dir),JSON.stringify({runId:run,nativeChunks:chunks.length,nativeEvents:total,digestFailures:0,contiguousCursors:true,exportDigest:'sha256:'+hash(raw),snapshotDigest:'sha256:'+hash(Buffer.from(json)),projection:'Original cursor/time and explicit field projection. inspection-* labels are inspection views, not added native events. Model answers, bounded arguments and available write receipts retained; HTTP headers, prompts and unrelated payloads omitted.'},null,2)+'\n');
 console.log(JSON.stringify({runId:run,chunks:chunks.length,nativeEvents:total,projectedRows:events.length,sqlBytes:Buffer.byteLength(sql)}));

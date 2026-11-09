@@ -28,6 +28,7 @@
 | [git-comparison-receipt.md](git-comparison-receipt.md) | Reusable Git reconciliation collector, versioned evidence and assessment scope binding. |
 | [scratch-tool-audit-2026-11-07.md](scratch-tool-audit-2026-11-07.md) | Complete scratch-folder inventory and disposition of source-export, submission and comparison utilities. |
 | [Retained requests](../../tools/requests/README.md) | Generic installed-CLI submission/read bookkeeping with immutable inputs and per-attempt evidence. |
+| [Run call-chain inspection](../../tools/run-inspection/README.md) | Identity SQL inspection with only `@run_id`; automatic call-row projection, historical backfill and source provenance. |
 | [primitive-inventory.v1.json](primitive-inventory.v1.json) | Source-supported primitive IDs/versions and qualification requirements for actual target builds. |
 | [content-delivery-boundary.v1.json](content-delivery-boundary.v1.json) | Assigned host/provider/estate/identity/consumer responsibilities for content delivery. |
 | [product-sla.md](product-sla.md) | Platform component objectives, measurement rules and response policies. |

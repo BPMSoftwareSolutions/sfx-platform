@@ -1,0 +1,32 @@
+{
+  "format": "run-call-chain-inspection.v1",
+  "reader": "evidence.inspect_run_call_chain",
+  "parameters": [
+    "run_id"
+  ],
+  "columns": [
+    "source_snapshot_matches",
+    "cursor_id",
+    "event_at",
+    "capability_id",
+    "position",
+    "enclosing_ov3_stage",
+    "root_execution_id"
+  ],
+  "installationOrder": [
+    {
+      "file": "01-install-identity.sql",
+      "sha256": "68c765fcb69b3e135f16ab61ea0d55d8cb8be23ba45e10d0bafd7c0983fc91bf"
+    },
+    {
+      "file": "02-bind-trace-projection.sql",
+      "sha256": "eed07e50e2a947ae8156257f72e48ef7530b561c4d9b3b2c57e78614e8ee4d22"
+    },
+    {
+      "file": "03-activate-trace-projection.sql",
+      "sha256": "cc1a483ae12edaac10accdc9557bc7059c7227932c8753cfc80bd2ff58437a5d"
+    }
+  ],
+  "hotPathAdditionalCapabilityInvocations": 0,
+  "modelInvocations": 0
+}

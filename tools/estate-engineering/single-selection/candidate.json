@@ -1,0 +1,32 @@
+{
+  "repairId": "ov3-single-selection-20261109.1",
+  "baseCandidate": "ov3-typed-loop-20261108.1",
+  "requiresRepair": "ov3-remove-state-revalidation-20261109.1",
+  "priorWorkflowDigest": "b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+  "workflowDigest": "af42c8eb306cf7aad18f2404b5f0ca918242377064e9e56cf402763adfae7b33",
+  "featureDigest": "55d1f3b1a9db11e429ecb62b010cb0894640ce13e040dd601e99b544439e1192",
+  "modules": [
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "source": "inputs/controller.sql",
+      "priorDefinitionDigestUtf16le": "235a9001644f1bfa8b72a645e0f7b0a3508a6fee39a9bf8f48caec0ccb47ec31",
+      "definitionDigestUtf16le": "f6a575328e19e871bb0cc65652a5cdf7462d6a3ecb3f52026315b1f0756a184e",
+      "sourceDigestUtf8": "3e6785fdfc292aa02f69eee9172272c766872abf2d8e6fce5297705085908b37"
+    },
+    {
+      "name": "analysis.objective_tool_selection_v1",
+      "source": "inputs/tool-selection.sql",
+      "priorDefinitionDigestUtf16le": "f0c0f9e00d3ae33c2dd2635953015236cc0db61a93e73de9df77840f7f73f766",
+      "definitionDigestUtf16le": "976c4b221724704f7fef95d77cca96d2ce61259a8302e6932aecccee9a209f1c",
+      "sourceDigestUtf8": "1fc2ff9db05a575a758e6fb342af3a673a5d2e3e22b00d6f3dc3076ea6ee4cfd"
+    }
+  ],
+  "runtimeChecksAdded": 0,
+  "removedRootOperations": 8,
+  "removedTurnOperations": 2,
+  "performanceTarget": {
+    "admissionToVisibleReplySeconds": 15,
+    "operator": "less-than",
+    "attainment": "NOT_ESTABLISHED"
+  }
+}

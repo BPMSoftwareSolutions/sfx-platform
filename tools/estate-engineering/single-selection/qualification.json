@@ -1,0 +1,34 @@
+{
+  "repairId": "ov3-single-selection-20261109.1",
+  "candidateDigest": "sha256:b9e07faa5587b533231d08f6b6f8172788bc7e64f90639526579e3987e2a179c",
+  "localQualification": "SOURCE_AND_NATIVE_DSL_COMPILATION_PASSED",
+  "evidence": {
+    "file": "qualification/source-tests.txt",
+    "sha256": "36bce033ebb7a6804dac2279f83f56ccb6485383b37d94f6cbad4697dac98b77"
+  },
+  "nativeCompiler": {
+    "result": "qualification/compile-result.json",
+    "sha256": "12f851678e4b245165661a8967db6691a86f10fc92171dbc714942f02db1637c",
+    "status": "COMPILED",
+    "diagnostics": []
+  },
+  "cataloguePreparation": {
+    "result": "qualification/catalogue-result.json",
+    "sha256": "8893c952ca8215863b2b3502e33cdcaf114d347bdae5d61f9df3c795b263edbc",
+    "status": "READ",
+    "scope": "Native deterministic SQL through sql-database-reader; not an objective or model selection test"
+  },
+  "sqlSyntax": {
+    "file": "qualification/sql-parse.txt",
+    "scope": "LocalDB master PARSEONLY; no installation or behavioral execution",
+    "status": "PASSED",
+    "sha256": "da6ca3b435486951323090db75fd6e3fff9b0f4ce74eb8d61034108b4088d689"
+  },
+  "nativeQualification": "PENDING_OWNER_INSTALL_AND_ONLINE_LATENCY",
+  "sloAttainment": "NOT_ESTABLISHED",
+  "sourceTransforms": {
+    "file": "qualification/source-transform-result.json",
+    "sha256": "0e4e9d8c546dc76ca16e5d9d4bbb20f3ee49c75a52d6c8120e9593765fee9548",
+    "scope": "Native read-only source transformation; both UTF-8 output digests match maintained candidates. No modules installed."
+  }
+}

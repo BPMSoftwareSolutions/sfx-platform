@@ -1,0 +1,27 @@
+{
+  "transport": "installed sfx-api capability observe sql-database-reader",
+  "dataSource": "sfx-estate-database",
+  "installationPerformed": false,
+  "reads": [
+    {
+      "name": "source",
+      "inputSha256": "43c4e53ab492a4436af7f70a8de7ebfc3ea6906c73071db4d62a8d884545a2c0",
+      "outputSha256": "4f6f8a684c65c3a4cf7cdcc77c6af8b8b032c88ce2c03861f7c4f30338dc79da"
+    },
+    {
+      "name": "prepare",
+      "inputSha256": "d6b27a156dde3988bd9d9a1857f6edb93bfce2f2faff5ac6602867d87514017e",
+      "outputSha256": "9377218e30a7a314cf1475c746693e79c82d0ce17feecbc3d4948c2a361df7d1"
+    },
+    {
+      "name": "compile",
+      "inputSha256": "35d5909b69d18d635cabf77a999b66aef21f4ace29ea8c474193fe478aa9483c",
+      "outputSha256": "4bfb3719b22aeb648176123da9918a9ebd913aee4c5720c519864843b2c39bb2"
+    },
+    {
+      "name": "source-transform",
+      "inputSha256": "4f7b36c779ec8ef399f4d70161e55bc7df2e87b2c76737d870453715bc84cc55",
+      "outputSha256": "3ecb6d27a3ab6e4a7567a096ef5beaf78c53641586c30b6778bf5800a668c1d0"
+    }
+  ]
+}

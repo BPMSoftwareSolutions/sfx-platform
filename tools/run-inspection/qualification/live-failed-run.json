@@ -1,0 +1,19 @@
+{
+  "verifiedAt": "2026-11-09T18:12:25.468Z",
+  "readOnly": true,
+  "proofs": [
+    {
+      "runId": "4872820d-b151-2ca0-2eef-455b282b90c8",
+      "capabilityId": "sql-database-reader",
+      "verificationRunId": "4f6129b7-4cff-be25-4c98-424bf02fd001",
+      "status": "PASS",
+      "chunks": 1,
+      "sourceEvents": 28,
+      "rows": 0,
+      "sourceDigestsMatch": true,
+      "columns": 7,
+      "comparison": "All seven columns of every invocation compared with independently decoded native events.",
+      "calls": []
+    }
+  ]
+}
