@@ -10,7 +10,8 @@ The [objective and route taxonomy](objective-routing-taxonomy.md) governs which
 invariants every request inherits and which variability each route admits. This
 controller contract implements that foundation; it must not replace deterministic
 workflow obligations with inference votes. Fixed steps require zero control-model
-calls; genuine route/review choices remain typed, state-bound inference.
+calls; genuine route choices remain typed, state-bound inference. Consuming a
+declared capability outcome is a fixed step, not a new model decision.
 
 The owner's first regression priority is the [proven two-turn EV2 lookup](agent-loop-verifications/2026-11-08-msft-ev2-regression.md):
 38 retained successful MSFT lookups execute the existing capability in turn 1 and
@@ -22,6 +23,98 @@ counts and result evidence, not by directly invoking EV2 or hiding extra iterati
 Real ambiguity and failed attempts retain explicit dispositions and remain counted.
 This is a scoped regression acceptance criterion, not a two-turn limit for every
 engineering objective or a claim that the repair is already installed.
+
+## Outcome contracts determine success
+
+**Owner decision, 2026-11-09.** Outcome contracts determine success. System One
+selects the capability, DeepSeek supplies bounded arguments, and the capability is
+invoked. The invoked capability's declared outcome decides whether it succeeded. A
+confidence score does not. The owner never authorized a confidence gate as an extra
+step in the flow.
+
+The invoked capability establishes a downstream capability boundary within the
+existing architecture. It can be a simple capability, a
+workflow or composition of capabilities, or an orchestration that needs its own
+inference and model reasoning. The caller treats them all the same way: each declares
+an expected outcome of success. Inference inside a capability is that capability's own
+variability and stays behind its outcome contract.
+
+- When the capability selected to fulfill the request returns its declared success
+  outcome, the request has succeeded. Retain and deliver that outcome. No model is
+  asked to accept it, and no further inference is required to establish success or
+  return the structured result.
+- The same rule applies recursively to composed workflows and model orchestrations.
+  The caller consumes the child's declared outcome without reopening its internal
+  reasoning. An intermediate child's success advances its delegated contribution;
+  the enclosing workflow owns its remaining work and its own outcome contract.
+- A declared failure outcome or a failed execution is retained as an observation for
+  the next turn.
+- No confidence threshold is a success criterion or a stop condition.
+- A return that does not name its declared outcome contract cannot be judged. Close
+  that contract gap in the capability; do not add a model review.
+
+[Evidence](agent-loop-verifications/2026-11-09-outcome-contract-success/README.md):
+all 453 capability documents declare an outcome contract and an expected outcome. 450
+of them make success decidable; 3 do not. In the working network the declaration alone
+judged 509 of 594 admitted calls successful. In the MSFT resumption the price capability
+returned its declared success outcome, and a later confidence gate (0.18 < 0.8) stopped
+delivery. This decision supersedes the post-execution review step and the `.80` gates
+that other passages of these documents describe.
+
+## Tool selection is a foundational invariant
+
+**Owner correction, 2026-11-09:** do not add defensive programming, repeated state
+validation or another runtime governance policy around the contracted capability
+flow. The per-phase `objective_loop_state_assert_v1` calls introduced by the
+session-state repair are to be removed, without replacement. Existing contracts,
+state storage, completed effects and outcome ownership remain in force. This
+supersedes any earlier passage interpreted as requiring those extra checks.
+The [native latency evidence](agent-loop-verifications/2026-11-09-msft-latency/README.md)
+identifies their cost and the [maintained amendment](../../tools/estate-engineering/remove-state-revalidation/README.md)
+removes only that added work. This requirement does not claim the amendment is live.
+
+Every route inherits the same selection boundary: original request and catalogue
+evidence → typed System One judgment → deterministic admission → execution →
+the invoked capability's declared outcome, which determines success. Domain names,
+symbols and route-specific argument mappings cannot be embedded in this controller. EV2 is a regression
+witness; it is not the scope of the repair. The admitted execution boundary is
+part of delivery, not a later selection-only experiment.
+
+The request and catalogue revision identify the selection context. System One may
+choose only a supplied tool/revision or a declared continuation. Probabilities and
+confidence are evidence, not authority. Caller scope, contracts, bindings and
+effects remain deterministically enforced. Bounded argument inference receives
+the selected tool and schema and cannot change either. This separation agrees
+with TypeSafe's [judgment/decision distinction](https://typesafe.ai/blog/dont-call-it-a-decision-model)
+and [typed Choice contract](https://docs.typesafe.ai/primitives/choice).
+
+An entire atomic request can be retained verbatim as one typed obligation when
+System One accepts whole-request coverage by one admitted tool. All original
+conditions remain inside that obligation; none may be omitted to obtain a fast
+route. Otherwise preserve or establish the existing structured multi-obligation
+contract. Fixed binding and validation must not consume extra objective turns.
+Downstream handoffs preserve meaning and narrow unresolved decisions from
+obligation/action/arguments to arguments to none. Review may add evidence; it
+cannot rewrite the promise to fit the result.
+
+Catalogue pages/projections bound payload cost, not tool availability. Preserve
+canonical references, ranking order, coverage and the route to omitted entries.
+An empty or truncated projection cannot establish `NO_MATCH`. Retain a provider
+budget rejection as its primary failure and use declared recovery/continuation;
+never overwrite it with an unrelated missing-obligation diagnosis and repeat the
+same payload. Character limits are not measured provider token limits.
+
+The [outcome-contract amendment](../../tools/estate-engineering/outcome-contract/README.md)
+supersedes the parent result-review step of the earlier tool-selection packet.
+It consumes declared outcomes directly, preserves retained results and removes the
+additional completion-model call. Its lineage is registered under
+`AUT-TOOL-SELECTION` and `AUT-OUTCOME-CONTRACT`; installation, native execution
+evidence and original delivery remain to be established. For eligible
+single-tool requests, measure actual objective turns, selector/model calls,
+selection validity, catalogue coverage, argument-role confinement, source/revision
+preservation, duplicate effects, primary failure fidelity and faithful outcome
+delivery. Count failed attempts and prior turns; local fixture results do not
+establish window attainment or live semantic accuracy.
 
 ## Current state is technical debt
 
@@ -277,7 +370,7 @@ the original verification or erasing the completed installation.
 | Missing variation | DeepSeek or another declared generative model receives one bounded authoring/interpretation task. Its retained output is an untrusted candidate under that task's output contract. It cannot choose lifecycle transitions, expand authority or declare fulfillment. |
 | Admission and execution | Deterministic estate capabilities resolve the selected reference to exact capability/contracts and bound arguments, validate preconditions and authority, reconcile uncertain effects, and execute through the existing admitted route. |
 | Observation and continuation | Retain the actual result and effect receipt before advancing. Update the obligation and evidence state; resume the first unfinished contribution. |
-| Fulfillment | Close only with required criterion evidence and delivery readback. A model's `ANSWER`, `final`, or successful tool return is insufficient. |
+| Fulfillment | The invoked capability's declared outcome contract determines success. A model's `ANSWER`, `final` or confidence does not. Where delivery is part of the request, the delivering capability's outcome contract carries the delivery evidence. |
 
 This applies to every objective turn, not only initial intent routing. A model-name
 swap that preserves free-form tool control does not satisfy the contract.
@@ -317,7 +410,7 @@ sending the full cache or catalogue to a generative model.
 - Repeating a completed action with unchanged input and relevant revisions is
   inadmissible. A transient retry requires a declared retry condition and effect
   reconciliation. Completed work and historical receipts remain retained.
-- Invalid selection, insufficient confidence or no progress follows a declared
+- Invalid selection or no progress follows a declared
   recovery transition with a retained reason and next obligation. Exhausting an
   attempt budget preserves the open request and its continuation; it does not
   manufacture fulfillment or silently abandon the request.
@@ -332,6 +425,19 @@ separate these correctness commitments from fulfillment, latency and compute
 performance. No universal inference-correctness or unmeasured latency claim is made.
 
 ## Required qualification
+
+Owner correction, 2026-11-09: catalogue preparation is deterministic; it must not
+make a preliminary inference call that repeats the turn's capability selection.
+Once System One selects the delegated capability and bounded arguments are ready,
+the generic invocation consumes that envelope directly. A separate dispatch-intent
+artifact invocation and its readback are not prerequisites. Retain actual outcomes
+with their source request, preserve historical dispatch records, and resume from
+completed work. This correction adds no runtime validation, confidence gate or
+defensive retry. It applies equally to a simple capability, workflow or inference
+composition. The maintained [single-selection SQL](../../tools/estate-engineering/single-selection/README.md)
+implements that forward amendment; installation and fresh online latency evidence
+remain distinct from compilation. This rule supersedes earlier packet descriptions
+that require the removed preliminary calls.
 
 OV3 must retain canonical feature/scenario and workflow/model-role bindings for
 the repaired controller, then prove: typed rejection of capability-as-procedure

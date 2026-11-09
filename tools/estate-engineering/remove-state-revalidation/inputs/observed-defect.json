@@ -1,0 +1,24 @@
+{
+  "runId": "9acf3f2d-b1f7-583a-6d13-a29ec06bb072",
+  "conversationId": "d898289b-64a6-4933-b17f-9b278fbd0a9b",
+  "runState": {
+    "runId": "9acf3f2d-b1f7-583a-6d13-a29ec06bb072",
+    "state": "completed"
+  },
+  "outcome": "LATENCY_TARGET_MISSED",
+  "defects": [
+    {
+      "id": "ADDED_PER_PHASE_STATE_REVALIDATION",
+      "evidence": [
+        "docs/sla/agent-loop-verifications/2026-11-09-msft-latency/findings.json"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-09-msft-latency/findings.json",
+      "sha256": "d8f4778f574b44c04693dd745824ff1d97e885c5e0895f0f3ab04aa6cf8188cb"
+    }
+  ],
+  "preservation": "Original completed price request and its failure against latency expectation remain retained."
+}

@@ -1,0 +1,100 @@
+{
+  "contractId": "sql-database-reader-result.v1",
+  "status": "READ",
+  "value": {
+    "procedures": [
+      {
+        "module": "analysis.objective_agent_step_typed_v1",
+        "execution_count": 20,
+        "total_elapsed_time": 182849746,
+        "total_worker_time": 108171683,
+        "total_logical_reads": 49156270,
+        "last_elapsed_time": 10595122,
+        "last_execution_time": "2026-11-09T14:24:17.167"
+      },
+      {
+        "module": "analysis.objective_loop_state_assert_v1",
+        "execution_count": 40,
+        "total_elapsed_time": 180088273,
+        "total_worker_time": 106825333,
+        "total_logical_reads": 48915656,
+        "last_elapsed_time": 6122770,
+        "last_execution_time": "2026-11-09T14:24:21.623"
+      },
+      {
+        "module": "analysis.objective_contract_entry_v1",
+        "execution_count": 106,
+        "total_elapsed_time": 5236060,
+        "total_worker_time": 3648356,
+        "total_logical_reads": 668638,
+        "last_elapsed_time": 2881,
+        "last_execution_time": "2026-11-09T14:23:33.093"
+      },
+      {
+        "module": "analysis.objective_contract_validate_v1",
+        "execution_count": 40,
+        "total_elapsed_time": 2000375,
+        "total_worker_time": 1429675,
+        "total_logical_reads": 203625,
+        "last_elapsed_time": 20179,
+        "last_execution_time": "2026-11-09T14:23:17.140"
+      },
+      {
+        "module": "analysis.objective_tool_selection_v1",
+        "execution_count": 4,
+        "total_elapsed_time": 276834,
+        "total_worker_time": 94326,
+        "total_logical_reads": 3948,
+        "last_elapsed_time": 52423,
+        "last_execution_time": "2026-11-09T14:23:17.137"
+      },
+      {
+        "module": "analysis.objective_loop_state_put_v1",
+        "execution_count": 126,
+        "total_elapsed_time": 112729,
+        "total_worker_time": 58431,
+        "total_logical_reads": 11513,
+        "last_elapsed_time": 238,
+        "last_execution_time": "2026-11-09T14:24:27.760"
+      },
+      {
+        "module": "analysis.objective_handoff_assert_v1",
+        "execution_count": 10,
+        "total_elapsed_time": 84247,
+        "total_worker_time": 48284,
+        "total_logical_reads": 2823,
+        "last_elapsed_time": 4073,
+        "last_execution_time": "2026-11-09T14:23:33.303"
+      },
+      {
+        "module": "analysis.objective_outcome_contract_v1",
+        "execution_count": 4,
+        "total_elapsed_time": 9314,
+        "total_worker_time": 6081,
+        "total_logical_reads": 100,
+        "last_elapsed_time": 1596,
+        "last_execution_time": "2026-11-09T14:23:53.833"
+      }
+    ],
+    "functions": [
+      {
+        "module": "analysis.objective_loop_canonical_json_v1",
+        "execution_count": 547,
+        "total_elapsed_time": 2293236,
+        "total_worker_time": 1238249,
+        "total_logical_reads": 100097,
+        "last_elapsed_time": 1694,
+        "last_execution_time": "2026-11-09T14:23:33.307"
+      },
+      {
+        "module": "analysis.objective_loop_state_get_v1",
+        "execution_count": 160,
+        "total_elapsed_time": 60580,
+        "total_worker_time": 32039,
+        "total_logical_reads": 15134,
+        "last_elapsed_time": 79,
+        "last_execution_time": "2026-11-09T14:24:27.757"
+      }
+    ]
+  }
+}

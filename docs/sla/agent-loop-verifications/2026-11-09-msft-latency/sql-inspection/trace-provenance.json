@@ -1,0 +1,10 @@
+{
+  "runId": "036ff7e4-b3f0-0745-6d72-3e992b40c243",
+  "nativeChunks": 6,
+  "nativeEvents": 1159,
+  "digestFailures": 0,
+  "contiguousCursors": true,
+  "exportDigest": "sha256:f5a7ff22c930c72a2e8b1702de830c759f1ff88d1eb42c7bdf009a6be61bbf24",
+  "snapshotDigest": "sha256:6629ae345a72dcf3a4fa8fe8ecfdf69815aac105f8d2bb3741de7534d74f93d2",
+  "projection": "Original cursor/time and explicit field projection. inspection-* labels are inspection views, not added native events. Model answers, bounded arguments and available write receipts retained; HTTP headers, prompts and unrelated payloads omitted."
+}

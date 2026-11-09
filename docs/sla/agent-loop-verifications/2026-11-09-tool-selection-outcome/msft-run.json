@@ -1,0 +1,131 @@
+{
+  "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+  "state": {
+    "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+    "state": "completed",
+    "capability": {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "probeInput": null
+    },
+    "exitCode": 0,
+    "startedAt": "2026-11-09T03:51:40.651Z",
+    "endedAt": "2026-11-09T03:55:00.089Z",
+    "partial": false,
+    "output": {
+      "available": true
+    }
+  },
+  "output": {
+    "contractId": "objective-pursuit.v1",
+    "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+    "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+    "objective": "What's MSFT price today?",
+    "status": "RETURNED",
+    "pursuitDisposition": "CONTINUATION_REQUIRED",
+    "reply": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
+    "continuation": {
+      "contractId": "objective-loop-continuation.v1",
+      "originalRequestId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+      "reason": "SELECTION_CONFIDENCE_UNQUALIFIED",
+      "nextObligation": "Resume the first unfinished obligation using this conversationId; retain the original objective and prior effects.",
+      "resumeInput": {
+        "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "objective": "What's MSFT price today?"
+      }
+    },
+    "disposition": "RETURNED",
+    "objectiveFulfillment": "NOT_FULFILLED",
+    "callsFailed": 0,
+    "callsDeviated": 0,
+    "calls": [
+      {
+        "turn": 2,
+        "capabilityId": "resolve-equity-market-price-evidence-v2",
+        "status": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+        "outcome": "RETURNED"
+      }
+    ],
+    "capabilityId": "resolve-equity-market-price-evidence-v2",
+    "invocationDisposition": "terminated",
+    "childDisposition": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+    "childStatus": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+    "summaryStatus": "UNAVAILABLE",
+    "summaryDisposition": "CONTINUATION_REQUIRED",
+    "summary": "The original request and completed work are retained. Resume using the returned continuation; unresolved work is not fulfilled.",
+    "invocationResult": {
+      "executionTarget": "resolve-equity-market-price-evidence-v2",
+      "disposition": "terminated",
+      "result": {
+        "contractId": "equity-market-price-evidence.v1",
+        "disposition": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+        "payload": {
+          "symbol": "MSFT",
+          "region": "US",
+          "currency": "USD",
+          "observedPrice": 530.61,
+          "observedMarketTime": 1793998801,
+          "marketState": "CLOSED",
+          "exchange": "NMS",
+          "sourceAttribution": "Nasdaq Real Time Price"
+        },
+        "providerTestimony": {
+          "bindingId": "rapidapi-davethebeast-yahoo-finance166-stock-price.v1-EDITED",
+          "providerId": "rapidapi/davethebeast/yahoo-finance166",
+          "nativeShape": "quoteSummary.result.0.price"
+        }
+      }
+    },
+    "turnCount": 3,
+    "turns": [
+      {
+        "turn": 1,
+        "action": "CONTROL"
+      },
+      {
+        "turn": 2,
+        "action": "CALL",
+        "capability": "resolve-equity-market-price-evidence-v2",
+        "input": {
+          "contractId": "live-equity-price-request.v1",
+          "payload": {
+            "symbol": "MSFT",
+            "region": "US"
+          }
+        },
+        "disposition": "terminated",
+        "status": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+        "childDisposition": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+        "reason": "Objective asks for MSFT price today; symbol MSFT is established from the request and region US is the only allowed value in the schema."
+      },
+      {
+        "turn": 3,
+        "action": "CONTROL",
+        "detail": "SELECTION_CONFIDENCE_UNQUALIFIED"
+      }
+    ],
+    "lastCall": {
+      "capabilityId": "resolve-equity-market-price-evidence-v2",
+      "input": {
+        "contractId": "live-equity-price-request.v1",
+        "payload": {
+          "symbol": "MSFT",
+          "region": "US"
+        }
+      },
+      "disposition": "terminated",
+      "status": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED"
+    },
+    "remembered": [],
+    "retention": {
+      "memoryKind": "agent-memory:565de6d4-ebcd-408b-9359-04d21dc62183",
+      "memoryFactsAdded": 0,
+      "recordKind": "objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c",
+      "recordDisposition": "COMMITTED",
+      "turnKind": "objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c#<turn>"
+    }
+  }
+}

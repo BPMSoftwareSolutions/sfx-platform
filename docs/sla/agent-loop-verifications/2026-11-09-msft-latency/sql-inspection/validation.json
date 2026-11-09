@@ -1,0 +1,60 @@
+{
+  "status": "LIVE_READ_ONLY_QUERIES_EXECUTED",
+  "runId": "036ff7e4-b3f0-0745-6d72-3e992b40c243",
+  "checks": [
+    {
+      "script": "01-run.sql",
+      "scriptDigest": "sha256:330aaf251fc57ffcd73063053db46bc9d6490572090fa9f8faa4cf00c2d25be8",
+      "readerRunId": "afe44c65-4e0e-f639-b7d3-86790accd07e",
+      "testInputDigest": "sha256:8b44d42ebb447da733806200123c877b27f74c7214c840962349520babd14d70",
+      "testOutputDigest": "sha256:26dae995e14320836b1443b1d654bd3ca76aba218e6225c29b8862a5611ef2a9",
+      "rowCounts": 1
+    },
+    {
+      "script": "03-call-chain.sql",
+      "scriptDigest": "sha256:cb1f151959461810e0d625e86d77c97c28c97477b0e4122a8a381aa20a9fac5e",
+      "readerRunId": "23238be9-d6bf-9afc-7139-55f757cb5407",
+      "testInputDigest": "sha256:cb9cea8a11bb682f9b940c0d911dfe091713b1ef22ee2c75fddd0a433010a849",
+      "testOutputDigest": "sha256:dfb82cb2f05ea3648661aee4cba24f92cd62465647246e2c1d6b9e6fe2df0fa1",
+      "rowCounts": {
+        "calls": 14,
+        "counts": 7,
+        "models": 3,
+        "writes": 1,
+        "timings": 26,
+        "provenance": 6
+      }
+    },
+    {
+      "script": "04-retained-intent-and-result.sql",
+      "scriptDigest": "sha256:20663d648cdb71e7f77c748149e0d8b82460509970f1fbf69dcb40686c80fad8",
+      "readerRunId": "1a61f8a0-1f62-463b-a486-9c349dc70038",
+      "testInputDigest": "sha256:0ab9329e0c2740457bcbced6749ffe6e768f6722276aa22ce0f7e6343af6665f",
+      "testOutputDigest": "sha256:c1b3794ea0cdf079d66578c1780b1826ee4b42e31ec91746616b7060eedb51eb",
+      "rowCounts": 2
+    },
+    {
+      "script": "05-estate-wiring-and-source.sql",
+      "scriptDigest": "sha256:056f605dfbab5084307e76c9ba1292d494280aaaba4f86d7ef87a8e50ad86032",
+      "readerRunId": "6d535b43-5ccc-02aa-f51c-8ca487cc4b3c",
+      "testInputDigest": "sha256:8c2b654df33786486411831c54eb2c86667ff5f3f55a5b7b59d5e1e46b72bd40",
+      "testOutputDigest": "sha256:9c76713992b1b84f69d26c71fdd4e07248e81f28eb7d94ec7736b2e7eb99f0d5",
+      "rowCounts": {
+        "operations": 30,
+        "contracts": 7,
+        "source": 32,
+        "history": 23
+      }
+    }
+  ],
+  "assertions": [
+    "all embedded source chunks match live bytes",
+    "System One count 2",
+    "HTTP count 4, with 3 before EV2",
+    "DeepSeek argument role binds MSFT",
+    "dispatch receipt digest equals retained estate intent digest",
+    "selected version 2351410 matches turn selector reference",
+    "one objective turn"
+  ],
+  "scope": "Read-only inspection. Multiple view SELECTs serialized as JSON for the declared reader; no runtime change or SLO attainment."
+}

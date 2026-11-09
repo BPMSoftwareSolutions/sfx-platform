@@ -1,0 +1,185 @@
+{
+  "verifiedAt": "2026-11-09T18:09:40.700Z",
+  "readOnly": true,
+  "proofs": [
+    {
+      "runId": "4d33ac6b-9338-3ff8-ba72-bd42dffda673",
+      "capabilityId": "append-api-run-trace",
+      "verificationRunId": "74ec9cfd-b78a-ca05-5c44-8cc8d1a96a52",
+      "status": "PASS",
+      "chunks": 1,
+      "sourceEvents": 95,
+      "rows": 1,
+      "sourceDigestsMatch": true,
+      "columns": [
+        "source_snapshot_matches",
+        "cursor_id",
+        "event_at",
+        "capability_id",
+        "position",
+        "enclosing_ov3_stage",
+        "root_execution_id"
+      ],
+      "comparison": "All seven columns of every invocation compared with independently decoded native events.",
+      "calls": [
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 34,
+          "event_at": "2026-11-09T18:03:18.0030000Z",
+          "capability_id": "sql-database-reader",
+          "position": null,
+          "enclosing_ov3_stage": "append",
+          "root_execution_id": "nested:execution:graph:append-api-run-trace:cell:mechanic:append-api-run-trace.append:1"
+        }
+      ]
+    },
+    {
+      "runId": "036ff7e4-b3f0-0745-6d72-3e992b40c243",
+      "capabilityId": "request-capability-from-objective-v3",
+      "verificationRunId": "29cc31e5-901e-bb7e-2a0b-8b2043c090fd",
+      "status": "PASS",
+      "chunks": 6,
+      "sourceEvents": 1159,
+      "rows": 14,
+      "sourceDigestsMatch": true,
+      "columns": [
+        "source_snapshot_matches",
+        "cursor_id",
+        "event_at",
+        "capability_id",
+        "position",
+        "enclosing_ov3_stage",
+        "root_execution_id"
+      ],
+      "comparison": "All seven columns of every invocation compared with independently decoded native events.",
+      "calls": [
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 18,
+          "event_at": "2026-11-09T14:43:27.6800000Z",
+          "capability_id": "ask-system-one",
+          "position": "BEFORE_EV2",
+          "enclosing_ov3_stage": "intent-ask",
+          "root_execution_id": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 33,
+          "event_at": "2026-11-09T14:43:28.2910000Z",
+          "capability_id": "http-exchange",
+          "position": "BEFORE_EV2",
+          "enclosing_ov3_stage": "intent-ask",
+          "root_execution_id": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.exchange:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 122,
+          "event_at": "2026-11-09T14:43:29.9760000Z",
+          "capability_id": "ask-system-one",
+          "position": "BEFORE_EV2",
+          "enclosing_ov3_stage": "select",
+          "root_execution_id": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 137,
+          "event_at": "2026-11-09T14:43:30.0500000Z",
+          "capability_id": "http-exchange",
+          "position": "BEFORE_EV2",
+          "enclosing_ov3_stage": "select",
+          "root_execution_id": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1:cell:mechanic:ask-system-one.exchange:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 190,
+          "event_at": "2026-11-09T14:43:30.5010000Z",
+          "capability_id": "ask-model",
+          "position": "BEFORE_EV2",
+          "enclosing_ov3_stage": "model",
+          "root_execution_id": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 205,
+          "event_at": "2026-11-09T14:43:31.0840000Z",
+          "capability_id": "http-exchange",
+          "position": "BEFORE_EV2",
+          "enclosing_ov3_stage": "model",
+          "root_execution_id": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.exchange:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 256,
+          "event_at": "2026-11-09T14:43:32.9900000Z",
+          "capability_id": "apply-declared-change",
+          "position": "BEFORE_EV2",
+          "enclosing_ov3_stage": "retain-intent",
+          "root_execution_id": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain-intent:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 310,
+          "event_at": "2026-11-09T14:43:33.7500000Z",
+          "capability_id": "resolve-equity-market-price-evidence-v2",
+          "position": "EV2_START",
+          "enclosing_ov3_stage": "act",
+          "root_execution_id": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 423,
+          "event_at": "2026-11-09T14:43:34.2040000Z",
+          "capability_id": "http-exchange",
+          "position": "AFTER_EV2_START",
+          "enclosing_ov3_stage": "act",
+          "root_execution_id": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.4:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 769,
+          "event_at": "2026-11-09T14:43:34.6840000Z",
+          "capability_id": "skip-provider-exchange",
+          "position": "AFTER_EV2_START",
+          "enclosing_ov3_stage": "act",
+          "root_execution_id": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.9:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 973,
+          "event_at": "2026-11-09T14:43:35.2420000Z",
+          "capability_id": "skip-provider-exchange",
+          "position": "AFTER_EV2_START",
+          "enclosing_ov3_stage": "act",
+          "root_execution_id": "nested:nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.14:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 1022,
+          "event_at": "2026-11-09T14:43:35.4850000Z",
+          "capability_id": "apply-declared-change",
+          "position": "AFTER_EV2_START",
+          "enclosing_ov3_stage": "retain",
+          "root_execution_id": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.retain:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 1080,
+          "event_at": "2026-11-09T14:43:35.6980000Z",
+          "capability_id": "read-dsl-authoring-fingerprint",
+          "position": "AFTER_EV2_START",
+          "enclosing_ov3_stage": "remember",
+          "root_execution_id": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.remember:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 1098,
+          "event_at": "2026-11-09T14:43:36.1060000Z",
+          "capability_id": "apply-declared-change",
+          "position": "AFTER_EV2_START",
+          "enclosing_ov3_stage": "record",
+          "root_execution_id": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.record:1"
+        }
+      ]
+    }
+  ]
+}

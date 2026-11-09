@@ -1,0 +1,13 @@
+{
+  "contractId": "objective-state-revalidation-removal.v1",
+  "repairId": "ov3-remove-state-revalidation-20261109.1",
+  "baseCandidate": "ov3-typed-loop-20261108.1",
+  "requiresRepair": "ov3-outcome-contract-20261109.1",
+  "module": "analysis.objective_agent_step_typed_v1",
+  "priorDefinitionDigestUtf16le": "sha256:b6a1c167b724165cc8744c41c6ebf6dedd80b0cf85ae42070ab8affc45cfa08a",
+  "definitionDigestUtf16le": "sha256:235a9001644f1bfa8b72a645e0f7b0a3508a6fee39a9bf8f48caec0ccb47ec31",
+  "sourceDigestUtf8": "sha256:6d9309e50d2a887dcbcc127952080ae232dcdcd257d7ab16b74a9b437ffd3b75",
+  "runtimeCallsRemoved": 2,
+  "runtimeCallsAdded": 0,
+  "scope": "Remove the two per-phase state assertions and their key-list construction. No replacement validation or storage/business/model change."
+}

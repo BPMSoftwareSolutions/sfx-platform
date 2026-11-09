@@ -1,0 +1,410 @@
+{
+  "document": "ov3-simple-lookup-latency.v1",
+  "runs": [
+    {
+      "runId": "9acf3f2d-b1f7-583a-6d13-a29ec06bb072",
+      "conversationId": "d898289b-64a6-4933-b17f-9b278fbd0a9b",
+      "objective": "What's MSFT's market price today?",
+      "admittedAt": "2026-11-09T14:15:04.5952235Z",
+      "completedAt": "2026-11-09T14:17:14.6908275Z",
+      "admissionToCompletionSeconds": 130.095,
+      "nativeRunSeconds": 124.541,
+      "objectiveTurns": 1,
+      "pursuitDisposition": "ANSWERED",
+      "targetSecondsExclusive": 15,
+      "meetsTarget": false,
+      "cells": [
+        {
+          "cursor": 10,
+          "at": "2026-11-09T14:15:09.462Z",
+          "operation": "intent-vault",
+          "seconds": 0.00378396
+        },
+        {
+          "cursor": 12,
+          "at": "2026-11-09T14:15:09.462Z",
+          "operation": "intent-credential",
+          "seconds": 0.000309639
+        },
+        {
+          "cursor": 14,
+          "at": "2026-11-09T14:15:09.462Z",
+          "operation": "intent-open",
+          "seconds": 0.00024594
+        },
+        {
+          "cursor": 16,
+          "at": "2026-11-09T14:15:10.174Z",
+          "operation": "intent-compose",
+          "seconds": 0.7134400980000001
+        },
+        {
+          "cursor": 80,
+          "at": "2026-11-09T14:15:11.835Z",
+          "operation": "intent-ask",
+          "seconds": 1.660716439
+        },
+        {
+          "cursor": 82,
+          "at": "2026-11-09T14:15:11.836Z",
+          "operation": "intent-decide-vault",
+          "seconds": 0.000388776
+        },
+        {
+          "cursor": 112,
+          "at": "2026-11-09T14:15:11.840Z",
+          "operation": "intent-decide-credential",
+          "seconds": 0.003904007
+        },
+        {
+          "cursor": 114,
+          "at": "2026-11-09T14:15:11.841Z",
+          "operation": "intent-decide-open",
+          "seconds": 0.000336729
+        },
+        {
+          "cursor": 116,
+          "at": "2026-11-09T14:15:11.934Z",
+          "operation": "intent-decide",
+          "seconds": 0.09231257100000001
+        },
+        {
+          "cursor": 120,
+          "at": "2026-11-09T14:15:13.960Z",
+          "operation": "compose",
+          "seconds": 2.025758172
+        },
+        {
+          "cursor": 184,
+          "at": "2026-11-09T14:15:14.249Z",
+          "operation": "select",
+          "seconds": 0.28884845200000003
+        },
+        {
+          "cursor": 186,
+          "at": "2026-11-09T14:15:30.086Z",
+          "operation": "prepare-variation",
+          "seconds": 15.837016972999999
+        },
+        {
+          "cursor": 188,
+          "at": "2026-11-09T14:15:46.439Z",
+          "operation": "compose-model",
+          "seconds": 16.352616573
+        },
+        {
+          "cursor": 252,
+          "at": "2026-11-09T14:15:49.598Z",
+          "operation": "model",
+          "seconds": 3.158373708
+        },
+        {
+          "cursor": 254,
+          "at": "2026-11-09T14:16:03.989Z",
+          "operation": "decide",
+          "seconds": 14.390808868
+        },
+        {
+          "cursor": 306,
+          "at": "2026-11-09T14:16:04.883Z",
+          "operation": "retain-intent",
+          "seconds": 0.893522247
+        },
+        {
+          "cursor": 308,
+          "at": "2026-11-09T14:16:19.416Z",
+          "operation": "issue",
+          "seconds": 14.526817351
+        },
+        {
+          "cursor": 1018,
+          "at": "2026-11-09T14:16:20.757Z",
+          "operation": "act",
+          "seconds": 1.3464175680000001
+        },
+        {
+          "cursor": 1020,
+          "at": "2026-11-09T14:16:32.347Z",
+          "operation": "observe",
+          "seconds": 11.589235327
+        },
+        {
+          "cursor": 1072,
+          "at": "2026-11-09T14:16:32.623Z",
+          "operation": "retain",
+          "seconds": 0.276180484
+        },
+        {
+          "cursor": 1074,
+          "at": "2026-11-09T14:16:45.794Z",
+          "operation": "route",
+          "seconds": 13.168887218
+        },
+        {
+          "cursor": 1078,
+          "at": "2026-11-09T14:16:51.974Z",
+          "operation": "remember-prepare",
+          "seconds": 6.178236302999999
+        },
+        {
+          "cursor": 1094,
+          "at": "2026-11-09T14:16:52.394Z",
+          "operation": "remember",
+          "seconds": 0.42296230700000004
+        },
+        {
+          "cursor": 1096,
+          "at": "2026-11-09T14:16:58.037Z",
+          "operation": "record-prepare",
+          "seconds": 5.642999819
+        },
+        {
+          "cursor": 1148,
+          "at": "2026-11-09T14:16:58.254Z",
+          "operation": "record",
+          "seconds": 0.212569151
+        },
+        {
+          "cursor": 1150,
+          "at": "2026-11-09T14:17:07.292Z",
+          "operation": "return",
+          "seconds": 9.041038732999999
+        }
+      ],
+      "groups": {
+        "estateControl": 109.56813705699999,
+        "modelBoundaries": 5.107938599000001,
+        "businessCapability": 1.3464175680000001,
+        "persistenceAndNoop": 1.8052341890000003
+      },
+      "unallocatedSeconds": 12.267272586999994,
+      "unallocatedScope": "Admission/startup, gaps between recorded root cells, finishing and completion persistence. Not a measured browser rendering duration.",
+      "nestedCapabilityCounts": {
+        "ask-system-one": 2,
+        "http-exchange": 4,
+        "ask-model": 1,
+        "apply-declared-change": 3,
+        "resolve-equity-market-price-evidence-v2": 1,
+        "skip-provider-exchange": 2,
+        "read-dsl-authoring-fingerprint": 1
+      }
+    },
+    {
+      "runId": "6077a3f9-e508-31e6-27e6-319c1bfa8119",
+      "conversationId": "e7997374-8f70-489d-96e3-45e70f222e7f",
+      "objective": "What's MSFT's market price today?",
+      "admittedAt": "2026-11-09T14:22:59.0647387Z",
+      "completedAt": "2026-11-09T14:24:31.8727893Z",
+      "admissionToCompletionSeconds": 92.808,
+      "nativeRunSeconds": 90.029,
+      "objectiveTurns": 1,
+      "pursuitDisposition": "ANSWERED",
+      "targetSecondsExclusive": 15,
+      "meetsTarget": false,
+      "cells": [
+        {
+          "cursor": 10,
+          "at": "2026-11-09T14:23:03.164Z",
+          "operation": "intent-vault",
+          "seconds": 0.0042773
+        },
+        {
+          "cursor": 12,
+          "at": "2026-11-09T14:23:03.164Z",
+          "operation": "intent-credential",
+          "seconds": 0.000823801
+        },
+        {
+          "cursor": 14,
+          "at": "2026-11-09T14:23:03.165Z",
+          "operation": "intent-open",
+          "seconds": 0.000255037
+        },
+        {
+          "cursor": 16,
+          "at": "2026-11-09T14:23:03.801Z",
+          "operation": "intent-compose",
+          "seconds": 0.634291114
+        },
+        {
+          "cursor": 80,
+          "at": "2026-11-09T14:23:05.088Z",
+          "operation": "intent-ask",
+          "seconds": 1.284994416
+        },
+        {
+          "cursor": 82,
+          "at": "2026-11-09T14:23:05.088Z",
+          "operation": "intent-decide-vault",
+          "seconds": 0.000648884
+        },
+        {
+          "cursor": 112,
+          "at": "2026-11-09T14:23:05.106Z",
+          "operation": "intent-decide-credential",
+          "seconds": 0.008039
+        },
+        {
+          "cursor": 114,
+          "at": "2026-11-09T14:23:05.106Z",
+          "operation": "intent-decide-open",
+          "seconds": 0.000352299
+        },
+        {
+          "cursor": 116,
+          "at": "2026-11-09T14:23:05.212Z",
+          "operation": "intent-decide",
+          "seconds": 0.10841226500000001
+        },
+        {
+          "cursor": 120,
+          "at": "2026-11-09T14:23:05.460Z",
+          "operation": "compose",
+          "seconds": 0.24072075699999998
+        },
+        {
+          "cursor": 184,
+          "at": "2026-11-09T14:23:05.900Z",
+          "operation": "select",
+          "seconds": 0.445318396
+        },
+        {
+          "cursor": 186,
+          "at": "2026-11-09T14:23:17.270Z",
+          "operation": "prepare-variation",
+          "seconds": 11.369866893000001
+        },
+        {
+          "cursor": 188,
+          "at": "2026-11-09T14:23:23.209Z",
+          "operation": "compose-model",
+          "seconds": 5.939143382999999
+        },
+        {
+          "cursor": 252,
+          "at": "2026-11-09T14:23:25.663Z",
+          "operation": "model",
+          "seconds": 2.452914861
+        },
+        {
+          "cursor": 254,
+          "at": "2026-11-09T14:23:33.328Z",
+          "operation": "decide",
+          "seconds": 7.660813513
+        },
+        {
+          "cursor": 306,
+          "at": "2026-11-09T14:23:34.254Z",
+          "operation": "retain-intent",
+          "seconds": 0.924510394
+        },
+        {
+          "cursor": 308,
+          "at": "2026-11-09T14:23:43.699Z",
+          "operation": "issue",
+          "seconds": 9.443116346999998
+        },
+        {
+          "cursor": 1018,
+          "at": "2026-11-09T14:23:45.757Z",
+          "operation": "act",
+          "seconds": 1.9659277609999999
+        },
+        {
+          "cursor": 1020,
+          "at": "2026-11-09T14:23:53.854Z",
+          "operation": "observe",
+          "seconds": 8.189828506
+        },
+        {
+          "cursor": 1072,
+          "at": "2026-11-09T14:23:54.196Z",
+          "operation": "retain",
+          "seconds": 0.340940259
+        },
+        {
+          "cursor": 1074,
+          "at": "2026-11-09T14:24:03.238Z",
+          "operation": "route",
+          "seconds": 9.033975153
+        },
+        {
+          "cursor": 1078,
+          "at": "2026-11-09T14:24:10.370Z",
+          "operation": "remember-prepare",
+          "seconds": 7.137077187
+        },
+        {
+          "cursor": 1094,
+          "at": "2026-11-09T14:24:10.844Z",
+          "operation": "remember",
+          "seconds": 0.476293562
+        },
+        {
+          "cursor": 1096,
+          "at": "2026-11-09T14:24:16.962Z",
+          "operation": "record-prepare",
+          "seconds": 6.114686294
+        },
+        {
+          "cursor": 1148,
+          "at": "2026-11-09T14:24:17.165Z",
+          "operation": "record",
+          "seconds": 0.205801975
+        },
+        {
+          "cursor": 1150,
+          "at": "2026-11-09T14:24:27.786Z",
+          "operation": "return",
+          "seconds": 10.620438739999999
+        }
+      ],
+      "groups": {
+        "estateControl": 76.506766473,
+        "modelBoundaries": 4.183227673,
+        "businessCapability": 1.9659277609999999,
+        "persistenceAndNoop": 1.94754619
+      },
+      "unallocatedSeconds": 8.204531903000003,
+      "unallocatedScope": "Admission/startup, gaps between recorded root cells, finishing and completion persistence. Not a measured browser rendering duration.",
+      "nestedCapabilityCounts": {
+        "ask-system-one": 2,
+        "http-exchange": 4,
+        "ask-model": 1,
+        "apply-declared-change": 3,
+        "resolve-equity-market-price-evidence-v2": 1,
+        "skip-provider-exchange": 2,
+        "read-dsl-authoring-fingerprint": 1
+      }
+    }
+  ],
+  "sqlCache": {
+    "controller": {
+      "module": "analysis.objective_agent_step_typed_v1",
+      "execution_count": 20,
+      "total_elapsed_time": 182849746,
+      "total_worker_time": 108171683,
+      "total_logical_reads": 49156270,
+      "last_elapsed_time": 10595122,
+      "last_execution_time": "2026-11-09T14:24:17.167"
+    },
+    "assertion": {
+      "module": "analysis.objective_loop_state_assert_v1",
+      "execution_count": 40,
+      "total_elapsed_time": 180088273,
+      "total_worker_time": 106825333,
+      "total_logical_reads": 48915656,
+      "last_elapsed_time": 6122770,
+      "last_execution_time": "2026-11-09T14:24:21.623"
+    },
+    "assertionFractionOfControllerElapsed": 0.9848975836149096,
+    "scope": "Cached aggregate procedure counters, microseconds for time. Nested timings overlap; do not add them or treat them as per-run samples."
+  },
+  "conclusion": "Repeated state assertion is the dominant controller cost. Cached plan scans content_object instead of first retrieving the exact referenced digest rows.",
+  "limitations": [
+    "Two requests, not percentile attainment.",
+    "Cached plan row counts are estimates, not actual row counts.",
+    "No per-operator runtime plan or wait breakdown; warm-cache/load cause of run-to-run variation is not established.",
+    "Removing this cost alone does not prove end-to-end delivery under 15 seconds."
+  ]
+}

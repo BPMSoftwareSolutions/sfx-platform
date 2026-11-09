@@ -1,0 +1,829 @@
+{
+  "document": "sidefx-capability-authority.v1",
+  "capabilityId": "request-capability-from-objective-v3",
+  "feature": {
+    "capabilityId": "request-capability-from-objective-v3",
+    "digest": "sha256:55d1f3b1a9db11e429ecb62b010cb0894640ce13e040dd601e99b544439e1192"
+  },
+  "meaning": {
+    "intent": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+    "outcome": "objective-pursuit.v1 with the actual capability result, retained request and turns, and an answer or continuation. No repeated initial ranking, pre-dispatch artifact call or post-outcome confidence vote."
+  },
+  "cli": {
+    "input": {
+      "type": "json",
+      "contract": "objective-pursuit-request.v1"
+    },
+    "display": {
+      "select": "outcome",
+      "as": "json"
+    }
+  },
+  "contracts": [
+    {
+      "id": "objective-pursuit-request.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "objective": {
+            "type": "string",
+            "minLength": 1
+          },
+          "principalId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "conversationId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "contractId": {
+            "type": "string"
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    {
+      "id": "objective-pursuit.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "objective-capability-result.v1",
+      "schema": {
+        "type": "object",
+        "required": [
+          "contractId",
+          "disposition",
+          "objectiveFulfillment",
+          "summaryStatus",
+          "summary",
+          "invocationResult"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "contractId": {
+            "const": "objective-capability-result.v1"
+          },
+          "disposition": {
+            "enum": [
+              "NO_DISPATCH_EVIDENCE",
+              "UNKNOWN",
+              "REFUSED",
+              "FAILED",
+              "RETURNED"
+            ]
+          },
+          "objectiveFulfillment": {
+            "const": "NOT_ESTABLISHED"
+          },
+          "capabilityId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "invocationDisposition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "childDisposition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "childStatus": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summaryStatus": {
+            "enum": [
+              "NOT_REQUESTED",
+              "AVAILABLE",
+              "UNAVAILABLE"
+            ]
+          },
+          "summaryDisposition": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "summary": {
+            "type": "string"
+          },
+          "invocationResult": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "objective-summary-route.v1",
+      "schema": {
+        "type": "object",
+        "additionalProperties": true,
+        "required": [
+          "executionTarget",
+          "disposition",
+          "route"
+        ],
+        "properties": {
+          "executionTarget": {
+            "type": "string"
+          },
+          "disposition": {
+            "type": "string"
+          },
+          "route": {
+            "enum": [
+              "MODEL_SUMMARY",
+              "DETERMINISTIC"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "request-capability-from-objective-v3",
+      "name": "Request capability from objective v3",
+      "inputId": "request-capability-from-objective-v3-request",
+      "inputContract": "objective-pursuit-request.v1",
+      "eventId": "request-capability-from-objective-v3-requested",
+      "eventAuthority": "request-capability-from-objective-v3.v1",
+      "outcomeId": "request-capability-from-objective-v3-outcome",
+      "outcomeContract": "objective-pursuit-request.v1",
+      "root": true,
+      "terminal": false,
+      "variants": [
+        {
+          "variantId": "LOOP",
+          "classification": "success"
+        }
+      ],
+      "given": "a person's objective, before any model turn",
+      "when": "the estate orders existing candidates deterministically and carries the original request into the turn loop",
+      "then": "the unchanged objective and supplied context reach the single System One selector; preparation makes no inference call",
+      "operations": [
+        {
+          "operationId": "request-capability-from-objective-v3.prepare-catalogue",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-prepare-catalogue"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "request-capability-from-objective-v3-prepare-catalogue",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "-- Deterministic catalogue preparation; the turn selector is the only inference entry.\nSET NOCOUNT ON;\nDECLARE @obj nvarchar(max)=COALESCE((SELECT [value] FROM OPENJSON(@input) WHERE [key]=N'objective' AND [type]=1),\n (SELECT [value] FROM OPENJSON(@input,N'$.payload') WHERE [key]=N'objective' AND [type]=1),N'');\nDECLARE @e bigint=(SELECT estate_model_pk FROM source.current_model WHERE singleton_id=1);\nDECLARE @words TABLE(w nvarchar(100) COLLATE DATABASE_DEFAULT PRIMARY KEY);\nINSERT @words(w)\nSELECT DISTINCT x.w FROM (SELECT LOWER(TRIM(N'?.,!:;()' FROM s.value)) AS w FROM STRING_SPLIT(REPLACE(REPLACE(@obj,NCHAR(10),N' '),NCHAR(13),N' '),N' ') s) y\nCROSS APPLY (VALUES(y.w),(CASE WHEN LEN(y.w)>4 AND RIGHT(y.w,1)=N's' THEN LEFT(y.w,LEN(y.w)-1) END)) x(w)\nWHERE x.w IS NOT NULL AND LEN(x.w)>=3 AND DATALENGTH(x.w)<=200 AND x.w NOT LIKE N'%''%' AND x.w NOT IN (N'what',N'the',N'and',N'for',N'with',N'from',N'this',N'that',N'about',\n N'how',N'can',N'you',N'show',N'give',N'get',N'tell',N'today',N'please',N'are',N'was',N'does',N'did',N'its',N'our',N'all',N'any',N'list',N'now',N'current');\nDECLARE @catalog TABLE(id nvarchar(400) COLLATE DATABASE_DEFAULT,intent nvarchar(max) COLLATE DATABASE_DEFAULT,haystack nvarchar(max) COLLATE DATABASE_DEFAULT);\nINSERT @catalog(id,intent,haystack)\nSELECT CONVERT(nvarchar(400),c.capability_id) COLLATE DATABASE_DEFAULT,COALESCE(a.intent,a.promise,a.name) COLLATE DATABASE_DEFAULT,\n LOWER(CONCAT(CONVERT(nvarchar(400),c.capability_id) COLLATE DATABASE_DEFAULT,N' ',COALESCE(a.intent,a.promise,a.name) COLLATE DATABASE_DEFAULT,N' ',CONVERT(nvarchar(max),c.relevant_inquery_1) COLLATE DATABASE_DEFAULT,N' ',CONVERT(nvarchar(max),c.relevant_inquery_2) COLLATE DATABASE_DEFAULT,N' ',CONVERT(nvarchar(max),c.relevant_inquery_3) COLLATE DATABASE_DEFAULT))\nFROM model.estate_capability ec JOIN model.capability c ON c.capability_pk=ec.capability_pk\nJOIN model.identity_namespace n ON n.namespace_pk=c.namespace_pk\nJOIN model.semantic_object_definition d ON d.semantic_object_definition_pk=ec.semantic_object_definition_pk\nJOIN source.content_object co ON co.content_object_pk=d.canonical_content_pk\nOUTER APPLY OPENJSON(CONVERT(nvarchar(max),CONVERT(varchar(max),co.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8),N'$.semantics.authority')\n WITH (intent nvarchar(max) N'$.userStory.intent',promise nvarchar(max) N'$.experience.promise',name nvarchar(max) N'$.name') a\nWHERE ec.estate_model_pk=@e AND n.namespace_id=N'sidefx:capabilities' AND c.is_mcp_tooling=1\n AND c.capability_id NOT LIKE N'request-capability-from-objective%' AND c.capability_id NOT LIKE N'objective-specialist-lane%'\n AND c.capability_id NOT IN (N'pursue-objective',N'objective-agent-loop',N'fulfill-flight-objective');\n\nDECLARE @rank nvarchar(max)=(SELECT N'['+STRING_AGG(CONVERT(nvarchar(max),N'\"'+STRING_ESCAPE(t.id,'json')+N'\"'),N',') WITHIN GROUP(ORDER BY t.hits DESC,t.id)+N']'\n FROM (SELECT TOP(40) k.id,m.hits FROM @catalog k\n CROSS APPLY(SELECT COUNT(*) hits FROM @words w WHERE k.haystack LIKE N'%'+w.w+N'%') m\n WHERE m.hits>0 ORDER BY m.hits DESC,k.id) t);\nDECLARE @out nvarchar(max)=@input;\nIF JSON_QUERY(@out,'$.visibleCapabilities') IS NULL AND JSON_QUERY(@out,'$.payload.visibleCapabilities') IS NULL\n AND JSON_QUERY(@out,'$.rankedCapabilities') IS NULL AND @rank IS NOT NULL\n SET @out=JSON_MODIFY(@out,'$.rankedCapabilities',JSON_QUERY(@rank));\nSET @out=JSON_MODIFY(JSON_MODIFY(@out,'$.route',N'LOOP'),'$.status',N'LOOP');\nSELECT @out value;\n",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "request-capability-from-objective-v3-turn",
+      "name": "Request capability from objective v3 turn",
+      "inputId": "request-capability-from-objective-v3-turn-request",
+      "inputContract": "objective-pursuit-request.v1",
+      "eventId": "request-capability-from-objective-v3-turn-requested",
+      "eventAuthority": "request-capability-from-objective-v3-turn.v1",
+      "outcomeId": "request-capability-from-objective-v3-turn-outcome",
+      "outcomeContract": "objective-pursuit-request.v1",
+      "root": false,
+      "terminal": false,
+      "variants": [
+        {
+          "variantId": "CONTINUE",
+          "classification": "success"
+        },
+        {
+          "variantId": "STOP",
+          "classification": "success"
+        }
+      ],
+      "given": "a person's objective, or the carrier of the previous turn",
+      "when": "System One selects the capability once, bounded argument variation supplies its input, and the selected capability executes directly",
+      "then": "the actual outcome determines success; retain the result and original request, or continue unfinished work without repeating completed effects",
+      "operations": [
+        {
+          "operationId": "request-capability-from-objective-v3.compose",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-compose-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.select",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-dispatch-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.prepare-variation",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-prepare-variation-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.compose-model",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-compose-model-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.model",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-model-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.decide",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-decide-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.act",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-dispatch-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.observe",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-observe-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.retain",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-dispatch-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.route",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-route-port"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "request-capability-from-objective-v3-compose-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-compose';",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-compose-model-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-variation';",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-model-port",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "requestPath": "dispatchRequest",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution",
+            "providerId": "ScenarioKernel.NodePlatform"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-decide-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "DECLARE @i nvarchar(max)=COALESCE(JSON_QUERY(@input,N'$.result'),@input); EXEC analysis.objective_agent_step_typed_v1 @input=@i,@estate_model_pk=@estate_model_pk,@step=N'turn-plan';",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-dispatch-port",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "requestPath": "dispatchRequest",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution",
+            "providerId": "ScenarioKernel.NodePlatform"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-observe-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-observe';",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-route-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-route';",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-prepare-variation-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'turn-select';",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "request-capability-from-objective-v3-finish",
+      "name": "Request capability from objective v3 finish",
+      "inputId": "request-capability-from-objective-v3-finish-request",
+      "inputContract": "objective-pursuit-request.v1",
+      "eventId": "request-capability-from-objective-v3-finish-requested",
+      "eventAuthority": "request-capability-from-objective-v3-finish.v1",
+      "outcomeId": "request-capability-from-objective-v3-finish-outcome",
+      "outcomeContract": "objective-pursuit.v1",
+      "root": false,
+      "terminal": true,
+      "given": "the last turn of the conversation",
+      "when": "what the model learned is remembered for the person and the conversation is retained",
+      "then": "the reply to the person with the last call and every turn",
+      "operations": [
+        {
+          "operationId": "request-capability-from-objective-v3.remember-prepare",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-remember-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.remember",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-finish-dispatch-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.record-prepare",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-record-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.record",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-finish-dispatch-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.return",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-return-port"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "request-capability-from-objective-v3-remember-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'finish-remember';",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-finish-dispatch-port",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "requestPath": "dispatchRequest",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution",
+            "providerId": "ScenarioKernel.NodePlatform"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-record-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'finish-record';",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-return-port",
+          "platformCapabilityId": "sda-embodiment-plan-port.v1",
+          "configuration": {
+            "statement": "EXEC analysis.objective_agent_step_typed_v1 @input=@input,@estate_model_pk=@estate_model_pk,@step=N'finish-return';",
+            "resultColumn": "value",
+            "providerId": "sda-declared-read-graph-provider.v1"
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "request-capability-from-objective-v3-routed",
+      "name": "Request capability from objective v3 routed",
+      "inputId": "request-capability-from-objective-v3-routed-request",
+      "inputContract": "objective-pursuit-request.v1",
+      "eventId": "request-capability-from-objective-v3-routed-requested",
+      "eventAuthority": "request-capability-from-objective-v3-routed.v1",
+      "outcomeId": "request-capability-from-objective-v3-routed-outcome",
+      "outcomeContract": "objective-pursuit.v1",
+      "root": false,
+      "terminal": true,
+      "given": "the carrier of an objective System One routed to fly-flight-plan",
+      "when": "the current flight plan of the named agent is flown with no model turn",
+      "then": "the reply to the person with the flight result",
+      "operations": [
+        {
+          "operationId": "request-capability-from-objective-v3.routed-fly",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-routed-fly"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.routed-vault",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-routed-vault"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.routed-credential",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-routed-credential"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.routed-open",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-routed-open"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.routed-reply",
+          "kind": "invoke-port",
+          "portId": "request-capability-from-objective-v3-routed-reply"
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "request-capability-from-objective-v3-routed-fly",
+          "platformCapabilityId": "generic-capability-invocation.v1",
+          "configuration": {
+            "authoritySource": "DATABASE",
+            "capabilityIdPath": "executionTarget",
+            "requestPath": "dispatchRequest",
+            "namespacePath": "executionNamespace",
+            "scenarioPath": "executionScenario",
+            "resultPath": "result",
+            "lineageMode": "retain-nested-execution",
+            "providerId": "ScenarioKernel.NodePlatform"
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-routed-vault",
+          "platformCapabilityId": "sfx-vault-host-read-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-file-host",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-file"
+            }
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-routed-credential",
+          "platformCapabilityId": "sfx-estate-credential-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-credential",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            }
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-routed-open",
+          "platformCapabilityId": "sfx-vault-reference-carry-port.v1",
+          "configuration": {
+            "providerId": "sfx-vault-secret-service-reference-carry",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-vault-secret-service"
+            }
+          }
+        },
+        {
+          "portId": "request-capability-from-objective-v3-routed-reply",
+          "platformCapabilityId": "sfx-estate-run-statement-port.v1",
+          "configuration": {
+            "providerId": "sfx-estate-database-run-statement",
+            "dependency": {
+              "objectKind": "DEPENDENCY",
+              "namespace": "sidefx:dependencies",
+              "id": "sfx-estate-database"
+            },
+            "statement": "-- 04-reply-routed-flight: OV3's reply when System One routed the objective straight to fly-flight-plan, with no model\n-- turn (omc-typesafe-intent-routing). It reads the flight-execution.v1 result under result and answers in the\n-- objective-pursuit.v1 fields callers read: reply and summary (the agent, the flight status, steps passed of planned, the\n-- recording), capabilityId fly-flight-plan, childStatus, childDisposition, invocationResult, lastCall, principalId,\n-- calls 1, turnCount 0 and routedBy system-one. Read-only; the statement of the routed-reply step of\n-- request-capability-from-objective-v3, run by sfx-estate-database run-statement.\nSET NOCOUNT ON;\nDECLARE @r nvarchar(max)=ISNULL(JSON_QUERY(@input,N'$.result'),N'{}');\nDECLARE @st nvarchar(40)=JSON_VALUE(@r,N'$.status'),@agent nvarchar(255)=JSON_VALUE(@r,N'$.agentId'),@principal nvarchar(100)=JSON_VALUE(@r,N'$.principalId');\nDECLARE @planned int=(SELECT COUNT(*) FROM OPENJSON(@r,N'$.planSteps')),@ran int=(SELECT COUNT(*) FROM OPENJSON(@r,N'$.steps')),\n @passed int=(SELECT COUNT(*) FROM OPENJSON(@r,N'$.steps') s WHERE JSON_VALUE(s.[value],N'$.status')=N'PASSED');\nDECLARE @firstBad nvarchar(400)=(SELECT TOP (1) JSON_VALUE(s.[value],N'$.stepId')+N' '+ISNULL(JSON_VALUE(s.[value],N'$.status'),N'') FROM OPENJSON(@r,N'$.steps') s\n WHERE ISNULL(JSON_VALUE(s.[value],N'$.status'),N'')<>N'PASSED' ORDER BY CONVERT(int,s.[key]));\nDECLARE @reply nvarchar(2000)=CONCAT(N'Flew the current flight plan of agent ',ISNULL(@agent,N'(unknown)'),N': ',ISNULL(@st,N'no flight result'),\n CASE WHEN @planned>0 OR @ran>0 THEN CONCAT(N', ',@passed,N' of ',CASE WHEN @planned>0 THEN @planned ELSE @ran END,N' steps passed') ELSE N'' END,\n CASE WHEN @firstBad IS NOT NULL THEN N'; first not passed: '+@firstBad ELSE N'' END,\n CASE WHEN JSON_VALUE(@r,N'$.flightRecordingId') IS NOT NULL THEN N' (recording '+JSON_VALUE(@r,N'$.flightRecordingId')+N')' ELSE N'' END,N'.');\nSELECT (SELECT N'objective-pursuit.v1' AS contractId,N'RETURNED' AS status,N'RETURNED' AS disposition,@reply AS reply,@reply AS summary,N'fly-flight-plan' AS capabilityId,\n  @st AS childStatus,CASE WHEN @st=N'COMPLETE' THEN N'completed' WHEN @st IS NULL THEN N'failed' ELSE LOWER(@st) END AS childDisposition,\n  JSON_QUERY(@r) AS invocationResult,JSON_QUERY((SELECT N'fly-flight-plan' AS capabilityId,@principal AS principalId,@agent AS agentId FOR JSON PATH,WITHOUT_ARRAY_WRAPPER)) AS lastCall,\n  @principal AS principalId,1 AS calls,0 AS turnCount,N'system-one' AS routedBy\n FOR JSON PATH,WITHOUT_ARRAY_WRAPPER,INCLUDE_NULL_VALUES) AS value;\n",
+            "resultColumn": "value",
+            "commandTimeout": 30
+          }
+        }
+      ]
+    },
+    {
+      "scenarioId": "request-capability-from-objective-v3-deterministic-summary",
+      "name": "Request capability from objective v3 deterministic summary",
+      "inputId": "request-capability-from-objective-v3-deterministic-summary-request",
+      "inputContract": "objective-summary-route.v1",
+      "eventId": "request-capability-from-objective-v3-deterministic-summary-requested",
+      "eventAuthority": "request-capability-from-objective-v3-deterministic-summary.v1",
+      "outcomeId": "request-capability-from-objective-v3-deterministic-summary-outcome",
+      "outcomeContract": "objective-capability-result.v1",
+      "terminal": true,
+      "root": false,
+      "given": "the routed dispatch result of a capability that does not declare generate_summary",
+      "when": "classify the child evidence and build the summary from the child result itself",
+      "then": "return RETURNED, REFUSED, FAILED or unknown evidence with the deterministic summary; no model call",
+      "variants": [
+        {
+          "variantId": "FAILED",
+          "classification": "failure"
+        },
+        {
+          "variantId": "NO_DISPATCH_EVIDENCE",
+          "classification": "failure"
+        },
+        {
+          "variantId": "REFUSED",
+          "classification": "failure"
+        },
+        {
+          "variantId": "RETURNED",
+          "classification": "success"
+        },
+        {
+          "variantId": "UNKNOWN",
+          "classification": "failure"
+        }
+      ],
+      "operations": [
+        {
+          "operationId": "request-capability-from-objective-v3.finalize-deterministic",
+          "kind": "invoke-scenario",
+          "scenarioId": "finalize-objective-result-deterministic",
+          "outcomeVariants": [
+            {
+              "variantId": "RETURNED",
+              "classification": "success"
+            },
+            {
+              "variantId": "REFUSED",
+              "classification": "failure"
+            },
+            {
+              "variantId": "FAILED",
+              "classification": "failure"
+            },
+            {
+              "variantId": "UNKNOWN",
+              "classification": "failure"
+            },
+            {
+              "variantId": "NO_DISPATCH_EVIDENCE",
+              "classification": "failure"
+            }
+          ]
+        }
+      ],
+      "portBindings": []
+    },
+    {
+      "scenarioId": "request-capability-from-objective-v3-model-summary",
+      "name": "Request capability from objective v3 model summary",
+      "inputId": "request-capability-from-objective-v3-model-summary-request",
+      "inputContract": "objective-summary-route.v1",
+      "eventId": "request-capability-from-objective-v3-model-summary-requested",
+      "eventAuthority": "request-capability-from-objective-v3-model-summary.v1",
+      "outcomeId": "request-capability-from-objective-v3-model-summary-outcome",
+      "outcomeContract": "objective-capability-result.v1",
+      "terminal": true,
+      "root": false,
+      "given": "the routed dispatch result of a capability that declares generate_summary",
+      "when": "prepare the summary context, let the model summarize the retained child evidence and classify the result",
+      "then": "return RETURNED, REFUSED, FAILED or unknown evidence with the model summary; model completion does not establish objective fulfillment",
+      "variants": [
+        {
+          "variantId": "FAILED",
+          "classification": "failure"
+        },
+        {
+          "variantId": "NO_DISPATCH_EVIDENCE",
+          "classification": "failure"
+        },
+        {
+          "variantId": "REFUSED",
+          "classification": "failure"
+        },
+        {
+          "variantId": "RETURNED",
+          "classification": "success"
+        },
+        {
+          "variantId": "UNKNOWN",
+          "classification": "failure"
+        }
+      ],
+      "operations": [
+        {
+          "operationId": "request-capability-from-objective-v3.prepare-summary",
+          "kind": "invoke-scenario",
+          "scenarioId": "prepare-objective-result-summary"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.compose-summary",
+          "kind": "invoke-port",
+          "portId": "compose-governed-model-invocation-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.summarize",
+          "kind": "invoke-port",
+          "portId": "summarize-results-model-port"
+        },
+        {
+          "operationId": "request-capability-from-objective-v3.return-result",
+          "kind": "invoke-scenario",
+          "scenarioId": "finalize-objective-result-summary",
+          "outcomeVariants": [
+            {
+              "variantId": "RETURNED",
+              "classification": "success"
+            },
+            {
+              "variantId": "REFUSED",
+              "classification": "failure"
+            },
+            {
+              "variantId": "FAILED",
+              "classification": "failure"
+            },
+            {
+              "variantId": "UNKNOWN",
+              "classification": "failure"
+            },
+            {
+              "variantId": "NO_DISPATCH_EVIDENCE",
+              "classification": "failure"
+            }
+          ]
+        }
+      ],
+      "portBindings": [
+        {
+          "portId": "compose-governed-model-invocation-port",
+          "platformCapabilityId": "sda-authority-transformation-port.v1",
+          "configuration": {
+            "transformationAuthorityRef": "semantic-transformation.authority.json",
+            "transformationId": "compose-governed-model-invocation.v1"
+          }
+        },
+        {
+          "portId": "summarize-results-model-port",
+          "platformCapabilityId": "sda-projected-capability-invocation-port.v2",
+          "configuration": {
+            "bindingDigest": "sha256:8c8e99a9c4347c2290d09bfd552e1d9487f60d9986a0af809804d1749e84cd57",
+            "capabilityAuthorityDigest": "sha256:752b661c8ee4a5a2f0e9af3267350695ee6648a053039683f7aa94d51b26402b",
+            "lineageMode": "retain-nested-execution",
+            "requestPath": ".",
+            "resultMode": "replace-carrier",
+            "resultPath": "primaryModelEvidence",
+            "providerAuthorities": [
+              {
+                "providerId": "google/gemini-summary",
+                "bindingId": "gemini-generate-content.v1",
+                "endpointAuthorityDigest": "sha256:57ab352b0978dca5e5ce33a28ccd7027c20df96da4138dbc7e8088f7c8fb0c04",
+                "providerAuthorityId": "primary-cognitive-provider",
+                "providerKind": "gemini",
+                "credentialReference": "LOC_GEMINI_API_KEY"
+              }
+            ],
+            "endpointAuthorities": [
+              {
+                "endpointAuthorityDigest": "sha256:57ab352b0978dca5e5ce33a28ccd7027c20df96da4138dbc7e8088f7c8fb0c04",
+                "urlPrefixes": [
+                  "https://generativelanguage.googleapis.com/v1beta/models/"
+                ]
+              }
+            ],
+            "credentialAuthorities": [
+              {
+                "referenceName": "LOC_GEMINI_API_KEY",
+                "endpointAuthorityDigests": [
+                  "sha256:57ab352b0978dca5e5ce33a28ccd7027c20df96da4138dbc7e8088f7c8fb0c04"
+                ],
+                "injectionRule": {
+                  "id": "gemini-x-goog-api-key.v1",
+                  "headerName": "x-goog-api-key"
+                }
+              }
+            ],
+            "providerId": "google/gemini-summary",
+            "applicationRef": {
+              "ref": "application:77b90ffaf6e43a3bda0cac66d009015b780e9a27a6c4e0e75e91d07db92da17c",
+              "digest": "sha256:9904e58dcdca9189c01851e8229971caa193a660e6e145a72ea1700caa573546"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "routing": [
+    {
+      "transitionId": "route-request-capability-from-objective-v3-turn-STOP",
+      "fromScenario": "request-capability-from-objective-v3-turn",
+      "variant": "STOP",
+      "toScenario": "request-capability-from-objective-v3-finish",
+      "topologyKind": "selection",
+      "semanticProgress": "terminating"
+    },
+    {
+      "transitionId": "route-request-capability-from-objective-v3-LOOP",
+      "fromScenario": "request-capability-from-objective-v3",
+      "variant": "LOOP",
+      "toScenario": "request-capability-from-objective-v3-turn",
+      "topologyKind": "selection",
+      "semanticProgress": "narrowing"
+    },
+    {
+      "transitionId": "recur-request-capability-from-objective-v3-turn",
+      "fromScenario": "request-capability-from-objective-v3-turn",
+      "variant": "CONTINUE",
+      "toScenario": "request-capability-from-objective-v3-turn",
+      "topologyKind": "recurrence",
+      "groupId": "request-capability-from-objective-v3.recur-request-capability-from-objective-v3-turn",
+      "recurrenceAuthorityId": "request-capability-from-objective-v3.recurrence.request-capability-from-objective-v3-turn",
+      "semanticProgress": "recurring"
+    }
+  ],
+  "executionGraph": {
+    "graphType": "sda-semantic-execution-graph.v2",
+    "requiredExecutionFeatures": [
+      "declared-concurrent-dispatch.v1"
+    ],
+    "readyArbitration": "causal-activation-order.v1",
+    "executionBudget": {
+      "maximumInFlightEffects": 1,
+      "deadlineMs": 2147483647
+    },
+    "dispatchAuthorities": [],
+    "edgeGroups": [
+      {
+        "groupId": "request-capability-from-objective-v3.recur-request-capability-from-objective-v3-turn",
+        "kind": "recurrence",
+        "policy": "bounded",
+        "edgeIds": [
+          "edge:recur-request-capability-from-objective-v3-turn"
+        ]
+      }
+    ],
+    "recurrenceAuthorities": [
+      {
+        "recurrenceAuthorityId": "request-capability-from-objective-v3.recurrence.request-capability-from-objective-v3-turn",
+        "continuationVariant": "CONTINUE",
+        "stopVariant": "STOP",
+        "maximumIterations": 2147483647,
+        "cancellationPolicy": "complete-current",
+        "authorityDigest": "sha256:afac840fcd824a7b47a33e4c17ab0167f0d2a72c8745fa3779509519995139b7"
+      }
+    ]
+  },
+  "inquiries": [
+    "Fly the current flight plan of my agent.",
+    "What happened with my last flight, and what should I do next?",
+    "Look this up for me and tell me what you found."
+  ]
+}

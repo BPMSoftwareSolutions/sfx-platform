@@ -2,6 +2,8 @@
 
 | File | Purpose |
 | --- | --- |
+| [Outcome contracts determine success](agent-loop-verifications/2026-11-09-outcome-contract-success/README.md) | Dated evidence for the 2026-11-09 owner decision: the MSFT capability returned its declared success outcome before an unauthorized 0.8 confidence gate stopped delivery; all 453 capability documents declare an outcome contract (450 decidable); the declaration alone judged 509 of 594 working-network calls; 61 returns in 8 capabilities do not name their declared contract. Inspectable SQL, offline analyzer and outputs. |
+| [OV3 working network (v75) foundation](agent-loop-verifications/2026-11-09-ov3-working-network/README.md) | Dated record: restored v75/v76 estates and 928 native OV3 traces. Six foundational invariants of the working network, each with its boundary contracts (present, open, empty or missing), downstream consumer, measured variability and held checks; level responsibilities (DeepSeek UX, System One helper, business capabilities) and the typed loop's changes. Inspectable SQL, offline analyzers and outputs. |
 | [MSFT / EV2 two-turn regression](agent-loop-verifications/2026-11-08-msft-ev2-regression.md) | 38 historical two-turn EV2 lookups; current entry/lock failures; separate selector-budget loop; two-turn restoration is the first repair criterion. Includes executable evidence queries and calculations. |
 | [Entry-recovery native verification](agent-loop-verifications/2026-11-08-entry-recovery-verification.md) | Exact installation and accepted-objective proof; business-selection budget rejection and two MSFT lock timeouts; remaining obligations and retained evidence. |
 | [Objective and route taxonomy](objective-routing-taxonomy.md) | Foundational universal and per-route invariants, allowed variation, deterministic structure, feature/UX traceability and evidence-qualified implementation gaps. |
@@ -26,6 +28,7 @@
 | [git-comparison-receipt.md](git-comparison-receipt.md) | Reusable Git reconciliation collector, versioned evidence and assessment scope binding. |
 | [scratch-tool-audit-2026-11-07.md](scratch-tool-audit-2026-11-07.md) | Complete scratch-folder inventory and disposition of source-export, submission and comparison utilities. |
 | [Retained requests](../../tools/requests/README.md) | Generic installed-CLI submission/read bookkeeping with immutable inputs and per-attempt evidence. |
+| [Run call-chain inspection](../../tools/run-inspection/README.md) | Identity SQL inspection with only `@run_id`; automatic call-row projection, historical backfill and source provenance. |
 | [primitive-inventory.v1.json](primitive-inventory.v1.json) | Source-supported primitive IDs/versions and qualification requirements for actual target builds. |
 | [content-delivery-boundary.v1.json](content-delivery-boundary.v1.json) | Assigned host/provider/estate/identity/consumer responsibilities for content delivery. |
 | [product-sla.md](product-sla.md) | Platform component objectives, measurement rules and response policies. |

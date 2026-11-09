@@ -1,0 +1,54 @@
+{
+  "document": "objective-tool-selection-qualification.v1",
+  "repairId": "ov3-two-turn-route-20261108.1",
+  "candidateDigest": "sha256:f5cf2b960f1a7275107c5ddf15a80f3eb05f4cebfe926eb071ec10574e24c309",
+  "recordedAt": "2026-11-09T02:10:28.525Z",
+  "environment": "isolated LocalDB SfxTypedLoopFixture; not staging",
+  "localSqlQualification": "PASSED",
+  "passedChecks": [
+    "PASS two-turn actual SQL controller, preserved objective, selected schema, bounded model role, retained result, independent typed review and fresh-invocation recovery: inspect-procedure-fixture",
+    "PASS two-turn actual SQL controller, preserved objective, selected schema, bounded model role, retained result, independent typed review and fresh-invocation recovery: resolve-equity-market-price-evidence-v2",
+    "PASS provider budget rejection retains primary reason and deterministic continuation",
+    "PASS composite selection starts existing structured interpretation in the same turn",
+    "PASS existing multi-obligation meaning and unfinished interpretation are preserved",
+    "PASS previously rejected initial entry resumes selection without discarding a completed interpretation",
+    "PASS incomplete evidence cannot close an objective; artifact results keep the independent delivery verifier",
+    "PASS exact packet replay adds no engineering effects",
+    "PASS later activation conflict preserves completed earlier units"
+  ],
+  "fixtureDoubles": [
+    "System One selections and model responses",
+    "tool results and artifact writer",
+    "selected definitions and feature conformance",
+    "model request composer and operator bindings"
+  ],
+  "actualModules": [
+    {
+      "name": "analysis.objective_tool_selection_v1",
+      "definitionDigestUtf16le": "sha256:e55ebff633e3e3527e4569574ea3a9837a863aa57d87f85d08b668b7b0c6b920"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "definitionDigestUtf16le": "sha256:b6507cf735ed8ab32864f295339e1bd128ecdf64b242edfe6a22092ec74f8534"
+    }
+  ],
+  "nativeFailureInputs": [
+    "retained EV2 declared input schema (regression fixture)",
+    "original MSFT wording; actual result values in this test are synthetic"
+  ],
+  "preservation": "Earlier packet bytes unchanged; exact replay adds no installation effects; later activation conflict preserves earlier committed units.",
+  "evidence": {
+    "file": "qualification/fixture-results.txt",
+    "sha256": "155b96dedc96ad7565f82143d0c52264009354227a34b5bb4cd48cbd98a6577c"
+  },
+  "nativeQualification": "PENDING_OWNER_INSTALL_AND_OV3_RESUME",
+  "sloAttainment": "NOT_ESTABLISHED",
+  "nextProof": [
+    "exact staging readback",
+    "resume original verification and MSFT conversations without resetting historical turns",
+    "actual System One selection/review and bounded DeepSeek variation",
+    "native provider budget conformance and selected input-schema admission",
+    "original objective fulfillment and retained decreasing-variability handoffs",
+    "actual diagnosis of any recurring compose lock timeout"
+  ]
+}

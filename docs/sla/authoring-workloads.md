@@ -63,6 +63,14 @@ work even if activation fails. Lexical filename order is not execution order:
 
 ## Repair is part of the original workload
 
+The [single-selection amendment](../../tools/estate-engineering/single-selection/README.md)
+retains sources, activates the coupled controller/workflow change, then reads it
+back. It preserves earlier completed installation and request evidence. Its source
+and graph checks occur during authoring; it introduces no runtime checks. The
+existing native compiler qualifies the four-scenario DSL contribution, while the
+complete document preserves the two existing summary scenarios. Online latency
+qualification follows owner installation and remains part of the original repair.
+
 A workload that fails required operational qualification remains incomplete for
 operational readiness even when its construction and installation succeeded.
 Preserve those successful contributions. Record the failure and a forward repair
@@ -85,7 +93,7 @@ The catalogue registers both the original packet and the session-state amendment
 | AUT-WORK-STATE-02 | Create/read back the private transactional reference schema |
 | AUT-WORK-STATE-02a | Install/read back the exact content-backed reader |
 | AUT-WORK-STATE-02b | Install/read back the exact transactional writer |
-| AUT-WORK-STATE-02c | Install/read back reference-integrity validation |
+| AUT-WORK-STATE-02c | Historical validator installation; the owner-directed removal below supersedes invoking it on each phase |
 | AUT-WORK-STATE-03 | Advance controller storage and matching profile while preserving workflow and model authority |
 | AUT-WORK-STATE-04 | Independently read back installation and retain the unfinished OV3 verification |
 
@@ -93,6 +101,12 @@ These inherit the governing preservation, replay, boundary and completeness
 requirements. Their per-attempt time budgets are explicitly proposed in the
 catalogue, as for the original units. Neither local test duration nor a single
 native attempt establishes a workload-performance baseline or rolling attainment.
+
+**Owner correction, 2026-11-09:** the added controller-wide state revalidation is
+not required authoring work. Remove its two calls and key-list construction using
+the [maintained removal](../../tools/estate-engineering/remove-state-revalidation/README.md).
+Do not optimize the scan or replace it with another defensive runtime policy.
+Preserve the established storage and outcome contracts and all completed work.
 
 The original verification run `955d4235-38b1-74b7-f1d7-70dc21c76024`, event 186,
 establishes the concrete failure: `prepare-variation` exceeded SQL's session-context
@@ -112,7 +126,7 @@ They apply prospectively to qualification; they do not rewrite prior receipts.
 | --- | --- | --- |
 | AUT-STATE-CAPACITY | Exact payload roundtrip at declared workload volumes; bounded session memory independent of payload growth. Record payload bytes, session bytes and capacity failures. The repaired profile's session identity is 16 bytes. | Completeness, durability |
 | AUT-STATE-TRANSACTION | Reference and payload commit together; failed replacement/clear preserves prior committed state; caller transaction ownership is preserved. | Progress preservation, durability |
-| AUT-STATE-INTEGRITY | Existing references resolve to exact bytes; corruption produces an explicit failure rather than apparently fresh state. | Completeness, loop control integrity |
+| AUT-STATE-INTEGRITY | Existing references resolve through the established storage contract. Do not invent fresh state or add per-phase revalidation, controller-wide scans or another runtime policy. | Completeness, loop control integrity |
 | AUT-STATE-ISOLATION | Child cleanup preserves parent state; separate SQL sessions do not expose each other's frames. | Boundary integrity, progress preservation |
 | AUT-STATE-VARIATION | Storage changes do not expand DeepSeek's context or authority. Retain role revisions, bounded model input, typed selection, deterministic validation and dispatch evidence. | Loop control integrity, completeness |
 | AUT-STATE-RESUMPTION | Retain original request/conversation/run and completed effects; resume the same unfinished obligation through OV3 with native evidence. | Progress preservation, retry integrity, loop progress integrity, completeness |

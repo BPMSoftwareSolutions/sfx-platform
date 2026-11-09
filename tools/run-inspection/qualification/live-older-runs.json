@@ -1,0 +1,630 @@
+{
+  "verifiedAt": "2026-11-09T18:26:51.349Z",
+  "readOnly": true,
+  "proofs": [
+    {
+      "runId": "00cc1b91-5ee5-4f20-8f45-d4f1ccb10c01",
+      "capabilityId": "objective-agent-loop",
+      "verificationRunId": "e6f58aaa-ebdb-a7f3-9e40-15dac8c19161",
+      "status": "PASS",
+      "chunks": 49,
+      "sourceEvents": 2532,
+      "rows": 7,
+      "sourceDigestsMatch": true,
+      "columns": [
+        "source_snapshot_matches",
+        "cursor_id",
+        "event_at",
+        "capability_id",
+        "position",
+        "enclosing_ov3_stage",
+        "root_execution_id"
+      ],
+      "comparison": "All seven columns of every invocation compared with independently decoded native events.",
+      "calls": [
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 12,
+          "event_at": "2026-10-20T01:53:37.4980000Z",
+          "capability_id": "objective-specialist-lane",
+          "position": null,
+          "enclosing_ov3_stage": "step-1",
+          "root_execution_id": "nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-1:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 21,
+          "event_at": "2026-10-20T01:53:37.8920000Z",
+          "capability_id": "read-specialist-selection",
+          "position": null,
+          "enclosing_ov3_stage": "step-1",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-1:1:cell:mechanic:osl.invoke-selection:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 39,
+          "event_at": "2026-10-20T01:53:38.2150000Z",
+          "capability_id": "read-agent-specializations",
+          "position": null,
+          "enclosing_ov3_stage": "step-1",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-1:1:cell:mechanic:osl.invoke-agent:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 57,
+          "event_at": "2026-10-20T01:53:38.4740000Z",
+          "capability_id": "request-capability-from-objective-v3",
+          "position": null,
+          "enclosing_ov3_stage": "step-1",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-1:1:cell:mechanic:osl.invoke-ov3:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 1656,
+          "event_at": "2026-10-20T01:54:10.3400000Z",
+          "capability_id": "read-topology-conformance",
+          "position": null,
+          "enclosing_ov3_stage": "step-1",
+          "root_execution_id": "nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-1:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2480,
+          "event_at": "2026-10-20T01:54:28.2360000Z",
+          "capability_id": "apply-declared-change",
+          "position": null,
+          "enclosing_ov3_stage": "step-1",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-1:1:cell:mechanic:osl.invoke-result:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2498,
+          "event_at": "2026-10-20T01:54:28.7320000Z",
+          "capability_id": "read-retained-artifact",
+          "position": null,
+          "enclosing_ov3_stage": "step-1",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-1:1:cell:mechanic:osl.invoke-read:1"
+        }
+      ]
+    },
+    {
+      "runId": "8136fc52-bce5-4c32-b57c-888397ec34cd",
+      "capabilityId": "objective-specialist-lane",
+      "verificationRunId": "e8646afa-fc41-341f-3b94-7adbb9e23f9e",
+      "status": "PASS",
+      "chunks": 60,
+      "sourceEvents": 2515,
+      "rows": 6,
+      "sourceDigestsMatch": true,
+      "columns": [
+        "source_snapshot_matches",
+        "cursor_id",
+        "event_at",
+        "capability_id",
+        "position",
+        "enclosing_ov3_stage",
+        "root_execution_id"
+      ],
+      "comparison": "All seven columns of every invocation compared with independently decoded native events.",
+      "calls": [
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 12,
+          "event_at": "2026-10-20T03:12:54.8760000Z",
+          "capability_id": "read-specialist-selection",
+          "position": null,
+          "enclosing_ov3_stage": "cell:mechanic:osl.invoke-selection",
+          "root_execution_id": "nested:execution:graph:objective-specialist-lane:cell:mechanic:osl.invoke-selection:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 30,
+          "event_at": "2026-10-20T03:12:55.0950000Z",
+          "capability_id": "read-agent-specializations",
+          "position": null,
+          "enclosing_ov3_stage": "cell:mechanic:osl.invoke-agent",
+          "root_execution_id": "nested:execution:graph:objective-specialist-lane:cell:mechanic:osl.invoke-agent:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 48,
+          "event_at": "2026-10-20T03:12:55.3020000Z",
+          "capability_id": "request-capability-from-objective-v3",
+          "position": null,
+          "enclosing_ov3_stage": "cell:mechanic:osl.invoke-ov3",
+          "root_execution_id": "nested:execution:graph:objective-specialist-lane:cell:mechanic:osl.invoke-ov3:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 1647,
+          "event_at": "2026-10-20T03:13:24.0260000Z",
+          "capability_id": "read-capability-details",
+          "position": null,
+          "enclosing_ov3_stage": "cell:mechanic:osl.invoke-ov3",
+          "root_execution_id": "nested:nested:execution:graph:objective-specialist-lane:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2471,
+          "event_at": "2026-10-20T03:14:14.4470000Z",
+          "capability_id": "apply-declared-change",
+          "position": null,
+          "enclosing_ov3_stage": "cell:mechanic:osl.invoke-result",
+          "root_execution_id": "nested:execution:graph:objective-specialist-lane:cell:mechanic:osl.invoke-result:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2489,
+          "event_at": "2026-10-20T03:14:15.0400000Z",
+          "capability_id": "read-retained-artifact",
+          "position": null,
+          "enclosing_ov3_stage": "cell:mechanic:osl.invoke-read",
+          "root_execution_id": "nested:execution:graph:objective-specialist-lane:cell:mechanic:osl.invoke-read:1"
+        }
+      ]
+    },
+    {
+      "runId": "92720243-569c-4975-aa31-cea0d3037080",
+      "capabilityId": "objective-agent-loop",
+      "verificationRunId": "ad53cff6-af0b-2a90-f071-8ac56abce590",
+      "status": "PASS",
+      "chunks": 221,
+      "sourceEvents": 13236,
+      "rows": 49,
+      "sourceDigestsMatch": true,
+      "columns": [
+        "source_snapshot_matches",
+        "cursor_id",
+        "event_at",
+        "capability_id",
+        "position",
+        "enclosing_ov3_stage",
+        "root_execution_id"
+      ],
+      "comparison": "All seven columns of every invocation compared with independently decoded native events.",
+      "calls": [
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 12,
+          "event_at": "2026-10-20T03:48:31.7740000Z",
+          "capability_id": "read-engineering-memory",
+          "position": null,
+          "enclosing_ov3_stage": "step-1",
+          "root_execution_id": "nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-1:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 30,
+          "event_at": "2026-10-20T03:48:32.2200000Z",
+          "capability_id": "objective-specialist-lane",
+          "position": null,
+          "enclosing_ov3_stage": "step-2",
+          "root_execution_id": "nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-2:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 39,
+          "event_at": "2026-10-20T03:48:32.7320000Z",
+          "capability_id": "read-specialist-selection",
+          "position": null,
+          "enclosing_ov3_stage": "step-2",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-2:1:cell:mechanic:osl.invoke-selection:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 57,
+          "event_at": "2026-10-20T03:48:33.0060000Z",
+          "capability_id": "read-agent-specializations",
+          "position": null,
+          "enclosing_ov3_stage": "step-2",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-2:1:cell:mechanic:osl.invoke-agent:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 75,
+          "event_at": "2026-10-20T03:48:33.2700000Z",
+          "capability_id": "request-capability-from-objective-v3",
+          "position": null,
+          "enclosing_ov3_stage": "step-2",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-2:1:cell:mechanic:osl.invoke-ov3:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 1674,
+          "event_at": "2026-10-20T03:49:00.3860000Z",
+          "capability_id": "read-topology-conformance",
+          "position": null,
+          "enclosing_ov3_stage": "step-2",
+          "root_execution_id": "nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-2:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2498,
+          "event_at": "2026-10-20T03:49:12.7420000Z",
+          "capability_id": "apply-declared-change",
+          "position": null,
+          "enclosing_ov3_stage": "step-2",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-2:1:cell:mechanic:osl.invoke-result:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2516,
+          "event_at": "2026-10-20T03:49:13.2820000Z",
+          "capability_id": "read-retained-artifact",
+          "position": null,
+          "enclosing_ov3_stage": "step-2",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-2:1:cell:mechanic:osl.invoke-read:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2543,
+          "event_at": "2026-10-20T03:49:13.4970000Z",
+          "capability_id": "objective-specialist-lane",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2552,
+          "event_at": "2026-10-20T03:49:13.8680000Z",
+          "capability_id": "read-specialist-selection",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-selection:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2570,
+          "event_at": "2026-10-20T03:49:14.0670000Z",
+          "capability_id": "read-agent-specializations",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-agent:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 2588,
+          "event_at": "2026-10-20T03:49:14.2720000Z",
+          "capability_id": "request-capability-from-objective-v3",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-ov3:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 4187,
+          "event_at": "2026-10-20T03:49:46.7330000Z",
+          "capability_id": "repair-unreferenced-transformation",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 4196,
+          "event_at": "2026-10-20T03:49:47.0970000Z",
+          "capability_id": "read-topology-conformance",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1:cell:mechanic:repair-unreferenced-transformation.reproduce:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 4214,
+          "event_at": "2026-10-20T03:49:48.2330000Z",
+          "capability_id": "construct-transformation-removal",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1:cell:mechanic:repair-unreferenced-transformation.construct:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 4232,
+          "event_at": "2026-10-20T03:49:50.1830000Z",
+          "capability_id": "apply-declared-change",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1:cell:mechanic:repair-unreferenced-transformation.apply:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 4250,
+          "event_at": "2026-10-20T03:50:40.4830000Z",
+          "capability_id": "read-topology-conformance",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1:cell:mechanic:repair-unreferenced-transformation.verify:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 5083,
+          "event_at": "2026-10-20T03:50:54.6950000Z",
+          "capability_id": "apply-declared-change",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-result:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 5101,
+          "event_at": "2026-10-20T03:50:55.1070000Z",
+          "capability_id": "read-retained-artifact",
+          "position": null,
+          "enclosing_ov3_stage": "step-3",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-3:1:cell:mechanic:osl.invoke-read:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 5128,
+          "event_at": "2026-10-20T03:50:55.3670000Z",
+          "capability_id": "objective-specialist-lane",
+          "position": null,
+          "enclosing_ov3_stage": "step-4",
+          "root_execution_id": "nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-4:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 5137,
+          "event_at": "2026-10-20T03:50:55.7190000Z",
+          "capability_id": "read-specialist-selection",
+          "position": null,
+          "enclosing_ov3_stage": "step-4",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-4:1:cell:mechanic:osl.invoke-selection:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 5155,
+          "event_at": "2026-10-20T03:50:55.9040000Z",
+          "capability_id": "read-agent-specializations",
+          "position": null,
+          "enclosing_ov3_stage": "step-4",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-4:1:cell:mechanic:osl.invoke-agent:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 5173,
+          "event_at": "2026-10-20T03:50:56.0740000Z",
+          "capability_id": "request-capability-from-objective-v3",
+          "position": null,
+          "enclosing_ov3_stage": "step-4",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-4:1:cell:mechanic:osl.invoke-ov3:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 6772,
+          "event_at": "2026-10-20T03:51:46.1090000Z",
+          "capability_id": "read-topology-conformance",
+          "position": null,
+          "enclosing_ov3_stage": "step-4",
+          "root_execution_id": "nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-4:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 7596,
+          "event_at": "2026-10-20T03:52:04.7180000Z",
+          "capability_id": "apply-declared-change",
+          "position": null,
+          "enclosing_ov3_stage": "step-4",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-4:1:cell:mechanic:osl.invoke-result:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 7614,
+          "event_at": "2026-10-20T03:52:05.1530000Z",
+          "capability_id": "read-retained-artifact",
+          "position": null,
+          "enclosing_ov3_stage": "step-4",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-4:1:cell:mechanic:osl.invoke-read:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 7641,
+          "event_at": "2026-10-20T03:52:05.3480000Z",
+          "capability_id": "objective-specialist-lane",
+          "position": null,
+          "enclosing_ov3_stage": "step-5",
+          "root_execution_id": "nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-5:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 7650,
+          "event_at": "2026-10-20T03:52:05.7120000Z",
+          "capability_id": "read-specialist-selection",
+          "position": null,
+          "enclosing_ov3_stage": "step-5",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-5:1:cell:mechanic:osl.invoke-selection:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 7668,
+          "event_at": "2026-10-20T03:52:05.9110000Z",
+          "capability_id": "read-agent-specializations",
+          "position": null,
+          "enclosing_ov3_stage": "step-5",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-5:1:cell:mechanic:osl.invoke-agent:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 7686,
+          "event_at": "2026-10-20T03:52:06.1020000Z",
+          "capability_id": "request-capability-from-objective-v3",
+          "position": null,
+          "enclosing_ov3_stage": "step-5",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-5:1:cell:mechanic:osl.invoke-ov3:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 9285,
+          "event_at": "2026-10-20T03:52:24.4670000Z",
+          "capability_id": "declare-objective-outcome",
+          "position": null,
+          "enclosing_ov3_stage": "step-5",
+          "root_execution_id": "nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-5:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 10109,
+          "event_at": "2026-10-20T03:52:32.4180000Z",
+          "capability_id": "apply-declared-change",
+          "position": null,
+          "enclosing_ov3_stage": "step-5",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-5:1:cell:mechanic:osl.invoke-result:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 10127,
+          "event_at": "2026-10-20T03:52:32.8240000Z",
+          "capability_id": "read-retained-artifact",
+          "position": null,
+          "enclosing_ov3_stage": "step-5",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-5:1:cell:mechanic:osl.invoke-read:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 10154,
+          "event_at": "2026-10-20T03:52:33.0130000Z",
+          "capability_id": "read-topology-conformance",
+          "position": null,
+          "enclosing_ov3_stage": "step-6",
+          "root_execution_id": "nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-6:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 10172,
+          "event_at": "2026-10-20T03:52:34.0970000Z",
+          "capability_id": "objective-specialist-lane",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 10181,
+          "event_at": "2026-10-20T03:52:34.5330000Z",
+          "capability_id": "read-specialist-selection",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-selection:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 10199,
+          "event_at": "2026-10-20T03:52:34.7090000Z",
+          "capability_id": "read-agent-specializations",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-agent:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 10217,
+          "event_at": "2026-10-20T03:52:34.8760000Z",
+          "capability_id": "request-capability-from-objective-v3",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-ov3:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 11816,
+          "event_at": "2026-10-20T03:53:05.7860000Z",
+          "capability_id": "repair-unreferenced-transformation",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 11825,
+          "event_at": "2026-10-20T03:53:06.1220000Z",
+          "capability_id": "read-topology-conformance",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1:cell:mechanic:repair-unreferenced-transformation.reproduce:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 11843,
+          "event_at": "2026-10-20T03:53:07.1980000Z",
+          "capability_id": "construct-transformation-removal",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1:cell:mechanic:repair-unreferenced-transformation.construct:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 11861,
+          "event_at": "2026-10-20T03:53:09.1520000Z",
+          "capability_id": "read-topology-conformance",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1:cell:mechanic:repair-unreferenced-transformation.apply:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 11879,
+          "event_at": "2026-10-20T03:53:10.2550000Z",
+          "capability_id": "read-topology-conformance",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-ov3:1:cell:mechanic:request-capability-from-objective-v3.invoke:1:cell:mechanic:repair-unreferenced-transformation.verify:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 12712,
+          "event_at": "2026-10-20T03:53:23.0330000Z",
+          "capability_id": "apply-declared-change",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-result:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 12730,
+          "event_at": "2026-10-20T03:53:23.4490000Z",
+          "capability_id": "read-retained-artifact",
+          "position": null,
+          "enclosing_ov3_stage": "step-7",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-7:1:cell:mechanic:osl.invoke-read:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 12757,
+          "event_at": "2026-10-20T03:53:23.6610000Z",
+          "capability_id": "objective-specialist-lane",
+          "position": null,
+          "enclosing_ov3_stage": "step-8",
+          "root_execution_id": "nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-8:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 12766,
+          "event_at": "2026-10-20T03:53:24.0740000Z",
+          "capability_id": "read-specialist-selection",
+          "position": null,
+          "enclosing_ov3_stage": "step-8",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-8:1:cell:mechanic:osl.invoke-selection:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 12784,
+          "event_at": "2026-10-20T03:53:24.2440000Z",
+          "capability_id": "read-agent-specializations",
+          "position": null,
+          "enclosing_ov3_stage": "step-8",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-8:1:cell:mechanic:osl.invoke-agent:1"
+        },
+        {
+          "source_snapshot_matches": true,
+          "cursor_id": 12802,
+          "event_at": "2026-10-20T03:53:24.4270000Z",
+          "capability_id": "request-capability-from-objective-v3",
+          "position": null,
+          "enclosing_ov3_stage": "step-8",
+          "root_execution_id": "nested:nested:execution:graph:objective-agent-loop:cell:mechanic:objective-agent-loop.step-8:1:cell:mechanic:osl.invoke-ov3:1"
+        }
+      ]
+    }
+  ]
+}

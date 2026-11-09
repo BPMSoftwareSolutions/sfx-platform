@@ -1,0 +1,66 @@
+{
+  "contractId": "sql-database-reader-result.v1",
+  "status": "READ",
+  "value": [
+    {
+      "run_id": "6077a3f9-e508-31e6-27e6-319c1bfa8119",
+      "admitted_at": "2026-11-09T14:22:59.0647387Z",
+      "completed_at": "2026-11-09T14:24:31.8727893Z",
+      "trace_complete": 1,
+      "run_state": "completed",
+      "conversation_id": "e7997374-8f70-489d-96e3-45e70f222e7f",
+      "objective": "What's MSFT's market price today?",
+      "pursuit_disposition": "ANSWERED",
+      "turn_count": "1",
+      "reply": "{\"contractId\":\"equity-market-price-evidence.v1\",\"disposition\":\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\",\"payload\":{\"symbol\":\"MSFT\",\"region\":\"US\",\"currency\":\"USD\",\"observedPrice\":530.61,\"observedMarketTime\":1793998801,\"marketState\":\"PRE\",\"exchange\":\"NMS\",\"sourceAttribution\":\"Nasdaq Real Time Price\"},\"providerTestimony\":{\"bindingId\":\"rapidapi-davethebeast-yahoo-finance166-stock-price.v1-EDITED\",\"providerId\":\"rapidapi/davethebeast/yahoo-finance166\",\"nativeShape\":\"quoteSummary.result.0.price\"}}",
+      "turns": [
+        {
+          "turn": 1,
+          "action": "CALL",
+          "capability": "resolve-equity-market-price-evidence-v2",
+          "input": {
+            "contractId": "live-equity-price-request.v1",
+            "payload": {
+              "symbol": "MSFT",
+              "region": "US"
+            }
+          },
+          "disposition": "terminated",
+          "status": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+          "childDisposition": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+          "reason": "Objective asks for MSFT's market price; symbol MSFT is established from the request and region US is the only allowed value in the schema."
+        }
+      ]
+    },
+    {
+      "run_id": "9acf3f2d-b1f7-583a-6d13-a29ec06bb072",
+      "admitted_at": "2026-11-09T14:15:04.5952235Z",
+      "completed_at": "2026-11-09T14:17:14.6908275Z",
+      "trace_complete": 1,
+      "run_state": "completed",
+      "conversation_id": "d898289b-64a6-4933-b17f-9b278fbd0a9b",
+      "objective": "What's MSFT's market price today?",
+      "pursuit_disposition": "ANSWERED",
+      "turn_count": "1",
+      "reply": "{\"contractId\":\"equity-market-price-evidence.v1\",\"disposition\":\"EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED\",\"payload\":{\"symbol\":\"MSFT\",\"region\":\"US\",\"currency\":\"USD\",\"observedPrice\":530.61,\"observedMarketTime\":1793998801,\"marketState\":\"PRE\",\"exchange\":\"NMS\",\"sourceAttribution\":\"Nasdaq Real Time Price\"},\"providerTestimony\":{\"bindingId\":\"rapidapi-davethebeast-yahoo-finance166-stock-price.v1-EDITED\",\"providerId\":\"rapidapi/davethebeast/yahoo-finance166\",\"nativeShape\":\"quoteSummary.result.0.price\"}}",
+      "turns": [
+        {
+          "turn": 1,
+          "action": "CALL",
+          "capability": "resolve-equity-market-price-evidence-v2",
+          "input": {
+            "contractId": "live-equity-price-request.v1",
+            "payload": {
+              "symbol": "MSFT",
+              "region": "US"
+            }
+          },
+          "disposition": "terminated",
+          "status": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+          "childDisposition": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+          "reason": "Objective asks for MSFT's market price; symbol MSFT is established from the request and region US is the only allowed value in the schema."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "runId": "8045ed49-66c8-3a9a-f661-83cf347e8142",
+  "state": "completed",
+  "receipt": {
+    "contractId": "declared-change-receipt.v1",
+    "changeId": "install-model-declare-semantic-object",
+    "changeKind": "model-declare-semantic-object",
+    "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+    "parametersDigest": "sha256:790eece906216ccfd6eb0b60f60fb5635b2e7ace7ef429ed1074dafefc88d63d",
+    "modelId": "34",
+    "mode": "install",
+    "disposition": "COMMITTED",
+    "guardsRestored": 0,
+    "before": {
+      "disposition": "ADMITTED",
+      "reason": "model-declare-semantic-object_ADMITTED"
+    },
+    "result": [
+      [
+        {
+          "result_set": "declare_semantic_object",
+          "object_kind": "DEPENDENCY",
+          "namespace_id": "sidefx:dependencies",
+          "declared_id": "sfx-api-run-trace",
+          "definition_digest": "7a30d691086aa546f8feb80c3a1e6153038eaedbafd4907414f132002fb97d30",
+          "semantic_object_pk": "243056",
+          "semantic_object_definition_pk": "267574"
+        }
+      ]
+    ]
+  }
+}

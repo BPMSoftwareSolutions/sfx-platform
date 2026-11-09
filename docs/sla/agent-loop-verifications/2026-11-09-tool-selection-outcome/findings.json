@@ -1,0 +1,104 @@
+{
+  "document": "objective-tool-selection-native-outcome.v1",
+  "recordedAt": "2026-11-09T12:30:13.385Z",
+  "candidateId": "ov3-two-turn-route-20261108.1",
+  "candidateDigest": "sha256:f5cf2b960f1a7275107c5ddf15a80f3eb05f4cebfe926eb071ec10574e24c309",
+  "overall": "NOT_FULFILLED",
+  "installation": {
+    "modules": [
+      {
+        "name": "analysis.objective_tool_selection_v1",
+        "definitionDigest": "sha256:e55ebff633e3e3527e4569574ea3a9837a863aa57d87f85d08b668b7b0c6b920"
+      },
+      {
+        "name": "analysis.objective_agent_step_typed_v1",
+        "definitionDigest": "sha256:b6507cf735ed8ab32864f295339e1bd128ecdf64b242edfe6a22092ec74f8534"
+      }
+    ],
+    "exactMatches": true,
+    "scope": "Independent normalized module readback; owner separately reported executing complete packet readback"
+  },
+  "claims": {
+    "originalObjectives": {
+      "status": "VERIFIED",
+      "basis": "Returned objectives equal exact original inputs for both conversations; retained source digests and accepted verification revision unchanged"
+    },
+    "systemOneToolSelection": {
+      "status": "VERIFIED_FOR_MSFT_DISPATCH",
+      "model": "jev-1.14.0",
+      "choice": "C101005V2351410",
+      "confidence": 0.91,
+      "coverage": {
+        "type": "choice",
+        "choice": "ATOMIC",
+        "confidence": 0.86,
+        "probabilities": {
+          "ATOMIC": 0.93,
+          "COMPOSITE": 0.07
+        }
+      }
+    },
+    "deepSeekBoundedVariability": {
+      "status": "VERIFIED_FOR_ARGUMENT_CALL_ONLY",
+      "role": "objective-argument-variation",
+      "provider": "deepseek/deepseek-flash",
+      "model": "deepseek-flash",
+      "usage": {
+        "inputTokens": 979,
+        "outputTokens": 64,
+        "cachedInputTokens": 0
+      },
+      "replyRole": "NOT_REACHED"
+    },
+    "downstreamNarrowing": {
+      "status": "VERIFIED_WITHIN_MSFT_DISPATCH",
+      "remainingDecisionCounts": [
+        3,
+        1,
+        0
+      ],
+      "scope": "One dispatch handoff; not whole-conversation monotonic narrowing or fulfillment"
+    }
+  },
+  "msft": {
+    "runId": "737ba2e5-1de1-caf0-90b3-d64a4ed0f219",
+    "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+    "originalObjective": "What's MSFT price today?",
+    "state": "completed",
+    "pursuitDisposition": "CONTINUATION_REQUIRED",
+    "nativeRunSeconds": 199.438,
+    "cumulativeTurns": 3,
+    "newTurns": [
+      2,
+      3
+    ],
+    "businessStatus": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+    "reviewChoice": {
+      "type": "choice",
+      "choice": "REVIEW_RESULT",
+      "confidence": 0.18,
+      "probabilities": {
+        "REVIEW_RESULT": 0.59,
+        "RETAIN_CONTINUATION": 0.41
+      }
+    },
+    "stoppingReason": "SELECTION_CONFIDENCE_UNQUALIFIED",
+    "deliveredAnswer": false
+  },
+  "verification": {
+    "runId": "1ab0a063-20a1-a0df-d652-49a367d3b97a",
+    "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+    "state": "completed",
+    "pursuitDisposition": "CONTINUATION_REQUIRED",
+    "cumulativeTurns": 68,
+    "newTurns": [
+      68
+    ],
+    "selectorCharacters": 24477,
+    "guardCharacters": 24000,
+    "stoppingReason": "SELECTOR_PROJECTION_BUDGET_EXCEEDED",
+    "acceptedObjectiveRevision": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec",
+    "loopInferenceReached": false
+  },
+  "scope": "Both requested resumptions executed. Host completion is not fulfillment. No new runtime repair installed; no acceptance/SLO attainment claimed."
+}

@@ -205,6 +205,39 @@
         "read-declared-capability-document",
         "sql-database-reader"
       ]
+    },
+    {
+      "id": "generic-tool-selection-and-execution",
+      "when": "All objective routing and invocation under this revision",
+      "predicate": "System One supplies state/revision-bound tool judgments; deterministic estate admission fixes authority, contracts and effects. Argument inference cannot choose tools. Atomic requests preserve their full source in one obligation; composite requests preserve decomposition and review. Execute the admitted selection, retain and consume the invoked capability outcome contract. Projection omissions are not tool absence; unchanged provider failures cannot become repeated blind inference.",
+      "requirementIds": [
+        "AUT-TOOL-SELECTION"
+      ],
+      "governingContract": "objective-turn-control.md#tool-selection-is-a-foundational-invariant",
+      "evidence": [
+        "agent-loop-verifications/2026-11-08-msft-ev2-regression.md"
+      ],
+      "readMechanisms": [
+        "read-declared-capability-document",
+        "sql-database-reader"
+      ]
+    },
+    {
+      "id": "AUT-COMPLETE-OUTCOME-CONTRACT",
+      "when": "All objective routing and invocation under this revision",
+      "predicate": "Outcome contracts determine success. Bind the exact declared outcome and consume its success/non-success classification. No additional parent model review or confidence threshold may override it. Single-outcome contracts need no invented variant. Internal verification belongs inside the child outcome contract. A child result closes only its delegated scope.",
+      "requirementIds": [
+        "AUT-OUTCOME-CONTRACT"
+      ],
+      "governingContract": "objective-turn-control.md#outcome-contracts-determine-success",
+      "evidence": [
+        "agent-loop-verifications/2026-11-09-outcome-contract-success/README.md",
+        "agent-loop-verifications/2026-11-09-tool-selection-outcome/findings.json"
+      ],
+      "readMechanisms": [
+        "read-declared-capability-document",
+        "sql-database-reader"
+      ]
     }
   ],
   "checkResult": {

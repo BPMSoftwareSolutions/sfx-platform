@@ -1,0 +1,38 @@
+{
+  "runId": "11845a7b-39ab-6b67-0cab-2cc0cb6f2beb",
+  "state": "completed",
+  "receipt": {
+    "contractId": "declared-change-receipt.v1",
+    "changeId": "install-model-declare-provider-identity",
+    "changeKind": "model-declare-provider-identity",
+    "authorityDigest": "sha256:81e29300537b4123a2859761dd3b38c7fbfc251d1d881507fcd77616b76a5f39",
+    "parametersDigest": "sha256:096b2a870a7e7ae8e51070b732eb5349464d26aad37a4fdc7ebfc2ca8bdd27b7",
+    "modelId": "34",
+    "mode": "install",
+    "disposition": "COMMITTED",
+    "guardsRestored": 0,
+    "before": {
+      "disposition": "ADMITTED",
+      "reason": "model-declare-provider-identity_ADMITTED"
+    },
+    "result": [
+      [
+        {
+          "result_set": "declare_provider_identity",
+          "action": "revised",
+          "provider_id": "sfx-api-run-trace-encode",
+          "declaration_profile": "sda-platform-capability-catalog.v1",
+          "before_digest": "ada61f18378b1850b1e345abb3057ae4748871cf2913ba358d405ea6c8c989bb",
+          "after_digest": "734aec2ad3816debe2ae87094c7288de1df5a39c4c7e280715925617d9009e6e",
+          "before_provider_definition_pk": "1094",
+          "after_provider_definition_pk": "1158",
+          "platform_links": "1",
+          "mechanic_implementations_carried": "0",
+          "port_implementations_carried": "0",
+          "bindings_repointed": "0",
+          "binding_port_implementations_repointed": "0"
+        }
+      ]
+    ]
+  }
+}

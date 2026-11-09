@@ -1,0 +1,65 @@
+{
+  "status": "LIVE_AUTOMATIC_INDEXING_VERIFIED_HISTORICAL_MIGRATION_IN_PROGRESS",
+  "publicProcedure": "evidence.inspect_run_call_chain",
+  "publicParameters": [
+    "run_id"
+  ],
+  "columns": [
+    "source_snapshot_matches",
+    "cursor_id",
+    "event_at",
+    "capability_id",
+    "position",
+    "enclosing_ov3_stage",
+    "root_execution_id"
+  ],
+  "files": [
+    {
+      "file": "01-install-identity.sql",
+      "sha256": "68c765fcb69b3e135f16ab61ea0d55d8cb8be23ba45e10d0bafd7c0983fc91bf"
+    },
+    {
+      "file": "02-bind-trace-projection.sql",
+      "sha256": "eed07e50e2a947ae8156257f72e48ef7530b561c4d9b3b2c57e78614e8ee4d22"
+    },
+    {
+      "file": "03-activate-trace-projection.sql",
+      "sha256": "cc1a483ae12edaac10accdc9557bc7059c7227932c8753cfc80bd2ff58437a5d"
+    }
+  ],
+  "environment": "isolated LocalDB SfxRunInspectionFixture",
+  "evidence": {
+    "file": "qualification/sql-results.txt",
+    "sha256": "69d27ce7de61b9383b711b33563b1f0e5ee4977dfe2149690775fe8e71d48153"
+  },
+  "nativeComparison": {
+    "runId": "036ff7e4-b3f0-0745-6d72-3e992b40c243",
+    "sourceEvents": 1159,
+    "chunks": 6,
+    "expectedRows": 14,
+    "actualRows": 14,
+    "comparison": "Exact seven-column equality against the historical native call-chain projection",
+    "reference": "docs/sla/agent-loop-verifications/2026-11-09-msft-latency/sql-inspection/trace-snapshot.json",
+    "referenceSha256": "9ccafe7c665ba9bfa735c6ffacc34644e52790bc207bcfbb6f5580e9b480b074"
+  },
+  "otherChecks": [
+    "non-OV3 run",
+    "repeated capability calls remain separate",
+    "input event array and JSON string forms",
+    "unchanged ingestion replay adds no rows",
+    "missing index cannot masquerade as an empty call chain",
+    "reader metadata has exactly one parameter"
+  ],
+  "notYetEstablished": [
+    "Complete historical migration across all retained source chunks"
+  ],
+  "originalEvidencePreserved": true,
+  "additionalModelCalls": 0,
+  "additionalTraceAppendCapabilityCalls": 0,
+  "liveEvidence": [
+    "qualification/live-new-and-historical.json",
+    "qualification/live-failed-run.json",
+    "qualification/live-older-runs.json"
+  ],
+  "apiImplementationContribution": true
+}

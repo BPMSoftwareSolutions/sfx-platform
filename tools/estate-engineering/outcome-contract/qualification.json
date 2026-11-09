@@ -1,0 +1,55 @@
+{
+  "document": "objective-outcome-contract-qualification.v1",
+  "repairId": "ov3-outcome-contract-20261109.1",
+  "candidateDigest": "sha256:d6eb7be18012335cb178922e6bdb8b82f1bd3523aedfb88543ec01cb89b95868",
+  "recordedAt": "2026-11-09T13:43:40.201Z",
+  "environment": "isolated LocalDB SfxTypedLoopFixture; not staging",
+  "localSqlQualification": "PASSED",
+  "passedChecks": [
+    "PASS fresh call closes from its outcome; retained outcome resumes without selection, reply inference or redispatch: inspect-procedure-fixture",
+    "PASS fresh call closes from its outcome; retained outcome resumes without selection, reply inference or redispatch: resolve-equity-market-price-evidence-v2",
+    "PASS fresh call closes from its outcome; retained outcome resumes without selection, reply inference or redispatch: inspect-procedure-fixture",
+    "PASS declared non-success preserved without model voting",
+    "PASS contract identity and declared variants determine outcome; success-looking words do not",
+    "PASS missing required fields, failed transport and changed revisions do not manufacture success",
+    "PASS single-outcome contracts require no invented variant or confidence gate",
+    "PASS exact packet replay adds no engineering effects",
+    "PASS later activation conflict preserves completed earlier units"
+  ],
+  "fixtureDoubles": [
+    "System One choice and bounded model arguments",
+    "business result payloads and artifact writer",
+    "selected definitions, model request composer, feature conformance and operator bindings"
+  ],
+  "actualModules": [
+    {
+      "name": "analysis.objective_outcome_contract_v1",
+      "definitionDigestUtf16le": "sha256:50c9f9c2150615aa3ec802099de337c3eadd61483a7c1391c918d10528ed9637"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "definitionDigestUtf16le": "sha256:b6a1c167b724165cc8744c41c6ebf6dedd80b0cf85ae42070ab8affc45cfa08a"
+    },
+    {
+      "name": "analysis.objective_tool_selection_v1",
+      "definitionDigestUtf16le": "sha256:f0c0f9e00d3ae33c2dd2635953015236cc0db61a93e73de9df77840f7f73f766"
+    }
+  ],
+  "evidence": {
+    "file": "qualification/fixture-results.txt",
+    "sha256": "4fc3d1c6bfd7873080ab03663bd935a9f1bee7853472a8d7e0e0d4552db63c0c"
+  },
+  "nativeQualification": "PENDING_OWNER_INSTALL_AND_OV3_RESUME",
+  "sloAttainment": "NOT_ESTABLISHED",
+  "limits": [
+    "Native invocation owns full JSON Schema conformance; boundary tests do not replace it",
+    "No live nested orchestration or provider execution in fixtures",
+    "A contract success closes its delegated scope; does not silently satisfy unrelated obligations",
+    "Original oversized verification projection remains unresolved"
+  ],
+  "nextProof": [
+    "exact staging module/profile readback",
+    "resume retained MSFT outcome without another business effect or completion model",
+    "retain actual ordinary-entry model-call and result-delivery evidence"
+  ]
+}

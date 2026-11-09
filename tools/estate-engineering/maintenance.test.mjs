@@ -4,8 +4,8 @@ import {readContract,checkMaintenance} from './check-maintenance.mjs';
 
 test('all maintained packets and delivery units are covered',()=>{
  const result=checkMaintenance();
- assert.equal(result.packets,4);assert.equal(result.workloads,35);assert.equal(result.runtimeRequirements,11);
- assert.deepEqual(result.openRepairs,['ov3-session-state-20261108.1','ov3-structured-objective-20261108.1','ov3-entry-recovery-20261108.1']);
+ assert.equal(result.packets,8);assert.equal(result.workloads,52);assert.equal(result.runtimeRequirements,13);
+ assert.deepEqual(result.openRepairs,['ov3-session-state-20261108.1','ov3-structured-objective-20261108.1','ov3-entry-recovery-20261108.1','ov3-two-turn-route-20261108.1','ov3-outcome-contract-20261109.1','ov3-remove-state-revalidation-20261109.1','ov3-single-selection-20261109.1']);
 });
 test('an omitted repair workload fails maintenance validation',()=>{
  const c=readContract();c.workloads=c.workloads.filter(w=>w.id!=='AUT-WORK-STATE-02b');
