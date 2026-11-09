@@ -2,6 +2,7 @@
 
 | File | Purpose |
 | --- | --- |
+| [OV3 working network (v75) foundation](agent-loop-verifications/2026-11-09-ov3-working-network/README.md) | Dated record: restored v75/v76 estates and 928 native OV3 traces. Six foundational invariants of the working network, each with its boundary contracts (present, open, empty or missing), downstream consumer, measured variability and held checks; level responsibilities (DeepSeek UX, System One helper, business capabilities) and the typed loop's changes. Inspectable SQL, offline analyzers and outputs. |
 | [MSFT / EV2 two-turn regression](agent-loop-verifications/2026-11-08-msft-ev2-regression.md) | 38 historical two-turn EV2 lookups; current entry/lock failures; separate selector-budget loop; two-turn restoration is the first repair criterion. Includes executable evidence queries and calculations. |
 | [Entry-recovery native verification](agent-loop-verifications/2026-11-08-entry-recovery-verification.md) | Exact installation and accepted-objective proof; business-selection budget rejection and two MSFT lock timeouts; remaining obligations and retained evidence. |
 | [Objective and route taxonomy](objective-routing-taxonomy.md) | Foundational universal and per-route invariants, allowed variation, deterministic structure, feature/UX traceability and evidence-qualified implementation gaps. |
