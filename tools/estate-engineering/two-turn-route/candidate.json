@@ -1,0 +1,100 @@
+{
+  "contractId": "objective-two-turn-route-repair.v1",
+  "repairId": "ov3-two-turn-route-20261108.1",
+  "baseCandidate": "ov3-typed-loop-20261108.1",
+  "requiresRepair": "ov3-entry-recovery-20261108.1",
+  "workflowRevision": "sha256:b8f3b868067f9e83bee6cdf7642601c0abe30dbf1de85021da681cbe0744f8a9",
+  "featureDigest": "sha256:425f9e24ea8d7cdf1d99315c53b0de0d3e35f54342352e633748a089ee70ef7d",
+  "modules": [
+    {
+      "name": "analysis.objective_tool_selection_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/tool-selection.sql",
+      "script": "02-install-tool-selection.sql",
+      "sourceDigestUtf8": "sha256:f7f1baef7cbd3e03ecb4ae0c16e11f44ed49fa9df149e59d71ef6893fb861f45",
+      "definitionDigestUtf16le": "sha256:e55ebff633e3e3527e4569574ea3a9837a863aa57d87f85d08b668b7b0c6b920"
+    },
+    {
+      "name": "analysis.objective_agent_step_typed_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/controller.sql",
+      "script": "03-activate-controller.sql",
+      "sourceDigestUtf8": "sha256:149d676f93c7e35a5085bb82641bf64f4751bc6e695815bdcc0140782bf638ee",
+      "definitionDigestUtf16le": "sha256:b6507cf735ed8ab32864f295339e1bd128ecdf64b242edfe6a22092ec74f8534"
+    }
+  ],
+  "dependencies": [
+    {
+      "name": "analysis.objective_loop_state_get_v1",
+      "kind": "FUNCTION",
+      "source": "inputs/state-reader.sql",
+      "script": "02a-install-state-reader.sql",
+      "sourceDigestUtf8": "sha256:ed2fc235d8226b022d91aa6992558dc7200ec861da0b686e2c49b4a018b2b6da",
+      "definitionDigestUtf16le": "sha256:b34029c4e1a6c0f43d9d1b03d458a4ba37620b8ede256a04fabe487490880d2c"
+    },
+    {
+      "name": "analysis.objective_loop_state_put_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/state-writer.sql",
+      "script": "02b-install-state-writer.sql",
+      "sourceDigestUtf8": "sha256:328140398cf824ad36336f28513c6f0e6dbec77e615a21f76283f9851efc5bb0",
+      "definitionDigestUtf16le": "sha256:18039ebc0f88167a3305856fe481e4075d42ecff27e68608db71da59f9402349"
+    },
+    {
+      "name": "analysis.objective_loop_state_assert_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/state-validator.sql",
+      "script": "02c-install-state-validator.sql",
+      "sourceDigestUtf8": "sha256:c0873d846ae4898be1b2ad0195ae4ded68897aa7956adc86664344d89690ad3a",
+      "definitionDigestUtf16le": "sha256:ac34e41ddb7dec9769d63558a80d4a012a936f5d05ea5a680ea338b5dff06eff"
+    },
+    {
+      "name": "analysis.objective_contract_validate_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/validate-contract.sql",
+      "script": "02-install-validator.sql",
+      "sourceDigestUtf8": "sha256:a50220498a7458a020a0962f8d3b2625469374c853c76771a22473862cb3ce27",
+      "definitionDigestUtf16le": "sha256:8cfe31c268fe6297a024309403b27bfed44b83fb26725a0c2d51ec70ec077ace"
+    },
+    {
+      "name": "analysis.objective_handoff_assert_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/assert-handoff.sql",
+      "script": "03-install-handoff.sql",
+      "sourceDigestUtf8": "sha256:6094b7c4bd02b85788790dd2c01f9e23c3dd8390e948925973b81044c44edb16",
+      "definitionDigestUtf16le": "sha256:2bf23a176284aabe73927c9586babad11d7267d0851749894d81a7bfac75c7f8"
+    },
+    {
+      "name": "analysis.read_objective_contract_indicators_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/indicators.sql",
+      "script": "05-install-indicators.sql",
+      "sourceDigestUtf8": "sha256:72737d2ca4e6c58fe73bf642459f5fd338b38622ab3246b3e2670472ae10c6d7",
+      "definitionDigestUtf16le": "sha256:2995a947afbcc8bb6afeea29bce38ecd130194a3709c51df22765482efbcb642"
+    },
+    {
+      "name": "analysis.objective_entry_transition_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/transition.sql",
+      "script": "02-install-transition.sql",
+      "sourceDigestUtf8": "sha256:64a67d9059a22215dcf707bc5456297c5330a28c979abb4b7ff2c487914f5e5f",
+      "definitionDigestUtf16le": "sha256:ca32d49d4f1fe980c61d715c791495262a842997c54642873321fdcb8e2cf988"
+    },
+    {
+      "name": "analysis.objective_contract_entry_v1",
+      "kind": "PROCEDURE",
+      "source": "inputs/entry.sql",
+      "script": "03-activate-entry.sql",
+      "sourceDigestUtf8": "sha256:107832b0b9a89ec44417c7d28e38530c04b66418f7301328684fd38a388ee624",
+      "definitionDigestUtf16le": "sha256:6584343f62f40f7289247c44a3743b79e348e030eabc3d44ae6a2a6026d7adbd"
+    }
+  ],
+  "sourceRunId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+  "originalConversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "resumeInputDigest": "sha256:9f0b4e75b36da4a5fcceeea1face41ba434653a07b84f6a6f6c0141708a7665c",
+  "priorControllerDigestUtf16le": "sha256:6d43d3121dd4e346c774f3d458d052d9ad4c3fcd783685a970561ed8c96bd988",
+  "profileDigest": "sha256:17d9e0cf676f2d3e85492d56994fee2d8433ed9cce2d0bd66d82c1ead1425338",
+  "featureSourceDigest": "sha256:512275761f9b882a3ff05f4ee4e0d78d9000f720333b08c072fc47921201af33",
+  "workflowContractDigest": "sha256:4230cfdb8a8b769fbecede90e84f3afca45fbf93bf1b0bc7d95c94afafdfbc78",
+  "scope": "Estate-only forward correction; no current workflow/feature rebuild, identity change, consumer, host or kernel implementation."
+}

@@ -205,6 +205,22 @@
         "read-declared-capability-document",
         "sql-database-reader"
       ]
+    },
+    {
+      "id": "generic-tool-selection-and-execution",
+      "when": "All objective routing and invocation under this revision",
+      "predicate": "System One supplies state/revision-bound tool judgments; deterministic estate admission fixes authority, contracts and effects. Argument inference cannot choose tools. Atomic requests preserve their full source in one obligation; composite requests preserve decomposition and review. Execute the admitted selection, retain the result and review fulfillment. Projection omissions are not tool absence; unchanged provider failures cannot become repeated blind inference.",
+      "requirementIds": [
+        "AUT-TOOL-SELECTION"
+      ],
+      "governingContract": "objective-turn-control.md#tool-selection-is-a-foundational-invariant",
+      "evidence": [
+        "agent-loop-verifications/2026-11-08-msft-ev2-regression.md"
+      ],
+      "readMechanisms": [
+        "read-declared-capability-document",
+        "sql-database-reader"
+      ]
     }
   ],
   "checkResult": {

@@ -1,0 +1,978 @@
+{
+  "capabilityId": "resolve-equity-market-price-evidence-v2",
+  "documentInstalled": true,
+  "documentDigest": "sha256:312e719a88d9703a47bcabe8885ac821b1b8cbdd4568a814db0364957aac53e2",
+  "document": {
+    "document": "sidefx-capability-authority.v1",
+    "capabilityId": "resolve-equity-market-price-evidence-v2",
+    "scenarios": [
+      {
+        "scenarioId": "resolve-equity-market-price-evidence-v2",
+        "name": "resolve-equity-market-price-evidence",
+        "inputId": "live-equity-price-request",
+        "inputContract": "live-equity-price-request.v1",
+        "eventId": "equity-market-price-evidence-requested",
+        "eventAuthority": "resolve-equity-market-price-evidence-v2.v1",
+        "outcomeId": "equity-market-price-evidence",
+        "outcomeContract": "equity-market-price-evidence.v1",
+        "terminal": true,
+        "root": true,
+        "given": "a canonical symbol and region and one admitted provider endpoint authority",
+        "when": "the credential reference is bound, one bounded exchange is observed, and the native testimony is normalized",
+        "then": "the canonical evidence retains symbol, region, currency, price, market time, market state, exchange, source attribution, and provider testimony identity",
+        "variants": [
+          {
+            "variantId": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+            "classification": "success"
+          },
+          {
+            "variantId": "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE",
+            "classification": "failure"
+          },
+          {
+            "variantId": "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED",
+            "classification": "failure"
+          }
+        ],
+        "operations": [
+          {
+            "kind": "invoke-port",
+            "portId": "build-equity-price-binding-request"
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "bind-equity-price-provider-credential",
+            "outcomeVariants": [
+              "SUCCESS",
+              {
+                "variantId": "BOUND",
+                "classification": "success"
+              },
+              {
+                "variantId": "CREDENTIAL_NOT_AVAILABLE",
+                "classification": "failure"
+              },
+              {
+                "variantId": "UNAUTHORIZED_REFERENCE",
+                "classification": "failure"
+              },
+              {
+                "variantId": "IDENTITY_MISMATCH",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "build-equity-price-exchange-request"
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "observe-equity-price-exchange",
+            "outcomeVariants": [
+              "SUCCESS",
+              "FAILURE",
+              "CANCELLED",
+              {
+                "variantId": "completed",
+                "classification": "success"
+              },
+              {
+                "variantId": "retained-non-success",
+                "classification": "failure"
+              },
+              {
+                "variantId": "rejected-endpoint",
+                "classification": "failure"
+              },
+              {
+                "variantId": "transport-failed",
+                "classification": "failure"
+              },
+              {
+                "variantId": "rejected-credential",
+                "classification": "failure"
+              },
+              {
+                "variantId": "cancelled",
+                "classification": "failure"
+              },
+              {
+                "variantId": "oversized-response-rejected",
+                "classification": "failure"
+              },
+              {
+                "variantId": "timed-out",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "normalize-equity-price-evidence",
+            "outcomeVariants": [
+              "SUCCESS",
+              {
+                "variantId": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+                "classification": "success"
+              },
+              {
+                "variantId": "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED",
+                "classification": "failure"
+              },
+              {
+                "variantId": "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "build-fallback-price-binding-request"
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "bind-fallback-price-provider-credential",
+            "outcomeVariants": [
+              "SUCCESS",
+              {
+                "variantId": "BOUND",
+                "classification": "success"
+              },
+              {
+                "variantId": "CREDENTIAL_NOT_AVAILABLE",
+                "classification": "failure"
+              },
+              {
+                "variantId": "UNAUTHORIZED_REFERENCE",
+                "classification": "failure"
+              },
+              {
+                "variantId": "IDENTITY_MISMATCH",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "build-fallback-price-exchange-request"
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "observe-fallback-price-exchange",
+            "outcomeVariants": [
+              "SUCCESS",
+              "FAILURE",
+              "CANCELLED",
+              {
+                "variantId": "completed",
+                "classification": "success"
+              },
+              {
+                "variantId": "retained-non-success",
+                "classification": "failure"
+              },
+              {
+                "variantId": "rejected-endpoint",
+                "classification": "failure"
+              },
+              {
+                "variantId": "transport-failed",
+                "classification": "failure"
+              },
+              {
+                "variantId": "rejected-credential",
+                "classification": "failure"
+              },
+              {
+                "variantId": "cancelled",
+                "classification": "failure"
+              },
+              {
+                "variantId": "oversized-response-rejected",
+                "classification": "failure"
+              },
+              {
+                "variantId": "timed-out",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "kind": "invoke-port",
+            "portId": "select-equity-price-route",
+            "outcomeVariants": [
+              "SUCCESS",
+              {
+                "variantId": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+                "classification": "success"
+              },
+              {
+                "variantId": "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.11",
+            "kind": "invoke-port",
+            "portId": "build-finance15-price-binding-request"
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.12",
+            "kind": "invoke-port",
+            "portId": "bind-finance15-price-provider-credential",
+            "outcomeVariants": [
+              "SUCCESS",
+              {
+                "variantId": "BOUND",
+                "classification": "success"
+              },
+              {
+                "variantId": "CREDENTIAL_NOT_AVAILABLE",
+                "classification": "failure"
+              },
+              {
+                "variantId": "UNAUTHORIZED_REFERENCE",
+                "classification": "failure"
+              },
+              {
+                "variantId": "IDENTITY_MISMATCH",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.13",
+            "kind": "invoke-port",
+            "portId": "build-finance15-price-exchange-request"
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.14",
+            "kind": "invoke-port",
+            "portId": "observe-finance15-price-exchange",
+            "outcomeVariants": [
+              "SUCCESS",
+              "FAILURE",
+              "CANCELLED",
+              {
+                "variantId": "completed",
+                "classification": "success"
+              },
+              {
+                "variantId": "retained-non-success",
+                "classification": "failure"
+              },
+              {
+                "variantId": "rejected-endpoint",
+                "classification": "failure"
+              },
+              {
+                "variantId": "transport-failed",
+                "classification": "failure"
+              },
+              {
+                "variantId": "rejected-credential",
+                "classification": "failure"
+              },
+              {
+                "variantId": "cancelled",
+                "classification": "failure"
+              },
+              {
+                "variantId": "oversized-response-rejected",
+                "classification": "failure"
+              },
+              {
+                "variantId": "timed-out",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.15",
+            "kind": "invoke-port",
+            "portId": "select-finance15-price-route",
+            "outcomeVariants": [
+              "SUCCESS",
+              {
+                "variantId": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+                "classification": "success"
+              },
+              {
+                "variantId": "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.16",
+            "kind": "invoke-port",
+            "portId": "build-finance15bodyproof-price-binding-request"
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.17",
+            "kind": "invoke-port",
+            "portId": "bind-finance15bodyproof-price-provider-credential",
+            "outcomeVariants": [
+              "SUCCESS",
+              {
+                "variantId": "BOUND",
+                "classification": "success"
+              },
+              {
+                "variantId": "CREDENTIAL_NOT_AVAILABLE",
+                "classification": "failure"
+              },
+              {
+                "variantId": "UNAUTHORIZED_REFERENCE",
+                "classification": "failure"
+              },
+              {
+                "variantId": "IDENTITY_MISMATCH",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.18",
+            "kind": "invoke-port",
+            "portId": "build-finance15bodyproof-price-exchange-request"
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.19",
+            "kind": "invoke-port",
+            "portId": "observe-finance15bodyproof-price-exchange",
+            "outcomeVariants": [
+              "SUCCESS",
+              "FAILURE",
+              "CANCELLED",
+              {
+                "variantId": "completed",
+                "classification": "success"
+              },
+              {
+                "variantId": "retained-non-success",
+                "classification": "failure"
+              },
+              {
+                "variantId": "rejected-endpoint",
+                "classification": "failure"
+              },
+              {
+                "variantId": "transport-failed",
+                "classification": "failure"
+              },
+              {
+                "variantId": "rejected-credential",
+                "classification": "failure"
+              },
+              {
+                "variantId": "cancelled",
+                "classification": "failure"
+              },
+              {
+                "variantId": "oversized-response-rejected",
+                "classification": "failure"
+              },
+              {
+                "variantId": "timed-out",
+                "classification": "failure"
+              }
+            ]
+          },
+          {
+            "operationId": "resolve-equity-market-price-evidence-v2.operation.20",
+            "kind": "invoke-port",
+            "portId": "select-finance15bodyproof-price-route",
+            "outcomeVariants": [
+              "SUCCESS",
+              {
+                "variantId": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+                "classification": "success"
+              },
+              {
+                "variantId": "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE",
+                "classification": "failure"
+              }
+            ]
+          }
+        ],
+        "portBindings": [
+          {
+            "portId": "bind-equity-price-provider-credential",
+            "platformCapabilityId": "sda-external-credential-reference-binding-port.v1",
+            "configuration": {
+              "credentialAuthorities": [
+                {
+                  "effectScopes": [
+                    "ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY"
+                  ],
+                  "endpointAuthorityDigests": [
+                    "sha256:09ecb038af10e553a16ec517857dc1eaf9efd4a6e1e608bc47fb4ca27e947f9b"
+                  ],
+                  "injectionRule": {
+                    "headerName": "X-RapidAPI-Key",
+                    "id": "rapidapi-x-rapidapi-key.v1"
+                  },
+                  "lifetimeMilliseconds": 15000,
+                  "referenceName": "RAPID_API_KEY",
+                  "requestingCapabilityIds": [
+                    "resolve-equity-market-price-evidence-v2"
+                  ],
+                  "source": "vault",
+                  "storeLocator": "%LOCALAPPDATA%\\sfx\\vault"
+                }
+              ]
+            }
+          },
+          {
+            "portId": "bind-fallback-price-provider-credential",
+            "platformCapabilityId": "sda-external-credential-reference-binding-port.v1",
+            "configuration": {
+              "credentialAuthorities": [
+                {
+                  "effectScopes": [
+                    "ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY"
+                  ],
+                  "endpointAuthorityDigests": [
+                    "sha256:17bd0ab8347e100f7987de6b1a0144d3555c43aea73fedf90786030593a76769"
+                  ],
+                  "injectionRule": {
+                    "headerName": "X-RapidAPI-Key",
+                    "id": "rapidapi-x-rapidapi-key.v1"
+                  },
+                  "lifetimeMilliseconds": 15000,
+                  "referenceName": "RAPID_API_KEY",
+                  "requestingCapabilityIds": [
+                    "resolve-equity-market-price-evidence-v2"
+                  ],
+                  "source": "vault",
+                  "storeLocator": "%LOCALAPPDATA%\\sfx\\vault"
+                }
+              ]
+            }
+          },
+          {
+            "portId": "bind-finance15bodyproof-price-provider-credential",
+            "platformCapabilityId": "sda-external-credential-reference-binding-port.v1",
+            "configuration": {
+              "credentialAuthorities": [
+                {
+                  "referenceName": "RAPID_API_KEY",
+                  "storeLocator": "%LOCALAPPDATA%\\sfx\\vault",
+                  "source": "vault",
+                  "effectScopes": [
+                    "ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY"
+                  ],
+                  "requestingCapabilityIds": [
+                    "resolve-equity-market-price-evidence-v2"
+                  ],
+                  "endpointAuthorityDigests": [
+                    "sha256:da33b08b71343c905354d0c1e07ae3ef6a2a97cc7eef9e581bdc3c13c1e6f368"
+                  ],
+                  "lifetimeMilliseconds": 15000,
+                  "injectionRule": {
+                    "id": "rapidapi-x-rapidapi-key.v1",
+                    "headerName": "X-RapidAPI-Key"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "portId": "bind-finance15-price-provider-credential",
+            "platformCapabilityId": "sda-external-credential-reference-binding-port.v1",
+            "configuration": {
+              "credentialAuthorities": [
+                {
+                  "referenceName": "RAPID_API_KEY",
+                  "storeLocator": "%LOCALAPPDATA%\\sfx\\vault",
+                  "source": "vault",
+                  "effectScopes": [
+                    "ONE_BOUNDED_HTTPS_EXCHANGE_NO_REDIRECT_NO_RETRY"
+                  ],
+                  "requestingCapabilityIds": [
+                    "resolve-equity-market-price-evidence-v2"
+                  ],
+                  "endpointAuthorityDigests": [
+                    "sha256:da33b08b71343c905354d0c1e07ae3ef6a2a97cc7eef9e581bdc3c13c1e6f368"
+                  ],
+                  "lifetimeMilliseconds": 15000,
+                  "injectionRule": {
+                    "id": "rapidapi-x-rapidapi-key.v1",
+                    "headerName": "X-RapidAPI-Key"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "portId": "build-equity-price-binding-request",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "build-equity-price-binding-request"
+            }
+          },
+          {
+            "portId": "build-equity-price-exchange-request",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "build-equity-price-exchange-request"
+            }
+          },
+          {
+            "portId": "build-fallback-price-binding-request",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "build-fallback-price-binding-request"
+            }
+          },
+          {
+            "portId": "build-fallback-price-exchange-request",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "build-fallback-price-exchange-request"
+            }
+          },
+          {
+            "portId": "build-finance15bodyproof-price-binding-request",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "build-finance15bodyproof-price-binding-request"
+            }
+          },
+          {
+            "portId": "build-finance15bodyproof-price-exchange-request",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "build-finance15bodyproof-price-exchange-request"
+            }
+          },
+          {
+            "portId": "build-finance15-price-binding-request",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "build-finance15-price-binding-request"
+            }
+          },
+          {
+            "portId": "build-finance15-price-exchange-request",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "build-finance15-price-exchange-request"
+            }
+          },
+          {
+            "portId": "normalize-equity-price-evidence",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "normalize-equity-price-evidence"
+            }
+          },
+          {
+            "portId": "observe-equity-price-exchange",
+            "platformCapabilityId": "sda-governed-http-exchange-port.v1",
+            "configuration": {
+              "credentialInjectionRules": [
+                {
+                  "headerName": "X-RapidAPI-Key",
+                  "id": "rapidapi-x-rapidapi-key.v1"
+                }
+              ],
+              "endpointAuthorities": [
+                {
+                  "allowedRequestHeaders": [
+                    "x-rapidapi-host"
+                  ],
+                  "allowedResponseHeaders": [
+                    "content-type",
+                    "retry-after"
+                  ],
+                  "endpointAuthorityDigest": "sha256:09ecb038af10e553a16ec517857dc1eaf9efd4a6e1e608bc47fb4ca27e947f9b",
+                  "methods": [
+                    "GET"
+                  ],
+                  "urlPrefixes": [
+                    "https://yahoo-finance166.p.rapidapi.com/api/stock/get-price?"
+                  ]
+                }
+              ],
+              "providerAuthorities": [
+                {
+                  "providerId": "rapidapi/davethebeast/yahoo-finance166",
+                  "bindingId": "rapidapi-davethebeast-yahoo-finance166-stock-price.v1",
+                  "endpointAuthorityDigest": "sha256:09ecb038af10e553a16ec517857dc1eaf9efd4a6e1e608bc47fb4ca27e947f9b"
+                }
+              ],
+              "providerId": "rapidapi/davethebeast/yahoo-finance166"
+            }
+          },
+          {
+            "portId": "observe-fallback-price-exchange",
+            "platformCapabilityId": "sda-governed-http-exchange-port.v1",
+            "configuration": {
+              "credentialInjectionRules": [
+                {
+                  "headerName": "X-RapidAPI-Key",
+                  "id": "rapidapi-x-rapidapi-key.v1"
+                }
+              ],
+              "endpointAuthorities": [
+                {
+                  "allowedRequestHeaders": [
+                    "x-rapidapi-host"
+                  ],
+                  "allowedResponseHeaders": [
+                    "content-type",
+                    "retry-after"
+                  ],
+                  "endpointAuthorityDigest": "sha256:17bd0ab8347e100f7987de6b1a0144d3555c43aea73fedf90786030593a76769",
+                  "methods": [
+                    "GET"
+                  ],
+                  "urlPrefixes": [
+                    "https://yahoo-finance-real-time1.p.rapidapi.com/market/get-quotes?"
+                  ]
+                }
+              ],
+              "providerAuthorities": [
+                {
+                  "providerId": "rapidapi/yahoo-finance-real-time1",
+                  "bindingId": "rapidapi-yahoo-finance-real-time1-market-quotes.v1",
+                  "endpointAuthorityDigest": "sha256:17bd0ab8347e100f7987de6b1a0144d3555c43aea73fedf90786030593a76769"
+                }
+              ],
+              "providerId": "rapidapi/yahoo-finance-real-time1"
+            }
+          },
+          {
+            "portId": "observe-finance15bodyproof-price-exchange",
+            "platformCapabilityId": "sda-governed-http-exchange-port.v1",
+            "configuration": {
+              "credentialInjectionRules": [
+                {
+                  "id": "rapidapi-x-rapidapi-key.v1",
+                  "headerName": "X-RapidAPI-Key"
+                }
+              ],
+              "endpointAuthorities": [
+                {
+                  "endpointAuthorityDigest": "sha256:da33b08b71343c905354d0c1e07ae3ef6a2a97cc7eef9e581bdc3c13c1e6f368",
+                  "urlPrefixes": [
+                    "https://yahoo-finance15.p.rapidapi.com/api/v1/markets/stock/quotes?"
+                  ],
+                  "methods": [
+                    "GET"
+                  ],
+                  "allowedRequestHeaders": [
+                    "x-rapidapi-host"
+                  ],
+                  "allowedResponseHeaders": [
+                    "content-type",
+                    "retry-after"
+                  ]
+                }
+              ],
+              "providerAuthorities": [
+                {
+                  "providerId": "rapidapi/yahoo-finance15",
+                  "bindingId": "rapidapi-yahoo-finance15-stock-quotes.v1",
+                  "endpointAuthorityDigest": "sha256:da33b08b71343c905354d0c1e07ae3ef6a2a97cc7eef9e581bdc3c13c1e6f368"
+                }
+              ],
+              "providerId": "rapidapi/yahoo-finance15"
+            }
+          },
+          {
+            "portId": "observe-finance15-price-exchange",
+            "platformCapabilityId": "sda-governed-http-exchange-port.v1",
+            "configuration": {
+              "credentialInjectionRules": [
+                {
+                  "id": "rapidapi-x-rapidapi-key.v1",
+                  "headerName": "X-RapidAPI-Key"
+                }
+              ],
+              "endpointAuthorities": [
+                {
+                  "endpointAuthorityDigest": "sha256:da33b08b71343c905354d0c1e07ae3ef6a2a97cc7eef9e581bdc3c13c1e6f368",
+                  "urlPrefixes": [
+                    "https://yahoo-finance15.p.rapidapi.com/api/v1/markets/stock/quotes?"
+                  ],
+                  "methods": [
+                    "GET"
+                  ],
+                  "allowedRequestHeaders": [
+                    "x-rapidapi-host"
+                  ],
+                  "allowedResponseHeaders": [
+                    "content-type",
+                    "retry-after"
+                  ]
+                }
+              ],
+              "providerAuthorities": [
+                {
+                  "providerId": "rapidapi/yahoo-finance15",
+                  "bindingId": "rapidapi-yahoo-finance15-stock-quotes.v1",
+                  "endpointAuthorityDigest": "sha256:da33b08b71343c905354d0c1e07ae3ef6a2a97cc7eef9e581bdc3c13c1e6f368"
+                }
+              ],
+              "providerId": "rapidapi/yahoo-finance15"
+            }
+          },
+          {
+            "portId": "select-equity-price-route",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "select-equity-price-route"
+            }
+          },
+          {
+            "portId": "select-finance15bodyproof-price-route",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "select-finance15bodyproof-price-route"
+            }
+          },
+          {
+            "portId": "select-finance15-price-route",
+            "platformCapabilityId": "sda-authority-transformation-port.v1",
+            "configuration": {
+              "transformationAuthorityRef": "semantic-transformation.authority.json",
+              "transformationId": "select-finance15-price-route"
+            }
+          }
+        ]
+      }
+    ],
+    "contracts": [
+      {
+        "id": "equity-market-price-evidence.v1",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://schemas.agentic-harness.local/contracts/equity-market-price-evidence.v1.schema.json",
+          "title": "Equity market price evidence",
+          "description": "One canonical outcome for provider-neutral equity market price evidence: the resolved evidence, an explicit native-testimony rejection, or an explicit provider-unavailable hold. An observed price is attributable provider testimony, not an assertion of intrinsic value or cross-provider equivalence.",
+          "type": "object",
+          "required": [
+            "contractId",
+            "disposition",
+            "providerTestimony"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "contractId": {
+              "const": "equity-market-price-evidence.v1"
+            },
+            "disposition": {
+              "enum": [
+                "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED",
+                "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED",
+                "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE"
+              ]
+            },
+            "payload": {
+              "type": "object",
+              "required": [
+                "symbol",
+                "region",
+                "currency",
+                "observedPrice",
+                "observedMarketTime",
+                "marketState",
+                "exchange",
+                "sourceAttribution"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "symbol": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "region": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "currency": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "observedPrice": {
+                  "type": "number"
+                },
+                "observedMarketTime": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "marketState": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "exchange": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sourceAttribution": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "reasonCode": {
+              "enum": [
+                "REQUIRED_NATIVE_FIELDS_ABSENT",
+                "PROVIDER_EXCHANGE_NOT_COMPLETED"
+              ]
+            },
+            "absentFieldCount": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "providerTestimony": {
+              "type": "object",
+              "required": [
+                "bindingId",
+                "providerId"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "bindingId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "providerId": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "nativeShape": {
+                  "enum": [
+                    "quoteSummary.result.0.price",
+                    "quoteResponse.result.0",
+                    "body.0",
+                    "body.primaryData"
+                  ]
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "disposition": {
+                    "const": "EQUITY_MARKET_PRICE_EVIDENCE_RESOLVED"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "payload"
+                ],
+                "properties": {
+                  "reasonCode": false,
+                  "absentFieldCount": false
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "disposition": {
+                    "const": "NATIVE_MARKET_PRICE_TESTIMONY_REJECTED"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "reasonCode",
+                  "absentFieldCount"
+                ],
+                "properties": {
+                  "payload": false
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "disposition": {
+                    "const": "EQUITY_MARKET_PRICE_PROVIDER_UNAVAILABLE"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "reasonCode"
+                ],
+                "properties": {
+                  "payload": false,
+                  "absentFieldCount": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "live-equity-price-request.v1",
+        "schema": {
+          "$schema": "https://json-schema.org/draft/2020-12/schema",
+          "$id": "https://schemas.sidefx.local/contracts/live-equity-price-request.v1.schema.json",
+          "title": "Live equity price request",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "contractId",
+            "payload"
+          ],
+          "properties": {
+            "contractId": {
+              "const": "live-equity-price-request.v1"
+            },
+            "payload": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "symbol",
+                "region"
+              ],
+              "properties": {
+                "symbol": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 24,
+                  "pattern": "^[A-Z0-9.^=-]{1,24}$"
+                },
+                "region": {
+                  "type": "string",
+                  "minLength": 2,
+                  "maxLength": 2,
+                  "enum": [
+                    "US"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    ],
+    "meaning": {
+      "intent": "request observed market-price evidence using one canonical input",
+      "outcome": "receive one canonical evidence outcome independent of the selected supplier"
+    }
+  }
+}

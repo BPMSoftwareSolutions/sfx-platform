@@ -23,6 +23,49 @@ Real ambiguity and failed attempts retain explicit dispositions and remain count
 This is a scoped regression acceptance criterion, not a two-turn limit for every
 engineering objective or a claim that the repair is already installed.
 
+## Tool selection is a foundational invariant
+
+Every route inherits the same selection boundary: original request and catalogue
+evidence → typed System One judgment → deterministic admission → execution →
+retained result and fulfillment review. Domain names, symbols and route-specific
+argument mappings cannot be embedded in this controller. EV2 is a regression
+witness; it is not the scope of the repair. The admitted execution boundary is
+part of delivery, not a later selection-only experiment.
+
+The request and catalogue revision identify the selection context. System One may
+choose only a supplied tool/revision or a declared continuation. Probabilities and
+confidence are evidence, not authority. Caller scope, contracts, bindings and
+effects remain deterministically enforced. Bounded argument inference receives
+the selected tool and schema and cannot change either. This separation agrees
+with TypeSafe's [judgment/decision distinction](https://typesafe.ai/blog/dont-call-it-a-decision-model)
+and [typed Choice contract](https://docs.typesafe.ai/primitives/choice).
+
+An entire atomic request can be retained verbatim as one typed obligation when
+System One accepts whole-request coverage by one admitted tool. All original
+conditions remain inside that obligation; none may be omitted to obtain a fast
+route. Otherwise preserve or establish the existing structured multi-obligation
+contract. Fixed binding and validation must not consume extra objective turns.
+Downstream handoffs preserve meaning and narrow unresolved decisions from
+obligation/action/arguments to arguments to none. Review may add evidence; it
+cannot rewrite the promise to fit the result.
+
+Catalogue pages/projections bound payload cost, not tool availability. Preserve
+canonical references, ranking order, coverage and the route to omitted entries.
+An empty or truncated projection cannot establish `NO_MATCH`. Retain a provider
+budget rejection as its primary failure and use declared recovery/continuation;
+never overwrite it with an unrelated missing-obligation diagnosis and repeat the
+same payload. Character limits are not measured provider token limits.
+
+The [maintained repair](../../tools/estate-engineering/two-turn-route/README.md)
+delivers selection through execution and review in the existing estate graph.
+Its workload/repair lineage is registered under `AUT-TOOL-SELECTION`; installation,
+native route/model evidence and original fulfillment remain required. For eligible
+single-tool requests, measure actual objective turns, selector/model calls,
+selection validity, catalogue coverage, argument-role confinement, source/revision
+preservation, duplicate effects, primary failure fidelity and result-review
+grounding. Count failed attempts and prior turns; local fixture results do not
+establish window attainment or live semantic accuracy.
+
 ## Current state is technical debt
 
 **`AUT-DEBT-OBJECTIVE-CONTROL-001` — OPEN.** The original observed controller

@@ -1,0 +1,35 @@
+{
+  "contractId": "objective-tool-selection-workflow.v1",
+  "implementation": "Existing request-capability-from-objective-v3 graph; estate procedure amendment only",
+  "entry": "System One chooses one admitted tool and whole-request atomic coverage, or the existing structured workflow",
+  "scope": "All catalogue tools; no domain-specific runtime profiles, symbol parsers or input mappings",
+  "atomicMeaning": "Entire original source retained verbatim as one indivisible obligation; composite requests retain the existing decomposition and review workflow",
+  "forwardSteps": [
+    "bind immutable whole-request meaning and exact tool revision",
+    "generate only arguments against selected input schema",
+    "validate and retain dispatch intent",
+    "invoke admitted tool and retain actual result",
+    "System One reviews whole-request fulfillment against bounded retained result",
+    "generate grounded reply and retain verification"
+  ],
+  "selection": {
+    "minimumConfidence": 0.8,
+    "cataloguePageSize": 64,
+    "maximumSelectorCharacters": 24000,
+    "omittedData": "Retained references and existing catalogue continuation; omission never proves absence",
+    "unchangedProviderFailure": "Retain primary reason and continuation; no repeat in the same segment",
+    "maximumDescriptionCharacters": 160
+  },
+  "variation": {
+    "models": "Existing identity-bound providers",
+    "roles": [
+      "objective-entry-variation",
+      "objective-argument-variation",
+      "objective-reply-variation"
+    ],
+    "authority": "No tool selection, workflow transition or fulfillment authority"
+  },
+  "delivery": "Artifact results still require the existing independent fulfillment verifier",
+  "twoTurnEligibility": "Single admitted tool on current page, whole-request coverage accepted, arguments established, successful bounded result, semantic review passed; other requests retain honest continuation",
+  "nativeAcceptance": "Required after owner installation; fixture qualification is not SLO attainment"
+}

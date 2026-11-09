@@ -1,0 +1,61 @@
+{
+  "document": "objective-tool-selection-observed-defect.v1",
+  "runId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+  "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "runState": {
+    "runId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+    "state": "completed",
+    "capability": {
+      "object": "capability",
+      "operation": "observe",
+      "subject": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "probeInput": null
+    },
+    "exitCode": 0,
+    "startedAt": "2026-11-09T00:18:42.336Z",
+    "endedAt": "2026-11-09T00:54:21.630Z",
+    "partial": false,
+    "output": {
+      "available": true
+    }
+  },
+  "outcome": "NOT_FULFILLED",
+  "defects": [
+    {
+      "id": "SELECTOR_BUDGET_REPETITION",
+      "finding": "Verification turns 38 through 67 repeat budget rejection; primary CONTEXT_EXCEEDED is masked by OBJECTIVE_OBLIGATION_NOT_ADMITTED.",
+      "evidence": [
+        "docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression/verification--output.json",
+        "docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression/metrics.json",
+        "docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression/selector-component-measurements.json"
+      ]
+    },
+    {
+      "id": "ATOMIC_SELECTION_OVERHEAD",
+      "finding": "Historical MSFT successes used two turns; the current entry gate stopped before route execution. Correction is generic selection, with EV2 only as a witness.",
+      "evidence": [
+        "docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression/metrics.json"
+      ]
+    }
+  ],
+  "evidence": [
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression/verification--state.json",
+      "sha256": "dad4bd79de32c87d52d4cc01aeadc2e242931b053c2d18e195acd51c2a4b520a"
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression/verification--output.json",
+      "sha256": "903bd91f8c1f24b94deaf692ca7bbcbd8bc3049ab82b813dfa9f68b0917faf33"
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression/metrics.json",
+      "sha256": "3623a1a43e7dbcd1d6a046c6e5ae6528efc8b8f2c48722939c35eea54be5bb5e"
+    },
+    {
+      "file": "docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression/selector-component-measurements.json",
+      "sha256": "e9769a47c4dc93745406cf621296f53ea3184ed30cc9e84cf17e350c36ecbcfb"
+    }
+  ],
+  "limits": "The verification host run completed but the objective remained unfinished. Separate MSFT lock timeouts do not establish the lock owner or cause."
+}

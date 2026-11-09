@@ -1214,6 +1214,234 @@
           "retained governing decision and effective revision"
         ]
       }
+    },
+    {
+      "id": "AUT-WORK-SELECT-00",
+      "packetId": "ov3-two-turn-route-20261108.1",
+      "script": "00-progress.sql",
+      "sequence": 0,
+      "access": "read-only",
+      "inputs": [
+        "retained candidate and installed modules"
+      ],
+      "outputs": [
+        "progress without admission"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no admission",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-SELECT-01",
+      "packetId": "ov3-two-turn-route-20261108.1",
+      "script": "01-retain-contract.sql",
+      "sequence": 1,
+      "access": "write",
+      "inputs": [
+        "exact sources, workflow and prior dependencies"
+      ],
+      "outputs": [
+        "retained source, feature addendum and candidate"
+      ],
+      "permittedEffect": "retain source/declaration only",
+      "unchangedReplay": "Verify exact completed revision; no duplicate effects",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-SELECT-02",
+      "packetId": "ov3-two-turn-route-20261108.1",
+      "script": "02-install-tool-selection.sql",
+      "sequence": 2,
+      "access": "write",
+      "inputs": [
+        "retained source and dependencies"
+      ],
+      "outputs": [
+        "exact generic selection/review helper and receipt"
+      ],
+      "permittedEffect": "install helper only",
+      "unchangedReplay": "Verify exact completed revision; no duplicate effects",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-SELECT-03",
+      "packetId": "ov3-two-turn-route-20261108.1",
+      "script": "03-activate-controller.sql",
+      "sequence": 3,
+      "access": "write",
+      "inputs": [
+        "exact prior or repaired controller/profile and installed helper"
+      ],
+      "outputs": [
+        "compatible controller/profile and receipts"
+      ],
+      "permittedEffect": "atomic amendment of this compatible unit only",
+      "unchangedReplay": "Verify exact completed revision; no duplicate effects",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-SELECT-04",
+      "packetId": "ov3-two-turn-route-20261108.1",
+      "script": "04-readback.sql",
+      "sequence": 4,
+      "access": "read-only",
+      "inputs": [
+        "exact modules, profile, schema, model roles, feature and workflow"
+      ],
+      "outputs": [
+        "independent installation readback; native acceptance remains open"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no admission",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
+    },
+    {
+      "id": "AUT-WORK-SELECT-05",
+      "packetId": "ov3-two-turn-route-20261108.1",
+      "script": "05-inspect-evidence.sql",
+      "sequence": 5,
+      "access": "read-only",
+      "inputs": [
+        "original conversations and actual retained turn evidence"
+      ],
+      "outputs": [
+        "selection, model-role, fulfillment and narrowing indicators"
+      ],
+      "permittedEffect": "none",
+      "unchangedReplay": "Fresh read; no admission",
+      "conflict": "Reject only the current unit; preserve prior committed contributions and identify exact revision mismatch",
+      "inferenceCalls": 0,
+      "taxonomy": {
+        "inherits": "foundation",
+        "routeFamilies": [
+          "OR-04",
+          "OR-05"
+        ],
+        "runtimeContract": "objective-routing-taxonomy.md"
+      },
+      "performance": {
+        "status": "proposed-not-active",
+        "deadlineSeconds": 20,
+        "withinDeadlineFraction": 0.99,
+        "window": "30d",
+        "observedSamples": 0,
+        "attainment": "UNEVALUATED",
+        "activationRequires": [
+          "qualified baseline",
+          "complete measurement bindings",
+          "retained governing decision and effective revision"
+        ]
+      }
     }
   ],
   "maintenance": {
@@ -1272,6 +1500,19 @@
         "regression-tests.sql"
       ],
       "contribution": "Source-separated entry interpretation and state-bound deterministic initial/retry transitions; preserves prior installation and qualification requirements."
+    },
+    {
+      "id": "ov3-two-turn-route-20261108.1",
+      "directory": "tools/estate-engineering/two-turn-route",
+      "manifest": "manifest.json",
+      "tests": "package.test.mjs",
+      "qualification": "qualification.json",
+      "repairs": "ov3-typed-loop-20261108.1",
+      "requiresRepair": "ov3-entry-recovery-20261108.1",
+      "qualificationScripts": [
+        "regression-tests.sql"
+      ],
+      "contribution": "Generic catalogue tool selection through existing admission/execution and independent result review; preserves accepted objectives and completed effects."
     }
   ],
   "runtimeRequirements": [
@@ -1484,6 +1725,46 @@
           "OR-05"
         ]
       }
+    },
+    {
+      "id": "AUT-TOOL-SELECTION",
+      "when": "Every objective that resolves an admitted tool or an explicit catalogue continuation",
+      "predicate": "System One supplies state/revision-bound tool judgments; deterministic estate admission fixes authority, contracts and effects. Argument inference cannot choose tools. Atomic requests preserve their full source in one obligation; composite requests preserve decomposition and review. Execute the admitted selection, retain the result and review fulfillment. Projection omissions are not tool absence; unchanged provider failures cannot become repeated blind inference.",
+      "indicators": [
+        "objectiveTurns",
+        "selectorCalls",
+        "boundedVariationCalls",
+        "selectionValidity",
+        "catalogueCoverage",
+        "sourceRevisionPreservation",
+        "duplicateEffects",
+        "primaryFailureFidelity",
+        "resultReviewGrounding"
+      ],
+      "objectives": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY",
+        "AUT-RETRY-INTEGRITY",
+        "AUT-PROGRESS-PRESERVATION"
+      ],
+      "taxonomy": {
+        "invariants": [
+          "OI-01",
+          "OI-05",
+          "OI-06",
+          "OI-08",
+          "OI-09"
+        ],
+        "variants": [
+          "OV-04",
+          "OV-05"
+        ],
+        "routes": [
+          "OR-01",
+          "OR-05"
+        ]
+      }
     }
   ],
   "repairs": [
@@ -1671,6 +1952,64 @@
         "windowAttainment": "NOT_ESTABLISHED",
         "latestNativeVerification": "docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-verification.json"
       }
+    },
+    {
+      "id": "ov3-two-turn-route-20261108.1",
+      "parentDeliveryId": "ov3-typed-loop-20261108.1",
+      "owner": "estate database",
+      "status": "OPEN",
+      "affectedWorkloads": [
+        "AUT-WORK-04b",
+        "AUT-WORK-05",
+        "AUT-WORK-06",
+        "AUT-WORK-07"
+      ],
+      "requirementIds": [
+        "AUT-TOOL-SELECTION",
+        "AUT-OBJECTIVE-ENTRY",
+        "AUT-OBJECTIVE-NARROWING",
+        "AUT-OBJECTIVE-RESUME",
+        "AUT-OBJECTIVE-FIXED-TRANSITIONS"
+      ],
+      "objectiveIds": [
+        "AUT-AUTHORING-COMPLETENESS",
+        "AUT-LOOP-CONTROL-INTEGRITY",
+        "AUT-LOOP-PROGRESS-INTEGRITY",
+        "AUT-RETRY-INTEGRITY",
+        "AUT-PROGRESS-PRESERVATION"
+      ],
+      "finding": "Generic selection overhead, oversized repeated selector context and missing bound non-artifact result closure.",
+      "observedDefect": {
+        "report": "tools/estate-engineering/two-turn-route/inputs/observed-defect.json",
+        "runId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+        "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+        "runState": "completed",
+        "outcome": "NOT_FULFILLED",
+        "defectIds": [
+          "SELECTOR_BUDGET_REPETITION",
+          "ATOMIC_SELECTION_OVERHEAD"
+        ]
+      },
+      "localQualification": "tools/estate-engineering/two-turn-route/qualification.json",
+      "continuationInput": "tools/estate-engineering/two-turn-route/resume-input.json",
+      "closure": {
+        "status": "PENDING_OWNER_INSTALL_AND_OV3_RESUME",
+        "localTestsSufficient": false,
+        "requiredProof": [
+          "exact staging module/profile/schema/role/workflow readback",
+          "same verification and original MSFT conversations resumed without changed objectives",
+          "native generic System One selection and bounded DeepSeek argument/reply roles",
+          "ordinary OV3 two-turn eligible lookup with actual sourced result and whole-request evidence review",
+          "native provider budget conformance, catalogue coverage and truthful continuation",
+          "source preservation and decreasing downstream variability",
+          "diagnose any recurrent compose lock timeout by its actual owner/resource"
+        ]
+      },
+      "measurement": {
+        "originalFailureRetained": true,
+        "repairsCreateNewDenominatorUnits": false,
+        "windowAttainment": "NOT_ESTABLISHED"
+      }
     }
   ],
   "deliveryChains": [
@@ -1680,7 +2019,8 @@
         "ov3-typed-loop-20261108.1",
         "ov3-session-state-20261108.1",
         "ov3-structured-objective-20261108.1",
-        "ov3-entry-recovery-20261108.1"
+        "ov3-entry-recovery-20261108.1",
+        "ov3-two-turn-route-20261108.1"
       ],
       "rule": "The maintained delivery includes its forward amendment. Reuse completed units; do not regenerate or reinstall the prior controller to erase the amendment.",
       "operationalClosure": "Require the linked repair closure evidence; neither base packet nor local tests alone declare this delivery operationally complete."
