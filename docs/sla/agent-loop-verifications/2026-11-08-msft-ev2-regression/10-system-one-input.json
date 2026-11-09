@@ -1,0 +1,131 @@
+{
+  "state": {
+    "task": "Assess historical EV2/MSFT route regression from these bounded native observations. Do not install changes, fabricate measurements, or confuse the MSFT objective with the separate engineering verification. This assessment is interpretation, not acceptance authority.",
+    "historical": {
+      "queryRunId": "43aad118-c654-bdcd-0af5-1ad366984f47",
+      "coverage": "46 returned OV3 outputs with MSFT objectives since 2026-10-08; 39 are simple price questions; 38 historical answer-bearing successes, one current nonfulfillment; failed runs without objective output are excluded by query and counted separately. Exact market-price wording not found.",
+      "success": "38 of 38 selected historical simple price successes called EV2 once then answered, two turns; median wall run31.963s, mean30.939842s, min8.235s,max74.971s. No claim that all failed runs are covered.",
+      "exampleRun": "97d3916d-71f7-52f0-d059-8fadd8a7c3d4",
+      "exampleObjective": "What's MSFT price today?",
+      "example": "System One jev-1.14.0 chose resolve-equity-market-price-evidence-v2 confidence.95 among7 tools,876input/214output tokens; DeepSeek role objective-agent-turn then chose CALL with live-equity-price-request.v1 payload symbol MSFT region US,2140input/88output. EV2 produced observed price currency time marketState and provider testimony. DeepSeek next chose ANSWER. run11.837s; objectiveFulfillment remained UNVERIFIED.",
+      "newer": "2026-11-05 run a6d41ad0-a9c7-8afd-f050-d15b7a07fada has same 2-turn route, same jev1.14 and DeepSeekflash, S1 1183/264tokens .95EV2; DeepSeek first2136/94tokens."
+    },
+    "currentMsft": {
+      "run": "1ddc90dd-0ce7-86c8-8fba-f3b91b8dd4b5",
+      "observation": "Original simple MSFT question stopped at entry gate because S1 chose INTERPRET_OBJECTIVE .70 below.80; no EV2 invocation. Entry-recovery amendment later made first interpretation deterministic and corrected bounded-entry retry.",
+      "retries": [
+        "709daa0e-d0d9-8310-396e-3b5b99c41f7f",
+        "b226f405-52f5-e0a0-d998-cc02cd7377a7"
+      ],
+      "retryResult": "Both compose SQL lock timeouts about30s before EV2. Blocking lock owner not identified. No model request budget error proven on these MSFT retries."
+    },
+    "separateVerification": {
+      "run": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+      "objective": "Long engineering verification, resumed with35 retained turns, NOT the MSFT quote question.",
+      "observations": "turn36 bounded DeepSeek entry correction;37S1 admitted accepted meaning;38..67 all30 business selectors returned CONTEXT_EXCEEDED HTTP400 max_tokens_exceeded, masked as OBJECTIVE_OBLIGATION_NOT_ADMITTED, same catalogue page0, no business action. This segment32turns ended CONTINUATION_REQUIRED after2139.294s.",
+      "payload": "Typed controller takes64 tool candidates with full intent descriptions; turn38 actual66criteria including2control choices serialize to30100chars, accepted objective contract9989chars, six obligations. It adds last8 full turn excerpts truncated to12000characters each. The source's excerpt selection is measured below. Provider's exact offending token budget and actual rejected wire body are not captured.",
+      "excerpts": [
+        {
+          "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#30",
+          "contentDigest": "28CC548C5BE0FFAE2E589A77CDD631755F241B82101073ADFBA018F9672625E0",
+          "recordCharacters": 31647,
+          "selectedExcerptCharacters": 12000,
+          "repeatsChoicesInExcerpt": 1
+        },
+        {
+          "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#31",
+          "contentDigest": "89E18674525C08B9417A5297711F70881AD165F666F8C7C22930D7B87E5D94BD",
+          "recordCharacters": 31647,
+          "selectedExcerptCharacters": 12000,
+          "repeatsChoicesInExcerpt": 1
+        },
+        {
+          "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#32",
+          "contentDigest": "7E6F9C45BDF0D5C635FCEFBB922BB5F53B850372FCE8FDEE4C3709B9042561E5",
+          "recordCharacters": 34415,
+          "selectedExcerptCharacters": 12000,
+          "repeatsChoicesInExcerpt": 1
+        },
+        {
+          "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#33",
+          "contentDigest": "040FD27CF35DC706717499DB8D7274CD20331D21E9C93B26C83296B736231F57",
+          "recordCharacters": 11574,
+          "selectedExcerptCharacters": 11574,
+          "repeatsChoicesInExcerpt": 1
+        },
+        {
+          "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#34",
+          "contentDigest": "FFA5CEAC5E9EA00EB2EE9503D8FE559065E6730CE6E8100D6A43921A240A1D1E",
+          "recordCharacters": 13845,
+          "selectedExcerptCharacters": 12000,
+          "repeatsChoicesInExcerpt": 1
+        },
+        {
+          "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#35",
+          "contentDigest": "BC54A83DF0E8EC49E310D3EF74B4495EA7914AB8CC0E263BBE307C983C1B45DC",
+          "recordCharacters": 13845,
+          "selectedExcerptCharacters": 12000,
+          "repeatsChoicesInExcerpt": 1
+        },
+        {
+          "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#36",
+          "contentDigest": "C574E1A5AD7232141BB4D0448F0E55AB7650C004221D72E848C4C31B9D7005F2",
+          "recordCharacters": 12750,
+          "selectedExcerptCharacters": 12000,
+          "repeatsChoicesInExcerpt": 1
+        },
+        {
+          "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#37",
+          "contentDigest": "85F3D27CBEC1949B1EEE3BE8A4203A9969C729E1DCBD3CEA351D916904E65E4B",
+          "recordCharacters": 12402,
+          "selectedExcerptCharacters": 12000,
+          "repeatsChoicesInExcerpt": 1
+        }
+      ]
+    },
+    "desiredInvariant": "Natural language interpretation is entry variability; preserve typed accepted meaning and route identity thereafter. System One should select bounded routes; DeepSeek only bounded interpretation/arguments/reply. Shared route reuse by symbol, not hardcoded MSFT. No repeated same budget failure; deterministic recovery must shrink/page request or retain explicit actionable continuation without losing work.",
+    "questionsToAssess": "Does existing native success support restoring EV2 reuse, does it support blanket provider incapacity, does it support restoring DeepSeek control, and what is the primary repair class?"
+  },
+  "questions": {
+    "routeEvidence": {
+      "type": "choice",
+      "instructions": "Which route conclusion is supported?",
+      "criteria": {
+        "REUSE_EV2": "Existing canonical EV2 route with symbol/region is proven; repair generic controller access to it.",
+        "BUILD_MSFT_TOOL": "A new MSFT-specific capability is required.",
+        "UNAVAILABLE": "Price capability availability is disproven."
+      }
+    },
+    "currentFailure": {
+      "type": "choice",
+      "instructions": "Which attribution is supported?",
+      "criteria": {
+        "SEPARATE_FAILURES": "MSFT gate/lock failures and verification model budget/recovery failure are distinct.",
+        "MSFT_38_TURNS": "MSFT itself needed38business turns.",
+        "PRICE_PROVIDER": "Market data provider caused the observed MSFT failures."
+      }
+    },
+    "inferenceDesign": {
+      "type": "choice",
+      "instructions": "Which solution preserves requested model roles and proven cheap route?",
+      "criteria": {
+        "BOUNDED_TYPED": "Reuse route identity, bounded typed System One selection, deterministic dispatch/recovery, DeepSeek only unresolved argument/entry/reply variability.",
+        "RESTORE_GENERATIVE_CONTROL": "Restore DeepSeek's old CALL/ANSWER control as final architecture.",
+        "BIGGER_BUDGET_ONLY": "Only increase provider budget; no narrowing or failure recovery."
+      }
+    },
+    "certainty": {
+      "type": "choice",
+      "instructions": "Which limit statement is justified?",
+      "criteria": {
+        "EXACT_LIMIT_UNKNOWN": "Oversized assembled selector context is supported by source/measurements and rejection; exact provider budget type/value and SQL lock owner remain unverified.",
+        "PROVIDER_GLOBAL_FAILURE": "System One cannot handle data analysis generally.",
+        "EXACT_CAPACITY_PROVEN": "A precise provider token capacity has been established."
+      }
+    }
+  },
+  "context": {
+    "analysisId": "ov3-msft-ev2-regression-20261108",
+    "purpose": "read-only-success-pattern-analysis"
+  }
+}

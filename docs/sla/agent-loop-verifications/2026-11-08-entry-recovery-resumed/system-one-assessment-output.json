@@ -1,0 +1,68 @@
+{
+  "contractId": "system-one-answers.v1",
+  "status": "ANSWERED",
+  "httpStatus": 200,
+  "model": "jev-1.14.0",
+  "answers": {
+    "objectiveIntact": {
+      "type": "choice",
+      "choice": "PRESERVED_AND_ACCEPTED",
+      "confidence": 0.8,
+      "probabilities": {
+        "PRESERVED_AND_ACCEPTED": 0.87,
+        "LOST_OR_CHANGED": 0,
+        "UNVERIFIED": 0.13
+      }
+    },
+    "routing": {
+      "type": "choice",
+      "choice": "ENTRY_AND_REVIEW_ONLY",
+      "confidence": 0.56,
+      "probabilities": {
+        "ENTRY_AND_REVIEW_ONLY": 0.71,
+        "BUSINESS_ROUTING_PROVEN": 0.26,
+        "GENERATOR_CONTROLS_ROUTE": 0.03
+      }
+    },
+    "deepseek": {
+      "type": "choice",
+      "choice": "ENTRY_ONLY",
+      "confidence": 0.92,
+      "probabilities": {
+        "ENTRY_ONLY": 0.95,
+        "ALL_ROLES_PROVEN": 0.05,
+        "CONTROL_AUTHORITY_VIOLATED": 0
+      }
+    },
+    "narrowing": {
+      "type": "choice",
+      "choice": "UNVERIFIED_NOT_REACHED",
+      "confidence": 0.68,
+      "probabilities": {
+        "UNVERIFIED_NOT_REACHED": 0.79,
+        "VERIFIED": 0.2,
+        "REFUTED_EXPANSION": 0.01
+      }
+    },
+    "nextWork": {
+      "type": "choice",
+      "choice": "ROUTING_BUDGET_RECOVERY_AND_ISOLATION",
+      "confidence": 1,
+      "probabilities": {
+        "ROUTING_BUDGET_RECOVERY_AND_ISOLATION": 1,
+        "REBUILD_ALL_CAPABILITIES": 0,
+        "NEW_OWNER_PERMISSION": 0
+      }
+    }
+  },
+  "usage": {
+    "input_tokens": 7561,
+    "output_tokens": 295
+  },
+  "detail": null,
+  "context": {
+    "kind": "owner-verification-assessment",
+    "sourceRunId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+    "coverage": "native retained turns 36-38 and two failed MSFT attempts; not a complete run population"
+  }
+}

@@ -1,0 +1,400 @@
+{
+  "document": "objective-entry-recovery-native-verification.v1",
+  "recordedAt": "2026-11-09T00:42:28.867Z",
+  "candidateId": "ov3-entry-recovery-20261108.1",
+  "candidateDigest": "sha256:88ed2ed5a3c20e8b90e6676aa9bef92368e3f56490265e066dce518b474c342e",
+  "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "runId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+  "runState": {
+    "runId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d"
+  },
+  "terminalOutcomeClaimed": false,
+  "overall": "ENTRY_REPAIR_VERIFIED_FULL_VERIFICATION_UNFULFILLED",
+  "scope": "Owner-reported installation, independent exact module/profile readback, same original verification and two MSFT resume attempts. Partial retained-turn coverage; no rolling-window SLO attainment.",
+  "installation": {
+    "readerRunId": "e970596f-f101-6b9a-4c1f-0ba53696a89e",
+    "status": "EXACT_NINE_MODULE_AND_PROFILE_READBACK",
+    "moduleCount": 9,
+    "profileRevision": "2026-11-08.4",
+    "evidence": "readback-output.json",
+    "limit": "This pass matches modules and selected profile; it does not newly establish every identity binding or full feature conformance."
+  },
+  "claims": [
+    {
+      "id": "objective-intact",
+      "status": "SOURCE_AND_ACCEPTED_REVISION_VERIFIED",
+      "evidence": [
+        "objective-integrity.json",
+        "latest-output.json"
+      ],
+      "detail": "Original source SHA-256 matches; turn 37 retains accepted meaning and actual System One review; prior turns remain retained.",
+      "limit": "Semantic review is an observed model assessment, not a claim of universal semantic accuracy."
+    },
+    {
+      "id": "system-one-drives-routing",
+      "status": "ENTRY_AND_REVIEW_PROVEN_BUSINESS_SELECTION_UNPROVED",
+      "evidence": [
+        "latest-output.json",
+        "msft-events.json",
+        "msft-retry-events.json"
+      ],
+      "detail": "jev-1.14.0 routes at entry and admits meaning at turn 37. Turn 38 business selection returns CONTEXT_EXCEEDED before an admissible business choice."
+    },
+    {
+      "id": "deepseek-bounded-variability",
+      "status": "ENTRY_CORRECTION_OBSERVED_DOWNSTREAM_UNPROVED",
+      "evidence": [
+        "latest-output.json",
+        "readback-output.json"
+      ],
+      "detail": "Native objective-entry-variation: deepseek/deepseek-flash, 3520 input and 1895 output tokens. It proposes a candidate; System One separately reviews. Argument/reply execution not reached."
+    },
+    {
+      "id": "variability-decreases-downstream",
+      "status": "UNVERIFIED_NOT_REACHED",
+      "evidence": [
+        "latest-output.json"
+      ],
+      "detail": "Accepted meaning/owner/request are fixed and root remaining scope is obligation/action/arguments. No completed selection/dispatch handoff edges in retained observations."
+    }
+  ],
+  "observations": [
+    {
+      "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#36",
+      "contentDigest": "sha256:c574e1a5ad7232141bb4d0448f0e55ab7650c004221d72e848c4c31b9d7005f2",
+      "turn": 36,
+      "controllerRevision": "sha256:6d43d3121dd4e346c774f3d458d052d9ad4c3fcd783685a970561ed8c96bd988",
+      "stage": "REVIEW",
+      "selectedAction": "INTERPRET_OBJECTIVE",
+      "transitionReceipt": {
+        "evidenceKind": "DETERMINISTIC_ESTATE_TRANSITION",
+        "decision": {
+          "contractId": "objective-entry-transition.v1",
+          "policyRevision": "ov3-entry-recovery-20261108.1",
+          "ruleId": "VALIDATION_CORRECTION_REQUIRED",
+          "action": "INTERPRET_OBJECTIVE",
+          "completedAttempts": 1,
+          "maximumAttempts": 3,
+          "sourceObjectiveDigest": "sha256:af1ca530b989fcc2b866d8d30d4528a97f3d822f1a31ccbf6743ed4636106cad",
+          "candidateDigest": "sha256:60978980e4d38d914bbfc4e4d4e140cdbbece1ff6b136875770e2c2a0c4a3f82",
+          "retainedFailure": "OBJECTIVE_UNGROUNDED_QUOTE",
+          "reproducedFailure": "OBJECTIVE_UNGROUNDED_QUOTE",
+          "diagnostics": [
+            {
+              "path": "$.constraints[10].sourceQuote",
+              "rejectedQuote": "Original attachments are retained; interpret their references, do not ingest or invent their contents.",
+              "code": "OBJECTIVE_UNGROUNDED_QUOTE"
+            }
+          ],
+          "inferenceRequired": false,
+          "businessAuthority": false
+        },
+        "context": {
+          "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+          "turn": "36",
+          "stateDigest": "sha256:dcac5725890385f6c26ca062c9b1fc969ef41bef7e80899a4686d8f6ca4a50b8"
+        }
+      },
+      "variationReceipt": {
+        "requestId": "objective-entry-variation",
+        "requestLineage": [
+          "objective-circuit.v1",
+          "objective-context:{\"conversationId\":\"c70a85e0-72a4-4980-8cb7-f5f74b7fb640\",\"turn\":\"36\",\"stateDigest\":\"sha256:dcac5725890385f6c26ca062c9b1fc969ef41bef7e80899a4686d8f6ca4a50b8\"}"
+        ],
+        "modelProviderId": "deepseek/deepseek-flash",
+        "model": "deepseek-flash",
+        "httpStatus": 200,
+        "usage": {
+          "inputTokens": 3520,
+          "outputTokens": 1895,
+          "cachedInputTokens": 0
+        },
+        "startedAt": "2026-11-09T00:19:35.0283209Z",
+        "completedAt": "2026-11-09T00:19:43.8171539Z"
+      }
+    },
+    {
+      "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#37",
+      "contentDigest": "sha256:85f3d27cbec1949b1eee3be8a4203a9969c729e1dcbd3cea351d916904e65e4b",
+      "turn": 37,
+      "controllerRevision": "sha256:6d43d3121dd4e346c774f3d458d052d9ad4c3fcd783685a970561ed8c96bd988",
+      "stage": "ACTIVE",
+      "selectedAction": "ADMIT_OBJECTIVE",
+      "selectorReceipt": {
+        "contractId": "system-one-answers.v1",
+        "status": "ANSWERED",
+        "httpStatus": 200,
+        "model": "jev-1.14.0",
+        "answers": {
+          "next": {
+            "type": "choice",
+            "choice": "ADMIT_OBJECTIVE",
+            "confidence": 0.85,
+            "probabilities": {
+              "ADMIT_OBJECTIVE": 0.9,
+              "REVISE_OBJECTIVE": 0.08,
+              "RETAIN_CONTINUATION": 0.02
+            }
+          }
+        },
+        "usage": {
+          "input_tokens": 3402,
+          "output_tokens": 60
+        },
+        "detail": null,
+        "context": {
+          "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+          "turn": 37,
+          "stateDigest": "sha256:e3ce11fe8aa8a0552a75a0ee2d38fb950e4b509bcdf6768b0505621762eeb0f4"
+        }
+      },
+      "variationReceipt": {
+        "requestLineage": [
+          "objective-context:{\"conversationId\":\"c70a85e0-72a4-4980-8cb7-f5f74b7fb640\",\"turn\":\"37\",\"stateDigest\":\"sha256:e3ce11fe8aa8a0552a75a0ee2d38fb950e4b509bcdf6768b0505621762eeb0f4\"}"
+        ],
+        "evidenceKind": "FIXED_CONTROL_TRANSITION_NO_INFERENCE"
+      },
+      "objectiveRevision": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec"
+    },
+    {
+      "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#38",
+      "contentDigest": "sha256:8f59e4709b016fd81fb065157803c63a61708bdcd51a7fcf413aa944b0690391",
+      "turn": 38,
+      "controllerRevision": "sha256:6d43d3121dd4e346c774f3d458d052d9ad4c3fcd783685a970561ed8c96bd988",
+      "stage": "ACTIVE",
+      "selectorReceipt": {
+        "contractId": "system-one-answers.v1",
+        "status": "CONTEXT_EXCEEDED",
+        "httpStatus": 400,
+        "model": null,
+        "answers": null,
+        "usage": null,
+        "detail": "{\"detail\":{\"error_type\":\"max_tokens_exceeded\"}}",
+        "context": {
+          "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+          "turn": 38,
+          "stateDigest": "sha256:abc6411b3152d40546d0f96589dd6a6d1b46c3588bd3274132d77a4a87f740aa"
+        }
+      },
+      "variationReceipt": {
+        "requestLineage": [
+          "objective-context:{\"conversationId\":\"c70a85e0-72a4-4980-8cb7-f5f74b7fb640\",\"turn\":\"38\",\"stateDigest\":\"sha256:abc6411b3152d40546d0f96589dd6a6d1b46c3588bd3274132d77a4a87f740aa\"}"
+        ],
+        "evidenceKind": "FIXED_CONTROL_TRANSITION_NO_INFERENCE"
+      },
+      "recoveryReason": "OBJECTIVE_OBLIGATION_NOT_ADMITTED",
+      "objectiveRevision": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec",
+      "handoffs": [
+        {
+          "requestId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+          "contractRevision": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec",
+          "fixed": {
+            "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+            "meaning": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec"
+          },
+          "remaining": [
+            "obligation",
+            "action",
+            "arguments"
+          ]
+        }
+      ]
+    }
+  ],
+  "msft": {
+    "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+    "objective": "What's MSFT price today?",
+    "status": "NOT_DELIVERED",
+    "attempts": [
+      {
+        "runId": "709daa0e-d0d9-8310-396e-3b5b99c41f7f",
+        "state": {
+          "runId": "709daa0e-d0d9-8310-396e-3b5b99c41f7f",
+          "state": "failed",
+          "capability": {
+            "object": "capability",
+            "operation": "observe",
+            "subject": "request-capability-from-objective-v3",
+            "namespace": "sidefx:capabilities",
+            "probeInput": null
+          },
+          "exitCode": 1,
+          "failure": {
+            "code": "RUN_FAILED",
+            "message": "failed"
+          },
+          "startedAt": "2026-11-09T00:19:41.228Z",
+          "endedAt": "2026-11-09T00:20:21.846Z",
+          "partial": false,
+          "output": {
+            "available": false
+          }
+        },
+        "failureEvent": "urn:sfx-api:run-event:709daa0e-d0d9-8310-396e-3b5b99c41f7f:120",
+        "evidence": "msft-events.json"
+      },
+      {
+        "runId": "b226f405-52f5-e0a0-d998-cc02cd7377a7",
+        "state": {
+          "runId": "b226f405-52f5-e0a0-d998-cc02cd7377a7",
+          "state": "failed",
+          "capability": {
+            "object": "capability",
+            "operation": "observe",
+            "subject": "request-capability-from-objective-v3",
+            "namespace": "sidefx:capabilities",
+            "probeInput": null
+          },
+          "exitCode": 1,
+          "failure": {
+            "code": "RUN_FAILED",
+            "message": "failed"
+          },
+          "startedAt": "2026-11-09T00:31:12.949Z",
+          "endedAt": "2026-11-09T00:32:14.408Z",
+          "partial": false,
+          "output": {
+            "available": false
+          }
+        },
+        "failureEvent": "urn:sfx-api:run-event:b226f405-52f5-e0a0-d998-cc02cd7377a7:120",
+        "evidence": "msft-retry-events.json"
+      }
+    ],
+    "observedFailure": "Lock request time out period exceeded at compose; no price capability call.",
+    "causeLimit": "Blocking session/transaction identity is not established. A later DMV snapshot found no blocked request; it cannot explain earlier contention."
+  },
+  "assessment": {
+    "capability": "ask-system-one",
+    "runId": "c8d3e97e-742c-756f-f903-3bbb60423463",
+    "evidence": "system-one-assessment-output.json",
+    "authority": "Independent bounded interpretation of supplied evidence; no execution/admission/fulfillment authority."
+  },
+  "remainingEstateObligations": [
+    "Enforce the selected System One request/budget contract and reduce/paginate retained evidence before business selection; preserve source references and accepted meaning. Determine the exact exceeded budget from the model request rather than infer it from the error name alone.",
+    "Preserve CONTEXT_EXCEEDED/max_tokens_exceeded as the primary failure; do not overwrite it with OBJECTIVE_OBLIGATION_NOT_ADMITTED. Use declared recovery/continuation instead of repeated unchanged inference.",
+    "Identify the lock owner/resource responsible for the two compose timeouts, qualify request isolation, and resume MSFT from retained state.",
+    "After exact forward repair and run-state reconciliation, resume the accepted verification revision and establish business selection, bounded argument/reply work, invariant-preserving narrowing and original fulfillment."
+  ],
+  "resumption": {
+    "verification": "Retain original input and accepted meaning. Reconcile f1ce05ef-5047-40a2-9768-204db8bd6d3d before another execution; published terminal state remains unavailable at this snapshot.",
+    "verificationInput": "../../../tools/estate-engineering/entry-recovery/resume-input.json",
+    "msftLastFailedRunId": "b226f405-52f5-e0a0-d998-cc02cd7377a7"
+  },
+  "measurement": {
+    "originalFailuresRetained": true,
+    "repairsCreateNewDenominatorUnits": false,
+    "windowAttainment": "NOT_ESTABLISHED",
+    "coverage": "Selected native turns and exact failed MSFT runs, not an enumerated run/attempt population."
+  },
+  "evidence": [
+    {
+      "file": "final-read-input.json",
+      "sha256": "1dc16c394b4085510f3feca9086091d175d1c9d8c6c3d88d9d9dc18a70e1fd2a"
+    },
+    {
+      "file": "final-read-state.json",
+      "sha256": "583ab60f0a3eda09150aa2252b1ab474058e748beeecfe70ec778d27b80093c8"
+    },
+    {
+      "file": "latest-input.json",
+      "sha256": "94b7841a7a7704f255714f60394ad6e4f5055f51f8771730e99852754f99503e"
+    },
+    {
+      "file": "latest-output.json",
+      "sha256": "e46e651a37b35d50ba5ada1086b64ee1c10515b0d6e1ca2fb06a8d640488ffcf"
+    },
+    {
+      "file": "latest-state.json",
+      "sha256": "2d0a05319e93222ed3d50abc39c91470e00f023f314cf0de4bdfc0aeec76dc0d"
+    },
+    {
+      "file": "msft-events.json",
+      "sha256": "815de6584b43604fcd307718d37cb0b3fe89825c30f78f2a375665dc6c03ce55"
+    },
+    {
+      "file": "msft-output.json",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "file": "msft-retry-events.json",
+      "sha256": "e1e046d50fa7c1b1d8daa56ad2d410c96c76e76a91d620ae54a8f809dacc4aa5"
+    },
+    {
+      "file": "msft-retry-output.json",
+      "sha256": "74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b"
+    },
+    {
+      "file": "msft-retry-spec.json",
+      "sha256": "4e48cabcfa818cc9c6c73c46fb8d61aa24a27136aba5520711a3e8b5438892ad"
+    },
+    {
+      "file": "msft-retry-state.json",
+      "sha256": "e115031925e6bd56db82e416ae430668b018bab92c22e64e3092907f20e5f0c7"
+    },
+    {
+      "file": "msft-spec.json",
+      "sha256": "3cf0702f058efe27b612b50e81d8e67b0fc47159c18de2d15523f6212e8f1ef7"
+    },
+    {
+      "file": "msft-state.json",
+      "sha256": "cdeb02a2099808cf096dd16d7e5f0dfdbd092274bb08300b9c5969883756f565"
+    },
+    {
+      "file": "objective-integrity.json",
+      "sha256": "f86d718aaf1f3a8f8ac5b4d418efec9dc9329a45b2ca481bfe6a45c31c41111c"
+    },
+    {
+      "file": "owner-historical-indicator-readback.txt",
+      "sha256": "180cd1a510b9371f2062f908e0b3e8a94c3c41691fb778b0270d3be59b10dc73"
+    },
+    {
+      "file": "readback-input.json",
+      "sha256": "adf076e769889d42408941d4ae7dec3a61cb4714449d3aaf53e7bd27aa13e339"
+    },
+    {
+      "file": "readback-output.json",
+      "sha256": "7bf7701182f1d4d1ab35652e2339f24ff577181ad521a4858828a1b14a169513"
+    },
+    {
+      "file": "system-one-assessment-input.json",
+      "sha256": "8aef62733d0464a9a6be11e855c4c47f9a0ef65db033b5c49dbd95520c97a4f8"
+    },
+    {
+      "file": "system-one-assessment-output.json",
+      "sha256": "62f2b54f99660136510546bd94858e3b0a0a45981d32289a122329c63c20b63a"
+    },
+    {
+      "file": "system-one-assessment-state.json",
+      "sha256": "c835c211b58c35095435e9b822307611aad5b49ed85ce90012300d2ed7df88a7"
+    },
+    {
+      "file": "turn-read-input.json",
+      "sha256": "018a0b3dfe25362efe3b3f5af229754473d40b20a6aec530ff3a518a535de9e2"
+    },
+    {
+      "file": "turn-read-output.json",
+      "sha256": "4310d8f7bf4c40f9e2e7d94ceb0e4c7d0a1d4ec07711c2a929ed335ebfeb8621"
+    },
+    {
+      "file": "verification-spec.json",
+      "sha256": "51d93366eece1fb5bca5c5230e47e8cb8cec68b5b5a0bbe7882c8fa1c2210eb4"
+    },
+    {
+      "file": "verification-state.json",
+      "sha256": "d797976c565868c2d60bcbb9c5cf10e07626d7183ab4dff288b9fea16f345fbd"
+    },
+    {
+      "file": "wait-read-input.json",
+      "sha256": "167902fd6cbc9a4e8f8ef3a7bf3b92b03b08dbc95da8d399e93239cca5c9c79c"
+    },
+    {
+      "file": "wait-read-output.json",
+      "sha256": "3aa9629124bd63e3f0907c6683f63e41922b779ce9eca2a58e27e0c84324151c"
+    },
+    {
+      "file": "wait-read-state.json",
+      "sha256": "7661e71ed9bf99ba14c987a21cbfc51b437ebba17df1fc67706b62d9860f8b03"
+    }
+  ]
+}

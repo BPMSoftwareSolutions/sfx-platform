@@ -1646,7 +1646,7 @@
       "localQualification": "tools/estate-engineering/entry-recovery/qualification.json",
       "continuationInput": "tools/estate-engineering/entry-recovery/resume-input.json",
       "closure": {
-        "status": "PENDING_OWNER_EXECUTION_AND_NATIVE_RESUME",
+        "status": "OWNER_INSTALLED_ENTRY_VERIFIED_ROUTING_UNFULFILLED",
         "localTestsSufficient": false,
         "requiredProof": [
           "exact staging readback",
@@ -1654,12 +1654,22 @@
           "native correction succeeds and semantic review remains enforced",
           "actual route dispatch and bounded variation",
           "retained downstream narrowing and original fulfillment evidence"
+        ],
+        "installationEvidence": "docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-resumed/readback-output.json",
+        "resumedExecutionEvidence": "docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-verification.json",
+        "remainingEstateContribution": [
+          "First restore the proven two-turn existing-route lookup: select/validate/execute EV2 in turn 1 and answer in turn 2 through ordinary OV3 entry, without extra CONTROL-only iterations or hidden model work. Evidence and scoped acceptance: docs/sla/agent-loop-verifications/2026-11-08-msft-ev2-regression.md.",
+          "Enforce the selected System One request/budget contract and reduce/paginate retained evidence before business selection; preserve source references and accepted meaning. Determine the exact exceeded budget from the model request rather than infer it from the error name alone.",
+          "Preserve CONTEXT_EXCEEDED/max_tokens_exceeded as the primary failure; do not overwrite it with OBJECTIVE_OBLIGATION_NOT_ADMITTED. Use declared recovery/continuation instead of repeated unchanged inference.",
+          "Identify the lock owner/resource responsible for the two compose timeouts, qualify request isolation, and resume MSFT from retained state.",
+          "After exact forward repair and run-state reconciliation, resume the accepted verification revision and establish business selection, bounded argument/reply work, invariant-preserving narrowing and original fulfillment."
         ]
       },
       "measurement": {
         "originalFailureRetained": true,
         "repairsCreateNewDenominatorUnits": false,
-        "windowAttainment": "NOT_ESTABLISHED"
+        "windowAttainment": "NOT_ESTABLISHED",
+        "latestNativeVerification": "docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-verification.json"
       }
     }
   ],

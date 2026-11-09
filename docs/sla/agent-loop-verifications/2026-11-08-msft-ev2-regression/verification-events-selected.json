@@ -1,0 +1,1887 @@
+{
+  "runId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+  "sourceRoute": "/sfx/v1/runs/f1ce05ef-5047-40a2-9768-204db8bd6d3d/events",
+  "coverage": {
+    "completeDecodedEvents": 7113,
+    "contiguousThrough": 7113,
+    "retainedEvents": 68,
+    "payloadSampling": "Native trace omits some repeated cell payloads; absent payload is not absent execution."
+  },
+  "decodedSourceSha256": "sha256:8c833e7549f8b733db9c4616a82e9d89cebd69e99ab4aeb32255d8d91ff537a8",
+  "events": [
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2",
+      "cursor": 2,
+      "at": "2026-11-09T00:18:42.336Z",
+      "kind": "run.started",
+      "payload": {
+        "startedAt": "2026-11-09T00:18:42.336Z",
+        "pid": 422634
+      }
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:18",
+      "cursor": 18,
+      "at": "2026-11-09T00:19:04.092Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:19:04.076Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.intent-ask",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:19:04.076Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:73",
+      "cursor": 73,
+      "at": "2026-11-09T00:19:06.019Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:19:06.015Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 117.986509,
+        "startedAt": "2026-11-09T00:19:05.8958457Z",
+        "completedAt": "2026-11-09T00:19:06.0138317Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "ANSWERED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:19:06.015Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:c0a56a256908b098676038cba250734f9af4fb62753beb0ef3d9a53147fa53a3",
+            "byteLength": 29394
+          }
+        },
+        "outcomeShape": {
+          "contractId": "system-one-answers.v1",
+          "payloadRef": {
+            "digest": "sha256:f1bf7210f1fa6d45b9496376aca12642a7f94f28a334d6803b220ae679e0136d",
+            "byteLength": 16574
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.intent-ask:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:142",
+      "cursor": 142,
+      "at": "2026-11-09T00:19:33.984Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:19:33.978Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "scenarioId": "ask-model",
+        "capabilityId": "ask-model",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.model",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:19:33.978Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:197",
+      "cursor": 197,
+      "at": "2026-11-09T00:19:43.824Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:19:43.824Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.normalize:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:scenario:ask-model:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-model.normalize",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 71.388286,
+        "startedAt": "2026-11-09T00:19:43.7524807Z",
+        "completedAt": "2026-11-09T00:19:43.8238683Z",
+        "outcomeContractId": "model-ask-evidence.v1",
+        "semanticAddress": "ask-model/scenario/ask-model/operation/ask-model.normalize",
+        "disposition": "completed",
+        "outcomeVariant": "MODEL_RESPONSE_OBTAINED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.normalize:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:19:43.824Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-model/scenario/ask-model/operation/ask-model.normalize"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:8fe75958f7112b1317db1de9b15a383d898089c74ef563d8c764c69a412bd840",
+            "byteLength": 33589
+          }
+        },
+        "outcomeShape": {
+          "contractId": "model-ask-evidence.v1",
+          "payloadRef": {
+            "digest": "sha256:e0cc6d4229d9892f09543a9bba65aa89e4369bd9f767a85e17688c881a688f61",
+            "byteLength": 36871
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.model:1"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:338",
+      "cursor": 338,
+      "at": "2026-11-09T00:20:51.732Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:20:51.732Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:20:51.732Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:393",
+      "cursor": 393,
+      "at": "2026-11-09T00:20:52.346Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:20:52.345Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 106.326328,
+        "startedAt": "2026-11-09T00:20:52.2367965Z",
+        "completedAt": "2026-11-09T00:20:52.3431221Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "ANSWERED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:20:52.345Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        },
+        "inputShape": {
+          "contractId": "semantic-value.v1",
+          "payloadRef": {
+            "digest": "sha256:85f20164c2091f5afcc7c2eabc598160b6c6d9d7b694919aaa5b85015a2ee15e",
+            "byteLength": 10660
+          }
+        },
+        "outcomeShape": {
+          "contractId": "system-one-answers.v1",
+          "payload": {
+            "contractId": "system-one-answers.v1",
+            "status": "ANSWERED",
+            "httpStatus": 200,
+            "model": "jev-1.14.0",
+            "answers": {
+              "next": {
+                "type": "choice",
+                "choice": "ADMIT_OBJECTIVE",
+                "confidence": 0.85,
+                "probabilities": {
+                  "ADMIT_OBJECTIVE": 0.9,
+                  "REVISE_OBJECTIVE": 0.08,
+                  "RETAIN_CONTINUATION": 0.02
+                }
+              }
+            },
+            "usage": {
+              "input_tokens": 3402,
+              "output_tokens": 60
+            },
+            "detail": null,
+            "context": {
+              "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+              "turn": 37,
+              "stateDigest": "sha256:e3ce11fe8aa8a0552a75a0ee2d38fb950e4b509bcdf6768b0505621762eeb0f4"
+            }
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:2"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:554",
+      "cursor": 554,
+      "at": "2026-11-09T00:22:26.532Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:22:26.527Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:22:26.527Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:609",
+      "cursor": 609,
+      "at": "2026-11-09T00:22:27.142Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:22:27.140Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 36.966916,
+        "startedAt": "2026-11-09T00:22:27.1035614Z",
+        "completedAt": "2026-11-09T00:22:27.1405277Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:22:27.140Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:3"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:770",
+      "cursor": 770,
+      "at": "2026-11-09T00:24:06.498Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:24:06.496Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:24:06.496Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:825",
+      "cursor": 825,
+      "at": "2026-11-09T00:24:07.191Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:24:07.190Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 28.075938,
+        "startedAt": "2026-11-09T00:24:07.1627626Z",
+        "completedAt": "2026-11-09T00:24:07.1908379Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:24:07.190Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:4"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:986",
+      "cursor": 986,
+      "at": "2026-11-09T00:25:47.373Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:25:47.372Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:5",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:5",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:25:47.372Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:5"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1041",
+      "cursor": 1041,
+      "at": "2026-11-09T00:25:47.842Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:25:47.841Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:5:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:5",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:5:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 59.229198,
+        "startedAt": "2026-11-09T00:25:47.7823499Z",
+        "completedAt": "2026-11-09T00:25:47.8415785Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:5:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:25:47.841Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:5"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1202",
+      "cursor": 1202,
+      "at": "2026-11-09T00:27:20.272Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:27:20.271Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:6",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:6",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:27:20.271Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:6"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1257",
+      "cursor": 1257,
+      "at": "2026-11-09T00:27:20.611Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:27:20.610Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:6:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:6",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:6:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 27.532665,
+        "startedAt": "2026-11-09T00:27:20.5832059Z",
+        "completedAt": "2026-11-09T00:27:20.6107380Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:6:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:27:20.610Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:6"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1418",
+      "cursor": 1418,
+      "at": "2026-11-09T00:29:00.967Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:29:00.967Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:7",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:7",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:29:00.967Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:7"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1473",
+      "cursor": 1473,
+      "at": "2026-11-09T00:29:01.363Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:29:01.363Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:7:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:7",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:7:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 26.312786,
+        "startedAt": "2026-11-09T00:29:01.3370834Z",
+        "completedAt": "2026-11-09T00:29:01.3633957Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:7:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:29:01.363Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:7"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1634",
+      "cursor": 1634,
+      "at": "2026-11-09T00:30:40.242Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:30:40.242Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:8",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:8",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:30:40.242Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:8"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1689",
+      "cursor": 1689,
+      "at": "2026-11-09T00:30:40.916Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:30:40.915Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:8:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:8",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:8:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 59.084597,
+        "startedAt": "2026-11-09T00:30:40.8561078Z",
+        "completedAt": "2026-11-09T00:30:40.9151918Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:8:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:30:40.915Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:8"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1850",
+      "cursor": 1850,
+      "at": "2026-11-09T00:32:22.239Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:32:22.239Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:9",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:9",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:32:22.239Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:9"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1905",
+      "cursor": 1905,
+      "at": "2026-11-09T00:32:22.609Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:32:22.609Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:9:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:9",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:9:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 31.142948,
+        "startedAt": "2026-11-09T00:32:22.5778738Z",
+        "completedAt": "2026-11-09T00:32:22.6090161Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:9:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:32:22.609Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:9"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2066",
+      "cursor": 2066,
+      "at": "2026-11-09T00:33:50.515Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:33:50.515Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:10",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:10",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:33:50.515Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:10"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2121",
+      "cursor": 2121,
+      "at": "2026-11-09T00:33:50.928Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:33:50.928Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:10:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:10",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:10:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 27.476842,
+        "startedAt": "2026-11-09T00:33:50.9007966Z",
+        "completedAt": "2026-11-09T00:33:50.9282728Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:10:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:33:50.928Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:10"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2282",
+      "cursor": 2282,
+      "at": "2026-11-09T00:34:32.090Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:34:32.089Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:11",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:11",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:34:32.089Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:11"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2337",
+      "cursor": 2337,
+      "at": "2026-11-09T00:34:32.414Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:34:32.414Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:11:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:11",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:11:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 29.002638,
+        "startedAt": "2026-11-09T00:34:32.3852179Z",
+        "completedAt": "2026-11-09T00:34:32.4142200Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:11:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:34:32.414Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:11"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2498",
+      "cursor": 2498,
+      "at": "2026-11-09T00:35:42.113Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:35:42.113Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:12",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:12",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:35:42.113Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:12"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2553",
+      "cursor": 2553,
+      "at": "2026-11-09T00:35:42.564Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:35:42.564Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:12:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:12",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:12:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 28.185162,
+        "startedAt": "2026-11-09T00:35:42.5363502Z",
+        "completedAt": "2026-11-09T00:35:42.5645347Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:12:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:35:42.564Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:12"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2714",
+      "cursor": 2714,
+      "at": "2026-11-09T00:36:40.041Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:36:40.041Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:13",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:13",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:36:40.041Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:13"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2769",
+      "cursor": 2769,
+      "at": "2026-11-09T00:36:40.514Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:36:40.513Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:13:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:13",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:13:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 41.21555,
+        "startedAt": "2026-11-09T00:36:40.4721426Z",
+        "completedAt": "2026-11-09T00:36:40.5133577Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:13:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:36:40.513Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:13"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2930",
+      "cursor": 2930,
+      "at": "2026-11-09T00:37:44.793Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:37:44.793Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:14",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:14",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:37:44.793Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:14"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2985",
+      "cursor": 2985,
+      "at": "2026-11-09T00:37:45.181Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:37:45.176Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:14:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:14",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:14:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 36.867665,
+        "startedAt": "2026-11-09T00:37:45.1394261Z",
+        "completedAt": "2026-11-09T00:37:45.1762927Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:14:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:37:45.176Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:14"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3146",
+      "cursor": 3146,
+      "at": "2026-11-09T00:38:48.904Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:38:48.903Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:15",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:15",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:38:48.903Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:15"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3201",
+      "cursor": 3201,
+      "at": "2026-11-09T00:38:49.284Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:38:49.283Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:15:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:15",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:15:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 29.252249,
+        "startedAt": "2026-11-09T00:38:49.2546322Z",
+        "completedAt": "2026-11-09T00:38:49.2838840Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:15:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:38:49.283Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:15"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3362",
+      "cursor": 3362,
+      "at": "2026-11-09T00:39:46.031Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:39:46.031Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:16",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:16",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:39:46.031Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:16"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3417",
+      "cursor": 3417,
+      "at": "2026-11-09T00:39:46.436Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:39:46.433Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:16:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:16",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:16:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 75.015162,
+        "startedAt": "2026-11-09T00:39:46.3586646Z",
+        "completedAt": "2026-11-09T00:39:46.4336791Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:16:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:39:46.433Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:16"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3578",
+      "cursor": 3578,
+      "at": "2026-11-09T00:40:36.069Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:40:36.069Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:17",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:17",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:40:36.069Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:17"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3633",
+      "cursor": 3633,
+      "at": "2026-11-09T00:40:36.502Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:40:36.485Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:17:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:17",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:17:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 77.948138,
+        "startedAt": "2026-11-09T00:40:36.4074894Z",
+        "completedAt": "2026-11-09T00:40:36.4854370Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:17:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:40:36.485Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:17"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3794",
+      "cursor": 3794,
+      "at": "2026-11-09T00:41:26.038Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:41:26.038Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:18",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:18",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:41:26.038Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:18"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3849",
+      "cursor": 3849,
+      "at": "2026-11-09T00:41:26.514Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:41:26.514Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:18:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:18",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:18:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 64.470434,
+        "startedAt": "2026-11-09T00:41:26.4494303Z",
+        "completedAt": "2026-11-09T00:41:26.5139001Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:18:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:41:26.514Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:18"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4010",
+      "cursor": 4010,
+      "at": "2026-11-09T00:42:15.638Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:42:15.636Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:19",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:19",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:42:15.636Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:19"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4065",
+      "cursor": 4065,
+      "at": "2026-11-09T00:42:16.122Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:42:16.121Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:19:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:19",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:19:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 83.337991,
+        "startedAt": "2026-11-09T00:42:16.0378847Z",
+        "completedAt": "2026-11-09T00:42:16.1212222Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:19:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:42:16.121Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:19"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4226",
+      "cursor": 4226,
+      "at": "2026-11-09T00:43:05.438Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:43:05.434Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:20",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:20",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:43:05.434Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:20"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4281",
+      "cursor": 4281,
+      "at": "2026-11-09T00:43:05.858Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:43:05.856Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:20:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:20",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:20:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 58.250902,
+        "startedAt": "2026-11-09T00:43:05.7985637Z",
+        "completedAt": "2026-11-09T00:43:05.8568137Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:20:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:43:05.856Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:20"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4442",
+      "cursor": 4442,
+      "at": "2026-11-09T00:43:55.826Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:43:55.825Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:21",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:21",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:43:55.825Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:21"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4497",
+      "cursor": 4497,
+      "at": "2026-11-09T00:43:56.286Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:43:56.285Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:21:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:21",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:21:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 75.462223,
+        "startedAt": "2026-11-09T00:43:56.2101065Z",
+        "completedAt": "2026-11-09T00:43:56.2855681Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:21:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:43:56.285Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:21"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4658",
+      "cursor": 4658,
+      "at": "2026-11-09T00:44:44.994Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:44:44.994Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:22",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:22",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:44:44.994Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:22"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4713",
+      "cursor": 4713,
+      "at": "2026-11-09T00:44:45.412Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:44:45.411Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:22:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:22",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:22:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 82.682385,
+        "startedAt": "2026-11-09T00:44:45.3286040Z",
+        "completedAt": "2026-11-09T00:44:45.4112858Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:22:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:44:45.411Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:22"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4874",
+      "cursor": 4874,
+      "at": "2026-11-09T00:45:37.962Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:45:37.961Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:23",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:23",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:45:37.961Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:23"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4929",
+      "cursor": 4929,
+      "at": "2026-11-09T00:45:38.345Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:45:38.342Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:23:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:23",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:23:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 60.358988,
+        "startedAt": "2026-11-09T00:45:38.2823105Z",
+        "completedAt": "2026-11-09T00:45:38.3426691Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:23:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:45:38.342Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:23"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5090",
+      "cursor": 5090,
+      "at": "2026-11-09T00:46:27.489Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:46:27.488Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:24",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:24",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:46:27.488Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:24"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5145",
+      "cursor": 5145,
+      "at": "2026-11-09T00:46:28.125Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:46:28.124Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:24:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:24",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:24:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 29.060288,
+        "startedAt": "2026-11-09T00:46:28.0955817Z",
+        "completedAt": "2026-11-09T00:46:28.1246414Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:24:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:46:28.124Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:24"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5306",
+      "cursor": 5306,
+      "at": "2026-11-09T00:47:17.977Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:47:17.976Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:25",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:25",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:47:17.976Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:25"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5361",
+      "cursor": 5361,
+      "at": "2026-11-09T00:47:18.449Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:47:18.447Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:25:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:25",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:25:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 52.234351,
+        "startedAt": "2026-11-09T00:47:18.3948984Z",
+        "completedAt": "2026-11-09T00:47:18.4471321Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:25:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:47:18.447Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:25"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5522",
+      "cursor": 5522,
+      "at": "2026-11-09T00:48:07.930Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:48:07.929Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:26",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:26",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:48:07.929Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:26"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5577",
+      "cursor": 5577,
+      "at": "2026-11-09T00:48:08.300Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:48:08.300Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:26:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:26",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:26:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 33.56771,
+        "startedAt": "2026-11-09T00:48:08.2667996Z",
+        "completedAt": "2026-11-09T00:48:08.3003668Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:26:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:48:08.300Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:26"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5738",
+      "cursor": 5738,
+      "at": "2026-11-09T00:48:59.608Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:48:59.607Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:27",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:27",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:48:59.607Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:27"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5793",
+      "cursor": 5793,
+      "at": "2026-11-09T00:49:00.015Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:49:00.014Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:27:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:27",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:27:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 85.445619,
+        "startedAt": "2026-11-09T00:48:59.9285919Z",
+        "completedAt": "2026-11-09T00:49:00.0140368Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:27:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:49:00.014Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:27"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5954",
+      "cursor": 5954,
+      "at": "2026-11-09T00:49:50.878Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:49:50.876Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:28",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:28",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:49:50.876Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:28"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6009",
+      "cursor": 6009,
+      "at": "2026-11-09T00:49:51.255Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:49:51.251Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:28:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:28",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:28:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 46.786677,
+        "startedAt": "2026-11-09T00:49:51.2050309Z",
+        "completedAt": "2026-11-09T00:49:51.2518171Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:28:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:49:51.251Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:28"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6170",
+      "cursor": 6170,
+      "at": "2026-11-09T00:50:41.806Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:50:41.804Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:29",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:29",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:50:41.804Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:29"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6225",
+      "cursor": 6225,
+      "at": "2026-11-09T00:50:42.206Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:50:42.205Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:29:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:29",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:29:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 77.362481,
+        "startedAt": "2026-11-09T00:50:42.1276213Z",
+        "completedAt": "2026-11-09T00:50:42.2049830Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:29:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:50:42.205Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:29"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6386",
+      "cursor": 6386,
+      "at": "2026-11-09T00:51:32.962Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:51:32.959Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:30",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:30",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:51:32.959Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:30"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6441",
+      "cursor": 6441,
+      "at": "2026-11-09T00:51:33.618Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:51:33.617Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:30:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:30",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:30:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 85.082229,
+        "startedAt": "2026-11-09T00:51:33.5326559Z",
+        "completedAt": "2026-11-09T00:51:33.6177375Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:30:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:51:33.617Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:30"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6602",
+      "cursor": 6602,
+      "at": "2026-11-09T00:52:23.637Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:52:23.637Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:31",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:31",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:52:23.637Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:31"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6657",
+      "cursor": 6657,
+      "at": "2026-11-09T00:52:24.064Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:52:24.063Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:31:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:31",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:31:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 68.41956,
+        "startedAt": "2026-11-09T00:52:23.9952880Z",
+        "completedAt": "2026-11-09T00:52:24.0637069Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:31:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:52:24.063Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:31"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6818",
+      "cursor": 6818,
+      "at": "2026-11-09T00:53:13.834Z",
+      "kind": "nested-capability-invocation.v1",
+      "payload": {
+        "observationType": "nested-capability-invocation.v1",
+        "observedAt": "2026-11-09T00:53:13.833Z",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:32",
+        "scenarioId": "ask-system-one",
+        "capabilityId": "ask-system-one",
+        "namespaceId": "sidefx:capabilities",
+        "parentRootExecutionId": "execution:graph:request-capability-from-objective-v3",
+        "invokingCellId": "cell:mechanic:request-capability-from-objective-v3.select",
+        "invokingCellExecutionId": "execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:32",
+        "kind": "admission",
+        "occurredAt": "2026-11-09T00:53:13.833Z"
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:32"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6873",
+      "cursor": 6873,
+      "at": "2026-11-09T00:53:14.257Z",
+      "kind": "observation",
+      "payload": {
+        "testimonyType": "cell-execution-testimony.v1",
+        "observedAt": "2026-11-09T00:53:14.254Z",
+        "cellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:32:cell:mechanic:ask-system-one.answer:1",
+        "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:32",
+        "parentCellExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:32:cell:scenario:ask-system-one:1",
+        "logicalOrder": 16,
+        "cellId": "cell:mechanic:ask-system-one.answer",
+        "cellAltitude": "mechanic",
+        "durationMilliseconds": 90.364605,
+        "startedAt": "2026-11-09T00:53:14.1644080Z",
+        "completedAt": "2026-11-09T00:53:14.2547719Z",
+        "outcomeContractId": "system-one-answers.v1",
+        "semanticAddress": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer",
+        "disposition": "completed",
+        "outcomeVariant": "CONTEXT_EXCEEDED",
+        "occurrenceId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:32:cell:mechanic:ask-system-one.answer:1",
+        "providerProfileId": "sfx-estate-database-run-statement",
+        "kind": "testimony",
+        "occurredAt": "2026-11-09T00:53:14.254Z",
+        "display": {
+          "entry": {
+            "status": "completed",
+            "text": "ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer"
+          }
+        }
+      },
+      "rootExecutionId": "nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:32"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:7113",
+      "cursor": 7113,
+      "at": "2026-11-09T00:54:21.630Z",
+      "kind": "run.exited",
+      "payload": {
+        "state": "completed",
+        "exitCode": 0,
+        "endedAt": "2026-11-09T00:54:21.630Z",
+        "capture": {
+          "records": 7110,
+          "dropped": 0
+        }
+      }
+    }
+  ],
+  "requestBodyProjections": []
+}

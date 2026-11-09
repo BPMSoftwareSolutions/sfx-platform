@@ -1,0 +1,18 @@
+{
+  "runId": "d056fc34-a69c-bbd0-437a-44ca1425af4a",
+  "state": "completed",
+  "capability": {
+    "object": "capability",
+    "operation": "observe",
+    "subject": "sql-database-reader",
+    "namespace": "sidefx:capabilities",
+    "probeInput": null
+  },
+  "exitCode": 0,
+  "startedAt": "2026-11-09T00:24:47.395Z",
+  "endedAt": "2026-11-09T00:25:04.643Z",
+  "partial": false,
+  "output": {
+    "available": true
+  }
+}

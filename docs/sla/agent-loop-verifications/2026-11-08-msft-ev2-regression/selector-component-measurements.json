@@ -1,0 +1,11 @@
+{
+  "source": "../2026-11-08-entry-recovery-resumed/latest-output.json",
+  "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#38",
+  "estateContentDigest": "8F59E4709B016FD81FB065157803C63A61708BDCD51A7FCF413AA944B0690391",
+  "controllerRevision": "sha256:6d43d3121dd4e346c774f3d458d052d9ad4c3fcd783685a970561ed8c96bd988",
+  "method": "JSON.stringify character count of retained JSON values; not original SQL serialization, provider wire bytes or token count.",
+  "choices": 66,
+  "choicesCharacters": 30100,
+  "acceptedContractCharacters": 9989,
+  "obligations": 6
+}

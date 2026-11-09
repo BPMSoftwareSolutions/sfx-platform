@@ -1,0 +1,18 @@
+{
+  "runId": "c8d3e97e-742c-756f-f903-3bbb60423463",
+  "state": "completed",
+  "capability": {
+    "object": "capability",
+    "operation": "observe",
+    "subject": "ask-system-one",
+    "namespace": "sidefx:capabilities",
+    "probeInput": null
+  },
+  "exitCode": 0,
+  "startedAt": "2026-11-09T00:34:51.742Z",
+  "endedAt": "2026-11-09T00:35:02.527Z",
+  "partial": false,
+  "output": {
+    "available": true
+  }
+}

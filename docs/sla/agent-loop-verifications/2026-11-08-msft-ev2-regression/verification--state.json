@@ -1,0 +1,18 @@
+{
+  "runId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+  "state": "completed",
+  "capability": {
+    "object": "capability",
+    "operation": "observe",
+    "subject": "request-capability-from-objective-v3",
+    "namespace": "sidefx:capabilities",
+    "probeInput": null
+  },
+  "exitCode": 0,
+  "startedAt": "2026-11-09T00:18:42.336Z",
+  "endedAt": "2026-11-09T00:54:21.630Z",
+  "partial": false,
+  "output": {
+    "available": true
+  }
+}

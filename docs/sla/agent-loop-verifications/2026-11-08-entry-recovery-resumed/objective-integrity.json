@@ -1,0 +1,11 @@
+{
+  "conversationId": "c70a85e0-72a4-4980-8cb7-f5f74b7fb640",
+  "originalObjectiveDigest": "sha256:af1ca530b989fcc2b866d8d30d4528a97f3d822f1a31ccbf6743ed4636106cad",
+  "acceptedContract": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec",
+  "recomputedContract": "sha256:a10ee49e4efbbee48139e6a8f4c0b4f3c6fde1e84a5901960a6525365a6a85ec",
+  "sourceMatches": true,
+  "canonicalMatches": true,
+  "retainedRef": "objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#37",
+  "contentDigest": "85F3D27CBEC1949B1EEE3BE8A4203A9969C729E1DCBD3CEA351D916904E65E4B",
+  "method": "Sorted object keys, JSON values with SQL STRING_ESCAPE forward-slash escaping, UTF-16LE SHA-256; native function readback also requested."
+}

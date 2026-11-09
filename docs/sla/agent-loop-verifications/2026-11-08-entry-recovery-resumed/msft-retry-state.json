@@ -1,0 +1,22 @@
+{
+  "runId": "b226f405-52f5-e0a0-d998-cc02cd7377a7",
+  "state": "failed",
+  "capability": {
+    "object": "capability",
+    "operation": "observe",
+    "subject": "request-capability-from-objective-v3",
+    "namespace": "sidefx:capabilities",
+    "probeInput": null
+  },
+  "exitCode": 1,
+  "failure": {
+    "code": "RUN_FAILED",
+    "message": "failed"
+  },
+  "startedAt": "2026-11-09T00:31:12.949Z",
+  "endedAt": "2026-11-09T00:32:14.408Z",
+  "partial": false,
+  "output": {
+    "available": false
+  }
+}

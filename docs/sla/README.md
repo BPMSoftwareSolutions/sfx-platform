@@ -2,6 +2,8 @@
 
 | File | Purpose |
 | --- | --- |
+| [MSFT / EV2 two-turn regression](agent-loop-verifications/2026-11-08-msft-ev2-regression.md) | 38 historical two-turn EV2 lookups; current entry/lock failures; separate selector-budget loop; two-turn restoration is the first repair criterion. Includes executable evidence queries and calculations. |
+| [Entry-recovery native verification](agent-loop-verifications/2026-11-08-entry-recovery-verification.md) | Exact installation and accepted-objective proof; business-selection budget rejection and two MSFT lock timeouts; remaining obligations and retained evidence. |
 | [Objective and route taxonomy](objective-routing-taxonomy.md) | Foundational universal and per-route invariants, allowed variation, deterministic structure, feature/UX traceability and evidence-qualified implementation gaps. |
 | [product-contract.md](product-contract.md) | Product-wide boundaries, authority/effects, invariants, variability and canonical estate lifecycle. |
 | [authoring-sla.md](authoring-sla.md) | Core authoring service: evidence-linked invariants, boundaries, forward-only progress, controlled variability and regression-based blocker criteria. |

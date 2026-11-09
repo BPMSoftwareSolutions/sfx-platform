@@ -1,0 +1,136 @@
+{
+  "schema": "sidefx.msft-route-diagnostic.v1",
+  "scope": "Selected retained outputs, not all admitted runs or SLA attainment. Failed/no-output runs are not selected by Q03.",
+  "queryRows": 46,
+  "priceQuestionRows": 39,
+  "historicalSuccessfulPriceLookups": 38,
+  "exactPriorWordingSuccesses": 30,
+  "exactMarketWordingRows": 0,
+  "historicalTurnCounts": [
+    2
+  ],
+  "durationSeconds": {
+    "basis": "Native run.startedAt to run.endedAt; not admission-to-readback or local CLI wait",
+    "min": 8.235,
+    "median": 31.963,
+    "mean": 30.939842105263157,
+    "p95NearestRank": 48.968,
+    "max": 74.971
+  },
+  "historicalRunIds": [
+    "a6d41ad0-a9c7-8afd-f050-d15b7a07fada",
+    "2804d2d1-df63-4ac7-a9e6-88406ca80473",
+    "1c375bb8-eaa9-434d-a81f-626b56f9fde5",
+    "11910ed2-6b57-4292-9cc4-ecb4ccc3838e",
+    "14bedb27-bc11-4a5c-b1d3-3916146f8602",
+    "0f4cbac2-aa5b-f66b-204f-a995955437d7",
+    "78202352-f8e1-3bf5-0ee5-c3c69c0b4373",
+    "ef535672-451b-7d2d-1adc-e3c60084992b",
+    "f482ab63-ffcf-a879-11be-a2c2cdfc44d0",
+    "026bfcc6-24b4-fcec-c88a-bb4f82b9fbad",
+    "e343ffa5-2d1c-4484-808a-f58f606d6f43",
+    "97d3916d-71f7-52f0-d059-8fadd8a7c3d4",
+    "4b3d51bb-d3df-58be-53ba-4b08c5b74682",
+    "5e8a6920-ef46-45d6-9fa9-146a5929bfdc",
+    "7bc95be7-d961-4645-b34d-c70eb41aecf3",
+    "c06165b3-0871-4ca2-b6b6-7b613f295e60",
+    "918bc95b-4d6d-4bf0-be32-950deb332859",
+    "90546b30-a9fb-41fd-9324-d0c874df28f5",
+    "72b94c53-bfb3-40d6-8e17-562122bf94e8",
+    "51bf5965-c2c4-410e-b6e6-673132200a34",
+    "e85ba1b8-b651-499b-97ff-d918af7d9b72",
+    "132c36ed-8052-48e5-baa9-dee70893130c",
+    "1792c623-4d51-44e6-a95e-ca41ffed9078",
+    "ed10ce26-42c7-483b-99b7-5bf8c2997c29",
+    "8cf30078-1973-4d98-bdb1-26e03b6fe997",
+    "c67ab4d8-3856-40eb-abb1-3f1717b0227d",
+    "15994941-72e7-4d2b-a458-037f3548251d",
+    "e514f2e0-a576-40d3-bf78-c067e3e76dba",
+    "c0963a3f-c1e8-407a-8dd8-2882f255b01f",
+    "ec4a8f71-85f5-47f3-8351-3e4feb3e574b",
+    "50cd50b3-be02-4087-a55b-e688147983f9",
+    "069c973f-b7bf-4e00-84da-6f137c391c02",
+    "44c30f29-d1b0-41ad-9903-32e00e2a47ca",
+    "9c5b232d-e4dd-4838-a1d2-c3b4e75f7d10",
+    "87bb323a-895e-4ed1-835b-1fad65a788c8",
+    "dc6eae02-de2b-454c-be3d-f1be49902c97",
+    "5143b18e-24b3-4ee4-a9c2-fa36c7fc6545",
+    "79e10698-eab2-4760-8311-9bfb46127f19"
+  ],
+  "excludedObjectives": [
+    {
+      "runId": "52d3a039-99ca-167e-30cc-bf89782413ad",
+      "objective": "Recover and resume the OWNER'S ORIGINAL financial PDF-to-HTML request, not the older MSFT sample. This is obligation O3 of authorized request cb6dfefa-d2ea-0a03-4ccb-d8e709e0a60b. Begin from retained flight f7231edd-445d-4549-a978-cf9249a7f6fc, promise owned-document-html-discovery-r1. Its execution report digest is sha256:c17cc752fadf90372691a82cc99f3b08e67c21f02c79b270bb222722b73f63d4; read-retained-artifact can recover it. Original PDF verification passed (O1), finalizer draft failed, renderer was not run in that flight. Recover any later progress and the actual original request/input artifact references. Do not repeat capability catalog/history searches, do not ask for re-upload, do not substitute MSFT Markdown. If a rendered report already exists, use the existing content delivery workflow to register/read it in the owner's PRIVATE online Content page and give its authenticated URL with readback. If rendering remains unfinished, retain the exact PDF/attachment identity and next existing rendering/finalization workflow so that execution resumes from those bytes. Use System One or existing PDF/data workflows for dense data; do not paste a whole PDF into the reasoning context. Return recovered identities, actual retained progress, and the concrete next admissible operation. This request authorizes delivery and recovery through existing estate workflows; no consumer, host or kernel implementation edits."
+    },
+    {
+      "runId": "323bfc6f-c3ea-41fb-b808-7ab2b5f8914f",
+      "objective": "Generate a financial performance report for MSFT and then transform that report to a high-fidelity professional HTML page using charts, graphs, and guages for deeper illustrations and overviews,and illustrations.This should be very professional as if it's coming from a financial advisor."
+    },
+    {
+      "runId": "a8b34047-c785-4a36-8c77-9cbaaa9c2100",
+      "objective": "Generate a performance analysis report for MSFT"
+    },
+    {
+      "runId": "5409761d-c1c0-4857-9a3b-44e84d2445fc",
+      "objective": "Please generate a financial performance report for MSFT"
+    },
+    {
+      "runId": "d4e3eae8-9a44-486d-87b3-43380bf66c5b",
+      "objective": "Generate a financial performance analysis for MSFT"
+    },
+    {
+      "runId": "7ff759e3-bbb5-4cf6-b2c1-eaf11098030c",
+      "objective": "Generate a financial performance analysis for MSFT"
+    },
+    {
+      "runId": "0abba8f2-6979-481b-ae18-cc314f2293dc",
+      "objective": "Analyze the financial position of MSFT."
+    }
+  ],
+  "currentUnfulfilledRunIds": [
+    "1ddc90dd-0ce7-86c8-8fba-f3b91b8dd4b5"
+  ],
+  "separateVerification": {
+    "runId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+    "observedTurns": [
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67
+    ],
+    "rejectedSelections": 30,
+    "maskedFailures": 30,
+    "cataloguePages": [
+      0
+    ],
+    "excerptCharactersAtTurn38": 95574,
+    "excerptsRepeatingChoiceLists": 8,
+    "runSeconds": 2139.294
+  }
+}

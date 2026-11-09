@@ -1,0 +1,207 @@
+{
+  "schema": "sidefx.msft-ev2-evidence-manifest.v1",
+  "observedAt": "2026-11-09T01:18:38.404Z",
+  "endpoint": "https://sfx-api-test.azurewebsites.net",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "scope": "Read-only historical comparison; no repair installed. Selected trace projections retain native IDs and have full decoded-source hashes.",
+  "queries": [
+    {
+      "id": "Q01",
+      "runId": "52ecae6a-258c-576d-99a9-8844b91bf8a0",
+      "sql": "01-historical-anchors.sql",
+      "output": "01-output.json",
+      "database": "estate"
+    },
+    {
+      "id": "Q03",
+      "runId": "43aad118-c654-bdcd-0af5-1ad366984f47",
+      "sql": "03-identity-msft.sql",
+      "output": "03-readback.json",
+      "database": "identity",
+      "coverage": "TOP60 returned46 objective-bearing outputs; excludes terminal failures lacking objective output. Not all admissions."
+    },
+    {
+      "id": "Q04",
+      "runId": "a030f7c5-c725-d771-7f7e-5e84b578d8ad",
+      "sql": "04-historical-turns.sql",
+      "output": "04-output.json",
+      "database": "estate"
+    },
+    {
+      "id": "Q05",
+      "runId": "9e9d321b-5cee-03b3-494a-60073738593a",
+      "sql": "05-historical-identity.sql",
+      "output": "05-output.json",
+      "database": "identity"
+    },
+    {
+      "id": "Q06",
+      "runId": "80a61d14-eb63-2757-170f-d34e6f7a149a",
+      "sql": "06-verification-repetitions.sql",
+      "output": "06-output.json",
+      "database": "estate"
+    },
+    {
+      "id": "Q09",
+      "runId": "682719fb-46d3-7de9-c913-a6e79d5777ab",
+      "sql": "09-excerpt-measurements.sql",
+      "output": "09-output.json",
+      "database": "estate"
+    }
+  ],
+  "assessment": {
+    "runId": "c395231e-a2ea-dade-f967-c2ade2c3b5d8",
+    "input": "10-system-one-input.json",
+    "output": "10-output.json",
+    "authority": "Interpretation only"
+  },
+  "relatedEvidence": [
+    {
+      "file": "../2026-11-08-entry-recovery-native/msft-retained-read.json",
+      "sha256": "sha256:705c095a124405b364b7b114a2478dd571b2dd3793b893df2cfd1485880500fa"
+    },
+    {
+      "file": "../2026-11-08-entry-recovery-resumed/msft-events.json",
+      "sha256": "sha256:815de6584b43604fcd307718d37cb0b3fe89825c30f78f2a375665dc6c03ce55"
+    },
+    {
+      "file": "../2026-11-08-entry-recovery-resumed/msft-retry-events.json",
+      "sha256": "sha256:e1e046d50fa7c1b1d8daa56ad2d410c96c76e76a91d620ae54a8f809dacc4aa5"
+    },
+    {
+      "file": "../2026-11-08-entry-recovery-resumed/latest-output.json",
+      "sha256": "sha256:e46e651a37b35d50ba5ada1086b64ee1c10515b0d6e1ca2fb06a8d640488ffcf"
+    },
+    {
+      "file": "../2026-11-08-entry-recovery-resumed/readback-output.json",
+      "sha256": "sha256:7bf7701182f1d4d1ab35652e2339f24ff577181ad521a4858828a1b14a169513"
+    }
+  ],
+  "files": [
+    {
+      "file": ".gitattributes",
+      "bytes": 98,
+      "sha256": "sha256:60663f29f0015176dfab8d03a762bba08f68b982f9f0c88a85ce3b10132087e1"
+    },
+    {
+      "file": "01-historical-anchors.sql",
+      "bytes": 721,
+      "sha256": "sha256:baf0a7051c0d49219cb6995e45b78c8f6dbd5f0e50d3e32d9ee591e8e8d7e15a"
+    },
+    {
+      "file": "01-output.json",
+      "bytes": 5091,
+      "sha256": "sha256:426b815bcb34b089cbdcf57d1e348a2579eb0b6e346a28bd12bbe008f6bb509a"
+    },
+    {
+      "file": "03-identity-msft.sql",
+      "bytes": 775,
+      "sha256": "sha256:fd111f004fcfc285f6c0fa3e231434e44b64ad92faa4228f9ea567da56112609"
+    },
+    {
+      "file": "03-readback.json",
+      "bytes": 289947,
+      "sha256": "sha256:857e4ff09ab4a46cec58de61900b0e5957ae80c7150f1ad7b30796e13d4d387a"
+    },
+    {
+      "file": "04-historical-turns.sql",
+      "bytes": 703,
+      "sha256": "sha256:6f3416f1d126f527d8b0e951f289214a71f678be94bf930c97e4bb5fa6dede5e"
+    },
+    {
+      "file": "04-output.json",
+      "bytes": 1443,
+      "sha256": "sha256:d4127593590bbb9672b353ae61a0f5df5e2fa99a5e49a7be289b1e247f7aedcf"
+    },
+    {
+      "file": "05-historical-identity.sql",
+      "bytes": 512,
+      "sha256": "sha256:d12e015a589f045ba479b2451b923888580e74a68030248730fd74ec554814b5"
+    },
+    {
+      "file": "05-output.json",
+      "bytes": 3695,
+      "sha256": "sha256:439ab14808a9c1378d08531d5b8cf592befd93d761e285dec79bf4ff3bdbe276"
+    },
+    {
+      "file": "06-output.json",
+      "bytes": 35054,
+      "sha256": "sha256:5f45c83c355af8a39c517e071d23f7b76c1633ed198912fd46846c55cd966a83"
+    },
+    {
+      "file": "06-verification-repetitions.sql",
+      "bytes": 2916,
+      "sha256": "sha256:91792eac586b610c02024e853436fd6d170903825c5b4356ac69a88449fbb575"
+    },
+    {
+      "file": "09-excerpt-measurements.sql",
+      "bytes": 1159,
+      "sha256": "sha256:1c5024248f54513fa7731a31241ef92921069bf99af9719768abd09aa38c1b53"
+    },
+    {
+      "file": "09-output.json",
+      "bytes": 2042,
+      "sha256": "sha256:24cad34de67d947b6e3dfc302c5bba7356103f2d5ecdd404dc2829ef1e31565b"
+    },
+    {
+      "file": "10-output.json",
+      "bytes": 913,
+      "sha256": "sha256:01361e6d8077c5b44adf5eb462fdedc0216d1742d5b71a9233d243070bce8393"
+    },
+    {
+      "file": "10-system-one-input.json",
+      "bytes": 8533,
+      "sha256": "sha256:c4164b62f8df7f35aafb4d062000eeb1896ec8514a31b1343f04ed829d7a70de"
+    },
+    {
+      "file": "calculate.mjs",
+      "bytes": 3025,
+      "sha256": "sha256:1e7921b0a5820c47d0649db6cda932dc3b571a0b309455280724d81833ef25bc"
+    },
+    {
+      "file": "current-entry-events-selected.json",
+      "bytes": 10498,
+      "sha256": "sha256:4020d2581b111a5407bc657060e44fe97a94c4e814a3a413f5a32c39d051e1f5"
+    },
+    {
+      "file": "historical-events-selected.json",
+      "bytes": 21917,
+      "sha256": "sha256:1de9b879cc47f44e1bff7cfac60937cd036c2f05b20aca3d7d73fce81f59f5a9"
+    },
+    {
+      "file": "latest-success-events-selected.json",
+      "bytes": 21399,
+      "sha256": "sha256:15922bb5dc4175ad9e5f49bccfcb5f4f1f41da8da209790ababb55e79625d1dc"
+    },
+    {
+      "file": "metrics.json",
+      "bytes": 5630,
+      "sha256": "sha256:3623a1a43e7dbcd1d6a046c6e5ae6528efc8b8f2c48722939c35eea54be5bb5e"
+    },
+    {
+      "file": "selector-component-measurements.json",
+      "bytes": 588,
+      "sha256": "sha256:e9769a47c4dc93745406cf621296f53ea3184ed30cc9e84cf17e350c36ecbcfb"
+    },
+    {
+      "file": "verification--output.json",
+      "bytes": 11600,
+      "sha256": "sha256:903bd91f8c1f24b94deaf692ca7bbcbd8bc3049ab82b813dfa9f68b0917faf33"
+    },
+    {
+      "file": "verification--state.json",
+      "bytes": 436,
+      "sha256": "sha256:dad4bd79de32c87d52d4cc01aeadc2e242931b053c2d18e195acd51c2a4b520a"
+    },
+    {
+      "file": "verification-events-selected.json",
+      "bytes": 109286,
+      "sha256": "sha256:2224ca64889b84a21e8227d1f159566c1a7dea18338852be7a7b22c6bb94cc49"
+    },
+    {
+      "file": "verification-root-timings.json",
+      "bytes": 148971,
+      "sha256": "sha256:5736d187a53186a3b0234e3d77a5eae486226b087f91c5ba242f0f0cd9b12699"
+    }
+  ]
+}

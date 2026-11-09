@@ -3,7 +3,12 @@
 Status: maintained owner-executed estate SQL under the
 [objective/route taxonomy](../../../docs/sla/objective-routing-taxonomy.md) and
 [authoring workloads](../../../docs/sla/authoring-workloads.md).
-Local qualification passed; owner installation and native OV3 resumption remain pending.
+Local qualification passed. The owner subsequently executed the packet; independent
+native reads matched its nine relevant modules and selected profile. The
+[resumed verification](../../../docs/sla/agent-loop-verifications/2026-11-08-entry-recovery-verification.md)
+proved correction and semantic admission, then exposed a business-selection budget
+rejection and MSFT lock timeouts. Overall operational qualification remains open.
+The original `qualification.json` is the immutable pre-installation local record.
 
 Execute **only these four files, separately and in order, in estate database `sidefx`**.
 No identity script is required. Do not wrap the packet in an outer transaction.

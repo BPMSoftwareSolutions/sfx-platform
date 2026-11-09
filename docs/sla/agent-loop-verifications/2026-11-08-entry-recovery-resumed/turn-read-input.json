@@ -1,0 +1,6 @@
+{
+  "dataSource": "sfx-estate-database",
+  "statement": "SET NOCOUNT ON; SELECT (SELECT a.artifact_kind retainedRef,CONVERT(varchar(64),c.content_digest,2) contentDigest,JSON_QUERY(CONVERT(nvarchar(max),CONVERT(varchar(max),c.content_bytes) COLLATE Latin1_General_100_BIN2_UTF8)) record FROM model.content_artifact a JOIN source.content_object c ON c.content_digest=a.content_digest WHERE (a.artifact_kind IN(N'objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#36',N'objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#37',N'objective-pursuit:c70a85e0-72a4-4980-8cb7-f5f74b7fb640#38',N'objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c#2',N'objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c#3',N'objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c#4',N'objective-pursuit:e80a7608-df81-4020-bbc9-9cd85711a06c#5')) AND HASHBYTES('SHA2_256',c.content_bytes)=c.content_digest ORDER BY a.content_artifact_pk FOR JSON PATH) value;",
+  "resultColumn": "value",
+  "input": {}
+}

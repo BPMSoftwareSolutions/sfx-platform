@@ -12,6 +12,17 @@ controller contract implements that foundation; it must not replace deterministi
 workflow obligations with inference votes. Fixed steps require zero control-model
 calls; genuine route/review choices remain typed, state-bound inference.
 
+The owner's first regression priority is the [proven two-turn EV2 lookup](agent-loop-verifications/2026-11-08-msft-ev2-regression.md):
+38 retained successful MSFT lookups execute the existing capability in turn 1 and
+answer in turn 2. For the same unambiguous existing-route class, entry normalization
+and deterministic validation must fit that bounded flow; they must not introduce
+CONTROL-only objective iterations or restart discovery after route resolution.
+The repair is accepted through ordinary OV3 entry, with actual turn/model-call
+counts and result evidence, not by directly invoking EV2 or hiding extra iterations.
+Real ambiguity and failed attempts retain explicit dispositions and remain counted.
+This is a scoped regression acceptance criterion, not a two-turn limit for every
+engineering objective or a claim that the repair is already installed.
+
 ## Current state is technical debt
 
 **`AUT-DEBT-OBJECTIVE-CONTROL-001` — OPEN.** The original observed controller
@@ -52,14 +63,26 @@ unfinished estate contribution is source-provenance separation and deterministic
 recovery for a known validation defect; it is not missing owner authority or tooling.
 The complete original verification and downstream operational proof remain open.
 
+After the owner installed the entry-recovery amendment, the
+[resumed native verification](agent-loop-verifications/2026-11-08-entry-recovery-verification.md)
+proved correction at turn 36 and System One semantic admission at turn 37, with
+the exact source and accepted meaning retained. Turn 38's business selector returned
+`CONTEXT_EXCEEDED` / `max_tokens_exceeded`; the controller incorrectly masked that
+primary reason as `OBJECTIVE_OBLIGATION_NOT_ADMITTED`. Two MSFT resumptions failed
+at compose with SQL lock timeouts before reaching the price capability. Entry repair
+is now observed; business routing, downstream narrowing and original fulfillment
+remain unproved. Required estate work is inference-budget conformance, accurate
+failure/recovery routing and evidenced lock/isolation diagnosis, preserving accepted
+meaning. Do not reopen the successfully completed interpretation.
+
 The subsequent [MSFT readback](agent-loop-verifications/2026-11-08-entry-recovery-native/msft-retained-read.json)
 shows the same defect before any interpretation: the existing price capability was
 ranked, but an `INTERPRET_OBJECTIVE` selection at .70 was rejected by the .80 entry
 gate. No quote capability was invoked. The maintained
 [entry-recovery amendment](../../tools/estate-engineering/entry-recovery/README.md)
 therefore covers deterministic initial interpretation as well as proven validation
-retry and source-provenance separation. It is pending owner execution and native
-verification; this documentation does not claim the MSFT request is fulfilled.
+retry and source-provenance separation. It was subsequently installed and resumed
+as recorded above; the MSFT request is still not fulfilled.
 
 The estate database owns the controller, composition and recovery repair. Identity
 owns any required model/role binding changes and retained evidence. Use existing

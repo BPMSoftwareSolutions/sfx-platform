@@ -1,0 +1,18 @@
+{
+  "schema": "sidefx.request-batch.v1",
+  "endpoint": "https://sfx-api-test.azurewebsites.net",
+  "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+  "requests": [
+    {
+      "id": "resume-msft-after-lock-timeout",
+      "capability": "request-capability-from-objective-v3",
+      "namespace": "sidefx:capabilities",
+      "input": {
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "conversationId": "e80a7608-df81-4020-bbc9-9cd85711a06c",
+        "objective": "What's MSFT price today?",
+        "resumeFromRunId": "709daa0e-d0d9-8310-396e-3b5b99c41f7f"
+      }
+    }
+  ]
+}

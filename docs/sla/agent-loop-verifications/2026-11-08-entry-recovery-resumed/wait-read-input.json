@@ -1,0 +1,6 @@
+{
+  "statement": "SET NOCOUNT ON; SELECT (SELECT session_id,status,command,wait_type,wait_time,blocking_session_id,total_elapsed_time FROM sys.dm_exec_requests WHERE database_id=DB_ID() AND session_id<>@@SPID ORDER BY total_elapsed_time DESC FOR JSON PATH) value;",
+  "input": {},
+  "dataSource": "sfx-estate-database",
+  "resultColumn": "value"
+}

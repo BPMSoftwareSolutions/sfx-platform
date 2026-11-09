@@ -1,0 +1,3504 @@
+{
+  "scope": "root mechanic cells only; inclusive invocations may contain child work, do not add child durations again",
+  "groups": {
+    "cell:mechanic:request-capability-from-objective-v3.intent-vault": {
+      "n": 1,
+      "totalMs": 0.289482,
+      "maxMs": 0.289482
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-credential": {
+      "n": 1,
+      "totalMs": 0.314879,
+      "maxMs": 0.314879
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-open": {
+      "n": 1,
+      "totalMs": 0.222156,
+      "maxMs": 0.222156
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-compose": {
+      "n": 1,
+      "totalMs": 16388.507038,
+      "maxMs": 16388.507038
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-ask": {
+      "n": 1,
+      "totalMs": 1940.877812,
+      "maxMs": 1940.877812
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-vault": {
+      "n": 1,
+      "totalMs": 2.261839,
+      "maxMs": 2.261839
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.vault": {
+      "n": 1,
+      "totalMs": 1.547825,
+      "maxMs": 1.547825
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.keyReference": {
+      "n": 1,
+      "totalMs": 0.102973,
+      "maxMs": 0.102973
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.keyService": {
+      "n": 1,
+      "totalMs": 0.163356,
+      "maxMs": 0.163356
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.credentialReference": {
+      "n": 1,
+      "totalMs": 0.335407,
+      "maxMs": 0.335407
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.vault": {
+      "n": 1,
+      "totalMs": 0.092553,
+      "maxMs": 0.092553
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.keyReference": {
+      "n": 1,
+      "totalMs": 1.070622,
+      "maxMs": 1.070622
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.keyService": {
+      "n": 1,
+      "totalMs": 0.057417,
+      "maxMs": 0.057417
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request.fields.executionTarget": {
+      "n": 1,
+      "totalMs": 0.056426,
+      "maxMs": 0.056426
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request.fields.disposition": {
+      "n": 1,
+      "totalMs": 0.047609,
+      "maxMs": 0.047609
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request.fields.result": {
+      "n": 1,
+      "totalMs": 0.132267,
+      "maxMs": 0.132267
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request.fields.objectiveInput": {
+      "n": 1,
+      "totalMs": 0.136205,
+      "maxMs": 0.136205
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request": {
+      "n": 1,
+      "totalMs": 0.140733,
+      "maxMs": 0.140733
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context": {
+      "n": 1,
+      "totalMs": 0.979843,
+      "maxMs": 0.979843
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression": {
+      "n": 1,
+      "totalMs": 2.256941,
+      "maxMs": 2.256941
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential": {
+      "n": 1,
+      "totalMs": 15.161555,
+      "maxMs": 15.161555
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide-open": {
+      "n": 1,
+      "totalMs": 0.511917,
+      "maxMs": 0.511917
+    },
+    "cell:mechanic:request-capability-from-objective-v3.intent-decide": {
+      "n": 1,
+      "totalMs": 98.088714,
+      "maxMs": 98.088714
+    },
+    "cell:mechanic:request-capability-from-objective-v3.compose": {
+      "n": 32,
+      "totalMs": 277776.37557300006,
+      "maxMs": 15657.759325
+    },
+    "cell:mechanic:request-capability-from-objective-v3.select": {
+      "n": 32,
+      "totalMs": 14743.077802,
+      "maxMs": 702.039027
+    },
+    "cell:mechanic:request-capability-from-objective-v3.prepare-variation": {
+      "n": 32,
+      "totalMs": 277932.892185,
+      "maxMs": 14445.51522
+    },
+    "cell:mechanic:request-capability-from-objective-v3.compose-model": {
+      "n": 32,
+      "totalMs": 284271.637167,
+      "maxMs": 16100.107932
+    },
+    "cell:mechanic:request-capability-from-objective-v3.model": {
+      "n": 32,
+      "totalMs": 10550.638374999997,
+      "maxMs": 9848.040801
+    },
+    "cell:mechanic:request-capability-from-objective-v3.decide": {
+      "n": 32,
+      "totalMs": 294052.0086099999,
+      "maxMs": 17568.973193
+    },
+    "cell:mechanic:request-capability-from-objective-v3.retain-intent": {
+      "n": 32,
+      "totalMs": 9105.762939,
+      "maxMs": 578.39221
+    },
+    "cell:mechanic:request-capability-from-objective-v3.issue": {
+      "n": 32,
+      "totalMs": 321356.60105700005,
+      "maxMs": 16542.856895
+    },
+    "cell:mechanic:request-capability-from-objective-v3.act": {
+      "n": 32,
+      "totalMs": 702.8966059999999,
+      "maxMs": 44.988554
+    },
+    "cell:mechanic:request-capability-from-objective-v3.observe": {
+      "n": 32,
+      "totalMs": 288723.08824700007,
+      "maxMs": 16218.234968
+    },
+    "cell:mechanic:request-capability-from-objective-v3.retain": {
+      "n": 32,
+      "totalMs": 7467.57467,
+      "maxMs": 364.5371
+    },
+    "cell:mechanic:request-capability-from-objective-v3.route": {
+      "n": 32,
+      "totalMs": 305485.16986399994,
+      "maxMs": 15113.973611
+    },
+    "cell:mechanic:request-capability-from-objective-v3.remember-prepare": {
+      "n": 1,
+      "totalMs": 6503.970464,
+      "maxMs": 6503.970464
+    },
+    "cell:mechanic:request-capability-from-objective-v3.remember": {
+      "n": 1,
+      "totalMs": 17.974752,
+      "maxMs": 17.974752
+    },
+    "cell:mechanic:request-capability-from-objective-v3.record-prepare": {
+      "n": 1,
+      "totalMs": 6479.986213,
+      "maxMs": 6479.986213
+    },
+    "cell:mechanic:request-capability-from-objective-v3.record": {
+      "n": 1,
+      "totalMs": 188.260579,
+      "maxMs": 188.260579
+    },
+    "cell:mechanic:request-capability-from-objective-v3.return": {
+      "n": 1,
+      "totalMs": 8457.318978,
+      "maxMs": 8457.318978
+    }
+  },
+  "sourceRunId": "f1ce05ef-5047-40a2-9768-204db8bd6d3d",
+  "observations": [
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:10",
+      "cursor": 10,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-vault",
+      "durationMilliseconds": 0.289482,
+      "startedAt": "2026-11-09T00:18:47.6708021Z",
+      "completedAt": "2026-11-09T00:18:47.6710914Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:12",
+      "cursor": 12,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-credential",
+      "durationMilliseconds": 0.314879,
+      "startedAt": "2026-11-09T00:18:47.6712966Z",
+      "completedAt": "2026-11-09T00:18:47.6716113Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:14",
+      "cursor": 14,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-open",
+      "durationMilliseconds": 0.222156,
+      "startedAt": "2026-11-09T00:18:47.6718618Z",
+      "completedAt": "2026-11-09T00:18:47.6720839Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:16",
+      "cursor": 16,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-compose",
+      "durationMilliseconds": 16388.507038,
+      "startedAt": "2026-11-09T00:18:47.6722924Z",
+      "completedAt": "2026-11-09T00:19:04.0607988Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:80",
+      "cursor": 80,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-ask",
+      "durationMilliseconds": 1940.877812,
+      "startedAt": "2026-11-09T00:19:04.0760834Z",
+      "completedAt": "2026-11-09T00:19:06.0169611Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:82",
+      "cursor": 82,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-vault",
+      "durationMilliseconds": 2.261839,
+      "startedAt": "2026-11-09T00:19:06.0173729Z",
+      "completedAt": "2026-11-09T00:19:06.0196345Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:84",
+      "cursor": 84,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.vault",
+      "durationMilliseconds": 1.547825,
+      "startedAt": "2026-11-09T00:19:06.0213008Z",
+      "completedAt": "2026-11-09T00:19:06.0228484Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:86",
+      "cursor": 86,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.keyReference",
+      "durationMilliseconds": 0.102973,
+      "startedAt": "2026-11-09T00:19:06.0237343Z",
+      "completedAt": "2026-11-09T00:19:06.0238372Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:88",
+      "cursor": 88,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.keyService",
+      "durationMilliseconds": 0.163356,
+      "startedAt": "2026-11-09T00:19:06.0249882Z",
+      "completedAt": "2026-11-09T00:19:06.0251516Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:90",
+      "cursor": 90,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.credentialReference",
+      "durationMilliseconds": 0.335407,
+      "startedAt": "2026-11-09T00:19:06.0252253Z",
+      "completedAt": "2026-11-09T00:19:06.0255607Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:92",
+      "cursor": 92,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.vault",
+      "durationMilliseconds": 0.092553,
+      "startedAt": "2026-11-09T00:19:06.0257495Z",
+      "completedAt": "2026-11-09T00:19:06.0258421Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:94",
+      "cursor": 94,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.keyReference",
+      "durationMilliseconds": 1.070622,
+      "startedAt": "2026-11-09T00:19:06.0269785Z",
+      "completedAt": "2026-11-09T00:19:06.0280490Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:96",
+      "cursor": 96,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.keyService",
+      "durationMilliseconds": 0.057417,
+      "startedAt": "2026-11-09T00:19:06.0282935Z",
+      "completedAt": "2026-11-09T00:19:06.0283509Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:98",
+      "cursor": 98,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request.fields.executionTarget",
+      "durationMilliseconds": 0.056426,
+      "startedAt": "2026-11-09T00:19:06.0290363Z",
+      "completedAt": "2026-11-09T00:19:06.0290928Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:100",
+      "cursor": 100,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request.fields.disposition",
+      "durationMilliseconds": 0.047609,
+      "startedAt": "2026-11-09T00:19:06.0291609Z",
+      "completedAt": "2026-11-09T00:19:06.0292085Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:102",
+      "cursor": 102,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request.fields.result",
+      "durationMilliseconds": 0.132267,
+      "startedAt": "2026-11-09T00:19:06.0292707Z",
+      "completedAt": "2026-11-09T00:19:06.0294030Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:104",
+      "cursor": 104,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request.fields.objectiveInput",
+      "durationMilliseconds": 0.136205,
+      "startedAt": "2026-11-09T00:19:06.0296606Z",
+      "completedAt": "2026-11-09T00:19:06.0297968Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:106",
+      "cursor": 106,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context.fields.request",
+      "durationMilliseconds": 0.140733,
+      "startedAt": "2026-11-09T00:19:06.0299926Z",
+      "completedAt": "2026-11-09T00:19:06.0301333Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:108",
+      "cursor": 108,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression.fields.context",
+      "durationMilliseconds": 0.979843,
+      "startedAt": "2026-11-09T00:19:06.0308601Z",
+      "completedAt": "2026-11-09T00:19:06.0318398Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:110",
+      "cursor": 110,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential:expression",
+      "durationMilliseconds": 2.256941,
+      "startedAt": "2026-11-09T00:19:06.0331421Z",
+      "completedAt": "2026-11-09T00:19:06.0353988Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:112",
+      "cursor": 112,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-credential",
+      "durationMilliseconds": 15.161555,
+      "startedAt": "2026-11-09T00:19:06.0212369Z",
+      "completedAt": "2026-11-09T00:19:06.0363984Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:114",
+      "cursor": 114,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide-open",
+      "durationMilliseconds": 0.511917,
+      "startedAt": "2026-11-09T00:19:06.0369724Z",
+      "completedAt": "2026-11-09T00:19:06.0374843Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:116",
+      "cursor": 116,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.intent-decide",
+      "durationMilliseconds": 98.088714,
+      "startedAt": "2026-11-09T00:19:06.0381412Z",
+      "completedAt": "2026-11-09T00:19:06.1362293Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:120",
+      "cursor": 120,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 1021.968952,
+      "startedAt": "2026-11-09T00:19:06.1368672Z",
+      "completedAt": "2026-11-09T00:19:07.1588355Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:136",
+      "cursor": 136,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 428.606838,
+      "startedAt": "2026-11-09T00:19:07.1595549Z",
+      "completedAt": "2026-11-09T00:19:07.5881616Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:138",
+      "cursor": 138,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 13196.842977,
+      "startedAt": "2026-11-09T00:19:07.5882743Z",
+      "completedAt": "2026-11-09T00:19:20.7851164Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:140",
+      "cursor": 140,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 13191.976228,
+      "startedAt": "2026-11-09T00:19:20.7861532Z",
+      "completedAt": "2026-11-09T00:19:33.9781289Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:204",
+      "cursor": 204,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 9848.040801,
+      "startedAt": "2026-11-09T00:19:33.9786853Z",
+      "completedAt": "2026-11-09T00:19:43.8267260Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:206",
+      "cursor": 206,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 15414.861377,
+      "startedAt": "2026-11-09T00:19:43.8273863Z",
+      "completedAt": "2026-11-09T00:19:59.2422471Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:258",
+      "cursor": 258,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 578.39221,
+      "startedAt": "2026-11-09T00:19:59.2427214Z",
+      "completedAt": "2026-11-09T00:19:59.8211134Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:260",
+      "cursor": 260,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 14025.392902,
+      "startedAt": "2026-11-09T00:19:59.8214159Z",
+      "completedAt": "2026-11-09T00:20:13.8468082Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:276",
+      "cursor": 276,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 27.520728,
+      "startedAt": "2026-11-09T00:20:13.8471261Z",
+      "completedAt": "2026-11-09T00:20:13.8746466Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:278",
+      "cursor": 278,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 12540.752407,
+      "startedAt": "2026-11-09T00:20:13.8747718Z",
+      "completedAt": "2026-11-09T00:20:26.4155236Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:330",
+      "cursor": 330,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 346.190139,
+      "startedAt": "2026-11-09T00:20:26.4158085Z",
+      "completedAt": "2026-11-09T00:20:26.7619985Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:332",
+      "cursor": 332,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 13322.550525,
+      "startedAt": "2026-11-09T00:20:26.7622903Z",
+      "completedAt": "2026-11-09T00:20:40.0848403Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:336",
+      "cursor": 336,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 11646.482036,
+      "startedAt": "2026-11-09T00:20:40.0854140Z",
+      "completedAt": "2026-11-09T00:20:51.7318954Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:400",
+      "cursor": 400,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 618.596942,
+      "startedAt": "2026-11-09T00:20:51.7322185Z",
+      "completedAt": "2026-11-09T00:20:52.3508152Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:402",
+      "cursor": 402,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 13210.668431,
+      "startedAt": "2026-11-09T00:20:52.3510205Z",
+      "completedAt": "2026-11-09T00:21:05.5616884Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:404",
+      "cursor": 404,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 13051.600003,
+      "startedAt": "2026-11-09T00:21:05.5618958Z",
+      "completedAt": "2026-11-09T00:21:18.6134952Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:420",
+      "cursor": 420,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 20.674864,
+      "startedAt": "2026-11-09T00:21:18.6136825Z",
+      "completedAt": "2026-11-09T00:21:18.6343572Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:422",
+      "cursor": 422,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 12937.26827,
+      "startedAt": "2026-11-09T00:21:18.6345286Z",
+      "completedAt": "2026-11-09T00:21:31.5717962Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:474",
+      "cursor": 474,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 250.065889,
+      "startedAt": "2026-11-09T00:21:31.5721353Z",
+      "completedAt": "2026-11-09T00:21:31.8222010Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:476",
+      "cursor": 476,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 14391.094309,
+      "startedAt": "2026-11-09T00:21:31.8224916Z",
+      "completedAt": "2026-11-09T00:21:46.2135854Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:492",
+      "cursor": 492,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 25.21112,
+      "startedAt": "2026-11-09T00:21:46.2137150Z",
+      "completedAt": "2026-11-09T00:21:46.2389261Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:494",
+      "cursor": 494,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 12527.346846,
+      "startedAt": "2026-11-09T00:21:46.2390116Z",
+      "completedAt": "2026-11-09T00:21:58.7663579Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:546",
+      "cursor": 546,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 193.70139,
+      "startedAt": "2026-11-09T00:21:58.7666175Z",
+      "completedAt": "2026-11-09T00:21:58.9603187Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:548",
+      "cursor": 548,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 13688.433736,
+      "startedAt": "2026-11-09T00:21:58.9605384Z",
+      "completedAt": "2026-11-09T00:22:12.6489703Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:552",
+      "cursor": 552,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 13874.646534,
+      "startedAt": "2026-11-09T00:22:12.6492950Z",
+      "completedAt": "2026-11-09T00:22:26.5239410Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:616",
+      "cursor": 616,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 615.748781,
+      "startedAt": "2026-11-09T00:22:26.5269916Z",
+      "completedAt": "2026-11-09T00:22:27.1427401Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:618",
+      "cursor": 618,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 13331.623065,
+      "startedAt": "2026-11-09T00:22:27.1443531Z",
+      "completedAt": "2026-11-09T00:22:40.4759755Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:620",
+      "cursor": 620,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 13141.481583,
+      "startedAt": "2026-11-09T00:22:40.4762896Z",
+      "completedAt": "2026-11-09T00:22:53.6177706Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:636",
+      "cursor": 636,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 21.15446,
+      "startedAt": "2026-11-09T00:22:53.6179858Z",
+      "completedAt": "2026-11-09T00:22:53.6391401Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:638",
+      "cursor": 638,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 13166.139645,
+      "startedAt": "2026-11-09T00:22:53.6393335Z",
+      "completedAt": "2026-11-09T00:23:06.8054725Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:690",
+      "cursor": 690,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 341.341684,
+      "startedAt": "2026-11-09T00:23:06.8063274Z",
+      "completedAt": "2026-11-09T00:23:07.1476689Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:692",
+      "cursor": 692,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 12900.270032,
+      "startedAt": "2026-11-09T00:23:07.1480947Z",
+      "completedAt": "2026-11-09T00:23:20.0483641Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:708",
+      "cursor": 708,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 21.635077,
+      "startedAt": "2026-11-09T00:23:20.0485026Z",
+      "completedAt": "2026-11-09T00:23:20.0701374Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:710",
+      "cursor": 710,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 15342.359703,
+      "startedAt": "2026-11-09T00:23:20.0702557Z",
+      "completedAt": "2026-11-09T00:23:35.4126147Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:762",
+      "cursor": 762,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 308.225998,
+      "startedAt": "2026-11-09T00:23:35.4134008Z",
+      "completedAt": "2026-11-09T00:23:35.7216266Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:764",
+      "cursor": 764,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 15113.973611,
+      "startedAt": "2026-11-09T00:23:35.7221298Z",
+      "completedAt": "2026-11-09T00:23:50.8361028Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:768",
+      "cursor": 768,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 15657.759325,
+      "startedAt": "2026-11-09T00:23:50.8369253Z",
+      "completedAt": "2026-11-09T00:24:06.4946839Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:832",
+      "cursor": 832,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 702.039027,
+      "startedAt": "2026-11-09T00:24:06.4969005Z",
+      "completedAt": "2026-11-09T00:24:07.1989390Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:834",
+      "cursor": 834,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 13553.699377,
+      "startedAt": "2026-11-09T00:24:07.1996635Z",
+      "completedAt": "2026-11-09T00:24:20.7533623Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:836",
+      "cursor": 836,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 12977.126462,
+      "startedAt": "2026-11-09T00:24:20.7535343Z",
+      "completedAt": "2026-11-09T00:24:33.7306602Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:852",
+      "cursor": 852,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 20.705787,
+      "startedAt": "2026-11-09T00:24:33.7308210Z",
+      "completedAt": "2026-11-09T00:24:33.7515266Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:854",
+      "cursor": 854,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 13654.012148,
+      "startedAt": "2026-11-09T00:24:33.7516296Z",
+      "completedAt": "2026-11-09T00:24:47.4056412Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:906",
+      "cursor": 906,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 516.489986,
+      "startedAt": "2026-11-09T00:24:47.4064656Z",
+      "completedAt": "2026-11-09T00:24:47.9229553Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:908",
+      "cursor": 908,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 16542.856895,
+      "startedAt": "2026-11-09T00:24:47.9234492Z",
+      "completedAt": "2026-11-09T00:25:04.4663056Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:924",
+      "cursor": 924,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 27.352651,
+      "startedAt": "2026-11-09T00:25:04.4666107Z",
+      "completedAt": "2026-11-09T00:25:04.4939631Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:926",
+      "cursor": 926,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 13062.971788,
+      "startedAt": "2026-11-09T00:25:04.4940620Z",
+      "completedAt": "2026-11-09T00:25:17.5570331Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:978",
+      "cursor": 978,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 321.589455,
+      "startedAt": "2026-11-09T00:25:17.5576367Z",
+      "completedAt": "2026-11-09T00:25:17.8792257Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:980",
+      "cursor": 980,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 14268.747022,
+      "startedAt": "2026-11-09T00:25:17.8796419Z",
+      "completedAt": "2026-11-09T00:25:32.1483883Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:984",
+      "cursor": 984,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 15222.781202,
+      "startedAt": "2026-11-09T00:25:32.1486822Z",
+      "completedAt": "2026-11-09T00:25:47.3714628Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1048",
+      "cursor": 1048,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 474.586236,
+      "startedAt": "2026-11-09T00:25:47.3728618Z",
+      "completedAt": "2026-11-09T00:25:47.8474478Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1050",
+      "cursor": 1050,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 12753.524124,
+      "startedAt": "2026-11-09T00:25:47.8485184Z",
+      "completedAt": "2026-11-09T00:26:00.6020419Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1052",
+      "cursor": 1052,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 13812.589755,
+      "startedAt": "2026-11-09T00:26:00.6022656Z",
+      "completedAt": "2026-11-09T00:26:14.4148549Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1068",
+      "cursor": 1068,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 21.115974,
+      "startedAt": "2026-11-09T00:26:14.4149868Z",
+      "completedAt": "2026-11-09T00:26:14.4361026Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1070",
+      "cursor": 1070,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 14704.538629,
+      "startedAt": "2026-11-09T00:26:14.4362019Z",
+      "completedAt": "2026-11-09T00:26:29.1407399Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1122",
+      "cursor": 1122,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 220.974155,
+      "startedAt": "2026-11-09T00:26:29.1414752Z",
+      "completedAt": "2026-11-09T00:26:29.3624492Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1124",
+      "cursor": 1124,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 11219.481509,
+      "startedAt": "2026-11-09T00:26:29.3629237Z",
+      "completedAt": "2026-11-09T00:26:40.5824047Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1140",
+      "cursor": 1140,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 19.582723,
+      "startedAt": "2026-11-09T00:26:40.5825260Z",
+      "completedAt": "2026-11-09T00:26:40.6021086Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1142",
+      "cursor": 1142,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 12848.825062,
+      "startedAt": "2026-11-09T00:26:40.6022403Z",
+      "completedAt": "2026-11-09T00:26:53.4510647Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1194",
+      "cursor": 1194,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 289.626996,
+      "startedAt": "2026-11-09T00:26:53.4516477Z",
+      "completedAt": "2026-11-09T00:26:53.7412745Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1196",
+      "cursor": 1196,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 11700.788703,
+      "startedAt": "2026-11-09T00:26:53.7416457Z",
+      "completedAt": "2026-11-09T00:27:05.4424338Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1200",
+      "cursor": 1200,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 14826.73491,
+      "startedAt": "2026-11-09T00:27:05.4427178Z",
+      "completedAt": "2026-11-09T00:27:20.2694520Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1264",
+      "cursor": 1264,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 341.54632,
+      "startedAt": "2026-11-09T00:27:20.2713895Z",
+      "completedAt": "2026-11-09T00:27:20.6129357Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1266",
+      "cursor": 1266,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 13567.854381,
+      "startedAt": "2026-11-09T00:27:20.6138345Z",
+      "completedAt": "2026-11-09T00:27:34.1816884Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1268",
+      "cursor": 1268,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 13925.496567,
+      "startedAt": "2026-11-09T00:27:34.1818512Z",
+      "completedAt": "2026-11-09T00:27:48.1073471Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1284",
+      "cursor": 1284,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 20.579969,
+      "startedAt": "2026-11-09T00:27:48.1074848Z",
+      "completedAt": "2026-11-09T00:27:48.1280646Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1286",
+      "cursor": 1286,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 14316.973953,
+      "startedAt": "2026-11-09T00:27:48.1281658Z",
+      "completedAt": "2026-11-09T00:28:02.4451391Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1338",
+      "cursor": 1338,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 324.695274,
+      "startedAt": "2026-11-09T00:28:02.4494121Z",
+      "completedAt": "2026-11-09T00:28:02.7741072Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1340",
+      "cursor": 1340,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 14085.758724,
+      "startedAt": "2026-11-09T00:28:02.7746867Z",
+      "completedAt": "2026-11-09T00:28:16.8604447Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1356",
+      "cursor": 1356,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 23.594267,
+      "startedAt": "2026-11-09T00:28:16.8605982Z",
+      "completedAt": "2026-11-09T00:28:16.8841922Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1358",
+      "cursor": 1358,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 16218.234968,
+      "startedAt": "2026-11-09T00:28:16.8843630Z",
+      "completedAt": "2026-11-09T00:28:33.1025974Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1410",
+      "cursor": 1410,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 257.85635,
+      "startedAt": "2026-11-09T00:28:33.1032908Z",
+      "completedAt": "2026-11-09T00:28:33.3611470Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1412",
+      "cursor": 1412,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 14357.730849,
+      "startedAt": "2026-11-09T00:28:33.3620433Z",
+      "completedAt": "2026-11-09T00:28:47.7197735Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1416",
+      "cursor": 1416,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 13246.230156,
+      "startedAt": "2026-11-09T00:28:47.7200282Z",
+      "completedAt": "2026-11-09T00:29:00.9662578Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1480",
+      "cursor": 1480,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 397.816314,
+      "startedAt": "2026-11-09T00:29:00.9674468Z",
+      "completedAt": "2026-11-09T00:29:01.3652630Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1482",
+      "cursor": 1482,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 13447.845087,
+      "startedAt": "2026-11-09T00:29:01.3659155Z",
+      "completedAt": "2026-11-09T00:29:14.8137600Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1484",
+      "cursor": 1484,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 13937.621701,
+      "startedAt": "2026-11-09T00:29:14.8139101Z",
+      "completedAt": "2026-11-09T00:29:28.7515313Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1500",
+      "cursor": 1500,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 20.156527,
+      "startedAt": "2026-11-09T00:29:28.7516727Z",
+      "completedAt": "2026-11-09T00:29:28.7718290Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1502",
+      "cursor": 1502,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 14434.476372,
+      "startedAt": "2026-11-09T00:29:28.7719318Z",
+      "completedAt": "2026-11-09T00:29:43.2064076Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1554",
+      "cursor": 1554,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 317.587039,
+      "startedAt": "2026-11-09T00:29:43.2069464Z",
+      "completedAt": "2026-11-09T00:29:43.5245332Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1556",
+      "cursor": 1556,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 14139.629789,
+      "startedAt": "2026-11-09T00:29:43.5250537Z",
+      "completedAt": "2026-11-09T00:29:57.6646829Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1572",
+      "cursor": 1572,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 19.156065,
+      "startedAt": "2026-11-09T00:29:57.6648304Z",
+      "completedAt": "2026-11-09T00:29:57.6839863Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1574",
+      "cursor": 1574,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 13334.208254,
+      "startedAt": "2026-11-09T00:29:57.6840982Z",
+      "completedAt": "2026-11-09T00:30:11.0183058Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1626",
+      "cursor": 1626,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 273.773479,
+      "startedAt": "2026-11-09T00:30:11.0188614Z",
+      "completedAt": "2026-11-09T00:30:11.2926346Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1628",
+      "cursor": 1628,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 14031.9065,
+      "startedAt": "2026-11-09T00:30:11.2930384Z",
+      "completedAt": "2026-11-09T00:30:25.3249445Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1632",
+      "cursor": 1632,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 14915.056803,
+      "startedAt": "2026-11-09T00:30:25.3252358Z",
+      "completedAt": "2026-11-09T00:30:40.2402920Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1696",
+      "cursor": 1696,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 675.185865,
+      "startedAt": "2026-11-09T00:30:40.2419903Z",
+      "completedAt": "2026-11-09T00:30:40.9171760Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1698",
+      "cursor": 1698,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 13662.786977,
+      "startedAt": "2026-11-09T00:30:40.9180599Z",
+      "completedAt": "2026-11-09T00:30:54.5808462Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1700",
+      "cursor": 1700,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 16100.107932,
+      "startedAt": "2026-11-09T00:30:54.5809985Z",
+      "completedAt": "2026-11-09T00:31:10.6811056Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1716",
+      "cursor": 1716,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 19.652332,
+      "startedAt": "2026-11-09T00:31:10.6812382Z",
+      "completedAt": "2026-11-09T00:31:10.7008903Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1718",
+      "cursor": 1718,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 17568.973193,
+      "startedAt": "2026-11-09T00:31:10.7010021Z",
+      "completedAt": "2026-11-09T00:31:28.2699745Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1770",
+      "cursor": 1770,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 291.05062,
+      "startedAt": "2026-11-09T00:31:28.2706963Z",
+      "completedAt": "2026-11-09T00:31:28.5617468Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1772",
+      "cursor": 1772,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 13934.93912,
+      "startedAt": "2026-11-09T00:31:28.5622988Z",
+      "completedAt": "2026-11-09T00:31:42.4972373Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1788",
+      "cursor": 1788,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 19.327504,
+      "startedAt": "2026-11-09T00:31:42.4973904Z",
+      "completedAt": "2026-11-09T00:31:42.5167179Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1790",
+      "cursor": 1790,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 12616.300721,
+      "startedAt": "2026-11-09T00:31:42.5168068Z",
+      "completedAt": "2026-11-09T00:31:55.1331070Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1842",
+      "cursor": 1842,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 294.041235,
+      "startedAt": "2026-11-09T00:31:55.1336684Z",
+      "completedAt": "2026-11-09T00:31:55.4277095Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1844",
+      "cursor": 1844,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 14260.519097,
+      "startedAt": "2026-11-09T00:31:55.4281394Z",
+      "completedAt": "2026-11-09T00:32:09.6886578Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1848",
+      "cursor": 1848,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 12549.225213,
+      "startedAt": "2026-11-09T00:32:09.6890014Z",
+      "completedAt": "2026-11-09T00:32:22.2382261Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1912",
+      "cursor": 1912,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 371.431003,
+      "startedAt": "2026-11-09T00:32:22.2393884Z",
+      "completedAt": "2026-11-09T00:32:22.6108192Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1914",
+      "cursor": 1914,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 14445.51522,
+      "startedAt": "2026-11-09T00:32:22.6117469Z",
+      "completedAt": "2026-11-09T00:32:37.0572615Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1916",
+      "cursor": 1916,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 13682.474249,
+      "startedAt": "2026-11-09T00:32:37.0574369Z",
+      "completedAt": "2026-11-09T00:32:50.7399105Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1932",
+      "cursor": 1932,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 20.198654,
+      "startedAt": "2026-11-09T00:32:50.7400718Z",
+      "completedAt": "2026-11-09T00:32:50.7602704Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1934",
+      "cursor": 1934,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 13631.467186,
+      "startedAt": "2026-11-09T00:32:50.7603722Z",
+      "completedAt": "2026-11-09T00:33:04.3918387Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1986",
+      "cursor": 1986,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 358.560804,
+      "startedAt": "2026-11-09T00:33:04.3925154Z",
+      "completedAt": "2026-11-09T00:33:04.7510760Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:1988",
+      "cursor": 1988,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 16378.58107,
+      "startedAt": "2026-11-09T00:33:04.7515396Z",
+      "completedAt": "2026-11-09T00:33:21.1301202Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2004",
+      "cursor": 2004,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 18.485987,
+      "startedAt": "2026-11-09T00:33:21.1303150Z",
+      "completedAt": "2026-11-09T00:33:21.1488008Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2006",
+      "cursor": 2006,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 15123.872503,
+      "startedAt": "2026-11-09T00:33:21.1489165Z",
+      "completedAt": "2026-11-09T00:33:36.2727885Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2058",
+      "cursor": 2058,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 364.5371,
+      "startedAt": "2026-11-09T00:33:36.2733756Z",
+      "completedAt": "2026-11-09T00:33:36.6379125Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2060",
+      "cursor": 2060,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 7784.854209,
+      "startedAt": "2026-11-09T00:33:36.6420211Z",
+      "completedAt": "2026-11-09T00:33:44.4268748Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2064",
+      "cursor": 2064,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6087.350992,
+      "startedAt": "2026-11-09T00:33:44.4271469Z",
+      "completedAt": "2026-11-09T00:33:50.5144974Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2128",
+      "cursor": 2128,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 414.345557,
+      "startedAt": "2026-11-09T00:33:50.5156589Z",
+      "completedAt": "2026-11-09T00:33:50.9300043Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2130",
+      "cursor": 2130,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 5801.03451,
+      "startedAt": "2026-11-09T00:33:50.9307394Z",
+      "completedAt": "2026-11-09T00:33:56.7317731Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2132",
+      "cursor": 2132,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 5758.733978,
+      "startedAt": "2026-11-09T00:33:56.7319287Z",
+      "completedAt": "2026-11-09T00:34:02.4906618Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2148",
+      "cursor": 2148,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 47.264298,
+      "startedAt": "2026-11-09T00:34:02.4908154Z",
+      "completedAt": "2026-11-09T00:34:02.5380795Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2150",
+      "cursor": 2150,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 5814.650519,
+      "startedAt": "2026-11-09T00:34:02.5408082Z",
+      "completedAt": "2026-11-09T00:34:08.3554582Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2202",
+      "cursor": 2202,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 202.977257,
+      "startedAt": "2026-11-09T00:34:08.3560144Z",
+      "completedAt": "2026-11-09T00:34:08.5589915Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2204",
+      "cursor": 2204,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 5739.790646,
+      "startedAt": "2026-11-09T00:34:08.5594647Z",
+      "completedAt": "2026-11-09T00:34:14.2992548Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2220",
+      "cursor": 2220,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 17.806041,
+      "startedAt": "2026-11-09T00:34:14.2993831Z",
+      "completedAt": "2026-11-09T00:34:14.3171889Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2222",
+      "cursor": 2222,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 5768.398675,
+      "startedAt": "2026-11-09T00:34:14.3173420Z",
+      "completedAt": "2026-11-09T00:34:20.0857402Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2274",
+      "cursor": 2274,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 186.664218,
+      "startedAt": "2026-11-09T00:34:20.0862595Z",
+      "completedAt": "2026-11-09T00:34:20.2729235Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2276",
+      "cursor": 2276,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 5771.558281,
+      "startedAt": "2026-11-09T00:34:20.2733251Z",
+      "completedAt": "2026-11-09T00:34:26.0448828Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2280",
+      "cursor": 2280,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6042.928377,
+      "startedAt": "2026-11-09T00:34:26.0451443Z",
+      "completedAt": "2026-11-09T00:34:32.0880722Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2344",
+      "cursor": 2344,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 326.269432,
+      "startedAt": "2026-11-09T00:34:32.0897030Z",
+      "completedAt": "2026-11-09T00:34:32.4159722Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2346",
+      "cursor": 2346,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 5753.704187,
+      "startedAt": "2026-11-09T00:34:32.4166452Z",
+      "completedAt": "2026-11-09T00:34:38.1703489Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2348",
+      "cursor": 2348,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 11201.980143,
+      "startedAt": "2026-11-09T00:34:38.1704959Z",
+      "completedAt": "2026-11-09T00:34:49.3724754Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2364",
+      "cursor": 2364,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 26.155513,
+      "startedAt": "2026-11-09T00:34:49.3726086Z",
+      "completedAt": "2026-11-09T00:34:49.3987639Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2366",
+      "cursor": 2366,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 14310.990539,
+      "startedAt": "2026-11-09T00:34:49.3988584Z",
+      "completedAt": "2026-11-09T00:35:03.7098484Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2418",
+      "cursor": 2418,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 289.806586,
+      "startedAt": "2026-11-09T00:35:03.7105800Z",
+      "completedAt": "2026-11-09T00:35:04.0003864Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2420",
+      "cursor": 2420,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 9309.131034,
+      "startedAt": "2026-11-09T00:35:04.0008458Z",
+      "completedAt": "2026-11-09T00:35:13.3099763Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2436",
+      "cursor": 2436,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 35.213889,
+      "startedAt": "2026-11-09T00:35:13.3101027Z",
+      "completedAt": "2026-11-09T00:35:13.3453165Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2438",
+      "cursor": 2438,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 10237.328436,
+      "startedAt": "2026-11-09T00:35:13.3454214Z",
+      "completedAt": "2026-11-09T00:35:23.5827492Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2490",
+      "cursor": 2490,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 176.677134,
+      "startedAt": "2026-11-09T00:35:23.5833483Z",
+      "completedAt": "2026-11-09T00:35:23.7600253Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2492",
+      "cursor": 2492,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 9857.769307,
+      "startedAt": "2026-11-09T00:35:23.7632345Z",
+      "completedAt": "2026-11-09T00:35:33.6210031Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2496",
+      "cursor": 2496,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 8490.737428,
+      "startedAt": "2026-11-09T00:35:33.6212533Z",
+      "completedAt": "2026-11-09T00:35:42.1119902Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2560",
+      "cursor": 2560,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 453.126241,
+      "startedAt": "2026-11-09T00:35:42.1131667Z",
+      "completedAt": "2026-11-09T00:35:42.5662928Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2562",
+      "cursor": 2562,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 7662.146929,
+      "startedAt": "2026-11-09T00:35:42.5669935Z",
+      "completedAt": "2026-11-09T00:35:50.2291398Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2564",
+      "cursor": 2564,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 7552.568963,
+      "startedAt": "2026-11-09T00:35:50.2292912Z",
+      "completedAt": "2026-11-09T00:35:57.7818596Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2580",
+      "cursor": 2580,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 41.330103,
+      "startedAt": "2026-11-09T00:35:57.7820014Z",
+      "completedAt": "2026-11-09T00:35:57.8233313Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2582",
+      "cursor": 2582,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 7570.938593,
+      "startedAt": "2026-11-09T00:35:57.8234282Z",
+      "completedAt": "2026-11-09T00:36:05.3943662Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2634",
+      "cursor": 2634,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 273.546283,
+      "startedAt": "2026-11-09T00:36:05.3950284Z",
+      "completedAt": "2026-11-09T00:36:05.6685745Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2636",
+      "cursor": 2636,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 10176.593793,
+      "startedAt": "2026-11-09T00:36:05.6692729Z",
+      "completedAt": "2026-11-09T00:36:15.8458660Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2652",
+      "cursor": 2652,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 27.939435,
+      "startedAt": "2026-11-09T00:36:15.8462009Z",
+      "completedAt": "2026-11-09T00:36:15.8741402Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2654",
+      "cursor": 2654,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 7269.736562,
+      "startedAt": "2026-11-09T00:36:15.8742682Z",
+      "completedAt": "2026-11-09T00:36:23.1440042Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2706",
+      "cursor": 2706,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 205.190614,
+      "startedAt": "2026-11-09T00:36:23.1446360Z",
+      "completedAt": "2026-11-09T00:36:23.3498264Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2708",
+      "cursor": 2708,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 7262.249829,
+      "startedAt": "2026-11-09T00:36:23.3503389Z",
+      "completedAt": "2026-11-09T00:36:30.6125882Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2712",
+      "cursor": 2712,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 9426.681088,
+      "startedAt": "2026-11-09T00:36:30.6131253Z",
+      "completedAt": "2026-11-09T00:36:40.0398059Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2776",
+      "cursor": 2776,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 474.086383,
+      "startedAt": "2026-11-09T00:36:40.0412386Z",
+      "completedAt": "2026-11-09T00:36:40.5153248Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2778",
+      "cursor": 2778,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 9186.507877,
+      "startedAt": "2026-11-09T00:36:40.5159450Z",
+      "completedAt": "2026-11-09T00:36:49.7024523Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2780",
+      "cursor": 2780,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 9104.582517,
+      "startedAt": "2026-11-09T00:36:49.7026005Z",
+      "completedAt": "2026-11-09T00:36:58.8071824Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2796",
+      "cursor": 2796,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 33.300936,
+      "startedAt": "2026-11-09T00:36:58.8073327Z",
+      "completedAt": "2026-11-09T00:36:58.8406335Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2798",
+      "cursor": 2798,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 8479.172365,
+      "startedAt": "2026-11-09T00:36:58.8407254Z",
+      "completedAt": "2026-11-09T00:37:07.3198968Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2850",
+      "cursor": 2850,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 237.290676,
+      "startedAt": "2026-11-09T00:37:07.3204860Z",
+      "completedAt": "2026-11-09T00:37:07.5577765Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2852",
+      "cursor": 2852,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 9128.295165,
+      "startedAt": "2026-11-09T00:37:07.5583235Z",
+      "completedAt": "2026-11-09T00:37:16.6866181Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2868",
+      "cursor": 2868,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 18.744616,
+      "startedAt": "2026-11-09T00:37:16.6869258Z",
+      "completedAt": "2026-11-09T00:37:16.7056703Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2870",
+      "cursor": 2870,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 9617.8459,
+      "startedAt": "2026-11-09T00:37:16.7057593Z",
+      "completedAt": "2026-11-09T00:37:26.3236047Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2922",
+      "cursor": 2922,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 234.035474,
+      "startedAt": "2026-11-09T00:37:26.3242956Z",
+      "completedAt": "2026-11-09T00:37:26.5583308Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2924",
+      "cursor": 2924,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8426.776548,
+      "startedAt": "2026-11-09T00:37:26.5587511Z",
+      "completedAt": "2026-11-09T00:37:34.9855270Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2928",
+      "cursor": 2928,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 9805.49435,
+      "startedAt": "2026-11-09T00:37:34.9858265Z",
+      "completedAt": "2026-11-09T00:37:44.7913198Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2992",
+      "cursor": 2992,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 389.598305,
+      "startedAt": "2026-11-09T00:37:44.7929975Z",
+      "completedAt": "2026-11-09T00:37:45.1825954Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2994",
+      "cursor": 2994,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 8463.306915,
+      "startedAt": "2026-11-09T00:37:45.1836950Z",
+      "completedAt": "2026-11-09T00:37:53.6470013Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:2996",
+      "cursor": 2996,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 8947.136985,
+      "startedAt": "2026-11-09T00:37:53.6475938Z",
+      "completedAt": "2026-11-09T00:38:02.5947302Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3012",
+      "cursor": 3012,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 24.184811,
+      "startedAt": "2026-11-09T00:38:02.5948932Z",
+      "completedAt": "2026-11-09T00:38:02.6190779Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3014",
+      "cursor": 3014,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 7357.33543,
+      "startedAt": "2026-11-09T00:38:02.6192324Z",
+      "completedAt": "2026-11-09T00:38:09.9765671Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3066",
+      "cursor": 3066,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 247.847381,
+      "startedAt": "2026-11-09T00:38:09.9772570Z",
+      "completedAt": "2026-11-09T00:38:10.2251039Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3068",
+      "cursor": 3068,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8747.461982,
+      "startedAt": "2026-11-09T00:38:10.2256371Z",
+      "completedAt": "2026-11-09T00:38:18.9730986Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3084",
+      "cursor": 3084,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 25.917831,
+      "startedAt": "2026-11-09T00:38:18.9733940Z",
+      "completedAt": "2026-11-09T00:38:18.9993116Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3086",
+      "cursor": 3086,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 10554.849831,
+      "startedAt": "2026-11-09T00:38:18.9995278Z",
+      "completedAt": "2026-11-09T00:38:29.5543771Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3138",
+      "cursor": 3138,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 223.938061,
+      "startedAt": "2026-11-09T00:38:29.5549946Z",
+      "completedAt": "2026-11-09T00:38:29.7789325Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3140",
+      "cursor": 3140,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 9503.255771,
+      "startedAt": "2026-11-09T00:38:29.7793632Z",
+      "completedAt": "2026-11-09T00:38:39.2826183Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3144",
+      "cursor": 3144,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 9618.731108,
+      "startedAt": "2026-11-09T00:38:39.2829075Z",
+      "completedAt": "2026-11-09T00:38:48.9016380Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3208",
+      "cursor": 3208,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 382.436113,
+      "startedAt": "2026-11-09T00:38:48.9033892Z",
+      "completedAt": "2026-11-09T00:38:49.2858251Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3210",
+      "cursor": 3210,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 8815.973083,
+      "startedAt": "2026-11-09T00:38:49.2878491Z",
+      "completedAt": "2026-11-09T00:38:58.1038212Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3212",
+      "cursor": 3212,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 7804.037204,
+      "startedAt": "2026-11-09T00:38:58.1039828Z",
+      "completedAt": "2026-11-09T00:39:05.9080195Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3228",
+      "cursor": 3228,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 23.630521,
+      "startedAt": "2026-11-09T00:39:05.9081569Z",
+      "completedAt": "2026-11-09T00:39:05.9317872Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3230",
+      "cursor": 3230,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 8331.451648,
+      "startedAt": "2026-11-09T00:39:05.9318872Z",
+      "completedAt": "2026-11-09T00:39:14.2633383Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3282",
+      "cursor": 3282,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 224.052315,
+      "startedAt": "2026-11-09T00:39:14.2639991Z",
+      "completedAt": "2026-11-09T00:39:14.4880512Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3284",
+      "cursor": 3284,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8834.505889,
+      "startedAt": "2026-11-09T00:39:14.4883855Z",
+      "completedAt": "2026-11-09T00:39:23.3228909Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3300",
+      "cursor": 3300,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 26.063776,
+      "startedAt": "2026-11-09T00:39:23.3230254Z",
+      "completedAt": "2026-11-09T00:39:23.3490891Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3302",
+      "cursor": 3302,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 8308.657712,
+      "startedAt": "2026-11-09T00:39:23.3491771Z",
+      "completedAt": "2026-11-09T00:39:31.6578343Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3354",
+      "cursor": 3354,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 234.457266,
+      "startedAt": "2026-11-09T00:39:31.6586228Z",
+      "completedAt": "2026-11-09T00:39:31.8930799Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3356",
+      "cursor": 3356,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 7611.283554,
+      "startedAt": "2026-11-09T00:39:31.8934926Z",
+      "completedAt": "2026-11-09T00:39:39.5047755Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3360",
+      "cursor": 3360,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6525.191028,
+      "startedAt": "2026-11-09T00:39:39.5050648Z",
+      "completedAt": "2026-11-09T00:39:46.0302552Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3424",
+      "cursor": 3424,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 404.119374,
+      "startedAt": "2026-11-09T00:39:46.0313520Z",
+      "completedAt": "2026-11-09T00:39:46.4354712Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3426",
+      "cursor": 3426,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6568.297584,
+      "startedAt": "2026-11-09T00:39:46.4363671Z",
+      "completedAt": "2026-11-09T00:39:53.0046641Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3428",
+      "cursor": 3428,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6169.157341,
+      "startedAt": "2026-11-09T00:39:53.0048147Z",
+      "completedAt": "2026-11-09T00:39:59.1739714Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3444",
+      "cursor": 3444,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 18.176464,
+      "startedAt": "2026-11-09T00:39:59.1741060Z",
+      "completedAt": "2026-11-09T00:39:59.1922824Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3446",
+      "cursor": 3446,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6432.247287,
+      "startedAt": "2026-11-09T00:39:59.1923760Z",
+      "completedAt": "2026-11-09T00:40:05.6246227Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3498",
+      "cursor": 3498,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 222.413238,
+      "startedAt": "2026-11-09T00:40:05.6251622Z",
+      "completedAt": "2026-11-09T00:40:05.8475753Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3500",
+      "cursor": 3500,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8104.021495,
+      "startedAt": "2026-11-09T00:40:05.8480397Z",
+      "completedAt": "2026-11-09T00:40:13.9520607Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3516",
+      "cursor": 3516,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 17.669381,
+      "startedAt": "2026-11-09T00:40:13.9521983Z",
+      "completedAt": "2026-11-09T00:40:13.9698676Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3518",
+      "cursor": 3518,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6555.302711,
+      "startedAt": "2026-11-09T00:40:13.9699685Z",
+      "completedAt": "2026-11-09T00:40:20.5252706Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3570",
+      "cursor": 3570,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 195.880581,
+      "startedAt": "2026-11-09T00:40:20.5257461Z",
+      "completedAt": "2026-11-09T00:40:20.7216265Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3572",
+      "cursor": 3572,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8196.419871,
+      "startedAt": "2026-11-09T00:40:20.7220271Z",
+      "completedAt": "2026-11-09T00:40:28.9184464Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3576",
+      "cursor": 3576,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 7148.679409,
+      "startedAt": "2026-11-09T00:40:28.9186930Z",
+      "completedAt": "2026-11-09T00:40:36.0673715Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3640",
+      "cursor": 3640,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 434.467124,
+      "startedAt": "2026-11-09T00:40:36.0692343Z",
+      "completedAt": "2026-11-09T00:40:36.5037009Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3642",
+      "cursor": 3642,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6827.489408,
+      "startedAt": "2026-11-09T00:40:36.5067678Z",
+      "completedAt": "2026-11-09T00:40:43.3342566Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3644",
+      "cursor": 3644,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6521.044614,
+      "startedAt": "2026-11-09T00:40:43.3344065Z",
+      "completedAt": "2026-11-09T00:40:49.8554505Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3660",
+      "cursor": 3660,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 19.273102,
+      "startedAt": "2026-11-09T00:40:49.8555843Z",
+      "completedAt": "2026-11-09T00:40:49.8748572Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3662",
+      "cursor": 3662,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6567.617924,
+      "startedAt": "2026-11-09T00:40:49.8749569Z",
+      "completedAt": "2026-11-09T00:40:56.4425742Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3714",
+      "cursor": 3714,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 329.217981,
+      "startedAt": "2026-11-09T00:40:56.4432523Z",
+      "completedAt": "2026-11-09T00:40:56.7724701Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3716",
+      "cursor": 3716,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 7670.764196,
+      "startedAt": "2026-11-09T00:40:56.7730543Z",
+      "completedAt": "2026-11-09T00:41:04.4438179Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3732",
+      "cursor": 3732,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 19.832101,
+      "startedAt": "2026-11-09T00:41:04.4439662Z",
+      "completedAt": "2026-11-09T00:41:04.4637981Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3734",
+      "cursor": 3734,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6569.859357,
+      "startedAt": "2026-11-09T00:41:04.4638995Z",
+      "completedAt": "2026-11-09T00:41:11.0337583Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3786",
+      "cursor": 3786,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 191.469025,
+      "startedAt": "2026-11-09T00:41:11.0342715Z",
+      "completedAt": "2026-11-09T00:41:11.2257404Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3788",
+      "cursor": 3788,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8084.178914,
+      "startedAt": "2026-11-09T00:41:11.2261421Z",
+      "completedAt": "2026-11-09T00:41:19.3103205Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3792",
+      "cursor": 3792,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6726.471957,
+      "startedAt": "2026-11-09T00:41:19.3105782Z",
+      "completedAt": "2026-11-09T00:41:26.0370496Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3856",
+      "cursor": 3856,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 478.546832,
+      "startedAt": "2026-11-09T00:41:26.0381471Z",
+      "completedAt": "2026-11-09T00:41:26.5166938Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3858",
+      "cursor": 3858,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6475.468495,
+      "startedAt": "2026-11-09T00:41:26.5178535Z",
+      "completedAt": "2026-11-09T00:41:32.9933213Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3860",
+      "cursor": 3860,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6592.748611,
+      "startedAt": "2026-11-09T00:41:32.9935152Z",
+      "completedAt": "2026-11-09T00:41:39.5862630Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3876",
+      "cursor": 3876,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 17.981184,
+      "startedAt": "2026-11-09T00:41:39.5864163Z",
+      "completedAt": "2026-11-09T00:41:39.6043973Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3878",
+      "cursor": 3878,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6482.290605,
+      "startedAt": "2026-11-09T00:41:39.6045137Z",
+      "completedAt": "2026-11-09T00:41:46.0868036Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3930",
+      "cursor": 3930,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 223.439815,
+      "startedAt": "2026-11-09T00:41:46.0874604Z",
+      "completedAt": "2026-11-09T00:41:46.3109000Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3932",
+      "cursor": 3932,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8075.872977,
+      "startedAt": "2026-11-09T00:41:46.3113611Z",
+      "completedAt": "2026-11-09T00:41:54.3872335Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3948",
+      "cursor": 3948,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 17.091134,
+      "startedAt": "2026-11-09T00:41:54.3873702Z",
+      "completedAt": "2026-11-09T00:41:54.4044612Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:3950",
+      "cursor": 3950,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6559.953796,
+      "startedAt": "2026-11-09T00:41:54.4045536Z",
+      "completedAt": "2026-11-09T00:42:00.9645069Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4002",
+      "cursor": 4002,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 195.002405,
+      "startedAt": "2026-11-09T00:42:00.9649665Z",
+      "completedAt": "2026-11-09T00:42:01.1599688Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4004",
+      "cursor": 4004,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 7826.542372,
+      "startedAt": "2026-11-09T00:42:01.1603864Z",
+      "completedAt": "2026-11-09T00:42:08.9869281Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4008",
+      "cursor": 4008,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6647.23078,
+      "startedAt": "2026-11-09T00:42:08.9872415Z",
+      "completedAt": "2026-11-09T00:42:15.6344716Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4072",
+      "cursor": 4072,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 487.026407,
+      "startedAt": "2026-11-09T00:42:15.6364420Z",
+      "completedAt": "2026-11-09T00:42:16.1234682Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4074",
+      "cursor": 4074,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6513.964479,
+      "startedAt": "2026-11-09T00:42:16.1247646Z",
+      "completedAt": "2026-11-09T00:42:22.6387284Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4076",
+      "cursor": 4076,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6519.368221,
+      "startedAt": "2026-11-09T00:42:22.6388846Z",
+      "completedAt": "2026-11-09T00:42:29.1582523Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4092",
+      "cursor": 4092,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 18.125825,
+      "startedAt": "2026-11-09T00:42:29.1586096Z",
+      "completedAt": "2026-11-09T00:42:29.1767352Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4094",
+      "cursor": 4094,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6387.99268,
+      "startedAt": "2026-11-09T00:42:29.1768376Z",
+      "completedAt": "2026-11-09T00:42:35.5648298Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4146",
+      "cursor": 4146,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 246.128671,
+      "startedAt": "2026-11-09T00:42:35.5657299Z",
+      "completedAt": "2026-11-09T00:42:35.8118584Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4148",
+      "cursor": 4148,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8035.522349,
+      "startedAt": "2026-11-09T00:42:35.8122946Z",
+      "completedAt": "2026-11-09T00:42:43.8478164Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4164",
+      "cursor": 4164,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 16.795836,
+      "startedAt": "2026-11-09T00:42:43.8479664Z",
+      "completedAt": "2026-11-09T00:42:43.8647621Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4166",
+      "cursor": 4166,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6569.917878,
+      "startedAt": "2026-11-09T00:42:43.8648523Z",
+      "completedAt": "2026-11-09T00:42:50.4347696Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4218",
+      "cursor": 4218,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 188.348559,
+      "startedAt": "2026-11-09T00:42:50.4352393Z",
+      "completedAt": "2026-11-09T00:42:50.6235877Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4220",
+      "cursor": 4220,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8136.455796,
+      "startedAt": "2026-11-09T00:42:50.6239842Z",
+      "completedAt": "2026-11-09T00:42:58.7604395Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4224",
+      "cursor": 4224,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6672.402698,
+      "startedAt": "2026-11-09T00:42:58.7608831Z",
+      "completedAt": "2026-11-09T00:43:05.4332851Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4288",
+      "cursor": 4288,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 423.883415,
+      "startedAt": "2026-11-09T00:43:05.4349441Z",
+      "completedAt": "2026-11-09T00:43:05.8588273Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4290",
+      "cursor": 4290,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6543.342945,
+      "startedAt": "2026-11-09T00:43:05.8597624Z",
+      "completedAt": "2026-11-09T00:43:12.4031048Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4292",
+      "cursor": 4292,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6653.0108,
+      "startedAt": "2026-11-09T00:43:12.4032592Z",
+      "completedAt": "2026-11-09T00:43:19.0562694Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4308",
+      "cursor": 4308,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 19.099457,
+      "startedAt": "2026-11-09T00:43:19.0627777Z",
+      "completedAt": "2026-11-09T00:43:19.0818770Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4310",
+      "cursor": 4310,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6475.918493,
+      "startedAt": "2026-11-09T00:43:19.0819810Z",
+      "completedAt": "2026-11-09T00:43:25.5578986Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4362",
+      "cursor": 4362,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 214.04058,
+      "startedAt": "2026-11-09T00:43:25.5587824Z",
+      "completedAt": "2026-11-09T00:43:25.7728228Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4364",
+      "cursor": 4364,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 9071.237167,
+      "startedAt": "2026-11-09T00:43:25.7733278Z",
+      "completedAt": "2026-11-09T00:43:34.8445643Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4380",
+      "cursor": 4380,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 23.014848,
+      "startedAt": "2026-11-09T00:43:34.8449098Z",
+      "completedAt": "2026-11-09T00:43:34.8679245Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4382",
+      "cursor": 4382,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6518.916699,
+      "startedAt": "2026-11-09T00:43:34.8680218Z",
+      "completedAt": "2026-11-09T00:43:41.3869379Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4434",
+      "cursor": 4434,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 186.301867,
+      "startedAt": "2026-11-09T00:43:41.3874389Z",
+      "completedAt": "2026-11-09T00:43:41.5737406Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4436",
+      "cursor": 4436,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 7644.635336,
+      "startedAt": "2026-11-09T00:43:41.5742024Z",
+      "completedAt": "2026-11-09T00:43:49.2188373Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4440",
+      "cursor": 4440,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6604.127056,
+      "startedAt": "2026-11-09T00:43:49.2191285Z",
+      "completedAt": "2026-11-09T00:43:55.8232547Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4504",
+      "cursor": 4504,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 462.645794,
+      "startedAt": "2026-11-09T00:43:55.8251554Z",
+      "completedAt": "2026-11-09T00:43:56.2878010Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4506",
+      "cursor": 4506,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6408.002662,
+      "startedAt": "2026-11-09T00:43:56.2887307Z",
+      "completedAt": "2026-11-09T00:44:02.6967327Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4508",
+      "cursor": 4508,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6230.253086,
+      "startedAt": "2026-11-09T00:44:02.6968907Z",
+      "completedAt": "2026-11-09T00:44:08.9271432Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4524",
+      "cursor": 4524,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 21.212472,
+      "startedAt": "2026-11-09T00:44:08.9272826Z",
+      "completedAt": "2026-11-09T00:44:08.9484949Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4526",
+      "cursor": 4526,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6513.352561,
+      "startedAt": "2026-11-09T00:44:08.9486004Z",
+      "completedAt": "2026-11-09T00:44:15.4619525Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4578",
+      "cursor": 4578,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 245.25987,
+      "startedAt": "2026-11-09T00:44:15.4631198Z",
+      "completedAt": "2026-11-09T00:44:15.7083796Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4580",
+      "cursor": 4580,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8034.728692,
+      "startedAt": "2026-11-09T00:44:15.7088306Z",
+      "completedAt": "2026-11-09T00:44:23.7435586Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4596",
+      "cursor": 4596,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 16.529905,
+      "startedAt": "2026-11-09T00:44:23.7441107Z",
+      "completedAt": "2026-11-09T00:44:23.7606406Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4598",
+      "cursor": 4598,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6565.643818,
+      "startedAt": "2026-11-09T00:44:23.7607288Z",
+      "completedAt": "2026-11-09T00:44:30.3263722Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4650",
+      "cursor": 4650,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 227.204145,
+      "startedAt": "2026-11-09T00:44:30.3268422Z",
+      "completedAt": "2026-11-09T00:44:30.5540462Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4652",
+      "cursor": 4652,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 7946.473668,
+      "startedAt": "2026-11-09T00:44:30.5544511Z",
+      "completedAt": "2026-11-09T00:44:38.5009242Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4656",
+      "cursor": 4656,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6490.974649,
+      "startedAt": "2026-11-09T00:44:38.5013361Z",
+      "completedAt": "2026-11-09T00:44:44.9923101Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4720",
+      "cursor": 4720,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 419.080253,
+      "startedAt": "2026-11-09T00:44:44.9939601Z",
+      "completedAt": "2026-11-09T00:44:45.4130402Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4722",
+      "cursor": 4722,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6567.019257,
+      "startedAt": "2026-11-09T00:44:45.4139024Z",
+      "completedAt": "2026-11-09T00:44:51.9809211Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4724",
+      "cursor": 4724,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6499.787008,
+      "startedAt": "2026-11-09T00:44:51.9816893Z",
+      "completedAt": "2026-11-09T00:44:58.4814757Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4740",
+      "cursor": 4740,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 17.995897,
+      "startedAt": "2026-11-09T00:44:58.4816114Z",
+      "completedAt": "2026-11-09T00:44:58.4996071Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4742",
+      "cursor": 4742,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6310.915672,
+      "startedAt": "2026-11-09T00:44:58.4997123Z",
+      "completedAt": "2026-11-09T00:45:04.8106271Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4794",
+      "cursor": 4794,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 240.33006,
+      "startedAt": "2026-11-09T00:45:04.8111539Z",
+      "completedAt": "2026-11-09T00:45:05.0514837Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4796",
+      "cursor": 4796,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 9531.962054,
+      "startedAt": "2026-11-09T00:45:05.0520078Z",
+      "completedAt": "2026-11-09T00:45:14.5839693Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4812",
+      "cursor": 4812,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 23.280922,
+      "startedAt": "2026-11-09T00:45:14.5840989Z",
+      "completedAt": "2026-11-09T00:45:14.6073797Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4814",
+      "cursor": 4814,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 8044.96755,
+      "startedAt": "2026-11-09T00:45:14.6074767Z",
+      "completedAt": "2026-11-09T00:45:22.6524437Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4866",
+      "cursor": 4866,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 206.445062,
+      "startedAt": "2026-11-09T00:45:22.6530497Z",
+      "completedAt": "2026-11-09T00:45:22.8594946Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4868",
+      "cursor": 4868,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8085.321165,
+      "startedAt": "2026-11-09T00:45:22.8598692Z",
+      "completedAt": "2026-11-09T00:45:30.9451898Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4872",
+      "cursor": 4872,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 7014.130921,
+      "startedAt": "2026-11-09T00:45:30.9454298Z",
+      "completedAt": "2026-11-09T00:45:37.9595600Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4936",
+      "cursor": 4936,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 383.264809,
+      "startedAt": "2026-11-09T00:45:37.9611734Z",
+      "completedAt": "2026-11-09T00:45:38.3444381Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4938",
+      "cursor": 4938,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6217.953339,
+      "startedAt": "2026-11-09T00:45:38.3452782Z",
+      "completedAt": "2026-11-09T00:45:44.5632309Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4940",
+      "cursor": 4940,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6391.339413,
+      "startedAt": "2026-11-09T00:45:44.5633893Z",
+      "completedAt": "2026-11-09T00:45:50.9547281Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4956",
+      "cursor": 4956,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 27.525866,
+      "startedAt": "2026-11-09T00:45:50.9550491Z",
+      "completedAt": "2026-11-09T00:45:50.9825748Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:4958",
+      "cursor": 4958,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6534.930387,
+      "startedAt": "2026-11-09T00:45:50.9826792Z",
+      "completedAt": "2026-11-09T00:45:57.5176091Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5010",
+      "cursor": 5010,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 241.604379,
+      "startedAt": "2026-11-09T00:45:57.5184467Z",
+      "completedAt": "2026-11-09T00:45:57.7600509Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5012",
+      "cursor": 5012,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 7933.205034,
+      "startedAt": "2026-11-09T00:45:57.7605285Z",
+      "completedAt": "2026-11-09T00:46:05.6937330Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5028",
+      "cursor": 5028,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 24.41794,
+      "startedAt": "2026-11-09T00:46:05.6943238Z",
+      "completedAt": "2026-11-09T00:46:05.7187416Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5030",
+      "cursor": 5030,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6624.627103,
+      "startedAt": "2026-11-09T00:46:05.7188377Z",
+      "completedAt": "2026-11-09T00:46:12.3434643Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5082",
+      "cursor": 5082,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 236.944939,
+      "startedAt": "2026-11-09T00:46:12.3441773Z",
+      "completedAt": "2026-11-09T00:46:12.5811221Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5084",
+      "cursor": 5084,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8103.942511,
+      "startedAt": "2026-11-09T00:46:12.5815490Z",
+      "completedAt": "2026-11-09T00:46:20.6854909Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5088",
+      "cursor": 5088,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6800.376684,
+      "startedAt": "2026-11-09T00:46:20.6857463Z",
+      "completedAt": "2026-11-09T00:46:27.4861223Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5152",
+      "cursor": 5152,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 637.832428,
+      "startedAt": "2026-11-09T00:46:27.4887653Z",
+      "completedAt": "2026-11-09T00:46:28.1265976Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5154",
+      "cursor": 5154,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6352.062414,
+      "startedAt": "2026-11-09T00:46:28.1272183Z",
+      "completedAt": "2026-11-09T00:46:34.4792802Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5156",
+      "cursor": 5156,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6757.446218,
+      "startedAt": "2026-11-09T00:46:34.4794478Z",
+      "completedAt": "2026-11-09T00:46:41.2368934Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5172",
+      "cursor": 5172,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 17.606216,
+      "startedAt": "2026-11-09T00:46:41.2371048Z",
+      "completedAt": "2026-11-09T00:46:41.2547109Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5174",
+      "cursor": 5174,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6394.724134,
+      "startedAt": "2026-11-09T00:46:41.2548124Z",
+      "completedAt": "2026-11-09T00:46:47.6495359Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5226",
+      "cursor": 5226,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 251.324131,
+      "startedAt": "2026-11-09T00:46:47.6500870Z",
+      "completedAt": "2026-11-09T00:46:47.9014110Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5228",
+      "cursor": 5228,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8137.298386,
+      "startedAt": "2026-11-09T00:46:47.9018577Z",
+      "completedAt": "2026-11-09T00:46:56.0391552Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5244",
+      "cursor": 5244,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 16.591505,
+      "startedAt": "2026-11-09T00:46:56.0392995Z",
+      "completedAt": "2026-11-09T00:46:56.0558908Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5246",
+      "cursor": 5246,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6765.567372,
+      "startedAt": "2026-11-09T00:46:56.0559814Z",
+      "completedAt": "2026-11-09T00:47:02.8215483Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5298",
+      "cursor": 5298,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 196.454683,
+      "startedAt": "2026-11-09T00:47:02.8224504Z",
+      "completedAt": "2026-11-09T00:47:03.0189049Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5300",
+      "cursor": 5300,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8175.093726,
+      "startedAt": "2026-11-09T00:47:03.0193144Z",
+      "completedAt": "2026-11-09T00:47:11.1944072Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5304",
+      "cursor": 5304,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6780.461745,
+      "startedAt": "2026-11-09T00:47:11.1946796Z",
+      "completedAt": "2026-11-09T00:47:17.9751407Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5368",
+      "cursor": 5368,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 472.148574,
+      "startedAt": "2026-11-09T00:47:17.9767739Z",
+      "completedAt": "2026-11-09T00:47:18.4489224Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5370",
+      "cursor": 5370,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6690.15282,
+      "startedAt": "2026-11-09T00:47:18.4502688Z",
+      "completedAt": "2026-11-09T00:47:25.1404211Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5372",
+      "cursor": 5372,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6586.288312,
+      "startedAt": "2026-11-09T00:47:25.1407561Z",
+      "completedAt": "2026-11-09T00:47:31.7270439Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5388",
+      "cursor": 5388,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 20.130704,
+      "startedAt": "2026-11-09T00:47:31.7277373Z",
+      "completedAt": "2026-11-09T00:47:31.7478679Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5390",
+      "cursor": 5390,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6326.669427,
+      "startedAt": "2026-11-09T00:47:31.7479623Z",
+      "completedAt": "2026-11-09T00:47:38.0746311Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5442",
+      "cursor": 5442,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 247.530708,
+      "startedAt": "2026-11-09T00:47:38.0751795Z",
+      "completedAt": "2026-11-09T00:47:38.3227100Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5444",
+      "cursor": 5444,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 7955.783731,
+      "startedAt": "2026-11-09T00:47:38.3231929Z",
+      "completedAt": "2026-11-09T00:47:46.2789761Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5460",
+      "cursor": 5460,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 18.427131,
+      "startedAt": "2026-11-09T00:47:46.2791086Z",
+      "completedAt": "2026-11-09T00:47:46.2975357Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5462",
+      "cursor": 5462,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6398.554858,
+      "startedAt": "2026-11-09T00:47:46.2976272Z",
+      "completedAt": "2026-11-09T00:47:52.6961815Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5514",
+      "cursor": 5514,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 198.251469,
+      "startedAt": "2026-11-09T00:47:52.6971131Z",
+      "completedAt": "2026-11-09T00:47:52.8953644Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5516",
+      "cursor": 5516,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8253.617342,
+      "startedAt": "2026-11-09T00:47:52.8957794Z",
+      "completedAt": "2026-11-09T00:48:01.1493962Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5520",
+      "cursor": 5520,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6777.849688,
+      "startedAt": "2026-11-09T00:48:01.1496947Z",
+      "completedAt": "2026-11-09T00:48:07.9275437Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5584",
+      "cursor": 5584,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 373.353963,
+      "startedAt": "2026-11-09T00:48:07.9292308Z",
+      "completedAt": "2026-11-09T00:48:08.3025846Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5586",
+      "cursor": 5586,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6430.028968,
+      "startedAt": "2026-11-09T00:48:08.3034188Z",
+      "completedAt": "2026-11-09T00:48:14.7334472Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5588",
+      "cursor": 5588,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6392.448781,
+      "startedAt": "2026-11-09T00:48:14.7336015Z",
+      "completedAt": "2026-11-09T00:48:21.1260496Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5604",
+      "cursor": 5604,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 25.71306,
+      "startedAt": "2026-11-09T00:48:21.1262274Z",
+      "completedAt": "2026-11-09T00:48:21.1519403Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5606",
+      "cursor": 5606,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 7531.557423,
+      "startedAt": "2026-11-09T00:48:21.1520472Z",
+      "completedAt": "2026-11-09T00:48:28.6836040Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5658",
+      "cursor": 5658,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 341.610523,
+      "startedAt": "2026-11-09T00:48:28.6842894Z",
+      "completedAt": "2026-11-09T00:48:29.0258997Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5660",
+      "cursor": 5660,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8862.870615,
+      "startedAt": "2026-11-09T00:48:29.0269508Z",
+      "completedAt": "2026-11-09T00:48:37.8898205Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5676",
+      "cursor": 5676,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 24.580055,
+      "startedAt": "2026-11-09T00:48:37.8899718Z",
+      "completedAt": "2026-11-09T00:48:37.9145517Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5678",
+      "cursor": 5678,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6422.20219,
+      "startedAt": "2026-11-09T00:48:37.9147590Z",
+      "completedAt": "2026-11-09T00:48:44.3369607Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5730",
+      "cursor": 5730,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 225.198248,
+      "startedAt": "2026-11-09T00:48:44.3376806Z",
+      "completedAt": "2026-11-09T00:48:44.5628787Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5732",
+      "cursor": 5732,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8040.623424,
+      "startedAt": "2026-11-09T00:48:44.5632931Z",
+      "completedAt": "2026-11-09T00:48:52.6039159Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5736",
+      "cursor": 5736,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 7001.849235,
+      "startedAt": "2026-11-09T00:48:52.6041959Z",
+      "completedAt": "2026-11-09T00:48:59.6060444Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5800",
+      "cursor": 5800,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 408.895363,
+      "startedAt": "2026-11-09T00:48:59.6077158Z",
+      "completedAt": "2026-11-09T00:49:00.0166110Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5802",
+      "cursor": 5802,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6673.065776,
+      "startedAt": "2026-11-09T00:49:00.0175369Z",
+      "completedAt": "2026-11-09T00:49:06.6906020Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5804",
+      "cursor": 5804,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6597.878998,
+      "startedAt": "2026-11-09T00:49:06.6907681Z",
+      "completedAt": "2026-11-09T00:49:13.2886465Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5820",
+      "cursor": 5820,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 21.374792,
+      "startedAt": "2026-11-09T00:49:13.2888357Z",
+      "completedAt": "2026-11-09T00:49:13.3102102Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5822",
+      "cursor": 5822,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6353.77606,
+      "startedAt": "2026-11-09T00:49:13.3103167Z",
+      "completedAt": "2026-11-09T00:49:19.6640921Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5874",
+      "cursor": 5874,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 355.481791,
+      "startedAt": "2026-11-09T00:49:19.6647402Z",
+      "completedAt": "2026-11-09T00:49:20.0202210Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5876",
+      "cursor": 5876,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8442.054002,
+      "startedAt": "2026-11-09T00:49:20.0213003Z",
+      "completedAt": "2026-11-09T00:49:28.4633538Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5892",
+      "cursor": 5892,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 18.479391,
+      "startedAt": "2026-11-09T00:49:28.4636438Z",
+      "completedAt": "2026-11-09T00:49:28.4821231Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5894",
+      "cursor": 5894,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6658.470429,
+      "startedAt": "2026-11-09T00:49:28.4822507Z",
+      "completedAt": "2026-11-09T00:49:35.1407206Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5946",
+      "cursor": 5946,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 217.665699,
+      "startedAt": "2026-11-09T00:49:35.1411912Z",
+      "completedAt": "2026-11-09T00:49:35.3588567Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5948",
+      "cursor": 5948,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8519.846851,
+      "startedAt": "2026-11-09T00:49:35.3593075Z",
+      "completedAt": "2026-11-09T00:49:43.8791538Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:5952",
+      "cursor": 5952,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6994.802162,
+      "startedAt": "2026-11-09T00:49:43.8794548Z",
+      "completedAt": "2026-11-09T00:49:50.8742564Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6016",
+      "cursor": 6016,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 377.654514,
+      "startedAt": "2026-11-09T00:49:50.8760962Z",
+      "completedAt": "2026-11-09T00:49:51.2537505Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6018",
+      "cursor": 6018,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6747.741596,
+      "startedAt": "2026-11-09T00:49:51.2547732Z",
+      "completedAt": "2026-11-09T00:49:58.0025142Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6020",
+      "cursor": 6020,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6446.224919,
+      "startedAt": "2026-11-09T00:49:58.0026845Z",
+      "completedAt": "2026-11-09T00:50:04.4489088Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6036",
+      "cursor": 6036,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 20.844951,
+      "startedAt": "2026-11-09T00:50:04.4491122Z",
+      "completedAt": "2026-11-09T00:50:04.4699570Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6038",
+      "cursor": 6038,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6441.910838,
+      "startedAt": "2026-11-09T00:50:04.4700656Z",
+      "completedAt": "2026-11-09T00:50:10.9119757Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6090",
+      "cursor": 6090,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 226.57336,
+      "startedAt": "2026-11-09T00:50:10.9125080Z",
+      "completedAt": "2026-11-09T00:50:11.1390812Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6092",
+      "cursor": 6092,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8521.451331,
+      "startedAt": "2026-11-09T00:50:11.1394964Z",
+      "completedAt": "2026-11-09T00:50:19.6609472Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6108",
+      "cursor": 6108,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 16.503937,
+      "startedAt": "2026-11-09T00:50:19.6611021Z",
+      "completedAt": "2026-11-09T00:50:19.6776059Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6110",
+      "cursor": 6110,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6387.453009,
+      "startedAt": "2026-11-09T00:50:19.6777084Z",
+      "completedAt": "2026-11-09T00:50:26.0651609Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6162",
+      "cursor": 6162,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 220.945472,
+      "startedAt": "2026-11-09T00:50:26.0656769Z",
+      "completedAt": "2026-11-09T00:50:26.2866222Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6164",
+      "cursor": 6164,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8628.921013,
+      "startedAt": "2026-11-09T00:50:26.2870341Z",
+      "completedAt": "2026-11-09T00:50:34.9159545Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6168",
+      "cursor": 6168,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6886.340742,
+      "startedAt": "2026-11-09T00:50:34.9162081Z",
+      "completedAt": "2026-11-09T00:50:41.8025482Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6232",
+      "cursor": 6232,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 403.059001,
+      "startedAt": "2026-11-09T00:50:41.8041802Z",
+      "completedAt": "2026-11-09T00:50:42.2072390Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6234",
+      "cursor": 6234,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6601.449413,
+      "startedAt": "2026-11-09T00:50:42.2081972Z",
+      "completedAt": "2026-11-09T00:50:48.8096459Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6236",
+      "cursor": 6236,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6303.868889,
+      "startedAt": "2026-11-09T00:50:48.8099723Z",
+      "completedAt": "2026-11-09T00:50:55.1138405Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6252",
+      "cursor": 6252,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 18.287324,
+      "startedAt": "2026-11-09T00:50:55.1142195Z",
+      "completedAt": "2026-11-09T00:50:55.1325067Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6254",
+      "cursor": 6254,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6923.570644,
+      "startedAt": "2026-11-09T00:50:55.1326048Z",
+      "completedAt": "2026-11-09T00:51:02.0561750Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6306",
+      "cursor": 6306,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 403.745428,
+      "startedAt": "2026-11-09T00:51:02.0570623Z",
+      "completedAt": "2026-11-09T00:51:02.4608074Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6308",
+      "cursor": 6308,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8387.662074,
+      "startedAt": "2026-11-09T00:51:02.4614515Z",
+      "completedAt": "2026-11-09T00:51:10.8491130Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6324",
+      "cursor": 6324,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 17.392749,
+      "startedAt": "2026-11-09T00:51:10.8492471Z",
+      "completedAt": "2026-11-09T00:51:10.8666397Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6326",
+      "cursor": 6326,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6491.397221,
+      "startedAt": "2026-11-09T00:51:10.8667444Z",
+      "completedAt": "2026-11-09T00:51:17.3581412Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6378",
+      "cursor": 6378,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 204.269548,
+      "startedAt": "2026-11-09T00:51:17.3592102Z",
+      "completedAt": "2026-11-09T00:51:17.5634796Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6380",
+      "cursor": 6380,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8494.96643,
+      "startedAt": "2026-11-09T00:51:17.5639003Z",
+      "completedAt": "2026-11-09T00:51:26.0588659Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6384",
+      "cursor": 6384,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6898.624696,
+      "startedAt": "2026-11-09T00:51:26.0591545Z",
+      "completedAt": "2026-11-09T00:51:32.9577783Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6448",
+      "cursor": 6448,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 660.172125,
+      "startedAt": "2026-11-09T00:51:32.9595700Z",
+      "completedAt": "2026-11-09T00:51:33.6197420Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6450",
+      "cursor": 6450,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6541.418959,
+      "startedAt": "2026-11-09T00:51:33.6205576Z",
+      "completedAt": "2026-11-09T00:51:40.1619759Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6452",
+      "cursor": 6452,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6287.857667,
+      "startedAt": "2026-11-09T00:51:40.1621346Z",
+      "completedAt": "2026-11-09T00:51:46.4499916Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6468",
+      "cursor": 6468,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 19.764014,
+      "startedAt": "2026-11-09T00:51:46.4501654Z",
+      "completedAt": "2026-11-09T00:51:46.4699292Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6470",
+      "cursor": 6470,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6731.11723,
+      "startedAt": "2026-11-09T00:51:46.4700283Z",
+      "completedAt": "2026-11-09T00:51:53.2011449Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6522",
+      "cursor": 6522,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 221.088204,
+      "startedAt": "2026-11-09T00:51:53.2016783Z",
+      "completedAt": "2026-11-09T00:51:53.4227663Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6524",
+      "cursor": 6524,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8570.600437,
+      "startedAt": "2026-11-09T00:51:53.4234055Z",
+      "completedAt": "2026-11-09T00:52:01.9940053Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6540",
+      "cursor": 6540,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 44.988554,
+      "startedAt": "2026-11-09T00:52:01.9941495Z",
+      "completedAt": "2026-11-09T00:52:02.0391380Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6542",
+      "cursor": 6542,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6722.031352,
+      "startedAt": "2026-11-09T00:52:02.0392323Z",
+      "completedAt": "2026-11-09T00:52:08.7612631Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6594",
+      "cursor": 6594,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 278.366514,
+      "startedAt": "2026-11-09T00:52:08.7618063Z",
+      "completedAt": "2026-11-09T00:52:09.0401723Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6596",
+      "cursor": 6596,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 7943.371923,
+      "startedAt": "2026-11-09T00:52:09.0407056Z",
+      "completedAt": "2026-11-09T00:52:16.9840769Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6600",
+      "cursor": 6600,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6651.169813,
+      "startedAt": "2026-11-09T00:52:16.9844365Z",
+      "completedAt": "2026-11-09T00:52:23.6356058Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6664",
+      "cursor": 6664,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 428.22213,
+      "startedAt": "2026-11-09T00:52:23.6372559Z",
+      "completedAt": "2026-11-09T00:52:24.0654779Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6666",
+      "cursor": 6666,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6324.85442,
+      "startedAt": "2026-11-09T00:52:24.0843059Z",
+      "completedAt": "2026-11-09T00:52:30.4091593Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6668",
+      "cursor": 6668,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6386.855164,
+      "startedAt": "2026-11-09T00:52:30.4093292Z",
+      "completedAt": "2026-11-09T00:52:36.7961838Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6684",
+      "cursor": 6684,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 19.187868,
+      "startedAt": "2026-11-09T00:52:36.7966409Z",
+      "completedAt": "2026-11-09T00:52:36.8158287Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6686",
+      "cursor": 6686,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 6392.478857,
+      "startedAt": "2026-11-09T00:52:36.8160848Z",
+      "completedAt": "2026-11-09T00:52:43.2085631Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6738",
+      "cursor": 6738,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 194.5291,
+      "startedAt": "2026-11-09T00:52:43.2091134Z",
+      "completedAt": "2026-11-09T00:52:43.4036424Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6740",
+      "cursor": 6740,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8196.804898,
+      "startedAt": "2026-11-09T00:52:43.4044809Z",
+      "completedAt": "2026-11-09T00:52:51.6012848Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6756",
+      "cursor": 6756,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 16.661954,
+      "startedAt": "2026-11-09T00:52:51.6016302Z",
+      "completedAt": "2026-11-09T00:52:51.6182920Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6758",
+      "cursor": 6758,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6869.999936,
+      "startedAt": "2026-11-09T00:52:51.6183958Z",
+      "completedAt": "2026-11-09T00:52:58.4883952Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6810",
+      "cursor": 6810,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 199.359901,
+      "startedAt": "2026-11-09T00:52:58.4888943Z",
+      "completedAt": "2026-11-09T00:52:58.6882541Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6812",
+      "cursor": 6812,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8419.739282,
+      "startedAt": "2026-11-09T00:52:58.6886320Z",
+      "completedAt": "2026-11-09T00:53:07.1083704Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6816",
+      "cursor": 6816,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose",
+      "durationMilliseconds": 6722.883836,
+      "startedAt": "2026-11-09T00:53:07.1086657Z",
+      "completedAt": "2026-11-09T00:53:13.8315485Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6880",
+      "cursor": 6880,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.select",
+      "durationMilliseconds": 423.286339,
+      "startedAt": "2026-11-09T00:53:13.8333045Z",
+      "completedAt": "2026-11-09T00:53:14.2565907Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6882",
+      "cursor": 6882,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.prepare-variation",
+      "durationMilliseconds": 6597.54651,
+      "startedAt": "2026-11-09T00:53:14.2578945Z",
+      "completedAt": "2026-11-09T00:53:20.8554404Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6884",
+      "cursor": 6884,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.compose-model",
+      "durationMilliseconds": 6746.544855,
+      "startedAt": "2026-11-09T00:53:20.8558039Z",
+      "completedAt": "2026-11-09T00:53:27.6023478Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6900",
+      "cursor": 6900,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.model",
+      "durationMilliseconds": 20.193629,
+      "startedAt": "2026-11-09T00:53:27.6025074Z",
+      "completedAt": "2026-11-09T00:53:27.6227008Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6902",
+      "cursor": 6902,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.decide",
+      "durationMilliseconds": 7557.688521,
+      "startedAt": "2026-11-09T00:53:27.6227940Z",
+      "completedAt": "2026-11-09T00:53:35.1804816Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6954",
+      "cursor": 6954,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain-intent",
+      "durationMilliseconds": 226.766941,
+      "startedAt": "2026-11-09T00:53:35.1810286Z",
+      "completedAt": "2026-11-09T00:53:35.4077954Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6956",
+      "cursor": 6956,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.issue",
+      "durationMilliseconds": 8270.97876,
+      "startedAt": "2026-11-09T00:53:35.4082697Z",
+      "completedAt": "2026-11-09T00:53:43.6792480Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6972",
+      "cursor": 6972,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.act",
+      "durationMilliseconds": 17.087553,
+      "startedAt": "2026-11-09T00:53:43.6793817Z",
+      "completedAt": "2026-11-09T00:53:43.6964691Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:6974",
+      "cursor": 6974,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.observe",
+      "durationMilliseconds": 6626.5336,
+      "startedAt": "2026-11-09T00:53:43.6965743Z",
+      "completedAt": "2026-11-09T00:53:50.3231073Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:7026",
+      "cursor": 7026,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.retain",
+      "durationMilliseconds": 188.961644,
+      "startedAt": "2026-11-09T00:53:50.3236008Z",
+      "completedAt": "2026-11-09T00:53:50.5125623Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:7028",
+      "cursor": 7028,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.route",
+      "durationMilliseconds": 8022.622698,
+      "startedAt": "2026-11-09T00:53:50.5129929Z",
+      "completedAt": "2026-11-09T00:53:58.5356151Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:7032",
+      "cursor": 7032,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.remember-prepare",
+      "durationMilliseconds": 6503.970464,
+      "startedAt": "2026-11-09T00:53:58.5358608Z",
+      "completedAt": "2026-11-09T00:54:05.0398306Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:7048",
+      "cursor": 7048,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.remember",
+      "durationMilliseconds": 17.974752,
+      "startedAt": "2026-11-09T00:54:05.0399540Z",
+      "completedAt": "2026-11-09T00:54:05.0579286Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:7050",
+      "cursor": 7050,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.record-prepare",
+      "durationMilliseconds": 6479.986213,
+      "startedAt": "2026-11-09T00:54:05.0580230Z",
+      "completedAt": "2026-11-09T00:54:11.5380085Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:7102",
+      "cursor": 7102,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.record",
+      "durationMilliseconds": 188.260579,
+      "startedAt": "2026-11-09T00:54:11.5383676Z",
+      "completedAt": "2026-11-09T00:54:11.7266280Z"
+    },
+    {
+      "eventId": "urn:sfx-api:run-event:f1ce05ef-5047-40a2-9768-204db8bd6d3d:7104",
+      "cursor": 7104,
+      "cellId": "cell:mechanic:request-capability-from-objective-v3.return",
+      "durationMilliseconds": 8457.318978,
+      "startedAt": "2026-11-09T00:54:11.7268689Z",
+      "completedAt": "2026-11-09T00:54:20.1841872Z"
+    }
+  ]
+}
