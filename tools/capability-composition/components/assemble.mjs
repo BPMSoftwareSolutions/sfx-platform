@@ -8,8 +8,8 @@ import {composeMechanic} from './mechanic.mjs';
 import {composeProof} from './proof.mjs';
 import {CAPABILITY_NAMESPACE, PLATFORM_NAMESPACE, SCAFFOLD_ID, bindingText, scaffoldPorts, scenarioText} from './scaffold-ports.mjs';
 import {
-  DEFAULT_CI, embed, forJson, forJsonText, isRequestObject, jsonQuery, openJson, queryOf, requestText, sha256, sqlEquals,
-  valueOf,
+  DEFAULT_CI, compilerText, embed, forJson, forJsonText, isRequestObject, jsonQuery, jsonValue, nullIfEmpty, openJson, queryOf,
+  requestText, sha256, sqlEquals, truncate, valueOf,
 } from './sql-json.mjs';
 
 /**
@@ -21,8 +21,8 @@ import {
  */
 /**
  * @typedef {object} Compiler
- * @property {(source: string, estateModel: number) => Promise<object>} compile capability-dsl-compilation: {status,
- *   documentDigest, document:{capabilityId}, diagnostics:[{code, line, message}]}; a throw is a failed compile.
+ * @property {(source: string, estateModel: number) => Promise<string|object>} compile the compiler's value row as
+ *   text: {status, documentDigest, document, diagnostics:[{code, line, message}]}; a throw is a failed compile.
  */
 
 const member = (outcome, key) => openJson(outcome === null ? '{}' : JSON.stringify(outcome), '$.dsl').find(r => r.key === key)?.value ?? null;
@@ -59,7 +59,10 @@ export async function assembleCandidate(input, {estate, compiler, estateModel = 
     const requests = altitudeRequests(text, cap);
     rf = composeFeature(requests.feature);
     rc = composeContracts(requests.contracts);
-    rm = composeMechanic(requests.mechanic(rc), mechanicOptions);
+    // A cloned mechanic reads its installed definition here, so the mechanic composition itself stays pure.
+    const fromName = truncate(nullIfEmpty(jsonValue(jsonQuery(text, '$.mechanic') ?? '{}', '$.from.procedureName')), 400);
+    const definition = fromName === null ? null : await estate.procedureDefinition(fromName);
+    rm = composeMechanic(requests.mechanic(rc), {estate: {procedureDefinition: () => definition}, ...mechanicOptions});
     rp = composeProof(requests.proof(rc));
     for (const doc of [rf, rc, rm, rp]) for (const x of doc.diagnostics) d.push([x.altitude, x.code, x.message ?? null]);
   }
@@ -78,20 +81,21 @@ export async function assembleCandidate(input, {estate, compiler, estateModel = 
     binding = bindingText(cap, ports);
     dsl = `${member(rf, 'header')}\n${member(rc, 'contracts')}\n${scenario}\n${binding}`;
     dslDigest = sha256(dsl);
-    let result = null;
+    let cres = null;
     try {
-      result = await compiler.compile(dsl, model);
-      compiled = {status: result?.status ?? null, documentDigest: result?.documentDigest ?? null};
-      for (const x of result?.diagnostics ?? []) {
-        d.push(['compile', x.code ?? 'DSL_DIAGNOSTIC', ((x.line === null || x.line === undefined ? '' : `line ${x.line}: `) + (x.message ?? '')).slice(0, 2000)]);
+      cres = compilerText(await compiler.compile(dsl, model));
+      compiled = {status: truncate(jsonValue(cres, '$.status'), 40), documentDigest: truncate(jsonValue(cres, '$.documentDigest'), 80)};
+      for (const x of openJson(cres ?? '{}', '$.diagnostics')) {
+        const line = jsonValue(x.value, '$.line');
+        d.push(['compile', jsonValue(x.value, '$.code') ?? 'DSL_DIAGNOSTIC', ((line === null ? '' : `line ${line}: `) + (jsonValue(x.value, '$.message') ?? '')).slice(0, 2000)]);
       }
     } catch (error) {
-      compiled = {status: 'REFUSED', documentDigest: null};
+      compiled = {status: 'REFUSED', documentDigest: compiled.documentDigest};
       d.push(['compile', 'DSL_COMPILE_FAILED', String(error?.message ?? error).slice(0, 2000)]);
     }
     const isCompiled = sqlEquals(compiled.status, 'COMPILED', DEFAULT_CI);
     if (!isCompiled && !d.some(x => x[0] === 'compile')) d.push(['compile', 'DSL_NOT_COMPILED', compiled.status ?? '(no status)']);
-    const compiledId = result?.document?.capabilityId ?? null;
+    const compiledId = truncate(jsonValue(cres, '$.document.capabilityId'), 400);
     if (isCompiled && !sqlEquals(compiledId ?? '', cap, DEFAULT_CI)) {
       d.push(['compile', 'COMPILED_IDENTITY_MISMATCH', 'the compiled document declares ' + (compiledId ?? '(none)')]);
     }

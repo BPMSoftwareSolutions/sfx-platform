@@ -29,10 +29,11 @@ function parseValue(text, start) {
     let i = skipWhitespace(text, from + 1);
     if (text[i] === close) return container(object, from, i + 1, children);
     for (;;) {
-      let key = null;
+      let key = null, keyFrom = null;
       if (object) {
         i = skipWhitespace(text, i);
         if (text[i] !== '"') throw new SyntaxError('property name expected at ' + i);
+        keyFrom = i;
         const name = parseString(text, i);
         key = name.value;
         i = skipWhitespace(text, name.end);
@@ -40,7 +41,7 @@ function parseValue(text, start) {
         i += 1;
       }
       const node = parseValue(text, i);
-      children.push(object ? {key, node} : node);
+      children.push(object ? {key, keyFrom, node} : node);
       i = skipWhitespace(text, node.end);
       if (text[i] === ',') { i += 1; continue; }
       if (text[i] === close) return container(object, from, i + 1, children);
@@ -288,10 +289,60 @@ export function forJsonText(entries) {
   const parts = [];
   for (const [key, value] of entries) {
     if (value === null || value === undefined) continue;
-    if (typeof value === 'object') { if (value.json !== null && value.json !== undefined) parts.push(JSON.stringify(key) + ':' + value.json); }
-    else parts.push(JSON.stringify(key) + ':' + JSON.stringify(value));
+    const name = '"' + stringEscapeJson(key) + '":';
+    if (typeof value === 'object') { if (value.json !== null && value.json !== undefined) parts.push(name + value.json); }
+    else parts.push(name + '"' + stringEscapeJson(String(value)) + '"');
   }
   return '{' + parts.join(',') + '}';
+}
+
+/** LOWER(s) code unit for code unit, so positions in the lowered text address the original. */
+export function lowerSameLength(s) {
+  let out = '';
+  for (const c of s) { const l = c.toLowerCase(); out += l.length === c.length ? l : c; }
+  return out;
+}
+
+/** CHARINDEX(find, s) under the default collation: case-insensitive, 0-based, -1 when absent or either is null. */
+export function ciIndexOf(s, find) {
+  return s === null || find === null ? -1 : lowerSameLength(s).indexOf(lowerSameLength(find));
+}
+
+/** A compiler result as the text the estate compiler returns (its value row); objects are serialized. */
+export function compilerText(result) {
+  return result === null || result === undefined ? null : typeof result === 'string' ? result : JSON.stringify(result);
+}
+
+/**
+ * JSON_MODIFY(text, path, string value) in lax mode, editing the text in place: an existing member's value is
+ * replaced, a missing member is appended to its object, null removes the member, and a missing parent leaves the
+ * text unchanged.
+ */
+export function jsonModifyString(text, path, value) {
+  const root = rootOf(text);
+  if (!root) return null;
+  const all = steps(path);
+  const last = all.pop();
+  let parent = root;
+  for (const step of all) {
+    parent = typeof step === 'number' ? (parent.type === JSON_TYPE.array ? parent.items[step] ?? null : null)
+      : (parent.type === JSON_TYPE.object ? parent.members.find(m => m.key === step)?.node ?? null : null);
+    if (!parent) return text;
+  }
+  if (parent.type !== JSON_TYPE.object || typeof last !== 'string') return text;
+  const index = parent.members.findIndex(m => m.key === last);
+  const literal = value === null ? null : '"' + stringEscapeJson(value) + '"';
+  if (index >= 0) {
+    const member = parent.members[index];
+    if (literal !== null) return text.slice(0, member.node.from) + literal + text.slice(member.node.end);
+    let start = member.keyFrom, end = member.node.end;
+    if (index > 0) start = text.lastIndexOf(',', start);
+    else if (parent.members.length > 1) end = text.indexOf(',', end) + 1;
+    return text.slice(0, start) + text.slice(end);
+  }
+  if (literal === null) return text;
+  const close = parent.end - 1;
+  return text.slice(0, close) + (parent.members.length ? ',' : '') + '"' + stringEscapeJson(last) + '":' + literal + text.slice(close);
 }
 
 /** JSON_VALUE over a composed outcome, as the procedures read each other's @result text. */
