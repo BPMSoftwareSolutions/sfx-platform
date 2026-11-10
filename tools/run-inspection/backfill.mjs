@@ -13,6 +13,7 @@ const temp=fs.mkdtempSync(path.join(os.tmpdir(),'sfx-call-chain-backfill-'));
 const arg=name=>{const i=process.argv.indexOf(name);return i<0?null:process.argv[i+1];};
 const lower=arg('--lower')??'',upper=arg('--upper');
 const pageBytes=Number(arg('--page-bytes')??3932160);
+const missingOnly=process.argv.includes('--missing-only');
 const checkpointPath=arg('--checkpoint');
 const saved=checkpointPath&&fs.existsSync(checkpointPath)?JSON.parse(fs.readFileSync(checkpointPath,'utf8')):null;
 // Operator recovery scope; routine SQL inspection still accepts only @run_id.
@@ -33,9 +34,9 @@ async function api(statement,input={}){
 }
 try{
  const {cutoff}=saved??await api("SELECT (SELECT SYSUTCDATETIME() cutoff FOR JSON PATH,WITHOUT_ARRAY_WRAPPER) value;");
- if(saved&&(saved.endpoint!==config.endpoint||saved.lower!==lower||saved.upper!==upper||saved.runId!==runId))throw Error('Checkpoint belongs to another migration scope.');
+ if(saved&&(saved.endpoint!==config.endpoint||saved.lower!==lower||saved.upper!==upper||saved.runId!==runId||Boolean(saved.missingOnly)!==missingOnly))throw Error('Checkpoint belongs to another migration scope.');
  let chunks=saved?.indexedChunks??0,invocations=saved?.indexedInvocations??0,afterRun=saved?.afterRun??lower,afterCursor=saved?.afterCursor??0;
- function save(complete=false){if(!checkpointPath)return;fs.mkdirSync(path.dirname(path.resolve(checkpointPath)),{recursive:true});const next=checkpointPath+'.next';fs.writeFileSync(next,JSON.stringify({endpoint:config.endpoint,cutoff,lower,upper,runId,afterRun,afterCursor,indexedChunks:chunks,indexedInvocations:invocations,complete},null,2)+'\n');fs.renameSync(next,checkpointPath);}
+ function save(complete=false){if(!checkpointPath)return;fs.mkdirSync(path.dirname(path.resolve(checkpointPath)),{recursive:true});const next=checkpointPath+'.next';fs.writeFileSync(next,JSON.stringify({endpoint:config.endpoint,cutoff,lower,upper,runId,missingOnly,afterRun,afterCursor,indexedChunks:chunks,indexedInvocations:invocations,complete},null,2)+'\n');fs.renameSync(next,checkpointPath);}
  for(;;){
   const page=await api(`SET NOCOUNT ON;
    DECLARE @cutoff datetime2=TRY_CONVERT(datetime2,JSON_VALUE(@input,'$.cutoff'));
@@ -46,6 +47,9 @@ try{
    AND (@upper IS NULL OR t.run_id<@upper)
    AND t.run_id>=@afterRun
    AND (t.run_id>@afterRun OR (t.run_id=@afterRun AND t.first_cursor>@afterCursor))
+   ${missingOnly?`AND NOT EXISTS(SELECT 1 FROM evidence.run_call_chain_chunk indexed
+    WHERE indexed.run_id=t.run_id COLLATE Latin1_General_100_BIN2
+    AND indexed.first_cursor=t.first_cursor AND indexed.source_digest=t.content_digest)`:''}
    ORDER BY t.run_id,t.first_cursor;
    ;WITH sized AS(SELECT *,SUM(CONVERT(bigint,content_bytes)) OVER(ORDER BY run_id,first_cursor ROWS UNBOUNDED PRECEDING) cumulativeBytes,
     ROW_NUMBER() OVER(ORDER BY run_id,first_cursor) rn FROM #candidates)

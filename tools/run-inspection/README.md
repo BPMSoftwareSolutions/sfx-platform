@@ -120,7 +120,7 @@ node tools/run-inspection/prepare-tests.mjs C:/temp/inspection-fixture.sql
 The generated test SQL is restricted to the isolated `SfxRunInspectionFixture`
 database. An optional native chunk export exercises the exact historical data.
 [qualification.json](qualification.json) records the actual local SQL execution,
-exact seven-column/14-row comparison and remaining staging proof.
+exact seven-column/14-row comparison and live verification receipts.
 
 [04-inspect-trace-binding.sql](04-inspect-trace-binding.sql) reads selected estate
 definitions and the normalized executable port references together. Use it to
@@ -146,6 +146,12 @@ split into disjoint ranges with `--lower` and `--upper`; each range has its own
 chunks. The API's existing authenticated client is used directly, with no database
 client or connection string. The bytes are decoded locally only for this historical
 infrastructure migration; new traces are indexed automatically online.
+
+After the fixed historical cohort completes, a final `--missing-only` pass with
+a new checkpoint picks up retained chunks between that cohort's cutoff and the
+automatic-ingestion deployment. It selects missing source receipts before loading
+their compressed bytes; it does not download or decode completed history again.
+The coverage query below establishes completion independently of importer counters.
 
 [05-read-coverage.sql](05-read-coverage.sql) independently counts source chunks and
 matching index receipts at a retained cutoff. A migration is complete only when
