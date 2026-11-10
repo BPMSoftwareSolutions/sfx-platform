@@ -16,7 +16,6 @@ reasoning and evidence are in the [fulfillment invariant record](../../docs/anal
 | Clone of `csharp-widest-vertical-path` | Composed and equivalent at every altitude **in an estate copy**; not built live | [clone candidate](qualification/clone-candidate-sandbox.json), [22 of 22](qualification/sandbox-run-2026-11-09.json) |
 | Executable scaffold | Proven in the copy; usable live once `compose-capability-scaffold` is declared | same |
 | Roadmap 4–6: authoring-chain outcome variants, OV3 reference-sized drafting, bounded inference | Not started | [record, roadmap](../../docs/analysis/fulfillment-invariant-2026-11-09.md#roadmap) |
-| Run completion in the identity database | **Not retained** for any run admitted since 22:29:42Z; step 1 waits on it | [before you start](#before-you-start), probe rechecked 2026-11-10 00:15Z |
 
 Step 1 below installs the procedures again through the engineering-change writer. That replaces your install
 with the same code and, through `grantExecuteOn`, grants the reader EXECUTE. It also writes the ledger rows the
@@ -34,38 +33,7 @@ function Call([string] $capability, [string] $inputJson, [string] $saveAs) {
   Get-Content -Raw "$out\$saveAs"
 }
 sfx-api whoami --json            # AUTHENTICATED as 565de6d4-ebcd-408b-9359-04d21dc62183
-Call read-flight-closure '{"promiseId":"cap-verify-hosted-execution-receipt-build-e711e93f"}' 00-probe.json
 ```
-
-**The probe should return a `flight-closure.v1` with `PROMISE_CLOSED` within seconds.**
-
-If it prints `Run <id>` and then waits, the run's completion is not being retained. This held for every run
-admitted from 2026-11-09 22:29:42Z, and was rechecked from 2026-11-10 00:15Z to 00:46Z:
-- The runtime kernel executes the run to `run.exited`, and its trace is retained. The published read
-  `GET /sfx/v1/runs/<id>/events` returns it.
-- `GET /sfx/v1/runs/<id>` returns `run: null`. The identity database holds no completion for the run, so it has
-  no run document, graphs or output.
-- The CLI keeps waiting past `--timeout`. That is a separate platform defect, described below.
-
-Recording a run's completion is the estate-declared `complete-run-evidence` capability. The runtime kernel runs
-it, and it writes `evidence.complete_run` in the identity database. The API host only projects what is
-retained. The last completion was at 19:19:12Z, and no run was admitted between then and 22:29:42Z, so
-completion stopped somewhere in that window. `evidence.complete_run` has not changed since 2026-10-12. At 00:40Z no
-request in the identity database was blocked and no transaction had been open for more than two minutes. The
-estate recorded no engineering change in the window. The cause is not yet established. Treat its repair as estate work until
-evidence shows otherwise.
-
-Don't start step 1 until the probe completes. A run admitted meanwhile retains no output or graphs, so its
-result can't be read back under its run ID. The trace carries small outcomes inline, but a 4.3 KB result was
-retained only as a `payloadRef`.
-
-**CLI wait defect (platform).** The installed CLI sends every request with `redirect: 'error'` so that a redirect
-cannot carry the bearer. On the live HTTPS stream, under Node 20.19, aborting such a request does not end the
-response body. `followDeclaredRun` in `clients/api/run-response.mjs` therefore never sees the `--timeout` abort,
-and the CLI waits indefinitely without a named code. The same reader ends at the abort with `redirect: 'follow'`,
-and a local HTTP stub does not reproduce the hang. This breaks PLT-EXPLICIT-FAILURE for the installed CLI. The
-repair belongs in that reader, which must end the read on the abort signal itself. Until then, stop the wait
-yourself.
 
 ## Step 1: build the nine composition capabilities
 
@@ -197,7 +165,6 @@ Completed steps stay completed; repair forward.
 
 | Symptom | Meaning and next action |
 | --- | --- |
-| CLI prints `Run <id>` and waits | The run's completion is not retained, and the CLI does not stop at `--timeout`; see "Before you start". The runtime kernel still executes the run. |
 | Preflight is not `APPLIED_AND_ROLLED_BACK` | The receipt names the SQL error. Fix the procedure in `procedures/`, then rebuild: `build.mjs`, assemble the candidates, `plan.mjs`. |
 | Review `NOT_CONFORMANT` | Read `findings`. `PROMISE_NOT_FOUND` means retain the promise first. `STEP_INPUT_CONTRACT_MISMATCH` names the member. `STEP_CAPABILITY_UNKNOWN` means a step calls something not yet declared. |
 | Fly `DEVIATED` | `read-flight-closure` lists the failed step and the open obligations. Record a repair plan for those only. |

@@ -129,10 +129,3 @@ To regenerate the inputs:
 1. `node build.mjs <dir>`.
 2. Assemble each request in an estate copy into `<dir>/candidates/`.
 3. `node plan.mjs <dir> <after digests> delivery`.
-
-Observed 2026-11-09 from 22:29:42Z: no run has a completion in the identity database. The runtime kernel
-executes each run to `run.exited`, and its trace is retained. The estate-declared `complete-run-evidence`, which
-writes `evidence.complete_run`, has retained nothing since 19:19:12Z. The API host only projects what is
-retained. Small root outcomes can still be read from the trace, in the root scenario testimony's
-`outcomeShape`. Separately, the installed CLI does not stop at `--timeout` on a live stream. The
-[runbook](RUNBOOK.md#before-you-start) records both.

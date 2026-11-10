@@ -141,8 +141,7 @@ From 22:29:42Z, no run's completion was retained in the identity database. Runs 
 `run_completion` row. Recording completion is the estate-declared `complete-run-evidence` capability, which
 writes `evidence.complete_run`. The last completion was at 19:19:12Z, and no run was admitted between then and
 22:29:42Z. Small outcomes remain readable from the retained trace, in the root scenario testimony's
-`outcomeShape`. The CLI waiting beyond `--timeout` is a separate platform defect, recorded in the
-[runbook](../../tools/capability-composition/RUNBOOK.md#before-you-start).
+`outcomeShape`.
 
 Corrected 2026-11-10: this section first attributed the gap to the API host. The API host projects run
 evidence; it does not record a run's completion.
