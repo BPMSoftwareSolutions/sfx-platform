@@ -1,0 +1,1 @@
+{"sourceCapabilityId":"csharp-widest-vertical-path","targetCapabilityId":"csharp-widest-vertical-path-composed","proof":{"cases":[{"name":"s2-f2","input":{"x":[3,9,1,1,5,8],"y":[1,0,8,4,3,4]},"expectPath":"$.result","expectEquals":3}]}}

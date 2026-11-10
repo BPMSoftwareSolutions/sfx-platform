@@ -1,0 +1,447 @@
+{
+ "packageId": "capability-composition-20261109.1",
+ "capabilities": [
+  {
+   "capabilityId": "compose-capability-feature",
+   "procedureName": "analysis.capability_composition_feature",
+   "procedureFile": "procedures/01-feature.sql",
+   "sourceDigest": "sha256:91d0b31ccd800e415e55eb18d770c91496a552524b8ca63d7ed0c1a22cfb08f0",
+   "sourceChars": 5421,
+   "cases": [
+    {
+     "name": "sample-feature",
+     "input": {
+      "capabilityId": "count-integer-items",
+      "feature": {
+       "intent": "Report the number of items in an integer list",
+       "outcome": "count-integer-items.v1 with status COUNTED and the item count",
+       "inquiries": [
+        "How many integers are in this list?",
+        "Count the items in these numbers.",
+        "What is the length of this integer array?"
+       ],
+       "given": "an integer list",
+       "when": "the items are counted",
+       "then": "the count"
+      }
+     },
+     "expectPath": "$.status",
+     "expectEquals": "COMPOSED"
+    }
+   ]
+  },
+  {
+   "capabilityId": "compose-capability-contracts",
+   "procedureName": "analysis.capability_composition_contracts",
+   "procedureFile": "procedures/02-contracts.sql",
+   "sourceDigest": "sha256:0f69af7158d6ff092c51b43714a0f3261b7812d7a4afaef3a8603371654ebae6",
+   "sourceChars": 7695,
+   "cases": [
+    {
+     "name": "sample-contracts",
+     "input": {
+      "capabilityId": "count-integer-items",
+      "contracts": {
+       "input": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "items"
+         ],
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         }
+        }
+       },
+       "output": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "contractId",
+          "status"
+         ],
+         "properties": {
+          "contractId": {
+           "const": "count-integer-items.v1"
+          },
+          "status": {
+           "enum": [
+            "COUNTED",
+            "REFUSED"
+           ]
+          },
+          "count": {
+           "type": "integer"
+          }
+         }
+        }
+       },
+       "variants": [
+        {
+         "variantId": "COUNTED",
+         "classification": "success"
+        },
+        {
+         "variantId": "REFUSED",
+         "classification": "failure"
+        }
+       ]
+      }
+     },
+     "expectPath": "$.contracts.discriminator",
+     "expectEquals": "status"
+    }
+   ]
+  },
+  {
+   "capabilityId": "compose-capability-mechanic",
+   "procedureName": "analysis.capability_composition_mechanic",
+   "procedureFile": "procedures/03-mechanic.sql",
+   "sourceDigest": "sha256:16686a4d69531251ff3a6737fadf717dad523d72c199fe96c0df78d695b9aae9",
+   "sourceChars": 10388,
+   "cases": [
+    {
+     "name": "sample-scaffold-mechanic",
+     "input": {
+      "capabilityId": "count-integer-items",
+      "outcome": {
+       "contractId": "count-integer-items.v1",
+       "discriminator": "status",
+       "successVariant": "COUNTED"
+      },
+      "mechanic": {}
+     },
+     "expectPath": "$.mechanic.origin",
+     "expectEquals": "scaffold"
+    }
+   ]
+  },
+  {
+   "capabilityId": "compose-capability-proof",
+   "procedureName": "analysis.capability_composition_proof",
+   "procedureFile": "procedures/04-proof.sql",
+   "sourceDigest": "sha256:25a85097e7630e4fa453ce51715cded6db07857db75a28acb2803da4675337be",
+   "sourceChars": 5470,
+   "cases": [
+    {
+     "name": "sample-proof",
+     "input": {
+      "capabilityId": "count-integer-items",
+      "inputContract": {
+       "contractId": "count-integer-items-request.v1",
+       "schema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "items"
+        ],
+        "properties": {
+         "items": {
+          "type": "array",
+          "items": {
+           "type": "integer"
+          }
+         }
+        }
+       }
+      },
+      "proof": {
+       "cases": [
+        {
+         "name": "three",
+         "input": {
+          "items": [
+           4,
+           5,
+           6
+          ]
+         },
+         "expectPath": "$.count",
+         "expectEquals": 3
+        }
+       ]
+      }
+     },
+     "expectPath": "$.sample.expectEquals",
+     "expectEquals": "3"
+    }
+   ]
+  },
+  {
+   "capabilityId": "compose-capability-candidate",
+   "procedureName": "analysis.capability_composition_assemble",
+   "procedureFile": "procedures/05-assemble.sql",
+   "sourceDigest": "sha256:ca570722c1de1130ec221b411bfb03866a0f543a672590c6eae388e6d226921d",
+   "sourceChars": 12019,
+   "cases": [
+    {
+     "name": "sample-candidate",
+     "input": {
+      "capabilityId": "count-integer-items",
+      "feature": {
+       "intent": "Report the number of items in an integer list",
+       "outcome": "count-integer-items.v1 with status COUNTED and the item count",
+       "inquiries": [
+        "How many integers are in this list?",
+        "Count the items in these numbers.",
+        "What is the length of this integer array?"
+       ],
+       "given": "an integer list",
+       "when": "the items are counted",
+       "then": "the count"
+      },
+      "contracts": {
+       "input": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "items"
+         ],
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         }
+        }
+       },
+       "output": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "contractId",
+          "status"
+         ],
+         "properties": {
+          "contractId": {
+           "const": "count-integer-items.v1"
+          },
+          "status": {
+           "enum": [
+            "COUNTED",
+            "REFUSED"
+           ]
+          },
+          "count": {
+           "type": "integer"
+          }
+         }
+        }
+       },
+       "variants": [
+        {
+         "variantId": "COUNTED",
+         "classification": "success"
+        },
+        {
+         "variantId": "REFUSED",
+         "classification": "failure"
+        }
+       ]
+      },
+      "mechanic": {},
+      "proof": {
+       "cases": [
+        {
+         "name": "scaffold-envelope",
+         "input": {
+          "items": [
+           4,
+           5,
+           6
+          ]
+         },
+         "expectPath": "$.contractId",
+         "expectEquals": "count-integer-items.v1"
+        }
+       ]
+      }
+     },
+     "expectPath": "$.compile.status",
+     "expectEquals": "COMPILED"
+    }
+   ]
+  },
+  {
+   "capabilityId": "decompose-capability",
+   "procedureName": "analysis.capability_composition_decompose",
+   "procedureFile": "procedures/06-decompose.sql",
+   "sourceDigest": "sha256:28e1c579bc2964829bb4bf832d0994a652e88bbc275bf156e6f0697dbd0414ec",
+   "sourceChars": 11837,
+   "cases": [
+    {
+     "name": "decompose-source",
+     "input": {
+      "capabilityId": "csharp-widest-vertical-path"
+     },
+     "expectPath": "$.scaffold.conformant",
+     "expectEquals": true
+    }
+   ]
+  },
+  {
+   "capabilityId": "compose-capability-clone",
+   "procedureName": "analysis.capability_composition_clone",
+   "procedureFile": "procedures/07-clone.sql",
+   "sourceDigest": "sha256:16c5fc5e762423fbf83599444d0817f83de77f7aaaa1ed48def86762e8586fea",
+   "sourceChars": 11631,
+   "cases": [
+    {
+     "name": "clone-source",
+     "input": {
+      "sourceCapabilityId": "csharp-widest-vertical-path",
+      "targetCapabilityId": "csharp-widest-vertical-path-composed",
+      "proof": {
+       "cases": [
+        {
+         "name": "s2-f2",
+         "input": {
+          "x": [
+           3,
+           9,
+           1,
+           1,
+           5,
+           8
+          ],
+          "y": [
+           1,
+           0,
+           8,
+           4,
+           3,
+           4
+          ]
+         },
+         "expectPath": "$.result",
+         "expectEquals": 3
+        }
+       ]
+      }
+     },
+     "expectPath": "$.clone.fidelity[4].verdict",
+     "expectEquals": "EQUIVALENT"
+    }
+   ]
+  },
+  {
+   "capabilityId": "compose-capability-scaffold",
+   "procedureName": "analysis.capability_composition_scaffold",
+   "procedureFile": "procedures/08-scaffold.sql",
+   "sourceDigest": "sha256:b5e811e0cf31b127723ec2b2bb05cb68bcbcf1771b2de779cdc6ddf0fdbf6e73",
+   "sourceChars": 2520,
+   "cases": [
+    {
+     "name": "sample-scaffold",
+     "input": {
+      "capabilityId": "count-integer-items",
+      "feature": {
+       "intent": "Report the number of items in an integer list",
+       "outcome": "count-integer-items.v1 with status COUNTED and the item count",
+       "inquiries": [
+        "How many integers are in this list?",
+        "Count the items in these numbers.",
+        "What is the length of this integer array?"
+       ],
+       "given": "an integer list",
+       "when": "the items are counted",
+       "then": "the count"
+      },
+      "contracts": {
+       "input": {
+        "schema": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "items"
+         ],
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "type": "integer"
+           }
+          }
+         }
+        }
+       },
+       "output": {
+        "schema": {
+         "type": "object",
+         "required": [
+          "contractId",
+          "status"
+         ],
+         "properties": {
+          "contractId": {
+           "const": "count-integer-items.v1"
+          },
+          "status": {
+           "enum": [
+            "COUNTED",
+            "REFUSED"
+           ]
+          },
+          "count": {
+           "type": "integer"
+          }
+         }
+        }
+       },
+       "variants": [
+        {
+         "variantId": "COUNTED",
+         "classification": "success"
+        },
+        {
+         "variantId": "REFUSED",
+         "classification": "failure"
+        }
+       ]
+      },
+      "sampleInput": {
+       "items": [
+        4,
+        5,
+        6
+       ]
+      }
+     },
+     "expectPath": "$.proof.expectEquals",
+     "expectEquals": "count-integer-items.v1"
+    }
+   ]
+  },
+  {
+   "capabilityId": "compose-capability-draft",
+   "procedureName": "analysis.capability_composition_draft",
+   "procedureFile": "procedures/09-draft.sql",
+   "sourceDigest": "sha256:a23aa5efd97c42af6ed9eae3d25a33b21accfce0fb5971f5e2a7a9b964138955",
+   "sourceChars": 8163,
+   "cases": [
+    {
+     "name": "refuse-uncomposed",
+     "input": {
+      "ownerPrincipalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+      "candidate": {
+       "contractId": "capability-candidate.v1",
+       "status": "REFUSED"
+      },
+      "preflight": {}
+     },
+     "expectPath": "$.diagnostics[0].code",
+     "expectEquals": "DRAFT_CANDIDATE_NOT_COMPOSED"
+    }
+   ]
+  }
+ ]
+}

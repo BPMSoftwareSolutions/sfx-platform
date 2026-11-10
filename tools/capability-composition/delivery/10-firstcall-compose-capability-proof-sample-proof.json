@@ -1,0 +1,1 @@
+{"capabilityId":"count-integer-items","inputContract":{"contractId":"count-integer-items-request.v1","schema":{"type":"object","additionalProperties":false,"required":["items"],"properties":{"items":{"type":"array","items":{"type":"integer"}}}}},"proof":{"cases":[{"name":"three","input":{"items":[4,5,6]},"expectPath":"$.count","expectEquals":3}]}}

@@ -63,4 +63,17 @@ write('06-report.json', {principalId: owner, agentId});
 write('07-approve.template.json', {principalId: owner, agentId, planDigest: '<planDigest from 04>', ownerStatement: '<the owner\'s own words>'});
 write('08-fly.json', {principalId: owner, agentId, promiseId, planRevision: '<planRevision from 04>'});
 write('09-closure.json', {promiseId});
+// After the build: first calls of the nine capabilities (they only read), the live clone request and the parity
+// inputs the source and the clone are both called with.
+const pkg = JSON.parse(fs.readFileSync(new URL('./capabilities.json', import.meta.url), 'utf8'));
+const expectations = [];
+for (const m of manifest) for (const k of m.cases) {
+  const file = `10-firstcall-${m.capabilityId}-${k.name}.json`;
+  write(file, k.input);
+  expectations.push({capabilityId: m.capabilityId, input: file, expectPath: k.expectPath, expectEquals: k.expectEquals});
+}
+write('10-firstcall-expectations.json', expectations);
+const clone = pkg.clone;
+write('20-clone-request.json', {sourceCapabilityId: clone.sourceCapabilityId, targetCapabilityId: clone.targetCapabilityId, proof: {cases: clone.cases}});
+for (const k of clone.cases) write(`30-parity-${k.name}.json`, k.input);
 console.log(JSON.stringify({out, promiseId, agentId, steps: steps.length - 1, obligations: obligations.length, files: fs.readdirSync(out).length}));

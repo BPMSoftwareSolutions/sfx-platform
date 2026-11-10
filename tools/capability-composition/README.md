@@ -1,7 +1,9 @@
 # Capability composition
 
-Status: estate change package, qualified in an estate copy on 2026-11-09. It is not installed in the live
-estate yet. Subordinate to the [authoring SLA](../../docs/sla/authoring-sla.md) and the
+Status: estate change package, qualified in an estate copy on 2026-11-09. The owner installed the nine
+procedures in the live estate on 2026-11-09 between 23:36 and 23:39Z. The capabilities are not declared yet,
+and the clone is not built. The [runbook](RUNBOOK.md) lists what is left. Subordinate to the
+[authoring SLA](../../docs/sla/authoring-sla.md) and the
 [objective and route taxonomy](../../docs/sla/objective-routing-taxonomy.md).
 
 This package composes capabilities without inference. Nine `analysis.capability_composition_*` procedures
@@ -83,7 +85,12 @@ Procedures run inside the estate with `@emit=0` and read `@result`, because T-SQ
 | `procedures/01..09-*.sql` | The maintained procedure sources. The build installs these bytes, trimmed. |
 | `capabilities.json` | Feature, contracts, variants and first-call proof for the nine capabilities. |
 | `build.mjs` | Offline. Writes each capability's assemble request and the source digests. |
-| `plan.mjs` | Offline. Writes the exact live inputs: 9 retentions, 9 preflights, the promise, a 36-step build plan, and the review, report, approve, fly and closure inputs. |
+| `plan.mjs` | Offline. Writes the exact live inputs into `delivery/`: 9 retentions, 9 preflights, the promise, a 36-step build plan, the review, report, approve, fly and closure inputs, the first-call inputs, the clone request and the parity inputs. |
+| `build/` | The build manifest and the nine assembled candidates (DSL, procedure, proof) that `plan.mjs` reads. |
+| `delivery/` | The generated live inputs, used by the [runbook](RUNBOOK.md). |
+| `clone-inputs.mjs`, `check.mjs` | Offline. Build each next clone input from saved outputs, and check outputs against expectations. |
+| `RUNBOOK.md` | Where the work stands and the owner's remaining steps. |
+| `qualification/bind-check.sql` | Read-only, live. Whether today's outcome contract binds the declared capabilities. |
 | `qualification/qualify.sql` | 22 cases for an estate copy. Writes nothing. |
 | `qualification/sandbox-run-2026-11-09.json` | Its result: 22 of 22 passed in `sidefx-v75-working`. |
 | `qualification/clone-candidate-sandbox.json` | The composed clone of `csharp-widest-vertical-path`. Every altitude is `EQUIVALENT`. |
@@ -107,29 +114,21 @@ The estate copy is `sidefx-v75-working`, estate model 34. It has the same compil
 
 ## Live delivery
 
-Sequence:
+The [runbook](RUNBOOK.md) is the procedure, with exact commands and expected results:
 
-1. `node build.mjs <dir>`
+1. A build flight through the engineering-change writer installs and proves the nine procedures, declares
+   them, and grants the reader EXECUTE.
+2. Each capability gets a first call.
+3. The clone goes through the proven draft route: `compose-capability-clone`, retain and preflight,
+   `compose-capability-draft`, retain the draft, then `plan-capability-flight` for the build and for the first
+   call.
+4. Parity on the five fixtures.
+
+To regenerate the inputs:
+
+1. `node build.mjs <dir>`.
 2. Assemble each request in an estate copy into `<dir>/candidates/`.
-3. `node plan.mjs <dir> <after digests> <out>`.
-4. Send the inputs in file order through the installed CLI:
-   - retain and preflight each source;
-   - regenerate the plan with the live after digests if any differ;
-   - retain the promise, record, review, report, approve, fly, and read the closure.
-5. Run a first-call flight for the nine capabilities.
-
-The clone then goes through the proven route:
-
-1. `compose-capability-clone` composes the clone.
-2. Retain and preflight its procedure.
-3. `compose-capability-draft` records the draft.
-4. Retain the draft as `capability-draft`.
-5. `plan-capability-flight` (build), then approve, fly and read the closure.
-6. `plan-capability-flight` (first call), then approve, fly and read the closure.
-7. A parity flight runs the five fixtures on source and clone.
-
-Not yet executed in the live estate. Writes through `apply-declared-change` need the owner's explicit
-permission in this environment.
+3. `node plan.mjs <dir> <after digests> delivery`.
 
 Observed 2026-11-09 from 22:29Z: the API host runs capabilities without finalizing them. The kernel's trace
 has `run.exited` with `completed`, but no `run_completion` row exists and the CLI waits past its `--timeout`.

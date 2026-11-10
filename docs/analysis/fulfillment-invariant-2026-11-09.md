@@ -3,7 +3,8 @@
 Status: dated record and roadmap proposal. It is not governing; [`docs/sla/`](../sla/README.md) governs. Read-only
 analysis of the 2026-11-07 OV3 requests and the live estate on 2026-11-09. The roadmap's first items are
 implemented and qualified in an estate copy in [capability composition](../../tools/capability-composition/README.md).
-They are not installed in the live estate.
+The owner installed its procedures in the live estate on 2026-11-09. Declaring the capabilities and building the
+clone remain, as listed in the [runbook](../../tools/capability-composition/RUNBOOK.md).
 
 ## What every fulfilled request had in common
 
