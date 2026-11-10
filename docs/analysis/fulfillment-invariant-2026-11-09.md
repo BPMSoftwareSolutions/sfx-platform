@@ -136,7 +136,13 @@ outcomes can be ambiguous.
 
 ## Observed on 2026-11-09 while doing this
 
-From 22:29Z, the API host ran capabilities without finalizing them. Runs `a4df55ae`, `a5caecad`, `d817dec5`
-and `f5085c68` each have a retained trace ending in `run.exited` with `completed`. None has a `run_completion`
-row, and the CLI waits beyond `--timeout`. The last finalized run was at 19:19:12Z. Outcomes remain readable
-from the retained trace: the root scenario testimony's `outcomeShape`.
+From 22:29:42Z, no run's completion was retained in the identity database. Runs `a4df55ae`, `a5caecad`,
+`d817dec5` and `f5085c68` each have a retained trace ending in `run.exited` with `completed`. None has a
+`run_completion` row. Recording completion is the estate-declared `complete-run-evidence` capability, which
+writes `evidence.complete_run`. The last completion was at 19:19:12Z, and no run was admitted between then and
+22:29:42Z. Small outcomes remain readable from the retained trace, in the root scenario testimony's
+`outcomeShape`. The CLI waiting beyond `--timeout` is a separate platform defect, recorded in the
+[runbook](../../tools/capability-composition/RUNBOOK.md#before-you-start).
+
+Corrected 2026-11-10: this section first attributed the gap to the API host. The API host projects run
+evidence; it does not record a run's completion.

@@ -13,9 +13,12 @@ modules shared by the desktop and browser gateway.
 | `run-response.mjs` | Read API run responses and decode retained trace chunks |
 | `*.test.mjs`, `client-sources.json` | Client transport tests and the pinned password-input helper |
 
-The service repository owns HTTP API endpoints, authentication decisions,
-kernel execution, evidence persistence and API deployment. These clients submit
-explicit user actions and consume published responses.
+The API host (sfx-api) owns the HTTP API endpoints, authentication decisions,
+admission, transport, published reads and streams, kernel delivery and API
+release. The runtime kernel executes admitted runs. Runs and evidence belong to
+the identity database. The estate declares how they are written, through
+`register-run-evidence`, `append-api-run-trace` and `complete-run-evidence`.
+These clients submit explicit user actions and consume published responses.
 
 The wrapper also supplies `sfx login`, `sfx whoami`, `sfx logout` and
 `sfx capability author`. See [CLI login client](../../docs/cli-login-client.md)
