@@ -1,0 +1,21 @@
+{
+  "recordType": "capability-composition-promotion-observation.v1",
+  "observedAt": "2026-11-10T03:00:16.747Z",
+  "runId": "e8e41d03-4881-f38d-c9aa-3a9a1e31e95f",
+  "capabilityId": "promote-stored-procedure-capability",
+  "inputSha256": "58027a8db0efa36289961d8b092cff7895a3653be43a14161967f764a7a603c3",
+  "nativeEventsSha256": "2a9e8c99a06e2d18209b07a65a7574626e2262969ad0932c50b106ca1d5b9e4e",
+  "result": {
+    "contractId": "stored-procedure-promotion-result.v1",
+    "status": "PROMOTED",
+    "capabilityId": "analysis-capability-composition-feature",
+    "procedureName": "analysis.capability_composition_feature",
+    "route": "read",
+    "proofStatus": "PROVEN",
+    "proof": {
+      "code": "CELL_EXECUTION_FAILED",
+      "message": "The EXECUTE permission was denied on the object 'capability_composition_feature', database 'sidefx', schema 'analysis'."
+    }
+  },
+  "interpretation": "The existing promoter declared its catalog-derived wrapper. The nested proof failed because EXECUTE was not granted; the PROVEN label does not establish successful invocation. The package build supplies the grant through the engineering-change writer and declares the maintained canonical contracts."
+}
