@@ -255,6 +255,33 @@
       "outcome": "run-timing-assessment.v1 ASSESSED with the run, the coverage and its qualification, the cell window, the attribution, the categories, the top-level timing and the token observability; NOT_ASSESSED when the testimony cannot be read; FAILED when a stage fails"
     },
     {
+      "group": "request-lifecycle",
+      "need": "Retain a request, resolve its route, verify fulfillment and keep the conversation",
+      "capabilityId": "list-principal-runs",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:715c1c6fb30793629c2e8a4b72495bc9f7b2977a8c9e03d93379cdc8db20287b",
+      "intent": "List the runs of one principal from the sfx-identity database through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret-service) and the identity database runs its list-runs statement shaped as list-principal-runs-result.v1 (sfx-identity-database)",
+      "outcome": "list-principal-runs-result.v1 READ with the principal's runs and their count; a provider failure is FAILED with IDENTITY_RUNS_PROVIDER_FAILED and the provider result"
+    },
+    {
+      "group": "request-lifecycle",
+      "need": "Retain a request, resolve its route, verify fulfillment and keep the conversation",
+      "capabilityId": "sfx-identity-list-principal-runs-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:72039dc5541b0b7b3d83fa6406aeb1f38ec4e99e901cd58c4f8c6d21fa7002a5",
+      "intent": "list the runs of a principal as list-principal-runs-result.v1",
+      "outcome": "the DEPENDENCY sfx-identity-database runs its list-principal-runs operation"
+    },
+    {
+      "group": "request-lifecycle",
+      "need": "Retain a request, resolve its route, verify fulfillment and keep the conversation",
+      "capabilityId": "sfx-identity-list-runs-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:47594f6080f5dfc52ca39f4347f887507a19c3bb1ab5e0ec3733a940ee2e6ac5",
+      "intent": "list the runs of a principal from the identity database",
+      "outcome": "the DEPENDENCY sfx-identity-database runs its list-runs operation"
+    },
+    {
       "group": "provider-registry",
       "need": "Connect, admit, call, verify and publish an outside provider as data",
       "capabilityId": "provider-registry-intake",
