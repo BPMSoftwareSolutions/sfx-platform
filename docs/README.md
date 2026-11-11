@@ -51,7 +51,7 @@ Not current behavior until an owner implements and verifies them:
 [circuit event baseline](circuit-event-material-baseline-2026-09-23.md),
 [replay timing fidelity](replay-timing-fidelity.md),
 [Python source to capability specification](python-source-capability-authoring.md),
-[GCP integration plan](gcp-integration/implementation-plan.md),
+[GCP integration plan](gcp-integration/implementation-plan.md) and its [realization](gcp-integration/realization.md),
 [home page design](home-page-design.md).
 
 ## Dated records
@@ -64,7 +64,7 @@ Investigations, incidents, releases and requests. Each describes what was true o
 - Investigations: [browser sign-in](analysis/browser-sign-in-2026-10-26.md), [declared observer](analysis/declared-observer-2026-11-01.md), [standalone API comparison](analysis/standalone-api-comparison-2026-10-31.md), [provider integration](provider-integration-2026-10-11.md), [replay timing log](replay-timing-fidelity/timing-log.md), [circuit mapping trace](circuit-mapping-trace-2026-09-23/README.md).
 - Failures: [browser acceptance 40367073439](browser-acceptance-failure-40367073439.md), [browser acceptance 2026-10-27](ci-browser-acceptance-2026-10-27.md), [evidence completion](ci-evidence-completion-2026-10-29.md), [retention delivery](ci-retention-delivery-2026-10-29.md), [session delivery](ci-session-delivery-2026-10-29.md), [durable acceptance](durable-acceptance-failure-40400381823.md), [Estate delivery](estate-delivery-failure-40418478341.md), [observer concurrency](staging-observer-concurrency.md).
 - Releases and acceptance: [desktop milestone](desktop-ide-milestone.md), [desktop 0.2.2](desktop-release-0.2.2.md), [desktop 0.2.3](desktop-release-0.2.3.md), [home and enrollment](website-home-enrollment.md), [staging verification audit](staging-verification-audit.md), which the SLA cites for gate qualification.
-- GCP integration inputs: the [preferred experience, 2026-11-11](gcp-integration/gcp-integration-preferred-experience.md), the [shift to use cases, 2026-11-11](gcp-integration/gcp-integration-shift.md), the [live catalogue baseline, 2026-11-11](gcp-integration/catalogue-baseline-2026-11-11.json), the [superseded first plan, 2026-11-11](gcp-integration/first-plan-2026-11-11.md), the [design discussion, 2026-11-11](gcp-integration-discussion.md) and the [source documents it cites](gcp-integration/README.md#source-material), which were copied from outside this repository. They are inputs to the plan, not SideFX specifications.
+- GCP integration inputs: the [MVP strategy, 2026-11-11](gcp-integration/gcp-integration-mvp.md), the [preferred experience, 2026-11-11](gcp-integration/gcp-integration-preferred-experience.md), the [shift to use cases, 2026-11-11](gcp-integration/gcp-integration-shift.md), the [live catalogue baseline, 2026-11-11](gcp-integration/catalogue-baseline-2026-11-11.json), the [superseded first plan, 2026-11-11](gcp-integration/first-plan-2026-11-11.md), the [design discussion, 2026-11-11](gcp-integration-discussion.md) and the [source documents it cites](gcp-integration/README.md#source-material), which were copied from outside this repository. They are inputs to the plan, not SideFX specifications.
 - Requests to other owners: [graph retention](request-per-root-run-graph-retention.md).
 - [Article research](research-for-articles/) about other organizations. It is not a SideFX specification.
 
