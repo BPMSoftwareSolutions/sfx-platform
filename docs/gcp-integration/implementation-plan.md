@@ -1,26 +1,29 @@
 # GCP integration: implementation plan
 
-**Status:** proposal, fourth revision, 2026-11-11. Nothing in it is declared, provisioned or qualified
+**Status:** proposal, fifth revision, 2026-11-11. Nothing in it is declared, provisioned or qualified
 yet. [`docs/sla/`](../sla/README.md) governs; where this document disagrees, correct this document.
 
-**Directions.** The owner set the plan's direction three times on 2026-11-11. This revision applies
-all three, and [Coverage of the directions](#coverage-of-the-directions) shows where.
+**Directions.** The owner set the plan's direction four times on 2026-11-11. This revision applies
+all four, and [Coverage of the directions](#coverage-of-the-directions) shows where.
 
 | Direction | What it set |
 | --- | --- |
 | [The shift](gcp-integration-shift.md) | Organize the work around SideFX's real use cases. Infrastructure serves them. |
 | [The preferred experience](gcp-integration-preferred-experience.md) | Make one user's experience the thing that is dependable, and prove the loop from need to governed improvement with a real user. |
 | [The MVP strategy](gcp-integration-mvp.md) | One architectural argument. Each Google Cloud service supports a specific part of the user's promise, and the MVP tests both the delivery and the rationale. |
+| [The reporting journey](gcp-integration-reporting-journey.md) | Go deep into the machinery without letting it redefine the application. One real rendering operation is examined at six depths. Eight provider verticals are candidates for what comes after, with the reporting journey as the continuous example. |
 
-**Two documents.** This plan says what the MVP has to make dependable and what it will demonstrate.
+**Three documents.** This plan says what the MVP has to make dependable and what it will demonstrate.
 [Realization](realization.md) says how: the provider, the route, Google Cloud, the delivery and the
-rationale for each choice. The realization is the part that is free to change.
+rationale for each choice. The [provider verticals](provider-verticals.md) go deeper into the
+machinery: the Google Cloud candidates the journey can grow into, each with its responsibility, its
+boundary and its first experiment. The second and third are the part that is free to change.
 
 **Kind of work:** estate database work, carried out by OV3 under the
 [authoring SLA](../sla/authoring-sla.md), and one provider service on Google Cloud with its own
 delivery. The MVP is designed to need no SFX platform, API host or runtime kernel implementation change.
 
-**Basis:** the three directions and their source documents ([README](README.md)); the live capability
+**Basis:** the four directions and their source documents ([README](README.md)); the live capability
 catalogue on 2026-11-11, read through published reads that admit no run and kept in the
 [catalogue baseline](catalogue-baseline-2026-11-11.json); and the documentation under [Sources](#sources).
 
@@ -55,15 +58,22 @@ The plan follows one loop:
 **User need → promised experience → permitted variability → supporting invariants → boundary
 contracts → execution → evidence and feedback → governed improvement.**
 
+**The machinery does not redefine the application.** The plan goes deep into Google Cloud execution
+and data engineering, and each provider is asked one question: which physical responsibility it
+performs, how it performs it, and what operating characteristics SideFX gains or inherits by using
+it. Through all of it the user-facing capability stays recognizable, governed and independently
+evolvable.
+
 ## Status
 
-| Demonstration | Shows | State |
-| --- | --- | --- |
-| 1. The user completes a real journey | A pilot user requests the review, follows it, opens the verified result, inspects its basis and gives feedback. One necessary provider operation runs on Google Cloud. | Not started |
-| 2. The experience survives a controlled disturbance | Request identity, truthful status, effect integrity and an understandable next action hold through an interruption. | Not started |
-| 3. We improve the experience from observed use | One real finding becomes a governed change that is verified and returned to the user. | Not started |
-| [After the MVP](#after-the-mvp) | Provider evolution, more realizations, the managed API, storage and caching | Each starts on its trigger |
+| Demonstration | Shows | Depths examined | State |
+| --- | --- | --- | --- |
+| 1. The user completes a real journey | A pilot user requests the review, follows it, opens the verified result, inspects its basis and gives feedback. One necessary provider operation runs on Google Cloud. | Execution, access | Not started |
+| 2. The experience survives a controlled disturbance | Request identity, truthful status, effect integrity and an understandable next action hold through an interruption. | Continuity, observation, load | Not started |
+| 3. We improve the experience from observed use | One real finding becomes a governed change that is verified and returned to the user. | Evolution | Not started |
+| [After the MVP](#after-the-mvp) | One worker, then many workers, then the data they share, then distributed processing over that data | | Each stage and each candidate starts on its trigger |
 
+The depths are those of [the walkthrough](#the-walkthrough-six-depths-on-one-rendering-operation).
 Capability, contract and provider identifiers that this plan introduces are proposed names. None is
 installed.
 
@@ -80,6 +90,9 @@ when something is deployed. Underneath that experience, five questions have reta
 | Did the service objective hold? | The service-level evaluation's counts for each objective, with failures shown | Demonstration 1 onward |
 | What happened during a disturbance? | The disturbed runs' retained evidence, the provider's telemetry and the recorded recovery | Demonstration 2 |
 | What changed in response to learning? | The finding, its explanation, the admitted revision and the observations that followed | Demonstration 3 |
+
+The machinery under that experience is understood when each of the walkthrough's six depths has its
+retained answer.
 
 ## 1. The user need and the promised experience
 
@@ -111,7 +124,7 @@ The promise is more than a generated report:
 | Part of the journey | Declared today | What it does |
 | --- | --- | --- |
 | The review | `generate-executive-financial-report` | Analyzes one company's financial position from fetched evidence and names the company. A governed model lane writes the commentary and a second governed pass reviews it. Every calculation and the mechanical writing rules are validated deterministically. The report is retained as an owned Markdown artifact. Outcome `executive-financial-report.v1`: `GENERATED`, `PARTIAL`, `NOT_RETAINED`. |
-| The page | `render-markdown-html-page` | Renders a retained Markdown digest to a complete HTML page under the approved presentation profile, publishes it and verifies it independently. Its receipt binds the source, the renderer, the profile and the verified page. Outcome `markdown-page-publication.v1`: `COMPLETE`. |
+| The page | `render-markdown-html-page` | Renders a retained Markdown digest to a complete HTML page under the approved presentation profile, publishes it and verifies it independently. The profile approved today names a pinned Python parser and sanitizer. Its receipt binds the source, the renderer, the profile and the verified page. Outcome `markdown-page-publication.v1`: `COMPLETE`. |
 | The rendering operation | `python-markdown-page-operation` | One port, `python-markdown-page-libraries-v1-port.v1`, with one provider. It runs one rendering or independent readback operation in pinned CPython, bounded to 80 seconds. Outcome `markdown-page-operation.v1`: `RENDERED`, `VERIFIED`, `FAILED`. |
 | The request | OV3, `request-capability-from-objective-v3`; `verify-objective-fulfillment` | Retains the request, resolves a route, executes it and returns the actual result. Fulfillment is verified separately against the published artifact. |
 | The conversation | `manage-conversation` | Principal-owned durable conversations, threads and evidence-linked checkpoints in the identity database. |
@@ -190,7 +203,7 @@ a consumer change.
 | --- | --- |
 | Clearer progress messages need no provider rebuild | Demonstration 3, when the finding is about presentation: the provider's image digest is unchanged |
 | A renderer improvement needs no new frontend | Every provider release: the platform's build identities are unchanged. The first planned revision is after the MVP. |
-| More execution capacity changes no authorization | Demonstration 2's demand disturbance: the authority tests of invariant D pass again afterwards |
+| More execution capacity changes no authorization | Demonstration 2's bounded burst: the authority tests of invariant D pass again afterwards |
 | Reorganizing the report changes no source facts | Demonstration 3, when the finding is about content: the sources and computed values in the basis are identical |
 
 ## 3. Foundational invariants
@@ -205,7 +218,7 @@ enforcement holds on the real consumer path.
 | A. The meaning of success stays truthful | Accepted, started, responded, outcome established and evidence retained are separate facts, and none implies the next. The review exists, has passed its declared checks and is accessible to the user before the outcome says so. Whether it was useful is a separate finding. | Fulfillment integrity | A run whose page is not verified returns its named outcome and never `DELIVERED`. | 1, 2 |
 | B. Acknowledgment means the work is retained | Behind "your request was received" there is recoverable state. | Durable acknowledgement | Submit, close the client, reopen it, and retrieve the original request and its outcome. | 1, 2 |
 | C. Retrying communication does not silently repeat an effect | Repeating a read, continuing retained work and starting a new effect are different acts, and the component that owns the effect enforces the difference. | Retry integrity | Interrupt a response after the operation has occurred, then reconnect or retry on the supported path, and inspect what actually happened. | 2 |
-| D. Variability does not expand authority | Changing a model, a route, a presentation or a deployment location grants nothing. | Authority containment | Another signed-in user cannot read the run or the review. The provider refuses a call without its credential. Google Cloud refuses a delivery workflow from another repository. | 1, 2 |
+| D. Variability does not expand authority | Changing a model, a route, a presentation or a deployment location grants nothing. | Authority containment | Another signed-in user cannot read the run or the review. The provider refuses a call without its credential. The renderer's workload identity is refused everything but its own credential. Google Cloud refuses a delivery workflow from another repository. | 1, 2, 3 |
 | E. Every result remains attributable to its actual basis | A result keeps its capability revision, provider release, source references, evaluation basis and execution identity. A later declaration change does not rewrite it. | Revision coherence | The delivered review names all five. After Demonstration 3's change, the first review still reads as it was delivered. | 1, 3 |
 | F. Observation is not execution | Viewing a result, refreshing, reconnecting to a stream and replaying retained evidence start no work. | Read purity | Opening, refreshing, reconnecting and replaying admit zero runs. | 1, 2 |
 | G. Consumer semantics stay stable | A workflow or presentation change that the supported primitives can express reaches the user with no consumer change. An incompatible change is explicit. | Consumer compatibility | Demonstration 3's declaration change reaches both consumers with their build identities unchanged. | 3 |
@@ -251,7 +264,7 @@ A bounded profile keeps the promise testable.
 | Report type | One: the executive financial report the estate declares |
 | Approved source set | The two declared statement sources |
 | Input limits | One company per request, identified by its ticker |
-| Concurrency envelope | Set from Demonstration 1's baseline runs, and exercised in Demonstration 2 |
+| Concurrency | Three limits, declared separately: the reviews admitted at once, the renders one process takes at once, and the number of renderer processes. Set from Demonstration 1 and exercised in Demonstration 2. |
 | Service window, retention period | Owner inputs |
 | Responsible owner, support window, notification | Owner inputs |
 
@@ -409,7 +422,7 @@ user's result.
 | What we learn from use | What we inspect | Smallest justified change |
 | --- | --- | --- |
 | "I cannot tell whether the report is still running." | Retained lifecycle events, event delivery and the consumer's presentation | Improve the declared progress messages, or repair observation delivery |
-| "It gets slow when several people use it." | End-to-end fulfillment, provider-attempt timing, queueing and resource pressure | Adjust the responsible concurrency or execution profile |
+| "It gets slow when several people use it." | End-to-end fulfillment, provider-attempt timing, queueing and resource pressure | Find which cause it is, then adjust the responsible concurrency or execution profile. The fix may be a resource-profile adjustment and not another service. |
 | "It works, but the report is difficult to use on my phone." | The actual result presentation and the user's feedback | Revise the supported presentation declaration, keeping the required content |
 | "I return tomorrow and cannot find the same report." | Result identity, the retained artifact reference and retrieval behavior | Repair continuity and access. Add external artifact storage only if it is needed. |
 | "Reopening an existing report is too slow." | Read-path timings and workload | Optimize the read, then test a cache if the evidence supports it |
@@ -432,6 +445,25 @@ Each demonstration lists its units in order and the evidence that closes it. Fir
 verification task to do before building, not a condition that holds the demonstration back. The
 realization of each unit is in [Realization](realization.md).
 
+### The walkthrough: six depths on one rendering operation
+
+The demonstrations show the experience. The walkthrough examines the machinery under it: one real
+report-rendering operation, deepened deliberately. Each depth is examined inside a demonstration, and
+[Realization](realization.md#the-walkthrough-six-depths-on-one-renderer) says how.
+
+| Depth | What we examine | What we learn | Examined in |
+| --- | --- | --- | --- |
+| Execution | One renderer on GKE, through the existing SideFX route | Process behavior, resources, concurrency and actual result delivery | Demonstration 1 |
+| Access | Its workload identity and permitted dependencies | Whether access remains narrow as the realization changes | Demonstration 1, and again after every change of realization |
+| Continuity | Retained input and output, and a controlled interruption | Whether the user's request survives a worker or connection failure | Demonstration 2 |
+| Observation | Correlated execution and workload evidence | Whether we can locate a real delay or defect | Demonstration 2 |
+| Load | A bounded burst with explicit admission and concurrency | Whether useful throughput improves without harming other interactions | Demonstration 2 |
+| Evolution | A qualified provider or presentation revision | Whether the experience improves without unnecessary consumer changes | Demonstration 3 |
+
+The renderer is a Java service, so that the owner's JVM experience guides the investigation of its
+process. That is the base. Large-scale ingestion, analytical projections and additional model
+providers come after it, in [the progression](#the-progression).
+
 ### Demonstration 1: the user completes a real journey
 
 **First evidence.**
@@ -439,13 +471,18 @@ realization of each unit is in [Realization](realization.md).
 - Run the journey as it stands, with the declared in-kernel provider:
   `generate-executive-financial-report` for the pilot's first company, then
   `render-markdown-html-page` on its Markdown digest. Record the outcomes, the durations and where
-  the time went. Keep the Markdown and HTML digests as the contract baseline. This is also the
-  fulfillment objective's first data point.
+  the time went. Keep the Markdown digest and the page as the reference the new renderer's page is
+  compared with. This is also the fulfillment objective's first data point.
 - Open that page as the pilot user in Content, record the route that served it, and retrieve the same
   bytes with the CLI.
-- What the page capability's own verification establishes, and what repeating it on the same digest
-  does, so that the acceptance checks and the recovery behavior add only what is missing.
+- What the page capability's own verification establishes, whether it depends on the Python renderer,
+  and what repeating it on the same digest does, so that the acceptance checks and the recovery
+  behavior add only what is missing.
+- Where the page capability names the target of its render phase, which is what a second renderer
+  changes.
 - `read-provider-registry`, and the most recent connection and verification as the precedent to copy.
+  Whether the registry's binding carries a session between its requests, and whether a server built
+  on the MCP SDK for Java answers it.
 - What the retained request digest of a call covers, and whether the exchange can carry a trace
   context header.
 - What the API host and the identity database retain about reads, stream connections and refused
@@ -458,19 +495,23 @@ realization of each unit is in [Realization](realization.md).
 
 1. The pilot agreement and the service profile, agreed with the pilot user.
 2. The owner bootstrap, then the `pilot` environment through the delivery workflow.
-3. The provider service: its source, its contract tests against the baseline, its image by digest,
-   its release and its measured resource behavior. Its own endpoint is the connectivity check.
+3. The provider service: a Java renderer, its acceptance tests against the reference reviews, its
+   image by digest and its release. Its own endpoint is the connectivity check.
 4. Enter the registry as any server does: a listing and a surface; `connect-mcp-server` returns
    `DECLARED`; the scenarios are declared; `verify-provider-scenario` returns `DECLARED` with the
    verdict `PASS`; an approved flight plan declares the admission.
-5. The governed revision of `python-markdown-page-operation`. The declared in-kernel provider stays
-   declared, and returning to it is another forward revision.
-6. The route `prepare-executive-financial-review` and its outcome contract.
-7. `record-review-feedback`.
-8. The service-level evaluation, its checkpointed export, the Cloud Monitoring objectives and the
+5. The qualified workload and the first experiment: render it through the registry under different
+   concurrency and resource profiles, and declare the first operating envelope and the three limits
+   from the result.
+6. The page capability's second renderer: the governed revision and the approved presentation
+   profile. The in-kernel renderer stays declared and selectable.
+7. The route `prepare-executive-financial-review` and its outcome contract.
+8. `record-review-feedback`.
+9. The service-level evaluation, its checkpointed export, the Cloud Monitoring objectives and the
    alert that reaches the responsible owner.
-9. The pilot user's journey in the hosted browser: submit, follow, open the review, inspect its
-   basis, return later, give feedback. Then the same operation from the CLI.
+10. The access checks.
+11. The pilot user's journey in the hosted browser: submit, follow, open the review, inspect its
+    basis, return later, give feedback. Then the same operation from the CLI.
 
 **Exit evidence.**
 
@@ -479,15 +520,20 @@ realization of each unit is in [Realization](realization.md).
 - **Underway.** The states the user sees are events in the retained trace. Nothing is shown that the
   trace does not contain.
 - **Delivery.** The outcome is `DELIVERED`. The page opens for the user in Content, and its digest is
-  the receipt's. The required content and source references survived rendering. The review separates
-  source facts, calculations, interpretation and missing information. The basis names the route and
-  capability revisions, the provider release, the presentation profile, the sources and the run
-  (invariant E).
+  the receipt's. The required content and source references survived rendering, checked
+  independently of the provider. The review separates source facts, calculations, interpretation and
+  missing information. The basis names the route and capability revisions, the provider release, the
+  presentation profile, the sources and the run (invariant E).
+- **Execution.** For each profile tried, on the same qualified workload: the correct completions,
+  the tail latency and the resource consumption. The operating envelope and the three limits are
+  declared from them.
 - **Return.** After closing and reopening the client, the same request and outcome are there
   (invariant B). The bytes opened later have the delivered digest. Opening and refreshing admit zero
   runs (invariant F).
-- **Authority.** Another signed-in user is refused the run and the page. The provider refuses a call
-  without its credential. Google Cloud refuses a workflow from another repository (invariant D).
+- **Authority and access.** Another signed-in user is refused the run and the page. The provider
+  refuses a call without its credential. The renderer's workload identity is refused everything but
+  its own credential. Google Cloud refuses a workflow from another repository. A rotated credential
+  changes no declaration and no consumer (invariant D).
 - **Truthful success.** No run reports `DELIVERED` without its delivery verification (invariant A).
 - **Feedback.** The user's feedback is recorded and reads back with the run and the result's digest.
 - **Two consumers.** The CLI's run of the same operation returns the same outcome contract with the
@@ -511,11 +557,12 @@ underneath that experience.
    | A response to the client is interrupted after the admission has occurred | The retried submission returns the original run. |
    | The provider renders the page, its response is lost, and its workload restarts | The declared recovery decides. The render is repeated safely and gives the same bytes, or the outcome stays uncertain and is reconciled. The user sees no unexplained new report, no false failure and no second notification. |
    | The provider is delayed or unavailable while the page is rendered | `NOT_DELIVERED`, with what exists and the next action. The page is then rendered from the retained review. |
-   | Demand rises to the declared concurrency envelope and past it | Useful completed work rises with demand up to the envelope. Past it, new submissions are declined by name. Observation and retrieval of existing work stay responsive, and failures stay understandable. |
+   | The renderer slows down, from each of four causes in turn: an oversized input, too much concurrency in one process, resource pressure, and a regression | Each cause is told from the others by the evidence. The user sees true status throughout, and a late delivery is counted late. |
+   | A bounded burst: more submissions arrive together than the route admits, and renders arrive faster than one process takes | Accepted work stays attributable and reaches a named outcome. Past each limit, submissions are declined by name and renders are refused by name. Useful completed work rises up to the limits. Observation and retrieval of existing work stay responsive, and failures stay understandable. |
 
 2. Run the journey into each one.
 3. Explain each from what was retained: the run's named outcome and trace, where the time went, and
-   the provider's trace, logs and Kubernetes events.
+   the provider's trace, logs, runtime metrics and Kubernetes events.
 4. Recover on the supported path, and record which of these acts occurred:
 
    | Act | What happens | New effect |
@@ -534,9 +581,14 @@ underneath that experience.
   the render was repeated or reconciled (invariant C).
 - **Delayed provider.** No run reported `DELIVERED` without its page. After recovery the page is
   rendered from the retained Markdown, whose digest is unchanged (invariants A and C).
-- **Demand.** The counts of completed, declined and late requests at each level of demand, and the
-  observation and retrieval measurements taken during it. The authority tests pass again afterwards
-  (invariant D).
+- **Observation.** Each of the four causes was identified from the evidence, or the record says which
+  could not be told apart and what evidence was missing. One delayed request is followed from what
+  the user saw to the provider attempt responsible.
+- **Load.** At each level of demand: the completed, declined and late requests; the oldest pending
+  work; the delivery delay; the provider attempts for each logical render; and the observation and
+  retrieval measurements taken during it. The record says whether useful throughput improved when
+  the per-process concurrency or the resource profile changed. The authority tests pass again
+  afterwards (invariant D).
 - Each delay or failure is attributed to one situation: before the renderer began, inside the
   renderer, or after the page was ready while the user still saw it as working.
 - The interrupted and failed runs read the same after the recovery as before it.
@@ -568,6 +620,11 @@ adaptable product, and it tests the rationale as well as the delivery.
   `PROMISE_CLOSED`.
 - For a declaration change, the SFX platform, API host and runtime kernel build identities and the
   provider's image digest are unchanged (invariant G).
+- **Evolution.** The change is a qualified provider revision or a presentation revision. A provider
+  revision is a new image digest that the same scenarios accept, with both consumers unchanged. A
+  presentation revision leaves the provider's image digest unchanged. The access checks pass again
+  afterwards. If the finding's change is neither, the first provider revision in
+  [the progression](#the-progression) closes this depth.
 - Demonstration 1's acceptance cases and the invariant tests pass again. Reviews delivered before the
   change, and any request in flight when it landed, keep the revision they were admitted with
   (invariant E).
@@ -580,19 +637,49 @@ adaptable product, and it tests the rationale as well as the delivery.
 
 ## After the MVP
 
-Each item starts on its trigger and reuses the path the MVP built. Its design is in
-[Realization](realization.md#after-the-mvp).
+### The progression
+
+The walkthrough is the base. What follows is taken in the order that understanding allows: **first
+one worker, then many workers, then the data they share, then distributed processing over that
+data.**
+
+| Stage | What we come to understand | Candidates | Starts when |
+| --- | --- | --- | --- |
+| One worker | One renderer: its process, its access, its recovery, its evidence, its limits and its evolution | The walkthrough, which is the MVP. Then a provider revision promoted by digest across two environments, and the same image on Cloud Run for comparison. | Now. The comparison starts when Demonstration 2 closes. |
+| Many workers | Workload scaling and infrastructure scaling as two separate decisions. Dispatch at a controlled rate. Events with independent consumers. | Replica autoscaling and capacity; Cloud Tasks; Pub/Sub; a continuous consumer | The burst shows rendering is the constraint, or a second workload shape appears |
+| The data they share | Preserving an artifact, accelerating a read, and the access and consistency behavior a dataset needs | Cloud Storage with references and manifests; Memorystore; Cloud SQL, AlloyDB, Spanner or Bigtable for an application dataset; private connectivity | A result too large or too long-lived for existing retention, a measured read that matters to a named user, or a named application dataset |
+| Distributed processing over that data | Moving changes, transforming records and answering analytical questions as separate responsibilities | Batch; Datastream; Dataflow; BigQuery; Managed Service for Apache Spark | The request grows from one company to a cohort or a history |
+
+Two tracks run beside the stages, each on its own trigger. One is a managed API for several
+enterprise consumers, which is the API host's decision. The other is a bounded cognitive or retrieval
+operation: a second model for the commentary, extraction from a supplied statement, or retrieval over
+a corpus.
+
+Every candidate is in the [provider verticals](provider-verticals.md), with its responsibility, its
+boundary, what the estate already declares for it and its first experiment. They are candidate
+realizations. The plan does not recommend deploying every service.
+
+### Candidates and their triggers
+
+Each item starts on its trigger and reuses the path the MVP built. The renderer's own next steps are
+designed in [Realization](realization.md#after-the-mvp), and the rest in the provider verticals.
 
 | Item | Trigger |
 | --- | --- |
 | A provider evolves independently: a compatible revision, promoted by digest across two environments | Demonstration 3 closes, or its finding points at the provider |
-| A realization in a second language, qualified by the same scenarios | The first provider revision is promoted |
+| The same image on Cloud Run, compared with GKE | Demonstration 2 closes |
 | The next comparable provider, to measure whether the path got cheaper | The first provider revision is promoted |
 | Statements supplied as documents | A pilot user asks for it |
-| The managed API, through Apigee | A concrete managed-API requirement, and the API host (sfx-api) decides to take it |
-| Cloud Storage for the delivered result | Continuity or size that existing retention cannot provide |
+| Replica autoscaling and capacity | The burst shows rendering is the constraint |
+| Cloud Tasks, for dispatch at a controlled rate | A constrained provider that the declared recovery cannot protect from accepted work |
+| Pub/Sub, for an event | One event has more than one independently authorized consumer |
+| The managed API, through Apigee or API Gateway | A concrete managed-API requirement that the current boundary does not meet, and the API host (sfx-api) decides to take it |
+| Cloud Storage, for a delivered result or a large input | Continuity or size that existing retention cannot provide |
 | A cache for an authorized read | A measured read whose latency matters to a named user |
-| A Kubernetes-level diagnostic assessment | A disturbance that retained evidence and Google Cloud's observations cannot attribute |
+| An operational database for an application dataset | A named dataset whose access and consistency needs are written down |
+| Bulk and analytical processing | A request for a cohort or a history |
+| A second model, extraction or retrieval | A finding about the commentary, a supplied statement, or a journey that needs a corpus |
+| A Kubernetes-level diagnostic assessment, and a declared diagnostic capture | A disturbance that retained evidence and Google Cloud's observations cannot attribute |
 | Telemetry read by the estate | A diagnosis that has to run without a person |
 | Infrastructure and release as estate capabilities | An agent has to request such a change through a governed capability |
 
@@ -619,7 +706,8 @@ Demonstration 1's first evidence needs only the first company.
 - A completed unit stays completed when a later one fails. Repair goes forward under the original unit.
 - Each demonstration closes with a dated record in this folder: run identifiers, plan revisions and
   digests, closures, image digests, verifications, the objectives' counts, and what stayed unverified.
-- Documentation goes straight to `main` with `[skip ci]`.
+- Each change to these documents is committed when it is made and goes straight to `main` with
+  `[skip ci]`.
 
 The program also keeps the shift's measures. It sets no target for them.
 
@@ -635,7 +723,11 @@ The program also keeps the shift's measures. It sets no target for them.
 ## Not in this plan
 
 - Running the runtime kernel on GKE. Kernel delivery belongs to sfx-api.
-- Moving the estate database or the identity database to Google Cloud.
+- Moving the estate database or the identity database to Google Cloud, or onto a managed engine
+  there. Understanding Cloud SQL or Spanner is not a recommendation to move the estate.
+- Deploying every service in the provider verticals. They are candidates, and each waits for its
+  trigger.
+- Google's agent runtime as the owner of SideFX execution.
 - A production environment or a commercial commitment. The governed environment is staging until one
   is declared.
 - A sample workload, or any service whose only purpose is to exercise a Google Cloud product.
@@ -647,6 +739,17 @@ The program also keeps the shift's measures. It sets no target for them.
 
 | Direction and element | Where it is covered |
 | --- | --- |
+| **Reporting journey.** The machinery does not redefine the application; the question asked of every provider; candidates, not a recommendation to deploy every service | [The argument](#the-argument); [Provider verticals](provider-verticals.md#the-question-asked-of-every-provider); [Not in this plan](#not-in-this-plan) |
+| The first walkthrough: one real rendering operation at six depths | [The walkthrough](#the-walkthrough-six-depths-on-one-rendering-operation); [Realization](realization.md#the-walkthrough-six-depths-on-one-renderer) |
+| The progression: one worker, many workers, the data they share, distributed processing; the base before ingestion, projections and more model providers | [The progression](#the-progression) |
+| 1. Execution: workload shapes; GKE's chain from process to dependencies; two scaling decisions; three limits kept separate; Autopilot and Standard; the Java renderer and the diagnosis; the first experiment; Cloud Run compared; product and learning rationale; Batch | [Realization: execution](realization.md#execution) and [observation](realization.md#observation); Demonstrations 1 and 2; [Provider verticals 1](provider-verticals.md#1-execution) |
+| 2. API, networking and identity: Apigee and API Gateway; endpoint stability and behavior compatibility; private connectivity; the consumer's authority and the workload's permission; the access experiment | [Realization: access](realization.md#access); Demonstration 1; [Provider verticals 2](provider-verticals.md#2-api-networking-and-identity) |
+| 3. Asynchronous delivery: an event or an explicit operation; the lost acknowledgment; logical operation identity; what to observe; the burst experiment | Demonstration 2; [Realization: load](realization.md#load) and [recovery](realization.md#declared-recovery-behavior); [Provider verticals 3](provider-verticals.md#3-asynchronous-delivery) |
+| 4. Artifact storage and caching: exact bytes and a verifiable reference; references and manifests; the three cache cases; the unavailable cache | [Provider verticals 4](provider-verticals.md#4-artifact-storage-and-caching); [Realization: where data and work sit](realization.md#where-data-and-work-sit) |
+| 5. Operational databases: the workload's access and consistency behavior decides; no move of the estate | [Provider verticals 5](provider-verticals.md#5-operational-databases); [Not in this plan](#not-in-this-plan) |
+| 6. Data engineering and analytics: moving changes, transforming records, answering questions; freshness; the authoring boundary; no unrestricted SQL | [Provider verticals 6](provider-verticals.md#6-data-engineering-and-analytics) |
+| 7. AI and retrieval: a bounded model responsibility; similarity as candidate discovery; extraction with source locations | [Provider verticals 7](provider-verticals.md#7-ai-and-retrieval) |
+| 8. Operations and delivery: execution explanation and service accounting; one failed request followed to its attempt; keep the delivery machinery; a declaration-only change stays distinguishable | [Realization: observation](realization.md#observation) and [environment and delivery](realization.md#environment-and-delivery); Demonstration 2; [Kinds of change](#kinds-of-change); [Provider verticals 8](provider-verticals.md#8-operations-and-delivery) |
 | **MVP strategy.** The user's promise; the path end to end | [MVP objective](#mvp-objective); [section 1](#the-path-end-to-end) |
 | The single argument; reducing the scope of change; the independence properties | [The argument](#the-argument); [section 2](#the-independence-the-mvp-sets-out-to-show) |
 | Each invariant purchases a freedom; the qualifications; stable is not frozen | [Section 3](#what-each-invariant-buys) |
@@ -655,11 +758,11 @@ The program also keeps the shift's measures. It sets no target for them.
 | Observability: why the user waited; the correlation chain; attempt identity; where signals originate; what telemetry may carry | [Realization: observing and evaluating](realization.md#observing-and-evaluating) |
 | Evidence kinds kept distinct; sampling; a missing span | [Section 5](#four-kinds-of-evidence) |
 | Monitoring: four measurements; asynchronous accounting; metrics from retained records; bounded dimensions; submission availability; the operating decision | [Section 4](#objectives) |
-| Apigee: consumer independence; admission, observation and retrieval; traffic protection; the acceptance experiment | [Section 1](#two-consumers-and-three-interactions) for the three interactions; [Realization: after the MVP](realization.md#after-the-mvp). After the MVP, by the direction's own decision test. |
-| Storage and caching: the particular result; the delivery sequence; the access boundary; cache rules and tests | [Realization: the route](realization.md#the-route) for the sequence; [Realization: after the MVP](realization.md#after-the-mvp); [Not in this plan](#not-in-this-plan) |
+| Apigee: consumer independence; admission, observation and retrieval; traffic protection; the acceptance experiment | [Section 1](#two-consumers-and-three-interactions) for the three interactions; [Provider verticals 2](provider-verticals.md#2-api-networking-and-identity). After the MVP, by the direction's own decision test. |
+| Storage and caching: the particular result; the delivery sequence; the access boundary; cache rules and tests | [Realization: the route](realization.md#the-route) for the sequence; [Provider verticals 4](provider-verticals.md#4-artifact-storage-and-caching); [Not in this plan](#not-in-this-plan) |
 | The runtime-learning cycle; operational control and product learning | [Section 5](#the-learning-decides-which-layer-changes); [Kinds of change](#kinds-of-change) |
 | Why each Google Cloud direction, what it costs, its decision test; the Cloud Run alternative | [Realization: what each service is for](realization.md#what-each-google-cloud-service-is-for) |
-| Data-intensive boundaries: placement, batching, scaling, interactive work, evidence | [Realization: where data and work sit](realization.md#where-data-and-work-sit); Demonstration 2's demand disturbance |
+| Data-intensive boundaries: placement, batching, scaling, interactive work, evidence | [Realization: where data and work sit](realization.md#where-data-and-work-sit); Demonstration 2's bounded burst |
 | Governance by kind of change; declaration changes are operational changes | [Kinds of change](#kinds-of-change); [Pace of change](#pace-of-change) |
 | The inspectable rationale for each consequential choice | [Realization: decision ledger](realization.md#decision-ledger) |
 | The MVP tests delivery and the rationale; the four counts; completion | [The MVP is complete when](#the-mvp-is-complete-when); [Demonstration 3](#demonstration-3-we-improve-the-experience-from-observed-use) |
