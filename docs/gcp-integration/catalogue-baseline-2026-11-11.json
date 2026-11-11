@@ -1,0 +1,3064 @@
+{
+  "schema": "sidefx.gcp-integration.catalogue-baseline.v1",
+  "purpose": "Identities of the live declarations the GCP integration plan builds on, as published when the plan was written.",
+  "limits": [
+    "Published reads only. No run was admitted and nothing was changed.",
+    "A catalogue entry establishes that a capability is declared at this definition digest. It is not execution evidence, and it does not establish that the capability passes today.",
+    "publishedConformance is the conformance status the details read reports for the declaration. It is not a run result.",
+    "For a capability with several scenarios, the scenario text is the last one the read lists; the contracts carry their scenario.",
+    "Later estate revisions change these digests. Read the live catalogue again before copying or revising a declaration."
+  ],
+  "source": {
+    "apiHost": "https://sfx-api-test.azurewebsites.net",
+    "catalogue": {
+      "route": "GET /sfx/v1/circuits",
+      "readAt": "2026-11-11T17:37:56.974Z",
+      "responseSha256": "4e075084e1b0870937670a9c6f58a08d7bbc8a12e5c8125ed7e0a4eaf25ed84c",
+      "capabilityCount": 836
+    },
+    "admittedRuns": 0
+  },
+  "absentFromCatalogue": {
+    "searched": [
+      "google|gcp|gke|kubernetes|k8s|helm|terraform|docker|container image over every entry",
+      "feedback|usefulness|satisfaction|user rating over every entry"
+    ],
+    "result": [
+      "No capability targets Google Cloud, Kubernetes or Helm. Two entries match on other grounds: analyze-provider-bindings names \"Kubernetes resources\" as a binding archetype, and read-iac-tool-version reports the terraform_version field of OpenTofu.",
+      "No capability records a person's feedback on a result. project-feedback-presentation and project-validation-presentation concern presentation semantics, and put-agent-memory has a memory type named feedback."
+    ]
+  },
+  "capabilities": [
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "generate-executive-financial-report",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:7d6d02f970216d424d28fb17abdd748d65505b61c2d0fc7f697534bdefb364f9",
+      "intent": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+      "outcome": "executive-financial-report.v1 GENERATED with the report address (artifact id, content digest), the report file authored through author-workspace-file into the request's workspace with its delivery receipt, and the model testimony; PARTIAL when the model gives no narrative; NOT_RETAINED when the report is not stored"
+    },
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "analyze-financial-position",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:0e7b4e9e2b78983c69234c96cae0d4926e817cbe5b6c2515a80acb1d633487c6",
+      "intent": "Analyze one ticker's financial position over fetched evidence - normalize and score it (RapidAPI yahoo-finance15 first, the scraped Yahoo Finance pages as the fallback), compute its valuation, liquidity and leverage ratios, the DCF scenario grid and its convergence, and validate it against the declared checks, with every input's source and every source attempt's testimony",
+      "outcome": "financial-analysis-result.v2 VALIDATED when the position passes every declared check (current ratio at least 1, debt to equity at most 2.5, interest coverage at least 1, a scenario band with spread), REFUSED with a finding for each failed check, NO_EVIDENCE when no source gives a market price, with the FPA score and the evidence"
+    },
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "score-financial-performance",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:380a22c538db85cff53eeade464be951481cff4e8f044a76cf403c1782d0308e",
+      "intent": "Score one ticker's financial performance with the StockScout FPA score - normalize its financial position, value it with the reference DCF (five projections at an 8% WACC and a 2.5% terminal growth), and weigh liquidity, leverage, profitability, growth, valuation, efficiency, stability and cash flow into a total and a letter grade, with the owner-approved deviations from the reference reported beside the reference values",
+      "outcome": "fpa-score.v1 with the status (SCORED, PARTIAL or NO_EVIDENCE), the score out of 7.75, the grade, every component, the overvaluation penalty, the DCF and its assumptions, the reference deviations and the sourced inputs"
+    },
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "normalize-financial-position",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:5ed43ebc71d274b036e4847cb374baf7c1d2723523f36746ff8b2fc41ed5623b",
+      "intent": "Gather and normalize one ticker's financial position into the FPA score inputs the way the StockScout reference does - RapidAPI yahoo-finance15 financial-data and statistics first, the scraped Yahoo Finance statements, chart price and key statistics as the fallback when RapidAPI is unavailable or rate-limited, and the reference's own ratios from the statements - naming every input's source and listing any missing input",
+      "outcome": "financial-position-inputs.v1 with the status (NORMALIZED, PARTIAL or NO_EVIDENCE), the ticker, whether a fallback was used, every input with its value and source, the missing inputs and one attempt per source"
+    },
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "read-yahoo-financial-statements",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:948537d255047413b7edae8d704f36ea4be1562ad430936c26d0c03a2b48756b",
+      "intent": "Read a ticker's balance sheet, income statement and cash flow from Yahoo Finance the way the StockScout YahooFinanceWebScraper.Financials does - scrape the three statement pages through scrape-web-page and parse each into its periods and its rows by label, one value per period, with the scraped page's testimony",
+      "outcome": "financial-statements.v1 with the status (STATEMENTS_READ, PARTIAL or NO_STATEMENTS), the ticker, and each statement's periods, rows, unit, HTTP status, URL and response hash"
+    },
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "fetch-financial-fundamentals",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:7bb1e3276d454af265558be2ccbcd327b5caf129461ece871e39ae3d8b795617",
+      "intent": "Fetch one ticker's financial fundamentals live from the declared primary supplier - the financial-data, statistics, balance-sheet and income-statement modules of rapidapi/yahoo-finance15 v1 stock modules through the RAPID_API_KEY vault credential - and return them in the shape the module normalizer reads, with one attempt per module and a named outcome when evidence is missing",
+      "outcome": "fetched-financial-fundamentals.v1 with the status (FETCHED, PARTIAL or NO_EVIDENCE), the ticker, the supplier and binding, the modules and one attempt per module"
+    },
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "fetch-finance15-module",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:642a82d168cff9337869f80c898ce75053045afa181529563f94cfcbfd40e857",
+      "intent": "Fetch one fundamentals module of one ticker from rapidapi/yahoo-finance15 (GET api/v1/markets/stock/modules, the endpoint the StockScout YahooFinanceService calls) through the RAPID_API_KEY vault credential, returning the parsed response with its provider testimony, or the named transport failure with the provider's redirect location",
+      "outcome": "The provider response is returned with its binding, endpoint digest and response hash; transport failure is explicit with the redirect location"
+    },
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "scrape-web-page",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:74dfbe04e7cc9061cc7f80c57aba06e935c093f97eacd28377aff5aa83689257",
+      "intent": "Scrape any https web page - fetch it through the governed HTTPS exchange under the scraper's own User-Agent and answer the HTTP status, content type, redirect location, title, readable text, links and response hash, with the credential binding the exchange consumed",
+      "outcome": "web-page.v1 with the status (SCRAPED or NOT_SCRAPED), the URL, HTTP status, content type, location, title, text, links, response hash and credential binding"
+    },
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "deliver-financial-report",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:1fddd3ae14afe130468a65a81250d34056a5bbbf83402e925706d57f0f817a57",
+      "intent": "A worker flight capability: deliver the executive financial report of one generate-executive-financial-report run routed to the worker as a worker-message.v1: the report address (content digest and name) is read from the source run's retained output in the sfx-identity evidence store, the report text from the retained content in the estate, and the report is authored through author-workspace-file into the message's workspace at the worker's scope (docs/reports/Financial/<name>), so the watcher of that workspace creates the file whether or not the report request named a workspace",
+      "outcome": "financial-report-delivery.v1 DELIVERED with the authored workspace-file.v1 result; a source run with no retained report is refused FINANCIAL_REPORT_NOT_FOUND, retained text that is missing FINANCIAL_REPORT_CONTENT_NOT_RETAINED; an authoring failure is FAILED with its result"
+    },
+    {
+      "group": "journey",
+      "need": "The executive financial review and the capabilities it is composed from",
+      "capabilityId": "author-workspace-file",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:d411aaf9c8161331ee1546b84e67b5af61d29574823fdfada8b05f81fbc1abbc",
+      "intent": "Author one workspace file through the estate - retain its text as a content artifact of kind workspace-file and emit it on the calling channel with its workspaceId and workspace path; the dedicated authoring capability the watcher of that workspace triggers on to create the file at that path under its root",
+      "outcome": "workspace-file.v1 AUTHORED with the workspaceId, the workspace path, the content digest, the retention action and the delivery receipt (artifact-delivery-receipt.v1 on stdio); NOT_DELIVERED when the delivery is refused"
+    },
+    {
+      "group": "rendering-and-delivery",
+      "need": "Turn the retained review into a page a person can open, and verify its delivery",
+      "capabilityId": "render-markdown-html-page",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:cf50e3817e362e882957d68b4093478bccc66770271d2ec11a61a86b38b62777",
+      "intent": "Render Markdown text or a retained Markdown digest to a complete styled standalone HTML page using the approved Python-Markdown and nh3 presentation profile. Publish the HTML and verify the source and output digests.",
+      "outcome": "A verified published UTF-8 HTML document and compact content, source, renderer and publication receipt."
+    },
+    {
+      "group": "rendering-and-delivery",
+      "need": "Turn the retained review into a page a person can open, and verify its delivery",
+      "capabilityId": "python-markdown-page-operation",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:776c7e241a210d9c86315a737aceb6453d4d4528ae23d635f2a2e0f3ee959aff",
+      "intent": "Execute one declared Markdown rendering or independent readback operation in the pinned CPython, from a C# or Python kernel.",
+      "outcome": "A digest-bound render, verification, or named package finding."
+    },
+    {
+      "group": "rendering-and-delivery",
+      "need": "Turn the retained review into a page a person can open, and verify its delivery",
+      "capabilityId": "python-markdown-page-libraries-v1-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:992865ffbd8bae91afa75f2b9764aeab0405495f4e5c5c2d0a36f44a49376413",
+      "intent": "Pinned Python Markdown page rendering and independent verification",
+      "outcome": "Compute or independently verify a standalone UTF-8 HTML page."
+    },
+    {
+      "group": "rendering-and-delivery",
+      "need": "Turn the retained review into a page a person can open, and verify its delivery",
+      "capabilityId": "convert-markdown-to-html",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:122b79f11de8ed32c610183c6f1d2e0708880bdb74322b6d2f1a6a8e116aec1e",
+      "intent": "Convert Markdown pages in the owned artifact store to HTML pages beside them: the artifact the request names, or the newest Markdown page of each name in the collection it names. analysis.plan_markdown_html_conversion reads each page's UTF-8 text and renders it with analysis.fv_markdown_html (headings, paragraphs, tables, lists, quotes, rules and fenced code, inline code, emphasis and links, everything escaped, only a details disclosure passed through, a relative .md link turned into its .html page, light and dark styles, and an sfx-search block turned into a search that runs its capability where the page is served); each HTML page is retained as a new artifact through artifact-change (kind html-page, text/html, the same collection, the name with .html), and analysis.summarize_artifact_changes reads what was retained. The caller's context travels to the result. Nothing to convert is NOTHING_TO_CONVERT",
+      "outcome": "markdown-html-conversion.v1 RETAINED with each HTML page's artifact id, name, digest and size, the report (each source page) and the caller's context, or NOTHING_TO_CONVERT or FAILED"
+    },
+    {
+      "group": "rendering-and-delivery",
+      "need": "Turn the retained review into a page a person can open, and verify its delivery",
+      "capabilityId": "verify-publication-delivery",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:146ae0f01c168bc14dfbc41daa222e689ae74cd0e68a08de6c53d90f91542751",
+      "intent": "Verify one delivery of one publication revision against expected bytes, media type, consumer download and a published trusted rendering-policy projection, and retain a delivery receipt",
+      "outcome": "verify-publication-delivery.v1 with disposition VERIFIED or REJECTED, a reason code, the retained publication-delivery-receipt.v1 and its receiptDigest"
+    },
+    {
+      "group": "rendering-and-delivery",
+      "need": "Turn the retained review into a page a person can open, and verify its delivery",
+      "capabilityId": "read-principal-html-receipts",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:f9ee7cbfe51ccccc9ee32443999f63487b720fc012641331c27860ac9b9a1980",
+      "intent": "Read immutable HTML producer receipts from completed runs admitted for the authenticated principal supplied by the API. Ownership comes from evidence.run, never a guessed content digest or caller-supplied receipt. This read neither invokes producers nor admits jobs.",
+      "outcome": "principal-html-receipts.v1 with count-paired completed root producer receipts, or a non-disclosing NOT_FOUND; nested producer execution coverage is reported separately and never implied"
+    },
+    {
+      "group": "rendering-and-delivery",
+      "need": "Turn the retained review into a page a person can open, and verify its delivery",
+      "capabilityId": "read-content-publications",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:fa032d243c0f350d65dcb9cb5d43adb8729d808f3ddebd1da9da9b5f4d845a33",
+      "intent": "Read existing authorized SITE destinations, immutable publication history, durable write outcomes or an active public binding. These reads never produce content or admit work. Principal identity is supplied by the declared API. Public bytes require an active publication; private artifact identifiers and digests are never public grants.",
+      "outcome": "content-publication-read.v1 with the selected bounded read or a named missing result"
+    },
+    {
+      "group": "rendering-and-delivery",
+      "need": "Turn the retained review into a page a person can open, and verify its delivery",
+      "capabilityId": "read-retained-artifact",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:eb8d38c52996e47278051131f9037bc5264cc6a2465d84e44933e3877d132f20",
+      "intent": "Expose a retained content-addressed artifact for authenticated retrieval by any authorized consumer - the estate side of publish/retrieve; the consumer realizes any local effect in its own environment",
+      "outcome": "The artifact bytes with its digest, byte length and text or base64 form; or an explicit NOT_FOUND"
+    },
+    {
+      "group": "rendering-and-delivery",
+      "need": "Turn the retained review into a page a person can open, and verify its delivery",
+      "capabilityId": "download-artifact",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157",
+      "intent": "Download one owned artifact from the store - resolve the owner's artifact by its id and deliver its bytes on the calling channel under its name and media type, where the client listener writes the file and checks it against the content digest",
+      "outcome": "artifact-download.v1 with the artifact address, the delivery disposition and the artifact-delivery-receipt.v1 the client listener turns into the file"
+    },
+    {
+      "group": "request-lifecycle",
+      "need": "Retain a request, resolve its route, verify fulfillment and keep the conversation",
+      "capabilityId": "request-capability-from-objective-v3",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:d8ea216d16c4c88435f41f127f61d0026bbe87ec1b32a779af32d68666b78a11",
+      "intent": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+      "outcome": "objective-pursuit.v1 with the actual capability result, retained request and turns, and an answer or continuation. No repeated initial ranking, pre-dispatch artifact call or post-outcome confidence vote."
+    },
+    {
+      "group": "request-lifecycle",
+      "need": "Retain a request, resolve its route, verify fulfillment and keep the conversation",
+      "capabilityId": "verify-objective-fulfillment",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:5b133b57a57f2d4fe1fbbdad53a29026a42b1adccf19053893e0cec329f3e752",
+      "intent": "Independently verify whether a published artifact fulfills the original objective. Resolve its declared evidence profile, pin the source version and exact bytes, inspect the artifact against retained proof receipts, and use TypeSafe System One for typed scope inference.",
+      "outcome": "objective-verification.v1 FULFILLED or UNVERIFIED, bound to the objective, conversation, publication turn, artifact, source snapshot and receipts."
+    },
+    {
+      "group": "request-lifecycle",
+      "need": "Retain a request, resolve its route, verify fulfillment and keep the conversation",
+      "capabilityId": "declare-objective-outcome",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:b0c44995212191e307d841f8febd9174c2673079a80c7739c157492593234852",
+      "intent": "Declare the outcome of the current objective when no further capability action is needed: COMPLETE when the observed evidence establishes the required outcome, BLOCKED when a named blocker prevents it, or SUSPEND_FOR_APPROVAL when an owner authorization is required before the next action",
+      "outcome": "The declared disposition and its reason, returned as the loop's terminal observation"
+    },
+    {
+      "group": "request-lifecycle",
+      "need": "Retain a request, resolve its route, verify fulfillment and keep the conversation",
+      "capabilityId": "manage-conversation",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:2f9b08080539a09a4d6072252ac752cec81afddbf885d3602d683ee6c6f8e6df",
+      "intent": "Manage principal-owned durable conversations, isolated threads, evidence-linked checkpoints and explicit closure through sfx-identity. Model/provider keys are never conversation identity.",
+      "outcome": "conversation-result.v1 with the actual retained conversation/thread state or a named refusal"
+    },
+    {
+      "group": "request-lifecycle",
+      "need": "Retain a request, resolve its route, verify fulfillment and keep the conversation",
+      "capabilityId": "read-run-evidence",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:55662e7743ec4c372f8652e045ed4d8c803ee7540038fbd82299e717440d958c",
+      "intent": "Read one run of a principal from the run evidence store of the sfx-identity database (evidence.read_run, with its access audit row) through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret-service) and the evidence store runs its read-run statement (sfx-identity-evidence-reads); this replaces the identity host route GET /evidence/v1/runs/{runId} (EV-013)",
+      "outcome": "read-run-evidence-result.v1 READ with the capture status, completion material and trace state, or NOT_FOUND; a store failure is FAILED with the reader result"
+    },
+    {
+      "group": "request-lifecycle",
+      "need": "Retain a request, resolve its route, verify fulfillment and keep the conversation",
+      "capabilityId": "assess-run-timing",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:a5b4c4975a02120ca5343a169da6527629213dd9d0574437433c3654737ed85a",
+      "intent": "The P1 evidence product: assess where one stored run of a principal spent its time, attributably and qualified by coverage. read-run-cell-testimony reads its cell testimony from the estate's own evidence; sql-database-reader on sfx-estate-database-long attributes time as unions of cell intervals, so no nested or repeated cell is counted twice: the model cells, the HTTP exchanges, each provider profile, and the unattributed spans inside the cell window; read-invocation-timing reads the root capability's own operations, which run in sequence; token usage is reported as not observable",
+      "outcome": "run-timing-assessment.v1 ASSESSED with the run, the coverage and its qualification, the cell window, the attribution, the categories, the top-level timing and the token observability; NOT_ASSESSED when the testimony cannot be read; FAILED when a stage fails"
+    },
+    {
+      "group": "provider-registry",
+      "need": "Connect, admit, call, verify and publish an outside provider as data",
+      "capabilityId": "provider-registry-intake",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:cd26323d48ef4f2853915063ea97803e1bdf760f6e7bf7612ef2370f916ad815",
+      "intent": "The root workflow of the provider capability registry. It is a workflow capability: its CAPABILITY_WORKFLOW declaration (sidefx:workflows/provider-registry-intake) composes the registry's ICCs as stages, each a capability that is reusable on its own: Discover (discover-source-listings searches the run's source for its query and declares what it lists), Inspect (inspect-provider-surface probes the surfaces those listings name and types what answers), a read of the registry (read-provider-registry) and the decision point provider-registry-intake/first-provider-family, where the run waits, its recording open, until the owner decides which provider family goes end to end first. Connect, Admit, Verify, Publish and Maintain join as stages as they are built; Maintain may run as its own scheduled workflow over the same provider graph. The run's parameters (source, query, limit) fill the stages. Invoking it starts one run through start-workflow-run, recorded for agent workflow:provider-registry-intake/<run key>",
+      "outcome": "workflow-run.v1 RECORDED with the run's agent, plan revision and digest and the digests it resolved, or NOT_FOUND"
+    },
+    {
+      "group": "provider-registry",
+      "need": "Connect, admit, call, verify and publish an outside provider as data",
+      "capabilityId": "discover-source-listings",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:7ebd1d7933405b5c4f5ff6d928cb7f8386372cf55917da9b56e767334961d60f",
+      "intent": "The Discover ICC of the provider capability registry: search one source for a query and declare what it lists. The source's declared SEARCH_PROFILE (sidefx:registry-search-profiles) says how: its URL template, its accept header, where the items are and which paths give each listing's id, name, description, source URL, license, signals and hops, so a new source is a new profile and not new code. analysis.plan_source_search plans the fetch on sfx-estate-database; the fetch runs on http-exchange-public (http-exchange when the profile names a credential reference), which returns the profile beside the response; analysis.compose_source_listings maps the items to SOURCE_LISTING declarations (sidefx:registry-listings) with discovery evidence (the capability, exchange, request, response digest and size, and when); each is declared through model-declare-semantic-object; and analysis.summarize_semantic_declarations reads what the declarations did. A source with no profile is UNDECLARED, a failed fetch FETCH_FAILED with its HTTP status, and a search that lists nothing NONE; nothing is declared then",
+      "outcome": "source-listing-discovery.v1 DECLARED with every listing declared and its definition digest, or UNDECLARED, FETCH_FAILED, NONE or FAILED with what the search reported"
+    },
+    {
+      "group": "provider-registry",
+      "need": "Connect, admit, call, verify and publish an outside provider as data",
+      "capabilityId": "inspect-provider-surface",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:bcc85340eb554618c322093d008e17b52e68cef1ad2d905ead1a9c4d571decab",
+      "intent": "The Inspect ICC of the provider capability registry: probe the surfaces a source's listings name and type what answers. The source's declared INSPECTION_PROFILE (sidefx:registry-inspection-profiles) says where in a listing its surfaces are, what kind they are, which path gives each one's URL and interface, and the probe that asks it (for an MCP server, an initialize request), so a new kind of surface is a new profile and not new code. analysis.plan_surface_inspection plans one probe per surface of the listing named, or of up to limit listings of the source that no DISCOVERED_SURFACE names yet; each probe runs on http-exchange-public, which returns the surface beside the response, after a read that echoes the same surface, so a probe whose endpoint cannot be reached is still paired with its surface; analysis.compose_discovered_surfaces types each surface as a DISCOVERED_SURFACE (sidefx:registry-surfaces) with its interface, its reachability (responding, authentication required, answered with another status, or not reached, with the HTTP status and content type) and its evidence; each is declared through model-declare-semantic-object; and analysis.summarize_semantic_declarations reads what the declarations did. A source with no inspection profile is UNDECLARED, and one with nothing new to probe NOTHING_TO_INSPECT",
+      "outcome": "provider-surface-inspection.v1 DECLARED with every surface declared and its definition digest, or UNDECLARED, NOTHING_TO_INSPECT or FAILED"
+    },
+    {
+      "group": "provider-registry",
+      "need": "Connect, admit, call, verify and publish an outside provider as data",
+      "capabilityId": "connect-mcp-server",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:7262a19510c099cf22cb99228481ca27d181b1b1474a89bf414b77045ec266e8",
+      "intent": "The Connect stage of the provider capability registry for MCP servers over Streamable HTTP: resolve a governed connection to a discovered surface (DISCOVERED_SURFACE, sidefx:registry-surfaces) through the estate's own exchanges. analysis.plan_mcp_connection asks the surface's endpoint to initialize and to list its tools, each a JSON-RPC request on http-exchange-public, or on http-exchange when the caller names a credential reference and its header (the reference only; the secret stays in the host vault), each after a read that echoes its context; analysis.compose_mcp_connection reads both answers from a JSON body or an event stream (analysis.fv_mcp_message) and composes one PROVIDER_CONNECTION (sidefx:registry-connections, keyed by the surface): the binding (mcp-remote) and the mechanism that calls it (call-mcp-tool), the endpoint, transport, exchange and credential reference, the server (name, title, version, protocol version, capabilities, instructions) and every tool it lists with its description, whether it is annotated read-only, its annotations, its input schema and that schema's digest, and the evidence of both requests; it is declared through model-declare-semantic-object, and analysis.summarize_semantic_declarations reads what the declaration did. A surface that does not resolve is NOT_FOUND, and a server that lists no tools UNANSWERED, with what each request observed",
+      "outcome": "mcp-connection.v1 DECLARED with the connection's definition digest and its summary (server, version, protocol version, tools, how many are read-only, framing), or NOT_FOUND, UNANSWERED or FAILED"
+    },
+    {
+      "group": "provider-registry",
+      "need": "Connect, admit, call, verify and publish an outside provider as data",
+      "capabilityId": "call-mcp-tool",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:3fd75151b7e52bb635c03e114fcc5d146191762c11df39295e085b2d92bd0dc2",
+      "intent": "The estate's binding for MCP servers over Streamable HTTP: call one tool of a server the registry connects. The connection (PROVIDER_CONNECTION, sidefx:registry-connections) names the endpoint and the exchange that reaches it, so every connected server is called by this one capability and a new server is a new connection row, not new code. analysis.plan_mcp_call plans the JSON-RPC tools/call with the caller's arguments on http-exchange-public, or on http-exchange with the credential reference the connection names (the secret stays in the host vault), after a read that echoes its context; the context also says whether the connection lists the tool and whether an admission (CAPABILITY_ADMISSION, sidefx:registry-admissions) admits it. analysis.read_mcp_call reads the server's answer from a JSON body or an event stream (analysis.fv_mcp_message, which passes over the server's notifications) and names the outcome",
+      "outcome": "mcp-tool-result.v1 ANSWERED with the tool's content and structured content, or TOOL_ERROR, RPC_ERROR, HTTP_ERROR, NO_ANSWER, NOT_REACHED, NOT_CONNECTED or FAILED; with the framing, the request, response and structured content digests, the exchange and when it was observed"
+    },
+    {
+      "group": "provider-registry",
+      "need": "Connect, admit, call, verify and publish an outside provider as data",
+      "capabilityId": "verify-provider-scenario",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:3e9495566da51a9009fe0579252c996233dbb20c6a76462c5e4e709141877de6",
+      "intent": "The Verify stage of the provider capability registry: run one declared provider scenario and keep what it showed. The scenario (PROVIDER_SCENARIO, sidefx:registry-scenarios) names its connection, the tool, the arguments, its given, when and then, and the conditions its outcome must show. analysis.plan_scenario_verification plans the call on call-mcp-tool, the binding every connected MCP server shares, after a read that echoes the scenario; analysis.compose_scenario_verification evaluates each condition against the outcome (analysis.fv_json_condition) and composes one SCENARIO_VERIFICATION (sidefx:registry-verifications, keyed by the scenario; each run a new definition, so the definitions are its history) with the verdict, each check and the outcome's evidence (status, HTTP status, framing, exchange, request, response and structured content digests, when it was observed and the start of its text); it is declared through model-declare-semantic-object, and the outcome itself travels in the report so the run keeps what the server answered. A scenario that does not resolve is NOT_FOUND",
+      "outcome": "provider-scenario-verification.v1 DECLARED with the verification's definition digest and the report (the verdict PASS or FAIL, each check and the whole outcome), or NOT_FOUND or FAILED"
+    },
+    {
+      "group": "provider-registry",
+      "need": "Connect, admit, call, verify and publish an outside provider as data",
+      "capabilityId": "publish-provider-pages",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:7ca1528ea4b01e854d4e25b6ed85062fede867ca150512e9254376b593891930",
+      "intent": "The Publish stage of the provider capability registry: the pages the person looking up providers reads, generated from rows and run evidence and kept in the owned artifact store, then converted to HTML. analysis.plan_provider_pages names the site (SITE, sidefx:sites, default provider-registry), its collection and its providers (every PROVIDER_CONNECTION with its scenarios and every verification by digest); identity.read_provider_evidence (sfx-identity) finds, from the principal's own recordings and runs, the approved plans that admit each connection with the run that wrote each decision, and the run whose output carries each verification; analysis.compose_provider_pages composes the lookup page (with the site's search) and each provider's page (its layers, tools, scenarios with verdicts, checks, answers and runs, connection, admission claim under provider-admission-policy.v1 and where it was found, every row by digest); each page is retained as Markdown through artifact-change (kind provider-page, the site's collection), analysis.summarize_artifact_changes reads what was retained, and convert-markdown-to-html retains the HTML version of each page beside it. A router worker serves the site where it runs (serve-published-site). With no connection, NOTHING_TO_PUBLISH",
+      "outcome": "provider-pages.v1 RETAINED with each Markdown page retained, the report (the site, its pages, each provider's verdicts and admission) and the HTML conversion (html), or NOTHING_TO_PUBLISH or FAILED"
+    },
+    {
+      "group": "provider-registry",
+      "need": "Connect, admit, call, verify and publish an outside provider as data",
+      "capabilityId": "read-provider-registry",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:5cdd9dfb64338013618049c80471a2c805f81ea2283974db8a20e3da255b85a3",
+      "intent": "Read the provider capability registry by its layers, with counts: how many sources have a SEARCH_PROFILE, how many listings were discovered (SOURCE_LISTING), inspected and profiled (DISCOVERED_SURFACE) and responding, connected (PROVIDER_CONNECTION) and admitted (CAPABILITY_ADMISSION), in total and per source; and, for one source or all, up to limit listings with their surfaces and the state each has reached. One read through sql-database-reader on sfx-estate-database, our SQL provider: analysis.read_provider_registry",
+      "outcome": "provider-registry.v1 READ with the totals, the per-source counts and the listings with their surfaces and states"
+    },
+    {
+      "group": "provider-registry",
+      "need": "Connect, admit, call, verify and publish an outside provider as data",
+      "capabilityId": "search-provider-registry",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:029ad10c059b6c35af8ec3bf8dfcadd8ea9986aa7577b3e7d8cefa308f2f2e60",
+      "intent": "Look up providers in the provider capability registry, the experience of the person looking for one: analysis.search_provider_registry finds the connected providers (PROVIDER_CONNECTION, sidefx:registry-connections) whose listing name or description, server or any tool's name, title or description holds every word of the query, ranked by matches in the name, then by matching tools. Each result names the provider, its page on the registry site, what it is with how many of its scenarios pass, its listing, connection, source and server, and the tools that matched. The registry's served pages run it from their search; an empty query lists every connected provider. Nothing matching is NONE",
+      "outcome": "provider-search.v1 FOUND with the results ({title, href, text} and the provider's listing, connection, source, server, matching tools and passing scenarios), or NONE"
+    },
+    {
+      "group": "api-exchange",
+      "need": "Reach an HTTPS endpoint, with or without a stored credential",
+      "capabilityId": "http-exchange",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:978b486f47d989cca4cb06b750bf2e434f7a46b992c12e012f68b7636f7adbad",
+      "intent": "Exchange one HTTP request that carries a credential with an endpoint: the credential is named by reference, released inside the graph by read-vault-credential from the host vault and injected as the declared header (with an optional prefix such as Bearer), and the request is exchanged through the declared mechanic sfx-http-exchange-port.v1 whose provider is the DEPENDENCY http-client; the estate-native replacement of the kernel-shipped governed HTTP exchange and its credential binding",
+      "outcome": "http-exchange-result.v1 EXCHANGED for a 2xx status or HTTP_ERROR otherwise, with the status, content type, body text, base64 body bytes, body hash and the allowed response headers (content-type, retry-after, location); a vault failure is refused as VAULT_CREDENTIAL_FAILED; the credential value never enters the run input or result"
+    },
+    {
+      "group": "api-exchange",
+      "need": "Reach an HTTPS endpoint, with or without a stored credential",
+      "capabilityId": "http-exchange-public",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:276d0c4c97603155fbfc71bad3d79128156f16e98a391642976992ff565b2796",
+      "intent": "Exchange one HTTP request that needs no credential with an endpoint, through the declared mechanic sfx-http-exchange-port.v1 whose provider is the DEPENDENCY http-client (each runtime's native HTTP client, resolved by the runtime when invoked); the estate-native replacement of the kernel-shipped governed HTTP exchange for public endpoints",
+      "outcome": "http-exchange-public-result.v1 EXCHANGED for a 2xx status or HTTP_ERROR otherwise, with the status, content type, body text, base64 body bytes, body hash and the allowed response headers (content-type, retry-after, location); a transport failure is the runtime's named refusal"
+    },
+    {
+      "group": "api-exchange",
+      "need": "Reach an HTTPS endpoint, with or without a stored credential",
+      "capabilityId": "sfx-http-exchange-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:e37eedbca031da3470df8e02f50ef9a746d5ef81b34ef726f0db775038bdf733",
+      "intent": "exchange one HTTP request with a declared endpoint",
+      "outcome": "the DEPENDENCY http-client, each runtime's native HTTP client, sends the request and returns the status, the response headers and the body text"
+    },
+    {
+      "group": "api-exchange",
+      "need": "Reach an HTTPS endpoint, with or without a stored credential",
+      "capabilityId": "sfx-http-vault-exchange-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:457911f79ef7576dde457a6fd92b2125cf394f6126f3a962a943dd3d53a7c617",
+      "intent": "exchange one HTTP request whose credential is held in the host vault",
+      "outcome": "the DEPENDENCY http-client opens the referenced vault entry inside its exchange-vault call, sends the request with the credential header and returns the status, the response headers and the body text"
+    },
+    {
+      "group": "credential",
+      "need": "Hold and apply a credential without disclosing it",
+      "capabilityId": "store-credential",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:8d4162bf0b5e47de4558aec96ad11b56f8aaec24a070cf1e9dd2bcf8447a999f",
+      "intent": "store a plaintext credential in the host vault under its reference name through our own providers: the host vault file is read (sfx-vault-file), the secret is sealed under the reference name with the released master key (sfx-vault-secret-service) and the vault file is written with the sealed entry (sfx-vault-file)",
+      "outcome": "the caller receives a non-disclosing receipt naming the reference and entry; the secret is never returned, displayed or retained"
+    },
+    {
+      "group": "credential",
+      "need": "Hold and apply a credential without disclosing it",
+      "capabilityId": "read-credential-non-disclosure",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:da2ba243db7c93316cf85dcd3b2bbf96f7785c16ac3ea78666629b5ab566b9c1",
+      "intent": "read the credential vault's non-disclosure receipt from one sweep's observations",
+      "outcome": "the caller observes each swept channel and the durable rows with the random sentinel absent, the tampered-store negative and the restore, and the declared non-disclosure verdict"
+    },
+    {
+      "group": "credential",
+      "need": "Hold and apply a credential without disclosing it",
+      "capabilityId": "sfx-vault-reference-read-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:f53ef390f80954703a944878529233023db56390509d505d0e5805fff8752d5d",
+      "intent": "read the host vault named by a store locator for one credential reference",
+      "outcome": "the DEPENDENCY sfx-vault-file runs its read-reference operation"
+    },
+    {
+      "group": "credential",
+      "need": "Hold and apply a credential without disclosing it",
+      "capabilityId": "sfx-vault-reference-seal-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:d3742fd5da74ac82b7a7f481e4a01b037c73c5f48e4f2c4882a1458d949c841a",
+      "intent": "seal one secret of the host vault under its reference name",
+      "outcome": "the DEPENDENCY sfx-vault-secret-service releases the master key, seals the secret as an entry the vault opens by reference and returns the vault document, the reference name and the sealed entry"
+    },
+    {
+      "group": "credential",
+      "need": "Hold and apply a credential without disclosing it",
+      "capabilityId": "sfx-vault-host-write-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:52ec370e5fee7c6cee95ce69b6a8cd96aebdef6af4f9282bc90963b7f643aed1",
+      "intent": "write one sealed entry into the declared host vault file for a capability on the host behind the API",
+      "outcome": "the DEPENDENCY sfx-vault-file backs up the vault file, places the sealed entry under its reference name and replaces the vault file, returning store-credential-result.v1 CREDENTIAL_STORED"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "draft-capability-from-spec",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:23d9f1b5485d87eb3117945e84d80c9754601cb648d481f955f38de95b464baa",
+      "intent": "Turn a Markdown description of a capability into a buildable draft - store the description as the owner's artifact, have a governed model write the capability DSL and the procedure it executes from real estate examples, compile the DSL, check the procedure is the one the DSL executes, preflight it through the engineering-change writer, and store the draft with every result and diagnostic so a flight can be planned from it or the model can correct it",
+      "outcome": "capability-draft-result.v1 with the draft and its artifact id, the capability id, whether it is ready, the compile status, the procedure and its preflight, the diagnostics and what to do next"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "plan-capability-flight",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:2cb4594b8e032241ba720afcab97ad124a9509f0e1c1506113015d4c3b7b8375",
+      "intent": "Plan the flight that builds a capability from the owner's draft - read the capability draft, choose the build flight (install the drafted procedure with EXECUTE for the reader, read its definition back, declare the capability from the draft DSL and read the declaration back) or, once the capability is declared from this draft and its procedure is the one the draft preflighted, the first-call flight (invoke it with the draft sample input and expectation), name each step's historical basis from the engineering change ledger, record the promise and the plan, review it, and store the plan report in the draft collection for the owner to review before approval",
+      "outcome": "capability-flight-plan-result.v1 with the phase, the promise, the plan revision and digest, the review verdict and findings, the stored plan report and what to do next"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "record-flight-plan",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:f9b6300f70a11b3a4389d88c808e6a645cb8b89def9df6d775ffa15a26d6fe85",
+      "intent": "Record the flight plan of a principal and agent in the sfx-identity database (evidence.upsert_flight_plan) through our own providers: the host vault file is read (sfx-vault-file), the identity database credential is opened (sfx-vault-secret-service) and the identity database runs its record-flight-plan statement (sfx-identity-database)",
+      "outcome": "record-flight-plan-result.v1 RECORDED with the plan revision, digest and saved time; a store failure is FAILED with the reader result"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "review-flight-plan",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:72c637aaa091638ed481f3d46d0d5bdfb8ffba38dfc299fe79f19ffe33c4f377",
+      "intent": "Review the current flight plan of a principal and agent against its promise: the plan format, flight type, declared unknowns, each step capability and its input against that capability root input contract, and every promise obligation covered by a step whose expectation establishes it; retain the review",
+      "outcome": "flight-review.v1 with verdict CONFORMANT or NOT_CONFORMANT and every finding with its code, subject and detail, retained as a flight-review artifact of the promise"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "generate-flight-plan-report-md",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:1506bc77f7ce80d3f5c3dded185e8f35520fd5fd6702b1eafaefde566a9885ac",
+      "intent": "Generate the Markdown report of an agent's current flight plan for the Human User to review before approval, from estate rows only: the plan with every step's capability, input, expectation, obligations, historical basis, binds and recovery; its promise and obligations; the newest review and approval for the plan digest; its clearance; and its executions; with long inputs shown by sha256 and length, and the approver named by principal with any undeclared display name shown as (not declared)",
+      "outcome": "flight-plan-report-md.v1 with the report Markdown, its digest, the plan revision and digest, the review verdict and the clearance status, retained as flight-plan-report:<promiseId>"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "approve-flight-plan",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:a4d33f3513b6c445d9ec9eb01efc3c8a1a589e653988ce4c5b3fc06676e2f16c",
+      "intent": "Record the owner's approval of the exact flight plan they reviewed - read the agent's current plan, check that its digest is the one the owner approved, retain the flight approval for the plan's promise with the owner's own words, and resolve the plan's clearance so OV3 can fly it",
+      "outcome": "flight-plan-approval-result.v1 with the promise, the plan revision and digest, the approval and its retention, the clearance status with what is missing, and how to fly the plan"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "fly-flight-plan",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:358701f0c2ff8255f78372cc67b10b6e54290a008d1d1e001d7cdddb822f56f8",
+      "intent": "Fly the current flight plan of a principal and agent once it is cleared: open the flight recording, fold over every plan step in order through fly-flight-step so a step runs only after the one before it passed and every step result is retained as it finishes, retain the flight execution, then close the flight recording with the execution as its claim",
+      "outcome": "flight-execution.v1 with status COMPLETE, DEVIATED, NOT_CLEARED or PLAN_NOT_CURRENT, the clearance, the planned steps, each step with its status, actual value and reason, and the flight recording it opened and closed"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "read-flight-closure",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:08d176e4e4ae7c6ce4e949d003d9264ba0539bcefdeb6d0dabcd726a96bac608",
+      "intent": "Read the closure of a promise from its newest flight execution: plan vs actual for each planned step and outcome vs promise for each obligation",
+      "outcome": "flight-closure.v1 with verdict PROMISE_CLOSED, PROMISE_NOT_CLOSED, NOT_FLOWN or PROMISE_NOT_FOUND, each obligation CLOSED, FAILED or OPEN, each step PASSED, FAILED or NOT_RUN, and the deviations"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "compile-capability-dsl",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:7c42b13c3caec7137259ad848ba395cf7bd3a732879fb3d3aa966358725baa5d",
+      "intent": "Compile capability DSL source text into the declared sidefx-capability-authority.v1 document deterministically, or refuse with the declared DSL_* diagnostics - the estate-resident resolver declared by capability-dsl-specification.v1",
+      "outcome": "the compiled document with its source and document digests, or the named DSL_* refusals with line numbers"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "apply-declared-change",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:fabc4f932054d043a5db95ee26c13a203df4714620f64f6784c8bcbc6c027407",
+      "intent": "Execute one admitted declared change against the selected estate through the governed writer and return the mutation receipt: model.apply_declared_change runs the change as the declared-change authority sda-kernel-boot-data-access.v1 declares it (admission, admission read, verification recipe, installer in a serializable transaction, guard suspensions and grants) on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client, and analysis.fv_declared_change_receipt composes the receipt from every result set",
+      "outcome": "declared-change-receipt.v1 COMMITTED with the admission row, the installer result sets and the digests; a refused change is the named refusal"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "apply-engineering-change",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:d789f5b9bb11b9732893fa783b130a242c88c62bdcd1b465f10e39680d97b303",
+      "intent": "Execute a retained engineering change (source by digest) as the declared-change kind engineering-change: model.apply_declared_change runs it as the declared-change authority declares it (authority-resolved kind and admission, explicit serializable transaction, guard suspensions with restore-required, grants) on the estate DATA_SOURCE through the execute operation of the DEPENDENCY sql-server-client, with preflight and install semantics visible in the receipt",
+      "outcome": "The declared-change receipt with mode, disposition, before-state, guardsRestored and the installer result sets; or a named refusal"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "promote-stored-procedure-capability",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:6bda2b2010c7ac9da2d1b47a805283f21e54b224770e05ff220d6795696a5c7b",
+      "intent": "Promote an existing stored procedure, read or write, into a governed capability derived from the catalog and the estate lineage, and prove it with a live invocation",
+      "outcome": "The promoted capability's live result with its capability identity, or a named refusal"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "start-workflow-run",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:2aee289a12f91df187df02296c091aba2c620dd17f64752feed12db927d6da52",
+      "intent": "Start one run of a workflow capability: a workflow is a capability whose CAPABILITY_WORKFLOW declaration (sidefx:workflows) declares the run's objective, promise, work class and stages, each a flight step on a capability. analysis.compose_workflow_run, read through sql-database-reader on the DATA_SOURCE sfx-estate-database, resolves the workflow capability to the document digest of its installed capability document and the declaration to its definition digest, and composes the run as a flight plan whose header names the workflow capability, both digests, the run key and the run's parameters (each {{parameters.<name>}} in the stages); the plan is recorded for agent workflow:<capability>/<run key> through sql-database-reader on sfx-identity-database (evidence.upsert_flight_plan, the writer record-flight-plan uses). The run is then reviewed, approved and flown like any flight, and its recording keeps the workflow capability and the digests it resolved, so a run is an identifiable instance of one workflow pinned to its definition",
+      "outcome": "workflow-run.v1 RECORDED with the run's agent, plan revision and digest, the workflow capability and declaration digests and the run key, or NOT_FOUND naming the capability or declaration that did not resolve"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "read-declared-capability-document",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:4de08491abe9cb105b4a9be311f100fc500fc65c8088c84205e12810d660bc34",
+      "intent": "read back the authority document the current model installed for one capability",
+      "outcome": "the caller observes the installed sidefx-capability-authority.v1 document and its content address, or that no document is installed for the id"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "read-declared-object-source",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:8cdf840eaa85e742df7a83b7a5ba99685d2d6e690261eb0453768c07a5304723",
+      "intent": "Read the installed SQL object's live body and definition digest from the base catalogs so agents observe what is installed without reconstructing module text or trusting migration history",
+      "outcome": "The installed body and digest READ; a missing, ambiguous or inaccessible object is explicit"
+    },
+    {
+      "group": "authoring-chain",
+      "need": "Carry a governed change from candidate to readback and first call",
+      "capabilityId": "model-declare-semantic-object",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:9ef43d6bfab02c21306591668971db9318d32421950c688219ad16c908d41db3",
+      "intent": "Apply the existing stored procedure model.declare_semantic_object as one declared change of kind model-declare-semantic-object, without rewriting its SQL logic",
+      "outcome": "The declared-change receipt for model.declare_semantic_object with the writer's own result and the promoted capability identity, or a named refusal"
+    },
+    {
+      "group": "next-comparable-providers",
+      "need": "Existing one-port, one-provider capabilities that could follow the first provider onto Google Cloud",
+      "capabilityId": "parse-csharp-source",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:9d6e300fc5ea6e27e2a096869c641e1b7b5ed1fc3bf8b71cd373fc9004ae8222",
+      "intent": "Parse one C# source text into its syntax tree through the mechanic sfx-csharp-parse-port.v1, whose provider is the DEPENDENCY tree-sitter-csharp: web-tree-sitter 0.27.1 with the tree-sitter-c-sharp 0.23.5 grammar, run by node on the host; the tree returns as a flat list of nodes (index, parent, type, field, named, start, end, leaf text) with no C# meaning attached, and no source is executed",
+      "outcome": "csharp-syntax-tree.v1 PARSED with the parser, the grammar, whether the tree has errors, and the nodes; a source the parser cannot read is the runtime named refusal"
+    },
+    {
+      "group": "next-comparable-providers",
+      "need": "Existing one-port, one-provider capabilities that could follow the first provider onto Google Cloud",
+      "capabilityId": "sfx-csharp-parse-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:693befece23f78d4b4dcaf96105b17a18d471736c15598e63fb337dbd170e0a2",
+      "intent": "parse a C# source text into its syntax tree",
+      "outcome": "the DEPENDENCY tree-sitter-csharp parses the text with web-tree-sitter and the C# grammar and returns the flat node list"
+    },
+    {
+      "group": "next-comparable-providers",
+      "need": "Existing one-port, one-provider capabilities that could follow the first provider onto Google Cloud",
+      "capabilityId": "observe-csharp-source",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:b110a0565eb7ff70cb278177763b755726829f4274f43ac806372741917809cf",
+      "intent": "Observe one retained C# source, bound to its content digest and without executing it. read-retained-artifact reads the text by digest; sql-database-reader hashes the text as UTF-8 to bind it and plans the parse; parse-csharp-source parses it with the declared provider tree-sitter-csharp; a declared statement on sfx-estate-database-long derives the observation from the node list: types and methods with their parameters, locals, calls, constructions, writes, returns, throws, loops with their class and branches, the effects a caller can see, the implicit exception sites, the cells of each method (normalized signatures of its calls, constructions, operators, updates, assignments, bindings, member and element reads, loops, branches, returns and throws, which a mapping resolves) and what syntax leaves unresolved; identifiers compare exactly, as C# does",
+      "outcome": "csharp-source-observation.v1 OBSERVED with the digest binding, the syntax summary, the usings, types and methods with their cells, and the unresolved kinds with counts; NOT_OBSERVED when the source cannot be read or parsed; FAILED when a stage fails"
+    },
+    {
+      "group": "next-comparable-providers",
+      "need": "Existing one-port, one-provider capabilities that could follow the first provider onto Google Cloud",
+      "capabilityId": "resolve-csharp-semantic-reuse",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:1d7a9df7a7c39f9318c3e21353a84a43f9cb9e3636d5279759c6a6a3a3e32ad6",
+      "intent": "Resolve each obligation of one retained C# source against the declared estate before any new identity is proposed. observe-csharp-source observes the source bound to its digest; a declared statement on sfx-estate-database-long reads the mapping authority csharp-source-mechanic-mappings.v1 and the mechanic authority semantic-value-mechanics.v1 and resolves every observed cell by an exact predicate on its signature: REUSE through an admitted mapping onto admitted mechanics or declared realizing capabilities, RECONSTRUCT_CANDIDATE through a candidate mapping, SEMANTIC_GAP where no admitted mechanic or declared capability realizes the cell; an obligation is REUSE when its fingerprint is bound to an admitted capability or every cell is REUSE, SEMANTIC_GAP when any cell is, and RECONSTRUCT_CANDIDATE otherwise, each with its reason, coverage, gaps, variances and the caller-visible effects its mappings decide; no model is consulted",
+      "outcome": "csharp-reuse-assessment.v1 ASSESSED with the obligations, their dispositions, reasons, coverage, gaps, variances and effects and the authorities read with their digests; NOT_ASSESSED when the source is not observed or an authority is not declared; FAILED when a stage fails"
+    },
+    {
+      "group": "next-comparable-providers",
+      "need": "Existing one-port, one-provider capabilities that could follow the first provider onto Google Cloud",
+      "capabilityId": "parse-python-source",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:08ca7c0b8105dcaf800ad0cd88063587aa1406680809d5aaa10aeafbedf05c23",
+      "intent": "Parse one Python source text into its syntax tree through the mechanic cpython-ast-bounded-v1-port.v1, whose provider is the DEPENDENCY cpython-ast-bounded-v1: CPython's standard library ast module, run by /usr/local/bin/python3 -I -S -B on the host; the tree returns as a flat list of nodes (index, parent, type, field, named, start, end, leaf text) with no Python meaning attached, and no source is executed",
+      "outcome": "python-syntax-tree.v1 PARSED with the parser, the grammar, whether the tree has errors, and the nodes; a source the parser cannot read is the runtime named refusal"
+    },
+    {
+      "group": "next-comparable-providers",
+      "need": "Existing one-port, one-provider capabilities that could follow the first provider onto Google Cloud",
+      "capabilityId": "python-pdf-page-operation",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:3eaead960abf7f780aae56b4c04ae529860d43f6af7e86abfa0109e912500c1b",
+      "intent": "Execute one declared PDF-to-full-HTML rendering or independent readback operation in the pinned CPython 3.12 closure, from a C# or Python kernel.",
+      "outcome": "A digest-bound render, verification, or named package finding."
+    },
+    {
+      "group": "next-comparable-providers",
+      "need": "Existing one-port, one-provider capabilities that could follow the first provider onto Google Cloud",
+      "capabilityId": "render-owned-pdf-html-page",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:e0c91553ee24c155854262aaa33c217fb57902102f1b162f514009bc2fc870a2",
+      "intent": "Render a principal-owned PDF into an HTML page artifact under a deterministic seven-phase composition, retaining job metadata, loading the owned PDF bytes directly into the installed python-pdf-page-operation, retaining the full render result, writing the principal-owned HTML page via artifact-change with deterministic identity, independently reloading and verifying the exact HTML and source, retaining verification, and returning a receipt.",
+      "outcome": "A principal-owned HTML page artifact is written and independently verified against its source PDF, and a receipt (owned-pdf-html-page-receipt.v1) is returned with artifact identity, content and source digests, job and verification digests, page count, and UTF-8 byte size. No browser readback is performed and no execution success is claimed."
+    },
+    {
+      "group": "in-kernel-provider-precedents",
+      "need": "Providers the runtime kernel runs today, for comparison with a provider on Google Cloud",
+      "capabilityId": "version-satisfies-range",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:ba45db8f205bda30eb2c6e079372fe5f469b3c1263cf4e34c2721c104400b71b",
+      "intent": "Report whether a semantic version satisfies a version range, through the declared mechanic semver-satisfies-port.v1 whose provider is the DEPENDENCY npm-semver: the satisfies export of the npm package semver 7.8.5 (discovered as the listing npm/semver, its release inspected as npm/semver/7.8.5), resolved and executed by the Node language resolver behind the API with no package-specific execution code",
+      "outcome": "version-range-satisfaction.v1 SATISFIED or NOT_SATISFIED with whether the version satisfies the range; a package or export the runtime cannot resolve is the runtime's named refusal"
+    },
+    {
+      "group": "in-kernel-provider-precedents",
+      "need": "Providers the runtime kernel runs today, for comparison with a provider on Google Cloud",
+      "capabilityId": "validate-email-address",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:f2a4916ed86d218b8f502833c6b3e253897832dbcaba875a41a10954ffd68c2b",
+      "intent": "Report whether a string is an email address, through the declared mechanic validator-is-email-port.v1 whose provider is the DEPENDENCY npm-validator: the isEmail export of the npm package validator 13.15.35 (discovered as the listing npm/validator, its release inspected as npm/validator/13.15.35), resolved and executed by the Node language resolver behind the API with no package-specific execution code",
+      "outcome": "email-address-validation.v1 VALID or INVALID with whether the string is an email address; a package or export the runtime cannot resolve is the runtime's named refusal"
+    },
+    {
+      "group": "in-kernel-provider-precedents",
+      "need": "Providers the runtime kernel runs today, for comparison with a provider on Google Cloud",
+      "capabilityId": "python-hashlib",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:774bd84f40ded42df4f3da117df0a5f077c5f92f41ea943d3a2afc93ebe2c7db",
+      "intent": "Compute SHA-256 of canonical Base64 bytes with hashlib.new",
+      "outcome": "A typed computation receipt with the executing Python version, or INVALID."
+    },
+    {
+      "group": "in-kernel-provider-precedents",
+      "need": "Providers the runtime kernel runs today, for comparison with a provider on Google Cloud",
+      "capabilityId": "model-declare-platform-capability",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:58580106c9667ed1496b8ca43c130e3eaa0ac105b5a660cda57d46a1596a48eb",
+      "intent": "Apply the existing stored procedure model.declare_platform_capability as one declared change of kind model-declare-platform-capability, without rewriting its SQL logic",
+      "outcome": "The declared-change receipt for model.declare_platform_capability with the writer's own result and the promoted capability identity, or a named refusal"
+    },
+    {
+      "group": "in-kernel-provider-precedents",
+      "need": "Providers the runtime kernel runs today, for comparison with a provider on Google Cloud",
+      "capabilityId": "model-declare-provider-identity",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:7ad3a58efa2f39524d59767e32e99f472d3b93b5521a6d169534977684034d8c",
+      "intent": "Apply the existing stored procedure model.declare_provider_identity as one declared change of kind model-declare-provider-identity, without rewriting its SQL logic",
+      "outcome": "The declared-change receipt for model.declare_provider_identity with the writer's own result and the promoted capability identity, or a named refusal"
+    },
+    {
+      "group": "in-kernel-provider-precedents",
+      "need": "Providers the runtime kernel runs today, for comparison with a provider on Google Cloud",
+      "capabilityId": "model-declare-port-overlay-rule",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:dd8e8adb0c94cc95d04862260d2f1777a2632b168b8a8ba9c276f76e109f8db9",
+      "intent": "Apply the existing stored procedure model.declare_port_overlay_rule as one declared change of kind model-declare-port-overlay-rule, without rewriting its SQL logic",
+      "outcome": "The declared-change receipt for model.declare_port_overlay_rule with the writer's own result and the promoted capability identity, or a named refusal"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "plan-infrastructure",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:33b561b699b73f1816a39c1585d8e79cf17083a833e54003a98eba2f8eba1486",
+      "intent": "Plan declared infrastructure through the DEPENDENCY opentofu-cli, every step on a declared provider of the estate: opentofu-acquire-port.v1 acquires the declared release (opentofu/opentofu v1.13.2) and keeps it only at its declared SHA-256, and opentofu-plan-port.v1 writes the configuration to its workspace under the declared workspace root, runs init, plan to a saved plan and show as JSON on the host behind the API, digests the saved plan and returns the outcome",
+      "outcome": "infrastructure-plan.v1 PLANNED with the workspace, the saved plan digest, the plan document and the diagnostics, or PLAN_FAILED with the diagnostics of the command that failed"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "apply-infrastructure-plan",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:814a1559ff3065a7d029dd641fba95824645339e28de7957430ba25f68cb8f61",
+      "intent": "Apply a saved infrastructure plan through the DEPENDENCY opentofu-cli, every step on a declared provider of the estate: opentofu-acquire-port.v1 acquires the declared release and keeps it only at its declared SHA-256, and opentofu-apply-port.v1 digests the saved plan of the workspace under the declared workspace root, applies it only when its digest is the one requested, shows the resulting state as JSON and returns the outcome",
+      "outcome": "infrastructure-apply.v1 APPLIED or APPLY_FAILED with the workspace, the apply diagnostics and the resulting state; a saved plan that does not match the requested digest is refused before anything is applied"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "plan-azure-infrastructure",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:c9cadaa1b082e4954fdac6dd2f286c68c6a97f6d7bcb179fd60c38dc1f3f6fcd",
+      "intent": "Plan declared Azure infrastructure through the DEPENDENCY opentofu-cli with the client secret of the service principal read from the host vault: read-vault-credential opens the named credential, OpenTofu (the declared release, acquired and digest-checked) writes the configuration to its workspace under the declared workspace root and runs init, plan to a saved plan and show as JSON with the secret in ARM_CLIENT_SECRET, and the saved plan is digested; the secret is never part of the outcome",
+      "outcome": "infrastructure-plan.v1 PLANNED with the workspace, the saved plan digest, the plan document and the diagnostics, or PLAN_FAILED with the diagnostics of the command that failed; a credential the vault cannot open is the named refusal VAULT_CREDENTIAL_NOT_READ"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "apply-azure-infrastructure-plan",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:b288a67e736f5711275e221b0f0d00b9a304694e17520ab6a2455041830eca9c",
+      "intent": "Apply a saved Azure infrastructure plan through the DEPENDENCY opentofu-cli with the client secret of the service principal read from the host vault: the saved plan of the workspace is digested and applied only when its digest is the one requested, with the secret in ARM_CLIENT_SECRET, and the resulting state is shown as JSON; the secret is never part of the outcome",
+      "outcome": "infrastructure-apply.v1 APPLIED or APPLY_FAILED with the workspace, the apply diagnostics and the resulting state; a saved plan that does not match the requested digest, or a credential the vault cannot open, is the named refusal"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "read-iac-tool-version",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:4a495fa90ffb0fa3d0eec2ef8e578509339fe73f1b30b0dba3f17858a7f79089",
+      "intent": "Report the version of the infrastructure-as-code tool through the declared DEPENDENCY opentofu-cli, every step on a declared provider of the estate: the mechanic opentofu-acquire-port.v1 acquires its declared release (opentofu/opentofu v1.13.2) on the host behind the API and keeps it only at its declared SHA-256, and the mechanic opentofu-version-port.v1 runs it as tofu version -json and returns the outcome",
+      "outcome": "iac-tool-version.v1 READ with the tool and the version document it printed (terraform_version, platform); an artifact whose digest is not the declared one is refused before it is written"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "opentofu-acquire-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:03fb1e0cbe9e4ad84c36b073b049074acdb3ce4609eb7dd466aaefbd48c03eb2",
+      "intent": "acquire the declared OpenTofu CLI release on the host behind the API",
+      "outcome": "the DEPENDENCY opentofu-cli downloads the declared artifact, keeps it only at its declared SHA-256, and returns the executable, the declared workspace root and the caller context"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "opentofu-plan-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:3482584860bab6278e19d85d1db249a8d9309ebeec0aed6b981ce89cee359a5a",
+      "intent": "plan a declared infrastructure configuration in a workspace on the host behind the API",
+      "outcome": "the DEPENDENCY opentofu-cli writes the configuration, runs tofu init, plan to a saved plan and show -json, digests the saved plan and returns the outcome infrastructure-plan.v1 PLANNED or PLAN_FAILED"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "opentofu-plan-digest-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:5172b2d78d6cafd328e79437aa0dfc08fbdf904abf7a8559aea42ef57b6490e9",
+      "intent": "digest the saved plan of a workspace on the host behind the API",
+      "outcome": "the DEPENDENCY opentofu-cli returns the SHA-256 of the saved plan of the workspace with the caller context"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "opentofu-apply-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:0b185bebb43c3e9b099f3d3ada3c83093231716777348fc95fdd78ac85fcc442",
+      "intent": "apply the saved plan of a workspace on the host behind the API",
+      "outcome": "the DEPENDENCY opentofu-cli applies the saved plan only when its digest is the requested one, shows the resulting state and returns the outcome infrastructure-apply.v1 APPLIED or APPLY_FAILED"
+    },
+    {
+      "group": "estate-run-infrastructure",
+      "need": "Deferred alternative: plan and apply infrastructure as estate capabilities",
+      "capabilityId": "opentofu-version-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:a2676fe0b7218709aff48fa901f48e260357899907440cf0a39b4b53a4e877b6",
+      "intent": "report the version of the acquired OpenTofu CLI",
+      "outcome": "the DEPENDENCY opentofu-cli runs tofu version -json and returns the outcome iac-tool-version.v1 READ with the version document"
+    }
+  ],
+  "details": [
+    {
+      "capabilityId": "generate-executive-financial-report",
+      "route": "GET /sfx/v1/circuits/generate-executive-financial-report/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:58:07.5780582Z",
+      "responseSha256": "45b52f181fe274d00d81f0d7304f335cf8daa4f2409df8b349d15527e99349d2",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4952561,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "role": "INPUT",
+          "contractId": "executive-financial-report-request.v3",
+          "definitionDigest": "846d6cb630be7c0078338e3ba473eed50c2fc58fa8a47a9f28c2a996a9bd616c",
+          "schemaDigest": "1f87617adf5eefa08692665f14f7034ef9c6ce7f80fa406bed0fa1aae5cab5d4"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "role": "OUTCOME",
+          "contractId": "executive-financial-report.v1",
+          "definitionDigest": "04adfad236ba8402238835ed81b3e287b4a3a078e2a82ac3435d281cc54dfdfc",
+          "schemaDigest": "73d0146663fd4fa2d4a93f47b553caa64ddb5f9647794e60761659ac27c12a5d"
+        }
+      ],
+      "scenario": {
+        "given": "a ticker",
+        "when": "the position is analyzed from fetched evidence, the company is named, the governed model writes the commentary and the report is rendered and retained",
+        "then": "the executive financial report in markdown, retained as an owned artifact and delivered on the calling channel, with the model testimony",
+        "variants": [
+          "GENERATED",
+          "NOT_RETAINED",
+          "PARTIAL"
+        ]
+      },
+      "operationCount": 18,
+      "operations": [
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.prepare",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.analyze",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.identify",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.scrape",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.compose",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.compose-model",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.model",
+          "mechanic": "sda-projected-capability-invocation-port.v2",
+          "providerOverlayId": "google/gemini-select"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 7,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.review",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.review-compose-model",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 9,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.review-model",
+          "mechanic": "sda-projected-capability-invocation-port.v2",
+          "providerOverlayId": "google/gemini-select"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 10,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.render",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 11,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.validate",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 12,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.validate-rules",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 13,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.finish",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 14,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.retain",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 15,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.deliver-prepare",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 16,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.deliver",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "generate-executive-financial-report",
+          "ordinal": 17,
+          "kind": "invoke-port",
+          "operationId": "generate-executive-financial-report.return",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        }
+      ]
+    },
+    {
+      "capabilityId": "render-markdown-html-page",
+      "route": "GET /sfx/v1/circuits/render-markdown-html-page/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:58:13.2717446Z",
+      "responseSha256": "33bcc37e25bc1d1a7bf2c9cecd74d0165c2573cc3a531a4dcb47ca092b84803c",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 5173113,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "render-markdown-html-page",
+          "role": "INPUT",
+          "contractId": "render-markdown-html-page-request.v1",
+          "definitionDigest": "60dd571ceb3f80dbe8610760bb476af071a8c46f1d3cb0a7852c78044ae9772f",
+          "schemaDigest": "83a8f2a39f1a0f5327385f7092d1e7a44ffc66406cb09c902e157a5dfd4d3ea4"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "role": "OUTCOME",
+          "contractId": "markdown-page-publication.v1",
+          "definitionDigest": "d031f118594eb2ac8a94c14a0d74de253b59e7d3e622dcb222b97dbccb0f4aa7",
+          "schemaDigest": "808cada957978136870cf067657beb676f35650fa52ecc376444b32fdaa39ab0"
+        }
+      ],
+      "scenario": {
+        "given": "a UTF-8 Markdown source or retained digest, page metadata and an approved presentation profile",
+        "when": "SideFX resolves the pinned Python parser and sanitizer, assembles the page and publishes its UTF-8 bytes",
+        "then": "the receipt binds the source, renderer, presentation profile and independently verified published page",
+        "variants": [
+          "COMPLETE"
+        ]
+      },
+      "operationCount": 49,
+      "operations": [
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.source-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.source-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.source-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.source-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.source",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.retain-source-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.retain-source-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 7,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.retain-source-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.retain-source-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 9,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.retain-source",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 10,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.load-render-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 11,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.load-render-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 12,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.load-render-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 13,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.load-render-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 14,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.load-render",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 15,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.render-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 16,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.render-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 17,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.render-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 18,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.render-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 19,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.render",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 20,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publication-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 21,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publication-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 22,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publication-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 23,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publication-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 24,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publication",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 25,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publish-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 26,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publish-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 27,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publish-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 28,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publish-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 29,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.publish",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 30,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.read-publication-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 31,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.read-publication-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 32,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.read-publication-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 33,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.read-publication-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 34,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.read-publication",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 35,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.verify-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 36,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.verify-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 37,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.verify-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 38,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.verify-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 39,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.verify",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 40,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.finish-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 41,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.finish-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 42,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.finish-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 43,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.finish-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 44,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.finish",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 45,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.outcome-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 46,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.outcome-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 47,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.outcome-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "render-markdown-html-page",
+          "ordinal": 48,
+          "kind": "invoke-port",
+          "operationId": "render-markdown-html-page.outcome",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        }
+      ]
+    },
+    {
+      "capabilityId": "python-markdown-page-operation",
+      "route": "GET /sfx/v1/circuits/python-markdown-page-operation/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:58:17.5544998Z",
+      "responseSha256": "043fca267f68f853b9081cb6c32e26847c795507acefb8902f7f46ba2b19edb8",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 5183114,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "python-markdown-page-operation",
+          "role": "INPUT",
+          "contractId": "python-markdown-page-operation-request.v1",
+          "definitionDigest": "db98561e5fb5c4b4ab26878063a77072ee9fbac87cacf4151e64b07cd2c3ce6d",
+          "schemaDigest": "ceaf96bb59ff2555c6505fca8d7641512ab1b7662f2b9b9d7d6fa8b176f86986"
+        },
+        {
+          "scenarioId": "python-markdown-page-operation",
+          "role": "OUTCOME",
+          "contractId": "markdown-page-operation.v1",
+          "definitionDigest": "1333b38a5f28e61993ddf86d99dd935a0f76c6598cb3a78b07ffa770f25cef21",
+          "schemaDigest": "2972d1c405e14a43fb4de0c9063a46e411e79d808fb507f45d8efc55af75362f"
+        }
+      ],
+      "scenario": {
+        "given": "a phase, page input and the package bytes selected by the page capability",
+        "when": "the declared provider launches the fixed package operation in CPython, bounded to 80 seconds",
+        "then": "the provider returns the phase result or a specific package or input finding",
+        "variants": [
+          "FAILED",
+          "RENDERED",
+          "VERIFIED"
+        ]
+      },
+      "operationCount": 1,
+      "operations": [
+        {
+          "scenarioId": "python-markdown-page-operation",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "python-markdown-page-operation.compute",
+          "mechanic": "python-markdown-page-libraries-v1-port.v1",
+          "providerOverlayId": "python-markdown-page-libraries-v1"
+        }
+      ]
+    },
+    {
+      "capabilityId": "request-capability-from-objective-v3",
+      "route": "GET /sfx/v1/circuits/request-capability-from-objective-v3/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:58:22.3424263Z",
+      "responseSha256": "9d8875c7e9e4842cfd21b4d8c1e38a3aec17c6781f47fd480cbfe19fbd69ebab",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 5253189,
+      "publishedConformance": "CONFORMANT_WITH_WARNINGS",
+      "scenarioCount": 6,
+      "contracts": [
+        {
+          "scenarioId": "request-capability-from-objective-v3-finish",
+          "role": "INPUT",
+          "contractId": "objective-pursuit-request.v1",
+          "definitionDigest": "60f2e58ea2e9e58347ace359a42d099f29250288749249820bf37fe5c4e862db",
+          "schemaDigest": "457dd1626800548eb45da70d2b36381784fe1d52d87d7ca4c92660298a84b7de"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-routed",
+          "role": "INPUT",
+          "contractId": "objective-pursuit-request.v1",
+          "definitionDigest": "60f2e58ea2e9e58347ace359a42d099f29250288749249820bf37fe5c4e862db",
+          "schemaDigest": "457dd1626800548eb45da70d2b36381784fe1d52d87d7ca4c92660298a84b7de"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3",
+          "role": "INPUT",
+          "contractId": "objective-pursuit-request.v1",
+          "definitionDigest": "60f2e58ea2e9e58347ace359a42d099f29250288749249820bf37fe5c4e862db",
+          "schemaDigest": "457dd1626800548eb45da70d2b36381784fe1d52d87d7ca4c92660298a84b7de"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "role": "INPUT",
+          "contractId": "objective-pursuit-request.v1",
+          "definitionDigest": "60f2e58ea2e9e58347ace359a42d099f29250288749249820bf37fe5c4e862db",
+          "schemaDigest": "457dd1626800548eb45da70d2b36381784fe1d52d87d7ca4c92660298a84b7de"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-model-summary",
+          "role": "INPUT",
+          "contractId": "objective-summary-route.v1",
+          "definitionDigest": "51701b6abb91d31300fba73c55f9c800fa49a925bb3489c136581142db94d571",
+          "schemaDigest": "fccf5478411d0773b54b6617664710d22a3c039765006c95b54107eb6bd038ea"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-deterministic-summary",
+          "role": "INPUT",
+          "contractId": "objective-summary-route.v1",
+          "definitionDigest": "51701b6abb91d31300fba73c55f9c800fa49a925bb3489c136581142db94d571",
+          "schemaDigest": "fccf5478411d0773b54b6617664710d22a3c039765006c95b54107eb6bd038ea"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-model-summary",
+          "role": "OUTCOME",
+          "contractId": "objective-capability-result.v1",
+          "definitionDigest": "217c011f1cc7ffdbfc040ed18fae1bf6ffc17cedba6e734e375be713a9cb0e95",
+          "schemaDigest": "a5766d9fee0afbde0a7c5cedfe6ae572f728b213b1d4096b2e54c067259a1cdd"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-deterministic-summary",
+          "role": "OUTCOME",
+          "contractId": "objective-capability-result.v1",
+          "definitionDigest": "217c011f1cc7ffdbfc040ed18fae1bf6ffc17cedba6e734e375be713a9cb0e95",
+          "schemaDigest": "a5766d9fee0afbde0a7c5cedfe6ae572f728b213b1d4096b2e54c067259a1cdd"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-finish",
+          "role": "OUTCOME",
+          "contractId": "objective-pursuit.v1",
+          "definitionDigest": "31d104b80700ad111b357b4050a2d7f726852d1d81e763fe37a6c269c73e2341",
+          "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-routed",
+          "role": "OUTCOME",
+          "contractId": "objective-pursuit.v1",
+          "definitionDigest": "31d104b80700ad111b357b4050a2d7f726852d1d81e763fe37a6c269c73e2341",
+          "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3",
+          "role": "OUTCOME",
+          "contractId": "objective-pursuit-request.v1",
+          "definitionDigest": "60f2e58ea2e9e58347ace359a42d099f29250288749249820bf37fe5c4e862db",
+          "schemaDigest": "457dd1626800548eb45da70d2b36381784fe1d52d87d7ca4c92660298a84b7de"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "role": "OUTCOME",
+          "contractId": "objective-pursuit-request.v1",
+          "definitionDigest": "60f2e58ea2e9e58347ace359a42d099f29250288749249820bf37fe5c4e862db",
+          "schemaDigest": "457dd1626800548eb45da70d2b36381784fe1d52d87d7ca4c92660298a84b7de"
+        }
+      ],
+      "scenario": {
+        "given": "a person's objective, before any model turn",
+        "when": "the estate orders existing candidates deterministically and carries the original request into the turn loop",
+        "then": "the unchanged objective and supplied context reach the single System One selector; preparation makes no inference call",
+        "variants": [
+          "LOOP"
+        ]
+      },
+      "operationCount": 26,
+      "operations": [
+        {
+          "scenarioId": "request-capability-from-objective-v3",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.prepare-catalogue",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-deterministic-summary",
+          "ordinal": 0,
+          "kind": "invoke-scenario",
+          "operationId": "request-capability-from-objective-v3.finalize-deterministic",
+          "mechanic": null,
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-finish",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.remember-prepare",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-finish",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.remember",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-finish",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.record-prepare",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-finish",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.record",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-finish",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.return",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-model-summary",
+          "ordinal": 0,
+          "kind": "invoke-scenario",
+          "operationId": "request-capability-from-objective-v3.prepare-summary",
+          "mechanic": null,
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-model-summary",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.compose-summary",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-model-summary",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.summarize",
+          "mechanic": "sda-projected-capability-invocation-port.v2",
+          "providerOverlayId": "google/gemini-summary"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-model-summary",
+          "ordinal": 3,
+          "kind": "invoke-scenario",
+          "operationId": "request-capability-from-objective-v3.return-result",
+          "mechanic": null,
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-routed",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.routed-fly",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-routed",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.routed-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-routed",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.routed-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-routed",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.routed-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-routed",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.routed-reply",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.compose",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.select",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.prepare-variation",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.compose-model",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.model",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.decide",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.act",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 7,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.observe",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.retain",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "request-capability-from-objective-v3-turn",
+          "ordinal": 9,
+          "kind": "invoke-port",
+          "operationId": "request-capability-from-objective-v3.route",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        }
+      ]
+    },
+    {
+      "capabilityId": "verify-objective-fulfillment",
+      "route": "GET /sfx/v1/circuits/verify-objective-fulfillment/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:58:28.1513382Z",
+      "responseSha256": "74ceea992932b418aa2cdf73c8caf883e12cf10daa048a4dd26e3867d368ea3e",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 5003050,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 3,
+      "contracts": [
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "role": "INPUT",
+          "contractId": "objective-verification-review.v1",
+          "definitionDigest": "8ca64d7da10d9806c2274e58ddb21904e41e7c20851ed05b59224c6a07fa752a",
+          "schemaDigest": "84a7e394ec22d971b5a5c9d02bea76e840fc2205f01ddfacab89e918afe2dd8b"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "role": "INPUT",
+          "contractId": "objective-verification-review.v1",
+          "definitionDigest": "8ca64d7da10d9806c2274e58ddb21904e41e7c20851ed05b59224c6a07fa752a",
+          "schemaDigest": "84a7e394ec22d971b5a5c9d02bea76e840fc2205f01ddfacab89e918afe2dd8b"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "role": "INPUT",
+          "contractId": "verify-objective-fulfillment-request.v1",
+          "definitionDigest": "69538cdd9b4926f9908e91ed6fb83f2481411d4598ab67e901a789a6f10cd17f",
+          "schemaDigest": "80be4c4789e885a16047560189653b560f55166464dcb1699cd7c74dab4f94de"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "role": "OUTCOME",
+          "contractId": "objective-verification.v1",
+          "definitionDigest": "c4972a62379e306d65c7db3d11201c5bfd2f0725eedf13599346d11cafbdb16f",
+          "schemaDigest": "59a7d5a77d9aaba21c39718a6dbd97d51d66bea03743c21b9ad1d9f07043509a"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "role": "OUTCOME",
+          "contractId": "objective-verification.v1",
+          "definitionDigest": "c4972a62379e306d65c7db3d11201c5bfd2f0725eedf13599346d11cafbdb16f",
+          "schemaDigest": "59a7d5a77d9aaba21c39718a6dbd97d51d66bea03743c21b9ad1d9f07043509a"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "role": "OUTCOME",
+          "contractId": "objective-verification-review.v1",
+          "definitionDigest": "8ca64d7da10d9806c2274e58ddb21904e41e7c20851ed05b59224c6a07fa752a",
+          "schemaDigest": "84a7e394ec22d971b5a5c9d02bea76e840fc2205f01ddfacab89e918afe2dd8b"
+        }
+      ],
+      "scenario": {
+        "given": "an original objective and an actual retained publication turn",
+        "when": "OV3 resolves its proof profile and constructs the typed obligations from the pinned source, published bytes and supporting receipts",
+        "then": "only a complete well-typed proof is routed to inference",
+        "variants": [
+          "HOLD",
+          "INFER"
+        ]
+      },
+      "operationCount": 32,
+      "operations": [
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.evidence-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.evidence-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.evidence-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.evidence-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.evidence",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.outcome-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.outcome-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "ordinal": 7,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.outcome-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.outcome",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.hold-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.hold-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.hold-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.hold-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.hold",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment-hold.outcome-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment-hold.outcome-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "ordinal": 7,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment-hold.outcome-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-hold",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment-hold.outcome",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.infer-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.infer-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.infer-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.infer-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.infer",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.decide-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.decide-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 7,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.decide-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.decide-compose",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 9,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment.decide",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 10,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment-infer.outcome-vault",
+          "mechanic": "sfx-vault-host-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-host"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 11,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment-infer.outcome-credential",
+          "mechanic": "sfx-estate-credential-port.v1",
+          "providerOverlayId": "sfx-estate-database-credential"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 12,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment-infer.outcome-open",
+          "mechanic": "sfx-vault-reference-carry-port.v1",
+          "providerOverlayId": "sfx-vault-secret-service-reference-carry"
+        },
+        {
+          "scenarioId": "verify-objective-fulfillment-infer",
+          "ordinal": 13,
+          "kind": "invoke-port",
+          "operationId": "verify-objective-fulfillment-infer.outcome",
+          "mechanic": "sfx-estate-run-statement-port.v1",
+          "providerOverlayId": "sfx-estate-database-run-statement"
+        }
+      ]
+    },
+    {
+      "capabilityId": "manage-conversation",
+      "route": "GET /sfx/v1/circuits/manage-conversation/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:58:32.8975489Z",
+      "responseSha256": "6c538ea0de1c15e2c0efdf19f212bdd4d8c2e1e64c91faf5c230b4391d00286d",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 5233144,
+      "publishedConformance": "CONFORMANT_WITH_WARNINGS",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "manage-conversation",
+          "role": "INPUT",
+          "contractId": "manage-conversation-request.v1",
+          "definitionDigest": "a8af73381399ed5b83f47a6288026532a8845e4e12842cef93b6f60d997c6a12",
+          "schemaDigest": "6c9ab4922a147d1094906cf53987d52976c48ecb18247f7385d07e418d7c77b2"
+        },
+        {
+          "scenarioId": "manage-conversation",
+          "role": "OUTCOME",
+          "contractId": "conversation-result.v1",
+          "definitionDigest": "ed048edae58a37a140d9fa755af435d3e913d1b5d8162fad71f199be0e4da210",
+          "schemaDigest": "021c29cfdcc68733ca219e6e2958d47568eea4636fd5c08e75159792c7d85d99"
+        }
+      ],
+      "scenario": {
+        "given": "an authenticated principal and an explicit conversation lifecycle operation",
+        "when": "the declared identity database procedure validates ownership, lineage and revision and performs the requested operation",
+        "then": "conversation-result.v1 with the actual retained conversation/thread state or a named refusal",
+        "variants": [
+          "RETURNED"
+        ]
+      },
+      "operationCount": 3,
+      "operations": [
+        {
+          "scenarioId": "manage-conversation",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "manage-conversation.prepare",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "manage-conversation",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "manage-conversation.invoke",
+          "mechanic": "sda-node-consumer-runtime.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "manage-conversation",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "manage-conversation.return",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        }
+      ]
+    },
+    {
+      "capabilityId": "connect-mcp-server",
+      "route": "GET /sfx/v1/circuits/connect-mcp-server/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:37:07.8242309Z",
+      "responseSha256": "257a503a17b54b1f2b83ec69cc9581aebcb7c67095c5bc46a63a8a090940b7b8",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4962730,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "connect-mcp-server",
+          "role": "INPUT",
+          "contractId": "mcp-connection-request.v1",
+          "definitionDigest": "168d67f858eae9ede08563072da09a625334fb7e703aa8e6b72bb4ff6d270eab",
+          "schemaDigest": "3ef8bf83bcd17fceb9cbb22543cffc5ff224c507e0ca1d41d6421f3b81d8bf7e"
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "role": "OUTCOME",
+          "contractId": "mcp-connection.v1",
+          "definitionDigest": "f52fb87d3159916f31be327d6f64170ec787caf3ecce03f72bee2e5e49d3273f",
+          "schemaDigest": "ffeb2686eeda86beb56153e02881d5ec9e3a573b48c682ca347329478523f463"
+        }
+      ],
+      "scenario": {
+        "given": "a DISCOVERED_SURFACE of an MCP server over Streamable HTTP, sql-database-reader on sfx-estate-database, http-exchange-public or http-exchange, and model-declare-semantic-object",
+        "when": "the server is asked to initialize and to list its tools, and its answers become a PROVIDER_CONNECTION",
+        "then": "the connection is declared with the server and its tools, or the status names why it was not",
+        "variants": [
+          "DECLARED",
+          "FAILED",
+          "NOT_FOUND",
+          "UNANSWERED"
+        ]
+      },
+      "operationCount": 11,
+      "operations": [
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "connect-mcp-server.plan-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "connect-mcp-server.plan",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "connect-mcp-server.lift",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 3,
+          "kind": "for-each",
+          "operationId": "connect-mcp-server.exchange",
+          "mechanic": null,
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "connect-mcp-server.compose-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "connect-mcp-server.compose",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "connect-mcp-server.lift-steps",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 7,
+          "kind": "for-each",
+          "operationId": "connect-mcp-server.declare",
+          "mechanic": null,
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "connect-mcp-server.summarize-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 9,
+          "kind": "invoke-port",
+          "operationId": "connect-mcp-server.summarize",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "connect-mcp-server",
+          "ordinal": 10,
+          "kind": "invoke-port",
+          "operationId": "connect-mcp-server.return",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        }
+      ]
+    },
+    {
+      "capabilityId": "call-mcp-tool",
+      "route": "GET /sfx/v1/circuits/call-mcp-tool/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:37:12.4567772Z",
+      "responseSha256": "a98e91c95257168f857e07f7ba5c638df0afd53c639c93db4b6a1d3121b5ffe4",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4962728,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "call-mcp-tool",
+          "role": "INPUT",
+          "contractId": "mcp-tool-call-request.v1",
+          "definitionDigest": "2d194a08d62851ace043ee66b552bb8958e6ad34a20c483e45edefa10d7e1de5",
+          "schemaDigest": "d7b8fe04f57304a218e101ad111bcb0cd7293ae2140c20dcb350ad17636080e7"
+        },
+        {
+          "scenarioId": "call-mcp-tool",
+          "role": "OUTCOME",
+          "contractId": "mcp-tool-result.v1",
+          "definitionDigest": "5edc7df50d9f0e043a703576eed40f295385c3aeeaadd1e48b43e8457290407a",
+          "schemaDigest": "ff082095d765eef814d6e37a05c4ceb62ee29d9f391d721c568c3162067b4014"
+        }
+      ],
+      "scenario": {
+        "given": "a PROVIDER_CONNECTION to an MCP server over Streamable HTTP, sql-database-reader on sfx-estate-database, and http-exchange-public or http-exchange",
+        "when": "the tool is called with the arguments",
+        "then": "the call returns the tool's answer, or the outcome that names why there is none",
+        "variants": [
+          "ANSWERED",
+          "FAILED",
+          "HTTP_ERROR",
+          "NOT_CONNECTED",
+          "NOT_REACHED",
+          "NO_ANSWER",
+          "RPC_ERROR",
+          "TOOL_ERROR"
+        ]
+      },
+      "operationCount": 7,
+      "operations": [
+        {
+          "scenarioId": "call-mcp-tool",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "call-mcp-tool.plan-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "call-mcp-tool",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "call-mcp-tool.plan",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "call-mcp-tool",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "call-mcp-tool.lift",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "call-mcp-tool",
+          "ordinal": 3,
+          "kind": "for-each",
+          "operationId": "call-mcp-tool.exchange",
+          "mechanic": null,
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "call-mcp-tool",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "call-mcp-tool.read-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "call-mcp-tool",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "call-mcp-tool.read",
+          "mechanic": "generic-capability-invocation.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "call-mcp-tool",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "call-mcp-tool.return",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        }
+      ]
+    },
+    {
+      "capabilityId": "verify-provider-scenario",
+      "route": "GET /sfx/v1/circuits/verify-provider-scenario/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:37:17.6605186Z",
+      "responseSha256": "0aa8d0169c0014d8ec2e5473cef69939f06561c93cedc646644b55cb0efdc9ce",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4962732,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "verify-provider-scenario",
+          "role": "INPUT",
+          "contractId": "provider-scenario-verification-request.v1",
+          "definitionDigest": "2aaa9b41e863ca92ccdffe7855d64ddff451c1e8bc049aabb849028e9e1e5b0d",
+          "schemaDigest": "9e4c4c04de1dd74fd06986bc2a5413e04c0116b4750d53aadfc6d1585d079831"
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "role": "OUTCOME",
+          "contractId": "provider-scenario-verification.v1",
+          "definitionDigest": "3c483d1391a8d1fa74fe61bb71fdd04b2d9ca08a677dead00336d94b0366fbd4",
+          "schemaDigest": "de0b30414d4d4a90692916804634fa4de2b53d5a119d45e1a2c416b7eb39d7f8"
+        }
+      ],
+      "scenario": {
+        "given": "a PROVIDER_SCENARIO whose connection is a PROVIDER_CONNECTION, sql-database-reader on sfx-estate-database, call-mcp-tool and model-declare-semantic-object",
+        "when": "the scenario's tool is called through call-mcp-tool and its outcome is checked against the scenario's conditions",
+        "then": "the verification is declared with its verdict, its checks and the outcome's evidence, and the run keeps the outcome",
+        "variants": [
+          "DECLARED",
+          "FAILED",
+          "NOT_FOUND"
+        ]
+      },
+      "operationCount": 11,
+      "operations": [
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "verify-provider-scenario.plan-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "verify-provider-scenario.plan",
+          "mechanic": "sda-node-consumer-runtime.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "verify-provider-scenario.lift",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 3,
+          "kind": "for-each",
+          "operationId": "verify-provider-scenario.call",
+          "mechanic": null,
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "verify-provider-scenario.compose-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "verify-provider-scenario.compose",
+          "mechanic": "sda-node-consumer-runtime.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "verify-provider-scenario.lift-steps",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 7,
+          "kind": "for-each",
+          "operationId": "verify-provider-scenario.declare",
+          "mechanic": null,
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "verify-provider-scenario.summarize-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 9,
+          "kind": "invoke-port",
+          "operationId": "verify-provider-scenario.summarize",
+          "mechanic": "sda-node-consumer-runtime.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "verify-provider-scenario",
+          "ordinal": 10,
+          "kind": "invoke-port",
+          "operationId": "verify-provider-scenario.return",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        }
+      ]
+    },
+    {
+      "capabilityId": "http-exchange",
+      "route": "GET /sfx/v1/circuits/http-exchange/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T17:45:02.7431852Z",
+      "responseSha256": "ebee2125c647d85c94734ad58a49482148f38e43bdc5f7e659ddc77baf7ee1ea",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4952636,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "http-exchange",
+          "role": "INPUT",
+          "contractId": "http-exchange-request.v1",
+          "definitionDigest": "c7e536aa3d3a3d018bd7d3d20c3342bac9394578b39fef580d04c0a604de83db",
+          "schemaDigest": "5f4ffe7d5c2a71e626c56c0f9a2eccae5ac09cc6e9d5a8b3deacdad55d20e24a"
+        },
+        {
+          "scenarioId": "http-exchange",
+          "role": "OUTCOME",
+          "contractId": "http-exchange-result.v1",
+          "definitionDigest": "fd4b2c0f4c3d8743a4c21a3b8ba42e503d71b4940698df99f84927e450d785ed",
+          "schemaDigest": "a54f4d14ee44824c5b443e1eb378e10d783729e3c063190f1f9606088952bfcc"
+        }
+      ],
+      "scenario": {
+        "given": "read-vault-credential is bound to the provider port http-exchange-credential and the mechanic sfx-http-exchange-port.v1 is bound to the DEPENDENCY http-client",
+        "when": "the credential is released and the request is exchanged with the endpoint",
+        "then": "the response returns with its status, headers and body, and the members of the caller context",
+        "variants": [
+          "EXCHANGED",
+          "HTTP_ERROR"
+        ]
+      },
+      "operationCount": 5,
+      "operations": [
+        {
+          "scenarioId": "http-exchange",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "http-exchange.credential-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "http-exchange",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "http-exchange.credential",
+          "mechanic": "sfx-vault-reference-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-reference"
+        },
+        {
+          "scenarioId": "http-exchange",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "http-exchange.assign",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        },
+        {
+          "scenarioId": "http-exchange",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "http-exchange.exchange",
+          "mechanic": "sfx-http-vault-exchange-port.v1",
+          "providerOverlayId": "http-client-vault-exchange"
+        },
+        {
+          "scenarioId": "http-exchange",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "http-exchange.return",
+          "mechanic": "sda-embodiment-plan-port.v1",
+          "providerOverlayId": "sda-declared-read-graph-provider.v1"
+        }
+      ]
+    },
+    {
+      "capabilityId": "parse-csharp-source",
+      "route": "GET /sfx/v1/circuits/parse-csharp-source/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:37:22.5834457Z",
+      "responseSha256": "ba3f094c13bb1ddbf9f4e16c3c39e04eb4de20315d7de521645abf014e8fb0db",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4962798,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "parse-csharp-source",
+          "role": "INPUT",
+          "contractId": "csharp-parse-request.v1",
+          "definitionDigest": "eb28e89103f1728b8b4e51fcb68be572434668c1baf51718472451072127d230",
+          "schemaDigest": "bf2b8e9a152ef756bbbf86b93b4d21e010a8124e1939690b3039e80ee92e5683"
+        },
+        {
+          "scenarioId": "parse-csharp-source",
+          "role": "OUTCOME",
+          "contractId": "csharp-syntax-tree.v1",
+          "definitionDigest": "532ea5445e7e066d1ec039a15403786976a8c1529569452407db3737a272a006",
+          "schemaDigest": "37763e33912154292ddbc9c7e33aa55f81ef347ae94642ebd2b2d530df0801e6"
+        }
+      ],
+      "scenario": {
+        "given": "the DEPENDENCY tree-sitter-csharp and the mechanic sfx-csharp-parse-port.v1",
+        "when": "the source text is parsed by web-tree-sitter with the C# grammar",
+        "then": "the outcome is PARSED with the flat node list",
+        "variants": [
+          "PARSED"
+        ]
+      },
+      "operationCount": 2,
+      "operations": [
+        {
+          "scenarioId": "parse-csharp-source",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "parse-csharp-source.parse",
+          "mechanic": "sfx-csharp-parse-port.v1",
+          "providerOverlayId": "tree-sitter-csharp"
+        },
+        {
+          "scenarioId": "parse-csharp-source",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "parse-csharp-source.return",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        }
+      ]
+    },
+    {
+      "capabilityId": "observe-csharp-source",
+      "route": "GET /sfx/v1/circuits/observe-csharp-source/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:37:27.2479329Z",
+      "responseSha256": "4304ab8bc894bd1cf8ddbb1da00722e0754fec2f3ca534b3fd38fa3cbcf4aabd",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4962801,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "observe-csharp-source",
+          "role": "INPUT",
+          "contractId": "csharp-observation-request.v1",
+          "definitionDigest": "6c428ff04c958f0130e18809dec04f6f167de7a45b6c09d2c70bba603850da60",
+          "schemaDigest": "d97d630ea1a3193ab5d3db568f8a89c24c90f95d0c2542435627bc12bb812af3"
+        },
+        {
+          "scenarioId": "observe-csharp-source",
+          "role": "OUTCOME",
+          "contractId": "csharp-source-observation.v1",
+          "definitionDigest": "7e287c909157208ebc3384ecca27ad87c0cc12c47b0daa652fc2ebe2e8edd1a6",
+          "schemaDigest": "0d89c84e5c5540d423de8ad6595591e4797cb4c74b1b23c99a21e856b44e60aa"
+        }
+      ],
+      "scenario": {
+        "given": "the retained source with its digest, read-retained-artifact, parse-csharp-source with the provider tree-sitter-csharp, and sql-database-reader on sfx-estate-database and sfx-estate-database-long",
+        "when": "the source is read by digest and hashed, parsed into its node list, and the observation and its cells are derived from the nodes by a declared statement",
+        "then": "the observation returns OBSERVED bound to the digest, or NOT_OBSERVED, or FAILED",
+        "variants": [
+          "FAILED",
+          "NOT_OBSERVED",
+          "OBSERVED"
+        ]
+      },
+      "operationCount": 9,
+      "operations": [
+        {
+          "scenarioId": "observe-csharp-source",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "observe-csharp-source.read-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "observe-csharp-source",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "observe-csharp-source.read",
+          "mechanic": "sda-node-consumer-runtime.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "observe-csharp-source",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "observe-csharp-source.prepare-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "observe-csharp-source",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "observe-csharp-source.prepare",
+          "mechanic": "sda-node-consumer-runtime.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "observe-csharp-source",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "observe-csharp-source.lift",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "observe-csharp-source",
+          "ordinal": 5,
+          "kind": "for-each",
+          "operationId": "observe-csharp-source.parse",
+          "mechanic": null,
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "observe-csharp-source",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "observe-csharp-source.derive-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "observe-csharp-source",
+          "ordinal": 7,
+          "kind": "invoke-port",
+          "operationId": "observe-csharp-source.derive",
+          "mechanic": "sda-node-consumer-runtime.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "observe-csharp-source",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "observe-csharp-source.return",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        }
+      ]
+    },
+    {
+      "capabilityId": "resolve-csharp-semantic-reuse",
+      "route": "GET /sfx/v1/circuits/resolve-csharp-semantic-reuse/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T18:37:32.0287832Z",
+      "responseSha256": "aa549df9e86a991440f1a3a4a0d7ae33dc71080f2fca55806ea595b5ad8ce80f",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4962809,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "resolve-csharp-semantic-reuse",
+          "role": "INPUT",
+          "contractId": "csharp-reuse-request.v1",
+          "definitionDigest": "61b1c98a57682b8221853d31320a873ec354f5e4e64429f5a08ddbd1b3f5c87e",
+          "schemaDigest": "d97d630ea1a3193ab5d3db568f8a89c24c90f95d0c2542435627bc12bb812af3"
+        },
+        {
+          "scenarioId": "resolve-csharp-semantic-reuse",
+          "role": "OUTCOME",
+          "contractId": "csharp-reuse-assessment.v1",
+          "definitionDigest": "b9be071610fbf82b6583aa30c9bd2b7eb83f47ce5ac34280d0667c302d368c96",
+          "schemaDigest": "e52820b957b0112bbc9993814fc2b7d1314b3655bc91b8c6350633dde4b78e24"
+        }
+      ],
+      "scenario": {
+        "given": "the retained source with its digest, observe-csharp-source, the authorities csharp-source-mechanic-mappings.v1 and semantic-value-mechanics.v1, and sql-database-reader on sfx-estate-database-long",
+        "when": "the source is observed and every cell is resolved against the declared mappings and the admitted mechanics",
+        "then": "the assessment returns ASSESSED with a disposition for every obligation, or NOT_ASSESSED, or FAILED",
+        "variants": [
+          "ASSESSED",
+          "FAILED",
+          "NOT_ASSESSED"
+        ]
+      },
+      "operationCount": 5,
+      "operations": [
+        {
+          "scenarioId": "resolve-csharp-semantic-reuse",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "resolve-csharp-semantic-reuse.observe-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "resolve-csharp-semantic-reuse",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "resolve-csharp-semantic-reuse.observe",
+          "mechanic": "sda-node-consumer-runtime.v1",
+          "providerOverlayId": "ScenarioKernel.NodePlatform"
+        },
+        {
+          "scenarioId": "resolve-csharp-semantic-reuse",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "resolve-csharp-semantic-reuse.assess-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "resolve-csharp-semantic-reuse",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "resolve-csharp-semantic-reuse.assess",
+          "mechanic": "sda-node-consumer-runtime.v1",
+          "providerOverlayId": "sql-database-reader"
+        },
+        {
+          "scenarioId": "resolve-csharp-semantic-reuse",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "resolve-csharp-semantic-reuse.return",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        }
+      ]
+    },
+    {
+      "capabilityId": "plan-azure-infrastructure",
+      "route": "GET /sfx/v1/circuits/plan-azure-infrastructure/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T17:44:49.8094438Z",
+      "responseSha256": "3f4764d7e01651d8abc8ab2a6961b623d7fc74822d386c235138a3b9c96c8ed0",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4962777,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "role": "INPUT",
+          "contractId": "azure-infrastructure-plan-request.v1",
+          "definitionDigest": "d757821fa7a97fcf813f860267b4b32eab7a1305fa32d0911578ec45a9c43f9c",
+          "schemaDigest": "d144c055045b2770a4ad11319e510547809a845bac3edfaa984741e74942974b"
+        },
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "role": "OUTCOME",
+          "contractId": "infrastructure-plan.v1",
+          "definitionDigest": "33332d600bd9bdaac84b190b1864ac17e17e4888b90deafb2cacebf1c043b46c",
+          "schemaDigest": "6dfcefdb207ff3b00ec6ee66c0b070816e34b7662f8cfb89d5c454c07b0b29d3"
+        }
+      ],
+      "scenario": {
+        "given": "a workspace, an Azure configuration naming its subscription, tenant and client, and the vault credential reference of the client secret",
+        "when": "the credential is read from the host vault, the release is acquired and digest-checked, and OpenTofu runs init, plan to a saved plan and show as JSON with the secret in its environment",
+        "then": "the outcome is PLANNED with the saved plan digest and the plan document, or PLAN_FAILED with the diagnostics, and never the secret",
+        "variants": [
+          "PLANNED",
+          "PLAN_FAILED"
+        ]
+      },
+      "operationCount": 9,
+      "operations": [
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "plan-azure-infrastructure.request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "plan-azure-infrastructure.credential-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "plan-azure-infrastructure.credential",
+          "mechanic": "sfx-vault-reference-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-reference"
+        },
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "plan-azure-infrastructure.credential-assign",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "plan-azure-infrastructure.acquire",
+          "mechanic": "opentofu-acquire-port.v1",
+          "providerOverlayId": "opentofu-cli-acquire"
+        },
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "plan-azure-infrastructure.check",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "plan-azure-infrastructure.plan",
+          "mechanic": "opentofu-plan-port.v1",
+          "providerOverlayId": "opentofu-cli-plan"
+        },
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "ordinal": 7,
+          "kind": "invoke-port",
+          "operationId": "plan-azure-infrastructure.digest",
+          "mechanic": "opentofu-plan-digest-port.v1",
+          "providerOverlayId": "opentofu-cli-plan-digest"
+        },
+        {
+          "scenarioId": "plan-azure-infrastructure",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "plan-azure-infrastructure.return",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        }
+      ]
+    },
+    {
+      "capabilityId": "apply-azure-infrastructure-plan",
+      "route": "GET /sfx/v1/circuits/apply-azure-infrastructure-plan/details",
+      "contractId": "capability-details.v1",
+      "status": "READ",
+      "readAt": "2026-11-11T17:44:58.3257556Z",
+      "responseSha256": "bafcfa5de6cb6b1a7bf59e5e05f6a6c3949c1efcdc0878e2627d3858bea46467",
+      "estateModelPk": 34,
+      "capabilityVersionPk": 4962779,
+      "publishedConformance": "CONFORMANT",
+      "scenarioCount": 1,
+      "contracts": [
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "role": "INPUT",
+          "contractId": "azure-infrastructure-apply-request.v1",
+          "definitionDigest": "9aa97ad9515d35ef8fd311a4ce44ca2eac15f96bdd1be797cf7fdb9ec3b2046a",
+          "schemaDigest": "8f5ea278b079e99c2332d9ce828ba8b1d259823eaba43d7fe11bb112af418698"
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "role": "OUTCOME",
+          "contractId": "infrastructure-apply.v1",
+          "definitionDigest": "20c79f77aab4e1203e2581c7e85b444297839319cca9fc315ad5d1670fdd1adb",
+          "schemaDigest": "26f1fbbe34f505bcdc84adf3ebf838b3e15f91241bde7efd4d6bbb8a8a600feb"
+        }
+      ],
+      "scenario": {
+        "given": "a workspace holding a saved plan, the digest of the plan that was reviewed, and the vault credential reference of the client secret",
+        "when": "the credential is read from the host vault, the release is acquired and digest-checked, the saved plan is digested and compared with the requested digest, and OpenTofu applies it and shows the resulting state with the secret in its environment",
+        "then": "the outcome is APPLIED or APPLY_FAILED with the apply diagnostics and the resulting state, and never the secret",
+        "variants": [
+          "APPLIED",
+          "APPLY_FAILED"
+        ]
+      },
+      "operationCount": 10,
+      "operations": [
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 0,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 1,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.credential-request",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 2,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.credential",
+          "mechanic": "sfx-vault-reference-read-port.v1",
+          "providerOverlayId": "sfx-vault-file-reference"
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 3,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.credential-assign",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 4,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.acquire",
+          "mechanic": "opentofu-acquire-port.v1",
+          "providerOverlayId": "opentofu-cli-acquire"
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 5,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.check",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 6,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.digest",
+          "mechanic": "opentofu-plan-digest-port.v1",
+          "providerOverlayId": "opentofu-cli-plan-digest"
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 7,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.gate",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 8,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.apply",
+          "mechanic": "opentofu-apply-port.v1",
+          "providerOverlayId": "opentofu-cli-apply"
+        },
+        {
+          "scenarioId": "apply-azure-infrastructure-plan",
+          "ordinal": 9,
+          "kind": "invoke-port",
+          "operationId": "apply-azure-infrastructure-plan.return",
+          "mechanic": "sda-authority-transformation-port.v1",
+          "providerOverlayId": null
+        }
+      ]
+    }
+  ]
+}
