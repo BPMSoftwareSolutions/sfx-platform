@@ -1,11 +1,13 @@
 # GCP integration: how the MVP is realized
 
-**Status:** proposal, 2026-11-11, written with the fourth revision of the
+**Status:** proposal, 2026-11-11, written with the fifth revision of the
 [implementation plan](implementation-plan.md). Nothing in it is declared, provisioned or qualified
 yet. [`docs/sla/`](../sla/README.md) governs.
 
 The plan says what the MVP has to make dependable. This document says how the MVP is realized today.
-Everything here may change, provided the plan's invariants and service expectations still hold.
+Everything here may change, provided the plan's invariants and service expectations still hold. The
+[provider verticals](provider-verticals.md) go further, into the Google Cloud candidates that come
+after the MVP.
 
 > SideFX defines the service's meaning. Google Cloud helps realize and observe it. The end-to-end
 > evidence determines whether the promise held.
@@ -42,22 +44,28 @@ and access. SideFX keeps those mechanisms connected to the intended outcome.
 | Cloud Storage | The user retrieves the particular result that was delivered, within its retention and access terms | Durable retrieval of artifacts | Retention and deletion obligations, another access path, reconciliation | Does continuity need storage that the estate does not already give? | No |
 | Memorystore | An already correct, authorized read becomes faster without changing its meaning | Lower latency or less repeated work for selected reads | Freshness, eviction and failure handling | Does a measured read matter to a named user? | No |
 
+The services outside the MVP, and the further candidates the reporting journey names, are designed in
+the [provider verticals](provider-verticals.md).
+
 **GKE is partly a learning investment, and the plan says so.** Google recommends considering a
 serverless runtime first, and a stateless renderer would fit one. The MVP uses GKE because operating
 GKE is an objective of this program in its own right, alongside the controls the MVP exercises:
-resources, replicas, probes and release. Both are defensible. They are different justifications.
+resources, replicas, probes and release. Both are defensible. They are different justifications, and
+they are recorded separately: the [comparison with Cloud Run](#the-same-provider-on-cloud-run)
+supplies the product rationale, and the learning rationale stands beside it.
 
 ## What the estate already declares
 
 The live catalogue held 836 entries on 2026-11-11. None targets Google Cloud, Kubernetes or Helm, and
-none has to: the estate reaches the provider through its endpoint. A catalogue entry shows that a
-capability is declared at a digest. It is not evidence that the capability passes today.
+none has to: the estate reaches the provider through its endpoint. None names Java or the JVM. A
+catalogue entry shows that a capability is declared at a digest. It is not evidence that the
+capability passes today.
 
 | Need | Declared today | What it gives |
 | --- | --- | --- |
-| The review and its page | `generate-executive-financial-report`, `render-markdown-html-page`, `python-markdown-page-operation` | Described in the [plan](implementation-plan.md#what-the-estate-already-has-for-it) |
+| The review and its page | `generate-executive-financial-report`, `render-markdown-html-page`, `python-markdown-page-operation` | Described in the [plan](implementation-plan.md#what-the-estate-already-has-for-it). The page capability resolves a pinned Python parser and sanitizer, and its approved presentation profile names them. |
 | Connect an outside provider | `inspect-provider-surface`, `connect-mcp-server` | Probes an MCP server over Streamable HTTP and declares one connection: the endpoint, the exchange, the credential reference, the server's name and version, and every tool with its input schema and that schema's digest. A new server is a connection row, not new code. |
-| Call it | `call-mcp-tool` | One capability calls any connected server's tool. The outcome `mcp-tool-result.v1` is `ANSWERED` or one of seven named failures, with the request, response and structured-content digests. |
+| Call it | `call-mcp-tool` | One capability calls any connected server's tool. It reads the answer from a JSON body or an event stream. The outcome `mcp-tool-result.v1` is `ANSWERED` or one of seven named failures, with the request, response and structured-content digests. |
 | Qualify it against its contract | `verify-provider-scenario` | Runs one declared scenario, evaluates each condition, and declares a verification with its verdict, checks and evidence. Each run is a new definition, so the definitions are its history. |
 | Admit and publish it | An approved flight plan that declares the admission; `publish-provider-pages`, `search-provider-registry` | Admission is a recorded owner decision. |
 | Reach it with a stored credential | `http-exchange`, `store-credential`, `read-credential-non-disclosure` | The credential is named by reference and opened inside the exchange. Its value never enters the run input or result. |
@@ -69,37 +77,70 @@ capability is declared at a digest. It is not evidence that the capability passe
 | New | What it is | Where it lives |
 | --- | --- | --- |
 | The route, `prepare-executive-financial-review` | A composition of existing capabilities with one outcome contract, offered to OV3 with its inquiry examples | Estate, through the authoring chain |
-| A revision of `python-markdown-page-operation` | A composition change. Its one step calls the admitted connection's tool through `call-mcp-tool`. Its outcome contract and `render-markdown-html-page` do not change. | Estate, through the authoring chain |
+| A second renderer for the page capability | A governed revision of `render-markdown-html-page`, with an approved presentation profile whose renderer is the admitted provider. Its render phase calls the admitted connection's tool through `call-mcp-tool`. Its other phases and its outcome contract do not change, and the existing profile still renders in the runtime kernel. | Estate, through the authoring chain |
 | The provider's registry rows | A listing, a surface, a connection, the declared scenarios and an admission | Estate declarations |
 | `record-review-feedback` | Retains a person's feedback against the run and the result's digest, through an existing identity writer | Estate, through the authoring chain |
 | `evaluate-review-service-levels` | A read-only capability that classifies each logical request once for each objective, from retained records | Estate, through the authoring chain |
-| The provider service, its delivery, the metric export and the Cloud Monitoring objectives | An MCP server on GKE; OpenTofu configuration; a Helm chart; GitHub Actions workflows | The provider's repository |
+| The provider service, its delivery, the metric export and the Cloud Monitoring objectives | A Java service that speaks MCP, on GKE; OpenTofu configuration; a Helm chart; GitHub Actions workflows | The provider's repository |
+
+The page capability's revision is larger than the one the fourth revision of this plan proposed. That
+revision relocated the pinned Python libraries and changed one single-step operation. A JVM renderer
+cannot sit honestly behind an operation whose name and promise are pinned CPython, so the change
+moves up to the page capability's choice of renderer, and `python-markdown-page-operation` is left as
+it is. If the review of that change prefers the declared page capability untouched, the same phases
+are composed as a sibling capability for the review's profile. The authoring chain's own plan settles
+which.
 
 ## The provider operation
 
-The preferred experience allows normalization or report rendering. The MVP takes rendering.
+The preferred experience allows normalization or report rendering. The MVP takes rendering, and the
+reporting journey examines that one operation at six depths.
 
 | Candidate | Why |
 | --- | --- |
-| Report rendering: `python-markdown-page-operation` | One bounded mechanic with package dependencies. It gives a visible result and leaves the analysis contract intact. It has one port, one provider and one consuming capability to leave untouched. **Chosen.** |
+| Report rendering: the page's render phase | One bounded mechanic with library dependencies. It gives a visible result and leaves the analysis contract intact. **Chosen.** |
 | Normalization: `normalize-financial-position` | It is declared estate logic: supplier order, fallback and the reference's ratios. A transformation is not moved out of the estate to create a network hop. As a provider it would need its own invariants: units, currency, reporting periods, source attribution, and the difference between a missing value and zero. |
 
 The provider's responsibility is narrow: **render the admitted report according to the selected
 presentation contract.** It does not decide which company to analyze, whether the caller is entitled
 to the analysis, which conclusions to draw, or whether the user's request is fulfilled.
 
+### A JVM renderer
+
+The renderer on GKE is a Java service. The owner's direction sets this: a JVM process is one whose
+memory, garbage collection and CPU behavior the owner knows how to read, so that knowledge guides the
+investigation of the workload. The choice has four consequences.
+
+- **It is a second implementation, not a relocation.** The page capability declared today resolves a
+  pinned Python parser and sanitizer. A JVM renderer shares no code with that provider, and its page
+  will not match the in-kernel page byte for byte.
+- **Acceptance is by contract.** The JVM renderer is accepted on the required content, the source
+  references, the sanitization rules and the presentation conditions. Those are what the direction
+  asks a new renderer to be qualified against. Byte equality holds only within one release: the same
+  report and profile give the same bytes.
+- **The in-kernel renderer stays declared.** Its page is the reference the JVM renderer's page is
+  compared with, and the page capability can still select it.
+- **Provider independence is tested, not assumed.** Two implementations in two languages behind one
+  outcome contract is the strongest form of the claim the MVP makes.
+
 ### The boundary
 
 | Element | What it carries |
 | --- | --- |
-| Input | The retained report itself, bounded by the declared maximum size; its content digest; the presentation profile's revision; and the operation's context |
-| Execution limits | One input format and one output format under the approved profile; a maximum input size; the container's resource limits; a deadline no longer than the capability's 80 seconds |
-| Result | The rendered page, its content digest, any rendering findings, the provider release that produced it, and its trace reference |
-| Acceptance | The required content and source references survived rendering. The page satisfies the presentation profile. The delivery path can serve it to the user. |
+| Input | The retained report itself, bounded by the declared maximum size; its content digest; the presentation profile, by revision and content digest; and the operation's context: the run, the operation and the attempt |
+| Execution limits | One input format and one output format under the approved profile; a maximum input size; the declared per-process concurrency; the container's resource limits; a deadline no longer than the 80 seconds the declared operation is bounded to today |
+| Result | The rendered page, its content digest, any rendering findings, the provider release that produced it with the libraries it carries, and its trace reference |
+| Acceptance | The required content and source references survived rendering. The page satisfies the presentation profile and the sanitization rules. The delivery path can serve it to the user. Each is checked independently of the provider. |
 
 The provider receives the report and not a reference to it, so it holds no access to retained
-content. A content digest establishes which bytes were produced. It does not show that the report is
-accurate or that its presentation is usable. Those are separate acceptance questions.
+content, and its workload identity needs no permission to read or write an artifact. That changes
+only when a result is too large to travel in a request
+([provider verticals](provider-verticals.md#4-artifact-storage-and-caching)). The presentation
+profile travels with the request, so a presentation change is a declaration change and not a provider
+build.
+
+A content digest establishes which bytes were produced. It does not show that the report is accurate
+or that its presentation is usable. Those are separate acceptance questions.
 
 ### What may vary
 
@@ -114,6 +155,7 @@ implementation may all change, under the same contract. What may not change is s
 | "Large reports need a different resource allocation." | Change the execution profile inside the operating envelope, and compare the same workload class. |
 | "Users need a concise mobile view." | Change the presentation declaration first, if the existing renderer and consumer can express it. Do not rebuild the provider. |
 | "A new renderer is faster." | Qualify it against the same required content and presentation conditions before admitting it. |
+| "The renderer slows down when several people use it." | Find which cause it is before changing anything: an oversized input, too much concurrency in one process, resource pressure or a regression. The improvement may be a resource-profile adjustment and not another service. |
 
 ## The route
 
@@ -124,7 +166,8 @@ structure, so no model chooses these steps.
 prepare-executive-financial-review
   gather and prepare  -> generate-executive-financial-report   the review in Markdown, retained by digest
   render the page     -> render-markdown-html-page             the page, published and verified
-                            -> python-markdown-page-operation  rendering and readback, on the provider on GKE
+                            render phase  -> call-mcp-tool     the JVM renderer on GKE
+                            other phases  -> as declared today source, publication, read-back, verification
   check the delivery  -> the page reads back with the expected digest under the user's own access
   return              -> the review's identities and its basis
 ```
@@ -162,36 +205,206 @@ Proposed. Demonstration 1's first evidence establishes what each operation does 
 | Operation | After an interruption | Why |
 | --- | --- | --- |
 | Admission | The retried submission returns the original run. | The admission key identifies the request |
-| The provider's render | Repeated. The same report and profile give the same bytes. | It has no effect beyond its answer |
+| The provider's render | Repeated. Within one release, the same report and profile give the same bytes. | It has no effect beyond its answer |
 | Retaining the page | Repeated. The same bytes are one page, not two. | The digest is the identity |
 | Generating the review | Not repeated. Recovery continues from the retained Markdown. | A second generation is a new effect and a different text |
 | Anything whose identity cannot be established | Left uncertain and reconciled before any repeat | A retry must not create a second effect |
+
+- **Every call carries its logical identity:** the run, the operation and the attempt. The provider
+  uses them for attribution. It keeps no state between calls, so it has nothing to deduplicate.
+- **The owner of each effect enforces its identity.** Retaining the page and persisting the outcome
+  are the effects, and SideFX owns both.
+- **A repeat that lands on a newer release may give different bytes.** The page that is retained and
+  verified is the delivered one, and the outcome names its release.
 
 The user never sees an unexplained new report, a false failure or a second notification. The physical
 worker is replaceable. The user's request is continuous.
 
 ## The provider service
 
-- **Protocol.** MCP over Streamable HTTP, answering each request with one JSON response and keeping
-  no session. It rejects a request that does not carry the bearer credential.
-- **Contract.** One tool whose input and answer are the contracts of
-  `python-markdown-page-operation`. The image carries the package closure the capability declares
-  and reports that closure's digest. The same Markdown gives byte-identical HTML.
-- **Failure behavior.** A bad input returns the same named finding the declared provider returns. The
-  same interface does not make two providers equivalent, so the scenarios test a failure as well as
-  the baseline.
+- **Runtime.** A Java service on a long-term-support JVM, one process in each replica.
+- **Protocol.** MCP over Streamable HTTP. The registry's binding plans `initialize`, `tools/list` and
+  `tools/call` as separate exchanges and reads an answer from a JSON body or an event stream, so the
+  server answers each request on its own and requires no session. It rejects a request that does not
+  carry the bearer credential.
+- **Contract.** One tool. Its input is the boundary's input and its answer is the boundary's result.
+  Within one release, the same report and profile give the same bytes. The release reports the parser
+  and the sanitizer it carries, with their versions.
+- **Failure behavior.** A report over the size limit, a malformed input and an unsupported profile
+  each return a named finding. A call beyond the declared concurrency is refused by name and is not
+  queued without bound. The same interface does not make two providers equivalent, so the scenarios
+  test failures as well as the reference reviews.
 - **Release identity.** The provider is deployed by image digest and reports that digest in every
   answer, so the run's retained evidence names the release that performed the operation.
 - **Trace reference.** Every answer carries the provider's trace and span identifiers, so the
   retained attempt names its own cloud trace.
-- **Telemetry.** OpenTelemetry from the first release, over OTLP to the in-cluster collector, and
-  from there to Cloud Trace, Cloud Logging and Cloud Monitoring.
-- **Health.** Kubernetes probes keep an unready workload out of traffic and restart an unhealthy one.
-  They say nothing about the outcome of a request.
-- **Operating envelope.** Declared limits for replicas, CPU, memory, deadline, input size and
-  concurrency. An adjustment inside the envelope is operational control. A change to the envelope is
-  reviewed as a provider release. The replica count is fixed for the MVP; autoscaling is an
-  experiment for after it, on evidence.
+- **Telemetry.** OpenTelemetry from the first release: the render's spans, the request metrics and
+  the JVM's runtime metrics, over OTLP to the in-cluster collector, and from there to Cloud Trace,
+  Cloud Logging and Cloud Monitoring.
+- **Health.** A startup probe covers the JVM's start. The service reports ready only after one
+  warm-up render, so a cold process takes no traffic. Probes keep an unready workload out of traffic
+  and restart an unhealthy one. They say nothing about the outcome of a request.
+- **Operating envelope.** Declared limits for replicas, CPU, memory, the heap's share of memory,
+  per-process concurrency, deadline and input size. An adjustment inside the envelope is operational
+  control. A change to the envelope is reviewed as a provider release. The MVP holds the replica
+  count fixed. Scaling it automatically belongs to the next stage of the
+  [progression](implementation-plan.md#the-progression), many workers.
+
+The official MCP SDK for Java is Tier 2, and its stateless server is a preview. Demonstration 1's
+first evidence therefore checks that a server built on it answers the registry's binding. If it does
+not, three methods are few enough to serve directly.
+
+## The walkthrough: six depths on one renderer
+
+The plan's [walkthrough](implementation-plan.md#the-walkthrough-six-depths-on-one-rendering-operation)
+examines this one operation at six depths. This is how each is realized.
+
+### Execution
+
+What is examined is the chain from the process to what it depends on:
+
+**The provider process → its resource allocation → the replica count → the cluster's available
+capacity → the downstream dependencies.**
+
+Three limits are declared, measured and changed separately.
+
+| Limit | What sets it | Where it is enforced | Evidence |
+| --- | --- | --- | --- |
+| How many reports one process renders at once | Heap, CPU and the size of the reports | The provider. A call beyond it is refused by name. | The first experiment, below |
+| How many renderer processes the environment supports | Resource requests against the capacity the cluster can schedule | The workload's declared replica bounds | Fixed in the MVP. In the next stage, the time from a scale decision to a ready replica. |
+| How much concurrent work the sources and the retention path tolerate | The statement sources' quotas, the model lane's rate limits, and the API host and identity database that retain the result | Admission of the route | Demonstration 1's baseline runs and the named rate-limit outcomes |
+
+They are three numbers with three kinds of evidence. They must not become the same number by
+accident.
+
+- **The JVM's operating profile is declared with the release:** the container's memory limit and the
+  heap's share of it, the CPU request and limit, the garbage collector, and the per-process
+  concurrency. A JVM takes its default heap size and its processor count from the container's
+  limits, so a resource change is also a JVM change. The two are recorded together.
+- **The qualified workload is a fixed set of retained reviews, by digest:** typical reviews from
+  real runs under the owner's principal, the largest review the profile allows, a report over the
+  size limit and a malformed one. Every comparison uses the same set, so a difference comes from the
+  profile and not from the input.
+- **The first experiment.** Render the qualified workload under different concurrency and resource
+  profiles, and compare correct completions, tail latency and resource consumption. Correct means
+  the acceptance checks pass. A response arriving is not enough. The result sets the first operating
+  envelope and the first per-process limit.
+- **The experiment goes through the registry's binding.** It measures the real path and adds no
+  second holder of the credential. The provider's telemetry gives the process's side of each
+  attempt, and the run gives the route's. If the route cannot generate the concurrency a profile
+  calls for, the record says so, and that ceiling is evidence for the third limit.
+- **Autopilot, until a need is shown.** The renderer needs ordinary container execution on managed
+  infrastructure. Standard exposes node-level control, and a Standard cluster can run selected
+  workloads in Autopilot mode through a ComputeClass, so the choice is not all or nothing. The MVP
+  accepts no node-level burden it has not shown a need for.
+
+### Access
+
+The question is who can reach the operation and what that reach confers.
+
+| Party | What it may do | What it may not do |
+| --- | --- | --- |
+| The user | Request a review and read their own runs and results, through the API host, under their session | Reach the provider, or anything in Google Cloud |
+| The runtime kernel | Call the admitted tool with the bearer credential the vault releases inside the exchange | Read that credential's value into a run |
+| The renderer workload | Answer the call. Read its own copy of the credential, under its workload identity. Send telemetry to the in-cluster collector. | Read or write an artifact, read any other secret, or call SideFX. It holds no SideFX credential. |
+| The delivery workflow | Plan and apply infrastructure, push the image and release it, from the provider's repository only | Act from another repository, or hold a stored key |
+
+- **The caller's authority does not travel.** The provider never receives the user's session. It
+  receives one bounded report and returns one page.
+- **A cloud identity authorizes no SideFX action.** The workload identity and the delivery identity
+  are Google Cloud principals. Neither can admit a run, read a result or change a declaration.
+- **A network path is only connectivity.** Reaching the endpoint grants nothing without the
+  credential, and the credential admits one tool.
+
+The access checks run in Demonstration 1, and again after every change of realization:
+
+1. A call without the credential, and a call with a wrong one, are refused.
+2. The renderer's workload identity is refused any secret but its own, and the state bucket.
+3. A workload under another identity cannot read the provider's credential.
+4. Google Cloud refuses a delivery workflow from another repository.
+5. The credential is rotated. The vault and Secret Manager take the new value, the next call
+   succeeds, the old value is refused, and no declaration or consumer changes.
+
+The direction's experiment in its full form has the intended workload read its admitted input and
+write its result while another workload cannot. It applies when a renderer first handles an artifact
+by reference. Until then this renderer has nothing to read or write.
+
+### Continuity
+
+The review's Markdown is retained by digest before the render is called, and the page is retained by
+digest after it. A worker or a connection can fail between the two without losing either.
+[Declared recovery behavior](#declared-recovery-behavior) says what repeats.
+
+With one replica, a restart is a short outage of the provider while the JVM starts, warms up and
+reports ready. The declared recovery either repeats the render within the deadline or returns
+`NOT_DELIVERED` with its next action. The user's request survives both.
+
+### Observation
+
+Two views are connected and kept distinct.
+
+| View | Answers | Built from |
+| --- | --- | --- |
+| Execution explanation | Where an operation spent its time and why it failed | Diagnostic evidence: the run's trace, the provider's spans, logs and metrics, and the workload's own observations |
+| Service accounting | Whether the user's request reached its promised outcome | Retained request and outcome records, with their populations and deadlines |
+
+**Workload evidence.** Each provider attempt is correlated with what the process was doing at the
+time: heap use by pool and garbage-collection time (`jvm.memory.used`, `jvm.gc.duration`), CPU,
+threads, and the Pod's Kubernetes events. The render's span carries the input's characteristics as
+bounded classifications, such as its size class and its table count. It never carries the report.
+
+**The diagnosis exercise.** Four causes of a slow render are introduced one at a time, under control.
+Each has to be told from the others by the evidence alone.
+
+| Cause introduced | What should distinguish it |
+| --- | --- |
+| An oversized input | The time is inside the renderer and follows the input's size class. Memory and CPU are otherwise unremarkable. |
+| Too much concurrency in one process | The time is inside the renderer and follows the number of renders in flight. |
+| Resource pressure | Garbage-collection time rises against a full heap, or the CPU is throttled at its limit, whatever the input. |
+| An implementation regression | The time follows the release. The same input and profile were faster on the previous digest. |
+
+These are expectations to test, not conclusions. The exercise ends by following one delayed request
+from what the user saw to the provider attempt responsible, through the three steps in
+[Why the user waited](#why-the-user-waited).
+
+**A bounded capture.** When the metrics do not decide, the operator takes one flight recording of the
+provider's process, with a stated duration, target, purpose and destination. A heap dump contains
+report contents, so it is protected evidence and needs its own decision. A capture that an agent can
+request is a declared capability, and it is [deferred](#deferred-designs).
+
+### Load
+
+A bounded burst, with explicit admission and explicit concurrency.
+
+- **The burst.** More submissions arrive together than the route admits at once, against a renderer
+  whose per-process concurrency is held at its declared value.
+- **Accepted work stays attributable.** Every accepted request has a run and reaches a named
+  outcome. Every declined submission has a named refusal. The retained run carries accepted work, so
+  the MVP adds no Google Cloud queue.
+- **Other interactions are protected.** Observation and retrieval of existing work are measured
+  during the burst, against their own objectives.
+
+| Measure | Why |
+| --- | --- |
+| Oldest pending work | The longest wait any accepted request is suffering. Queue depth hides it: ten difficult jobs and ten trivial ones are different waits. |
+| Delivery delay | The time from admission to the start of the render, and from a ready page to the user seeing it |
+| Retry amplification | Provider attempts for each logical render. Above one, the recovery is adding load. |
+| Completed useful operations | Verified deliveries inside their deadline, in each interval. This is the throughput that counts. |
+
+**The question** is whether useful throughput improves as the per-process concurrency or the resource
+profile changes inside the envelope, without harming observation and retrieval. More replicas are a
+different experiment. They help only if they can be scheduled and the sources and the retention path
+can carry what they add.
+
+### Evolution
+
+A qualified provider revision or a presentation revision, with the consumers unchanged. Demonstration
+3 takes whichever its finding points at.
+
+- **A presentation revision is a declaration change.** The profile travels in the request, so the
+  provider's image does not change.
+- **A provider revision is a new image digest,** accepted by the same scenarios.
+- **The access checks run again,** because access has to stay narrow as the realization changes.
 
 ## Where data and work sit
 
@@ -212,11 +425,12 @@ responsibilities are kept apart. They are not four new components.
   recorded, so placement is judged on what actually moved.
 - **A narrow responsibility does not mean tiny data.** A later provider that works on a dataset
   states its identity, scope, limits, checkpoint behavior and result evidence, and processes it in
-  bounded batches. It does not become one remote call per record.
+  bounded batches. It does not become one remote call per record. Large inputs travel as authorized
+  references and manifests, and the worker verifies that each is the admitted one.
 - **Scaling is judged with what surrounds it.** More replicas help only when rendering is the
   constraint, so worker scaling is evaluated with admission limits, downstream capacity and bounded
-  retries. Demonstration 2's demand disturbance asks whether useful completed work rises while
-  protected operations stay responsive.
+  retries. Demonstration 2's burst asks whether useful completed work rises while protected
+  operations stay responsive.
 - **Interactive work is protected from intensive work,** with the smallest mechanism first: the
   route's concurrency and the provider's resources. The accepted trade is less peak throughput for
   dependable observation and retrieval.
@@ -233,19 +447,26 @@ responsibilities are kept apart. They are not four new components.
 - **Cost.** Current prices are recorded before anything is provisioned, and a budget alert is part of
   the owner bootstrap.
 - **Delivery** extends the release discipline already in use here: GitHub Actions, OIDC, immutable
-  artifacts, acceptance and restoration.
+  artifacts, acceptance and restoration. Artifact Registry stores the image. Cloud Build and Cloud
+  Deploy are not used: the workflow already builds and releases, and a Google service is added only
+  where it supplies a responsibility the workflow lacks.
 
 | Step | What it does | What it shows |
 | --- | --- | --- |
 | Plan and apply infrastructure | `tofu plan` to a saved plan; after approval, exactly that plan is applied | The admitted change is the one applied |
-| Build and test | Builds the image, runs the contract tests against the baseline, pushes by digest | The tested artifact has one identity |
-| Release | Deploys that digest with Helm | Environment-specific configuration is explicit |
+| Build and test | Builds the image, runs the acceptance tests against the reference reviews, pushes by digest | The tested artifact has one identity |
+| Release | Deploys that digest with Helm, and records the chart version and the values applied | The applied configuration is attributable |
 | Accept | Runs `verify-provider-scenario` for every declared scenario, and checks that the answering release is the deployed digest | The contract holds |
 | Restore | On a failed acceptance, restores the previous release and records it | Recovery is observable |
+
+Each delivery record names its kind: a declaration change, a provider-image release or an
+infrastructure release. A declaration-only change shows unchanged image and infrastructure
+identities, so the three stay distinguishable.
 
 | Caller | Target | Credential | Where it is held |
 | --- | --- | --- | --- |
 | Runtime kernel, through `call-mcp-tool` and `http-exchange` | The provider's endpoint | One bearer credential, named by reference | The vault, through `store-credential`. The provider checks it against a copy in Secret Manager. |
+| The renderer workload | Secret Manager, for its own copy of that credential and nothing else | Workload Identity Federation for GKE. No key exists. | Nowhere |
 | Delivery workflow | Artifact Registry, GKE, Cloud Monitoring and the environment's resources | Workload Identity Federation with GitHub's OIDC token. No key exists. | Nowhere |
 | Delivery workflow | The API host, for the acceptance step and the metric export | The machine credential the installed CLI supports | A GitHub environment secret |
 | SFX platform | The API host only | The `sfx login` session | The operating system's protected store |
@@ -260,6 +481,9 @@ Rules:
 4. Telemetry carries identifiers, bounded classifications, timings and references to protected
    evidence. It never carries credentials, source data or the report's contents.
 5. Non-disclosure is proven by a sentinel sweep, following `read-credential-non-disclosure`.
+6. The provider never receives the user's session and holds no SideFX credential.
+7. A change of release, replica count or runtime changes no grant. The
+   [access checks](#access) run again after each.
 
 One owner bootstrap precedes the environment: the project, billing and a budget alert; the workload
 identity pool and the delivery identity's roles; the state bucket; and the bearer credential, placed
@@ -310,6 +534,7 @@ some seconds.
 | Whether the result was made available | The route's delivery verification |
 | Whether the user could understand it | The user's feedback |
 | How long the provider took, and on what | The provider's own spans and metrics |
+| What the process was doing during the attempt | The JVM's runtime metrics and the Pod's events |
 
 Managed OpenTelemetry for GKE collects from an instrumented workload. Where filtering or control at
 the collector is needed, the Google-built collector replaces it.
@@ -332,79 +557,45 @@ to a decision. Its realization:
 
 ## After the MVP
 
+The plan's [progression](implementation-plan.md#the-progression) orders what follows, and the
+[provider verticals](provider-verticals.md) hold each candidate's design, including the managed API,
+storage and caching. The items below continue this document's subject, the one renderer.
+
 ### A provider evolves independently
 
 A compatible provider revision, built once, released to a second environment, accepted there, then
-promoted by the same digest to `pilot`. Compatible means the baseline holds. The route, its consumers
-and every platform build stay as they are. A workflow from another repository is refused, and a
-release made to fail its acceptance is restored. This is where the hypotheses about resources and a
-faster renderer are tested.
+promoted by the same digest to `pilot`. Compatible means the acceptance holds. The route, its
+consumers and every platform build stay as they are. A workflow from another repository is refused,
+and a release made to fail its acceptance is restored. This is where the hypotheses about resources
+and a faster renderer are tested.
 
-### More realizations and providers
+### The same provider on Cloud Run
 
-- **A second language.** The same tool contract realized in another kernel language, connected as
-  its own row and qualified by the same scenarios. The input schema digests and the answers' digests
-  have to match. TypeScript, Python and C# all have official MCP SDKs.
+The same image digest, deployed as a Cloud Run service, connected as its own registry row and
+qualified by the same scenarios. The qualified workload is replayed against both runtimes. The
+comparison covers startup behavior, concurrency, networking, execution limits, observability and the
+actual cost under this workload. Its result is the product rationale for the runtime. The learning
+rationale for GKE stands beside it and is not rewritten by it.
+
+### More providers
+
+- **The JVM renderer is already a second implementation in a second language.** A further
+  realization is connected as its own row and qualified by the same scenarios.
 - **The next comparable provider,** to measure whether the path got cheaper. The candidates are
   existing one-port capabilities: the C# parser behind `parse-csharp-source`, the Python parser
   behind `parse-python-source`, and the PDF page operation behind `render-owned-pdf-html-page`.
 - **Statements supplied as documents.** The input variation the journey's wording allows. It needs a
-  statement extraction step.
+  statement extraction step ([provider verticals](provider-verticals.md#7-ai-and-retrieval)).
 
-### The managed API
-
-Apigee's responsibility would be to expose and protect the published API without taking ownership of
-SideFX's capability meaning. The API host owns the declared API, so taking this is its decision. It
-does not need to be present on day one because it belongs in the eventual integration.
-
-- **Admission, observation and retrieval** are evaluated separately, with separate capacity
-  allowances. A quota controls use over a period, and a spike arrest limits bursts. During a surge of
-  submissions, new reports may be declined within the service contract while existing users can still
-  learn whether their accepted requests completed.
-- **A refusal keeps the API's defined meaning.** A timeout after a submission is not proof that no
-  request exists. The consumer uses the established lookup or the idempotent retry.
-- **Streaming through it is transport, not history.** After an interrupted stream the consumer
-  recovers the authoritative state or resumes from a supported cursor, recognizes gaps, and never
-  treats a repeated event as a command to execute.
-- **The acceptance experiment.** Submit a report, change a compatible backend release, interrupt the
-  client's observation connection and reconnect. The consumer still finds the original request, its
-  actual execution lineage and its result. Nothing is reinterpreted under a newer capability
-  revision.
-- **The consumer-side check needs no client change.** The installed CLI already accepts `--endpoint`.
-
-### Storage and caching
-
-These solve two different problems. Storage answers "will my result still be there when I return?"
-Caching answers "can I reach it faster without changing what it means or who may see it?"
-
-**Cloud Storage** retains the particular result the user received, bound to its exact bytes, the
-report's revision, the rendering profile and the originating run. The identity database stays the
-owner of evidence, and the object is a copy named by reference.
-
-- A write uses the precondition `ifGenerationMatch=0`. A precondition failure is not proof that the
-  existing object holds the expected bytes, so identity is still verified.
-- Access stays behind the published boundary. A signed link gives its access to anyone who holds it,
-  so issuing one is an explicit decision about issuance, lifetime, disclosure and revocation.
-
-**Memorystore** accelerates an authorized read. It does not create another truth.
-
-- A cache hit can satisfy a data lookup. It cannot replace the authorization decision. A user whose
-  permission was revoked does not keep receiving the report because its bytes are cached.
-- A cache miss retrieves the retained result. It never reruns the analysis and presents the new
-  output as the old report.
-- An immutable completed result and a mutable status view are separate cases. The second needs its
-  own timestamp and freshness rule.
-- The proposed key inputs are the tenant scope, the result digest, the presentation revision and the
-  applicable redaction variant.
-- The tests are a hit, a miss, an eviction, an unavailable cache and an authorization change. The
-  fallback is bounded, so a failed cache does not send every request to a constrained database.
-- The measure is improved authorized retrieval, not the hit rate.
-
-### Deferred designs from the first plan
+### Deferred designs
 
 The [first plan](first-plan-2026-11-11.md) holds three designs that wait for their triggers: a
 Kubernetes-level diagnostic assessment of the workload, a Google identity for exchanges so that the
 estate can read telemetry itself, and infrastructure and release as estate capabilities.
+
+The [design discussion](../gcp-integration-discussion.md) adds a fourth: a declared diagnostic
+capture for a Java provider, with an explicit duration, target process, permitted capture type and
+evidence destination. It waits for a diagnosis that has to run without a person.
 
 ## Change independence
 
@@ -417,7 +608,8 @@ These would be implementation changes. Each is named here so that it is counted 
 | --- | --- | --- |
 | A new interaction, if one of the six moments cannot be expressed with the supported primitives, or a link from a run out to Google Cloud | SFX platform | Not planned. Qualify against the [primitive inventory](../sla/primitive-inventory.v1.json) first, under [change admission](../sla/change-admission.md). |
 | Promoting Content to `main` and binding it to the content delivery boundary | SFX platform and API host | Separate work under that boundary. The pilot uses Content as deployed. |
-| Publishing the declared API through Apigee | API host | After the MVP, and the API host's decision |
+| Publishing the declared API through a managed gateway | API host | After the MVP, and the API host's decision |
+| A mechanic for a new database engine | Runtime kernel | Not planned. A candidate in the [provider verticals](provider-verticals.md#5-operational-databases) enters through the registry first. |
 
 A unit that finds no declaration can realize what it needs records that with the four elements the
 authoring SLA requires under [blocker classification](../sla/authoring-sla.md#blocker-classification),
@@ -425,11 +617,11 @@ before any implementation work is claimed in a component.
 
 ## This repository's part
 
-- This folder: the plan, this document, the baseline, a dated record for each demonstration, and the
-  pilot agreement while it is a proposal.
+- This folder: the plan, this document, the provider verticals, the baseline, a dated record for
+  each demonstration, and the pilot agreement while it is a proposal.
 - `tools/gcp-integration/`, created when Demonstration 1 starts and following
   [capability composition](../../tools/capability-composition/README.md): the estate-side sources.
-  These are the contract baseline, the route, feedback and evaluation declarations, the scenario
+  These are the reference reviews, the route, feedback and evaluation declarations, the scenario
   declarations, the candidate revisions, the generated live inputs and the owner's runbook.
 - The consumer's check: the journey in the hosted browser and from the installed CLI, with no
   platform change.
@@ -451,7 +643,7 @@ Each answers the same questions: what user obligation motivates it, what must st
 may vary, what the simplest alternative is, what benefit is expected, what burden is accepted, and
 what observation would make us reconsider.
 
-**Realize report rendering as a provider on GKE.** Agent proposal within the owner's direction.
+**Realize report rendering as a provider on GKE.** Owner direction.
 
 - *Purpose:* deliver a verified review while exercising rendering capacity, release and recovery
   independently.
@@ -465,11 +657,32 @@ what observation would make us reconsider.
   experience this program intends.
 - *Accepted burden:* a network boundary, deployment and identity configuration, operational
   monitoring and data-transfer cost.
-- *Evidence sought:* end-to-end delivery in Demonstration 1; controlled interruption and recovery in
-  Demonstration 2; measured resource behavior in both; a compatible release change with the first
-  provider revision.
-- *Reconsider when:* the boundary adds latency or cost without useful isolation, control, reuse or
-  learning.
+- *Evidence sought:* end-to-end delivery and the first experiment in Demonstration 1; the
+  interruption, the diagnosis exercise and the bounded burst in Demonstration 2; a compatible
+  release change with the first provider revision; the comparison with Cloud Run.
+- *Reconsider when:* the comparison shows the renderer uses none of the control GKE gives, and the
+  learning objective has been met.
+
+**Build the renderer as a Java service.** Owner direction.
+
+- *Purpose:* examine one worker's process behavior with the owner's JVM experience guiding the
+  investigation.
+- *Invariant:* the required content, the source references, the sanitization rules, the presentation
+  conditions and the meaning of delivered.
+- *Permitted variation:* the parser and sanitizer libraries, the JVM's version and settings, and the
+  resource profile.
+- *Alternative considered:* run the pinned Python libraries in the container. The page would match
+  the in-kernel page byte for byte and the estate change would be one single-step operation, but
+  there would be no JVM to examine and no second implementation.
+- *Expected benefit:* diagnosis guided by experience, and provider independence tested across two
+  implementations.
+- *Accepted burden:* a second implementation of rendering, kept equivalent by contract; a larger
+  estate revision, at the page capability's choice of renderer; no byte-for-byte comparison; an MCP
+  SDK at Tier 2.
+- *Evidence sought:* the acceptance checks on the reference reviews, and the four causes of the
+  diagnosis exercise told apart.
+- *Reconsider when:* keeping two renderers equivalent costs more than the independence and the
+  learning are worth.
 
 **Connect the provider through the registry, as an MCP server.** Agent proposal.
 
@@ -480,8 +693,8 @@ what observation would make us reconsider.
 - *Alternative considered:* a plain HTTP interface composed over `http-exchange`, with its own
   planning and reading statements.
 - *Expected benefit:* no new estate capability for connection, calling, verification or publication.
-- *Accepted burden:* the provider implements the protocol, and a page travels inside a protocol
-  message.
+- *Accepted burden:* the provider implements the protocol, on a Tier 2 SDK or directly, and a page
+  travels inside a protocol message.
 - *Evidence sought:* the connection is `DECLARED`, the scenarios verify `PASS`, and the journey's page
   is delivered through it.
 - *Reconsider when:* the registry cannot carry an answer the size of a page, or the protocol adds
@@ -520,17 +733,18 @@ what observation would make us reconsider.
 
 - *Purpose:* repeatable infrastructure and provider releases, under the release discipline already
   in use.
-- *Invariant:* the plan applied is the plan reviewed, the image deployed is the image tested, and
-  only the provider's repository can act.
+- *Invariant:* the plan applied is the plan reviewed, the image deployed is the image tested, the
+  applied configuration is attributable, and only the provider's repository can act.
 - *Permitted variation:* the workflow's steps, the environments and the promotion policy.
-- *Alternative considered:* infrastructure and release as estate capabilities. The estate declares an
-  OpenTofu plan and apply pair for Azure.
+- *Alternative considered:* infrastructure and release as estate capabilities, since the estate
+  declares an OpenTofu plan and apply pair for Azure; or Cloud Build and Cloud Deploy, which add no
+  responsibility the workflow lacks.
 - *Expected benefit:* no stored Google key, and a practiced discipline.
 - *Accepted burden:* delivery evidence lives in workflow records, and an infrastructure change is
   not a governed capability.
 - *Evidence sought:* the digest checks, the refused outside workflow and a restored failed release.
 - *Reconsider when:* an agent has to request an infrastructure or release change through a governed
-  capability.
+  capability, or a named responsibility appears that the workflow cannot supply.
 
 **Open the review in Content on staging.** Agent proposal.
 
@@ -554,6 +768,13 @@ what observation would make us reconsider.
 | --- | --- | --- | --- | --- |
 | The plan is organized around one user journey, the loop and three demonstrations. | Owner direction (the preferred experience, the MVP strategy). | Yes. | Optimizes for a dependable experience and for learning. Provider evolution moves after the MVP. | Applied. |
 | The journey is the executive financial review. | Owner direction. | Yes. | A real request with a declared capability behind it. | Applied. |
+| One rendering operation is examined at six depths before anything larger is added. | Owner direction (the reporting journey). | Yes. | A strong base. Ingestion, analytical projections and more model providers wait. | Applied. |
+| The provider verticals are candidates. None is scheduled without its trigger. | Owner direction: candidate realizations, not a recommendation to deploy every service. | Yes, as a constraint. | No service is added for its own sake. | Applied. |
+| The page capability gains a second renderer, and `python-markdown-page-operation` is not revised. | Agent proposal, following from the Java renderer. | Yes. | The declared operation keeps its meaning. The revision is larger. | Proposed. The authoring chain's plan settles a revision or a sibling capability. |
+| GKE Autopilot, not Standard. | Owner direction: demonstrate a need before accepting the extra operating burden. | Yes. | The least to operate. No node-level control. | Applied. Revisit when the renderer shows a need for node-level control. |
+| The replica count is fixed for the MVP. | Owner direction: first understand one worker. | Yes. | One process to understand. A restart is a short outage. | Applied. Revisit in the many-workers stage. |
+| Three concurrency limits are declared separately. | Owner direction. | Yes. | Each has its own evidence. Three numbers to maintain. | Applied. |
+| The retained run carries accepted work. The MVP adds no Google Cloud queue. | Agent proposal within the direction: completion is tracked separately from task creation. | Yes. | Nothing new to operate. Dispatch is not rate-controlled outside admission. | Proposed. Revisit on the Cloud Tasks trigger. |
 | The pilot's approved source set is the two declared statement sources. | Agent proposal, reading the journey's wording against what is declared. | Yes. The service profile needs it. | No new acquisition work. User-supplied statements wait. | Proposed. The owner confirms or names another set. |
 | The primary surface is the signed-in hosted browser, and the second consumer is the installed CLI. | The owner: one primary surface and an existing second consumer. The browser is an agent proposal. | Yes. | Explorer and Content exist. | Proposed. |
 | Feedback is retained through an existing identity writer. | Agent proposal. Product contract: the identity database owns evidence. | Yes. Demonstration 3 needs it. | No new writer. One small declaration. | Proposed. Confirm the writer in the first evidence. |
@@ -568,15 +789,22 @@ what observation would make us reconsider.
 
 ## Sources
 
+The [provider verticals](provider-verticals.md#sources) list the sources for the candidates after the
+MVP.
+
 | Fact | Source | Checked on 2026-11-11 |
 | --- | --- | --- |
 | Google recommends considering a serverless runtime first. GKE Autopilot fits an explicit Kubernetes dependency or a need for more granular control, and Kubernetes adds complexity. | [Select a managed container runtime environment](https://docs.cloud.google.com/architecture/select-managed-container-runtime-environment) | Yes |
+| Autopilot manages nodes, scaling and security configuration. Specific workloads can run in Autopilot mode in Standard clusters through a ComputeClass. | [Autopilot overview](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/autopilot-overview) | Yes |
 | GitHub Actions federation: the issuer is `https://token.actions.githubusercontent.com`; an attribute condition restricting the organization is required; access is granted to a `principalSet` by repository attribute. | [Workload Identity Federation with deployment pipelines](https://docs.cloud.google.com/iam/docs/workload-identity-federation-with-deployment-pipelines) | Yes |
 | A container image digest identifies an image uniquely and immutably; a tag can move. | [About container images](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/about-container-images) | Yes |
 | The GKE Gateway controller realizes external Application Load Balancers; an HTTPRoute attaches a Service. | [Gateway API on GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/gateway-api) | Yes |
 | Managed OpenTelemetry for GKE gives an in-cluster OTLP endpoint and sends traces, metrics and logs to Cloud Trace, Cloud Monitoring and Cloud Logging. Workloads must already be instrumented, and the Google-built collector is the alternative where collector-level control is needed. | [Managed OpenTelemetry for GKE](https://docs.cloud.google.com/kubernetes-engine/docs/concepts/managed-otel-gke) | Yes |
-| Streamable HTTP: one endpoint; a server may answer a request with a single JSON response; a session identifier is optional. TypeScript, Python and C# have official Tier 1 SDKs. | [MCP transports](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports), [MCP SDKs](https://modelcontextprotocol.io/docs/sdk) | Yes |
+| OpenTelemetry's JVM metrics, including `jvm.memory.used`, `jvm.gc.duration`, `jvm.cpu.recent_utilization` and `jvm.thread.count`, are stable semantic conventions. | [Semantic conventions for JVM metrics](https://opentelemetry.io/docs/specs/semconv/runtime/jvm-metrics/) | Yes |
+| Streamable HTTP: one endpoint; a server may answer a request with a single JSON response; a session identifier is optional. | [MCP transports](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports) | Yes |
+| The official MCP SDK for Java is Tier 2. It has a Streamable HTTP transport for servers, and its stateless server is a preview. TypeScript, Python, C#, Go, Rust and Ruby are Tier 1. | [MCP SDKs](https://modelcontextprotocol.io/docs/sdk), [MCP Java SDK](https://java.sdk.modelcontextprotocol.io/latest/) | Yes |
 | `tofu show -json` returns sensitive values in plain text. | [OpenTofu show](https://opentofu.org/docs/cli/commands/show/) | Yes |
-| Cloud Storage writes with `ifGenerationMatch=0` only when no live object has that name. A failed precondition is 412. | [Request preconditions](https://docs.cloud.google.com/storage/docs/request-preconditions) | Yes |
-| Horizontal scaling on resource, custom or external metrics; probes and workload health; trace context propagation and sampling; Apigee proxies, quota, spike arrest and server-sent events; signed URLs; Memorystore practices; colocating processing with data; cascading failures. | The links in the [MVP strategy](gcp-integration-mvp.md) | No. Cited by the direction; confirm each when its unit starts. |
+| The registry's binding plans its requests as separate exchanges and reads a JSON body or an event stream. The page capability resolves a pinned Python parser and sanitizer. | The [catalogue baseline](catalogue-baseline-2026-11-11.json): `connect-mcp-server`, `call-mcp-tool`, `render-markdown-html-page` | Yes |
+| A JVM's default heap size and processor count follow the container's limits; flight recordings and heap dumps. | General JVM behavior | No. Confirm against the chosen JVM's documentation when the provider is built. |
+| Probes and workload health; trace context propagation and sampling; colocating processing with data; cascading failures. | The links in the [MVP strategy](gcp-integration-mvp.md) | No. Cited by the direction; confirm each when its unit starts. |
 | How a Gateway obtains a Google-managed certificate; prices. | Google's documentation and pricing pages | No. Confirm before provisioning. |

@@ -21,11 +21,21 @@
   "absentFromCatalogue": {
     "searched": [
       "google|gcp|gke|kubernetes|k8s|helm|terraform|docker|container image over every entry",
-      "feedback|usefulness|satisfaction|user rating over every entry"
+      "feedback|usefulness|satisfaction|user rating over every entry",
+      "java|jvm|kotlin|spring|maven|gradle as whole words over every entry",
+      "postgres|spanner|bigtable|alloydb|mysql|bigquery|dataflow|apache beam|spark|pub/sub|pubsub|kafka|redis|valkey|memorystore|cloud tasks over every entry",
+      "cache|cached|caching as whole words over every entry",
+      "vertex|embedding|vector search|document ai|ocr over every entry",
+      "cohort|time series|across companies|peer over every entry"
     ],
     "result": [
       "No capability targets Google Cloud, Kubernetes or Helm. Two entries match on other grounds: analyze-provider-bindings names \"Kubernetes resources\" as a binding archetype, and read-iac-tool-version reports the terraform_version field of OpenTofu.",
-      "No capability records a person's feedback on a result. project-feedback-presentation and project-validation-presentation concern presentation semantics, and put-agent-memory has a memory type named feedback."
+      "No capability records a person's feedback on a result. project-feedback-presentation and project-validation-presentation concern presentation semantics, and put-agent-memory has a memory type named feedback.",
+      "No entry names Java or the JVM.",
+      "No entry names PostgreSQL, Spanner, Bigtable, AlloyDB, MySQL, BigQuery, Dataflow, Apache Beam, Spark, Pub/Sub, Kafka, Redis, Valkey, Memorystore or Cloud Tasks.",
+      "No entry names a cache.",
+      "No entry names Vertex AI, vector search, Document AI or optical character recognition. One entry matches on other grounds: project-validation-presentation says rules are projected \"without embedding language\".",
+      "No entry names a cohort, a time series or a comparison across companies."
     ]
   },
   "capabilities": [
@@ -793,6 +803,177 @@
       "definitionDigest": "sha256:a2676fe0b7218709aff48fa901f48e260357899907440cf0a39b4b53a4e877b6",
       "intent": "report the version of the acquired OpenTofu CLI",
       "outcome": "the DEPENDENCY opentofu-cli runs tofu version -json and returns the outcome iac-tool-version.v1 READ with the version document"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "generate-capability-dsl-lineage-workbook",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:091f7fb8073ef4d80ff56d19760d628540fcd7023a44098d14039db87cdebfdf",
+      "intent": "Generate the DSL authoring lineage of the estate's capabilities as a batched report job - plan the job's batches (groups of capabilities for admissions, for DSL lineage with the newest source compiled and compared with the installed document, for operations with their port bindings and for topology conformance; one batch per day of activity for the execution instances), run every batch not yet retained as its own nested build-capability-lineage-batch run, assemble the workbook from the retained batches, retain it and deliver it on the calling channel as an .xlsx that the client listener renders; naming an existing job id resumes that job from the batches it already holds",
+      "outcome": "capability-dsl-lineage-workbook.v1 with the job id, status COMPLETE or INCOMPLETE, the batches planned, retained and run in this pass, the missing batches and how to resume, the workbook digest, the sheets and their row counts, how many newest sources compile to the installed document, the retention, and the artifact-delivery-receipt.v1 the client listener turns into the .xlsx file"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "build-capability-lineage-batch",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:ad9028df707b11f05182822f7a20caf405228d66a34839f1088f2eb8ebf6039c",
+      "intent": "Build one batch of a capability DSL lineage report job from base tables - the rows of one sheet (admissions, lineage with the newest source compiled and compared with the installed document, ops with their port bindings, or outcome with topology conformance) for a group of capabilities, or the execution instances (runs) admitted in one activity window - and retain them as report-batch:<jobId>:<sheet>:<batchKey>, so the job assembles its workbook from retained batches and resumes from the batches it already holds",
+      "outcome": "report-batch-result.v1 with the job, sheet and batch key, the row count, the batch digest and the retention of the batch rows"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "read-report-job-progress",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:ed18d23f55f7a2dfbd84fd535e45da1075a50eaa3212a064e32b7bf0f192f79d",
+      "intent": "Read the progress of batched report jobs from their retained rows - the job manifest, the batches retained so far and the assembled workbook - for one job with every planned batch and its status, or for the newest jobs with their counts",
+      "outcome": "report-job-progress.v1 with the job status PLANNED, PARTIAL, BATCHES_COMPLETE, ASSEMBLED or JOB_NOT_FOUND, the batches planned, retained and missing, each batch with its rows, build time and retention, the assembled workbook, and how to resume the job"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "complete-api-run",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:670f778773e67acd456468ff6d2debbf1430225e799155123b6bab0054f7842f",
+      "intent": "Complete a run the declared API executed asynchronously: the hosting facade calls it when the worker kernel ends the run and its trace chunks are appended, and the run store stages the output by digest and completes the run (state, capability, exit code, failure and timing) for writer sfx-api, with latestCursor the last cursor of its appended trace, so the store marks the trace complete when the chunks cover 1 to latestCursor.",
+      "outcome": "status COMPLETED with the run id, its state and whether its trace is complete"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "assign-workflow-run",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:8e1d68e78e0e5ca5537cb2a1d94675b78303c8f44a2b88a133c983059c385f52",
+      "intent": "Assign one unit of work of a workflow run to the workers of a work group. The run (workflowRunAgentId, or workflowCapabilityId and runKey) is read from sfx-identity-database by identity.read_workflow_run (its plan, header, stages, newest recording and any unit in hand), and the unit is declared on the estate through sfx-estate-database by analysis.compose_workflow_unit: the workflow capability and digests it runs, the run and its recording, the stage it starts at (the first whose retained row did not pass) and the authority that permits it, the run's clearance resolved now. Its outcome is the unit; a work group's router delivers it to one of its workers through an assignment on assign-workflow-run outcomes whose delivery is ONE, and that worker flies the run with fly-workflow-run. Both reads go through sql-database-reader, our SQL provider",
+      "outcome": "workflow-unit-of-work.v1 ASSIGNED with the unit's run, workflow, stage and authority, or COMPLETE, IN_HAND, NOT_CLEARED with the clearance's reason, or NOT_FOUND"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "fly-workflow-run",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:8a6f14d65dbc1b17aa7db9a841a886325ee3a3ff4604fc7638cf3b353e71cb7e",
+      "intent": "The worker flight capability that runs one unit of work of a workflow run, for any worker of any work group and the runs of any workflow. From the worker message a work group's router delivers (its handoff and the source run, an assign-workflow-run outcome), identity.take_workflow_unit records the unit's workflow capability and digests, run, recording, stage and authority on the worker's handoff; the run is flown through OV3 (request-capability-from-objective-v3: Fly the current flight plan of agent <run>.), which re-resolves its clearance and resumes it from its first unfinished stage; and identity.settle_workflow_unit records what the unit did on the handoff. A unit that is not ASSIGNED is reported, not flown. Both identity stages go through sql-database-reader on sfx-identity-database, our SQL provider",
+      "outcome": "workflow-unit-result.v1 SETTLED with the handoff, the run and the unit's outcome: flown or not, the flight's status and id, and the stages it saw, passed and carried over"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "publish-estate-live-observation",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:740a76db1f2671faae51b754dc3eb32d94d0a95c56c99e736475de4e7aa5189a",
+      "intent": "Publish executions into the estate's live observation channel, the publish/subscribe channel every capability execution in the estate is published into, whether it was admitted as a run or answered within a request. A batch may hold several executions' events: each event names its execution, or the batch's execution names it. For each event, in the order written and at the channel position the hosting facade reserved for it, the answer is its observer record and frame and its effect on the channel's run windows. The record is the legacy observer's {seq, observationKey, receivedAt, kind, runId, api, glyph, cls, text, payload}: run.started and run.exited are the execution's run-start and run-end, whose payload is the record itself with at, pid or exitCode and apiRunId, and on the end the capture the facade recorded of the execution's observations; a drawing.changed event, which belongs to no execution, is a drawing-change record with no runId and no run window effect, whose payload is the event's own (estate-drawing-change.v1); every other event is an observation whose payload is the event's own; api names the event (eventId, cursor, kind, occurredAt, recordedAt, rootExecutionId), the execution and its capability; glyph, cls and text are the observer's summary, without its shape notes. The frame is id: <seq> and one data line. The run window effect: the start opens the execution's window, the end closes it, a graph capture names a graph the run captured. The facade appends each frame to the channel and applies each effect as answered; subscribers are served by subscribe-estate-live-observation and select-estate-live-observation.",
+      "outcome": "publish-estate-live-observation-result.v1: one publication per event, in order, each {seq, frame, window}"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "open-api-run-stream",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:ae3334a7aa7585df7e3b6097529c6618c8d0e670bf78dba7cda4b6f206ca8486",
+      "intent": "Open the live event stream of a run through the declared API: the run store confirms the run belongs to the caller and reads the caller session, and the answer instructs the hosting facade to stream the run's events as server-sent events from the given cursor until it ends, or until the session expires or a recheck through check-api-session, at the given interval, cannot confirm it. A run the caller does not own reads NOT_FOUND.",
+      "outcome": "a host directive (application/vnd.sfx.host-directive+json) stream-run with the run id, cursor and stored state, or NOT_FOUND"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "read-artifacts",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:40bd3bc4364fc4a83ce6c662a6d0f47454ee3bdc2664026c4356241974f05da8",
+      "intent": "Read the owned artifact store for one owner - the artifacts a principal owns with their kind, name, media type, size, content digest, collection and provenance, newest first, or one collection in the order of its keys, optionally narrowed to a kind",
+      "outcome": "owned-artifacts.v1 with the owner, the count and every artifact address; download-artifact delivers the bytes of one artifact"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "read-available-artifacts",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:5aec8e1e6842d6683722d7232cbe4c7f33834308b463c6fb3b08041fd60399c2",
+      "intent": "List the registered retained artifacts - the availability surface consumers poll; the durable artifact is the source, any notification is a hint",
+      "outcome": "The artifact shelf (digest, kind, byte length, registration time) filtered by kind, with per-kind counts; LISTED or NONE"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "sql-database-reader",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:c2c84c41191431f28368bf9415ba850c4359c8d33ea3bc220fc850682adfbae5",
+      "intent": "Run one declared statement on a declared DATA_SOURCE and return its result, through our own providers: the host vault is read (sfx-vault-file), the estate database credential is opened (sfx-vault-secret-service) to resolve the DATA_SOURCE the request names (sfx-estate-database), its credential is opened, and the statement runs on its connection with the request input bound to @input and its declared command timeout (sql-server-client)",
+      "outcome": "sql-database-reader-result.v1 READ with the value of the result column; a data source or statement failure is the runtime's named refusal"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "sfx-sqlserver-read-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:2a03af68241c553691324b1a120a1a6f7f63297c4261708750e7a029e636e936",
+      "intent": "read a declared statement on a declared SQL Server data source",
+      "outcome": "the DEPENDENCY sql-server-client, each runtime's native SQL Server client, runs the statement with @input on the connection read-vault-credential releases and returns resultColumn"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "sfx-sqlserver-execute-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:b8d8b6c26c5469d1819981e54d1c9a8930f89883304c1ce1b90d159bfbe18122",
+      "intent": "execute a declared batch on a declared SQL Server data source and project its result sets",
+      "outcome": "the DEPENDENCY sql-server-client, the native SQL Server client of the runtime, runs the batch with @input on the connection read-vault-credential releases, then the declared result statement over its result sets, and returns resultColumn"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "sfx-sqlserver-statement-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:b1ae5f39899bc2330748e435e9b8c285c00552eb1f88e56e1c4118997ebdefcd",
+      "intent": "run a requested statement on the connection of its declared DATA_SOURCE",
+      "outcome": "the DEPENDENCY sql-server-client runs its run-statement operation"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "sfx-estate-data-source-port.v1",
+      "namespaceId": "sidefx:platform-capabilities",
+      "definitionDigest": "sha256:12a910e3c308d212854189b720087c0266ff75b2d7a82ce055dee1c35d935bed",
+      "intent": "resolve the declared DATA_SOURCE of a request from the estate database",
+      "outcome": "the DEPENDENCY sfx-estate-database runs its resolve-data-source operation"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "apply-data-source-revision",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:cf4b028b4b2bd3ad1b7ac9848edce8fd5dbd8f51ecc071e8162c9b8b900e753e",
+      "intent": "Apply one retained SQL revision (a single batch, such as one CREATE OR ALTER PROCEDURE) to a declared DATA_SOURCE (sfx-identity-database by default): the revision text is read by its content digest from the estate's retained content, through a UTF-8-collated column, and handed to sql-database-reader as data under a fixed statement that executes it, so a plan names a revision by digest instead of carrying its SQL; the candidate is retained first as an engineering-revision",
+      "outcome": "data-source-revision-result.v1 APPLIED; a digest with no retained content is refused DATA_SOURCE_REVISION_NOT_RETAINED; a failed batch is FAILED with the reader result"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "ask-model",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:5655ca41bf388d1068932c2b8188a0fb81d39484cc752c4f0f42daf4b883256a",
+      "intent": "Ask the selected model provider one governed model request through our own providers: the estate database resolves the provider from the declared rows of sidefx:model-providers (the request modelProvider, else the MODEL_SELECTION of its modelRole or requestId, else default) and writes the request in that provider dialect (statement of sql/inspect/model-providers/00-compose-model-request.sql); http-exchange sends it with the provider vault credential; the estate database reads the answer into governed model response evidence (statement of sql/inspect/model-providers/01-normalize-model-response.sql)",
+      "outcome": "governed-model-response-evidence.v1 with the disposition (MODEL_RESPONSE_OBTAINED, RESPONSE_FORMAT_NOT_SATISFIED, MODEL_RESPONSE_EMPTY, PROVIDER_RATE_LIMITED, PROVIDER_UNAUTHORIZED, PROVIDER_UNAVAILABLE or PROVIDER_REQUEST_REJECTED), the response text and structured value, the token usage, the resolved provider and model, and the receipt with the request lineage"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "retrieve-sidefx-semantic-candidates",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:e0dc4e2fc5b315f94b5a1fb6bc3371788545e7553df59fcb9004f1116d154207",
+      "intent": "execute the admitted retrieval channels of one plan in fixed order",
+      "outcome": "one digest-bound, channel-attributed candidate set that claims no truth"
+    },
+    {
+      "group": "provider-vertical-precedents",
+      "need": "What the estate already declares for the provider verticals: batched jobs, asynchronous runs and workers, artifacts, data sources, models and retrieval",
+      "capabilityId": "ground-sidefx-semantic-query-results",
+      "namespaceId": "sidefx:capabilities",
+      "definitionDigest": "sha256:7faadddfd9ce8b7a2d7ea315620a93d113a9d0d00cb75b346eb4f59726dcdd5f",
+      "intent": "resolve retrieved candidates against admitted authority and attributable evidence",
+      "outcome": "one digest-bound grounded result or a typed abstention"
     }
   ],
   "details": [
