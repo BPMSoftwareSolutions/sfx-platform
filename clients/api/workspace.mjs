@@ -2,6 +2,7 @@
 // projections follow the platform's declared circuit reader (45e3ca0).
 import { createHash } from 'node:crypto';
 import { declaredRunBody } from './run-response.mjs';
+import { contentWorkspaceResponse } from './content.mjs';
 
 class CircuitReadError extends Error {
   constructor(code, status = 502) { super(code); this.code = code; this.status = status; }
@@ -130,6 +131,7 @@ function workspaceRead(path, params) {
 
 export async function declaredWorkspaceResponse(url, method, forward, identity) {
   const path = url.pathname;
+  if (path.startsWith('/workspace/content/')) return contentWorkspaceResponse(url, method, forward);
   if (method === 'GET') {
     if (path === '/workspace/session') {
       const { principalId, sessionId, expiresAt } = identity;

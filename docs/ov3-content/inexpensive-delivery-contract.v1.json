@@ -1,0 +1,292 @@
+{
+  "contract": "sidefx.ov3-content.inexpensive-delivery.v1",
+  "version": "1.0.0",
+  "date": "2026-11-05",
+  "title": "OV3 composition-first inexpensive delivery",
+  "kind": "product-and-architecture-delivery-requirements",
+  "status": "specified-for-delivery",
+  "interpretation": {
+    "normativeLanguage": "MUST and MUST NOT are requirements. SHOULD permits an evidenced alternative preserving the outcome and boundary obligations.",
+    "runtimeSchema": false,
+    "estateRegistration": false,
+    "purpose": "Deliver custom-styled retained HTML through the existing OV3 network and Content experience, and make subsequent delivery less expensive by reusing proven compositions and versioned designs.",
+    "authoringBasis": "The user requested this contract after accepting composition-first reuse, bounded System One selection, and estate-owned lifecycle changes as the delivery direction.",
+    "parentContract": {
+      "reference": "content-delivery-contract.v1.json",
+      "contract": "sidefx.ov3-content.delivery.v1",
+      "version": "1.1.0",
+      "relationship": "Additive delivery strategy and boundary obligations. The parent retains its complete UX, publication, deployment and desktop delivery requirements. This increment does not reset their status or establish their completion."
+    },
+    "authority": "This document specifies delivery obligations; it does not register capabilities, install estate meaning, replace published wire schemas, approve a flight or attest that delivery has occurred.",
+    "precedence": "For this work, the user's estate-only lifecycle direction and explicit component boundary contracts govern implementation placement. Existing published interfaces remain in use; historical allocation of estate meaning to host or consumer code is debt, not authority to repeat it.",
+    "changePolicy": "Preserve requirement IDs. Increment major version for incompatible outcomes or authority changes, minor for additive requirements, and patch for clarification."
+  },
+  "deliveryCommitment": {
+    "outcome": "An authorized user asks OV3 for a custom-styled article or page, receives a retained revision and its assets, reviews it privately in Content, and explicitly publishes the selected revision at a stable public URL. A subsequent compatible request reuses the retained design or composition.",
+    "completionRule": "Delivery requires installed estate behavior where changes are necessary, operational execution, retained effects, declared readback and the successful user journey. A plan, generated source file, selected route, capability registration, owner handoff or unavailable control is intermediate progress.",
+    "deliverySurface": "Use the existing staging Content deployment for the first useful increment. Qualify hosted browser and native private viewing and anonymous public reading through their existing workflows. The parent's independently signed desktop release remains a separate outstanding obligation until its evidence exists.",
+    "deploymentRule": "Publish estate changes through the existing owner workflow and verify them against the deployed services. If current behavior already fulfills the requirement, prove and reuse it without manufacturing a change or deployment.",
+    "successMeasure": "Lowest measured total resource cost per successfully verified delivery, subject to correctness, authority, UX and system-boundary requirements."
+  },
+  "scope": {
+    "included": [
+      "Custom static HTML structure, CSS layout and styling, retained supported images and fonts, and native HTML interactions within existing delivery permissions",
+      "Reuse of current OV3 objective routing, authoring, artifact writers, readers and Content publication",
+      "Direct deterministic reuse where eligibility and selection are already established",
+      "Bounded System One selection among actual eligible versioned compositions or templates when judgment is needed",
+      "Deeper reasoning for unresolved requirements or creative work, with reusable results retained",
+      "Exact revision and asset integrity, private review, explicit publication, update and withdrawal",
+      "Operational evidence and a bounded comparison of delivery cost"
+    ],
+    "scopeLimits": [
+      "This increment does not grant arbitrary JavaScript, remote network access, workspace credentials or native bridge access to authored pages.",
+      "A visual design request does not by itself require a new rendering permission profile, editor, router service, model integration or runtime.",
+      "No new Python execution path, local capability implementation, direct database mutation or parallel telemetry platform is introduced.",
+      "Existing boundary debt is recorded separately; its wholesale retirement is not a prerequisite for a compliant useful increment within supported delivery permissions."
+    ]
+  },
+  "architecture": {
+    "invariant": "Change lifecycle in estate data only. Consumer, host API and runtime kernel remain stable and decoupled from estate meaning.",
+    "meaningRule": "Contracted data may cross a boundary. Authority to interpret capability, composition, template and publication semantics remains in the estate. Merely transporting an opaque reference or executing a declared provider does not transfer that authority.",
+    "changeTargets": {
+      "consumerCodeReleases": 0,
+      "hostApiCodeReleases": 0,
+      "deliveryHostCodeReleases": 0,
+      "runtimeKernelCodeReleases": 0,
+      "newProviderFamilies": 0,
+      "newCapabilities": 0,
+      "interpretation": "These are the first-path targets, not claims of achieved delivery. Add an estate composition or narrowly scoped declaration only when observed execution shows reuse is insufficient."
+    },
+    "failureRule": "A demonstrated defect is repaired by its owning component under an explicit boundary contract. It MUST NOT be worked around by moving estate meaning into host, consumer or kernel code. A genuinely missing generic mechanism requires evidence naming that mechanism rather than a content-specific kernel branch.",
+    "evolutionProof": "Change a retained design, template revision or estate selection rule and deliver the changed result while consumer, API, delivery-host and kernel executable identities remain unchanged."
+  },
+  "systemBoundaryContracts": {
+    "bindingRule": "Before execution, bind every used crossing below to its published contract identity and revision or digest using existing plan and run references. These component requirements do not create new endpoints or wire schemas. Reuse published bindings; an unbound crossing is unresolved work, never permission for an adapter that embeds estate meaning.",
+    "components": [
+      {
+        "id": "BC-CONSUMER",
+        "component": "sfx-platform browser, desktop and installed CLI",
+        "owns": ["Client-mounted layout and controls", "User interaction and explicit action submission", "Presentation of contracted reads, failures and execution evidence"],
+        "accepts": "Published content, artifact, run and event envelopes, including content-summary.v1, content-revision.v1 and content-bytes.v1 where already bound.",
+        "emits": "Existing authenticated objective or action requests, declared reads and subscriptions; no new composition-selection API.",
+        "obligations": ["Opening, selecting or refreshing Content MUST remain read-only and MUST NOT admit a producer or reader job.", "The client MUST NOT choose estate capabilities, interpret routing confidence, compile templates, define publication eligibility or grow producer-specific branches.", "Mounted panes MUST report unavailable reads explicitly; an API response cannot select, create, move or remove a pane."]
+      },
+      {
+        "id": "BC-API",
+        "component": "sfx-api",
+        "owns": ["Authentication and transport authorization under published contracts", "Generic dispatch, reads and subscriptions", "Contracted response and failure transport"],
+        "accepts": "Existing published invocation, content-read and explicit publication requests from the authenticated caller.",
+        "emits": "Bound declared invocations and contracted results, byte carriers and events.",
+        "obligations": ["The API MUST NOT acquire composition ranking, template selection, capability meaning or producer-specific presentation policy.", "Caller context and resource authorization MUST survive dispatch; caller-provided ownership is not an authorization grant.", "Estate rules MUST remain declared authority; the API may enforce generic contracted authorization mechanics without becoming their semantic source."]
+      },
+      {
+        "id": "BC-ESTATE",
+        "component": "sfx-embody and OV3 declared authority",
+        "owns": ["Objective and capability meaning", "Composition and template revisions", "Eligibility, selection, fallback and verification rules", "Publication semantics and allowed effects", "Provider profiles, dependency programs and bindings"],
+        "accepts": "Contracted objective and caller context, published reads, provider answers and retained execution evidence.",
+        "emits": "Declared execution requests, typed decisions through existing contracts, immutable artifact references and owner write receipts.",
+        "obligations": ["Lifecycle changes MUST be installed through declared estate writes and observed through the API; editing repository source alone does not change installed behavior.", "System One selection MUST remain subordinate to deterministic eligibility and existing authority.", "Existing plan, decision, run and evidence contracts MUST be reused before considering any schema extension."]
+      },
+      {
+        "id": "BC-PROVIDER",
+        "component": "Declared System One and other providers",
+        "owns": ["Execution of the operation specified by a declared provider profile", "Provider response and failure facts"],
+        "accepts": "Bounded state and typed questions through ask-system-one and its declared transport, or another already bound provider operation.",
+        "emits": "Typed answers, provider-reported model and usage when available, and distinct transport or provider failures.",
+        "obligations": ["Provider output MUST NOT confer execution or publication authority.", "Credentials MUST remain behind existing credential references and MUST NOT enter model state, page assets or telemetry.", "Physical execution behind the API or at an external provider MUST NOT be represented as evidence that the kernel owns provider semantics or that containment is proven."]
+      },
+      {
+        "id": "BC-KERNEL",
+        "component": "SDA runtime kernel",
+        "owns": ["Generic profile-schema and language-resolver mechanics", "Generic invocation and result or failure envelopes"],
+        "accepts": "Declared profiles, module or factory references and generic operations through the existing profile-schema boundary.",
+        "emits": "Generic operation outcomes without content or host-API semantics.",
+        "obligations": ["The kernel MUST NOT learn article, template, composition, publication, System One routing or host HTTP semantics.", "Provider families and their business behavior MUST remain declared authority beyond the profile schema."]
+      },
+      {
+        "id": "BC-DELIVERY",
+        "component": "Isolated content delivery host",
+        "owns": ["Exact-byte delivery and integrity enforcement", "Generic browser isolation and resource restrictions under its published contract"],
+        "accepts": "Authorized or explicitly published immutable revision and asset descriptors with the existing contracted containment policy.",
+        "emits": "Isolated private or public document and asset responses, or explicit delivery failures.",
+        "obligations": ["Custom design MUST work through supported HTML and assets without adding producer, template or capability identities to host logic.", "The host MUST NOT select a design, expand capabilities, infer publication from collection membership or rewrite bytes while claiming the original digest.", "Private delivery MUST protect workspace credentials; publication and withdrawal MUST apply to the pinned revision and its asset set."]
+      }
+    ],
+    "crossings": [
+      { "from": "BC-CONSUMER", "to": "BC-API", "binding": "Existing invocation, published read, event and explicit publication contracts; content HTTP bindings in http-contract.md." },
+      { "from": "BC-API", "to": "BC-ESTATE", "binding": "Existing declared entry points and generic-capability-invocation.v1 where bound; identity and authorization preserved." },
+      { "from": "BC-ESTATE", "to": "BC-KERNEL", "binding": "Existing capability, port, provider-profile, language-resolver, generic-operation and result-envelope boundary." },
+      { "from": "BC-KERNEL", "to": "BC-PROVIDER", "binding": "Existing declared profile and dependency implementation; System One uses its declared HTTP provider, not content-specific kernel behavior." },
+      { "from": "BC-PROVIDER", "to": "BC-ESTATE", "binding": "Existing result envelopes; ask-system-one projects system-one-answers.v1, including failure dispositions." },
+      { "from": "BC-API", "to": "BC-DELIVERY", "binding": "Existing content revision, byte, asset and publication resolution contracts." },
+      { "from": "BC-DELIVERY", "to": "BC-CONSUMER", "binding": "Existing isolated private viewing and public HTML delivery contract; anonymous readers are consumers of explicit publications only." }
+    ]
+  },
+  "reuseBaseline": [
+    {
+      "reference": "request-capability-from-objective-v3 and ask-system-one",
+      "use": "Reuse existing intent routing, bounded question composition and typed-answer handling.",
+      "evidence": "sfx-embody/sql/inspect/typesafe/00-compose-system-one-request.sql through 03-decide-intent.sql",
+      "qualification": "Declared source exists. This is not evidence that the proposed composition-selection behavior is installed or operationally qualified."
+    },
+    {
+      "reference": "apply-declared-change with declared-change.v1 and artifact-change.v1",
+      "use": "Retain custom HTML and supported assets through the established writer under the caller's authority.",
+      "evidence": "implementation-status.json#/assetDelivery and tools/live-circuit/prepare-content-asset-qualification.ps1",
+      "qualification": "Prior custom artifact and asset delivery is recorded. Reusing its declared writer does not require reusing the local qualification asset generator, and it does not prove end-to-end OV3 authoring."
+    },
+    {
+      "reference": "Existing Content reads, private preview and publication lifecycle",
+      "use": "Consume and publish retained outputs without teaching Content how they were authored.",
+      "evidence": "implementation-status.json and http-contract.md",
+      "qualification": "Prior staging evidence is reusable historical basis. New authored results and changed estate behavior still require operational verification."
+    }
+  ],
+  "deliveryProcedure": [
+    {
+      "id": "DP-01",
+      "action": "Resolve the request and reuse candidates",
+      "requirements": ["Read only the relevant published capability, composition, template and execution evidence needed for the objective.", "Resolve actual versioned references and map each candidate to the requested outcome, compatible contracts, supported assets, authority and effects.", "A capability name, MIME-type match, lexical shortlist or template reference alone MUST NOT establish eligibility. Bounded retrieval MUST disclose incomplete coverage; it cannot establish global absence."]
+    },
+    {
+      "id": "DP-02",
+      "action": "Select at the least expensive adequate level",
+      "requirements": ["Use deterministic direct selection when one eligible proven path or an exact applicable retained choice is established.", "For residual semantic ambiguity among eligible alternatives, use the existing System One mechanism to choose an actual candidate reference with an unresolved option.", "Template reuse is a form of composition reuse; MUST NOT force an artificial exclusive choice between the two.", "Selection MUST be checked against the supplied candidate set and its still-current eligibility before execution.", "A novel composition whose constituent capabilities are proven but whose combination is unproven MUST be labeled as such and demonstrated through the existing workflow."]
+    },
+    {
+      "id": "DP-03",
+      "action": "Use deeper reasoning only for unresolved work",
+      "requirements": ["Use the existing agent loop or specialist for missing reasoning, composition discovery or creative authoring; preserve the candidate evidence and constraints already obtained.", "Ask for user input only when required intent or authority cannot be inferred from existing context and published data.", "A model error MUST NOT be transformed into a capability gap. A gap finding MUST name the unmet obligation, bounded discovery scope, rejected candidates and relevant execution evidence.", "Attempt a thin estate declaration or composition before proposing any new provider or generic mechanism; existing evidence and ownership govern the choice."]
+    },
+    {
+      "id": "DP-04",
+      "action": "Author, retain and verify the private result",
+      "requirements": ["Execute through current OV3 admission and declared capabilities. Retain the HTML and supported assets through the existing artifact writer.", "Retain reusable design or template revisions when useful, with their contracts, dependency digests and historical execution references through existing estate storage.", "Verify writer effects by declared readback, exact HTML digest and length, dependency resolution and actual private viewing.", "Generation, a route selection or a write receipt alone MUST NOT be reported as completed delivery."
+      ]
+    },
+    {
+      "id": "DP-05",
+      "action": "Publish explicitly and verify the complete lifecycle",
+      "requirements": ["Present the retained revision for private review using the existing Content UX.", "Use the existing explicit publish action and authority to bind the selected revision and assets to a public URL; authoring or retention MUST NOT publish implicitly.", "Verify the public bytes and assets anonymously. A later generated revision MUST remain private until explicitly selected for an update.", "Demonstrate stable-URL update and withdrawal, preserving the retained source and excluding unrelated siblings from publication."]
+    },
+    {
+      "id": "DP-06",
+      "action": "Reuse and measure",
+      "requirements": ["Deliver a second compatible page through the retained composition or design without repeating completed discovery or regenerating unchanged assets.", "Revalidate caller authority, contracts, template and asset revisions, supported permissions and relevant policy before reusing any retained selection.", "Invalidate stale decisions when their objective constraints, candidate revisions, authority or policy no longer match; a cached decision MUST NOT cache permission to execute.", "Read the retained evidence and compare total work and outcome with the first delivery and the relevant existing route."]
+    }
+  ],
+  "systemOnePolicy": {
+    "role": "Bounded probabilistic judgment inside estate-owned composition selection.",
+    "requirements": [
+      "Use existing typed question and answer contracts; do not add a second router service or invent a Gemini-specific SDK or model identifier.",
+      "Supply the objective constraints and a bounded set of evidenced candidate references; do not send the entire estate catalogue by default.",
+      "Use one existing request for independent related judgments where its contract supports that batching. Do not add a separate model self-scoring call without measured benefit.",
+      "Use provider-reported probabilities or confidence only where applicable. Any acceptance threshold or fallback rule MUST be versioned estate policy and supported by relevant evaluation; no arbitrary 0.85 threshold becomes authority.",
+      "Typed output guarantees MUST NOT be represented as guarantees of factual accuracy, candidate eligibility, authorization or delivery success.",
+      "Preserve timeout, refusal, authorization failure, rate limit, malformed answer and provider unavailability as distinct existing failure facts. A safe fallback or explicit unresolved result MUST retain their cause.",
+      "Use existing bounded run budgets and retry rules. Do not add unbounded discovery, repeated self-evaluation or a new mandatory flight for routine page production.",
+      "Keep design selection and content creative generation distinct: System One can select a design reference without being expected to generate HTML or invent that design."
+    ],
+    "dispositionSemantics": {
+      "mappingRule": "These are required distinctions, not new wire enum values. Map them to existing owner contracts, extending only where a demonstrated requirement has no representation.",
+      "requiredDistinctions": ["Eligible candidate selected", "Required user input missing", "Discovery coverage incomplete", "No eligible candidate in the inspected scope", "Provider or transport failed", "Unmet capability obligation evidenced", "Execution or verification failed", "Requested delivery verified"]
+    }
+  },
+  "evidenceAndEconomics": {
+    "storage": "Reuse retained runs, existing decision and plan records, writer receipts, declared reads and project tracking. Do not create a parallel evidence database or local evidence workflow.",
+    "requiredEvidence": [
+      "Objective and applicable constraints, caller authority reference, candidate references and revisions, and selection method",
+      "Historical basis of reused steps, rejected or unresolved candidates, discovery coverage and any newly proven composition",
+      "Actual invocation and retained run references, provider-reported model and usage when present, and failure or escalation causes",
+      "Artifact references, immutable revisions, HTML and asset digests and lengths, writer receipts and declared readback",
+      "Private preview result, explicit publication receipt, anonymous readback, revision update and withdrawal evidence",
+      "Consumer, API, delivery-host and kernel executable identities before and after the estate-only evolution case"
+    ],
+    "metrics": ["End-to-end elapsed time", "Model calls by purpose and provider", "Reported input and output tokens", "Observed or attributable monetary cost", "Agent turns", "Capability invocations", "Engineering flights", "Retries and escalations", "Correct selections and incorrect selections", "Successfully verified deliveries"],
+    "accountingRules": [
+      "Include discovery, authoring, verification, failed attempts and fallback in total cost. A fast inference alone is not a cheap delivery.",
+      "Separate one-time engineering and design creation from recurring page-production cost.",
+      "Unknown metrics MUST remain unknown; estimates MUST be labeled with their basis. Never fabricate model versions, run references, latency, token usage or cost.",
+      "Use a bounded set of representative requests with the same acceptance obligations. Compare direct deterministic reuse, System One selection where needed, and the existing deeper-reasoning route where a meaningful baseline is available.",
+      "Report quality, elapsed time and resource counts separately; do not hide a correctness regression in an aggregate cost score or claim statistical certainty from a small sample.",
+      "Keep an additional System One decision only where the comparison shows a useful quality or total-cost benefit. Direct reuse remains the default when it already resolves the request.",
+      "Prove savings through reduced repeated work or measured cost on the recurring case; no unsupported millisecond, price or confidence target is a delivery promise."
+    ]
+  },
+  "acceptanceCriteria": [
+    {
+      "id": "ID-AC-01",
+      "requirement": "Operational OV3 custom-page delivery",
+      "pass": "A user objective produces a custom static page with requested layout and styling through OV3 and the declared artifact writer. Existing Content resolves the retained reference and verifies its exact revision and supported assets. A hand-authored fixture alone does not satisfy this criterion.",
+      "covers": ["DP-01", "DP-03", "DP-04"]
+    },
+    {
+      "id": "ID-AC-02",
+      "requirement": "Useful private and public UX",
+      "pass": "The resulting page and its retained CSS, image and font assets work in hosted and native private viewing and anonymous public reading after explicit publication. Verify desktop and narrow public layouts, non-ASCII content, original download, digest equality, and the requested visual result.",
+      "covers": ["DP-04", "DP-05", "BC-CONSUMER", "BC-DELIVERY"]
+    },
+    {
+      "id": "ID-AC-03",
+      "requirement": "Deterministic reuse bypasses unnecessary inference",
+      "pass": "An exact eligible composition or retained design is selected without a System One selection call or redundant planning. Creative authoring calls, if needed for new content, are separately identified.",
+      "covers": ["DP-02", "DP-06"]
+    },
+    {
+      "id": "ID-AC-04",
+      "requirement": "Bounded System One selection is evidenced when used",
+      "pass": "For an ambiguous case using System One, retain the supplied eligible references, actual provider answer, deterministic eligibility check, subsequent execution and verified outcome. No invented reference, self-score or confidence value authorizes execution. If direct selection suffices for this increment, record that disposition without adding an unnecessary model path; do not claim an unexercised path qualified.",
+      "covers": ["DP-02", "BC-ESTATE", "BC-PROVIDER"]
+    },
+    {
+      "id": "ID-AC-05",
+      "requirement": "Uncertainty and failure remain truthful",
+      "pass": "Changed decision logic demonstrates missing input, incomplete or empty discovery, out-of-set answers and provider failure handling. Failure does not become an extension gap or success. Use focused local checks for branch behavior and actual retained operational runs for live-provider claims; do not deliberately disrupt the deployed provider.",
+      "covers": ["DP-01", "DP-02", "DP-03"]
+    },
+    {
+      "id": "ID-AC-06",
+      "requirement": "Private-first revision lifecycle",
+      "pass": "No authored revision is anonymously available before explicit publication. A second revision leaves the first public revision unchanged until explicit update. The URL stays stable across update; withdrawal denies public page and asset delivery while retained originals remain available to their authorized owner.",
+      "covers": ["DP-05", "BC-API", "BC-DELIVERY"]
+    },
+    {
+      "id": "ID-AC-07",
+      "requirement": "Boundaries remain stable",
+      "pass": "Every exercised crossing has a published contract binding. A second design or estate policy revision delivers successfully with unchanged consumer, API, delivery-host and kernel executable identities and no new producer-specific branch, routing policy or template interpretation in those components.",
+      "covers": ["BC-CONSUMER", "BC-API", "BC-ESTATE", "BC-PROVIDER", "BC-KERNEL", "BC-DELIVERY"]
+    },
+    {
+      "id": "ID-AC-08",
+      "requirement": "Existing access and isolation obligations hold",
+      "pass": "Operational evidence demonstrates a denied unauthorized private read, no implicit publication of siblings, supported browser isolation, and zero run admissions when opening, selecting or refreshing Content. Reuse still-applicable parent evidence with exact service and contract identities rather than repeating unrelated qualification.",
+      "covers": ["BC-CONSUMER", "BC-API", "BC-DELIVERY"]
+    },
+    {
+      "id": "ID-AC-09",
+      "requirement": "Repeat delivery is less expensive",
+      "pass": "A second compatible page reuses retained design, composition or unchanged assets. Actual run references demonstrate reduced repeated discovery, planning, generation or measured resource cost without reducing accepted correctness or UX. Report the measured dimensions, unknowns and setup-versus-recurring costs.",
+      "covers": ["DP-06"]
+    },
+    {
+      "id": "ID-AC-10",
+      "requirement": "Delivery evidence is reconciled",
+      "pass": "Each applicable criterion links to retained evidence and declared readback. Installed estate revisions and operational results agree with tracking. Existing engineering approvals and completion approvals remain owner acts. A route, source change, plan report or partially deployed dependency alone cannot complete this increment or the parent contract.",
+      "covers": ["DP-01", "DP-02", "DP-03", "DP-04", "DP-05", "DP-06"]
+    }
+  ],
+  "executionAndCompletion": {
+    "sequence": ["Prove the existing composition before changing it", "Make only the evidenced estate change needed for delivery", "Deliver and verify the private result", "Publish the selected result through the existing explicit action and verify its lifecycle", "Deliver a second compatible result by reuse and record measured savings", "Reconcile the acceptance evidence and remaining parent obligations"],
+    "engineeringProcess": "Use the existing estate planning, deterministic review, report, human approval and human-triggered OV3 flight process for changes to which it applies. Preserve prior explicit authorizations within their scope. This document creates no additional approval stage and does not treat a routing decision as approval.",
+    "historicalBasis": "Reuse successful retained executions or established patterns for each execution step. Identify and prove genuinely new composition behavior instead of labeling it already proven because individual capabilities exist.",
+    "gapResponsibility": "An evidenced missing declaration, binding or service is owned delivery work. Resolve it through its component's existing workflow and continue to the verified outcome; a gap report or handoff does not fulfill the contract.",
+    "mandatoryAcceptance": ["ID-AC-01", "ID-AC-02", "ID-AC-03", "ID-AC-06", "ID-AC-07", "ID-AC-08", "ID-AC-09", "ID-AC-10"],
+    "conditionalAcceptance": [
+      { "id": "ID-AC-04", "condition": "System One composition selection is used or changed in this increment.", "otherwise": "Record direct deterministic selection and no new System One selection behavior claimed; ID-AC-03 still requires proof." },
+      { "id": "ID-AC-05", "condition": "Discovery, selection or fallback logic is changed in this increment.", "otherwise": "Reuse relevant existing failure evidence and disclose its coverage; do not add a new router solely to create failure cases." }
+    ],
+    "incrementCompletion": "Every mandatory acceptance criterion and every triggered conditional criterion requires evidence. Only the two named conditional criteria allow the stated dispositions. Operational custom-page delivery, repeated reuse, publication lifecycle and boundary stability cannot be waived by recording a gap or an unavailable result.",
+    "parentCompletion": "The parent contract remains independently incomplete until all of its required delivery and release criteria are satisfied. Evidence from this increment may satisfy matching obligations without duplicating work.",
+    "currentEvidenceState": "Contract authored. Baseline evidence is referenced above; no new composition run, System One optimization, estate deployment or acceptance pass is asserted by this document."
+  }
+}

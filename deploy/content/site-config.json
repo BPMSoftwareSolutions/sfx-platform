@@ -1,0 +1,5 @@
+{
+  "acrUseManagedIdentityCreds": true,
+  "alwaysOn": true,
+  "healthCheckPath": "/healthz"
+}

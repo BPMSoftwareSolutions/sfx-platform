@@ -1,0 +1,2856 @@
+{
+  "contract": "sidefx.ov3-content.delivery.v1",
+  "version": "1.1.0",
+  "date": "2026-11-05",
+  "title": "OV3 HTML content: private review and selected public publication",
+  "kind": "product-and-ux-delivery-requirements",
+  "status": "approved-for-end-to-end-delivery",
+  "interpretation": {
+    "normativeLanguage": "MUST and MUST NOT are delivery requirements. SHOULD allows a documented alternative that preserves the user outcome.",
+    "purpose": "Require end-to-end implementation, integration, owner publication, deployment and operational acceptance of the approved features and UX.",
+    "runtimeSchema": false,
+    "estateRegistration": false,
+    "approvalBasis": "The user approved the API bindings and implementation, then clarified that the contract must require full delivery. The approval authorizes the complete scope; completion is established by the required operational evidence.",
+    "sourceOfTruth": "This file defines the complete delivery obligation. Repository ownership determines where work is implemented, published and released. Required owner contracts, services and deployments are part of delivery; source boundaries do not reduce the required outcome.",
+    "changePolicy": "Increment the major version for incompatible user outcomes or authorization semantics; minor for additive requirements; patch for clarification. Preserve requirement IDs and record superseded IDs."
+  },
+  "deliveryCommitment": {
+    "requirement": "Delivery MUST continue through the complete approved flow and its operational release. Every required service, integration, UI behavior and deployment is part of the work.",
+    "requiredMilestoneIds": [
+      "D1",
+      "D2",
+      "D3"
+    ],
+    "requiredScreenIds": [
+      "UX01",
+      "UX02",
+      "UX03",
+      "UX04",
+      "UX05",
+      "UX06",
+      "UX07",
+      "UX08"
+    ],
+    "requiredOperationIds": [
+      "R01",
+      "R02",
+      "R03",
+      "R04",
+      "R05",
+      "R06",
+      "R07",
+      "R08",
+      "R09",
+      "R10",
+      "R11",
+      "W01",
+      "W02",
+      "W03"
+    ],
+    "requiredAcceptanceIds": [
+      "AC01",
+      "AC02",
+      "AC03",
+      "AC04",
+      "AC05",
+      "AC06",
+      "AC07",
+      "AC08",
+      "AC09",
+      "AC10",
+      "AC11",
+      "AC12",
+      "AC13",
+      "AC14",
+      "AC15",
+      "AC16",
+      "AC17",
+      "AC18",
+      "AC19",
+      "AC20",
+      "AC21",
+      "AC22",
+      "AC23",
+      "AC24",
+      "AC25",
+      "AC26"
+    ],
+    "finalAcceptanceMilestoneId": "D3",
+    "intermediateMilestoneCompletesContract": false,
+    "ownerHandoffCompletesContract": false,
+    "disabledRequiredFeatureCompletesContract": false,
+    "localFixturePassCompletesContract": false,
+    "dependencyPolicy": "Resolve missing contracts, capabilities, service bindings and deployment prerequisites through their owning repositories and authorized workflows; implement, publish, integrate and verify them. Dependency identification or a prepared owner request is intermediate progress, not fulfillment.",
+    "releaseGatePolicy": "Gates determine when a feature can be enabled safely. Work continues to satisfy each gate and deliver the feature. Error and unavailable states are required runtime behavior, not alternatives to successful delivery.",
+    "executionPolicy": "Keep all unfinished delivery work tracked with its next action and responsible owner. Continue authorized work across dependencies. An actual external impediment must identify the exact condition and resolution action while other work continues; it never changes the completion criteria.",
+    "ownershipPolicy": "Platform owns its browser, desktop and gateway releases; sfx-api owns API deployment; sfx-embody owns capability and publication meaning; sfx-dal owns any required identity schema changes. Complete each required contribution through its owner workflow.",
+    "successfulJourney": "Open actual retained output privately, inspect the complete article or interactive page, download the original, review and publish a selected revision, verify anonymous page and asset delivery, retain a newer revision privately, compare and explicitly update the live revision, then unpublish and verify public withdrawal while the private source remains accessible."
+  },
+  "sources": {
+    "deck": {
+      "title": "SideFX Content UX Concept",
+      "pageId": "page_d0ae0eee59f48191993f1ca52fb4644a",
+      "artifactRef": "artifact_external_0efe8dbc-fe9d-48a7-90c0-b4715b0a2d4f",
+      "stateVersion": 4,
+      "slideCount": 9,
+      "slides": [
+        {
+          "number": 1,
+          "id": "sl/8vycad",
+          "title": "Content publishing",
+          "role": "journey-overview"
+        },
+        {
+          "number": 2,
+          "id": "sl/cwd68m",
+          "title": "Content library",
+          "screenId": "UX01"
+        },
+        {
+          "number": 3,
+          "id": "sl/z38k8e",
+          "title": "Private page preview",
+          "screenId": "UX02"
+        },
+        {
+          "number": 4,
+          "id": "sl/2akbz6",
+          "title": "Publication review",
+          "screenId": "UX03"
+        },
+        {
+          "number": 5,
+          "id": "sl/7vcdda",
+          "title": "Publication confirmation",
+          "screenId": "UX04"
+        },
+        {
+          "number": 6,
+          "id": "sl/4b9xzc",
+          "title": "Public reading experience",
+          "screenId": "UX05"
+        },
+        {
+          "number": 7,
+          "id": "sl/81wigm",
+          "title": "Revisions and publication",
+          "screenId": "UX06"
+        },
+        {
+          "number": 8,
+          "id": "sl/rdgdzj",
+          "title": "Interactive HTML pages",
+          "screenId": "UX07"
+        },
+        {
+          "number": 9,
+          "id": "sl/jv81mu",
+          "title": "Recovery without losing context",
+          "screenId": "UX08"
+        }
+      ],
+      "fidelityRule": "Preserve the interaction hierarchy, product visual language and screen relationships. Generated pixels are visual references, not an exact layout specification.",
+      "illustrativeOnly": [
+        "Article titles, bylines, dates, collection names, revision numbers and page counts",
+        "The example SideFX Journal brand, journal.example domain and article path",
+        "The example topology, node names and topology metadata",
+        "All sample user data and apparent success states"
+      ]
+    },
+    "repositoryDocuments": [
+      {
+        "path": "README.md",
+        "relativeTo": "this-file-directory",
+        "role": "product-direction-and-boundaries"
+      },
+      {
+        "path": "http-contract.md",
+        "relativeTo": "this-file-directory",
+        "role": "approved-interface-delivery-requirements"
+      },
+      {
+        "path": "read-evidence-2026-11-05.json",
+        "relativeTo": "this-file-directory",
+        "role": "bounded-baseline-evidence"
+      },
+      {
+        "path": "../semantic-agent-ide-direction.md",
+        "relativeTo": "this-file-directory",
+        "role": "platform-direction"
+      }
+    ],
+    "baseline": {
+      "observedOn": "2026-11-05",
+      "operationalProducerIds": [
+        "render-markdown-html-page",
+        "convert-markdown-to-html",
+        "render-scenario-topology-page"
+      ],
+      "evidenceMeaning": "Catalogue and declaration reads establish producer identities, not successful production or delivery acceptance.",
+      "missingBinding": "The inspected public API interface did not provide the required artifact HTTP reads. GET /sfx/v1/artifacts returned OPERATION_NOT_DECLARED; alternate routes were not ruled out.",
+      "existingDeliveryLimitation": "download-artifact declares stdio delivery to a client listener; its receipt is not an HTTP body.",
+      "existingPageRoute": "/workspace/pages and /sfx/v1/pages represent UI declarations, not arbitrary retained HTML documents.",
+      "inspectionLimits": "The host did not report its release identity; desktop was not inspected. Mockups and local fixtures do not qualify deployed behavior."
+    }
+  },
+  "scope": {
+    "outcome": "An authorized person finds or opens any OV3-produced retained HTML reference, reviews it privately, and explicitly publishes a supported revision at a stable public URL.",
+    "supportedSurfaces": [
+      "hosted-browser-private-workspace",
+      "desktop-private-workspace",
+      "anonymous-desktop-and-mobile-public-reading"
+    ],
+    "included": [
+      "Unified authorized HTML library for owned artifact IDs and retained digests",
+      "Complete isolated page preview, private full-page view and original download",
+      "Article and supported interactive document profiles",
+      "Publication review, verified confirmation and public reading",
+      "Revision history, comparison, explicit live revision updates and withdrawal",
+      "Loading, empty, denied, missing, unsupported, conflict and recovery states",
+      "Required owner API and estate implementation, service publication, cross-repository integration, hosted deployment and independently qualified desktop publication"
+    ],
+    "notIncluded": [
+      "Generating or regenerating content when a page is opened",
+      "A WYSIWYG editor or in-place mutation of retained HTML",
+      "Scheduled publishing, multi-person editorial approval or moderation workflows",
+      "Custom-domain provisioning, site creation or a replacement SITE schema",
+      "Blog feeds, reader comments, subscriptions, analytics or search execution",
+      "Automatic publication of future revisions"
+    ],
+    "arbitraryHtmlRule": "Every retained HTML reference must resolve or fail explicitly. A page requiring unsupported permissions must report those limitations; it must not silently acquire privileges or be declared fully supported.",
+    "entryPoints": [
+      "Content navigation item",
+      "An authorized artifact reference or retained digest from an OV3 result",
+      "A supported private deep link",
+      "A canonical public URL for an active publication"
+    ]
+  },
+  "owners": [
+    {
+      "id": "platform",
+      "repository": "BPMSoftwareSolutions/sfx-platform",
+      "owns": [
+        "Shared browser and desktop Content UX",
+        "Shared client adapters under clients/api",
+        "Hosted document isolation and public gateway delivery",
+        "Frontend and independent desktop release qualification"
+      ]
+    },
+    {
+      "id": "api",
+      "repository": "BPMSoftwareSolutions/sfx-api",
+      "owns": [
+        "Published read and writer-doorway contracts",
+        "Session and anonymous authorization enforcement",
+        "HTTP byte and asset delivery",
+        "Published API events or subscriptions where supplied",
+        "API and kernel release"
+      ]
+    },
+    {
+      "id": "embody",
+      "repository": "sfx-embody",
+      "owns": [
+        "Artifact and retained-reference meaning",
+        "SITE and collection publication authority",
+        "Revision, visibility and withdrawal semantics",
+        "Authorized publication writers and receipts",
+        "Producer output compatibility"
+      ]
+    },
+    {
+      "id": "dal",
+      "repository": "sfx-dal",
+      "owns": [
+        "Identity schema changes if required"
+      ],
+      "engagement": "Only if the agreed design requires identity schema changes."
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV01",
+      "requirement": "The client MUST mount Content panes and controls before reads. Responses may populate or report failure; they MUST NOT create, remove, select or reposition panes.",
+      "ownerIds": [
+        "platform"
+      ]
+    },
+    {
+      "id": "INV02",
+      "requirement": "Opening, selecting, searching, filtering, comparing, refreshing or resolving content MUST use published reads and subscriptions. These actions MUST NOT admit capability runs, start reader jobs, poll reader jobs or invoke a producer.",
+      "ownerIds": [
+        "platform",
+        "api"
+      ]
+    },
+    {
+      "id": "INV03",
+      "requirement": "All private metadata, references, HTML and assets MUST be authorized using the session principal. A digest, owner field, collection or known URL MUST NOT confer access.",
+      "ownerIds": [
+        "api",
+        "embody"
+      ]
+    },
+    {
+      "id": "INV04",
+      "requirement": "A displayed or downloaded revision MUST match its declared SHA-256 digest and byte length. Changes to document bytes MUST create a different retained revision and digest.",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ]
+    },
+    {
+      "id": "INV05",
+      "requirement": "Untrusted HTML MUST remain outside the privileged application DOM and origin, without application tokens, cookies, native bridges or capability authority.",
+      "ownerIds": [
+        "platform",
+        "api"
+      ]
+    },
+    {
+      "id": "INV06",
+      "requirement": "New content and new revisions MUST remain private until an authorized explicit publish or update action succeeds. Public delivery MUST pin an immutable revision and exact dependency manifest.",
+      "ownerIds": [
+        "embody",
+        "api",
+        "platform"
+      ]
+    },
+    {
+      "id": "INV07",
+      "requirement": "Publication, update and withdrawal MUST use an explicit authorized writer, idempotency and expected-publication-revision guards. Only the selected reviewed revision may be committed.",
+      "ownerIds": [
+        "embody",
+        "api",
+        "platform"
+      ]
+    },
+    {
+      "id": "INV08",
+      "requirement": "Success MUST be grounded in durable state and delivery evidence. Empty, unavailable, denied, pending, unknown outcome and success MUST remain distinct.",
+      "ownerIds": [
+        "platform",
+        "api"
+      ]
+    },
+    {
+      "id": "INV09",
+      "requirement": "Published reads MUST resolve an active public binding independently of operator credentials. Drafts, withdrawn pages and dependencies outside that binding MUST return no private content.",
+      "ownerIds": [
+        "api",
+        "platform",
+        "embody"
+      ]
+    },
+    {
+      "id": "INV10",
+      "requirement": "Withdrawal MUST disable new public delivery through the affected publication's page, aliases and asset routes, including cache paths, while retaining the private source. Independent active publications retain their own grants. Previously downloaded copies cannot be recalled.",
+      "ownerIds": [
+        "api",
+        "platform",
+        "embody"
+      ]
+    },
+    {
+      "id": "INV11",
+      "requirement": "Publication MUST reuse existing SITE, owner and collection semantics. Platform MUST consume published contracts and MUST NOT infer estate authority from local source or a mockup.",
+      "ownerIds": [
+        "embody",
+        "api",
+        "platform"
+      ]
+    },
+    {
+      "id": "INV12",
+      "requirement": "Platform, API and desktop delivery boundaries MUST remain independent. A fixture, catalogue entry or staging screenshot alone MUST NOT establish operational release acceptance.",
+      "ownerIds": [
+        "platform",
+        "api"
+      ]
+    }
+  ],
+  "visualAndInteractionSystem": {
+    "productPalette": {
+      "background": "#06111f",
+      "panel": "#0a1c2e",
+      "accent": "#72d7ee",
+      "text": "#f4f7fb",
+      "mutedText": "#b3c5d8",
+      "border": "#29435b"
+    },
+    "typography": {
+      "family": "Arial, Helvetica, sans-serif",
+      "rule": "Use the existing product type scale and controls; maintain readable body text and a clear page-title hierarchy."
+    },
+    "shell": [
+      "Reuse the SideFX masthead, navigation and shared Explorer layout.",
+      "Use a persistent Content navigation entry with All pages, Private, Published and available collection filters.",
+      "Separate the page list, selected-page inspector and document surface.",
+      "Keep the primary action visually dominant and place its unavailable reason next to it."
+    ],
+    "statuses": [
+      "Use text and an icon as well as color for Private, Published, New private revision, Unavailable and Pending states.",
+      "Private means not publicly published; it does not imply that only the current user can read the source.",
+      "Show selected revision and live revision separately whenever they differ.",
+      "Show dates, collection names and provenance only when returned by an authorized read."
+    ],
+    "responsiveBehavior": [
+      "On wide workspace layouts, show the list or document beside its inspector.",
+      "On narrow workspace layouts, stack client-owned regions or open an accessible details panel; retain selection and actions.",
+      "Desktop/mobile preview controls change document viewport size locally and do not change the revision.",
+      "Public responsive behavior comes from the retained HTML. Do not inject a responsive theme into original bytes."
+    ],
+    "accessibility": [
+      "All host controls MUST have accessible names, keyboard operation and visible focus.",
+      "Dialogs and drawers MUST have a title, contained focus, Escape/cancel behavior before submission and focus restoration.",
+      "Loading and status changes MUST be announced without moving focus unexpectedly.",
+      "Status and error meaning MUST NOT rely on color alone; host text and controls MUST meet WCAG 2.2 AA contrast.",
+      "Document frames MUST have descriptive titles; full-page viewing provides an alternative to the embedded preview.",
+      "Host layouts MUST remain usable at 200% zoom and on narrow widths; internal document accessibility remains attributable to the source revision."
+    ],
+    "publicDocumentRule": "The public page retains its authored HTML, typography, images, title and metadata. Any public masthead in the example belongs to the source document; adding one requires a new authored revision.",
+    "detailsDisclosure": "Keep digest, renderer, manifest and error diagnostics in page details or Show details. Do not force implementation data into the normal reading or publishing flow."
+  },
+  "domainModels": [
+    {
+      "id": "MODEL01",
+      "name": "ContentReference",
+      "meaning": "Authorized selector for a retained source; not a grant of access.",
+      "variants": [
+        {
+          "kind": "owned-artifact",
+          "required": [
+            "storeId or owner-established equivalent",
+            "artifactId"
+          ],
+          "optional": [
+            "immutable revision selector"
+          ]
+        },
+        {
+          "kind": "retained-digest",
+          "required": [
+            "sha256 contentDigest"
+          ],
+          "optional": [
+            "store scope required by the owner contract"
+          ]
+        }
+      ],
+      "rules": [
+        "Normalize both variants to MODEL02.",
+        "A transient page must be explicitly retained before durable private or public delivery.",
+        "Opening a reference performs reads only."
+      ]
+    },
+    {
+      "id": "MODEL02",
+      "name": "ContentRevision",
+      "required": [
+        "sourceReference",
+        "immutable contentRevision",
+        "contentDigest",
+        "byteLength",
+        "mediaType",
+        "encoding",
+        "filename",
+        "renderingProfileId",
+        "renderingProfileVersion",
+        "dependencyManifest",
+        "authorized action availability with reasons"
+      ],
+      "optional": [
+        "title",
+        "language",
+        "collectionId",
+        "collectionName",
+        "createdAt",
+        "updatedAt",
+        "provenance",
+        "producer receipt reference",
+        "renderer identity"
+      ],
+      "rules": [
+        "For the supported HTML profiles mediaType is text/html and encoding is UTF-8.",
+        "Filename is the title fallback; missing optional fields must not be invented.",
+        "Producer adapters preserve markdown-page-publication.v1, markdown-html-conversion.v1 and scenario-topology-page.v1 provenance.",
+        "Capability availability and publication state are independent of the existence of source bytes.",
+        "Both reference families must have a published byte/asset delivery binding. A retained digest must not be forced into an invented artifact ID."
+      ]
+    },
+    {
+      "id": "MODEL03",
+      "name": "DependencyManifest",
+      "required": [
+        "manifestDigest",
+        "entries"
+      ],
+      "entryRequired": [
+        "normalized relative path",
+        "contentDigest",
+        "byteLength",
+        "mediaType",
+        "immutable source reference"
+      ],
+      "rules": [
+        "An explicitly empty manifest is valid for a self-contained page.",
+        "Reject traversal, ambiguous normalization and duplicate normalized paths.",
+        "Styles, images, scripts and any included HTML documents must be declared explicitly.",
+        "A relative page link may navigate only to an authorized private target or an explicitly public target; collection membership does not publish siblings.",
+        "No arbitrary network-fetch proxy may be used to repair a missing dependency."
+      ]
+    },
+    {
+      "id": "MODEL04",
+      "name": "Publication",
+      "required": [
+        "publicationId",
+        "siteId",
+        "normalizedPath",
+        "canonicalUrl",
+        "audience",
+        "state",
+        "publicationRevision",
+        "pinnedContentReference",
+        "pinnedContentRevision",
+        "contentDigest",
+        "manifestDigest",
+        "updatedAt",
+        "durable receipt reference"
+      ],
+      "stateValues": [
+        "active",
+        "withdrawn"
+      ],
+      "audienceValues": [
+        "public"
+      ],
+      "optional": [
+        "publishedAt",
+        "publishedBy",
+        "withdrawnAt",
+        "withdrawnBy"
+      ],
+      "rules": [
+        "A private page can have no publication record. Private is not an anonymous audience.",
+        "The pair siteId and normalizedPath is unique under the owner's normalization rules.",
+        "publicationRevision is a concurrency token and is distinct from contentRevision.",
+        "Public delivery must resolve the pinned page and exact manifest, never latest.",
+        "Updates preserve the canonical URL unless a separate explicitly reviewed path change is later specified.",
+        "Withdrawal revokes this publication's grants and routes. A separately active publication of the same bytes remains governed by its own explicit grant."
+      ]
+    },
+    {
+      "id": "MODEL05",
+      "name": "WriteReceipt",
+      "required": [
+        "requestId or idempotencyKey",
+        "operation",
+        "publicationId",
+        "publicationRevision",
+        "resulting state",
+        "timestamp",
+        "durable receipt reference"
+      ],
+      "publicationRequired": [
+        "canonicalUrl",
+        "pinnedContentRevision",
+        "contentDigest",
+        "manifestDigest"
+      ],
+      "rules": [
+        "A transport acknowledgment alone is not a successful publication.",
+        "A readback must reconcile interrupted or ambiguous submissions before a new write."
+      ]
+    },
+    {
+      "id": "MODEL06",
+      "name": "ReadResult",
+      "required": [
+        "outcome",
+        "request or correlation identifier"
+      ],
+      "outcomeValues": [
+        "ready",
+        "empty",
+        "unauthenticated",
+        "denied-or-not-found",
+        "missing-revision",
+        "unavailable",
+        "unsupported",
+        "invalid-reference",
+        "integrity-failure",
+        "limit-exceeded"
+      ],
+      "libraryRequired": [
+        "items",
+        "pagination cursor or completion marker",
+        "snapshot and coverage semantics"
+      ],
+      "errorRequired": [
+        "stable owner-defined code",
+        "safe user message",
+        "retryability"
+      ],
+      "rules": [
+        "Final wire names and codes belong to api.",
+        "Non-disclosing denial/not-found behavior follows owner policy.",
+        "Do not label a truncated shelf complete."
+      ]
+    }
+  ],
+  "renderingProfiles": [
+    {
+      "id": "PROFILE01",
+      "name": "article",
+      "version": "required-owner-publication-in-D1",
+      "behavior": "Render a complete static HTML document with authorized declared styles, images and links.",
+      "scriptExecution": "disabled",
+      "delivery": [
+        "Isolated origin and frame sandbox",
+        "Enforced HTTP CSP",
+        "Exact original bytes",
+        "Manifest-scoped asset reads",
+        "Private no-store and noindex"
+      ],
+      "publicSupport": true
+    },
+    {
+      "id": "PROFILE02",
+      "name": "interactive-document",
+      "version": "required-owner-publication-in-D1",
+      "behavior": "Permit declared local JavaScript required for read-only topology selection, zoom, fit and inspection.",
+      "scriptExecution": "allowed only within the versioned isolated profile",
+      "prohibitedPrivileges": [
+        "Workspace or native bridge access",
+        "Bearer credentials",
+        "Implicit capability admission",
+        "Unrestricted network access",
+        "Unreviewed forms or popups",
+        "Privileged same-origin access"
+      ],
+      "delivery": [
+        "Isolated origin and frame sandbox",
+        "Enforced HTTP CSP independent of sandbox flags",
+        "Manifest-scoped scripts and assets",
+        "No script permission combined with privileged same-origin permission",
+        "Private no-store and noindex"
+      ],
+      "publicSupport": true,
+      "fallback": "If the source requires a prohibited permission, show an unsupported-interaction finding and disable publication until it meets an approved profile."
+    }
+  ],
+  "serviceOperations": [
+    {
+      "id": "R01",
+      "name": "List authorized HTML content",
+      "kind": "read",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "bindingStatus": "approved-path-delivery-required",
+      "proposedHttp": {
+        "method": "GET",
+        "path": "/sfx/v1/content/artifacts",
+        "query": [
+          "mediaType=text/html",
+          "collectionId?",
+          "cursor?",
+          "limit?"
+        ]
+      },
+      "requirements": [
+        "Cover both artifact reference families with explicit coverage.",
+        "Return descriptors, status summary and pagination.",
+        "Search, status filtering and ordering require a published query contract or an explicitly labeled loaded-results scope."
+      ],
+      "modelIds": [
+        "MODEL02",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D1"
+    },
+    {
+      "id": "R02",
+      "name": "Resolve retained digest",
+      "kind": "read",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "bindingStatus": "approved-path-delivery-required",
+      "proposedHttp": {
+        "method": "GET",
+        "path": "/sfx/v1/content/resolve",
+        "query": [
+          "contentDigest"
+        ]
+      },
+      "requirements": [
+        "Authorize before returning metadata or bytes.",
+        "Resolve to an immutable descriptor without running a reader capability."
+      ],
+      "modelIds": [
+        "MODEL01",
+        "MODEL02",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D1"
+    },
+    {
+      "id": "R03",
+      "name": "Read selected artifact revision",
+      "kind": "read",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "bindingStatus": "approved-path-delivery-required",
+      "proposedHttp": {
+        "method": "GET",
+        "path": "/sfx/v1/content/artifacts/{artifactId}",
+        "query": [
+          "revision"
+        ]
+      },
+      "requirements": [
+        "Bind a selection to a single immutable revision.",
+        "Return current action availability and reasons."
+      ],
+      "modelIds": [
+        "MODEL02",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D1"
+    },
+    {
+      "id": "R04",
+      "name": "Read exact HTML body",
+      "kind": "read",
+      "ownerIds": [
+        "api"
+      ],
+      "bindingStatus": "approved-path-delivery-required",
+      "proposedHttp": {
+        "method": "GET",
+        "path": "/sfx/v1/content/artifacts/{artifactId}/revisions/{revision}/body"
+      },
+      "requirements": [
+        "Return exact bytes and digest/length binding.",
+        "A base64 transport is acceptable only if decoded bytes are identical.",
+        "Reject mismatch before rendering or original-download completion.",
+        "The example path is for owned artifacts; the final owner contract must also bind retained-digest body reads through a normalized locator or equivalent declared route."
+      ],
+      "modelIds": [
+        "MODEL02",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D1"
+    },
+    {
+      "id": "R05",
+      "name": "Read declared dependency",
+      "kind": "read",
+      "ownerIds": [
+        "api"
+      ],
+      "bindingStatus": "approved-path-delivery-required",
+      "proposedHttp": {
+        "method": "GET",
+        "path": "/sfx/v1/content/artifacts/{artifactId}/revisions/{revision}/assets/{path}"
+      },
+      "requirements": [
+        "Authorize against the selected revision manifest.",
+        "Return exact declared digest, type and length.",
+        "Reject undeclared paths and traversal.",
+        "The final owner contract must also supply authorized dependency delivery for retained-digest sources."
+      ],
+      "modelIds": [
+        "MODEL03",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D1"
+    },
+    {
+      "id": "R06",
+      "name": "List publishable sites and path eligibility",
+      "kind": "read",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "bindingStatus": "owner-contract-required",
+      "proposedHttp": null,
+      "requirements": [
+        "Use existing SITE, owner and collection authority.",
+        "Return only destinations the principal may publish to.",
+        "Provide path normalization and conflict information without treating preflight as an atomic reservation."
+      ],
+      "modelIds": [
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D3"
+    },
+    {
+      "id": "R07",
+      "name": "Read publication management state",
+      "kind": "read",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "bindingStatus": "approved-path-delivery-required",
+      "proposedHttp": {
+        "method": "GET",
+        "path": "/sfx/v1/content/publications/{publicationId}"
+      },
+      "requirements": [
+        "Return live revision, URL, concurrency token, state and receipt.",
+        "Discovery from an authorized content reference must be supplied by the final owner contract."
+      ],
+      "modelIds": [
+        "MODEL04",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D3"
+    },
+    {
+      "id": "R08",
+      "name": "Read authorized revision history",
+      "kind": "read",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "bindingStatus": "owner-contract-required",
+      "proposedHttp": null,
+      "requirements": [
+        "Return immutable revisions and their relationship to the live publication.",
+        "Expose pagination/coverage and only authorized provenance.",
+        "Comparisons read selected and live revisions without generating a new document."
+      ],
+      "modelIds": [
+        "MODEL02",
+        "MODEL04",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D3"
+    },
+    {
+      "id": "R09",
+      "name": "Reconcile publication write outcome",
+      "kind": "read",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "bindingStatus": "owner-contract-required",
+      "proposedHttp": null,
+      "requirements": [
+        "Resolve a submitted idempotency key or request ID to a durable outcome or explicit unresolved status.",
+        "Use a published read or event contract, never a reader capability job.",
+        "Do not resubmit a different write while the outcome is unknown."
+      ],
+      "modelIds": [
+        "MODEL05",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D3"
+    },
+    {
+      "id": "R10",
+      "name": "Resolve and deliver active public HTML",
+      "kind": "anonymous-read",
+      "ownerIds": [
+        "api",
+        "platform",
+        "embody"
+      ],
+      "bindingStatus": "approved-path-delivery-required",
+      "proposedHttp": {
+        "method": "GET",
+        "path": "/sfx/v1/published-content/{siteId}/{path}"
+      },
+      "requirements": [
+        "The canonical public site route may map to this logical resolver.",
+        "Authorize from the active publication, without an operator session.",
+        "Serve complete HTML with pinned digest and manifest.",
+        "Revalidate publication state for initial release; do not use indefinitely cacheable revocable routes."
+      ],
+      "modelIds": [
+        "MODEL02",
+        "MODEL04",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D3"
+    },
+    {
+      "id": "R11",
+      "name": "Deliver an active publication dependency",
+      "kind": "anonymous-read",
+      "ownerIds": [
+        "api",
+        "platform",
+        "embody"
+      ],
+      "bindingStatus": "owner-contract-required",
+      "proposedHttp": null,
+      "requirements": [
+        "Serve only the active publication's declared dependencies.",
+        "Apply withdrawal to the affected publication's asset paths, aliases and cached responses; independent active publication grants are evaluated separately.",
+        "Do not expose a raw digest URL as an authorization bypass."
+      ],
+      "modelIds": [
+        "MODEL03",
+        "MODEL04",
+        "MODEL06"
+      ],
+      "requiredByMilestoneId": "D3"
+    },
+    {
+      "id": "W01",
+      "name": "Publish reviewed private revision",
+      "kind": "explicit-write",
+      "ownerIds": [
+        "embody",
+        "api"
+      ],
+      "bindingStatus": "owner-writer-doorway-required",
+      "proposedHttp": null,
+      "input": [
+        "authorized source reference",
+        "contentRevision",
+        "contentDigest",
+        "manifestDigest",
+        "siteId",
+        "normalizedPath",
+        "audience=public",
+        "expected publication absence or owner-issued concurrency token",
+        "idempotencyKey"
+      ],
+      "requirements": [
+        "Atomically check permission, source visibility, revision identity, manifest eligibility and path uniqueness.",
+        "Create a pinned publication through the established writer authority.",
+        "Return a durable receipt; do not infer actor identity from client input."
+      ],
+      "modelIds": [
+        "MODEL02",
+        "MODEL03",
+        "MODEL04",
+        "MODEL05"
+      ],
+      "requiredByMilestoneId": "D3"
+    },
+    {
+      "id": "W02",
+      "name": "Update live publication to reviewed revision",
+      "kind": "explicit-write",
+      "ownerIds": [
+        "embody",
+        "api"
+      ],
+      "bindingStatus": "owner-writer-doorway-required",
+      "proposedHttp": null,
+      "input": [
+        "publicationId",
+        "expected publicationRevision",
+        "selected contentRevision",
+        "contentDigest",
+        "manifestDigest",
+        "idempotencyKey"
+      ],
+      "requirements": [
+        "Atomically replace the pinned revision and dependency set.",
+        "Preserve the canonical URL.",
+        "Keep the existing live revision if the update is rejected.",
+        "Return a durable receipt."
+      ],
+      "modelIds": [
+        "MODEL02",
+        "MODEL03",
+        "MODEL04",
+        "MODEL05"
+      ],
+      "requiredByMilestoneId": "D3"
+    },
+    {
+      "id": "W03",
+      "name": "Withdraw publication",
+      "kind": "explicit-write",
+      "ownerIds": [
+        "embody",
+        "api"
+      ],
+      "bindingStatus": "owner-writer-doorway-required",
+      "proposedHttp": null,
+      "input": [
+        "publicationId",
+        "expected publicationRevision",
+        "idempotencyKey"
+      ],
+      "requirements": [
+        "Atomically mark the publication withdrawn and revoke public delivery.",
+        "Retain source content and private history.",
+        "Return a durable receipt and expose a verifiable withdrawal state."
+      ],
+      "modelIds": [
+        "MODEL04",
+        "MODEL05"
+      ],
+      "requiredByMilestoneId": "D3"
+    }
+  ],
+  "uxScreens": [
+    {
+      "id": "UX01",
+      "name": "Content library",
+      "slideNumber": 2,
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform"
+      ],
+      "status": "planned",
+      "purpose": "Find an existing HTML page and understand its private or published status before opening it.",
+      "mountedRegions": [
+        "Content navigation and collection filters",
+        "Page search, status filter and ordering",
+        "Page list",
+        "Selection inspector",
+        "Open reference control"
+      ],
+      "displayedData": [
+        "Title or filename",
+        "Collection when known",
+        "Public status",
+        "Updated time when known",
+        "Selected revision",
+        "Available actions"
+      ],
+      "controls": [
+        {
+          "id": "ACT01",
+          "label": "Search pages",
+          "effect": "read-or-local-filter",
+          "operationIds": [
+            "R01"
+          ],
+          "behavior": "Search authorized content; display the scope if only loaded results can be searched."
+        },
+        {
+          "id": "ACT02",
+          "label": "All pages / Private / Published / Collection / Newest",
+          "effect": "read-or-local-filter",
+          "operationIds": [
+            "R01"
+          ],
+          "behavior": "Filter or order without losing mounted panes. Published includes content with a live publication even if a newer private revision exists."
+        },
+        {
+          "id": "ACT03",
+          "label": "Select page",
+          "effect": "read",
+          "operationIds": [
+            "R03",
+            "R07"
+          ],
+          "behavior": "Populate the mounted inspector. Selection alone does not publish or generate content."
+        },
+        {
+          "id": "ACT04",
+          "label": "Open reference",
+          "effect": "read",
+          "operationIds": [
+            "R02",
+            "R03"
+          ],
+          "behavior": "Accept an owner-defined artifact reference or retained digest, resolve authorization and select the returned revision."
+        },
+        {
+          "id": "ACT05",
+          "label": "Open preview",
+          "effect": "navigate-and-read",
+          "operationIds": [
+            "R03",
+            "R04",
+            "R05"
+          ],
+          "targetScreenId": "UX02",
+          "behavior": "Open the selected immutable revision in the private preview."
+        }
+      ],
+      "states": [
+        "loading",
+        "ready",
+        "empty-library",
+        "no-filter-results",
+        "partial-coverage",
+        "unauthenticated",
+        "unavailable",
+        "denied-or-missing-reference"
+      ],
+      "rules": [
+        "An actual empty result offers Open reference; it does not imply generation is required.",
+        "A failed list read is not an empty library.",
+        "Expired sessions provide the established sign-in recovery while preserving safe local navigation state.",
+        "If a publication-state read fails, show Status unavailable and disable unsupported filters; never infer that all sources are private. Working publication-state reads and filters are required for final delivery."
+      ],
+      "operationIds": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05",
+        "R07"
+      ],
+      "acceptanceIds": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC22"
+      ],
+      "operationAvailability": {
+        "requiredForInitialMilestone": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "requiredInD3": [
+          "R07"
+        ],
+        "requiredForDelivery": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R07"
+        ]
+      }
+    },
+    {
+      "id": "UX02",
+      "name": "Private page preview",
+      "slideNumber": 3,
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "status": "planned",
+      "purpose": "Review the entire selected page as a document before deciding whether to publish.",
+      "mountedRegions": [
+        "Back navigation and page title",
+        "Private/status indicator and revision",
+        "Document toolbar",
+        "Isolated complete document frame",
+        "Page details inspector",
+        "Publication action"
+      ],
+      "displayedData": [
+        "Selected revision",
+        "Verified title or filename",
+        "Visibility summary",
+        "Collection/provenance when available",
+        "Dependency readiness",
+        "Rendering limitations"
+      ],
+      "controls": [
+        {
+          "id": "ACT06",
+          "label": "Desktop / Mobile",
+          "effect": "local",
+          "operationIds": [],
+          "behavior": "Resize the document viewport without modifying source or restarting a capability."
+        },
+        {
+          "id": "ACT07",
+          "label": "Open full page",
+          "effect": "navigate-and-read",
+          "operationIds": [
+            "R04",
+            "R05"
+          ],
+          "behavior": "Open an authorized isolated private document view with the same revision, profile and access controls; do not turn a digest into a public link."
+        },
+        {
+          "id": "ACT08",
+          "label": "Download",
+          "effect": "read-and-local-download",
+          "operationIds": [
+            "R04"
+          ],
+          "behavior": "Download the verified original HTML bytes using its safe filename. External dependencies are not silently packaged or rewritten."
+        },
+        {
+          "id": "ACT09",
+          "label": "Publish",
+          "effect": "open-review",
+          "operationIds": [
+            "R06",
+            "R07"
+          ],
+          "targetScreenId": "UX03",
+          "behavior": "Open publication review. Disable with a visible reason when the service, permission, verified revision or dependency eligibility is unavailable."
+        },
+        {
+          "id": "ACT10",
+          "label": "Back to Content",
+          "effect": "local-navigation",
+          "operationIds": [],
+          "targetScreenId": "UX01",
+          "behavior": "Restore library selection, filters and position."
+        }
+      ],
+      "states": [
+        "loading-body",
+        "verifying",
+        "ready",
+        "unsupported-profile",
+        "dependency-failure",
+        "integrity-failure",
+        "body-read-failure",
+        "unauthenticated"
+      ],
+      "rules": [
+        "Preserve original document appearance and scrolling.",
+        "Do not render mismatched bytes.",
+        "A missing required asset is an explicit incomplete-preview finding; publishing remains disabled.",
+        "Deliver working Publish review and its services in D3 as part of this contract. Any unavailable state during implementation or an outage remains a recovery state and cannot satisfy the successful delivery criteria."
+      ],
+      "operationIds": [
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "acceptanceIds": [
+        "AC03",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC22"
+      ],
+      "operationAvailability": {
+        "requiredForInitialMilestone": [
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "requiredInD3": [
+          "R06",
+          "R07"
+        ],
+        "requiredForDelivery": [
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07"
+        ]
+      }
+    },
+    {
+      "id": "UX03",
+      "name": "Publication review",
+      "slideNumber": 4,
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "status": "planned",
+      "purpose": "Make the audience, URL, exact revision and included dependencies explicit before a public write.",
+      "mountedRegions": [
+        "Review drawer or narrow-layout dialog",
+        "Destination site",
+        "Path and canonical URL preview",
+        "Audience choice",
+        "Selected revision summary",
+        "Page and dependency readiness",
+        "Cancel and primary action"
+      ],
+      "displayedData": [
+        "Publishable sites",
+        "Normalized destination path",
+        "Public audience consequence",
+        "Selected immutable revision",
+        "Exact included page and dependency set",
+        "Live revision when updating"
+      ],
+      "controls": [
+        {
+          "id": "ACT11",
+          "label": "Site / Path",
+          "effect": "local-and-read-validation",
+          "operationIds": [
+            "R06"
+          ],
+          "behavior": "Choose an authorized existing site and validate the path. Recheck conflicts atomically on submission."
+        },
+        {
+          "id": "ACT12",
+          "label": "Public / Private",
+          "effect": "local",
+          "operationIds": [],
+          "behavior": "Public enables an eligible publication action. Private keeps the source private and closes without a public write. For an already live page, withdrawal uses the separate Unpublish flow."
+        },
+        {
+          "id": "ACT13",
+          "label": "Cancel",
+          "effect": "local",
+          "operationIds": [],
+          "behavior": "Close review without a write and restore focus."
+        },
+        {
+          "id": "ACT14",
+          "label": "Publish revision {selectedRevision}",
+          "effect": "explicit-write",
+          "operationIds": [
+            "W01",
+            "W02",
+            "R09",
+            "R07",
+            "R10",
+            "R11"
+          ],
+          "targetScreenId": "UX04",
+          "behavior": "Submit exactly the reviewed revision and manifest once, then verify durable state and anonymous delivery. Use W02 when updating an existing publication."
+        }
+      ],
+      "states": [
+        "loading-destinations",
+        "review-ready",
+        "private-selected",
+        "invalid-path",
+        "path-conflict",
+        "permission-denied",
+        "dependency-ineligible",
+        "submitting",
+        "confirming-delivery",
+        "outcome-unknown",
+        "write-rejected"
+      ],
+      "rules": [
+        "Future edits remain private is visible before submission.",
+        "Dependency rows are a verified inclusion summary, not a permission to omit required assets.",
+        "The primary action is disabled until destination, audience, exact revision, permission and dependencies are valid.",
+        "A source or publication change invalidates the previous review and requires refreshed confirmation.",
+        "Closing the drawer after submission does not cancel or claim to undo the writer; management shows its reconciled status."
+      ],
+      "operationIds": [
+        "R03",
+        "R05",
+        "R06",
+        "R07",
+        "R09",
+        "R10",
+        "R11",
+        "W01",
+        "W02"
+      ],
+      "acceptanceIds": [
+        "AC10",
+        "AC11",
+        "AC12",
+        "AC13",
+        "AC14",
+        "AC22"
+      ],
+      "operationAvailability": {
+        "requiredForInitialMilestone": [
+          "R03",
+          "R05",
+          "R06",
+          "R07",
+          "R09",
+          "R10",
+          "R11",
+          "W01",
+          "W02"
+        ],
+        "requiredInD3": [],
+        "requiredForDelivery": [
+          "R03",
+          "R05",
+          "R06",
+          "R07",
+          "R09",
+          "R10",
+          "R11",
+          "W01",
+          "W02"
+        ]
+      }
+    },
+    {
+      "id": "UX04",
+      "name": "Publication confirmation",
+      "slideNumber": 5,
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform"
+      ],
+      "status": "planned",
+      "purpose": "Confirm the page is publicly readable and make the canonical link easy to share.",
+      "mountedRegions": [
+        "Verified success heading",
+        "Published revision and destination",
+        "Canonical URL",
+        "Copy and view actions",
+        "Management navigation"
+      ],
+      "controls": [
+        {
+          "id": "ACT15",
+          "label": "Copy link",
+          "effect": "local-clipboard",
+          "operationIds": [],
+          "behavior": "Copy only the verified canonical public URL. Show Link copied after clipboard success; otherwise show a selectable URL and a failed-copy message."
+        },
+        {
+          "id": "ACT16",
+          "label": "View public page",
+          "effect": "anonymous-navigation",
+          "operationIds": [
+            "R10",
+            "R11"
+          ],
+          "targetScreenId": "UX05",
+          "behavior": "Open the canonical public page without passing workspace credentials."
+        },
+        {
+          "id": "ACT17",
+          "label": "Manage publication",
+          "effect": "navigate-and-read",
+          "operationIds": [
+            "R07",
+            "R08"
+          ],
+          "targetScreenId": "UX06",
+          "behavior": "Open revision and publication management."
+        }
+      ],
+      "states": [
+        "confirming-delivery",
+        "verified-live",
+        "confirmation-unavailable",
+        "copy-success",
+        "copy-failed"
+      ],
+      "rules": [
+        "Your page is live appears only after a durable receipt and anonymous delivery of matching page and dependency digests.",
+        "A committed write with failed verification shows Publication saved; delivery not yet verified, with a read-only retry.",
+        "Do not submit another publish merely because verification timed out."
+      ],
+      "operationIds": [
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11"
+      ],
+      "acceptanceIds": [
+        "AC12",
+        "AC13",
+        "AC15"
+      ],
+      "operationAvailability": {
+        "requiredForInitialMilestone": [
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11"
+        ],
+        "requiredInD3": [],
+        "requiredForDelivery": [
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11"
+        ]
+      }
+    },
+    {
+      "id": "UX05",
+      "name": "Public reading experience",
+      "slideNumber": 6,
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "status": "planned",
+      "purpose": "Let any reader open the published document directly on desktop or mobile.",
+      "mountedRegions": [
+        "The authored complete public HTML document"
+      ],
+      "controls": [
+        {
+          "id": "ACT18",
+          "label": "Authored document links and interactions",
+          "effect": "document-navigation-or-local-interaction",
+          "operationIds": [
+            "R10",
+            "R11"
+          ],
+          "behavior": "Preserve supported source behavior under its profile. Relative navigation follows declared public bindings; it never publishes a linked draft."
+        }
+      ],
+      "states": [
+        "active-publication",
+        "not-found-or-not-public",
+        "withdrawn",
+        "delivery-unavailable"
+      ],
+      "rules": [
+        "No sign-in requirement for an active public page.",
+        "No workspace navigation or management controls are injected.",
+        "Return correct HTML media type and source-authored metadata.",
+        "Unavailable public delivery must not leak private source, identity details or privileged diagnostics.",
+        "Responsive reading and local interactive behavior use the same approved profile and pinned content."
+      ],
+      "operationIds": [
+        "R10",
+        "R11"
+      ],
+      "acceptanceIds": [
+        "AC12",
+        "AC16",
+        "AC17",
+        "AC20",
+        "AC21",
+        "AC22"
+      ],
+      "operationAvailability": {
+        "requiredForInitialMilestone": [
+          "R10",
+          "R11"
+        ],
+        "requiredInD3": [],
+        "requiredForDelivery": [
+          "R10",
+          "R11"
+        ]
+      }
+    },
+    {
+      "id": "UX06",
+      "name": "Revisions and publication",
+      "slideNumber": 7,
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "status": "planned",
+      "purpose": "Review newer private work while keeping the public URL pinned until an explicit update or withdrawal.",
+      "mountedRegions": [
+        "Revision history",
+        "Selected revision preview",
+        "Live-versus-selected summary",
+        "Compare and publish controls",
+        "Public URL and withdrawal action"
+      ],
+      "controls": [
+        {
+          "id": "ACT19",
+          "label": "Select revision",
+          "effect": "read",
+          "operationIds": [
+            "R08",
+            "R03",
+            "R04",
+            "R05"
+          ],
+          "behavior": "Select any authorized retained revision without changing the live publication."
+        },
+        {
+          "id": "ACT20",
+          "label": "Compare with live",
+          "effect": "read-and-local-view",
+          "operationIds": [
+            "R07",
+            "R03",
+            "R04",
+            "R05"
+          ],
+          "behavior": "Show selected and live revisions in labeled isolated previews, side by side or stacked on narrow layouts. No generated semantic diff is required."
+        },
+        {
+          "id": "ACT21",
+          "label": "Publish revision {selectedRevision}",
+          "effect": "open-review",
+          "operationIds": [
+            "R06",
+            "R07"
+          ],
+          "targetScreenId": "UX03",
+          "behavior": "Review an update of the existing canonical URL with the current publication concurrency token."
+        },
+        {
+          "id": "ACT22",
+          "label": "Unpublish page",
+          "effect": "review-then-explicit-write",
+          "operationIds": [
+            "R07",
+            "W03",
+            "R09",
+            "R10",
+            "R11"
+          ],
+          "behavior": "Review the URL and consequences, then confirm withdrawal. Explain that source remains privately accessible and downloaded copies cannot be recalled."
+        }
+      ],
+      "states": [
+        "loading-history",
+        "live-with-no-newer-selection",
+        "live-with-private-selection",
+        "comparison-ready",
+        "update-conflict",
+        "withdrawal-review",
+        "withdrawing",
+        "withdrawal-pending-verification",
+        "withdrawn",
+        "outcome-unknown"
+      ],
+      "rules": [
+        "A new retained revision does not change the live URL or bytes.",
+        "History distinguishes selected contentRevision from live contentRevision and publicationRevision.",
+        "Failed or conflicting updates preserve the prior live version.",
+        "Unpublish never deletes retained source.",
+        "After withdrawal, confirmation follows durable state and verification that page, aliases and assets no longer deliver publicly."
+      ],
+      "operationIds": [
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "W02",
+        "W03"
+      ],
+      "acceptanceIds": [
+        "AC13",
+        "AC14",
+        "AC18",
+        "AC19",
+        "AC20",
+        "AC21",
+        "AC22"
+      ],
+      "operationAvailability": {
+        "requiredForInitialMilestone": [
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "W02",
+          "W03"
+        ],
+        "requiredInD3": [],
+        "requiredForDelivery": [
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "R09",
+          "R10",
+          "R11",
+          "W02",
+          "W03"
+        ]
+      }
+    },
+    {
+      "id": "UX07",
+      "name": "Interactive HTML pages",
+      "slideNumber": 8,
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "status": "planned",
+      "purpose": "Inspect a retained interactive topology using its local read-only controls.",
+      "mountedRegions": [
+        "Private preview shell",
+        "Isolated interactive document",
+        "Document-provided topology controls and inspector",
+        "Host revision/details and page actions"
+      ],
+      "controls": [
+        {
+          "id": "ACT23",
+          "label": "Zoom / Fit / Select node",
+          "effect": "local-document-interaction",
+          "operationIds": [],
+          "behavior": "Use source-authored controls in the isolated document. Selection displays retained information and cannot admit a capability run."
+        },
+        {
+          "id": "ACT24",
+          "label": "Open full page / Download / Publish",
+          "effect": "reuse-preview-actions",
+          "operationIds": [
+            "R04",
+            "R05",
+            "R06",
+            "R07"
+          ],
+          "behavior": "Use the same verified revision, readiness and review rules as UX02. Complete all private actions and the D3 publication path before final acceptance."
+        }
+      ],
+      "states": [
+        "loading",
+        "verifying",
+        "ready",
+        "unsupported-interaction",
+        "missing-dependency",
+        "read-failure"
+      ],
+      "rules": [
+        "Do not replace the retained topology with a host reconstruction.",
+        "No Run button or implicit execution authority is added.",
+        "Blocked network-dependent features are named as unsupported instead of appearing functional.",
+        "Public interactive delivery uses the same bounded profile after explicit publication.",
+        "Deliver local inspection, private full-page viewing, original download and explicit public publication of supported interactive pages. Milestone ordering does not defer any of these outcomes beyond this contract."
+      ],
+      "operationIds": [
+        "R03",
+        "R04",
+        "R05",
+        "R06",
+        "R07"
+      ],
+      "acceptanceIds": [
+        "AC03",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC23"
+      ],
+      "operationAvailability": {
+        "requiredForInitialMilestone": [
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "requiredInD3": [
+          "R06",
+          "R07"
+        ],
+        "requiredForDelivery": [
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07"
+        ]
+      }
+    },
+    {
+      "id": "UX08",
+      "name": "Recovery without losing context",
+      "slideNumber": 9,
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "status": "planned",
+      "purpose": "Recover from a failed body read while retaining useful verified context.",
+      "mountedRegions": [
+        "Existing shell and selected-page context",
+        "Inline document error",
+        "Recovery actions",
+        "Safe diagnostic disclosure",
+        "Disabled publication control"
+      ],
+      "controls": [
+        {
+          "id": "ACT25",
+          "label": "Try again",
+          "effect": "read",
+          "operationIds": [
+            "R03",
+            "R04",
+            "R05"
+          ],
+          "behavior": "Retry the failed authorized read against the same revision; do not run its producer or duplicate a write."
+        },
+        {
+          "id": "ACT26",
+          "label": "Back to Content",
+          "effect": "local-navigation",
+          "operationIds": [],
+          "targetScreenId": "UX01",
+          "behavior": "Return to the existing library selection and filters."
+        },
+        {
+          "id": "ACT27",
+          "label": "Show details",
+          "effect": "local-disclosure",
+          "operationIds": [],
+          "behavior": "Reveal a safe error code, correlation ID and failed stage without credentials or unauthorized content."
+        }
+      ],
+      "states": [
+        "body-unavailable-with-known-metadata",
+        "session-expired",
+        "permission-changed",
+        "revision-missing",
+        "integrity-failure",
+        "retrying",
+        "recovered"
+      ],
+      "rules": [
+        "Keep verified metadata visible when it is still authorized; clear protected cached content when authorization is lost.",
+        "Do not claim source retention if no authorized descriptor establishes it.",
+        "Publish is disabled with the concrete reason the revision is not ready.",
+        "A read failure does not erase or imply withdrawal of an independently verified live publication."
+      ],
+      "operationIds": [
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "acceptanceIds": [
+        "AC04",
+        "AC05",
+        "AC09",
+        "AC24"
+      ],
+      "operationAvailability": {
+        "requiredForInitialMilestone": [
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "requiredInD3": [],
+        "requiredForDelivery": [
+          "R03",
+          "R04",
+          "R05"
+        ]
+      }
+    }
+  ],
+  "stateAndTransitionRules": {
+    "independentStateAxes": [
+      {
+        "name": "selection",
+        "values": [
+          "none",
+          "reference-selected",
+          "immutable-revision-selected"
+        ]
+      },
+      {
+        "name": "preview",
+        "values": [
+          "idle",
+          "loading",
+          "verifying",
+          "ready",
+          "failed",
+          "unsupported",
+          "unauthorized"
+        ]
+      },
+      {
+        "name": "publication",
+        "values": [
+          "none",
+          "active",
+          "withdrawn",
+          "unknown"
+        ]
+      },
+      {
+        "name": "write",
+        "values": [
+          "idle",
+          "reviewing",
+          "submitting",
+          "reconciling",
+          "committed-awaiting-delivery-verification",
+          "verified",
+          "rejected",
+          "outcome-unknown"
+        ]
+      }
+    ],
+    "transitions": [
+      {
+        "id": "TR01",
+        "event": "Open or select content",
+        "operationIds": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05"
+        ],
+        "result": "Mount existing client regions, resolve an immutable selection, verify then display; publication state does not change."
+      },
+      {
+        "id": "TR02",
+        "event": "Choose Publish",
+        "operationIds": [
+          "R06",
+          "R07"
+        ],
+        "result": "Enter review only; no public mutation."
+      },
+      {
+        "id": "TR03",
+        "event": "Confirm reviewed public revision",
+        "operationIds": [
+          "W01",
+          "W02"
+        ],
+        "result": "Submit with guards and idempotency; freeze submitted revision and show pending status."
+      },
+      {
+        "id": "TR04",
+        "event": "Receive committed publication receipt",
+        "operationIds": [
+          "R07",
+          "R10",
+          "R11"
+        ],
+        "result": "Verify anonymous page and dependencies; announce live only when they match."
+      },
+      {
+        "id": "TR05",
+        "event": "Lose submission response",
+        "operationIds": [
+          "R09",
+          "R07"
+        ],
+        "result": "Show outcome unknown and reconcile the original request; do not infer rollback or submit a new key."
+      },
+      {
+        "id": "TR06",
+        "event": "Receive concurrency or path conflict",
+        "operationIds": [
+          "R07",
+          "R06"
+        ],
+        "result": "Keep prior live state, refresh authoritative state and require a new review before a changed submission."
+      },
+      {
+        "id": "TR07",
+        "event": "A newer source revision becomes available",
+        "operationIds": [
+          "R08"
+        ],
+        "result": "Show a new private revision; do not change the current preview selection or public binding automatically."
+      },
+      {
+        "id": "TR08",
+        "event": "Confirm Unpublish",
+        "operationIds": [
+          "W03",
+          "R09",
+          "R07",
+          "R10",
+          "R11"
+        ],
+        "result": "Withdraw, reconcile if necessary and verify public denial before displaying completed withdrawal; retained private source remains."
+      },
+      {
+        "id": "TR09",
+        "event": "Read fails or session expires",
+        "operationIds": [],
+        "result": "Keep panes and safe navigation context, render the named failure, clear unauthorized content and disable dependent actions."
+      }
+    ],
+    "subscriptionRule": "Where an owner publishes events, consume them as data invalidations or status updates. Events do not move panes, select a revision, publish a draft or grant permissions.",
+    "duplicateActionRule": "Disable duplicate submission while pending. Retries of the same request reuse its idempotency key; changed payloads require a new reviewed request."
+  },
+  "acceptanceCriteria": [
+    {
+      "id": "AC01",
+      "name": "Client-owned mounted layout",
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform"
+      ],
+      "given": "Content is opened with slow, empty and unavailable service responses.",
+      "when": "The workspace mounts and responses arrive.",
+      "then": [
+        "Navigation, list, inspector and controls exist before data arrives.",
+        "Responses populate or report failure without creating, removing, moving or choosing panes.",
+        "An empty result and a failed read have distinct UI."
+      ],
+      "evidence": [
+        "Browser and desktop recording",
+        "Network trace aligned with initial mount"
+      ]
+    },
+    {
+      "id": "AC02",
+      "name": "Library discovery and honest coverage",
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "given": "Authorized owned-artifact and retained-digest pages span multiple collections and result pages.",
+      "when": "The user searches, filters, orders, paginates and opens a reference.",
+      "then": [
+        "Both reference families resolve to the same descriptor model.",
+        "Unauthorized entries are absent.",
+        "Search scope and partial coverage are explicit.",
+        "Selection and filters survive preview navigation.",
+        "Unavailable reads are not shown as no results."
+      ],
+      "evidence": [
+        "Descriptor and pagination responses",
+        "Screen capture of results, empty and failure states"
+      ]
+    },
+    {
+      "id": "AC03",
+      "name": "Read-only navigation",
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "given": "Real retained outputs exist from all three named operational producers.",
+      "when": "Users open, select, refresh, follow permitted relative links, compare or download.",
+      "then": [
+        "No producer is invoked.",
+        "No capability run is admitted.",
+        "No reader job is launched or polled.",
+        "Only declared reads and supported subscriptions are used."
+      ],
+      "evidence": [
+        "Client HTTP trace",
+        "Operational run/admission evidence over the same observation window",
+        "Producer receipt and retained reference for each source"
+      ]
+    },
+    {
+      "id": "AC04",
+      "name": "Private access boundaries",
+      "milestoneId": "D1",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "given": "An owner, a second unauthorized principal and an anonymous reader use the same artifact ID, digest and private URL.",
+      "when": "They request metadata, body, full-page view, download, aliases and dependencies.",
+      "then": [
+        "Only authorized principals receive protected content.",
+        "A known digest does not bypass permission.",
+        "Expired sessions fail explicitly.",
+        "Private responses use no-store and noindex."
+      ],
+      "evidence": [
+        "Redacted request/response matrix for each principal and route family"
+      ],
+      "verificationByMilestone": {
+        "D1": "Qualify the private API authorization, byte and asset route boundary.",
+        "D2": "Repeat through the actual private preview, full-page and download UX.",
+        "D3": "Repeat private denial checks alongside the new public resolver."
+      }
+    },
+    {
+      "id": "AC05",
+      "name": "Byte integrity and original download",
+      "milestoneId": "D1",
+      "ownerIds": [
+        "api",
+        "platform"
+      ],
+      "given": "A known UTF-8 article contains non-ASCII text and has a declared SHA-256 digest and length.",
+      "when": "It is previewed and downloaded, and a separate test injects mismatched bytes.",
+      "then": [
+        "Verified HTML and downloaded original match the retained digest and length.",
+        "No shell, metadata or styling is injected into those bytes.",
+        "A mismatch is named before display or successful download completion.",
+        "An intentional transformation has a new revision and digest."
+      ],
+      "evidence": [
+        "Source and delivered SHA-256/byte-length results",
+        "Mismatch rejection capture"
+      ],
+      "verificationByMilestone": {
+        "D1": "Qualify body delivery and the verification adapter using operational bytes and mismatch cases.",
+        "D2": "Verify displayed preview and downloaded original.",
+        "D3": "Verify public HTML and asset identity."
+      }
+    },
+    {
+      "id": "AC06",
+      "name": "Manifest and relative resources",
+      "milestoneId": "D1",
+      "ownerIds": [
+        "api",
+        "embody",
+        "platform"
+      ],
+      "given": "Converted pages have relative styles, images and page links, including a missing resource and attempted traversal.",
+      "when": "The pages and resources are resolved.",
+      "then": [
+        "Only authorized declared paths and digests are served.",
+        "Private and public links retain the appropriate authorization boundary.",
+        "Missing assets are visible findings.",
+        "Traversal, undeclared siblings and arbitrary remote fetch repair are rejected."
+      ],
+      "evidence": [
+        "Manifest and response digest matrix",
+        "Private and public negative route checks"
+      ],
+      "verificationByMilestone": {
+        "D1": "Qualify private manifest resolution, relative dependencies and negative cases.",
+        "D2": "Verify actual preview findings and permitted navigation.",
+        "D3": "Repeat against publication-scoped anonymous delivery."
+      }
+    },
+    {
+      "id": "AC07",
+      "name": "Document isolation",
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "given": "Article and interactive fixtures attempt parent DOM access, credentials access, native calls, navigation, network requests, forms and popups.",
+      "when": "Each supported profile is used in embedded, private full-page and public delivery modes where enabled.",
+      "then": [
+        "HTML stays outside the privileged shell origin and DOM.",
+        "Articles do not execute scripts.",
+        "Interactive scripts have only the approved local behavior.",
+        "Sandbox and HTTP CSP enforce the profile independently.",
+        "No content obtains workspace, API, native or capability authority."
+      ],
+      "evidence": [
+        "Origin and response-header capture",
+        "Browser and desktop isolation results",
+        "Profile-specific allowed and denied behavior matrix"
+      ]
+    },
+    {
+      "id": "AC08",
+      "name": "Full document and responsive preview",
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform"
+      ],
+      "given": "A long styled article includes images, Unicode and source-authored responsive rules.",
+      "when": "The user scrolls, switches desktop/mobile preview and opens full page.",
+      "then": [
+        "The complete document is available.",
+        "Typography, styling and permitted links/images are preserved.",
+        "Viewport changes do not alter source bytes or revision.",
+        "Full-page private view retains authorization and isolation."
+      ],
+      "evidence": [
+        "Desktop and narrow preview captures",
+        "Full-page read and digest evidence"
+      ]
+    },
+    {
+      "id": "AC09",
+      "name": "Readiness controls publication",
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform"
+      ],
+      "given": "Publishing is unavailable, permission is absent, a body is unverified, a required asset is missing or a profile is unsupported.",
+      "when": "The user opens the preview.",
+      "then": [
+        "Publish is visibly disabled with the actual reason.",
+        "No success status or invented source data is shown.",
+        "The user can still use available read/recovery actions."
+      ],
+      "evidence": [
+        "Capture for each readiness condition",
+        "Absence of write requests"
+      ]
+    },
+    {
+      "id": "AC10",
+      "name": "Explicit audience and destination review",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "given": "A ready private revision is eligible for an existing site.",
+      "when": "Publish review opens and the user changes audience, site or path.",
+      "then": [
+        "The exact revision, audience, destination URL and included dependencies are visible.",
+        "Private or Cancel makes no public write.",
+        "Public requires an eligible authorized destination.",
+        "The UI explains that later revisions remain private.",
+        "Path normalization and invalid/conflicting paths are surfaced."
+      ],
+      "evidence": [
+        "Review screen recording",
+        "Read/write trace for Public, Private and Cancel choices"
+      ]
+    },
+    {
+      "id": "AC11",
+      "name": "Atomic publish authority",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "embody",
+        "api"
+      ],
+      "given": "A reviewed revision has a site/path and manifest.",
+      "when": "Publish is submitted while source, permissions or path occupancy may change concurrently.",
+      "then": [
+        "The writer checks actor authority, source eligibility, exact digests, path uniqueness and expected state atomically.",
+        "A changed source or conflicting path is refused.",
+        "Only the selected page and manifest become public.",
+        "A durable receipt identifies the committed state."
+      ],
+      "evidence": [
+        "Writer inputs and redacted receipt",
+        "Concurrent negative cases",
+        "Unpublished sibling denial"
+      ]
+    },
+    {
+      "id": "AC12",
+      "name": "Live confirmation requires anonymous readback",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "given": "The writer returns a committed receipt.",
+      "when": "The canonical route and declared assets are read without workspace credentials.",
+      "then": [
+        "Page and dependency digests match the reviewed revision and manifest.",
+        "Only then does the UI state Your page is live.",
+        "A committed write with unavailable or mismatched delivery shows an unverified delivery state.",
+        "Verification retry performs reads only."
+      ],
+      "evidence": [
+        "Receipt-to-public-response digest comparison",
+        "Success and failed-verification UI captures"
+      ]
+    },
+    {
+      "id": "AC13",
+      "name": "Interrupted and duplicate writes",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "given": "A publish, update or withdrawal response is lost after possible commit.",
+      "when": "The client reconnects or the user retries.",
+      "then": [
+        "The original idempotency key is reconciled.",
+        "Unknown outcome is not described as failure or success.",
+        "No duplicate publication or conflicting second mutation occurs.",
+        "Management state reflects the authoritative outcome."
+      ],
+      "evidence": [
+        "Fault-injection trace and durable write outcomes",
+        "UI recovery recording"
+      ]
+    },
+    {
+      "id": "AC14",
+      "name": "Concurrency preserves live content",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "api",
+        "embody",
+        "platform"
+      ],
+      "given": "Two sessions review the same publication revision.",
+      "when": "One updates or withdraws before the other submits.",
+      "then": [
+        "The stale expected revision is rejected.",
+        "The latest authoritative state is shown for fresh review.",
+        "A failed update does not overwrite or remove the previously valid live state."
+      ],
+      "evidence": [
+        "Two-session request and receipt trace",
+        "Public digest before and after conflict"
+      ]
+    },
+    {
+      "id": "AC15",
+      "name": "Canonical link actions",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform"
+      ],
+      "given": "Public delivery is verified.",
+      "when": "The user copies the link, opens the public page or manages publication.",
+      "then": [
+        "The copied link is the canonical URL.",
+        "Link copied appears only after clipboard success.",
+        "Clipboard failure offers a selectable URL.",
+        "Public navigation passes no workspace credentials.",
+        "Management returns to the same publication."
+      ],
+      "evidence": [
+        "Clipboard and navigation check",
+        "Confirmation screen capture"
+      ]
+    },
+    {
+      "id": "AC16",
+      "name": "Public desktop and mobile reading",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "given": "An active article is published.",
+      "when": "Anonymous desktop and mobile readers open its canonical URL.",
+      "then": [
+        "The complete authored HTML is returned with its correct media type and metadata.",
+        "No sign-in or injected management shell appears.",
+        "Images and permitted relative links work.",
+        "Original responsive styling is preserved."
+      ],
+      "evidence": [
+        "Anonymous desktop/mobile captures",
+        "Response headers and original-body digest"
+      ]
+    },
+    {
+      "id": "AC17",
+      "name": "Drafts and unpublished siblings remain private",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "api",
+        "platform",
+        "embody"
+      ],
+      "given": "A published page has unpublished siblings, older revisions and a newer private revision.",
+      "when": "Anonymous callers try IDs, digests, guessed paths, aliases and assets outside the live manifest.",
+      "then": [
+        "Only the active binding and declared dependencies deliver content.",
+        "A public link does not grant access to an unpublished target.",
+        "The public gateway never borrows an operator session to read private data."
+      ],
+      "evidence": [
+        "Anonymous route and dependency denial matrix"
+      ]
+    },
+    {
+      "id": "AC18",
+      "name": "New revisions remain private and comparable",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "given": "Revision two is live and a new revision is retained.",
+      "when": "History is refreshed, the new revision is selected and compared.",
+      "then": [
+        "History labels selected and live revisions separately.",
+        "The public URL continues serving the original live bytes.",
+        "Compare shows labeled isolated selected/live previews.",
+        "Selecting or comparing causes no write or generation.",
+        "Updates do not automatically change the user's selected preview."
+      ],
+      "evidence": [
+        "History and comparison captures",
+        "Stable public digest and read-only trace"
+      ]
+    },
+    {
+      "id": "AC19",
+      "name": "Explicit live revision update",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "given": "A newer private revision is ready and compared with live.",
+      "when": "The user reviews and confirms its publication.",
+      "then": [
+        "The writer pins the selected revision and manifest atomically.",
+        "The canonical URL is unchanged.",
+        "Receipt and anonymous digest verification establish the new live revision.",
+        "The old version does not remain accessible through a revocable alias unless independently authorized."
+      ],
+      "evidence": [
+        "Before/after publication records",
+        "Public URL and digest comparison"
+      ]
+    },
+    {
+      "id": "AC20",
+      "name": "Withdrawal retains private source",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "given": "A page is public.",
+      "when": "The user chooses Unpublish and confirms its consequences.",
+      "then": [
+        "The review names the affected URL, retained source and limit on recalling downloaded copies.",
+        "Cancel makes no write.",
+        "Confirmed withdrawal returns a durable receipt and verified withdrawn state.",
+        "Authorized private source and history remain readable.",
+        "The public page no longer delivers the document."
+      ],
+      "evidence": [
+        "Review and result captures",
+        "Writer receipt",
+        "Private-read success and anonymous-read denial"
+      ]
+    },
+    {
+      "id": "AC21",
+      "name": "Withdrawal reaches aliases, assets and caches",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "api",
+        "platform"
+      ],
+      "given": "A page, aliases and dependencies were previously read through configured delivery/cache paths.",
+      "when": "The page is withdrawn.",
+      "then": [
+        "New reads through every affected public page, alias, revision and dependency path are denied; an independent active publication is evaluated under its own grant.",
+        "Cache behavior cannot revive withdrawn bytes.",
+        "The initial release revalidates publication state on delivery.",
+        "The UI does not claim erasure of downloaded copies."
+      ],
+      "evidence": [
+        "Warm-cache and direct-origin denial matrix",
+        "Configured caching and invalidation behavior"
+      ]
+    },
+    {
+      "id": "AC22",
+      "name": "Accessible shared host UX",
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform"
+      ],
+      "given": "Browser and desktop users navigate the available Content screens with keyboard, assistive technology, narrow width and 200% zoom.",
+      "when": "They search, select, preview, open dialogs, recover and later use publication actions.",
+      "then": [
+        "Controls are named and keyboard operable with visible focus.",
+        "Dialog focus is managed and restored.",
+        "Status is announced and is not color-only.",
+        "Host layout remains usable with no clipped primary actions.",
+        "Document access is possible through a titled frame and full-page view."
+      ],
+      "evidence": [
+        "Keyboard and screen-reader walkthrough",
+        "Narrow/zoom captures",
+        "Host contrast results"
+      ],
+      "extension": "Repeat on D3 publication screens when they are implemented."
+    },
+    {
+      "id": "AC23",
+      "name": "Operational interactive page",
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "given": "A real retained render-scenario-topology-page output is available.",
+      "when": "Users zoom, fit and inspect nodes in private preview and later in explicitly published delivery.",
+      "then": [
+        "Supported local interactions work on the retained page.",
+        "No host reconstruction, native access or capability execution is introduced.",
+        "Unsupported remote-dependent behavior is disclosed.",
+        "The same profile restrictions apply publicly."
+      ],
+      "evidence": [
+        "Producer receipt and content/manifest digests",
+        "Interaction recording",
+        "Network and run-admission trace"
+      ],
+      "extension": "Repeat anonymously in D3."
+    },
+    {
+      "id": "AC24",
+      "name": "Recover a failed body without losing context",
+      "milestoneId": "D2",
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "given": "Metadata is authorized and readable but the selected body read fails.",
+      "when": "The user inspects details, retries or returns to Content.",
+      "then": [
+        "Mounted panes and authorized metadata remain visible.",
+        "The error is calm, specific and safely diagnosable.",
+        "Retry reads the same revision without generation.",
+        "Publish remains disabled until verified readiness.",
+        "Library state is restored; unauthorized cached content is cleared if permission expires."
+      ],
+      "evidence": [
+        "Failure/retry recording",
+        "Read-only request trace",
+        "Permission-expiry case"
+      ]
+    },
+    {
+      "id": "AC25",
+      "name": "Operational producer compatibility and owner bindings",
+      "milestoneId": "D1",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "given": "The three existing producer output contracts are available.",
+      "when": "Their actual retained outputs are resolved through the final declared service contracts.",
+      "then": [
+        "All three normalize to the documented content descriptor.",
+        "Private reads are declared HTTP reads, not stdio receipts or reader jobs.",
+        "Versioned wire contracts, errors, limits, profile bindings and authorization semantics are supplied.",
+        "No fixture alone establishes deployed acceptance."
+      ],
+      "evidence": [
+        "Owner-published schema and route revision",
+        "Three real producer receipt/reference sets",
+        "Operational authenticated read results"
+      ]
+    },
+    {
+      "id": "AC26",
+      "name": "End-to-end release qualification across owners",
+      "milestoneId": "D3",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "given": "All D1, D2 and D3 behaviors, owner services and integrations are implemented and have passed their acceptance checks.",
+      "when": "The required owner services and the complete Content experience are released.",
+      "then": [
+        "Required API and estate contracts are published and their services deployed through the owning workflows; their deployed versions are identified.",
+        "Frontend builds the gateway image, deploys to sidefx-web-staging and retains failed-deployment rollback.",
+        "Browser evidence identifies the deployed release.",
+        "Desktop is qualified separately with native checks and signature verification before publication.",
+        "Both use the independently published installer catalogue where applicable.",
+        "Platform does not promote SDA commits, host a kernel or deploy the API.",
+        "Every approved screen and the complete private-view, publish, anonymous-read, compare, update and withdraw journey works against the identified releases. Missing services or permanently disabled required controls fail final acceptance."
+      ],
+      "evidence": [
+        "Frontend staging and rollback pipeline results",
+        "Deployed release identifier",
+        "Desktop native qualification and signature results",
+        "Installer catalogue reference",
+        "API service release and estate authority references",
+        "Retained operational producer outputs and end-to-end lifecycle evidence for the deployed browser and published desktop"
+      ],
+      "extension": "Intermediate increments may be qualified for feedback, but the delivery obligation remains open until the full release and all required outcomes are verified."
+    }
+  ],
+  "deliveryMilestones": [
+    {
+      "id": "D1",
+      "name": "Publish and qualify the content read foundation",
+      "dependsOn": [],
+      "ownerIds": [
+        "api",
+        "embody",
+        "platform"
+      ],
+      "deliverables": [
+        "Final versioned owner read contracts and client bindings",
+        "Normalized references, immutable descriptors and manifests",
+        "Authorized exact-byte body/asset delivery",
+        "Versioned isolation profile agreement",
+        "Real retained outputs from all three producers"
+      ],
+      "operationIds": [
+        "R01",
+        "R02",
+        "R03",
+        "R04",
+        "R05"
+      ],
+      "acceptanceIds": [
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC25"
+      ],
+      "releaseGate": "Qualify the D1 service reads and profiles with operational outputs, then integrate the remaining private and public flows. Service-level acceptance alone does not complete this contract.",
+      "status": "planned",
+      "deliveryRole": "required-intermediate-milestone"
+    },
+    {
+      "id": "D2",
+      "name": "Deliver private Content on browser and desktop",
+      "dependsOn": [
+        "D1"
+      ],
+      "ownerIds": [
+        "platform",
+        "api"
+      ],
+      "deliverables": [
+        "Library and authorized reference opening",
+        "Private article and interactive preview",
+        "Full-page private view and original download",
+        "Recovery and accessible responsive host layouts",
+        "Verified private-viewing foundation integrated with the required D3 publication work"
+      ],
+      "screenIds": [
+        "UX01",
+        "UX02",
+        "UX07",
+        "UX08"
+      ],
+      "acceptanceIds": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC22",
+        "AC23",
+        "AC24",
+        "AC25",
+        "AC26"
+      ],
+      "releaseGate": "Pass private behavior with operational content and identify browser and desktop release evidence. Continue through D3 publication, revision management and withdrawal; private-only delivery does not complete this contract.",
+      "status": "planned",
+      "deliveryRole": "required-intermediate-milestone"
+    },
+    {
+      "id": "D3",
+      "name": "Deliver selected public publication and management",
+      "dependsOn": [
+        "D2"
+      ],
+      "ownerIds": [
+        "embody",
+        "api",
+        "platform"
+      ],
+      "deliverables": [
+        "Existing SITE-based destination and writer bindings",
+        "Publish/update/withdraw with guarded idempotent writes",
+        "Receipt-backed confirmation and canonical links",
+        "Anonymous public page and asset delivery",
+        "Revision history, comparison and pinned updates",
+        "Verified withdrawal across delivery/cache paths",
+        "Deployed API/estate services and hosted browser, independently qualified and published desktop, and linked evidence for the complete workflow"
+      ],
+      "operationIds": [
+        "R06",
+        "R07",
+        "R08",
+        "R09",
+        "R10",
+        "R11",
+        "W01",
+        "W02",
+        "W03"
+      ],
+      "screenIds": [
+        "UX03",
+        "UX04",
+        "UX05",
+        "UX06"
+      ],
+      "acceptanceIds": [
+        "AC01",
+        "AC02",
+        "AC03",
+        "AC04",
+        "AC05",
+        "AC06",
+        "AC07",
+        "AC08",
+        "AC09",
+        "AC10",
+        "AC11",
+        "AC12",
+        "AC13",
+        "AC14",
+        "AC15",
+        "AC16",
+        "AC17",
+        "AC18",
+        "AC19",
+        "AC20",
+        "AC21",
+        "AC22",
+        "AC23",
+        "AC24",
+        "AC25",
+        "AC26"
+      ],
+      "releaseGate": "Complete D1, D2 and D3, qualify all acceptance criteria, deploy the required owner services and hosted client, publish the independently qualified desktop, and demonstrate the full private-to-public lifecycle against those releases.",
+      "status": "planned",
+      "deliveryRole": "final-end-to-end-acceptance"
+    }
+  ],
+  "ownerDecisions": [
+    {
+      "id": "DEC01",
+      "status": "required-delivery-work",
+      "ownerIds": [
+        "api",
+        "embody"
+      ],
+      "decision": "Publish final artifact and retained-reference read paths, wire schemas, producer adapters, pagination/search scope, limits and error contracts.",
+      "exitEvidence": "Declared versioned interface and successful authorized reads of operational outputs.",
+      "requiredForMilestoneIds": [
+        "D1"
+      ],
+      "deliveryObligation": "Resolve and implement this requirement within the approved delivery scope, preserving the owning repository's authority and release workflow."
+    },
+    {
+      "id": "DEC02",
+      "status": "required-delivery-work",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "decision": "Agree versioned article/interactive profiles, manifest rules, content origins, exact-byte verification point and HTTP policy enforcement.",
+      "exitEvidence": "Published profile contract and browser/desktop isolation results.",
+      "requiredForMilestoneIds": [
+        "D1",
+        "D2"
+      ],
+      "deliveryObligation": "Resolve and implement this requirement within the approved delivery scope, preserving the owning repository's authority and release workflow."
+    },
+    {
+      "id": "DEC03",
+      "status": "required-delivery-work",
+      "ownerIds": [
+        "embody",
+        "api"
+      ],
+      "decision": "Bind publication to existing SITE/collection authority and publish site eligibility, history, management discovery, writer and outcome-reconciliation contracts.",
+      "exitEvidence": "Versioned owner contracts with concurrency/idempotency semantics and receipts.",
+      "requiredForMilestoneIds": [
+        "D3"
+      ],
+      "deliveryObligation": "Resolve and implement this requirement within the approved delivery scope, preserving the owning repository's authority and release workflow."
+    },
+    {
+      "id": "DEC04",
+      "status": "required-delivery-work",
+      "ownerIds": [
+        "platform",
+        "api",
+        "embody"
+      ],
+      "decision": "Define canonical site routing, anonymous page/asset resolution, alias behavior and withdrawal across every configured cache path.",
+      "exitEvidence": "Configured delivery topology and anonymous publish/update/withdrawal verification.",
+      "requiredForMilestoneIds": [
+        "D3"
+      ],
+      "deliveryObligation": "Resolve and implement this requirement within the approved delivery scope, preserving the owning repository's authority and release workflow."
+    },
+    {
+      "id": "DEC05",
+      "status": "conditional",
+      "ownerIds": [
+        "dal",
+        "api",
+        "embody"
+      ],
+      "decision": "Determine whether existing identities and permissions are sufficient; involve sfx-dal only for required identity schema changes.",
+      "exitEvidence": "Recorded owner decision; if a schema change is required, add its contract and dependency before enabling the affected feature.",
+      "requiredForMilestoneIds": [],
+      "deliveryObligation": "Resolve and implement this requirement within the approved delivery scope, preserving the owning repository's authority and release workflow."
+    }
+  ],
+  "evidenceAndCompletion": {
+    "implementationStatus": "Actual implementation and deployment state is recorded separately in implementation-status.json. A progress record cannot reduce or satisfy the delivery obligation.",
+    "requiredEvidenceRecord": [
+      "contract version",
+      "acceptance ID",
+      "owner",
+      "environment",
+      "browser or desktop surface",
+      "deployed release identity",
+      "source and publication revisions where applicable",
+      "timestamp",
+      "observed result",
+      "links to redacted receipts, traces and captures"
+    ],
+    "operationalSourceRule": "Use evidence from the actual content producers and delivery services under qualification. Demo capability output cannot satisfy release acceptance.",
+    "traceabilityRule": "Every functional slide maps to a screen; every screen maps to operations and acceptance criteria; every release milestone lists its acceptance gates.",
+    "definitionOfDone": [
+      "D1, D2 and D3 are complete; all required owner decisions, service contracts, capabilities, integrations and deployment prerequisites are resolved.",
+      "Every required operation and UX screen is implemented, integrated and available to an eligible authorized user; required functionality is not left as a disabled placeholder.",
+      "All 26 acceptance criteria pass with linked evidence, including successful behavior and recovery cases.",
+      "Real retained outputs from all three operational producers demonstrate complete private article and interactive viewing, original download, declared dependencies and byte identity.",
+      "The full publication lifecycle is demonstrated: explicit revision review and publish, receipt and anonymous digest readback, private newer revisions, comparison, explicit stable-URL update, and withdrawal of public pages, aliases, assets and cached delivery.",
+      "Required API and estate services and the hosted browser are deployed through their owner workflows with identified release versions and operational readback.",
+      "Desktop native qualification, signature verification and independent installer publication are complete, with the same required Content workflow demonstrated.",
+      "Private access boundaries, document isolation, accessible host controls and responsive public reading pass their acceptance checks.",
+      "Final bindings, deployed versions and evidence are recorded. Local fixture checks, owner handoffs, intermediate milestones and unavailable-state implementations cannot substitute for end-to-end completion."
+    ],
+    "contractValidation": [
+      "Parse as UTF-8 JSON",
+      "Unique requirement and control IDs",
+      "All internal ID references resolve",
+      "Slides 2 through 9 each map to one screen",
+      "Every screen has controls and acceptance criteria",
+      "Milestone dependencies are acyclic",
+      "Final acceptance covers every required milestone, screen, operation and acceptance criterion",
+      "Intermediate milestones, handoffs, disabled required features and local fixtures cannot fulfill the contract"
+    ]
+  },
+  "designApproval": {
+    "status": "approved-for-implementation",
+    "scope": "End-to-end delivery of the approved API bindings and private-review then selected-publication UX",
+    "source": "User approval in this chat",
+    "statement": "The proposed API bindings look great to me. I approve. Let's go!",
+    "date": "2026-11-05",
+    "qualification": "Approval does not assert owner publication, estate registration or deployed service readiness.",
+    "deliveryClarification": {
+      "statement": "There should be nothing in the contract that says \"stop short of delivery\".",
+      "effect": "Require complete implementation, owner service delivery, deployment and operational acceptance; milestone boundaries and missing services do not reduce scope."
+    }
+  },
+  "implementationTracking": "implementation-status.json",
+  "serviceOperationDeliveryRule": "Every service operation in this contract is required. Implement and publish its owner contract, bind the clients and delivery hosts, and qualify operational behavior before final acceptance."
+}

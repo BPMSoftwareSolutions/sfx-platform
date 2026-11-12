@@ -27,7 +27,7 @@ export async function prepare(destination) {
       await writeFile(output, html.replace('</head>', '<script type="module" src="/circuit/session-guard.js"></script></head>'));
     } else await copyFile(input, output);
   }
-  for (const name of ['deploy/frontend/gateway.mjs', 'clients/api/workspace.mjs',
+  for (const name of ['deploy/frontend/gateway.mjs', 'clients/api/workspace.mjs', 'clients/api/content.mjs', 'clients/api/content-view.mjs',
     'live-circuit/circuit/download-host.mjs',
     'live-circuit/circuit/download-page.mjs',
     'live-circuit/circuit/download-delivery.mjs',

@@ -1,0 +1,150 @@
+{
+  "scope": "Authenticated GET inspection only; no capability runs admitted, no HTML artifact fetched or published.",
+  "apiOrigin": "https://sfx-api-test.azurewebsites.net",
+  "platformRevision": "517f3539a89b5fba4268b82d551e5a454cb02445",
+  "platformWorkingTree": "Existing unrelated changes present; this inspection does not qualify them.",
+  "apiInterfaceSource": {
+    "path": "sfx-api/sej/serve-api-request.sej.json",
+    "sha256": "1497ea941a61e5c3a57993becc4e90fbeb0d417fac1a7cf51e11e3226a176a6c",
+    "deployedIdentityVerified": false
+  },
+  "reads": [
+    {
+      "route": "/sfx/v1/artifacts",
+      "status": 404,
+      "readAt": "2026-11-05T20:16:45.664Z",
+      "error": {
+        "code": "OPERATION_NOT_DECLARED"
+      }
+    },
+    {
+      "route": "/sfx/v1/circuits",
+      "status": 200,
+      "readAt": "2026-11-05T20:16:46.369Z",
+      "capabilities": [
+        {
+          "capabilityId": "convert-markdown-to-html",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:122b79f11de8ed32c610183c6f1d2e0708880bdb74322b6d2f1a6a8e116aec1e"
+        },
+        {
+          "capabilityId": "download-artifact",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:5854bff9bc29fc4e4e9d5f628ae06cac98c4c17f0f4cb698887006a1c8216157"
+        },
+        {
+          "capabilityId": "read-artifacts",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:40bd3bc4364fc4a83ce6c662a6d0f47454ee3bdc2664026c4356241974f05da8"
+        },
+        {
+          "capabilityId": "read-available-artifacts",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:5aec8e1e6842d6683722d7232cbe4c7f33834308b463c6fb3b08041fd60399c2"
+        },
+        {
+          "capabilityId": "read-retained-artifact",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:eb8d38c52996e47278051131f9037bc5264cc6a2465d84e44933e3877d132f20"
+        },
+        {
+          "capabilityId": "render-markdown-html-page",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:cf50e3817e362e882957d68b4093478bccc66770271d2ec11a61a86b38b62777"
+        },
+        {
+          "capabilityId": "render-scenario-topology-page",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:a1918e59e491cdd2012cd53e543c4162bfae97918d4102854227b0af7291b25c"
+        },
+        {
+          "capabilityId": "serve-published-site",
+          "namespaceId": "sidefx:capabilities",
+          "definitionDigest": "sha256:2f45d7a9c932951239eb8a87d40d48c2b83de61ca2c8cb8340ddbd4dca828d3b"
+        }
+      ]
+    }
+  ],
+  "detailReads": [
+    {
+      "route": "/sfx/v1/circuits/render-markdown-html-page/details",
+      "status": "READ",
+      "readAt": "2026-11-05T20:15:22.2729017Z",
+      "capabilityId": "render-markdown-html-page",
+      "capabilityVersionPk": 5173113,
+      "readingDefinitionSha256": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+      "contracts": [
+        {
+          "role": "INPUT",
+          "id": "render-markdown-html-page-request.v1",
+          "schemaDigest": "83a8f2a39f1a0f5327385f7092d1e7a44ffc66406cb09c902e157a5dfd4d3ea4"
+        },
+        {
+          "role": "OUTCOME",
+          "id": "markdown-page-publication.v1",
+          "schemaDigest": "808cada957978136870cf067657beb676f35650fa52ecc376444b32fdaa39ab0"
+        }
+      ]
+    },
+    {
+      "route": "/sfx/v1/circuits/render-scenario-topology-page/details",
+      "status": "READ",
+      "readAt": "2026-11-05T20:15:23.4019646Z",
+      "capabilityId": "render-scenario-topology-page",
+      "capabilityVersionPk": 5183116,
+      "readingDefinitionSha256": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+      "contracts": [
+        {
+          "role": "INPUT",
+          "id": "render-scenario-topology-page-request.v1",
+          "schemaDigest": "7a4fc2a32cd3e9a173addfdd62182f3dfe16ed8664888a4c011efa668df3148e"
+        },
+        {
+          "role": "OUTCOME",
+          "id": "scenario-topology-page.v1",
+          "schemaDigest": "3d0df4291ae161c2f8075023ec2e05cb04664b583b4ff9fae6df4a5702354f01"
+        }
+      ]
+    },
+    {
+      "route": "/sfx/v1/circuits/read-artifacts/details",
+      "status": "READ",
+      "readAt": "2026-11-05T20:15:14.8425256Z",
+      "capabilityId": "read-artifacts",
+      "capabilityVersionPk": 4942517,
+      "readingDefinitionSha256": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+      "contracts": [
+        {
+          "role": "INPUT",
+          "id": "owned-artifacts-request.v1",
+          "schemaDigest": "b816c7c26f4d715bf5751f21564b8f0ecaf1a9acdf9310bab08bfecb1181769c"
+        },
+        {
+          "role": "OUTCOME",
+          "id": "owned-artifacts.v1",
+          "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+        }
+      ]
+    },
+    {
+      "route": "/sfx/v1/circuits/download-artifact/details",
+      "status": "READ",
+      "readAt": "2026-11-05T20:15:26.9705088Z",
+      "capabilityId": "download-artifact",
+      "capabilityVersionPk": 4942519,
+      "readingDefinitionSha256": "8d5cc9fa1e0197428386d8725b7960a764d25bec34ccd78b59dac9249e74768d",
+      "contracts": [
+        {
+          "role": "INPUT",
+          "id": "artifact-download-request.v1",
+          "schemaDigest": "f3344371567832dc07686505bc261968190f81d4e97d7a899132833a93288bf9"
+        },
+        {
+          "role": "OUTCOME",
+          "id": "artifact-download.v1",
+          "schemaDigest": "ac79d5f21b24bc32782380d222adfb19224f8c68945623ee78496c56c56d870e"
+        }
+      ]
+    }
+  ]
+}

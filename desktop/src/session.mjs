@@ -29,7 +29,7 @@ export async function createIdentity(platformRoot, userData, safeStorage, { loop
 
 // Desktop policy around the shared identity lifecycle, not a second identity system.
 export function createSessionLifecycle({ store, endpoint = '', configuration, authenticate, authEndpoint, request = (...args) => fetch(...args), platform = process.platform }) {
-  let declaredWorkspaceResponse, verified, busy = false, epoch = 0, timer;
+  let declaredWorkspaceResponse, createPrivateContentView, verified, busy = false, epoch = 0, timer;
   // A verified session already holds its credential in native memory. Reopening
   // OS credential storage on every poll blocks Electron (DPAPI uses a helper).
   // Recheck the public profile on every access so another process's logout or
@@ -79,6 +79,7 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
     verify: () => exclusive(async () => {
       invalidate('SESSION_VERIFICATION_REQUIRED');
       declaredWorkspaceResponse ??= (await import(pathToFileURL(path.join(platformRoot(), 'clients/api/workspace.mjs')))).declaredWorkspaceResponse;
+      createPrivateContentView ??= (await import(pathToFileURL(path.join(platformRoot(), 'clients/api/content-view.mjs')))).createPrivateContentView;
       const value = await authenticate({ command: 'whoami' }, endpoint, { store, request });
       const c = configuration({ endpoint, auth: 'user' }, store), p = store.profile(endpoint);
       if (value.sessionId !== p.sessionId || value.principalId !== p.principalId || value.realm !== p.realm) throw new Error('SESSION_SCOPE_INVALID');
@@ -119,8 +120,17 @@ export function createSessionLifecycle({ store, endpoint = '', configuration, au
       const signal = init.signal ? AbortSignal.any([init.signal, controller.signal]) : controller.signal;
       try {
         const { desktopEpoch: _epoch, ...remoteInit } = init;
-        const forward = path => request(c.endpoint + path, { ...remoteInit, signal });
-        const response = await declaredWorkspaceResponse(new URL(url), init.method ?? 'GET', forward, verified.identity);
+        const forward = (path, { accept } = {}) => request(c.endpoint + path, { ...remoteInit, signal,
+          ...(accept && { headers: { ...remoteInit.headers, accept } }) });
+        const location = new URL(url);
+        let response;
+        if (location.pathname === '/workspace/content/views' && init.method === 'POST') {
+          if (c.endpoint !== 'https://sfx-api-test.azurewebsites.net') response = Response.json({ error: 'CONTENT_ENVIRONMENT_UNAVAILABLE' }, { status: 503 });
+          else {
+            let selection; try { selection = JSON.parse(String(init.body)); } catch { throw new Error('CONTENT_SELECTION_INVALID'); }
+            response = await createPrivateContentView(selection, { token: c.token, request, signal });
+          }
+        } else response = await declaredWorkspaceResponse(location, init.method ?? 'GET', forward, verified.identity);
         if (ticket !== epoch) throw new Error('SESSION_SCOPE_INVALID');
         if (response.status === 401) invalidate('SESSION_CHECK_REQUIRED', true);
         // Keep streaming responses abortable until consumed or cancelled.

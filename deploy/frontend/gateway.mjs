@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { CIRCUIT_FILES, reservedCircuitSlugs } from '../../live-circuit/circuit/web-assets.mjs';
 import { loginLocation } from '../../live-circuit/circuit/access-policy.mjs';
 import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
+import { contentOrigin, createPrivateContentView } from '../../clients/api/content-view.mjs';
 
 import { createDownloadHandler } from '../../live-circuit/circuit/download-host.mjs';
 import { desktopCatalogUrl } from '../../live-circuit/circuit/published-desktop-catalog.mjs';
@@ -19,7 +20,7 @@ const name = '__Host-sfx-session';
 const bearer = /^[A-Za-z0-9+/]{43}=$/;
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const cookie = (token, seconds) => name + '=' + token + '; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=' + seconds;
-const websitePolicy = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
+const websitePolicy = `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self'; frame-src 'self' ${contentOrigin}; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' ${contentOrigin}`;
 const publicPages = new Set(['home.html', 'login.html', 'get-started.html']);
 const json = (res, status, body) => res.writeHead(status, { 'content-type': 'application/json' }).end(JSON.stringify(body));
 
@@ -47,7 +48,7 @@ function publicIdentity(data) {
 }
 
 async function sendResponse(res, response) {
-  for (const header of ['content-type', 'x-accel-buffering', 'x-observer-instance', 'retry-after']) {
+  for (const header of ['content-type', 'x-accel-buffering', 'x-observer-instance', 'retry-after', 'x-robots-tag']) {
     const value = response.headers.get(header);
     if (value) res.setHeader(header, value);
   }
@@ -133,10 +134,16 @@ export function gateway({ origin, assets, request = fetch }) {
       }
       if (path.startsWith(prefix + '/') || (method === 'GET' && path === '/events')) {
         if (!token) return json(res, 401, { error: 'SIGN_IN_REQUIRED' });
+        if (path === prefix + '/content/views' && method === 'POST') {
+          let selection; try { selection = JSON.parse(await readBody(req, 4096)); } catch (e) { if (e.status) throw e; return json(res, 400, { error: 'INVALID_CONTENT_SELECTION' }); }
+          return await sendResponse(res, await createPrivateContentView(selection, { token, request, signal: stop.signal }));
+        }
         const supplied = {};
         for (const key of ['idempotency-key', 'last-event-id', 'accept']) if (req.headers[key]) supplied[key] = req.headers[key];
-        const body = method === 'POST' && path === prefix + '/runs' ? await readBody(req, 16 * 1024 * 1024) : undefined;
-        const forward = route => call(route, method, body, token, supplied);
+        const publicationWrite = method === 'POST' && /^\/workspace\/content\/publications(?:\/[a-f0-9-]{36}\/(?:update|withdraw))?$/.test(path);
+        const body = method === 'POST' && path === prefix + '/runs' ? await readBody(req, 16 * 1024 * 1024)
+          : publicationWrite ? await readBody(req, 8192) : undefined;
+        const forward = (route, { accept } = {}) => call(route, method, body, token, { ...supplied, ...(accept && { accept }) });
         const response = await declaredWorkspaceResponse(url, method, forward);
         return await sendResponse(res, response);
       }
@@ -152,7 +159,8 @@ export function gateway({ origin, assets, request = fetch }) {
         if (status === 401) return res.writeHead(303, { location: loginLocation(req.url) }).end();
         if (status !== 200) return json(res, status, { disposition: 'IDENTITY_UNAVAILABLE' });
       }
-      if (publicPages.has(file) || ['operator.html', 'enrollment.html'].includes(file)) res.setHeader('content-security-policy', websitePolicy);
+      if (publicPages.has(file) || ['operator.html', 'enrollment.html', 'content.html'].includes(file)) res.setHeader('content-security-policy', websitePolicy);
+      if (file === 'content.html') res.setHeader('x-robots-tag', 'noindex, nofollow');
       res.setHeader('content-type', type);
       if (method === 'HEAD') return res.end();
       await pipeline(createReadStream(resolve(assets, file)), res);

@@ -12,5 +12,7 @@ if (process.isMainFrame) contextBridge.exposeInMainWorld('sidefx', Object.freeze
   },
   importContract: () => ipcRenderer.invoke('desktop:import-contract'),
   importProjects: () => ipcRenderer.invoke('desktop:import-projects'),
-  exportDraft: draft => ipcRenderer.invoke('desktop:export-draft', draft)
+  exportDraft: draft => ipcRenderer.invoke('desktop:export-draft', draft),
+  downloadContent: selection => ipcRenderer.invoke('desktop:download-content', selection),
+  openContent: selection => ipcRenderer.invoke('desktop:open-content', selection)
 }));
