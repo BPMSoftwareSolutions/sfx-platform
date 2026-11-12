@@ -1,0 +1,130 @@
+{
+  "at": "2026-10-31T04:16:09.263Z",
+  "kind": "authenticated-protocol-probe-not-desktop-acceptance",
+  "endpoint": "https://sfx-api-test.azurewebsites.net",
+  "storedRun": "ba94da98-9684-491a-a2b0-3f370e0b8db6",
+  "checks": [
+    {
+      "route": "/auth/v1/session",
+      "status": 404,
+      "milliseconds": 4939,
+      "responseKeys": [
+        "error"
+      ],
+      "error": {
+        "code": "OPERATION_NOT_DECLARED"
+      }
+    },
+    {
+      "route": "/api/circuit/v1/region",
+      "status": 404,
+      "milliseconds": 4711,
+      "responseKeys": [
+        "error"
+      ],
+      "error": {
+        "code": "OPERATION_NOT_DECLARED"
+      }
+    },
+    {
+      "route": "/api/circuit/v1/capabilities",
+      "status": 404,
+      "milliseconds": 5014,
+      "responseKeys": [
+        "error"
+      ],
+      "error": {
+        "code": "OPERATION_NOT_DECLARED"
+      }
+    },
+    {
+      "route": "/api/circuit/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6",
+      "status": 404,
+      "milliseconds": 4683,
+      "responseKeys": [
+        "error"
+      ],
+      "error": {
+        "code": "OPERATION_NOT_DECLARED"
+      }
+    },
+    {
+      "route": "/sfx/v1/session",
+      "status": 200,
+      "milliseconds": 4378,
+      "responseKeys": [
+        "status",
+        "kind",
+        "principalId",
+        "sessionId",
+        "sessionExpiresAt"
+      ],
+      "disposition": "READ",
+      "kind": "user"
+    },
+    {
+      "route": "/sfx/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6",
+      "status": 200,
+      "milliseconds": 4869,
+      "responseKeys": [
+        "status",
+        "runId",
+        "run"
+      ],
+      "disposition": "READ",
+      "nestedRunState": "completed"
+    },
+    {
+      "route": "/sfx/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/output",
+      "status": 200,
+      "milliseconds": 5457,
+      "responseKeys": [
+        "status",
+        "runId",
+        "output"
+      ],
+      "disposition": "READ",
+      "outputContract": "hello-world-greeting.v1"
+    },
+    {
+      "route": "/sfx/v1/runs/ba94da98-9684-491a-a2b0-3f370e0b8db6/events/stream",
+      "status": 501,
+      "milliseconds": 4638,
+      "responseKeys": [
+        "error"
+      ],
+      "error": {
+        "code": "OPERATION_DISPATCH_NOT_DECLARED"
+      }
+    },
+    {
+      "route": "/sfx/v1/retained-runs/ba94da98-9684-491a-a2b0-3f370e0b8db6",
+      "status": 200,
+      "milliseconds": 4619,
+      "responseKeys": [
+        "status",
+        "runId",
+        "capabilityId",
+        "namespaceId",
+        "admittedAt",
+        "sessionId",
+        "captureStatus",
+        "traceComplete",
+        "latestCursor",
+        "materialDigest",
+        "run",
+        "graph",
+        "graphs",
+        "output",
+        "trust"
+      ],
+      "disposition": "READ",
+      "nestedRunState": "completed",
+      "outputContract": "hello-world-greeting.v1",
+      "traceComplete": false,
+      "captureStatus": "incomplete",
+      "latestCursor": 0
+    }
+  ],
+  "logoutStatus": 200
+}

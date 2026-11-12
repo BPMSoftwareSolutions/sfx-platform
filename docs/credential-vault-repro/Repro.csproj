@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="$(SdaSourceRoot)/languages/csharp/src/ScenarioKernel/ScenarioKernel.csproj" />
+  </ItemGroup>
+  <Target Name="RequireSdaSource" BeforeTargets="CollectPackageReferences">
+    <Error Condition="'$(SdaSourceRoot)' == ''" Text="Pass --property:SdaSourceRoot=/absolute/path/to/scenario-driven-architecture." />
+  </Target>
+</Project>
+

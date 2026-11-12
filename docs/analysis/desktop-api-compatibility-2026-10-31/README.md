@@ -1,0 +1,17 @@
+# Installed Windows desktop against sfx-api-test, 2026-10-31
+
+**Result: incompatible at sign-in.** The installed SideFX 0.2.91 x64 desktop reached the Azure test host and received an application-level refusal. No capability was invoked from the desktop against that host.
+
+At 14:25 UTC on October 31, the test API served `open-api-session` at `POST /sfx/v1/session`. Synthetic credentials returned `401 AUTHENTICATION_REJECTED`. This probe exercised credential rejection. A second launch of desktop 0.2.91 still sent `POST /auth/v1/login` and received `404 OPERATION_NOT_DECLARED`. The desktop integration needs to use the declared session paths and consume their responses. [API probe and desktop retest](open-session-retest.json)
+
+| Test | What was observed |
+| --- | --- |
+| [Installed desktop → new API](desktop-test.json) | Using the workspace picker and sign-in form with inert credentials, the app sent `POST /auth/v1/login` to `sfx-api-test.azurewebsites.net`. The host returned `404 OPERATION_NOT_DECLARED`. The UI stayed at sign-in and displayed “We couldn’t reach your workspace. Check your connection or try again shortly.” |
+| [Same desktop → existing staging](staging-control.json) | Using the existing staging acceptance account, login and session verification both returned `200`. The app displayed “Session verified”, made successful protected region and execution reads, and confirmed remote revocation on logout. Requests without a response status in the record were still pending when the snapshot was taken. |
+| [Authenticated reads → new API](api-probe.json) | With a temporary user session issued by staging, the new host returned `404 OPERATION_NOT_DECLARED` for the desktop's session, region, capability catalogue and run-state paths. Its own `/sfx/v1/session` returned `200`. For stored run `ba94da98-9684-491a-a2b0-3f370e0b8db6`, its state and output reads returned `200`, `completed` and `hello-world-greeting.v1`. The corresponding event-stream request returned `501 OPERATION_DISPATCH_NOT_DECLARED`. The estate retained-run read returned `captureStatus: incomplete`, `traceComplete: false`, `latestCursor: 0`. The probe's logout returned `200`. |
+
+The two desktop tests launched the same installed `SideFX.exe` using the repository's Electron/Playwright approach, separate temporary user-data and session directories, and the packaged renderer and native transport. The fetch observer recorded method, path, response status and error code without replacing responses. Both used `app.asar` SHA-256 `dc9b7d3f5a4f64e594893c7a63bc4fb69a24111a3117b4f6dd6b7ae4fd32f2ed`. The separate protocol probe read a previously completed run; it is not evidence of a successful desktop invocation.
+
+**Migration implication.** The desktop needs a supported way to sign in, verify its session, and sign out. The packaged client checks the identity realm and `expiresAt`; the test API's session read returns `sessionExpiresAt`. Explorer also needs compatible catalogue and run reads. Its Observe panel follows a run-scoped event stream, then reads `result.state` and displays the output document. The new API returns `{status, runId, run}` and `{status, runId, output}`. A URL-prefix change alone cannot satisfy these contracts.
+
+Keep desktop traffic on existing staging. The next compatibility proof is one fresh desktop session on the new integration: sign in, select `say-hello-world`, click Observe, receive live events for its run ID, and reopen that same run and its output from estate evidence. This review changed no release gate or deployment.
