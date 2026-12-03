@@ -105,12 +105,17 @@ try {
   await page.reload();
   await page.locator('#cm-lens [data-panel=component-evidence]').waitFor();
   assert.equal(new URL(page.url()).searchParams.get('at'),'operation');
+  const drawingOpacity=()=>page.locator('#cm-map svg.cm-circuit').evaluate(svg=>
+    ['.cm-words','.cm-wires','.cm-nodes>.cm-n:not(.cm-at)'].map(selector=>
+      Number(getComputedStyle(svg.querySelector(selector)).opacity)));
+  assert.deepEqual(await drawingOpacity(),[.32,.32,.32],'Inspecting an operation still emphasizes the selection');
   // The Runs level carries the run's lines, report, timing and history.
   const runs=new URL(page.url());runs.searchParams.set('at','observe');runs.searchParams.set('n','1');
   await page.goto(runs.href);
   for(const panel of ['run-lines','run-report','timing','runs-history']) await page.locator(`#cm-lens [data-panel=${panel}]`).waitFor();
   assert.equal(await page.locator('#cm-lens input[type=range]').count(),0,'No second replay slider below the circuit');
   assert.match(await page.locator('#run').innerText(),/Run ended|Run in progress/);
+  assert.deepEqual(await drawingOpacity(),[1,1,1],'Runs keeps labels, wires and nodes at full opacity');
   // Run this capability opens its input contract with the form focused.
   await page.getByRole('button',{name:'Run this capability',exact:true}).click();
   await page.locator('#cm-lens [data-panel=observe]').waitFor();
@@ -166,6 +171,7 @@ try {
   assert.equal(await slider.inputValue(),'0');
   releaseChild();
   await nested.waitFor({timeout:18000});
+  assert.deepEqual(await drawingOpacity(),[1,1,1],'Nested circuits stay bright during replay');
   await slider.press('End');
   await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('finished'));
   assert.equal(await page.locator('#cursor').textContent(),'Run complete');

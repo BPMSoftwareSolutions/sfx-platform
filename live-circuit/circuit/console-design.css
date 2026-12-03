@@ -83,7 +83,7 @@
 
 
 /* The circuit (data/blocks/circuit.json): an SVG drawn from its laid-out data. A tone class (cm-k-*) sets --k, and every frame, wire, shape, glyph
- * and word under it takes it; words take their size from the data. The open component's nodes stand lit (cm-at) and the rest dim (cm-focus); each
+ * and word under it takes it; words take their size from the data. The open component's nodes stand lit (cm-at) and the rest dim (cm-dim-others); each
  * node's link lights it on hover or focus and shows its popup, drawn last so it stands over every node. */
 .cm-k-blue{--k:var(--accent-2)}
 .cm-k-gold{--k:var(--gold)}
@@ -179,7 +179,7 @@
 .cm-g-on{color:var(--bg)}
 .cm-fo{overflow:visible}
 .cm-fo .ws-mark{display:block;width:100%;height:100%;border-radius:9px;object-fit:cover}
-.cm-focus .cm-nodes>.cm-n:not(.cm-at),.cm-focus .cm-wires,.cm-focus .cm-words{opacity:.32}
+.cm-dim-others .cm-nodes>.cm-n:not(.cm-at),.cm-dim-others .cm-wires,.cm-dim-others .cm-words{opacity:.32}
 .cm-n.cm-at .cm-s:first-child{stroke-width:3.5;filter:drop-shadow(0 0 12px var(--k))}
 .cm-hit{outline:none;cursor:pointer}
 .cm-hit-guide{cursor:help}
