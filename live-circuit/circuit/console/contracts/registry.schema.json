@@ -47,7 +47,7 @@
       "uniqueItems": true,
       "items": {
         "type": "string",
-        "pattern": "^contracts/[a-z]+\\.schema\\.json$"
+        "pattern": "^contracts/[a-z][a-z-]*\\.schema\\.json$"
       }
     },
     "emblems": {

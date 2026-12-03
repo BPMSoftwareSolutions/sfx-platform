@@ -1,6 +1,7 @@
 // The console's documents, adapted from the API host's published reads: the capability under
 // contracts/capability.schema.json, its runs under runs.schema.json, its change set under
-// work.schema.json and the catalogue under catalogue.schema.json. Each is held to its contract here, at the boundary, and a document that departs
+// work.schema.json, the catalogue under catalogue.schema.json, the run strip under player.schema.json and the run
+// list under run-list.schema.json. Each is held to its contract here, at the boundary, and a document that departs
 // is refused with every departure said. A fact no read carries is a value: the member is null and
 // unread names it with its reason, or a status says the reason as its value (data/console.json unread).
 import {C,contracts,marks} from './console-data.js';
@@ -137,10 +138,108 @@ export function runFromEvidence(cap,scenes,e,source) {
     ...(state==='failed' && last ? {failure:{operation:names.get(last.nodeId),code:t?.variantId ?? t?.code ?? String(e.exitCode ?? e.state),words:t?.detail ?? outcome ?? e.state}} : {})};
 }
 
+// What the console reports of the run it holds (a run's report in the runs document), from its evidence
+// model (run-evidence.mjs evidenceModel), its records and the API host's run and output reads. A fact no
+// read carries is null; the report keeps each one's reason apart, for runsDocument to name by its pointer.
+//   model: evidenceModel(deck, run, api); run: the run's records; api: the run read, or null; output: the
+//   output read, undefined until one answers; scenes: the capability document's scene map; rejected: how many
+//   edge testimonies name no declared edge (deck-trace.js joinFlow)
+export function runReport(model,{run,api=null,output,scenes=new Map(),rejected=0}) {
+  const unread={},not=(k,reason)=>{ unread[k]=reason; return null; },why=api ? 'unpublished' : 'unanswered';
+  const levels=new Map([...scenes].map(([key,id])=>[id,key]));
+  const level=id=>{ const [,at,n]=/^([a-z]+)-([0-9]+)$/.exec(levels.get(id) ?? '') ?? []; return at ? 'at='+at+'&n='+n : null; };
+  const tenth=v=>Math.round(Math.max(0,v)*10)/10,w=model.timeline?.window,length=model.duration;
+  const across=v=>Number.isFinite(length) && length>0 ? Math.round(Math.min(1000,Math.max(0,v/length*1000))*10)/10 : 0;
+  const span=(kind,s,label,at)=>({kind,...(label ? {label:String(label).slice(0,200)} : {}),from:tenth(s.from),to:tenth(s.to),ms:tenth(s.to-s.from),
+    x:across(s.from),w:Math.min(1000-across(s.from),across(Math.max(0,s.to)-Math.max(0,s.from))),...(at ? {at} : {})});
+  const providers=new Set(model.providers.map(p=>p.operationId));
+  const spans=[...(model.timing?.phases ?? []).map(s=>span('phase',s,s.label)),
+    ...model.operations.map(s=>span(providers.has(s.nodeId) ? 'provider' : 'operation',s,s.label,level(s.nodeId))),
+    ...(model.timing?.gaps ?? []).map(s=>span('gap',s))].filter(s=>Number.isFinite(s.from) && Number.isFinite(s.to)).slice(0,2000);
+  const summary=typeof output?.summary==='string' && output.summary.trim() ? output.summary.slice(0,20000) : null;
+  const report={scope:w?.scope==='whole-run' ? 'whole-run' : 'captured',
+    admitted:w?.admitted || !w ? api?.admittedAt ?? not('admitted',why) : not('admitted',why),
+    ended:w?.completed || !w ? api?.completedAt ?? not('ended',why) : not('ended',why),
+    exit:Number.isInteger(model.exitCode) ? model.exitCode : not('exit',why),
+    kept:api?.persistence ?? api?.evidencePersistence ?? not('kept',why),
+    trust:not('trust','unpublished'),asked:not('asked','unpublished'),
+    answered:output===undefined ? not('answered','unanswered') : JSON.stringify(output,null,2).slice(0,200000),
+    summary:summary ?? not('summary',output===undefined ? 'unanswered' : 'unpublished'),
+    calls:model.providers.slice(0,400).map(c=>({provider:String(c.label),operation:String(c.operation),
+      ms:Number.isFinite(c.duration) ? tenth(c.duration) : null,exchange:Number.isFinite(c.exchangeDuration) ? tenth(c.exchangeDuration) : null,exchanged:Number.isFinite(c.exchangeDuration) ? 'timed' : 'untimed',
+      outcome:c.outcomeVariant ?? c.disposition ?? null,to:level(c.nodeId) ?? 'at=observe'})),
+    spans,
+    testimony:{records:model.receipts ?? 0,cells:run?.cells?.size ?? 0,edges:run?.edges?.size ?? 0,rejected,other:run?.other?.length ?? 0,findings:model.findings?.length ?? 0},
+    notes:[w && !w.admitted && 'admission-unread',w && !w.completed && 'completion-unread',model.partial && 'capture-incomplete',model.held && 'held'].filter(Boolean),
+    ...(model.held ? {held:String(model.held).slice(0,600)} : {})};
+  Object.defineProperty(report,'unread',{value:unread});
+  return report;
+}
+
 // The runs one capability's console lists, from what the run strip and the run lists hold:
-//   runs: [{ id, state: completed|failed|not-fulfilled|running, how, source, seconds?, failure? }]
+//   runs: [{ id, state: completed|failed|not-fulfilled|running, how, source, seconds?, failure?, report? }]
+// Each report's unread facts are named by their pointer here.
 export function runsDocument(capability,runs) {
-  return held('runs',{$schema:'contracts/runs.schema.json',capability,runs:runs.map(r=>({...r,short:String(r.id).slice(0,8)})),selections:null});
+  const unread={};
+  runs.forEach((r,i)=>{ for(const [k,why] of Object.entries(r.report?.unread ?? {})) unread['/runs/'+i+'/report/'+k]=why; });
+  return held('runs',{$schema:'contracts/runs.schema.json',capability,runs:runs.map(r=>({...r,short:String(r.id).slice(0,8)})),selections:null,unread});
+}
+
+// The run strip (contracts/player.schema.json): how the console follows runs, the run it holds, where its
+// clock stands on that run's steps, and what each control can do now, with why where it cannot. Built from
+// the client's own state; it reads nothing.
+//   s: { mode: live|replay|paused|ended, run: { id, capability, namespace, state, source, pinned } | null,
+//        clock: { at, length, steps: [{ n, label, from, state, to }] } | null (milliseconds), speed, rates: the flow
+//        policy’s replayRates ({ name: multiple }),
+//        capability: the open one or null, signedIn, held, observer: { connection, seen },
+//        objective: { text, voice, status }, scenarios: [{ id, label, selected }] }
+const plain=v=>typeof v==='string' && /^[A-Za-z0-9._:-]+$/.test(v) ? v : null;
+export function playerDocument(s) {
+  const r=s.run,c=s.clock,length=c ? Math.max(0,c.length) : 0;
+  const across=v=>length>0 ? Math.round(Math.min(1,Math.max(0,v/length))*10000)/10 : 0;
+  const run=r ? {id:String(r.id),short:String(r.id).slice(0,8),capability:r.capability ?? null,state:r.state,source:r.source,pinned:Boolean(r.pinned),
+    ...(plain(r.id) ? {to:'/circuit/explorer?run='+r.id+(plain(r.capability) ? '&capability='+r.capability : '')+(plain(r.namespace) ? '&namespace='+r.namespace : '')+'&at=observe'} : {})} : null;
+  const blocked={};
+  if(!s.capability) blocked.start='no-capability'; else if(!s.signedIn) blocked.start='signed-out';
+  const none=!run ? 'no-run' : !c ? 'no-records' : null;
+  if(none || s.held) blocked.replay=none ?? 'held';
+  if(s.mode!=='replay') blocked.pause='not-playing';
+  if(none || c.at>=length) blocked.step=none ?? 'at-end';
+  if(none) blocked.seek=none;
+  if(s.mode==='live') blocked.live='following';
+  return held('player',{$schema:'contracts/player.schema.json',mode:s.mode,run,
+    clock:c ? {at:Math.round(c.at/100)/10,length:Math.round(length/100)/10,x:across(c.at),
+      marks:c.steps.slice(0,400).map(m=>({n:m.n,label:String(m.label).slice(0,200),state:m.state,x:across(m.from),to:m.to}))} : null,
+    speed:s.speed ?? null,speeds:Object.entries(s.rates ?? {}).filter(([,v])=>Number.isFinite(v) && v>0).slice(0,12).map(([name,value])=>({name:String(name).slice(0,40),value,selected:value===s.speed})),blocked,observer:s.observer,objective:s.objective,scenarios:s.scenarios ?? []});
+}
+
+// Runs across the estate (contracts/run-list.schema.json): the rows estate-runs.mjs merges from the live
+// channel and the caller's retained runs, newest first, by the day each started in the reader's time zone.
+//   rows: mergeRuns(live, retained), the live ones every run the channel has carried that the list holds; retained: { state:
+//   reading|read|unavailable, count, more, reason?, code? }; capability: the Runs level's, or null on the
+//   estate home; zone: the reader's IANA time zone
+const OPENS=new Set(['completed','failed','ended','returned']);
+export function runListDocument({rows,retained,capability=null,zone}) {
+  const unread={},days=new Map();
+  const part=(t,o)=>Number.isFinite(t) ? new Intl.DateTimeFormat('en-CA',{timeZone:zone,hourCycle:'h23',...o}).format(t) : null;
+  for(const row of rows) {
+    const at=Date.parse(row.startedAt ?? row.seenAt ?? ''),day=part(at,{year:'numeric',month:'2-digit',day:'2-digit'});
+    const state=row.joined || row.state==='running' ? 'running' : ['completed','failed','ended'].includes(row.state) ? row.state
+      : row.state==='returned' ? 'completed' : row.state==='not completed' || !row.endedAt ? 'not-completed' : 'ended';
+    const open=OPENS.has(row.state) ? 'replay' : row.source!=='live' ? 'open' : !capability && row.held ? 'show' : 'follow';
+    if(row.capabilityId==null) unread['/days/runs/capability']='unpublished';
+    if(!Number.isFinite(at)) unread['/days/runs/started']=unread['/days/runs/time']='unpublished';
+    if(!plain(row.runId)) continue;
+    const item={id:row.runId,short:row.runId.slice(0,8),capability:row.capabilityId ?? null,started:row.startedAt ?? row.seenAt ?? null,
+      time:part(at,{hour:'2-digit',minute:'2-digit',second:'2-digit'}),state,exit:Number.isInteger(row.exitCode) ? row.exitCode : null,
+      capture:row.captureStatus==='complete' || row.captureStatus==='incomplete' ? row.captureStatus : null,
+      ...(row.capabilities?.length>1 ? {capabilities:row.capabilities.length} : {}),source:row.source==='live' ? 'live' : 'retained',joined:Boolean(row.joined),open,
+      href:'/circuit/explorer?run='+row.runId+(plain(row.capabilityId) ? '&capability='+row.capabilityId : '')+(plain(row.namespaceId) ? '&namespace='+row.namespaceId : '')};
+    if(!days.has(day)) days.set(day,[]);
+    days.get(day).push(item);
+  }
+  return held('run-list',{$schema:'contracts/run-list.schema.json',scope:{capability},live:{count:rows.filter(r=>r.source==='live').length},retained,
+    days:[...days].slice(0,400).map(([day,runs])=>({day,runs})),unread});
 }
 
 // The change set: the open page's own proposals, each at the component it changes. What no read carries

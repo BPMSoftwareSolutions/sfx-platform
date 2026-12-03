@@ -8,7 +8,8 @@
   "$schema",
   "capability",
   "runs",
-  "selections"
+  "selections",
+  "unread"
  ],
  "properties": {
   "$schema": {
@@ -327,6 +328,270 @@
       "minLength": 1,
       "maxLength": 200,
       "description": "The declared variant the run returned, where its evidence says: the outcome the console lights as reached, a success or a failure."
+     },
+     "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "scope",
+       "admitted",
+       "ended",
+       "exit",
+       "kept",
+       "trust",
+       "asked",
+       "answered",
+       "summary",
+       "calls",
+       "spans",
+       "testimony",
+       "notes"
+      ],
+      "description": "What the console reports of the run it holds, from its evidence model (run-evidence.mjs) and the API host's run read: how much of the run its evidence covers, when it was admitted and ended, its exit, whether its evidence is kept, what it was asked and answered, each provider call it made, where its time went, and the testimony its records carry. A fact no read carries is null, named in the document's unread.",
+      "properties": {
+       "scope": {
+        "enum": [
+         "whole-run",
+         "captured"
+        ],
+        "description": "whole-run: from its admission to its stored completion; captured: only the interval the page observed."
+       },
+       "admitted": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 40
+       },
+       "ended": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 40
+       },
+       "exit": {
+        "type": [
+         "integer",
+         "null"
+        ]
+       },
+       "kept": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 80,
+        "description": "Whether its evidence is kept, as the API host says it (its persistence)."
+       },
+       "trust": {
+        "type": "null",
+        "description": "No trust disposition is evaluated here; always null, named unread."
+       },
+       "asked": {
+        "type": "null",
+        "description": "The run API does not retain a run's input; always null, named unread."
+       },
+       "answered": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 200000,
+        "description": "The run’s output as the API host retains it, as JSON text indented by two spaces; null where it is not retained."
+       },
+       "summary": {
+        "type": [
+         "string",
+         "null"
+        ],
+        "maxLength": 20000,
+        "description": "The output's summary words, where it has them: the console can say them aloud."
+       },
+       "calls": {
+        "type": "array",
+        "maxItems": 400,
+        "description": "Each provider call the run made, in the order it made them.",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "provider",
+          "operation",
+          "ms",
+          "exchange",
+          "outcome",
+          "to",
+          "exchanged"
+         ],
+         "properties": {
+          "provider": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          },
+          "operation": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          },
+          "ms": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "minimum": 0
+          },
+          "exchange": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "minimum": 0,
+           "description": "The exchange's own milliseconds, where the records time it apart from its operation."
+          },
+          "outcome": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "maxLength": 200
+          },
+          "to": {
+           "type": "string",
+           "pattern": "^at=[a-z]+(&n=[0-9]+)?$"
+          },
+          "exchanged": {
+           "enum": [
+            "timed",
+            "untimed"
+           ],
+           "description": "Whether the records time the provider exchange apart from its owning operation (exchange)."
+          }
+         }
+        }
+       },
+       "spans": {
+        "type": "array",
+        "maxItems": 2000,
+        "description": "Where its time went: each phase, operation, provider call and untimed gap, in milliseconds from admission.",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "kind",
+          "from",
+          "to",
+          "ms",
+          "x",
+          "w"
+         ],
+         "properties": {
+          "kind": {
+           "enum": [
+            "phase",
+            "operation",
+            "provider",
+            "gap"
+           ]
+          },
+          "label": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200,
+           "description": "What the span is: its phase or operation, as the evidence names it; absent for a gap."
+          },
+          "from": {
+           "type": "number",
+           "description": "Where it starts, in milliseconds from the run’s admission (or the start the page observed)."
+          },
+          "to": {
+           "type": "number",
+           "description": "Where it ends, in milliseconds on the same clock."
+          },
+          "at": {
+           "type": "string",
+           "pattern": "^at=[a-z]+(&n=[0-9]+)?$",
+           "description": "The component the span belongs to, where it has one."
+          },
+          "ms": {
+           "type": "number",
+           "minimum": 0,
+           "description": "How long it took, in milliseconds to the tenth."
+          },
+          "x": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1000,
+           "description": "Where it starts across the track, out of 1000 of the run’s length."
+          },
+          "w": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1000,
+           "description": "How much of the track it covers, out of 1000."
+          }
+         }
+        }
+       },
+       "testimony": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "records",
+         "cells",
+         "edges",
+         "rejected",
+         "other",
+         "findings"
+        ],
+        "properties": {
+         "records": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "cells": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "edges": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "rejected": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "other": {
+          "type": "integer",
+          "minimum": 0
+         },
+         "findings": {
+          "type": "integer",
+          "minimum": 0
+         }
+        },
+        "description": "How many records the page holds for it, the cells and edges they testify to, the edge testimony rejected, the other failure observations, and the flow evidence findings."
+       },
+       "notes": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+         "enum": [
+          "admission-unread",
+          "completion-unread",
+          "capture-incomplete",
+          "held"
+         ]
+        },
+        "description": "What limits the report: no admission time (its clock begins where the page observed it), no stored completion (it ends where the page observed it), an incomplete capture (its conclusions held), or a replay held."
+       },
+       "held": {
+        "type": "string",
+        "maxLength": 600,
+        "description": "Why its replay is held, as the evidence model says it."
+       }
+      }
      }
     }
    }
@@ -380,6 +645,22 @@
       "maxLength": 240
      }
     }
+   }
+  },
+  "unread": {
+   "description": "Every member a run holds as null because no read carries it, by its pointer in this document (/runs/report/asked: every run's), with the reason, as the capability contract says them; data/console.json unread says each reason in words.",
+   "type": "object",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^(/([a-z][a-z-]*|[0-9]+))+$"
+   },
+   "additionalProperties": {
+    "enum": [
+     "unpublished",
+     "details-unavailable",
+     "contract-unread",
+     "unanswered"
+    ]
    }
   }
  },

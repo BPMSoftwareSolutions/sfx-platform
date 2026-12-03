@@ -235,7 +235,7 @@
      "description": "A list: the children are drawn once per record, which @item (or @<as>) names."
     },
     "as": {
-     "$ref": "#/$defs/name"
+     "$ref": "#/$defs/as"
     },
     "when": {
      "$ref": "#/$defs/value"
@@ -342,6 +342,7 @@
       "animate",
       "defs",
       "marker",
+      "mask",
       "linearGradient",
       "radialGradient",
       "stop"
@@ -370,7 +371,7 @@
      "type": "object",
      "propertyNames": {
       "type": "string",
-      "pattern": "^(id|viewBox|preserveAspectRatio|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|d|points|transform|path|dur|begin|repeatCount|keyPoints|keyTimes|calcMode|attributeName|values|rotate|marker-end|marker-start|refX|refY|markerWidth|markerHeight|markerUnits|orient|offset|pathLength|dx|dy|gradientUnits|fx|fy|focusable|font-size|name|open|hidden|href|title|lang|rel|target|role|tabindex|type|for|value|min|max|step|selected|checked|disabled|placeholder|rows|readonly|required|maxlength|low|high|optimum|method|action|download|datetime|cite|aria-[a-z]+(?:-[a-z]+)*|data-[a-z]+(?:-[a-z]+)*)$"
+      "pattern": "^(id|viewBox|preserveAspectRatio|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|d|points|transform|path|dur|begin|repeatCount|keyPoints|keyTimes|calcMode|attributeName|values|rotate|marker-end|mask|maskUnits|maskContentUnits|marker-start|refX|refY|markerWidth|markerHeight|markerUnits|orient|offset|pathLength|dx|dy|gradientUnits|fx|fy|focusable|font-size|name|open|hidden|href|title|lang|rel|target|role|tabindex|type|for|value|min|max|step|selected|checked|disabled|placeholder|rows|readonly|required|maxlength|low|high|optimum|method|action|download|datetime|cite|aria-[a-z]+(?:-[a-z]+)*|data-[a-z]+(?:-[a-z]+)*)$"
      },
      "additionalProperties": {
       "$ref": "#/$defs/value"
@@ -393,7 +394,7 @@
      "description": "A list slot (@items) or a list field: the element is drawn once per record, which @item (or @<as>) names, with @key, @index, @n, @first and @last beside it."
     },
     "as": {
-     "$ref": "#/$defs/name"
+     "$ref": "#/$defs/as"
     },
     "when": {
      "$ref": "#/$defs/value"
@@ -640,6 +641,13 @@
     }
    },
    "description": "A chart drawn as inline SVG from the values it names, every word it says (its value, its change, its ticks, its legend) recorded for the check."
+  },
+  "as": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 48,
+   "pattern": "^(?!(?:key|index|n|first|last)$)[a-z][a-z0-9-]*$",
+   "description": "The name each record takes in its scope: never key, index, n, first or last, which the scope sets beside it."
   }
  }
 }

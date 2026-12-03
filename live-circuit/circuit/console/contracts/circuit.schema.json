@@ -78,7 +78,8 @@
  "$defs": {
   "to": {
    "type": "string",
-   "pattern": "^at=[a-z]+(&n=[0-9]+)?$"
+   "pattern": "^(child=[0-9]+&)?at=[a-z]+(&n=[0-9]+)?(&do=[a-z-]+)?$",
+   "description": "Where a link opens, after the capability and the view: a component (at, n); an execution the run invoked, on its own capability (child, its key in the run's executions); and a command the console carries out there (do: replay, copy-link, download, say). Without the console's script a command is only the link."
   },
   "text": {
    "type": "object",
@@ -498,6 +499,10 @@
         "type": "string",
         "pattern": "^card-[0-9]+$",
         "description": "In the estate view, the card a wire that joins no parts belongs to (a chip's pins)."
+       },
+       "cut": {
+        "const": true,
+        "description": "A wire drawn over parts it does not join (an estate chip's pin, rising over its blueprint's plates): every part's box is cut from it, so it passes beneath them and their words stay clear."
        }
       }
      }
@@ -923,7 +928,8 @@
       "outcome",
       "observe",
       "authority",
-      "change"
+      "change",
+      "run"
      ]
     },
     "title": {
@@ -1170,6 +1176,134 @@
      "type": "string",
      "pattern": "^[a-z0-9-]+$",
      "description": "The infographic of this level, by its id in the infographic layer (designs/infographic-layer/data/infographics), drawn beneath its tiles."
+    },
+    "timeline": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "spans",
+      "axis"
+     ],
+     "description": "Where a run's time went, laid out across its length out of 1000: each phase, operation, provider call and untimed gap a span, opening the component it belongs to, with what it took in its popup; and the axis beneath, in seconds.",
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "spans": {
+       "type": "array",
+       "maxItems": 2000,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "kind",
+         "label",
+         "x",
+         "w",
+         "lane",
+         "about"
+        ],
+        "properties": {
+         "kind": {
+          "enum": [
+           "phase",
+           "operation",
+           "provider",
+           "gap"
+          ]
+         },
+         "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 600
+         },
+         "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "w": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "lane": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3,
+          "description": "The row it is drawn on: phases, operations, provider calls, gaps."
+         },
+         "about": {
+          "type": "string",
+          "maxLength": 2000
+         },
+         "to": {
+          "$ref": "#/$defs/to"
+         }
+        }
+       }
+      },
+      "axis": {
+       "type": "array",
+       "maxItems": 12,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "x",
+         "label"
+        ],
+        "properties": {
+         "x": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000
+         },
+         "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+         }
+        }
+       }
+      }
+     }
+    },
+    "notes": {
+     "type": "array",
+     "maxItems": 12,
+     "description": "What limits what the level shows, each said once in the console's words, in its tone.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "text",
+       "tone"
+      ],
+      "properties": {
+       "text": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 2000
+       },
+       "tone": {
+        "enum": [
+         "quiet",
+         "warn",
+         "danger"
+        ]
+       }
+      }
+     }
+    },
+    "summary": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 20000,
+     "description": "Words the run answered with that the console can say aloud: its output's summary."
     }
    }
   },

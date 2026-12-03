@@ -796,7 +796,95 @@
     "show-on-circuit": "Show on the circuit",
     "scenario-waiting": "Waiting for the scenario revision…",
     "proposed-value": "Proposed value",
-    "value-unavailable": "Unavailable"
+    "value-unavailable": "Unavailable",
+    "strip-label": "Run strip",
+    "strip-start": "Start a run",
+    "strip-run-none": "No run yet",
+    "strip-run-none-about": "A run appears here as it starts, from any client.",
+    "strip-run-chip-about": "Open run {id}: what it returned, what it took and where its time went.",
+    "strip-at": "{at} s of {length} s",
+    "strip-speed": "Speed",
+    "strip-speed-option": "{name} · {v}×",
+    "strip-scenario": "Scenario",
+    "objective-label": "Start from an objective",
+    "objective-hint": "Describe an objective: the universal capability picks a capability and runs it",
+    "objective-about": "Typed or dictated, the objective goes to the universal capability, which chooses a capability and runs it. The console follows that run.",
+    "objective-run": "Run",
+    "objective-dictate": "Dictate",
+    "list-title": "Runs across the estate",
+    "list-title-of": "Its runs",
+    "list-about": "Every run the live channel carries since this page opened, of any capability and from any client, with your runs the identity database retains, newest first.",
+    "list-live": "{n} live",
+    "list-live-about": "Runs the live channel has carried since this page opened, from every client.",
+    "list-retained": "{n} retained",
+    "list-retained-about": "Your runs the identity database retains, read through the API host, 50 at a time.",
+    "list-open": "Open a run",
+    "list-open-hint": "A run’s ID, of any capability",
+    "list-open-go": "Open",
+    "list-all": "Runs of every capability",
+    "list-none": "No run yet. Runs appear here as they start.",
+    "list-none-of": "No run of this capability yet.",
+    "list-day-unknown": "Time not reported",
+    "list-capability-unnamed": "Capability not named",
+    "list-exit": "exit {v}",
+    "list-joined": "joined after it started",
+    "list-capabilities": "{n} capabilities",
+    "run-title": "Run {id}",
+    "run-sub": "{capability} · {how}",
+    "run-outcome": "Outcome",
+    "run-took": "Took",
+    "run-exit": "Exit",
+    "run-admitted": "Admitted",
+    "run-ended": "Ended",
+    "run-kept": "Evidence kept",
+    "run-trust": "Trust",
+    "run-asked-title": "Asked and answered",
+    "run-answered": "Answered",
+    "run-summary": "Summary",
+    "run-calls-title": "Providers it called",
+    "run-calls-none": "No provider call could be joined to this run’s records. A declared provider alone does not establish a call.",
+    "run-invoked-title": "Executions in this run",
+    "run-invoked-note": "depth {n}",
+    "run-time-title": "Where its time went",
+    "run-testimony-title": "Testimony",
+    "run-records": "Records",
+    "run-records-about": "Records this page holds for the run, from the live channel or its retained events.",
+    "run-cells": "Cells",
+    "run-cells-about": "Circuit cells its records testify to.",
+    "run-edges": "Edges",
+    "run-edges-about": "Circuit edges its records testify to.",
+    "run-rejected": "Rejected edges",
+    "run-rejected-about": "Edge testimony that names no declared edge.",
+    "run-other": "Other failures",
+    "run-other-about": "Failure observations outside the circuit’s cells and edges.",
+    "run-findings": "Flow findings",
+    "run-findings-about": "Gaps between the declared flow and what the records show.",
+    "run-note-links": "Its link opens only for those with access to the run, while the API host retains it.",
+    "list-capture-incomplete": "capture incomplete",
+    "list-again-unavailable": "Read your retained runs again",
+    "list-earlier-true": "Show earlier runs",
+    "strip-mark": "{label} · {state}",
+    "list-row-about": "{open} run {id}",
+    "list-about-of": "The runs of this capability the live channel has carried since this page opened, with your runs of it the identity database retains, newest first.",
+    "home-catalogue-title": "The catalogue",
+    "home-catalogue-about": "Every capability the API host lists, by group, each opening its console.",
+    "run-level-title": "Its runs",
+    "run-none": "Run this capability from its input contract, or open an earlier run below.",
+    "run-actions": "What can be done with this run",
+    "run-facts": "The run",
+    "run-seconds": "{v} s",
+    "run-ms": "{v} ms",
+    "run-exit-about": "The run’s exit code, as the API host’s run read gives it.",
+    "run-admitted-about": "When the API host admitted the run, as its run read gives it.",
+    "run-ended-about": "When the run’s completion was stored, as the API host’s run read gives it.",
+    "run-kept-about": "Whether the run’s evidence is kept, as the API host says it.",
+    "run-trust-about": "No trust disposition is evaluated for a run here.",
+    "run-asked-unread": "Asked: {why}",
+    "run-answered-unread": "Answered: {why}",
+    "run-steps": "Timed steps",
+    "run-time-none": "No interval of this run is timed by its records.",
+    "run-call-timed": "{operation} · exchange {v} ms",
+    "run-call-untimed": "{operation} · exchange not timed apart from its operation"
   },
   "outcomes": {
     "ready": {
@@ -855,6 +943,470 @@
       "tone": "quiet",
       "glyph": "uncertain",
       "about": "The read that carries this has not answered yet, or it failed: the status beneath says which."
+    }
+  },
+  "runs": {
+    "modes": {
+      "live": {
+        "label": "Live",
+        "tone": "good",
+        "glyph": "signal",
+        "about": "Following the newest run the API host publishes, of any capability, as it happens."
+      },
+      "replay": {
+        "label": "Replay",
+        "tone": "accent",
+        "glyph": "replay",
+        "about": "Playing the held run’s records on its own clock."
+      },
+      "paused": {
+        "label": "Paused",
+        "tone": "quiet",
+        "glyph": "pause",
+        "about": "The clock is stopped where the run stood. Step, seek or play on."
+      },
+      "ended": {
+        "label": "Ended",
+        "tone": "quiet",
+        "glyph": "check-circle",
+        "about": "The replay reached the end of its run."
+      }
+    },
+    "states": {
+      "running": {
+        "label": "running",
+        "tone": "accent",
+        "glyph": "hourglass",
+        "about": "The run has not ended: the live channel carries it as it goes."
+      },
+      "completed": {
+        "label": "completed",
+        "tone": "good",
+        "glyph": "check-circle",
+        "about": "The run ended and returned a declared success."
+      },
+      "failed": {
+        "label": "failed",
+        "tone": "danger",
+        "glyph": "alert",
+        "about": "The run ended in a declared failure, or without returning a success."
+      },
+      "ended": {
+        "label": "ended",
+        "tone": "quiet",
+        "glyph": "stop",
+        "about": "The live channel carried its end; its outcome is in its records."
+      },
+      "not-completed": {
+        "label": "not completed",
+        "tone": "warn",
+        "glyph": "uncertain",
+        "about": "The identity database keeps no completion for it: it may have been lost before it completed. It is never assumed to be running."
+      },
+      "not-fulfilled": {
+        "label": "not fulfilled",
+        "tone": "warn",
+        "glyph": "stop",
+        "about": "The run ended without reaching a declared outcome."
+      }
+    },
+    "sources": {
+      "live": {
+        "label": "Live",
+        "tone": "accent",
+        "glyph": "signal",
+        "about": "The page holds its records from the live channel."
+      },
+      "retained": {
+        "label": "Retained",
+        "tone": "quiet",
+        "glyph": "history",
+        "about": "Read from the identity database through the API host."
+      }
+    },
+    "opens": {
+      "replay": {
+        "label": "Replay",
+        "tone": "accent",
+        "glyph": "replay",
+        "about": "Replay the run on its own clock, on the capability it executed."
+      },
+      "follow": {
+        "label": "Follow",
+        "tone": "good",
+        "glyph": "signal",
+        "about": "Follow the run as it goes, on the capability it executed."
+      },
+      "show": {
+        "label": "Show",
+        "tone": "quiet",
+        "glyph": "eye",
+        "about": "Show the run this page holds, in the estate look."
+      },
+      "open": {
+        "label": "Open",
+        "tone": "quiet",
+        "glyph": "folder",
+        "about": "Open the run as the identity database kept it."
+      }
+    },
+    "controls": {
+      "run": {
+        "label": "Run it",
+        "tone": "accent",
+        "glyph": "play",
+        "about": "Open this capability’s input contract, fill it and run it."
+      },
+      "replay": {
+        "label": "Replay",
+        "tone": "quiet",
+        "glyph": "replay",
+        "about": "Play the held run again from its admission."
+      },
+      "pause": {
+        "label": "Pause",
+        "tone": "quiet",
+        "glyph": "pause",
+        "about": "Stop the clock where the run stands."
+      },
+      "step": {
+        "label": "Step",
+        "tone": "quiet",
+        "glyph": "step-fwd",
+        "about": "Move the clock to the next step of the run."
+      },
+      "seek": {
+        "label": "Seek the run",
+        "tone": "quiet",
+        "glyph": "route",
+        "about": "Each mark is a step of the run, where it stood lit; pick one to put the clock there."
+      },
+      "live": {
+        "label": "Live",
+        "tone": "quiet",
+        "glyph": "signal",
+        "about": "Return to the newest run, as it happens."
+      },
+      "theme": {
+        "label": "Light or dark",
+        "tone": "quiet",
+        "glyph": "eye",
+        "about": "Draw the console light or dark."
+      }
+    },
+    "why": {
+      "no-capability": {
+        "label": "Open a capability first: its circuit and input contract say what to run.",
+        "tone": "quiet",
+        "glyph": "cube",
+        "about": "Run it acts on the open capability."
+      },
+      "no-run": {
+        "label": "No run yet. A run appears here as it starts.",
+        "tone": "quiet",
+        "glyph": "hourglass",
+        "about": "The clock plays a run’s records; none has arrived."
+      },
+      "no-records": {
+        "label": "This run’s records are not on the page, so its clock cannot play.",
+        "tone": "quiet",
+        "glyph": "uncertain",
+        "about": "Only a run whose records the page holds or reads can be replayed."
+      },
+      "not-playing": {
+        "label": "The clock is not playing.",
+        "tone": "quiet",
+        "glyph": "pause",
+        "about": "Pause stops a clock that is playing."
+      },
+      "at-end": {
+        "label": "The clock is at the end of the run.",
+        "tone": "quiet",
+        "glyph": "check-circle",
+        "about": "Step moves to the next step; there is none."
+      },
+      "following": {
+        "label": "Already following the newest run.",
+        "tone": "quiet",
+        "glyph": "signal",
+        "about": "Live returns to the newest run; the console is already there."
+      },
+      "signed-out": {
+        "label": "Sign in to run a capability.",
+        "tone": "quiet",
+        "glyph": "lock",
+        "about": "Running a capability needs your sign-in to the API host."
+      },
+      "held": {
+        "label": "This capture is incomplete, so its replay is held.",
+        "tone": "quiet",
+        "glyph": "alert",
+        "about": "Playback and conclusions wait for a complete capture."
+      }
+    },
+    "observer": {
+      "connecting": {
+        "label": "Connecting to the live channel",
+        "tone": "quiet",
+        "glyph": "signal",
+        "about": "The console is opening the API host’s live channel."
+      },
+      "open": {
+        "label": "Live channel open · {n} runs seen since this page opened",
+        "tone": "good",
+        "glyph": "signal",
+        "about": "The API host’s live channel carries every run it admits, from any client."
+      },
+      "closed": {
+        "label": "Live channel closed · reconnecting",
+        "tone": "warn",
+        "glyph": "signal-off",
+        "about": "The live channel closed; the console reconnects on its own."
+      },
+      "unavailable": {
+        "label": "Live channel unavailable",
+        "tone": "danger",
+        "glyph": "signal-off",
+        "about": "The API host’s live channel cannot be reached; no live run is shown."
+      }
+    },
+    "voice": {
+      "ready": {
+        "label": "Voice ready",
+        "tone": "quiet",
+        "glyph": "mic",
+        "about": "Dictation is ready: the microphone listens until you stop it."
+      },
+      "listening": {
+        "label": "Listening…",
+        "tone": "accent",
+        "glyph": "mic",
+        "about": "What you say is written into the objective as you say it."
+      },
+      "blocked": {
+        "label": "Microphone access is blocked for this site.",
+        "tone": "warn",
+        "glyph": "alert",
+        "about": "Dictation cannot listen; type the objective instead."
+      },
+      "unsupported": {
+        "label": "Dictation is unavailable in this browser.",
+        "tone": "warn",
+        "glyph": "alert",
+        "about": "Dictation cannot listen; type the objective instead."
+      },
+      "no-microphone": {
+        "label": "No microphone was found.",
+        "tone": "warn",
+        "glyph": "alert",
+        "about": "Dictation cannot listen; type the objective instead."
+      },
+      "offline": {
+        "label": "Dictation needs a network connection here.",
+        "tone": "warn",
+        "glyph": "alert",
+        "about": "Dictation cannot listen; type the objective instead."
+      },
+      "unheard": {
+        "label": "Nothing was heard; try again.",
+        "tone": "warn",
+        "glyph": "alert",
+        "about": "Dictation cannot listen; type the objective instead."
+      },
+      "language": {
+        "label": "This language is not supported for dictation.",
+        "tone": "warn",
+        "glyph": "alert",
+        "about": "Dictation cannot listen; type the objective instead."
+      }
+    },
+    "objective": {
+      "admitting": {
+        "label": "Admitting the objective…",
+        "tone": "quiet",
+        "glyph": "hourglass",
+        "about": "The API host is admitting the objective to the universal capability."
+      },
+      "following": {
+        "label": "Following run {run}: the capability it chose opens as it starts.",
+        "tone": "good",
+        "glyph": "signal",
+        "about": "The universal capability admitted the objective; its run opens as it starts."
+      },
+      "sign-in": {
+        "label": "Sign in to run an objective. Nothing was admitted.",
+        "tone": "warn",
+        "glyph": "lock",
+        "about": "Running an objective needs your sign-in to the API host."
+      },
+      "no-identity": {
+        "label": "The API host admitted it but returned no run identity.",
+        "tone": "warn",
+        "glyph": "uncertain",
+        "about": "Without a run identity the console cannot follow the run."
+      },
+      "refused": {
+        "label": "The API host refused the objective ({code}).",
+        "tone": "danger",
+        "glyph": "refused",
+        "about": "The API host said why in its code."
+      },
+      "unavailable": {
+        "label": "The API host could not be reached. Nothing was admitted.",
+        "tone": "danger",
+        "glyph": "signal-off",
+        "about": "Nothing was sent on; try again when the API host answers."
+      }
+    },
+    "retained": {
+      "reading": {
+        "label": "Reading your retained runs…",
+        "tone": "quiet",
+        "glyph": "hourglass",
+        "about": "The API host is reading your retained runs from the identity database."
+      },
+      "sign-in": {
+        "label": "Sign in to list your retained runs.",
+        "tone": "warn",
+        "glyph": "lock",
+        "about": "Your retained runs are listed only for you, signed in."
+      },
+      "refused": {
+        "label": "Your retained runs could not be listed ({code}).",
+        "tone": "danger",
+        "glyph": "refused",
+        "about": "The API host refused the list read and said why in its code."
+      },
+      "unexpected": {
+        "label": "Your retained runs could not be listed: the answer departs from its contract.",
+        "tone": "danger",
+        "glyph": "uncertain",
+        "about": "The answer was not a retained run list (retained-run-list.v1), so no row is shown from it."
+      },
+      "connection": {
+        "label": "Your retained runs could not be listed: the API host could not be reached.",
+        "tone": "danger",
+        "glyph": "signal-off",
+        "about": "The API host could not be reached. Live runs still appear."
+      }
+    },
+    "notes": {
+      "admission-unread": {
+        "label": "Admission time unavailable: its clock begins where this page observed it.",
+        "tone": "warn",
+        "glyph": "uncertain",
+        "about": "The API host’s run read gives no admission time at or before the first record."
+      },
+      "completion-unread": {
+        "label": "Stored completion time unavailable: its clock ends where this page observed it.",
+        "tone": "warn",
+        "glyph": "uncertain",
+        "about": "The API host’s run read gives no stored completion at or after the last record."
+      },
+      "capture-incomplete": {
+        "label": "This capture is incomplete: its replay and conclusions are held.",
+        "tone": "warn",
+        "glyph": "alert",
+        "about": "The records the page holds for this run are not complete."
+      },
+      "held": {
+        "label": "Replay held: {why}",
+        "tone": "warn",
+        "glyph": "alert",
+        "about": "The evidence model could not place the records on the run’s clock."
+      }
+    },
+    "scopes": {
+      "whole-run": {
+        "label": "admission to completion",
+        "tone": "good",
+        "glyph": "clock",
+        "about": "From the API host’s admission to the stored completion."
+      },
+      "captured": {
+        "label": "captured interval",
+        "tone": "warn",
+        "glyph": "stopwatch",
+        "about": "Only the interval this page observed: the admission or the stored completion is unavailable."
+      }
+    },
+    "spans": {
+      "phase": {
+        "label": "Phase",
+        "tone": "quiet",
+        "glyph": "stages",
+        "about": "A phase of the run as its records time it: startup, the scenario, finalization."
+      },
+      "operation": {
+        "label": "Operation",
+        "tone": "accent",
+        "glyph": "layers",
+        "about": "An operation of the circuit, from its first record to its last."
+      },
+      "provider": {
+        "label": "Provider call",
+        "tone": "accent",
+        "glyph": "plug",
+        "about": "An operation that called a provider."
+      },
+      "gap": {
+        "label": "No timed record",
+        "tone": "quiet",
+        "glyph": "gap",
+        "about": "No record times this interval."
+      }
+    },
+    "marks": {
+      "done": {
+        "label": "Passed",
+        "tone": "good",
+        "glyph": "check",
+        "about": "The run passed this step."
+      },
+      "current": {
+        "label": "Under way",
+        "tone": "accent",
+        "glyph": "play",
+        "about": "The step the clock stands on."
+      },
+      "failed": {
+        "label": "Failed here",
+        "tone": "danger",
+        "glyph": "alert",
+        "about": "The run stopped at this step without a success."
+      },
+      "pending": {
+        "label": "Not reached",
+        "tone": "quiet",
+        "glyph": "minus",
+        "about": "The clock has not reached this step."
+      }
+    },
+    "actions": {
+      "replay": {
+        "label": "Replay",
+        "tone": "accent",
+        "glyph": "replay",
+        "about": "Play this run again from its admission, on its own clock."
+      },
+      "copy": {
+        "label": "Copy link",
+        "tone": "quiet",
+        "glyph": "link",
+        "about": "Copy a link that opens this run, for those with access to it."
+      },
+      "download": {
+        "label": "Download evidence",
+        "tone": "quiet",
+        "glyph": "download",
+        "about": "Download the records the page holds for this run, with what they do not establish."
+      },
+      "say": {
+        "label": "Say the summary",
+        "tone": "quiet",
+        "glyph": "mic",
+        "about": "Say the run’s summary aloud."
+      }
     }
   }
 }

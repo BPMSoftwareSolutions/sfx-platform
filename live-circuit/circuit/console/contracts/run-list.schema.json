@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/run-list.schema.json",
+  "title": "Runs across the estate",
+  "description": "The runs the console lists, in both clients: the runs the live channel has carried since the page opened, of any capability and from any client, merged with the caller's runs the identity database retains, read through the API host (GET /workspace/retained-runs, retained-run-list.v1), newest first, by day. Built by console-documents.js runListDocument. A run the live channel holds wins over its retained row. Every word is the console's: a state, a source or a reason here is a key its words name.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "scope",
+    "live",
+    "retained",
+    "days",
+    "unread"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/run-list.schema.json",
+      "description": "This contract, by its path from the console folder (live-circuit/circuit/console)."
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability"
+      ],
+      "properties": {
+        "capability": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200,
+          "description": "The capability whose runs are listed, on its Runs level; null on the estate home, which lists every run."
+        }
+      }
+    },
+    "live": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Runs the live channel has carried since the page opened that the list holds: every one on the estate home, the capability’s own on its Runs level."
+        }
+      }
+    },
+    "retained": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "count",
+        "more"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "reading",
+            "read",
+            "unavailable"
+          ]
+        },
+        "count": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Retained runs read so far; null until the first page answers."
+        },
+        "more": {
+          "type": "boolean",
+          "description": "Whether the identity database holds earlier runs than those read: the list offers the next page."
+        },
+        "reason": {
+          "enum": [
+            "sign-in",
+            "refused",
+            "unexpected",
+            "connection"
+          ],
+          "description": "Why the list could not be read: the reader is signed out, the API host refused it (code), it answered outside its contract, or it could not be reached."
+        },
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+        }
+      }
+    },
+    "days": {
+      "type": "array",
+      "maxItems": 400,
+      "description": "The runs listed, by the day each started (or was first seen), the newest day first.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "day",
+          "runs"
+        ],
+        "properties": {
+          "day": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+            "description": "The day, in the reader's own time zone; null for runs no read gave a time."
+          },
+          "runs": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "$ref": "#/$defs/run"
+            }
+          }
+        }
+      }
+    },
+    "unread": {
+      "description": "Every member a row holds as null because no read carries it, by its pointer (/days/runs/capability: every row's), with the reason, as the capability contract says them; data/console.json unread says each reason in words.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^(/([a-z][a-z-]*|[0-9]+))+$"
+      },
+      "additionalProperties": {
+        "enum": [
+          "unpublished",
+          "details-unavailable",
+          "contract-unread",
+          "unanswered"
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "short",
+        "capability",
+        "started",
+        "time",
+        "state",
+        "exit",
+        "capture",
+        "source",
+        "joined",
+        "open",
+        "href"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"
+        },
+        "short": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._:-]{1,8}$"
+        },
+        "capability": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200,
+          "description": "The capability the run executed; null where no read names it."
+        },
+        "started": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "When it was admitted (or first seen on the channel, for a run joined after it started), as the read gave it."
+        },
+        "time": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{2}:[0-9]{2}(:[0-9]{2})?$",
+          "description": "That moment's time of day, in the reader's own time zone."
+        },
+        "state": {
+          "enum": [
+            "running",
+            "completed",
+            "failed",
+            "ended",
+            "not-completed"
+          ]
+        },
+        "exit": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "capture": {
+          "enum": [
+            "complete",
+            "incomplete",
+            null
+          ]
+        },
+        "capabilities": {
+          "type": "integer",
+          "minimum": 2,
+          "description": "How many capabilities it executed, where the page saw more than one; absent otherwise."
+        },
+        "source": {
+          "enum": [
+            "live",
+            "retained"
+          ]
+        },
+        "joined": {
+          "type": "boolean",
+          "description": "Whether the page joined the run after it started, so its records here begin part-way."
+        },
+        "open": {
+          "enum": [
+            "replay",
+            "follow",
+            "show",
+            "open"
+          ],
+          "description": "What opening it does: replay an ended run, follow a running one, show the run the page holds, or open a retained run as it was kept."
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^/circuit/explorer\\?run=[A-Za-z0-9._:-]+(&capability=[A-Za-z0-9._:-]+)?(&namespace=[A-Za-z0-9._:-]+)?$",
+          "description": "Where it opens: the run, on the capability it executed."
+        }
+      }
+    }
+  }
+}

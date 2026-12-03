@@ -17,7 +17,8 @@
   "outcomes",
   "words",
   "page",
-  "unread"
+  "unread",
+  "runs"
  ],
  "properties": {
   "$schema": {
@@ -313,6 +314,453 @@
     }
    },
    "description": "Each reason a console document gives for a fact it does not carry (the unread of contracts/capability.schema.json and catalogue.schema.json), in words."
+  },
+  "runs": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "modes",
+    "states",
+    "sources",
+    "opens",
+    "controls",
+    "why",
+    "observer",
+    "voice",
+    "objective",
+    "retained",
+    "notes",
+    "scopes",
+    "spans",
+    "marks",
+    "actions"
+   ],
+   "description": "The run surfaces’ keyed words (the run strip, the objective composer, the run lists and the run report), each value a document gives (contracts/player.schema.json, run-list.schema.json, runs.schema.json) with its words, glyph, tone and what it says in full.",
+   "properties": {
+    "modes": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "live",
+      "replay",
+      "paused",
+      "ended"
+     ],
+     "properties": {
+      "live": {
+       "$ref": "#/$defs/said"
+      },
+      "replay": {
+       "$ref": "#/$defs/said"
+      },
+      "paused": {
+       "$ref": "#/$defs/said"
+      },
+      "ended": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "How the console follows runs (player mode)."
+    },
+    "states": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "running",
+      "completed",
+      "failed",
+      "ended",
+      "not-completed",
+      "not-fulfilled"
+     ],
+     "properties": {
+      "running": {
+       "$ref": "#/$defs/said"
+      },
+      "completed": {
+       "$ref": "#/$defs/said"
+      },
+      "failed": {
+       "$ref": "#/$defs/said"
+      },
+      "ended": {
+       "$ref": "#/$defs/said"
+      },
+      "not-completed": {
+       "$ref": "#/$defs/said"
+      },
+      "not-fulfilled": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "A run’s state, in the strip and the lists."
+    },
+    "sources": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "live",
+      "retained"
+     ],
+     "properties": {
+      "live": {
+       "$ref": "#/$defs/said"
+      },
+      "retained": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "Where the page holds a run’s records from."
+    },
+    "opens": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "replay",
+      "follow",
+      "show",
+      "open"
+     ],
+     "properties": {
+      "replay": {
+       "$ref": "#/$defs/said"
+      },
+      "follow": {
+       "$ref": "#/$defs/said"
+      },
+      "show": {
+       "$ref": "#/$defs/said"
+      },
+      "open": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "What opening a listed run does."
+    },
+    "controls": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "run",
+      "replay",
+      "pause",
+      "step",
+      "seek",
+      "live",
+      "theme"
+     ],
+     "properties": {
+      "run": {
+       "$ref": "#/$defs/said"
+      },
+      "replay": {
+       "$ref": "#/$defs/said"
+      },
+      "pause": {
+       "$ref": "#/$defs/said"
+      },
+      "step": {
+       "$ref": "#/$defs/said"
+      },
+      "seek": {
+       "$ref": "#/$defs/said"
+      },
+      "live": {
+       "$ref": "#/$defs/said"
+      },
+      "theme": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "The run strip’s controls: label is the control’s words, about what it does."
+    },
+    "why": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "no-capability",
+      "no-run",
+      "no-records",
+      "not-playing",
+      "at-end",
+      "following",
+      "signed-out",
+      "held"
+     ],
+     "properties": {
+      "no-capability": {
+       "$ref": "#/$defs/said"
+      },
+      "no-run": {
+       "$ref": "#/$defs/said"
+      },
+      "no-records": {
+       "$ref": "#/$defs/said"
+      },
+      "not-playing": {
+       "$ref": "#/$defs/said"
+      },
+      "at-end": {
+       "$ref": "#/$defs/said"
+      },
+      "following": {
+       "$ref": "#/$defs/said"
+      },
+      "signed-out": {
+       "$ref": "#/$defs/said"
+      },
+      "held": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "Why a control cannot act now (player blocked)."
+    },
+    "observer": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "connecting",
+      "open",
+      "closed",
+      "unavailable"
+     ],
+     "properties": {
+      "connecting": {
+       "$ref": "#/$defs/said"
+      },
+      "open": {
+       "$ref": "#/$defs/said"
+      },
+      "closed": {
+       "$ref": "#/$defs/said"
+      },
+      "unavailable": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "The live channel’s connection; open says how many runs it carried ({n})."
+    },
+    "voice": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ready",
+      "listening",
+      "blocked",
+      "unsupported",
+      "no-microphone",
+      "offline",
+      "unheard",
+      "language"
+     ],
+     "properties": {
+      "ready": {
+       "$ref": "#/$defs/said"
+      },
+      "listening": {
+       "$ref": "#/$defs/said"
+      },
+      "blocked": {
+       "$ref": "#/$defs/said"
+      },
+      "unsupported": {
+       "$ref": "#/$defs/said"
+      },
+      "no-microphone": {
+       "$ref": "#/$defs/said"
+      },
+      "offline": {
+       "$ref": "#/$defs/said"
+      },
+      "unheard": {
+       "$ref": "#/$defs/said"
+      },
+      "language": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "Dictation’s state."
+    },
+    "objective": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "admitting",
+      "following",
+      "sign-in",
+      "no-identity",
+      "refused",
+      "unavailable"
+     ],
+     "properties": {
+      "admitting": {
+       "$ref": "#/$defs/said"
+      },
+      "following": {
+       "$ref": "#/$defs/said"
+      },
+      "sign-in": {
+       "$ref": "#/$defs/said"
+      },
+      "no-identity": {
+       "$ref": "#/$defs/said"
+      },
+      "refused": {
+       "$ref": "#/$defs/said"
+      },
+      "unavailable": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "What happened to the last objective ({run}, {code})."
+    },
+    "retained": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "reading",
+      "sign-in",
+      "refused",
+      "unexpected",
+      "connection"
+     ],
+     "properties": {
+      "reading": {
+       "$ref": "#/$defs/said"
+      },
+      "sign-in": {
+       "$ref": "#/$defs/said"
+      },
+      "refused": {
+       "$ref": "#/$defs/said"
+      },
+      "unexpected": {
+       "$ref": "#/$defs/said"
+      },
+      "connection": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "Reading the caller’s retained runs, and why they could not be listed ({code})."
+    },
+    "notes": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "admission-unread",
+      "completion-unread",
+      "capture-incomplete",
+      "held"
+     ],
+     "properties": {
+      "admission-unread": {
+       "$ref": "#/$defs/said"
+      },
+      "completion-unread": {
+       "$ref": "#/$defs/said"
+      },
+      "capture-incomplete": {
+       "$ref": "#/$defs/said"
+      },
+      "held": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "What limits a run’s report."
+    },
+    "scopes": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "whole-run",
+      "captured"
+     ],
+     "properties": {
+      "whole-run": {
+       "$ref": "#/$defs/said"
+      },
+      "captured": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "What a run’s length covers."
+    },
+    "spans": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "phase",
+      "operation",
+      "provider",
+      "gap"
+     ],
+     "properties": {
+      "phase": {
+       "$ref": "#/$defs/said"
+      },
+      "operation": {
+       "$ref": "#/$defs/said"
+      },
+      "provider": {
+       "$ref": "#/$defs/said"
+      },
+      "gap": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "A kind of timed span in where a run’s time went."
+    },
+    "marks": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "done",
+      "current",
+      "failed",
+      "pending"
+     ],
+     "properties": {
+      "done": {
+       "$ref": "#/$defs/said"
+      },
+      "current": {
+       "$ref": "#/$defs/said"
+      },
+      "failed": {
+       "$ref": "#/$defs/said"
+      },
+      "pending": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "A step’s state on the run clock."
+    },
+    "actions": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "replay",
+      "copy",
+      "download",
+      "say"
+     ],
+     "properties": {
+      "replay": {
+       "$ref": "#/$defs/said"
+      },
+      "copy": {
+       "$ref": "#/$defs/said"
+      },
+      "download": {
+       "$ref": "#/$defs/said"
+      },
+      "say": {
+       "$ref": "#/$defs/said"
+      }
+     },
+     "description": "What can be done with the run a Runs level holds."
+    }
+   }
   }
  },
  "$defs": {

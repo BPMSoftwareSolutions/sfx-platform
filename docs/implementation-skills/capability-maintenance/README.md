@@ -24,7 +24,7 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 |---|---|
 | `console-data.js` | The console's data, loaded from its registry and held to its contracts at load; a departure stops the console and is said in full |
 | `contract-check.js` | Holding a document to its contract, in the browser and in Node, with no dependency |
-| `console-documents.js` | The adapter: the capability, runs, change set and catalogue documents built from the API host's reads and held to their contracts |
+| `console-documents.js` | The adapter: the capability, runs (with each run's report), change set, catalogue, run strip and run list documents built from the API host's reads and the client's state, and held to their contracts |
 | `console-layout.js` | The layout engine: the five views, each component's level, the run's route and its lights |
 | `explorer-shell.js` | The mounted landmarks: console bar, run strip, circuit, lens, panel dock and status line |
 | `console-scene.js` | Each look drawn from the capability document, the published scene node each drawn part stands for, and the run's estate |
@@ -54,13 +54,29 @@ ended run whole). In the estate look, until the run's circuits are available at
 the clock's position, the declaration stands alone. Only mapped scene identities
 are evidence: a navigation link on a legend or result caption is not.
 
+The route and the dot join the parts and never cross them. The circuit block
+cuts every part's box (each node's hit shape) from both through its route mask,
+so the route meets each operation, port, provider, slot and binding at its edge
+and no part's words are drawn over. A wire drawn over parts it does not join (an
+estate chip's pin, rising over its blueprint's plates) carries `cut` and passes
+beneath them the same way. Every animation keeps the drawing's one clock: a
+nested `svg` (an estate chip's blueprint) has a clock of its own, so a chip's
+appearance animates on a group around it, and the run clock pauses and places
+every nested clock with the drawing's. A chip's status word changes in place
+when its execution moves on; only a new execution redraws the estate. The
+desktop check holds both: `observeCircuit` reports any animation off the
+drawing's clock and whether the route, the dot and every part are cut.
+
 The run strip always offers both ways to start a run. **Run this capability**
 opens the Given level, or a separate input step when the circuit is unavailable,
 with the first editable field focused. The objective composer beside it admits
 the universal capability and follows that run in its Runs level. Keep both
 visible on every capability, never inside a level the user must find first.
-The run strip, Runs panels and estate home are not yet drawn from the console's
-blocks; their words are in `console.json`.
+The run strip, the Runs level and the estate home are designed as the console's
+pages (`pages/run-strip.json`, `runs.json`, `estate.json`) over the run strip, runs
+and run list documents, with their keyed words in `console.json` `runs`. The design
+awaits the owner's approval ([run surfaces design](../../run-surfaces-design-2026-12-03/README.md)).
+Until it is built, the clients still draw these surfaces in code.
 
 The run strip replays the latest run in place. Pause, step, speed and return to
 live keep the clock across looks and levels. The Runs level shows the run lines,

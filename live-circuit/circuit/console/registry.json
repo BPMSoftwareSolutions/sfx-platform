@@ -100,6 +100,38 @@
     {
       "file": "data/glyphs.json",
       "as": "glyphs"
+    },
+    {
+      "file": "data/blocks/run-strip.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/objective.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/run-list.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/run-head.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/timeline.json",
+      "as": "block"
+    },
+    {
+      "file": "data/pages/run-strip.json",
+      "as": "page"
+    },
+    {
+      "file": "data/pages/runs.json",
+      "as": "page"
+    },
+    {
+      "file": "data/pages/estate.json",
+      "as": "page"
     }
   ],
   "contracts": [
@@ -109,7 +141,9 @@
     "contracts/circuit.schema.json",
     "contracts/console.schema.json",
     "contracts/glyphs.schema.json",
+    "contracts/player.schema.json",
     "contracts/registry.schema.json",
+    "contracts/run-list.schema.json",
     "contracts/runs.schema.json",
     "contracts/views.schema.json",
     "contracts/work.schema.json",

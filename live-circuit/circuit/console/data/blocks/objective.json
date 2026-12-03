@@ -1,0 +1,140 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "objective",
+  "label": "Objective composer",
+  "meaning": "An objective, typed or dictated, for the universal capability to route to a capability and run: its field with what dictation hears or why it cannot listen, the microphone, the button that runs it, and what happened to the last objective in its tone, so the console can follow the run it started.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true
+    },
+    "about": {
+      "kind": "text",
+      "required": true
+    },
+    "hint": {
+      "kind": "text",
+      "required": true
+    },
+    "text": {
+      "kind": "text",
+      "about": "The objective as typed or dictated so far."
+    },
+    "voice": {
+      "kind": "value",
+      "required": true,
+      "about": "Dictation's state: ready, listening, or why it cannot listen."
+    },
+    "voice-word": {
+      "kind": "text",
+      "required": true
+    },
+    "dictate": {
+      "kind": "text",
+      "required": true,
+      "about": "The microphone’s words; the form’s class says when it is listening."
+    },
+    "go": {
+      "kind": "text",
+      "required": true
+    },
+    "status": {
+      "kind": "text",
+      "about": "What happened to the last objective, in words; absent before the first."
+    },
+    "tone": {
+      "kind": "value"
+    }
+  },
+  "parts": [
+    {
+      "tag": "form",
+      "class": "cm-objective cm-objective-{@voice}",
+      "attrs": {
+        "aria-label": "@label",
+        "title": "@about",
+        "data-objective": true
+      },
+      "children": [
+        {
+          "tag": "span",
+          "class": "cm-objective-glyph",
+          "attrs": {
+            "aria-hidden": "true"
+          },
+          "children": [
+            {
+              "icon": "target",
+              "size": "sm"
+            }
+          ]
+        },
+        {
+          "tag": "label",
+          "class": "cm-objective-field",
+          "children": [
+            {
+              "tag": "span",
+              "class": "cm-visually-hidden",
+              "text": "@label"
+            },
+            {
+              "tag": "textarea",
+              "attrs": {
+                "rows": 1,
+                "name": "objective",
+                "placeholder": "@hint",
+                "aria-label": "@label",
+                "data-objective-input": true
+              },
+              "text": "@text"
+            },
+            {
+              "tag": "span",
+              "class": "cm-objective-voice",
+              "attrs": {
+                "aria-live": "polite"
+              },
+              "text": "@voice-word"
+            }
+          ]
+        },
+        {
+          "tag": "button",
+          "class": "cm-objective-mic",
+          "attrs": {
+            "type": "button",
+            "title": "@dictate",
+            "aria-label": "@dictate",
+            "data-objective-act": "dictate"
+          },
+          "children": [
+            {
+              "icon": "mic",
+              "size": "sm"
+            }
+          ]
+        },
+        {
+          "tag": "button",
+          "class": "cm-btn cm-btn-primary cm-objective-go",
+          "attrs": {
+            "type": "submit",
+            "data-objective-act": "run"
+          },
+          "text": "@go"
+        }
+      ]
+    },
+    {
+      "tag": "p",
+      "class": "cm-objective-status cm-tone-{@tone}",
+      "when": "@status",
+      "attrs": {
+        "role": "status",
+        "aria-live": "polite"
+      },
+      "text": "@status"
+    }
+  ]
+}

@@ -51,7 +51,8 @@ Not current behavior until an owner implements and verifies them:
 [replay timing fidelity](replay-timing-fidelity.md),
 [Python source to capability specification](python-source-capability-authoring.md),
 [GCP integration plan](gcp-integration/implementation-plan.md), its [realization](gcp-integration/realization.md) and its [provider verticals](gcp-integration/provider-verticals.md),
-[home page design](home-page-design.md).
+[home page design](home-page-design.md),
+[run surfaces design](run-surfaces-design-2026-12-03/README.md) (the run strip, the Runs level and the estate home, awaiting the owner’s approval).
 
 ## Dated records
 

@@ -67,7 +67,8 @@ function drawing(cap, view) {
      * A wire, and the two parts it joins where it joins two: the dot's route goes only along such wires; card, in the estate view, the card a wire
      * that joins no parts belongs to (its pins). @param {string} path @param {string} cls @param {string} [from] @param {string} [to] @param {string} [card]
      */
-    wire(path, cls, from, to, card) { d.wires.push({ d: path, class: `cm-wire ${cls}`, ...(from && to ? { from, to } : {}), ...(card ? { card } : {}) }); },
+    // A wire drawn over parts it does not join (an estate chip's pin, over its blueprint's plates) is cut: it passes beneath them.
+    wire(path, cls, from, to, card, cut) { d.wires.push({ d: path, class: `cm-wire ${cls}`, ...(from && to ? { from, to } : {}), ...(card ? { card } : {}), ...(cut ? { cut: true } : {}) }); },
     /** A point wires meet that is no node (a junction, a bus, a panel's edge, a chip's pin), named for the dot's route; to, a pin's card it leads to. @param {string} id @param {string} part @param {string} [card] @param {string} [to] */
     anchor(id, part, card, to) { d.anchors.push({ id, part, ...(card ? { card } : {}), ...(to ? { to } : {}) }); },
     word(/** @type {number} */ x, /** @type {number} */ y, /** @type {string} */ text, /** @type {number} */ size, /** @type {string} */ cls) { d.words.push({ x: r1(x), y: r1(y), text, size, class: `cm-w ${cls}` }); },
@@ -507,7 +508,7 @@ function estateView(cap, runs, ex, decls, runsOf, consoles) {
       for (const to of new Set(n.steps.flatMap((/** @type {number} */ st) => [...(reachedBy.get(st) ?? [])]))) {
         const jb = /** @type {string} */ (cardOf.get(to)).slice(5), slot = [...out.keys()].length;
         if (!out.has(to)) { out.set(to, [r1(bx + bw / 2 + (slot % 3 - 1) * Pn.every), y0]); A.anchor(`out-${i}-${jb}`, 'port-out', card, `card-${jb}`); }
-        A.wire(`M${r1(out.get(to)[0])} ${r1(by)}V${r1(y0)}`, `cm-w-bus ${A.tone('call')}`, named(n.id), `out-${i}-${jb}`);
+        A.wire(`M${r1(out.get(to)[0])} ${r1(by)}V${r1(y0)}`, `cm-w-bus ${A.tone('call')}`, named(n.id), `out-${i}-${jb}`, undefined, true);
       }
     }
     const [gx, gy, , gh] = box('given'), [tx, ty, tw, th] = box('then'), gmid = r1(gy + gh / 2);

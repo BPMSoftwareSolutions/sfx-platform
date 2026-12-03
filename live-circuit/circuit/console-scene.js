@@ -14,7 +14,7 @@ const draws={wide:(cap,runs)=>wideView(cap,runs),blueprint:(cap,runs)=>blueprint
 //   drawing(look, runs) → the look drawn with the console's runs document (contracts/runs.schema.json)
 export function scenarioConsole(deck,more=[],details=null) {
   const {document:cap,scenes,calls}=capabilityDocument([deck,...more],details);
-  const views=new Map(),none={$schema:'contracts/runs.schema.json',capability:cap.id,runs:[],selections:null};
+  const views=new Map(),none={$schema:'contracts/runs.schema.json',capability:cap.id,runs:[],selections:null,unread:{}};
   function drawing(look,runs=none) {
     const draw=draws[look];
     if(!draw) throw new Error('Unknown circuit view.');
@@ -101,14 +101,23 @@ export function estateDrawing(root,model,scenes) {
       ? {id:o.name,role:'call',calls:x.calls.get(i)} : {id:o.name,role:'step'})}));
   const runs={runs:[{id:model.run.id,short:String(model.run.id).slice(0,8),state:model.run.state}]};
   const d=estateView(root.cap,runs,{executions:X,ms:model.ms ?? null},decls,()=>({runs:[]}),new Set(decls.keys()));
-  // One status word per chip: what that capability's latest execution has reached.
-  const phase=new Map(model.executions.map(x=>[x.capability,x.phase]));
+  // One status word per chip: what that capability's latest execution has reached. All three are drawn, each named
+  // by its chip and kind (cm-st-card-2-pending), and statusesOf says which one each chip shows: an execution moving
+  // on to its next phase shows another word and redraws nothing.
   const cards=new Map(X.map(x=>x.capability).filter((c,i,a)=>a.indexOf(c)===i).map((c,i)=>['card-'+(i+1),c]));
-  const shown=new Set(d.status.filter(s=>s.kind===(phase.get(cards.get(s.card)) ?? 'received')).map(s=>s.word));
-  d.words=d.words.filter(w=>!d.status.some(s=>s.word===w) || shown.has(w));
+  const statuses=d.status.map(s=>({capability:cards.get(s.card),kind:s.kind,name:'cm-st-'+s.card+'-'+s.kind}));
+  d.status.forEach((s,i)=>{ s.word.class+=' cm-st '+statuses[i].name; });
   d.cards=cards;
   delete d.status;
   // The executions the dot's route goes through (traceOf), kept with the drawing.
   Object.defineProperty(d,'executions',{value:X});
+  Object.defineProperty(d,'statuses',{value:statuses});
   return d;
+}
+
+// Which status word each chip of an estate drawing shows: the one its capability's latest execution has reached.
+//   executions: [{ capability, phase }], in the order the run admitted them → [{ name, on }]
+export function statusesOf(d,executions) {
+  const phase=new Map(executions.map(x=>[x.capability,x.phase]));
+  return (d?.statuses ?? []).map(s=>({name:s.name,on:s.kind===(phase.get(s.capability) ?? 'received')}));
 }

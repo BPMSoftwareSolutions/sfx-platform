@@ -1,0 +1,171 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "run-head",
+  "label": "Run head",
+  "meaning": "The run a Runs level holds: its glyph in the tone of its state, what it is, its ID and capability, what limits what is said of it, and what can be done with it, each action saying why it cannot act now where it cannot.",
+  "slots": {
+    "glyph": {
+      "kind": "value",
+      "required": true
+    },
+    "tone": {
+      "kind": "value",
+      "required": true
+    },
+    "kicker": {
+      "kind": "text",
+      "required": true
+    },
+    "title": {
+      "kind": "text",
+      "required": true
+    },
+    "sub": {
+      "kind": "text"
+    },
+    "notes": {
+      "kind": "list",
+      "fields": {
+        "text": "text"
+      },
+      "about": "What limits the report, each said once."
+    },
+    "actions-label": {
+      "kind": "text",
+      "required": true
+    },
+    "actions": {
+      "kind": "list",
+      "fields": {
+        "name": "value",
+        "glyph": "value",
+        "text": "text",
+        "about": "text",
+        "why": "text"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "header",
+      "class": "cm-lens cm-run-head cm-tone-{@tone}",
+      "children": [
+        {
+          "tag": "span",
+          "class": "cm-lens-mark",
+          "attrs": {
+            "aria-hidden": "true"
+          },
+          "children": [
+            {
+              "icon": "@glyph"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "cm-lens-text",
+          "children": [
+            {
+              "tag": "small",
+              
+              "text": "@kicker"
+            },
+            {
+              "tag": "h2",
+              
+              "text": "@title"
+            },
+            {
+              "tag": "p",
+              
+              "when": "@sub",
+              "text": "@sub"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "cm-lens-actions",
+          "attrs": {
+            "role": "group",
+            "aria-label": "@actions-label"
+          },
+          "children": [
+            {
+              "each": "@actions",
+              "as": "a",
+              "children": [
+                {
+                  "tag": "button",
+                  "when": "@a/why",
+                  "class": "cm-btn",
+                  "attrs": {
+                    "type": "button",
+                    "disabled": true,
+                    "data-run-act": "@a/name",
+                    "title": "@a/why",
+                    "aria-description": "@a/why"
+                  },
+                  "children": [
+                    {
+                      "icon": "@a/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@a/text"
+                    }
+                  ]
+                },
+                {
+                  "tag": "button",
+                  "unless": "@a/why",
+                  "class": "cm-btn",
+                  "attrs": {
+                    "type": "button",
+                    "data-run-act": "@a/name",
+                    "title": "@a/about"
+                  },
+                  "children": [
+                    {
+                      "icon": "@a/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@a/text"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "tag": "ul",
+      "class": "cm-run-notes",
+      "when": "@notes/0",
+      "children": [
+        {
+          "tag": "li",
+          "each": "@notes",
+          "as": "note",
+          "class": "cm-tone-warn",
+          "children": [
+            {
+              "icon": "alert",
+              "size": "sm"
+            },
+            {
+              "tag": "span",
+              "text": "@note/text"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

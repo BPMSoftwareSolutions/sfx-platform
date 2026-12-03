@@ -1,0 +1,152 @@
+{
+  "$schema": "contracts/workspace.schema.json",
+  "id": "run-strip",
+  "title": "@console/words/strip-label",
+  "about": "The run strip over every console, the estate home's included: the two ways to start a run (this capability from its input contract, or an objective the universal capability routes), the run the console holds and how it follows runs, the clock's controls, each saying why where it cannot act, and the run's steps across its clock, each a mark that opens its step.",
+  "source": {
+    "description": "The run strip document (contracts/player.schema.json), which live-circuit/circuit/console-documents.js playerDocument builds from the client's own state: the live channel, the run it opened and its clock. It reads nothing. The words, glyphs and tones from data/console.json.",
+    "from": "live-circuit/circuit/console/contracts/player.schema.json"
+  },
+  "reads": {
+    "console": {
+      "file": "live-circuit/circuit/console/data/console.json"
+    }
+  },
+  "blocks": [
+    {
+      "block": "run-strip",
+      "label": "@console/words/strip-label",
+      "start-label": "@console/words/strip-start",
+      "run": [
+        {
+          "name": "run",
+          "glyph": "@console/runs/controls/run/glyph",
+          "text": "@console/runs/controls/run/label",
+          "about": "@console/runs/controls/run/about",
+          "why": "@console/runs/why/{@player/blocked/start}/label"
+        }
+      ],
+      "objective": [
+        {
+          "block": "objective",
+          "label": "@console/words/objective-label",
+          "about": "@console/words/objective-about",
+          "hint": "@console/words/objective-hint",
+          "text": "@player/objective/text",
+          "voice": "@player/objective/voice",
+          "voice-word": "@console/runs/voice/{@player/objective/voice}/label",
+          "dictate": "@console/words/objective-dictate",
+          "go": "@console/words/objective-run",
+          "status": {
+            "fill": "@console/runs/objective/{@player/objective/status/say}/label",
+            "with": {
+              "run": "@player/objective/status/run",
+              "code": "@player/objective/status/code"
+            }
+          },
+          "tone": "@player/objective/status/tone"
+        }
+      ],
+      "scenario-label": "@console/words/strip-scenario",
+      "scenarios": "@player/scenarios",
+      "mode": "@player/mode",
+      "mode-word": "@console/runs/modes/{@player/mode}/label",
+      "mode-about": "@console/runs/modes/{@player/mode}/about",
+      "held": "@player/run",
+      "held-word": "@console/runs/states/{@player/run/state}/label",
+      "held-about": {
+        "fill": "@console/words/strip-run-chip-about",
+        "with": {
+          "id": "@player/run/short"
+        }
+      },
+      "none": "@console/words/strip-run-none",
+      "none-about": "@console/words/strip-run-none-about",
+      "controls": [
+        {
+          "name": "replay",
+          "glyph": "@console/runs/controls/replay/glyph",
+          "text": "@console/runs/controls/replay/label",
+          "about": "@console/runs/controls/replay/about",
+          "why": "@console/runs/why/{@player/blocked/replay}/label"
+        },
+        {
+          "name": "pause",
+          "glyph": "@console/runs/controls/pause/glyph",
+          "text": "@console/runs/controls/pause/label",
+          "about": "@console/runs/controls/pause/about",
+          "why": "@console/runs/why/{@player/blocked/pause}/label"
+        },
+        {
+          "name": "step",
+          "glyph": "@console/runs/controls/step/glyph",
+          "text": "@console/runs/controls/step/label",
+          "about": "@console/runs/controls/step/about",
+          "why": "@console/runs/why/{@player/blocked/step}/label"
+        }
+      ],
+      "seek-label": "@console/runs/controls/seek/label",
+      "seek-about": "@console/runs/controls/seek/about",
+      "seek-why": "@console/runs/why/{@player/blocked/seek}/label",
+      "x": "@player/clock/x",
+      "at": {
+        "fill": "@console/words/strip-at",
+        "with": {
+          "at": "@player/clock/at",
+          "length": "@player/clock/length"
+        }
+      },
+      "marks": {
+        "each": "@player/clock/marks",
+        "as": "m",
+        "fields": {
+          "n": "@m/n",
+          "label": {
+            "fill": "@console/words/strip-mark",
+            "with": {
+              "label": "@m/label",
+              "state": "@console/runs/marks/{@m/state}/label"
+            }
+          },
+          "state": "@m/state",
+          "x": "@m/x",
+          "to": "@m/to"
+        }
+      },
+      "base": "?cap={@inputs/cap}&look={@inputs/look}&",
+      "speed-label": "@console/words/strip-speed",
+      "speeds": {
+        "each": "@player/speeds",
+        "as": "v",
+        "fields": {
+          "value": "@v/value",
+          "label": {
+            "fill": "@console/words/strip-speed-option",
+            "with": {
+              "name": "@v/name",
+              "v": "@v/value"
+            }
+          },
+          "selected": "@v/selected"
+        }
+      },
+      "return": [
+        {
+          "name": "live",
+          "glyph": "@console/runs/controls/live/glyph",
+          "text": "@console/runs/controls/live/label",
+          "about": "@console/runs/controls/live/about",
+          "why": "@console/runs/why/{@player/blocked/live}/label"
+        }
+      ],
+      "observer": "@player/observer/connection",
+      "observer-word": {
+        "fill": "@console/runs/observer/{@player/observer/connection}/label",
+        "with": {
+          "n": "@player/observer/seen"
+        }
+      },
+      "theme-label": "@console/runs/controls/theme/label"
+    }
+  ]
+}

@@ -876,8 +876,7 @@
      "description": "A list or object the workspace reads; the blocks or fields are bound once for each member, which @item (or @<as>) names, with @key, @index, @n, @first and @last beside it."
     },
     "as": {
-     "$ref": "#/$defs/name",
-     "description": "The name each member takes. Absent: item."
+     "$ref": "#/$defs/as"
     },
     "fields": {
      "type": "object",
@@ -1255,6 +1254,13 @@
     "judgment"
    ],
    "description": "What a value rests on: a calculated result, a modeling assumption the model takes as given, or an engineering judgment someone makes and defends."
+  },
+  "as": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 48,
+   "pattern": "^(?!(?:key|index|n|first|last)$)[a-z][a-z0-9-]*$",
+   "description": "The name each record takes in its scope: never key, index, n, first or last, which the scope sets beside it."
   }
  },
  "anyOf": [

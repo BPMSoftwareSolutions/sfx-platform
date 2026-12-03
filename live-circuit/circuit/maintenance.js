@@ -6,7 +6,7 @@
 // at the level they belong to. Opening a level reads; it never admits a run.
 import {block} from './console-blocks.js';
 import {createConsole} from './console-view.js';
-import {scenarioConsole,estateDrawing,runEstate} from './console-scene.js';
+import {scenarioConsole,estateDrawing,runEstate,statusesOf} from './console-scene.js';
 import {components,traceOf,runOf as runStates,executionsOf} from './console-layout.js';
 import {runFromEvidence,runsDocument,workDocument,catalogueDocument} from './console-documents.js';
 import {marks,V,C,pages} from './console-data.js';
@@ -51,7 +51,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   const drafts=new Map(),pending=new Map(),recent=[];
   let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',placed='',opened=null,routeError=null,runsOpened=null,invokedKey='',evidenceKey='',queued=false;
   // The drawing on the map, and for the estate look the run it draws.
-  let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',prefix=null;
+  let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',phasesShown='',prefix=null;
   const scenes=new Map();
   const later=()=>{ if(queued) return; queued=true; queueMicrotask(()=>{ queued=false; render(); }); };
   // With no capability selected the console is the estate home: the estate
@@ -163,13 +163,14 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     lastFrame={deck,traversal,run,playback};
     // The estate home draws nothing until the run reaches its first graph:
     // keep following the run so its circuits appear as it reaches them.
-    if(home()) { const now=estateNow(); if(estateKey(now)!==estateShown) later(); }
+    if(home()) { const now=estateNow(); if(estateKey(now)!==estateShown) later(); else if(phasesOf(now)!==phasesShown) statuses(now); }
     if(!ready || source!==deck) return;
     // The run clock starts before the first graph. The declaration drawn
     // there has no cards. Keep following the prefix even in that state so
     // the first graph, later admissions and backward seeks can redraw it.
     const now=looking()==='estate' ? estateNow() : null;
     if(now && estateKey(now)!==estateShown) later();
+    else if(now && phasesOf(now)!==phasesShown) statuses(now);
     invocations(deck,run);
     if(evidenceOf()!==evidenceKey) later();
     // A run still going draws its route again each time it reaches another step.
@@ -197,8 +198,12 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const said=[trace.d.length,trace.seconds,at].join('|');
     if(said===placed && svg.dataset.placed===said) return;
     placed=said;svg.dataset.placed=said;
-    svg.pauseAnimations?.();
-    svg.setCurrentTime?.(Math.min(at,0.9999)*trace.seconds);
+    // A nested svg (an estate chip's blueprint) keeps a clock of its own: every one stands at the same moment, so nothing
+    // in the drawing plays apart from the run clock.
+    for(const clock of [svg,...svg.querySelectorAll('svg')]) {
+      clock.pauseAnimations?.();
+      clock.setCurrentTime?.(Math.min(at,0.9999)*trace.seconds);
+    }
   }
 
   // The estate look with a run open, as the design draws it: every capability
@@ -257,6 +262,13 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(prefix?.id!==playback.id) prefix={id:playback.id,at:createExecutionPrefix(playback.allSource)};
     return {source:prefix.at(playback.timeline.start+playback.clock.position),playback};
   }
+  // Each chip's status word, shown in place: a phase moving on changes the word, not the drawing.
+  const phasesOf=e=>e?.drawing ? JSON.stringify(e.kept.map(x=>[x.key,x.phase])) : '';
+  function statuses(e) {
+    phasesShown=phasesOf(e);
+    const svg=map.querySelector('svg.cm-circuit');
+    if(svg && e?.drawing) for(const w of statusesOf(e.drawing,e.kept)) svg.querySelector('.'+w.name)?.classList.toggle('cm-st-on',w.on);
+  }
   const estateKey=e=>e.key+'|'+e.notes.map(n=>n.capability+':'+n.kind+':'+(n.error ?? n.host ?? '')).join(',')+'|'+(e.error ?? '');
   const why=n=>say('estate-why-'+n.kind,n);
   function estateNow() {
@@ -264,7 +276,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const sig=[src?.id,src?.events.length,src?.ended,playback?.id ?? '',state.capability,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
     if(est.sig===sig) return est;
     const plan=src ? runEstate(src,{read,consoleOf}) : {all:[],chips:new Map(),kept:[],notes:[],hidden:0,ms:null};
-    const key=JSON.stringify([state.capability,src?.id,plan.ms,src?.ended,plan.kept.map(x=>[x.key,x.capability,x.parent,x.by,x.phase,[...x.calls]])]);
+    const key=JSON.stringify([state.capability,src?.id,plan.ms,src?.ended,plan.kept.map(x=>[x.key,x.capability,x.parent,x.by,[...x.calls]])]);
     let drawing=est.key===key ? est.drawing : null,error=est.key===key ? est.error : null;
     // In the estate home the run's own chip is the root of its drawing.
     const root=scene ?? plan.chips.get(plan.kept[0]?.capability)?.scene;
@@ -421,11 +433,13 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       // In the estate look, until the run's circuits are available at this position, the declaration stands alone.
       shown=lk==='estate' && now && !drawn ? scene.drawing(look) : traced(lk,drawn ?? scene.drawing(look,docs.runs));
       view.show({...input,circuit:{views:{[lk]:shown},components:levels}});
+      if(drawn) statuses(now);
       ready=true;
     } catch(e) { error=e.message; shown=null; }
     else if(home() && drawn) try {
       shown=drawn;
       view.show({...input,circuit:{views:{estate:shown},components:levels}});
+      statuses(now);
       ready=true;
     } catch(e) { shown=null; now.error=e.message; }
     if(!ready) {

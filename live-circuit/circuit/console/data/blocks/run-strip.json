@@ -1,0 +1,623 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "run-strip",
+  "label": "Run strip",
+  "meaning": "Over every console: the two ways to start a run (this capability, or an objective), then the run the console holds and how it follows runs, each control with what it does or why it cannot act now, and the run's steps across its clock, each a mark that puts the clock there. A control that cannot act says why on hover or focus.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true,
+      "about": "What the strip is, for a reader who cannot see it."
+    },
+    "start-label": {
+      "kind": "text",
+      "required": true
+    },
+    "run": {
+      "kind": "list",
+      "required": true,
+      "about": "The one way to run the open capability: its words, what it does, and why it cannot act now where it cannot.",
+      "fields": {
+        "name": "value",
+        "glyph": "value",
+        "text": "text",
+        "about": "text",
+        "why": "text"
+      }
+    },
+    "objective": {
+      "kind": "content",
+      "about": "The objective composer, beside it."
+    },
+    "scenario-label": {
+      "kind": "text",
+      "required": true
+    },
+    "scenarios": {
+      "kind": "list",
+      "fields": {
+        "id": "value",
+        "label": "text",
+        "selected": "flag"
+      },
+      "about": "The open capability's scenarios, offered only where it declares more than one."
+    },
+    "mode": {
+      "kind": "value",
+      "required": true
+    },
+    "mode-word": {
+      "kind": "text",
+      "required": true
+    },
+    "mode-about": {
+      "kind": "text",
+      "required": true
+    },
+    "held": {
+      "kind": "data",
+      "about": "The run the strip holds, as the run strip document gives it (contracts/player.schema.json run); absent before any run."
+    },
+    "none": {
+      "kind": "text",
+      "about": "Said in the run's place before any run."
+    },
+    "none-about": {
+      "kind": "text"
+    },
+    "controls": {
+      "kind": "list",
+      "required": true,
+      "about": "The clock's controls before the track: each its glyph and words, what it does, and why it cannot act now where it cannot.",
+      "fields": {
+        "name": "value",
+        "glyph": "value",
+        "text": "text",
+        "about": "text",
+        "why": "text",
+        "pressed": "flag"
+      }
+    },
+    "seek-label": {
+      "kind": "text",
+      "required": true
+    },
+    "seek-about": {
+      "kind": "text",
+      "required": true
+    },
+    "seek-why": {
+      "kind": "text"
+    },
+    "x": {
+      "kind": "value",
+      "about": "Where the clock stands across the track, out of 1000."
+    },
+    "at": {
+      "kind": "text",
+      "about": "Where the clock stands, in words."
+    },
+    "marks": {
+      "kind": "list",
+      "fields": {
+        "n": "value",
+        "label": "text",
+        "state": "value",
+        "x": "value",
+        "to": "text"
+      }
+    },
+    "base": {
+      "kind": "text",
+      "required": true,
+      "about": "The address a mark's link starts from: the capability and the view."
+    },
+    "speed-label": {
+      "kind": "text",
+      "required": true
+    },
+    "speeds": {
+      "kind": "list",
+      "required": false,
+      "fields": {
+        "value": "value",
+        "label": "text",
+        "selected": "flag"
+      },
+      "about": "The flow policy’s replay rates; the choice is offered only where it declares some."
+    },
+    "return": {
+      "kind": "list",
+      "required": true,
+      "about": "The controls after the track, as the controls are given.",
+      "fields": {
+        "name": "value",
+        "glyph": "value",
+        "text": "text",
+        "about": "text",
+        "why": "text",
+        "pressed": "flag"
+      }
+    },
+    "observer": {
+      "kind": "value",
+      "required": true,
+      "about": "The live channel's connection."
+    },
+    "observer-word": {
+      "kind": "text",
+      "required": true
+    },
+    "theme-label": {
+      "kind": "text",
+      "required": true
+    },
+    "held-word": {
+      "kind": "text",
+      "about": "Its state, in words."
+    },
+    "held-about": {
+      "kind": "text",
+      "about": "What opening it shows."
+    }
+  },
+  "parts": [
+    {
+      "tag": "section",
+      "class": "cm-strip cm-strip-{@mode}",
+      "attrs": {
+        "aria-label": "@label",
+        "data-strip": true
+      },
+      "children": [
+        {
+          "tag": "div",
+          "class": "cm-strip-start",
+          "attrs": {
+            "role": "group",
+            "aria-label": "@start-label"
+          },
+          "children": [
+            {
+              "each": "@run",
+              "as": "c",
+              "children": [
+                {
+                  "tag": "button",
+                  "when": "@c/why",
+                  "class": "cm-btn cm-btn-primary cm-strip-run",
+                  "attrs": {
+                    "type": "button",
+                    "disabled": true,
+                    "data-strip-act": "@c/name",
+                    "title": "@c/why",
+                    "aria-description": "@c/why"
+                  },
+                  "children": [
+                    {
+                      "icon": "@c/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@c/text"
+                    }
+                  ]
+                },
+                {
+                  "tag": "button",
+                  "unless": "@c/why",
+                  "class": "cm-btn cm-btn-primary cm-strip-run",
+                  "attrs": {
+                    "type": "button",
+                    "data-strip-act": "@c/name",
+                    "title": "@c/about"
+                  },
+                  "children": [
+                    {
+                      "icon": "@c/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@c/text"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "slot": "@objective",
+              "when": "@objective"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "cm-strip-play",
+          "attrs": {
+            "role": "group",
+            "aria-label": "@label"
+          },
+          "children": [
+            {
+              "tag": "label",
+              "class": "cm-strip-scenario",
+              "when": "@scenarios/1",
+              "children": [
+                {
+                  "icon": "route",
+                  "size": "sm"
+                },
+                {
+                  "tag": "span",
+                  "class": "cm-visually-hidden",
+                  "text": "@scenario-label"
+                },
+                {
+                  "tag": "select",
+                  "attrs": {
+                    "data-strip-input": "scenario",
+                    "aria-label": "@scenario-label"
+                  },
+                  "children": [
+                    {
+                      "tag": "option",
+                      "each": "@scenarios",
+                      "as": "o",
+                      "attrs": {
+                        "value": "@o/id",
+                        "selected": "@o/selected"
+                      },
+                      "text": "@o/label"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "strong",
+              "class": "cm-strip-mode cm-strip-mode-{@mode}",
+              "attrs": {
+                "title": "@mode-about",
+                "tabindex": 0
+              },
+              "children": [
+                {
+                  "tag": "span",
+                  "class": "cm-strip-pulse",
+                  "attrs": {
+                    "aria-hidden": "true"
+                  }
+                },
+                {
+                  "tag": "span",
+                  "text": "@mode-word"
+                }
+              ]
+            },
+            {
+              "children": [
+                {
+                  "tag": "a",
+                  "class": "cm-strip-chip cm-strip-chip-{@held/state}",
+                  "attrs": {
+                    "href": "@held/to",
+                    "title": "@held-about",
+                    "data-strip-source": "@held/source",
+                    "data-strip-pinned": "@held/pinned"
+                  },
+                  "children": [
+                    {
+                      "tag": "span",
+                      "class": "cm-strip-chip-dot",
+                      "attrs": {
+                        "aria-hidden": "true"
+                      }
+                    },
+                    {
+                      "tag": "code",
+                      "class": "cm-strip-chip-id",
+                      "text": "@held/short"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-strip-chip-cap",
+                      "when": "@held/capability",
+                      "text": "@held/capability"
+                    },
+                    {
+                      "tag": "small",
+                      "text": "@held-word"
+                    }
+                  ]
+                }
+              ],
+              "when": "@held/state"
+            },
+            {
+              "tag": "span",
+              "class": "cm-strip-chip cm-strip-chip-none",
+              "unless": "@held/state",
+              "attrs": {
+                "title": "@none-about"
+              },
+              "text": "@none"
+            },
+            {
+              "each": "@controls",
+              "as": "c",
+              "children": [
+                {
+                  "tag": "button",
+                  "when": "@c/why",
+                  "class": "cm-strip-act",
+                  "attrs": {
+                    "type": "button",
+                    "disabled": true,
+                    "data-strip-act": "@c/name",
+                    "title": "@c/why",
+                    "aria-label": "@c/text",
+                    "aria-description": "@c/why"
+                  },
+                  "children": [
+                    {
+                      "icon": "@c/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-strip-act-label",
+                      "text": "@c/text"
+                    }
+                  ]
+                },
+                {
+                  "tag": "button",
+                  "unless": "@c/why",
+                  "class": "cm-strip-act",
+                  "attrs": {
+                    "type": "button",
+                    "data-strip-act": "@c/name",
+                    "title": "@c/about",
+                    "aria-label": "@c/text",
+                    "aria-pressed": "@c/pressed"
+                  },
+                  "children": [
+                    {
+                      "icon": "@c/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-strip-act-label",
+                      "text": "@c/text"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "class": "cm-strip-track",
+              "attrs": {
+                "title": "@seek-about"
+              },
+              "children": [
+                {
+                  "tag": "svg",
+                  "class": "cm-strip-route",
+                  "attrs": {
+                    "viewBox": "0 0 1000 28",
+                    "preserveAspectRatio": "none",
+                    "role": "group",
+                    "aria-label": "@seek-label",
+                    "focusable": "false"
+                  },
+                  "children": [
+                    {
+                      "tag": "line",
+                      "class": "cm-strip-rail",
+                      "attrs": {
+                        "x1": 0,
+                        "y1": 14,
+                        "x2": 1000,
+                        "y2": 14
+                      }
+                    },
+                    {
+                      "tag": "line",
+                      "class": "cm-strip-done",
+                      "when": "@x",
+                      "attrs": {
+                        "x1": 0,
+                        "y1": 14,
+                        "x2": "@x",
+                        "y2": 14
+                      }
+                    },
+                    {
+                      "tag": "a",
+                      "each": "@marks",
+                      "as": "m",
+                      "class": "cm-strip-mark cm-strip-mark-{@m/state}",
+                      "attrs": {
+                        "href": "{@base}{@m/to}",
+                        "aria-label": "@m/label",
+                        "data-strip-step": "@m/n"
+                      },
+                      "children": [
+                        {
+                          "tag": "line",
+                          "class": "cm-strip-tick",
+                          "attrs": {
+                            "x1": "@m/x",
+                            "y1": 4,
+                            "x2": "@m/x",
+                            "y2": 24
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "line",
+                      "class": "cm-strip-at",
+                      "when": "@x",
+                      "attrs": {
+                        "x1": "@x",
+                        "y1": 0,
+                        "x2": "@x",
+                        "y2": 28
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "input",
+                  "class": "cm-strip-seek",
+                  "attrs": {
+                    "type": "range",
+                    "min": 0,
+                    "max": 1000,
+                    "step": 1,
+                    "value": "@x",
+                    "aria-label": "@seek-label",
+                    "disabled": "@seek-why",
+                    "title": "@seek-why",
+                    "data-strip-input": "seek"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "output",
+              "class": "cm-strip-at-word",
+              "when": "@x",
+              "text": "@at"
+            },
+            {
+              "tag": "label",
+              "class": "cm-strip-speed",
+              "children": [
+                {
+                  "icon": "stopwatch",
+                  "size": "sm"
+                },
+                {
+                  "tag": "span",
+                  "class": "cm-visually-hidden",
+                  "text": "@speed-label"
+                },
+                {
+                  "tag": "select",
+                  "attrs": {
+                    "data-strip-input": "speed",
+                    "aria-label": "@speed-label"
+                  },
+                  "children": [
+                    {
+                      "tag": "option",
+                      "each": "@speeds",
+                      "as": "o",
+                      "attrs": {
+                        "value": "@o/value",
+                        "selected": "@o/selected"
+                      },
+                      "text": "@o/label"
+                    }
+                  ]
+                }
+              ],
+              "when": "@speeds/0"
+            },
+            {
+              "each": "@return",
+              "as": "c",
+              "children": [
+                {
+                  "tag": "button",
+                  "when": "@c/why",
+                  "class": "cm-strip-act",
+                  "attrs": {
+                    "type": "button",
+                    "disabled": true,
+                    "data-strip-act": "@c/name",
+                    "title": "@c/why",
+                    "aria-label": "@c/text",
+                    "aria-description": "@c/why"
+                  },
+                  "children": [
+                    {
+                      "icon": "@c/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-strip-act-label",
+                      "text": "@c/text"
+                    }
+                  ]
+                },
+                {
+                  "tag": "button",
+                  "unless": "@c/why",
+                  "class": "cm-strip-act",
+                  "attrs": {
+                    "type": "button",
+                    "data-strip-act": "@c/name",
+                    "title": "@c/about",
+                    "aria-label": "@c/text"
+                  },
+                  "children": [
+                    {
+                      "icon": "@c/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-strip-act-label",
+                      "text": "@c/text"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-strip-observer cm-strip-observer-{@observer}",
+              "attrs": {
+                "role": "status"
+              },
+              "children": [
+                {
+                  "icon": "signal",
+                  "size": "sm"
+                },
+                {
+                  "tag": "span",
+                  "text": "@observer-word"
+                }
+              ]
+            },
+            {
+              "tag": "button",
+              "class": "cm-strip-act cm-strip-theme",
+              "attrs": {
+                "type": "button",
+                "data-strip-act": "theme",
+                "title": "@theme-label",
+                "aria-label": "@theme-label"
+              },
+              "children": [
+                {
+                  "icon": "eye",
+                  "size": "sm"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

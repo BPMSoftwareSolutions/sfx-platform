@@ -1,0 +1,389 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "run-list",
+  "label": "Run list",
+  "meaning": "Runs across the estate, newest first by day: how many the live channel carried and how many retained runs were read, why the retained ones could not be, a field that opens any run by its ID, and each run a row that opens it, with its time, capability, ID, state, exit, where it came from and what opening it does.",
+  "slots": {
+    "title": {
+      "kind": "text",
+      "required": true
+    },
+    "glyph": {
+      "kind": "value",
+      "required": true
+    },
+    "about": {
+      "kind": "text",
+      "required": true
+    },
+    "counts": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "n": "value",
+        "text": "text",
+        "about": "text",
+        "kind": "value"
+      }
+    },
+    "reading": {
+      "kind": "text",
+      "about": "Said while the retained runs are read."
+    },
+    "note": {
+      "kind": "text",
+      "about": "Why the retained runs could not be listed; absent where they were."
+    },
+    "again": {
+      "kind": "text",
+      "about": "The button that reads them again, where they could not be."
+    },
+    "open-label": {
+      "kind": "text",
+      "required": true
+    },
+    "open-hint": {
+      "kind": "text",
+      "required": true
+    },
+    "open-go": {
+      "kind": "text",
+      "required": true
+    },
+    "all": {
+      "kind": "text",
+      "about": "The choice to list every capability's runs, offered on a capability's Runs level only."
+    },
+    "days": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "day": "text",
+        "runs": "data"
+      }
+    },
+    "none": {
+      "kind": "text",
+      "required": true
+    },
+    "unknown": {
+      "kind": "text",
+      "required": true,
+      "about": "Said in a time's place where no read gave one."
+    },
+    "unnamed": {
+      "kind": "text",
+      "required": true,
+      "about": "Said in a capability's place where no read names it."
+    },
+    "earlier": {
+      "kind": "text",
+      "about": "The button that reads the next page of retained runs, where the identity database holds earlier ones."
+    }
+  },
+  "parts": [
+    {
+      "tag": "section",
+      "class": "cm-runs",
+      "attrs": {
+        "aria-label": "@title",
+        "data-run-list": true
+      },
+      "children": [
+        {
+          "tag": "header",
+          "class": "cm-runs-head",
+          "children": [
+            {
+              "tag": "h3",
+              "class": "cm-set-head",
+              "children": [
+                {
+                  "icon": "@glyph",
+                  "size": "sm"
+                },
+                {
+                  "tag": "span",
+                  "text": "@title"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-runs-counts",
+              "children": [
+                {
+                  "each": "@counts",
+                  "as": "c",
+                  "children": [
+                    {
+                      "tag": "span",
+                      "class": "cm-runs-count cm-runs-count-{@c/kind}",
+                      "when": "@c/n",
+                      "attrs": {
+                        "title": "@c/about",
+                        "tabindex": 0
+                      },
+                      "text": "@c/text"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "p",
+          "class": "cm-runs-about",
+          "text": "@about"
+        },
+        {
+          "tag": "p",
+          "class": "cm-runs-note",
+          "when": "@reading",
+          "attrs": {
+            "role": "status"
+          },
+          "text": "@reading"
+        },
+        {
+          "tag": "p",
+          "class": "cm-runs-note cm-tone-warn",
+          "when": "@note",
+          "attrs": {
+            "role": "status"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "text": "@note"
+            },
+            {
+              "tag": "button",
+              "class": "cm-btn",
+              "when": "@again",
+              "attrs": {
+                "type": "button",
+                "data-run-list-act": "again"
+              },
+              "text": "@again"
+            }
+          ]
+        },
+        {
+          "tag": "form",
+          "class": "cm-runs-open",
+          "attrs": {
+            "aria-label": "@open-label",
+            "data-run-list-open": true
+          },
+          "children": [
+            {
+              "tag": "label",
+              "class": "cm-visually-hidden",
+              "attrs": {
+                "for": "cm-runs-open-id"
+              },
+              "text": "@open-label"
+            },
+            {
+              "tag": "input",
+              "class": "cm-input",
+              "attrs": {
+                "id": "cm-runs-open-id",
+                "name": "run",
+                "required": true,
+                "placeholder": "@open-hint",
+                "aria-label": "@open-label"
+              }
+            },
+            {
+              "tag": "button",
+              "class": "cm-btn",
+              "attrs": {
+                "type": "submit"
+              },
+              "text": "@open-go"
+            },
+            {
+              "tag": "label",
+              "class": "cm-runs-all",
+              "when": "@all",
+              "children": [
+                {
+                  "tag": "input",
+                  "attrs": {
+                    "type": "checkbox",
+                    "name": "all",
+                    "data-run-list-input": "all"
+                  }
+                },
+                {
+                  "tag": "span",
+                  "text": "@all"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "p",
+          "class": "cm-runs-none",
+          "unless": "@days/0",
+          "text": "@none"
+        },
+        {
+          "tag": "div",
+          "each": "@days",
+          "as": "d",
+          "class": "cm-runs-day",
+          "children": [
+            {
+              "tag": "h4",
+              "class": "cm-runs-day-head",
+              "text": "@d/day",
+              "when": "@d/day"
+            },
+            {
+              "tag": "h4",
+              "class": "cm-runs-day-head cm-runrow-unread",
+              "unless": "@d/day",
+              "text": "@unknown"
+            },
+            {
+              "tag": "ol",
+              "class": "cm-runs-rows",
+              "children": [
+                {
+                  "tag": "li",
+                  "each": "@d/runs",
+                  "as": "r",
+                  "children": [
+                    {
+                      "tag": "a",
+                      "class": "cm-runrow cm-runrow-{@r/state}",
+                      "attrs": {
+                        "href": "@r/href",
+                        "title": "@r/about",
+                        "data-run-id": "@r/id",
+                        "data-run-open": "@r/open",
+                        "data-run-source": "@r/source"
+                      },
+                      "children": [
+                        {
+                          "tag": "time",
+                          "class": "cm-runrow-time",
+                          "when": "@r/time",
+                          "attrs": {
+                            "datetime": "@r/started"
+                          },
+                          "text": "@r/time"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-time cm-runrow-unread",
+                          "unless": "@r/time",
+                          "text": "@unknown"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-dot",
+                          "attrs": {
+                            "aria-hidden": "true"
+                          }
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-main",
+                          "children": [
+                            {
+                              "tag": "strong",
+                              "class": "cm-runrow-cap",
+                              "when": "@r/capability",
+                              "text": "@r/capability"
+                            },
+                            {
+                              "tag": "strong",
+                              "class": "cm-runrow-cap cm-runrow-unread",
+                              "unless": "@r/capability",
+                              "text": "@unnamed"
+                            },
+                            {
+                              "tag": "small",
+                              "class": "cm-runrow-facts",
+                              "children": [
+                                {
+                                  "tag": "code",
+                                  "text": "@r/short"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "cm-runrow-state",
+                                  "text": "@r/state-word"
+                                },
+                                {
+                                  "tag": "span",
+                                  "when": "@r/exit",
+                                  "text": "@r/exit-word"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "cm-tone-warn",
+                                  "when": "@r/incomplete",
+                                  "text": "@r/incomplete"
+                                },
+                                {
+                                  "tag": "span",
+                                  "when": "@r/joined",
+                                  "text": "@r/joined-word"
+                                },
+                                {
+                                  "tag": "span",
+                                  "when": "@r/invoked",
+                                  "text": "@r/invoked-word"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-source cm-runrow-source-{@r/source}",
+                          "text": "@r/source-word"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-open",
+                          "children": [
+                            {
+                              "icon": "@r/glyph",
+                              "size": "sm"
+                            },
+                            {
+                              "tag": "span",
+                              "text": "@r/open-word"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "button",
+          "class": "cm-btn cm-runs-earlier",
+          "when": "@earlier",
+          "attrs": {
+            "type": "button",
+            "data-run-list-act": "earlier"
+          },
+          "text": "@earlier"
+        }
+      ]
+    }
+  ]
+}

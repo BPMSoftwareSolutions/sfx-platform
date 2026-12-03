@@ -1,0 +1,442 @@
+{
+  "$schema": "contracts/workspace.schema.json",
+  "id": "runs",
+  "title": "@console/words/run-level-title",
+  "about": "A capability's Runs level, beneath its circuit: the run the console holds, what limits what is said of it, its facts, what it was asked and answered, each provider it called, the capabilities it invoked, where its time went on the run clock, the testimony its records carry, and every run of the capability, or of every capability, each opening its run.",
+  "source": {
+    "description": "The runs document (contracts/runs.schema.json), whose run report live-circuit/circuit/console-documents.js runReport builds from the run's evidence model and the API host's run and output reads; the run strip document for the clock; the run list document for the runs. The words, glyphs and tones from data/console.json.",
+    "from": "live-circuit/circuit/console/contracts/runs.schema.json"
+  },
+  "reads": {
+    "console": {
+      "file": "live-circuit/circuit/console/data/console.json"
+    }
+  },
+  "blocks": [
+    {
+      "block": "paragraph",
+      "unless": "@run",
+      "text": "@console/words/run-none"
+    },
+    {
+      "block": "run-head",
+      "when": "@run",
+      "glyph": "@console/runs/states/{@run/state}/glyph",
+      "tone": "@console/runs/states/{@run/state}/tone",
+      "kicker": "@console/runs/states/{@run/state}/label",
+      "title": {
+        "fill": "@console/words/run-title",
+        "with": {
+          "id": "@run/short"
+        }
+      },
+      "sub": {
+        "fill": "@console/words/run-sub",
+        "with": {
+          "capability": "@runs/capability",
+          "how": "@run/how"
+        }
+      },
+      "notes": {
+        "each": "@run/report/notes",
+        "as": "k",
+        "fields": {
+          "text": {
+            "fill": "@console/runs/notes/{@k}/label",
+            "with": {
+              "why": "@run/report/held"
+            }
+          }
+        }
+      },
+      "actions-label": "@console/words/run-actions",
+      "actions": [
+        {
+          "name": "replay",
+          "glyph": "@console/runs/actions/replay/glyph",
+          "text": "@console/runs/actions/replay/label",
+          "about": "@console/runs/actions/replay/about",
+          "why": "@console/runs/why/{@player/blocked/replay}/label"
+        },
+        {
+          "name": "copy",
+          "glyph": "@console/runs/actions/copy/glyph",
+          "text": "@console/runs/actions/copy/label",
+          "about": "@console/runs/actions/copy/about"
+        },
+        {
+          "name": "download",
+          "glyph": "@console/runs/actions/download/glyph",
+          "text": "@console/runs/actions/download/label",
+          "about": "@console/runs/actions/download/about"
+        }
+      ]
+    },
+    {
+      "block": "vitals",
+      "when": "@run",
+      "label": "@console/words/run-facts",
+      "heading": "@console/words/run-facts",
+      "heading-glyph": "receipt",
+      "items": [
+        {
+          "glyph": "@console/runs/states/{@run/state}/glyph",
+          "label": "@console/words/run-outcome",
+          "value": "{@run/outcome}",
+          "tone": "@console/runs/states/{@run/state}/tone",
+          "about": "@console/runs/states/{@run/state}/about"
+        },
+        {
+          "glyph": "@console/runs/scopes/{@run/report/scope}/glyph",
+          "label": "@console/words/run-took",
+          "value": {
+            "fill": "@console/words/run-seconds",
+            "with": {
+              "v": "@run/seconds"
+            }
+          },
+          "note": "@console/runs/scopes/{@run/report/scope}/label",
+          "tone": "@console/runs/scopes/{@run/report/scope}/tone",
+          "about": "@console/runs/scopes/{@run/report/scope}/about"
+        },
+        {
+          "glyph": "stop",
+          "label": "@console/words/run-exit",
+          "value": "{@run/report/exit}",
+          "note": "@console/unread/{@runs/unread/~1runs~10~1report~1exit}/label",
+          "about": "@console/words/run-exit-about"
+        },
+        {
+          "glyph": "admission",
+          "label": "@console/words/run-admitted",
+          "value": "{@run/report/admitted}",
+          "note": "@console/unread/{@runs/unread/~1runs~10~1report~1admitted}/label",
+          "about": "@console/words/run-admitted-about"
+        },
+        {
+          "glyph": "check-circle",
+          "label": "@console/words/run-ended",
+          "value": "{@run/report/ended}",
+          "note": "@console/unread/{@runs/unread/~1runs~10~1report~1ended}/label",
+          "about": "@console/words/run-ended-about"
+        },
+        {
+          "glyph": "ledger",
+          "label": "@console/words/run-kept",
+          "value": "{@run/report/kept}",
+          "note": "@console/unread/{@runs/unread/~1runs~10~1report~1kept}/label",
+          "about": "@console/words/run-kept-about"
+        },
+        {
+          "glyph": "shield",
+          "label": "@console/words/run-trust",
+          "value": "",
+          "note": "@console/unread/{@runs/unread/~1runs~10~1report~1trust}/label",
+          "tone": "@console/unread/{@runs/unread/~1runs~10~1report~1trust}/tone",
+          "about": "@console/words/run-trust-about"
+        }
+      ]
+    },
+    {
+      "block": "card",
+      "when": "@run",
+      "title": "@console/words/run-asked-title",
+      "glyph": "explanation",
+      "body": [
+        {
+          "block": "paragraph",
+          "class": "cm-note",
+          "text": {
+            "fill": "@console/words/run-asked-unread",
+            "with": {
+              "why": "@console/unread/{@runs/unread/~1runs~10~1report~1asked}/about"
+            }
+          }
+        },
+        {
+          "block": "editor",
+          "when": "@run/report/answered",
+          "language": "json",
+          "label": "@console/words/run-answered",
+          "text": "@run/report/answered"
+        },
+        {
+          "block": "paragraph",
+          "class": "cm-note",
+          "unless": "@run/report/answered",
+          "text": {
+            "fill": "@console/words/run-answered-unread",
+            "with": {
+              "why": "@console/unread/{@runs/unread/~1runs~10~1report~1answered}/about"
+            }
+          }
+        },
+        {
+          "block": "quote",
+          "when": "@run/report/summary",
+          "text": "@run/report/summary",
+          "by": "@console/words/run-summary"
+        }
+      ]
+    },
+    {
+      "block": "vitals",
+      "when": "@run/report/calls/0",
+      "label": "@console/words/run-calls-title",
+      "heading": "@console/words/run-calls-title",
+      "heading-glyph": "plug",
+      "items": {
+        "each": "@run/report/calls",
+        "as": "c",
+        "fields": {
+          "glyph": "plug",
+          "label": "@c/provider",
+          "value": {
+            "fill": "@console/words/run-ms",
+            "with": {
+              "v": "@c/ms"
+            }
+          },
+          "note": {
+            "fill": "@console/words/run-call-{@c/exchanged}",
+            "with": {
+              "operation": "@c/operation",
+              "v": "@c/exchange"
+            }
+          },
+          "href": "?cap={@inputs/cap}&look={@inputs/look}&{@c/to}",
+          "about": "{@c/outcome}"
+        }
+      }
+    },
+    {
+      "block": "paragraph",
+      "when": "@run",
+      "unless": "@run/report/calls/0",
+      "class": "cm-note",
+      "text": "@console/words/run-calls-none"
+    },
+    {
+      "block": "vitals",
+      "when": "@run/executions/executions/1",
+      "label": "@console/words/run-invoked-title",
+      "heading": "@console/words/run-invoked-title",
+      "heading-glyph": "nest",
+      "items": {
+        "each": "@run/executions/executions",
+        "as": "x",
+        "fields": {
+          "glyph": "nest",
+          "label": "@x/capability",
+          "value": "@x/key",
+          "note": {
+            "fill": "@console/words/run-invoked-note",
+            "with": {
+              "n": "@x/depth"
+            }
+          }
+        }
+      }
+    },
+    {
+      "block": "timeline",
+      "when": "@run/report",
+      "title": "@console/words/run-time-title",
+      "glyph": "timeline",
+      "scope": "@console/runs/scopes/{@run/report/scope}/label",
+      "scope-about": "@console/runs/scopes/{@run/report/scope}/about",
+      "length": {
+        "fill": "@console/words/run-seconds",
+        "with": {
+          "v": "@run/seconds"
+        }
+      },
+      "x": "@player/clock/x",
+      "spans": {
+        "each": "@run/report/spans",
+        "as": "s",
+        "fields": {
+          "kind": "@s/kind",
+          "x": "@s/x",
+          "w": "@s/w",
+          "at": "@s/at",
+          "label": "{@s/label}",
+          "took": {
+            "fill": "@console/words/run-ms",
+            "with": {
+              "v": "@s/ms"
+            }
+          }
+        }
+      },
+      "base": "?cap={@inputs/cap}&look={@inputs/look}&",
+      "legend": [
+        {
+          "kind": "phase",
+          "text": "@console/runs/spans/phase/label"
+        },
+        {
+          "kind": "operation",
+          "text": "@console/runs/spans/operation/label"
+        },
+        {
+          "kind": "provider",
+          "text": "@console/runs/spans/provider/label"
+        },
+        {
+          "kind": "gap",
+          "text": "@console/runs/spans/gap/label"
+        }
+      ],
+      "steps": "@console/words/run-steps",
+      "none": "@console/words/run-time-none"
+    },
+    {
+      "block": "vitals",
+      "when": "@run/report",
+      "label": "@console/words/run-testimony-title",
+      "heading": "@console/words/run-testimony-title",
+      "heading-glyph": "verified",
+      "items": [
+        {
+          "glyph": "receipt",
+          "label": "@console/words/run-records",
+          "value": "{@run/report/testimony/records}",
+          "about": "@console/words/run-records-about"
+        },
+        {
+          "glyph": "blocks",
+          "label": "@console/words/run-cells",
+          "value": "{@run/report/testimony/cells}",
+          "about": "@console/words/run-cells-about"
+        },
+        {
+          "glyph": "connect",
+          "label": "@console/words/run-edges",
+          "value": "{@run/report/testimony/edges}",
+          "about": "@console/words/run-edges-about"
+        },
+        {
+          "glyph": "refused",
+          "label": "@console/words/run-rejected",
+          "value": "{@run/report/testimony/rejected}",
+          "about": "@console/words/run-rejected-about"
+        },
+        {
+          "glyph": "alert",
+          "label": "@console/words/run-other",
+          "value": "{@run/report/testimony/other}",
+          "about": "@console/words/run-other-about"
+        },
+        {
+          "glyph": "finding",
+          "label": "@console/words/run-findings",
+          "value": "{@run/report/testimony/findings}",
+          "about": "@console/words/run-findings-about"
+        }
+      ]
+    },
+    {
+      "block": "paragraph",
+      "when": "@run",
+      "class": "cm-note",
+      "text": "@console/words/run-note-links"
+    },
+    {
+      "block": "run-list",
+      "title": "@console/words/list-title-of",
+      "glyph": "history",
+      "about": "@console/words/list-about-of",
+      "counts": [
+        {
+          "n": "@list/live/count",
+          "kind": "live",
+          "text": {
+            "fill": "@console/words/list-live",
+            "with": {
+              "n": "@list/live/count"
+            }
+          },
+          "about": "@console/words/list-live-about"
+        },
+        {
+          "n": "@list/retained/count",
+          "kind": "retained",
+          "text": {
+            "fill": "@console/words/list-retained",
+            "with": {
+              "n": "@list/retained/count"
+            }
+          },
+          "about": "@console/words/list-retained-about"
+        }
+      ],
+      "reading": "@console/runs/retained/{@list/retained/state}/label",
+      "note": {
+        "fill": "@console/runs/retained/{@list/retained/reason}/label",
+        "with": {
+          "code": "@list/retained/code"
+        }
+      },
+      "again": "@console/words/list-again-{@list/retained/state}",
+      "open-label": "@console/words/list-open",
+      "open-hint": "@console/words/list-open-hint",
+      "open-go": "@console/words/list-open-go",
+      "all": "@console/words/list-all",
+      "days": {
+        "each": "@list/days",
+        "as": "d",
+        "fields": {
+          "day": "@d/day",
+          "runs": {
+            "each": "@d/runs",
+            "as": "r",
+            "fields": {
+              "id": "@r/id",
+              "href": "@r/href",
+              "about": {
+                "fill": "@console/words/list-row-about",
+                "with": {
+                  "open": "@console/runs/opens/{@r/open}/label",
+                  "id": "@r/id"
+                }
+              },
+              "time": "@r/time",
+              "started": "@r/started",
+              "capability": "@r/capability",
+              "short": "@r/short",
+              "state": "@r/state",
+              "state-word": "@console/runs/states/{@r/state}/label",
+              "exit": "@r/exit",
+              "exit-word": {
+                "fill": "@console/words/list-exit",
+                "with": {
+                  "v": "@r/exit"
+                }
+              },
+              "incomplete": "@console/words/list-capture-{@r/capture}",
+              "joined": "@r/joined",
+              "joined-word": "@console/words/list-joined",
+              "invoked": "@r/capabilities",
+              "invoked-word": {
+                "fill": "@console/words/list-capabilities",
+                "with": {
+                  "n": "@r/capabilities"
+                }
+              },
+              "source": "@r/source",
+              "source-word": "@console/runs/sources/{@r/source}/label",
+              "open": "@r/open",
+              "open-word": "@console/runs/opens/{@r/open}/label",
+              "glyph": "@console/runs/opens/{@r/open}/glyph"
+            }
+          }
+        }
+      },
+      "none": "@console/words/list-none-of",
+      "unknown": "@console/words/list-day-unknown",
+      "unnamed": "@console/words/list-capability-unnamed",
+      "earlier": "@console/words/list-earlier-{@list/retained/more}"
+    }
+  ]
+}

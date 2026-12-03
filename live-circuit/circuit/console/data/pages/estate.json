@@ -1,0 +1,127 @@
+{
+  "$schema": "contracts/workspace.schema.json",
+  "id": "estate",
+  "title": "@console/words/list-title",
+  "about": "The estate home: the console with no capability chosen. Its circuit draws the newest run, or the run chosen, in the estate look; beneath it, every run the live channel has carried since the page opened, of any capability and from any client, with the caller's runs the identity database retains, newest first by day, each opening its run on the capability it executed; and the way to the catalogue.",
+  "source": {
+    "description": "The run list document (contracts/run-list.schema.json), which live-circuit/circuit/console-documents.js runListDocument builds from the live channel and the API host's retained run list (GET /workspace/retained-runs). The words, glyphs and tones from data/console.json.",
+    "from": "live-circuit/circuit/console/contracts/run-list.schema.json"
+  },
+  "reads": {
+    "console": {
+      "file": "live-circuit/circuit/console/data/console.json"
+    }
+  },
+  "blocks": [
+    {
+      "block": "run-list",
+      "title": "@console/words/list-title",
+      "glyph": "history",
+      "about": "@console/words/list-about",
+      "counts": [
+        {
+          "n": "@list/live/count",
+          "kind": "live",
+          "text": {
+            "fill": "@console/words/list-live",
+            "with": {
+              "n": "@list/live/count"
+            }
+          },
+          "about": "@console/words/list-live-about"
+        },
+        {
+          "n": "@list/retained/count",
+          "kind": "retained",
+          "text": {
+            "fill": "@console/words/list-retained",
+            "with": {
+              "n": "@list/retained/count"
+            }
+          },
+          "about": "@console/words/list-retained-about"
+        }
+      ],
+      "reading": "@console/runs/retained/{@list/retained/state}/label",
+      "note": {
+        "fill": "@console/runs/retained/{@list/retained/reason}/label",
+        "with": {
+          "code": "@list/retained/code"
+        }
+      },
+      "again": "@console/words/list-again-{@list/retained/state}",
+      "open-label": "@console/words/list-open",
+      "open-hint": "@console/words/list-open-hint",
+      "open-go": "@console/words/list-open-go",
+      "days": {
+        "each": "@list/days",
+        "as": "d",
+        "fields": {
+          "day": "@d/day",
+          "runs": {
+            "each": "@d/runs",
+            "as": "r",
+            "fields": {
+              "id": "@r/id",
+              "href": "@r/href",
+              "about": {
+                "fill": "@console/words/list-row-about",
+                "with": {
+                  "open": "@console/runs/opens/{@r/open}/label",
+                  "id": "@r/id"
+                }
+              },
+              "time": "@r/time",
+              "started": "@r/started",
+              "capability": "@r/capability",
+              "short": "@r/short",
+              "state": "@r/state",
+              "state-word": "@console/runs/states/{@r/state}/label",
+              "exit": "@r/exit",
+              "exit-word": {
+                "fill": "@console/words/list-exit",
+                "with": {
+                  "v": "@r/exit"
+                }
+              },
+              "incomplete": "@console/words/list-capture-{@r/capture}",
+              "joined": "@r/joined",
+              "joined-word": "@console/words/list-joined",
+              "invoked": "@r/capabilities",
+              "invoked-word": {
+                "fill": "@console/words/list-capabilities",
+                "with": {
+                  "n": "@r/capabilities"
+                }
+              },
+              "source": "@r/source",
+              "source-word": "@console/runs/sources/{@r/source}/label",
+              "open": "@r/open",
+              "open-word": "@console/runs/opens/{@r/open}/label",
+              "glyph": "@console/runs/opens/{@r/open}/glyph"
+            }
+          }
+        }
+      },
+      "none": "@console/words/list-none",
+      "unknown": "@console/words/list-day-unknown",
+      "unnamed": "@console/words/list-capability-unnamed",
+      "earlier": "@console/words/list-earlier-{@list/retained/more}"
+    },
+    {
+      "block": "card",
+      "title": "@console/words/home-catalogue-title",
+      "glyph": "catalog",
+      "body": [
+        "@console/words/home-catalogue-about"
+      ],
+      "actions": [
+        {
+          "href": "catalogue",
+          "text": "@console/words/home-catalogue",
+          "glyph": "catalog"
+        }
+      ]
+    }
+  ]
+}

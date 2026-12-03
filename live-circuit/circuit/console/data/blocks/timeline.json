@@ -1,0 +1,242 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "timeline",
+  "label": "Where its time went",
+  "meaning": "Where a run's time went, across its length: its phases above, each operation and provider call below with what no record times hatched, the run clock where it stands, and each timed step listed with how long it took, each opening its part of the circuit.",
+  "slots": {
+    "title": {
+      "kind": "text",
+      "required": true
+    },
+    "glyph": {
+      "kind": "value",
+      "required": true
+    },
+    "scope": {
+      "kind": "text",
+      "required": true,
+      "about": "What the length covers: admission to completion, or only what the page observed."
+    },
+    "scope-about": {
+      "kind": "text",
+      "required": true
+    },
+    "length": {
+      "kind": "text",
+      "required": true
+    },
+    "x": {
+      "kind": "value",
+      "about": "Where the run clock stands, out of 1000; absent off the clock."
+    },
+    "spans": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "kind": "value",
+        "x": "value",
+        "w": "value",
+        "at": "text",
+        "label": "text",
+        "took": "text"
+      }
+    },
+    "base": {
+      "kind": "text",
+      "required": true
+    },
+    "legend": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "kind": "value",
+        "text": "text"
+      }
+    },
+    "steps": {
+      "kind": "text",
+      "required": true,
+      "about": "The heading of the steps the run timed."
+    },
+    "none": {
+      "kind": "text",
+      "required": true,
+      "about": "Said where no span is timed."
+    }
+  },
+  "parts": [
+    {
+      "tag": "section",
+      "class": "cm-timeline",
+      "attrs": {
+        "aria-label": "@title"
+      },
+      "children": [
+        {
+          "tag": "h3",
+          "class": "cm-set-head",
+          "children": [
+            {
+              "icon": "@glyph",
+              "size": "sm"
+            },
+            {
+              "tag": "span",
+              "text": "@title"
+            },
+            {
+              "tag": "small",
+              "class": "cm-timeline-scope",
+              "attrs": {
+                "title": "@scope-about",
+                "tabindex": 0
+              },
+              "text": "{@scope} · {@length}"
+            }
+          ]
+        },
+        {
+          "tag": "p",
+          "class": "cm-note",
+          "unless": "@spans/0",
+          "text": "@none"
+        },
+        {
+          "tag": "svg",
+          "class": "cm-timeline-track",
+          "when": "@spans/0",
+          "attrs": {
+            "viewBox": "0 0 1000 40",
+            "preserveAspectRatio": "none",
+            "role": "group",
+            "aria-label": "@title",
+            "focusable": "false"
+          },
+          "children": [
+            {
+              "tag": "rect",
+              "class": "cm-timeline-rail",
+              "attrs": {
+                "x": 0,
+                "y": 0,
+                "width": 1000,
+                "height": 40
+              }
+            },
+            {
+              "each": "@spans",
+              "as": "s",
+              "children": [
+                {
+                  "tag": "a",
+                  "when": "@s/at",
+                  "attrs": {
+                    "href": "{@base}{@s/at}",
+                    "aria-label": "{@s/label} · {@s/took}"
+                  },
+                  "children": [
+                    {
+                      "tag": "rect",
+                      "class": "cm-span cm-span-{@s/kind}",
+                      "attrs": {
+                        "x": "@s/x",
+                        "width": "@s/w"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "tag": "rect",
+                  "class": "cm-span cm-span-{@s/kind}",
+                  "unless": "@s/at",
+                  "attrs": {
+                    "x": "@s/x",
+                    "width": "@s/w"
+                  }
+                }
+              ]
+            },
+            {
+              "tag": "line",
+              "class": "cm-timeline-at",
+              "when": "@x",
+              "attrs": {
+                "x1": "@x",
+                "y1": 0,
+                "x2": "@x",
+                "y2": 40
+              }
+            }
+          ]
+        },
+        {
+          "tag": "ul",
+          "class": "cm-timeline-legend",
+          "when": "@spans/0",
+          "children": [
+            {
+              "tag": "li",
+              "each": "@legend",
+              "as": "l",
+              "children": [
+                {
+                  "tag": "span",
+                  "class": "cm-span-key cm-span-{@l/kind}",
+                  "attrs": {
+                    "aria-hidden": "true"
+                  }
+                },
+                {
+                  "tag": "span",
+                  "text": "@l/text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "h4",
+          "class": "cm-timeline-steps-head",
+          "when": "@spans/0",
+          "text": "@steps"
+        },
+        {
+          "tag": "ol",
+          "class": "cm-timeline-steps",
+          "when": "@spans/0",
+          "children": [
+            {
+              "each": "@spans",
+              "as": "s",
+              "children": [
+                {
+                  "tag": "li",
+                  "when": "@s/at",
+                  "children": [
+                    {
+                      "tag": "a",
+                      "class": "cm-timeline-step cm-span-{@s/kind}",
+                      "attrs": {
+                        "href": "{@base}{@s/at}"
+                      },
+                      "children": [
+                        {
+                          "tag": "span",
+                          "text": "@s/label"
+                        },
+                        {
+                          "tag": "small",
+                          "text": "@s/took"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -62,7 +62,11 @@ try {
   const circuit=page.locator('#cm-map svg.cm-circuit');
   const seen=async()=>{ await page.locator('#cm-map svg.cm-circuit[data-placed]').waitFor({state:'attached'});
     return page.evaluate(`(${observeCircuit})(document.querySelector('#cm-map svg.cm-circuit'))`); };
-  const routed=(o,label)=>assert(o.paused && o.dot && o.route?.startsWith('M') && o.lights.length>0,label+' draws the run\'s route with the dot placed on it');
+  const routed=(o,label)=>{
+    assert(o.paused && o.dot && o.route?.startsWith('M') && o.lights.length>0,label+' draws the run\'s route with the dot placed on it');
+    assert.equal(o.apart,0,label+': every animation stands at the run clock\'s moment, a nested chip\'s too');
+    assert(o.cut.route && o.cut.dot && o.cut.of>0 && o.cut.parts===o.cut.of,label+': the route and the dot are cut from every part\'s box');
+  };
   routed(await seen(),'The console');
   // The details read was not retained: the console says so instead of inventing it.
   await page.locator('#status .error').filter({hasText:'Details:'}).waitFor();
@@ -242,6 +246,7 @@ try {
   releaseChild();
   await nested.waitFor({timeout:18000});
   await fullBrightness('Nested circuits during replay');
+  routed(await seen(),'Nested circuits during replay');
   await slider.press('End');
   await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('finished'));
   assert.equal(await page.locator('#cursor').textContent(),'Run complete');

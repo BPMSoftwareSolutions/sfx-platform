@@ -1,0 +1,384 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "contracts/player.schema.json",
+  "title": "The run strip",
+  "description": "What the run strip shows, in both clients: how the console follows runs, the run it holds, where the run clock stands on that run's route, and what each control can do now, with the reason where it cannot. The client builds it from the live channel, the run it opened and its own clock (console-documents.js playerDocument); it reads nothing itself. Every word is the console's: a mode, a state or a reason here is a key its words name.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "mode",
+    "run",
+    "clock",
+    "speed",
+    "speeds",
+    "blocked",
+    "observer",
+    "objective",
+    "scenarios"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/player.schema.json",
+      "description": "This contract, by its path from the console folder (live-circuit/circuit/console)."
+    },
+    "mode": {
+      "enum": [
+        "live",
+        "replay",
+        "paused",
+        "ended"
+      ],
+      "description": "live: following the newest run the channel carries, or waiting for one; replay: a run's records playing on the clock; paused: the clock stopped on a run; ended: a replay that reached the end of its run."
+    },
+    "run": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "short",
+            "capability",
+            "state",
+            "source",
+            "pinned"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{0,63}$"
+            },
+            "short": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._:-]{1,8}$"
+            },
+            "capability": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 200,
+              "description": "The capability the run executed, as the channel or the retained run names it; null where neither does."
+            },
+            "state": {
+              "enum": [
+                "running",
+                "completed",
+                "failed",
+                "not-completed"
+              ]
+            },
+            "source": {
+              "enum": [
+                "live",
+                "retained"
+              ],
+              "description": "Whether the page holds the run's records from the live channel, or read them retained."
+            },
+            "pinned": {
+              "type": "boolean",
+              "description": "Whether the reader chose this run; otherwise the console follows the newest."
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^/circuit/explorer\\?run=[A-Za-z0-9._:-]+(&capability=[A-Za-z0-9._:-]+)?(&namespace=[A-Za-z0-9._:-]+)?&at=observe$",
+              "description": "Where the run opens: its Runs level, on the capability it executed."
+            }
+          }
+        }
+      ],
+      "description": "The run the strip holds; null before the first run."
+    },
+    "clock": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "at",
+            "length",
+            "x",
+            "marks"
+          ],
+          "properties": {
+            "at": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Where the clock stands, in seconds from admission, to the tenth."
+            },
+            "length": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The run's length on the clock, in seconds to the tenth."
+            },
+            "x": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000,
+              "description": "Where the clock stands across the seek track, out of 1000."
+            },
+            "marks": {
+              "type": "array",
+              "maxItems": 400,
+              "description": "Each step of the run's route where the trace lights it as current, across the seek track: the picture of the run is its navigation, each mark seeking the clock to its step and opening it.",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "n",
+                  "label",
+                  "state",
+                  "x",
+                  "to"
+                ],
+                "properties": {
+                  "n": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "state": {
+                    "enum": [
+                      "done",
+                      "current",
+                      "failed",
+                      "pending"
+                    ]
+                  },
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000
+                  },
+                  "to": {
+                    "type": "string",
+                    "pattern": "^at=[a-z]+(&n=[0-9]+)?$"
+                  }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "description": "The run clock on the run the strip holds; null while no run's records are on the clock."
+    },
+    "speed": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "exclusiveMinimum": 0,
+      "description": "The rate the clock plays at; null where the policy declares none."
+    },
+    "speeds": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 12,
+      "description": "The replay rates the estate’s flow policy declares (deck-live-flow-policy.v1 replayRates), each by its name and its multiple of the run’s own pace, the one the clock plays at selected; empty where the policy declares none.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value",
+          "selected"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "The rate’s name, as the policy gives it."
+          },
+          "value": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "selected": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "blocked": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/why"
+        },
+        "replay": {
+          "$ref": "#/$defs/why"
+        },
+        "pause": {
+          "$ref": "#/$defs/why"
+        },
+        "step": {
+          "$ref": "#/$defs/why"
+        },
+        "seek": {
+          "$ref": "#/$defs/why"
+        },
+        "live": {
+          "$ref": "#/$defs/why"
+        }
+      },
+      "description": "Each control that cannot act now, with why. A control absent here can act."
+    },
+    "observer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "connection",
+        "seen"
+      ],
+      "properties": {
+        "connection": {
+          "enum": [
+            "connecting",
+            "open",
+            "closed",
+            "unavailable"
+          ]
+        },
+        "seen": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many runs the live channel has carried since the page opened."
+        }
+      },
+      "description": "The live channel the console follows runs on."
+    },
+    "objective": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "voice",
+        "status"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "The objective as typed or dictated so far."
+        },
+        "voice": {
+          "enum": [
+            "ready",
+            "listening",
+            "blocked",
+            "unsupported",
+            "no-microphone",
+            "offline",
+            "unheard",
+            "language"
+          ],
+          "description": "Dictation: ready, listening, or why it cannot listen."
+        },
+        "status": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "say",
+                "tone"
+              ],
+              "properties": {
+                "say": {
+                  "enum": [
+                    "admitting",
+                    "following",
+                    "sign-in",
+                    "no-identity",
+                    "refused",
+                    "unavailable"
+                  ],
+                  "description": "What happened to the last objective: being admitted, its run followed, a sign-in needed, admitted with no run identity, refused by the API host, or the API host unreachable."
+                },
+                "tone": {
+                  "enum": [
+                    "quiet",
+                    "good",
+                    "warn",
+                    "danger"
+                  ]
+                },
+                "run": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9._:-]{1,8}$",
+                  "description": "The run it started, by its short id."
+                },
+                "code": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+                  "description": "The API host's code, where it refused."
+                }
+              }
+            }
+          ]
+        }
+      },
+      "description": "The objective composer: the universal capability's input, typed or dictated."
+    },
+    "scenarios": {
+      "type": "array",
+      "maxItems": 40,
+      "description": "The open capability's scenarios, where it declares more than one; the strip offers the choice only then.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "label",
+          "selected"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "selected": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "why": {
+      "enum": [
+        "no-capability",
+        "no-run",
+        "no-records",
+        "not-playing",
+        "at-end",
+        "following",
+        "signed-out",
+        "held"
+      ],
+      "description": "Why a control cannot act: no capability is open, no run has started, the run's records are not on the page, the clock is not playing, the clock is at the run's end, the console already follows the newest run, the reader is signed out, or the replay is held (its capture is incomplete)."
+    }
+  }
+}
