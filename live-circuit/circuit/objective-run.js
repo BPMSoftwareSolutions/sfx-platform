@@ -2,11 +2,12 @@
 //
 // One objective, typed or dictated, runs request-capability-from-objective-v3
 // through the circuit host's existing observe path; the Explorer then follows
-// that run on the circuit. The mic icon is the prompt shell's inline SVG (see
-// cognitive-codebase runtime/node/src/prompt-shell ui/surface/index.html), the
-// voice status copy is the shell's, and the action is Run. The summary player
-// speaks only the returned summary. No audio is stored. Nothing here invents a
-// conclusion: the child's identity comes from the retained nested admission.
+// that run on the circuit. The composer is the run strip's objective block
+// (data/blocks/objective.json): this controller keeps its state (what is typed,
+// dictation's state and what happened to the last objective), which the run
+// strip document carries and the page draws. The summary player speaks only the
+// returned summary. No audio is stored. Nothing here invents a conclusion: the
+// child's identity comes from the retained nested admission.
 
 import { el } from './dom.js';
 import { executionGraph, nestedInvocations } from './nested-execution.js';
@@ -91,156 +92,138 @@ export function summaryPlayer(text, label = 'Summary', { auto = false } = {}) {
 }
 
 export function createObjectiveRun(hooks) {
-  const form = document.getElementById('objective-form');
-  const input = document.getElementById('objective-input');
-  const formStatus = document.getElementById('objective-voice-status');
-  const mic = document.getElementById('objective-mic');
-  const runStatus = document.getElementById('objective-run-status');
+  // The requested capabilities and the spoken summary that follow an objective run, shown at its Runs level.
+  // Not yet designed as the console's data: drawn here until their block is approved.
   const summaryStrip = document.getElementById('summary-strip');
   const requested = document.getElementById('requested-capabilities');
-  if (!form || !input || !formStatus || !mic || !runStatus || !summaryStrip || !requested)
-    throw new Error('The objective component is not mounted.');
+  if (!summaryStrip || !requested) throw new Error('The objective run panel is not mounted.');
+  const said = key => hooks.words.objective[key];
+  // What the strip document carries: the objective as typed or dictated, dictation's state and what happened
+  // to the last objective ({ say, tone, run?, code? } or null).
+  const state = { text: '', voice: 'ready', status: null };
+  const changed = () => hooks.changed?.();
+  const status = (say, extra = {}) => { state.status = { say, tone: said(say).tone, ...extra }; changed(); };
 
-  const setVoice = (text, cls = '') => { formStatus.textContent = text; formStatus.className = `voice-status${cls ? ` ${cls}` : ''}`; };
-  const setRun = (text, error = false) => { runStatus.textContent = text; runStatus.className = `objective-status${error ? ' error' : ''}`; };
-
-  // Dictation: the prompt shell's status copy. Tap starts and a second tap
-  // stops; holding past 500 ms stops on release; Escape cancels and restores
-  // the prior draft. A browser without recognition keeps the mic disabled and
-  // the text field working.
+  // Dictation. Tap starts and a second tap stops; holding past 500 ms stops on release; Escape cancels and
+  // restores the prior draft. A browser without recognition says so and keeps the text field working.
   const Recognition = window.SpeechRecognition ?? window.webkitSpeechRecognition ?? null;
-  const VOICE_ERRORS = {
-    'not-allowed': 'Microphone access is blocked for this site.',
-    'service-not-allowed': 'Dictation is unavailable in this browser.',
-    'audio-capture': 'No microphone was found.',
-    network: 'Dictation needs a network connection here.',
-    'no-speech': 'Nothing was heard; try again.',
-    'language-not-supported': 'This language is not supported for dictation.'
-  };
-  let recognition = null, listening = false, cancelled = false, captured = false, failed = false, prefix = '';
+  const VOICE = { 'not-allowed': 'blocked', 'service-not-allowed': 'unsupported', 'audio-capture': 'no-microphone',
+    network: 'offline', 'no-speech': 'unheard', 'language-not-supported': 'language' };
+  let recognition = null, listening = false, cancelled = false, failed = false, prefix = '';
+  const voice = next => { if (state.voice !== next) { state.voice = next; changed(); } };
   function buildRecognition() {
     const engine = new Recognition();
     engine.continuous = true; engine.interimResults = true;
     engine.lang = document.documentElement.lang || navigator.language || 'en';
-    engine.onstart = () => { listening = true; cancelled = false; failed = false; prefix = input.value.trim();
-      mic.classList.add('listening'); mic.setAttribute('aria-pressed', 'true'); setVoice('Listening\u2026', 'listening'); updateButtons(); };
+    engine.onstart = () => { listening = true; cancelled = false; failed = false; prefix = state.text.trim(); voice('listening'); };
     engine.onresult = event => {
       let transcript = '';
       for (const result of event.results) transcript += result[0].transcript;
-      input.value = `${prefix}${prefix && transcript ? ' ' : ''}${transcript}`.trim();
-      captured = true; updateButtons();
+      state.text = `${prefix}${prefix && transcript ? ' ' : ''}${transcript}`.trim().slice(0, 4000);
+      changed();
     };
-    engine.onerror = event => {
-      if (event.error === 'aborted') return;
-      failed = true;
-      setVoice(VOICE_ERRORS[event.error] ?? `Voice ${event.error}`, 'error');
-    };
+    engine.onerror = event => { if (event.error === 'aborted') return; failed = true; voice(VOICE[event.error] ?? 'unsupported'); };
     engine.onend = () => {
-      listening = false; mic.classList.remove('listening'); mic.setAttribute('aria-pressed', 'false');
-      if (cancelled) { input.value = prefix; captured = false; setVoice('Voice ready'); }
-      else if (captured && input.value.trim()) setVoice('Voice captured. Review or Run.');
-      else if (!failed) setVoice('Voice ready');
-      updateButtons();
+      listening = false;
+      if (cancelled) state.text = prefix;
+      if (!failed) voice('ready'); else changed();
     };
     return engine;
   }
   const start = () => {
     if (!Recognition || listening) return;
     recognition = buildRecognition();
-    try { recognition.start(); }
-    catch { failed = true; setVoice('Dictation could not start.', 'error'); }
+    try { recognition.start(); } catch { failed = true; voice('unsupported'); }
   };
   const stop = () => { if (listening) try { recognition.stop(); } catch { /* already stopping */ } };
   const cancel = () => { if (!listening) return; cancelled = true; try { recognition.abort(); } catch { /* already stopping */ } };
-  if (!Recognition) { mic.disabled = true; mic.title = 'Dictation is unavailable in this browser'; setVoice('Voice unavailable'); }
-  else {
-    // Tap starts listening and a second tap stops; press and hold also works:
-    // holding past 500 ms stops on release. Escape cancels.
-    let downAt = 0, startedHere = false;
-    mic.addEventListener('pointerdown', event => {
+  if (!Recognition) state.voice = 'unsupported';
+  let downAt = 0, startedHere = false;
+  // The microphone's pointer and click events, from the strip.
+  function mic(event) {
+    if (!Recognition) return;
+    if (event.type === 'pointerdown') {
       if (event.button !== 0) return;
-      downAt = performance.now();
-      startedHere = !listening;
+      downAt = performance.now(); startedHere = !listening;
       if (startedHere) start();
-    });
-    mic.addEventListener('pointerup', () => { if (startedHere && listening && performance.now() - downAt >= 500) stop(); });
-    mic.addEventListener('click', () => {
-      if (startedHere) { startedHere = false; return; }
-      if (listening) stop(); else start();
-    });
-    mic.addEventListener('pointercancel', () => { if (startedHere && listening) stop(); });
-    mic.addEventListener('pointerleave', () => { if (startedHere && listening) stop(); });
+    } else if (event.type === 'pointerup') { if (startedHere && listening && performance.now() - downAt >= 500) stop(); }
+    else if (event.type === 'click') { if (startedHere) { startedHere = false; return; } if (listening) stop(); else start(); }
+    else if (startedHere && listening) stop();
   }
   window.addEventListener('keydown', event => { if (event.key === 'Escape' && listening) { event.preventDefault(); cancel(); } });
 
   // Run: one admission of the universal capability, then follow the run.
-  const runButton = document.getElementById('objective-run');
-  const updateButtons = () => { runButton.disabled = busy || !input.value.trim(); };
   let busy = false;
-  input.addEventListener('input', updateButtons);
-  input.addEventListener('keydown', event => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); submit(); } });
-  form.addEventListener('submit', event => { event.preventDefault(); submit(); });
   async function submit() {
-    const objective = input.value.trim();
+    const objective = state.text.trim();
     if (!objective || busy) return;
     if (listening) stop();
-    busy = true; updateButtons(); setRun('');
+    busy = true; status('admitting');
     try {
       const response = await hooks.admit(objective);
-      if (response.status === 401) { setRun('Sign in to run an observed capability.', true); hooks.signIn(); return; }
-      if (!response.ok) { setRun(response.body?.error?.message ?? response.body?.error ?? `Admission failed (${response.status}).`, true); return; }
+      if (response.status === 401) { status('sign-in'); hooks.signIn(); return; }
+      if (!response.ok) {
+        const c = response.body?.error?.code ?? response.body?.error;
+        return status('refused', { code: typeof c === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.:-]*$/.test(c) ? c : 'HTTP_' + response.status });
+      }
       const runId = response.body?.runId;
-      if (typeof runId !== 'string' || !runId) { setRun('Admission returned no run identity.', true); return; }
+      if (typeof runId !== 'string' || !runId) return status('no-identity');
       admittedAt = Date.now(); boundSummary = null; lastStrip = '';
-      setRun(`Run ${runId} admitted \u2014 following the circuit.`);
+      status('following', /^[A-Za-z0-9._:-]+$/.test(runId) ? { run: runId.slice(0, 8) } : {});
       await hooks.follow(runId);
-    } catch (error) { setRun(`Admission failed: ${error.message}.`, true); }
-    finally { busy = false; updateButtons(); }
+    } catch { status('unavailable'); }
+    finally { busy = false; changed(); }
   }
 
   // The requested-capability strip and the summary player, from the followed run's
   // own state. Opening the child uses its retained invocation identity.
   let admittedAt = null, boundSummary = null, lastStrip = '';
   function tick() {
-    const state = hooks.runState?.() ?? {};
-    const active = typeof state.id === 'string' && hooks.currentCapability?.() === OBJECTIVE_CAPABILITY;
+    const run = hooks.runState?.() ?? {};
+    const active = typeof run.id === 'string' && hooks.currentCapability?.() === OBJECTIVE_CAPABILITY;
     requested.hidden = !active;
     if (!active) { summaryStrip.hidden = true; boundSummary = null; lastStrip = ''; return; }
-    const result = state.result ?? null;
-    const runState = result?.state ?? (result ? 'ended' : 'running');
+    const result = run.result ?? null;
+    // The run's end, as its records carry it, ends the clock before its stored result is read.
+    const observedEnd = run.run?.ended ? Date.parse(run.run.events?.at(-1)?.record?.payload?.at ?? '') || null : null;
+    const runState = result?.state ?? (result || observedEnd ? 'ended' : 'running');
     const startedAt = Date.parse(result?.startedAt ?? '') || admittedAt;
     const endedAt = Date.parse(result?.endedAt ?? '') || (result?.endedAt ? Date.now() : null);
-    const elapsed = startedAt ? Math.max(0, Math.round((((result?.state && endedAt) || Date.now()) - startedAt) / 1000)) : null;
+    const elapsed = startedAt ? Math.max(0, Math.round((((result?.state && endedAt) || observedEnd || Date.now()) - startedAt) / 1000)) : null;
     const outer = `${OBJECTIVE_CAPABILITY} \u00b7 ${runState}${elapsed == null ? '' : ` ${elapsed}s`}`;
     // The nested admission the kernel publishes on this run's own lane names
     // the invoked child capability; the chip opens that child's own circuit in this run.
-    const observed = state.observedRun ?? state.run;
-    const nested = nestedInvocations(observed, executionGraph(state.run, OBJECTIVE_CAPABILITY)?.rootExecutionId).at(-1) ?? null;
+    const observed = run.observedRun ?? run.run;
+    const nested = nestedInvocations(observed, executionGraph(run.run, OBJECTIVE_CAPABILITY)?.rootExecutionId).at(-1) ?? null;
     const childCapabilityId = typeof nested?.capabilityId === 'string' && nested.capabilityId ? nested.capabilityId : null;
-    const limitation = state.error ? 'requested capability \u00b7 capture failed'
+    const limitation = run.error ? 'requested capability \u00b7 capture failed'
       : childCapabilityId ? `invoked child \u00b7 ${childCapabilityId}`
-      : `requested capability \u00b7 ${state.run?.ended ? 'no child invocation observed' : 'awaiting child invocation'}`;
+      : `requested capability \u00b7 ${run.run?.ended ? 'no child invocation observed' : 'awaiting child invocation'}`;
     const signature = `${outer}|${limitation}|${nested?.rootExecutionId ?? ''}`;
     if (signature !== lastStrip) {
       lastStrip = signature;
-      const stateChip = runState === 'completed' ? 'completed' : runState === 'failed' || state.error ? 'failed' : 'running';
+      const stateChip = runState === 'completed' ? 'completed' : runState === 'failed' || run.error ? 'failed' : 'running';
       const childChip = childCapabilityId
         ? el('button', { class: 'requested-chip', 'data-state': 'observed', type: 'button',
             text: `${limitation} \u00b7 open its circuit` })
-        : el('span', { class: 'requested-chip', 'data-state': state.error ? 'failed' : 'not-observable', text: limitation });
+        : el('span', { class: 'requested-chip', 'data-state': run.error ? 'failed' : 'not-observable', text: limitation });
       if (childCapabilityId) childChip.addEventListener('click', () => hooks.showChild?.(nested));
       requested.replaceChildren(
         el('span', { class: 'requested-chip', 'data-state': stateChip, text: outer }),
         childChip);
     }
-    const summary = state.output && typeof state.output === 'object' ? state.output.summary : null;
+    const summary = run.output && typeof run.output === 'object' ? run.output.summary : null;
     const ready = typeof summary === 'string' && summary.trim();
     summaryStrip.hidden = !ready;
     if (ready && boundSummary !== summary) { boundSummary = summary; summaryStrip.replaceChildren(summaryPlayer(summary, 'Summary', { auto: true })); }
     if (!ready) boundSummary = null;
   }
-  tick();
+  // The first tick is the caller's (refresh), once the run it reads exists.
   const timer = window.setInterval(tick, 1000);
-  updateButtons();
-  return { refresh: tick, stop: () => { window.clearInterval(timer); cancel(); } };
+  return {
+    state: () => ({ text: state.text, voice: state.voice, status: state.status }),
+    typed: text => { state.text = String(text ?? '').slice(0, 4000); },
+    submit, mic,
+    refresh: tick, stop: () => { window.clearInterval(timer); cancel(); }
+  };
 }

@@ -107,15 +107,10 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 .run-lines { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
 .evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 13px; }
 .evidence-grid h3 { margin-top: 0 !important; }
-.run-outcome { color: var(--accent-2); border-color: var(--accent-2); }
 .invocation-track { background: var(--bg-2); border-radius: 6px; overflow: hidden; }
 .timing-span.operation { background: color-mix(in srgb, var(--accent) 70%, transparent); }
 .timing-span.provider { background: var(--orchid); }
 .invocation-playhead { background: var(--text); }
-#run-steps button { width: 100%; }
-#run-steps [aria-current="true"] { border-color: var(--accent-2); color: var(--accent-2); }
-.run-row { color: var(--text); }
-.run-row:hover { color: var(--accent-2); text-decoration: none; }
 .related-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; font-size: 13px; }
 .authority-children { margin-left: 12px; border-left: 1px solid var(--line); padding-left: 10px; }
 .authority-value { font: 12px/1.6 var(--mono); padding: 2px 0; }

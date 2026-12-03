@@ -79,6 +79,14 @@
     "earlier": {
       "kind": "text",
       "about": "The button that reads the next page of retained runs, where the identity database holds earlier ones."
+    },
+    "all-on": {
+      "kind": "value",
+      "about": "Whether the runs of every capability are listed, as the reader chose."
+    },
+    "opening": {
+      "kind": "text",
+      "about": "What became of the run the reader named by its ID: being read, or why it could not be opened."
     }
   },
   "parts": [
@@ -215,7 +223,8 @@
                   "attrs": {
                     "type": "checkbox",
                     "name": "all",
-                    "data-run-list-input": "all"
+                    "data-run-list-input": "all",
+                    "checked": "@all-on"
                   }
                 },
                 {
@@ -225,6 +234,16 @@
               ]
             }
           ]
+        },
+        {
+          "tag": "p",
+          "class": "cm-runs-note",
+          "when": "@opening",
+          "attrs": {
+            "role": "status",
+            "aria-live": "polite"
+          },
+          "text": "@opening"
         },
         {
           "tag": "p",

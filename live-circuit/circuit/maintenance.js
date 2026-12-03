@@ -3,15 +3,22 @@
 // the scenario read draws the circuit, the details read fills the declaration
 // sections and records, and run evidence lights the drawing and fills Runs.
 // Panels with their own controllers live in the dock and are shown in the lens
-// at the level they belong to. Opening a level reads; it never admits a run.
+// at the level they belong to. The run strip over every console, the Runs level
+// and the estate home's runs are the console's pages (run-surfaces.js), drawn
+// again from fresh documents whenever what they show changes. Opening a level
+// reads; it never admits a run.
 import {block} from './console-blocks.js';
 import {createConsole} from './console-view.js';
 import {scenarioConsole,estateDrawing,runEstate,statusesOf} from './console-scene.js';
 import {components,traceOf,runOf as runStates,executionsOf} from './console-layout.js';
-import {runFromEvidence,runsDocument,workDocument,catalogueDocument} from './console-documents.js';
+import {runFromEvidence,runsDocument,workDocument,catalogueDocument,runReport,playerDocument,executionsOf as executionsRead} from './console-documents.js';
+import {createRunList,drawStrip,drawRuns,drawEstate,actOn,evidenceExport,download} from './run-surfaces.js';
+import {liveRow,ended} from './estate-runs.mjs';
+import {runLink} from './run-evidence.mjs';
+import {capturedTimestamp} from './deck-trace.js';
 import {marks,V,C,pages} from './console-data.js';
 import { el } from './dom.js';
-import { executionGraph, nestedInvocations, invokingNode, createExecutionPrefix } from './nested-execution.js';
+import { executionGraph, invokingNode, createExecutionPrefix, runExecutions } from './nested-execution.js';
 import { OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { nodeRows, nodeStatus, rowLabel, sceneKey, selectionForScene } from './explorer-model.mjs';
 import { circuitParts, readTrail, stage, draftScope, sectionsFor, catalogueMatches } from './maintenance-model.mjs';
@@ -46,10 +53,14 @@ const level=q=>['level',q.get('at') || 'circuit',String(Number(q.get('n')) || 1)
 // Parts that are one scene component: their level shows its declaration and evidence.
 const PART_LEVELS=new Set(['given','field','event','operation','provider','outcome','authority']);
 
-export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene}) {
+// Beside the reads and the selection, the console is given: objective, the objective composer's controller
+// (objective-run.js); openRun(row, options) and openRecordedRun(id), which open a run on the capability it
+// executed; changeScenario(id); scenarios(), the open capability's scenarios for the strip's choice; and
+// signedIn(), whether the reader may run a capability.
+export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true}) {
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
-  let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',placed='',opened=null,routeError=null,runsOpened=null,invokedKey='',evidenceKey='',queued=false;
+  let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',placed='',opened=null,routeError=null,runsOpened=null,evidenceKey='',queued=false;
   // The drawing on the map, and for the estate look the run it draws.
   let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',phasesShown='',prefix=null;
   const scenes=new Map();
@@ -153,7 +164,115 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     try { localStorage.setItem('sfx.console.theme',next); } catch {}
   }
   try { theme(localStorage.getItem('sfx.console.theme')==='light'?'light':'dark'); } catch { theme('dark'); }
-  $('cm-theme')?.addEventListener('click',()=>theme(surface.dataset.theme==='light'?'dark':'light'));
+
+  // The run strip over every console, the estate home's included, mounted in its landmark before any read; and
+  // the Runs level's and the estate home's pages, each a host the lens shows at its level and the dock keeps
+  // between. Each is drawn again from fresh documents when what it shows changes, and acts on its data attributes.
+  const strip=document.querySelector('[data-slot="run-strip"]'),zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const runsPage=el('section',{class:'cm-run-page','data-panel':'runs-page'}),estatePage=el('section',{class:'cm-run-page','data-panel':'estate-page'});
+  dock.append(runsPage,estatePage);
+  const list=createRunList({liveRuns:()=>runtime.liveRuns(),changed:()=>surfaces()});
+  let stripKey=null,stripDoc=null,stripSteps=new Map(),shownParts=[],said=null,saidTimer=0;
+  // What the strip shows, from the client's own state: how the console follows runs, the run it holds, that run's
+  // clock and steps, the live channel, the objective and the capability's scenarios.
+  function stripInput() {
+    const rs=runtime.state,playback=rs.playback,clock=playback?.clock,model=runtime.evidence?.();
+    const owning=runtime.owningRun?.() ?? null,src=playback?.source ?? runtime.latestRun?.() ?? null;
+    const policy=rs.deck?.observationMap?.flowPolicy ?? null,cap=state.capability || null;
+    const doc=src && cap && scene ? runsNow().runs[0] : null;
+    const row=src ? liveRow(owning ?? src) : null;
+    const run=src ? {id:rs.apiId ?? runtime.runIdOf(owning ?? src) ?? src.id,capability:cap ?? row?.capabilityId ?? null,namespace:cap ? state.namespace : row?.namespaceId ?? null,
+      state:!src.ended ? 'running' : doc?.state && doc.state!=='running' ? doc.state : 'ended',source:rs.apiOwned ? 'retained' : 'live',pinned:Boolean(rs.pinned)} : null;
+    // The clock is the run's own, from its first record to its last, until its evidence times it (once it has ended,
+    // on a capability); a run still going shows the run so far. It plays only on a capability.
+    const last=src?.events?.at(-1)?.record,whole=capturedTimestamp(last?.payload?.at ?? last?.receivedAt)-capturedTimestamp(src?.startedAt);
+    const length=playback ? playback.timeline.duration : cap ? model?.timeline?.duration ?? model?.duration ?? whole : whole;
+    const at=playback ? clock.position : length;
+    const failed=doc?.state==='failed' ? doc.failure?.operation : null;
+    const steps=cap && scene && model ? scene.cap.authority.operations.map(o=>{
+      const i=model.operations.find(x=>x.nodeId===scene.scenes.get('operation-'+o.ordinal));
+      if(!i || !Number.isFinite(i.from)) return null;
+      const state=Number.isFinite(i.to) && i.to<=at ? (o.name===failed ? 'failed' : 'done') : i.from<=at ? 'current' : 'pending';
+      return {n:o.ordinal,label:o.name,from:i.from,state,to:'at=operation&n='+o.ordinal};
+    }).filter(Boolean) : [];
+    const connection=rs.apiOwned || /^connected/.test(rs.connection) || /^invalid/.test(rs.connection) ? 'open'
+      : rs.connection==='reconnecting' ? 'closed' : rs.connection==='connecting' ? 'connecting' : 'unavailable';
+    return {mode:!playback ? 'live' : playback.preparing ? 'replay' : clock.done ? 'ended' : clock.paused ? 'paused' : 'replay',run,
+      clock:src && Number.isFinite(length) ? {at:Math.min(Math.max(0,at),length),length,paused:Boolean(playback && !playback.preparing && !clock.done && clock.paused),steps} : null,
+      speed:cap ? rs.rate : null,rates:cap ? policy?.replayRates ?? {} : {},policy:Boolean(policy),preparing:Boolean(playback?.preparing),
+      capability:cap,signedIn:signedIn(),held:Boolean(model?.held && src?.ended),
+      observer:{connection,seen:rs.apiOwned ? Number(Boolean(rs.apiRun)) : runtime.liveRuns().length},
+      objective:objective.state(),scenarios:cap ? scenarios() : []};
+  }
+  // A strip or page that cannot be drawn says so where it stands; the circuit and the run clock go on.
+  function surfaces() {
+    try {
+      const input=stripInput(),key=JSON.stringify(input,(k,v)=>(k==='at' || k==='length') && typeof v==='number' ? Math.round(v/100) : v);
+      if(key!==stripKey) {
+        stripKey=key;stripDoc=null;
+        stripDoc=playerDocument(input);
+        stripSteps=new Map((input.clock?.steps ?? []).map(s=>[s.n,s]));
+        if(strip) drawStrip(strip,{player:stripDoc,inputs:{cap:state.capability,look:looking()}});
+      }
+    } catch(e) { strip?.replaceChildren(line(say('strip-unavailable',{error:e.message}),'cm-note warning')); }
+    try { drawPages(); }
+    catch(e) { for(const host of [runsPage,estatePage]) if(host.parentElement===lens) host.replaceChildren(line(say('page-unavailable',{error:e.message}),'cm-note warning')); shownParts=[]; }
+  }
+  // The Runs level's page and the estate home's, while the lens shows them.
+  function drawPages() {
+    const inputs={cap:state.capability,look:looking()};
+    if(runsPage.parentElement===lens && scene) {
+      const runs=runsNow(),{doc:listDoc}=list.document(state.capability || null,zone),parts=[runs,listDoc,stripDoc,said,inputs.cap,inputs.look];
+      if(parts.some((p,i)=>p!==shownParts[i])) { shownParts=parts; drawRuns(runsPage,{runs,run:runs.runs[0] ?? null,player:stripDoc,list:listDoc,said,inputs},view.rewrite); }
+    }
+    else if(estatePage.parentElement===lens) {
+      const {doc:listDoc}=list.document(null,zone),parts=[listDoc,inputs.look];
+      if(parts.some((p,i)=>p!==shownParts[i])) { shownParts=parts; drawEstate(estatePage,{list:listDoc,inputs},view.rewrite); }
+    }
+  }
+  const openHeld=()=>{
+    const src=runtime.latestRun?.(),owning=runtime.owningRun?.() ?? src,row=src ? liveRow(owning) : null;
+    if(!home()) return go([['level','observe','1']]);
+    if(row?.capabilityId) openChild({capabilityId:row.capabilityId,namespaceId:row.namespaceId ?? undefined,rootExecutionId:null,runId:row.runId,at:'observe',n:'1'});
+  };
+  actOn(strip ?? document.createElement('div'),{
+    strip:name=>({run:runForm,replay:()=>runtime.replayLatest(),pause:()=>runtime.togglePause(),step:()=>runtime.step(),live:()=>runtime.live(),
+      theme:()=>theme(surface.dataset.theme==='light'?'dark':'light')})[name]?.(),
+    input:(name,v)=>name==='scenario' ? changeScenario?.(v) : name==='speed' ? runtime.speed(Number(v)) : name==='seek' ? runtime.seekFraction(Number(v)/1000) : undefined,
+    // A step's mark puts the clock where the step began, where the clock can seek, and opens the step's level.
+    mark:n=>{ const s=stripSteps.get(n); if(s && !stripDoc?.blocked.seek) runtime.seek(s.from); go([['level','operation',String(n)]]); },
+    held:openHeld,
+    typed:text=>{ objective.typed(text); surfaces(); },
+    objective:()=>objective.submit(),
+    mic:e=>objective.mic(e)
+  });
+  const listRows=()=>list.document(state.capability || null,zone).rows;
+  actOn(lens,{
+    run(name) {
+      if(name==='replay') return runtime.replayLatest();
+      if(name==='download') return download('run-evidence.json',JSON.stringify(evidenceExport({snapshot:runtime.snapshot(),model:runtime.evidence(),testimony:runtime.testimony()}),null,2));
+      if(name==='copy') {
+        const snap=runtime.snapshot(),m=runtime.evidence();
+        const done=next=>{ said=next; clearTimeout(saidTimer); saidTimer=setTimeout(()=>{ said=null; drawPages(); },4000); drawPages(); };
+        Promise.resolve().then(()=>navigator.clipboard.writeText(runLink({...m,childRoot:snap?.childRoot},location.href))).then(()=>done('copied'),()=>done('uncopied'));
+      }
+    },
+    list(name,v) {
+      if(name==='again') return list.load();
+      if(name==='earlier') return list.earlier();
+      if(name==='all') return list.load({capability:state.capability || null,all:Boolean(v)});
+      if(name==='open') return openRecordedRun?.(v);
+    },
+    row(id,source) {
+      const rows=listRows(),row=rows.find(r=>r.runId===id && (r.source==='live')===(source==='live')) ?? rows.find(r=>r.runId===id);
+      if(row) openRun?.(row,{replay:ended(row)});
+    },
+    // A link to another console of the same run: an execution in it, opened in place.
+    route(url) {
+      const q=url.searchParams,cap=q.get('capability');
+      if(cap) openChild({capabilityId:cap,namespaceId:q.get('namespace') ?? undefined,rootExecutionId:q.get('child'),runId:q.get('run'),at:q.get('at') ?? undefined,n:q.get('n') ?? undefined});
+    }
+  });
 
   // The run's route and lights are the design's: each view's trace in data, walked by traceOf on the
   // drawing shown and lit by lightsOf, drawn by the circuit block as the dot, the route behind it and
@@ -161,6 +280,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // is under way: live, the step the run has reached; in replay, the step at the clock's position.
   function frame(deck,traversal,{run,playback}={}) {
     lastFrame={deck,traversal,run,playback};
+    surfaces();
     // The estate home draws nothing until the run reaches its first graph:
     // keep following the run so its circuits appear as it reaches them.
     if(home()) { const now=estateNow(); if(estateKey(now)!==estateShown) later(); else if(phasesOf(now)!==phasesShown) statuses(now); }
@@ -171,7 +291,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const now=looking()==='estate' ? estateNow() : null;
     if(now && estateKey(now)!==estateShown) later();
     else if(now && phasesOf(now)!==phasesShown) statuses(now);
-    invocations(deck,run);
     if(evidenceOf()!==evidenceKey) later();
     // A run still going draws its route again each time it reaches another step.
     if(opened?.state==='running' && Math.max(1,stepOf(traversal))!==opened.steps) later();
@@ -300,40 +419,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       render();
     })]));
   }
-  // Child capabilities the run invoked, from the kernel's retained nested
-  // admissions. Each opens its own circuit, scoped to its execution in this run.
-  function invocations(deck,run) {
-    if(home()) return;
-    const owning=runtime.owningRun(), runId=runtime.state.apiId;
-    const graph=executionGraph(owning,state.capability,runtime.state.childRoot ?? undefined);
-    if(runtime.state.childRoot && owning && !graph) {
-      invokedKey=null;
-      $('cm-invocations').replaceChildren(line(say('child-graph-unavailable'),'cm-note warning'));
-      return;
-    }
-    const children=nestedInvocations(owning,graph?.rootExecutionId);
-    let parent=null;
-    for(const {record} of owning?.events ?? []) {
-      const f=record.payload;
-      if(f?.observationType!=='nested-capability-invocation.v1' || f.rootExecutionId!==runtime.state.childRoot) continue;
-      const graphs=[owning.graph,...(owning.graphs?.values() ?? [])].filter(Boolean);
-      const host=graphs.find(g=>g.rootExecutionId===f.parentRootExecutionId);
-      if(host) parent={capabilityId:host.graphId.replace(/^graph:/,''),rootExecutionId:host===owning.graph?null:f.parentRootExecutionId};
-      break;
-    }
-    const key=JSON.stringify([runId,graph?.rootExecutionId,children.map(c=>c.rootExecutionId),parent,run?.ended]);
-    if(key===invokedKey) return;
-    invokedKey=key;
-    const host=$('cm-invocations'),items=[];
-    if(parent && runId) items.push(tile(say('invoked-by'),parent.capabilityId,()=>openChild({...parent,runId}),'arrow-up','accent'));
-    for(const child of children) {
-      const at=invokingNode(deck,graph,child),from=at ? deck.nodes.find(n=>n.id===at)?.label ?? at : say('call-site-unmapped');
-      items.push(tile(child.capabilityId,from,()=>openChild({capabilityId:child.capabilityId,rootExecutionId:child.rootExecutionId,runId}),'nest','accent'));
-    }
-    host.replaceChildren(...(items.length ? [grid(say('invocations'),...items)] : [line(say(!owning ? 'invocations-no-run'
-      : runId ? (run?.ended ? 'invocations-none' : 'invocations-waiting') : 'invocations-open-run'))]));
-  }
-
   // The catalogue page over the catalogue document the API host's read makes: the queue and page picked
   // in the trail, and every group narrowed to the capabilities the typed words match. Until the read
   // answers, its facts are unanswered; a failed read is said beneath the page, with a way to read again.
@@ -360,7 +445,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     first.focus({preventScroll:true});
     first.scrollIntoView({block:'center'});
   }
-  $('run-capability')?.addEventListener('click',runForm);
 
   function remember(cap) {
     if(!cap) return;
@@ -372,22 +456,68 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // The console's runs and change set documents: the open run as its evidence says it, and the page's
   // own proposals, each at the component it changes. Both are held to their contracts as they are built.
   const clip=(v,n)=>{ const s=value(v); return s.length<=n ? s : s.slice(0,n-1)+'…'; };
-  function documentsOf(changes,evidence) {
-    const id=scene.cap.id;
+  function documentsOf(changes) {
+    const id=scene.cap.id,runs=runsNow();
+    opened=runs.runs[0] ?? null;
     try {
-      opened=evidence ? runFromEvidence(scene.cap,scene.scenes,evidence,runtime.state.apiId ? '/workspace/runs/'+runtime.state.apiId : 'observer') : null;
-      if(opened?.state==='running') opened.steps=Math.max(1,stepOf(lastFrame?.traversal));
-      const runs=runsDocument(id,opened ? [opened] : []);
-      opened=runs.runs[0] ?? null;
       const edits=[...changes.values()].map(c=>{
         const lv=c.trail?.findLast?.(s=>s[0]==='level');
         return {at:lv ? lv[1]+'-'+lv[2] : 'circuit-1',field:clip(c.label,80),glyph:'pencil',before:clip(c.before,2000),after:clip(c.after,2000),because:clip(c.label,2000)};
       });
       return {runs,work:workDocument(id,edits,C.words['change-note'])};
     } catch(e) {
-      opened=null;error=e.message;
-      return {runs:runsDocument(id,[]),work:workDocument(id,[],C.words['change-note'])};
+      error=e.message;
+      return {runs,work:workDocument(id,[],C.words['change-note'])};
     }
+  }
+  // The open run as its evidence says it, with its report and the executions in it, as the runs document holds
+  // it. Built again only when the run's evidence model, the run it belongs to or the step a running run reached
+  // changes. A report that cannot be built leaves the run without one, and says why at its Runs level.
+  let runsCache={},reportError=null;
+  function runsNow() {
+    const model=runtime.evidence?.(),rs=runtime.state,owning=runtime.owningRun?.() ?? null;
+    const scoped=Boolean(rs.childRoot),running=model && model.state==='running' && !(scoped && model.terminal);
+    const key=[scene?.cap.id,rs.apiId ?? '',rs.childRoot ?? '',rs.replayError ?? '',owning?.events.length ?? 0,running ? Math.max(1,stepOf(lastFrame?.traversal)) : 0].join('|');
+    if(runsCache.model===model && runsCache.scene===scene && runsCache.key===key) return runsCache.doc;
+    const id=scene.cap.id;
+    let run=null,doc=null;
+    reportError=null;
+    if(model) try {
+      run=runFromEvidence(scene.cap,scene.scenes,model,rs.apiId ? '/workspace/runs/'+rs.apiId : 'observer',{scoped});
+      if(run.state==='running') run.steps=Math.max(1,stepOf(lastFrame?.traversal));
+    } catch(e) { error=e.message; run=null; }
+    if(run) try {
+      const snap=runtime.snapshot(),report=runReport(model,{run:snap.run,api:snap.api,output:snap.output,scenes:scene.scenes,
+        rejected:runtime.testimony?.().evidence?.rejectedEdges?.length ?? 0});
+      if(rs.replayError && !report.notes.includes('held')) { report.notes.push('held'); report.held=String(rs.replayError).slice(0,600); }
+      const executions=executionsNow(owning);
+      doc=runsDocument(id,[{...run,report,...(executions ? {executions} : {})}]);
+    } catch(e) { reportError=e.message; }
+    if(!doc) try { doc=runsDocument(id,run ? [run] : []); } catch(e) { error=e.message; doc=runsDocument(id,[]); }
+    runsCache={model,scene,key,doc};
+    return doc;
+  }
+  // The executions in the open run where it reached another capability, each opening its own console scoped to
+  // its execution in the same run; a child's tile names the operation that invoked it, where the circuit shows it.
+  function executionsNow(owning) {
+    if(!owning?.graph) return null;
+    const all=runExecutions(owning);
+    if(all.length<2) return null;
+    const rs=runtime.state,runId=rs.apiId ?? runtime.runIdOf(owning),graph=executionGraph(owning,state.capability,rs.childRoot ?? undefined),by=new Map();
+    if(graph && source) for(const x of all) if(x.parent===graph.rootExecutionId) {
+      const at=invokingNode(source,graph,x.invocation),label=at ? source.nodes.find(n=>n.id===at)?.label : null;
+      if(label) by.set(x.key,label);
+    }
+    const namespaceOf=x=>x.invocation?.namespaceId ?? (x.capability===state.capability ? state.namespace : state.catalog.find(c=>c.capabilityId===x.capability)?.namespaceId) ?? null;
+    const to=x=>{
+      const q=new URLSearchParams({capability:x.capability});
+      const ns=namespaceOf(x);
+      if(ns) q.set('namespace',ns);
+      q.set('run',runId);
+      if(x.parent!=null && x.key) q.set('child',x.key);
+      return '/circuit/explorer?'+q;
+    };
+    return executionsRead(all,{run:owning,runId,to,by});
   }
   // The open run's route and lights on the drawing shown, from the view's trace in data.
   function traced(lk,drawing) {
@@ -402,8 +532,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
 
   function render() {
     prepare();
-    const runCapability=$('run-capability');
-    if(runCapability) { runCapability.disabled=!state.capability; runCapability.title=state.capability ? say('run-capability-title',{capability:state.capability}) : say('run-capability-none'); }
     const active=document.activeElement,range=active && 'selectionStart' in active ? [active.selectionStart,active.selectionEnd] : null;
     park();
     const deck=source,doc=state.document,ws=state.ws,sc=scenario();
@@ -411,7 +539,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const step=trail.findLast(s=>s[0]==='level') ?? ['level','circuit','1'];
     const [,at,num]=step,n=Number(num),evidence=runtime.evidence?.();
     routeError=null;
-    const docs=scene ? documentsOf(changes,evidence) : null,levels=scene ? components(scene.cap,docs.runs,docs.work) : {};
+    const docs=scene ? documentsOf(changes) : null,levels=scene ? components(scene.cap,docs.runs,docs.work) : {};
     evidenceKey=evidenceOf();
     const lk=looking(),now=(scene || home()) && lk==='estate' ? estateNow() : null,drawn=now?.drawing ?? null;
     estateShown=now ? estateKey(now) : '';
@@ -448,7 +576,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
         say(cap ? 'circuit-reading' : 'circuit-choose');
       map.replaceChildren(el('div',{class:'cm-empty',id:'empty'},[line(said)]));
     }
-    invokedKey='';
     if(lastFrame) frame(lastFrame.deck,lastFrame.deck===deck?lastFrame.traversal:null,{run:lastFrame.run,playback:lastFrame.playback});
     levelBody({at,n,entry,levels,deck,doc,ws,sc,key,changes,evidence});
     if(active?.isConnected && lens.contains(active) && document.activeElement!==active) {
@@ -461,6 +588,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       next?.focus({preventScroll:true});
       if(next && range) try { next.setSelectionRange(...range); } catch {}
     }
+    surfaces();
   }
 
   // The estate home's lens: which run is drawn, and every run across the
@@ -482,10 +610,10 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
   function estateLevel() {
     estateNotes();
-    show('run-lines','runs-history');
-    lens.append(el('div',{class:'cm-actions'},[button(say('home-catalogue'),()=>go([['catalogue']]))]));
+    show('estate-page');
+    shownParts=[];drawPages();
     const opened=state.capability+'|'+state.namespace;
-    if(runsOpened!==opened) { runsOpened=opened; runtime.runs(); }
+    if(runsOpened!==opened) { runsOpened=opened; list.load({capability:null,all:true}); }
   }
 
   function levelBody({at,n,entry,levels,deck,doc,ws,sc,key,changes}) {
@@ -534,9 +662,14 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
 
   function runsLevel() {
     if(state.capability===OBJECTIVE_CAPABILITY && runtime.state.apiId) show('requested');
-    show('run-lines','run-report','timing','invocations','runs-history','testimony');
+    const owning=runtime.owningRun?.();
+    if(runtime.state.childRoot && owning && !executionGraph(owning,state.capability,runtime.state.childRoot)) lens.append(line(say('child-graph-unavailable'),'cm-note warning'));
+    runsNow();
+    if(reportError) lens.append(line(say('run-report-unavailable',{error:reportError}),'cm-note warning'));
+    show('runs-page');
+    shownParts=[];drawPages();
     const opened=state.capability+'|'+state.namespace;
-    if(runsOpened!==opened) { runsOpened=opened; runtime.runs(); }
+    if(runsOpened!==opened) { runsOpened=opened; list.load({capability:state.capability,all:false}); }
   }
 
   function sectionsEntry(ws) {
@@ -620,6 +753,11 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       [node.label,rowLabel(node,row,Number(record[2])),id].join(' / '),say('proposed-value'),key,changes);
   }
 
-  return { render,frame,prepareReplay,write,restore,reset:(at,n='1',next) => { trail = at ? [['level',at,String(n)]] : []; runsOpened=null; if(looks.includes(next)) look=next; },component,selected,
+  surfaces();
+  return { render,frame,prepareReplay,write,restore,surfaces,
+    // What became of the run the reader named by its ID, said in the run list: { state, id, code? } or null.
+    opening:next=>list.opening(next),
+    // The live channel carried a run's start or end.
+    runsChanged:()=>list.touch(),reset:(at,n='1',next) => { trail = at ? [['level',at,String(n)]] : []; runsOpened=null; if(looks.includes(next)) look=next; },component,selected,
     open:at => go([['level',at,'1']]),run:runForm };
 }

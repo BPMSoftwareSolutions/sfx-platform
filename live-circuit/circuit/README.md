@@ -17,20 +17,23 @@ splitters, Paged/Linear switch or separate execution player.
   the estate look draws every capability that run executed, including nested
   children and grandchildren. It is the only estate observability surface; the
   former Estate workspace is retired.
-- **Run strip:** its first line starts a run. **Run this capability** opens the
-  open capability's input contract with its first field focused, and the
-  objective composer beside it runs the universal capability. Its second line
-  holds the scenario, the mode (**Live receipts** or the replay clock),
-  **Replay latest run**, **Pause**/**Resume**, **Step**, the replay slider,
-  speed, **Return to live**, the cursor and the light/dark theme. Changing looks or levels keeps
-  the clock.
+- **Run strip:** the console's `run-strip` page (`console/data/pages/run-strip.json`), drawn by
+  `run-surfaces.js` from the player document. Its first line starts a run. **Run it** opens the
+  open capability's input contract with its first field focused, and the objective composer
+  beside it runs the universal capability. Its second line holds the scenario, the mode, the run
+  held (a chip that opens its Runs level), **Replay**, **Pause**, **Step**, the run's track with a
+  mark for each operation, the speed (the flow policy's replay rates), **Live**, the live channel's
+  state and the light/dark theme. A control that cannot act says why. Changing looks or levels
+  keeps the clock.
 - **Circuit:** observer receipts light the mapped components as current, busy,
   done, failed, input, context, defect or visited. Each light carries
   `data-node-id`, `data-kind`, `data-phase`, `data-current` and `data-busy`,
   which the browser acceptance evidence samples.
 - **Lens:** a selected part opens one level beneath the circuit, which stays
-  mounted. The Runs level (the root observation) holds the run lines, report,
-  timing, child invocations, run history and testimony. The Given level holds
+  mounted. The Runs level (the root observation) is the console's `runs` page: the run's
+  facts, what it was asked and answered, its provider calls, the executions in the run, where its
+  time went, the testimony counts (the lists are in **Download evidence**) and this capability's
+  runs. The Given level holds
   Observe. Component levels hold the binding, declared record, captured
   evidence and the declaration detail with its provider view.
 - **Child invocations:** a child capability the run invoked opens as its own
@@ -125,8 +128,9 @@ keeping their query. Explorer drops the retired `node`, `row`, `page`,
 - **Objective composer:** always in the run strip, the universal
   `request-capability-from-objective-v3` composer. Type or dictate an objective (the
   prompt shell's mic icon and voice status), press **Run**, and Explorer opens
-  that capability's Runs level and follows the run. The requested-capabilities
-  strip shows honest attribution, and the summary player speaks the summary's
+  that capability's Runs level and follows the run until the run itself ends (its scenario
+  returns `LOOP` early and the run goes on). The requested-capabilities
+  strip, still drawn in code until its block is designed, shows honest attribution, and the summary player speaks the summary's
   spoken text: tool-result JSON and machine payloads are never read aloud, while
   the on-screen text stays verbatim. Text always works when dictation or audio
   is unavailable.

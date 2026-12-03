@@ -69,5 +69,6 @@ export function createConsole({bar,map,lens,navigate,linkFor}) {
     if(search) search.oninput=()=>typed(search.value);
     rewrite(lens);
   }
-  return {show,catalogue};
+  // A page drawn into the lens apart from show (a run page) routes its links as the console's own.
+  return {show,catalogue,rewrite:host=>rewrite(host)};
 }

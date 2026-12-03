@@ -64,6 +64,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/nested-execution.js', ['nested-execution.js', 'text/javascript; charset=utf-8']],
   ['/circuit/explorer-model.mjs', ['explorer-model.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/objective-run.js', ['objective-run.js', 'text/javascript; charset=utf-8']],
+  ['/circuit/run-surfaces.js', ['run-surfaces.js', 'text/javascript; charset=utf-8']],
   ['/circuit/site.js', ['site.js', 'text/javascript; charset=utf-8']],
   ['/circuit/site.css', ['site.css', 'text/css; charset=utf-8']],
   ['/circuit/assets/optical-architecture.webp', ['assets/optical-architecture.webp', 'image/webp']],

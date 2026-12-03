@@ -1,10 +1,10 @@
 # Run surfaces design: the run strip, the Runs level and the estate home
 
-**Proposal, 2026-12-03, for the owner's approval.** This is not current behavior. The clients still
-draw these surfaces in code (`explorer-shell.js`, `run-context.js`, `maintenance.js`) until the
-design is approved and built. It is step 4 of the live-circuit implementation review: each surface
-is designed first, as blocks and words under sfx-platform's contracts, and then built from that
-data. The [capability maintenance skill](../implementation-skills/capability-maintenance/README.md)
+**Dated record, 2026-12-03: designed, approved by the owner, built and verified with live runs.** Both
+clients draw these surfaces from the pages below (`run-surfaces.js`); the code panels they replaced
+are removed. It is step 4 of the live-circuit implementation review: each surface was designed first,
+as blocks and words under sfx-platform's contracts, and then built from that data. The
+[live verification](#live-verification-2026-12-03) records two runs of the reference objective. The [capability maintenance skill](../implementation-skills/capability-maintenance/README.md)
 describes the console these surfaces belong to.
 
 ## What the design is
@@ -116,9 +116,9 @@ not kept. It set only the client's own state:
 - signed in;
 - dictation ready.
 
-## What it replaces, and what it leaves out
+## What it replaced, and what it leaves out
 
-| Today (code) | In the design |
+| Before (code) | In the design |
 |---|---|
 | The run strip's start and playback groups (`explorer-shell.js consoleSlots`) | `run-strip` and `objective` |
 | Observer panel (connection, run, flow basis) | The strip's mode, its held run and the live channel's state |
@@ -128,30 +128,83 @@ not kept. It set only the client's own state:
 | Runs across the estate (`renderRuns`) | `run-list`, on the Runs level and the estate home |
 | Verification and testimony (`circuit-runtime.js` inventory) | The testimony counts |
 
-**For the owner's decision:**
+**The owner's decisions** (approved 2026-12-03 as recommended):
 
 1. **Testimony detail.** The current panel opens raw JSON lists: every cell and edge testimony, the
    unmatched and rejected testimony, the mapping and navigation findings, and the replay clock
-   arithmetic. The design shows only their counts. My recommendation is that *Download evidence*
-   carries the lists. A list worth reading on the page can get its own block afterwards.
+   arithmetic. The page shows only their counts, and *Download evidence* carries the lists
+   (`sfx-run-evidence-export.v1`). A list worth reading on the page can get its own block afterwards.
 2. **Objective run panel.** The requested capabilities and the spoken summary player that follow
    an objective run on the universal capability are not designed yet. The strip's objective status
-   covers admission and following. I would design this panel next, as its own block.
+   covers admission and following. This panel is designed next, as its own block; until then it
+   stays in code.
 3. **Exchange timing.** A provider call whose exchange the records do not time apart from its
    operation now says so, instead of *Not captured*.
 4. **Component panels.** The Observe input form (the Given level), Captured evidence and
    Declaration belong to component levels, not the Runs level, so they are outside this step.
 
-## After approval
+## As built
 
-Building it means:
+- `pages/run-strip.json` is mounted in the strip's landmark before any read, and the `runs` and
+  `estate` pages in persistent page hosts the lens shows at their levels (`run-surfaces.js`).
+- One delegated handler acts on the `data-strip-*`, `data-objective-*`, `data-run-*` and
+  `data-run-list-*` attributes the blocks carry. Each surface redraws from a fresh document only when
+  its document changes, and the redraw patches the mounted nodes in place, keeping focus and typing.
+- The strip and dock panels are gone from `explorer-shell.js`, and `run-context.js` keeps only the
+  run snapshot and the component evidence panel.
+- A strip or page that cannot be drawn says so where it stands; the circuit and the run clock go on.
+- `run-surfaces.test.mjs` holds the documents to their contracts over retained evidence. The desktop
+  check reads what each page shows against the console's words.
 
-- mounting `pages/run-strip.json` in the strip's landmark before any read, and the `runs` and
-  `estate` pages in the lens at their levels;
-- each controller acting on the `data-strip-*`, `data-objective-*`, `data-run-*` and
-  `data-run-list-*` attributes the blocks carry, and redrawing from a fresh document when its state
-  changes;
-- removing the strip and dock panels from `explorer-shell.js` and the DOM building from
-  `run-context.js`;
-- holding both clients to the pages through the desktop check, by reading what the page shows
-  rather than typed words.
+Three rules came from the live runs below:
+
+- **A run ends when the run ends.** `request-capability-from-objective-v3` loops. Its scenario
+  returns `LOOP` about 6.5 s into a run, and the run then goes on for about 20 s through the turn and
+  finish scenarios and the capabilities they invoke. The strip and the Runs level now say *running*
+  until the run's own end arrives. An execution the run reached, opened as a child, still ends when
+  its scenario returns.
+- **A run still going shows its clock so far.** The strip's track grows with the run, and Replay,
+  Step and seek say *running* until it ends. The report notes a held replay only for an ended run.
+- **A fact not yet known is left out, not drawn empty.** *Took* appears once the run has a duration.
+  A record in a list slot may carry `when` or `unless`, as a block instance does
+  (`workspace.schema.json` `records`).
+
+## Live verification, 2026-12-03
+
+Two runs of the objective *What's MSFT market price today?* were admitted through the strip's
+objective composer, in the desktop app on the staging API host, signed in through the `sfx login`
+session. A scratch harness drove the app and read the circuit with `observeCircuit`. It admitted
+nothing else and wrote nothing else.
+
+| | Run f27b10f9 (before the fixes) | Run 38f926d3 (after) |
+|---|---|---|
+| Admitted, ended (API host) | 23:08:04.9Z, 23:08:31.3Z | 23:17:17.7Z, 23:17:38.0Z |
+| Strip while it ran | *completed* at the root's `LOOP`, about 15 s before the run ended; no clock | *running* with its clock so far, until the run's end |
+| After it ended | Not observed; the harness stopped watching while the run went on | *completed*, *20.3 s of 20.3 s*, Replay enabled |
+| Runs level | *Took* empty; *Replay held* for a run still going | *Took 20.283 s*; 11 executions, each opening its child |
+| Replay at the policy's `normal` rate | Not reached | 20.4 s of clock in 20.5 s of wall time, ended in place |
+| Child opened from its tile | `ask-system-one` drawn, dot placed | `resolve-equity-market-price-evidence-v2` drawn complete, 20.283 s |
+| Route and dot cut from every part | Yes (23 of 23) | Yes |
+| Frames while following, p50 / p95 / max | 16.7 / 16.8 / 50 ms | 16.7 / 16.8 / 50 ms; one 55 ms long task |
+| Frames in replay | | 16.7 / 16.8 / 49.9 ms; no long task |
+| Map blank while drawn | Never while following or replaying | Never while following or replaying |
+
+The circuit's own drawing kept 60 frames a second throughout, and the map never lost its words
+while a run was followed or replayed. Opening a child clears the map until the child's scenario read
+returns (7.8 s in run 38f926d3).
+
+The time a reader waits is the API host's. In run 38f926d3:
+- admission took 4.2 s;
+- the scenario reads took 5.2 to 7.7 s;
+- the catalogue took 8.3 s;
+- the details took 10.1 to 16.6 s;
+- the run read took 1.7 to 5.1 s.
+
+The kernel captured the first graph 6.0 s after admission. The run's event stream delivered its
+first records to the console 8.5 s after that, and the run's exit 5.2 s after it happened. The
+desktop host pipes the stream unbuffered, and the console applied each batch as it arrived.
+
+Replaying the root shows its own scenario: the dot waits until the root's first operation, about
+6 s in, passes through it, and rests at `LOOP` for the remaining 14 s. The work in between is in the
+turn and finish scenarios and the executions they invoked, each opened from the strip's scenario
+choice or the run's execution tiles.

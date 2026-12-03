@@ -280,6 +280,12 @@
            "pattern": "^sha256:[0-9a-f]{64}$",
            "description": "The digest of the graph the execution kept, where it kept one."
           },
+          "to": {
+           "type": "string",
+           "pattern": "^/circuit/explorer\\?[A-Za-z0-9._:=&%-]+$",
+           "maxLength": 600,
+           "description": "Where the console opens this execution: its capability, scoped to the execution in the same run (child=), where the client holds the run."
+          },
           "operations": {
            "type": "array",
            "items": {

@@ -106,7 +106,14 @@
       "none": "@console/words/list-none",
       "unknown": "@console/words/list-day-unknown",
       "unnamed": "@console/words/list-capability-unnamed",
-      "earlier": "@console/words/list-earlier-{@list/retained/more}"
+      "earlier": "@console/words/list-earlier-{@list/retained/more}",
+      "opening": {
+        "fill": "@console/words/list-opening-{@list/opening/state}",
+        "with": {
+          "id": "@list/opening/id",
+          "code": "@list/opening/code"
+        }
+      }
     },
     {
       "block": "card",

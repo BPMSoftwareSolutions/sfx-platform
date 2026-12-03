@@ -11,7 +11,8 @@
     "live",
     "retained",
     "days",
-    "unread"
+    "unread",
+    "opening"
   ],
   "properties": {
     "$schema": {
@@ -22,7 +23,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "capability"
+        "capability",
+        "all"
       ],
       "properties": {
         "capability": {
@@ -32,6 +34,10 @@
           ],
           "maxLength": 200,
           "description": "The capability whose runs are listed, on its Runs level; null on the estate home, which lists every run."
+        },
+        "all": {
+          "type": "boolean",
+          "description": "Whether a capability's Runs level lists the runs of every capability, as its reader chose; true on the estate home."
         }
       }
     },
@@ -137,6 +143,41 @@
           "unanswered"
         ]
       }
+    },
+    "opening": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "state",
+            "id"
+          ],
+          "properties": {
+            "state": {
+              "enum": [
+                "reading",
+                "unnamed",
+                "refused"
+              ],
+              "description": "Reading the run the reader named by its ID, or why it could not be opened: its retained record names no capability, or the API host refused the read (code)."
+            },
+            "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$"
+            }
+          }
+        }
+      ],
+      "description": "The run the reader last named by its ID, while it is read or where it could not be opened; null otherwise."
     }
   },
   "$defs": {

@@ -12,6 +12,7 @@ import { workspace, selectionForScene } from './explorer-model.mjs';
 import { createObjectiveRun, admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { mountPane, headerSlots, consoleSlots } from './explorer-shell.js';
 import { mountSprite } from './console-blocks.js';
+import { C } from './console-data.js';
 import { mountFooter } from './footer.js';
 import { ended, retainedCapability } from './estate-runs.mjs';
 
@@ -30,7 +31,21 @@ mountPane($('region-header'), 'header', headerSlots());
 mountPane($('region-console'), 'main', consoleSlots());
 mountFooter();
 
-let maintenance;
+let maintenance, signedIn = true;
+// The universal capability's objective composer, always in the run strip. Run
+// admits it, then Explorer opens that capability's Runs level and follows the run.
+const objective = createObjectiveRun({
+  words: C.runs,
+  changed: () => maintenance?.surfaces(),
+  admit: objective => json('/workspace/runs', { method: 'POST',
+    headers: { 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify(admissionBody(objective)) }),
+  follow: followObjectiveRun,
+  signIn: () => { location.assign('/circuit/login?return=' + encodeURIComponent(location.pathname + location.search)); },
+  currentCapability: () => state.capability,
+  runState: () => ({ id: runtime.state.apiId, result: runtime.state.apiResult, output: runtime.state.output, error: runtime.state.outputError,
+    run: runtime.state.apiRun, observedRun: runtime.state.apiRun }),
+  showChild: invocation => openChild({ capabilityId: invocation.capabilityId, rootExecutionId: invocation.rootExecutionId, runId: runtime.state.apiId })
+});
 const runtime = createCircuitRuntime({
   selection: () => ({ capabilityId: state.capability, namespaceId: state.namespace }),
   loadRoot: async () => { state.scenario = ''; syncUrl(false); await readScene(false, {}); },
@@ -40,9 +55,12 @@ const runtime = createCircuitRuntime({
   frame: (...args) => maintenance?.frame(...args),
   prepareReplay: playback => maintenance?.prepareReplay(playback),
   openRun: (row, options) => openRun(row, options),
+  runsChanged: () => maintenance?.runsChanged(),
   authenticationRequired: () => identity($('identity')).catch(() => {})
 });
-maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild, readScene: readExecutedScene });
+maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild, readScene: readExecutedScene,
+  objective, openRun, openRecordedRun, changeScenario, scenarios: scenarioChoices, signedIn: () => signedIn });
+objective.refresh();
 
 // A navigation owns its run and child identity while the scene is loading.
 // The observer attaches only after the declaration arrives.
@@ -59,8 +77,10 @@ function syncUrl(push = false) {
 }
 // The selected scenario: the requested one, or the root when none is requested.
 // A called scenario of another capability selects no section scenario.
-const scenario = () => !state.ws ? null : state.scenario ? state.ws.scenarios.find(s => s.id === state.scenario) ?? null
-  : state.ws.scenarios.find(s => s.root) ?? state.ws.scenarios[0] ?? null;
+function scenario() {
+  return !state.ws ? null : state.scenario ? state.ws.scenarios.find(s => s.id === state.scenario) ?? null
+    : state.ws.scenarios.find(s => s.root) ?? state.ws.scenarios[0] ?? null;
+}
 
 // Reads: details and scene in parallel; the circuit draws as soon as its scene arrives.
 async function open(refresh = false, requested = {}) {
@@ -149,19 +169,19 @@ function openRun(row, { replay = ended(row) } = {}) {
     { run: row.runId, pin: held ? row.runId : null, replay, at: 'observe', look: state.capability ? undefined : 'estate' });
 }
 // A run ID alone: the live channel or the run's retained record names the
-// capability it executed. A run this session cannot read is named, not guessed.
+// capability it executed. A run this session cannot read is named, not guessed:
+// the run list says what became of it.
 async function openRecordedRun(runId) {
-  const status = $('recorded-run-status');
   const live = runtime.liveRuns().find(row => row.runId === runId && row.capabilityId);
-  if (live) { status.textContent = ''; return openRun(live); }
-  status.textContent = `Reading run ${runId}…`;
+  if (live) { maintenance.opening(null); return openRun(live); }
+  maintenance.opening({ state: 'reading', id: runId });
   const r = await read('/workspace/retained-runs/' + encodeURIComponent(runId));
   const found = r.ok ? retainedCapability(r.body, runId) : null;
   if (!found) {
-    status.textContent = `Run ${runId} could not be opened: ${r.ok ? 'its retained record names no capability' : readError(r)}.`;
+    maintenance.opening(r.ok ? { state: 'unnamed', id: runId } : { state: 'refused', id: runId, code: readError(r).replace(/[^A-Za-z0-9_.:-]+/g, '_') });
     return;
   }
-  status.textContent = '';
+  maintenance.opening(null);
   openRun({ runId, ...found }, { replay: true });
 }
 // The published scenario of a capability the open run executed, for its chip
@@ -182,13 +202,17 @@ function render() {
 }
 function renderHeader() {
   document.title = `${state.capability ? state.capability + ' · ' : ''}Capability console · SFX`;
-  const choice = $('scenario-choice'), select = $('scenario'), scenarios = state.ws?.scenarios ?? [];
-  choice.hidden = scenarios.length < 2 && !(state.scenario && !scenario());
-  if (choice.hidden) return;
-  const current = scenario(), names = new Map((runtime.state.deck?.scenarios ?? []).map(s => [s.id, s.name]));
-  const options = scenarios.map(s => new Option(`${names.get(s.id) || s.id}${s.root ? ' (root)' : ''}`, s.id, false, s.id === current?.id));
-  if (state.scenario && !current) options.push(new Option(`${names.get(state.scenario) || state.scenario} (called scenario)`, state.scenario, false, true));
-  select.replaceChildren(...options);
+}
+// The open capability's scenarios for the run strip's choice, offered where it
+// declares more than one or a called scenario is open.
+function scenarioChoices() {
+  const scenarios = state.ws?.scenarios ?? [], current = scenario();
+  if (scenarios.length < 2 && !(state.scenario && !current)) return [];
+  const names = new Map((runtime.state.deck?.scenarios ?? []).map(s => [s.id, s.name]));
+  const said = (key, name) => C.words[key].replace('{name}', name).slice(0, 200);
+  const choices = scenarios.map(s => ({ id: s.id, label: said(s.root ? 'strip-scenario-root' : 'strip-scenario-one', names.get(s.id) || s.id), selected: s.id === current?.id }));
+  if (state.scenario && !current) choices.push({ id: state.scenario, label: said('strip-scenario-called', names.get(state.scenario) || state.scenario), selected: true });
+  return choices;
 }
 function renderStatus() {
   const d = state.document, deck = runtime.state.deck, parts = [];
@@ -206,6 +230,9 @@ function renderStatus() {
 async function identity(node) {
   if (!node) return;
   const s = (await session()).body;
+  // Running a capability needs a session where the host says observing does.
+  signedIn = Boolean(s?.authenticated) || !s?.observeRequiresSession;
+  maintenance?.surfaces();
   if (s?.authenticated) {
     const out = el('button', { type: 'button', class: 'button secondary small', text: 'Sign out' });
     out.addEventListener('click', async () => { out.disabled = true; await signOut(); location.reload(); });
@@ -216,31 +243,12 @@ async function identity(node) {
     node.replaceChildren(...parts);
   }
 }
-$('scenario').addEventListener('change', event => changeScenario(event.target.value));
-// A known run opens on the capability it executed, whichever is selected now.
-$('open-recorded-run').addEventListener('submit', event => {
-  event.preventDefault();
-  const input = $('recorded-run-id'), runId = input.value.trim();
-  input.value = '';
-  if (runId) openRecordedRun(runId);
-});
-// The universal capability's objective composer, always in the run strip. Run
-// admits it, then Explorer opens that capability's Runs level and follows the run.
+// The objective composer's run: open the universal capability's Runs level and follow it.
 async function followObjectiveRun(runId) {
   if (state.capability !== OBJECTIVE_CAPABILITY) return openCapability({ capabilityId: OBJECTIVE_CAPABILITY }, { run: runId, at: 'observe' });
   maintenance.open('observe');
   await runtime.openRun(runId);
 }
-createObjectiveRun({
-  admit: objective => json('/workspace/runs', { method: 'POST',
-    headers: { 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify(admissionBody(objective)) }),
-  follow: followObjectiveRun,
-  signIn: () => { location.assign('/circuit/login?return=' + encodeURIComponent(location.pathname + location.search)); },
-  currentCapability: () => state.capability,
-  runState: () => ({ id: runtime.state.apiId, result: runtime.state.apiResult, output: runtime.state.output, error: runtime.state.outputError,
-    run: runtime.state.apiRun, observedRun: runtime.state.apiRun }),
-  showChild: invocation => openChild({ capabilityId: invocation.capabilityId, rootExecutionId: invocation.rootExecutionId, runId: runtime.state.apiId })
-});
 window.addEventListener('popstate', () => {
   const p = new URLSearchParams(location.search), previous = { ...state }, requested = requestedFrom(p), circuit = runtime.selection();
   pendingSelection = null;

@@ -69,8 +69,10 @@
                 "running",
                 "completed",
                 "failed",
+                "ended",
                 "not-completed"
-              ]
+              ],
+              "description": "The run's state: ended where the live channel carried its end and no open capability judges its outcome (the estate home)."
             },
             "source": {
               "enum": [
@@ -105,7 +107,8 @@
             "at",
             "length",
             "x",
-            "marks"
+            "marks",
+            "paused"
           ],
           "properties": {
             "at": {
@@ -167,6 +170,10 @@
                   }
                 }
               }
+            },
+            "paused": {
+              "type": "boolean",
+              "description": "Whether the clock is stopped where the run stood: Pause, pressed, plays on."
             }
           }
         }
@@ -376,9 +383,11 @@
         "at-end",
         "following",
         "signed-out",
-        "held"
+        "held",
+        "running",
+        "no-policy"
       ],
-      "description": "Why a control cannot act: no capability is open, no run has started, the run's records are not on the page, the clock is not playing, the clock is at the run's end, the console already follows the newest run, the reader is signed out, or the replay is held (its capture is incomplete)."
+      "description": "Why a control cannot act: no capability is open, no run has started, the run's records are not on the page, the clock is not playing, the clock is at the run's end, the console already follows the newest run, the reader is signed out, the replay is held (its capture is incomplete), the run is still going, or the capability declares no flow policy to replay it by."
     }
   }
 }

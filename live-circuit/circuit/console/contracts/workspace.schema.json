@@ -942,7 +942,7 @@
     },
     "minProperties": 1
    },
-   "description": "What a list slot holds when its records are written out: one record per item, a value for each field."
+   "description": "What a list slot holds when its records are written out: one record per item, a value for each field. A record that names when or unless is kept only while it holds, as a block instance is drawn; neither is a field of the record."
   },
   "block": {
    "type": "object",

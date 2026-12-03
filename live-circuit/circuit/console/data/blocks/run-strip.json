@@ -448,6 +448,16 @@
                       },
                       "children": [
                         {
+                          "tag": "rect",
+                          "class": "cm-strip-hit",
+                          "attrs": {
+                            "x": "@m/x",
+                            "y": 0,
+                            "width": 12,
+                            "height": 28
+                          }
+                        },
+                        {
                           "tag": "line",
                           "class": "cm-strip-tick",
                           "attrs": {

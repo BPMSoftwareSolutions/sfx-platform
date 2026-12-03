@@ -75,7 +75,8 @@
           "glyph": "@console/runs/controls/pause/glyph",
           "text": "@console/runs/controls/pause/label",
           "about": "@console/runs/controls/pause/about",
-          "why": "@console/runs/why/{@player/blocked/pause}/label"
+          "why": "@console/runs/why/{@player/blocked/pause}/label",
+          "pressed": "{@player/clock/paused}"
         },
         {
           "name": "step",

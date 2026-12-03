@@ -884,7 +884,18 @@
     "run-steps": "Timed steps",
     "run-time-none": "No interval of this run is timed by its records.",
     "run-call-timed": "{operation} · exchange {v} ms",
-    "run-call-untimed": "{operation} · exchange not timed apart from its operation"
+    "run-call-untimed": "{operation} · exchange not timed apart from its operation",
+    "list-opening-reading": "Reading run {id}…",
+    "list-opening-unnamed": "Run {id} could not be opened: its retained record names no capability.",
+    "list-opening-refused": "Run {id} could not be opened ({code}).",
+    "run-said-copied": "Link copied",
+    "run-said-uncopied": "This browser did not allow the link to be copied.",
+    "run-report-unavailable": "This run’s report could not be built ({error}).",
+    "strip-scenario-one": "{name}",
+    "strip-scenario-root": "{name} (root)",
+    "strip-scenario-called": "{name} (called scenario)",
+    "strip-unavailable": "The run strip could not be drawn ({error}).",
+    "page-unavailable": "This page could not be drawn ({error})."
   },
   "outcomes": {
     "ready": {
@@ -1142,6 +1153,18 @@
         "tone": "quiet",
         "glyph": "alert",
         "about": "Playback and conclusions wait for a complete capture."
+      },
+      "running": {
+        "label": "The run is still going: it replays once it ends.",
+        "tone": "quiet",
+        "glyph": "hourglass",
+        "about": "Replay plays a run’s records from its admission to its end."
+      },
+      "no-policy": {
+        "label": "This capability declares no flow policy, so its runs cannot be replayed here.",
+        "tone": "quiet",
+        "glyph": "uncertain",
+        "about": "Replay keeps the clock and the rates the capability’s flow policy declares."
       }
     },
     "observer": {

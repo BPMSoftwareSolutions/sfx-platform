@@ -43,6 +43,10 @@
         "about": "text",
         "why": "text"
       }
+    },
+    "said": {
+      "kind": "text",
+      "about": "What the last action on the run did, where it says so (copying its link)."
     }
   },
   "parts": [
@@ -68,17 +72,14 @@
           "children": [
             {
               "tag": "small",
-              
               "text": "@kicker"
             },
             {
               "tag": "h2",
-              
               "text": "@title"
             },
             {
               "tag": "p",
-              
               "when": "@sub",
               "text": "@sub"
             }
@@ -139,6 +140,16 @@
                   ]
                 }
               ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-run-said",
+              "when": "@said",
+              "attrs": {
+                "role": "status",
+                "aria-live": "polite"
+              },
+              "text": "@said"
             }
           ]
         }

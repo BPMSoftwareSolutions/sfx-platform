@@ -51,13 +51,13 @@ Not current behavior until an owner implements and verifies them:
 [replay timing fidelity](replay-timing-fidelity.md),
 [Python source to capability specification](python-source-capability-authoring.md),
 [GCP integration plan](gcp-integration/implementation-plan.md), its [realization](gcp-integration/realization.md) and its [provider verticals](gcp-integration/provider-verticals.md),
-[home page design](home-page-design.md),
-[run surfaces design](run-surfaces-design-2026-12-03/README.md) (the run strip, the Runs level and the estate home, awaiting the owner’s approval).
+[home page design](home-page-design.md).
 
 ## Dated records
 
 Investigations, incidents, releases and requests. Each describes what was true on its date.
 
+- Run surfaces: [the run strip, the Runs level and the estate home, 2026-12-03](run-surfaces-design-2026-12-03/README.md), designed under the console's contracts, approved, built, and verified with two live runs of the reference objective on staging.
 - Fulfillment invariant: [what every fulfilled 2026-11-07 request shared, and the composition roadmap, 2026-11-09](analysis/fulfillment-invariant-2026-11-09.md), with the [capability composition package](../tools/capability-composition/README.md) qualified in an estate copy, its procedures installed live, and the remaining steps in its [runbook](../tools/capability-composition/RUNBOOK.md).
 - Financial capability authoring: [13-capability analysis, 2026-11-08](analysis/financial-capability-authoring-2026-11-08/README.md), [per-capability evidence](analysis/financial-capability-authoring-2026-11-08/capabilities.md) and [SQL inspection map](analysis/financial-capability-authoring-2026-11-08/sql-map.md). Records the proven declaration workflow, canonical feature/scenario drift, qualified build-stage timing and delivery evidence.
 - OV3 engineering research: [authoring history and reuse findings, 2026-11-07](analysis/ov3-authoring-history-2026-11-07.md), with a [repeatable capability creation procedure](analysis/ov3-authoring-history-2026-11-07.md#repeatable-capability-creation-procedure), [contract readbacks](analysis/ov3-authoring-history-2026-11-07/creation-contracts.json) and [retained evidence projections](analysis/ov3-authoring-history-2026-11-07/evidence.json). Includes the managed-conversation checkpoint, passing precedents, original financial-report continuation point and coverage limits.

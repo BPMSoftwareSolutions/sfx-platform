@@ -282,9 +282,13 @@
 .cm-strip-act[aria-pressed="true"]{border-color:var(--gold);color:var(--gold)}
 .cm-strip-track{position:relative;display:grid;flex:1 1 260px;min-width:180px;height:28px}
 .cm-strip-track>*{grid-area:1/1}
-.cm-strip-route{width:100%;height:28px;overflow:visible}
+/* The track lies over the seek range: a click on a mark opens its step, anywhere else seeks the clock. */
+.cm-strip-route{position:relative;z-index:1;width:100%;height:28px;overflow:visible;pointer-events:none}
+.cm-strip-mark{pointer-events:auto;cursor:pointer}
 .cm-strip-rail{stroke:var(--line-2);stroke-width:4px;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .cm-strip-done{stroke:var(--accent-2);stroke-width:4px;vector-effect:non-scaling-stroke;stroke-linecap:round}
+/* A mark answers the pointer across a band centred on its tick, wider than the tick itself. */
+.cm-strip-hit{fill:transparent;transform:translateX(-6px)}
 .cm-strip-tick{stroke:var(--muted);stroke-width:3px;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .cm-strip-mark-done .cm-strip-tick{stroke:var(--green)}
 .cm-strip-mark-current .cm-strip-tick{stroke:var(--accent-light);stroke-width:5px}

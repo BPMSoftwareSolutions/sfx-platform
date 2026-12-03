@@ -5,13 +5,13 @@ import { workspaceUrl } from './workspace-url.mjs';
 // module draws no circuit: each frame hands the traversal state to the console
 // (shell.frame), which lights its own drawing.
 //
-// Page contract ids: #mode, #replay, #pause, #step, #speed and #live (run strip),
-// #observer-status, #run, #cursor and #flow-basis (run lines), #verification,
-// #inventory, #inspector and #declaration-detail (Runs and component levels),
-// and the Observe and run-context panels. The staging browser acceptance drives them.
+// Page contract ids: #inspector and #declaration-detail (component levels), and
+// the Observe and run-context panels. The run strip and the Runs level are the
+// console's pages (run-surfaces.js): they act through the methods returned here
+// (replayLatest, togglePause, step, seekFraction, speed, live).
 import { el } from './dom.js';
 import { newRun, applyRecord, observeRecord } from './deck-trace.js';
-import { runReplayTimeline, replayPhase } from './run-evidence.mjs';
+import { runReplayTimeline } from './run-evidence.mjs';
 import { PlaybackClock } from './playback-clock.js';
 import { relatedLinks, renderDetail } from './navigation.js';
 import { buildTraversal, traversalState, LiveMotion } from './traversal.js';
@@ -34,7 +34,8 @@ const glyphsOf = slide => [...(slide.blueprint?.glyphs ?? []), ...(slide.bluepri
 // scenario; scenario(id) → switches the selected scenario; location(push) → writes
 // the URL; component(id) → opens a component's level; frame(deck, view, run) →
 // lights the drawing; message(text) → the circuit's read state; openRun(row,
-// options) → opens a run on the capability it executed.
+// options) → opens a run on the capability it executed; runsChanged() → the live
+// channel carried a run's start or end.
 //
 // The observer keeps every run the channel carries, whatever its capability.
 // With no capability selected the console is the estate home: it follows the
@@ -43,11 +44,11 @@ export function createCircuitRuntime(shell) {
   const state = { deck: null, selectedNode: null, detailId: null, detailPointer: '', childRoot: null,
     runs: [], joined: new Map(), pinned: null, lastSeq: 0, instance: null, connection: 'connecting', playback: null,
     apiOwned: false, apiRun: null, apiGap: false, apiId: null, apiResult: null, output: undefined, outputError: null,
-    replayError: null, message: 'Choose a capability to read its circuit.' };
+    replayError: null, rate: 1, message: 'Choose a capability to read its circuit.' };
   const root = $('cm-map');
   let detailRequest, detailSerial = 0, replaySerial = 0, frame = 0, source, reconnect = 0;
   let globalObserver = false;
-  let liveTraversal = { key: null, model: null };
+  let liveTraversal = { key: null, model: null }, lastView = null;
   const liveMotion = new LiveMotion();
   const capability = () => shell.selection().capabilityId;
   const estateWide = () => !capability();
@@ -64,8 +65,7 @@ export function createCircuitRuntime(shell) {
     if (playback) playback.preparing = false;
     playback?.clock.seek(position, () => { playback.run = newRun(playback.source.startRecord); playback.run.graph = playback.source.graph; });
   };
-  const context = createRunContext({ capability, replay: () => startReplay(latestRun()),
-    select: id => { focus(id); shell.component(id); }, seek, liveRuns, open: (row, options) => shell.openRun?.(row, options) });
+  const context = createRunContext({ select: id => { focus(id); shell.component(id); } });
   // Traversal follows the reader's single linear scene where one is declared,
   // otherwise its scenario pages. The console draws its own views of the same nodes.
   let viewCache = { deck: null, value: null };
@@ -156,8 +156,9 @@ export function createCircuitRuntime(shell) {
     state.deck = deck; state.selectedNode = null; state.message = deck.slides.length ? null
       : `Circuit held: ${deck.findings?.map(f => f.code).join(', ') ?? deck.status}. Select another declared scenario.`;
     observePanel.select(deck);
-    const rates = deck.observationMap?.flowPolicy?.replayRates ?? {};
-    $('speed').replaceChildren(...Object.entries(rates).map(([name, rate]) => new Option(`${name[0].toUpperCase() + name.slice(1)} · ${rate}×`, String(rate), name === 'normal', name === 'normal')));
+    // The flow policy's rates, by its own names: its normal rate until the reader chooses another.
+    const rates = Object.values(deck.observationMap?.flowPolicy?.replayRates ?? {}).filter(v => Number.isFinite(v) && v > 0);
+    state.rate = deck.observationMap?.flowPolicy?.replayRates?.normal ?? rates[0] ?? 1;
     render();
     if (requested.detail) return openDetail(requested.detail, false, requested.pointer ?? '');
   }
@@ -191,7 +192,7 @@ export function createCircuitRuntime(shell) {
       playback.clock = new PlaybackClock(timeline, frame => { for (const record of frame.records) applyRecord(playback.run, record); },
         schedule, { frameMilliseconds: state.deck.observationMap?.flowPolicy?.continuousPath?.frameMilliseconds ?? 100 });
       state.playback = playback; state.replayError = null;
-      playback.clock.rate = Number($('speed').value) || 1;
+      playback.clock.rate = state.rate || 1;
       // Prepare the evidence panels before starting the captured clock.
       // Initial DOM work is not scenario execution time.
       if (previous) {
@@ -225,15 +226,6 @@ export function createCircuitRuntime(shell) {
     if (liveMotion.moving) schedule();
     return view;
   }
-  const labelOf = (deck, id) => deck.nodes.find(node => node.id === id)?.label ??
-    deck.slides.flatMap(slide => glyphsOf(slide)).find(glyph => glyph.nodeId === id)?.label ?? id;
-  function terminalText(terminal) {
-    if (!terminal) return null;
-    if (terminal.kind === 'variant') return `Returned declared outcome ${terminal.variantId} (${terminal.classification}).`;
-    if (terminal.code === 'OUTCOME_RETURN_NOT_OBSERVED') return 'Outcome defect: the run ended without the scenario’s own return receipt. No declared outcome is lit.';
-    if (terminal.code === 'OUTCOME_CONTRACT_MISMATCH') return `Outcome defect: returned contract “${terminal.reported ?? '(missing)'}” does not match declared “${terminal.declared}”. No declared outcome is lit.`;
-    return `Outcome defect: returned variant “${terminal.reported ?? '(missing)'}” has no exact declared match (declared: ${(terminal.declared ?? []).join(', ')}). It is testimony, not a domain outcome; declared alternatives remain unlit.`;
-  }
   // Session expiry clears the console before redirecting. A queued receipt or
   // replay frame must retire with that mounted circuit.
   function mounted() {
@@ -242,81 +234,25 @@ export function createCircuitRuntime(shell) {
     disconnect(); stopReplay();
     return false;
   }
-  function controls(deck, playback, run, clock) {
-    $('mode').textContent = playback ? `Replay · ${clock.rate}× · ${clock.done ? 'finished · ' : clock.paused ? 'paused · ' : ''}${(clock.position / 1000).toFixed(3)} / ${(playback.timeline.duration / 1000).toFixed(3)} s` : 'Live receipts';
-    if (playback?.timeline.coverage) $('mode').textContent += ' · partial timing';
-    $('mode').className = playback ? 'mode replay' : 'mode live';
-    $('pause').disabled = !clock || clock.done || playback.preparing;
-    $('pause').setAttribute('aria-pressed', String(Boolean(clock?.paused)));
-    $('pause').querySelector('.cm-run-label').textContent = clock?.paused ? 'Resume' : 'Pause';
-    $('step').disabled = !clock || clock.done || playback.preparing;
-    // In the estate home, Return to live follows the newest run again, and
-    // Replay opens the followed run on its capability once it has ended.
-    $('live').disabled = !playback && !state.pinned;
-    $('replay').disabled = estateWide() ? !run?.ended
-      : !deck?.observationMap?.flowPolicy || Boolean(!playback && run && !run.ended);
-    // Map the final integer slider tick back to the exact fractional endpoint.
-    const duration = playback?.timeline.duration ?? context.model()?.timeline?.duration ?? 0, slider = $('replay-seek');
-    slider.max = String(Math.round(duration)); slider.disabled = !duration;
-    slider.value = String(Math.round(clock?.position ?? 0));
-  }
   function render() {
     if (!mounted()) return;
-    const expanded = new Set([...document.querySelectorAll('#verification details[open],#inspector details[open],#inventory details[open]')]
-      .map(node => node.querySelector('summary').textContent.replace(/\(\d+\)/g, '')));
+    const expanded = new Set([...document.querySelectorAll('#inspector details[open]')].map(node => node.querySelector('summary').textContent.replace(/(d+)/g, '')));
     const deck = viewDeck(), playback = state.playback, run = playback?.run ?? latestRun(), clock = playback?.clock;
     context.update({ deck, childRoot:state.childRoot, run: latestRun(), api: state.apiResult, output: state.output, outputError: state.outputError, selected: state.selectedNode, playback });
-    $('observer-status').textContent = `Observer ${state.connection} · ${state.apiOwned ? Number(Boolean(state.apiRun)) : state.runs.length} run(s) seen`;
     const view = deck ? traversalView(deck, playback, run) : null;
-    controls(deck, playback, run, clock);
-    $('flow-basis').textContent = playback && view?.tokens.length ? `${view.disclosure ?? ''} ${view.tokens[0].basis ?? ''}`.trim() : deck?.observationMap?.flowPolicy?.continuousPath
-      ? 'Live admission immediately shows the selected callee; its own return closes the call. Other path motion is schematic, not measured transport timing.' : '';
-    const named = run && estateWide() ? ` · ${liveRow(run).capabilityId ?? 'capability not named'} · ${state.pinned ? 'selected run' : 'latest run across the estate'}` : '';
-    $('run').textContent = run
-      ? `${playback ? clock.done ? 'Replay complete' : 'Captured run prefix' : run.ended ? `Run ended · exit ${run.exitCode ?? '?'}` : 'Run in progress'} · ${run.id}${named} · ${run.cells.size} cell / ${run.edges.size} edge observations${run.ambiguous ? ' · ambiguous capture: overlay held' : ''}`
-      : estateWide() ? 'Waiting for the next run anywhere in the estate. Every run the API host publishes appears here as it starts, whatever its capability.'
-      : `Waiting for testimony for ${capability() || 'a selected capability'}. The circuit shows declarations until execution evidence arrives.`;
-    $('verification').replaceChildren(el('h3', { text: 'Verification evidence' }));
-    $('inventory').replaceChildren(el('h3', { text: 'Execution testimony' }));
-    $('inspector').replaceChildren(); $('inspector').hidden = true;
+    lastView = view;
+    $('inspector')?.replaceChildren();
+    if ($('inspector')) $('inspector').hidden = true;
     shell.frame?.(state.deck, view, { run, playback, clock });
-    if (!deck) {
-      $('cursor').textContent = !estateWide() ? 'Waiting for the selected circuit and execution evidence'
-        : state.pinned ? 'Showing the selected run · Return to live follows the newest run' : 'Following the newest run across the estate';
-      return;
-    }
+    if (!deck) return;
     const current = [...view.current], busy = [...view.busy];
-    $('cursor').textContent = view.tokens.length || current.length
-      ? `${playback ? 'Replay position' : 'Latest receipt'} · ${current.length ? current.map(id => labelOf(deck, id)).join(', ') : 'on a route'} · ${view.status}${busy.length ? ` · busy: ${busy.map(id => labelOf(deck, id)).join(', ')}` : ''}`
-      : 'Waiting for execution evidence';
-    const phase = playback?.preparing ? 'Loading the recorded run’s circuits before playback…' : playback && replayPhase(playback.timeline, clock.position);
-    if (phase) $('cursor').textContent = phase;
-    $('cursor').title = $('cursor').textContent;
     Object.assign(root.dataset, { currentLocation: current.join(' '), busy: busy.join(' '), terminal: view.terminal?.kind ?? '',
       replayPosition: String(clock?.position ?? ''), replayDuration: String(playback?.timeline.duration ?? ''),
       replayWall: String(clock?.wallElapsed ?? ''), replayRate: String(clock?.rate ?? ''), replayPaused: String(clock?.paused ?? false) });
-    const map = deck.observationMap, evidence = view.evidence;
-    for (const finding of view.findings) $('verification').append(paragraph(`Flow evidence gap: ${finding.code} · ${finding.nodeId ?? finding.from ?? ''}`, 'warning'));
-    if (view.terminal) $('verification').append(paragraph(terminalText(view.terminal), view.terminal.kind === 'variant' ? 'observation' : 'warning'));
-    if (state.replayError) $('verification').append(paragraph(`Replay held: ${state.replayError}`, 'error'));
-    if (playback) {
-      const { timeline } = playback;
-      $('verification').append(paragraph(`Replay clock: ${timeline.duration.toFixed(3)} ms captured · ${(timeline.duration / clock.rate).toFixed(3)} ms at ${clock.rate}× · ${clock.wallElapsed.toFixed(3)} ms active playback wall time${clock.stepped ? ' · manually stepped' : ''}`),
-        paragraph(`Playback includes ${timeline.window.from.toFixed(3)} ms before the first mapped operation, ${(timeline.window.to - timeline.window.from).toFixed(3)} ms through the final return and ${(timeline.duration - timeline.window.to).toFixed(3)} ms after it.`),
-        details('Run timing', timeline.invocation),
-        details('Records outside circuit animation', timeline.outsideRecords));
-    }
-    $('verification').append(
-      paragraph(`Snapshot ${deck.snapshotDigest}`),
-      paragraph(map ? `${map.declarationStatus} · ${map.mappedNodes}/${map.declaredNodes} nodes have direct testimony addresses` : 'Observation mapping unavailable; overlays held.', map ? '' : 'error'),
-      paragraph(map?.executionGenerationStatus ?? 'NOT CHECKED', 'warning'),
-      paragraph(map?.verificationScope ?? deck.mapError ?? 'No declared mapping returned.'),
-      paragraph(deck.verificationScope ?? ''),
-      details('Selected operation bindings', deck.operationBindings ?? []), details('Circuit loading findings', deck.findings ?? []),
-      details('Observation mapping findings', deck.mappingFindings ?? []), details('Navigation findings', deck.navigation?.findings ?? []));
+    const evidence = view.evidence;
     const selected = [...deck.nodes, ...deck.slides.flatMap(slide => glyphsOf(slide)).map(glyph => ({ ...glyph, id: glyph.nodeId }))]
       .find(node => node.id === state.selectedNode);
-    if (selected) {
+    if (selected && $('inspector')) {
       const facts = evidence.nodes.get(selected.id) ?? [], activity = view.phases.get(selected.id);
       const where = [view.current.has(selected.id) && 'current location', view.busy.has(selected.id) && 'busy (owns outstanding work)',
         view.visited.has(selected.id) && 'visited'].filter(Boolean).join(' · ');
@@ -327,19 +263,8 @@ export function createCircuitRuntime(shell) {
         details('Latest activity evidence', activity?.fact ?? null), details('Declared component', selected), details('Own cell testimony', facts));
       if (deck.navigation) $('inspector').append(relatedLinks(deck.navigation, selected.id, selectTarget));
     }
-    if (run) $('inventory').append(
-      paragraph(`${evidence.nodes.size} mapped components observed · ${evidence.unaddressed.length} observations outside direct deck addresses · ${evidence.unmatched.length} observations unmatched to the compiled graph`),
-      details(`All cell testimony (${run.cells.size})`, [...run.cells.values()]),
-      details(`All edge testimony (${run.edges.size})`, [...run.edges.values()]),
-      details(`Unmatched testimony (${evidence.unmatched.length})`, evidence.unmatched),
-      details(`Rejected edge testimony (${evidence.rejectedEdges.length})`, evidence.rejectedEdges),
-      details(`Other failure observations (${run.other.length})`, run.other),
-      ...evidence.boundaryFindings.filter(finding => finding.code === 'INPUT_FIELD_PRESENCE_NOT_PUBLISHED').map(() =>
-        paragraph('Gold input lights show the input boundary participated. Dashed fields mean field presence and values were not published.', 'warning')),
-      details(`Boundary evidence findings (${evidence.boundaryFindings.length})`, evidence.boundaryFindings));
-    else $('inventory').append(paragraph('No invocation selected. Replay the latest observer run or start an observed invocation.'));
-    for (const node of document.querySelectorAll('#verification details,#inspector details,#inventory details'))
-      node.open = expanded.has(node.querySelector('summary').textContent.replace(/\(\d+\)/g, ''));
+    for (const node of document.querySelectorAll('#inspector details'))
+      node.open = expanded.has(node.querySelector('summary').textContent.replace(/(d+)/g, ''));
   }
   function schedule() { if (mounted() && !frame) frame = requestAnimationFrame(() => { frame = 0; render(); }); }
   function disconnect() { clearTimeout(reconnect); reconnect = 0; source?.close(); source = null; }
@@ -369,11 +294,11 @@ export function createCircuitRuntime(shell) {
         if (!observed && id && record.api?.subject && !admission) {
           const known = state.joined.get(id);
           state.joined.set(id, known ? { ...known, state: record.kind === 'run-end' ? 'ended' : known.state } : joinedRow(record));
-          if (!known || record.kind === 'run-end') context.refreshLive();
+          if (!known || record.kind === 'run-end') shell.runsChanged?.();
           if (state.joined.size > 50) state.joined.delete(state.joined.keys().next().value);
         }
         else if (!observed && !admission) state.connection = 'connected · incomplete retained run; waiting for run-start';
-        if (observed && (record.kind === 'run-start' || record.kind === 'run-end')) { state.joined.delete(id); context.refreshLive(); }
+        if (observed && (record.kind === 'run-start' || record.kind === 'run-end')) { state.joined.delete(id); shell.runsChanged?.(); }
         schedule();
         if (replay && record.kind === 'run-end') { startReplay(latestRun()); connect(); }
       } catch (error) { state.connection = `invalid observation: ${error.message}`; schedule(); }
@@ -424,35 +349,37 @@ export function createCircuitRuntime(shell) {
       stopReplay(); state.apiOwned = false; state.apiRun = null; state.apiId = null; state.apiResult = null; state.output = undefined; state.outputError = null; state.runs = []; state.lastSeq = 0; state.instance = null; connect(); schedule();
     }
   });
-  // The console owns these controls. When its mount is absent (a named region
-  // failure), the runtime still returns and callers guard; it registers no
-  // listeners and starts no stream against a missing circuit.
-  if (root) {
-    $('replay').addEventListener('click', () => {
-      const run = latestRun();
-      // The estate home has no scenario clock of its own: the run replays on
-      // the capability it executed, with every capability it reached drawn.
-      if (estateWide()) { if (run?.ended) shell.openRun?.(liveRow(run), { replay: true }); return; }
-      if (run?.ended) startReplay(run); else if (!run) connect(true);
-    });
-    $('pause').addEventListener('click', () => { const clock = state.playback?.clock; if (!clock) return; if (clock.paused) clock.resume(); else clock.pause(); });
-    $('step').addEventListener('click', () => state.playback?.clock.next());
-    $('replay-seek').addEventListener('input', event => {
-      const { value, max } = event.target;
-      seek(value === max ? (state.playback?.timeline ?? context.model().timeline).duration : Number(value));
-    });
-    $('speed').addEventListener('change', () => state.playback?.clock.speed(Number($('speed').value)));
-    $('live').addEventListener('click', () => {
-      stopReplay();
-      if (state.pinned && !state.apiOwned) { state.pinned = null; shell.location(false); }
-      render();
-    });
+  // The run strip's controls (run-surfaces.js). Each acts only while the console's circuit is mounted.
+  // Replay: the open run from its admission once it has ended; with no run held, the newest run of this
+  // capability the live channel keeps. The estate home has no scenario clock of its own: an ended run
+  // replays on the capability it executed, with every capability it reached drawn.
+  function replayLatest() {
+    if (!root) return;
+    const run = latestRun();
+    if (estateWide()) { if (run?.ended) shell.openRun?.(liveRow(run), { replay: true }); return; }
+    if (run?.ended) startReplay(run); else if (!run) connect(true);
+  }
+  function togglePause() { const clock = state.playback?.clock; if (!clock) return; if (clock.paused) clock.resume(); else clock.pause(); }
+  // Seek to a share of the run's clock; the whole of it is the exact end.
+  function seekFraction(f) {
+    const duration = (state.playback?.timeline ?? context.model()?.timeline)?.duration;
+    if (!root || !Number.isFinite(duration)) return;
+    seek(f >= 1 ? duration : Math.max(0, f) * duration);
+  }
+  function live() {
+    stopReplay();
+    if (state.pinned && !state.apiOwned) { state.pinned = null; shell.location(false); }
+    render();
   }
   return {
     state, install, clear, render, openDetail, closeDetail, focus, hasComponent, viewDeck,
     // Every capability can be run from its input, even when its circuit read failed.
     selectInput: selection => observePanel.select(selection),
-    owningRun, latestRun, runs: () => context.runs(), evidence: () => context.model(),
+    owningRun, latestRun, evidence: () => context.model(), snapshot: () => context.snapshot(),
+    replayLatest, togglePause, step: () => state.playback?.clock.next(), seek: position => { if (root) seek(position); }, seekFraction, live,
+    speed: rate => { if (!Number.isFinite(rate) || rate <= 0) return; state.rate = rate; state.playback?.clock.speed(rate); render(); },
+    // What the latest frame testified, for Download evidence: the traversal's evidence and the replay clock.
+    testimony: () => ({ evidence: lastView?.evidence ?? null, playback: state.playback }),
     liveRuns, runIdOf, held: id => Boolean(heldRun(id)),
     // Keep a run this page holds in view: in the estate home, or on the
     // capability it executed, where it replays from the records held here.

@@ -485,7 +485,9 @@
       "at-end",
       "following",
       "signed-out",
-      "held"
+      "held",
+      "running",
+      "no-policy"
      ],
      "properties": {
       "no-capability": {
@@ -510,6 +512,12 @@
        "$ref": "#/$defs/said"
       },
       "held": {
+       "$ref": "#/$defs/said"
+      },
+      "running": {
+       "$ref": "#/$defs/said"
+      },
+      "no-policy": {
        "$ref": "#/$defs/said"
       }
      },

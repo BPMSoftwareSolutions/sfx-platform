@@ -70,7 +70,8 @@
           "text": "@console/runs/actions/download/label",
           "about": "@console/runs/actions/download/about"
         }
-      ]
+      ],
+      "said": "@console/words/run-said-{@said}"
     },
     {
       "block": "vitals",
@@ -87,6 +88,7 @@
           "about": "@console/runs/states/{@run/state}/about"
         },
         {
+          "when": "@run/seconds",
           "glyph": "@console/runs/scopes/{@run/report/scope}/glyph",
           "label": "@console/words/run-took",
           "value": {
@@ -234,7 +236,8 @@
             "with": {
               "n": "@x/depth"
             }
-          }
+          },
+          "href": "@x/to"
         }
       }
     },
@@ -436,7 +439,15 @@
       "none": "@console/words/list-none-of",
       "unknown": "@console/words/list-day-unknown",
       "unnamed": "@console/words/list-capability-unnamed",
-      "earlier": "@console/words/list-earlier-{@list/retained/more}"
+      "earlier": "@console/words/list-earlier-{@list/retained/more}",
+      "all-on": "@list/scope/all",
+      "opening": {
+        "fill": "@console/words/list-opening-{@list/opening/state}",
+        "with": {
+          "id": "@list/opening/id",
+          "code": "@list/opening/code"
+        }
+      }
     }
   ]
 }

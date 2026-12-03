@@ -32,7 +32,9 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 | `console-observe.mjs` | What a browser check reads of the circuit shown: the dot's place, the route and each light's class at that moment |
 | `circuit-runtime.js` | Headless observation: live receipts, replay clock, child scoping and declaration detail |
 | `nested-execution.js` | Run projections: each execution in a run, the scenarios it ran, its invoking operation and the replay prefix |
-| `run-context.js`, `observe-panel.js`, `objective-run.js` | Run evidence and Observe, shown in their levels, and the objective composer in the run strip |
+| `run-surfaces.js` | The run strip, the Runs level and the estate home drawn from their pages, the run list read, the actions their blocks carry, and *Download evidence* |
+| `run-context.js`, `observe-panel.js` | The run's snapshot, a component's evidence panel, and Observe in the Given level |
+| `objective-run.js` | The objective composer's state (its text, dictation and status), and the objective run panel, which stays in code until its block is designed |
 | `estate-runs.mjs` | Run rows from the live channel and the caller's retained runs, merged newest first, and the capability a retained run names |
 
 The console's documents carry every fact the reads carry and nothing else. A
@@ -72,19 +74,29 @@ opens the Given level, or a separate input step when the circuit is unavailable,
 with the first editable field focused. The objective composer beside it admits
 the universal capability and follows that run in its Runs level. Keep both
 visible on every capability, never inside a level the user must find first.
-The run strip, the Runs level and the estate home are designed as the console's
-pages (`pages/run-strip.json`, `runs.json`, `estate.json`) over the run strip, runs
-and run list documents, with their keyed words in `console.json` `runs`. The design
-awaits the owner's approval ([run surfaces design](../../run-surfaces-design-2026-12-03/README.md)).
-Until it is built, the clients still draw these surfaces in code.
+The run strip, the Runs level and the estate home are the console's pages
+(`pages/run-strip.json`, `runs.json`, `estate.json`) over the player, runs and
+run list documents, with their keyed words in `console.json` `runs`
+([run surfaces design](../../run-surfaces-design-2026-12-03/README.md)). The strip
+is mounted before any read. The pages stand in persistent hosts the lens shows at
+their levels. Each surface redraws only when its document changes, patching the
+mounted nodes so focus and typing survive. A surface that cannot be drawn says so
+in place. Every control that cannot act is disabled and says why (`runs.why`).
 
-The run strip replays the latest run in place. Pause, step, speed and return to
-live keep the clock across looks and levels. The Runs level shows the run lines,
-report, timing, child invocations, history and testimony. A child invocation
-opens its own console scoped to the child's execution in the same run
-(`child=<rootExecutionId>`), and its lens links back to the invoking capability.
+The run strip replays the latest run in place. Pause, step, seek, speed (the flow
+policy's `replayRates`, by name) and return to live keep the clock across looks
+and levels. A run is running until the run's own end arrives, even after its
+scenario returns: a looping capability such as `request-capability-from-objective-v3`
+returns `LOOP` early and goes on. A running run shows its clock so far, and
+Replay, Step and seek wait for its end. The Runs level shows the run's facts,
+what it was asked and answered, the providers it called, the executions in the
+run, where its time went and the testimony counts. *Download evidence* carries the
+raw testimony lists. A fact not yet known is left out rather than drawn empty. An
+execution tile opens its own console scoped to the child's execution in the same
+run (`child=<rootExecutionId>`), and its lens links back to the invoking capability.
 Copied child links retain the execution identity. If its graph is missing, the
-console holds the child evidence. Duration and API output describe the owning run.
+console holds the child evidence and says so. A child's execution ends when its
+scenario returns. Duration and API output describe the owning run.
 
 The estate look is the only estate observability surface. With a run in view it
 draws that run as the design's estate: one chip per capability the run executed,
@@ -133,7 +145,7 @@ closes and confer no write authority. Opening a view never admits a run.
 From the platform root:
 
 ```sh
-node --test live-circuit/circuit/console-contracts.test.mjs live-circuit/circuit/maintenance.test.mjs live-circuit/circuit/estate-runs.test.mjs
+node --test live-circuit/circuit/console-contracts.test.mjs live-circuit/circuit/maintenance.test.mjs live-circuit/circuit/estate-runs.test.mjs live-circuit/circuit/run-surfaces.test.mjs
 node live-circuit/circuit/verify-run-evidence.mjs
 (cd desktop && pnpm run verify:maintenance)
 ```
@@ -159,6 +171,20 @@ also opens the estate home with no capability, lists the capture's runs of every
 capability with a page of retained runs in the API host's list shape, reads the
 next page, replays a run on its own capability, and opens a run by its ID alone.
 Neither check writes to the workspace. No check invents workspace data.
+
+`run-surfaces.test.mjs` holds the run strip, run list, runs and export documents
+to their contracts over the retained capture, in every state the strip passes
+through. It requires words for every value a contract enumerates.
+
+Retained evidence does not prove a live run. Before calling console or run-surface
+work done, run the reference objective *What's MSFT market price today?* in the
+desktop app on staging, signed in through the `sfx login` session. Follow it to
+its end, replay it, and open the child it chose. Check the strip's states, the
+Runs level, the route, dot and lights (`console-observe.mjs`), and the frame
+timing. Record what was measured. The
+[run surfaces design](../../run-surfaces-design-2026-12-03/README.md#live-verification-2026-12-03)
+records the first such verification. Each such run writes to the estate through the
+capabilities the objective invokes. Run it only when the work calls for it.
 
 Inspect the console visually on staging, signed in through a visible browser,
 or in the desktop app. `node live-circuit/circuit/verify-explorer.mjs <origin> <capabilityId>`

@@ -123,12 +123,14 @@ export function capabilityDocument(decks,details=null) {
 
 // One run as the console holds it, from its evidence model (run-evidence.mjs): each operation timed by
 // the scene node that ran it, the declared variant it returned, and where it stopped if it ended
-// without returning a success. A run still going is running; its route is its declared one so far.
-export function runFromEvidence(cap,scenes,e,source) {
+// without returning a success. A run still going is running; its route is its declared one so far. A run ends
+// when the run ends, not when its scenario returns (a looping capability returns and goes on); the execution
+// of a capability it reached (scoped) ends when that execution's scenario returns.
+export function runFromEvidence(cap,scenes,e,source,{scoped=false}={}) {
   const names=new Map(cap.authority.operations.map(o=>[scenes.get('operation-'+o.ordinal),o.name]));
   const ran=(e.operations ?? []).filter(i=>names.has(i.nodeId) && Number.isFinite(i.to-i.from)).sort((a,b)=>a.to-b.to);
   const t=e.terminal,outcome=t?.kind==='variant' ? t.variantId : null;
-  const ended=Boolean(t) || ['ended','completed','failed','exited'].includes(e.state);
+  const ended=(e.state!=null && e.state!=='running') || (scoped && Boolean(t));
   const state=!ended ? 'running' : t?.kind==='variant' && t.classification==='success' ? 'completed' : 'failed';
   const last=ran.at(-1);
   return {id:String(e.runId),state,how:outcome ?? t?.code ?? e.state,source,
@@ -157,6 +159,8 @@ export function runReport(model,{run,api=null,output,scenes=new Map(),rejected=0
     ...model.operations.map(s=>span(providers.has(s.nodeId) ? 'provider' : 'operation',s,s.label,level(s.nodeId))),
     ...(model.timing?.gaps ?? []).map(s=>span('gap',s))].filter(s=>Number.isFinite(s.from) && Number.isFinite(s.to)).slice(0,2000);
   const summary=typeof output?.summary==='string' && output.summary.trim() ? output.summary.slice(0,20000) : null;
+  // A run still going has no replay clock yet; only an ended run's replay is held.
+  const stopped=Boolean(model.held) && model.state!=='running';
   const report={scope:w?.scope==='whole-run' ? 'whole-run' : 'captured',
     admitted:w?.admitted || !w ? api?.admittedAt ?? not('admitted',why) : not('admitted',why),
     ended:w?.completed || !w ? api?.completedAt ?? not('ended',why) : not('ended',why),
@@ -170,8 +174,8 @@ export function runReport(model,{run,api=null,output,scenes=new Map(),rejected=0
       outcome:c.outcomeVariant ?? c.disposition ?? null,to:level(c.nodeId) ?? 'at=observe'})),
     spans,
     testimony:{records:model.receipts ?? 0,cells:run?.cells?.size ?? 0,edges:run?.edges?.size ?? 0,rejected,other:run?.other?.length ?? 0,findings:model.findings?.length ?? 0},
-    notes:[w && !w.admitted && 'admission-unread',w && !w.completed && 'completion-unread',model.partial && 'capture-incomplete',model.held && 'held'].filter(Boolean),
-    ...(model.held ? {held:String(model.held).slice(0,600)} : {})};
+    notes:[w && !w.admitted && 'admission-unread',w && !w.completed && 'completion-unread',model.partial && 'capture-incomplete',stopped && 'held'].filter(Boolean),
+    ...(stopped ? {held:String(model.held).slice(0,600)} : {})};
   Object.defineProperty(report,'unread',{value:unread});
   return report;
 }
@@ -189,37 +193,65 @@ export function runsDocument(capability,runs) {
 // clock stands on that run's steps, and what each control can do now, with why where it cannot. Built from
 // the client's own state; it reads nothing.
 //   s: { mode: live|replay|paused|ended, run: { id, capability, namespace, state, source, pinned } | null,
-//        clock: { at, length, steps: [{ n, label, from, state, to }] } | null (milliseconds), speed, rates: the flow
-//        policy’s replayRates ({ name: multiple }),
+//        clock: { at, length, paused, steps: [{ n, label, from, state, to }] } | null (milliseconds), speed, rates: the flow
+//        policy’s replayRates ({ name: multiple }), policy: whether the open capability declares a flow policy,
+//        preparing: whether a replay is reading its circuits before its clock starts,
 //        capability: the open one or null, signedIn, held, observer: { connection, seen },
 //        objective: { text, voice, status }, scenarios: [{ id, label, selected }] }
+// In the estate home, with no capability open, Replay opens an ended run on the capability it executed; the
+// clock plays only on a capability.
 const plain=v=>typeof v==='string' && /^[A-Za-z0-9._:-]+$/.test(v) ? v : null;
 export function playerDocument(s) {
-  const r=s.run,c=s.clock,length=c ? Math.max(0,c.length) : 0;
+  const r=s.run,c=s.clock,length=c ? Math.max(0,c.length) : 0,home=!s.capability;
   const across=v=>length>0 ? Math.round(Math.min(1,Math.max(0,v/length))*10000)/10 : 0;
   const run=r ? {id:String(r.id),short:String(r.id).slice(0,8),capability:r.capability ?? null,state:r.state,source:r.source,pinned:Boolean(r.pinned),
     ...(plain(r.id) ? {to:'/circuit/explorer?run='+r.id+(plain(r.capability) ? '&capability='+r.capability : '')+(plain(r.namespace) ? '&namespace='+r.namespace : '')+'&at=observe'} : {})} : null;
-  const blocked={};
-  if(!s.capability) blocked.start='no-capability'; else if(!s.signedIn) blocked.start='signed-out';
-  const none=!run ? 'no-run' : !c ? 'no-records' : null;
-  if(none || s.held) blocked.replay=none ?? 'held';
-  if(s.mode!=='replay') blocked.pause='not-playing';
-  if(none || c.at>=length) blocked.step=none ?? 'at-end';
-  if(none) blocked.seek=none;
-  if(s.mode==='live') blocked.live='following';
+  const blocked={},records=!run ? 'no-run' : !c ? 'no-records' : null;
+  const going=run?.state==='running' && s.mode==='live' ? 'running' : null;
+  if(home) blocked.start='no-capability'; else if(!s.signedIn) blocked.start='signed-out';
+  // With no run held, Replay asks the live channel for the newest run of the open capability it keeps.
+  const replay=!run ? (home || s.observer?.connection!=='open' ? 'no-run' : !s.policy ? 'no-policy' : null)
+    : s.held ? 'held' : going ?? (home ? null : !s.policy ? 'no-policy' : records);
+  if(replay) blocked.replay=replay;
+  if(!(s.mode==='replay' && !s.preparing) && s.mode!=='paused') blocked.pause='not-playing';
+  const step=records ?? (home || s.mode==='live' || s.mode==='ended' || c.at>=length ? 'at-end' : s.preparing ? 'not-playing' : null);
+  if(step) blocked.step=step;
+  const seek=records ?? (home ? 'no-capability' : going ?? (!s.policy ? 'no-policy' : null));
+  if(seek) blocked.seek=seek;
+  if(s.mode==='live' && !run?.pinned) blocked.live='following';
   return held('player',{$schema:'contracts/player.schema.json',mode:s.mode,run,
-    clock:c ? {at:Math.round(c.at/100)/10,length:Math.round(length/100)/10,x:across(c.at),
+    clock:c ? {at:Math.round(Math.max(0,c.at)/100)/10,length:Math.round(length/100)/10,x:across(c.at),paused:Boolean(c.paused),
       marks:c.steps.slice(0,400).map(m=>({n:m.n,label:String(m.label).slice(0,200),state:m.state,x:across(m.from),to:m.to}))} : null,
-    speed:s.speed ?? null,speeds:Object.entries(s.rates ?? {}).filter(([,v])=>Number.isFinite(v) && v>0).slice(0,12).map(([name,value])=>({name:String(name).slice(0,40),value,selected:value===s.speed})),blocked,observer:s.observer,objective:s.objective,scenarios:s.scenarios ?? []});
+    speed:s.speed ?? null,speeds:Object.entries(s.rates ?? {}).filter(([,v])=>Number.isFinite(v) && v>0).slice(0,12).map(([name,value])=>({name:String(name).slice(0,40),value,selected:value===s.speed})),blocked,observer:s.observer,objective:s.objective,scenarios:(s.scenarios ?? []).slice(0,40)});
+}
+
+// The executions in one run as the page holds its records (nested-execution.js runExecutions): the run's own
+// first, then each capability a nested invocation reached, in the order the run admitted them, each with where
+// the console opens it. Only a run that reached another capability has them; otherwise null.
+//   all: runExecutions(run); run: its records; runId: the API host's; to(x): the console's address of an
+//   execution in this run, or null; by: Map<execution key, the invoking operation's name>; at: when it was read
+export function executionsOf(all,{run,runId,to=()=>null,by=new Map(),at=new Date().toISOString()}) {
+  if(all.length<2 || typeof runId!=='string' || !/^[0-9a-f-]{8,36}$/.test(runId)) return null;
+  const keys=new Map(all.map((x,i)=>[x.key,i ? String(i) : 'root']));
+  const time=v=>{ const m=typeof v==='string' ? /^(.*?)(?:\.(\d+))?(Z|[+-]\d\d:\d\d)$/.exec(v) : null; return m ? Date.parse(m[1]+m[3])+Number('0.'+(m[2] ?? '0'))*1000 : NaN; };
+  const start=time(run?.startedAt),last=run?.events?.at(-1)?.record,end=time(last?.payload?.at ?? last?.receivedAt);
+  const from=t=>Number.isFinite(start) && Number.isFinite(t) ? Math.max(0,Math.round(t-start)) : null;
+  return {read:{runId,at:at.replace(/\.\d+Z$/,'Z'),by:'live-circuit/circuit/maintenance.js',through:'the run’s records as this page holds them',events:run?.events?.length ?? 0},
+    ms:Number.isFinite(start) && Number.isFinite(end) ? Math.max(0,Math.round(end-start)) : null,
+    executions:all.slice(0,200).map(x=>{ const link=to(x),name=by.get(x.key);
+      return {key:keys.get(x.key),capability:String(x.capability).slice(0,200),parent:x.parent==null ? null : keys.get(x.parent) ?? 'root',depth:x.depth,
+        ...(name ? {by:String(name).slice(0,200)} : {}),admitted:from(x.admittedAt),returned:from(x.returnedAt),
+        ...(typeof link==='string' && /^\/circuit\/explorer\?[A-Za-z0-9._:=&%-]+$/.test(link) ? {to:link} : {}),operations:[]}; })};
 }
 
 // Runs across the estate (contracts/run-list.schema.json): the rows estate-runs.mjs merges from the live
 // channel and the caller's retained runs, newest first, by the day each started in the reader's time zone.
 //   rows: mergeRuns(live, retained), the live ones every run the channel has carried that the list holds; retained: { state:
 //   reading|read|unavailable, count, more, reason?, code? }; capability: the Runs level's, or null on the
-//   estate home; zone: the reader's IANA time zone
+//   estate home; all: whether a Runs level lists every capability's runs; opening: the run the reader named by its
+//   ID, { state: reading|unnamed|refused, id, code? } or null; zone: the reader's IANA time zone
 const OPENS=new Set(['completed','failed','ended','returned']);
-export function runListDocument({rows,retained,capability=null,zone}) {
+export function runListDocument({rows,retained,capability=null,all=!capability,opening=null,zone}) {
   const unread={},days=new Map();
   const part=(t,o)=>Number.isFinite(t) ? new Intl.DateTimeFormat('en-CA',{timeZone:zone,hourCycle:'h23',...o}).format(t) : null;
   for(const row of rows) {
@@ -238,8 +270,9 @@ export function runListDocument({rows,retained,capability=null,zone}) {
     if(!days.has(day)) days.set(day,[]);
     days.get(day).push(item);
   }
-  return held('run-list',{$schema:'contracts/run-list.schema.json',scope:{capability},live:{count:rows.filter(r=>r.source==='live').length},retained,
-    days:[...days].slice(0,400).map(([day,runs])=>({day,runs})),unread});
+  return held('run-list',{$schema:'contracts/run-list.schema.json',scope:{capability,all:Boolean(all)},live:{count:rows.filter(r=>r.source==='live').length},retained,
+    days:[...days].slice(0,400).map(([day,runs])=>({day,runs})),
+    opening:opening ? {state:opening.state,id:String(opening.id).slice(0,80),...(opening.code ? {code:opening.code} : {})} : null,unread});
 }
 
 // The change set: the open page's own proposals, each at the component it changes. What no read carries

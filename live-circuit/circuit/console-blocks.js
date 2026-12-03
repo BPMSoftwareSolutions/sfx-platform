@@ -26,8 +26,13 @@ export function resolve(expr,s) {
   const result=expand();
   return expr.startsWith('@') ? lookup(s,result.slice(1)) : result;
 }
+// A record of a list that carries when or unless is kept only while it holds, as a block instance is drawn.
+const conditional=v=>v && typeof v==='object' && !Array.isArray(v) && !v.block && !v.each && !v.fill && ('when' in v || 'unless' in v);
 function data(x,s) {
-  if(Array.isArray(x)) return x.map(v=>data(v,s));
+  if(Array.isArray(x)) return x.filter(v=>!conditional(v) || enabled(v,s)).map(v=>{
+    if(!conditional(v)) return data(v,s);
+    const {when,unless,...record}=v; return data(record,s);
+  });
   if(!x || typeof x!=='object') return resolve(x,s);
   if(x.block) return {instance:x,scope:s};
   if(x.each) {
@@ -106,6 +111,41 @@ export function workspaceBlock(host,instance,s) {
     const note=document.createElement('p');note.textContent='Flow figure unavailable in this workspace.';host.append(note);return;
   }
   block(host,id,slots);
+}
+// One of the console's pages drawn over its scope, block by block.
+export function drawPage(host,id,scope) {
+  const spec=pages[id];
+  if(!spec) throw new Error('Unknown console page '+id);
+  for(const b of [...(spec.top ?? []),...spec.blocks]) workspaceBlock(host,b,{...scope,console:C});
+}
+// Draw a host again from a fresh drawing, patched onto the nodes already there: a node that stays the same
+// is kept, so focus, a caret, a pressed pointer and what is typed in a field the drawing does not set stay as
+// they were. A field the drawing sets (a value, a checked box, a selected option) follows it unless it is focused.
+export function redraw(host,draw) {
+  const next=host.cloneNode(false);
+  draw(next);
+  patchChildren(host,next);
+}
+function patchChildren(a,b) {
+  const was=[...a.childNodes],now=[...b.childNodes];
+  now.forEach((y,i)=>{
+    const x=was[i];
+    if(!x) a.append(y);
+    else if(x.nodeType!==y.nodeType || x.nodeName!==y.nodeName || x.namespaceURI!==y.namespaceURI) a.replaceChild(y,x);
+    else patch(x,y);
+  });
+  for(const x of was.slice(now.length)) x.remove();
+}
+function patch(x,y) {
+  if(x.nodeType!==1) { if(x.nodeValue!==y.nodeValue) x.nodeValue=y.nodeValue; return; }
+  for(const {name} of [...x.attributes]) if(!y.hasAttribute(name)) x.removeAttribute(name);
+  for(const {name,value} of y.attributes) if(x.getAttribute(name)!==value) x.setAttribute(name,value);
+  patchChildren(x,y);
+  const tag=x.localName,still=x===x.ownerDocument.activeElement;
+  if(tag==='input' && (x.type==='checkbox' || x.type==='radio')) x.checked=y.hasAttribute('checked');
+  else if(tag==='input' && y.hasAttribute('value') && !still && x.value!==y.getAttribute('value')) x.value=y.getAttribute('value');
+  else if(tag==='textarea' && !still && x.value!==y.textContent) x.value=y.textContent;
+  else if(tag==='select' && !still) { const i=[...y.options].findIndex(o=>o.hasAttribute('selected')); if(i>=0 && x.selectedIndex!==i) x.selectedIndex=i; }
 }
 export function scopeFor({cap,look,at='circuit',n=1,circuit,capabilities,choices,app='/circuit/explorer?look=estate'}) {
   const inputs={cap,look,at,n},control={};
