@@ -83,7 +83,7 @@
 
 
 /* The circuit (data/blocks/circuit.json): an SVG drawn from its laid-out data. A tone class (cm-k-*) sets --k, and every frame, wire, shape, glyph
- * and word under it takes it; words take their size from the data. The open component's nodes stand lit (cm-at) and the rest dim (cm-dim-others); each
+ * and word under it takes it; words take their size from the data. Selection adds an outline and glow without fading the rest of the drawing. Each
  * node's link lights it on hover or focus and shows its popup, drawn last so it stands over every node. */
 .cm-k-blue{--k:var(--accent-2)}
 .cm-k-gold{--k:var(--gold)}
@@ -102,25 +102,25 @@
 .cm-f{fill:none;stroke:var(--k);stroke-width:2}
 .cm-f-boundary{fill:color-mix(in srgb,var(--k) 3%,transparent);stroke-width:2.5;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--k) 45%,transparent))}
 .cm-f-lane{fill:color-mix(in srgb,var(--k) 5%,transparent)}
-.cm-f-band{fill:color-mix(in srgb,var(--k) 6%,transparent);stroke-opacity:.7}
+.cm-f-band{fill:color-mix(in srgb,var(--k) 6%,transparent)}
 .cm-f-node{fill:color-mix(in srgb,var(--k) 5%,var(--bg));stroke-width:3;filter:drop-shadow(0 0 14px color-mix(in srgb,var(--k) 55%,transparent))}
 .cm-f-panel{fill:color-mix(in srgb,var(--k) 7%,var(--bg));stroke-width:2.5;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--k) 45%,transparent))}
 .cm-f-joint{fill:var(--k);stroke:none}
 .cm-f-chip{fill:color-mix(in srgb,var(--k) 9%,var(--bg));stroke-width:2.5;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--k) 45%,transparent))}
-.cm-w-pins{stroke-width:6;opacity:.55}
+.cm-w-pins{stroke-width:6}
 .cm-w-port{stroke-width:2}
 .cm-chip-view{overflow:hidden}
-.cm-circuit.cm-fit .cm-run-trail{stroke-width:2;opacity:.6}
+.cm-circuit.cm-fit .cm-run-trail{stroke-width:2}
 .cm-circuit.cm-fit .cm-dot{stroke-width:2}
-.cm-w-bus{stroke-width:1.5;stroke-opacity:.8}
-.cm-w-return{stroke-width:1.3;opacity:.6}
+.cm-w-bus{stroke-width:1.5}
+.cm-w-return{stroke-width:1.3}
 .cm-w-call{stroke-width:2.5;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--k) 60%,transparent))}
 .cm-w-received{fill:var(--gold)}
 .cm-w-pending{fill:var(--accent-light)}
 .cm-w-returned{fill:var(--green)}
 .cm-circuit.cm-fit{width:100%;height:calc(100vh - 190px);min-height:520px;max-height:none}
 .cm-circuit.cm-dots{background-image:radial-gradient(rgba(var(--accent-rgb),.22) 1.1px,transparent 1.6px);background-size:22px 22px}
-.cm-wire{fill:none;stroke:var(--k);stroke-width:2;stroke-linejoin:round;opacity:.85}
+.cm-wire{fill:none;stroke:var(--k);stroke-width:2;stroke-linejoin:round}
 .cm-w-lead{stroke-width:3.5}
 .cm-dashed{stroke-dasharray:8 7}
 .cm-wire.cm-dashed{animation:cm-march 1.4s linear infinite}
@@ -139,18 +139,16 @@
 .cm-w-title{font-weight:700;letter-spacing:-.01em}
 .cm-w-title.cm-k-blue,.cm-w-name.cm-k-blue{fill:var(--k)}
 .cm-w-name{font-weight:500}
-.cm-w-small{opacity:.92}
-.cm-w-tiny,.cm-w-quiet{fill:var(--muted)}
+.cm-w-tiny,.cm-w-quiet{fill:var(--text)}
 .cm-w-ordinal,.cm-w-tile{font-weight:700}
 .cm-w-letter{font-weight:700;fill:var(--k)}
 .cm-w-state{font-weight:700;letter-spacing:.08em;fill:var(--k)}
 .cm-w-big{font-weight:800;letter-spacing:.08em;fill:var(--k);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--k) 60%,transparent))}
 .cm-mid{text-anchor:middle}
 .cm-end{text-anchor:end}
-.cm-n{transition:opacity .2s}
 .cm-s{fill:var(--panel);stroke:var(--k);stroke-width:1.6}
 .cm-s-plate{fill:color-mix(in srgb,var(--k) 10%,var(--bg-2))}
-.cm-s-ghost{fill:color-mix(in srgb,var(--k) 6%,transparent);stroke-opacity:.6}
+.cm-s-ghost{fill:color-mix(in srgb,var(--k) 6%,transparent)}
 .cm-s-pill{fill:color-mix(in srgb,var(--k) 12%,var(--bg-2))}
 .cm-s-cell{fill:color-mix(in srgb,var(--k) 9%,var(--bg-2));stroke-width:2}
 .cm-s-ordinal{fill:color-mix(in srgb,var(--k) 24%,var(--bg-2))}
@@ -168,24 +166,20 @@
 .cm-s-junction{fill:color-mix(in srgb,var(--k) 7%,var(--bg));stroke-width:4;filter:drop-shadow(0 0 12px color-mix(in srgb,var(--k) 55%,transparent))}
 .cm-s-dashed{stroke-dasharray:8 6}
 .cm-s-badge{fill:var(--k);stroke:var(--bg);stroke-width:2}
-.cm-run-done{stroke-opacity:.9}
 .cm-run-failed{stroke:var(--danger);fill:color-mix(in srgb,var(--danger) 14%,var(--bg-2));stroke-width:2.5}
-.cm-run-idle{opacity:.45}
 .cm-s-required .cm-s-pill{stroke-width:2.4}
 .cm-s-reached .cm-s-terminal,.cm-s-reached .cm-s-pill{stroke-width:4;filter:drop-shadow(0 0 16px var(--k))}
-.cm-s-elsewhere{opacity:.6}
 .cm-g{color:var(--k,var(--text));fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.cm-g-quiet{color:var(--muted)}
+.cm-g-quiet{color:var(--text)}
 .cm-g-on{color:var(--bg)}
 .cm-fo{overflow:visible}
 .cm-fo .ws-mark{display:block;width:100%;height:100%;border-radius:9px;object-fit:cover}
-.cm-dim-others .cm-nodes>.cm-n:not(.cm-at),.cm-dim-others .cm-wires,.cm-dim-others .cm-words{opacity:.32}
 .cm-n.cm-at .cm-s:first-child{stroke-width:3.5;filter:drop-shadow(0 0 12px var(--k))}
 .cm-hit{outline:none;cursor:pointer}
 .cm-hit-guide{cursor:help}
 .cm-hit-shape{fill:transparent;stroke:transparent;stroke-width:3}
 .cm-hit:is(:hover,:focus-visible) .cm-hit-shape{fill:rgba(var(--accent-rgb),.10);stroke:var(--accent-light)}
-.cm-hit.cm-at .cm-hit-shape{stroke:var(--accent-2);stroke-dasharray:6 5}
+.cm-hit.cm-at .cm-hit-shape{stroke:var(--accent-light);stroke-width:4;stroke-dasharray:8 5;filter:drop-shadow(0 0 5px var(--accent-2))}
 .cm-pop-g{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .12s,visibility .15s .12s}
 .cm-hit:is(:hover,:focus-visible) .cm-pop-g{opacity:1;visibility:visible}
 .cm-pop-box{fill:var(--bg-2);stroke:var(--line-2);stroke-width:1.5;filter:drop-shadow(0 10px 24px rgba(0,0,0,.35))}
@@ -197,7 +191,7 @@
  * while it waits on what it called (dashed), then what it did in the run (done, failed, the input observed, or passed through). */
 .cm-lights{pointer-events:none}
 .cm-lt{fill:none;stroke:none}
-.cm-lt-current{fill:color-mix(in srgb,var(--accent-light) 16%,transparent);stroke:var(--text);stroke-width:3.5;filter:drop-shadow(0 0 10px var(--accent-light))}
+.cm-lt-current{fill:none;stroke:var(--text);stroke-width:4;filter:drop-shadow(0 0 10px var(--accent-light))}
 .cm-lt-busy{fill:color-mix(in srgb,var(--accent-2) 10%,transparent);stroke:var(--accent-2);stroke-width:3;stroke-dasharray:10 7}
 .cm-lt-done{fill:color-mix(in srgb,var(--green) 9%,transparent);stroke:var(--green);stroke-width:2.5}
 .cm-lt-failed{fill:color-mix(in srgb,var(--danger) 16%,transparent);stroke:var(--danger);stroke-width:3}
@@ -205,7 +199,7 @@
 .cm-lt-context{fill:color-mix(in srgb,var(--gold) 6%,transparent);stroke:var(--gold);stroke-width:2.5;stroke-dasharray:8 6}
 .cm-lt-defect{fill:color-mix(in srgb,var(--gold) 14%,transparent);stroke:var(--gold);stroke-width:3;filter:drop-shadow(0 0 8px var(--gold))}
 .cm-lt-visited{fill:color-mix(in srgb,var(--orchid) 12%,transparent);stroke:var(--orchid);stroke-width:2.5}
-.cm-run-trail{fill:none;stroke:var(--k);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-opacity:.7;stroke-dasharray:1 1;stroke-dashoffset:1;filter:drop-shadow(0 0 5px var(--k));pointer-events:none}
+.cm-run-trail{fill:none;stroke:var(--k);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:1;filter:drop-shadow(0 0 5px var(--k));pointer-events:none}
 @media (prefers-reduced-motion:reduce){.cm-dot,.cm-lights,.cm-run-trail{display:none}:is(.cm-f,.cm-n,.cm-hit,.cm-wire){visibility:visible!important}.cm-wire.cm-dashed{animation:none}}
 
 /* Over the circuit: its three views, the capabilities, and the catalogue and change set. */

@@ -58,6 +58,17 @@ try {
   const lights=()=>page.locator('#cm-map .cm-live [data-node-id]').evaluateAll(nodes=>
     nodes.map(n=>({id:n.dataset.nodeId,phase:n.dataset.phase,current:n.dataset.current,busy:n.dataset.busy,style:n.getAttribute('class')})));
   await page.waitForFunction(id=>Array.from(document.querySelectorAll('#cm-map [data-current=true]')).some(n=>n.dataset.nodeId===id),admitted);
+  // Check nested drawings and individual strokes as well as their groups.
+  // Hover popups are intentionally hidden until opened.
+  const fullBrightness=async label=>{
+    const faded=await page.locator('#cm-map svg.cm-circuit').evaluate(svg=>
+      [svg,...svg.querySelectorAll('*')].filter(n=>{
+        if(n.closest('defs,.cm-pop-g')) return false;
+        const s=getComputedStyle(n);
+        return [s.opacity,s.strokeOpacity,s.fillOpacity].some(v=>Number(v)<1);
+      }).slice(0,5).map(n=>n.outerHTML.slice(0,140)));
+    assert.deepEqual(faded,[],label);
+  };
   const wide=await lights();
   const expected=new Map(wide.map(light=>[light.id,light]));
   assert.equal(expected.get(admitted)?.current,'true');
@@ -66,6 +77,11 @@ try {
     await page.getByRole('link',{name,exact:true}).click();
     await page.locator('#cm-map .cm-circuit').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('look'),look);
+    await fullBrightness(look);
+    assert(await page.locator('#cm-map .cm-lt-current').first().evaluate(n=>{
+      const s=getComputedStyle(n);
+      return s.stroke!=='none' && s.filter!=='none';
+    }),look+' highlights the active component');
     const actual=await lights();
     assert(actual.some(l=>l.id===admitted && l.current==='true' && l.style.includes('cm-lt-current')),look+' lights the admitted variant');
     assert(actual.some(l=>l.id===boundary.eventNodeId && l.phase),look+' carries event evidence');
@@ -105,17 +121,18 @@ try {
   await page.reload();
   await page.locator('#cm-lens [data-panel=component-evidence]').waitFor();
   assert.equal(new URL(page.url()).searchParams.get('at'),'operation');
-  const drawingOpacity=()=>page.locator('#cm-map svg.cm-circuit').evaluate(svg=>
-    ['.cm-words','.cm-wires','.cm-nodes>.cm-n:not(.cm-at)'].map(selector=>
-      Number(getComputedStyle(svg.querySelector(selector)).opacity)));
-  assert.deepEqual(await drawingOpacity(),[.32,.32,.32],'Inspecting an operation still emphasizes the selection');
+  await fullBrightness('Inspecting an operation preserves the entire drawing');
+  assert(await page.locator('#cm-map .cm-hit.cm-at .cm-hit-shape').first().evaluate(n=>{
+    const s=getComputedStyle(n);
+    return s.stroke!=='none' && s.strokeDasharray!=='none' && s.filter!=='none';
+  }),'Selection has a distinct dashed outline and glow');
   // The Runs level carries the run's lines, report, timing and history.
   const runs=new URL(page.url());runs.searchParams.set('at','observe');runs.searchParams.set('n','1');
   await page.goto(runs.href);
   for(const panel of ['run-lines','run-report','timing','runs-history']) await page.locator(`#cm-lens [data-panel=${panel}]`).waitFor();
   assert.equal(await page.locator('#cm-lens input[type=range]').count(),0,'No second replay slider below the circuit');
   assert.match(await page.locator('#run').innerText(),/Run ended|Run in progress/);
-  assert.deepEqual(await drawingOpacity(),[1,1,1],'Runs keeps labels, wires and nodes at full opacity');
+  await fullBrightness('Runs');
   // Run this capability opens its input contract with the form focused.
   await page.getByRole('button',{name:'Run this capability',exact:true}).click();
   await page.locator('#cm-lens [data-panel=observe]').waitFor();
@@ -171,7 +188,7 @@ try {
   assert.equal(await slider.inputValue(),'0');
   releaseChild();
   await nested.waitFor({timeout:18000});
-  assert.deepEqual(await drawingOpacity(),[1,1,1],'Nested circuits stay bright during replay');
+  await fullBrightness('Nested circuits during replay');
   await slider.press('End');
   await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('finished'));
   assert.equal(await page.locator('#cursor').textContent(),'Run complete');

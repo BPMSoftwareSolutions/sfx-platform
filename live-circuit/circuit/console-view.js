@@ -41,11 +41,7 @@ export function createConsole({bar,map,lens,navigate,linkFor}) {
       previous=drawing;
     }
     const here=drawing.here?.[s.inputs.at+'-'+s.inputs.n] ?? {};
-    const circuitClasses=map.querySelector('.cm-circuit')?.classList;
-    circuitClasses?.toggle('cm-focus',Boolean(here.circuit));
-    // Runs opens automatically during observation. Keep its layout and
-    // selected marker, but leave every circuit readable as calls arrive.
-    circuitClasses?.toggle('cm-dim-others',Boolean(here.circuit) && s.inputs.at!=='observe');
+    map.querySelector('.cm-circuit')?.classList.toggle('cm-focus',Boolean(here.circuit));
     const ids=new Set(drawing.nodes.filter(n=>here[n.id]).map(n=>n.href));
     nodes.forEach((node,i)=>node.classList.toggle('cm-at',Boolean(here[drawing.nodes[i]?.id])));
     hits.forEach(a=>a.classList.toggle('cm-at',ids.has(a.dataset.route ?? a.getAttribute('href'))));
