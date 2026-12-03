@@ -86,9 +86,7 @@ export function createRunContext(hooks) {
       node.addEventListener('click', () => { if (span.nodeId) hooks.select(span.nodeId); if (model.timeline) hooks.seek(Math.max(0, Math.min(model.timeline.duration, span.from - model.timeline.window.from))); }); bar.append(node);
     }
     bar.append(el('span', { id: 'invocation-playhead', class: 'invocation-playhead' })); root.append(bar);
-    const range = el('input', { id: 'replay-seek', type: 'range', min: '0', max: String(model.timeline?.duration ?? 0), step: '1', value: '0', 'aria-label': 'Seek scenario replay' });
-    range.disabled = !model.timeline; range.addEventListener('input', () => hooks.seek(Number(range.value))); root.append(range,
-      p('Captured operation and provider intervals. Hatched spans have no timed record. The replay clock covers scenario execution; setup and finish remain visible on this invocation bar.'));
+    root.append(p('Captured operation and provider intervals. Hatched spans have no timed record. The replay clock runs from the first operation to the execution’s final return, nested executions included; start-up and finish remain visible on this bar. Seek with the slider beside Replay.'));
     $('run-steps').replaceChildren(heading('Execution steps'), ...model.operations.map(i => {
       const b = button(`${i.label} · ${milliseconds(i.to - i.from)}`, () => { hooks.seek(i.from - model.timeline.window.from); hooks.select(i.nodeId); });
       b.dataset.stepNode = i.nodeId; b.dataset.stepFrom = i.from; b.dataset.stepTo = i.to; return b;
@@ -124,7 +122,6 @@ export function createRunContext(hooks) {
       if (selectedKey !== `${key}:${snapshot.selected}`) { selectedKey = `${key}:${snapshot.selected}`; evidence(snapshot.selected); }
       const position = snapshot.playback ? snapshot.playback.clock.position + snapshot.playback.timeline.window.from : null;
       if ($('invocation-playhead')) { $('invocation-playhead').hidden = position === null; $('invocation-playhead').style.left = `${position / model.duration * 100}%`; }
-      if ($('replay-seek') && document.activeElement !== $('replay-seek')) $('replay-seek').value = String(snapshot.playback?.clock.position ?? 0);
       for (const b of document.querySelectorAll('[data-step-node]')) b.setAttribute('aria-current', String(position !== null && position >= Number(b.dataset.stepFrom) && position < Number(b.dataset.stepTo)));
     }
   };

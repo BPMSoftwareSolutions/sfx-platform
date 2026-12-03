@@ -55,6 +55,8 @@ export function consoleSlots() {
     runButton('replay', 'replay', 'Replay latest run'),
     runButton('pause', 'pause', 'Pause'),
     runButton('step', 'step-fwd', 'Step'),
+    // The replay slider sits with the controls it drives, mounted before any run.
+    el('input', { id: 'replay-seek', class: 'cm-run-seek', type: 'range', min: '0', max: '0', step: '1', value: '0', disabled: '', 'aria-label': 'Seek replay' }),
     el('label', { class: 'cm-run-speed' }, [icon('stopwatch'), el('span', { class: 'cm-visually-hidden', text: 'Speed' }), el('select', { id: 'speed', 'aria-label': 'Replay speed' })]),
     runButton('live', 'signal', 'Return to live'),
     el('span', { id: 'cursor', class: 'cm-run-cursor', role: 'status' }),

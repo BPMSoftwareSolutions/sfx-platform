@@ -43,14 +43,13 @@ export function createCircuitRuntime(shell) {
   let liveTraversal = { key: null, model: null };
   const liveMotion = new LiveMotion();
   const capability = () => shell.selection().capabilityId;
+  const seek = position => {
+    if (!state.playback) startReplay(latestRun());
+    const playback = state.playback;
+    playback?.clock.seek(position, () => { playback.run = newRun(playback.source.startRecord); playback.run.graph = playback.source.graph; });
+  };
   const context = createRunContext({ capability, replay: () => startReplay(latestRun()),
-    select: id => { focus(id); shell.component(id); },
-    seek: position => {
-      if (!state.playback) startReplay(latestRun());
-      const playback = state.playback;
-      playback?.clock.seek(position, () => { playback.run = newRun(playback.source.startRecord); playback.run.graph = playback.source.graph; });
-    }
-  });
+    select: id => { focus(id); shell.component(id); }, seek });
   // Traversal follows the reader's single linear scene where one is declared,
   // otherwise its scenario pages. The console draws its own views of the same nodes.
   let viewCache = { deck: null, value: null };
@@ -214,6 +213,11 @@ export function createCircuitRuntime(shell) {
     $('step').disabled = !clock || clock.done;
     $('live').disabled = !playback;
     $('replay').disabled = !deck?.observationMap?.flowPolicy || Boolean(!playback && run && !run.ended);
+    // The slider spans the same clock a replay plays: the open execution from its
+    // first operation to its final return.
+    const duration = playback?.timeline.duration ?? context.model()?.timeline?.duration ?? 0, slider = $('replay-seek');
+    slider.max = String(Math.round(duration)); slider.disabled = !duration;
+    if (document.activeElement !== slider) slider.value = String(Math.round(clock?.position ?? 0));
   }
   function render() {
     if (!mounted()) return;
@@ -360,6 +364,7 @@ export function createCircuitRuntime(shell) {
     $('replay').addEventListener('click', () => { const run = latestRun(); if (run?.ended) startReplay(run); else if (!run) connect(true); });
     $('pause').addEventListener('click', () => { const clock = state.playback?.clock; if (!clock) return; if (clock.paused) clock.resume(); else clock.pause(); });
     $('step').addEventListener('click', () => state.playback?.clock.next());
+    $('replay-seek').addEventListener('input', event => seek(Number(event.target.value)));
     $('speed').addEventListener('change', () => state.playback?.clock.speed(Number($('speed').value)));
     $('live').addEventListener('click', () => { stopReplay(); render(); });
   }

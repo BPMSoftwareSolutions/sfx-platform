@@ -21,8 +21,8 @@ splitters, Paged/Linear switch or separate execution player.
   open capability's input contract with its first field focused, and the
   objective composer beside it runs the universal capability. Its second line
   holds the scenario, the mode (**Live receipts** or the replay clock),
-  **Replay latest run**, **Pause**/**Resume**, **Step**, speed, **Return to
-  live**, the cursor and the light/dark theme. Changing looks or levels keeps
+  **Replay latest run**, **Pause**/**Resume**, **Step**, the replay slider,
+  speed, **Return to live**, the cursor and the light/dark theme. Changing looks or levels keeps
   the clock.
 - **Circuit:** observer receipts light the mapped components as current, busy,
   done, failed, input, context, defect or visited. Each light carries
@@ -446,8 +446,11 @@ held, with the missing evidence named, when a capture has no own-operation
 receipts or no own scenario return. **Pause replay**, **Step**, and the pace selector let the
 viewer inspect fast transitions. The installed `declare-captured-circuit-clock`
 policy selects **Normal 1×**, **Slow 0.1×**, and **Fast 2×**. All use the same
-captured scenario window, from the first mapped operation's start through the own
-scenario return. There is no initial host delay and no fixed delay per operation.
+captured execution window, from the first mapped operation's start through the
+execution's own final return (`execution-outcome-returned.v1`). A looping scenario
+returns once per pass, so the window spans every pass and every nested execution
+the open execution called; a run's root replays its whole execution on the run's
+own clock. There is no initial host delay and no fixed delay per operation.
 Each in-scope cell/edge receipt uses its captured completion timestamp rebased to
 that start. Excluded invocation records remain separately inspectable. Actual
 own-operation `startedAt`/`completedAt` intervals establish replay activity before

@@ -320,8 +320,15 @@ export function replayTimeline(deck, run) {
     (joined.nodes.get(boundary.eventNodeId) ?? []).filter(fact => fact.cellAltitude === 'scenario'));
   if (!intervals.length) throw new Error('The capture publishes no own-operation receipts for the mapped operations; replay needs their captured start/end and is held');
   if (!returns.length) throw new Error('The capture has no own scenario return receipt; replay needs it and is held');
+  // A looping scenario returns once per pass (LOOP); its execution returns once,
+  // at the end. The clock runs to the execution's own last return, so every pass
+  // and every nested execution it called plays on the run's own clock.
+  const root = run.graph.rootExecutionId;
+  const finals = run.events.map(event => event.record.payload).filter(fact =>
+    fact?.observationType === 'execution-outcome-returned.v1' && (!root || fact.rootExecutionId === root))
+    .map(fact => capturedTimestamp(fact.occurredAt) - start).filter(at => Number.isFinite(at) && at <= duration);
   const from = Math.min(...intervals.map(i=>i.from));
-  const to = Math.max(...returns.map(fact=>capturedTimestamp(fact.completedAt)-start));
+  const to = Math.max(...returns.map(fact=>capturedTimestamp(fact.completedAt)-start), ...finals);
   if (!Number.isFinite(to) || to<Math.max(...intervals.map(i=>i.to)) || to>duration)
     throw new Error('Captured scenario window is inconsistent');
   const scoped = frames.filter(frame=>frame.at>=from && frame.at<=to &&

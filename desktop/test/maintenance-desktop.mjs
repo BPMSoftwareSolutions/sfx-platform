@@ -71,8 +71,14 @@ try {
     if(['wide','blueprint','estate'].includes(look)) assert.deepEqual(new Set(actual.map(l=>l.id)),new Set(expected.keys()));
   }
   // The run strip replays the retained run in place and returns to live receipts.
+  // Its slider sits beside the controls and spans the same replay clock.
+  const slider=page.locator('.cm-run-play #replay-seek');
+  assert.equal(await slider.count(),1,'The replay slider is in the run strip');
   await page.locator('#replay').click();
   await page.waitForFunction(()=>document.querySelector('#mode').textContent.startsWith('Replay'));
+  assert.equal(await slider.isDisabled(),false,'The slider seeks a replay');
+  const clock=await page.locator('#mode').textContent();
+  assert.equal(Number(await slider.getAttribute('max'))/1000,Number(/\/ ([\d.]+) s/.exec(clock)[1]),'The slider spans the replay clock');
   await page.locator('#pause').click();
   await page.locator('#pause[aria-pressed=true]').waitFor();
   await page.waitForFunction(()=>/paused/.test(document.querySelector('#mode').textContent));
@@ -95,6 +101,7 @@ try {
   const runs=new URL(page.url());runs.searchParams.set('at','observe');runs.searchParams.set('n','1');
   await page.goto(runs.href);
   for(const panel of ['run-lines','run-report','timing','runs-history']) await page.locator(`#cm-lens [data-panel=${panel}]`).waitFor();
+  assert.equal(await page.locator('#cm-lens input[type=range]').count(),0,'No second replay slider below the circuit');
   assert.match(await page.locator('#run').innerText(),/Run ended|Run in progress/);
   // Run this capability opens its input contract with the form focused.
   await page.getByRole('button',{name:'Run this capability',exact:true}).click();
@@ -111,7 +118,7 @@ try {
   assert.equal(await page.locator('#cm-lens #objective-form').count(),0,'The catalogue does not repeat the composer');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, replay strip, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, replay strip with its slider, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();
