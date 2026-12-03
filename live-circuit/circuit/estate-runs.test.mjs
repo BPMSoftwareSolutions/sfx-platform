@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { utc, bareRunId, liveRow, joinedRow, activityRows, mergeRuns, activityWindow, activityCoverage, retainedCapability, executed, ended, DAY } from './estate-runs.mjs';
+import { utc, bareRunId, liveRow, joinedRow, mergeRuns, retainedRows, retainedCapability, executed, ended } from './estate-runs.mjs';
 import { newRun, observeRecord } from './deck-trace.js';
 
 // Records in the shape the API host's channel declares (publish-estate-live-observation).
@@ -40,23 +39,6 @@ test('a run joined part-way is listed by its own identity and never as held', ()
   assert.equal(joinedRow(record(6, 'run-end', 'r-9')).state, 'ended');
 });
 
-test('retained activity lists one row per run, named by its independent root', async () => {
-  const evidence = JSON.parse(await readFile(new URL('../../docs/analysis/ov3-authoring-history-2026-11-07/evidence.json', import.meta.url)));
-  const projection = evidence.activity['drafter-nov7'].projection;
-  const rows = activityRows(projection);
-  assert.equal(rows.length, new Set(projection.instances.map(i => i.runId)).size);
-  assert(rows.every(r => r.capabilityId === 'draft-capability-from-spec' && r.state === 'running' && r.source === 'retained' && r.rootNamed));
-  // Nested instances add to the run's capabilities and never name the run.
-  const nested = activityRows({ instances: [
-    { runId: 'r', rootExecutionId: 'nested:x', capabilityId: 'http-exchange', admittedAt: '2026-11-26T01:44:19.2980000Z', state: 'RETURNED', rootKinds: 'nested' },
-    { runId: 'r', rootExecutionId: 'execution:graph:ask-model', capabilityId: 'ask-model', admittedAt: '2026-11-26T01:44:19.1890000Z', state: 'RETURNED', rootKinds: 'independent' },
-    { runId: 'bad', capabilityId: '' }, null] });
-  assert.equal(nested.length, 1);
-  assert.deepEqual([nested[0].capabilityId, nested[0].state, nested[0].capabilities], ['ask-model', 'returned', ['http-exchange', 'ask-model']]);
-  assert(executed(nested[0], 'http-exchange') && executed(nested[0], 'ask-model') && !executed(nested[0], 'other'));
-  assert.deepEqual(activityRows({ status: 'READ', note: 'no matching observations' }), []);
-});
-
 test('live and retained rows merge by run, live state first, newest first', () => {
   const retained = [{ runId: 'a', capabilityId: 'x', startedAt: '2026-11-26T01:44:19.1890000Z', state: 'running', capabilities: ['x', 'y'], source: 'retained' },
     { runId: 'b', capabilityId: 'x', startedAt: '2026-11-25T01:00:00Z', state: 'returned', capabilities: ['x'], source: 'retained' }];
@@ -66,17 +48,27 @@ test('live and retained rows merge by run, live state first, newest first', () =
   assert.deepEqual(rows.map(r => r.runId), ['c', 'a', 'b']);
   const a = rows.find(r => r.runId === 'a');
   assert.deepEqual([a.state, a.source, a.startedAt, a.capabilities], ['ended', 'live', '2026-11-26T01:44:19.1890000Z', ['x', 'y']]);
+  assert(executed(a, 'x') && executed(a, 'y') && !executed(a, 'z'));
 });
 
-test('a retained window is 24 hours and its coverage is said, not inferred from an empty list', () => {
-  const end = Date.parse('2026-12-03T18:00:00Z'), span = activityWindow(end);
-  assert.deepEqual(span, { start: '2026-12-02T18:00:00.000Z', end: '2026-12-03T18:00:00.000Z', asOf: '2026-12-03T18:00:00.000Z' });
-  assert.equal(utc(span.end) - utc(span.start), DAY);
-  // The live answer of 2026-12-03: READ, no instances, coverage through 2026-11-26.
-  const stale = activityCoverage({ status: 'READ', coverage: { complete: false, through: '2026-11-26T01:44:24.7520000Z' } }, span);
-  assert.deepEqual(stale, { through: '2026-11-26T01:44:24.752Z', complete: false, status: 'READ', behind: true, before: true });
-  assert.equal(activityCoverage({ status: 'READ', coverage: { complete: true, through: '2026-12-03T17:59:00Z' } }, span).before, false);
-  assert.equal(activityCoverage({ status: 'READ' }, span).through, null);
+test('the API host list of retained runs becomes one row per run, never inferring completion', () => {
+  const run = (id, more) => ({ runId: id, capabilityId: 'request-capability-from-objective-v3', namespaceId: 'sidefx:capabilities',
+    admittedAt: '2026-12-03T15:21:20.4644658Z', completedAt: '2026-12-03T15:21:40.6015194Z', state: 'completed', exitCode: 0, captureStatus: 'complete', ...more });
+  const rows = retainedRows({ contractId: 'retained-run-list.v1', status: 'READ', before: null, runs: [
+    run('9a0d4a0d-f2a4-474a-a568-360e0b41ce5d'),
+    run('lost-1', { completedAt: null, state: null, exitCode: null, captureStatus: 'capturing' }),
+    run('done-no-state', { state: null }),
+    { runId: '', capabilityId: 'x' }, { runId: 'y', capabilityId: null }, null] });
+  assert.deepEqual(rows.map(r => [r.runId, r.state, r.source, r.held, ended(r)]), [
+    ['9a0d4a0d-f2a4-474a-a568-360e0b41ce5d', 'completed', 'retained', false, true],
+    ['lost-1', 'not completed', 'retained', false, false],
+    ['done-no-state', 'ended', 'retained', false, true]]);
+  assert.deepEqual([rows[0].startedAt, rows[0].endedAt, rows[0].capabilities], ['2026-12-03T15:21:20.4644658Z', '2026-12-03T15:21:40.6015194Z', ['request-capability-from-objective-v3']]);
+  for (const body of [null, {}, { contractId: 'retained-run-list.v1', status: 'FAILED', runs: [] }, { contractId: 'other', status: 'READ', runs: [] },
+    { contractId: 'retained-run-list.v1', status: 'READ', runs: 'x' }]) assert.equal(retainedRows(body), null);
+  // A run held live and retained is one row, with the live state.
+  const merged = mergeRuns([{ runId: 'lost-1', capabilityId: 'request-capability-from-objective-v3', startedAt: null, state: 'running', source: 'live', held: true }], rows);
+  assert.deepEqual(merged.filter(r => r.runId === 'lost-1').map(r => [r.state, r.source, r.startedAt]), [['running', 'live', '2026-12-03T15:21:20.4644658Z']]);
 });
 
 test('a run ID names its capability only through its own retained record', () => {

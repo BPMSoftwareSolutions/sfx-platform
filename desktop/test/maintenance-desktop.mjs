@@ -148,14 +148,27 @@ try {
   assert.equal(await page.locator('#cm-lens #objective-form').count(),0,'The catalogue does not repeat the composer');
   // The estate home: no capability is selected or preselected. It draws the
   // newest run the live channel carried, whatever its capability, and lists
-  // every run beneath it. The estate's retained activity was not retained here.
+  // every run beneath it: the capture's runs from the live channel, and a page
+  // of retained runs in the API host's list shape (transport fixture only).
+  data.set('/workspace/retained-runs',{contractId:'retained-run-list.v1',status:'READ',before:'2026-10-06T04:50:00.0000000Z',
+    runs:[{runId:'retained-fixture',capabilityId,namespaceId,admittedAt:'2026-10-06T04:55:00.0000000Z',
+      completedAt:'2026-10-06T04:55:20.0000000Z',state:'completed',exitCode:0,captureStatus:'complete'}]});
+  const listReads=[];
+  page.on('request',r=>{ const u=new URL(r.url()); if(u.pathname==='/workspace/retained-runs') listReads.push(Object.fromEntries(u.searchParams)); });
   await page.goto(new URL('/circuit/explorer',page.url()).href);
   await page.locator('#cm-lens [data-panel=runs-history]').waitFor();
   assert.equal(new URL(page.url()).searchParams.get('capability'),null,'Explorer preselects no capability');
   await page.locator('#status').getByText('Estate home',{exact:false}).waitFor();
   await page.locator('#cm-map').getByText(/1 execution of 1 capability/).waitFor();
   await page.locator('#cm-map .cm-live [data-capability]').first().waitFor({state:'attached'});
-  await page.locator('#runs-storage').getByText('Retained runs are unavailable (NOT_RETAINED)',{exact:false}).waitFor();
+  await page.locator('#runs-storage').getByText('Retained: your newest 1 run.',{exact:false}).waitFor();
+  const kept=page.locator('#runs-list .run-row[data-run-source=retained]');
+  assert.deepEqual([await kept.count(),await kept.locator('strong').innerText(),await kept.locator('.run-action').innerText()],[1,capabilityId,'Replay']);
+  assert.deepEqual(listReads[0],{limit:'50'},'The estate home lists retained runs of every capability');
+  await page.getByRole('button',{name:'Show earlier runs',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#runs-storage').textContent.includes('Retained:'));
+  assert.deepEqual(listReads.at(-1),{limit:'50',before:'2026-10-06T04:50:00.0000000Z'});
+  data.delete('/workspace/retained-runs');
   const liveRows=page.locator('#runs-list .run-row[data-run-source=live]');
   await page.waitForFunction(()=>document.querySelectorAll('#runs-list .run-row[data-run-source=live]').length===3);
   assert.deepEqual(await liveRows.locator('strong').allInnerTexts(),
@@ -251,7 +264,7 @@ try {
   assert.equal(new URL(page.url()).searchParams.get('look'),'estate');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, full and partial run clocks, delayed nested reads, child redraw after rewind, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, estate home with no capability, runs of every capability, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, full and partial run clocks, delayed nested reads, child redraw after rewind, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, estate home with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

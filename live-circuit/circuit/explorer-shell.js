@@ -99,7 +99,7 @@ function dockPanels() {
     el('section', { id: 'run-steps', 'aria-label': 'Execution steps' })]);
   const invoked = panel('invocations', 'Capabilities it invoked', 'nest', [el('div', { id: 'cm-invocations' })]);
   // Runs across the estate, of any capability: open one by its ID, or pick it
-  // from the live channel or the estate's retained activity.
+  // from the live channel or the caller's runs the identity database retains.
   const history = panel('runs-history', 'Runs across the estate', 'history', [
     el('form', { id:'open-recorded-run', class:'cm-actions' }, [
       el('label', { for:'recorded-run-id', text:'Run ID' }),
@@ -108,10 +108,7 @@ function dockPanels() {
     el('p', { class: 'cm-note', id: 'recorded-run-status', role: 'status', 'aria-live': 'polite' }),
     el('p', { class: 'cm-note', id: 'runs-storage' }),
     el('div', { class: 'cm-actions' }, [
-      el('label', { class: 'check' }, [el('input', { type: 'checkbox', id: 'runs-all' }), 'All capabilities']),
-      el('button', { id: 'runs-earlier', class: 'cm-btn', type: 'button', text: 'Earlier 24 hours' }),
-      el('button', { id: 'runs-later', class: 'cm-btn', type: 'button', text: 'Later 24 hours', disabled: '' }),
-      el('button', { id: 'runs-refresh', class: 'cm-btn', type: 'button', text: 'Refresh runs' })]),
+      el('label', { class: 'check' }, [el('input', { type: 'checkbox', id: 'runs-all' }), 'All capabilities'])]),
     el('div', { id: 'runs-list' })]);
   const testimony = panel('testimony', 'Verification and testimony', 'verified', [
     el('div', { class: 'evidence-grid' }, [el('section', { id: 'verification' }), el('section', { id: 'inventory' })])]);

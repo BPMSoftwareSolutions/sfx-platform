@@ -1,12 +1,10 @@
 // Runs across the estate, from published reads only. The live observer channel
-// carries every run the API host admits, from any client, as it happens; the
-// estate's retained activity lists the independent executions admitted in a
-// window of at most 24 hours, up to its own coverage watermark. Neither names
-// a capability in advance: rows say which capability each run executed, and a
-// caller may narrow them. Reading either never admits a run.
-export const DAY = 86400000;
-const ENDED = new Set(['ended', 'returned', 'failed']);
-const RETAINED_STATES = { ACTIVE: 'running', RETURNED: 'returned', FAILED: 'failed' };
+// carries every run the API host admits, from any client, as it happens. It
+// names no capability in advance: rows say which capability each run executed,
+// and a reader may narrow them. The identity database retains every run; the
+// API host lists the caller's newest first and reads any of them by its ID.
+// Reading never admits a run.
+const ENDED = new Set(['ended', 'completed', 'returned', 'failed']);
 
 // Host times carry up to seven fractional digits, and interval echoes omit the
 // zone: both are the exact UTC fields the reader was given.
@@ -41,25 +39,15 @@ export function joinedRow(record) {
     state: record?.kind === 'run-end' ? 'ended' : 'running', exitCode: null, capabilities: [], source: 'live', held: false, joined: true };
 }
 
-// One row per retained run: its independent root execution names the run's
-// capability; every capability it executed, nested ones included, is kept.
-export function activityRows(output) {
-  const runs = new Map();
-  for (const i of Array.isArray(output?.instances) ? output.instances : []) {
-    if (typeof i?.runId !== 'string' || !i.runId || typeof i.capabilityId !== 'string' || !i.capabilityId) continue;
-    const run = runs.get(i.runId) ?? { capabilities: new Set(), root: null, first: null };
-    run.capabilities.add(i.capabilityId);
-    const independent = String(i.rootKinds ?? '').split(/[\s,]+/).includes('independent');
-    if (independent && (!run.root || utc(i.admittedAt) < utc(run.root.admittedAt))) run.root = i;
-    if (!run.first || utc(i.admittedAt) < utc(run.first.admittedAt)) run.first = i;
-    runs.set(i.runId, run);
-  }
-  return [...runs].map(([runId, { capabilities, root, first }]) => {
-    const i = root ?? first;
-    return { runId, capabilityId: i.capabilityId, namespaceId: null, startedAt: i.admittedAt,
-      state: RETAINED_STATES[i.state] ?? String(i.state ?? 'unknown').toLowerCase(), exitCode: null,
-      capabilities: [...capabilities], source: 'retained', held: false, rootNamed: Boolean(root) };
-  });
+// One row per run the identity database retains for the caller, as the API
+// host lists them (retained-run-list.v1). A run with no completion is not
+// assumed to be running: it may have been lost before it completed.
+export function retainedRows(body) {
+  if (body?.contractId !== 'retained-run-list.v1' || body.status !== 'READ' || !Array.isArray(body.runs)) return null;
+  return body.runs.filter(r => typeof r?.runId === 'string' && r.runId && typeof r.capabilityId === 'string' && r.capabilityId)
+    .map(r => ({ runId: r.runId, capabilityId: r.capabilityId, namespaceId: r.namespaceId ?? null, startedAt: r.admittedAt ?? null,
+      endedAt: r.completedAt ?? null, state: r.state ?? (r.completedAt ? 'ended' : 'not completed'), exitCode: r.exitCode ?? null,
+      captureStatus: r.captureStatus ?? null, capabilities: [r.capabilityId], source: 'retained', held: false }));
 }
 
 // Live rows win: they are newer than any retained projection of the same run.
@@ -73,22 +61,6 @@ export function mergeRuns(live = [], retained = []) {
   }
   const at = row => utc(row.startedAt ?? row.seenAt);
   return [...rows.values()].sort((a, b) => (Number.isFinite(at(b)) ? at(b) : -Infinity) - (Number.isFinite(at(a)) ? at(a) : -Infinity));
-}
-
-// The 24-hour window ending at an instant, as the activity reader takes it.
-export function activityWindow(endMilliseconds) {
-  const end = new Date(endMilliseconds), start = new Date(endMilliseconds - DAY);
-  return { start: start.toISOString(), end: end.toISOString(), asOf: end.toISOString() };
-}
-
-// What the retained read covers, said plainly: the projection's own watermark
-// and completeness, never inferred from an empty list.
-export function activityCoverage(output, window) {
-  const through = utc(output?.coverage?.through);
-  return { through: Number.isFinite(through) ? new Date(through).toISOString() : null,
-    complete: output?.coverage?.complete === true, status: output?.status ?? null,
-    behind: Number.isFinite(through) && window ? through < utc(window.end) : false,
-    before: Number.isFinite(through) && window ? through < utc(window.start) : false };
 }
 
 // The capability a run executed, from its retained run document.

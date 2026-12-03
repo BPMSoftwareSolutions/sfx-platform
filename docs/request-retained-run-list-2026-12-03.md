@@ -1,7 +1,14 @@
 # Request: publish a list of retained runs
 
 Dated record, 2026-12-03. Addressed to sfx-api, which owns the API host's
-declared interface. Not yet sent.
+declared interface.
+
+Status, 2026-12-03: declared in sfx-api `4a9693c` as `list-retained-runs`
+(`GET /sfx/v1/retained-runs?capabilityId&before&limit`, `retained-run-list.v1`).
+It reaches staging when the identity database owner installs
+`declarations/29-list-retained-runs.identity.sql` and the API host is released
+with a bundle built from that revision. Explorer reads it through
+`GET /workspace/retained-runs`; until then the run list says the read failed.
 
 ## What Explorer needs
 
@@ -41,5 +48,5 @@ Declare a read that lists the runs the identity database retains, newest first:
 - paged by time window or cursor, so that older runs can be reached.
 
 Until the read is published, Explorer lists the runs the live channel carries,
-says that the API host publishes no list of earlier runs, and opens any
-retained run by its ID.
+says that the retained list could not be read, and opens any retained run by
+its ID.

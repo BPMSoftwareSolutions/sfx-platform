@@ -41,10 +41,10 @@ test('browser cookie boundary and live relay through the published routes', { ti
       return res.end('event: end\ndata: {"cursor":3}\n\n');
     }
     if (req.url === '/sfx/v1/runs/' + runId) return send(200, { status: 'READ', runId, run: { runId, state: 'completed' } });
-    if (req.url.startsWith('/sfx/v1/estate-execution/activity?')) {
+    if (req.url.startsWith('/sfx/v1/retained-runs?') || req.url === '/sfx/v1/retained-runs') {
       const q = new URL(req.url, 'http://upstream').searchParams;
-      assert.deepEqual([...q.keys()], ['start', 'end', 'asOf']);
-      return send(200, { contractId: 'estate-activity-result.v1', status: 'READ', interval: { start: q.get('start'), end: q.get('end') } });
+      assert.deepEqual([...q.keys()].filter(k => !['capabilityId', 'before', 'limit'].includes(k)), []);
+      return send(200, { contractId: 'retained-run-list.v1', status: 'READ', runs: [], before: null, query: Object.fromEntries(q) });
     }
     return send(404, {});
   });
@@ -81,12 +81,13 @@ test('browser cookie boundary and live relay through the published routes', { ti
   // The retired Estate workspace's reads no longer leave the gateway, and its page is not served.
   assert.equal((await fetch(base + '/estate-execution/stream?since=7', { headers: { cookie } })).status, 501);
   assert.equal((await fetch(local + '/circuit/estate', { headers: { cookie } })).status, 404);
-  // Explorer lists runs of every capability from the estate's retained activity.
-  const span = 'start=2026-12-02T18%3A00%3A00.000Z&end=2026-12-03T18%3A00%3A00.000Z&asOf=2026-12-03T18%3A00%3A00.000Z';
-  const activity = await fetch(base + '/estate-execution/activity?' + span + '&ignored=1', { headers: { cookie } });
-  assert.equal(activity.status, 200);
-  assert.equal((await activity.json()).contractId, 'estate-activity-result.v1');
-  assert.equal((await fetch(base + '/estate-execution/activity?start=2026-12-02T18%3A00%3A00Z', { headers: { cookie } })).status, 400);
+  // Explorer lists the caller's retained runs; only the declared query members are forwarded.
+  const listed = await fetch(base + '/retained-runs?limit=50&before=2026-12-03T15%3A06%3A21.4655316Z&ignored=1', { headers: { cookie } });
+  assert.equal(listed.status, 200);
+  assert.deepEqual((await listed.json()).query, { before: '2026-12-03T15:06:21.4655316Z', limit: '50' });
+  assert.equal((await (await fetch(base + '/retained-runs', { headers: { cookie } })).json()).contractId, 'retained-run-list.v1');
+  for (const bad of ['limit=0', 'limit=abc', 'before=yesterday', 'capabilityId=a%0Ab'])
+    assert.equal((await fetch(base + '/retained-runs?' + bad, { headers: { cookie } })).status, 400, bad);
   assert.equal(admissions, 0);
   const run = await post('/runs', { ...write, cookie, 'idempotency-key': key, authorization: 'Bearer do-not-forward' }, { subject: 'say-hello-world' });
   assert.equal((await run.json()).runId, runId);
