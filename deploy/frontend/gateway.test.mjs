@@ -41,6 +41,11 @@ test('browser cookie boundary and live relay through the published routes', { ti
       return res.end('event: end\ndata: {"cursor":3}\n\n');
     }
     if (req.url === '/sfx/v1/runs/' + runId) return send(200, { status: 'READ', runId, run: { runId, state: 'completed' } });
+    if (req.url.startsWith('/sfx/v1/estate-execution/activity?')) {
+      const q = new URL(req.url, 'http://upstream').searchParams;
+      assert.deepEqual([...q.keys()], ['start', 'end', 'asOf']);
+      return send(200, { contractId: 'estate-activity-result.v1', status: 'READ', interval: { start: q.get('start'), end: q.get('end') } });
+    }
     return send(404, {});
   });
   const listen = async server => {
@@ -76,6 +81,12 @@ test('browser cookie boundary and live relay through the published routes', { ti
   // The retired Estate workspace's reads no longer leave the gateway, and its page is not served.
   assert.equal((await fetch(base + '/estate-execution/stream?since=7', { headers: { cookie } })).status, 501);
   assert.equal((await fetch(local + '/circuit/estate', { headers: { cookie } })).status, 404);
+  // Explorer lists runs of every capability from the estate's retained activity.
+  const span = 'start=2026-12-02T18%3A00%3A00.000Z&end=2026-12-03T18%3A00%3A00.000Z&asOf=2026-12-03T18%3A00%3A00.000Z';
+  const activity = await fetch(base + '/estate-execution/activity?' + span + '&ignored=1', { headers: { cookie } });
+  assert.equal(activity.status, 200);
+  assert.equal((await activity.json()).contractId, 'estate-activity-result.v1');
+  assert.equal((await fetch(base + '/estate-execution/activity?start=2026-12-02T18%3A00%3A00Z', { headers: { cookie } })).status, 400);
   assert.equal(admissions, 0);
   const run = await post('/runs', { ...write, cookie, 'idempotency-key': key, authorization: 'Bearer do-not-forward' }, { subject: 'say-hello-world' });
   assert.equal((await run.json()).runId, runId);

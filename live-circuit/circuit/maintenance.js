@@ -50,6 +50,10 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',prefix=null;
   const scenes=new Map(),executionViews=new Map();
   const later=()=>{ if(queued) return; queued=true; queueMicrotask(()=>{ queued=false; render(); }); };
+  // With no capability selected the console is the estate home: the estate
+  // look of the newest run anywhere in the estate, or the run the reader picked.
+  const home=()=>!state.capability;
+  const looking=()=>home() ? 'estate' : look;
   // The lens says what the open run says; it is rebuilt when that run starts or ends, not on every receipt.
   const evidenceOf=()=>{const e=runtime.evidence?.();return e?[e.runId,e.state,e.duration!=null,e.terminal?.kind ?? ''].join('|'):'';};
   const current=()=>trail.at(-1) ?? [];
@@ -88,7 +92,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   restore(new URLSearchParams(location.search));
   function write(url) {
     const q=url.searchParams,step=trail.findLast(s=>s[0]==='level');
-    q.set('look',look);q.set('at',step?.[1] ?? 'circuit');q.set('n',step?.[2] ?? '1');
+    q.set('look',looking());q.set('at',step?.[1] ?? 'circuit');q.set('n',step?.[2] ?? '1');
     if(trail.length && (trail.length>1 || current()[0]!=='level')) q.set('trail',JSON.stringify(trail));else q.delete('trail');
   }
   function go(next,focus=true) {
@@ -119,11 +123,13 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
   const view=createConsole({bar,map,lens,linkFor,navigate(url){
     if(url.pathname.endsWith('/catalogue')) return go([['catalogue']]);
-    const q=url.searchParams,cap=q.get('cap'),next=q.get('look');
+    const q=url.searchParams,next=q.get('look');
+    // In the estate home every part belongs to a chip; the run's own chip names no capability in its links.
+    const cap=q.get('cap') || (home() ? est.kept[0]?.capability ?? null : null);
     if(looks.includes(next)) look=next;
     if(cap && cap!==state.capability) {
       // A capability the open run executed opens on its latest execution in that run.
-      const ran=est.kept.findLast(x=>x.capability===cap),runId=runtime.state.apiId;
+      const ran=est.kept.findLast(x=>x.capability===cap),runId=runtime.state.apiId ?? runtime.runIdOf(est.source);
       if(ran && runId) return openChild({capabilityId:cap,namespaceId:ran.invocation?.namespaceId,rootExecutionId:ran.parent?ran.key:null,runId,at:level(q)[1],n:level(q)[2]});
       const item=state.catalog.find(c=>c.capabilityId===cap) ?? recent.find(c=>c.capabilityId===cap);
       if(item) openCapability(item);else lens.append(line('Capability unavailable in this catalogue.','cm-note warning'));
@@ -147,13 +153,16 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // parts passed through. Only nodes mapped to a published scene part light.
   function frame(deck,traversal,{run,playback}={}) {
     lastFrame={deck,traversal,run,playback};
+    // The estate home draws nothing until the run reaches its first graph:
+    // keep following the run so its circuits appear as it reaches them.
+    if(home()) { const now=estateNow(); if(estateKey(now)!==estateShown) later(); }
     if(!ready || source!==deck) return;
     const svg=map.querySelector('svg.cm-circuit');
     if(!svg || !shown) return;
     // The run clock starts before the first graph. The declaration drawn
     // there has no cards. Keep following the prefix even in that state so
     // the first graph, later admissions and backward seeks can redraw it.
-    const now=look==='estate' ? estateNow() : null;
+    const now=looking()==='estate' ? estateNow() : null;
     if(now && estateKey(now)!==estateShown) later();
     const drawing=shown,chips=drawing.cards;
     if(live.drawing!==drawing || !live.layer?.isConnected || live.layer.ownerSVGElement!==svg) {
@@ -251,7 +260,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // Warm only the declarations used by this retained run. A base read can
   // reveal more executed scenarios. Never draw a future admission here.
   function prepareReplay(playback) {
-    if(look!=='estate' || runtime.state.playback!==playback) return;
+    if(looking()!=='estate' || runtime.state.playback!==playback) return;
     const pending=new Set();
     runEstate(playback.allSource,{consoleOf,read:(...args)=>{
       const entry=read(...args);
@@ -274,11 +283,13 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(est.sig===sig) return est;
     if(est.runId!==src?.id) executionViews.clear();
     const plan=src ? runEstate(src,{read,consoleOf}) : {all:[],chips:new Map(),kept:[],notes:[],hidden:0,ms:null};
-    const key=JSON.stringify([state.capability,plan.ms,src?.ended,plan.kept.map(x=>[x.key,x.capability,x.parent,x.by,x.phase,[...x.calls]])]);
+    const key=JSON.stringify([state.capability,src?.id,plan.ms,src?.ended,plan.kept.map(x=>[x.key,x.capability,x.parent,x.by,x.phase,[...x.calls]])]);
     let drawing=est.key===key ? est.drawing : null,error=est.key===key ? est.error : null;
-    if(est.key!==key && plan.kept.length && scene) try {
+    // In the estate home the run's own chip is the root of its drawing.
+    const root=scene ?? plan.chips.get(plan.kept[0]?.capability)?.scene;
+    if(est.key!==key && plan.kept.length && root) try {
       const decls=new Map(plan.kept.map(x=>[x.capability,plan.chips.get(x.capability).scene]));
-      drawing=estateDrawing(scene,{run:{id:runtime.state.apiId ?? src.id,state:src.ended?'completed':'running'},ms:plan.ms,executions:plan.kept},decls);
+      drawing=estateDrawing(root,{run:{id:runtime.state.apiId ?? runtime.runIdOf(src) ?? src.id,state:src.ended?'completed':'running'},ms:plan.ms,executions:plan.kept},decls);
     } catch(e) { drawing=null; error=e.message; }
     est={...plan,sig,runId:src?.id,key,drawing,error,source:src,playback};
     return est;
@@ -316,8 +327,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
   // What the estate drawing leaves out, said in the lens beneath it.
   function estateNotes() {
-    if(look!=='estate' || !est.source) return;
-    if(est.error) lens.append(line('The run’s estate drawing is unavailable ('+est.error+'). This capability’s declaration is drawn instead.','cm-note warning'));
+    if(looking()!=='estate' || !est.source) return;
+    if(est.error) lens.append(line('The run’s estate drawing is unavailable ('+est.error+').'+(home() ? '' : ' This capability’s declaration is drawn instead.'),'cm-note warning'));
     const said=new Map();
     for(const n of est.notes) said.set(n.capability+' · '+n.why,(said.get(n.capability+' · '+n.why) ?? 0)+1);
     for(const [text,n] of said) lens.append(line('Not drawn yet: '+text+(n>1?' ('+n+' executions)':'')+'.','cm-note'+(text.includes('unavailable')?' warning':'')));
@@ -330,6 +341,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // Child capabilities the run invoked, from the kernel's retained nested
   // admissions. Each opens its own circuit, scoped to its execution in this run.
   function invocations(deck,run) {
+    if(home()) return;
     const owning=runtime.owningRun(), runId=runtime.state.apiId;
     const graph=executionGraph(owning,state.capability,runtime.state.childRoot ?? undefined);
     if(runtime.state.childRoot && owning && !graph) {
@@ -434,7 +446,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const [,at,num]=step,n=Number(num),levels=scene ? sceneLevels(scene,changes.size) : {};
     const evidence=runtime.evidence?.();
     evidenceKey=evidenceOf();
-    const now=scene && look==='estate' ? estateNow() : null,drawn=now?.drawing ?? null;
+    const lk=looking(),now=(scene || home()) && lk==='estate' ? estateNow() : null,drawn=now?.drawing ?? null;
     estateShown=now ? estateKey(now) : '';
     if(scene) {
       levels['circuit-1'].sub=now && !drawn
@@ -443,22 +455,28 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
         : V.views[look].about;
       enrich(levels,evidence);
     }
+    if(home()) levels['circuit-1']=estateHead(now);
     const entry=levels[at+'-'+n];
     ready=false;
     const cap=scene?.cap.id ?? state.capability;
     remember(cap);
     const choices=recent.map(c=>({id:c.capabilityId,label:c.capabilityId}));
     const capabilities=Object.fromEntries(choices.map(({id})=>[id,{emblem:Object.hasOwn(marks,id)?id:null}]));
-    const input={cap,look,at,n,capabilities,choices,app:estate};
+    const input={cap,look:lk,at,n,capabilities,choices,app:estate};
     shown=null;
     if(scene) try {
       shown=drawn ?? scene.drawing(look);
       view.show({...input,circuit:{views:{...scene.views,[look]:shown},components:levels}});
       ready=true;
     } catch(e) { error=e.message; shown=null; }
+    else if(home() && drawn) try {
+      shown=drawn;
+      view.show({...input,circuit:{views:{estate:shown},components:levels}});
+      ready=true;
+    } catch(e) { shown=null; now.error=e.message; }
     if(!ready) {
-      view.show({...input,circuit:{views:{},components:{'change-1':{count:changes.size}}}});
-      const said=error || state.sceneError && 'Circuit unavailable ('+state.sceneError+').' || runtime.state.message ||
+      view.show({...input,circuit:{views:{},components:home() ? levels : {'change-1':{count:changes.size}}}});
+      const said=home() ? homeState(now) : error || state.sceneError && 'Circuit unavailable ('+state.sceneError+').' || runtime.state.message ||
         (cap?'Reading the circuit…':'Choose a capability from the catalogue.');
       map.replaceChildren(el('div',{class:'cm-empty',id:'empty'},[line(said)]));
     }
@@ -477,10 +495,35 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     }
   }
 
+  // The estate home's lens: which run is drawn, and every run across the
+  // estate beneath it, live and retained, each opening on its capability.
+  function estateHead(now) {
+    const src=now?.source,row=src ? runtime.liveRuns().find(r=>r.runId===runtime.runIdOf(src)) : null;
+    return {title:'The estate',glyph:'signal',tone:'quiet',facts:[],actions:[],trail:[],
+      sub:row ? (runtime.state.pinned ? 'Selected run ' : 'Newest run ')+row.runId+' · '+(row.capabilityId ?? 'capability not named')+' · '+(src.ended ? 'ended' : 'running')
+        : 'Every run the API host publishes appears here as it starts, whatever capability it executes.'};
+  }
+  function homeState(now) {
+    const src=now?.source,id=runtime.runIdOf(src),cap=src ? runtime.liveRuns().find(r=>r.runId===id)?.capabilityId : null;
+    if(!src) return 'Waiting for the next run anywhere in the estate. Each run appears here as it starts, whatever capability it executes.';
+    if(now.error) return 'The estate drawing of run '+id+' is unavailable ('+now.error+').';
+    if(!now.all.length) return 'Run '+id+(cap ? ' of '+cap : '')+' has started. Its circuits are drawn as it reaches them.';
+    const failed=now.notes.filter(n=>n.why.includes('unavailable'));
+    if(failed.length && !now.kept.length) return 'Run '+id+' is not drawn yet: '+failed.map(n=>n.capability+' · '+n.why).join('; ')+'.';
+    return 'Reading the circuits run '+id+' executed…';
+  }
+  function estateLevel() {
+    estateNotes();
+    show('run-lines','runs-history');
+    lens.append(el('div',{class:'cm-actions'},[button('Open the capability catalogue',()=>go([['catalogue']]))]));
+    const opened=state.capability+'|'+state.namespace;
+    if(runsOpened!==opened) { runsOpened=opened; runtime.runs(); }
+  }
+
   function levelBody({at,entry,levels,deck,doc,ws,sc,key,changes}) {
     let [type,id]=current();
     const missing = () => lens.append(line('This selection is unavailable in the current read.'));
-    if(!ready && !state.capability && type!=='catalogue') return catalogue();
+    if(home() && type!=='catalogue') return estateLevel();
 
     if(!type || type==='level') {
       if(at==='change') type='changes';
@@ -647,6 +690,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       [node.label,rowLabel(node,row,Number(record[2])),id].join(' / '),'Proposed value',key,changes);
   }
 
-  return { render,frame,prepareReplay,write,restore,reset:(at,n='1') => { trail = at ? [['level',at,String(n)]] : []; runsOpened=null; },component,selected,
+  return { render,frame,prepareReplay,write,restore,reset:(at,n='1',next) => { trail = at ? [['level',at,String(n)]] : []; runsOpened=null; if(looks.includes(next)) look=next; },component,selected,
     open:at => go([['level',at,'1']]),run:runForm };
 }

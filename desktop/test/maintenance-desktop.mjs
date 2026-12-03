@@ -146,6 +146,29 @@ try {
   await filter.fill('no such capability words');
   await page.locator('#cm-lens').getByText('0 of 1 capabilities',{exact:false}).waitFor();
   assert.equal(await page.locator('#cm-lens #objective-form').count(),0,'The catalogue does not repeat the composer');
+  // The estate home: no capability is selected or preselected. It draws the
+  // newest run the live channel carried, whatever its capability, and lists
+  // every run beneath it. The estate's retained activity was not retained here.
+  await page.goto(new URL('/circuit/explorer',page.url()).href);
+  await page.locator('#cm-lens [data-panel=runs-history]').waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('capability'),null,'Explorer preselects no capability');
+  await page.locator('#status').getByText('Estate home',{exact:false}).waitFor();
+  await page.locator('#cm-map').getByText(/1 execution of 1 capability/).waitFor();
+  await page.locator('#cm-map .cm-live [data-capability]').first().waitFor({state:'attached'});
+  await page.locator('#runs-storage').getByText('Retained runs are unavailable (NOT_RETAINED)',{exact:false}).waitFor();
+  const liveRows=page.locator('#runs-list .run-row[data-run-source=live]');
+  await page.waitForFunction(()=>document.querySelectorAll('#runs-list .run-row[data-run-source=live]').length===3);
+  assert.deepEqual(await liveRows.locator('strong').allInnerTexts(),
+    ['request-capability-from-objective-v3','authenticate-ide-user','authenticate-ide-user'],'Every run, newest first, named by the capability it executed');
+  assert.equal(await page.getByRole('button',{name:'Run this capability',exact:true}).isDisabled(),true);
+  await fullBrightness('Estate home');
+  // Replay opens the run on the capability it executed, in the estate look,
+  // from the records this page holds.
+  await liveRows.first().click();
+  await page.waitForURL(u=>new URL(u).searchParams.get('capability')===capabilityId);
+  assert.equal(new URL(page.url()).searchParams.get('look'),'estate');
+  await page.waitForFunction(()=>document.querySelector('#mode').textContent.startsWith('Replay'));
+  await page.locator('#live').click();
   // Transport fixture only. Keep every recorded operation timestamp. Supply
   // fractional lifecycle boundaries to exercise the API path and final tick.
   const records=capture.toString().split(/\r?\n/).filter(l=>l.startsWith('data: ')).map(l=>JSON.parse(l.slice(6)));
@@ -212,15 +235,23 @@ try {
   const {admittedAt,startedAt,endedAt}=state;
   const legacy={runId,state:state.state,startedAt,endedAt};
   data.set(base,legacy);
-  data.set('/workspace/retained-runs/'+runId,{status:'READ',runId,admittedAt,run:legacy});
+  data.set('/workspace/retained-runs/'+runId,{status:'READ',runId,capabilityId,namespaceId,admittedAt,run:legacy});
   await page.reload();
   await page.locator('#run-report').getByText(/^Stored completion time unavailable/).waitFor();
   assert.equal(await slider.getAttribute('max'),'18392');
   await slider.press('End');
   await page.waitForFunction(()=>document.querySelector('#cursor').textContent.includes('stored completion unavailable'));
+  // A run ID alone, entered in the estate home, opens on the capability its
+  // retained record names and replays from admission.
+  await page.goto(new URL('/circuit/explorer',page.url()).href);
+  await page.locator('#recorded-run-id').fill(runId);
+  await page.getByRole('button',{name:'Open run',exact:true}).click();
+  await page.waitForURL(u=>new URL(u).searchParams.get('capability')===capabilityId && new URL(u).searchParams.get('run')===runId);
+  await page.waitForFunction(()=>document.querySelector('#mode').textContent.startsWith('Replay'));
+  assert.equal(new URL(page.url()).searchParams.get('look'),'estate');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, full and partial run clocks, delayed nested reads, child redraw after rewind, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, full and partial run clocks, delayed nested reads, child redraw after rewind, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, estate home with no capability, runs of every capability, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

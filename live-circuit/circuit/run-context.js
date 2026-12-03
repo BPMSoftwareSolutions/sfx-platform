@@ -1,6 +1,7 @@
 import { el } from './dom.js';
 import { evidenceModel, componentEvidence, milliseconds, runLink, traceCsv } from './run-evidence.mjs';
 import { summaryPlayer } from './objective-run.js';
+import { DAY, activityRows, activityCoverage, activityWindow, mergeRuns, executed, ended, utc } from './estate-runs.mjs';
 
 const $ = id => document.getElementById(id);
 const p = (text, cls = 'note') => el('p', { text, class: cls });
@@ -21,24 +22,76 @@ function values(value, depth = 0) {
   return el('dl', { class: 'answer-fields' }, Object.entries(value).flatMap(([key, v]) => [el('dt', { text: key }), el('dd', {}, [values(v, depth + 1)])]));
 }
 
+const when = value => { const t = utc(value); return Number.isFinite(t) ? new Date(t).toLocaleString() : 'time not reported'; };
+const stateText = row => row.joined ? 'running · joined after it started'
+  : row.state === 'ended' ? `ended · exit ${row.exitCode ?? 'not reported'}` : row.state;
+
 export function createRunContext(hooks) {
   let current = null, model = null, key = '', selectedKey = '', runsSerial = 0;
+  // Runs across the estate: the live channel since this page subscribed, and
+  // the estate's retained activity for one 24-hour window (ending now unless
+  // the reader steps back). The capability filter is the reader's, never a
+  // condition of either read.
+  let windowEnd = null, retained = { state: 'idle', rows: [] };
   async function loadRuns() {
-    const serial = ++runsSerial, root = $('runs-list'); $('runs-storage').textContent = ''; root.replaceChildren(p('Reading your runs…'));
+    const serial = ++runsSerial, span = activityWindow(windowEnd ?? Date.now());
+    retained = { state: 'reading', rows: [], span }; renderRuns();
     try {
-      const response = await fetch('/workspace/session/runs'), body = await response.json();
+      const response = await fetch('/workspace/estate-execution/activity?' + new URLSearchParams(span));
+      const body = await response.json().catch(() => null);
       if (serial !== runsSerial) return;
-      if (!response.ok) {
-        root.replaceChildren(p(response.status === 401 ? 'Sign in to see your runs.' : 'Run history is unavailable. Enter a known run ID above.', 'warning')); return;
-      }
-      $('runs-storage').textContent = body.storage === 'durable' ? 'Your retained runs. Capture status is shown for each run; trust evaluation is separate.' : 'Runs admitted in this server session. History is held in memory; a server restart clears it.';
-      const rows = [...body.runs].sort((a,b) => b.admittedAt.localeCompare(a.admittedAt)).filter(r => $('runs-all').checked || r.capabilityId === hooks.capability());
-      root.replaceChildren(...rows.map(r => el('a', { class: 'run-row', href: runLink(r, location.href), 'data-run-id': r.runId }, [
-        el('strong', { text: r.capabilityId ?? 'Capability not recorded' }), el('time', { text: r.admittedAt, datetime: r.admittedAt }), el('small', { text: `${r.runId} · ${r.captureStatus ?? 'in memory'}` })])));
-      if (!rows.length) root.append(p('No attributed runs in this selection.'));
-    } catch { if (serial === runsSerial) root.replaceChildren(p('Run history could not be read.', 'warning')); }
+      const code = body?.error?.code ?? (typeof body?.error === 'string' ? body.error : `HTTP ${response.status}`);
+      retained = !response.ok ? { state: 'error', rows: [], span, error: response.status === 401 ? 'Sign in to read retained runs.' : `Retained runs are unavailable (${code}).` }
+        : body?.contractId !== 'estate-activity-result.v1' || !['READ', 'PARTIAL'].includes(body.status)
+          ? { state: 'error', rows: [], span, error: `Retained runs are unavailable (${body?.status ?? 'unexpected answer'}).` }
+          : { state: 'read', rows: activityRows(body), span, coverage: activityCoverage(body, span) };
+    } catch {
+      if (serial !== runsSerial) return;
+      retained = { state: 'error', rows: [], span, error: 'Retained runs could not be read (connection unavailable).' };
+    }
+    renderRuns();
   }
-  $('runs-all')?.addEventListener('change', loadRuns); $('runs-refresh')?.addEventListener('click', loadRuns);
+  function step(to) { windowEnd = to; loadRuns(); }
+  function renderRuns() {
+    const root = $('runs-list'), note = $('runs-storage');
+    if (!root || !note) return;
+    const capability = hooks.capability(), all = !capability || $('runs-all').checked;
+    $('runs-all').closest('label').hidden = !capability;
+    $('runs-later').disabled = windowEnd === null;
+    const live = hooks.liveRuns?.() ?? [];
+    const rows = mergeRuns(live, retained.rows).filter(row => all || executed(row, capability));
+    const { span, coverage } = retained, parts = [];
+    parts.push(`Live: ${live.length} run${live.length === 1 ? '' : 's'} since this page opened, from every client.`);
+    if (span) parts.push(`Retained: ${when(span.start)} to ${when(span.end)}.`);
+    if (retained.state === 'reading') parts.push('Reading retained runs…');
+    else if (retained.state === 'error') parts.push(retained.error);
+    else if (coverage?.through) parts.push(`The estate's retained activity covers runs through ${when(coverage.through)}${coverage.complete ? '' : ' (partial)'}${coverage.behind ? '; later runs are not listed from it' : ''}.`);
+    else if (coverage) parts.push('The estate did not report how far its retained activity reaches.');
+    note.textContent = parts.join(' ');
+    note.className = retained.state === 'error' || coverage?.behind ? 'cm-note warning' : 'cm-note';
+    const items = rows.slice(0, 100).map(row => {
+      const action = !ended(row) && !capability && row.held ? 'Show' : ended(row) ? 'Replay' : 'Follow';
+      const link = el('a', { class: 'run-row', href: runLink(row, location.href), 'data-run-id': row.runId, 'data-run-source': row.source,
+        title: `${action} run ${row.runId}` }, [
+        el('strong', { text: row.capabilityId ?? 'Capability not named' }),
+        el('time', { text: row.startedAt ? when(row.startedAt) : `seen ${when(row.seenAt)}`, datetime: row.startedAt ?? row.seenAt ?? '' }),
+        el('small', { text: `${row.runId} · ${stateText(row)} · ${row.source === 'live' ? 'live channel' : 'retained activity'}${(row.capabilities?.length ?? 0) > 1 ? ` · ${row.capabilities.length} capabilities` : ''}` }),
+        el('span', { class: 'run-action', text: action })]);
+      link.addEventListener('click', event => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault(); hooks.open?.(row, { replay: ended(row) });
+      });
+      return link;
+    });
+    root.replaceChildren(...items);
+    if (!rows.length) root.append(p(retained.state === 'reading' ? 'Reading runs…'
+      : all ? 'No run in this window. Live runs appear here as they start.' : 'No run of this capability in this window. Choose All capabilities to list every run.'));
+    if (rows.length > 100) root.append(p(`Showing the newest 100 of ${rows.length} runs.`));
+    if (coverage?.before) root.append(button(`Show the 24 hours before ${when(coverage.through)}`, () => step(utc(coverage.through))));
+  }
+  $('runs-all')?.addEventListener('change', renderRuns); $('runs-refresh')?.addEventListener('click', loadRuns);
+  $('runs-earlier')?.addEventListener('click', () => step((windowEnd ?? Date.now()) - DAY));
+  $('runs-later')?.addEventListener('click', () => { const next = (windowEnd ?? Date.now()) + DAY; step(next >= Date.now() ? null : next); });
 
   function report() {
     const root = $('run-report'); root.replaceChildren();
@@ -112,8 +165,10 @@ export function createRunContext(hooks) {
       detail('Own testimony', json(data.own)));
   }
   return {
-    // Run history is a read made when the Runs level opens, never on a timer.
+    // Retained runs are read when the Runs level or the estate home opens, or on
+    // request, never on a timer. Live rows follow the channel as runs start and end.
     runs: loadRuns,
+    refreshLive: renderRuns,
     model: () => model,
     update(snapshot) {
       current = snapshot;

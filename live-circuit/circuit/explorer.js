@@ -13,6 +13,7 @@ import { createObjectiveRun, admissionBody, OBJECTIVE_CAPABILITY } from './objec
 import { mountPane, headerSlots, consoleSlots } from './explorer-shell.js';
 import { mountSprite } from './console-blocks.js';
 import { mountFooter } from './footer.js';
+import { ended, retainedCapability } from './estate-runs.mjs';
 
 const params = new URLSearchParams(location.search);
 const requestedFrom = p => ({ detail: p.get('detail'), pointer: p.get('pointer') ?? '', run: p.get('run'), child: p.get('child') });
@@ -38,6 +39,7 @@ const runtime = createCircuitRuntime({
   component: id => maintenance?.component(id),
   frame: (...args) => maintenance?.frame(...args),
   prepareReplay: playback => maintenance?.prepareReplay(playback),
+  openRun: (row, options) => openRun(row, options),
   authenticationRequired: () => identity($('identity')).catch(() => {})
 });
 maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild, readScene: readExecutedScene });
@@ -65,7 +67,9 @@ async function open(refresh = false, requested = {}) {
   const serial = ++state.serial;
   Object.assign(state, { document: null, ws: null, detailsError: null, detailsMs: null });
   render();
-  if (!state.capability) { ++state.sceneSerial; runtime.clear('Choose a capability from the catalogue.'); render(); return; }
+  // No capability selected: the estate home follows every run the API host
+  // publishes, whatever capability it executes.
+  if (!state.capability) { ++state.sceneSerial; runtime.clear('Waiting for the next run anywhere in the estate.'); render(); return; }
   const q = new URLSearchParams({ capabilityId: state.capability });
   if (state.namespace) q.set('namespaceId', state.namespace);
   if (refresh) q.set('refresh', '1');
@@ -103,10 +107,14 @@ async function readScene(refresh = false, requested = {}) {
     // Show the declaration immediately, even if the selected stream stays open.
     render();
     pendingSelection = null;
+    // A run this page holds from the live channel replays from its own records;
+    // any other run is read by its ID.
+    if (requested.pin) runtime.pin(requested.pin);
     if (requested.run && requested.run !== runtime.selection().run) {
       await runtime.openRun(requested.run);
       if (serial !== state.sceneSerial) return;
     }
+    if (requested.replay) runtime.replay();
   }
   render(); runtime.render();
 }
@@ -117,7 +125,7 @@ function changeScenario(id) {
 }
 function openCapability(item, requested = {}) {
   const id = item.capabilityId;
-  maintenance.reset(requested.at, requested.n);
+  maintenance.reset(requested.at, requested.n, requested.look);
   if (id !== state.capability || (item.namespaceId ?? '') !== state.namespace || requested.run) runtime.reset();
   Object.assign(state, { capability: id, namespace: item.namespaceId ?? '', scenario: requested.scenario ?? '' });
   pendingSelection = requested;
@@ -126,7 +134,35 @@ function openCapability(item, requested = {}) {
 // A capability a run invoked opens on its own circuit, scoped to its retained
 // root execution in the same run. Reading it never starts another run.
 function openChild({ capabilityId, namespaceId, rootExecutionId, runId, at, n }) {
-  openCapability({ capabilityId, namespaceId }, { run: runId, child: rootExecutionId ?? null, at, n });
+  openCapability({ capabilityId, namespaceId }, { run: runId, pin: runtime.held(runId) ? runId : null, child: rootExecutionId ?? null, at, n });
+}
+// Any run, of any capability, opens on the capability it executed, at Runs.
+// In the estate home a running run the page holds is shown in place; from
+// there the estate look stays, so every capability the run reaches is drawn.
+// An ended run replays from its admission. Opening a run never admits one.
+function openRun(row, { replay = ended(row) } = {}) {
+  if (!row?.runId) return;
+  if (!row.capabilityId) return openRecordedRun(row.runId);
+  const held = runtime.held(row.runId);
+  if (!state.capability && held && !ended(row)) { runtime.pin(row.runId); return; }
+  openCapability({ capabilityId: row.capabilityId, namespaceId: row.namespaceId ?? '' },
+    { run: row.runId, pin: held ? row.runId : null, replay, at: 'observe', look: state.capability ? undefined : 'estate' });
+}
+// A run ID alone: the live channel or the run's retained record names the
+// capability it executed. A run this session cannot read is named, not guessed.
+async function openRecordedRun(runId) {
+  const status = $('recorded-run-status');
+  const live = runtime.liveRuns().find(row => row.runId === runId && row.capabilityId);
+  if (live) { status.textContent = ''; return openRun(live); }
+  status.textContent = `Reading run ${runId}…`;
+  const r = await read('/workspace/retained-runs/' + encodeURIComponent(runId));
+  const found = r.ok ? retainedCapability(r.body, runId) : null;
+  if (!found) {
+    status.textContent = `Run ${runId} could not be opened: ${r.ok ? 'its retained record names no capability' : readError(r)}.`;
+    return;
+  }
+  status.textContent = '';
+  openRun({ runId, ...found }, { replay: true });
 }
 // The published scenario of a capability the open run executed, for its chip
 // in the estate look. A read only: it never admits a run.
@@ -162,6 +198,7 @@ function renderStatus() {
   else if (state.capability) parts.push(el('span', { text: 'Reading capability details…' }));
   if (deck) parts.push(el('span', { text: `Circuit: database scene ${deck.snapshotDigest?.slice(0, 12) ?? ''} · read ${deck.readAt ? new Date(deck.readAt).toLocaleTimeString() : 'time not reported'}` }));
   else if (state.sceneError) parts.push(el('span', { class: 'error', text: `Circuit: ${state.sceneError}` }));
+  if (!state.capability) parts.push(el('span', { text: 'Estate home · following runs across the estate' }));
   $('status').replaceChildren(...(parts.length ? parts : [el('span', { text: 'Ready to read a capability.' })]));
 }
 
@@ -180,13 +217,12 @@ async function identity(node) {
   }
 }
 $('scenario').addEventListener('change', event => changeScenario(event.target.value));
-// A known run remains readable even when the host cannot list session history.
+// A known run opens on the capability it executed, whichever is selected now.
 $('open-recorded-run').addEventListener('submit', event => {
   event.preventDefault();
-  const input = $('recorded-run-id');
-  openCapability({ capabilityId: state.capability, namespaceId: state.namespace },
-    { run: input.value, scenario: state.scenario, at: 'observe' });
+  const input = $('recorded-run-id'), runId = input.value.trim();
   input.value = '';
+  if (runId) openRecordedRun(runId);
 });
 // The universal capability's objective composer, always in the run strip. Run
 // admits it, then Explorer opens that capability's Runs level and follows the run.
@@ -237,14 +273,11 @@ async function loadCatalog() {
 }
 open(false, requestedFrom(params));
 void loadCatalog();
+// Explorer never preselects a capability: without one it is the estate home.
 read('/workspace/home').then(host => {
   if (!host.ok) return;
   const env = $('env');
   if (env && host.body?.environment) { env.textContent = host.body.environment; env.hidden = false; }
-  const hero = host.body?.hero;
-  if (state.capability || !hero?.capabilityId) return;
-  Object.assign(state, { capability: hero.capabilityId, namespace: hero.namespaceId ?? '' });
-  syncUrl(false); open(false, requestedFrom(params));
 });
 release().catch(() => null).then(health => {
   state.health = health;

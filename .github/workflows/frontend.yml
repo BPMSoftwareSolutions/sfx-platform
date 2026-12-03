@@ -16,6 +16,7 @@ on:
       - 'live-circuit/circuit/explorer-model.mjs'
       - 'live-circuit/circuit/maintenance-model.mjs'
       - 'live-circuit/circuit/run-evidence.mjs'
+      - 'live-circuit/circuit/estate-runs.mjs'
       - 'live-circuit/circuit/web-assets.mjs'
       - 'live-circuit/circuit/generated-page-session.mjs'
       - 'live-circuit/circuit/workspace-url.mjs'

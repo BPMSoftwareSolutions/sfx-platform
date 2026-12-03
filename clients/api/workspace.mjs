@@ -138,6 +138,23 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     }
     if (path === '/workspace/execution') return Response.json({ configured: true, globalObserver: true });
     if (path === '/events') return forward(path + url.search);
+    // The estate's retained activity: the runs admitted across the estate in a
+    // window of at most 24 hours, which Explorer lists for any capability.
+    if (path === '/workspace/estate-execution/activity') {
+      const params = new URLSearchParams(url.search), query = new URLSearchParams();
+      for (const key of ['start', 'end', 'asOf']) {
+        const value = params.get(key);
+        if (!value || value.length > 40 || !Number.isFinite(Date.parse(value))) return Response.json({ error: 'ESTATE_INTERVAL_INVALID' }, { status: 400 });
+        query.set(key, value);
+      }
+      for (const key of ['estate', 'capabilityId']) {
+        const value = params.get(key);
+        if (value == null || value === '') continue;
+        if (value.length > 400 || /[\u0000-\u001f]/.test(value)) return Response.json({ error: 'INVALID_CIRCUIT_SELECTION' }, { status: 400 });
+        query.set(key, value);
+      }
+      return forward('/sfx/v1/estate-execution/activity?' + query);
+    }
     // Provider-by-ID exists. The desktop selection also requires the backend to
     // bind that provider to the requested circuit detail and snapshot digest.
     if (path === '/workspace/provider-inspection')

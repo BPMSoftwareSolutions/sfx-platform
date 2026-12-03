@@ -24,6 +24,7 @@ adapts the published reads in these modules:
 | `circuit-runtime.js` | Headless observation: live receipts, replay clock, child scoping and declaration detail |
 | `nested-execution.js` | Run projections: each execution in a run, the scenarios it ran, its invoking operation and the replay prefix |
 | `run-context.js`, `observe-panel.js`, `objective-run.js` | Run evidence and Observe, shown in their levels, and the objective composer in the run strip |
+| `estate-runs.mjs` | Run rows from the live channel and the estate's retained activity, merged newest first, and that activity's window and coverage |
 
 Only mapped scene identities receive lights. A navigation link on a legend or
 result caption does not establish an evidence identity. `lightOf` in
@@ -43,7 +44,6 @@ live keep the clock across looks and levels. The Runs level shows the run lines,
 report, timing, child invocations, history and testimony. A child invocation
 opens its own console scoped to the child's execution in the same run
 (`child=<rootExecutionId>`), and its lens links back to the invoking capability.
-When history is unavailable, enter a known run ID in Runs to read its evidence.
 Copied child links retain the execution identity. If its graph is missing, the
 console holds the child evidence. Duration and API output describe the owning run.
 
@@ -57,6 +57,21 @@ circuit level's notes rather than drawn. Replay draws executions as the run
 admitted them; a finished replay draws the whole run. Without a run, the look
 shows the capability's declaration. The former Estate workspace (`/circuit/estate`)
 and its flight screens are retired.
+
+Explorer opens with no capability selected and none preselected. That console is
+the estate home. It follows every run the live channel carries, of any capability
+and any client, and draws the newest one, or the run the user chose, in the
+estate look. Its lens lists **Runs across the estate**. The list holds the runs
+the live channel has carried since the page opened, merged with the estate's
+retained activity (`GET /workspace/estate-execution/activity`, one window of up
+to 24 hours, stepped earlier and later). The note says how far that activity
+reaches and warns when it stops short of the window. Each row opens its run on
+the capability the run executed: an ended run replays, and a running run is
+followed. A run the page holds replays from the records it received. Any other
+run is read by its ID through the API host. Entering a run ID alone opens it on
+the capability its retained record names (`GET /workspace/retained-runs/{id}`).
+A capability's Runs level lists the same runs, filtered to that capability
+unless **All capabilities** is chosen.
 
 Panels whose controllers address elements by id stay connected in a hidden
 dock. The lens moves them in at their level and returns them before it
@@ -88,7 +103,9 @@ The desktop check drives the console in sandboxed Electron over retained API
 evidence only: the retained scenario read and its observer capture. Every read
 it did not retain answers unavailable, so it also checks that the console says
 so. It covers the five looks, the retained run’s lights across those looks,
-replay controls, a component level restored on reload and the Runs level.
+replay controls, a component level restored on reload and the Runs level. It
+also opens the estate home with no capability, lists the capture's runs of every
+capability, replays one on its own capability, and opens a run by its ID alone.
 Neither check writes to the workspace. No check invents workspace data.
 
 Inspect the console visually on staging, signed in through a visible browser,

@@ -86,7 +86,7 @@ test('declared coordinates take precedence and unknown groups remain reachable',
 });
 
 test('web and native packaging share all maintenance assets', () => {
-  for (const file of ['maintenance.js','maintenance-model.mjs','maintenance.css','console-scene.js','console-view.js','console-blocks.js','console-layout.js','console-design.js','console-theme.css','console-design.css'])
+  for (const file of ['maintenance.js','maintenance-model.mjs','maintenance.css','console-scene.js','console-view.js','console-blocks.js','console-layout.js','console-design.js','console-theme.css','console-design.css','estate-runs.mjs'])
     assert.equal(CIRCUIT_FILES.get('/circuit/'+file)[0],file);
 });
 

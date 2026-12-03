@@ -98,16 +98,21 @@ function dockPanels() {
     el('section', { id: 'invocation-timeline', 'aria-label': 'Invocation timing', hidden: '' }),
     el('section', { id: 'run-steps', 'aria-label': 'Execution steps' })]);
   const invoked = panel('invocations', 'Capabilities it invoked', 'nest', [el('div', { id: 'cm-invocations' })]);
-  const history = panel('runs-history', 'Your runs', 'history', [
+  // Runs across the estate, of any capability: open one by its ID, or pick it
+  // from the live channel or the estate's retained activity.
+  const history = panel('runs-history', 'Runs across the estate', 'history', [
     el('form', { id:'open-recorded-run', class:'cm-actions' }, [
       el('label', { for:'recorded-run-id', text:'Run ID' }),
-      el('input', { id:'recorded-run-id', class:'cm-input', required:'', pattern:'[a-zA-Z0-9\\-]+', autocomplete:'off', placeholder:'Existing run for this capability' }),
-      el('button', { type:'submit', class:'cm-btn', text:'Open recorded run' })]),
+      el('input', { id:'recorded-run-id', class:'cm-input', required:'', pattern:'[a-zA-Z0-9\\-]+', autocomplete:'off', placeholder:'Any run, of any capability' }),
+      el('button', { type:'submit', class:'cm-btn', text:'Open run' })]),
+    el('p', { class: 'cm-note', id: 'recorded-run-status', role: 'status', 'aria-live': 'polite' }),
     el('p', { class: 'cm-note', id: 'runs-storage' }),
     el('div', { class: 'cm-actions' }, [
       el('label', { class: 'check' }, [el('input', { type: 'checkbox', id: 'runs-all' }), 'All capabilities']),
+      el('button', { id: 'runs-earlier', class: 'cm-btn', type: 'button', text: 'Earlier 24 hours' }),
+      el('button', { id: 'runs-later', class: 'cm-btn', type: 'button', text: 'Later 24 hours', disabled: '' }),
       el('button', { id: 'runs-refresh', class: 'cm-btn', type: 'button', text: 'Refresh runs' })]),
-    el('div', { id: 'runs-list', 'aria-live': 'polite' })]);
+    el('div', { id: 'runs-list' })]);
   const testimony = panel('testimony', 'Verification and testimony', 'verified', [
     el('div', { class: 'evidence-grid' }, [el('section', { id: 'verification' }), el('section', { id: 'inventory' })])]);
   const evidence = panel('component-evidence', 'Captured evidence', 'eye', [

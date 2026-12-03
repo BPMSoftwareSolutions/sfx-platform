@@ -22,6 +22,7 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/assets/desktop-projects.png', ['assets/desktop-projects.png', 'image/png']],
   ['/circuit/run-context.js', ['run-context.js', 'text/javascript; charset=utf-8']],
   ['/circuit/run-evidence.mjs', ['run-evidence.mjs', 'text/javascript; charset=utf-8']],
+  ['/circuit/estate-runs.mjs', ['estate-runs.mjs', 'text/javascript; charset=utf-8']],
   ['/circuit/run-evidence.css', ['run-evidence.css', 'text/css; charset=utf-8']],
   ['/circuit/observe-panel.js', ['observe-panel.js', 'text/javascript; charset=utf-8']],
   ['/circuit/dom.js', ['dom.js', 'text/javascript; charset=utf-8']],
