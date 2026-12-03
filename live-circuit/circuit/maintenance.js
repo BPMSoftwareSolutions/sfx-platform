@@ -6,11 +6,13 @@
 // at the level they belong to. Opening a level reads; it never admits a run.
 import {block} from './console-blocks.js';
 import {createConsole} from './console-view.js';
-import {scenarioConsole,sceneLevels} from './console-scene.js';
+import {scenarioConsole,sceneLevels,estateDrawing,runEstate} from './console-scene.js';
 import {marks,V} from './console-design.js';
-import { el } from './circuit-viewer.js';
+import { el } from './dom.js';
 import { milliseconds } from './run-evidence.mjs';
-import { executionGraph, nestedInvocations, invokingNode } from './nested-execution.js';
+import { executionGraph, nestedInvocations, invokingNode, scopeExecution, createExecutionPrefix } from './nested-execution.js';
+import { buildTraversal, traversalState } from './traversal.js';
+import { replayTimeline } from './deck-trace.js';
 import { OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { nodeRows, nodeStatus, rowLabel, sceneKey, selectionForScene } from './explorer-model.mjs';
 import { circuitParts, readTrail, stage, draftScope, operationActions, sectionsFor, lightOf, catalogueMatches } from './maintenance-model.mjs';
@@ -33,16 +35,21 @@ function grid(heading,...items) {
   return host;
 }
 
-const estate='/circuit/estate?chips=blueprint&activity=invoked';
+// The design's Estate home: this console, in the estate look.
+const estate='/circuit/explorer?look=estate';
 const looks=['wide','blueprint','node','language','estate'];
 const level=q=>['level',q.get('at') || 'circuit',String(Number(q.get('n')) || 1)];
 // Parts that are one scene component: their level shows its declaration and evidence.
 const PART_LEVELS=new Set(['given','field','event','operation','provider','outcome','authority']);
 
-export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild}) {
+export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene}) {
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
-  let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',catalogueStart=0,live={key:null,shapes:[]},runsOpened=null,invokedKey='',evidenceKey='',queued=false;
+  let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',catalogueStart=0,live={drawing:null,shapes:[]},runsOpened=null,invokedKey='',evidenceKey='',queued=false;
+  // The drawing on the map, and for the estate look the run it draws.
+  let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',prefix=null;
+  const scenes=new Map(),executionViews=new Map();
+  const later=()=>{ if(queued) return; queued=true; queueMicrotask(()=>{ queued=false; render(); }); };
   // The lens says what the open run says; it is rebuilt when that run starts or ends, not on every receipt.
   const evidenceOf=()=>{const e=runtime.evidence?.();return e?[e.runId,e.state,e.duration!=null,e.terminal?.kind ?? ''].join('|'):'';};
   const current=()=>trail.at(-1) ?? [];
@@ -52,8 +59,12 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   function prepare() {
     const deck=runtime.state.deck;
     if(source===deck && model) return;
-    source=deck;model=circuitParts(deck);scene=null;error=null;ready=false;live={key:null,shapes:[]};
+    source=deck;model=circuitParts(deck);scene=null;error=null;ready=false;live={drawing:null,shapes:[]};
     if(deck) try { scene=scenarioConsole(deck); } catch(e) { error=e.message; }
+    if(deck) {
+      scenes.set(sceneKey(deck.capabilityId,deck.scenarioId),{state:'ready',deck});
+      if(deck.scenarioId===deck.rootScenarioId) scenes.set(sceneKey(deck.capabilityId,null),{state:'ready',deck});
+    }
   }
   function component(id) {
     prepare();
@@ -111,6 +122,9 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const q=url.searchParams,cap=q.get('cap'),next=q.get('look');
     if(looks.includes(next)) look=next;
     if(cap && cap!==state.capability) {
+      // A capability the open run executed opens on its latest execution in that run.
+      const ran=est.kept.findLast(x=>x.capability===cap),runId=runtime.state.apiId;
+      if(ran && runId) return openChild({capabilityId:cap,namespaceId:ran.invocation?.namespaceId,rootExecutionId:ran.parent?ran.key:null,runId,at:level(q)[1],n:level(q)[2]});
       const item=state.catalog.find(c=>c.capabilityId===cap) ?? recent.find(c=>c.capabilityId===cap);
       if(item) openCapability(item);else lens.append(line('Capability unavailable in this catalogue.','cm-note warning'));
       return;
@@ -131,40 +145,172 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // Live and replayed evidence lights the drawing with the design's lights:
   // current, busy, done, failed, the input and its fields, the defect and the
   // parts passed through. Only nodes mapped to a published scene part light.
-  function frame(deck,traversal,{run}={}) {
-    lastFrame={deck,traversal,run};
+  function frame(deck,traversal,{run,playback}={}) {
+    lastFrame={deck,traversal,run,playback};
     if(!ready || source!==deck) return;
     const svg=map.querySelector('svg.cm-circuit');
-    if(!svg) return;
-    const drawing=scene.drawing(look),key=look+':'+(deck.snapshotDigest ?? '');
-    if(live.key!==key || !live.layer?.isConnected || live.layer.ownerSVGElement!==svg) {
+    if(!svg || !shown) return;
+    const drawing=shown,chips=drawing.cards;
+    if(live.drawing!==drawing || !live.layer?.isConnected || live.layer.ownerSVGElement!==svg) {
       for(const stale of svg.querySelectorAll(':scope > g.cm-live')) stale.remove();
       const layer=document.createElementNS(svgNS,'g');
       layer.setAttribute('class','cm-lights cm-live');layer.setAttribute('aria-hidden','true');
-      const shapes=[],kinds=new Map((deck.nodes ?? []).map(n=>[n.id,n.kind]));
+      const shapes=[],kinds=new Map();
+      const kindOf=(cap,id)=>{
+        if(!kinds.has(cap)) kinds.set(cap,new Map((cap ? est.chips.get(cap)?.decks ?? [] : [deck]).flatMap(d=>d.nodes ?? []).map(n=>[n.id,n.kind])));
+        return kinds.get(cap).get(id) ?? '';
+      };
       drawing.nodes.forEach(node=>{
-        const id=scene.evidenceId(node),hit=node.hit;
+        // In the run's estate each chip's parts are evidence of that chip's capability.
+        if(chips && !node.stand) return;
+        const cap=chips?.get(node.card) ?? null,owner=cap ? est.chips.get(cap)?.scene : scene;
+        const id=owner?.evidenceId(node),hit=node.hit;
         if(!id || !hit) return;
         const shape=document.createElementNS(svgNS,hit.w!=null?'rect':hit.r!=null?'circle':'polygon');
         const attrs=hit.w!=null?{x:hit.x,y:hit.y,width:hit.w,height:hit.h,rx:hit.rx ?? 12}:hit.r!=null?{cx:hit.cx,cy:hit.cy,r:hit.r}:{points:hit.points};
         for(const [k,v] of Object.entries(attrs)) shape.setAttribute(k,v);
-        shape.setAttribute('class','cm-lt');shape.dataset.nodeId=id;shape.dataset.kind=kinds.get(id) ?? '';
-        layer.append(shape);shapes.push([shape,id]);
+        shape.setAttribute('class','cm-lt');shape.dataset.nodeId=id;shape.dataset.kind=kindOf(cap,id);
+        if(cap) shape.dataset.capability=cap;
+        layer.append(shape);shapes.push([shape,id,cap]);
       });
       svg.insertBefore(layer,svg.querySelector(':scope > .cm-hits'));
-      live={key,layer,shapes};
+      live={drawing,layer,shapes};
+    }
+    // Each chip shows its capability's latest execution in the run, each of
+    // its scenarios lit from that scenario's own read. The console's own
+    // execution keeps the traversal Explorer is following for its open read.
+    const views=new Map();
+    if(chips) {
+      const now=estateNow(),child=runtime.state.childRoot;
+      const own=x=>child ? x.key===child : x.parent===null && x.capability===state.capability;
+      for(const x of new Map(now.kept.map(x=>[x.capability,x])).values()) {
+        const byNode=new Map(),decks=now.chips.get(x.capability)?.decks ?? [];
+        decks.forEach((d,i)=>{
+          const t=own(x) && d.scenarioId===deck.scenarioId ? traversal : executionView(x,d,now);
+          for(const id of partsOf(d)) if(!byNode.has(id)) byNode.set(id,t);
+          if(i===0) byNode.set('',t);
+        });
+        views.set(x.capability,byNode);
+      }
+      if(estateKey(now)!==estateShown) later();
     }
     // Each light carries the traversal it shows, so acceptance evidence reads
     // the same current, busy and phase facts the console paints.
-    for(const [shape,id] of live.shapes) {
-      const lit=traversal ? lightOf(traversal,id) : null;
+    for(const [shape,id,cap] of live.shapes) {
+      const chip=cap ? views.get(cap) : null,t=chip ? chip.get(id) ?? chip.get('') : traversal,lit=t ? lightOf(t,id) : null;
       shape.setAttribute('class',lit?'cm-lt cm-lt-'+lit:'cm-lt');
-      shape.dataset.phase=traversal?.phases?.get(id)?.phase ?? '';
-      shape.dataset.current=String(!!traversal?.current?.has(id));
-      shape.dataset.busy=String(!!traversal?.busy?.has(id));
+      shape.dataset.phase=t?.phases?.get(id)?.phase ?? '';
+      shape.dataset.current=String(!!t?.current?.has(id));
+      shape.dataset.busy=String(!!t?.busy?.has(id));
     }
     invocations(deck,run);
-    if(evidenceOf()!==evidenceKey && !queued) { queued=true; queueMicrotask(()=>{ queued=false; render(); }); }
+    if(evidenceOf()!==evidenceKey) later();
+  }
+
+  // The estate look with a run open, as the design draws it: every capability
+  // the run executed is a chip holding its own blueprint, in the order the run
+  // first reached it, each invocation an arrow from the operation that made it.
+  // Executions come from the kernel's nested admissions in the run (replayed up
+  // to the clock); each chip's blueprint from that capability's published
+  // scenario read. Reading them never admits a run.
+  function viewOf(deck) {
+    const linear=deck.slides.some(s=>s.blueprint?.role==='scenario-linear');
+    return {...deck,...(linear?{linear:true}:{}),slides:deck.slides.filter(s=>s.blueprint?.role!==(linear?'scenario-blueprint':'scenario-linear'))};
+  }
+  // Published scenario reads, one per capability and scenario. The open
+  // capability's own read is the circuit it already shows.
+  const sceneKey=(cap,scenarioId)=>cap+'\n'+(scenarioId ?? '');
+  function read(capabilityId,scenarioId,fact) {
+    const key=sceneKey(capabilityId,scenarioId);
+    if(scenes.has(key)) return scenes.get(key);
+    const entry={state:'loading'};
+    scenes.set(key,entry);
+    if(!readScene) return Object.assign(entry,{state:'error',error:'scenario reads are unavailable here'});
+    readScene({capabilityId,namespaceId:fact?.namespaceId,scenarioId:scenarioId ?? undefined})
+      .then(deck=>Object.assign(entry,{state:'ready',deck}))
+      .catch(e=>Object.assign(entry,{state:'error',error:e.message}))
+      .finally(()=>{ if(scenes.get(key)===entry) later(); });
+    return entry;
+  }
+  // One console per chip: its executed scenarios' reads, drawn once to prove
+  // the design can draw them.
+  const consoles=new Map();
+  function consoleOf(decks) {
+    const key=decks.map(d=>d.capabilityId+'/'+d.scenarioId+'@'+d.snapshotDigest).join('|');
+    if(!consoles.has(key)) {
+      const s=decks.length===1 && decks[0]===source && scene ? scene : scenarioConsole(decks[0],decks.slice(1));
+      s.drawing('wide');
+      consoles.set(key,s);
+    }
+    return consoles.get(key);
+  }
+  // Replay draws the run up to the clock, which spans the open scenario's own
+  // testimony; once that replay finishes the whole retained run is drawn.
+  function runSource() {
+    const playback=runtime.state.playback;
+    if(!playback?.allSource || playback.clock.done) { prefix=null; return {source:runtime.owningRun(),playback:null}; }
+    if(prefix?.id!==playback.id) prefix={id:playback.id,at:createExecutionPrefix(playback.allSource)};
+    return {source:prefix.at(playback.timeline.start+playback.clock.position),playback};
+  }
+  const estateKey=e=>e.key+'|'+e.notes.map(n=>n.capability+':'+n.why).join(',')+'|'+(e.error ?? '');
+  function estateNow() {
+    const {source:src,playback}=runSource();
+    const sig=[src?.id,src?.events.length,src?.ended,playback?.id ?? '',state.capability,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
+    if(est.sig===sig) return est;
+    if(est.runId!==src?.id) executionViews.clear();
+    const plan=src ? runEstate(src,{read,consoleOf}) : {all:[],chips:new Map(),kept:[],notes:[],hidden:0,ms:null};
+    const key=JSON.stringify([state.capability,plan.ms,src?.ended,plan.kept.map(x=>[x.key,x.capability,x.parent,x.by,x.phase,[...x.calls]])]);
+    let drawing=est.key===key ? est.drawing : null,error=est.key===key ? est.error : null;
+    if(est.key!==key && plan.kept.length && scene) try {
+      const decls=new Map(plan.kept.map(x=>[x.capability,plan.chips.get(x.capability).scene]));
+      drawing=estateDrawing(scene,{run:{id:runtime.state.apiId ?? src.id,state:src.ended?'completed':'running'},ms:plan.ms,executions:plan.kept},decls);
+    } catch(e) { drawing=null; error=e.message; }
+    est={...plan,sig,runId:src?.id,key,drawing,error,source:src,playback};
+    return est;
+  }
+  // Every scene part one scenario read publishes: its nodes, its observation
+  // bindings and its boundary's input, fields, event, outcome and variants.
+  const parts=new WeakMap();
+  function partsOf(deck) {
+    if(!parts.has(deck)) {
+      const ids=new Set((deck.nodes ?? []).map(n=>n.id));
+      for(const b of deck.observationMap?.bindings ?? []) ids.add(b.nodeId);
+      for(const b of deck.observationMap?.boundaries ?? []) if(b.scenarioId===deck.scenarioId) {
+        for(const id of [b.inputNodeId,b.eventNodeId,b.outcomeNodeId,...(b.fields ?? []).map(f=>f.nodeId),...(b.variants ?? []).map(v=>v.nodeId)]) if(id) ids.add(id);
+      }
+      parts.set(deck,ids);
+    }
+    return parts.get(deck);
+  }
+  // One execution's own traversal of one of its scenarios in the run, as its
+  // nested circuit computes it, up to the replay clock when replaying.
+  function executionView(x,deck,{source:src,playback}) {
+    if(!src) return null;
+    try {
+      const view=viewOf(deck),scoped=scopeExecution(src,executionGraph(src,x.capability,x.key ?? undefined));
+      const id=(x.key ?? '')+'\n'+deck.scenarioId,sig=playback ? 'replay:'+playback.id : 'live:'+scoped.events.length+':'+scoped.ended;
+      let c=executionViews.get(id);
+      if(c?.sig!==sig || c.deck!==deck) {
+        const full=playback ? scopeExecution(playback.allSource,executionGraph(playback.allSource,x.capability,x.key ?? undefined)) : scoped;
+        const timeline=playback ? replayTimeline(view,full) : null;
+        c={sig,deck,timeline,model:buildTraversal(view,full,timeline)};
+        executionViews.set(id,c);
+      }
+      return traversalState(c.model,{run:scoped,...(playback ? {position:playback.timeline.start+playback.clock.position-c.timeline.start} : {})});
+    } catch { return null; }
+  }
+  // What the estate drawing leaves out, said in the lens beneath it.
+  function estateNotes() {
+    if(look!=='estate' || !est.source) return;
+    if(est.error) lens.append(line('The run’s estate drawing is unavailable ('+est.error+'). This capability’s declaration is drawn instead.','cm-note warning'));
+    const said=new Map();
+    for(const n of est.notes) said.set(n.capability+' · '+n.why,(said.get(n.capability+' · '+n.why) ?? 0)+1);
+    for(const [text,n] of said) lens.append(line('Not drawn yet: '+text+(n>1?' ('+n+' executions)':'')+'.','cm-note'+(text.includes('unavailable')?' warning':'')));
+    if(est.hidden>0) lens.append(line(est.hidden+' further execution'+(est.hidden===1?'':'s')+' it invoked will be drawn with '+(est.hidden===1?'its invoker':'their invokers')+'.'));
+    if(est.notes.some(n=>n.why.includes('unavailable'))) lens.append(el('div',{class:'cm-actions'},[button('Read unavailable scenarios again',()=>{
+      for(const [k,e] of scenes) if(e.state==='error') scenes.delete(k);
+      render();
+    })]));
   }
   // Child capabilities the run invoked, from the kernel's retained nested
   // admissions. Each opens its own circuit, scoped to its execution in this run.
@@ -273,8 +419,10 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const [,at,num]=step,n=Number(num),levels=scene ? sceneLevels(scene,changes.size) : {};
     const evidence=runtime.evidence?.();
     evidenceKey=evidenceOf();
+    const now=scene && look==='estate' ? estateNow() : null,drawn=now?.drawing ?? null;
+    estateShown=now ? estateKey(now) : '';
     if(scene) {
-      levels['circuit-1'].sub=look==='estate'?'This capability’s declaration. The Estate workspace shows every capability a run invokes.':V.views[look].about;
+      levels['circuit-1'].sub=look==='estate' && !drawn?'This capability’s declaration. Open or start a run to draw every capability it executes.':V.views[look].about;
       enrich(levels,evidence);
     }
     const entry=levels[at+'-'+n];
@@ -284,11 +432,12 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const choices=recent.map(c=>({id:c.capabilityId,label:c.capabilityId}));
     const capabilities=Object.fromEntries(choices.map(({id})=>[id,{emblem:Object.hasOwn(marks,id)?id:null}]));
     const input={cap,look,at,n,capabilities,choices,app:estate};
+    shown=null;
     if(scene) try {
-      scene.drawing(look);
-      view.show({...input,circuit:{views:scene.views,components:levels}});
+      shown=drawn ?? scene.drawing(look);
+      view.show({...input,circuit:{views:{...scene.views,[look]:shown},components:levels}});
       ready=true;
-    } catch(e) { error=e.message; }
+    } catch(e) { error=e.message; shown=null; }
     if(!ready) {
       view.show({...input,circuit:{views:{},components:{'change-1':{count:changes.size}}}});
       const said=error || state.sceneError && 'Circuit unavailable ('+state.sceneError+').' || runtime.state.message ||
@@ -296,7 +445,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       map.replaceChildren(el('div',{class:'cm-empty',id:'empty'},[line(said)]));
     }
     invokedKey='';
-    if(lastFrame) frame(lastFrame.deck,lastFrame.deck===deck?lastFrame.traversal:null,{run:lastFrame.run});
+    if(lastFrame) frame(lastFrame.deck,lastFrame.deck===deck?lastFrame.traversal:null,{run:lastFrame.run,playback:lastFrame.playback});
     levelBody({at,n,entry,levels,deck,doc,ws,sc,key,changes,evidence});
     if(active?.isConnected && lens.contains(active) && document.activeElement!==active) {
       active.focus({preventScroll:true});
@@ -322,7 +471,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
         return;
       }
       else if(!entry) { lens.replaceChildren(line('This component is unavailable in the selected revision.'),button('Circuit',root));return; }
-      else if(at==='circuit') return;
+      else if(at==='circuit') return estateNotes();
       else if(at==='observe') return runsLevel();
       else if(at==='boundary') return boundaryLevel(ws,doc);
       else if(at==='page') return;
@@ -480,6 +629,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       [node.label,rowLabel(node,row,Number(record[2])),id].join(' / '),'Proposed value',key,changes);
   }
 
-  return { render,frame,write,restore,reset:at => { trail = at ? [['level',at,'1']] : []; runsOpened=null; },component,selected,
+  return { render,frame,write,restore,reset:(at,n='1') => { trail = at ? [['level',at,String(n)]] : []; runsOpened=null; },component,selected,
     open:at => go([['level',at,'1']]),run:runForm };
 }

@@ -1,5 +1,11 @@
 # Estate live monitoring
 
+> **Historical — Estate workspace retired (2026-12-03).** The separate Estate workspace at
+> `/circuit/estate` and its flight screens were removed. Explorer's [capability console](implementation-skills/capability-maintenance/README.md),
+> whose estate look draws a run and every nested execution, is the only estate observability
+> surface ([product contract](sla/product-contract.md#invariants-enforcement-and-evidence)).
+> Retained as a design record, not current behavior.
+
 Live Estate in web and desktop consumes the selected remote workspace's authenticated `GET /events` stream. Execution happens in the remote API. No workstation kernel, local observation service, SQL connection, database activity read, or ingestion acknowledgement participates in live delivery.
 
 ## Delivery

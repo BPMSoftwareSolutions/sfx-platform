@@ -1,5 +1,11 @@
 # Estate Execution Topology in the desktop
 
+> **Historical — Estate workspace retired (2026-12-03).** The separate Estate workspace at
+> `/circuit/estate` and its flight screens were removed. Explorer's [capability console](implementation-skills/capability-maintenance/README.md),
+> whose estate look draws a run and every nested execution, is the only estate observability
+> surface ([product contract](sla/product-contract.md#invariants-enforcement-and-evidence)).
+> Retained as a design record, not current behavior.
+
 Live Estate in web and desktop subscribes to the selected remote workspace's
 authenticated `/events` feed. It does not call the reader adapter described below.
 See [Estate monitoring](desktop-estate-monitoring.md) for that live path.

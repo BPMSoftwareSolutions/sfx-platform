@@ -7,13 +7,10 @@ on a chat, a local plugin cache or an ignored design ZIP.
 | Skill | Use |
 | --- | --- |
 | [Live-app inspection](live-app-inspection/SKILL.md) | Inspect the running desktop/web implementation before design or UI changes; record an honest before-state and qualify changes in the real app. |
-| [Capability maintenance](capability-maintenance/README.md) | Preserve the five console views, compare the reference projections and adapt published scenario reads. |
-| [Estate Execution Topology](../estate-execution-topology-handoff/estate-execution-topology-implementation/SKILL.md) | Implement estate topology, execution identity, nested evidence, coverage and replay. |
-| [Flight experience](../flight-experience-handoff/flight-experience-implementation/SKILL.md) | Implement saved-plan review, human Record, preloaded circuits, flight monitoring and intended/observed/claimed evaluation. |
+| [Capability maintenance](capability-maintenance/README.md) | Preserve the five console views, compare the reference projections and adapt published scenario reads. Its estate look draws every capability a run executes, including nested children and grandchildren. |
 
-The [flight requirements](../flight-experience-handoff/frontend-requirements.md) include
-the backend reconciliation and acceptance boundary. The [flight handoff](../flight-experience-handoff/README.md)
-links its machine-readable contracts and PM intake.
+The Estate Execution Topology and flight experience skills were retired with the Estate
+workspace on 2026-12-03. They are [historical records](../README.md#historical-records).
 
 ## Repository source and estate registration
 

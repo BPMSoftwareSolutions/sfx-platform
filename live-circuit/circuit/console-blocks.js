@@ -105,7 +105,7 @@ export function workspaceBlock(host,instance,s) {
   }
   block(host,id,slots);
 }
-export function scopeFor({cap,look,at='circuit',n=1,circuit,capabilities,choices,app='/circuit/estate'}) {
+export function scopeFor({cap,look,at='circuit',n=1,circuit,capabilities,choices,app='/circuit/explorer?look=estate'}) {
   const inputs={cap,look,at,n},control={};
   for(const key of ['look','cap']) {
     const spec=pages.capability.inputs[key],options=key==='cap'?choices:spec.options;
@@ -115,7 +115,7 @@ export function scopeFor({cap,look,at='circuit',n=1,circuit,capabilities,choices
 }
 export function drawCatalogue(host,catalogue,facet,page) {
   const spec=pages.catalogue,options=spec.inputs.facet.options;
-  const s={catalogue,console:C,app:'/circuit/estate',inputs:{facet,page},math:{at:page-1},
+  const s={catalogue,console:C,app:'/circuit/explorer?look=estate',inputs:{facet,page},math:{at:page-1},
     control:{facet:{name:'facet',label:spec.inputs.facet.label,options:options.map(o=>({...o,selected:o.id===facet}))}}};
   for(const b of [...spec.top,...spec.blocks]) workspaceBlock(host,b,s);
 }

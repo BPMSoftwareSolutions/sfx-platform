@@ -30,7 +30,7 @@ grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fexplorer[[:space:]]*$'
 [[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin/workspace/runs") == 401 ]]
 curl -fsS "$origin/circuit/explorer.js" -o "$context/module"
 cmp "$context/module" "$context/image/public/explorer.js"
-[[ $(curl -fsS -o /dev/null -w '%{content_type}' "$origin/circuit/flight-client.mjs") == text/javascript* ]]
+[[ $(curl -fsS -o /dev/null -w '%{content_type}' "$origin/circuit/maintenance-model.mjs") == text/javascript* ]]
 for route in /sfx/v1/session /circuit/evidence-store.mjs /CIRCUIT/EXPLORER; do
   [[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin$route") == 404 ]]
 done

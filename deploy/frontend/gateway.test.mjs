@@ -25,11 +25,6 @@ test('browser cookie boundary and live relay through the published routes', { ti
     if (req.url === '/sfx/v1/session') return send(200, { ...identity, expiresAt: undefined, sessionExpiresAt: identity.expiresAt });
     if (req.url === '/sfx/v1/session/logout' && refuseLogout) return send(502, { error: { code: 'FIXTURE_UPSTREAM_REFUSAL' } });
     if (req.url === '/sfx/v1/session/logout') { active = false; return send(200, { disposition: 'REVOKED' }); }
-    if (req.url === '/sfx/v1/estate-execution/stream?since=7') {
-      assert.equal(req.headers['last-event-id'], '7');
-      res.writeHead(200, { 'content-type': 'text/event-stream', 'x-observer-instance': 'fixture-estate' });
-      return res.end(': replay-complete\n\n');
-    }
     if (req.url === '/sfx/v1/runs') {
       admissions++;
       assert.equal(req.headers['idempotency-key'], key);
@@ -78,9 +73,9 @@ test('browser cookie boundary and live relay through the published routes', { ti
   assert.equal((await (await fetch(base + '/session', { headers: { cookie } })).json()).authenticated, true);
   assert.equal((await post('/session/logout', { cookie })).status, 403);
   assert.equal((await post('/runs', { ...write, cookie, 'content-type': 'text/plain' })).status, 403);
-  const estateStream = await fetch(base + '/estate-execution/stream?since=7', { headers: { cookie, 'last-event-id': '7' } });
-  assert.equal(estateStream.headers.get('x-observer-instance'), 'fixture-estate');
-  assert.equal((await estateStream.text()).trim(), ': replay-complete');
+  // The retired Estate workspace's reads no longer leave the gateway, and its page is not served.
+  assert.equal((await fetch(base + '/estate-execution/stream?since=7', { headers: { cookie } })).status, 501);
+  assert.equal((await fetch(local + '/circuit/estate', { headers: { cookie } })).status, 404);
   assert.equal(admissions, 0);
   const run = await post('/runs', { ...write, cookie, 'idempotency-key': key, authorization: 'Bearer do-not-forward' }, { subject: 'say-hello-world' });
   assert.equal((await run.json()).runId, runId);

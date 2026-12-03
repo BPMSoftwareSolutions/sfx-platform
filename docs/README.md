@@ -34,10 +34,10 @@ product acceptance or change the governing boundary and lifecycle contracts.
 | Surface | Guides |
 | --- | --- |
 | Hosted browser | [Frontend image and API cutover](frontend-release.md) |
-| Desktop | [Desktop commands and packaging](../desktop/README.md), [sign-in](desktop-sign-in.md), [Estate monitoring](desktop-estate-monitoring.md), [Estate execution topology](desktop-estate-execution.md), [hosted execution capture](estate-live-capture.md), [project management](desktop-project-management.md), [macOS packages](desktop-macos.md), [Windows signing](desktop-windows-signing.md) |
+| Desktop | [Desktop commands and packaging](../desktop/README.md), [sign-in](desktop-sign-in.md), [project management](desktop-project-management.md), [macOS packages](desktop-macos.md), [Windows signing](desktop-windows-signing.md) |
 | Installer publication | [Desktop web downloads](desktop-web-downloads.md) |
 | Installed CLI | [API clients](../clients/api/README.md), [CLI sign-in](cli-login-client.md) |
-| Explorer, Estate and flight UI | [Implementation skills](implementation-skills/README.md), [semantic agent IDE direction](semantic-agent-ide-direction.md), [Estate execution topology handoff](estate-execution-topology-handoff/README.md), [flight experience handoff](flight-experience-handoff/README.md), [flight integration](flight-service-integration.md), [live circuit](../live-circuit/circuit/README.md), [observation altitudes](observation-altitudes.md), [naming vocabulary](canonical-scenario-blueprint.md) |
+| Explorer | [Implementation skills](implementation-skills/README.md), [semantic agent IDE direction](semantic-agent-ide-direction.md), [live circuit](../live-circuit/circuit/README.md), [observation altitudes](observation-altitudes.md), [naming vocabulary](canonical-scenario-blueprint.md) |
 | Tools | [Live circuit tools](../tools/live-circuit/README.md), [retained requests](../tools/requests/README.md), [Git reconciliation](../tools/reconcile/README.md) |
 
 ## Proposals and designs
@@ -45,7 +45,6 @@ product acceptance or change the governing boundary and lifecycle contracts.
 Not current behavior until an owner implements and verifies them:
 [circuit-driven UI strategy](sidefx-circuit-driven-ui-strategy.md),
 [requested workspace reads](declared-workspace-reads.md),
-[Estate projection contract](estate-execution-topology-handoff/projection-contract.md),
 [observation altitudes ideation](observation-altitudes-intent.md),
 [circuit layout plan](circuit-layout-flow-alignment-plan-2026-09-23.md),
 [circuit event baseline](circuit-event-material-baseline-2026-09-23.md),
@@ -72,5 +71,6 @@ Investigations, incidents, releases and requests. Each describes what was true o
 
 These describe retired surfaces. Do not treat them as current behavior.
 
+- Estate workspace and flight screens, retired 2026-12-03; Explorer's estate look replaces them: [Estate monitoring](desktop-estate-monitoring.md), [Estate execution topology](desktop-estate-execution.md), [hosted execution capture](estate-live-capture.md), [Estate execution topology handoff](estate-execution-topology-handoff/README.md) and its [projection contract](estate-execution-topology-handoff/projection-contract.md), [flight experience handoff](flight-experience-handoff/README.md), [flight integration](flight-service-integration.md).
 - Retired website, removed 2026-10-07: [website design](website-design-spec.md), [architecture](architecture.md), [visual integration audit](visual-integration-audit.md), [media operations](media-operations.md), [Azure website deployment](azure-deployment.md).
 - Composite staging host, retired 2026-11-01: [automatic staging deployment](automatic-staging-deployment.md), [staging runbook](live-circuit-staging-deployment.md), [kernel targets](kernel-target-deployment.md), [live verification](live-circuit-verification.md), [browser session contract](live-circuit-browser-session.md), [staging OpenTelemetry](staging-opentelemetry.md), [Grafana](grafana-oss.md), [provider details](live-circuit-provider-details.md).

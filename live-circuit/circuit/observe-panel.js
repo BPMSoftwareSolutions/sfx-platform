@@ -349,6 +349,7 @@ export function createObservePanel(hooks) {
       $('payload').value = drafts.get(key) ?? ''; $('observe-result').hidden = true;
       $('payload-contract').textContent = 'Reading the capability input contract…'; $('payload-schema').textContent = ''; renderFields();
       try {
+        if (!deck.snapshotDigest) throw new Error('The circuit read failed, so its input contract is unavailable. Enter the capability’s JSON input directly.');
         const query = new URLSearchParams({ capabilityId: deck.capabilityId, namespaceId: deck.namespaceId });
         const root = deck.scenarioId === deck.rootScenarioId ? deck : await request(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', query));
         const boundary = root.observationMap?.boundaries?.find(item => item.scenarioId === root.rootScenarioId);

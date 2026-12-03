@@ -5,7 +5,7 @@
   "sourceRevision": "7b452b4a4c633172084e85ad555a980440978a3c",
   "qualification": "Source inventory only. The estate must retain a versioned readback bound to the candidate's actual target builds and qualification receipts; this file does not prove deployed support.",
   "primitives": [
-    { "id": "client-owned-workspace-panes", "version": "1", "evidence": ["AGENTS.md", "live-circuit/circuit/estate.js"], "constraint": "Data populates existing mounts; API data cannot select, create, remove or move panes." },
+    { "id": "client-owned-workspace-panes", "version": "1", "evidence": ["AGENTS.md", "live-circuit/circuit/explorer-shell.js"], "constraint": "Data populates existing mounts; API data cannot select, create, remove or move panes." },
     { "id": "private-session-custody", "version": "1", "evidence": ["clients/api/session-store.mjs", "deploy/frontend/gateway.mjs", "desktop/src/session.mjs"], "constraint": "Session credentials remain in the designated host/native boundary; expiry and revocation are enforced." },
     { "id": "explicit-run-admission", "version": "1", "evidence": ["docs/generated-capability-pages.feature", "clients/api/workspace.mjs"], "constraint": "Explicit actor action, selected operation, original input and stable admission key; viewing or refreshing never admits a run." },
     { "id": "run-scoped-evidence", "version": "1", "evidence": ["docs/generated-capability-pages.feature", "clients/api/run-response.mjs"], "constraint": "Evidence belongs to the admitted run; gaps and identity conflicts are explicit; readback establishes the observed outcome." },

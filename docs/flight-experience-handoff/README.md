@@ -1,5 +1,11 @@
 # Flight experience implementation handoff
 
+> **Historical — Estate workspace retired (2026-12-03).** The separate Estate workspace at
+> `/circuit/estate` and its flight screens were removed. Explorer's [capability console](../implementation-skills/capability-maintenance/README.md),
+> whose estate look draws a run and every nested execution, is the only estate observability
+> surface ([product contract](../sla/product-contract.md#invariants-enforcement-and-evidence)).
+> Retained as a design record, not current behavior.
+
 This directory is the durable source for implementing flight plan review, recording,
 whole-flight monitoring and evaluation in the existing SideFX Estate workspace.
 

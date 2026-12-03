@@ -1,6 +1,6 @@
 // A generic browser for returned authority. It follows opaque targets supplied
 // by the reader and never derives domain relationships from names or captions.
-import {el} from './circuit-viewer.js';
+import {el} from './dom.js';
 
 export function targetLink(label,target,navigate) {
   const link=el('a',{href:'#',text:label});

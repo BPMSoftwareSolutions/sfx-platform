@@ -2,32 +2,43 @@
 // caller, field and run facts must stay unknown. The run clock remains Explorer's.
 import {layoutEngine} from './console-layout.js';
 import {V,marks} from './console-design.js';
-const engine=layoutEngine({...V.words,
-  'estate-head-one':'Estate · selected declaration','estate-own':'Open the estate workspace for observed invocations.',
-  'estate-trace':'Declared scenario','estate-root':'Selected capability','estate-executions':'{ops} declared operations',
-  'estate-distinct-1':'Invocation count unavailable',
-  filled:'Catalogue completeness unavailable','label-newest':'Label comparison unavailable',
+import {runExecutions,executionGraph,executedScenarios,invokingNode} from './nested-execution.js';
+// Facts a published scenario read does not carry stay explicitly unavailable.
+const unread={filled:'Catalogue completeness unavailable','label-newest':'Label comparison unavailable',
   'words-in-columns':'Catalogue comparison unavailable','no-caller':'Caller list unavailable',
   'callers-none':'Caller list unavailable',fields:'{n} fields shown',unobserved:'See Runs for execution evidence',
   'state-none':'DECLARATION','pop-runs':'Open Runs for execution evidence',unreached:'Outcome evidence unavailable',
-  'declared-provider':'Provider / platform'
-});
+  'declared-provider':'Provider / platform'};
+// Before a run is open, the estate view draws the selected declaration alone.
+const engine=layoutEngine({...V.words,...unread,
+  'estate-head-one':'Estate · selected declaration','estate-own':'Open a run to draw every capability it executes.',
+  'estate-trace':'Declared scenario','estate-root':'Selected capability','estate-executions':'{ops} declared operations',
+  'estate-distinct-1':'Invocation count unavailable'});
+// With a run open, the estate view uses the design's own words for its executions.
+const runEngine=layoutEngine({...V.words,...unread});
 const mark=id=>Object.hasOwn(marks,id)?id:null;
 const unavailable='Unavailable';
-export function scenarioConsole(deck) {
-  const nodes=new Map((deck.nodes ?? []).map(n=>[n.id,n]));
-  const boundary=deck.observationMap?.boundaries?.find(b=>b.scenarioId===deck.scenarioId);
-  if(!boundary) throw new Error('The selected scenario has no published boundary.');
+// One scenario read draws its own circuit. An execution that ran several of its
+// capability's scenarios (selected one after another) is drawn from each of
+// their reads in the order it ran them: the first one's input, every
+// operation of each, and the last one's outcome.
+export function scenarioConsole(deck,more=[]) {
+  const decks=[deck,...more];
+  const nodes=new Map(decks.flatMap(d=>d.nodes ?? []).map(n=>[n.id,n]));
+  const boundaryOf=d=>d.observationMap?.boundaries?.find(b=>b.scenarioId===d.scenarioId);
+  const boundary=boundaryOf(deck),last=boundaryOf(decks.at(-1));
+  if(!boundary || !last) throw new Error('The selected scenario has no published boundary.');
   const ports=new Map(),calls=new Map();
-  for(const slide of deck.slides ?? []) for(const p of slide.blueprint?.providerPorts ?? []) {
+  for(const slide of decks.flatMap(d=>d.slides ?? [])) for(const p of slide.blueprint?.providerPorts ?? []) {
     if(!ports.has(p.operationId)) ports.set(p.operationId,new Set());
     ports.get(p.operationId).add(p.providerId);
     if(p.portNodeId) calls.set(p.operationId,p.portNodeId);
   }
-  const providers=new Map(), bindings=new Map((deck.operationBindings ?? []).map(b=>[b.nodeId,b]));
-  const operations=[...nodes.values()].filter(n=>n.kind==='operation' &&
-    (!n.scenarioId || n.scenarioId===deck.scenarioId || n.scenarioIds?.includes(deck.scenarioId)))
-    .sort((a,b)=>(bindings.get(a.id)?.ordinal ?? a.ordinal)-(bindings.get(b.id)?.ordinal ?? b.ordinal))
+  const providers=new Map(), bindings=new Map(decks.flatMap(d=>d.operationBindings ?? []).map(b=>[b.nodeId,b]));
+  const operations=decks.flatMap(d=>(d.nodes ?? []).filter(n=>n.kind==='operation' &&
+    (!n.scenarioId || n.scenarioId===d.scenarioId || n.scenarioIds?.includes(d.scenarioId)))
+    .sort((a,b)=>(bindings.get(a.id)?.ordinal ?? a.ordinal)-(bindings.get(b.id)?.ordinal ?? b.ordinal)))
+    .filter((node,i,all)=>all.findIndex(n=>n.id===node.id)===i)
     .map((node,i)=>{
       const b=bindings.get(node.id) ?? {}, candidates=ports.get(node.id);
       const key=candidates?.size===1?[...candidates][0]:null;
@@ -47,8 +58,8 @@ export function scenarioConsole(deck) {
     scenario:{event:{id:nodes.get(boundary.eventNodeId)?.label ?? deck.scenarioId,state:'Declared',scene:boundary.eventNodeId}},
     given:{contract:boundary.inputContractId,scene:boundary.inputNodeId,fields:(boundary.fields ?? []).map(f=>({
       name:f.caption ?? f.path ?? f.nodeId,type:Object.hasOwn(V.glyphs,f.type)?f.type:'any',required:f.required,scene:f.nodeId}))},
-    then:{contract:boundary.outcomeContractId,scene:boundary.outcomeNodeId,statuses:[],
-      variants:(boundary.variants ?? []).map(v=>({id:v.variantId ?? v.caption,classification:v.classification,scene:v.nodeId}))}};
+    then:{contract:last.outcomeContractId,scene:last.outcomeNodeId,statuses:[],
+      variants:(last.variants ?? []).map(v=>({id:v.variantId ?? v.caption,classification:v.classification,scene:v.nodeId}))}};
   cap.then.statuses=cap.then.variants.map(v=>v.id);
   const views={},history={runs:[]};
   function drawing(look) {
@@ -121,4 +132,77 @@ export function sceneLevels({cap,groups},count) {
   root.facts=root.facts.filter(f=>['at=boundary&n=1','at=observe&n=1','at=change&n=1'].includes(f.to));
   root.facts.at(-1).value=String(count);
   return levels;
+}
+
+// What the open run's estate draws. Every execution comes from the run's
+// nested admissions; a capability's chip is drawn once the published reads of
+// every scenario its executions ran are in, and an execution once the
+// operation that invoked it is found in its invoker's drawn blueprint.
+//   read(capabilityId, scenarioId|null, invocation) → {state:'ready',deck} | {state:'loading'} | {state:'error',error}
+//   consoleOf(decks) → scenarioConsole(decks[0], decks.slice(1)), kept by the caller
+export function runEstate(run,{read,consoleOf}) {
+  const all=runExecutions(run),chips=new Map();
+  for(const x of all) {
+    if(!chips.has(x.capability)) chips.set(x.capability,{capability:x.capability,executions:[]});
+    chips.get(x.capability).executions.push(x);
+  }
+  for(const chip of chips.values()) {
+    const fact=chip.executions[0].invocation,base=read(chip.capability,fact?.scenarioId ?? null,fact);
+    if(base?.state!=='ready') { Object.assign(chip,{state:base?.state ?? 'loading',error:base?.error}); continue; }
+    const ids=[base.deck.scenarioId];
+    for(const x of chip.executions)
+      for(const id of executedScenarios(executionGraph(run,chip.capability,x.key ?? undefined),base.deck)) if(!ids.includes(id)) ids.push(id);
+    const reads=ids.map(id=>id===base.deck.scenarioId ? base : read(chip.capability,id,fact));
+    const failed=reads.find(r=>r?.state==='error');
+    if(failed) { Object.assign(chip,{state:'error',error:failed.error}); continue; }
+    if(reads.some(r=>r?.state!=='ready')) { chip.state='loading'; continue; }
+    try { Object.assign(chip,{state:'ready',decks:reads.map(r=>r.deck),scene:consoleOf(reads.map(r=>r.deck))}); }
+    catch(e) { Object.assign(chip,{state:'error',error:e.message}); }
+  }
+  const by=new Map(),kept=[],notes=[];
+  for(const x of all) {
+    const chip=chips.get(x.capability),parent=x.parent ? by.get(x.parent) : null;
+    if(x.parent && !parent) continue;
+    if(chip.state!=='ready') { notes.push({capability:x.capability,why:chip.state==='error' ? 'its scenario is unavailable ('+chip.error+')' : 'reading its scenario'}); continue; }
+    let at=-1;
+    if(parent) {
+      const host=chips.get(parent.capability),graph=executionGraph(run,parent.capability,parent.key ?? undefined);
+      const node=host.decks.map(d=>invokingNode(d,graph,x.invocation)).find(Boolean);
+      at=node ? host.scene.cap.authority.operations.findIndex(o=>o.scene===node) : -1;
+      if(at<0) { notes.push({capability:x.capability,why:'the operation that invoked it is not found in '+parent.capability+'’s published scenarios'}); continue; }
+      if(!parent.calls.has(at)) parent.calls.set(at,[]);
+      parent.calls.get(at).push(x.key);
+    }
+    const item={...x,by:parent ? chips.get(parent.capability).scene.cap.authority.operations[at].name : null,calls:new Map()};
+    by.set(x.key,item);kept.push(item);
+  }
+  // Timed from the first call admitted to the last answer returned, once every execution has returned.
+  const admitted=kept.map(x=>x.admittedAt).filter(Number.isFinite),back=kept.map(x=>x.returnedAt);
+  const ms=run?.ended && admitted.length && kept.length===all.length && back.every(Number.isFinite) ? Math.max(...back)-Math.min(...admitted) : null;
+  return {all,chips,kept,notes,hidden:all.length-kept.length-notes.length,ms};
+}
+
+// The last run across the estate, as the design draws it: every capability the
+// run executed is a chip holding its own scenario blueprint, in the order the
+// run first reached it, with each observed invocation drawn from the provider
+// that made it into the Given of the capability it reached. Executions and
+// calls come only from the kernel's retained nested admissions; each chip's
+// blueprint comes from that capability's published scenario read.
+//   model: { run:{id,state}, ms, executions:[{key,capability,parent,depth,by,calls:Map<opIndex,childKey[]>,phase}] }
+//   scenes: Map<capabilityId, scenarioConsole(...)>, the root's included
+export function estateDrawing(root,model,scenes) {
+  const decls=new Map([...scenes].map(([id,s])=>[id,s.cap]));
+  const X=model.executions.map(x=>({key:x.key,capability:x.capability,parent:x.parent,depth:x.depth,by:x.by,admitted:null,returned:null,
+    operations:decls.get(x.capability).authority.operations.map((o,i)=>x.calls.has(i)
+      ? {id:o.name,role:'call',calls:x.calls.get(i)} : {id:o.name,role:'step'})}));
+  const runs={runs:[{id:model.run.id,short:String(model.run.id).slice(0,8),state:model.run.state}]};
+  const d=runEngine.estateView(root.cap,runs,{executions:X,ms:model.ms ?? null},decls,()=>({runs:[]}),new Set(decls.keys()));
+  // One status word per chip: what that capability's latest execution has reached.
+  const phase=new Map(model.executions.map(x=>[x.capability,x.phase]));
+  const cards=new Map(X.map(x=>x.capability).filter((c,i,a)=>a.indexOf(c)===i).map((c,i)=>['card-'+(i+1),c]));
+  const shown=new Set(d.status.filter(s=>s.kind===(phase.get(cards.get(s.card)) ?? 'received')).map(s=>s.word));
+  d.words=d.words.filter(w=>!d.status.some(s=>s.word===w) || shown.has(w));
+  d.cards=cards;
+  delete d.status;
+  return d;
 }

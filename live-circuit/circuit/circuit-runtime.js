@@ -9,7 +9,7 @@ import { workspaceUrl } from './workspace-url.mjs';
 // #observer-status, #run, #cursor and #flow-basis (run lines), #verification,
 // #inventory, #inspector and #declaration-detail (Runs and component levels),
 // and the Observe and run-context panels. The staging browser acceptance drives them.
-import { el } from './circuit-viewer.js';
+import { el } from './dom.js';
 import { newRun, applyRecord, observeRecord, replayTimeline } from './deck-trace.js';
 import { PlaybackClock } from './playback-clock.js';
 import { relatedLinks, renderDetail } from './navigation.js';
@@ -331,10 +331,11 @@ export function createCircuitRuntime(shell) {
       }
     },
     selection: shell.selection,
+    // Show the root scenario while the run executes. A capability whose
+    // circuit cannot be read is still admitted: its run is followed in Runs.
     prepare: async () => {
       stopReplay(); closeDetail();
       await shell.loadRoot();
-      if (!state.deck) throw new Error('The live scenario could not be loaded.');
     },
     admitted: id => { disconnect(); stopReplay(); Object.assign(state, { apiOwned: true, apiRun: null, apiGap: false, apiId: id, apiResult: null, output: undefined, outputError: null }); state.connection = `API run ${id}`; shell.location(false); schedule(); },
     completed: (result, output, error) => { state.apiResult = result; state.output = output; state.outputError = error; schedule(); },
@@ -364,6 +365,8 @@ export function createCircuitRuntime(shell) {
   }
   return {
     state, install, clear, render, openDetail, closeDetail, focus, hasComponent, viewDeck,
+    // Every capability can be run from its input, even when its circuit read failed.
+    selectInput: selection => observePanel.select(selection),
     owningRun, latestRun, runs: () => context.runs(), evidence: () => context.model(),
     reset: () => observePanel.reset(), openRun: id => observePanel.open(id),
     selection: () => ({ detail: state.detailId, pointer: state.detailPointer, run: state.apiId, child: state.childRoot })

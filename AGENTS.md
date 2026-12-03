@@ -31,7 +31,11 @@ or "execution runtime". The
   and a thin platform consumer. That document separates implemented reads from the remaining IDE work.
 - Explorer is the [capability console](docs/implementation-skills/capability-maintenance/README.md)
   in both clients. Never restore the retired tree, side panes, splitters, view switches or
-  execution player, or run a legacy mode or design preview beside the console.
+  execution player, or run a legacy mode or design preview beside the console. The console's
+  estate look is the only estate observability surface: the separate Estate workspace
+  (`/circuit/estate`) and its flight screens are retired and are not to be restored.
+- Ship nothing synthetic: no example, fixture or simulation data in either client. Show API
+  projections and user input only. Acceptance checks use API reads or retained API evidence.
 - Web and desktop share a client-owned Explorer layout. Mount panes and controls before
   reading workspace data. An API response can populate a pane or report a read failure.
   It cannot select, create, move or remove a pane.
@@ -44,7 +48,8 @@ or "execution runtime". The
   with `docs/sla/`, correct or mark it; never follow it. Website-era and composite-host documents
   are historical records, marked as such; do not treat them as current behavior.
 - Durable implementation skills live in the [implementation skill index](docs/implementation-skills/README.md).
-  For Estate or flight UI work, read the applicable skill and the live-app inspection workflow.
+  For Explorer console work, including its estate look, read the capability maintenance skill and
+  the live-app inspection workflow.
   Keep skill Markdown and required contracts under `docs/`; ignored `artifacts/` are optional
   visual references, not the sole implementation authority. Repository skill source does not
   establish estate registration or a pinned skill revision.

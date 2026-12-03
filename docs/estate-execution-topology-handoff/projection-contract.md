@@ -1,5 +1,11 @@
 # Proposed estate execution browser contract
 
+> **Historical — Estate workspace retired (2026-12-03).** The separate Estate workspace at
+> `/circuit/estate` and its flight screens were removed. Explorer's [capability console](../implementation-skills/capability-maintenance/README.md),
+> whose estate look draws a run and every nested execution, is the only estate observability
+> surface ([product contract](../sla/product-contract.md#invariants-enforcement-and-evidence)).
+> Retained as a design record, not current behavior.
+
 Status: local candidate contract, unregistered and unqualified against an owner service.
 This document names transport shapes, not installed capabilityRefs. The executable checks
 are in `live-circuit/circuit/estate-model.mjs` and `verify-estate.mjs`.

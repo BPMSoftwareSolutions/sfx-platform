@@ -12,13 +12,6 @@ export function circuitDraft({ name, input, event, outcome, operations }) {
   return { contract: 'sidefx.local-circuit-draft.v1', authority: 'local-unadmitted', name,
     grammar: { input, event, outcome }, operations: structuredClone(operations || []), findings, commitState: 'NotSubmitted' };
 }
-export function scaffold(draft) {
-  if (draft.findings.length) throw new Error('DRAFT_VALIDATION_REQUIRED');
-  return { ...draft, fixtureSet: { contract: 'sidefx.local-fixture-plan.v1', basis: structuredClone(draft),
-    cases: draft.operations.map(op => ({ operationRef: op.id, providerRef: op.providerRef, input: {}, response: null,
-      expectedOutcome: null, evidenceKind: 'synthetic', status: 'Needs fixture' })),
-    execution: 'Unavailable: simulation service has not been implemented' } };
-}
 export async function localDiff(base, candidate) {
   const json = JSON.stringify(base);
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(json));

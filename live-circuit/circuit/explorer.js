@@ -6,7 +6,7 @@
 import { createMaintenance } from './maintenance.js';
 import { workspaceUrl } from './workspace-url.mjs';
 import { $, json, session, signOut, release, footerRelease } from './site.js';
-import { el } from './circuit-viewer.js';
+import { el } from './dom.js';
 import { createCircuitRuntime } from './circuit-runtime.js';
 import { workspace, selectionForScene } from './explorer-model.mjs';
 import { createObjectiveRun, admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
@@ -39,7 +39,7 @@ const runtime = createCircuitRuntime({
   frame: (...args) => maintenance?.frame(...args),
   authenticationRequired: () => identity($('identity')).catch(() => {})
 });
-maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild });
+maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild, readScene: readExecutedScene });
 
 // A navigation owns its run and child identity while the scene is loading.
 // The observer attaches only after the declaration arrives.
@@ -90,7 +90,10 @@ async function readScene(refresh = false, requested = {}) {
   if (refresh) q.set('refresh', '1');
   const r = await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
   if (serial !== state.sceneSerial) return;
-  if (!r.ok) { state.sceneError = readError(r); runtime.clear(`Circuit unavailable (${state.sceneError}).`); }
+  if (!r.ok) {
+    state.sceneError = readError(r); runtime.clear(`Circuit unavailable (${state.sceneError}).`);
+    runtime.selectInput({ capabilityId: state.capability, namespaceId: state.namespace });
+  }
   else {
     state.namespace ||= r.body.namespaceId ?? '';
     await runtime.install(r.body, requested);
@@ -113,7 +116,7 @@ function changeScenario(id) {
 }
 function openCapability(item, requested = {}) {
   const id = item.capabilityId;
-  maintenance.reset(requested.at);
+  maintenance.reset(requested.at, requested.n);
   if (id !== state.capability || (item.namespaceId ?? '') !== state.namespace || requested.run) runtime.reset();
   Object.assign(state, { capability: id, namespace: item.namespaceId ?? '', scenario: requested.scenario ?? '' });
   pendingSelection = requested;
@@ -121,8 +124,20 @@ function openCapability(item, requested = {}) {
 }
 // A capability a run invoked opens on its own circuit, scoped to its retained
 // root execution in the same run. Reading it never starts another run.
-function openChild({ capabilityId, rootExecutionId, runId }) {
-  openCapability({ capabilityId }, { run: runId, child: rootExecutionId ?? null });
+function openChild({ capabilityId, namespaceId, rootExecutionId, runId, at, n }) {
+  openCapability({ capabilityId, namespaceId }, { run: runId, child: rootExecutionId ?? null, at, n });
+}
+// The published scenario of a capability the open run executed, for its chip
+// in the estate look. A read only: it never admits a run.
+async function readExecutedScene({ capabilityId, namespaceId, scenarioId }) {
+  const q = new URLSearchParams({ capabilityId });
+  if (namespaceId) q.set('namespaceId', namespaceId);
+  if (scenarioId) q.set('scenarioId', scenarioId);
+  const r = await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
+  if (!r.ok) throw new Error(readError(r));
+  if (r.body?.capabilityId !== capabilityId || scenarioId && r.body.scenarioId !== scenarioId || !r.body.slides?.length)
+    throw new Error('the scenario read returned another capability or no circuit');
+  return r.body;
 }
 
 function render() {

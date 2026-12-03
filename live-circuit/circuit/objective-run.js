@@ -8,7 +8,7 @@
 // speaks only the returned summary. No audio is stored. Nothing here invents a
 // conclusion: the child's identity comes from the retained nested admission.
 
-import { el } from './circuit-viewer.js';
+import { el } from './dom.js';
 import { executionGraph, nestedInvocations } from './nested-execution.js';
 
 export const OBJECTIVE_CAPABILITY = 'request-capability-from-objective-v3';

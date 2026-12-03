@@ -35,32 +35,3 @@ export function providerDraft(contract, values) {
     values: structuredClone(values), findings, commitState: 'NotSubmitted',
     gaps: ['Hosted contract resolution', 'Reference validation', 'Eligible writer', 'Concurrency evaluation', 'Receipt and verified readback'] };
 }
-export const exampleContracts = [
-  { id: 'example.model', title: 'Model provider', fields: [
-    { id: 'model', label: 'Configured model reference', widget: 'reference', required: true },
-    { id: 'instructions', label: 'Instruction segment', widget: 'multiline', required: true },
-    { id: 'credential', label: 'Credential reference', widget: 'reference' }
-  ] },
-  { id: 'example.api', title: 'API connector', fields: [
-    { id: 'catalog', label: 'Catalog reference (for example RapidAPI)', widget: 'reference' },
-    { id: 'operation', label: 'Declared operation', widget: 'reference', required: true },
-    { id: 'endpoint', label: 'Endpoint template', widget: 'text', required: true },
-    { id: 'credential', label: 'Credential reference', widget: 'reference' }
-  ] },
-  { id: 'example.database', title: 'Database connector', fields: [
-    { id: 'connection', label: 'Connection reference', widget: 'reference', required: true },
-    { id: 'operation', label: 'Declared query operation', widget: 'reference', required: true },
-    { id: 'result', label: 'Result contract reference', widget: 'reference', required: true }
-  ] },
-  { id: 'example.catalog', title: 'Catalog service', fields: [
-    { id: 'catalog', label: 'Catalog reference (for example CNCF)', widget: 'reference', required: true },
-    { id: 'dataset', label: 'Dataset', widget: 'text', required: true },
-    { id: 'revision', label: 'Source revision policy', widget: 'select', options: ['Pinned', 'Capture on request'] }
-  ] },
-  { id: 'example.region', title: 'UI Region provider', fields: [
-    { id: 'package', label: 'Provider package reference', widget: 'reference', required: true },
-    { id: 'version', label: 'Selected version', widget: 'text', required: true },
-    { id: 'region', label: 'Declared region', widget: 'text', required: true },
-    { id: 'manifest', label: 'Manifest digest', widget: 'text', required: true }
-  ] }
-].map(c => ({ contract: 'provider-configuration-contract', version: 1, status: 'local-example-not-admitted', ...c }));

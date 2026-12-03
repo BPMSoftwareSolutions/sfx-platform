@@ -16,7 +16,7 @@ function windowsProof(filename, digest) {
 }
 
 test('desktop input changes require packaging; unrelated host changes do not', () => {
-  for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/estate.js', 'clients/api/auth.mjs', '.github/workflows/desktop.yml', '.github/workflows/desktop-release.yml', 'deploy/desktop/publication.mjs']) assert(desktopInputs(f), f);
+  for (const f of ['desktop/src/main.mjs', 'live-circuit/circuit/explorer.js', 'clients/api/auth.mjs', '.github/workflows/desktop.yml', '.github/workflows/desktop-release.yml', 'deploy/desktop/publication.mjs']) assert(desktopInputs(f), f);
   for (const f of ['deploy/staging/sda-sources.json', 'live-circuit/dispatch-pair/observe-server.mjs', 'README.md', '.github/workflows/staging-checks.yml']) assert(!desktopInputs(f), f);
   assert.equal(releaseVersion({ version: '0.2.3' }, version), version);
   assert.throws(() => releaseVersion({ version: '0.2.3' }, '../bad'));
@@ -92,7 +92,7 @@ test('catalogue advances all defaults atomically, preserves history and refuses 
   assert.deepEqual(recovered.releases.at(-1), release, 'Reuse preserves the exact qualified package identities and bytes');
   assert.equal(recovered.automaticPublication.sourceCommit, commit, 'Desktop provenance remains its qualified source');
   assert.equal(reusePublication(recovery, 'c'.repeat(40), ['deploy/staging/accept.mjs']).reuse.sourceCommit, commit);
-  assert.throws(() => reusePublication(publication, nextCommit, ['live-circuit/circuit/estate.js']), /DESKTOP_INPUTS_CHANGED/);
+  assert.throws(() => reusePublication(publication, nextCommit, ['live-circuit/circuit/explorer.js']), /DESKTOP_INPUTS_CHANGED/);
   assert.throws(() => mergeDesktopPublication(previous, { ...recovery, reuse: undefined }, nextCommit), /QUALIFIED_PUBLICATION_REQUIRED/);
 });
 

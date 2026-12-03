@@ -329,6 +329,6 @@ a component summary, not a replacement for those contracts.
   that acceptance-only objectives inherit.
 - [Desktop web downloads](../desktop-web-downloads.md) and the dated desktop publication records.
 - [Estate live monitoring](../desktop-estate-monitoring.md): gap and reconnect behavior behind
-  observation fidelity.
+  observation fidelity. A historical record since the Estate workspace retired on 2026-12-03.
 - [Staging OpenTelemetry](../staging-opentelemetry.md) and [Grafana OSS](../grafana-oss.md):
   reader telemetry for the retired composite API. Not an SLI source for the current frontend image.

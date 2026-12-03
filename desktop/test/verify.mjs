@@ -4,13 +4,14 @@ import path from 'node:path';
 import http from 'node:http';
 import { desktopRoot, platformRoot } from '../src/paths.mjs';
 import { startDesktopHost } from '../src/server.mjs';
-import { validateContract, providerDraft, exampleContracts } from '../src/ui/contracts.mjs';
-import { circuitDraft, scaffold, localDiff } from '../src/ui/drafts.mjs';
+import * as contracts from '../src/ui/contracts.mjs';
+import * as drafts from '../src/ui/drafts.mjs';
+const { validateContract, providerDraft } = contracts, { circuitDraft, localDiff } = drafts;
 import { serviceMap } from '../src/ui/service-map.mjs';
 import { permitsFullscreen } from '../src/permissions.mjs';
 
 const permissionOrigin = 'http://127.0.0.1:8792';
-assert(permitsFullscreen(permissionOrigin, permissionOrigin + '/', 'fullscreen', permissionOrigin + '/circuit/estate'));
+assert(permitsFullscreen(permissionOrigin, permissionOrigin + '/', 'fullscreen', permissionOrigin + '/circuit/explorer'));
 for (const permission of ['automatic-fullscreen','media','display-capture','clipboard-read','geolocation','unknown']) assert(!permitsFullscreen(permissionOrigin, permissionOrigin + '/', permission, permissionOrigin));
 for (const requestingUrl of ['https://evil.invalid',permissionOrigin + '.evil.invalid','http://127.0.0.1:8793','about:blank',undefined]) assert(!permitsFullscreen(permissionOrigin, permissionOrigin + '/', 'fullscreen', requestingUrl));
 assert(!permitsFullscreen(permissionOrigin, 'https://evil.invalid/', 'fullscreen', permissionOrigin));
@@ -23,13 +24,13 @@ assert(providerDraft(contract, { temperature: '1' }).findings.length);
 assert.throws(() => validateContract({ ...contract, fields: [{ id: 'key', label: 'Secret', widget: 'text', secret: true }] }), /UNSUPPORTED/);
 assert.throws(() => validateContract({ ...contract, fields: [{ id: '__proto__', label: 'Unsafe', widget: 'text' }] }), /UNSUPPORTED/);
 assert.throws(() => validateContract({ ...contract, fields: [{ id: 'shader', label: 'Unknown', widget: 'executable' }] }), /UNSUPPORTED/);
-exampleContracts.forEach(validateContract);
-const draft = circuitDraft({ name: 'Test', input: 'Request', event: 'Requested', outcome: 'Result', operations: [{ id: 'inspect', providerRef: 'example.provider' }] });
-const plan = scaffold(draft);
-assert.equal(plan.fixtureSet.cases[0].expectedOutcome, null);
-assert.equal(plan.fixtureSet.cases[0].evidenceKind, 'synthetic');
-assert.equal(plan.commitState, 'NotSubmitted');
-assert.throws(() => scaffold(circuitDraft({ ...draft, operations: [] })), /VALIDATION/);
+// The desktop ships no invented provider contracts and no synthetic fixtures.
+assert(!Object.keys({ ...contracts, ...drafts }).some(name => /example|scaffold|fixture|simulat/i.test(name)));
+const draft = circuitDraft({ name: 'Test', input: 'Request', event: 'Requested', outcome: 'Result', operations: [{ id: 'inspect', providerRef: 'declared/provider' }] });
+assert.deepEqual(draft.findings, []);
+assert.equal(draft.authority, 'local-unadmitted');
+assert.equal(draft.commitState, 'NotSubmitted');
+assert.match(circuitDraft({ ...draft, operations: [] }).findings.join(), /At least one execution operation/);
 const diff = await localDiff({ instruction: 'original' }, { instruction: 'changed' });
 assert.match(diff.baseDigest, /^sha256:[a-f0-9]{64}$/);
 assert.equal(diff.eligibleWriter, null);
@@ -39,6 +40,9 @@ const map = serviceMap(catalog);
 assert.equal(map.length, catalog.scope.screenCount);
 assert.equal(map.reduce((n, s) => n + s.interactions.length, 0), catalog.screens.reduce((n, s) => n + s.requirements.length, 0));
 assert(map.every(s => s.interactions.every(i => i.implementedFacadeEndpoint === null)));
+// Simulation is a proposed service: the map never reports it delivered.
+const simulation = map.filter(s => s.id.startsWith('simulation.'));
+assert(simulation.length && simulation.every(s => s.interactions.every(i => i.status === 'unavailable')));
 for(const [key,collection] of [['endpointIds','endpoints'],['nativeOperationIds','nativeOperations'],['semanticOperationIds','semanticWriteOperations'],['clientActionIds','clientActions']]){
   const ids=new Set(catalog[collection].map(x=>x.id));assert.equal(ids.size,catalog[collection].length);
   for(const row of catalog.coverage.rows)for(const id of row[key])assert(ids.has(id),`Unresolved ${key}: ${id}`);
@@ -97,4 +101,4 @@ try {
   assert(!/server-only-secret|private|"authorization":|"cookie":/i.test(JSON.stringify(diagnostics)), 'Diagnostics exclude private input, headers and exception messages');
 } finally { await host.close(); }
 console.log(JSON.stringify({ result: 'PASS', screens: map.length, interactions: map.reduce((n,s) => n+s.interactions.length,0),
-  checks: ['loopback authentication', 'cross-origin and path isolation', 'upstream error/SSE fidelity', 'admission idempotency/no retry', 'write refusal', 'open provider kinds', 'typed draft validation', 'synthetic fixture provenance', 'complete screen map'] }, null, 2));
+  checks: ['loopback authentication', 'cross-origin and path isolation', 'upstream error/SSE fidelity', 'admission idempotency/no retry', 'write refusal', 'open provider kinds', 'typed draft validation', 'no invented contracts or fixtures', 'complete screen map'] }, null, 2));

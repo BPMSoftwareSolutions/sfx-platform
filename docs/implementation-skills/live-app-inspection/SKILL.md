@@ -65,11 +65,10 @@ After the change, run appropriate model/browser/release checks and reopen the ru
 app with the correct build. Inspect interaction, focus/keyboard behavior, narrow layouts,
 readable states and existing controls. Record the same evidence categories for comparison.
 
-For flight work, demonstrate the user's sequence: backend plan saved, frontend review,
-human Record before execution, preloaded circuits, actual roots and child traces,
-advisory deviation and evaluation with separate before/after evidence. The
-[flight skill](../../flight-experience-handoff/flight-experience-implementation/SKILL.md)
-defines the remaining trace and persistence requirements.
+For estate look work, open a real run and confirm every capability it executed is
+drawn, children and grandchildren included, with each call's arrow from its invoking
+operation. Then replay the run from the start and confirm the chips appear as the run
+admitted them.
 
 Distinguish automated qualification, agent observation and Sidney's live acceptance.
 Leave the human observation status pending until it happens. A screenshot or successful

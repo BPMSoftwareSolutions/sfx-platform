@@ -1,4 +1,4 @@
-import { el } from './circuit-viewer.js';
+import { el } from './dom.js';
 
 export const FOOTER_NAVIGATION = [
   { href: '/circuit/home', label: 'Home' },

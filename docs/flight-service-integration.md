@@ -1,5 +1,11 @@
 # Flight capability integration
 
+> **Historical — Estate workspace retired (2026-12-03).** The separate Estate workspace at
+> `/circuit/estate` and its flight screens were removed. Explorer's [capability console](implementation-skills/capability-maintenance/README.md),
+> whose estate look draws a run and every nested execution, is the only estate observability
+> surface ([product contract](sla/product-contract.md#invariants-enforcement-and-evidence)).
+> Retained as a design record, not current behavior.
+
 The shared desktop/web flight UI consumes flights through the API host's authenticated Run API.
 Declared flight capabilities run in the runtime kernel against the identity database. The SFX
 platform has no direct database access, SDA changes or alternate telemetry store.

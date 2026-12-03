@@ -6,7 +6,7 @@
 // run report, run history, evidence and declared detail) are mounted once in
 // the dock. The lens shows each one at the level it belongs to and returns it
 // to the dock when that level closes.
-import { el } from './circuit-viewer.js';
+import { el } from './dom.js';
 
 export function mountPane(root, landmark, slots) {
   const pane = el(landmark, { class: 'region region-' + root.dataset.region });
@@ -124,7 +124,7 @@ export function headerSlots() {
   const brand = el('a', { class: 'brand', href: '/circuit/home', 'aria-label': 'SFX Live Circuit Platform home' });
   brand.append(el('img', { src: '/circuit/assets/sfx-logo-wordmark.png', alt: 'SFX' }), el('span', { class: 'divider' }), el('span', { class: 'label', text: 'Live Circuit Platform' }));
   const nav = el('span', { class: 'site-nav' }, [el('a', { href: '/circuit/home', text: 'Home' })]);
-  nav.append(el('a', { href: '/circuit/explorer', text: 'Explorer', 'aria-current': 'page' }), el('a', { href: '/circuit/estate', text: 'Estate' }));
+  nav.append(el('a', { href: '/circuit/explorer', text: 'Explorer', 'aria-current': 'page' }));
   return {
     brand: () => [brand],
     'primary-navigation': () => [nav],

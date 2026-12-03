@@ -1,9 +1,15 @@
 ---
 name: sidefx-flight-experience-implementation
-description: Implement SideFX plan review, manual recording, whole-flight monitoring and evaluation inside the existing Estate workspace, using owned semantic contracts and live evidence.
+description: Historical, retired 2026-12-03 with the Estate workspace; do not implement. Formerly: Implement SideFX plan review, manual recording, whole-flight monitoring and evaluation inside the existing Estate workspace, using owned semantic contracts and live evidence.
 ---
 
 # SideFX flight experience implementation
+
+> **Historical — Estate workspace retired (2026-12-03).** The separate Estate workspace at
+> `/circuit/estate` and its flight screens were removed. Explorer's [capability console](../../implementation-skills/capability-maintenance/README.md),
+> whose estate look draws a run and every nested execution, is the only estate observability
+> surface ([product contract](../../sla/product-contract.md#invariants-enforcement-and-evidence)).
+> Retained as a design record, not current behavior.
 
 This is the durable repository skill source for flight experience implementation. Estate skill registration and revision pinning remain owner actions; this file does not establish either.
 

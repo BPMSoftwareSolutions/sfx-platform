@@ -1,4 +1,4 @@
-import { el } from './circuit-viewer.js';
+import { el } from './dom.js';
 import { evidenceModel, componentEvidence, milliseconds, runLink, traceCsv } from './run-evidence.mjs';
 import { summaryPlayer } from './objective-run.js';
 

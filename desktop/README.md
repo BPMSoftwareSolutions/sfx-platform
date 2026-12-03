@@ -5,7 +5,7 @@ Electron hosts the existing dependency-free Explorer, its live nested execution 
 ## Standalone workspace API
 
 The native transport uses the [SideFX API interface](https://github.com/BPMSoftwareSolutions/sfx-api/blob/ae0f01df5ac2b3ff57f1d74f67bff4ea82b84835/authorities/sidefx-api-interface.v1.json).
-The base path is `/sfx/v1`. Explorer and Estate keep their UI in the package.
+The base path is `/sfx/v1`. Explorer keeps its UI in the package.
 
 | Desktop action | Declared operation under the base path |
 | --- | --- |
@@ -75,10 +75,9 @@ The [desktop sign-in guide](../docs/desktop-sign-in.md) covers the new onboardin
 remote verification gate, saved-session recovery, reauthentication, context
 isolation and qualification. Local session metadata alone never opens the estate.
 
-- Connected Explorer: existing capability/scenario navigation, declarations, live Run, retained evidence and replay. Linear and Combined remain the existing defaults. The frame stays mounted across desktop tabs, preserving run, selection, nested invocation and replay state.
-- Estate: the shared seven-view Execution Topology workspace, with authorized scope, distinct instances, provenance, sessions, nested evidence, coverage and retained playback. Selection survives tab switches and same-account reauthentication; another account clears it. Live data requires the owner projection service. See [desktop Estate integration](../docs/desktop-estate-execution.md).
-- Provider workspace: generic form projection from a proposed `provider-configuration-contract` local profile. Import an open provider kind; unknown field widgets fail explicitly. Five example contracts are samples, not installed providers. Model instructions and model references can be drafted and compared locally. Secret values are not supported; only references.
-- Circuit authoring: local Input → Event → Outcome with ordered execution operations and provider references. Scaffold synthetic fixture placeholders, edit responses/outcomes and export through an explicit file dialog. There is no local orchestration engine or simulation execution.
+- Connected Explorer: the capability console, the same as in the browser. Its five looks, levels, live Run, retained evidence and replay; the estate look draws every capability a run executes, nested children included. The frame stays mounted across desktop tabs, preserving run, selection, nested invocation and replay state.
+- Provider workspace: generic form projection from a proposed `provider-configuration-contract` local profile. Open a contract of any provider kind; unknown field widgets fail explicitly. No contract ships with the desktop. Model instructions and model references can be drafted and compared locally. Secret values are not supported; only references.
+- Circuit authoring: local Input → Event → Outcome with ordered execution operations and provider references. Validate the draft and export it through an explicit file dialog. Nothing is admitted, run or simulated; author a capability in the estate with `sfx capability author --dsl <file>`.
 - Projects: live portfolio, project intent/readiness, task board/list and inspector, declared dependency impact, derived findings, completion review, imported snapshots and typed project/task changes. The existing project-tracking writer supplies actual receipts and semantic readback. See [Project Management](../docs/desktop-project-management.md) for authority limits and qualification.
 - Screen/service map: all 43 cataloged screens and 186 direct interactions have an implementation status. Projects identifies its actual loopback adapter routes; the broader proposed `/api/ide/v1` facade and `/semantic/v1` services remain distinct.
 
@@ -87,9 +86,9 @@ Provider and circuit drafts are versioned planning documents and cannot be submi
 ## First milestone acceptance
 
 1. A packaged app opens on Windows and Linux and reports the actual connection state.
-2. Contract variants render without provider-kind branches; unsupported contracts refuse. Local circuit/fixture drafts validate and export without estate writes.
-3. The real connected Explorer reads an estate scenario and follows a fresh owning run with nested descendants. Combined/Separate and Linear/Paged preserve invocation identity and replay position.
-4. Required failures remain visible: authentication, missing scene/graph, incomplete outcome, unavailable semantic writes and simulation.
+2. Contract variants render without provider-kind branches; unsupported contracts refuse. Local circuit drafts validate and export without estate writes.
+3. The real connected Explorer reads an estate scenario and follows a fresh owning run with nested descendants. The console's looks and levels preserve invocation identity and replay position.
+4. Required failures remain visible: authentication, missing scene/graph, incomplete outcome, unavailable semantic writes and admission from local drafts.
 5. The user observes a fresh live run locally in the desktop. Automated fixtures, retained runs and screenshots do not establish this acceptance.
 
 Windows per-user NSIS and Ubuntu `.deb` install/uninstall/reinstall checks passed, as did launching the actual AppImage through FUSE. Both installed apps passed the desktop checks with sandboxing enabled. The packages remain unsigned development artifacts; fresh identity sign-in, wider OS qualification and automatic updates remain outstanding. See `docs/desktop-ide-milestone.md` in the repository for decisions and actual verification evidence.

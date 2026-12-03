@@ -42,11 +42,11 @@ You can also use `.\sfx start` directly from this directory once the runtime is 
 See [desktop commands and packaging](desktop/README.md) for prerequisites,
 verification, Windows/Linux packaging, and explicit tool selection.
 
-**Estate monitoring:** Live subscribes to the remote workspace's authenticated
-`/events` feed. Admissions and returns update invoked capabilities and nested
-calls directly; live activity never waits for database ingestion or readers.
-See [the monitoring architecture](docs/desktop-estate-monitoring.md) for delivery,
-reconnect behavior and the browser-to-Estate acceptance procedure.
+**Run observation:** Explorer follows the remote workspace's authenticated
+`/events` feed. Its estate look draws every capability a run executes, nested
+children and grandchildren included, as admissions and returns arrive; live
+activity never waits for database ingestion or readers. See the
+[capability console guide](docs/implementation-skills/capability-maintenance/README.md).
 
 ## Desktop security, credential vault and OS keychains
 

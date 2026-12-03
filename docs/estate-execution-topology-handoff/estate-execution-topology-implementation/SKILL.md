@@ -1,9 +1,15 @@
 ---
 name: estate-execution-topology-implementation
-description: Implement and qualify the SideFX Estate Execution Topology screens, semantic reads, exact execution drill-down and retained playback while preserving ownership, authorization and evidence distinctions.
+description: Historical, retired 2026-12-03 with the Estate workspace; do not implement. Formerly: Implement and qualify the SideFX Estate Execution Topology screens, semantic reads, exact execution drill-down and retained playback while preserving ownership, authorization and evidence distinctions.
 ---
 
 # Estate Execution Topology implementation
+
+> **Historical — Estate workspace retired (2026-12-03).** The separate Estate workspace at
+> `/circuit/estate` and its flight screens were removed. Explorer's [capability console](../../implementation-skills/capability-maintenance/README.md),
+> whose estate look draws a run and every nested execution, is the only estate observability
+> surface ([product contract](../../sla/product-contract.md#invariants-enforcement-and-evidence)).
+> Retained as a design record, not current behavior.
 
 This is proposed estate `skill_md` for the Estate Execution Topology task. The owner assigns
 the actual skill revision and PM pins it only after registration/readback. This source does

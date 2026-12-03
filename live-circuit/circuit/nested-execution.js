@@ -60,6 +60,61 @@ export function nestedInvocations(run, parentRootExecutionId) {
   return [...children.values()];
 }
 
+// Every execution in one run, as the estate draws them: the run's own root,
+// then each nested execution in the order the run admitted it, from the
+// kernel's parent/root identities only. Each says how far it has got in this
+// prefix of the run: input received, testimony observed, or outcome returned.
+export function runExecutions(run) {
+  const top = run?.graph;
+  if (!top?.graphId || run.ambiguous) return [];
+  const returned = new Map(), observed = new Set();
+  for (const { record } of run.events) {
+    const fact = record.payload;
+    if (fact?.observationType === 'execution-outcome-returned.v1' && fact.rootExecutionId && !returned.has(fact.rootExecutionId))
+      returned.set(fact.rootExecutionId, capturedTimestamp(fact.occurredAt ?? fact.observedAt));
+  }
+  for (const fact of run.cells.values()) if (fact.rootExecutionId) observed.add(fact.rootExecutionId);
+  const root = { key: top.rootExecutionId ?? null, capability: top.graphId.replace(/^graph:/, ''), parent: null, depth: 0, invocation: null, admittedAt: null };
+  const all = [root], seen = new Set([root.key]);
+  const visit = parent => {
+    for (const fact of nestedInvocations(run, parent.key)) {
+      if (seen.has(fact.rootExecutionId)) continue;
+      seen.add(fact.rootExecutionId);
+      const child = { key: fact.rootExecutionId, capability: fact.capabilityId, parent: parent.key, depth: parent.depth + 1,
+        invocation: fact, admittedAt: capturedTimestamp(fact.observedAt) };
+      all.push(child); visit(child);
+    }
+  };
+  if (root.key) visit(root);
+  const [first, ...rest] = all;
+  rest.sort((a, b) => a.admittedAt - b.admittedAt);
+  return [first, ...rest].map(x => ({ ...x, returnedAt: returned.get(x.key) ?? null,
+    phase: returned.has(x.key) ? 'returned' : observed.has(x.key) || (!x.key && run.cells.size) ? 'pending' : 'received' }));
+}
+
+// The scenarios one execution ran, from its captured graph: its scenario cells
+// in the order the graph's selection edges take them. Each is named from the
+// capability's published scenario list, at the address the read's own
+// scenario binding publishes. A cell outside that list is not named.
+export function executedScenarios(graph, deck) {
+  const cells = (graph?.cells ?? []).filter(cell => cell.altitude === 'scenario');
+  const own = deck?.observationMap?.bindings?.find(binding => binding.altitude === 'scenario' &&
+    typeof binding.semanticAddress === 'string' && binding.semanticAddress.endsWith(deck.scenarioId));
+  if (!cells.length || !own) return [];
+  const stem = own.semanticAddress.slice(0, -deck.scenarioId.length);
+  const names = new Map(cells.map(cell => [cell.cellId, (deck.scenarios ?? []).find(s => stem + s.id === cell.semanticAddress)?.id ?? null]));
+  const next = new Map(), entered = new Set();
+  for (const edge of graph.edges ?? []) {
+    const from = edge.from?.cellId, to = edge.to?.cellId;
+    if (edge.kind !== 'selection' || from === to || !names.has(from) || !names.has(to)) continue;
+    next.set(from, [...(next.get(from) ?? []), to]); entered.add(to);
+  }
+  const order = [], visit = id => { if (order.includes(id)) return; order.push(id); for (const to of next.get(id) ?? []) visit(to); };
+  for (const cell of cells) if (!entered.has(cell.cellId)) visit(cell.cellId);
+  for (const cell of cells) visit(cell.cellId);
+  return order.map(id => names.get(id)).filter(Boolean);
+}
+
 export function invokingNode(deck, graph, invocation) {
   let cell = graph?.cells?.find(candidate => candidate.cellId === invocation?.invokingCellId);
   const visited = new Set();

@@ -22,6 +22,7 @@ adapts the published reads in these modules:
 | `console-scene.js` | The scene adapter: looks, levels and the evidence identity of each drawn part |
 | `maintenance.js` | The console controller: levels, lights, lens bodies, child invocations, catalogue and change set |
 | `circuit-runtime.js` | Headless observation: live receipts, replay clock, child scoping and declaration detail |
+| `nested-execution.js` | Run projections: each execution in a run, the scenarios it ran, its invoking operation and the replay prefix |
 | `run-context.js`, `observe-panel.js`, `objective-run.js` | Run evidence and Observe, shown in their levels, and the objective composer in the run strip |
 
 Only mapped scene identities receive lights. A navigation link on a legend or
@@ -46,8 +47,16 @@ When history is unavailable, enter a known run ID in Runs to read its evidence.
 Copied child links retain the execution identity. If its graph is missing, the
 console holds the child evidence. Duration and API output describe the owning run.
 
-The Estate drawing in a scenario covers its declaration. The separate live
-Estate workspace owns the interval selection and shows observed topology.
+The estate look is the only estate observability surface. With a run in view it
+draws that run as the design's estate: one chip per capability the run executed,
+including children and grandchildren, with an arrow from each invoking operation
+to the execution it called. Each chip is drawn from the scenarios its execution
+ran, read on demand with GET. An execution whose scenario cannot be read, or
+whose invoking operation is absent from the published scenarios, is named in the
+circuit level's notes rather than drawn. Replay draws executions as the run
+admitted them; a finished replay draws the whole run. Without a run, the look
+shows the capability's declaration. The former Estate workspace (`/circuit/estate`)
+and its flight screens are retired.
 
 Panels whose controllers address elements by id stay connected in a hidden
 dock. The lens moves them in at their level and returns them before it
@@ -75,21 +84,14 @@ node live-circuit/circuit/verify-run-evidence.mjs
 
 The comparison checks the projected drawings and component objects against
 both original reports, including timing and popups. It does not compare pixels.
-The desktop check drives the console in sandboxed Electron: the five looks, the
-retained run’s lights across those looks, replay controls, a component level
-restored on reload and the Runs level. A separate synthetic stream exercises
-repeated child calls, parent navigation and missing graphs. Neither check writes
-to the workspace.
+The desktop check drives the console in sandboxed Electron over retained API
+evidence only: the retained scenario read and its observer capture. Every read
+it did not retain answers unavailable, so it also checks that the console says
+so. It covers the five looks, the retained run’s lights across those looks,
+replay controls, a component level restored on reload and the Runs level.
+Neither check writes to the workspace. No check invents workspace data.
 
-For visual inspection, run the loopback server:
-
-```sh
-node tools/live-circuit/maintenance-preview.mjs [port]
-```
-
-With that server running, check the mounted console and its published details route
-using `node live-circuit/circuit/verify-explorer.mjs http://127.0.0.1:43821 request-capability-from-objective-v3`.
-
-The server provides Explorer with a retained scenario and synthetic navigation, and
-replays that scenario's retained observer capture on `/events`. Observe,
-inspection and writes are unavailable there.
+Inspect the console visually on staging, signed in through a visible browser,
+or in the desktop app. `node live-circuit/circuit/verify-explorer.mjs <origin> <capabilityId>`
+checks the console's sources and the details projection on any origin whose
+workspace reads answer it. It only reads.

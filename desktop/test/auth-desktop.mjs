@@ -58,7 +58,12 @@ try {
   await app.evaluate(() => { globalThis.authFixture.holdVerify = false; globalThis.authFixture.releaseVerify(); });
   await page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor();
   await page.frameLocator('#explorer-frame').getByRole('heading', { name: 'Fixture circuit' }).waitFor(); assert.equal(circuitLoads, 1);
-  await page.locator('[data-view=providers]').click(); await page.locator('[data-field=instructions]').fill('Principal A private draft');
+  // The desktop ships no provider contract: open one, then draft against it.
+  const contractFile = path.join(output, 'provider-contract.json');
+  await writeFile(contractFile, JSON.stringify({ contract: 'provider-configuration-contract', version: 1, id: 'opened.model', title: 'Opened model contract', fields: [{ id: 'instructions', label: 'Instruction segment', widget: 'multiline', required: true }] }));
+  await app.evaluate(({ dialog }, file) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [file] }); }, contractFile);
+  await page.locator('[data-view=providers]').click(); await page.locator('#import-contract').click();
+  await page.locator('[data-field=instructions]').fill('Principal A private draft');
   await app.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].webContents.send('desktop:session-required', { reason: 'SESSION_EXPIRED' }); });
   await page.getByRole('heading', { name: 'Sign in again', exact: true }).waitFor();
   assert.equal(await page.locator('#workspace').evaluate(n => n.inert), true); assert.equal(await page.locator('#explorer-frame').getAttribute('src'), null);
@@ -80,7 +85,9 @@ try {
   await app.evaluate(() => { globalThis.authFixture.principalId = 'principal-b'; });
   await page.locator('#username').fill('different-user'); await page.locator('#password').fill('fixture-password'); await page.locator('#auth-submit').click();
   await page.locator('#workspace-status').filter({ hasText: 'Session verified' }).waitFor();
-  assert.equal(await page.locator('[data-field=instructions]').inputValue(), '');
+  // Another principal sees neither principal A's draft nor the contract A opened.
+  assert.equal(await page.locator('[data-field=instructions]').count(), 0);
+  assert.equal(await page.locator('#provider-form').isHidden(), true);
   const loadsBeforeRefusal = circuitLoads;
   await app.evaluate(({ BrowserWindow }) => { BrowserWindow.getAllWindows()[0].webContents.send('desktop:session-required', { reason: 'SESSION_CHECK_REQUIRED' }); });
   await page.locator('#connection-notice').filter({ hasText: 'service refused access' }).waitFor();

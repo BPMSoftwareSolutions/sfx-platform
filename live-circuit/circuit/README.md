@@ -11,10 +11,12 @@ There is no other Explorer presentation: no capability tree, side panes,
 splitters, Paged/Linear switch or separate execution player.
 
 - **Toolbar and trail:** five looks of the selected scenario's published scene
-  (wide blueprint, rows, capability node, SideFX language and Estate), drawn
+  (wide blueprint, rows, capability node, SideFX language and estate), drawn
   with the design's original blocks, artwork and layout. The trail and browser
-  history keep the open level (`look`, `at`, `n`, `trail`). **Open live
-  estate** opens the observed topology.
+  history keep the open level (`look`, `at`, `n`, `trail`). With a run in view,
+  the estate look draws every capability that run executed, including nested
+  children and grandchildren. It is the only estate observability surface; the
+  former Estate workspace is retired.
 - **Run strip:** its first line starts a run. **Run this capability** opens the
   open capability's input contract with its first field focused, and the
   objective composer beside it runs the universal capability. Its second line
@@ -47,11 +49,8 @@ targets, validation, authorization and readback before it can submit changes.
 Catalogue-wide health queues and caller history also need owner reads. Explorer
 does not infer them from a single scenario or replay example runs on opening.
 
-For a local review, run `node tools/live-circuit/maintenance-preview.mjs [port]`
-from the repository root and open the printed loopback URL. It serves the
-retained scenario with synthetic navigation and replays that scenario's
-retained observer capture on `/events`. Observe, inspection and writes are
-unavailable there. Run `node --test live-circuit/circuit/maintenance.test.mjs`
+Review the console on staging or in the desktop app; no local server invents
+workspace data for it. Run `node --test live-circuit/circuit/maintenance.test.mjs`
 for the projection checks.
 
 ## Scenario playback
@@ -334,7 +333,7 @@ this policy over the captured graph and original slide geometry.
 ## One traversal model
 
 `traversal.js` decides every visible state once, from database geometry and
-receipts; the console's lights (`maintenance.js`) and the Estate evidence viewer only draw it. For any instant (a replay position,
+receipts; the console's lights (`maintenance.js`) only draw it. For any instant (a replay position,
 or the latest live receipt) it returns:
 
 - **current** — the one component geometrically under the dot (bright white
