@@ -200,14 +200,16 @@ export function buildTraversal(deck, run, timeline = null) {
   // Extra payload/variant pages repeat the execution row. Follow the first
   // declared occurrence; manual inspection can select any repeated view.
   for (const scene of scenes) for (const lane of scene.blueprint.flow.lanes) if (!lanes.has(lane.nodeId)) lanes.set(lane.nodeId, { ...lane, scene });
+  const ordered = [...timeline.intervals].sort((a, b) => a.from - b.from || a.to - b.to);
+  const firstStart = ordered[0]?.from;
   let previous;
-  for (const interval of [...timeline.intervals].sort((a, b) => a.from - b.from || a.to - b.to)) {
+  for (const interval of ordered) {
     const lane = lanes.get(interval.nodeId);
     if (!lane) { model.findings.push({ code: 'OPERATION_PATH_NOT_DECLARED', nodeId: interval.nodeId }); previous = null; continue; }
     const call = lane.requestPoints ? calleeEvidence(lane, interval, run, deck) : { ok: false };
     if (call.finding) model.findings.push(call.finding);
     const [entry, middle, exit] = lane.throughPoints;
-    const prefix = !previous && interval.from === 0 ? lane.scene.blueprint.flow.inputPoints : [entry];
+    const prefix = !previous && interval.from === firstStart ? lane.scene.blueprint.flow.inputPoints : [entry];
     const outboundPath = append(prefix, [entry, middle], call.ok ? lane.requestPoints : []);
     const points = append(outboundPath, call.ok ? lane.responsePoints : [], [middle, exit]);
     const length = pathLength(points), outbound = pathLength(outboundPath);
@@ -267,7 +269,7 @@ function replayState(model, state, position) {
   if (!selected.length) selected = segments.filter(s => s.from <= position && position < s.to);
   if (!selected.length) { const done = segments.filter(s => s.to <= position).sort((a, b) => a.to - b.to).at(-1); if (done) selected = [done]; }
   const returned = segments.find(s => s.kind === 'outcome' && s.to <= position);
-  if (!returned && model.boundary && segments.length) state.busy.add(model.boundary.eventNodeId);
+  if (!returned && model.boundary && segments.some(s => s.from <= position)) state.busy.add(model.boundary.eventNodeId);
   for (const s of segments) if (s.to <= position) for (const stop of s.stops) state.visited.add(stop.nodeId);
   for (const s of selected) {
     const distance = distanceAt(s, position), complete = position >= s.to;
@@ -417,7 +419,7 @@ function liveState(model, state, run) {
   }
 }
 
-// `position` is milliseconds into the captured scenario window (replay), or
+// `position` is milliseconds into the supplied timeline (replay), or
 // null for live receipts. `run` is the evidence available at that position.
 export function traversalState(model, { position = null, run = model.run } = {}) {
   const evidence = run === model.run ? model.evidence : joinFlow(model.deck, run);

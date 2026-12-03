@@ -4,6 +4,7 @@ import { summaryPlayer } from './objective-run.js';
 
 const $ = id => document.getElementById(id);
 const p = (text, cls = 'note') => el('p', { text, class: cls });
+const runDuration = ms => Number.isFinite(ms) ? (ms / 1000).toFixed(3) + ' s' : milliseconds(ms);
 const heading = text => el('h3', { text });
 const button = (text, run) => { const b = el('button', { type: 'button', class: 'button secondary small', text }); b.addEventListener('click', run); return b; };
 const missing = text => el('div', { class: 'not-captured' }, [el('strong', { text: 'Not captured' }), p(text)]);
@@ -44,9 +45,10 @@ export function createRunContext(hooks) {
     if (!model) { root.append(p(current?.outputError ?? 'Run this capability from its input contract, or open an earlier run below.', current?.outputError ? 'warning' : 'note')); return; }
     const outcome = model.terminal?.kind === 'variant' ? model.terminal.variantId : null;
     root.append(el('div', { class: 'report-summary' }, [el('strong', { class: 'run-outcome', text: outcome ?? model.state }),
-      el('strong', { text: (current.childRoot ? 'Whole run · ' : '') + milliseconds(model.duration), 'data-run-duration': model.duration ?? '' })]),
+      el('strong', { text: (model.timeline?.coverage ? 'Captured interval · ' : current.childRoot ? 'Whole run · ' : '') + runDuration(model.duration), 'data-run-duration': model.duration ?? '' })]),
       p(`${model.runId} · ${model.state} · exit ${model.exitCode ?? 'not reported'}`),
-      p(model.endedAt ? `Ended ${model.endedAt}` : `Started ${model.startedAt}`));
+      p(model.endedAt ? `${model.timeline?.window.completed ? 'Completed' : 'Observer ended'} ${model.endedAt}` : `Started ${model.startedAt}`));
+    if (model.timeline?.coverage) root.append(p(model.timeline.coverage, 'warning'));
     if (model.partial) root.append(missing('This capture is incomplete. Playback and conclusions are held.'));
     root.append(p(`Evidence persistence: ${current.api?.persistence ?? current.api?.evidencePersistence ?? 'not confirmed'}. Trust: not evaluated.`, 'warning'));
     if (model.held && current.run.ended) root.append(p(`Replay held: ${model.held}`, 'warning'));
@@ -77,18 +79,18 @@ export function createRunContext(hooks) {
     $('run-steps').replaceChildren();
     if (!model?.timing || !Number.isFinite(model.duration) || model.duration <= 0) { root.hidden = true; return; }
     root.hidden = false;
-    root.append(heading(`Whole invocation · ${milliseconds(model.duration)}`));
+    root.append(heading(`${model.timeline?.window.scope === 'whole-run' ? 'Admission to completion' : 'Captured interval'} · ${runDuration(model.duration)}`));
     const bar = el('div', { class: 'invocation-track', 'aria-label': 'Captured invocation intervals' });
     const spans = [...model.timing.phases.map(s => ({ ...s, kind: 'phase' })), ...model.operations.map(s => ({ ...s, kind: model.providers.some(p => p.operationId === s.nodeId) ? 'provider' : 'operation' })), ...model.timing.gaps.map(s => ({ ...s, kind: 'gap', label: 'No timed record' }))];
     for (const span of spans) {
       const node = el('button', { type: 'button', class: `timing-span ${span.kind}`, title: `${span.label} · ${milliseconds(span.to - span.from)}`, 'aria-label': `${span.label} · ${milliseconds(span.to - span.from)}` });
       node.style.left = `${Math.max(0, span.from) / model.duration * 100}%`; node.style.width = `${Math.max(0, Math.min(model.duration, span.to) - Math.max(0, span.from)) / model.duration * 100}%`;
-      node.addEventListener('click', () => { if (span.nodeId) hooks.select(span.nodeId); if (model.timeline) hooks.seek(Math.max(0, Math.min(model.timeline.duration, span.from - model.timeline.window.from))); }); bar.append(node);
+      node.addEventListener('click', () => { if (span.nodeId) hooks.select(span.nodeId); if (model.timeline) hooks.seek(Math.max(0, Math.min(model.timeline.duration, span.from))); }); bar.append(node);
     }
     bar.append(el('span', { id: 'invocation-playhead', class: 'invocation-playhead' })); root.append(bar);
-    root.append(p('Captured operation and provider intervals. Hatched spans have no timed record. The replay clock runs from the first operation to the execution’s final return, nested executions included; start-up and finish remain visible on this bar. Seek with the slider beside Replay.'));
+    root.append(p('Captured operation and provider intervals. Hatched spans have no timed record. Replay includes the available startup and finalization intervals. The circuit follows recorded operations, including nested executions. Seek with the slider beside Replay.'));
     $('run-steps').replaceChildren(heading('Execution steps'), ...model.operations.map(i => {
-      const b = button(`${i.label} · ${milliseconds(i.to - i.from)}`, () => { hooks.seek(i.from - model.timeline.window.from); hooks.select(i.nodeId); });
+      const b = button(`${i.label} · ${milliseconds(i.to - i.from)}`, () => { hooks.seek(i.from); hooks.select(i.nodeId); });
       b.dataset.stepNode = i.nodeId; b.dataset.stepFrom = i.from; b.dataset.stepTo = i.to; return b;
     }));
   }
@@ -115,12 +117,12 @@ export function createRunContext(hooks) {
     model: () => model,
     update(snapshot) {
       current = snapshot;
-      const next = `${snapshot.childRoot ?? ''}:${snapshot.deck?.snapshotDigest}:${snapshot.deck?.scenarioId}:${snapshot.run?.id}:${snapshot.run?.events.length}:${snapshot.run?.ambiguous}:${snapshot.api?.state}:${snapshot.api?.persistence ?? snapshot.api?.evidencePersistence}:${snapshot.output !== undefined}:${snapshot.outputError ?? ''}`;
+      const next = `${snapshot.childRoot ?? ''}:${snapshot.deck?.snapshotDigest}:${snapshot.deck?.scenarioId}:${snapshot.run?.id}:${snapshot.run?.events.length}:${snapshot.run?.ambiguous}:${snapshot.api?.state}:${snapshot.api?.admittedAt}:${snapshot.api?.completedAt}:${snapshot.api?.persistence ?? snapshot.api?.evidencePersistence}:${snapshot.output !== undefined}:${snapshot.outputError ?? ''}`;
       if (next !== key) {
         key = next; model = evidenceModel(snapshot.deck, snapshot.run, snapshot.api); report(); timing(); selectedKey = '';
       }
       if (selectedKey !== `${key}:${snapshot.selected}`) { selectedKey = `${key}:${snapshot.selected}`; evidence(snapshot.selected); }
-      const position = snapshot.playback ? snapshot.playback.clock.position + snapshot.playback.timeline.window.from : null;
+      const position = snapshot.playback ? snapshot.playback.clock.position : null;
       if ($('invocation-playhead')) { $('invocation-playhead').hidden = position === null; $('invocation-playhead').style.left = `${position / model.duration * 100}%`; }
       for (const b of document.querySelectorAll('[data-step-node]')) b.setAttribute('aria-current', String(position !== null && position >= Number(b.dataset.stepFrom) && position < Number(b.dataset.stepTo)));
     }

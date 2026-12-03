@@ -3,7 +3,8 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { newRun, applyRecord, capturedTimestamp } from './deck-trace.js';
-import { evidenceModel, componentEvidence, traceCsv, runLink } from './run-evidence.mjs';
+import { buildTraversal, traversalState } from './traversal.js';
+import { onRunClock, replayPhase, evidenceModel, componentEvidence, traceCsv, runLink } from './run-evidence.mjs';
 import { PlaybackClock } from './playback-clock.js';
 
 const root = new URL('../../', import.meta.url);
@@ -30,6 +31,51 @@ for (const op of model.operations) {
   assert.deepEqual(evidence.receipts.map(r => r.record.observationKey), expected);
   assert(evidence.basis.includes('NOT_VERIFIED'));
 }
+// Reproduce the reported boundaries independently of the older circuit fixture.
+// Empty frames here represent clock markers only.
+const id = '9a0d4a0d-f2a4-474a-a568-360e0b41ce5d';
+const observed = { id, startedAt: '2026-12-03T15:21:20.588Z',
+  events: [{ record: { kind: 'run-end', payload: { at: '2026-12-03T15:21:35.551Z' } } }] };
+const stored = { runId: id, admittedAt: '2026-12-03T15:21:20.4644658Z', completedAt: '2026-12-03T15:21:40.6015194Z' };
+const scenario = { start: capturedTimestamp(observed.startedAt) + 2953.757, duration: 9482.243,
+  intervals: [], frames: [{ at: 0, records: [] }, { at: 9482.243, records: [] }] };
+const full = onRunClock(scenario, observed, stored);
+const near = (actual, expected) => assert(Math.abs(actual - expected) < .001, actual + ' vs ' + expected);
+near(full.duration, 20137.0536);
+near(full.window.from, 3077.2912);
+near(full.window.to, 12559.5342);
+assert.equal(full.coverage, '');
+assert.match(replayPhase(full, 0), /Admitted/);
+assert.match(replayPhase(full, 1000), /Startup/);
+assert.match(replayPhase(full, 14000), /Finalization/);
+assert.match(replayPhase(full, 16000), /After observer end/);
+assert.equal(replayPhase(full, full.duration), 'Run complete');
+const partial = onRunClock(scenario, observed, { ...stored, completedAt: undefined, endedAt: stored.completedAt });
+near(partial.duration, 15086.5342);
+assert.match(partial.coverage, /completion time unavailable/);
+for (const invalid of [{ ...stored, runId: 'different' }, { runId: id, admittedAt: stored.completedAt, completedAt: stored.admittedAt }])
+  assert.equal(onRunClock(scenario, observed, invalid).duration, 14963);
+let now = 0;
+const replay = new PlaybackClock(full, () => {}, () => {}, { now: () => now, set: () => null, clear: () => {} });
+replay.resume();
+now = full.window.to; replay.tick(); assert(!replay.done);
+now = full.duration; replay.tick(); assert(replay.done);
+replay.seek(0, () => {}); assert(!replay.done);
+
+// Exercise the actual retained circuit on an expanded axis, including receipt
+// containment, the idle lead-in and the unchanged final outcome.
+const expanded = evidenceModel(deck, run, { runId: run.id,
+  admittedAt: new Date(model.timeline.start - 500).toISOString(),
+  completedAt: new Date(model.timeline.start + model.duration + 750).toISOString() });
+near(expanded.duration, model.duration + 1250);
+near(expanded.operations[0].from, model.operations[0].from + 500);
+assert.deepEqual(componentEvidence(deck, run, expanded, expanded.operations[0].nodeId).receipts.map(r => r.record),
+  componentEvidence(deck, run, model, model.operations[0].nodeId).receipts.map(r => r.record));
+const traversal = buildTraversal(deck, run, expanded.timeline);
+const prior = traversalState(traversal, { position: 0, run: newRun(run.startRecord) });
+assert.equal(prior.tokens.length, 0); assert.equal(prior.busy.size, 0);
+assert.equal(traversalState(traversal, { position: expanded.duration, run }).terminal.variantId, 'ADMITTED');
+assert(expanded.timing.gaps.some(g => g.to === expanded.duration));
 const broken = structuredClone(run); broken.ambiguous = true;
 const held = evidenceModel(deck, broken); assert(held.held); assert.equal(held.providers.length, 0); assert.equal(held.partial, true);
 const overlapped = { ...model, operations: [...model.operations, { ...model.operations[0], nodeId: 'overlapping-operation' }] };

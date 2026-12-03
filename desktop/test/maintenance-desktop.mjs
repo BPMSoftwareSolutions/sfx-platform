@@ -1,6 +1,6 @@
 // Exercise the capability console in sandboxed Electron over retained evidence
 // only: one retained scenario read and its retained observer capture. The test
-// invents no workspace data. Every read it did not retain answers unavailable,
+// also checks a simulated API envelope around that capture. Other reads answer unavailable,
 // so the console's explicit unavailability is exercised alongside the five
 // looks, live lights, replay controls, a restored component level and Runs.
 import assert from 'node:assert/strict';
@@ -41,6 +41,7 @@ try {
     return route.fulfill({status:body?200:404,json:body ?? {error:'NOT_RETAINED'}});
   });
   await page.route('**/events',route=>route.fulfill({status:200,contentType:'text/event-stream',body:capture}));
+  await page.waitForURL(url=>url.protocol==='http:',{waitUntil:'load'});
   const url=new URL('/circuit/explorer',page.url());
   url.search=new URLSearchParams({capability:capabilityId,namespace:namespaceId}).toString();
   await page.goto(url.href);
@@ -56,6 +57,7 @@ try {
   const admitted=boundary.variants.find(v=>v.variantId==='ADMITTED').nodeId;
   const lights=()=>page.locator('#cm-map .cm-live [data-node-id]').evaluateAll(nodes=>
     nodes.map(n=>({id:n.dataset.nodeId,phase:n.dataset.phase,current:n.dataset.current,busy:n.dataset.busy,style:n.getAttribute('class')})));
+  await page.waitForFunction(id=>Array.from(document.querySelectorAll('#cm-map [data-current=true]')).some(n=>n.dataset.nodeId===id),admitted);
   const wide=await lights();
   const expected=new Map(wide.map(light=>[light.id,light]));
   assert.equal(expected.get(admitted)?.current,'true');
@@ -83,6 +85,12 @@ try {
   await page.locator('#pause[aria-pressed=true]').waitFor();
   await page.waitForFunction(()=>/paused/.test(document.querySelector('#mode').textContent));
   await page.locator('#step').click();
+  await slider.press('End');
+  await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('finished'));
+  assert.match(await page.locator('#mode').textContent(), /partial timing/);
+  await slider.press('Home');
+  await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('0.000 /'));
+  assert.match(await page.locator('#cursor').textContent(), /Startup/);
   await page.locator('#live').click();
   await page.waitForFunction(()=>document.querySelector('#mode').textContent==='Live receipts');
   // A component opens one level beneath the circuit and survives a reload. Its
@@ -116,9 +124,44 @@ try {
   await filter.fill('no such capability words');
   await page.locator('#cm-lens').getByText('0 of 1 capabilities',{exact:false}).waitFor();
   assert.equal(await page.locator('#cm-lens #objective-form').count(),0,'The catalogue does not repeat the composer');
+  // Transport fixture only. Keep every recorded operation timestamp. Supply
+  // fractional lifecycle boundaries to exercise the API path and final tick.
+  const records=capture.toString().split(/\r?\n/).filter(l=>l.startsWith('data: ')).map(l=>JSON.parse(l.slice(6)));
+  const trace=records.slice(records.findLastIndex(r=>r.kind==='run-start'));
+  const runId='timing-fixture',base='/workspace/runs/'+runId;
+  const stream=trace.map(({kind,payload,receivedAt},i)=>{
+    const event=kind==='run-start'?'run.started':kind==='run-end'?'run.exited':'observation';
+    const row={kind:event,payload,at:payload?.at ?? receivedAt,runId,cursor:i+1,eventId:'urn:sfx-api:run-event:'+runId+':'+(i+1)};
+    return 'event: '+event+'\ndata: '+JSON.stringify(row)+'\n\n';
+  }).join('')+'event: end\ndata: '+JSON.stringify({runId})+'\n\n';
+  const state={runId,state:'completed',startedAt:trace[0].payload.at,endedAt:trace.at(-1).payload.at,
+    admittedAt:'2026-10-06T04:57:11.1234567Z',completedAt:'2026-10-06T04:57:32.2605103Z'};
+  data.set(base,state); data.set(base+'/output',{});
+  await page.route('**'+base+'/events/stream?*',route=>route.fulfill({contentType:'text/event-stream',body:stream}));
+  runs.searchParams.set('run',runId);
+  await page.goto(runs.href);
+  await page.locator('#invocation-timeline').getByText(/Admission to completion/).waitFor();
+  assert.equal(await slider.getAttribute('max'),'21137');
+  await slider.press('End');
+  await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('finished'));
+  assert.equal(await page.locator('#cursor').textContent(),'Run complete');
+  await slider.press('Home');
+  await page.waitForFunction(()=>document.querySelector('#cursor').textContent.includes('before observer start'));
+  assert.equal(await page.locator('#invocation-playhead').evaluate(n=>n.style.left),'0%');
+  // An older API publishes admission only in the retained envelope. The
+  // observer end remains the last known instant, even for a completed run.
+  const {admittedAt,startedAt,endedAt}=state;
+  const legacy={runId,state:state.state,startedAt,endedAt};
+  data.set(base,legacy);
+  data.set('/workspace/retained-runs/'+runId,{status:'READ',runId,admittedAt,run:legacy});
+  await page.reload();
+  await page.locator('#run-report').getByText(/^Stored completion time unavailable/).waitFor();
+  assert.equal(await slider.getAttribute('max'),'18392');
+  await slider.press('End');
+  await page.waitForFunction(()=>document.querySelector('#cursor').textContent.includes('stored completion unavailable'));
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, replay strip with its slider, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, full and partial run clocks, exact end and backward seek, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

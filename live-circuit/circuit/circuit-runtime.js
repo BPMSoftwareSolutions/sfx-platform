@@ -10,7 +10,8 @@ import { workspaceUrl } from './workspace-url.mjs';
 // #inventory, #inspector and #declaration-detail (Runs and component levels),
 // and the Observe and run-context panels. The staging browser acceptance drives them.
 import { el } from './dom.js';
-import { newRun, applyRecord, observeRecord, replayTimeline } from './deck-trace.js';
+import { newRun, applyRecord, observeRecord } from './deck-trace.js';
+import { runReplayTimeline, replayPhase } from './run-evidence.mjs';
 import { PlaybackClock } from './playback-clock.js';
 import { relatedLinks, renderDetail } from './navigation.js';
 import { buildTraversal, traversalState, LiveMotion } from './traversal.js';
@@ -160,11 +161,11 @@ export function createCircuitRuntime(shell) {
     return state.childRoot && !graph ? null : scopeExecution(owner,graph);
   }
   function stopReplay() { state.playback?.clock.cancel(); state.playback = null; }
-  function startReplay(run) {
+  function startReplay(run, previous = null) {
     if (!run || !state.deck) return;
     stopReplay();
     try {
-      const deck = viewDeck(), timeline = replayTimeline(deck, run);
+      const deck = viewDeck(), timeline = runReplayTimeline(deck, run, state.apiResult);
       const playback = { id: ++replaySerial, source: run, allSource: owningRun(), run: newRun(run.startRecord), timeline, model: buildTraversal(deck, run, timeline) };
       playback.run.graph = run.graph;
       playback.clock = new PlaybackClock(timeline, frame => { for (const record of frame.records) applyRecord(playback.run, record); },
@@ -173,8 +174,14 @@ export function createCircuitRuntime(shell) {
       playback.clock.rate = Number($('speed').value) || 1;
       // Prepare the evidence panels before starting the captured clock.
       // Initial DOM work is not scenario execution time.
+      if (previous) {
+        // A stored boundary can arrive while the user is inspecting the trace.
+        // Keep the same instant, rate and pause state on the expanded clock.
+        playback.clock.rate = previous.clock.rate;
+        seek(previous.timeline.start + previous.clock.position - timeline.start);
+      }
       render();
-      playback.clock.resume();
+      if (!previous || !(previous.clock.paused || previous.clock.done)) playback.clock.resume();
     } catch (error) { stopReplay(); state.replayError = error.message; render(); }
   }
   // Live receipts rebuild the traversal model only when new evidence arrives.
@@ -206,6 +213,7 @@ export function createCircuitRuntime(shell) {
   }
   function controls(deck, playback, run, clock) {
     $('mode').textContent = playback ? `Replay · ${clock.rate}× · ${clock.done ? 'finished · ' : clock.paused ? 'paused · ' : ''}${(clock.position / 1000).toFixed(3)} / ${(playback.timeline.duration / 1000).toFixed(3)} s` : 'Live receipts';
+    if (playback?.timeline.coverage) $('mode').textContent += ' · partial timing';
     $('mode').className = playback ? 'mode replay' : 'mode live';
     $('pause').disabled = !clock || clock.done;
     $('pause').setAttribute('aria-pressed', String(Boolean(clock?.paused)));
@@ -213,11 +221,10 @@ export function createCircuitRuntime(shell) {
     $('step').disabled = !clock || clock.done;
     $('live').disabled = !playback;
     $('replay').disabled = !deck?.observationMap?.flowPolicy || Boolean(!playback && run && !run.ended);
-    // The slider spans the same clock a replay plays: the open execution from its
-    // first operation to its final return.
+    // Map the final integer slider tick back to the exact fractional endpoint.
     const duration = playback?.timeline.duration ?? context.model()?.timeline?.duration ?? 0, slider = $('replay-seek');
     slider.max = String(Math.round(duration)); slider.disabled = !duration;
-    if (document.activeElement !== slider) slider.value = String(Math.round(clock?.position ?? 0));
+    slider.value = String(Math.round(clock?.position ?? 0));
   }
   function render() {
     if (!mounted()) return;
@@ -231,7 +238,7 @@ export function createCircuitRuntime(shell) {
     $('flow-basis').textContent = playback && view?.tokens.length ? `${view.disclosure ?? ''} ${view.tokens[0].basis ?? ''}`.trim() : deck?.observationMap?.flowPolicy?.continuousPath
       ? 'Live admission immediately shows the selected callee; its own return closes the call. Other path motion is schematic, not measured transport timing.' : '';
     $('run').textContent = run
-      ? `${playback ? clock.done ? 'Scenario replay complete' : 'Captured scenario prefix' : run.ended ? `Run ended · exit ${run.exitCode ?? '?'}` : 'Run in progress'} · ${run.id} · ${run.cells.size} cell / ${run.edges.size} edge observations${run.ambiguous ? ' · ambiguous capture: overlay held' : ''}`
+      ? `${playback ? clock.done ? 'Replay complete' : 'Captured run prefix' : run.ended ? `Run ended · exit ${run.exitCode ?? '?'}` : 'Run in progress'} · ${run.id} · ${run.cells.size} cell / ${run.edges.size} edge observations${run.ambiguous ? ' · ambiguous capture: overlay held' : ''}`
       : `Waiting for testimony for ${capability() || 'a selected capability'}. The circuit shows declarations until execution evidence arrives.`;
     $('verification').replaceChildren(el('h3', { text: 'Verification evidence' }));
     $('inventory').replaceChildren(el('h3', { text: 'Execution testimony' }));
@@ -242,6 +249,9 @@ export function createCircuitRuntime(shell) {
     $('cursor').textContent = view.tokens.length || current.length
       ? `${playback ? 'Replay position' : 'Latest receipt'} · ${current.length ? current.map(id => labelOf(deck, id)).join(', ') : 'on a route'} · ${view.status}${busy.length ? ` · busy: ${busy.map(id => labelOf(deck, id)).join(', ')}` : ''}`
       : 'Waiting for execution evidence';
+    const phase = playback && replayPhase(playback.timeline, clock.position);
+    if (phase) $('cursor').textContent = phase;
+    $('cursor').title = $('cursor').textContent;
     Object.assign(root.dataset, { currentLocation: current.join(' '), busy: busy.join(' '), terminal: view.terminal?.kind ?? '',
       replayPosition: String(clock?.position ?? ''), replayDuration: String(playback?.timeline.duration ?? ''),
       replayWall: String(clock?.wallElapsed ?? ''), replayRate: String(clock?.rate ?? ''), replayPaused: String(clock?.paused ?? false) });
@@ -251,10 +261,10 @@ export function createCircuitRuntime(shell) {
     if (state.replayError) $('verification').append(paragraph(`Replay held: ${state.replayError}`, 'error'));
     if (playback) {
       const { timeline } = playback;
-      $('verification').append(paragraph(`Scenario clock: ${timeline.duration.toFixed(3)} ms captured · ${(timeline.duration / clock.rate).toFixed(3)} ms at ${clock.rate}× · ${clock.wallElapsed.toFixed(3)} ms active playback wall time${clock.stepped ? ' · manually stepped' : ''}`),
-        paragraph(`Excluded from playback: ${timeline.window.from.toFixed(3)} ms before the first mapped operation and ${(timeline.window.invocationDuration - timeline.window.to).toFixed(3)} ms after the scenario return.`),
-        details('Invocation timing outside scenario playback', timeline.invocation),
-        details('Capture records outside scenario playback', timeline.outsideRecords));
+      $('verification').append(paragraph(`Replay clock: ${timeline.duration.toFixed(3)} ms captured · ${(timeline.duration / clock.rate).toFixed(3)} ms at ${clock.rate}× · ${clock.wallElapsed.toFixed(3)} ms active playback wall time${clock.stepped ? ' · manually stepped' : ''}`),
+        paragraph(`Playback includes ${timeline.window.from.toFixed(3)} ms before the first mapped operation, ${(timeline.window.to - timeline.window.from).toFixed(3)} ms through the final return and ${(timeline.duration - timeline.window.to).toFixed(3)} ms after it.`),
+        details('Run timing', timeline.invocation),
+        details('Records outside circuit animation', timeline.outsideRecords));
     }
     $('verification').append(
       paragraph(`Snapshot ${deck.snapshotDigest}`),
@@ -342,7 +352,14 @@ export function createCircuitRuntime(shell) {
       await shell.loadRoot();
     },
     admitted: id => { disconnect(); stopReplay(); Object.assign(state, { apiOwned: true, apiRun: null, apiGap: false, apiId: id, apiResult: null, output: undefined, outputError: null }); state.connection = `API run ${id}`; shell.location(false); schedule(); },
-    completed: (result, output, error) => { state.apiResult = result; state.output = output; state.outputError = error; schedule(); },
+    completed: (result, output, error) => {
+      if (result.runId !== state.apiId) return;
+      const previous = state.apiResult;
+      state.apiResult = result; state.output = output; state.outputError = error;
+      if (state.playback && (previous?.admittedAt !== result.admittedAt || previous?.completedAt !== result.completedAt))
+        startReplay(latestRun(), state.playback);
+      schedule();
+    },
     failed: message => { state.outputError = message; schedule(); },
     authenticationRequired: () => shell.authenticationRequired?.(),
     record: record => {
@@ -364,7 +381,10 @@ export function createCircuitRuntime(shell) {
     $('replay').addEventListener('click', () => { const run = latestRun(); if (run?.ended) startReplay(run); else if (!run) connect(true); });
     $('pause').addEventListener('click', () => { const clock = state.playback?.clock; if (!clock) return; if (clock.paused) clock.resume(); else clock.pause(); });
     $('step').addEventListener('click', () => state.playback?.clock.next());
-    $('replay-seek').addEventListener('input', event => seek(Number(event.target.value)));
+    $('replay-seek').addEventListener('input', event => {
+      const { value, max } = event.target;
+      seek(value === max ? (state.playback?.timeline ?? context.model().timeline).duration : Number(value));
+    });
     $('speed').addEventListener('change', () => state.playback?.clock.speed(Number($('speed').value)));
     $('live').addEventListener('click', () => { stopReplay(); render(); });
   }

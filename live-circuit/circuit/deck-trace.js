@@ -222,12 +222,12 @@ export function capturedTimestamp(value) {
 
 // Wall-clock phases and process-local cost spans are distinct evidence lanes.
 // No subtraction of unrelated clocks and no inferred scenario component.
-export function invocationTiming(deck, run, intervals = [], now = Date.now()) {
+export function invocationTiming(deck, run, intervals = [], now = Date.now(), bounds = null) {
   const policy = deck.observationMap?.flowPolicy?.invocationTiming;
   if (!policy || !run || run.ambiguous) return null;
-  const start = capturedTimestamp(run.startedAt);
+  const start = bounds?.start ?? capturedTimestamp(run.startedAt);
   const end = run.events.findLast(e=>e.record.kind==='run-end')?.record.payload?.at;
-  const duration = Math.max(0,(end ? capturedTimestamp(end) : now)-start);
+  const duration = bounds?.duration ?? Math.max(0,(end ? capturedTimestamp(end) : now)-start);
   if (!Number.isFinite(start) || !Number.isFinite(duration)) return null;
   const open = new Map(), phases = [], spans = new Map(), findings = [];
   for (const {record} of run.events) {

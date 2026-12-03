@@ -211,6 +211,7 @@ export function createObservePanel(hooks) {
         if (kind === 'end') { if(event.runId !== selected.id) throw new Error('Run completion identity is invalid.'); terminal = true; return; }
         if (eventRunId(event) !== selected.id) throw new Error('Run event identity is invalid.');
         if (event.cursor <= selected.cursor) return;
+        if (event.kind === 'run.admitted') selected.admittedAt ??= event.payload?.admittedAt;
         if (event.truncated || event.payload?.truncated || event.cursor !== selected.cursor + 1) { selected.gap = true; hooks.gap(); }
         const marker = event.kind === 'graph.captured' ? event.payload : null;
         const markerRoot = typeof marker?.rootExecutionId === 'string' && marker.rootExecutionId ? marker.rootExecutionId : null;
@@ -257,10 +258,14 @@ export function createObservePanel(hooks) {
         const output = await request(`${prefix}/${encodeURIComponent(selected.id)}/output`, { signal });
         $('observe-output').textContent = typeof output === 'string' ? output : JSON.stringify(output, null, 2);
         $('observe-result').hidden = false;
-        hooks.completed?.(result, output);
+        publish(selected, result, output);
         watchPersistence(selected, result, output, undefined, signal);
-      } catch (error) { if (error.status === 401) throw error; $('observe-output').textContent = error.message; $('observe-result').hidden = false; hooks.completed?.(result, undefined, error.message); watchPersistence(selected, result, undefined, error.message, signal); }
+      } catch (error) { if (error.status === 401) throw error; $('observe-output').textContent = error.message; $('observe-result').hidden = false; publish(selected, result, undefined, error.message); watchPersistence(selected, result, undefined, error.message, signal); }
       selected.finished = true;
+      // Older state reads contain only observer times. Read the retained
+      // envelope once, independently of the output and without delaying it.
+      if (!result.completedAt || !(result.admittedAt ?? selected.admittedAt))
+        readStoredTiming(selected, signal);
     } catch (error) {
       if (!signal.aborted && run === selected) {
         if (error.status === 401) { requireSignIn(selected.id); return; }
@@ -274,6 +279,26 @@ export function createObservePanel(hooks) {
       if (run === selected && !signal.aborted) { busy = !selected.finished && !selected.unavailable && !authenticationNeeded; buttons(); }
     }
   }
+  function publish(selected, result, output, error) {
+    if (run !== selected || result.runId !== selected.id) return;
+    selected.report = { result, output, error };
+    hooks.completed?.({ ...result, admittedAt: result.admittedAt ?? selected.admittedAt,
+      completedAt: result.completedAt ?? selected.completedAt }, output, error);
+  }
+  async function readStoredTiming(selected, signal) {
+    try {
+      const stored = await request('/workspace/retained-runs/' + encodeURIComponent(selected.id), { signal });
+      if (signal.aborted || run !== selected || stored.status !== 'READ' || stored.runId !== selected.id ||
+          (stored.run && stored.run.runId !== selected.id)) return;
+      selected.admittedAt = stored.admittedAt ?? selected.admittedAt;
+      selected.completedAt = stored.completedAt ?? stored.run?.completedAt;
+      const { result, output, error } = selected.report;
+      publish(selected, result, output, error);
+    } catch (error) {
+      // Missing bounds remain explicitly marked in the report.
+      if (error.status === 401 && run === selected && !signal.aborted) requireSignIn(selected.id);
+    }
+  }
   // Execution can finish before its final durable write. Refresh the report's
   // capture status for a bounded period without reconnecting or rerunning it.
   async function watchPersistence(selected, initial, output, error, signal) {
@@ -284,7 +309,7 @@ export function createObservePanel(hooks) {
       try { result = await request(`${prefix}/${encodeURIComponent(selected.id)}`, { signal }); }
       catch (error) { if (error.status === 401) requireSignIn(selected.id); return; }
       if (run !== selected || signal.aborted) return;
-      hooks.completed?.(result, output, error);
+      publish(selected, result, output, error);
     }
   }
   $('observe').addEventListener('click', async () => {
@@ -304,7 +329,7 @@ export function createObservePanel(hooks) {
       if (key !== selectedKey || serial !== generation) {
         status(`API run ${admitted.runId} was submitted for ${selection.capabilityId}; select that capability to inspect its execution.`, true); return;
       }
-      run = { id: admitted.runId, cursor: 0 }; $('observe-external').hidden = false;
+      run = { id: admitted.runId, admittedAt: admitted.admittedAt, cursor: 0 }; $('observe-external').hidden = false;
       hooks.admitted(run.id); await follow();
     } catch (error) {
       if (key !== selectedKey || serial !== generation) return;

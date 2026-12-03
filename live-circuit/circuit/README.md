@@ -53,12 +53,16 @@ Review the console on staging or in the desktop app; no local server invents
 workspace data for it. Run `node --test live-circuit/circuit/maintenance.test.mjs`
 for the projection checks.
 
-## Scenario playback
+## Run playback
 
-The scenario playback contract defines
-the replay window, excluded host phases, clock scaling, evidence retention, and
-acceptance checks. **Startup, database connection, session setup, authority reads,
-and graph preparation are excluded from scenario playback.**
+The console replays the owning run from stored admission through stored completion.
+Each missing or inconsistent boundary falls back to the corresponding observer
+timestamp and the console labels the interval partial. The run-state read supplies
+the bounds. Older responses can also supply admission through the admission event
+or retained evidence. Browser receipt time never extends the replay.
+
+Startup and finalization stay on the clock. The timing bar marks intervals without
+timed evidence. Circuit motion follows the declared scenario window within that run.
 
 The default source is **Live database**. Search the installed kernel catalog,
 select any capability and namespace, and open its declared scenarios without
@@ -270,7 +274,7 @@ SSE cursor, graph and unchanged testimony drive the existing traversal model.
 Other executions cannot replace the submitted run. **API result** displays its
 returned output; the process state is separate from the domain outcome.
 **Replay latest run** reuses that capture, including its original timestamps and
-the existing scenario-only replay window. **Follow external runs** restores the
+the available run boundaries. **Follow external runs** restores the
 CLI observer feed. Changing capability stops this tab's observation, not the
 execution already admitted on the server.
 
@@ -446,13 +450,10 @@ held, with the missing evidence named, when a capture has no own-operation
 receipts or no own scenario return. **Pause replay**, **Step**, and the pace selector let the
 viewer inspect fast transitions. The installed `declare-captured-circuit-clock`
 policy selects **Normal 1×**, **Slow 0.1×**, and **Fast 2×**. All use the same
-captured execution window, from the first mapped operation's start through the
-execution's own final return (`execution-outcome-returned.v1`). A looping scenario
-returns once per pass, so the window spans every pass and every nested execution
-the open execution called; a run's root replays its whole execution on the run's
-own clock. There is no initial host delay and no fixed delay per operation.
-Each in-scope cell/edge receipt uses its captured completion timestamp rebased to
-that start. Excluded invocation records remain separately inspectable. Actual
+run clock. Within it the circuit follows the first mapped operation through the
+execution's final return (`execution-outcome-returned.v1`), including loop passes
+and nested executions. Each receipt keeps its captured offset from the run start.
+Other invocation records remain separately inspectable. Actual
 own-operation `startedAt`/`completedAt` intervals establish replay activity before
 the completion receipt. These intervals reference the original receipt and are
 explicitly labeled **recorded execution**; they are not invented testimony.
@@ -461,7 +462,7 @@ The monotonic playback clock schedules absolute offsets, preserves the remaining
 gap through pause/resume and speed changes, and catches up after delayed callbacks.
 It never stretches the timeline to make every transition visible. Browser timers
 and display frames can be late; the evidence panel reports measured playback wall
-time beside captured scenario duration and the expected scaled duration. Missing
+time beside captured run duration and the expected scaled duration. Missing
 or reversed timestamps, multiple graph captures, and mismatched run process IDs
 hold replay.
 Concurrent recorded operation spans are labeled concurrent instead of asserting
