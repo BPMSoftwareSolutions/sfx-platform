@@ -1,9 +1,11 @@
 // Web and desktop share the same client-owned landmarks and controls. Explorer
 // is the capability console: its trail and toolbar, the run strip, the circuit
-// and the lens that opens beneath it. Panels with their own controllers
-// (Observe, the run report, run history, evidence, declared detail and the
-// objective composer) are mounted once in the dock. The lens shows each one at
-// the level it belongs to and returns it to the dock when that level closes.
+// and the lens that opens beneath it. The run strip always offers the two ways
+// to start a run: this capability from its input contract, or an objective the
+// universal capability routes. Panels with their own controllers (Observe, the
+// run report, run history, evidence and declared detail) are mounted once in
+// the dock. The lens shows each one at the level it belongs to and returns it
+// to the dock when that level closes.
 import { el } from './circuit-viewer.js';
 
 export function mountPane(root, landmark, slots) {
@@ -34,7 +36,20 @@ const panel = (name, label, glyph, body) => el('section', { class: 'cm-panel', '
 export function consoleSlots() {
   const scenario = el('label', { class: 'cm-scenario', id: 'scenario-choice', hidden: '' }, [icon('route'),
     el('span', { class: 'cm-visually-hidden', text: 'Scenario' }), el('select', { id: 'scenario', 'aria-label': 'Scenario' })]);
-  const run = el('div', { class: 'cm-run', role: 'group', 'aria-label': 'Run' }, [
+  // Start a run: the open capability from its input, or the universal
+  // capability's objective composer (typed or dictated), which Explorer follows.
+  const objectiveInput = el('textarea', { id: 'objective-input', rows: '1', spellcheck: 'true', autocomplete: 'off', 'aria-label': 'Objective',
+    placeholder: 'Or describe an objective: the universal capability picks a capability and runs it' });
+  const mic = el('button', { class: 'objective-mic', id: 'objective-mic', type: 'button', 'aria-pressed': 'false', title: 'Start dictation', 'aria-label': 'Start dictation' }, [icon('mic')]);
+  const start = el('div', { class: 'cm-run-start', role: 'group', 'aria-label': 'Start a run' }, [
+    el('button', { id: 'run-capability', type: 'button', class: 'cm-btn cm-btn-primary cm-run-capability', disabled: '',
+      title: 'Open this capability’s input and run it' }, [icon('play'), el('span', { text: 'Run this capability' })]),
+    el('form', { class: 'objective-row', id: 'objective-form', 'aria-label': 'Start from an objective' }, [
+      el('span', { class: 'objective-glyph', title: 'Objective' }, [icon('target')]),
+      el('div', { class: 'objective-field' }, [objectiveInput, el('span', { class: 'voice-status', id: 'objective-voice-status', 'aria-live': 'polite', text: 'Voice ready' })]),
+      mic, el('button', { class: 'cm-btn cm-btn-primary objective-run', id: 'objective-run', type: 'submit', text: 'Run' })]),
+    el('div', { class: 'objective-status', id: 'objective-run-status', role: 'status', 'aria-live': 'polite' })]);
+  const playback = el('div', { class: 'cm-run-play', role: 'group', 'aria-label': 'Playback' }, [
     scenario,
     el('strong', { id: 'mode', class: 'mode live', text: 'Live receipts' }),
     runButton('replay', 'replay', 'Replay latest run'),
@@ -44,6 +59,7 @@ export function consoleSlots() {
     runButton('live', 'signal', 'Return to live'),
     el('span', { id: 'cursor', class: 'cm-run-cursor', role: 'status' }),
     el('button', { id: 'cm-theme', type: 'button', class: 'cm-run-act', title: 'Light / dark', 'aria-label': 'Light / dark' }, [icon('eye')])]);
+  const run = el('div', { class: 'cm-run' }, [start, playback]);
   return {
     'console-bar': () => [el('div', { id: 'cm-bar' })],
     'run-strip': () => [run],
@@ -98,19 +114,10 @@ function dockPanels() {
   const declaration = panel('declaration', 'Declaration', 'database', [
     el('section', { id: 'declaration-detail', 'aria-label': 'Component authority' })]);
 
-  // The universal capability's objective composer: one objective, typed or
-  // dictated, runs the objective capability and Explorer follows that run.
-  const objectiveInput = el('textarea', { id: 'objective-input', rows: '1', spellcheck: 'true', autocomplete: 'off', 'aria-label': 'Objective', placeholder: 'Describe the objective. The universal capability picks one and runs it.' });
-  const mic = el('button', { class: 'objective-mic', id: 'objective-mic', type: 'button', 'aria-pressed': 'false', title: 'Start dictation', 'aria-label': 'Start dictation' }, [icon('mic')]);
-  const objective = panel('objective', 'Start from an objective', 'target', [
-    el('form', { class: 'objective-row', id: 'objective-form' }, [
-      el('div', { class: 'objective-field' }, [objectiveInput, el('span', { class: 'voice-status', id: 'objective-voice-status', 'aria-live': 'polite', text: 'Voice ready' })]),
-      mic, el('button', { class: 'cm-btn cm-btn-primary objective-run', id: 'objective-run', type: 'submit', text: 'Run' })]),
-    el('div', { class: 'objective-status', id: 'objective-run-status', role: 'status', 'aria-live': 'polite' })]);
   const requested = panel('requested', 'Objective run', 'target', [
     el('section', { id: 'requested-capabilities', class: 'requested-strip', 'aria-label': 'Requested capabilities', hidden: '' }),
     el('div', { class: 'summary-strip', id: 'summary-strip', hidden: '' })]);
-  return [objective, requested, observe, lines, report, timing, invoked, history, testimony, evidence, declaration];
+  return [requested, observe, lines, report, timing, invoked, history, testimony, evidence, declaration];
 }
 
 export function headerSlots() {

@@ -35,6 +35,9 @@ try {
   // Retained evidence lights the circuit as soon as the console mounts.
   await page.locator('#cm-map .cm-live .cm-lt-done').first().waitFor({state:'attached'});
   assert(await page.locator('#cm-map .cm-live [data-current=true]').count()>0,'The run\'s current location is lit');
+  // Both ways to start a run are on screen as soon as the console opens.
+  assert(await page.getByRole('button',{name:'Run this capability',exact:true}).isVisible(),'Run this capability is in the run strip');
+  assert(await page.getByRole('textbox',{name:'Objective',exact:true}).isVisible(),'The objective composer is in the run strip');
   const deck=data.get('/workspace/circuits/'+capabilityId+'/scenario');
   const boundary=deck.observationMap.boundaries.find(b=>b.scenarioId===deck.scenarioId);
   const admitted=boundary.variants.find(v=>v.variantId==='ADMITTED').nodeId;
@@ -140,9 +143,22 @@ try {
   await page.getByText(/selected child execution graph is unavailable/).waitFor();
   assert.equal((await lights()).some(l=>l.current==='true' || l.busy==='true' || l.phase),false,
     'A missing child graph cannot borrow parent testimony');
+  // Run this capability opens its input contract with the form focused.
+  await page.getByRole('button',{name:'Run this capability',exact:true}).click();
+  await page.locator('#cm-lens [data-panel=observe]').waitFor();
+  assert.equal(new URL(page.url()).searchParams.get('at'),'given');
+  assert(await page.evaluate(()=>!!document.activeElement?.closest('#cm-lens [data-panel=observe]')),'The input form has focus');
+  // The catalogue filter matches words in any order; the composer stays in the strip.
+  await page.locator('#cm-bar a[href*="catalogue"]').first().click();
+  const filter=page.locator('[data-catalogue-search]');
+  await filter.fill('objective request');
+  await page.locator('#cm-lens').getByText(capabilityId,{exact:true}).waitFor();
+  await filter.fill('no such capability words');
+  await page.locator('#cm-lens').getByText('0 of 1 capabilities',{exact:false}).waitFor();
+  assert.equal(await page.locator('#cm-lens #objective-form').count(),0,'The catalogue does not repeat the composer');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks, live lights, replay strip, operation restore, Runs level, scoped child navigation, zero workspace writes');
+  console.log('PASS Electron capability console · five looks, live lights, replay strip, operation restore, Runs level, scoped child navigation, run strip start controls, catalogue filter, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

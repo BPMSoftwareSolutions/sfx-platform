@@ -172,8 +172,8 @@ $('open-recorded-run').addEventListener('submit', event => {
     { run: input.value, scenario: state.scenario, at: 'observe' });
   input.value = '';
 });
-// The universal capability's objective composer, in the catalogue. Run admits
-// it, then Explorer opens that circuit and follows the run.
+// The universal capability's objective composer, always in the run strip. Run
+// admits it, then Explorer opens that capability's Runs level and follows the run.
 async function followObjectiveRun(runId) {
   if (state.capability !== OBJECTIVE_CAPABILITY) return openCapability({ capabilityId: OBJECTIVE_CAPABILITY }, { run: runId, at: 'observe' });
   maintenance.open('observe');

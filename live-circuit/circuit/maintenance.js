@@ -13,7 +13,7 @@ import { milliseconds } from './run-evidence.mjs';
 import { executionGraph, nestedInvocations, invokingNode } from './nested-execution.js';
 import { OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { nodeRows, nodeStatus, rowLabel, sceneKey, selectionForScene } from './explorer-model.mjs';
-import { circuitParts, readTrail, stage, draftScope, operationActions, sectionsFor, lightOf } from './maintenance-model.mjs';
+import { circuitParts, readTrail, stage, draftScope, operationActions, sectionsFor, lightOf, catalogueMatches } from './maintenance-model.mjs';
 
 const $ = id => document.getElementById(id);
 const button = (text, onclick, attrs = {}) => el('button', { type:'button', class:'cm-btn', text, onclick, ...attrs });
@@ -42,7 +42,7 @@ const PART_LEVELS=new Set(['given','field','event','operation','provider','outco
 export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild}) {
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
-  let look,trail,source,scene,error,model,lastFrame,ready=false,live={key:null,shapes:[]},runsOpened=null,invokedKey='',evidenceKey='',queued=false;
+  let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',catalogueStart=0,live={key:null,shapes:[]},runsOpened=null,invokedKey='',evidenceKey='',queued=false;
   // The lens says what the open run says; it is rebuilt when that run starts or ends, not on every receipt.
   const evidenceOf=()=>{const e=runtime.evidence?.();return e?[e.runId,e.state,e.duration!=null,e.terminal?.kind ?? ''].join('|'):'';};
   const current=()=>trail.at(-1) ?? [];
@@ -201,26 +201,39 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
 
   function catalogue() {
-    const search = el('input',{type:'search',class:'cm-input',placeholder:'Filter capabilities','aria-label':'Filter catalogue'});
+    const search = el('input',{type:'search',class:'cm-input',placeholder:'Filter by any words in a capability’s name or namespace','aria-label':'Filter catalogue','data-catalogue-search':''});
     const list = el('div'), count = line('');
-    let start = 0;
+    search.value = catalogueQuery;
     function render() {
-      const text=search.value.toLowerCase();
-      const matches = state.catalog.filter(c => [c.capabilityId,c.namespaceId].join(' ').toLowerCase().includes(text));
-      count.textContent = state.catalog.length ? matches.length + ' capabilities · catalogue health is not in this read'
+      const matches = catalogueMatches(state.catalog,catalogueQuery);
+      if (catalogueStart >= matches.length) catalogueStart = 0;
+      count.textContent = state.catalog.length ? matches.length + ' of ' + state.catalog.length + ' capabilities · catalogue health is not in this read'
         : state.catalogError || 'Reading the capability catalogue…';
-      list.replaceChildren(grid('Capabilities',...matches.slice(start,start+40).map(c => tile(c.capabilityId,c.namespaceId ?? '',() => openCapability(c),'cube'))));
+      list.replaceChildren(grid('Capabilities',...matches.slice(catalogueStart,catalogueStart+40).map(c => tile(c.capabilityId,c.namespaceId ?? '',() => openCapability(c),'cube'))));
       const pages=el('div',{class:'cm-actions'});
-      if (start) pages.append(button('Previous',() => { start -= 40; render(); }));
-      if (start+40 < matches.length) pages.append(button('Next',() => { start += 40; render(); }));
+      if (catalogueStart) pages.append(button('Previous',() => { catalogueStart -= 40; render(); }));
+      if (catalogueStart+40 < matches.length) pages.append(button('Next',() => { catalogueStart += 40; render(); }));
       list.append(pages);
     }
-    search.oninput = () => { start = 0; render(); };
-    block(lens,'page-head',{glyph:'catalog',title:'The capability catalogue',kicker:'Estate',lede:'Open a capability onto its scenario circuit, or start from an objective.'});
-    show('objective');
+    search.oninput = () => { catalogueQuery = search.value; catalogueStart = 0; render(); };
+    block(lens,'page-head',{glyph:'catalog',title:'The capability catalogue',kicker:'Estate',
+      lede:'Open a capability onto its scenario circuit and run it from its input, or start from an objective in the run strip above.'});
     render(); lens.append(search,count,list);
     if(state.catalogRetry) lens.append(button('Retry the catalogue',state.catalogRetry));
   }
+
+  // Run this capability: its input contract opens at the Given level, or in
+  // its own step when no circuit is available, with the first field focused.
+  function runForm() {
+    if(!state.capability) return;
+    prepare();
+    go(ready && scene?.byLevel?.has('given-1') ? [['level','given','1']] : [['run']],false);
+    const fields=[...($('payload-fields')?.querySelectorAll('input,select,textarea') ?? [])];
+    const first=fields.find(n => !n.disabled && !n.readOnly && n.type!=='hidden') ?? $('payload') ?? lens;
+    first.focus({preventScroll:true});
+    first.scrollIntoView({block:'center'});
+  }
+  $('run-capability')?.addEventListener('click',runForm);
 
   function remember(cap) {
     if(!cap) return;
@@ -250,6 +263,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
 
   function render() {
     prepare();
+    const runCapability=$('run-capability');
+    if(runCapability) { runCapability.disabled=!state.capability; runCapability.title=state.capability ? 'Open '+state.capability+'’s input and run it' : 'Open a capability from the catalogue first'; }
     const active=document.activeElement,range=active && 'selectionStart' in active ? [active.selectionStart,active.selectionEnd] : null;
     park();
     const deck=source,doc=state.document,ws=state.ws,sc=scenario();
@@ -287,12 +302,19 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       active.focus({preventScroll:true});
       if(range) try { active.setSelectionRange(...range); } catch {}
     }
+    // A rebuilt catalogue keeps its filter's focus and caret.
+    else if(active?.hasAttribute?.('data-catalogue-search') && !active.isConnected) {
+      const next=lens.querySelector('[data-catalogue-search]');
+      next?.focus({preventScroll:true});
+      if(next && range) try { next.setSelectionRange(...range); } catch {}
+    }
   }
 
   function levelBody({at,entry,levels,deck,doc,ws,sc,key,changes}) {
     let [type,id]=current();
     const missing = () => lens.append(line('This selection is unavailable in the current read.'));
     if(!ready && !state.capability && type!=='catalogue') return catalogue();
+
     if(!type || type==='level') {
       if(at==='change') type='changes';
       else if(!ready) {
@@ -313,13 +335,14 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const title=([kind,k,index])=>kind==='level'?levels[k+'-'+index]?.title ?? k:
       kind==='coordinate'?ws?.coordinates.find(c=>c.id===k)?.label || k:
       kind==='section'?ws?.nodes.get(k)?.label ?? k:kind==='row'?'Record '+(Number(index)+1):
-      kind==='action'?operationActions[k]?.[0] ?? k:kind==='sections'?'Declaration sections':kind==='catalogue'?'Catalogue':k || kind;
+      kind==='action'?operationActions[k]?.[0] ?? k:kind==='sections'?'Declaration sections':kind==='catalogue'?'Catalogue':kind==='run'?'Run this capability':k || kind;
     if(current()[0]!=='level') {
       const crumbs=el('nav',{'aria-label':'Declaration trail',class:'cm-edit-nav'},[button('Circuit',root)]);
       trail.forEach((step,i)=>crumbs.append(' › ',button(title(step),()=>go(trail.slice(0,i+1)))));
       lens.replaceChildren(crumbs);
     }
     if (type === 'catalogue') return catalogue();
+    if (type === 'run') return show('observe');
     if (type === 'changes') return changeSet(doc,changes);
     if (type === 'sections' || type === 'coordinate') return sections(type,id,ws,sc);
     if (type === 'part') return part(id,deck,doc,ws,sc);
@@ -458,5 +481,5 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
 
   return { render,frame,write,restore,reset:at => { trail = at ? [['level',at,'1']] : []; runsOpened=null; },component,selected,
-    open:at => go([['level',at,'1']]) };
+    open:at => go([['level',at,'1']]),run:runForm };
 }

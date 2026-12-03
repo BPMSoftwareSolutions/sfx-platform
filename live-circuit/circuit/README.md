@@ -15,7 +15,10 @@ splitters, Paged/Linear switch or separate execution player.
   with the design's original blocks, artwork and layout. The trail and browser
   history keep the open level (`look`, `at`, `n`, `trail`). **Open live
   estate** opens the observed topology.
-- **Run strip:** the scenario, the mode (**Live receipts** or the replay clock),
+- **Run strip:** its first line starts a run. **Run this capability** opens the
+  open capability's input contract with its first field focused, and the
+  objective composer beside it runs the universal capability. Its second line
+  holds the scenario, the mode (**Live receipts** or the replay clock),
   **Replay latest run**, **Pause**/**Resume**, **Step**, speed, **Return to
   live**, the cursor and the light/dark theme. Changing looks or levels keeps
   the clock.
@@ -112,8 +115,11 @@ keeping their query. Explorer drops the retired `node`, `row`, `page`,
 `detailPage`, `view`, `nestedLayout` and `display` parameters when it loads.
 
 - **Catalogue:** with no capability selected, the lens lists the returned
-  capabilities, with filtering, paging and an explicit retry for a failed read.
-- **Objective composer:** in the catalogue and the Runs level, the universal
+  capabilities, 40 to a page, with an explicit retry for a failed read. The
+  filter matches every word, in any order, against the text each returned
+  item carries (its identity, namespace and any title or description), so
+  *financial report* finds `generate-executive-financial-report`.
+- **Objective composer:** always in the run strip, the universal
   `request-capability-from-objective-v3` composer. Type or dictate an objective (the
   prompt shell's mic icon and voice status), press **Run**, and Explorer opens
   that capability's Runs level and follows the run. The requested-capabilities
@@ -121,7 +127,8 @@ keeping their query. Explorer drops the retired `node`, `row`, `page`,
   spoken text: tool-result JSON and machine payloads are never read aloud, while
   the on-screen text stays verbatim. Text always works when dictation or audio
   is unavailable.
-- **Observe:** at the Given level. The input contract becomes one control per
+- **Observe:** at the Given level, which **Run this capability** opens. When the
+  circuit is unavailable, the same button opens the input in its own step. The input contract becomes one control per
   declared field: constants are fixed, enums are lists, strings are text, string
   arrays are one item per line, and anything else is a JSON value. The fields
   write the input JSON shown below them. That JSON is what is submitted, and

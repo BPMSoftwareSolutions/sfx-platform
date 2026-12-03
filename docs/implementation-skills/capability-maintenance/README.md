@@ -22,13 +22,20 @@ adapts the published reads in these modules:
 | `console-scene.js` | The scene adapter: looks, levels and the evidence identity of each drawn part |
 | `maintenance.js` | The console controller: levels, lights, lens bodies, child invocations, catalogue and change set |
 | `circuit-runtime.js` | Headless observation: live receipts, replay clock, child scoping and declaration detail |
-| `run-context.js`, `observe-panel.js`, `objective-run.js` | Run evidence, Observe and the objective composer, shown in their levels |
+| `run-context.js`, `observe-panel.js`, `objective-run.js` | Run evidence and Observe, shown in their levels, and the objective composer in the run strip |
 
 Only mapped scene identities receive lights. A navigation link on a legend or
 result caption does not establish an evidence identity. `lightOf` in
 `maintenance-model.mjs` maps the traversal (current, busy, phases, visited) to
 the design's light classes. Each light also carries the traversal facts as data
 attributes for acceptance evidence.
+
+The run strip always offers both ways to start a run. **Run this capability**
+opens the Given level, or a separate input step when the circuit is unavailable,
+with the first editable field focused. The objective composer beside it admits
+the universal capability and follows that run in its Runs level. The design
+reference has no run entry, so the platform owns these controls. Keep them
+visible on every capability, never inside a level the user must find first.
 
 The run strip replays the latest run in place. Pause, step, speed and return to
 live keep the clock across looks and levels. The Runs level shows the run lines,
@@ -46,7 +53,8 @@ Panels whose controllers address elements by id stay connected in a hidden
 dock. The lens moves them in at their level and returns them before it
 rebuilds, keeping focus and selection.
 
-The catalogue lists the returned capabilities. Full health queues, comparison
+The catalogue lists the returned capabilities. Its filter matches every word,
+in any order, against each item's returned text. Full health queues, comparison
 columns, caller lists and the reference run itinerary require corresponding
 published facts. Keep missing facts explicit. Local proposals expire when
 the page closes and confer no write authority. Opening a view never admits a run.

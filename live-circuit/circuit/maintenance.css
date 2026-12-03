@@ -25,8 +25,14 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 .cm-empty { display: grid; place-items: center; min-height: 240px; border: 1px dashed var(--line-2); border-radius: 16px; color: var(--muted); }
 .cm-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* The run strip, under the toolbar: the scenario, then the run's clock and its controls. */
-.cm-run { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: -4px 0 12px; font-size: 12.5px; color: var(--muted); }
+/* The run strip, under the toolbar. Its first line starts a run: this capability
+   from its input, or an objective. Its second line is the scenario, the run's
+   clock and its playback controls. */
+.cm-run { display: grid; gap: 8px; margin: -4px 0 12px; font-size: 12.5px; color: var(--muted); }
+.cm-run-start { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cm-run-play { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.console-surface .cm-btn.cm-run-capability { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 12px;
+  font-size: 13.5px; font-weight: 600; flex: none; }
 .cm-run .mode { padding: 0 10px; height: 34px; display: inline-flex; align-items: center; border-radius: 999px; font-weight: 600;
   font-variant-numeric: tabular-nums; border: 1px solid var(--line); background: var(--bg-2); color: var(--accent-2); }
 .cm-run .mode.replay { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
@@ -113,18 +119,23 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 .authority-value { font: 12px/1.6 var(--mono); padding: 2px 0; }
 @media (max-width: 900px) { .evidence-grid { grid-template-columns: 1fr; } }
 
-/* The objective composer: the universal capability's way in, in the catalogue. */
-.objective-row { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); }
-.objective-field { flex: 1; min-width: 0; display: grid; gap: 2px; }
-#objective-input { width: 100%; min-height: 34px; max-height: 140px; resize: vertical; border: 0; background: transparent; color: var(--text); font: 14px/1.5 inherit; padding: 4px 0 0; }
+/* The objective composer: the universal capability's way in, always in the run strip. */
+.objective-row { flex: 1 1 420px; min-width: 0; display: flex; gap: 8px; align-items: center; padding: 4px 5px 4px 12px; border: 1px solid var(--line-2);
+  border-radius: 12px; background: var(--bg-2); }
+.objective-row:focus-within { border-color: var(--accent-2); }
+.objective-glyph { display: inline-flex; align-items: center; color: var(--accent-2); flex: none; }
+.objective-field { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+#objective-input { flex: 1; min-width: 0; min-height: 34px; max-height: 140px; resize: none; border: 0; background: transparent; color: var(--text);
+  font: 14px/1.5 system-ui, sans-serif; padding: 6px 0; field-sizing: content; }
 #objective-input:focus-visible { outline: 0; }
-.voice-status { min-height: 16px; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-status { flex: none; max-width: 240px; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .voice-status.listening { color: var(--accent-light); }
 .console-surface .objective-mic { height: 34px; width: 38px; display: inline-flex; align-items: center; justify-content: center; flex: none; padding: 0;
   border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel); color: var(--text); }
 .objective-mic.listening { color: var(--bg); background: var(--accent-light); border-color: var(--accent-light); }
 .objective-mic:disabled { opacity: .45; cursor: default; }
-.objective-status { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.objective-status { flex-basis: 100%; color: var(--muted); font-size: 12px; margin: 0; }
+.objective-status:empty { display: none; }
 .objective-status.error { color: var(--danger); }
 .summary-strip { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
 .summary-player { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }

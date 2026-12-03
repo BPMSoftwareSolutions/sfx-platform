@@ -43,6 +43,19 @@ export function circuitParts(deck) {
     related: id => [...(links.get(id) ?? [])].map(key => parts.get(key) ?? details.get(key)).filter(Boolean) };
 }
 
+// The catalogue filter: every word must appear, in any order, in the text the
+// catalogue read returned for a capability (its identity, namespace and any
+// title or description it carries). Hyphenated identities also match as words.
+export function catalogueMatches(items, filter) {
+  const terms = String(filter ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return items;
+  return items.filter(item => {
+    const text = Object.values(item ?? {}).filter(v => typeof v === 'string').join(' ').toLowerCase();
+    const words = text + ' ' + text.replace(/[-_:./]+/g, ' ');
+    return terms.every(term => words.includes(term));
+  });
+}
+
 export function readTrail(params) {
   try {
     const trail = JSON.parse(params.get('trail'));

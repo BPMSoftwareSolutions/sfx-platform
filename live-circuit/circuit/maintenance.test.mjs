@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { circuitParts, draftScope, readTrail, sectionsFor, stage } from './maintenance-model.mjs';
+import { catalogueMatches, circuitParts, draftScope, readTrail, sectionsFor, stage } from './maintenance-model.mjs';
 import { scenarioConsole, sceneLevels } from './console-scene.js';
 import { resolve } from './console-blocks.js';
 import { CIRCUIT_FILES } from './web-assets.mjs';
@@ -88,4 +88,19 @@ test('declared coordinates take precedence and unknown groups remain reachable',
 test('web and native packaging share all maintenance assets', () => {
   for (const file of ['maintenance.js','maintenance-model.mjs','maintenance.css','console-scene.js','console-view.js','console-blocks.js','console-layout.js','console-design.js','console-theme.css','console-design.css'])
     assert.equal(CIRCUIT_FILES.get('/circuit/'+file)[0],file);
+});
+
+test('the catalogue filter matches words in any order across the returned fields', () => {
+  const items = [
+    { capabilityId: 'generate-executive-financial-report-v12', namespaceId: 'sidefx:capabilities', title: 'Executive financial report' },
+    { capabilityId: 'request-capability-from-objective-v3', namespaceId: 'sidefx:capabilities' },
+    { capabilityId: 'ask-model', namespaceId: 'sidefx:agents', description: 'Ask a model one question' }];
+  const ids = filter => catalogueMatches(items, filter).map(c => c.capabilityId);
+  assert.deepEqual(ids(''), items.map(c => c.capabilityId));
+  assert.deepEqual(ids('report financial'), ['generate-executive-financial-report-v12']);
+  assert.deepEqual(ids('objective request'), ['request-capability-from-objective-v3']);
+  assert.deepEqual(ids('question'), ['ask-model']);
+  assert.deepEqual(ids('agents'), ['ask-model']);
+  assert.deepEqual(ids('Executive Financial'), ['generate-executive-financial-report-v12']);
+  assert.deepEqual(ids('financial objective'), []);
 });
