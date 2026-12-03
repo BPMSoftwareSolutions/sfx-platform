@@ -1,0 +1,122 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "vitals",
+  "label": "Vitals",
+  "meaning": "A row of tiles, under its heading where it has one: each a link to where it is worked on, its glyph or emblem and name, its value with what it is out of, a line under it, and on hover or focus what it says in full, from the data.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true
+    },
+    "items": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "glyph": "value",
+        "label": "text",
+        "value": "text",
+        "of": "text",
+        "note": "text",
+        "tone": "value",
+        "href": "text",
+        "about": "text",
+        "mark": "value"
+      }
+    },
+    "heading": {
+      "kind": "text",
+      "about": "The row's heading, drawn above it with its glyph; absent for a row that needs none."
+    },
+    "heading-glyph": {
+      "kind": "value"
+    }
+  },
+  "parts": [
+    {
+      "tag": "h3",
+      "when": "@heading",
+      "class": "cm-set-head",
+      "children": [
+        {
+          "icon": "@heading-glyph",
+          "size": "sm",
+          "when": "@heading-glyph"
+        },
+        {
+          "tag": "span",
+          "text": "@heading"
+        }
+      ]
+    },
+    {
+      "tag": "div",
+      "class": "cm-vitals",
+      "attrs": {
+        "role": "list",
+        "aria-label": "@label"
+      },
+      "children": [
+        {
+          "tag": "a",
+          "class": "cm-vital cm-tone-{@v/tone}",
+          "attrs": {
+            "href": "@v/href",
+            "role": "listitem"
+          },
+          "children": [
+            {
+              "tag": "span",
+              "class": "cm-vital-head",
+              "children": [
+                {
+                  "mark": "@v/mark?",
+                  "when": "@v/mark?"
+                },
+                {
+                  "icon": "@v/glyph",
+                  "size": "sm",
+                  "unless": "@v/mark?"
+                },
+                {
+                  "tag": "span",
+                  "text": "@v/label"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-vital-value",
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": "@v/value"
+                },
+                {
+                  "tag": "small",
+                  "text": "@v/of",
+                  "when": "@v/of"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-vital-note",
+              "text": "@v/note",
+              "when": "@v/note"
+            },
+            {
+              "tag": "span",
+              "class": "cm-pop",
+              "attrs": {
+                "role": "tooltip"
+              },
+              "text": "@v/about"
+            }
+          ],
+          "each": "@items",
+          "as": "v"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/console.draft.json",
- "title": "The capability console's words (designs/capability-maintenance, draft)",
+ "title": "The capability console's words (sfx-platform console)",
  "description": "Every word the console's pages say that is not the estate's own, and every word a state is said in: the words for each status a capability's view data carries (data/capabilities status), each value the catalogue keeps, each of the estate's rules with the refusal it answers, the platforms a port binds, the work queues, the lifecycle, the authoring statements a declaration runs, and how a declaration ends. A block names them by key (@console/status/tooling/{@cap/status/tooling}/label), so no block holds a word and none tells a false from a NULL.",
  "type": "object",
  "additionalProperties": false,
@@ -21,7 +20,8 @@
  ],
  "properties": {
   "$schema": {
-   "const": "../../contracts/console.draft.schema.json"
+   "const": "contracts/console.schema.json",
+   "description": "This contract, by its path from the console folder (live-circuit/circuit/console)."
   },
   "id": {
    "const": "console"

@@ -1,0 +1,132 @@
+{
+  "$schema": "contracts/registry.schema.json",
+  "documents": [
+    {
+      "file": "data/views.json",
+      "as": "views"
+    },
+    {
+      "file": "data/console.json",
+      "as": "words"
+    },
+    {
+      "file": "data/blocks/card.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/circuit.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/group-list.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/guides.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/lens-head.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/queue-table.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/quote.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/toolbar.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/trail.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/vitals.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/word-field.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/page-head.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/controls.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/stack.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/editor.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/figure.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/range-pills.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/paragraph.json",
+      "as": "block"
+    },
+    {
+      "file": "data/blocks/crumbs.json",
+      "as": "block"
+    },
+    {
+      "file": "data/pages/capability.json",
+      "as": "page"
+    },
+    {
+      "file": "data/pages/catalogue.json",
+      "as": "page"
+    },
+    {
+      "file": "data/glyphs.json",
+      "as": "glyphs"
+    }
+  ],
+  "contracts": [
+    "contracts/block.schema.json",
+    "contracts/capability.schema.json",
+    "contracts/catalogue.schema.json",
+    "contracts/circuit.schema.json",
+    "contracts/console.schema.json",
+    "contracts/glyphs.schema.json",
+    "contracts/registry.schema.json",
+    "contracts/runs.schema.json",
+    "contracts/views.schema.json",
+    "contracts/work.schema.json",
+    "contracts/workspace.schema.json"
+  ],
+  "emblems": {
+    "apply-declared-change": "assets/emblems/apply-declared-change.png",
+    "ask-model": "assets/emblems/ask-model.png",
+    "ask-system-one": "assets/emblems/ask-system-one.png",
+    "generate-executive-financial-report": "assets/emblems/generate-executive-financial-report.png",
+    "http-client-vault-exchange": "assets/emblems/http-client-vault-exchange.png",
+    "http-exchange": "assets/emblems/http-exchange.png",
+    "read-dsl-authoring-fingerprint": "assets/emblems/read-dsl-authoring-fingerprint.png",
+    "request-capability-from-objective-v3": "assets/emblems/request-capability-from-objective-v3.png",
+    "sda-declared-read-graph-provider-v1": "assets/emblems/sda-declared-read-graph-provider-v1.png",
+    "sfx-estate-database-credential": "assets/emblems/sfx-estate-database-credential.png",
+    "sfx-estate-database-run-statement": "assets/emblems/sfx-estate-database-run-statement.png",
+    "sfx-vault-file-host": "assets/emblems/sfx-vault-file-host.png",
+    "sfx-vault-file-reference": "assets/emblems/sfx-vault-file-reference.png",
+    "sfx-vault-secret-service-reference-carry": "assets/emblems/sfx-vault-secret-service-reference-carry.png",
+    "sk-node-platform": "assets/emblems/sk-node-platform.png",
+    "sql-server-client-execute": "assets/emblems/sql-server-client-execute.png"
+  }
+}

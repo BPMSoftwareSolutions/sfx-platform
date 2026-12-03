@@ -1,0 +1,93 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "figure",
+  "label": "Figure",
+  "meaning": "A figure of the infographic layer at the page's full width: a Reveal flow in a layout, an infographic or a sheet, embedded whole in a frame of its own shape with its controls, views and themes; bound to the page's situation where the workspace lays its words, marks and tones over its things; and, under it, what the page adds. It carries the controls that reach it, so a change lights it.",
+  "slots": {
+    "diagram": {
+      "kind": "value",
+      "about": "A Learning Studio diagram, by id."
+    },
+    "layout": {
+      "kind": "value",
+      "about": "The infographic layer's layout a diagram opens in. Absent: the layer's default."
+    },
+    "infographic": {
+      "kind": "value",
+      "about": "An infographic of the infographic layer, by id."
+    },
+    "sheet": {
+      "kind": "value",
+      "about": "A sheet of the infographic layer, by id."
+    },
+    "id": {
+      "kind": "value",
+      "about": "The figure's own name on its page."
+    },
+    "trace": {
+      "kind": "value",
+      "about": "The trace it opens on."
+    },
+    "without": {
+      "kind": "data",
+      "about": "Things or links left out of this configuration and the paths that use them."
+    },
+    "view": {
+      "kind": "value",
+      "about": "The view this placement opens in, flat or spatial."
+    },
+    "flows": {
+      "kind": "value",
+      "about": "all: every flow at once; one: one at a time."
+    },
+    "play": {
+      "kind": "flag",
+      "about": "Whether it plays as soon as it is shown."
+    },
+    "things": {
+      "kind": "data",
+      "about": "Things of the infographic to lay the workspace's own words, marks and tones over, each by id."
+    },
+    "title": {
+      "kind": "text",
+      "about": "What the figure is, for a reader who cannot see it. Absent: the diagram's or infographic's title."
+    },
+    "extra": {
+      "kind": "content",
+      "about": "What stands under the figure."
+    }
+  },
+  "parts": [
+    {
+      "tag": "figure",
+      "class": "ws-figure",
+      "children": [
+        {
+          "figure": {
+            "diagram": "@diagram",
+            "layout": "@layout",
+            "infographic": "@infographic",
+            "sheet": "@sheet",
+            "id": "@id",
+            "trace": "@trace",
+            "without": "@without",
+            "view": "@view",
+            "flows": "@flows",
+            "play": "@play",
+            "things": "@things",
+            "title": "@title"
+          }
+        },
+        {
+          "tag": "div",
+          "class": "ws-figure-extra",
+          "slot": "@extra",
+          "when": "@extra"
+        }
+      ],
+      "attrs": {
+        "data-ws-impact": "@reached-by"
+      }
+    }
+  ]
+}

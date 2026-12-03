@@ -1,0 +1,334 @@
+{
+  "$schema": "contracts/workspace.schema.json",
+  "id": "capability",
+  "title": "@capabilities/{@inputs/cap}/name",
+  "about": "A capability, starting from its scenario circuit: the blueprint, the capability node or the SideFX node language, each drawn from what the estate declares of it. Every part of the circuit opens one level deeper (the capability, its input and each field, its event, a page of operations and each operation, each provider, each outcome, its runs, its execution authority), and every level is visual: the part lit in the circuit, its head, its facts as tiles that open where each is changed, and what can be done to it. Every change waits in one change set.",
+  "source": {
+    "description": "The circuit as scripts/circuit.mjs lays it out (data/circuits/<capability>.json) from the estate as scripts/capture.mjs read it, the runs and work recorded for it, and the circuit's own data (data/circuit/views.json); the console's words from data/console/console.json.",
+    "from": "designs/capability-maintenance/data/circuits"
+  },
+  "reads": {
+    "capabilities": {
+      "folder": "designs/capability-maintenance/data/capabilities"
+    },
+    "runs": {
+      "folder": "designs/capability-maintenance/data/runs"
+    },
+    "work": {
+      "folder": "designs/capability-maintenance/data/work"
+    },
+    "console": {
+      "file": "designs/capability-maintenance/data/console/console.json"
+    },
+    "circuits": {
+      "folder": "designs/capability-maintenance/data/circuits"
+    },
+    "circuit-views": {
+      "file": "designs/capability-maintenance/data/circuit/views.json"
+    }
+  },
+  "inputs": {
+    "cap": {
+      "label": "Capability",
+      "kind": "choice",
+      "default": "generate-executive-financial-report",
+      "options": [
+        {
+          "id": "generate-executive-financial-report",
+          "label": "Executive financial report"
+        },
+        {
+          "id": "generate-executive-financial-report-v12",
+          "label": "Executive financial report v12"
+        }
+      ],
+      "glyph": "cube",
+      "about": "The capability whose console this is: the two the design is built on first.",
+      "placement": "inline"
+    },
+    "look": {
+      "label": "View",
+      "kind": "choice",
+      "default": "wide",
+      "options": [
+        {
+          "id": "wide",
+          "label": "Scenario circuit blueprint"
+        },
+        {
+          "id": "blueprint",
+          "label": "Circuit in rows"
+        },
+        {
+          "id": "node",
+          "label": "Capability node"
+        },
+        {
+          "id": "language",
+          "label": "SideFX node language"
+        },
+        {
+          "id": "estate",
+          "label": "In the estate"
+        }
+      ],
+      "glyph": "route",
+      "placement": "inline",
+      "about": "How the circuit is drawn: the blueprint as the platform draws it, the circuit folded into rows, the capability as one node, the SideFX node language, or the last run across the estate, every capability it invoked a circuit of its own."
+    },
+    "at": {
+      "label": "Component",
+      "kind": "choice",
+      "default": "circuit",
+      "options": [
+        {
+          "id": "circuit",
+          "label": "The whole circuit"
+        },
+        {
+          "id": "boundary",
+          "label": "The capability"
+        },
+        {
+          "id": "inquiry",
+          "label": "A relevant inquiry"
+        },
+        {
+          "id": "given",
+          "label": "Input contract"
+        },
+        {
+          "id": "field",
+          "label": "An input field"
+        },
+        {
+          "id": "event",
+          "label": "Event"
+        },
+        {
+          "id": "word",
+          "label": "A word of it"
+        },
+        {
+          "id": "page",
+          "label": "A page of operations"
+        },
+        {
+          "id": "operation",
+          "label": "An operation"
+        },
+        {
+          "id": "provider",
+          "label": "A provider"
+        },
+        {
+          "id": "outcome",
+          "label": "An outcome"
+        },
+        {
+          "id": "observe",
+          "label": "Its runs"
+        },
+        {
+          "id": "authority",
+          "label": "Execution authority"
+        },
+        {
+          "id": "change",
+          "label": "Change set"
+        }
+      ],
+      "set": "link",
+      "glyph": "route",
+      "placement": "inline",
+      "about": "The part of the circuit that is open."
+    },
+    "n": {
+      "label": "Which",
+      "kind": "number",
+      "default": 1,
+      "min": 1,
+      "reach": 24,
+      "step": 1,
+      "glyph": "rows",
+      "placement": "inline",
+      "about": "Which one of its kind is open: the inquiry, the field, the word, the page, the operation, the provider or the outcome, counted from one."
+    }
+  },
+  "top": [
+    {
+      "block": "trail",
+      "label": "@console/words/crumbs",
+      "home": [
+        {
+          "href": "{@app}",
+          "glyph": "home",
+          "label": "@console/words/estate"
+        },
+        {
+          "href": "catalogue",
+          "glyph": "catalog",
+          "label": "@console/words/catalogue-title"
+        }
+      ],
+      "steps": {
+        "each": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?/trail",
+        "as": "s",
+        "fields": {
+          "href": "?cap={@inputs/cap}&look={@inputs/look}&{@s/to}",
+          "glyph": "@s/glyph",
+          "label": "@s/label"
+        }
+      }
+    }
+  ],
+  "blocks": [
+    {
+      "block": "toolbar",
+      "label": "@circuit-views/words/toolbar",
+      "views": "@control/look",
+      "meta": "@circuit-views/views",
+      "keep": "cap={@inputs/cap}&at={@inputs/at}&n={@inputs/n}",
+      "caps": "@control/cap",
+      "docs": "@capabilities",
+      "view": "@inputs/look",
+      "tools": [
+        {
+          "href": "catalogue",
+          "glyph": "catalog",
+          "label": "@console/words/catalogue-open",
+          "about": "@console/words/catalogue-lede"
+        },
+        {
+          "href": "?cap={@inputs/cap}&look={@inputs/look}&at=change",
+          "glyph": "difference",
+          "label": "@console/words/change-title",
+          "count": "@circuits/{@inputs/cap}/components/change-1/count",
+          "about": "@console/words/change-note"
+        }
+      ]
+    },
+    {
+      "block": "circuit",
+      "label": "@circuit-views/views/{@inputs/look}/about",
+      "drawing": "@circuits/{@inputs/cap}/views/{@inputs/look}",
+      "here": "@circuits/{@inputs/cap}/views/{@inputs/look}/here/{@inputs/at}-{@inputs/n}?",
+      "markers": "@circuit-views/markers"
+    },
+    {
+      "block": "lens-head",
+      "when": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?",
+      "glyph": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/glyph",
+      "mark": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/emblem?",
+      "tone": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/tone",
+      "kicker": "@circuit-views/kinds/{@inputs/at}/label",
+      "title": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/title",
+      "sub": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/sub?",
+      "base": "?cap={@inputs/cap}&look={@inputs/look}&",
+      "prev": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/prev?",
+      "next": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/next?",
+      "prev-label": "@circuit-views/words/prev",
+      "next-label": "@circuit-views/words/next",
+      "actions-label": "@circuit-views/words/actions",
+      "actions": {
+        "each": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/actions",
+        "as": "a",
+        "fields": {
+          "glyph": "@a/glyph",
+          "text": "@a/text",
+          "to": "@a/to"
+        }
+      }
+    },
+    {
+      "block": "quote",
+      "unless": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?",
+      "text": "@circuit-views/words/nothing-here",
+      "tone": "quiet"
+    },
+    {
+      "block": "word-field",
+      "when": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?/field?",
+      "name": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/name",
+      "label": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/label",
+      "glyph": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/glyph",
+      "value": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/value",
+      "multiline": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/multiline?",
+      "state": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/state",
+      "state-tone": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/tone",
+      "state-glyph": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/stateGlyph",
+      "kept-word": "@console/words/kept-in",
+      "kept": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/kept",
+      "compare": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/compare?",
+      "definition-word": "@console/words/definition-says",
+      "definition": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/definition?",
+      "column-word": "@console/words/column-holds",
+      "column": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/field/column?",
+      "nothing-word": "@console/words/nothing"
+    },
+    {
+      "block": "vitals",
+      "when": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?/facts/0?",
+      "label": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/title",
+      "items": {
+        "each": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/facts",
+        "as": "f",
+        "fields": {
+          "glyph": "@f/glyph",
+          "mark": "@f/mark?",
+          "label": "@f/label",
+          "value": "@f/value",
+          "of": "@f/of?",
+          "note": "@f/note?",
+          "tone": "@f/tone",
+          "about": "@f/about",
+          "href": "?cap={@inputs/cap}&look={@inputs/look}&{@f/to}"
+        }
+      }
+    },
+    {
+      "block": "editor",
+      "when": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?/code?",
+      "text": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/code/text",
+      "language": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/code/language",
+      "label": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/code/label"
+    },
+    {
+      "block": "stack",
+      "when": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?/sets?/0?",
+      "body": {
+        "each": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/sets",
+        "as": "set",
+        "blocks": [
+          {
+            "block": "vitals",
+            "label": "@set/label",
+            "heading": "@set/label",
+            "heading-glyph": "@set/glyph",
+            "items": {
+              "each": "@set/facts",
+              "as": "f",
+              "fields": {
+                "glyph": "@f/glyph",
+                "mark": "@f/mark?",
+                "label": "@f/label",
+                "value": "@f/value",
+                "of": "@f/of?",
+                "note": "@f/note?",
+                "tone": "@f/tone",
+                "about": "@f/about",
+                "href": "?cap={@inputs/cap}&look={@inputs/look}&{@f/to}"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "block": "figure",
+      "when": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}?/figure?",
+      "id": "flow-today-figure",
+      "infographic": "@circuits/{@inputs/cap}/components/{@inputs/at}-{@inputs/n}/figure"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 // Adapt the published scenario read to the console layout. Unknown catalogue,
 // caller, field and run facts must stay unknown. The run clock remains Explorer's.
 import {layoutEngine} from './console-layout.js';
-import {V,marks} from './console-design.js';
+import {V,marks} from './console-data.js';
 import {runExecutions,executionGraph,executedScenarios,invokingNode} from './nested-execution.js';
 // Facts a published scenario read does not carry stay explicitly unavailable.
 const unread={filled:'Catalogue completeness unavailable','label-newest':'Label comparison unavailable',

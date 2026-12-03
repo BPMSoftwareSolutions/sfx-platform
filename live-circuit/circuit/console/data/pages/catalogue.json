@@ -1,0 +1,325 @@
+{
+  "$schema": "contracts/workspace.schema.json",
+  "id": "catalogue",
+  "title": "@console/words/catalogue-title",
+  "about": "Every capability the estate declares, read from the estate database: the catalogue's health, the work queues (offered to OV3 with values missing first), a page of the queue picked, and every capability by group, each opening its console.",
+  "source": {
+    "description": "Read from the estate database by scripts/capture.mjs in one SELECT over model.capability and the current estate model, paged by the console's page size; the console's words from data/console/console.json.",
+    "from": "designs/capability-maintenance/data/catalogue/catalogue.json"
+  },
+  "reads": {
+    "catalogue": {
+      "file": "designs/capability-maintenance/data/catalogue/catalogue.json"
+    },
+    "console": {
+      "file": "designs/capability-maintenance/data/console/console.json"
+    }
+  },
+  "inputs": {
+    "facet": {
+      "label": "Queue",
+      "kind": "choice",
+      "default": "urgent",
+      "options": [
+        {
+          "id": "urgent",
+          "label": "Offered, values missing"
+        },
+        {
+          "id": "silent",
+          "label": "Silent failures open"
+        },
+        {
+          "id": "lineage",
+          "label": "Superseded versions"
+        },
+        {
+          "id": "debt",
+          "label": "Technical debt"
+        },
+        {
+          "id": "tooling",
+          "label": "Offered to OV3"
+        },
+        {
+          "id": "attention",
+          "label": "Needing work"
+        }
+      ],
+      "glyph": "funnel",
+      "placement": "inline",
+      "about": "The work queue the table lists, the most urgent first."
+    },
+    "page": {
+      "label": "Page",
+      "kind": "number",
+      "default": 1,
+      "min": 1,
+      "reach": 19,
+      "step": 1,
+      "glyph": "rows",
+      "about": "Which page of the queue to list, the most urgent rows on the first."
+    }
+  },
+  "math": {
+    "at": {
+      "is": "{page} - 1",
+      "label": "The page's place in the queue's pages",
+      "digits": 0,
+      "glyph": "rows",
+      "about": "Pages are counted from one; the catalogue keeps them from zero."
+    }
+  },
+  "top": [
+    {
+      "block": "crumbs",
+      "label": "@console/words/crumbs",
+      "links": [
+        {
+          "href": "{@app}",
+          "glyph": "home",
+          "label": "@console/words/estate"
+        }
+      ],
+      "glyph": "catalog",
+      "title": "@console/words/catalogue-title"
+    }
+  ],
+  "panels": {
+    "left": {
+      "title": "@console/words/queue",
+      "blocks": [
+        {
+          "block": "controls",
+          "label": "@console/words/queue",
+          "fields": "@controls",
+          "submit": "@console/words/picker-open"
+        }
+      ]
+    },
+    "right": {
+      "title": "@console/words/console",
+      "blocks": [
+        {
+          "block": "paragraph",
+          "text": "@console/words/listed"
+        },
+        {
+          "block": "guides",
+          "label": "@console/words/console",
+          "items": {
+            "each": "@catalogue/consoles",
+            "as": "c",
+            "fields": {
+              "label": "@c",
+              "glyph": "cube",
+              "href": "capability?cap={@c}",
+              "about": "@console/words/open-console"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "blocks": [
+    {
+      "block": "page-head",
+      "glyph": "catalog",
+      "kicker": "@console/words/estate",
+      "title": "@console/words/catalogue-title",
+      "lede": "@console/words/catalogue-lede"
+    },
+    {
+      "block": "vitals",
+      "label": "@console/words/catalogue-health",
+      "items": [
+        {
+          "glyph": "cube",
+          "label": "@console/words/declared",
+          "value": "@catalogue/health/declared",
+          "about": "@console/words/declared-about",
+          "href": "#groups"
+        },
+        {
+          "glyph": "target",
+          "label": "@console/words/offered",
+          "value": "@catalogue/health/tooling",
+          "of": "{@console/words/of} {@catalogue/health/declared}",
+          "about": "@console/words/offered-about",
+          "href": "?facet=tooling"
+        },
+        {
+          "glyph": "siren",
+          "label": "@console/words/urgent",
+          "value": "@catalogue/health/tooling-unfilled",
+          "tone": "danger",
+          "about": "@console/words/urgent-about",
+          "href": "?facet=urgent"
+        },
+        {
+          "glyph": "finding",
+          "label": "@console/words/attention",
+          "value": "@catalogue/health/attention",
+          "tone": "warn",
+          "about": "@console/words/attention-about",
+          "href": "?facet=attention"
+        },
+        {
+          "glyph": "decl-newer",
+          "label": "@console/words/labels-stale",
+          "value": "@catalogue/health/labels-stale",
+          "of": "{@console/words/of} {@catalogue/health/labels}",
+          "tone": "danger",
+          "about": "@console/words/labels-stale-about"
+        },
+        {
+          "glyph": "pilcrow",
+          "label": "@console/words/words-in-columns",
+          "value": "@catalogue/health/words-in-columns",
+          "of": "{@console/words/of} {@catalogue/health/current-versions}",
+          "tone": "warn",
+          "about": "@console/words/words-in-columns-about"
+        },
+        {
+          "glyph": "question",
+          "label": "@console/words/inquiries-none",
+          "value": "@catalogue/health/inquiries-none",
+          "tone": "warn",
+          "about": "@console/words/inquiries-none-about",
+          "href": "?facet=attention"
+        },
+        {
+          "glyph": "alert",
+          "label": "@console/words/silent",
+          "value": "@catalogue/health/silent",
+          "tone": "danger",
+          "about": "@console/words/silent-about",
+          "href": "?facet=silent"
+        },
+        {
+          "glyph": "history",
+          "label": "@console/words/lineage",
+          "value": "@catalogue/health/lineage",
+          "about": "@console/words/lineage-about",
+          "href": "?facet=lineage"
+        },
+        {
+          "glyph": "learning",
+          "label": "@console/words/skills",
+          "value": "@catalogue/health/skills",
+          "of": "{@console/words/of} {@catalogue/health/declared}",
+          "tone": "warn",
+          "about": "@console/words/skills-about"
+        }
+      ]
+    },
+    {
+      "block": "card",
+      "id": "queue",
+      "title": "@console/facets/{@inputs/facet}/label",
+      "glyph": "@console/facets/{@inputs/facet}/glyph",
+      "note": {
+        "fill": "@console/words/queue-size",
+        "with": {
+          "size": "@catalogue/facets/{@inputs/facet}/size",
+          "per": "@console/page"
+        }
+      },
+      "body": [
+        {
+          "block": "range-pills",
+          "control": "@control/facet"
+        },
+        {
+          "block": "paragraph",
+          "text": "@console/facets/{@inputs/facet}/about"
+        },
+        {
+          "block": "queue-table",
+          "when": "@catalogue/facets/{@inputs/facet}/pages/{@math/at}?",
+          "caption": "@console/facets/{@inputs/facet}/label",
+          "columns": [
+            {
+              "label": "@console/words/capability"
+            },
+            {
+              "label": "@console/words/flags"
+            },
+            {
+              "label": "@console/words/inquiries"
+            },
+            {
+              "label": "@console/words/versions"
+            }
+          ],
+          "tooling-word": "@console/words/row-tooling",
+          "silent-word": "@console/words/row-silent",
+          "rows": {
+            "each": "@catalogue/facets/{@inputs/facet}/pages/{@math/at}?",
+            "as": "row",
+            "fields": {
+              "id": "@row",
+              "href": "capability?cap={@row}",
+              "console": "@catalogue/rows/{@row}/console?",
+              "tooling": "@catalogue/rows/{@row}/tooling?",
+              "debt": "@console/status/row-debt/{@catalogue/rows/{@row}/debt}?/label",
+              "debt-tone": "@console/status/row-debt/{@catalogue/rows/{@row}/debt}?/tone",
+              "silent": "@catalogue/rows/{@row}/silent?",
+              "lineage": "@catalogue/rows/{@row}/lineage?",
+              "inquiries": {
+                "fill": "@console/words/row-inquiries",
+                "with": {
+                  "n": "@catalogue/rows/{@row}/inquiries"
+                }
+              },
+              "inquiries-tone": "@console/status/inquiries-count/{@catalogue/rows/{@row}/inquiries}/tone",
+              "versions": "@catalogue/rows/{@row}/versions"
+            }
+          }
+        },
+        {
+          "block": "quote",
+          "unless": "@catalogue/facets/{@inputs/facet}/pages/{@math/at}?",
+          "text": "@console/words/queue-empty",
+          "tone": "quiet"
+        }
+      ]
+    },
+    {
+      "block": "card",
+      "id": "groups",
+      "title": "@console/words/groups",
+      "glyph": "folders",
+      "note": "@console/words/groups-note",
+      "body": [
+        {
+          "block": "group-list",
+          "groups": {
+            "each": "@catalogue/groups",
+            "as": "g",
+            "fields": {
+              "id": "@g/id",
+              "meta": {
+                "fill": "@console/words/group-meta",
+                "with": {
+                  "size": "@g/size",
+                  "tooling": "@g/tooling",
+                  "attention": "@g/attention"
+                }
+              },
+              "members": {
+                "each": "@g/ids",
+                "as": "m",
+                "fields": {
+                  "id": "@m",
+                  "href": "capability?cap={@m}",
+                  "console": "@catalogue/rows/{@m}/console?"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -8,8 +8,10 @@ const source = platformRoot(), vendor = path.join(desktopRoot, 'vendor');
 await rm(vendor, { recursive: true, force: true });
 const circuit = path.join(vendor, 'live-circuit/circuit');
 await mkdir(path.join(circuit, 'assets'), { recursive: true });
-for (const file of new Set([...CIRCUIT_FILES.values()].map(([file]) => file)))
+for (const file of new Set([...CIRCUIT_FILES.values()].map(([file]) => file))) {
+  await mkdir(path.dirname(path.join(circuit, file)), { recursive: true });
   await cp(path.join(source, 'live-circuit/circuit', file), path.join(circuit, file));
+}
 await mkdir(path.join(vendor, 'clients/api'), { recursive: true });
 for (const file of ['sfx-api.mjs', 'workspace.mjs', 'run-response.mjs', 'session-store.mjs', 'session-store.ps1', 'auth.mjs'])
   await cp(path.join(source, 'clients/api', file), path.join(vendor, 'clients/api', file));

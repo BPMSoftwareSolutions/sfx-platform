@@ -1,0 +1,990 @@
+{
+  "$schema": "contracts/views.schema.json",
+  "about": "The scenario circuit's five ways to see a capability, as data: how each view lays its parts out (in the drawing's own units), the tone each kind of part takes, the glyph each kind of thing wears, and every word a circuit says that is not the estate's own. scripts/circuit.mjs lays every capability out from these and its estate data; nothing here names a capability.",
+  "advance": 0.57,
+  "page": 7,
+  "tile": 120,
+  "order": [
+    "wide",
+    "blueprint",
+    "node",
+    "language",
+    "estate"
+  ],
+  "views": {
+    "wide": {
+      "label": "Scenario circuit blueprint",
+      "glyph": "route",
+      "about": "The scenario circuit blueprint as the platform draws it: every page of operations side by side in one execution lane, the providers each page calls above it with their call boxes, Given before it, Then after it, and the runs beneath.",
+      "inset": 12,
+      "edge": 36,
+      "top": 100,
+      "scale": 0.6,
+      "lane": {
+        "side": 300,
+        "gap": 20
+      },
+      "page": {
+        "pad": 24
+      },
+      "provider": {
+        "height": 96,
+        "gap": 18,
+        "least": 230,
+        "pad": 14
+      },
+      "call": {
+        "top": 56,
+        "height": 52,
+        "gap": 12
+      },
+      "returns": 136,
+      "jog": {
+        "top": 156,
+        "step": 11
+      },
+      "event": {
+        "y": 216,
+        "height": 50
+      },
+      "lane2": {
+        "top": 262,
+        "height": 160,
+        "head": 24
+      },
+      "cell": {
+        "width": 150,
+        "gap": 22,
+        "top": 300,
+        "height": 96,
+        "ordinal": 30
+      },
+      "open": 452,
+      "caption": 488,
+      "bottom": 512,
+      "pill": {
+        "height": 46,
+        "gap": 14,
+        "contract": 64
+      },
+      "variant": {
+        "height": 56,
+        "gap": 14
+      },
+      "observe": {
+        "gap": 20,
+        "height": 110,
+        "chip": 330
+      },
+      "text": {
+        "title": 26,
+        "head": 22,
+        "event": 30,
+        "name": 18,
+        "small": 16,
+        "tiny": 14
+      },
+      "pop": {
+        "width": 420,
+        "line": 24,
+        "text": 17,
+        "pad": 14
+      },
+      "trace": {
+        "through": "steps",
+        "speed": 1600,
+        "dot": 11,
+        "hold": 2.5,
+        "sample": 2,
+        "enter": [
+          {
+            "part": "given"
+          },
+          {
+            "part": "operation"
+          }
+        ],
+        "step": [
+          {
+            "part": "call"
+          },
+          {
+            "part": "provider"
+          },
+          {
+            "part": "call"
+          },
+          {
+            "part": "operation"
+          }
+        ],
+        "next": [
+          {
+            "part": "operation",
+            "step": "next"
+          }
+        ],
+        "fail": [
+          {
+            "part": "operation",
+            "into": true
+          }
+        ],
+        "leave": [
+          {
+            "part": "then"
+          }
+        ],
+        "end": [],
+        "own": [
+          "operation"
+        ],
+        "input": [
+          "given"
+        ],
+        "fields": [
+          "field"
+        ],
+        "waits": [
+          "event"
+        ],
+        "returns": [
+          "then",
+          "outcome"
+        ]
+      }
+    },
+    "blueprint": {
+      "label": "Circuit in rows",
+      "glyph": "rows",
+      "about": "The scenario circuit folded into rows to fit a screen: Given, When and Then lanes inside the capability boundary, every operation in order with the port it calls and the provider that answers, a page of operations to a row, and the runs beneath.",
+      "width": 2200,
+      "inset": 12,
+      "top": 100,
+      "lane": {
+        "side": 290,
+        "edge": 36,
+        "gap": 20,
+        "head": 56
+      },
+      "row": {
+        "height": 350,
+        "provider": 66,
+        "port": 128,
+        "portHeight": 44,
+        "cell": 206,
+        "cellHeight": 78,
+        "caption": 318,
+        "bus": 16,
+        "busStep": 10
+      },
+      "cell": {
+        "gap": 26,
+        "pad": 24
+      },
+      "provider": {
+        "most": 470,
+        "gap": 24
+      },
+      "pill": {
+        "height": 46,
+        "gap": 14,
+        "contract": 64
+      },
+      "observe": {
+        "gap": 20,
+        "height": 120,
+        "chip": 330
+      },
+      "text": {
+        "title": 26,
+        "head": 22,
+        "name": 19,
+        "small": 16,
+        "tiny": 14
+      },
+      "pop": {
+        "width": 420,
+        "line": 24,
+        "text": 17,
+        "pad": 14
+      },
+      "trace": {
+        "through": "steps",
+        "speed": 1600,
+        "dot": 11,
+        "hold": 2.5,
+        "sample": 2,
+        "enter": [
+          {
+            "part": "given"
+          },
+          {
+            "part": "operation"
+          }
+        ],
+        "step": [
+          {
+            "part": "call"
+          },
+          {
+            "part": "provider"
+          },
+          {
+            "part": "call"
+          },
+          {
+            "part": "operation"
+          }
+        ],
+        "next": [
+          {
+            "part": "operation",
+            "step": "next"
+          }
+        ],
+        "fail": [
+          {
+            "part": "operation",
+            "into": true
+          }
+        ],
+        "leave": [
+          {
+            "part": "then"
+          }
+        ],
+        "end": [],
+        "own": [
+          "operation"
+        ],
+        "input": [
+          "given"
+        ],
+        "fields": [
+          "field"
+        ],
+        "waits": [
+          "event"
+        ],
+        "returns": [
+          "then",
+          "outcome"
+        ]
+      }
+    },
+    "node": {
+      "label": "Capability node",
+      "glyph": "card",
+      "about": "The capability as one node: its input, event and outcome, its state and evidence, the capabilities that call it above, the providers it binds beside it and the outcomes it ends in below.",
+      "width": 1760,
+      "spine": 660,
+      "node": {
+        "width": 780,
+        "height": 720,
+        "top": 300,
+        "head": 120,
+        "box": 124,
+        "gap": 34,
+        "tile": 84
+      },
+      "callers": {
+        "top": 36,
+        "width": 330,
+        "height": 196,
+        "gap": 24
+      },
+      "side": {
+        "left": 1150,
+        "width": 560,
+        "height": 128,
+        "gap": 18
+      },
+      "authority": {
+        "left": 24,
+        "width": 222,
+        "height": 200
+      },
+      "terminals": {
+        "gap": 120,
+        "radius": 78,
+        "spread": 210
+      },
+      "text": {
+        "title": 30,
+        "head": 22,
+        "name": 22,
+        "small": 17,
+        "tiny": 15
+      },
+      "pop": {
+        "width": 440,
+        "line": 25,
+        "text": 18,
+        "pad": 14
+      },
+      "trace": {
+        "through": "steps",
+        "speed": 900,
+        "dot": 11,
+        "hold": 2.5,
+        "sample": 2,
+        "enter": [
+          {
+            "part": "callers",
+            "optional": true
+          },
+          {
+            "part": "node"
+          }
+        ],
+        "step": [
+          {
+            "part": "provider"
+          },
+          {
+            "part": "node"
+          }
+        ],
+        "next": [],
+        "fail": [],
+        "leave": [
+          {
+            "part": "outcomes"
+          },
+          {
+            "part": "outcome",
+            "reached": true,
+            "into": true
+          }
+        ],
+        "end": [
+          {
+            "part": "outcomes"
+          },
+          {
+            "part": "outcome",
+            "reached": true,
+            "into": true
+          }
+        ],
+        "own": [
+          "node"
+        ],
+        "input": [
+          "given"
+        ],
+        "fields": [],
+        "waits": [
+          "event"
+        ],
+        "returns": [
+          "then",
+          "outcome"
+        ]
+      }
+    },
+    "language": {
+      "label": "SideFX node language",
+      "glyph": "hexagons",
+      "about": "The capability as a junction in the SideFX node language: the incoming request, the junction with its input, event and outcome, the providers that support it, the database authority beneath it, and its success and failure terminals with their results.",
+      "width": 2000,
+      "height": 1180,
+      "request": {
+        "left": 40,
+        "top": 410,
+        "width": 400,
+        "height": 190
+      },
+      "junction": {
+        "x": 900,
+        "y": 505,
+        "rx": 340,
+        "ry": 330,
+        "row": 58
+      },
+      "support": {
+        "left": 1180,
+        "top": 24,
+        "width": 600,
+        "head": 64,
+        "row": 66
+      },
+      "success": {
+        "x": 1500,
+        "y": 650,
+        "r": 165
+      },
+      "result": {
+        "left": 1700,
+        "width": 280,
+        "height": 160
+      },
+      "failure": {
+        "y": 1000,
+        "r": 92,
+        "first": 1050,
+        "step": 240,
+        "bus": 875
+      },
+      "authority": {
+        "left": 160,
+        "top": 890,
+        "width": 440,
+        "height": 160
+      },
+      "legend": {
+        "height": 54,
+        "bottom": 20
+      },
+      "text": {
+        "title": 26,
+        "head": 21,
+        "name": 22,
+        "small": 17,
+        "tiny": 15,
+        "big": 40
+      },
+      "pop": {
+        "width": 440,
+        "line": 25,
+        "text": 18,
+        "pad": 14
+      },
+      "trace": {
+        "through": "steps",
+        "speed": 1300,
+        "dot": 11,
+        "hold": 2.5,
+        "sample": 2,
+        "enter": [
+          {
+            "part": "request"
+          },
+          {
+            "part": "junction"
+          }
+        ],
+        "step": [
+          {
+            "part": "support"
+          },
+          {
+            "part": "provider"
+          },
+          {
+            "part": "support"
+          },
+          {
+            "part": "junction"
+          }
+        ],
+        "next": [],
+        "fail": [],
+        "leave": [
+          {
+            "part": "outcome",
+            "reached": true,
+            "into": true,
+            "optional": true
+          }
+        ],
+        "end": [
+          {
+            "part": "rejection"
+          },
+          {
+            "part": "outcome",
+            "reached": true,
+            "into": true,
+            "optional": true
+          }
+        ],
+        "own": [
+          "junction"
+        ],
+        "input": [
+          "request",
+          "given"
+        ],
+        "fields": [],
+        "waits": [
+          "event"
+        ],
+        "returns": [
+          "then",
+          "outcome"
+        ]
+      }
+    },
+    "estate": {
+      "label": "In the estate",
+      "glyph": "network",
+      "about": "The last run across the estate, as the platform's live estate view draws it: every capability the run executed is a chip holding its scenario circuit blueprint, lit as the run passes through it; the chips appear as they are invoked, the canvas widening to fit them, with an arrow for every invocation between them.",
+      "edge": 60,
+      "top": 96,
+      "head": 44,
+      "grid": {
+        "aspect": 1.8,
+        "gapX": 110,
+        "gapY": 80,
+        "lane": 12
+      },
+      "chip": {
+        "width": 960,
+        "pad": 22,
+        "head": 40,
+        "sub": 28,
+        "foot": 60,
+        "rx": 18
+      },
+      "pin": {
+        "every": 22,
+        "length": 12,
+        "width": 6,
+        "inset": 44
+      },
+      "fit": {
+        "margin": 40,
+        "glide": 0.9
+      },
+      "text": {
+        "title": 30,
+        "name": 25,
+        "small": 18,
+        "tiny": 15
+      },
+      "pop": {
+        "width": 560,
+        "line": 30,
+        "text": 21,
+        "pad": 18
+      },
+      "trace": {
+        "through": "calls",
+        "speed": 10000,
+        "dot": 9,
+        "hold": 3,
+        "sample": 2,
+        "enter": [
+          {
+            "part": "port-in",
+            "optional": true
+          },
+          {
+            "part": "given"
+          },
+          {
+            "part": "operation"
+          }
+        ],
+        "step": [
+          {
+            "part": "call"
+          },
+          {
+            "part": "provider"
+          }
+        ],
+        "call": [
+          {
+            "part": "port-out"
+          }
+        ],
+        "back": [
+          {
+            "part": "port-out"
+          },
+          {
+            "part": "provider"
+          }
+        ],
+        "next": [
+          {
+            "part": "call"
+          },
+          {
+            "part": "operation"
+          },
+          {
+            "part": "operation",
+            "step": "next",
+            "optional": true
+          }
+        ],
+        "fail": [
+          {
+            "part": "operation",
+            "into": true
+          }
+        ],
+        "leave": [
+          {
+            "part": "then"
+          },
+          {
+            "part": "port-in",
+            "optional": true
+          }
+        ],
+        "end": [],
+        "own": [
+          "operation"
+        ],
+        "input": [
+          "given"
+        ],
+        "fields": [
+          "field"
+        ],
+        "waits": [
+          "event"
+        ],
+        "returns": [
+          "then",
+          "outcome"
+        ]
+      }
+    }
+  },
+  "tones": {
+    "wide": {
+      "boundary": "blue",
+      "given": "gold",
+      "when": "blue",
+      "then": "green",
+      "provider": "violet",
+      "port": "blue",
+      "operation": "blue",
+      "observe": "cyan",
+      "authority": "amber",
+      "flow": "white",
+      "success": "green",
+      "failure": "red",
+      "unmatched": "amber",
+      "call": "blue",
+      "lane": "blue"
+    },
+    "blueprint": {
+      "boundary": "blue",
+      "given": "gold",
+      "when": "blue",
+      "then": "green",
+      "provider": "violet",
+      "port": "blue",
+      "operation": "blue",
+      "observe": "cyan",
+      "authority": "amber",
+      "flow": "white",
+      "success": "green",
+      "failure": "red",
+      "unmatched": "amber"
+    },
+    "node": {
+      "capability": "blue",
+      "input": "blue",
+      "event": "green",
+      "outcome": "violet",
+      "caller": "blue",
+      "provider": "violet",
+      "authority": "amber",
+      "flow": "white",
+      "success": "green",
+      "failure": "red",
+      "unmatched": "amber",
+      "evidence": "muted"
+    },
+    "language": {
+      "request": "blue",
+      "junction": "blue",
+      "input": "blue",
+      "event": "green",
+      "outcome": "violet",
+      "provider": "violet",
+      "success": "green",
+      "failure": "red",
+      "unmatched": "amber",
+      "authority": "amber",
+      "flow": "white"
+    },
+    "estate": {
+      "this": "cyan",
+      "capability": "blue",
+      "input": "gold",
+      "outcome": "green",
+      "when": "blue",
+      "provider": "blue",
+      "operation": "blue",
+      "call": "cyan",
+      "return": "cyan",
+      "flow": "white",
+      "success": "green",
+      "failure": "red"
+    }
+  },
+  "glyphs": {
+    "boundary": "cube",
+    "given": "input-mark",
+    "contract": "contract",
+    "event": "bolt",
+    "page": "rows",
+    "statement": "database",
+    "invocation": "connect",
+    "transformation": "sparkle",
+    "other": "layers",
+    "port": "plug",
+    "platform": "layers",
+    "capability": "cube",
+    "outcome": "target",
+    "success": "check-circle",
+    "failure": "alert",
+    "unmatched": "question",
+    "observe": "signal",
+    "run-completed": "check",
+    "run-failed": "x",
+    "authority": "database",
+    "callers": "relations",
+    "graph": "network",
+    "expand": "chev-down",
+    "details": "chev-right",
+    "evidence": "database",
+    "finding": "alert",
+    "file": "file",
+    "string": "pilcrow",
+    "integer": "calc",
+    "number": "calc",
+    "boolean": "check-circle",
+    "array": "list",
+    "object": "braces",
+    "null": "minus",
+    "const": "equal",
+    "enum": "list",
+    "reference": "link",
+    "any": "dots",
+    "change": "difference",
+    "provider": "cluster",
+    "own-step": "play"
+  },
+  "words": {
+    "boundary": "Capability boundary",
+    "given": "GIVEN / INPUT",
+    "when": "WHEN / EVENT",
+    "then": "THEN / OUTCOME",
+    "observe": "OBSERVATION / TELEMETRY",
+    "payload": "payload",
+    "declared-provider": "DECLARED PROVIDER",
+    "capability-provider": "CAPABILITY PROVIDER",
+    "page": "Page {n} / {of} · operations {from}–{to}",
+    "execution": "Execution · {id} · {n} operations",
+    "unmatched": "Unmatched or missing outcome",
+    "unobserved": "Unobserved: no run of it is recorded",
+    "no-caller": "No capability calls it",
+    "required": "required",
+    "optional": "optional",
+    "terminal": "TERMINAL",
+    "success-result": "SUCCESS RESULT",
+    "rejection-result": "REJECTION RESULT",
+    "incoming": "INCOMING REQUEST",
+    "support": "PROVIDER SUPPORT",
+    "database": "Database authority",
+    "request": "REQUEST",
+    "authorized": "AUTHORIZED EXECUTION",
+    "rejection": "REJECTION PATH",
+    "supports": "SUPPORTS EXECUTION",
+    "reference": "REFERENCE DATA & EVIDENCE",
+    "junction": "junction / CAPABILITY",
+    "role": "/ CAPABILITY",
+    "input": "INPUT",
+    "event": "EVENT",
+    "outcome": "OUTCOME",
+    "details": "Details",
+    "view-details": "View details",
+    "evidence": "Evidence slot",
+    "fields": "{n} fields, {r} required",
+    "callers": "from {n} callers",
+    "callers-none": "from a declared invocation",
+    "ops": "× {n}",
+    "ms": "{v} ms",
+    "s": "{v} s",
+    "run-completed": "{id} · completed · {s} s",
+    "run-failed": "{id} · failed at {op}",
+    "state-completed": "COMPLETED",
+    "state-failed": "FAILED",
+    "state-none": "NOT RUN",
+    "reached": "reached by run {id}",
+    "unreached": "no run has reached it",
+    "ended-unmatched": "run {id} ended here: {code}",
+    "version": "version {v}",
+    "label-stale": "Its label points at an older definition",
+    "label-newest": "Its label is on its newest definition",
+    "words-definition-only": "Its words are only in its definition",
+    "words-in-columns": "Its words are in the catalogue's columns",
+    "unfilled": "{n} of {of} catalogue values missing",
+    "filled": "Every catalogue value is filled",
+    "op-pop": "{n} · {name}",
+    "pop-port": "port {v}",
+    "pop-provider": "provider {v}",
+    "pop-platform": "platform {v}",
+    "pop-calls": "calls {v}",
+    "pop-time": "{v} in run {id}",
+    "pop-failed": "failed here in run {id}: {code}",
+    "pop-unreached": "not reached in run {id}",
+    "pop-serves": "{n} operations: {list}",
+    "pop-type": "{type}, {req}",
+    "pop-contract": "contract {v}",
+    "pop-event": "event {v}",
+    "pop-variant": "{class}, terminal",
+    "pop-caller": "calls it through {ports}",
+    "pop-runs": "{n} runs recorded",
+    "pop-page": "operations {from} to {to}",
+    "pop-open": "Opens its maintenance",
+    "pop-not-drawn": "Not drawn in this console yet: the two-pages rule",
+    "class-success": "success",
+    "class-failure": "failure",
+    "legend": "NODE TYPES",
+    "legend-junction": "junction / capability",
+    "legend-provider": "provider support",
+    "legend-success": "success terminal",
+    "legend-failure": "failure terminal",
+    "legend-authority": "authority / evidence",
+    "legend-flow": "circuit flow",
+    "legend-input": "Input",
+    "legend-execution": "Execution",
+    "legend-outcome": "Outcome",
+    "legend-observe": "Observation",
+    "legend-junction-about": "A capability: where a request is routed by its contract, its rules and the capabilities it binds.",
+    "legend-provider-about": "What supplies governed execution to the junction: a declared provider or another capability.",
+    "legend-success-about": "A final, successful outcome the scenario declares.",
+    "legend-failure-about": "A final failure the scenario declares, or an end no variant matches.",
+    "legend-authority-about": "The execution authority the estate database keeps, and the evidence it retains.",
+    "legend-flow-about": "The path a request takes; the dot moves along it as the last run went.",
+    "legend-input-about": "The input contract and its fields.",
+    "legend-execution-about": "The operations, the ports they call and the providers that answer.",
+    "legend-outcome-about": "The outcomes the scenario declares, success or failure.",
+    "legend-observe-about": "The runs recorded for it, and how far each got.",
+    "nothing-here": "Nothing stands at this place in the circuit: there are fewer of these. Step back to the one before.",
+    "prev": "The one before",
+    "next": "The one after",
+    "actions": "What you can do with it",
+    "toolbar": "The circuit's views, capabilities and tools",
+    "returns": "Each call returns through its call box to the step that owns it",
+    "executor": "Executor · {v}",
+    "execution-lane": "Execution · operations {from} – {to} / {n}",
+    "open-circuit": "Open complete execution circuit",
+    "page-order": "Page {n} / {of} · operations {from} – {to} · declared order",
+    "call": "{n} · {v}",
+    "outcome-of": "{v} outcome",
+    "estate-head": "Run {id} · {x} executions of {c} capabilities",
+    "estate-untimed": "In the order the run made its calls: when each was admitted and returned comes from reading the run's events",
+    "estate-timed": "{s} s from the first call admitted to the last answer returned",
+    "estate-executions": "Executed {n}× in run {id} · {ops} operations",
+    "estate-by": "Invoked by {list}",
+    "estate-root": "The run's own capability: nothing in the run invoked it",
+    "estate-this": "The capability this console maintains",
+    "estate-not-captured": "No console of its own here: its blueprint is drawn from its declaration as the estate keeps it",
+    "estate-opens": "Opens its console",
+    "estate-inspect": "Inspect ↗",
+    "estate-trace": "Execution trace · hover any part for detail",
+    "estate-received": "Input received",
+    "estate-pending": "Event observed · outcome pending",
+    "estate-returned": "Outcome returned",
+    "estate-distinct": "{n} distinct executions",
+    "estate-distinct-1": "1 distinct execution",
+    "estate-ran": "It ran {ran} operations in this run; its current declaration has {now}: its blueprint here draws what ran",
+    "estate-how": "executed {n}× in run {id}, nested in its invocations",
+    "pop-done": "done in run {id}",
+    "run-completed-untimed": "{id} · completed",
+    "estate-head-one": "Run {id} · 1 execution of 1 capability",
+    "estate-own": "Its own blueprint as its run went: no read of the run's nested executions is kept"
+  },
+  "markers": [
+    "white",
+    "blue",
+    "violet",
+    "green",
+    "red",
+    "amber",
+    "gold",
+    "cyan"
+  ],
+  "kinds": {
+    "circuit": {
+      "label": "Scenario circuit",
+      "glyph": "route"
+    },
+    "boundary": {
+      "label": "The capability",
+      "glyph": "cube"
+    },
+    "inquiry": {
+      "label": "Relevant inquiry",
+      "glyph": "question"
+    },
+    "given": {
+      "label": "Input contract",
+      "glyph": "input-mark"
+    },
+    "field": {
+      "label": "Input field",
+      "glyph": "pilcrow"
+    },
+    "event": {
+      "label": "Event",
+      "glyph": "bolt"
+    },
+    "word": {
+      "label": "A word of it",
+      "glyph": "pilcrow"
+    },
+    "page": {
+      "label": "A page of operations",
+      "glyph": "rows"
+    },
+    "operation": {
+      "label": "Operation",
+      "glyph": "step"
+    },
+    "provider": {
+      "label": "Provider",
+      "glyph": "cluster"
+    },
+    "outcome": {
+      "label": "Outcome",
+      "glyph": "target"
+    },
+    "observe": {
+      "label": "Observation",
+      "glyph": "signal"
+    },
+    "authority": {
+      "label": "Execution authority",
+      "glyph": "database"
+    },
+    "change": {
+      "label": "Change set",
+      "glyph": "difference"
+    }
+  },
+  "keywords": {
+    "Given": {
+      "glyph": "input-mark",
+      "at": "given-1"
+    },
+    "When": {
+      "glyph": "bolt",
+      "at": "page-1"
+    },
+    "Then": {
+      "glyph": "target",
+      "at": "outcome-1"
+    },
+    "And": {
+      "glyph": "plus",
+      "at": "page-1"
+    },
+    "But": {
+      "glyph": "minus",
+      "at": "page-1"
+    }
+  }
+}

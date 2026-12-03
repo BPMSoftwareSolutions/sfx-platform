@@ -1,7 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/views.draft.json",
- "title": "The scenario circuit's four views (designs/capability-maintenance, draft)",
+ "title": "The scenario circuit's four views (sfx-platform console)",
  "description": "How the console draws any capability's circuit, as data: each view's layout in the drawing's own units, the tone each kind of part takes in each view, the glyph each kind of thing wears, the arrowheads' tones, each component kind's name and glyph, which of the console's sections stand beneath which component, and every word the circuit says. scripts/circuit.mjs lays capabilities out from it; nothing in it names a capability.",
  "type": "object",
  "additionalProperties": false,
@@ -22,7 +21,8 @@
  ],
  "properties": {
   "$schema": {
-   "type": "string"
+   "const": "contracts/views.schema.json",
+   "description": "This contract, by its path from the console folder (live-circuit/circuit/console)."
   },
   "about": {
    "type": "string",

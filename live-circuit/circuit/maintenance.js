@@ -7,7 +7,7 @@
 import {block} from './console-blocks.js';
 import {createConsole} from './console-view.js';
 import {scenarioConsole,sceneLevels,estateDrawing,runEstate} from './console-scene.js';
-import {marks,V} from './console-design.js';
+import {marks,V} from './console-data.js';
 import { el } from './dom.js';
 import { milliseconds } from './run-evidence.mjs';
 import { executionGraph, nestedInvocations, invokingNode, scopeExecution, createExecutionPrefix } from './nested-execution.js';

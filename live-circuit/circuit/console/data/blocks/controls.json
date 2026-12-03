@@ -1,0 +1,273 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "controls",
+  "label": "Situation controls",
+  "meaning": "The situation's controls: a range with its readout for a number held to a most, a number field with a range beside it for a count with no most, a select for each choice, each beside its painted tile or glyph with its basis, and the form's button, so the page works with no script; with the runtime a change redraws the page; a switch is a checkbox over a hidden off.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true,
+      "about": "What the group of controls is, for a reader who cannot see it."
+    },
+    "fields": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "name": "value",
+        "label": "text",
+        "number": "flag",
+        "bounded": "flag",
+        "open": "flag",
+        "choice": "flag",
+        "value": "value",
+        "min": "value",
+        "max": "value",
+        "step": "value",
+        "unit": "text",
+        "about": "text",
+        "glyph": "value",
+        "picture": "value",
+        "options": "data",
+        "switch": "flag",
+        "state": "text",
+        "on": "text",
+        "off": "text",
+        "basis": "value",
+        "basis-word": "text",
+        "basis-glyph": "value",
+        "basis-about": "text"
+      }
+    },
+    "submit": {
+      "kind": "text",
+      "required": true,
+      "about": "The button's words."
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "ws-controls",
+      "attrs": {
+        "role": "group",
+        "aria-label": "@label"
+      },
+      "children": [
+        {
+          "tag": "label",
+          "each": "@fields",
+          "as": "f",
+          "class": "ws-control",
+          "children": [
+            {
+              "tag": "span",
+              "class": "ws-control-art",
+              "children": [
+                {
+                  "mark": "@f/picture",
+                  "size": "tile",
+                  "when": "@f/picture"
+                },
+                {
+                  "icon": "@f/glyph",
+                  "size": "sm",
+                  "when": "@f/glyph",
+                  "unless": "@f/picture"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "ws-control-main",
+              "children": [
+                {
+                  "tag": "span",
+                  "class": "ws-control-label",
+                  "children": [
+                    {
+                      "tag": "span",
+                      "children": [
+                        {
+                          "text": "@f/label"
+                        },
+                        {
+                          "text": " "
+                        },
+                        {
+                          "tag": "span",
+                          "class": "ws-basis",
+                          "attrs": {
+                            "tabindex": 0,
+                            "data-basis": "@f/basis",
+                            "aria-label": "@f/basis-word"
+                          },
+                          "children": [
+                            {
+                              "icon": "@f/basis-glyph",
+                              "size": "xs"
+                            },
+                            {
+                              "tag": "span",
+                              "class": "ws-basis-pop",
+                              "attrs": {
+                                "role": "tooltip"
+                              },
+                              "children": [
+                                {
+                                  "tag": "b",
+                                  "class": "ws-basis-word",
+                                  "text": "@f/basis-word"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "ws-basis-about",
+                                  "text": "@f/basis-about"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "ws-basis-about",
+                                  "text": "@f/about",
+                                  "when": "@f/about"
+                                }
+                              ]
+                            }
+                          ],
+                          "when": "@f/basis"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "output",
+                      "class": "ws-control-value",
+                      "attrs": {
+                        "data-ws-value-for": "@f/name",
+                        "data-ws-unit": "@f/unit"
+                      },
+                      "text": "{@f/value} {@f/unit}",
+                      "when": "@f/number"
+                    }
+                  ]
+                },
+                {
+                  "tag": "input",
+                  "attrs": {
+                    "type": "range",
+                    "name": "@f/name",
+                    "min": "@f/min",
+                    "max": "@f/max",
+                    "step": "@f/step",
+                    "value": "@f/value",
+                    "data-ws-input": true
+                  },
+                  "when": "@f/bounded"
+                },
+                {
+                  "tag": "input",
+                  "class": "ws-control-number",
+                  "attrs": {
+                    "type": "number",
+                    "name": "@f/name",
+                    "min": "@f/min",
+                    "step": "@f/step",
+                    "value": "@f/value",
+                    "aria-label": "@f/label",
+                    "data-ws-input": true
+                  },
+                  "when": "@f/open"
+                },
+                {
+                  "tag": "input",
+                  "attrs": {
+                    "type": "range",
+                    "min": "@f/min",
+                    "max": "@f/max",
+                    "step": "@f/step",
+                    "value": "@f/value",
+                    "aria-label": "@f/label",
+                    "data-ws-reach-for": "@f/name",
+                    "hidden": true
+                  },
+                  "when": "@f/open"
+                },
+                {
+                  "tag": "select",
+                  "class": "ws-control-select",
+                  "attrs": {
+                    "name": "@f/name",
+                    "data-ws-input": true
+                  },
+                  "when": "@f/choice",
+                  "children": [
+                    {
+                      "tag": "option",
+                      "each": "@f/options",
+                      "as": "o",
+                      "attrs": {
+                        "value": "@o/id",
+                        "selected": "@o/selected"
+                      },
+                      "text": "@o/label"
+                    }
+                  ]
+                },
+                {
+                  "tag": "input",
+                  "attrs": {
+                    "type": "hidden",
+                    "name": "@f/name",
+                    "value": "off"
+                  },
+                  "when": "@f/switch"
+                },
+                {
+                  "tag": "label",
+                  "when": "@f/switch",
+                  "children": [
+                    {
+                      "tag": "input",
+                      "attrs": {
+                        "type": "checkbox",
+                        "name": "@f/name",
+                        "value": "on",
+                        "checked": "@f/value",
+                        "data-ws-input": true
+                      }
+                    },
+                    {
+                      "text": " "
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@f/state"
+                    }
+                  ]
+                },
+                {
+                  "tag": "span",
+                  "class": "ws-control-about",
+                  "text": "@f/about",
+                  "when": "@f/about"
+                }
+              ]
+            }
+          ],
+          "attrs": {
+            "id": "control-{@f/name}"
+          }
+        }
+      ]
+    },
+    {
+      "tag": "button",
+      "class": "wb-btn wb-btn-primary ws-controls-go",
+      "attrs": {
+        "type": "submit",
+        "data-ws-go": true
+      },
+      "text": "@submit"
+    }
+  ],
+  "anchors": {
+    "input": "control-{name}"
+  }
+}

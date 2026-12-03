@@ -1,0 +1,59 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "page-head",
+  "label": "Page head",
+  "meaning": "The workbench's page head: a kicker with its glyph, the title and a lede.",
+  "slots": {
+    "glyph": {
+      "kind": "value",
+      "required": true
+    },
+    "kicker": {
+      "kind": "text",
+      "required": true
+    },
+    "title": {
+      "kind": "text",
+      "required": true
+    },
+    "lede": {
+      "kind": "text",
+      "required": true
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "wb-page-head",
+      "children": [
+        {
+          "tag": "div",
+          "children": [
+            {
+              "tag": "p",
+              "class": "wb-kicker",
+              "children": [
+                {
+                  "icon": "@glyph",
+                  "size": "xs"
+                },
+                {
+                  "text": "@kicker"
+                }
+              ]
+            },
+            {
+              "tag": "h1",
+              "text": "@title"
+            },
+            {
+              "tag": "p",
+              "class": "wb-lede",
+              "text": "@lede"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

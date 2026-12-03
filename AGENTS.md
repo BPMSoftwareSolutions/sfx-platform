@@ -54,7 +54,8 @@ or "execution runtime". The
 - Durable implementation skills live in the [implementation skill index](docs/implementation-skills/README.md).
   For Explorer console work, including its estate look, read the capability maintenance skill and
   the live-app inspection workflow.
-  Keep skill Markdown and required contracts under `docs/`; ignored `artifacts/` are optional
+  Keep skill Markdown under `docs/`. The console's contracts, data and artwork are its own
+  source in `live-circuit/circuit/console/`, shared by both clients. Ignored `artifacts/` are optional
   visual references, not the sole implementation authority. Repository skill source does not
   establish estate registration or a pinned skill revision.
 - The [product contract](docs/sla/product-contract.md) governs boundaries and lifecycle; the

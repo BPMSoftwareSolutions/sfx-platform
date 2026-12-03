@@ -1,7 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/catalogue.draft.json",
- "title": "The capability catalogue, as its maintenance view draws it (designs/capability-maintenance, draft)",
+ "title": "The capability catalogue, as its maintenance view draws it (sfx-platform console)",
  "description": "Every capability the estate declares, one compact row each, with the catalogue's health and the lists its maintenance view filters by, read by scripts/capture.mjs in one SELECT. A row says only what is so: a member that would be false or null is left out (its absence is what the property's description says it means), so the 866 rows of 2026-12-02 are about 150 KB. In the build the same view is read on request under this contract.",
  "type": "object",
  "additionalProperties": false,
@@ -16,7 +15,8 @@
  ],
  "properties": {
   "$schema": {
-   "const": "../../contracts/catalogue.draft.schema.json"
+   "const": "contracts/catalogue.schema.json",
+   "description": "This contract, by its path from the console folder (live-circuit/circuit/console)."
   },
   "read": {
    "type": "object",
@@ -31,7 +31,7 @@
      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
     },
     "tool": {
-     "const": "designs/capability-maintenance/scripts/capture.mjs"
+     "const": "live-circuit/circuit/console-scene.js"
     }
    }
   },

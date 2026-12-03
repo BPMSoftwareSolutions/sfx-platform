@@ -1,0 +1,49 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "editor",
+  "label": "Editor",
+  "meaning": "A block of source in the reader's editor panel: numbered lines, classified by the language's grammar, in the workbench's palette.",
+  "slots": {
+    "text": {
+      "kind": "text",
+      "required": true,
+      "about": "The source, whole."
+    },
+    "language": {
+      "kind": "value",
+      "required": true,
+      "about": "One of the app's source languages (policy/learning-source)."
+    },
+    "label": {
+      "kind": "text",
+      "required": true,
+      "about": "What the block of code is, for a reader who cannot see it."
+    },
+    "first": {
+      "kind": "value",
+      "about": "The number of its first line. Absent: 1."
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "wb-ls-panel wb-ls-code wb-ls-file",
+      "children": [
+        {
+          "tag": "div",
+          "class": "wb-ls-code-body",
+          "children": [
+            {
+              "code": {
+                "text": "@text",
+                "language": "@language",
+                "label": "@label",
+                "first": "@first"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

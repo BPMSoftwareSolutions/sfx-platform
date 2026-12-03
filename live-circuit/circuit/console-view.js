@@ -1,4 +1,4 @@
-import {pages} from './console-design.js';
+import {pages} from './console-data.js';
 import {mountSprite,scopeFor,workspaceBlock,drawCatalogue} from './console-blocks.js';
 
 // One persistent SVG per displayed drawing. Opening a level changes focus and

@@ -1,7 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/capability.draft.json",
- "title": "A declared capability, as its console draws it (designs/capability-maintenance, draft)",
+ "title": "A declared capability, as its console draws it (sfx-platform console)",
  "description": "The view data of one capability's console: what the estate keeps for it, read where it lives by scripts/capture.mjs and named by identity and digest, never a definition copied whole. Every level of the console draws from this one document (and the capability's runs and change set beside it). In the build the console reads the same facts from the estate database on each request, under this contract; nothing of it is kept by the website.",
  "type": "object",
  "additionalProperties": false,
@@ -38,7 +37,8 @@
  ],
  "properties": {
   "$schema": {
-   "const": "../../contracts/capability.draft.schema.json"
+   "const": "contracts/capability.schema.json",
+   "description": "This contract, by its path from the console folder (live-circuit/circuit/console)."
   },
   "id": {
    "$ref": "#/$defs/id",
@@ -64,7 +64,7 @@
      "description": "The estate model the read stood on (source.current_model)."
     },
     "tool": {
-     "const": "designs/capability-maintenance/scripts/capture.mjs"
+     "const": "live-circuit/circuit/console-scene.js"
     }
    }
   },

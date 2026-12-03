@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The console's own files (sfx-platform console)",
+  "description": "Every data document the console loads (each held to the contract its $schema names), every contract, and every emblem by its id. The browser and desktop load and serve exactly these.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "documents",
+    "contracts",
+    "emblems"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/registry.schema.json"
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "as"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^data/([a-z]+/)?[a-z0-9-]+\\.json$"
+          },
+          "as": {
+            "enum": [
+              "views",
+              "words",
+              "block",
+              "page",
+              "glyphs"
+            ]
+          }
+        }
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^contracts/[a-z]+\\.schema\\.json$"
+      }
+    },
+    "emblems": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^assets/emblems/[a-z0-9-]+\\.png$"
+      }
+    }
+  }
+}

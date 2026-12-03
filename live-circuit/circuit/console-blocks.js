@@ -1,6 +1,6 @@
 // Browser implementation of the workspace part grammar used by the console.
 // Only packaged block definitions select tags and attributes. Read values are text.
-import {blocks,marks,sprite,C,pages,V} from './console-design.js';
+import {blocks,marks,sprite,C,pages,V} from './console-data.js';
 const svg = 'http://www.w3.org/2000/svg';
 const present = v => v !== undefined && v !== null && v !== false && v !== '';
 const members = v => Object.entries(v ?? {});

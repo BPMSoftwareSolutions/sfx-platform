@@ -1,7 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/work.draft.json",
- "title": "The maintenance work on one capability (designs/capability-maintenance, draft)",
+ "title": "The maintenance work on one capability (sfx-platform console)",
  "description": "Where a capability stands in its lifecycle, what the console proposes from what the estate's read found, whether it can be retired, and the change set a person's edits on the circuit's components leave. In the design the change set is a sample, written as a person's edits would leave it; in the build it is the person's own, kept by the website as a draft beside the capability's id (never a copy of the capability) until it is declared or discarded.",
  "type": "object",
  "additionalProperties": false,
@@ -15,7 +14,8 @@
  ],
  "properties": {
   "$schema": {
-   "const": "../../contracts/work.draft.schema.json"
+   "const": "contracts/work.schema.json",
+   "description": "This contract, by its path from the console folder (live-circuit/circuit/console)."
   },
   "capability": {
    "type": "string",

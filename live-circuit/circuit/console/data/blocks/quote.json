@@ -1,0 +1,36 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "quote",
+  "label": "Quote",
+  "meaning": "Words a source says, set apart and attributed: a model's words, an inquiry, an objective.",
+  "slots": {
+    "text": {
+      "kind": "text",
+      "required": true
+    },
+    "by": {
+      "kind": "text"
+    },
+    "tone": {
+      "kind": "value"
+    }
+  },
+  "parts": [
+    {
+      "tag": "blockquote",
+      "class": "cm-quote cm-tone-{@tone}",
+      "children": [
+        {
+          "tag": "p",
+          "text": "@text"
+        },
+        {
+          "tag": "footer",
+          "class": "cm-muted",
+          "text": "@by",
+          "when": "@by"
+        }
+      ]
+    }
+  ]
+}

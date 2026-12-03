@@ -7,6 +7,7 @@ on:
       - 'live-circuit/circuit/*.js'
       - 'live-circuit/circuit/*.css'
       - 'live-circuit/circuit/assets/**'
+      - 'live-circuit/circuit/console/**'
       - 'live-circuit/circuit/access-policy.mjs'
       - 'live-circuit/circuit/download-host.mjs'
       - 'live-circuit/circuit/download-page.mjs'

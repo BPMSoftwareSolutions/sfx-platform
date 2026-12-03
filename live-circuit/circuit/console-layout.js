@@ -1,5 +1,5 @@
-// Browser port of the capability console layout. Regenerate with import-maintenance.mjs.
-import {V,C,iconNames} from './console-design.js';
+// The capability console's layout engine, sfx-platform's own source: the five views, each component's level, the run's route and its lights, drawn from the console's data (console-data.js).
+import {V,C,iconNames} from './console-data.js';
 export function layoutEngine(W=V.words) {
 const CW=C.words;
 /** A words template filled from values. @param {string} t @param {Record<string, unknown>} o */

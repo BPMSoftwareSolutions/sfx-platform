@@ -1,0 +1,107 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "card",
+  "label": "Card",
+  "meaning": "A card: a heading with its glyph and a note beside it, what it holds, and its actions under it; with an id, a link to it lands on it.",
+  "slots": {
+    "title": {
+      "kind": "text",
+      "required": true
+    },
+    "glyph": {
+      "kind": "value"
+    },
+    "note": {
+      "kind": "text"
+    },
+    "id": {
+      "kind": "text"
+    },
+    "body": {
+      "kind": "content",
+      "required": true
+    },
+    "tone": {
+      "kind": "value"
+    },
+    "actions": {
+      "kind": "list",
+      "fields": {
+        "href": "text",
+        "text": "text",
+        "glyph": "value",
+        "kind": "value"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "section",
+      "class": "cm-card cm-tone-{@tone}",
+      "attrs": {
+        "id": "@id"
+      },
+      "children": [
+        {
+          "tag": "header",
+          "class": "cm-card-head",
+          "children": [
+            {
+              "tag": "h2",
+              "children": [
+                {
+                  "icon": "@glyph",
+                  "size": "sm",
+                  "when": "@glyph"
+                },
+                {
+                  "text": "@title"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-muted",
+              "text": "@note",
+              "when": "@note"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "cm-card-body",
+          "children": [
+            {
+              "slot": "@body"
+            }
+          ]
+        },
+        {
+          "tag": "nav",
+          "class": "cm-card-actions",
+          "children": [
+            {
+              "tag": "a",
+              "class": "cm-btn cm-btn-{@a/kind}",
+              "attrs": {
+                "href": "@a/href"
+              },
+              "children": [
+                {
+                  "icon": "@a/glyph",
+                  "size": "sm"
+                },
+                {
+                  "text": "@a/text"
+                }
+              ],
+              "each": "@actions",
+              "as": "a"
+            }
+          ],
+          "when": "@actions"
+        }
+      ]
+    }
+  ]
+}

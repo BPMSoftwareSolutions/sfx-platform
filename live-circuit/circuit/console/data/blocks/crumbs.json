@@ -1,0 +1,92 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "crumbs",
+  "label": "Breadcrumb",
+  "meaning": "Where the page is: the workbench's breadcrumb links, each with its glyph, and the page's own title at the end, as the top bar draws them.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true,
+      "about": "What the trail is, for a reader who cannot see it."
+    },
+    "links": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "href": "text",
+        "glyph": "value",
+        "label": "text",
+        "class": "text"
+      }
+    },
+    "glyph": {
+      "kind": "value",
+      "required": true,
+      "about": "The page's glyph."
+    },
+    "title": {
+      "kind": "text",
+      "required": true,
+      "about": "The page's title."
+    }
+  },
+  "parts": [
+    {
+      "tag": "nav",
+      "class": "ws-crumbs",
+      "attrs": {
+        "aria-label": "@label"
+      },
+      "children": [
+        {
+          "each": "@links",
+          "as": "link",
+          "children": [
+            {
+              "tag": "a",
+              "class": [
+                "wb-crumb",
+                "{@link/class}"
+              ],
+              "attrs": {
+                "href": "@link/href"
+              },
+              "children": [
+                {
+                  "icon": "@link/glyph",
+                  "size": "sm"
+                },
+                {
+                  "tag": "span",
+                  "text": "@link/label"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "wb-crumb-sep",
+              "attrs": {
+                "aria-hidden": "true"
+              },
+              "text": "/"
+            }
+          ]
+        },
+        {
+          "tag": "span",
+          "class": "wb-page-title",
+          "children": [
+            {
+              "icon": "@glyph",
+              "size": "sm"
+            },
+            {
+              "tag": "span",
+              "text": "@title"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

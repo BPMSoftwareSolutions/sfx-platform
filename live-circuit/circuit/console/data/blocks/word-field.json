@@ -1,0 +1,205 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "word-field",
+  "label": "Word field",
+  "meaning": "One value a capability keeps, to read and change: what it is and where the estate keeps it, its state in a word and a glyph, where its definition says it too what the definition says beside what the catalogue's column holds (a NULL said as nothing, never as a default), and a field to change it.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true
+    },
+    "glyph": {
+      "kind": "value"
+    },
+    "name": {
+      "kind": "value",
+      "required": true,
+      "about": "The field's own name on the page, for its label. The field is not part of the page's form: in the build its edit joins the change set."
+    },
+    "value": {
+      "kind": "text"
+    },
+    "multiline": {
+      "kind": "flag"
+    },
+    "state": {
+      "kind": "text"
+    },
+    "state-tone": {
+      "kind": "value"
+    },
+    "state-glyph": {
+      "kind": "value"
+    },
+    "kept-word": {
+      "kind": "text"
+    },
+    "kept": {
+      "kind": "text"
+    },
+    "compare": {
+      "kind": "flag",
+      "about": "Whether its definition says it too: what the definition says stands beside what the catalogue keeps."
+    },
+    "definition-word": {
+      "kind": "text"
+    },
+    "definition": {
+      "kind": "text"
+    },
+    "column-word": {
+      "kind": "text"
+    },
+    "column": {
+      "kind": "text"
+    },
+    "nothing-word": {
+      "kind": "text"
+    },
+    "note": {
+      "kind": "text"
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "cm-field cm-tone-{@state-tone}",
+      "children": [
+        {
+          "tag": "div",
+          "class": "cm-field-head",
+          "children": [
+            {
+              "tag": "label",
+              "class": "cm-field-label",
+              "attrs": {
+                "for": "field-{@name}"
+              },
+              "children": [
+                {
+                  "icon": "@glyph",
+                  "size": "sm",
+                  "when": "@glyph"
+                },
+                {
+                  "text": "@label"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-badge cm-tone-{@state-tone}",
+              "children": [
+                {
+                  "icon": "@state-glyph",
+                  "size": "xs",
+                  "when": "@state-glyph"
+                },
+                {
+                  "text": "@state"
+                }
+              ],
+              "when": "@state"
+            }
+          ]
+        },
+        {
+          "tag": "p",
+          "class": "cm-field-kept",
+          "children": [
+            {
+              "tag": "span",
+              "class": "cm-muted",
+              "text": "@kept-word"
+            },
+            {
+              "text": " "
+            },
+            {
+              "tag": "code",
+              "text": "@kept"
+            }
+          ],
+          "when": "@kept"
+        },
+        {
+          "tag": "div",
+          "class": "cm-field-compare",
+          "children": [
+            {
+              "tag": "div",
+              "class": "cm-field-side",
+              "children": [
+                {
+                  "tag": "span",
+                  "class": "cm-field-k",
+                  "text": "@definition-word"
+                },
+                {
+                  "tag": "p",
+                  "text": "@definition",
+                  "when": "@definition"
+                },
+                {
+                  "tag": "p",
+                  "class": "cm-null",
+                  "text": "@nothing-word",
+                  "unless": "@definition"
+                }
+              ]
+            },
+            {
+              "tag": "div",
+              "class": "cm-field-side",
+              "children": [
+                {
+                  "tag": "span",
+                  "class": "cm-field-k",
+                  "text": "@column-word"
+                },
+                {
+                  "tag": "p",
+                  "text": "@column",
+                  "when": "@column"
+                },
+                {
+                  "tag": "p",
+                  "class": "cm-null",
+                  "text": "@nothing-word",
+                  "unless": "@column"
+                }
+              ]
+            }
+          ],
+          "when": "@compare"
+        },
+        {
+          "tag": "textarea",
+          "class": "cm-input",
+          "attrs": {
+            "id": "field-{@name}",
+            "rows": 3
+          },
+          "text": "@value",
+          "when": "@multiline"
+        },
+        {
+          "tag": "input",
+          "class": "cm-input",
+          "attrs": {
+            "id": "field-{@name}",
+            "type": "text",
+            "value": "@value"
+          },
+          "unless": "@multiline"
+        },
+        {
+          "tag": "p",
+          "class": "cm-field-note",
+          "text": "@note",
+          "when": "@note"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "stack",
+  "label": "Stack",
+  "meaning": "What it holds, in rows with a gap between.",
+  "slots": {
+    "body": {
+      "kind": "content",
+      "required": true
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "wb-ls-stack",
+      "slot": "@body"
+    }
+  ]
+}

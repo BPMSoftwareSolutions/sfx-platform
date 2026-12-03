@@ -7,17 +7,24 @@ legacy Explorer presentation runs beside it: no capability tree, side panes,
 splitters, Paged/Linear switch, execution player or separate design preview.
 Published scenario, details, run and observer reads drive the console directly.
 
-The reference is the capability-maintenance design at website revision
-`c055123e37198968cfceaf7c1b526812e5088efb`. Start with the circuit. Keep its
-drawing mounted while a selection opens one level beneath it. Use the original
-workspace blocks, view geometry, glyphs, emblems and style sheet. Keep links,
-keyboard focus, the drill trail and sibling arrows usable in both clients.
+The console is sfx-platform's own source, and the web and desktop apps share it.
+Each app keeps only its shell. [`live-circuit/circuit/console/`](../../../live-circuit/circuit/console/)
+holds its contracts, data and artwork. `registry.json` lists every data document
+(views, words, blocks, pages and glyphs), every contract and every emblem. Each
+document names the contract it holds to in `$schema`. The web gateway and the
+desktop serve exactly the registered files. Change the console by changing these
+files, never by generating or patching them from another repository.
 
-The [draft contracts](contracts/) describe the reference inputs. Explorer
-adapts the published reads in these modules:
+Start with the circuit. Keep its drawing mounted while a selection opens one
+level beneath it. Every circuit is drawn at full opacity, and active and selected
+components are highlighted (`console-design.css`, `console-theme.css`). Keep links,
+keyboard focus, the drill trail and sibling arrows usable in both clients.
 
 | Module | Owns |
 |---|---|
+| `console-data.js` | The console's data, loaded from its registry and held to its contracts at load; a departure stops the console and is said in full |
+| `contract-check.js` | Holding a document to its contract, in the browser and in Node, with no dependency |
+| `console-layout.js` | The layout engine: the five views, each component's level, the run's route and its lights |
 | `explorer-shell.js` | The mounted landmarks: console bar, run strip, circuit, lens, panel dock and status line |
 | `console-scene.js` | The scene adapter: looks, levels and the evidence identity of each drawn part |
 | `maintenance.js` | The console controller: levels, lights, lens bodies, child invocations, catalogue and change set |
@@ -35,9 +42,10 @@ attributes for acceptance evidence.
 The run strip always offers both ways to start a run. **Run this capability**
 opens the Given level, or a separate input step when the circuit is unavailable,
 with the first editable field focused. The objective composer beside it admits
-the universal capability and follows that run in its Runs level. The design
-reference has no run entry, so the platform owns these controls. Keep them
+the universal capability and follows that run in its Runs level. Keep both
 visible on every capability, never inside a level the user must find first.
+The run strip, Runs panels and estate home are not yet drawn from the console's
+blocks and words.
 
 The run strip replays the latest run in place. Pause, step, speed and return to
 live keep the clock across looks and levels. The Runs level shows the run lines,
@@ -86,22 +94,22 @@ columns, caller lists and the reference run itinerary require corresponding
 published facts. Keep missing facts explicit. Local proposals expire when
 the page closes and confer no write authority. Opening a view never admits a run.
 
-## Reproduce and compare
+## Check
 
-From the platform root, set WEB to a checkout of the reference revision.
-Only the import and comparison tools need that source. Both packages use the
-checked-in output. Keep capture scripts and example data out of the packages.
+From the platform root:
 
 ```sh
-node tools/live-circuit/import-maintenance.mjs "$WEB"
-node tools/live-circuit/console-parity.mjs "$WEB/designs/capability-maintenance"
-node --test live-circuit/circuit/maintenance.test.mjs
+node --test live-circuit/circuit/console-contracts.test.mjs live-circuit/circuit/maintenance.test.mjs live-circuit/circuit/estate-runs.test.mjs
 node live-circuit/circuit/verify-run-evidence.mjs
 (cd desktop && pnpm run verify:maintenance)
 ```
 
-The comparison checks the projected drawings and component objects against
-both original reports, including timing and popups. It does not compare pixels.
+The contract suite is shared by both apps. It requires the registry to list
+every file in the console folder and the gateway to serve each. It holds every
+contract to what the checker reads and every document to the contract it names,
+and it confirms that the checker refuses a document missing a required member.
+Keep capture scripts and example data out of the packages.
+
 The desktop check drives the console in sandboxed Electron over retained API
 evidence only: the retained scenario read and its observer capture. Every read
 it did not retain answers unavailable, so it also checks that the console says

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The glyphs the console draws (sfx-platform console)",
+  "description": "One SVG sprite of symbols, each named i-<name>; a glyph a view, word or block names is one of these.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "sprite"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/glyphs.schema.json"
+    },
+    "sprite": {
+      "type": "string",
+      "pattern": "^<svg [^>]*>[\\s\\S]*<symbol id=\"i-[a-z0-9-]+\"[\\s\\S]*</svg>$"
+    }
+  }
+}

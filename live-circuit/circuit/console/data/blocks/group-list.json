@@ -1,0 +1,79 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "group-list",
+  "label": "Group list",
+  "meaning": "Every capability by group, each group a disclosure: its name and a line of counts, opening to its members' ids (links where a console is drawn).",
+  "slots": {
+    "groups": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "id": "text",
+        "meta": "text",
+        "members": "list"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "cm-groups",
+      "children": [
+        {
+          "tag": "details",
+          "class": "cm-group",
+          "children": [
+            {
+              "tag": "summary",
+              "class": "cm-group-head",
+              "children": [
+                {
+                  "tag": "strong",
+                  "text": "@g/id"
+                },
+                {
+                  "tag": "span",
+                  "class": "cm-muted",
+                  "text": "@g/meta"
+                }
+              ]
+            },
+            {
+              "tag": "ul",
+              "class": "cm-group-ids",
+              "children": [
+                {
+                  "tag": "li",
+                  "children": [
+                    {
+                      "tag": "a",
+                      "children": [
+                        {
+                          "tag": "code",
+                          "text": "@m/id"
+                        }
+                      ],
+                      "when": "@m/console?",
+                      "attrs": {
+                        "href": "@m/href"
+                      }
+                    },
+                    {
+                      "tag": "code",
+                      "text": "@m/id",
+                      "unless": "@m/console?"
+                    }
+                  ],
+                  "each": "@g/members",
+                  "as": "m"
+                }
+              ]
+            }
+          ],
+          "each": "@groups",
+          "as": "g"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+// Holds a document to its contract (JSON Schema 2020-12), in the browser and in
+// Node alike, with no dependency. It reads the contract as data and knows only the
+// keywords the console's contracts use; a contract that uses any other keyword is
+// refused, never passed unchecked. Lengths count characters as JSON Schema does
+// (code points), and patterns are Unicode expressions.
+//   problems(schema, value) → ['$.authority.operations[0].kind: not one of statement, invocation, …', …]
+//   unknown(schema) → ['#/properties/x/format', …], every keyword this check would refuse
+const ANNOTATIONS=new Set(['$schema','$id','$comment','title','description','default','examples','deprecated','readOnly','writeOnly']);
+const KEYWORDS=new Set(['type','enum','const','$ref','$defs','required','properties','patternProperties','additionalProperties',
+  'propertyNames','minProperties','maxProperties','items','minItems','maxItems','uniqueItems','minLength','maxLength','pattern',
+  'minimum','maximum','exclusiveMinimum','exclusiveMaximum','oneOf','anyOf','allOf','not','if','then','else']);
+const patterns=new Map();
+const regex=p=>{ if(!patterns.has(p)) patterns.set(p,new RegExp(p,'u')); return patterns.get(p); };
+const kindOf=v=>v===null?'null':Array.isArray(v)?'array':typeof v;
+function equal(a,b) {
+  if(a===b) return true;
+  if(kindOf(a)!==kindOf(b) || typeof a!=='object' || a===null) return false;
+  if(Array.isArray(a)) return a.length===b.length && a.every((v,i)=>equal(v,b[i]));
+  const ka=Object.keys(a),kb=Object.keys(b);
+  return ka.length===kb.length && ka.every(k=>Object.hasOwn(b,k) && equal(a[k],b[k]));
+}
+function isType(v,t) {
+  if(t==='integer') return Number.isInteger(v);
+  if(t==='number') return typeof v==='number' && Number.isFinite(v);
+  return kindOf(v)===t;
+}
+const said=v=>JSON.stringify(v)?.slice(0,60);
+function pointer(root,ref) {
+  if(!ref.startsWith('#')) throw new Error('A contract may refer only within itself: '+ref);
+  return ref.slice(1).split('/').filter(Boolean).map(k=>k.replaceAll('~1','/').replaceAll('~0','~'))
+    .reduce((s,k)=>{ if(s==null || !Object.hasOwn(s,k)) throw new Error('No '+ref+' in the contract'); return s[k]; },root);
+}
+
+export function problems(schema,value) {
+  const found=[];
+  check(schema,value,'$',schema,found);
+  return found;
+}
+export const holds=(schema,value)=>problems(schema,value).length===0;
+const MAPS=new Set(['properties','patternProperties','$defs']),LISTS=new Set(['allOf','anyOf','oneOf']),
+  ONE=new Set(['additionalProperties','propertyNames','items','not','if','then','else']);
+export function unknown(schema,at='#') {
+  if(typeof schema==='boolean') return [];
+  return Object.entries(schema).flatMap(([k,v])=>
+    !KEYWORDS.has(k) && !ANNOTATIONS.has(k) ? [at+'/'+k]
+    : MAPS.has(k) ? Object.entries(v).flatMap(([n,s])=>unknown(s,at+'/'+k+'/'+n))
+    : LISTS.has(k) ? v.flatMap((s,i)=>unknown(s,at+'/'+k+'/'+i))
+    : ONE.has(k) ? unknown(v,at+'/'+k) : []);
+}
+
+function check(s,v,at,root,out) {
+  if(s===true) return;
+  if(s===false) { out.push(at+': nothing is allowed here'); return; }
+  for(const k of Object.keys(s)) if(!KEYWORDS.has(k) && !ANNOTATIONS.has(k)) throw new Error('The contract uses '+k+', which this check does not know ('+at+')');
+  if(s.$ref) check(pointer(root,s.$ref),v,at,root,out);
+  if(s.type!==undefined && ![s.type].flat().some(t=>isType(v,t))) { out.push(at+': a '+kindOf(v)+', where '+[s.type].flat().join(' or ')+' is required'); return; }
+  if(s.enum && !s.enum.some(e=>equal(e,v))) out.push(at+': '+said(v)+' is not one of '+s.enum.map(said).join(', '));
+  if(Object.hasOwn(s,'const') && !equal(s.const,v)) out.push(at+': '+said(v)+' where '+said(s.const)+' is required');
+  if(typeof v==='string') {
+    const n=[...v].length;
+    if(s.minLength!=null && n<s.minLength) out.push(at+': shorter than '+s.minLength);
+    if(s.maxLength!=null && n>s.maxLength) out.push(at+': longer than '+s.maxLength);
+    if(s.pattern!=null && !regex(s.pattern).test(v)) out.push(at+': '+said(v)+' does not match '+s.pattern);
+  }
+  if(typeof v==='number') {
+    if(s.minimum!=null && v<s.minimum) out.push(at+': below '+s.minimum);
+    if(s.maximum!=null && v>s.maximum) out.push(at+': above '+s.maximum);
+    if(s.exclusiveMinimum!=null && v<=s.exclusiveMinimum) out.push(at+': not above '+s.exclusiveMinimum);
+    if(s.exclusiveMaximum!=null && v>=s.exclusiveMaximum) out.push(at+': not below '+s.exclusiveMaximum);
+  }
+  if(Array.isArray(v)) {
+    if(s.minItems!=null && v.length<s.minItems) out.push(at+': fewer than '+s.minItems+' items');
+    if(s.maxItems!=null && v.length>s.maxItems) out.push(at+': more than '+s.maxItems+' items');
+    if(s.uniqueItems && v.some((x,i)=>v.findIndex(y=>equal(x,y))!==i)) out.push(at+': items repeat');
+    if(s.items!==undefined) v.forEach((x,i)=>check(s.items,x,at+'['+i+']',root,out));
+  }
+  if(kindOf(v)==='object') {
+    const keys=Object.keys(v);
+    for(const k of s.required ?? []) if(!Object.hasOwn(v,k)) out.push(at+': '+k+' is missing');
+    if(s.minProperties!=null && keys.length<s.minProperties) out.push(at+': fewer than '+s.minProperties+' members');
+    if(s.maxProperties!=null && keys.length>s.maxProperties) out.push(at+': more than '+s.maxProperties+' members');
+    for(const k of keys) {
+      const where=at+'.'+k;
+      if(s.propertyNames!==undefined) check(s.propertyNames,k,where+' (its name)',root,out);
+      let matched=false;
+      if(s.properties && Object.hasOwn(s.properties,k)) { matched=true; check(s.properties[k],v[k],where,root,out); }
+      for(const [p,ps] of Object.entries(s.patternProperties ?? {})) if(regex(p).test(k)) { matched=true; check(ps,v[k],where,root,out); }
+      if(!matched && s.additionalProperties!==undefined) {
+        if(s.additionalProperties===false) out.push(where+': not a member this contract allows');
+        else check(s.additionalProperties,v[k],where,root,out);
+      }
+    }
+  }
+  const passes=x=>{ const o=[]; check(x,v,at,root,o); return o; };
+  if(s.allOf) for(const x of s.allOf) check(x,v,at,root,out);
+  if(s.anyOf) { const each=s.anyOf.map(passes); if(each.every(o=>o.length)) out.push(at+': matches none of its '+each.length+' forms ('+each.map(o=>o[0]).join('; ')+')'); }
+  if(s.oneOf) {
+    const each=s.oneOf.map(passes),ok=each.filter(o=>!o.length).length;
+    if(ok!==1) out.push(at+': matches '+ok+' of its '+each.length+' forms, where exactly one is required'+(ok ? '' : ' ('+each.map(o=>o[0]).join('; ')+')'));
+  }
+  if(s.not!==undefined && !passes(s.not).length) out.push(at+': matches a form the contract excludes');
+  if(s.if!==undefined) {
+    if(!passes(s.if).length) { if(s.then!==undefined) check(s.then,v,at,root,out); }
+    else if(s.else!==undefined) check(s.else,v,at,root,out);
+  }
+}

@@ -1,0 +1,245 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "toolbar",
+  "label": "Circuit toolbar",
+  "meaning": "Over the circuit: the three ways to see it, each its glyph and name with what it shows on hover or focus, the one shown marked; the capabilities the console draws, each by its emblem; and the catalogue and the change set, the change set with how many edits wait.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true
+    },
+    "views": {
+      "kind": "data",
+      "required": true,
+      "about": "The view choice's control record (@control/look)."
+    },
+    "meta": {
+      "kind": "data",
+      "required": true,
+      "about": "Each view's glyph and what it shows, by id."
+    },
+    "keep": {
+      "kind": "text",
+      "required": true,
+      "about": "The address's other inputs, kept when the view changes."
+    },
+    "caps": {
+      "kind": "data",
+      "required": true,
+      "about": "The capability choice's control record (@control/cap)."
+    },
+    "docs": {
+      "kind": "data",
+      "required": true,
+      "about": "Each capability's document, by id, for its emblem."
+    },
+    "view": {
+      "kind": "text",
+      "required": true,
+      "about": "The view shown, kept when the capability changes."
+    },
+    "tools": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "href": "text",
+        "glyph": "value",
+        "label": "text",
+        "count": "text",
+        "about": "text"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "cm-toolbar",
+      "attrs": {
+        "role": "toolbar",
+        "aria-label": "@label"
+      },
+      "children": [
+        {
+          "tag": "nav",
+          "class": "cm-views",
+          "attrs": {
+            "aria-label": "@views/label"
+          },
+          "children": [
+            {
+              "each": "@views/options",
+              "as": "o",
+              "children": [
+                {
+                  "tag": "a",
+                  "when": "@o/selected",
+                  "class": "cm-view cm-now",
+                  "attrs": {
+                    "href": "?look={@o/id}&{@keep}",
+                    "aria-current": "page"
+                  },
+                  "children": [
+                    {
+                      "icon": "@meta/{@o/id}/glyph"
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@o/label"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "text": "@meta/{@o/id}/about"
+                    }
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "unless": "@o/selected",
+                  "class": "cm-view",
+                  "attrs": {
+                    "href": "?look={@o/id}&{@keep}"
+                  },
+                  "children": [
+                    {
+                      "icon": "@meta/{@o/id}/glyph"
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@o/label"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "text": "@meta/{@o/id}/about"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "nav",
+          "class": "cm-caps",
+          "attrs": {
+            "aria-label": "@caps/label"
+          },
+          "children": [
+            {
+              "each": "@caps/options",
+              "as": "c",
+              "children": [
+                {
+                  "tag": "a",
+                  "when": "@c/selected",
+                  "class": "cm-cap cm-now",
+                  "attrs": {
+                    "href": "?cap={@c/id}&look={@view}",
+                    "aria-current": "page"
+                  },
+                  "children": [
+                    {
+                      "mark": "@docs/{@c/id}/emblem",
+                      "when": "@docs/{@c/id}/emblem"
+                    },
+                    {
+                      "icon": "cube",
+                      "unless": "@docs/{@c/id}/emblem"
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@c/label"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "text": "@c/id"
+                    }
+                  ]
+                },
+                {
+                  "tag": "a",
+                  "unless": "@c/selected",
+                  "class": "cm-cap",
+                  "attrs": {
+                    "href": "?cap={@c/id}&look={@view}"
+                  },
+                  "children": [
+                    {
+                      "mark": "@docs/{@c/id}/emblem",
+                      "when": "@docs/{@c/id}/emblem"
+                    },
+                    {
+                      "icon": "cube",
+                      "unless": "@docs/{@c/id}/emblem"
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@c/label"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-pop",
+                      "attrs": {
+                        "role": "tooltip"
+                      },
+                      "text": "@c/id"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "nav",
+          "class": "cm-tools",
+          "attrs": {
+            "aria-label": "@label"
+          },
+          "children": [
+            {
+              "each": "@tools",
+              "as": "t",
+              "tag": "a",
+              "class": "cm-tool",
+              "attrs": {
+                "href": "@t/href",
+                "aria-label": "@t/label"
+              },
+              "children": [
+                {
+                  "icon": "@t/glyph"
+                },
+                {
+                  "tag": "span",
+                  "class": "cm-tool-count",
+                  "when": "@t/count",
+                  "text": "@t/count"
+                },
+                {
+                  "tag": "span",
+                  "class": "cm-pop",
+                  "attrs": {
+                    "role": "tooltip"
+                  },
+                  "text": "@t/about"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

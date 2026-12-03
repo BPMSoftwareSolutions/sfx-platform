@@ -37,7 +37,6 @@ test('all five console drawings retain their published component targets without
     const drawing=scene.drawing(look);
     assert.equal(scene.drawing(look),drawing);
     assert(drawing.nodes.length>0);
-    assert(!drawing.trace);
     for(const node of drawing.nodes) {
       if(!node.part) assert.equal(scene.evidenceId(node),null,node.id+' is navigation only');
       const q=new URLSearchParams(node.href);
@@ -85,9 +84,21 @@ test('declared coordinates take precedence and unknown groups remain reachable',
   assert.deepEqual(sectionsFor({nodes},'z'),[nodes.get('z')]);
 });
 
-test('web and native packaging share all maintenance assets', () => {
-  for (const file of ['maintenance.js','maintenance-model.mjs','maintenance.css','console-scene.js','console-view.js','console-blocks.js','console-layout.js','console-design.js','console-theme.css','console-design.css','estate-runs.mjs'])
-    assert.equal(CIRCUIT_FILES.get('/circuit/'+file)[0],file);
+test('web and native packaging serve every module and stylesheet the Explorer page reaches', async () => {
+  // Read from the page and its modules, not listed here: every local import, followed from explorer.js.
+  const page = await readFile(new URL('./explorer.html', import.meta.url), 'utf8');
+  for (const [, route] of page.matchAll(/(?:href|src)="(\/circuit\/[^"?#]+)"/g)) assert(CIRCUIT_FILES.has(route), route);
+  const seen = new Set(), queue = ['explorer.js'];
+  while (queue.length) {
+    const file = queue.shift();
+    if (seen.has(file)) continue;
+    seen.add(file);
+    assert.equal(CIRCUIT_FILES.get('/circuit/' + file)?.[0], file, file + ' is served');
+    if (!/\.m?js$/.test(file)) continue;
+    const source = await readFile(new URL(file, import.meta.url), 'utf8');
+    for (const [, to] of source.matchAll(/(?:from|import\()\s*'\.\/([^']+)'/g)) queue.push(to);
+  }
+  assert(seen.has('console-data.js') && seen.has('contract-check.js') && seen.has('console/registry.json'));
 });
 
 test('the catalogue filter matches words in any order across the returned fields', () => {

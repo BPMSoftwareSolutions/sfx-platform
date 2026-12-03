@@ -1,0 +1,229 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "queue-table",
+  "label": "Queue table",
+  "meaning": "A work queue as a table: each capability's id (a link where its console is drawn), what the catalogue keeps for it as icons that say on hover or focus what each means, its inquiries filled out of three in their tone, and its versions.",
+  "slots": {
+    "caption": {
+      "kind": "text",
+      "required": true
+    },
+    "columns": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "label": "text"
+      }
+    },
+    "tooling-word": {
+      "kind": "text",
+      "required": true
+    },
+    "silent-word": {
+      "kind": "text",
+      "required": true
+    },
+    "rows": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "id": "text",
+        "href": "text",
+        "console": "flag",
+        "tooling": "flag",
+        "debt": "text",
+        "debt-tone": "value",
+        "silent": "flag",
+        "lineage": "text",
+        "inquiries": "text",
+        "inquiries-tone": "value",
+        "versions": "text"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "cm-table-wrap",
+      "children": [
+        {
+          "tag": "table",
+          "class": "cm-table",
+          "children": [
+            {
+              "tag": "caption",
+              "class": "visually-hidden",
+              "text": "@caption"
+            },
+            {
+              "tag": "thead",
+              "children": [
+                {
+                  "tag": "tr",
+                  "children": [
+                    {
+                      "tag": "th",
+                      "text": "@c/label",
+                      "each": "@columns",
+                      "as": "c"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "tag": "tbody",
+              "children": [
+                {
+                  "tag": "tr",
+                  "children": [
+                    {
+                      "tag": "td",
+                      "class": "cm-td-id",
+                      "children": [
+                        {
+                          "tag": "a",
+                          "children": [
+                            {
+                              "tag": "code",
+                              "text": "@r/id"
+                            }
+                          ],
+                          "when": "@r/console",
+                          "attrs": {
+                            "href": "@r/href"
+                          }
+                        },
+                        {
+                          "tag": "code",
+                          "text": "@r/id",
+                          "unless": "@r/console"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "td",
+                      "children": [
+                        {
+                          "tag": "span",
+                          "class": "cm-flags",
+                          "children": [
+                            {
+                              "tag": "span",
+                              "class": "cm-flag cm-tone-good",
+                              "attrs": {
+                                "tabindex": 0
+                              },
+                              "children": [
+                                {
+                                  "icon": "target",
+                                  "size": "xs"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "cm-pop",
+                                  "attrs": {
+                                    "role": "tooltip"
+                                  },
+                                  "text": "@tooling-word"
+                                }
+                              ],
+                              "when": "@r/tooling"
+                            },
+                            {
+                              "tag": "span",
+                              "class": "cm-flag cm-tone-{@r/debt-tone}",
+                              "attrs": {
+                                "tabindex": 0
+                              },
+                              "children": [
+                                {
+                                  "icon": "alert",
+                                  "size": "xs"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "cm-pop",
+                                  "attrs": {
+                                    "role": "tooltip"
+                                  },
+                                  "text": "@r/debt"
+                                }
+                              ],
+                              "when": "@r/debt"
+                            },
+                            {
+                              "tag": "span",
+                              "class": "cm-flag cm-tone-danger",
+                              "attrs": {
+                                "tabindex": 0
+                              },
+                              "children": [
+                                {
+                                  "icon": "siren",
+                                  "size": "xs"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "cm-pop",
+                                  "attrs": {
+                                    "role": "tooltip"
+                                  },
+                                  "text": "@silent-word"
+                                }
+                              ],
+                              "when": "@r/silent"
+                            },
+                            {
+                              "tag": "span",
+                              "class": "cm-flag cm-tone-quiet",
+                              "attrs": {
+                                "tabindex": 0
+                              },
+                              "children": [
+                                {
+                                  "icon": "history",
+                                  "size": "xs"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "cm-pop",
+                                  "attrs": {
+                                    "role": "tooltip"
+                                  },
+                                  "text": "@r/lineage"
+                                }
+                              ],
+                              "when": "@r/lineage"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "td",
+                      "children": [
+                        {
+                          "tag": "span",
+                          "class": "cm-badge cm-tone-{@r/inquiries-tone}",
+                          "text": "@r/inquiries"
+                        }
+                      ]
+                    },
+                    {
+                      "tag": "td",
+                      "class": "cm-td-num",
+                      "text": "@r/versions"
+                    }
+                  ],
+                  "each": "@rows",
+                  "as": "r"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

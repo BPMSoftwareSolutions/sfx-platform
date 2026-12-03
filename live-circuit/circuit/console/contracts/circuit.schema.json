@@ -1,7 +1,6 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
- "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/circuit.draft.json",
- "title": "A capability's circuit, laid out (designs/capability-maintenance, draft)",
+ "title": "A capability's circuit, laid out (sfx-platform console)",
  "description": "What scripts/circuit.mjs writes for one capability: its circuit in each of the three views (data/circuit/views.json), every frame, wire, word and node placed by number with its tone as a class, each node's popup and where it opens; and what each component opens into, the same in every view: its head, the trail back to the circuit, the one before and after it, its facts as tiles that open where each is changed, its binding where it has one, and what can be done to it. Laid out from the estate's own data; nothing here is written by hand.",
  "type": "object",
  "additionalProperties": false,
@@ -15,7 +14,8 @@
  ],
  "properties": {
   "$schema": {
-   "type": "string"
+   "const": "contracts/circuit.schema.json",
+   "description": "This contract, by its path from the console folder (live-circuit/circuit/console)."
   },
   "capability": {
    "type": "string",
@@ -25,7 +25,7 @@
    "type": "object"
   },
   "tool": {
-   "const": "designs/capability-maintenance/scripts/circuit.mjs"
+   "const": "live-circuit/circuit/console-layout.js"
   },
   "views": {
    "type": "object",

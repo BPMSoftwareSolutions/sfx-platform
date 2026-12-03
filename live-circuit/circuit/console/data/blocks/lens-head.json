@@ -1,0 +1,180 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "lens-head",
+  "label": "Component head",
+  "meaning": "The component of the circuit that is open: its emblem or glyph in its tone, what kind of part it is, its name and one line of what it is; arrows to the one before and after it among its kind; and what can be done to it, each a glyph with its words.",
+  "slots": {
+    "glyph": {
+      "kind": "value",
+      "required": true
+    },
+    "mark": {
+      "kind": "value",
+      "about": "A product's or provider's emblem, drawn in place of the glyph."
+    },
+    "tone": {
+      "kind": "value",
+      "required": true
+    },
+    "kicker": {
+      "kind": "text",
+      "required": true
+    },
+    "title": {
+      "kind": "text",
+      "required": true
+    },
+    "sub": {
+      "kind": "text"
+    },
+    "prev": {
+      "kind": "text",
+      "about": "Where the one before it is, after the base; absent where it is the first."
+    },
+    "next": {
+      "kind": "text",
+      "about": "Where the one after it is, after the base; absent where it is the last."
+    },
+    "prev-label": {
+      "kind": "text",
+      "required": true
+    },
+    "next-label": {
+      "kind": "text",
+      "required": true
+    },
+    "actions-label": {
+      "kind": "text",
+      "required": true
+    },
+    "actions": {
+      "kind": "list",
+      "fields": {
+        "glyph": "value",
+        "text": "text",
+        "to": "text"
+      }
+    },
+    "base": {
+      "kind": "text",
+      "required": true,
+      "about": "The address every link here starts from: the capability and the view."
+    }
+  },
+  "parts": [
+    {
+      "tag": "header",
+      "class": "cm-lens cm-tone-{@tone}",
+      "children": [
+        {
+          "tag": "a",
+          "when": "@prev",
+          "class": "cm-lens-step",
+          "attrs": {
+            "href": "{@base}{@prev}",
+            "aria-label": "@prev-label",
+            "title": "@prev-label"
+          },
+          "children": [
+            {
+              "icon": "step-back"
+            }
+          ]
+        },
+        {
+          "tag": "span",
+          "unless": "@prev",
+          "class": "cm-lens-step cm-lens-none",
+          "attrs": {
+            "aria-hidden": "true"
+          }
+        },
+        {
+          "tag": "span",
+          "class": "cm-lens-mark",
+          "children": [
+            {
+              "mark": "@mark",
+              "when": "@mark"
+            },
+            {
+              "icon": "@glyph",
+              "unless": "@mark"
+            }
+          ]
+        },
+        {
+          "tag": "div",
+          "class": "cm-lens-text",
+          "children": [
+            {
+              "tag": "small",
+              "text": "@kicker"
+            },
+            {
+              "tag": "h2",
+              "text": "@title"
+            },
+            {
+              "tag": "p",
+              "when": "@sub",
+              "text": "@sub"
+            }
+          ]
+        },
+        {
+          "tag": "nav",
+          "class": "cm-lens-actions",
+          "when": "@actions",
+          "attrs": {
+            "aria-label": "@actions-label"
+          },
+          "children": [
+            {
+              "each": "@actions",
+              "as": "a",
+              "tag": "a",
+              "class": "cm-lens-act",
+              "attrs": {
+                "href": "{@base}{@a/to}"
+              },
+              "children": [
+                {
+                  "icon": "@a/glyph",
+                  "size": "sm"
+                },
+                {
+                  "tag": "span",
+                  "text": "@a/text"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "tag": "a",
+          "when": "@next",
+          "class": "cm-lens-step",
+          "attrs": {
+            "href": "{@base}{@next}",
+            "aria-label": "@next-label",
+            "title": "@next-label"
+          },
+          "children": [
+            {
+              "icon": "step-fwd"
+            }
+          ]
+        },
+        {
+          "tag": "span",
+          "unless": "@next",
+          "class": "cm-lens-step cm-lens-none",
+          "attrs": {
+            "aria-hidden": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

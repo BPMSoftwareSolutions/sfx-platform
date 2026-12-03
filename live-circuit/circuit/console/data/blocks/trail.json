@@ -1,0 +1,135 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "trail",
+  "label": "Drill trail",
+  "meaning": "How deep the page is: the estate and the catalogue, then each level from the capability's circuit down to the component open, each a glyph and its name, the last one where the page stands.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true,
+      "about": "What the trail is, for a reader who cannot see it."
+    },
+    "home": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "href": "text",
+        "glyph": "value",
+        "label": "text"
+      }
+    },
+    "steps": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "href": "text",
+        "glyph": "value",
+        "label": "text"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "nav",
+      "class": "cm-trail",
+      "attrs": {
+        "aria-label": "@label"
+      },
+      "children": [
+        {
+          "each": "@home",
+          "as": "h",
+          "children": [
+            {
+              "tag": "a",
+              "class": "cm-trail-link cm-trail-home",
+              "attrs": {
+                "href": "@h/href"
+              },
+              "children": [
+                {
+                  "icon": "@h/glyph",
+                  "size": "sm"
+                },
+                {
+                  "tag": "span",
+                  "text": "@h/label"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-trail-sep",
+              "attrs": {
+                "aria-hidden": "true"
+              },
+              "children": [
+                {
+                  "icon": "chev-right",
+                  "size": "sm"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "each": "@steps",
+          "as": "s",
+          "children": [
+            {
+              "tag": "a",
+              "unless": "@last",
+              "class": "cm-trail-link",
+              "attrs": {
+                "href": "@s/href"
+              },
+              "children": [
+                {
+                  "icon": "@s/glyph",
+                  "size": "sm"
+                },
+                {
+                  "tag": "span",
+                  "text": "@s/label"
+                }
+              ]
+            },
+            {
+              "tag": "span",
+              "unless": "@last",
+              "class": "cm-trail-sep",
+              "attrs": {
+                "aria-hidden": "true"
+              },
+              "children": [
+                {
+                  "icon": "chev-right",
+                  "size": "sm"
+                }
+              ]
+            },
+            {
+              "tag": "a",
+              "when": "@last",
+              "class": "cm-trail-link cm-trail-now",
+              "attrs": {
+                "href": "@s/href",
+                "aria-current": "page"
+              },
+              "children": [
+                {
+                  "icon": "@s/glyph",
+                  "size": "sm"
+                },
+                {
+                  "tag": "span",
+                  "text": "@s/label"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

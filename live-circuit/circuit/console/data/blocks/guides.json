@@ -1,0 +1,91 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "guides",
+  "label": "Guides",
+  "meaning": "A row of icons (emblems or glyphs), each naming what it stands for on hover or focus with its value and what it is, from the data, each a link where it has one.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true
+    },
+    "items": {
+      "kind": "list",
+      "required": true,
+      "fields": {
+        "label": "text",
+        "mark": "value",
+        "glyph": "value",
+        "value": "text",
+        "about": "text",
+        "href": "text",
+        "tone": "value"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "ul",
+      "class": "cm-guides",
+      "attrs": {
+        "aria-label": "@label"
+      },
+      "children": [
+        {
+          "tag": "li",
+          "children": [
+            {
+              "tag": "a",
+              "class": "cm-guide cm-tone-{@g/tone}",
+              "attrs": {
+                "href": "@g/href",
+                "tabindex": 0
+              },
+              "children": [
+                {
+                  "mark": "@g/mark",
+                  "when": "@g/mark"
+                },
+                {
+                  "icon": "@g/glyph",
+                  "size": "md",
+                  "unless": "@g/mark"
+                },
+                {
+                  "tag": "span",
+                  "class": "cm-guide-label",
+                  "text": "@g/label"
+                },
+                {
+                  "tag": "span",
+                  "class": "cm-pop",
+                  "attrs": {
+                    "role": "tooltip"
+                  },
+                  "children": [
+                    {
+                      "tag": "strong",
+                      "text": "@g/label"
+                    },
+                    {
+                      "tag": "span",
+                      "class": "cm-pop-value",
+                      "text": "@g/value",
+                      "when": "@g/value"
+                    },
+                    {
+                      "tag": "span",
+                      "text": "@g/about",
+                      "when": "@g/about"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "each": "@items",
+          "as": "g"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "paragraph",
+  "label": "Paragraph",
+  "meaning": "A paragraph of words, optionally in one of the Learning Studio's roles (an instruction).",
+  "slots": {
+    "text": {
+      "kind": "text",
+      "required": true
+    },
+    "class": {
+      "kind": "text",
+      "about": "Its role's class (wb-ls-instruction)."
+    }
+  },
+  "parts": [
+    {
+      "tag": "p",
+      "class": [
+        "{@class}"
+      ],
+      "text": "@text"
+    }
+  ]
+}

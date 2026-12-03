@@ -1,0 +1,47 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "range-pills",
+  "label": "Range pills",
+  "meaning": "One choice input of the situation drawn as pill tabs: a radio per option, the picked one filled, in the page's form so a pick draws the page again.",
+  "slots": {
+    "control": {
+      "kind": "data",
+      "required": true,
+      "about": "The control record of a choice input (@control/<name>): its name, label and options with the picked one."
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "sd-pills",
+      "attrs": {
+        "role": "group",
+        "aria-label": "@control/label"
+      },
+      "children": [
+        {
+          "tag": "label",
+          "each": "@control/options",
+          "as": "o",
+          "class": "sd-pill",
+          "children": [
+            {
+              "tag": "input",
+              "attrs": {
+                "type": "radio",
+                "name": "@control/name",
+                "value": "@o/id",
+                "checked": "@o/selected",
+                "data-ws-input": true
+              }
+            },
+            {
+              "tag": "span",
+              "text": "@o/label"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
