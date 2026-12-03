@@ -1,6 +1,5 @@
-.context-tabs { position: sticky; top: -14px; background: var(--bg); z-index: 3; }
-.context-tabs .tab { flex: 1; justify-content: center; }
-#context [hidden] { display: none !important; }
+/* Run evidence in the console's Runs and component levels. */
+.console-surface [data-panel] [hidden] { display: none !important; }
 #run-report, #component-evidence { overflow-wrap: anywhere; }
 #run-report h3, #component-evidence h3 { margin-top: 22px; color: var(--dim); }
 .report-summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 14px 0; }
@@ -30,4 +29,4 @@
 .timing-span.gap { background: repeating-linear-gradient(125deg,transparent 0 4px,#ac8bea 4px 6px); }
 .invocation-playhead { position: absolute; top: -5px; bottom: -5px; width: 2px; background: white; pointer-events: none; }
 #replay-seek { width: 100%; accent-color: var(--cyan); }
-#context .button { white-space: normal; height: auto; padding-top: 8px; padding-bottom: 8px; }
+[data-panel] .button { white-space: normal; height: auto; padding-top: 8px; padding-bottom: 8px; }

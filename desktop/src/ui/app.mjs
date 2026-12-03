@@ -28,7 +28,21 @@ function bindWorkspaceFrame(frame) {
       const anchor = event.target.closest?.('a[href]');
       if (!anchor || event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
       const url = new URL(anchor.href);
-      if (url.origin !== location.origin || url.search || url.hash) return;
+      if (url.origin !== location.origin || url.hash) return;
+      if (url.pathname === '/circuit/estate' && url.searchParams.get('chips') === 'blueprint') {
+        event.preventDefault();
+        const estate = $('estate-frame');
+        if (!estate.getAttribute('src') && workspaceReady) {
+          estate.src = url.pathname + url.search;
+          $('estate-locked').hidden = true;
+        } else {
+          // Keep an open Estate session, its interval, and its live subscription.
+          estate.contentDocument?.querySelector('[data-default-view="trace"]')?.click();
+        }
+        show('estate');
+        return;
+      }
+      if (url.search) return;
       const view = url.pathname === '/circuit/estate' ? 'estate' : url.pathname === '/circuit/explorer' ? 'explorer' : null;
       if (!view || frame.closest('section.view')?.id === view) return;
       event.preventDefault(); show(view);
@@ -47,7 +61,7 @@ function openProjectCircuit({capability,run,label}) {
     const frame=document.createElement('iframe');frame.id='project-circuit-'+crypto.randomUUID();frame.title='Project circuit '+(label || capability);
     frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms');
     bindWorkspaceFrame(frame);
-    frame.src='/circuit/explorer?'+new URLSearchParams({capability,view:'linear',nestedLayout:'combined',...(run?{run}:{})});
+    frame.src='/circuit/explorer?'+new URLSearchParams({capability,...(run?{run}:{})});
     $('explorer').append(frame);circuitSessions.set(key,frame);
     const button=node('button',(label || capability)+(run?' · '+run.slice(0,8):''));button.dataset.frame=frame.id;button.onclick=()=>selectCircuit(frame);$('circuit-tabs').append(button);
   }
@@ -114,7 +128,7 @@ function enterWorkspace(value, same, serviceRefused) {
   } else {
     if (same) for (const [id, url] of pausedFrames) { const frame = $(id); if (frame) frame.src = url; }
     pausedFrames.clear();
-    if (!$('explorer-frame').getAttribute('src')) $('explorer-frame').src = '/circuit/explorer?view=linear&nestedLayout=combined';
+    if (!$('explorer-frame').getAttribute('src')) $('explorer-frame').src = '/circuit/explorer';
     $('estate-locked').hidden = !!$('estate-frame').getAttribute('src');
   }
   show(activeView);
@@ -131,7 +145,7 @@ $('reload-estate').onclick = () => {
   else frame.src = pausedFrames.get(frame.id) || estateUrl;
   pausedFrames.delete(frame.id); $('estate-locked').hidden = true;
 };
-$('reload-explorer').onclick = () => { const active=$('explorer').querySelector('iframe:not([hidden])'); if (!active || auth.state.phase !== 'ready') return; if (active.getAttribute('src')) active.contentWindow.location.reload(); else active.src = pausedFrames.get(active.id) || '/circuit/explorer?view=linear&nestedLayout=combined'; };
+$('reload-explorer').onclick = () => { const active=$('explorer').querySelector('iframe:not([hidden])'); if (!active || auth.state.phase !== 'ready') return; if (active.getAttribute('src')) active.contentWindow.location.reload(); else active.src = pausedFrames.get(active.id) || '/circuit/explorer'; };
 function selectedContract() { return contracts[Number($('provider-contract').value)]; }
 function renderContract() {
   const contract = validateContract(selectedContract()); baseValues = {}; currentProvider = null;

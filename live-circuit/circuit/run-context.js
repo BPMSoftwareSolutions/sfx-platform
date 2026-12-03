@@ -21,29 +21,7 @@ function values(value, depth = 0) {
 }
 
 export function createRunContext(hooks) {
-  let current = null, model = null, key = '', selectedKey = '', shownRun = null, runsSerial = 0;
-  const tabs = [...document.querySelectorAll('[data-context-tab]')];
-  function tab(name, focus = false) {
-    $('context').scrollTop = 0;
-    for (const b of tabs) {
-      const selected = b.dataset.contextTab === name;
-      b.setAttribute('aria-selected', String(selected)); b.tabIndex = selected ? 0 : -1;
-      const panel = $(b.getAttribute('aria-controls'));
-      if (panel) panel.hidden = !selected;
-      if (selected && focus) b.focus();
-    }
-    // The declared region declares one host per panel member; hosts that share a
-    // tab (run report, steps, observe; evidence details) toggle with it.
-    for (const host of document.querySelectorAll('[data-context-panel]')) host.hidden = host.dataset.contextPanel !== name;
-    if (name === 'runs') loadRuns();
-  }
-  for (const b of tabs) {
-    b.addEventListener('click', () => tab(b.dataset.contextTab));
-    b.addEventListener('keydown', event => {
-      const index = tabs.indexOf(b), next = event.key === 'ArrowRight' ? (index + 1) % tabs.length : event.key === 'ArrowLeft' ? (index + tabs.length - 1) % tabs.length : event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : null;
-      if (next !== null) { event.preventDefault(); tab(tabs[next].dataset.contextTab, true); }
-    });
-  }
+  let current = null, model = null, key = '', selectedKey = '', runsSerial = 0;
   async function loadRuns() {
     const serial = ++runsSerial, root = $('runs-list'); root.replaceChildren(p('Reading your runs…'));
     try {
@@ -63,7 +41,7 @@ export function createRunContext(hooks) {
 
   function report() {
     const root = $('run-report'); root.replaceChildren();
-    if (!model) { root.append(p(current?.outputError ?? 'Observe this capability or open an earlier run.', current?.outputError ? 'warning' : 'note')); return; }
+    if (!model) { root.append(p(current?.outputError ?? 'Run this capability from its input contract, or open an earlier run below.', current?.outputError ? 'warning' : 'note')); return; }
     const outcome = model.terminal?.kind === 'variant' ? model.terminal.variantId : null;
     root.append(el('div', { class: 'report-summary' }, [el('strong', { class: 'run-outcome', text: outcome ?? model.state }),
       el('strong', { text: milliseconds(model.duration), 'data-run-duration': model.duration ?? '' })]),
@@ -72,7 +50,7 @@ export function createRunContext(hooks) {
     if (model.partial) root.append(missing('This capture is incomplete. Playback and conclusions are held.'));
     root.append(p(`Evidence persistence: ${current.api?.persistence ?? current.api?.evidencePersistence ?? 'not confirmed'}. Trust: not evaluated.`, 'warning'));
     if (model.held && current.run.ended) root.append(p(`Replay held: ${model.held}`, 'warning'));
-    root.append(heading('Asked'), missing('Input is not retained in the run API. The editable input below is a draft, not a record of this run.'), heading('Answered'));
+    root.append(heading('Asked'), missing('Input is not retained in the run API. The input at the Given level is a draft, not a record of this run.'), heading('Answered'));
     if (current.output !== undefined) root.append(values(current.output));
     else root.append(missing(current.outputError ?? 'No retained API output is available for this capture.'));
     const summary = current.output && typeof current.output === 'object' ? current.output.summary : null;
@@ -134,13 +112,14 @@ export function createRunContext(hooks) {
       detail('Own testimony', json(data.own)));
   }
   return {
-    tab,
+    // Run history is a read made when the Runs level opens, never on a timer.
+    runs: loadRuns,
+    model: () => model,
     update(snapshot) {
       current = snapshot;
       const next = `${snapshot.deck?.snapshotDigest}:${snapshot.deck?.scenarioId}:${snapshot.run?.id}:${snapshot.run?.events.length}:${snapshot.run?.ambiguous}:${snapshot.api?.state}:${snapshot.api?.persistence ?? snapshot.api?.evidencePersistence}:${snapshot.output !== undefined}:${snapshot.outputError ?? ''}`;
       if (next !== key) {
         key = next; model = evidenceModel(snapshot.deck, snapshot.run, snapshot.api); report(); timing(); selectedKey = '';
-        if (snapshot.run?.ended && shownRun !== snapshot.run.id) { shownRun = snapshot.run.id; tab('run'); }
       }
       if (selectedKey !== `${key}:${snapshot.selected}`) { selectedKey = `${key}:${snapshot.selected}`; evidence(snapshot.selected); }
       const position = snapshot.playback ? snapshot.playback.clock.position + snapshot.playback.timeline.window.from : null;

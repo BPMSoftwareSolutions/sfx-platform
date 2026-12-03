@@ -35,7 +35,7 @@ const server = http.createServer(async (req, res) => {
   if (req.url.startsWith('/circuit/login')) { res.setHeader('content-type', 'text/html'); res.end('<h1>Sign in</h1>'); return; }
   if (req.url === '/circuit/explorer') {
     res.setHeader('content-type', 'text/html');
-    res.end('<main><span id="mode">LIVE</span><select id="slide"><option>scenario-1</option></select><span id="observe-status">Running</span><div class="component-hit" data-current="true" data-kind="provider" data-node-id="provider:real-dom"></div></main><script type="module">import "/circuit/session-guard.js";window.guardReady=true;</script>'); return;
+    res.end('<main><span id="mode">LIVE</span><select id="scenario"><option>scenario-1</option></select><span id="observe-status">Running</span><div id="cm-map"><svg><g class="cm-lights cm-live"><rect data-current="true" data-kind="provider" data-node-id="provider:real-dom"/></g></svg></div></main><script type="module">import "/circuit/session-guard.js";window.guardReady=true;</script>'); return;
   }
   if (['/circuit/session-guard.js', '/circuit/access-policy.mjs'].includes(req.url)) {
     res.setHeader('content-type', 'text/javascript'); res.end(await fs.readFile(new URL('../../live-circuit' + req.url, import.meta.url))); return;

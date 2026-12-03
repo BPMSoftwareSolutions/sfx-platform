@@ -9,18 +9,19 @@ import { readFile } from 'node:fs/promises';
 import { workspace, nodeStatus, nodeRows } from './explorer-model.mjs';
 const [base, ...capabilities] = process.argv.slice(2);
 assert(base && capabilities.length, 'Supply base URL and capability IDs');
-const sources = Object.fromEntries(await Promise.all(['explorer.js', 'explorer-model.mjs', 'explorer.html', 'pane-layout.js', 'objective-run.js']
+const sources = Object.fromEntries(await Promise.all(['explorer.js', 'explorer-model.mjs', 'explorer.html', 'explorer-shell.js', 'maintenance.js', 'objective-run.js']
   .map(async file => [file, await readFile(new URL(`./${file}`, import.meta.url), 'utf8')])));
 const client = Object.values(sources).join('\n');
-// The two sidebars are focusable separators; the layout module owns their behavior.
-for (const [id, pane] of [['resizer-tree', 'tree'], ['resizer-context', 'context']]) {
-  const tag = sources['explorer.html'].match(new RegExp(`<div[^>]*id="${id}"[^>]*>`))?.[0] ?? '';
-  assert.match(tag, /class="splitter"/, `${id} is declared`);
-  assert.match(tag, /role="separator"/, `${id} is a separator`);
-  assert.match(tag, new RegExp(`aria-controls="${pane}"`), `${id} controls ${pane}`);
-  assert.match(tag, /tabindex="0"/, `${id} is keyboard reachable`);
-}
-assert.match(client, /createPaneLayout\(/, 'The layout module drives the splitters');
+// Explorer is the capability console and nothing else: one console region, its
+// map, lens and run strip mounted by the shell, and no legacy tree, context or
+// splitter layout beside it.
+assert.match(sources['explorer.html'], /<div id="region-console" data-region="console" class="console-surface"><\/div>/, 'The console region is declared');
+for (const id of ['cm-bar', 'cm-map', 'cm-lens', 'cm-dock', 'scenario', 'replay', 'pause', 'step', 'live', 'speed'])
+  assert.match(sources['explorer-shell.js'], new RegExp(`['"]${id}['"]`), `The shell mounts #${id}`);
+for (const legacy of ['resizer-tree', 'resizer-context', 'tree-nodes', 'view-linear', 'view-paged', 'createPaneLayout', 'pane-layout.js'])
+  assert(!client.includes(legacy), `Explorer carries no legacy ${legacy}`);
+// Every landmark and control mounts before the first workspace read.
+assert(sources['explorer.js'].indexOf('consoleSlots(') < sources['explorer.js'].indexOf('/workspace/'), 'The console mounts before workspace reads');
 
 const evidence = [];
 for (const capabilityId of capabilities) {

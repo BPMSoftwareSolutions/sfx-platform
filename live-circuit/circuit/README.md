@@ -3,6 +3,56 @@
 > **Historical sections are marked.** They describe the composite host retired on 2026-11-01.
 > The [product contract](../../docs/sla/product-contract.md) and [platform SLA](../../docs/sla/product-sla.md) govern current behavior.
 
+## Explorer: the capability console
+
+Browser and desktop share one Explorer, the
+[capability console](../../docs/implementation-skills/capability-maintenance/README.md).
+There is no other Explorer presentation: no capability tree, side panes,
+splitters, Paged/Linear switch or separate execution player.
+
+- **Toolbar and trail:** five looks of the selected scenario's published scene
+  (wide blueprint, rows, capability node, SideFX language and Estate), drawn
+  with the design's original blocks, artwork and layout. The trail and browser
+  history keep the open level (`look`, `at`, `n`, `trail`). **Open live
+  estate** opens the observed topology.
+- **Run strip:** the scenario, the mode (**Live receipts** or the replay clock),
+  **Replay latest run**, **Pause**/**Resume**, **Step**, speed, **Return to
+  live**, the cursor and the light/dark theme. Changing looks or levels keeps
+  the clock.
+- **Circuit:** observer receipts light the mapped components as current, busy,
+  done, failed, input, context, defect or visited. Each light carries
+  `data-node-id`, `data-kind`, `data-phase`, `data-current` and `data-busy`,
+  which the browser acceptance evidence samples.
+- **Lens:** a selected part opens one level beneath the circuit, which stays
+  mounted. The Runs level (the root observation) holds the run lines, report,
+  timing, child invocations, run history and testimony. The Given level holds
+  Observe. Component levels hold the binding, declared record, captured
+  evidence and the declaration detail with its provider view.
+- **Child invocations:** a child capability the run invoked opens as its own
+  console, scoped to that child's execution in the same run
+  (`capability=<child>&run=<id>&child=<rootExecutionId>`). Its lens links back
+  to the invoking capability.
+
+**Declaration sections** in the trail reach declared sections without a
+component mapping. **Inspect declaration** opens the full reader when available.
+
+**Change set** reviews local proposals for the selected revision and scenario.
+Reloading or closing Explorer discards them. Field proposals describe values in
+a read projection. Structural proposals record intent. Neither has estate write
+authority. The workspace needs a published authoring operation with stable
+targets, validation, authorization and readback before it can submit changes.
+Catalogue-wide health queues and caller history also need owner reads. Explorer
+does not infer them from a single scenario or replay example runs on opening.
+
+For a local review, run `node tools/live-circuit/maintenance-preview.mjs [port]`
+from the repository root and open the printed loopback URL. It serves the
+retained scenario with synthetic navigation and replays that scenario's
+retained observer capture on `/events`. Observe, inspection and writes are
+unavailable there. Run `node --test live-circuit/circuit/maintenance.test.mjs`
+for the projection checks.
+
+## Scenario playback
+
 The scenario playback contract defines
 the replay window, excluded host phases, clock scaling, evidence retention, and
 acceptance checks. **Startup, database connection, session setup, authority reads,
@@ -15,14 +65,11 @@ typography, complete event pages, component navigation and observation bindings.
 See live circuit data and navigation
 for the portable contract, caching, selection validation and evidence limits.
 
-Click circuit labels to drill into complete event circuits and component
-relationships. **Explore component** also opens operations, ports/bindings,
-providers, platform catalogs, mechanics, transformations and contracts returned
-by the reader. These are deck-style SVG drill-down scenes; declaration trees and
-JSON appear beneath them for inspection. **Drill-down page** exposes every page
-of a large detail, and operand links open the selected declaration subtree.
-Details load on demand; Back/Forward and URL reload preserve the
-selection. Page/detail navigation does not reset a running replay.
+Select a circuit component to open its level beneath the circuit. Operations,
+bindings, providers, fields, events and outcomes show their captured evidence and
+declaration detail; a declared provider view mounts in that level. Details load
+on demand; Back/Forward and URL reload preserve the level. Changing level or
+look does not reset a running replay.
 
 For the hosted demo, start with the [sidefx/staging deployment guide](../../docs/live-circuit-staging-deployment.md).
 It identifies the canonical platform runbook, deployed services, vault and API
@@ -57,78 +104,52 @@ failure is never shown as an empty workspace.
 
 ## Capability Explorer
 
-`/circuit/explorer?capability=…&namespace=…[&scenario=…&node=…&row=…&page=…&detail=…]`
+`/circuit/explorer?capability=…&namespace=…[&scenario=…&look=…&at=…&n=…&trail=…&detail=…&pointer=…&run=…&child=…]`
 is the Live Circuit Platform's one workspace (`explorer.html`, `explorer.js`,
-`explorer-model.mjs`, `circuit-runtime.js`). The former separate circuit page is
-gone; `/circuit` and `/circuit/` redirect here, keeping their query. The regions:
+`explorer-shell.js`, `maintenance.js`, the `console-*.js` modules and the
+headless `circuit-runtime.js`). `/circuit` and `/circuit/` redirect here,
+keeping their query. Explorer drops the retired `node`, `row`, `page`,
+`detailPage`, `view`, `nestedLayout` and `display` parameters when it loads.
 
-- **Shell:** the tree, the tabs and the scenario switcher are the reading's
-  declared navigation rows: coordinates, nodes, aliases and scenarios. Counts,
-  states, placements and finding badges are shown as returned. Empty and
-  diagnostic sections stay listed under their coordinate.
-- **Sidebars:** the capability tree and the run context resize by dragging their
-  splitters (double-click resets the default width; a focused splitter resizes
-  with arrow keys, Home/End, and collapses with Enter or Space). The header's
-  **Sections** and **Observe & details** buttons collapse them, and widths plus
-  collapsed state persist per browser. Below 1150 px the same buttons open the
-  drawers instead.
-- **Objective row:** above the run bar, the universal `request-capability-from-objective-v3`
-  composer. Type or dictate an objective (the prompt shell's mic icon and voice status), press
-  **Run**, and the Explorer switches to that capability and follows the run. The
-  requested-capabilities strip sits under the circuit with honest attribution, and the summary
-  player speaks the summary's spoken text: tool-result JSON and machine payloads are never read
-  aloud, while the on-screen text stays verbatim. Text always works when dictation or audio is
-  unavailable.
-- **Circuit and run bar:** the selected scenario's database scene, drawn by
-  `renderCircuitViewer`, with the circuit runtime mounted on it: live following of
-  observer runs, captured replay (pause, step, speed, return to live), follow
-  execution page, drill-down pages, and a collapsible panel of verification
-  evidence and execution testimony. The element ids of these controls (`#viewer`,
-  `#slide`, `#mode`, `#follow`, `#speed`, `#replay`, …) are what the staging browser
-  acceptance drives.
-- **View: Paged | Linear** (shown when the scene has a `scenario-linear` slide).
-  Paged is the page-by-page circuit. Linear shows the reader's single linear
-  scene: Given / Input pinned at the left, Then / Outcome pinned at the right, and
-  the execution bands scrolling between them.
-  - **Zoom:** −, Fit, 100%, 125% and +, or Ctrl + wheel. 100% is a page's width.
-    Zoom stops where the two end caps would take half the frame.
-  - **Follow execution** scrolls the band to the current position instead of
-    switching pages.
-  - **Saved:** the choice is kept per viewer and in the URL (`view=linear`).
-  - **Traversal:** paged traversal never includes the linear slide.
-- **Sections:** each section shows the rows of its declared result set. A
-  scenario-scoped section shows only the selected scenario's rows, using its
+- **Catalogue:** with no capability selected, the lens lists the returned
+  capabilities, with filtering, paging and an explicit retry for a failed read.
+- **Objective composer:** in the catalogue and the Runs level, the universal
+  `request-capability-from-objective-v3` composer. Type or dictate an objective (the
+  prompt shell's mic icon and voice status), press **Run**, and Explorer opens
+  that capability's Runs level and follows the run. The requested-capabilities
+  strip shows honest attribution, and the summary player speaks the summary's
+  spoken text: tool-result JSON and machine payloads are never read aloud, while
+  the on-screen text stays verbatim. Text always works when dictation or audio
+  is unavailable.
+- **Observe:** at the Given level. The input contract becomes one control per
+  declared field: constants are fixed, enums are lists, strings are text, string
+  arrays are one item per line, and anything else is a JSON value. The fields
+  write the input JSON shown below them. That JSON is what is submitted, and
+  editing it updates the fields. Observe requires a signed-in session where the
+  host policy says so.
+- **Declared sections:** each section shows the rows of its declared result set.
+  A scenario-scoped section shows only the selected scenario's rows, using its
   declared scenario key. Rows with a non-ROW `row_state` are shown as markers.
-- **Linking sections and circuit:** a row whose declared scene key names a
-  component of the circuit links to it, and a circuit target selects its section.
-  Components without a declared scene key (operations, bindings) select no
-  section. Any component's declared authority opens in the right column.
-- **Observe:** at the top of the right column. The input contract becomes one
-  control per declared field: constants are fixed, enums are lists, strings are
-  text, string arrays are one item per line, and anything else is a JSON value.
-  The fields write the input JSON shown below them. That JSON is what is
-  submitted, and editing it updates the fields. Observe requires a signed-in
-  session where the host policy says so.
+  A component's declared authority opens in its level.
 
 The details and the scene are read in parallel, so the circuit appears first. A
 failed reading is shown as a failure, never as empty sections.
 `verify-explorer.mjs` checks a running host, including that the client names no
-result set.
+result set and carries no legacy pane layout.
 
 ## Explorer panes and declared content
 
-Web and desktop use the same Explorer client. It mounts the header, capability
-picker, circuit, context tabs and footer before reading workspace data. The
+Web and desktop use the same Explorer client. It mounts the header, the console
+bar, run strip, circuit, lens and footer before reading workspace data. Run,
+evidence, Observe and declaration panels stay connected in a hidden dock and
+move into the lens at their level, so their controllers keep their state. The
 client owns their placement and controls. Catalog, circuit, execution and
 identity reads populate those controls. A failed read shows its error inside
-the workspace. Opening Explorer does not invoke a capability.
+the console. Opening Explorer does not invoke a capability.
 
 Declared pages and embedded views render their content into a client-owned
 root. Layout and region fields in older declarations do not select DOM mounts.
 The host still serves the region route for older client releases.
-
-Run `node tools/live-circuit/verify-regions-browser.mjs` with the candidate
-browser environment to check the panes with data requests pending and refused.
 
 ## Provider database inspection
 
@@ -282,7 +303,7 @@ For the complete **live** operation flow, observe with `--trace`, for example:
 sfx capability observe request-capability-from-objective --trace --input "What is Broadcom current market price?"
 ```
 
-Keep the viewer in **LIVE RECEIPTS** with **Follow execution page** checked.
+Keep the run strip in **Live receipts**.
 The CLI's default story stream selects scenario altitude; it does not include
 the mechanical admissions needed to show each operation and provider call.
 Missing mechanical testimony cannot be reconstructed as live work.
@@ -306,7 +327,7 @@ this policy over the captured graph and original slide geometry.
 ## One traversal model
 
 `traversal.js` decides every visible state once, from database geometry and
-receipts; `circuit-viewer.js` only draws it. For any instant (a replay position,
+receipts; the console's lights (`maintenance.js`) and the Estate evidence viewer only draw it. For any instant (a replay position,
 or the latest live receipt) it returns:
 
 - **current** — the one component geometrically under the dot (bright white

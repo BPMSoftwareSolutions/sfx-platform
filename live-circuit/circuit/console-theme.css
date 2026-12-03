@@ -1,0 +1,28 @@
+/* Console tokens are local to the workspace. The browser masthead and native rail keep their own theme. */
+.console-surface {
+  --bg:#080f1e;--bg-2:#0d1627;--panel:#111d30;--panel-2:#18263c;--text:#edf3ff;
+  --muted:#a2b3cc;--line:#273750;--line-2:#435571;--accent:#5889ff;--accent-2:#82aeff;
+  --accent-light:#b3d4ff;--accent-rgb:102,156,255;--green:#52d9ab;--gold:#f5bd58;
+  --danger:#ff798b;--orchid:#c5a0ff;--mono:ui-monospace,monospace;
+  color:var(--text);background:var(--bg);font:14px/1.45 system-ui,sans-serif;min-width:0;
+}
+.console-surface[data-theme=light] {
+  --bg:#f4f6fa;--bg-2:#edf1f8;--panel:white;--panel-2:#f7f9fd;--text:#182133;--muted:#51627a;
+  --line:#dbe1ec;--line-2:#a5b2c8;--accent:#424cc4;--accent-2:#414ab4;--accent-light:#384398;
+  --accent-rgb:70,78,190;--green:#087955;--gold:#94600b;--danger:#ba334e;--orchid:#7844ad;
+}
+#console-symbols{position:absolute;width:0;height:0;overflow:hidden}
+.console-surface *{box-sizing:border-box}
+.console-surface .wb-i{display:inline-block;width:20px;height:20px;flex:none;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.console-surface .wb-i-sm{width:16px;height:16px}
+.console-surface .ws-mark{width:28px;height:28px;object-fit:contain}
+.console-surface foreignObject .ws-mark{width:100%;height:100%;display:block}
+.console-surface a{color:inherit}
+.console-surface .wb-ls-stack{display:grid;gap:12px}
+.console-surface .console-code{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg-2);padding:18px;border-radius:12px}
+.console-surface .sd-pills{display:flex;gap:6px;flex-wrap:wrap}
+.console-surface .sd-pill,.console-surface button{cursor:pointer;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 12px}
+.console-surface .sd-pill:has(:checked){border-color:var(--accent-2);color:var(--accent-2)}
+.console-surface :focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
+.console-surface .cm-toolbar{margin-bottom:14px}
+.console-surface .cm-trail{margin-bottom:12px}

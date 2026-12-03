@@ -11,7 +11,7 @@ const { values } = parseArgs({ options: { endpoint: { type: 'string' }, 'input-d
   'local-launcher': { type: 'string' }, root: { type: 'string' } } });
 const endpoint = authEndpoint(values.endpoint);
 const windows = process.platform === 'win32';
-if (!windows && process.platform !== 'darwin') throw new Error('SECURE_SESSION_STORE_UNSUPPORTED');
+if (!['win32', 'darwin', 'linux'].includes(process.platform)) throw new Error('SECURE_SESSION_STORE_UNSUPPORTED');
 if (!values['input-directory'] || !values['local-launcher']) throw new Error('--input-directory and --local-launcher are required.');
 const inputDirectory = fs.realpathSync(values['input-directory']);
 const helper = path.join(inputDirectory, 'sfx-login-input' + (windows ? '.exe' : ''));

@@ -1,0 +1,276 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/work.draft.json",
+ "title": "The maintenance work on one capability (designs/capability-maintenance, draft)",
+ "description": "Where a capability stands in its lifecycle, what the console proposes from what the estate's read found, whether it can be retired, and the change set a person's edits on the circuit's components leave. In the design the change set is a sample, written as a person's edits would leave it; in the build it is the person's own, kept by the website as a draft beside the capability's id (never a copy of the capability) until it is declared or discarded.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "capability",
+  "stages",
+  "proposals",
+  "retire",
+  "change"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "../../contracts/work.draft.schema.json"
+  },
+  "capability": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The capability, the file's own name."
+  },
+  "stages": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 16,
+   "description": "Each stage of the lifecycle (data/console/console.json lifecycle), in its order, with where this capability stands at it and what says so.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "state",
+     "evidence"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "state": {
+      "enum": [
+       "done",
+       "now",
+       "failed",
+       "ahead"
+      ]
+     },
+     "evidence": {
+      "$ref": "#/$defs/words"
+     }
+    }
+   }
+  },
+  "proposals": {
+   "type": "array",
+   "maxItems": 24,
+   "description": "What the console proposes, the most urgent first, each with what decided it and the component of the circuit it is done at.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "glyph",
+     "step",
+     "because",
+     "at"
+    ],
+    "properties": {
+     "glyph": {
+      "$ref": "#/$defs/name"
+     },
+     "step": {
+      "$ref": "#/$defs/words"
+     },
+     "because": {
+      "$ref": "#/$defs/words"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9]+$",
+      "description": "A component of the circuit, by its at and n (data/circuits components): the level a link opens."
+     }
+    }
+   }
+  },
+  "retire": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "holds",
+    "writes",
+    "keeps"
+   ],
+   "properties": {
+    "holds": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "holds",
+       "about",
+       "at"
+      ],
+      "properties": {
+       "label": {
+        "$ref": "#/$defs/short"
+       },
+       "holds": {
+        "type": "boolean"
+       },
+       "about": {
+        "$ref": "#/$defs/words"
+       },
+       "at": {
+        "type": "string",
+        "pattern": "^[a-z]+-[0-9]+$",
+        "description": "The component of the circuit where it is made to hold (data/circuits components)."
+       }
+      }
+     }
+    },
+    "writes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/words"
+     }
+    },
+    "keeps": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/words"
+     }
+    }
+   }
+  },
+  "change": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "about",
+    "edits",
+    "statements",
+    "checks",
+    "state"
+   ],
+   "properties": {
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "state": {
+     "type": "string",
+     "pattern": "^[a-z]+$",
+     "description": "Where the change set stands: one of the ways a declaration ends (data/console/console.json outcomes), ready until it is declared."
+    },
+    "edits": {
+     "type": "array",
+     "maxItems": 64,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "at",
+       "field",
+       "glyph",
+       "before",
+       "after",
+       "because"
+      ],
+      "properties": {
+       "at": {
+        "type": "string",
+        "pattern": "^[a-z]+-[0-9]+$",
+        "description": "A component of the circuit, by its at and n (data/circuits components): the level a link opens."
+       },
+       "field": {
+        "$ref": "#/$defs/short"
+       },
+       "glyph": {
+        "$ref": "#/$defs/name"
+       },
+       "before": {
+        "type": "string",
+        "maxLength": 2000
+       },
+       "after": {
+        "type": "string",
+        "maxLength": 2000
+       },
+       "because": {
+        "$ref": "#/$defs/words"
+       }
+      }
+     }
+    },
+    "statements": {
+     "type": "array",
+     "minItems": 1,
+     "description": "Each authoring statement (data/console/console.json statements, by id), in order, with what it does for this change set.",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "effect"
+      ],
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z]+$"
+       },
+       "effect": {
+        "enum": [
+         "writes",
+         "unchanged",
+         "reads"
+        ]
+       }
+      }
+     }
+    },
+    "checks": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/name"
+     },
+     "description": "The estate's rules (data/console/console.json checks) this change set makes hold."
+    }
+   }
+  },
+  "figures": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "today"
+   ],
+   "properties": {
+    "today": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "The infographic of its flow as it runs (designs/infographic-layer/data/infographics/<id>.json)."
+    },
+    "designed": {
+     "type": "string",
+     "pattern": "^[a-z][a-z0-9-]*$",
+     "description": "The infographic of its flow as designed, where a design proposes another."
+    }
+   },
+   "description": "The infographic layer's figures of its flow, by id, where the layer draws one. Absent: its operations stand as a list only."
+  }
+ },
+ "$defs": {
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 48,
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "short": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 2000
+  }
+ }
+}

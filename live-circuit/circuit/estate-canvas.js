@@ -66,6 +66,13 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
     percent.textContent = `${Math.round(scale * 100)}%`;
     changed(view());
   }
+  function arrange() {
+    const count = Math.max(1,cards.size);
+    const aspect = viewport.clientWidth / (viewport.clientHeight || 1);
+    const columns = Math.max(1,Math.min(count,Math.round(Math.sqrt(count * (aspect || 1) * 0.72))));
+    world.style.width = (columns * 380 + 40) + 'px';
+    nodes.style.gridTemplateColumns = 'repeat(' + columns + ', minmax(0,1fr))';
+  }
   function fit() {
     if (!viewport.clientWidth) return;
     scale = Math.min(1, (viewport.clientWidth - 32) / world.offsetWidth, (viewport.clientHeight - 48) / world.offsetHeight);
@@ -169,11 +176,10 @@ export function createEstateCanvas({ inspect, initialView = {}, changed = () => 
       } else if (expanded && !execution) card.trace.textContent = 'No captured execution to display.';
       if (!execution && cap.declaration) card.status.textContent = 'Planned · not invoked';
     }
-    world.style.width = `${Math.max(1, Math.min(3, next.capabilities.length)) * 380 + 40}px`;
-    nodes.style.gridTemplateColumns = `repeat(${Math.max(1, Math.min(3, next.capabilities.length))}, minmax(0,1fr))`;
+    arrange();
     viewport.classList.toggle('canvas-empty', !next.capabilities.length);
     if (fitted) fit(); else paint();
   }
-  const resize = new ResizeObserver(() => { if (fitted) fit(); input?.layoutChanged?.(); }); resize.observe(viewport); resize.observe(world);
+  const resize = new ResizeObserver(entries => { if (entries.some(e => e.target === viewport)) arrange(); if (fitted) fit(); input?.layoutChanged?.(); }); resize.observe(viewport); resize.observe(world);
   return { element, world, update, view, destroy() { document.removeEventListener('fullscreenchange', fullscreenChanged); document.removeEventListener('keydown', escapeFullscreen); if (document.fullscreenElement === element) void document.exitFullscreen().catch(() => {}); for (const card of cards.values()) { card.renderer?.destroy(); card.preview?.destroy(); } resize.disconnect(); } };
 }

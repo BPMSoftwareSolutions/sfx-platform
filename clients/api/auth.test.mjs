@@ -129,7 +129,31 @@ test('macOS adapter sends secret only over stdin and checks write by reading bac
   assert.equal(calls.length, 2); assert.equal(calls[0].args[0], '-i');
   assert.ok(!JSON.stringify(calls.map(call => call.args)).includes('canary'));
   assert.ok(calls[0].options.input.includes(Buffer.from(secret).toString('base64')));
-  assert.throws(() => nativeStore('/unused', 'linux').check(), /UNSUPPORTED/);
+  assert.throws(() => nativeStore('/unused', 'freebsd').check(), /UNSUPPORTED/);
+});
+test('Linux adapter keeps the secret off argv and verifies the write by reading back', () => {
+  const key = 'c'.repeat(64), secret = JSON.stringify({ token: 'secret-service-canary' }); const calls = [];
+  const store = nativeStore('/unused', 'linux', (command, args, options) => {
+    calls.push({ command, args, options });
+    return args[0] === 'lookup' ? secret + '\n' : '';
+  });
+  store.check();
+  store.write(key, secret);
+  assert.equal(calls.length, 2, 'write then read-back');
+  assert.equal(calls[0].command, 'secret-tool'); assert.equal(calls[0].args[0], 'store');
+  assert.deepEqual(calls[0].args.slice(-4), ['service', 'sfx-cli-user-session', 'account', key]);
+  assert.ok(!JSON.stringify(calls.map(call => call.args)).includes('canary'), 'secret absent from argv');
+  assert.equal(calls[0].options.input, secret, 'secret travels on stdin only');
+  assert.equal(store.read(key), secret, 'the lookup newline is not part of the secret');
+  store.delete(key);
+  assert.equal(calls.at(-1).args[0], 'clear');
+});
+test('Linux adapter treats an absent item as already deleted', () => {
+  const absent = Object.assign(new Error('no match'), { status: 1 });
+  const store = nativeStore('/unused', 'linux', () => { throw absent; });
+  assert.equal(store.delete('d'.repeat(64)), undefined);
+  const failing = Object.assign(new Error('keyring unavailable'), { status: 2 });
+  assert.throws(() => nativeStore('/unused', 'linux', () => { throw failing; }).read('d'.repeat(64)), /UNSUPPORTED|UNAVAILABLE/);
 });
 test('concurrent mutations cannot replace or revoke each other\'s saved session', async t => {
   const { store } = fixture(t); const release = store.lock(endpoint); let calls = 0;

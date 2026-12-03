@@ -27,7 +27,7 @@ try {
       ipcMain.removeHandler('desktop:' + name); ipcMain.handle('desktop:' + name, async () => ({ ok: true, value: fn() }));
     }
   });
-  await page.route('**/circuit/explorer?**', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Explorer fixture</title>' }));
+  await page.route(url => url.pathname === '/circuit/explorer', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Explorer fixture</title>' }));
   // This suite qualifies retained reader inspection. Live is independently
   // exercised through the event-stream suite, never a reader fixture.
   await page.route('**/circuit/estate?view=linear&layout=combined', route => route.fulfill({ status: 302, headers: { location: '/circuit/estate?mode=retained&view=linear&layout=combined' } }));

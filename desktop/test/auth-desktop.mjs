@@ -34,7 +34,7 @@ try {
     for (const [name, fn] of Object.entries(handlers)) { ipcMain.removeHandler('desktop:' + name); ipcMain.handle('desktop:' + name, async (_e, arg) => { try { return { ok: true, value: await fn(arg) }; } catch (e) { return { ok: false, error: e.message }; } }); }
   });
   let circuitLoads = 0;
-  await page.route('**/circuit/explorer?**', route => { circuitLoads++; return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Fixture circuit read</title><h1>Fixture circuit</h1><button>Run (fixture)</button>' }); });
+  await page.route(url => url.pathname === '/circuit/explorer', route => { circuitLoads++; return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Fixture circuit read</title><h1>Fixture circuit</h1><button>Run (fixture)</button>' }); });
   await page.locator('#endpoint').fill('http://invalid.example'); await page.getByRole('button', { name: 'Use workspace', exact: true }).click();
   await page.locator('#auth-error').filter({ hasText: 'Enter an HTTPS' }).waitFor();
   await page.locator('#endpoint').fill('https://workspace-fixture.invalid'); await page.getByRole('button', { name: 'Use workspace', exact: true }).click();

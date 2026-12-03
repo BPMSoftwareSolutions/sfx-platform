@@ -35,7 +35,7 @@ try {
       ipcMain.handle('desktop:' + name, async () => { try { return { ok: true, value: await fn() }; } catch (e) { return { ok: false, error: e.message }; } });
     }
   });
-  await page.route('**/circuit/explorer?**', route => { explorerLoads++; return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Explicit Explorer navigation fixture</title><a href="/circuit/estate">Estate</a><input aria-label="Retained Explorer selection" value="owning-run" />' }); });
+  await page.route(url => url.pathname === '/circuit/explorer', route => { explorerLoads++; return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Explicit Explorer navigation fixture</title><a href="/circuit/estate">Estate</a><input aria-label="Retained Explorer selection" value="owning-run" />' }); });
   await page.route('**/workspace/session', route => route.fulfill({ json: { authenticated: true, principalId } }));
   // Retained contract/rendering qualification; live streaming has its own suite.
   await page.route('**/circuit/estate', route => route.fulfill({ status: 302, headers: { location: '/circuit/estate?mode=retained' } }));

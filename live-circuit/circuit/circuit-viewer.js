@@ -165,7 +165,7 @@ export function renderCircuitViewer(root, deck, slide, view, options) {
       receipt: state?.key ?? '' });
     const where = [flags.current && 'current location', flags.busy && 'busy', flags.visited && !flags.current && 'visited'].filter(Boolean).join(', ');
     group.setAttribute('aria-label', `${group.dataset.label}: ${phase}${where ? ` · ${where}` : ''}`);
-    group.setAttribute('title', `${phase}${where ? ` · ${where}` : ''}${state ? ` · ${state.basis}` : ''}`);
+    group.setAttribute('title', `${group.dataset.label} · ${phase}${where ? ` · ${where}` : ''}${state ? ` · ${state.basis}` : ''}`);
     group.setAttribute('aria-pressed', String(id === selectedNode));
     group.classList.toggle('selection', id === selectedNode);
     if (DEFECT_KINDS.has(group.dataset.kind)) {

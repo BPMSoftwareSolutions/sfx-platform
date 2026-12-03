@@ -7,6 +7,7 @@ on a chat, a local plugin cache or an ignored design ZIP.
 | Skill | Use |
 | --- | --- |
 | [Live-app inspection](live-app-inspection/SKILL.md) | Inspect the running desktop/web implementation before design or UI changes; record an honest before-state and qualify changes in the real app. |
+| [Capability maintenance](capability-maintenance/README.md) | Preserve the five console views, compare the reference projections and adapt published scenario reads. |
 | [Estate Execution Topology](../estate-execution-topology-handoff/estate-execution-topology-implementation/SKILL.md) | Implement estate topology, execution identity, nested evidence, coverage and replay. |
 | [Flight experience](../flight-experience-handoff/flight-experience-implementation/SKILL.md) | Implement saved-plan review, human Record, preloaded circuits, flight monitoring and intended/observed/claimed evaluation. |
 

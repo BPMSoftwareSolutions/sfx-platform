@@ -1,0 +1,333 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/console.draft.json",
+ "title": "The capability console's words (designs/capability-maintenance, draft)",
+ "description": "Every word the console's pages say that is not the estate's own, and every word a state is said in: the words for each status a capability's view data carries (data/capabilities status), each value the catalogue keeps, each of the estate's rules with the refusal it answers, the platforms a port binds, the work queues, the lifecycle, the authoring statements a declaration runs, and how a declaration ends. A block names them by key (@console/status/tooling/{@cap/status/tooling}/label), so no block holds a word and none tells a false from a NULL.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "id",
+  "status",
+  "values",
+  "checks",
+  "platforms",
+  "facets",
+  "lifecycle",
+  "statements",
+  "outcomes",
+  "words",
+  "page"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "../../contracts/console.draft.schema.json"
+  },
+  "id": {
+   "const": "console"
+  },
+  "status": {
+   "type": "object",
+   "description": "For each state the console says: each of its values, as the view data carries it, with its words, tone and glyph.",
+   "additionalProperties": {
+    "type": "object",
+    "minProperties": 2,
+    "additionalProperties": {
+     "$ref": "#/$defs/said"
+    }
+   },
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   }
+  },
+  "values": {
+   "type": "object",
+   "description": "Each value the catalogue keeps (data/capabilities values ids): its name, where the estate keeps it, its glyph and the component of the circuit it is changed at.",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "kept",
+     "glyph",
+     "at"
+    ],
+    "properties": {
+     "label": {
+      "$ref": "#/$defs/short"
+     },
+     "kept": {
+      "$ref": "#/$defs/words"
+     },
+     "glyph": {
+      "$ref": "#/$defs/name"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9]+$",
+      "description": "A component of the circuit, by its at and n (data/circuits components): the level a link opens."
+     }
+    }
+   }
+  },
+  "checks": {
+   "type": "object",
+   "description": "Each of the estate's rules as the view data's checks name it: what it holds, the refusal the estate answers when it does not (null where the estate does not refuse it, and the rule says what follows instead), and how the console fixes it.",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "glyph",
+     "refusal",
+     "rule",
+     "fix",
+     "at"
+    ],
+    "properties": {
+     "label": {
+      "$ref": "#/$defs/short"
+     },
+     "glyph": {
+      "$ref": "#/$defs/name"
+     },
+     "refusal": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[A-Z][A-Z0-9_]+$"
+     },
+     "rule": {
+      "$ref": "#/$defs/words"
+     },
+     "fix": {
+      "$ref": "#/$defs/words"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9]+$",
+      "description": "The component of the circuit it is changed at (data/circuits components)."
+     }
+    }
+   }
+  },
+  "platforms": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "glyph",
+     "about"
+    ],
+    "properties": {
+     "label": {
+      "$ref": "#/$defs/short"
+     },
+     "glyph": {
+      "$ref": "#/$defs/name"
+     },
+     "about": {
+      "$ref": "#/$defs/words"
+     }
+    }
+   }
+  },
+  "facets": {
+   "type": "object",
+   "minProperties": 2,
+   "maxProperties": 12,
+   "description": "The catalogue's work queues, by id, in the order the catalogue offers them: each a list in the catalogue's facets.",
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "glyph",
+     "about"
+    ],
+    "properties": {
+     "label": {
+      "$ref": "#/$defs/short"
+     },
+     "glyph": {
+      "$ref": "#/$defs/name"
+     },
+     "about": {
+      "$ref": "#/$defs/words"
+     }
+    }
+   }
+  },
+  "lifecycle": {
+   "type": "object",
+   "minProperties": 2,
+   "maxProperties": 16,
+   "description": "The stages a capability passes, by id, in order (docs/composition-lifecycle.md).",
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "glyph",
+     "about",
+     "at"
+    ],
+    "properties": {
+     "label": {
+      "$ref": "#/$defs/short"
+     },
+     "glyph": {
+      "$ref": "#/$defs/name"
+     },
+     "about": {
+      "$ref": "#/$defs/words"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9]+$",
+      "description": "The component of the circuit it is changed at (data/circuits components)."
+     }
+    }
+   }
+  },
+  "statements": {
+   "type": "object",
+   "minProperties": 1,
+   "maxProperties": 32,
+   "description": "The consumer's authoring statements a declaration runs, in order (src/policy/estate-authoring.json statements), and any the design adds (designed).",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^[a-z][A-Za-z]+$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "glyph",
+     "writes"
+    ],
+    "properties": {
+     "glyph": {
+      "$ref": "#/$defs/name"
+     },
+     "writes": {
+      "$ref": "#/$defs/words"
+     },
+     "designed": {
+      "$ref": "#/$defs/words",
+      "description": "Drawn by this design, the authoring has no such statement yet: the words that say so."
+     }
+    }
+   }
+  },
+  "outcomes": {
+   "type": "object",
+   "minProperties": 2,
+   "maxProperties": 12,
+   "description": "How a declaration ends, by id, in the order a declaration reaches them.",
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "glyph",
+     "tone",
+     "about"
+    ],
+    "properties": {
+     "label": {
+      "$ref": "#/$defs/short"
+     },
+     "glyph": {
+      "$ref": "#/$defs/name"
+     },
+     "tone": {
+      "$ref": "#/$defs/tone"
+     },
+     "about": {
+      "$ref": "#/$defs/words"
+     }
+    }
+   }
+  },
+  "words": {
+   "type": "object",
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/words"
+   }
+  },
+  "page": {
+   "type": "integer",
+   "minimum": 10,
+   "maximum": 200,
+   "description": "How many rows a page of a catalogue queue holds: what one page of the catalogue costs (scripts/capture.mjs pages the queues by it)."
+  }
+ },
+ "$defs": {
+  "name": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 48,
+   "pattern": "^[a-z][a-z0-9-]*$"
+  },
+  "short": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 80
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  },
+  "tone": {
+   "enum": [
+    "good",
+    "quiet",
+    "warn",
+    "danger",
+    "accent"
+   ]
+  },
+  "said": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "tone",
+    "glyph",
+    "about"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/short"
+    },
+    "tone": {
+     "$ref": "#/$defs/tone"
+    },
+    "glyph": {
+     "$ref": "#/$defs/name"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  }
+ }
+}

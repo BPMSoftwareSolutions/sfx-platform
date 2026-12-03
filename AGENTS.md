@@ -29,6 +29,9 @@ or "execution runtime". The
 - Explorer's product direction is the [semantic agent IDE](docs/semantic-agent-ide-direction.md):
   estate-defined programs, shared semantic objects for humans and agents, hosted UI providers
   and a thin platform consumer. That document separates implemented reads from the remaining IDE work.
+- Explorer is the [capability console](docs/implementation-skills/capability-maintenance/README.md)
+  in both clients. Never restore the retired tree, side panes, splitters, view switches or
+  execution player, or run a legacy mode or design preview beside the console.
 - Web and desktop share a client-owned Explorer layout. Mount panes and controls before
   reading workspace data. An API response can populate a pane or report a read failure.
   It cannot select, create, move or remove a pane.

@@ -1,0 +1,382 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/runs.draft.json",
+ "title": "A capability's runs and selections, as its console draws them (designs/capability-maintenance, draft)",
+ "description": "The runs of one capability and the objectives OV3 chose a capability for, as the repository records them: each names its run by id and the file that records it, never a run's evidence copied. Runs are not in the estate database; in the build the console reads them through the SideFX API's existing evidence operations under this contract, and a run's operations and times are its events'.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "capability",
+  "runs",
+  "selections"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "../../contracts/runs.draft.schema.json"
+  },
+  "capability": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200,
+   "description": "The capability, the file's own name."
+  },
+  "runs": {
+   "type": "array",
+   "maxItems": 200,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "short",
+     "state",
+     "how",
+     "source"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 64,
+      "pattern": "^[0-9a-f-]+$"
+     },
+     "short": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+     },
+     "state": {
+      "enum": [
+       "completed",
+       "failed",
+       "not-fulfilled"
+      ]
+     },
+     "how": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "How it was started, in words."
+     },
+     "seconds": {
+      "type": "number",
+      "minimum": 0
+     },
+     "steps": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "operations": {
+      "type": "object",
+      "propertyNames": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 120
+      },
+      "additionalProperties": {
+       "type": "number",
+       "minimum": 0
+      },
+      "description": "Each operation the run executed, by its name, and how many milliseconds it took, in the order it ran."
+     },
+     "stages": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "labels",
+       "seconds"
+      ],
+      "properties": {
+       "labels": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "string",
+         "minLength": 1,
+         "maxLength": 80
+        }
+       },
+       "seconds": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "number",
+         "minimum": 0
+        }
+       },
+       "designed": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "type": "number",
+         "minimum": 0
+        },
+        "description": "The seconds each stage takes as designed to run at once, where a design estimates it."
+       }
+      },
+      "description": "The run's stages as the infographic of its flow groups them, a list each, for a chart: their names, their seconds and, where a design estimates them, their seconds as designed."
+     },
+     "failure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "operation",
+       "code",
+       "words"
+      ],
+      "properties": {
+       "operation": {
+        "type": "string"
+       },
+       "code": {
+        "type": "string",
+        "pattern": "^[A-Z][A-Z0-9_]+(:[A-Za-z0-9_.-]+)?$"
+       },
+       "words": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 600
+       }
+      }
+     },
+     "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "description": "The repository file that records the run."
+     },
+     "ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The operations' milliseconds together: the scale each operation's time is drawn against."
+     },
+     "executions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "read",
+       "ms",
+       "executions"
+      ],
+      "description": "The run's executions as the estate kept them, for the console's estate view: every capability the run executed (its own and every one a nested invocation reached, at any depth), each with the execution that invoked it and the operation that made the call, when it was admitted and returned (milliseconds from the run's first kept event, null where the read kept no times), what it returned, and its operations in its graph's order, each with the port it is bound through and the calls it made. A read, kept with its run; the run's evidence stays where the estate retains it (scripts/read-executions.mjs).",
+      "properties": {
+       "read": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "runId",
+         "at",
+         "by",
+         "through",
+         "events"
+        ],
+        "properties": {
+         "runId": {
+          "type": "string",
+          "pattern": "^[0-9a-f-]{8,36}$"
+         },
+         "at": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+         },
+         "by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+         },
+         "through": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "What was read: the run's events through the app's reads, or the kept read of its structure the executions were laid out from."
+         },
+         "events": {
+          "type": "integer",
+          "minimum": 0
+         }
+        }
+       },
+       "ms": {
+        "type": [
+         "integer",
+         "null"
+        ],
+        "minimum": 0,
+        "description": "From the run's first kept event to its last; null where no times were read."
+       },
+       "executions": {
+        "type": "array",
+        "minItems": 1,
+        "description": "The run's own execution first (key root), then each call's in the order the run made them.",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "key",
+          "capability",
+          "parent",
+          "depth",
+          "admitted",
+          "returned",
+          "operations"
+         ],
+         "properties": {
+          "key": {
+           "type": "string",
+           "pattern": "^(root|[0-9]+)$",
+           "description": "root, or the call that reached it (its cursor, where the events were read; its place in the run's calls, where the structure was)."
+          },
+          "capability": {
+           "$ref": "#/$defs/id"
+          },
+          "parent": {
+           "type": [
+            "string",
+            "null"
+           ],
+           "pattern": "^(root|[0-9]+)$",
+           "description": "The execution that invoked it; null for the run's own."
+          },
+          "depth": {
+           "type": "integer",
+           "minimum": 0
+          },
+          "by": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200,
+           "description": "The invoking execution's operation that made the call."
+          },
+          "admitted": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "minimum": 0,
+           "description": "Milliseconds from the run's first kept event; null where no times were read."
+          },
+          "returned": {
+           "type": [
+            "integer",
+            "null"
+           ],
+           "minimum": 0
+          },
+          "disposition": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 80
+          },
+          "variant": {
+           "type": "string",
+           "minLength": 1,
+           "maxLength": 200
+          },
+          "graph": {
+           "type": "string",
+           "pattern": "^sha256:[0-9a-f]{64}$",
+           "description": "The digest of the graph the execution kept, where it kept one."
+          },
+          "operations": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "id",
+             "role"
+            ],
+            "properties": {
+             "id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+             },
+             "role": {
+              "enum": [
+               "step",
+               "call"
+              ]
+             },
+             "calls": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+               "type": "string",
+               "pattern": "^[0-9]+$"
+              },
+              "description": "The executions this operation's calls reached, in the order it made them."
+             },
+             "port": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9.-]*$",
+              "description": "The port the operation is bound through: the platform its provider answers on."
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "selections": {
+   "type": "array",
+   "maxItems": 200,
+   "description": "Objectives OV3 chose a capability for, where the capability, or one of its family, was the one meant: what it picked, in which run, and what came of it.",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "objective",
+     "picked",
+     "run",
+     "outcome",
+     "why",
+     "source"
+    ],
+    "properties": {
+     "objective": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "picked": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+     },
+     "run": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}$"
+     },
+     "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "source": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9.-]*$",
+   "maxLength": 200
+  }
+ }
+}

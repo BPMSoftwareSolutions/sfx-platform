@@ -43,6 +43,31 @@ export function nativeStore(root, platform = process.platform, run = execFileSyn
           { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
         return operation === 'read' ? Buffer.from(value, 'base64').toString('utf8') : undefined;
       }
+      if (platform === 'linux') {
+        // libsecret through secret-tool: the Secret Service backed by GNOME
+        // Keyring or KWallet. secret-tool reads the secret from stdin, so the
+        // credential never appears in argv or the environment.
+        const item = ['service', 'sfx-cli-user-session', 'account', key];
+        if (operation === 'write') {
+          run('secret-tool', ['store', '--label', 'sfx CLI user session', ...item],
+            { input: secret, encoding: 'utf8', timeout: 30000, stdio: ['pipe', 'pipe', 'pipe'] });
+          // A store that exits zero without a readable item is not a saved session.
+          if (invoke('read', key) !== secret) throw new Error();
+          return;
+        }
+        if (operation === 'read') {
+          const value = run('secret-tool', ['lookup', ...item],
+            { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] });
+          return value.replace(/\r?\n$/, '');
+        }
+        try {
+          run('secret-tool', ['clear', ...item], { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'pipe'] });
+        } catch (error) {
+          if (error?.status === 1) return undefined; // no matching item: already absent
+          throw error;
+        }
+        return undefined;
+      }
       throw new Error('SECURE_SESSION_STORE_UNSUPPORTED');
     } catch (error) {
       if (error.message === 'SECURE_SESSION_STORE_UNSUPPORTED') throw error;
@@ -51,7 +76,7 @@ export function nativeStore(root, platform = process.platform, run = execFileSyn
     }
   }
   return { read: key => invoke('read', key), write: (key, value) => invoke('write', key, value), delete: key => invoke('delete', key),
-    check: () => { if (!['win32', 'darwin'].includes(platform)) throw new Error('SECURE_SESSION_STORE_UNSUPPORTED'); } };
+    check: () => { if (!['win32', 'darwin', 'linux'].includes(platform)) throw new Error('SECURE_SESSION_STORE_UNSUPPORTED'); } };
 }
 export function sessionStore(root = sessionRoot(), secure = nativeStore(root)) {
   const selection = path.join(root, 'selected.json');

@@ -1,0 +1,144 @@
+/* Explorer is the capability console. The design's tokens and blocks come from
+   console-theme.css and console-design.css; this sheet places the console in the
+   platform page and gives the platform's panels (Observe, runs, evidence,
+   declared detail, the objective composer) the console's look. */
+body.console-page { min-height: 100vh; display: flex; flex-direction: column; background: #080f1e; }
+
+/* The platform masthead: brand, navigation, environment and session. */
+#region-header { position: sticky; top: 0; z-index: 30; }
+#region-header > .region { display: flex; align-items: center; gap: 28px; height: 64px; padding: 0 var(--gutter);
+  background: var(--bar); border-bottom: 1px solid rgba(41,67,91,.6); backdrop-filter: blur(6px); }
+#region-header .region-slot:not([hidden]), #region-console .region-slot:not([hidden]) { display: contents; }
+#region-header a[aria-current="page"] { color: var(--cyan); }
+#identity { display: inline-flex; align-items: center; gap: 10px; }
+
+/* The console: one column, the circuit first, the lens beneath it. */
+#region-console { flex: 1; min-width: 0; }
+#region-console > main { display: flex; flex-direction: column; width: min(1680px, 100%); margin: 0 auto; padding: 18px var(--gutter) 64px; }
+.console-surface { --white: var(--text); --dim: var(--muted); --red: var(--danger); --amber: var(--gold); --cyan: var(--accent-2);
+  --blue: var(--accent-2); --violet: var(--orchid); --observation: var(--accent-light); --panel-solid: var(--panel); }
+#cm-bar, #cm-map, #cm-lens { background: none; }
+#cm-map { overflow: auto; border-radius: 16px; }
+#cm-map .cm-circuit-frame { margin: 0; }
+#cm-lens { margin-top: 14px; overflow-wrap: anywhere; scroll-margin-top: 80px; }
+#cm-lens:focus { outline: none; }
+.cm-empty { display: grid; place-items: center; min-height: 240px; border: 1px dashed var(--line-2); border-radius: 16px; color: var(--muted); }
+.cm-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The run strip, under the toolbar: the scenario, then the run's clock and its controls. */
+.cm-run { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: -4px 0 12px; font-size: 12.5px; color: var(--muted); }
+.cm-run .mode { padding: 0 10px; height: 34px; display: inline-flex; align-items: center; border-radius: 999px; font-weight: 600;
+  font-variant-numeric: tabular-nums; border: 1px solid var(--line); background: var(--bg-2); color: var(--accent-2); }
+.cm-run .mode.replay { color: var(--gold); border-color: color-mix(in srgb, var(--gold) 50%, var(--line)); }
+.console-surface .cm-run-act { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--bg-2); color: var(--text); font: inherit; font-size: 12.5px; }
+.console-surface .cm-run-act:hover:not(:disabled) { background: var(--panel-2); }
+.console-surface .cm-run-act:disabled { opacity: .45; cursor: default; }
+.cm-run-act[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
+.cm-scenario, .cm-run-speed { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 4px 0 10px; border: 1px solid var(--line);
+  border-radius: 999px; background: var(--bg-2); }
+.cm-scenario select, .cm-run-speed select { border: 0; background: transparent; color: var(--text); font: inherit; font-size: 12.5px; max-width: 320px; }
+.cm-scenario select option, .cm-run-speed select option { background: var(--bg-2); color: var(--text); }
+.cm-run-cursor { flex: 1 1 260px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#cm-theme { margin-left: auto; padding: 0 10px; }
+
+/* Live and replayed evidence lights the drawing. These lights are evidence,
+   not motion, so they stay when the reader asks for reduced motion. */
+.cm-lights.cm-live { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cm-lights.cm-live { display: inline; } }
+
+/* Panels the lens shows at their level. */
+.cm-panel { margin: 18px 0 0; padding: 14px 16px 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); }
+.cm-panel-head { margin: 0 0 10px; }
+.cm-panel h3:not(.cm-panel-head) { margin: 16px 0 8px; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cm-panel h2 { margin: 0 0 6px; font-size: 16px; }
+.cm-panel pre, #cm-lens pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 22rem; overflow: auto; padding: 12px; border-radius: 10px;
+  background: var(--bg-2); font: 12px/1.5 var(--mono); }
+.cm-panel details { margin: 6px 0; }
+.cm-panel summary { cursor: pointer; color: var(--accent-2); font-size: 13px; padding: 3px 0; }
+.cm-panel table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+.cm-panel th, .cm-panel td { text-align: left; padding: 6px 9px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.cm-panel th { color: var(--muted); font-weight: 500; }
+.cm-panel a { color: var(--accent-2); }
+.cm-note { margin: 6px 0; color: var(--muted); font-size: 12.5px; }
+.console-surface .warning, .cm-note.warning { color: var(--gold); }
+.console-surface .error, .cm-note.error { color: var(--danger); }
+.console-surface .observation { color: var(--accent-light); }
+.console-surface .muted { color: var(--muted); }
+.cm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; }
+.console-surface .cm-btn, .console-surface .cm-panel .button, .console-surface .cm-panel button:not(.cm-run-act):not(.objective-mic):not(.timing-span) {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 14px; border: 1px solid var(--line-2); border-radius: 999px;
+  background: var(--bg-2); color: var(--text); font: inherit; font-size: 12.5px; text-decoration: none; cursor: pointer; white-space: normal; text-align: left; }
+.console-surface .cm-btn:hover:not(:disabled), .console-surface .cm-panel button:hover:not(:disabled) { background: var(--panel-2); }
+.console-surface .cm-btn:disabled, .console-surface .cm-panel button:disabled { opacity: .5; cursor: default; }
+.console-surface .cm-btn-primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+.console-surface .cm-btn-primary:hover:not(:disabled) { background: var(--accent-2); }
+.cm-edit { padding: 12px 0; border-top: 1px solid var(--line); }
+.cm-edit-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 12px; color: var(--muted); }
+#cm-lens .cm-vitals { grid-template-columns: repeat(auto-fit, minmax(min(100%, 184px), 1fr)); }
+#cm-lens .cm-vital { min-width: 0; }
+#cm-lens .cm-pop { max-width: min(320px, 72vw); }
+#cm-lens > input[type="search"] { margin: 12px 0 4px; }
+
+/* Observe: the declared input contract's fields write the submitted JSON. */
+.input-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px 14px; margin: 8px 0; }
+.input-fields.stale::before { grid-column: 1 / -1; content: 'The JSON below is not valid; the fields show its last valid values.'; color: var(--gold); font-size: 12px; }
+.input-field { display: grid; gap: 4px; font-size: 13px; }
+.input-field .required { color: var(--gold); } .input-field .fixed { color: var(--muted); }
+.input-field small { color: var(--muted); font-size: 11px; }
+.input-field input:not([type=checkbox]), .input-field select, .input-field textarea {
+  width: 100%; padding: 7px 9px; border: 1px solid var(--line-2); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+.input-field textarea { font: 12px/1.45 var(--mono); resize: vertical; }
+.input-field .invalid { border-color: var(--gold); }
+.json-label { display: block; color: var(--muted); font-size: 12px; margin: 12px 0 4px; }
+#payload { min-height: 110px; font: 12px/1.45 var(--mono); }
+#observe-status { font-size: 12.5px; margin: 6px 0; }
+.check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--muted); }
+
+/* Runs: the observer, the last run, its time, its invocations and history. */
+.run-lines { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); }
+.evidence-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; font-size: 13px; }
+.evidence-grid h3 { margin-top: 0 !important; }
+.run-outcome { color: var(--accent-2); border-color: var(--accent-2); }
+.invocation-track { background: var(--bg-2); border-radius: 6px; overflow: hidden; }
+.timing-span.operation { background: color-mix(in srgb, var(--accent) 70%, transparent); }
+.timing-span.provider { background: var(--orchid); }
+.invocation-playhead { background: var(--text); }
+#run-steps button { width: 100%; }
+#run-steps [aria-current="true"] { border-color: var(--accent-2); color: var(--accent-2); }
+.run-row { color: var(--text); }
+.run-row:hover { color: var(--accent-2); text-decoration: none; }
+.related-links { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 10px 0; font-size: 13px; }
+.authority-children { margin-left: 12px; border-left: 1px solid var(--line); padding-left: 10px; }
+.authority-value { font: 12px/1.6 var(--mono); padding: 2px 0; }
+@media (max-width: 900px) { .evidence-grid { grid-template-columns: 1fr; } }
+
+/* The objective composer: the universal capability's way in, in the catalogue. */
+.objective-row { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line-2); border-radius: 12px; background: var(--bg-2); }
+.objective-field { flex: 1; min-width: 0; display: grid; gap: 2px; }
+#objective-input { width: 100%; min-height: 34px; max-height: 140px; resize: vertical; border: 0; background: transparent; color: var(--text); font: 14px/1.5 inherit; padding: 4px 0 0; }
+#objective-input:focus-visible { outline: 0; }
+.voice-status { min-height: 16px; color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.voice-status.listening { color: var(--accent-light); }
+.console-surface .objective-mic { height: 34px; width: 38px; display: inline-flex; align-items: center; justify-content: center; flex: none; padding: 0;
+  border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel); color: var(--text); }
+.objective-mic.listening { color: var(--bg); background: var(--accent-light); border-color: var(--accent-light); }
+.objective-mic:disabled { opacity: .45; cursor: default; }
+.objective-status { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+.objective-status.error { color: var(--danger); }
+.summary-strip { display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+.summary-player { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.summary-player .summary-label { color: var(--orchid); font-size: 13px; }
+.summary-player .summary-note { color: var(--muted); font-size: 12px; }
+.summary-rate { font: inherit; font-size: 12px; padding: 4px 6px; color: var(--text); background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; }
+.requested-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.requested-chip { border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 12px; color: var(--text); background: var(--bg-2); }
+.requested-chip[data-state="running"] { border-color: var(--accent-light); color: var(--accent-light); }
+.requested-chip[data-state="completed"] { border-color: var(--green); color: var(--green); }
+.requested-chip[data-state="failed"] { border-color: var(--danger); color: var(--danger); }
+.requested-chip[data-state="not-observable"] { border-style: dashed; border-color: var(--gold); color: var(--gold); }
+
+/* Read states at the foot of the page. */
+.cm-status { position: sticky; bottom: 0; z-index: 25; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 24px calc(-1 * var(--gutter)) -64px; padding: 7px var(--gutter);
+  border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 94%, transparent); color: var(--muted); font-size: 12px; }
+.cm-status .error { color: var(--danger); }

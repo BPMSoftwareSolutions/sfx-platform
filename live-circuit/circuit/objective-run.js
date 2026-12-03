@@ -198,8 +198,8 @@ export function createObjectiveRun(hooks) {
     finally { busy = false; updateButtons(); }
   }
 
-  // The strip under the circuit and the summary player, from the followed run's
-  // own state. Child selection uses its retained invocation identity.
+  // The requested-capability strip and the summary player, from the followed run's
+  // own state. Opening the child uses its retained invocation identity.
   let admittedAt = null, boundSummary = null, lastStrip = '';
   function tick() {
     const state = hooks.runState?.() ?? {};
@@ -213,7 +213,7 @@ export function createObjectiveRun(hooks) {
     const elapsed = startedAt ? Math.max(0, Math.round((((result?.state && endedAt) || Date.now()) - startedAt) / 1000)) : null;
     const outer = `${OBJECTIVE_CAPABILITY} \u00b7 ${runState}${elapsed == null ? '' : ` ${elapsed}s`}`;
     // The nested admission the kernel publishes on this run's own lane names
-    // the invoked child capability; the chip reveals it below the root circuit.
+    // the invoked child capability; the chip opens that child's own circuit in this run.
     const observed = state.observedRun ?? state.run;
     const nested = nestedInvocations(observed, executionGraph(state.run, OBJECTIVE_CAPABILITY)?.rootExecutionId).at(-1) ?? null;
     const childCapabilityId = typeof nested?.capabilityId === 'string' && nested.capabilityId ? nested.capabilityId : null;
@@ -226,9 +226,9 @@ export function createObjectiveRun(hooks) {
       const stateChip = runState === 'completed' ? 'completed' : runState === 'failed' || state.error ? 'failed' : 'running';
       const childChip = childCapabilityId
         ? el('button', { class: 'requested-chip', 'data-state': 'observed', type: 'button',
-            text: `${limitation} \u00b7 show nested circuit` })
+            text: `${limitation} \u00b7 open its circuit` })
         : el('span', { class: 'requested-chip', 'data-state': state.error ? 'failed' : 'not-observable', text: limitation });
-      if (childCapabilityId) childChip.addEventListener('click', () => hooks.showChild?.(nested.rootExecutionId));
+      if (childCapabilityId) childChip.addEventListener('click', () => hooks.showChild?.(nested));
       requested.replaceChildren(
         el('span', { class: 'requested-chip', 'data-state': stateChip, text: outer }),
         childChip);

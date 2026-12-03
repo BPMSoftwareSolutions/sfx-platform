@@ -1,6 +1,9 @@
 // Browser files shared by the web image and the legacy same-origin observer.
 export const CIRCUIT_FILES = new Map([
-  ...['workspace-url.mjs','flight-model.mjs','flight-client.mjs','flight-workspace.js','observer-record.mjs'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
+  ...['console-design.css','console-theme.css'].map(name=>['/circuit/'+name,[name,'text/css; charset=utf-8']]),
+  ...['console-design.js','console-layout.js','console-blocks.js','console-view.js','console-scene.js'].map(name=>['/circuit/'+name,[name,'text/javascript; charset=utf-8']]),
+  ['/circuit/maintenance.css', ['maintenance.css','text/css; charset=utf-8']],
+  ...['maintenance.js','maintenance-model.mjs','workspace-url.mjs','flight-model.mjs','flight-client.mjs','flight-workspace.js','observer-record.mjs'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
@@ -52,14 +55,13 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/generated-page.css', ['generated-page.css', 'text/css; charset=utf-8']],
   ['/circuit/page-runtime.js', ['page-runtime.js', 'text/javascript; charset=utf-8']],
   ['/circuit/ui-components.js', ['ui-components.js', 'text/javascript; charset=utf-8']],
-  // The declared-view host has no standalone page: views mount only in the
-  // Explorer drill-down, through view-runtime.js. `view` stays reserved so a
+  // The declared-view host has no standalone page: views mount only in an
+  // Explorer component level, through view-runtime.js. `view` stays reserved so a
   // declared page can never shadow that drill-down route space.
   ['/circuit/view-runtime.js', ['view-runtime.js', 'text/javascript; charset=utf-8']],
   // The declared-region host projects provider-owned region content in the
-  // shell (Explorer header/left-sidebar/middle/right-sidebar and the shared
-  // footer); the providers themselves are loaded server-side from
-  // SFX_UI_PROVIDER_DIR and never reach the browser.
+  // shell (the header and the shared footer); the providers themselves are
+  // loaded server-side from SFX_UI_PROVIDER_DIR and never reach the browser.
   ['/circuit/region-runtime.js', ['region-runtime.js', 'text/javascript; charset=utf-8']],
   ['/circuit/explorer-shell.js', ['explorer-shell.js', 'text/javascript; charset=utf-8']],
   ['/circuit/footer.js', ['footer.js', 'text/javascript; charset=utf-8']],
@@ -67,7 +69,6 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/nested-circuit.js', ['nested-circuit.js', 'text/javascript; charset=utf-8']],
   ['/circuit/nested-execution.js', ['nested-execution.js', 'text/javascript; charset=utf-8']],
   ['/circuit/explorer-model.mjs', ['explorer-model.mjs', 'text/javascript; charset=utf-8']],
-  ['/circuit/pane-layout.js', ['pane-layout.js', 'text/javascript; charset=utf-8']],
   ['/circuit/objective-run.js', ['objective-run.js', 'text/javascript; charset=utf-8']],
   ['/circuit/circuit-canvas.css', ['circuit-canvas.css', 'text/css; charset=utf-8']],
   ['/circuit/site.js', ['site.js', 'text/javascript; charset=utf-8']],

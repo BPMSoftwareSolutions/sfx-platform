@@ -1,0 +1,874 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/designs/capability-maintenance/views.draft.json",
+ "title": "The scenario circuit's four views (designs/capability-maintenance, draft)",
+ "description": "How the console draws any capability's circuit, as data: each view's layout in the drawing's own units, the tone each kind of part takes in each view, the glyph each kind of thing wears, the arrowheads' tones, each component kind's name and glyph, which of the console's sections stand beneath which component, and every word the circuit says. scripts/circuit.mjs lays capabilities out from it; nothing in it names a capability.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "advance",
+  "page",
+  "order",
+  "views",
+  "tones",
+  "glyphs",
+  "words",
+  "markers",
+  "kinds",
+  "keywords",
+  "tile"
+ ],
+ "properties": {
+  "$schema": {
+   "type": "string"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  },
+  "advance": {
+   "type": "number",
+   "exclusiveMinimum": 0,
+   "maximum": 1,
+   "description": "How wide a character stands, as a share of its size, for fitting words to their room."
+  },
+  "page": {
+   "type": "integer",
+   "minimum": 1,
+   "maximum": 40,
+   "description": "How many operations a row of the blueprint holds."
+  },
+  "tile": {
+   "type": "integer",
+   "minimum": 24,
+   "maximum": 300,
+   "description": "How many characters a tile value holds before it is cut; the whole stands in its popup."
+  },
+  "order": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "wide",
+     "blueprint",
+     "node",
+     "language",
+     "estate"
+    ]
+   },
+   "minItems": 5,
+   "maxItems": 5,
+   "uniqueItems": true
+  },
+  "views": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "wide",
+    "blueprint",
+    "node",
+    "language",
+    "estate"
+   ],
+   "properties": {
+    "wide": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "text",
+      "pop",
+      "trace"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     },
+     "description": "The blueprint laid wide: its width is what its pages need, each as wide as its operations or its providers, so the view declares none."
+    },
+    "blueprint": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "width",
+      "text",
+      "pop",
+      "trace"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     }
+    },
+    "node": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "width",
+      "text",
+      "pop",
+      "trace"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     }
+    },
+    "language": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "width",
+      "text",
+      "pop",
+      "trace"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     }
+    },
+    "estate": {
+     "type": "object",
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "text",
+      "pop",
+      "trace",
+      "grid",
+      "chip",
+      "pin",
+      "fit"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "glyph": {
+       "type": "string"
+      },
+      "about": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 600
+      },
+      "width": {
+       "type": "number",
+       "minimum": 0
+      },
+      "text": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "number",
+        "minimum": 0
+       }
+      },
+      "pop": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "width",
+        "line",
+        "text",
+        "pad"
+       ],
+       "properties": {
+        "width": {
+         "type": "number",
+         "minimum": 0
+        },
+        "line": {
+         "type": "number",
+         "minimum": 0
+        },
+        "text": {
+         "type": "number",
+         "minimum": 0
+        },
+        "pad": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      },
+      "trace": {
+       "$ref": "#/$defs/route"
+      }
+     },
+     "additionalProperties": {
+      "oneOf": [
+       {
+        "type": "number",
+        "minimum": 0
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "type": "number",
+         "minimum": 0
+        }
+       }
+      ]
+     },
+     "description": "The estate view: a chip for each capability the run executed, in a grid, each holding its scenario circuit blueprint (the wide view's drawing of it, at the chip's scale); its width comes from its columns, so it declares none. grid, chip and pin lay the chips out; fit says how the canvas fits the chips shown so far (its margin, and how long each widening takes, in seconds)."
+    }
+   }
+  },
+  "tones": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "wide",
+    "blueprint",
+    "node",
+    "language",
+    "estate"
+   ],
+   "properties": {
+    "wide": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    },
+    "blueprint": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    },
+    "node": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    },
+    "language": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    },
+    "estate": {
+     "type": "object",
+     "additionalProperties": {
+      "enum": [
+       "blue",
+       "gold",
+       "green",
+       "violet",
+       "red",
+       "amber",
+       "cyan",
+       "white",
+       "muted"
+      ]
+     }
+    }
+   }
+  },
+  "glyphs": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "pattern": "^[a-z][a-z0-9-]*$"
+   },
+   "description": "Held to the app's glyphs by scripts/circuit.mjs, which refuses a name the sprite lacks."
+  },
+  "markers": {
+   "type": "array",
+   "items": {
+    "enum": [
+     "blue",
+     "gold",
+     "green",
+     "violet",
+     "red",
+     "amber",
+     "cyan",
+     "white",
+     "muted"
+    ]
+   },
+   "uniqueItems": true
+  },
+  "kinds": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "glyph"
+    ],
+    "properties": {
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "glyph": {
+      "type": "string"
+     }
+    }
+   }
+  },
+  "words": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 600
+   }
+  },
+  "keywords": {
+   "type": "object",
+   "description": "Each step keyword a scenario says (Given, When, Then, And, But): the glyph its tile wears and the component of the circuit the step stands at.",
+   "propertyNames": {
+    "enum": [
+     "Given",
+     "When",
+     "Then",
+     "And",
+     "But"
+    ]
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "glyph",
+     "at"
+    ],
+    "properties": {
+     "glyph": {
+      "type": "string"
+     },
+     "at": {
+      "type": "string",
+      "pattern": "^[a-z]+-[0-9]+$"
+     }
+    }
+   }
+  }
+ },
+ "$defs": {
+  "part": {
+   "enum": [
+    "given",
+    "operation",
+    "call",
+    "provider",
+    "then",
+    "callers",
+    "node",
+    "outcomes",
+    "outcome",
+    "request",
+    "junction",
+    "support",
+    "rejection",
+    "event",
+    "field",
+    "port-in",
+    "port-out"
+   ],
+   "description": "A kind of part the dot's route visits or that waits on the run (the scenario's own event); a drawing's node or anchor says which kind it is (contracts/circuit.draft.schema.json)."
+  },
+  "visit": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "part"
+   ],
+   "properties": {
+    "part": {
+     "$ref": "#/$defs/part"
+    },
+    "step": {
+     "const": "next",
+     "description": "The part of the next step, not the current one."
+    },
+    "reached": {
+     "const": true,
+     "description": "Only the part the last run ended at."
+    },
+    "into": {
+     "const": true,
+     "description": "The dot ends inside the part, at its middle, not at the wire's end."
+    },
+    "optional": {
+     "const": true,
+     "description": "Passed by where the drawing has none (a capability nothing calls)."
+    }
+   }
+  },
+  "route": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "through",
+    "speed",
+    "enter",
+    "step",
+    "next",
+    "fail",
+    "leave",
+    "end",
+    "hold",
+    "sample",
+    "own",
+    "input",
+    "fields",
+    "waits",
+    "returns",
+    "dot"
+   ],
+   "description": "The route the last run's dot takes through the view, as the parts it visits: entering; on each step of the run, out to what the step calls and back; on to the next step; at the step that failed; and leaving when the run completed or ending when it failed. Each hop goes along the wire the drawing declares between the two parts; each part is lit as the dot passes it (current, busy, then what it did); scripts/circuit.mjs refuses a route that asks for a part the drawing lacks or a hop no wire draws.",
+   "properties": {
+    "speed": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "How fast the dot moves, in the drawing's units a second."
+    },
+    "hold": {
+     "type": "number",
+     "minimum": 0,
+     "description": "How long, in seconds, the dot rests where the run ended, every part showing what it did, before the run plays again."
+    },
+    "sample": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "How finely the dot's way is read for the part under it, in the drawing's units."
+    },
+    "enter": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "step": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "next": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "fail": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "leave": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "end": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     }
+    },
+    "own": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts whose completion is their own (a step, the capability): once passed, each is done or failed as the run's steps it takes part in were."
+    },
+    "input": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts that are the run's input: lit from admission as the input observed, as the platform lights its boundary's input."
+    },
+    "fields": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts that are the input's fields: lit from admission, each as present where the run published its input's shape and as the input's context where it did not."
+    },
+    "waits": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts that wait on the whole run, as the platform holds the scenario's own event: busy from the dot's start until the outcome returns, then done or failed as the run ended."
+    },
+    "returns": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/part"
+     },
+     "uniqueItems": true,
+     "description": "The parts the run returns through: lit once the run returns, the outcome contract and of the outcomes only the one reached, done where it completed, failed at a declared failure, a defect where no declared variant matches."
+    },
+    "through": {
+     "enum": [
+      "steps",
+      "calls"
+     ],
+     "description": "What the dot follows: the capability's own steps, out to what each step calls and back; or the run's calls across the estate, into the card of every execution an operation reached and back (the estate view)."
+    },
+    "dot": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "The dot's radius, in the drawing's units."
+    },
+    "call": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     },
+     "description": "Through the run's calls: from the operation's provider out to the call, before the dot goes into the card it invoked."
+    },
+    "back": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/visit"
+     },
+     "description": "Through the run's calls: back from the call to the operation's provider, once the card it invoked has answered."
+    }
+   }
+  }
+ }
+}

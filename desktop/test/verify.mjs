@@ -67,7 +67,7 @@ try {
   assert.equal(wrongHost, 403);
   const ui = await fetch(host.origin, { headers }); assert.equal(ui.status, 200); assert.match(ui.headers.get('content-security-policy'), /script-src 'self'/);
   assert(!(await ui.text()).includes('server-only-secret'));
-  const explorer = await fetch(host.origin + '/circuit/explorer?view=linear', { headers }); assert.equal(explorer.status, 200); assert.match(await explorer.text(), /desktop\/explorer.css/);
+  const explorer = await fetch(host.origin + '/circuit/explorer', { headers }); assert.equal(explorer.status, 200); assert.match(await explorer.text(), /desktop\/explorer.css/);
   assert.equal((await fetch(host.origin + '/desktop/%2e%2e%2fpackage.json', { headers })).status, 404);
   const read = await fetch(host.origin + '/workspace/scenario', { headers });
   assert.equal(read.status, 502); assert.deepEqual(await read.json(), { error: 'CIRCUIT_READ_TIMEOUT' });

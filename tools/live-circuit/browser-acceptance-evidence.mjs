@@ -55,13 +55,13 @@ export async function sampleBrowserFrames(page, evidence, { graph } = {}) {
       };
     }
     const sample = () => {
-      const mode = document.querySelector('#mode'), slide = document.querySelector('#slide'), status = document.querySelector('#observe-status');
-      if (!mode || !slide || !status) { source?.close(); void window.__acceptanceSample({ detached: true }); return; }
-      const frame = { at: Date.now(), mode: mode.textContent, page: slide.value, status: status.textContent,
+      const mode = document.querySelector('#mode'), map = document.querySelector('#cm-map'), status = document.querySelector('#observe-status');
+      if (!mode || !map || !status) { source?.close(); void window.__acceptanceSample({ detached: true }); return; }
+      const frame = { at: Date.now(), mode: mode.textContent, scenario: document.querySelector('#scenario')?.value ?? '', status: status.textContent,
         renderedRun: document.querySelector('#run')?.textContent ?? '',
         ...(graph ? { runId: selected?.id, open: selected?.open, graph: selected?.graph } : {}),
-        current: [...document.querySelectorAll('.component-hit[data-current=true]')].map(n => ({ id: n.dataset.nodeId, kind: n.dataset.kind, phase: n.dataset.phase })),
-        busy: [...document.querySelectorAll('.component-hit[data-busy=true]')].map(n => n.dataset.nodeId) };
+        current: [...map.querySelectorAll('.cm-live [data-current=true]')].map(n => ({ id: n.dataset.nodeId, kind: n.dataset.kind, phase: n.dataset.phase })),
+        busy: [...map.querySelectorAll('.cm-live [data-busy=true]')].map(n => n.dataset.nodeId) };
       window.__acceptanceLastFrame = frame;
       void window.__acceptanceSample(frame);
       window.__acceptanceFrame = requestAnimationFrame(sample);

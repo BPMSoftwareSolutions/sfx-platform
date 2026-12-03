@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "AqLCHixBuhw=",
+  "success": true,
+  "projectFilePath": "/Users/sidney/source/repos/bpm/sfx-platform/tools/sfx-api/login-input/LoginInput.csproj",
+  "expectedPackageFiles": [
+    "/Users/sidney/.nuget/packages/microsoft.netcore.app.runtime.linux-x64/8.0.32/microsoft.netcore.app.runtime.linux-x64.8.0.32.nupkg.sha512",
+    "/Users/sidney/.nuget/packages/microsoft.aspnetcore.app.runtime.linux-x64/8.0.32/microsoft.aspnetcore.app.runtime.linux-x64.8.0.32.nupkg.sha512",
+    "/Users/sidney/.nuget/packages/microsoft.netcore.app.host.linux-x64/8.0.32/microsoft.netcore.app.host.linux-x64.8.0.32.nupkg.sha512"
+  ],
+  "logs": []
+}

@@ -1,0 +1,1238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/designs/workspace-layer/workspace.draft.json",
+  "title": "A workspace (designs/workspace-layer, draft)",
+  "description": "A page of the workbench declared as data and nothing else: what it reads, by reference, where that lives; the blocks that stand on it, each of a declared block type (data/blocks), its slots bound to what the workspace reads; the figures it places, by reference, from the infographic layer. Its page is built when it is asked for, after every check (scripts/check.mjs), and no page, page data or other file is written for it. A model writes a workspace's JSON; it never writes a page. A workspace may take its situation from another (situation: { file }) and declare signals (time series the situation would show) and values derived from them, so a dashboard is a workspace too.",
+  "$comment": "A value is a literal, a reference into what the workspace reads (@source/path/to/it) or a template with references in braces ({@source/path}); a reference inside a reference's path is resolved first (@briefs/{@b}/item/title); a segment ending in ? names a member the data may lack (@platform/candidates/{@pick}/mark?). A block instance is its type's name and a value for each of the type's slots; a content slot takes text or more blocks, a list slot takes records (each bound from a list the workspace reads) and a flag slot a boolean. Nothing here names a word of the app's: words are read where the app keeps them (src/content).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "about",
+    "source",
+    "blocks"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "pattern": "^(../)+(workspace-layer/)?contracts/workspace.draft.schema.json$",
+      "description": "This contract, by path from the file: ../../contracts/workspace.draft.schema.json for the workspace layer's own data, through ../../../workspace-layer/ for another design's."
+    },
+    "id": {
+      "$ref": "#/$defs/id",
+      "description": "Its name: the file's own (data/workspaces/<id>.json), and its address."
+    },
+    "title": {
+      "$ref": "#/$defs/value",
+      "description": "Its title, for the page and the review: a literal, or a reference into what it reads. Absent: its id."
+    },
+    "about": {
+      "$ref": "#/$defs/words",
+      "description": "One sentence on what it shows, for the review page."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description"
+      ],
+      "properties": {
+        "description": {
+          "$ref": "#/$defs/words",
+          "description": "Where the workspace comes from: the page it draws at parity, the brief it was written to."
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240,
+          "description": "The file or page it stands for, by path."
+        }
+      }
+    },
+    "vars": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      },
+      "description": "Values the blocks may name as @name beside what the workspace reads: a project id, a stable section name."
+    },
+    "reads": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/read"
+      },
+      "description": "What the workspace reads, by name, where it lives: a content file, a folder of them, or an index built over one. Nothing is copied: a block names @name/path and the value is read when the page is built."
+    },
+    "theme": {
+      "$ref": "#/$defs/name",
+      "description": "The theme the page opens in until the viewer picks one (data/layer.json themes). Absent: the layer's default."
+    },
+    "situation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/path",
+          "description": "Another workspace's file (data/workspaces/<id>.json of any design), read where it lives."
+        }
+      },
+      "description": "The situation this workspace takes from another: that one's reads, vars, inputs, math, decisions, signals and derived values stand under this one's, which are laid over them by name. A dashboard reads the same situation as the page it watches and declares only what is its own; nothing is copied."
+    },
+    "inputs": {
+      "type": "object",
+      "propertyNames": {
+        "allOf": [
+          {
+            "$ref": "#/$defs/name"
+          },
+          {
+            "not": {
+              "enum": [
+                "theme",
+                "embed",
+                "flows",
+                "trace",
+                "t",
+                "play",
+                "view",
+                "layout",
+                "step",
+                "tour",
+                "expand"
+              ]
+            },
+            "description": "The members of an address that are the page's own (its theme, its view, its trace, its tour): an input named so would never reach the workspace, since the server keeps them (scripts/serve.mjs reads this list)."
+          }
+        ]
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/input"
+      },
+      "description": "The situation the person sets: each a number in a range, a choice among options or a switch (on or off), with a default. The page's address carries the values (?stores=120), a block of the controls type draws them as a form, and the blocks read them as @inputs/<name>. The controls stand in the scope as @controls, one record per input with its value."
+    },
+    "math": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/derivation"
+      },
+      "description": "What follows from the situation, each a formula over the inputs and the math declared before it ({stores} * {batches}), read as @math/<name>."
+    },
+    "decisions": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/decision"
+      },
+      "description": "What the situation and the math decide: each the first of its options whose condition holds (an option without one is the last word), read as @decisions/<name> with its pick and its reason."
+    },
+    "signals": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/signal"
+      },
+      "description": "The signals the situation would show, each a time series generated from its level (a formula) and its shape (scripts/signals.mjs), read as @signals/<name> (its series, hours, totals, rows, names, now, min, max, mean, p95, sum, change and change-share) and named in a formula as {<name>-now}, -min, -max, -mean, -p95, -sum, -change or -change-share. In a design, generated; in the build, the estate's own telemetry under the same contract. A signal emitted by a decision (emitted-by) exists only while the configuration emits it."
+    },
+    "derived": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/derivation"
+      },
+      "description": "What follows from the signals (an availability, an error budget, a headroom), each a formula over the inputs, the math, the decisions, the signals' statistics and the derived values before it, read as @derived/<name>; @facts/<name> holds each number of the math and the derived values with its label, unit, digits and words."
+    },
+    "remedies": {
+      "type": "array",
+      "maxItems": 24,
+      "items": {
+        "$ref": "#/$defs/remedy"
+      },
+      "description": "Suggested next steps: each a step whose condition holds now, in words with the numbers that decided it ({budget}, {latency-p95}); a step without a condition is the last word, said only when no other holds. Read as @remedies (n, step, because, glyph), and written into the report."
+    },
+    "parity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "view",
+        "data"
+      ],
+      "properties": {
+        "view": {
+          "$ref": "#/$defs/name",
+          "description": "The app's page this workspace draws at parity (a page key of page-context), rendered by the app's own view module for the check."
+        },
+        "data": {
+          "type": "object",
+          "description": "The members of that view's data that name what it draws (the project, the study), laid over the chrome the check generates from the view's contract."
+        }
+      },
+      "description": "The app's page this workspace draws at parity: scripts/check.mjs renders both and compares their markup, the figures (drawn by the infographic layer either way) left aside."
+    },
+    "panels": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "left": {
+          "$ref": "#/$defs/panel"
+        },
+        "right": {
+          "$ref": "#/$defs/panel"
+        }
+      },
+      "description": "The side panels beside the page: the left one for what a person sets (the situation), the right one for what follows (the architecture). Each is a disclosure the person can collapse and a frame the person can resize, and stays in view while the page scrolls; a change to a control in either draws the page again beside it."
+    },
+    "top": {
+      "$ref": "#/$defs/blocks",
+      "description": "What stands in the top bar over the page (the breadcrumb and the page's title), as the workbench's shell holds them, apart from the page itself."
+    },
+    "blocks": {
+      "$ref": "#/$defs/blocks",
+      "description": "What stands on the page, in order."
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 48,
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 700,
+      "pattern": "^\\S(?:[\\s\\S]*\\S)?$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "pattern": "^[A-Za-z0-9_./-]+$",
+      "description": "A path from the repository's root."
+    },
+    "formula": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "Arithmetic over names in braces ({stores} * {batches} / 3600), comparisons (<, <=, >, >=, ==, !=), and, or, not, min, max, round, ceil, floor, abs, sqrt, log10, ln, if(condition, then, else), and string literals (\"files\"); nothing else (scripts/math.mjs). A name is an input, a result of the math, a decision's pick, a derived value, or a signal's statistic ({submissions-p95}). A decision's own value (an option's extra member) is named {<decision>-<member>} ({telemetry-step})."
+    },
+    "panel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "blocks"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/value",
+          "description": "The panel's title, its disclosure's summary."
+        },
+        "open": {
+          "type": "boolean",
+          "description": "Whether it opens open. Absent: open. The person collapses it by its title and resizes it by its handle."
+        },
+        "blocks": {
+          "$ref": "#/$defs/blocks"
+        }
+      }
+    },
+    "input": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "kind",
+            "default",
+            "min"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "kind": {
+              "const": "number"
+            },
+            "default": {
+              "type": "number"
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "reach": {
+              "type": "number",
+              "description": "How far the range control reaches, for convenience only: the value has no most, and a number field beside the range takes any value from min up. A count of what the situation declares (stores, regions, partners, units, transactions) takes reach, never max, so no control caps it (the SRE spatial simulation product specification's POP08)."
+            },
+            "step": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "unit": {
+              "$ref": "#/$defs/words"
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "basis": {
+              "$ref": "#/$defs/basis"
+            },
+            "glyph": {
+              "$ref": "#/$defs/name",
+              "description": "One of the app's glyphs, drawn beside the control."
+            },
+            "picture": {
+              "$ref": "#/$defs/name",
+              "description": "An artwork asset the infographic layer's catalogs hold (a PhotoCraft tile), drawn beside the control; it stands in for the glyph."
+            },
+            "placement": {
+              "const": "inline",
+              "description": "The workspace places this input in an inline block instead of the side-panel list: the range as pills in the head, or a setting a pick offers on its choice card (the catalog candidate's settings name it)."
+            }
+          },
+          "description": "A number in a range, set with a range control.",
+          "oneOf": [
+            {
+              "required": [
+                "max"
+              ]
+            },
+            {
+              "required": [
+                "reach"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "kind",
+            "default",
+            "options"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "kind": {
+              "const": "choice"
+            },
+            "default": {
+              "$ref": "#/$defs/name"
+            },
+            "options": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "id",
+                  "label"
+                ],
+                "properties": {
+                  "id": {
+                    "$ref": "#/$defs/name"
+                  },
+                  "label": {
+                    "$ref": "#/$defs/words"
+                  }
+                }
+              }
+            },
+            "set": {
+              "enum": [
+                "select",
+                "link"
+              ],
+              "description": "How the choice is set: with a select (the default), so a few options, at most twelve; or only by the page's own links (a part of a drawing opened by a click), never drawn as a select, so its options name every part the page can open, as many as there are."
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "basis": {
+              "$ref": "#/$defs/basis"
+            },
+            "glyph": {
+              "$ref": "#/$defs/name"
+            },
+            "picture": {
+              "$ref": "#/$defs/name"
+            },
+            "placement": {
+              "const": "inline",
+              "description": "The workspace places this input in an inline block instead of the side-panel list: the range as pills in the head, or a setting a pick offers on its choice card (the catalog candidate's settings name it)."
+            }
+          },
+          "description": "One of a few options, set with a select.",
+          "if": {
+            "required": [
+              "set"
+            ],
+            "properties": {
+              "set": {
+                "const": "link"
+              }
+            }
+          },
+          "then": true,
+          "else": {
+            "properties": {
+              "options": {
+                "maxItems": 12
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "kind",
+            "default",
+            "on",
+            "off"
+          ],
+          "properties": {
+            "label": {
+              "$ref": "#/$defs/words"
+            },
+            "kind": {
+              "const": "switch"
+            },
+            "default": {
+              "type": "boolean"
+            },
+            "on": {
+              "$ref": "#/$defs/words",
+              "description": "The word for on."
+            },
+            "off": {
+              "$ref": "#/$defs/words",
+              "description": "The word for off."
+            },
+            "about": {
+              "$ref": "#/$defs/words"
+            },
+            "basis": {
+              "$ref": "#/$defs/basis"
+            },
+            "glyph": {
+              "$ref": "#/$defs/name"
+            },
+            "picture": {
+              "$ref": "#/$defs/name"
+            },
+            "placement": {
+              "const": "inline",
+              "description": "The workspace places this input in an inline block instead of the side-panel list: the range as pills in the head, or a setting a pick offers on its choice card (the catalog candidate's settings name it)."
+            }
+          },
+          "description": "On or off, set with a switch; the address carries on or off, the value is true or false (@inputs/<name> guards a block; {name} holds in a formula)."
+        }
+      ]
+    },
+    "derivation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "is"
+      ],
+      "properties": {
+        "is": {
+          "$ref": "#/$defs/formula"
+        },
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "unit": {
+          "$ref": "#/$defs/words"
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "How many decimals it is written with. Absent: none."
+        },
+        "about": {
+          "$ref": "#/$defs/words",
+          "description": "The assumption it rests on."
+        },
+        "glyph": {
+          "$ref": "#/$defs/name",
+          "description": "One of the app's glyphs, the value's icon wherever it is drawn as a guide (the impact map)."
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "options"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "about": {
+          "$ref": "#/$defs/words"
+        },
+        "candidates": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "description": "The candidates a person may pick instead of the suggestion, by id in a catalog the workspace reads; the address carries a pick as choose-<decision>=<candidate>, and the decision then holds the pick beside the suggestion and its reason. Absent: the options' picks, and nothing to choose."
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "assessment": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "maxProperties": 12,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "requirement",
+              "envelope",
+              "operability",
+              "cost",
+              "because"
+            ],
+            "properties": {
+              "requirement": {
+                "$ref": "#/$defs/words",
+                "description": "The behavior it must provide here and the evidence that it does."
+              },
+              "envelope": {
+                "$ref": "#/$defs/words",
+                "description": "The workload it is qualified for, and what this situation asks of it."
+              },
+              "operability": {
+                "$ref": "#/$defs/words",
+                "description": "What running it asks of this company: ownership, skills, recovery."
+              },
+              "cost": {
+                "$ref": "#/$defs/words",
+                "description": "What is billed and what it costs the team, in structure, never prices."
+              },
+              "because": {
+                "$ref": "#/$defs/words",
+                "description": "Why it is selected here: the company's own reason."
+              },
+              "assumes": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "words"
+                  ],
+                  "properties": {
+                    "words": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "holds": {
+                      "$ref": "#/$defs/formula",
+                      "description": "Holds while this formula holds in the situation. Absent: nothing here can check it, and it is shown as not verified."
+                    }
+                  }
+                },
+                "description": "What the selection rests on: each holds while its formula holds in the situation; words alone when nothing here can check it."
+              },
+              "reconsider": {
+                "type": "array",
+                "maxItems": 8,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "words",
+                    "when"
+                  ],
+                  "properties": {
+                    "words": {
+                      "$ref": "#/$defs/words"
+                    },
+                    "when": {
+                      "$ref": "#/$defs/formula",
+                      "description": "The threshold is reached while this formula holds."
+                    }
+                  }
+                },
+                "description": "Measurable thresholds that would reopen the choice."
+              }
+            }
+          },
+          "description": "For each candidate by id, the six questions the decision is held to when it is the pick: its requirement and evidence, its workload envelope, its operability, its cost, why it is selected here, and the assumptions it rests on with the thresholds that would reconsider it. Read as @decisions/<name>/requirement and the rest, for the pick."
+        },
+        "options": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "required": [
+              "pick"
+            ],
+            "properties": {
+              "when": {
+                "$ref": "#/$defs/formula",
+                "description": "The condition that picks this option, over the inputs, the math and the decisions before this one. Absent: the last word."
+              },
+              "pick": {
+                "$ref": "#/$defs/name",
+                "description": "What is picked: a candidate's id in a catalog the workspace reads."
+              },
+              "because": {
+                "$ref": "#/$defs/words",
+                "description": "Why, in words; {name} says an input's or a result's value."
+              }
+            },
+            "additionalProperties": {
+              "type": [
+                "string",
+                "number",
+                "boolean"
+              ],
+              "description": "Anything else the option says (a sampling rate, a note), read with the decision; a string's {name} says a value."
+            }
+          }
+        }
+      }
+    },
+    "read": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "file"
+          ],
+          "properties": {
+            "file": {
+              "$ref": "#/$defs/path",
+              "description": "A JSON document, read where it lives."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "folder"
+          ],
+          "properties": {
+            "folder": {
+              "$ref": "#/$defs/path",
+              "description": "A folder of JSON documents, read as one object keyed by each file's name."
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "index",
+            "key"
+          ],
+          "properties": {
+            "index": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 240,
+              "pattern": "^@[a-z][a-z0-9-]*(?:/(?:[A-Za-z0-9_.-]+|\\*))+$",
+              "description": "Every value at a path through what another read holds, * standing for each member of a list or object (@catalog/courses/*/modules/*/briefs/*)."
+            },
+            "key": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 48,
+              "description": "The member of each value that names it, so a block finds one as @name/<key>/item."
+            },
+            "carry": {
+              "type": "object",
+              "propertyNames": {
+                "$ref": "#/$defs/name"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 240,
+                "pattern": "^@[a-z][a-z0-9-]*(?:/(?:[A-Za-z0-9_.-]+|\\*))+$"
+              },
+              "description": "For each value found, the holders on its path to carry beside it, each a prefix of the index's own path (@catalog/courses/*: the course each brief is in), read as @name/<key>/<carried>."
+            }
+          }
+        }
+      ]
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 2000,
+          "description": "A literal, a reference (@source/path) or a template ({@source/path} among words)."
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "$ref": "#/$defs/fill"
+        },
+        {
+          "$ref": "#/$defs/each"
+        },
+        {
+          "$ref": "#/$defs/content"
+        },
+        {
+          "$ref": "#/$defs/records"
+        },
+        {
+          "$ref": "#/$defs/document"
+        }
+      ]
+    },
+    "document": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data"
+      ],
+      "properties": {
+        "data": {
+          "description": "Any JSON: a document handed on whole to a slot of the data kind (a figure's things to override), every string in it a value, resolved where the block stands."
+        }
+      },
+      "description": "A document for a data slot."
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/value",
+          "description": "The words."
+        },
+        "spans": {
+          "enum": [
+            "code"
+          ],
+          "description": "The words' `spans` draw as code."
+        },
+        "replace": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 48
+          },
+          "maxProperties": 8,
+          "description": "Each key found in the words replaced by its value, once."
+        },
+        "except": {
+          "type": "array",
+          "items": {
+            "type": [
+              "string",
+              "number",
+              "boolean"
+            ]
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "description": "Values the words may not be: when they are one, there are no words (an optional class, a tone the look draws without one)."
+        }
+      },
+      "description": "Words with a treatment."
+    },
+    "fill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fill",
+        "with"
+      ],
+      "properties": {
+        "fill": {
+          "$ref": "#/$defs/value",
+          "description": "A template of the app's own ({name} among words), a literal or a reference to one."
+        },
+        "with": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          },
+          "description": "Each name's words."
+        }
+      },
+      "description": "The app's template filled, as the app fills it."
+    },
+    "each": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "each"
+      ],
+      "properties": {
+        "each": {
+          "$ref": "#/$defs/value",
+          "description": "A list or object the workspace reads; the blocks or fields are bound once for each member, which @item (or @<as>) names, with @key, @index, @n, @first and @last beside it."
+        },
+        "as": {
+          "$ref": "#/$defs/name",
+          "description": "The name each member takes. Absent: item."
+        },
+        "fields": {
+          "type": "object",
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/value"
+          },
+          "description": "For a list slot: the record bound for each member, a value for each of the slot's fields."
+        },
+        "blocks": {
+          "$ref": "#/$defs/blocks",
+          "description": "For a content slot: the blocks drawn for each member."
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "fields"
+          ]
+        },
+        {
+          "required": [
+            "blocks"
+          ]
+        }
+      ],
+      "description": "One record or one run of blocks for each member of what is read."
+    },
+    "content": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/block"
+          },
+          {
+            "type": "string",
+            "maxLength": 2000
+          },
+          {
+            "$ref": "#/$defs/text"
+          },
+          {
+            "$ref": "#/$defs/fill"
+          }
+        ]
+      },
+      "description": "What a content slot holds: blocks and words, in order."
+    },
+    "records": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "propertyNames": {
+          "$ref": "#/$defs/name"
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/value"
+        },
+        "minProperties": 1
+      },
+      "description": "What a list slot holds when its records are written out: one record per item, a value for each field."
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "block"
+      ],
+      "properties": {
+        "block": {
+          "$ref": "#/$defs/name",
+          "description": "Its type (data/blocks/<id>.json)."
+        },
+        "when": {
+          "$ref": "#/$defs/value",
+          "description": "Drawn only when this has a value (not empty, not false)."
+        },
+        "unless": {
+          "$ref": "#/$defs/value",
+          "description": "Drawn only when this has none."
+        }
+      },
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      },
+      "description": "A block: its type, and a value for each slot its type declares."
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/block"
+      },
+      "maxItems": 128
+    },
+    "signal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/words"
+        },
+        "unit": {
+          "$ref": "#/$defs/words"
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4,
+          "description": "How many decimals its values are written with. Absent: one."
+        },
+        "about": {
+          "$ref": "#/$defs/words",
+          "description": "What it measures and what it rests on."
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "when": {
+          "$ref": "#/$defs/formula",
+          "description": "The signal exists only while this holds (a cache's hits, when the design has a cache); otherwise @signals/<name> is nothing, without a finding, and a block guarded by it is not drawn."
+        },
+        "level": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "Its level: the value at its peak (a day), its mean (a walk), its end (a growth), as a formula over the situation."
+        },
+        "shape": {
+          "enum": [
+            "flat",
+            "day",
+            "growth",
+            "walk"
+          ],
+          "description": "flat: the level throughout; day: a daily curve that peaks at peak-hour, the peak hour holding peak-share of the day; growth: a rise to the level over the span; walk: a random walk around the level. Absent: flat."
+        },
+        "peak-hour": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "The hour of the day a day shape peaks at. Absent: 18."
+        },
+        "peak-share": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "The share of the day's volume the peak hour holds, as a share (0.25) or a percentage (25); a formula over the situation. Absent: 25."
+        },
+        "base": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "A day shape's floor as a share of the level, between peaks. Absent: 0.08."
+        },
+        "noise": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How much each point varies from the shape, as a share. Absent: 0.08."
+        },
+        "growth": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "How much lower than the level a growth shape starts, as a share. Absent: 0.3."
+        },
+        "drift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "How far a walk moves a step, as a share of the level. Absent: 0.04."
+        },
+        "spikes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 12
+            }
+          ],
+          "description": "How many spikes stand in the span; a formula over the situation (one a day of the range). Absent: none."
+        },
+        "spike-to": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "How high a spike reaches; a formula over the situation (a timeout). Absent: two to four times the level."
+        },
+        "floor": {
+          "type": "number",
+          "description": "The least a point may be. Absent: 0."
+        },
+        "rows": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "How many rows the signal has beside its series (one per partner, per pod), each its own series around the level; a formula over the situation. Absent: none."
+        },
+        "row-label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "What each row is called, {n} its number (Partner {n}). Absent: its number."
+        },
+        "span": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "The hours the series covers; a formula over the situation (a range the person picks). Absent: 24."
+        },
+        "step": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/formula"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "description": "Minutes between points; a series is kept under 600 points. Absent: 5."
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 24,
+          "description": "The hour of the day the series ends at. Absent: 24."
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Another seed for its generator, when two signals of one name would be too alike."
+        },
+        "emitted-by": {
+          "$ref": "#/$defs/name",
+          "description": "The decision whose pick emits this signal: it exists only while the picked candidate declares a signal of this name in a catalog of choices the workspace reads, and the catalog's label, unit, digits and about stand under this signal's own. A signal no candidate of the decision emits is a finding."
+        },
+        "glyph": {
+          "$ref": "#/$defs/name",
+          "description": "One of the app's glyphs, the signal's icon wherever it is drawn as a guide; a signal emitted by a decision takes the catalog's under its own."
+        },
+        "from": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 8,
+          "propertyNames": {
+            "type": "string",
+            "maxLength": 16,
+            "pattern": "^[a-z][a-z0-9]*$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/name"
+          },
+          "description": "A signal combined point by point from earlier signals: each alias names one, and `is` is evaluated at every point with the aliases standing for that point's values; it takes its first source's span, step and end."
+        },
+        "is": {
+          "$ref": "#/$defs/formula",
+          "description": "For a combined signal: the formula evaluated at every point, over the aliases of `from` and the situation."
+        }
+      },
+      "description": "A time series the situation would show, generated by scripts/signals.mjs; emitted by a decision, it follows the configuration. It has a level and a shape, or it is combined point by point from earlier signals (from and is).",
+      "anyOf": [
+        {
+          "required": [
+            "label"
+          ]
+        },
+        {
+          "required": [
+            "emitted-by"
+          ]
+        }
+      ],
+      "oneOf": [
+        {
+          "required": [
+            "level"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "from"
+                ]
+              },
+              {
+                "required": [
+                  "is"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "required": [
+            "from",
+            "is"
+          ],
+          "not": {
+            "required": [
+              "level"
+            ]
+          }
+        }
+      ]
+    },
+    "remedy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step"
+      ],
+      "properties": {
+        "when": {
+          "$ref": "#/$defs/formula",
+          "description": "The condition under which the step is suggested. Absent: the last word."
+        },
+        "step": {
+          "$ref": "#/$defs/words",
+          "description": "What to do, in a sentence; {name} says a value."
+        },
+        "because": {
+          "$ref": "#/$defs/words",
+          "description": "Why, in a sentence; {name} says a value."
+        },
+        "glyph": {
+          "$ref": "#/$defs/name",
+          "description": "One of the app's glyphs, the step's icon."
+        }
+      }
+    },
+    "basis": {
+      "enum": [
+        "calculated",
+        "assumption",
+        "judgment"
+      ],
+      "description": "What a value rests on: a calculated result, a modeling assumption the model takes as given, or an engineering judgment someone makes and defends."
+    }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "reads"
+      ]
+    },
+    {
+      "required": [
+        "situation"
+      ]
+    }
+  ]
+}

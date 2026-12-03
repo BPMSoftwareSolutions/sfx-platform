@@ -18,6 +18,7 @@ on:
       - 'live-circuit/circuit/estate-readers-model.mjs'
       - 'live-circuit/circuit/estate-session-view.mjs'
       - 'live-circuit/circuit/explorer-model.mjs'
+      - 'live-circuit/circuit/maintenance-model.mjs'
       - 'live-circuit/circuit/flight-client.mjs'
       - 'live-circuit/circuit/flight-model.mjs'
       - 'live-circuit/circuit/observer-record.mjs'

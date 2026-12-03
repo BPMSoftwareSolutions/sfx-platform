@@ -154,12 +154,12 @@ try{
   await pm.getByRole('button',{name:'Refresh live',exact:true}).click();
   await pm.getByLabel('Goal',{exact:true}).waitFor();
   assert.equal(await pm.getByLabel('Goal',{exact:true}).inputValue(),'Keep this local draft through verification');
-  await page.locator('#explorer-frame').evaluate(n=>n.src='/circuit/explorer?view=paged');
+  await page.locator('#explorer-frame').evaluate(n=>n.src='/circuit/explorer?capability=fixture-stale');
   await fakeIdentity('fixture-b');
   // Verification itself must isolate a changed remote principal.
   await page.locator('[data-view=connection]').click();
   await page.locator('#verify-session').click();
-  await page.waitForFunction(()=>document.querySelector('#explorer-frame').getAttribute('src')==='/circuit/explorer?view=linear&nestedLayout=combined');
+  await page.waitForFunction(()=>document.querySelector('#explorer-frame').getAttribute('src')==='/circuit/explorer');
   assert.deepEqual(errors,[]);
   const result={result:'PASS',platform:process.platform,packaged:!!executablePath,fixtureWrites:writes,liveEstateWrites:0,reads,checks:['portfolio counts','board','canonical evidence and null actor','unresolved run without admission','task attempt and retained circuit frame','stale draft and explicit rebase','semantic receipt/readback and export','create project with initial OPEN task','native snapshot import without write authority','identity switch clears project state and reloads Explorer']};
   await writeFile(path.join(output,'projects-desktop-verification.json'),JSON.stringify(result,null,2)+'\n');console.log(result);

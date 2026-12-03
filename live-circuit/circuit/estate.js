@@ -37,7 +37,11 @@ function bindView(session) {
   const explicit = new URL(location.href).searchParams;
   for (const key of ['activity', 'view', 'layout']) if (!explicit.has(key)) state[key] = saved[key];
   ({ search, declared, observed, grouping } = saved); $('window').value = saved.window;
-  canvasView = saved.canvas; viewSession = session;
+  if (explicit.get('chips') === 'blueprint') {
+    search = '';
+    canvasView = { defaultView:'trace', camera:{fitted:true}, choices:[] };
+  } else canvasView = saved.canvas;
+  viewSession = session;
 }
 let objectivePending = false, followedRunId = null, followedExecution = null;
 function objectiveButtons() {

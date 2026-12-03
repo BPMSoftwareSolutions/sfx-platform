@@ -2,6 +2,17 @@
 
 **Direction agreed:** 2026-10-10. **Implementation baseline checked:** 2026-10-10.
 
+**Explorer is the capability console, 2026-12-03.** The owner directed a complete
+transformation: Explorer's presentation in the browser and desktop is the
+capability-maintenance console, with its circuit, trail, five looks, run strip and lens.
+The capability tree, context pane, splitters, Paged/Linear and Combined/Separate switches
+and the separate execution player are retired. No legacy mode, duplicate navigation or
+design preview runs beside the console. Published API reads, run evidence and observer
+streams drive it directly. A child invocation opens its own console, scoped to the child's
+execution in the same run. This supersedes the layout described in the 2026-10-12 update
+below. The [capability maintenance skill](implementation-skills/capability-maintenance/README.md)
+describes the implementation.
+
 **Pane ownership, 2026-10-31.** The web and desktop clients own Explorer's panes and
 their mount points. Estate declarations supply content inside those panes. This decision
 supersedes the proposed provider-controlled region mounting described below.
@@ -118,7 +129,8 @@ Unavailable graph or scene reads remain visible states. The scene is a current
 database declaration, not a promise of historical declaration recovery; the
 identity disclosure states this basis explicitly.
 
-The parent run controls offer **Combined / Separate**, independently of
+*Superseded 2026-12-03: the console opens each child invocation as its own scoped console;
+the layouts below are retired.* The parent run controls offer **Combined / Separate**, independently of
 **Linear / Paged**. Combined is the default: parent and child canvases form a
 compact stack, with the child beginning at its authored capability boundary and
 one shared legend below the stack. Separate exposes the **Invoked capability**
