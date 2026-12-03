@@ -49,6 +49,9 @@ test('checks run on pull requests; a push to main starts only the frontend deplo
   const workflow = name => readFile(new URL('../../.github/workflows/' + name, import.meta.url), 'utf8');
   for (const name of ['client-checks.yml', 'slo.yml', 'desktop.yml'])
     assert.doesNotMatch(await workflow(name), /^  push:/m, name + ' must not run on push');
+  // Nothing spends Actions minutes on a timer.
+  for (const name of await readdir(new URL('../../.github/workflows/', import.meta.url)))
+    assert.doesNotMatch(await workflow(name), /^\s*schedule:/m, name + ' must not run on a schedule');
   // Pull requests qualify the Linux desktop package; Windows and both Macs run for releases.
   const packages = await workflow('desktop.yml');
   assert.match(packages, /^    if: github\.event_name != 'pull_request'$/m, 'Mac packaging is skipped on pull requests');

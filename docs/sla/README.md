@@ -56,8 +56,8 @@ node tools/slo/slo.mjs check-change --file <estate-assessment.json> --json
 
 `--strict` exits 1 for a governed group that is breached or incomplete. An unevaluated group is
 printed as unevaluated, never met. The summary counts measurement groups, not product guarantees.
-The scheduled workflow only runs once published on the default branch. Local tests use fixtures,
-not live probe observations.
+Nothing schedules the probe: it runs when `.github/workflows/slo.yml` is dispatched or when run
+locally. Local tests use fixtures, not live probe observations.
 
 `check-change` validates supplied estate facts against policy data. It neither authenticates
 receipts nor grants authority, merges code or writes acceptance. Only the owning authority can

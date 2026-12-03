@@ -1,6 +1,6 @@
 name: SLO tracking
 # Tool checks run on pull requests only; documentation pushes to main start nothing.
-# The hourly probe is the governed PLT-BROWSER-AVAILABILITY measurement.
+# The PLT-BROWSER-AVAILABILITY probe runs only when dispatched; nothing schedules it.
 on:
   pull_request:
     paths:
@@ -11,9 +11,6 @@ on:
       - '.github/workflows/slo.yml'
       - 'docs/Establishing the SLA.md'
       - 'AGENTS.md'
-  schedule:
-    # Hourly read-only probe of the governed hosted browser (PLT-BROWSER-AVAILABILITY).
-    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       origin:
@@ -43,7 +40,7 @@ jobs:
         run: node tools/slo/slo.mjs report | tee -a "$GITHUB_STEP_SUMMARY"
 
   probe:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

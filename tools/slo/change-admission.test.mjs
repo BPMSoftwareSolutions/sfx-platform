@@ -91,7 +91,7 @@ test('source inventory references exist and delivery ownership is specified with
 });
 
 test('catalogue 1.2 requires explicit implementation components and keeps the 1.1 baseline separate', () => {
-  const catalogue = readCatalogue(), history = readCatalogueHistory();
+  const history = readCatalogueHistory(), catalogue = history.find(item => item.version === '1.2');
   const base = { schema: observationSchema, catalogueVersion: catalogue.version, catalogueDigest: digest(catalogue),
     environment: catalogue.governedEnvironment, observationId: 'fixture:o', eventId: 'fixture:c', subject: 'Fixture repair',
     slo: 'PLT-CHANGE-INDEPENDENCE', source: 'acceptance', observedAt: at, recordedAt: at, good: 1, bad: 0, excluded: 0,

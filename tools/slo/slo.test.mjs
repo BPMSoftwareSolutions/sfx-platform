@@ -236,21 +236,23 @@ test('CLI validates, imports idempotently, rejects incomplete change records and
   const past = run('report', '--as-of', '2026-11-07T12:00:00Z', '--json');
   assert.equal(past.status, 0, past.stderr);
   assert.equal(JSON.parse(past.stdout).catalogueVersion, '1.0');
-  const record = observation(readCatalogue(), 'PLT-EXPLICIT-FAILURE', { good: 0, bad: 1, attribution: 'platform', observedAt: '2026-11-07T13:25:00Z', recordedAt: '2026-11-07T13:25:00Z' });
+  // Bind to the revision in effect at the recorded times, not whatever is current.
+  const effective = selectCatalogue(readCatalogueHistory(), '2026-11-07T15:00:00Z');
+  const record = observation(effective, 'PLT-EXPLICIT-FAILURE', { good: 0, bad: 1, attribution: 'platform', observedAt: '2026-11-07T13:25:00Z', recordedAt: '2026-11-07T13:25:00Z' });
   fs.writeFileSync(input, JSON.stringify(record));
   for (let i = 0; i < 2; i++) { const result = run('record', '--file', input, '--ledger', ledger); assert.equal(result.status, 0, result.stderr); }
   assert.equal(fs.readdirSync(ledger).length, 1);
   const breached = run('report', '--ledger', ledger, '--as-of', '2026-11-07T15:00:00Z', '--json', '--strict');
   assert.equal(breached.status, 1, breached.stderr);
   assert.equal(JSON.parse(breached.stdout).summary.breached, 1);
-  const change = accepted(readCatalogue(), 'change:cli');
+  const change = accepted(effective, 'change:cli');
   change.observedAt = '2026-11-07T13:25:00Z';
   change.recordedAt = '2026-11-07T13:25:00Z';
   fs.writeFileSync(input, JSON.stringify(change));
   const refused = run('record', '--file', input, '--ledger', ledger);
   assert.match(refused.stderr, /CHANGE_RECORD_AND_REGISTER_REQUIRED/);
   const registerFile = path.join(directory, 'changes.json');
-  const canonical = register(readCatalogue(), [change], { coverage: { from: '2026-11-07T00:00:00Z', through: '2026-11-07T15:00:00Z', complete: true } });
+  const canonical = register(effective, [change], { coverage: { from: '2026-11-07T00:00:00Z', through: '2026-11-07T15:00:00Z', complete: true } });
   fs.writeFileSync(registerFile, JSON.stringify(canonical));
   const imported = run('record', '--file', input, '--changes', registerFile, '--ledger', ledger);
   assert.equal(imported.status, 0, imported.stderr);

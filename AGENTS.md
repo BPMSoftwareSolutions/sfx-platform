@@ -23,7 +23,8 @@ or "execution runtime". The
 - Demo capabilities are outside release acceptance. When investigating live observer behavior, use evidence from the operational capability under investigation.
 - Desktop publishes independently after native qualification and signature verification. Both the frontend and desktop publication use the independently published installer catalogue.
 - CI spend: a push to main starts only the frontend deploy. Checks run on pull requests, the
-  desktop on Linux only; the Desktop release runs only when dispatched. Keep the hourly SLO probe.
+  desktop on Linux only; the Desktop release and the SLO probe run only when dispatched. No workflow
+  runs on a schedule.
   Never let a push start a check or a native build; macOS jobs run only for dispatched releases.
 - Windows client checks exercise the installed CLI. Platform does not promote SDA commits, host a kernel, or deploy an API.
 - Declarations belong to the estate database; identity, runs and evidence belong to the identity
