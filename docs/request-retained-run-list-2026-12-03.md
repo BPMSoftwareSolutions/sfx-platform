@@ -3,12 +3,18 @@
 Dated record, 2026-12-03. Addressed to sfx-api, which owns the API host's
 declared interface.
 
-Status, 2026-12-03: declared in sfx-api `4a9693c` as `list-retained-runs`
+Status, 2026-12-03: live on the staging API host since 20:13 UTC. sfx-api
+declared it in `4a9693c` as `list-retained-runs`
 (`GET /sfx/v1/retained-runs?capabilityId&before&limit`, `retained-run-list.v1`).
-It reaches staging when the identity database owner installs
-`declarations/29-list-retained-runs.identity.sql` and the API host is released
-with a bundle built from that revision. Explorer reads it through
-`GET /workspace/retained-runs`; until then the run list says the read failed.
+The identity database owner installed
+`declarations/29-list-retained-runs.identity.sql`, and sfx-api released it as a
+layer over the deployed image (`f58bd20`, image `sha256:dbc28dec…`). The
+release record is `docs/azure-test-2026-12-03.md` in sfx-api. Explorer reads
+the list through `GET /workspace/retained-runs`. On sidefx-web-staging that
+route answered `retained-run-list.v1` with the owner's session. It refused
+`limit=0` with 400 `RUN_LIST_QUERY_INVALID` before forwarding the request.
+The API host answers out-of-pattern `limit` and `before` values with the
+store's bounds, not a refusal.
 
 ## What Explorer needs
 
