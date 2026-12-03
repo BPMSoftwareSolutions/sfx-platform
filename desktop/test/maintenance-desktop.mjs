@@ -129,6 +129,24 @@ try {
   const records=capture.toString().split(/\r?\n/).filter(l=>l.startsWith('data: ')).map(l=>JSON.parse(l.slice(6)));
   const trace=records.slice(records.findLastIndex(r=>r.kind==='run-start'));
   const runId='timing-fixture',base='/workspace/runs/'+runId;
+  // Synthetic parent/child linkage for the redraw regression. The original
+  // capture predates root IDs. Only the local transport fixture gets these.
+  const child=JSON.parse(await readFile(new URL('../ui-landing-acceptance/scene.json',retained)));
+  let releaseChild;
+  const waiting=new Promise(resolve=>{releaseChild=resolve;});
+  await page.route('**/workspace/circuits/'+child.capabilityId+'/scenario*',async route=>{
+    await waiting;
+    await route.fulfill({json:child});
+  });
+  for(const {payload:p} of trace) if(p?.testimonyType || p?.graphId) p.rootExecutionId='fixture-parent';
+  const graph=trace.find(r=>r.payload?.graphId).payload;
+  const call=graph.cells.find(c=>deck.observationMap.bindings.some(b=>b.semanticAddress===c.semanticAddress &&
+    b.altitude===c.altitude && deck.nodes.some(n=>n.id===b.nodeId && n.kind==='operation')));
+  const observedAt='2026-10-06T04:57:20.000Z';
+  trace.splice(-1,0,{kind:'observation',receivedAt:observedAt,payload:{
+    observationType:'nested-capability-invocation.v1',parentRootExecutionId:'fixture-parent',
+    rootExecutionId:'fixture-child',invokingCellId:call.cellId,invokingCellExecutionId:'fixture-call',
+    capabilityId:child.capabilityId,scenarioId:child.scenarioId,namespaceId:child.namespaceId,observedAt}});
   const stream=trace.map(({kind,payload,receivedAt},i)=>{
     const event=kind==='run-start'?'run.started':kind==='run-end'?'run.exited':'observation';
     const row={kind:event,payload,at:payload?.at ?? receivedAt,runId,cursor:i+1,eventId:'urn:sfx-api:run-event:'+runId+':'+(i+1)};
@@ -138,16 +156,34 @@ try {
     admittedAt:'2026-10-06T04:57:11.1234567Z',completedAt:'2026-10-06T04:57:32.2605103Z'};
   data.set(base,state); data.set(base+'/output',{});
   await page.route('**'+base+'/events/stream?*',route=>route.fulfill({contentType:'text/event-stream',body:stream}));
-  runs.searchParams.set('run',runId);
+  runs.searchParams.set('run',runId); runs.searchParams.set('look','estate');
   await page.goto(runs.href);
   await page.locator('#invocation-timeline').getByText(/Admission to completion/).waitFor();
   assert.equal(await slider.getAttribute('max'),'21137');
+  const nested=page.locator('#cm-map').getByText(/2 executions of 2 capabilities/);
+  await page.locator('#replay').click();
+  await page.locator('#cursor').filter({hasText:'before playback'}).waitFor();
+  assert.equal(await slider.inputValue(),'0');
+  releaseChild();
+  await nested.waitFor({timeout:18000});
   await slider.press('End');
   await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('finished'));
   assert.equal(await page.locator('#cursor').textContent(),'Run complete');
   await slider.press('Home');
   await page.waitForFunction(()=>document.querySelector('#cursor').textContent.includes('before observer start'));
   assert.equal(await page.locator('#invocation-playhead').evaluate(n=>n.style.left),'0%');
+  await page.locator('#cm-map').getByText('Estate · selected declaration').waitFor();
+  assert.equal(await nested.count(),0);
+  // Seek into the run, without changing view or waiting for another read.
+  const seekTo=ms=>slider.evaluate((s,value)=>{s.value=String(value);s.dispatchEvent(new Event('input',{bubbles:true}));},ms);
+  await seekTo(12000);
+  await nested.waitFor();
+  await seekTo(7000);
+  await page.locator('#cm-map').getByText(/1 execution of 1 capability/).waitFor();
+  await slider.press('Home');
+  await page.locator('#cm-map').getByText('Estate · selected declaration').waitFor();
+  await slider.press('End');
+  await nested.waitFor();
   // An older API publishes admission only in the retained envelope. The
   // observer end remains the last known instant, even for a completed run.
   const {admittedAt,startedAt,endedAt}=state;
@@ -161,7 +197,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('#cursor').textContent.includes('stored completion unavailable'));
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, full and partial run clocks, exact end and backward seek, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, full and partial run clocks, delayed nested reads, child redraw after rewind, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

@@ -37,6 +37,7 @@ const runtime = createCircuitRuntime({
   location: push => syncUrl(push),
   component: id => maintenance?.component(id),
   frame: (...args) => maintenance?.frame(...args),
+  prepareReplay: playback => maintenance?.prepareReplay(playback),
   authenticationRequired: () => identity($('identity')).catch(() => {})
 });
 maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild, readScene: readExecutedScene });

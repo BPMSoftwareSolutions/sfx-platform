@@ -150,6 +150,11 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(!ready || source!==deck) return;
     const svg=map.querySelector('svg.cm-circuit');
     if(!svg || !shown) return;
+    // The run clock starts before the first graph. The declaration drawn
+    // there has no cards. Keep following the prefix even in that state so
+    // the first graph, later admissions and backward seeks can redraw it.
+    const now=look==='estate' ? estateNow() : null;
+    if(now && estateKey(now)!==estateShown) later();
     const drawing=shown,chips=drawing.cards;
     if(live.drawing!==drawing || !live.layer?.isConnected || live.layer.ownerSVGElement!==svg) {
       for(const stale of svg.querySelectorAll(':scope > g.cm-live')) stale.remove();
@@ -180,8 +185,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     // its scenarios lit from that scenario's own read. The console's own
     // execution keeps the traversal Explorer is following for its open read.
     const views=new Map();
-    if(chips) {
-      const now=estateNow(),child=runtime.state.childRoot;
+    if(chips && now) {
+      const child=runtime.state.childRoot;
       const own=x=>child ? x.key===child : x.parent===null && x.capability===state.capability;
       for(const x of new Map(now.kept.map(x=>[x.capability,x])).values()) {
         const byNode=new Map(),decks=now.chips.get(x.capability)?.decks ?? [];
@@ -192,7 +197,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
         });
         views.set(x.capability,byNode);
       }
-      if(estateKey(now)!==estateShown) later();
     }
     // Each light carries the traversal it shows, so acceptance evidence reads
     // the same current, busy and phase facts the console paints.
@@ -226,7 +230,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const entry={state:'loading'};
     scenes.set(key,entry);
     if(!readScene) return Object.assign(entry,{state:'error',error:'scenario reads are unavailable here'});
-    readScene({capabilityId,namespaceId:fact?.namespaceId,scenarioId:scenarioId ?? undefined})
+    entry.pending=readScene({capabilityId,namespaceId:fact?.namespaceId,scenarioId:scenarioId ?? undefined})
       .then(deck=>Object.assign(entry,{state:'ready',deck}))
       .catch(e=>Object.assign(entry,{state:'error',error:e.message}))
       .finally(()=>{ if(scenes.get(key)===entry) later(); });
@@ -244,8 +248,19 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     }
     return consoles.get(key);
   }
-  // Replay draws the run up to the clock, which spans the open scenario's own
-  // testimony; once that replay finishes the whole retained run is drawn.
+  // Warm only the declarations used by this retained run. A base read can
+  // reveal more executed scenarios. Never draw a future admission here.
+  function prepareReplay(playback) {
+    if(look!=='estate' || runtime.state.playback!==playback) return;
+    const pending=new Set();
+    runEstate(playback.allSource,{consoleOf,read:(...args)=>{
+      const entry=read(...args);
+      if(entry.state==='loading') pending.add(entry.pending);
+      return entry;
+    }});
+    if(pending.size) return Promise.all(pending).then(()=>prepareReplay(playback));
+  }
+  // Replay exposes admissions and testimony up to the owning run clock.
   function runSource() {
     const playback=runtime.state.playback;
     if(!playback?.allSource || playback.clock.done) { prefix=null; return {source:runtime.owningRun(),playback:null}; }
@@ -422,7 +437,10 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const now=scene && look==='estate' ? estateNow() : null,drawn=now?.drawing ?? null;
     estateShown=now ? estateKey(now) : '';
     if(scene) {
-      levels['circuit-1'].sub=look==='estate' && !drawn?'This capability’s declaration. Open or start a run to draw every capability it executes.':V.views[look].about;
+      levels['circuit-1'].sub=now && !drawn
+        ? now.source ? 'Showing the declaration until the run’s circuits are available at this position.'
+          : 'Open or start a run to draw every capability it executes.'
+        : V.views[look].about;
       enrich(levels,evidence);
     }
     const entry=levels[at+'-'+n];
@@ -629,6 +647,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       [node.label,rowLabel(node,row,Number(record[2])),id].join(' / '),'Proposed value',key,changes);
   }
 
-  return { render,frame,write,restore,reset:(at,n='1') => { trail = at ? [['level',at,String(n)]] : []; runsOpened=null; },component,selected,
+  return { render,frame,prepareReplay,write,restore,reset:(at,n='1') => { trail = at ? [['level',at,String(n)]] : []; runsOpened=null; },component,selected,
     open:at => go([['level',at,'1']]),run:runForm };
 }

@@ -47,6 +47,7 @@ export function createCircuitRuntime(shell) {
   const seek = position => {
     if (!state.playback) startReplay(latestRun());
     const playback = state.playback;
+    if (playback) playback.preparing = false;
     playback?.clock.seek(position, () => { playback.run = newRun(playback.source.startRecord); playback.run.graph = playback.source.graph; });
   };
   const context = createRunContext({ capability, replay: () => startReplay(latestRun()),
@@ -180,8 +181,19 @@ export function createCircuitRuntime(shell) {
         playback.clock.rate = previous.clock.rate;
         seek(previous.timeline.start + previous.clock.position - timeline.start);
       }
+      const play = !previous || previous.preparing || !(previous.clock.paused || previous.clock.done);
+      const pending = play && shell.prepareReplay?.(playback);
+      playback.preparing = Boolean(pending);
       render();
-      if (!previous || !(previous.clock.paused || previous.clock.done)) playback.clock.resume();
+      if (pending) pending.then(() => {
+        if (state.playback !== playback || !playback.preparing) return;
+        playback.preparing = false;
+        playback.clock.resume();
+      }).catch(error => {
+        if (state.playback !== playback || !playback.preparing) return;
+        stopReplay(); state.replayError = error.message; render();
+      });
+      else if (play) playback.clock.resume();
     } catch (error) { stopReplay(); state.replayError = error.message; render(); }
   }
   // Live receipts rebuild the traversal model only when new evidence arrives.
@@ -215,10 +227,10 @@ export function createCircuitRuntime(shell) {
     $('mode').textContent = playback ? `Replay · ${clock.rate}× · ${clock.done ? 'finished · ' : clock.paused ? 'paused · ' : ''}${(clock.position / 1000).toFixed(3)} / ${(playback.timeline.duration / 1000).toFixed(3)} s` : 'Live receipts';
     if (playback?.timeline.coverage) $('mode').textContent += ' · partial timing';
     $('mode').className = playback ? 'mode replay' : 'mode live';
-    $('pause').disabled = !clock || clock.done;
+    $('pause').disabled = !clock || clock.done || playback.preparing;
     $('pause').setAttribute('aria-pressed', String(Boolean(clock?.paused)));
     $('pause').querySelector('.cm-run-label').textContent = clock?.paused ? 'Resume' : 'Pause';
-    $('step').disabled = !clock || clock.done;
+    $('step').disabled = !clock || clock.done || playback.preparing;
     $('live').disabled = !playback;
     $('replay').disabled = !deck?.observationMap?.flowPolicy || Boolean(!playback && run && !run.ended);
     // Map the final integer slider tick back to the exact fractional endpoint.
@@ -249,7 +261,7 @@ export function createCircuitRuntime(shell) {
     $('cursor').textContent = view.tokens.length || current.length
       ? `${playback ? 'Replay position' : 'Latest receipt'} · ${current.length ? current.map(id => labelOf(deck, id)).join(', ') : 'on a route'} · ${view.status}${busy.length ? ` · busy: ${busy.map(id => labelOf(deck, id)).join(', ')}` : ''}`
       : 'Waiting for execution evidence';
-    const phase = playback && replayPhase(playback.timeline, clock.position);
+    const phase = playback?.preparing ? 'Loading the recorded run’s circuits before playback…' : playback && replayPhase(playback.timeline, clock.position);
     if (phase) $('cursor').textContent = phase;
     $('cursor').title = $('cursor').textContent;
     Object.assign(root.dataset, { currentLocation: current.join(' '), busy: busy.join(' '), terminal: view.terminal?.kind ?? '',

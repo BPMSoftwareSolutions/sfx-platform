@@ -11,7 +11,7 @@ const unread={filled:'Catalogue completeness unavailable','label-newest':'Label 
   'declared-provider':'Provider / platform'};
 // Before a run is open, the estate view draws the selected declaration alone.
 const engine=layoutEngine({...V.words,...unread,
-  'estate-head-one':'Estate · selected declaration','estate-own':'Open a run to draw every capability it executes.',
+  'estate-head-one':'Estate · selected declaration','estate-own':'Execution circuits appear as the run reaches them.',
   'estate-trace':'Declared scenario','estate-root':'Selected capability','estate-executions':'{ops} declared operations',
   'estate-distinct-1':'Invocation count unavailable'});
 // With a run open, the estate view uses the design's own words for its executions.
