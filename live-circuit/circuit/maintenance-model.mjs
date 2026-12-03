@@ -78,29 +78,6 @@ export function draftScope(state, deck, scenario) {
     doc?.capabilityVersionPk == null ? state.serial : null]);
 }
 
-// Proposed structural edits are review notes. No command or binding is inferred.
-export const operationActions = {
-  rebind: ['Change provider','Proposed provider identity'],
-  insert: ['Insert after','Proposed operation'],
-  parallel: ['Run alongside','Proposed parallel operation'],
-  remove: ['Remove operation','Reason for removal']
-};
-
 export function sectionsFor(ws, coordinate) {
   return [...ws.nodes.values()].filter(n => (n.coordinate ?? n.node.split('.')[0]) === coordinate);
-}
-
-// The design's light for one published scene part, from the platform's
-// traversal state: what is under the run now, what waits on a call, then what
-// each part did. Evidence decides every light; a declaration lights nothing.
-const PHASE_LIGHTS = {
-  completed: 'done', failed: 'failed', 'outcome-failure': 'failed', traversed: 'visited', observed: 'visited',
-  'input-observed': 'input', 'input-context': 'context', 'variant-unmapped': 'defect', 'outcome-defect': 'defect',
-  active: 'busy', admitted: 'busy'
-};
-export function lightOf(view, id) {
-  if (!id || !view) return null;
-  if (view.current?.has(id)) return 'current';
-  if (view.busy?.has(id)) return 'busy';
-  return PHASE_LIGHTS[view.phases?.get(id)?.phase] ?? (view.visited?.has(id) ? 'visited' : null);
 }

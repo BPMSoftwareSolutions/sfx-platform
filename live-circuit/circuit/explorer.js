@@ -18,7 +18,7 @@ import { ended, retainedCapability } from './estate-runs.mjs';
 const params = new URLSearchParams(location.search);
 const requestedFrom = p => ({ detail: p.get('detail'), pointer: p.get('pointer') ?? '', run: p.get('run'), child: p.get('child') });
 const state = { capability: params.get('capability') ?? '', namespace: params.get('namespace') ?? '', scenario: params.get('scenario') ?? '',
-  catalog: [], catalogError: null, catalogRetry: null, document: null, ws: null, detailsError: null, detailsMs: null, sceneError: null,
+  catalog: [], catalogAt: null, catalogError: null, catalogRetry: null, document: null, ws: null, detailsError: null, detailsMs: null, sceneError: null,
   serial: 0, sceneSerial: 0, health: null };
 // The unavailable state belongs to the reader that failed.
 const read = path => json(path).catch(() => ({ ok: false, status: 0 }));
@@ -263,7 +263,7 @@ window.addEventListener('popstate', () => {
 async function loadCatalog() {
   state.catalogRetry = null; state.catalogError = null;
   const catalog = await read('/workspace/circuits');
-  if (catalog.ok && Array.isArray(catalog.body?.capabilities)) state.catalog = catalog.body.capabilities;
+  if (catalog.ok && Array.isArray(catalog.body?.capabilities)) { state.catalog = catalog.body.capabilities; state.catalogAt = new Date().toISOString(); }
   else {
     const reason = catalog.body?.causeCode || (catalog.ok ? 'unexpected response' : readError(catalog));
     state.catalogError = catalog.status === 401 ? 'Sign in to your workspace to load the capability catalogue.' : `Capability catalogue unavailable (${reason}).`;

@@ -5,8 +5,9 @@ const svg = 'http://www.w3.org/2000/svg';
 const present = v => v !== undefined && v !== null && v !== false && v !== '';
 const members = v => Object.entries(v ?? {});
 const child = (s,p,k,v,i,length) => ({...s,[p.as ?? 'item']:v,key:k,index:i,n:i+1,first:i===0,last:i===length-1});
+// A segment may name a key that holds slashes (an unread pointer), escaped as JSON Pointer does: ~1 for /, ~0 for ~.
 const lookup = (s,path) => path.split('/').reduce((v,k) => {
-  k=k.replace(/\?$/,'');
+  k=k.replace(/\?$/,'').replace(/~1/g,'/').replace(/~0/g,'~');
   return v != null && Object.hasOwn(v,k) ? v[k] : undefined;
 },s);
 
@@ -74,7 +75,8 @@ function parts(host,list,s,ns=false) {
       if(cls) node.setAttribute('class',cls);
       for(const [attr,expr] of members(p.attrs)) {
         const v=resolve(expr,s);
-        if(v==null || v===false) continue;
+        // An attribute whose value is empty is left out: a flag such as open stands only where its value says so.
+        if(v==null || v===false || v==='') continue;
         if(attr==='href' && !/^(?:#|\?|catalogue(?:\?|$)|capability\?|\/circuit\/)/.test(v)) continue;
         node.setAttribute(attr,v===true?'':String(v));
       }
@@ -113,9 +115,11 @@ export function scopeFor({cap,look,at='circuit',n=1,circuit,capabilities,choices
   }
   return {inputs,control,capabilities,app,console:C,'circuit-views':V,circuits:{[cap]:circuit}};
 }
-export function drawCatalogue(host,catalogue,facet,page) {
+// The catalogue page over its document: the queue and page picked, the words typed in its filter, and
+// the groups those words leave (shown: { size, groups }, the document's groups narrowed by the page).
+export function drawCatalogue(host,catalogue,{facet,page,filter,shown}) {
   const spec=pages.catalogue,options=spec.inputs.facet.options;
-  const s={catalogue,console:C,app:'/circuit/explorer?look=estate',inputs:{facet,page},math:{at:page-1},
+  const s={catalogue,shown,console:C,app:'/circuit/explorer?look=estate',inputs:{facet,page,filter},math:{at:page-1},
     control:{facet:{name:'facet',label:spec.inputs.facet.label,options:options.map(o=>({...o,selected:o.id===facet}))}}};
   for(const b of [...spec.top,...spec.blocks]) workspaceBlock(host,b,s);
 }

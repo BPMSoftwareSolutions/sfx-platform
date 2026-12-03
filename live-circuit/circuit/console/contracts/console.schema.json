@@ -16,7 +16,8 @@
   "statements",
   "outcomes",
   "words",
-  "page"
+  "page",
+  "unread"
  ],
  "properties": {
   "$schema": {
@@ -132,6 +133,16 @@
      },
      "about": {
       "$ref": "#/$defs/words"
+     },
+     "binds": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 40,
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][a-z0-9.-]*$"
+      },
+      "description": "The platform capabilities an operation binds (its port's platformId) that make it this kind; the kind with none of them is other."
      }
     }
    }
@@ -277,6 +288,31 @@
    "minimum": 10,
    "maximum": 200,
    "description": "How many rows a page of a catalogue queue holds: what one page of the catalogue costs (scripts/capture.mjs pages the queues by it)."
+  },
+  "unread": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "unpublished",
+    "details-unavailable",
+    "contract-unread",
+    "unanswered"
+   ],
+   "properties": {
+    "unpublished": {
+     "$ref": "#/$defs/said"
+    },
+    "details-unavailable": {
+     "$ref": "#/$defs/said"
+    },
+    "contract-unread": {
+     "$ref": "#/$defs/said"
+    },
+    "unanswered": {
+     "$ref": "#/$defs/said"
+    }
+   },
+   "description": "Each reason a console document gives for a fact it does not carry (the unread of contracts/capability.schema.json and catalogue.schema.json), in words."
   }
  },
  "$defs": {

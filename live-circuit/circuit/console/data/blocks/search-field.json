@@ -1,0 +1,72 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "search-field",
+  "label": "Search field",
+  "meaning": "Words a person types to narrow a list, read as they type, with what the list holds now: the catalogue's filter.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true
+    },
+    "name": {
+      "kind": "value",
+      "required": true,
+      "about": "The page input the words are, for the page to read."
+    },
+    "hint": {
+      "kind": "text",
+      "about": "What to type, shown in the empty field."
+    },
+    "value": {
+      "kind": "text"
+    },
+    "count": {
+      "kind": "text",
+      "about": "What the list holds with these words."
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "cm-search",
+      "children": [
+        {
+          "tag": "label",
+          "class": "cm-search-field",
+          "children": [
+            {
+              "icon": "search",
+              "size": "sm"
+            },
+            {
+              "tag": "span",
+              "class": "cm-visually-hidden",
+              "text": "@label"
+            },
+            {
+              "tag": "input",
+              "class": "cm-input",
+              "attrs": {
+                "type": "search",
+                "name": "@name",
+                "value": "@value",
+                "placeholder": "@hint",
+                "aria-label": "@label",
+                "data-search": "@name"
+              }
+            }
+          ]
+        },
+        {
+          "tag": "p",
+          "class": "cm-muted",
+          "attrs": {
+            "role": "status"
+          },
+          "text": "@count",
+          "when": "@count"
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "A capability's circuit, laid out (sfx-platform console)",
- "description": "What scripts/circuit.mjs writes for one capability: its circuit in each of the three views (data/circuit/views.json), every frame, wire, word and node placed by number with its tone as a class, each node's popup and where it opens; and what each component opens into, the same in every view: its head, the trail back to the circuit, the one before and after it, its facts as tiles that open where each is changed, its binding where it has one, and what can be done to it. Laid out from the estate's own data; nothing here is written by hand.",
+ "description": "What the console's engine (console-layout.js) draws for one capability from its capability document: its circuit in each of the five views (data/views.json), with the open run's route and lights, every frame, wire, word and node placed by number with its tone as a class, each node's popup and where it opens; and what each component opens into, the same in every view: its head, the trail back to the circuit, the one before and after it, its facts as tiles that open where each is changed, its binding where it has one, and what can be done to it. Laid out from the capability document and the console's data; nothing here is written by hand.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -609,6 +609,55 @@
           "keyTimes": {
            "type": "string",
            "pattern": "^0(;(0|1|0?\\.[0-9]+))+$"
+          }
+         }
+        },
+        "seconds": {
+         "type": "number",
+         "exclusiveMinimum": 0,
+         "description": "The dot's clock in seconds (dur as a number), for a run clock that places the dot itself."
+        },
+        "marks": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "steps",
+          "end"
+         ],
+         "description": "Where on the dot's clock (0 to 1 of dur) a run clock places the dot: at each step of each execution, over the first part that step lights as current; and where the run's route ends.",
+         "properties": {
+          "steps": {
+           "type": "array",
+           "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+             "key",
+             "step",
+             "t"
+            ],
+            "properties": {
+             "key": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The execution the step belongs to: root, or the run's key for a nested execution."
+             },
+             "step": {
+              "type": "integer",
+              "minimum": 1
+             },
+             "t": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+             }
+            }
+           }
+          },
+          "end": {
+           "type": "number",
+           "minimum": 0,
+           "maximum": 1
           }
          }
         }

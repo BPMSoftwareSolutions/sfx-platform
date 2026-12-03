@@ -24,20 +24,35 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 |---|---|
 | `console-data.js` | The console's data, loaded from its registry and held to its contracts at load; a departure stops the console and is said in full |
 | `contract-check.js` | Holding a document to its contract, in the browser and in Node, with no dependency |
+| `console-documents.js` | The adapter: the capability, runs, change set and catalogue documents built from the API host's reads and held to their contracts |
 | `console-layout.js` | The layout engine: the five views, each component's level, the run's route and its lights |
 | `explorer-shell.js` | The mounted landmarks: console bar, run strip, circuit, lens, panel dock and status line |
-| `console-scene.js` | The scene adapter: looks, levels and the evidence identity of each drawn part |
-| `maintenance.js` | The console controller: levels, lights, lens bodies, child invocations, catalogue and change set |
+| `console-scene.js` | Each look drawn from the capability document, the published scene node each drawn part stands for, and the run's estate |
+| `maintenance.js` | The console controller: the trail, the run clock that places the dot, lens bodies, child invocations and the catalogue page |
+| `console-observe.mjs` | What a browser check reads of the circuit shown: the dot's place, the route and each light's class at that moment |
 | `circuit-runtime.js` | Headless observation: live receipts, replay clock, child scoping and declaration detail |
 | `nested-execution.js` | Run projections: each execution in a run, the scenarios it ran, its invoking operation and the replay prefix |
 | `run-context.js`, `observe-panel.js`, `objective-run.js` | Run evidence and Observe, shown in their levels, and the objective composer in the run strip |
 | `estate-runs.mjs` | Run rows from the live channel and the caller's retained runs, merged newest first, and the capability a retained run names |
 
-Only mapped scene identities receive lights. A navigation link on a legend or
-result caption does not establish an evidence identity. `lightOf` in
-`maintenance-model.mjs` maps the traversal (current, busy, phases, visited) to
-the design's light classes. Each light also carries the traversal facts as data
-attributes for acceptance evidence.
+The console's documents carry every fact the reads carry and nothing else. A
+fact no read carries is null, and the document's `unread` map names it by its
+pointer with a reason: `unpublished`, `details-unavailable`, `contract-unread`
+or `unanswered` (the read has not answered yet, or failed). `console.json`
+`unread` says each reason in words, and the engine draws the fact as that
+reason. An operation whose binding the scenario read does not publish keeps its
+place in the circuit, with its port and provider drawn unread.
+
+The run's route and lights are the engine's: each view's trace in `views.json`,
+walked by `traceOf` on the drawing shown and lit by `lightsOf`, which the
+circuit block draws as the dot, the route behind it and each part's light. The
+run is the runs document's, built from the open run's evidence (completed,
+failed or running). The run clock only places the dot on that route: the trace
+marks where each step stands lit as current, and the clock pauses the drawing
+there (a replay at the step under way, a running run where its route ends, an
+ended run whole). In the estate look, until the run's circuits are available at
+the clock's position, the declaration stands alone. Only mapped scene identities
+are evidence: a navigation link on a legend or result caption is not.
 
 The run strip always offers both ways to start a run. **Run this capability**
 opens the Given level, or a separate input step when the circuit is unavailable,
@@ -45,7 +60,7 @@ with the first editable field focused. The objective composer beside it admits
 the universal capability and follows that run in its Runs level. Keep both
 visible on every capability, never inside a level the user must find first.
 The run strip, Runs panels and estate home are not yet drawn from the console's
-blocks and words.
+blocks; their words are in `console.json`.
 
 The run strip replays the latest run in place. Pause, step, speed and return to
 live keep the clock across looks and levels. The Runs level shows the run lines,
@@ -88,11 +103,14 @@ Panels whose controllers address elements by id stay connected in a hidden
 dock. The lens moves them in at their level and returns them before it
 rebuilds, keeping focus and selection.
 
-The catalogue lists the returned capabilities. Its filter matches every word,
-in any order, against each item's returned text. Full health queues, comparison
-columns, caller lists and the reference run itinerary require corresponding
-published facts. Keep missing facts explicit. Local proposals expire when
-the page closes and confer no write authority. Opening a view never admits a run.
+The catalogue is the console's catalogue page (`data/pages/catalogue.json`)
+drawn over the catalogue document the adapter builds from `GET /workspace/circuits`:
+how many capabilities the read lists, every capability by group, and the health
+counts and work queues said unread, since no read carries them. Its filter is a
+page input: every word, in any order, against each item's returned text, and the
+groups narrow to the matches. Comparison columns, caller lists and the reference
+run itinerary also require published facts. Local proposals expire when the page
+closes and confer no write authority. Opening a view never admits a run.
 
 ## Check
 
@@ -108,13 +126,19 @@ The contract suite is shared by both apps. It requires the registry to list
 every file in the console folder and the gateway to serve each. It holds every
 contract to what the checker reads and every document to the contract it names,
 and it confirms that the checker refuses a document missing a required member.
+The console tests draw every retained scenario read in every view and run state
+(completed, failed at a declared variant, stopped, running), hold what the engine
+draws to the circuit contract, and require each step's mark to stand on a part
+lit as current. Expected values come from the data, the contracts or the reads.
 Keep capture scripts and example data out of the packages.
 
 The desktop check drives the console in sandboxed Electron over retained API
 evidence only: the retained scenario read and its observer capture. Every read
 it did not retain answers unavailable, so it also checks that the console says
-so. It covers the five looks, the retained run’s lights across those looks,
-replay controls, a component level restored on reload and the Runs level. It
+so. It covers the five looks, with the retained run's route, dot and lights read
+from the page by `console-observe.mjs`, the step under way highlighted in replay,
+replay controls, a component level restored on reload, the Runs level and the
+catalogue page. It
 also opens the estate home with no capability, lists the capture's runs of every
 capability with a page of retained runs in the API host's list shape, reads the
 next page, replays a run on its own capability, and opens a run by its ID alone.

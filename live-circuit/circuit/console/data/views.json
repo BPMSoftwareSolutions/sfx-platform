@@ -763,7 +763,10 @@
     "any": "dots",
     "change": "difference",
     "provider": "cluster",
-    "own-step": "play"
+    "own-step": "play",
+    "unread": "uncertain",
+    "run-running": "signal",
+    "run-not-fulfilled": "alert"
   },
   "words": {
     "boundary": "Capability boundary",
@@ -895,7 +898,14 @@
     "pop-done": "done in run {id}",
     "run-completed-untimed": "{id} · completed",
     "estate-head-one": "Run {id} · 1 execution of 1 capability",
-    "estate-own": "Its own blueprint as its run went: no read of the run's nested executions is kept"
+    "estate-own": "Its own blueprint as its run went: no read of the run's nested executions is kept",
+    "estate-head-none": "Estate · selected declaration",
+    "estate-own-none": "Execution circuits appear as the run reaches them",
+    "unread": "not published",
+    "requirement-unread": "requirement in the input contract",
+    "fields-unread": "{n} fields, requirements in the input contract",
+    "state-running": "running",
+    "state-not-fulfilled": "not fulfilled"
   },
   "markers": [
     "white",

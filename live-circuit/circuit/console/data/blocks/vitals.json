@@ -92,9 +92,14 @@
                   "text": "@v/value"
                 },
                 {
-                  "tag": "small",
-                  "text": "@v/of",
-                  "when": "@v/of"
+                  "when": "@v/value",
+                  "children": [
+                    {
+                      "tag": "small",
+                      "text": "@v/of",
+                      "when": "@v/of"
+                    }
+                  ]
                 }
               ]
             },

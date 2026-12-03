@@ -38,6 +38,10 @@
       "as": "block"
     },
     {
+      "file": "data/blocks/search-field.json",
+      "as": "block"
+    },
+    {
       "file": "data/blocks/toolbar.json",
       "as": "block"
     },

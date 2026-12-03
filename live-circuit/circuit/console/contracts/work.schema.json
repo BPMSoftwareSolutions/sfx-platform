@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The maintenance work on one capability (sfx-platform console)",
- "description": "Where a capability stands in its lifecycle, what the console proposes from what the estate's read found, whether it can be retired, and the change set a person's edits on the circuit's components leave. In the design the change set is a sample, written as a person's edits would leave it; in the build it is the person's own, kept by the website as a draft beside the capability's id (never a copy of the capability) until it is declared or discarded.",
+ "description": "Where a capability stands in its lifecycle, what the console proposes from what the estate's read found, whether it can be retired, and the change set a person's edits on the circuit's components leave. In the design the change set is a sample, written as a person's edits would leave it; in the build it is the person's own, kept by the website as a draft beside the capability's id (never a copy of the capability) until it is declared or discarded. In the platform: the edits are the open page's own proposals; what no read carries (the lifecycle, retiring and the declaring statements) is null.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -24,7 +24,10 @@
    "description": "The capability, the file's own name."
   },
   "stages": {
-   "type": "array",
+   "type": [
+    "array",
+    "null"
+   ],
    "minItems": 2,
    "maxItems": 16,
    "description": "Each stage of the lifecycle (data/console/console.json lifecycle), in its order, with where this capability stands at it and what says so.",
@@ -86,7 +89,10 @@
    }
   },
   "retire": {
-   "type": "object",
+   "type": [
+    "object",
+    "null"
+   ],
    "additionalProperties": false,
    "required": [
     "holds",
@@ -200,7 +206,10 @@
      }
     },
     "statements": {
-     "type": "array",
+     "type": [
+      "array",
+      "null"
+     ],
      "minItems": 1,
      "description": "Each authoring statement (data/console/console.json statements, by id), in order, with what it does for this change set.",
      "items": {

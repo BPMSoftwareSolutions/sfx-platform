@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The capability catalogue, as its maintenance view draws it (sfx-platform console)",
- "description": "Every capability the estate declares, one compact row each, with the catalogue's health and the lists its maintenance view filters by, read by scripts/capture.mjs in one SELECT. A row says only what is so: a member that would be false or null is left out (its absence is what the property's description says it means), so the 866 rows of 2026-12-02 are about 150 KB. In the build the same view is read on request under this contract.",
+ "description": "Every capability the API host's catalogue read lists (/workspace/circuits), one compact row each, with the catalogue's health and the lists its maintenance view filters by, built by live-circuit/circuit/console-documents.js. A fact the read does not carry is null and named in unread with its reason; a row's flag the read does not carry is left out.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -11,7 +11,8 @@
   "consoles",
   "rows",
   "facets",
-  "groups"
+  "groups",
+  "unread"
  ],
  "properties": {
   "$schema": {
@@ -31,7 +32,7 @@
      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
     },
     "tool": {
-     "const": "live-circuit/circuit/console-scene.js"
+     "const": "live-circuit/circuit/console-documents.js"
     }
    }
   },
@@ -55,22 +56,24 @@
     "labels",
     "labels-stale"
    ],
-   "description": "Counts over every row: declared, offered to OV3, technical debt, debt never said, fewer than three inquiries, no inquiry, an open silent-failure report, a skill written, a superseded version of another declared capability, any of those that needs work, and offered to OV3 with a value missing; then over the current estate model: the versions it points at, those whose catalogue columns carry their words (intent, actor, experience), the version labels and those that do not point at the newest definition.",
+   "description": "Counts over every row: declared, offered to OV3, technical debt, debt never said, fewer than three inquiries, no inquiry, an open silent-failure report, a skill written, a superseded version of another declared capability, any of those that needs work, and offered to OV3 with a value missing; then over the current estate model: the versions it points at, those whose catalogue columns carry their words (intent, actor, experience), the version labels and those that do not point at the newest definition. A count the read does not carry is null, and unread names it.",
    "patternProperties": {
     "": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "null"
+     ],
      "minimum": 0
     }
    }
   },
   "consoles": {
    "type": "array",
-   "minItems": 1,
    "maxItems": 12,
    "items": {
     "$ref": "#/$defs/id"
    },
-   "description": "The capabilities whose console the design draws (data/capabilities/<id>.json): the two-pages rule's two, first."
+   "description": "The capabilities whose console this page has opened, the most recent first."
   },
   "rows": {
    "type": "object",
@@ -94,12 +97,16 @@
       "enum": [
        true,
        false,
-       "unset"
+       "unset",
+       null
       ],
       "description": "Technical debt, not, or never said (NULL in the catalogue)."
      },
      "inquiries": {
-      "type": "integer",
+      "type": [
+       "integer",
+       "null"
+      ],
       "minimum": 0,
       "maximum": 3,
       "description": "How many of its three relevant inquiries are filled."
@@ -112,7 +119,10 @@
       "description": "Its silent-failure report, open or resolved. Absent: none."
      },
      "versions": {
-      "type": "integer",
+      "type": [
+       "integer",
+       "null"
+      ],
       "minimum": 0
      },
      "lineage": {
@@ -121,54 +131,79 @@
      },
      "console": {
       "const": true,
-      "description": "Its console is drawn by this design. Absent: listed only."
+      "description": "Its console opens from here. Absent: listed only."
+     },
+     "namespace": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 240,
+      "description": "The namespace the read lists it in. Absent: not listed."
+     },
+     "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600,
+      "description": "Its title, where the read carries one."
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "description": "Its description, where the read carries one."
      }
     }
    }
   },
   "facets": {
-   "type": "object",
-   "additionalProperties": false,
-   "required": [
-    "urgent",
-    "attention",
-    "tooling",
-    "lineage",
-    "debt",
-    "silent"
-   ],
-   "description": "The rows each maintenance queue shows, by id, in the order the view lists them (attention: the most urgent first), in pages of the console's page size (data/console/console.json page).",
-   "patternProperties": {
-    "": {
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
      "type": "object",
      "additionalProperties": false,
      "required": [
-      "size",
-      "pages"
+      "urgent",
+      "attention",
+      "tooling",
+      "lineage",
+      "debt",
+      "silent"
      ],
-     "properties": {
-      "size": {
-       "type": "integer",
-       "minimum": 0
-      },
-      "pages": {
-       "type": "array",
-       "items": {
-        "type": "array",
-        "minItems": 1,
-        "items": {
-         "$ref": "#/$defs/id"
+     "patternProperties": {
+      "": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "size",
+        "pages"
+       ],
+       "properties": {
+        "size": {
+         "type": "integer",
+         "minimum": 0
         },
-        "uniqueItems": true
+        "pages": {
+         "type": "array",
+         "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+           "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+         }
+        }
        }
       }
      }
     }
-   }
+   ],
+   "description": "The rows each maintenance queue shows, by id, in the order the view lists them (attention: the most urgent first), in pages of the console's page size (data/console/console.json page). Null where the read carries none of the facts the queues are ranked by."
   },
   "groups": {
    "type": "array",
-   "minItems": 1,
+   "minItems": 0,
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -191,11 +226,17 @@
       "minimum": 1
      },
      "tooling": {
-      "type": "integer",
+      "type": [
+       "integer",
+       "null"
+      ],
       "minimum": 0
      },
      "attention": {
-      "type": "integer",
+      "type": [
+       "integer",
+       "null"
+      ],
       "minimum": 0
      },
      "ids": {
@@ -208,6 +249,22 @@
     }
    },
    "description": "Every row once, by group, the largest group first."
+  },
+  "unread": {
+   "description": "Every member the catalogue read does not carry, by its pointer in this document (/facets; /rows/debt: every row's debt; /groups/tooling: every group's), with the reason, as the capability contract says them; data/console.json unread says each reason in words.",
+   "type": "object",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^(/([a-z][a-z-]*|[0-9]+))+$"
+   },
+   "additionalProperties": {
+    "enum": [
+     "unpublished",
+     "details-unavailable",
+     "contract-unread",
+     "unanswered"
+    ]
+   }
   }
  },
  "$defs": {

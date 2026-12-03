@@ -2,18 +2,29 @@
 // only: one retained scenario read and its retained observer capture. The test
 // also checks a simulated API envelope around that capture. Other reads answer unavailable,
 // so the console's explicit unavailability is exercised alongside the five
-// looks, live lights, replay controls, a restored component level and Runs.
+// looks, the run's route and lights, replay controls, a restored component level and Runs.
+// What it expects comes from the console's engine and data over the same retained read.
 import assert from 'node:assert/strict';
 import {mkdtemp,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {_electron as electron} from 'playwright';
 import {desktopRoot} from '../src/paths.mjs';
+import {scenarioConsole} from '../../live-circuit/circuit/console-scene.js';
+import {components} from '../../live-circuit/circuit/console-layout.js';
+import {runsDocument,workDocument} from '../../live-circuit/circuit/console-documents.js';
+import {V,C} from '../../live-circuit/circuit/console-data.js';
+import {observeCircuit} from '../../live-circuit/circuit/console-observe.mjs';
 
 const retained=new URL('../../docs/replay-timing-fidelity/',import.meta.url);
 const deck=JSON.parse(await readFile(new URL('scene.json',retained)));
 const capture=await readFile(new URL('capture.sse',retained));
 const {capabilityId,namespaceId}=deck;
+// The console's own reading of the retained read: each component it draws, and which one each published node is.
+const scene=scenarioConsole(deck),levelOf=id=>[...scene.scenes].find(([,node])=>node===id)?.[0];
+const levels=components(scene.cap,runsDocument(scene.cap.id,[]),workDocument(scene.cap.id,[],C.words['change-note']));
+// A word of the console's data (views.json words, else console.json words) as the page says it: each {value} filled where given, any text where not.
+const said=(word,values={})=>new RegExp('^'+(V.words[word] ?? C.words[word]).replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\{(\w+)\}/g,(_,k)=>k in values ? String(values[k]) : '.+?')+'$');
 // The catalogue lists only the retained read's own identity. The execution read
 // describes this environment: no admission, and an observer stream that carries
 // the retained capture.
@@ -45,48 +56,44 @@ try {
   const url=new URL('/circuit/explorer',page.url());
   url.search=new URLSearchParams({capability:capabilityId,namespace:namespaceId}).toString();
   await page.goto(url.href);
-  // Retained evidence lights the circuit as soon as the console mounts.
-  await page.locator('#cm-map .cm-live .cm-lt-done').first().waitFor({state:'attached'});
-  assert(await page.locator('#cm-map .cm-live [data-current=true]').count()>0,'The run\'s current location is lit');
+  // Retained evidence draws the run's route and lights as soon as the console mounts: the run clock
+  // places the dot, and each light shows its class at that moment. The console redraws the circuit as
+  // reads arrive, so each look at it finds the circuit and reads it in one task of the page.
+  const circuit=page.locator('#cm-map svg.cm-circuit');
+  const seen=async()=>{ await page.locator('#cm-map svg.cm-circuit[data-placed]').waitFor({state:'attached'});
+    return page.evaluate(`(${observeCircuit})(document.querySelector('#cm-map svg.cm-circuit'))`); };
+  const routed=(o,label)=>assert(o.paused && o.dot && o.route?.startsWith('M') && o.lights.length>0,label+' draws the run\'s route with the dot placed on it');
+  routed(await seen(),'The console');
   // The details read was not retained: the console says so instead of inventing it.
   await page.locator('#status .error').filter({hasText:'Details:'}).waitFor();
   // Both ways to start a run are on screen as soon as the console opens.
   assert(await page.getByRole('button',{name:'Run this capability',exact:true}).isVisible(),'Run this capability is in the run strip');
   assert(await page.getByRole('textbox',{name:'Objective',exact:true}).isVisible(),'The objective composer is in the run strip');
+  // The retained run returned its capability's success variant: that outcome and the scenario's event end lit done.
   const boundary=deck.observationMap.boundaries.find(b=>b.scenarioId===deck.scenarioId);
-  const admitted=boundary.variants.find(v=>v.variantId==='ADMITTED').nodeId;
-  const lights=()=>page.locator('#cm-map .cm-live [data-node-id]').evaluateAll(nodes=>
-    nodes.map(n=>({id:n.dataset.nodeId,phase:n.dataset.phase,current:n.dataset.current,busy:n.dataset.busy,style:n.getAttribute('class')})));
-  await page.waitForFunction(id=>Array.from(document.querySelectorAll('#cm-map [data-current=true]')).some(n=>n.dataset.nodeId===id),admitted);
+  const success=scene.cap.then.variants.find(v=>v.classification==='success').id;
+  const returned=levelOf(boundary.variants.find(v=>v.variantId===success).nodeId),event=levelOf(boundary.eventNodeId);
   // Check nested drawings and individual strokes as well as their groups.
   // Hover popups are intentionally hidden until opened.
   const fullBrightness=async label=>{
-    const faded=await page.locator('#cm-map svg.cm-circuit').evaluate(svg=>
-      [svg,...svg.querySelectorAll('*')].filter(n=>{
+    await circuit.waitFor({state:'attached'});
+    const faded=await page.evaluate(()=>{ const svg=document.querySelector('#cm-map svg.cm-circuit'); return [svg,...svg.querySelectorAll('*')].filter(n=>{
         if(n.closest('defs,.cm-pop-g')) return false;
         const s=getComputedStyle(n);
         return [s.opacity,s.strokeOpacity,s.fillOpacity].some(v=>Number(v)<1);
-      }).slice(0,5).map(n=>n.outerHTML.slice(0,140)));
+      }).slice(0,5).map(n=>{ const s=getComputedStyle(n); return `opacity ${s.opacity}, stroke ${s.strokeOpacity}, fill ${s.fillOpacity}: `+n.outerHTML.slice(0,140); }); });
     assert.deepEqual(faded,[],label);
   };
-  const wide=await lights();
-  const expected=new Map(wide.map(light=>[light.id,light]));
-  assert.equal(expected.get(admitted)?.current,'true');
   for(const [name,look] of [['Capability node','node'],['SideFX node language','language'],
     ['In the estate','estate'],['Circuit in rows','blueprint'],['Scenario circuit blueprint','wide']]) {
     await page.getByRole('link',{name,exact:true}).click();
     await page.locator('#cm-map .cm-circuit').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('look'),look);
     await fullBrightness(look);
-    assert(await page.locator('#cm-map .cm-lt-current').first().evaluate(n=>{
-      const s=getComputedStyle(n);
-      return s.stroke!=='none' && s.filter!=='none';
-    }),look+' highlights the active component');
-    const actual=await lights();
-    assert(actual.some(l=>l.id===admitted && l.current==='true' && l.style.includes('cm-lt-current')),look+' lights the admitted variant');
-    assert(actual.some(l=>l.id===boundary.eventNodeId && l.phase),look+' carries event evidence');
-    for(const light of actual) assert.deepEqual(light,expected.get(light.id),look+' '+light.id);
-    if(['wide','blueprint','estate'].includes(look)) assert.deepEqual(new Set(actual.map(l=>l.id)),new Set(expected.keys()));
+    const o=await seen();
+    routed(o,look);
+    assert(o.lights.some(l=>l.component===returned && l.state==='done' && l.stroked),look+' lights the outcome the run returned');
+    assert(o.lights.some(l=>l.component===event && l.state==='done'),look+' lights the event the run observed');
   }
   // The run strip replays the retained run in place and returns to live receipts.
   // Its slider sits beside the controls and spans the same replay clock.
@@ -101,6 +108,13 @@ try {
   await page.locator('#pause[aria-pressed=true]').waitFor();
   await page.waitForFunction(()=>/paused/.test(document.querySelector('#mode').textContent));
   await page.locator('#step').click();
+  // Seek into the run: the dot stands on the step under way, lit current and highlighted.
+  const seekTo=ms=>slider.evaluate((s,value)=>{s.value=String(value);s.dispatchEvent(new Event('input',{bubbles:true}));},ms);
+  await seekTo(Math.round(Number(await slider.getAttribute('max'))/2));
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('#cm-map .cm-lights .cm-lt')).some(l=>l.className.animVal.includes('cm-lt-current')));
+  const under=(await seen()).lights.filter(l=>l.state==='current');
+  assert(under.length>0 && under.every(l=>l.stroked && l.glow),'The step under way is highlighted');
+  assert(under.some(l=>/^(operation|provider)-/.test(l.component)),'The dot stands on a step\'s operation or its provider');
   await slider.press('End');
   await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('finished'));
   assert.match(await page.locator('#mode').textContent(), /partial timing/);
@@ -109,15 +123,15 @@ try {
   assert.match(await page.locator('#cursor').textContent(), /Startup/);
   await page.locator('#live').click();
   await page.waitForFunction(()=>document.querySelector('#mode').textContent==='Live receipts');
-  // A component opens one level beneath the circuit and survives a reload. Its
-  // binding comes from the scenario read; without the details read the console
-  // offers no change proposal.
+  // A component opens one level beneath the circuit and survives a reload: the
+  // operation level the engine draws from the scenario read, its port among its facts.
   const operation=page.locator('#cm-map a.cm-hit[href*="at=operation&n=1"]').first();
   await operation.locator('.cm-hit-shape').first().click();
   await page.locator('#cm-lens [data-panel=component-evidence]').waitFor();
   assert.equal(new URL(page.url()).searchParams.get('at'),'operation');
-  await page.locator('#cm-lens').getByText('Binding',{exact:true}).first().waitFor();
-  assert.equal(await page.getByRole('button',{name:'Change provider'}).count(),0,'No proposal without the details read');
+  const opened=levels['operation-1'];
+  await page.locator('#cm-lens').getByText(opened.title,{exact:true}).first().waitFor();
+  await page.locator('#cm-lens').getByText(opened.facts.find(f=>f.glyph==='plug').value,{exact:true}).first().waitFor();
   await page.reload();
   await page.locator('#cm-lens [data-panel=component-evidence]').waitFor();
   assert.equal(new URL(page.url()).searchParams.get('at'),'operation');
@@ -140,11 +154,14 @@ try {
   assert(await page.evaluate(()=>!!document.activeElement?.closest('#cm-lens [data-panel=observe]')),'The input form has focus');
   // The catalogue filter matches words in any order; the composer stays in the strip.
   await page.locator('#cm-bar a[href*="catalogue"]').first().click();
-  const filter=page.locator('[data-catalogue-search]');
+  // The catalogue page says how many the read lists, and says unread what it does not carry.
+  await page.locator('#cm-lens .cm-vital').filter({hasText:C.words.declared}).locator('.cm-vital-value strong').getByText('1',{exact:true}).waitFor();
+  assert(await page.locator('#cm-lens .cm-vital-note').filter({hasText:C.unread.unpublished.label}).count()>0,'The catalogue says what its read does not carry');
+  const filter=page.locator('[data-search=filter]');
   await filter.fill('objective request');
   await page.locator('#cm-lens').getByText(capabilityId,{exact:true}).waitFor();
   await filter.fill('no such capability words');
-  await page.locator('#cm-lens').getByText('0 of 1 capabilities',{exact:false}).waitFor();
+  await page.locator('#cm-lens').getByText(said('catalogue-count',{n:0,of:1})).waitFor();
   assert.equal(await page.locator('#cm-lens #objective-form').count(),0,'The catalogue does not repeat the composer');
   // The estate home: no capability is selected or preselected. It draws the
   // newest run the live channel carried, whatever its capability, and lists
@@ -159,8 +176,8 @@ try {
   await page.locator('#cm-lens [data-panel=runs-history]').waitFor();
   assert.equal(new URL(page.url()).searchParams.get('capability'),null,'Explorer preselects no capability');
   await page.locator('#status').getByText('Estate home',{exact:false}).waitFor();
-  await page.locator('#cm-map').getByText(/1 execution of 1 capability/).waitFor();
-  await page.locator('#cm-map .cm-live [data-capability]').first().waitFor({state:'attached'});
+  await page.locator('#cm-map').getByText(said('estate-head-one')).waitFor();
+  await circuit.waitFor({state:'attached'});
   await page.locator('#runs-storage').getByText('Retained: your newest 1 run.',{exact:false}).waitFor();
   const kept=page.locator('#runs-list .run-row[data-run-source=retained]');
   assert.deepEqual([await kept.count(),await kept.locator('strong').innerText(),await kept.locator('.run-action').innerText()],[1,capabilityId,'Replay']);
@@ -218,7 +235,7 @@ try {
   await page.goto(runs.href);
   await page.locator('#invocation-timeline').getByText(/Admission to completion/).waitFor();
   assert.equal(await slider.getAttribute('max'),'21137');
-  const nested=page.locator('#cm-map').getByText(/2 executions of 2 capabilities/);
+  const nested=page.locator('#cm-map').getByText(said('estate-head',{x:2,c:2}));
   await page.locator('#replay').click();
   await page.locator('#cursor').filter({hasText:'before playback'}).waitFor();
   assert.equal(await slider.inputValue(),'0');
@@ -231,16 +248,15 @@ try {
   await slider.press('Home');
   await page.waitForFunction(()=>document.querySelector('#cursor').textContent.includes('before observer start'));
   assert.equal(await page.locator('#invocation-playhead').evaluate(n=>n.style.left),'0%');
-  await page.locator('#cm-map').getByText('Estate · selected declaration').waitFor();
+  await page.locator('#cm-map').getByText(said('estate-head-none')).waitFor();
   assert.equal(await nested.count(),0);
   // Seek into the run, without changing view or waiting for another read.
-  const seekTo=ms=>slider.evaluate((s,value)=>{s.value=String(value);s.dispatchEvent(new Event('input',{bubbles:true}));},ms);
   await seekTo(12000);
   await nested.waitFor();
   await seekTo(7000);
-  await page.locator('#cm-map').getByText(/1 execution of 1 capability/).waitFor();
+  await page.locator('#cm-map').getByText(said('estate-head-one')).waitFor();
   await slider.press('Home');
-  await page.locator('#cm-map').getByText('Estate · selected declaration').waitFor();
+  await page.locator('#cm-map').getByText(said('estate-head-none')).waitFor();
   await slider.press('End');
   await nested.waitFor();
   // An older API publishes admission only in the retained envelope. The
@@ -264,7 +280,7 @@ try {
   assert.equal(new URL(page.url()).searchParams.get('look'),'estate');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, live lights, explicit details unavailability, full and partial run clocks, delayed nested reads, child redraw after rewind, operation binding restored without proposals, Runs level, run strip start controls, catalogue filter, estate home with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, each run\'s route and lights placed by the run clock, explicit details unavailability, full and partial run clocks, delayed nested reads, child redraw after rewind, operation level restored, Runs level, run strip start controls, catalogue filter, estate home with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

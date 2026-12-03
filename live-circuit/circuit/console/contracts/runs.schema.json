@@ -37,19 +37,20 @@
     "properties": {
      "id": {
       "type": "string",
-      "minLength": 8,
+      "minLength": 1,
       "maxLength": 64,
-      "pattern": "^[0-9a-f-]+$"
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
      },
      "short": {
       "type": "string",
-      "pattern": "^[0-9a-f]{8}$"
+      "pattern": "^[A-Za-z0-9._:-]{1,8}$"
      },
      "state": {
       "enum": [
        "completed",
        "failed",
-       "not-fulfilled"
+       "not-fulfilled",
+       "running"
       ]
      },
      "how": {
@@ -130,7 +131,8 @@
        },
        "code": {
         "type": "string",
-        "pattern": "^[A-Z][A-Z0-9_]+(:[A-Za-z0-9_.-]+)?$"
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]*$",
+        "description": "The code the run ended with: the variant it returned, the kernel code of the step that stopped it, or its exit code."
        },
        "words": {
         "type": "string",
@@ -319,14 +321,23 @@
         }
        }
       }
+     },
+     "outcome": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "The declared variant the run returned, where its evidence says: the outcome the console lights as reached, a success or a failure."
      }
     }
    }
   },
   "selections": {
-   "type": "array",
+   "type": [
+    "array",
+    "null"
+   ],
    "maxItems": 200,
-   "description": "Objectives OV3 chose a capability for, where the capability, or one of its family, was the one meant: what it picked, in which run, and what came of it.",
+   "description": "The objectives OV3 chose a capability for; null where no read publishes them.",
    "items": {
     "type": "object",
     "additionalProperties": false,

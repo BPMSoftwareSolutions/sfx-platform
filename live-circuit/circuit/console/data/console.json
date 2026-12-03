@@ -411,17 +411,27 @@
     "statement": {
       "label": "Runs a statement",
       "glyph": "database",
-      "about": "The port runs a statement in the estate database and answers its value (sda-embodiment-plan-port.v1)."
+      "about": "The port runs a statement in the estate database and answers its value (sda-embodiment-plan-port.v1).",
+      "binds": [
+        "sda-embodiment-plan-port.v1"
+      ]
     },
     "transformation": {
       "label": "Shapes the request",
       "glyph": "braces",
-      "about": "The port builds the next request from its input by an expression (sda-authority-transformation-port.v1)."
+      "about": "The port builds the next request from its input by an expression (sda-authority-transformation-port.v1).",
+      "binds": [
+        "sda-authority-transformation-port.v1"
+      ]
     },
     "invocation": {
       "label": "Calls a capability",
       "glyph": "plug",
-      "about": "The port invokes a capability: the one it names, or the one its request names at run time (generic-capability-invocation.v1)."
+      "about": "The port invokes a capability: the one it names, or the one its request names at run time (generic-capability-invocation.v1).",
+      "binds": [
+        "generic-capability-invocation.v1",
+        "sda-projected-capability-invocation-port.v2"
+      ]
     },
     "other": {
       "label": "Another platform",
@@ -565,14 +575,14 @@
   "words": {
     "estate": "Estate",
     "catalogue-title": "The capability catalogue",
-    "catalogue-lede": "Every capability the estate declares, read from the estate database. Start from the work: the filters are queues, the most urgent first.",
+    "catalogue-lede": "Every capability the API host's catalogue read lists. Open one onto its scenario circuit and run it from its input, or start from an objective in the run strip above.",
     "catalogue-health": "The catalogue's health",
     "queue": "Work queue",
     "groups": "Every capability, by group",
     "groups-note": "Grouped by the first word of the id, the largest group first",
     "group-meta": "{size} capabilities · {tooling} offered to OV3 · {attention} needing work",
     "declared": "Declared",
-    "declared-about": "Capabilities in model.capability.",
+    "declared-about": "Capabilities the API host's catalogue read lists.",
     "offered": "Offered to OV3",
     "offered-about": "OV3 may select these (is_mcp_tooling = 1).",
     "urgent": "Offered with values missing",
@@ -702,7 +712,91 @@
     "stage-pop": "Today it took {today}; as designed, at once, it takes {designed}.",
     "version-added": "Added {v}",
     "version-removed": "Removed {v}",
-    "tags-pop": "The estate's rules read these, and the root set must be whole: {tags}"
+    "tags-pop": "The estate's rules read these, and the root set must be whole: {tags}",
+    "catalogue-filter": "Filter the catalogue",
+    "catalogue-filter-hint": "Filter by any words in a capability's name or namespace",
+    "catalogue-count": "{n} of {of} capabilities",
+    "group-meta-unread": "{size} capabilities · offered to OV3 and needing work: {unread}",
+    "catalogue-reading": "Reading the capability catalogue…",
+    "catalogue-retry": "Read the catalogue again",
+    "catalogue-unlisted": "Capability unavailable in this catalogue.",
+    "page-previous": "Previous page",
+    "page-next": "Next page",
+    "estate-drawing-unavailable": "The run’s estate drawing is unavailable ({error}).",
+    "estate-drawing-instead": "The run’s estate drawing is unavailable ({error}). This capability’s declaration is drawn instead.",
+    "estate-note": "Not drawn yet: {capability} · {why}.",
+    "estate-note-many": "Not drawn yet: {capability} · {why} ({n} executions).",
+    "estate-why-unavailable": "its scenario is unavailable ({error})",
+    "estate-why-reading": "reading its scenario",
+    "estate-why-unplaced": "the operation that invoked it is not found in {host}’s published scenarios",
+    "estate-hidden-one": "1 further execution it invoked will be drawn with its invoker.",
+    "estate-hidden": "{n} further executions it invoked will be drawn with their invokers.",
+    "estate-read-again": "Read unavailable scenarios again",
+    "child-graph-unavailable": "The selected child execution graph is unavailable. Its evidence is held.",
+    "invoked-by": "Invoked by",
+    "call-site-unmapped": "call site unmapped",
+    "invocations": "Invocations",
+    "invocations-no-run": "No run is selected.",
+    "invocations-none": "This run invoked no other capability from this circuit.",
+    "invocations-waiting": "No nested invocation observed yet.",
+    "invocations-open-run": "Open a run by its ID to follow the capabilities it invokes.",
+    "run-capability-title": "Open {capability}’s input and run it",
+    "run-capability-none": "Open a capability from the catalogue first",
+    "circuit-declaration-until": "Showing the declaration until the run’s circuits are available at this position.",
+    "circuit-open-run": "Open or start a run to draw every capability it executes.",
+    "circuit-unavailable": "Circuit unavailable ({error}).",
+    "circuit-reading": "Reading the circuit…",
+    "circuit-choose": "Choose a capability from the catalogue.",
+    "home-title": "The estate",
+    "home-run-selected": "Selected run {id} · {capability} · {state}",
+    "home-run-newest": "Newest run {id} · {capability} · {state}",
+    "home-capability-unnamed": "capability not named",
+    "home-run-ended": "ended",
+    "home-run-running": "running",
+    "home-about": "Every run the API host publishes appears here as it starts, whatever capability it executes.",
+    "home-waiting": "Waiting for the next run anywhere in the estate. Each run appears here as it starts, whatever capability it executes.",
+    "home-drawing-unavailable": "The estate drawing of run {id} is unavailable ({error}).",
+    "home-run-started": "Run {id} has started. Its circuits are drawn as it reaches them.",
+    "home-run-started-of": "Run {id} of {capability} has started. Its circuits are drawn as it reaches them.",
+    "home-run-undrawn": "Run {id} is not drawn yet: {notes}.",
+    "home-reading": "Reading the circuits run {id} executed…",
+    "home-catalogue": "Open the capability catalogue",
+    "selection-unavailable": "This selection is unavailable in the current read.",
+    "declaration": "Declaration",
+    "declaration-sections": "Declaration sections",
+    "sections-count": "{n} sections",
+    "reading": "Reading…",
+    "component-unavailable": "This component is unavailable in the selected revision.",
+    "trail-circuit": "Circuit",
+    "trail-record": "Record {n}",
+    "trail-catalogue": "Catalogue",
+    "trail-run": "Run this capability",
+    "declaration-trail": "Declaration trail",
+    "binding-unchangeable": "Changing a binding requires a published authoring operation.",
+    "sections-reading": "Reading the declaration sections…",
+    "sections": "Sections",
+    "section-refuse": "refuse {n}",
+    "section-warn": "warn {n}",
+    "declared-record": "Declared record",
+    "inspect-declaration": "Inspect declaration",
+    "declaration-unpublished": "No declaration detail is published for this component.",
+    "draft-local": "Local draft",
+    "draft-current": "Current value",
+    "draft-json": "{about} · JSON",
+    "draft-stage": "Stage change",
+    "draft-required": "{about} required.",
+    "draft-json-invalid": "Enter a valid JSON value.",
+    "section-on-demand": "Read on demand: {set} is not part of the capability reading.",
+    "section-unread": "Not read: the reading returned no {set} set.",
+    "section-scoped": "Records of scenario {id} (by {by}).",
+    "declared-value": "Declared value",
+    "section-marker": "{state} marker: {fields}",
+    "marker-no-fields": "no fields",
+    "records-none": "No records returned.",
+    "show-on-circuit": "Show on the circuit",
+    "scenario-waiting": "Waiting for the scenario revision…",
+    "proposed-value": "Proposed value",
+    "value-unavailable": "Unavailable"
   },
   "outcomes": {
     "ready": {
@@ -736,5 +830,31 @@
       "about": "The connection ended before the answer came back; reading the estate again says whether it was written. Nothing is sent twice."
     }
   },
-  "page": 40
+  "page": 40,
+  "unread": {
+    "unpublished": {
+      "label": "Not published",
+      "tone": "quiet",
+      "glyph": "uncertain",
+      "about": "No read the API host publishes carries this yet. The console asks the API host for it; it never guesses."
+    },
+    "details-unavailable": {
+      "label": "Details unavailable",
+      "tone": "warn",
+      "glyph": "uncertain",
+      "about": "The capability details read carries this, and it has not answered. The status line says why."
+    },
+    "contract-unread": {
+      "label": "In the input contract",
+      "tone": "quiet",
+      "glyph": "contract",
+      "about": "The input contract’s schema says this. It is read when Run this capability opens the form."
+    },
+    "unanswered": {
+      "label": "Not read yet",
+      "tone": "quiet",
+      "glyph": "uncertain",
+      "about": "The read that carries this has not answered yet, or it failed: the status beneath says which."
+    }
+  }
 }

@@ -12,6 +12,10 @@
         "meta": "text",
         "members": "list"
       }
+    },
+    "open": {
+      "kind": "flag",
+      "about": "Every group stands open, as when words narrowed the list."
     }
   },
   "parts": [
@@ -71,7 +75,10 @@
             }
           ],
           "each": "@groups",
-          "as": "g"
+          "as": "g",
+          "attrs": {
+            "open": "@open"
+          }
         }
       ]
     }

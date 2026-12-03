@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "A declared capability, as its console draws it (sfx-platform console)",
- "description": "The view data of one capability's console: what the estate keeps for it, read where it lives by scripts/capture.mjs and named by identity and digest, never a definition copied whole. Every level of the console draws from this one document (and the capability's runs and change set beside it). In the build the console reads the same facts from the estate database on each request, under this contract; nothing of it is kept by the website.",
+ "description": "The view data of one capability's console, adapted from the API host's published reads (the scenario read and the capability details read) by live-circuit/circuit/console-documents.js and held to this contract at that boundary. Every level of the console draws from this one document, its runs and its change set beside it. A fact no read carries is a value here too: the member is null and unread names it with the reason, or a status says the reason as its value. Null otherwise keeps its own meaning: a value the estate does not have.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -33,7 +33,8 @@
   "counts",
   "given",
   "then",
-  "neighbours"
+  "neighbours",
+  "unread"
  ],
  "properties": {
   "$schema": {
@@ -59,12 +60,15 @@
      "description": "When the estate was read."
     },
     "model": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "null"
+     ],
      "minimum": 1,
      "description": "The estate model the read stood on (source.current_model)."
     },
     "tool": {
-     "const": "live-circuit/circuit/console-scene.js"
+     "const": "live-circuit/circuit/console-documents.js"
     }
    }
   },
@@ -74,11 +78,21 @@
    "maxLength": 120
   },
   "family": {
-   "$ref": "#/$defs/id",
-   "description": "The capability its id versions (generate-executive-financial-report for -v12), or its own id."
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "$ref": "#/$defs/id",
+     "description": "The capability its id versions (generate-executive-financial-report for -v12), or its own id."
+    }
+   ]
   },
   "siblings": {
-   "type": "array",
+   "type": [
+    "array",
+    "null"
+   ],
    "items": {
     "$ref": "#/$defs/id"
    },
@@ -86,7 +100,10 @@
    "description": "Every other capability of the family the estate declares, oldest first."
   },
   "name": {
-   "type": "string",
+   "type": [
+    "string",
+    "null"
+   ],
    "minLength": 1,
    "maxLength": 200,
    "description": "Its scenario's name: what a person reads it as."
@@ -96,7 +113,10 @@
    "description": "Its emblem: an asset of the infographic layer's emblems set that names it (data/emblems/<id>.json subject), or null where none is drawn yet."
   },
   "catalogue": {
-   "type": "object",
+   "type": [
+    "object",
+    "null"
+   ],
    "additionalProperties": false,
    "required": [
     "tooling",
@@ -192,15 +212,25 @@
    }
   },
   "definition": {
-   "$ref": "#/$defs/named",
-   "description": "The capability's selected definition, by digest, and its size."
+   "oneOf": [
+    {
+     "type": "null"
+    },
+    {
+     "$ref": "#/$defs/named",
+     "description": "The capability's selected definition, by digest, and its size."
+    }
+   ]
   },
   "document": {
    "$ref": "#/$defs/digestOrNull",
    "description": "Its compiled capability document's digest (CAPABILITY_DOCUMENT), where the estate keeps one."
   },
   "words": {
-   "type": "object",
+   "type": [
+    "object",
+    "null"
+   ],
    "additionalProperties": false,
    "required": [
     "actor",
@@ -329,7 +359,10 @@
      "$ref": "#/$defs/digestOrNull"
     },
     "steps": {
-     "type": "array",
+     "type": [
+      "array",
+      "null"
+     ],
      "maxItems": 40,
      "items": {
       "type": "object",
@@ -357,7 +390,10 @@
      }
     },
     "tags": {
-     "type": "array",
+     "type": [
+      "array",
+      "null"
+     ],
      "maxItems": 40,
      "items": {
       "type": "object",
@@ -383,7 +419,10 @@
      "description": "Its scenario's tags (@kind:value), as the estate's rules read them: the root set is capability, event, event-authority, input, input-contract, outcome, outcome-contract, root-scenario, scenario and outcome-terminal."
     },
     "versions": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "null"
+     ],
      "minimum": 0
     },
     "event": {
@@ -475,7 +514,10 @@
    }
   },
   "versions": {
-   "type": "array",
+   "type": [
+    "array",
+    "null"
+   ],
    "minItems": 1,
    "maxItems": 400,
    "description": "Every version the estate keeps (model.capability_version), oldest first, each with its scenario and authority versions and what its operations added or removed against the one before.",
@@ -621,19 +663,28 @@
    }
   },
   "calls": {
-   "type": "array",
+   "type": [
+    "array",
+    "null"
+   ],
    "items": {
     "$ref": "#/$defs/id"
    },
    "description": "The capabilities its operations call by name."
   },
   "dispatches": {
-   "type": "integer",
+   "type": [
+    "integer",
+    "null"
+   ],
    "minimum": 0,
    "description": "Operations whose target the request names at run time (executionTarget)."
   },
   "dependents": {
-   "type": "array",
+   "type": [
+    "array",
+    "null"
+   ],
    "maxItems": 1000,
    "items": {
     "type": "object",
@@ -656,7 +707,10 @@
    "description": "Who calls it: every port of another capability that names it as its provider or its target."
   },
   "media": {
-   "type": "array",
+   "type": [
+    "array",
+    "null"
+   ],
    "items": {
     "type": "object",
     "additionalProperties": false,
@@ -695,14 +749,20 @@
      "enum": [
       "offered",
       "withheld",
-      "unset"
+      "unset",
+      "unpublished",
+      "details-unavailable",
+      "contract-unread"
      ]
     },
     "debt": {
      "enum": [
       "debt",
       "clear",
-      "unset"
+      "unset",
+      "unpublished",
+      "details-unavailable",
+      "contract-unread"
      ]
     },
     "inquiries": {
@@ -713,7 +773,10 @@
       "enum": [
        "filled",
        "missing",
-       "names-an-id"
+       "names-an-id",
+       "unpublished",
+       "details-unavailable",
+       "contract-unread"
       ]
      },
      "description": "Each relevant inquiry: filled with words a person or OV3 would ask, missing, or naming only a capability (an id, or “What does <id> answer?”)."
@@ -722,7 +785,10 @@
      "enum": [
       "in-columns",
       "definition-only",
-      "none"
+      "none",
+      "unpublished",
+      "details-unavailable",
+      "contract-unread"
      ],
      "description": "Where its intent is kept: in the catalogue's columns, only in its definition, or nowhere."
     },
@@ -730,34 +796,52 @@
      "enum": [
       "newest",
       "stale",
-      "none"
+      "none",
+      "unpublished",
+      "details-unavailable",
+      "contract-unread"
      ]
     },
     "silent": {
      "enum": [
       "none",
       "open",
-      "resolved"
+      "resolved",
+      "unpublished",
+      "details-unavailable",
+      "contract-unread"
      ]
     },
     "skill": {
      "enum": [
       "written",
-      "none"
+      "none",
+      "unpublished",
+      "details-unavailable",
+      "contract-unread"
      ]
     },
     "filled": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "null"
+     ],
      "minimum": 0
     },
     "of": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "null"
+     ],
      "minimum": 1
     }
    }
   },
   "values": {
-   "type": "object",
+   "type": [
+    "object",
+    "null"
+   ],
    "additionalProperties": false,
    "required": [
     "tooling",
@@ -810,7 +894,10 @@
    "description": "Every value the catalogue keeps for it, by id, filled or not, in the order the console lists them (the owner, 2026-11-18: “All data needs to be filled out completely and correctly.”); data/console/console.json values says each in words."
   },
   "checks": {
-   "type": "array",
+   "type": [
+    "array",
+    "null"
+   ],
    "minItems": 1,
    "items": {
     "type": "object",
@@ -856,7 +943,10 @@
    "description": "What the console counts: the rules that hold and the rules read, its operations, versions, providers, the capabilities that call it, the others in its family, and the catalogue values not filled.",
    "patternProperties": {
     "": {
-     "type": "integer",
+     "type": [
+      "integer",
+      "null"
+     ],
      "minimum": 0
     }
    }
@@ -907,11 +997,15 @@
          "const",
          "enum",
          "reference",
-         "any"
+         "any",
+         null
         ]
        },
        "required": {
-        "type": "boolean"
+        "type": [
+         "boolean",
+         "null"
+        ]
        }
       }
      }
@@ -954,7 +1048,10 @@
         "maxLength": 200
        },
        "terminal": {
-        "type": "boolean"
+        "type": [
+         "boolean",
+         "null"
+        ]
        },
        "classification": {
         "enum": [
@@ -967,7 +1064,10 @@
      }
     },
     "statuses": {
-     "type": "array",
+     "type": [
+      "array",
+      "null"
+     ],
      "maxItems": 50,
      "items": {
       "type": "string",
@@ -978,7 +1078,10 @@
    }
   },
   "neighbours": {
-   "type": "object",
+   "type": [
+    "object",
+    "null"
+   ],
    "maxProperties": 200,
    "description": "Every capability on either side of this one (its callers and the capabilities it calls), by id: its input contract, its event and its output contract from its own root scenario's tags, and its emblem.",
    "additionalProperties": {
@@ -1019,6 +1122,22 @@
       "$ref": "#/$defs/asset"
      }
     }
+   }
+  },
+  "unread": {
+   "description": "Every member the published reads do not carry, by its pointer in this document (/catalogue; /given/fields/type: every field's type; /authority/operations/3/provider: that one operation's provider), with the reason: unpublished (no API host read carries it), details-unavailable (the capability details read carries it and did not answer), unanswered (the read that carries it has not answered yet, or failed) or contract-unread (the input contract's schema, read when its form opens). Each member named here is null; data/console.json unread says each reason in words.",
+   "type": "object",
+   "propertyNames": {
+    "type": "string",
+    "pattern": "^(/([a-z][a-z-]*|[0-9]+))+$"
+   },
+   "additionalProperties": {
+    "enum": [
+     "unpublished",
+     "details-unavailable",
+     "contract-unread",
+     "unanswered"
+    ]
    }
   }
  },
@@ -1166,7 +1285,10 @@
      "maxLength": 240
     },
     "config": {
-     "type": "string",
+     "type": [
+      "string",
+      "null"
+     ],
      "maxLength": 20000,
      "description": "The port's binding configuration: its statement, or its configuration as JSON."
     },
@@ -1174,7 +1296,8 @@
      "description": "The layer's source grammar: sql for a statement; plain for a JSON binding, which the layer has no grammar for.",
      "enum": [
       "sql",
-      "plain"
+      "plain",
+      null
      ]
     }
    }
