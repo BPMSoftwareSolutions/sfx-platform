@@ -24,7 +24,8 @@ adapts the published reads in these modules:
 | `circuit-runtime.js` | Headless observation: live receipts, replay clock, child scoping and declaration detail |
 | `run-context.js`, `observe-panel.js`, `objective-run.js` | Run evidence, Observe and the objective composer, shown in their levels |
 
-Only mapped scene identities receive lights. `lightOf` in
+Only mapped scene identities receive lights. A navigation link on a legend or
+result caption does not establish an evidence identity. `lightOf` in
 `maintenance-model.mjs` maps the traversal (current, busy, phases, visited) to
 the design's light classes. Each light also carries the traversal facts as data
 attributes for acceptance evidence.
@@ -34,6 +35,10 @@ live keep the clock across looks and levels. The Runs level shows the run lines,
 report, timing, child invocations, history and testimony. A child invocation
 opens its own console scoped to the child's execution in the same run
 (`child=<rootExecutionId>`), and its lens links back to the invoking capability.
+When history is unavailable, enter a known run ID in Runs to read its evidence.
+Copied child links retain the execution identity. If its graph is missing, the
+console holds the child evidence. Duration and API output describe the owning run.
+
 The Estate drawing in a scenario covers its declaration. The separate live
 Estate workspace owns the interval selection and shows observed topology.
 
@@ -56,14 +61,17 @@ checked-in output. Keep capture scripts and example data out of the packages.
 node tools/live-circuit/import-maintenance.mjs "$WEB"
 node tools/live-circuit/console-parity.mjs "$WEB/designs/capability-maintenance"
 node --test live-circuit/circuit/maintenance.test.mjs
+node live-circuit/circuit/verify-run-evidence.mjs
 (cd desktop && pnpm run verify:maintenance)
 ```
 
 The comparison checks the projected drawings and component objects against
 both original reports, including timing and popups. It does not compare pixels.
 The desktop check drives the console in sandboxed Electron: the five looks, the
-retained run's lights, the replay controls, a component level restored on
-reload and the Runs level, with no workspace writes.
+retained run’s lights across those looks, replay controls, a component level
+restored on reload and the Runs level. A separate synthetic stream exercises
+repeated child calls, parent navigation and missing graphs. Neither check writes
+to the workspace.
 
 For visual inspection, run the loopback server:
 
@@ -71,6 +79,9 @@ For visual inspection, run the loopback server:
 node tools/live-circuit/maintenance-preview.mjs [port]
 ```
 
-It serves Explorer with a retained scenario and synthetic navigation, and
+With that server running, check the mounted console and its published details route
+using `node live-circuit/circuit/verify-explorer.mjs http://127.0.0.1:43821 request-capability-from-objective-v3`.
+
+The server provides Explorer with a retained scenario and synthetic navigation, and
 replays that scenario's retained observer capture on `/events`. Observe,
 inspection and writes are unavailable there.

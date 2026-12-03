@@ -155,7 +155,11 @@ export function createCircuitRuntime(shell) {
   // repeated calls never replace one another by name.
   const owningRun = () => state.apiOwned ? state.apiRun
     : state.runs.filter(item => executionGraph(item, capability())).at(-1);
-  const latestRun = () => scopeExecution(owningRun(), executionGraph(owningRun(), capability(), state.childRoot ?? undefined));
+  function latestRun() {
+    const owner=owningRun(), graph=executionGraph(owner,capability(),state.childRoot ?? undefined);
+    // A missing child graph must never inherit the owning invocation's testimony.
+    return state.childRoot && !graph ? null : scopeExecution(owner,graph);
+  }
   function stopReplay() { state.playback?.clock.cancel(); state.playback = null; }
   function startReplay(run) {
     if (!run || !state.deck) return;
@@ -216,7 +220,7 @@ export function createCircuitRuntime(shell) {
     const expanded = new Set([...document.querySelectorAll('#verification details[open],#inspector details[open],#inventory details[open]')]
       .map(node => node.querySelector('summary').textContent.replace(/\(\d+\)/g, '')));
     const deck = viewDeck(), playback = state.playback, run = playback?.run ?? latestRun(), clock = playback?.clock;
-    context.update({ deck, run: latestRun(), api: state.apiResult, output: state.output, outputError: state.outputError, selected: state.selectedNode, playback });
+    context.update({ deck, childRoot:state.childRoot, run: latestRun(), api: state.apiResult, output: state.output, outputError: state.outputError, selected: state.selectedNode, playback });
     $('observer-status').textContent = `Observer ${state.connection} · ${state.apiOwned ? Number(Boolean(state.apiRun)) : state.runs.length} run(s) seen`;
     const view = deck ? traversalView(deck, playback, run) : null;
     controls(deck, playback, run, clock);

@@ -37,6 +37,10 @@ assert(componentEvidence(deck, run, overlapped, model.operations[0].nodeId).ambi
 const malicious = [{ record: { observationKey: '=FORMULA()', payload: { testimonyType: '@x', cellId: '\n+bad' } }, from: 0, to: 1, candidates: [] }];
 assert(traceCsv(malicious).includes('"\'=FORMULA()"')); assert(traceCsv(malicious).includes('"\'@x"'));
 const link = new URL(runLink({ runId: 'id', capabilityId: 'a&b', namespaceId: 'n:x' }, 'https://example.test/circuit/explorer?detail=stale'));
+const child = new URL(runLink({runId:'id',capabilityId:'child',childRoot:'execution:2/a&b'},link));
+assert.equal(child.searchParams.get('child'),'execution:2/a&b');
+assert.equal(child.searchParams.get('at'),'observe');
+assert.equal(link.searchParams.has('child'),false);
 assert.equal(link.searchParams.get('capability'), 'a&b'); assert.equal(link.searchParams.has('detail'), false);
 let prefix = [], changes = 0;
 const clock = new PlaybackClock(model.timeline, f => prefix.push(...f.records), () => changes++);

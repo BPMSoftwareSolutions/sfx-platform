@@ -142,3 +142,5 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 .cm-status { position: sticky; bottom: 0; z-index: 25; display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 24px calc(-1 * var(--gutter)) -64px; padding: 7px var(--gutter);
   border-top: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 94%, transparent); color: var(--muted); font-size: 12px; }
 .cm-status .error { color: var(--danger); }
+
+#recorded-run-id { width: min(100%, 25rem); min-width: 0; }

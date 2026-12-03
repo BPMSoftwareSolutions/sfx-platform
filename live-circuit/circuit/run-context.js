@@ -23,12 +23,12 @@ function values(value, depth = 0) {
 export function createRunContext(hooks) {
   let current = null, model = null, key = '', selectedKey = '', runsSerial = 0;
   async function loadRuns() {
-    const serial = ++runsSerial, root = $('runs-list'); root.replaceChildren(p('Reading your runs…'));
+    const serial = ++runsSerial, root = $('runs-list'); $('runs-storage').textContent = ''; root.replaceChildren(p('Reading your runs…'));
     try {
       const response = await fetch('/workspace/session/runs'), body = await response.json();
       if (serial !== runsSerial) return;
       if (!response.ok) {
-        root.replaceChildren(p(response.status === 401 ? 'Sign in to see your runs.' : 'Run history is unavailable.', 'warning')); return;
+        root.replaceChildren(p(response.status === 401 ? 'Sign in to see your runs.' : 'Run history is unavailable. Enter a known run ID above.', 'warning')); return;
       }
       $('runs-storage').textContent = body.storage === 'durable' ? 'Your retained runs. Capture status is shown for each run; trust evaluation is separate.' : 'Runs admitted in this server session. History is held in memory; a server restart clears it.';
       const rows = [...body.runs].sort((a,b) => b.admittedAt.localeCompare(a.admittedAt)).filter(r => $('runs-all').checked || r.capabilityId === hooks.capability());
@@ -44,13 +44,13 @@ export function createRunContext(hooks) {
     if (!model) { root.append(p(current?.outputError ?? 'Run this capability from its input contract, or open an earlier run below.', current?.outputError ? 'warning' : 'note')); return; }
     const outcome = model.terminal?.kind === 'variant' ? model.terminal.variantId : null;
     root.append(el('div', { class: 'report-summary' }, [el('strong', { class: 'run-outcome', text: outcome ?? model.state }),
-      el('strong', { text: milliseconds(model.duration), 'data-run-duration': model.duration ?? '' })]),
+      el('strong', { text: (current.childRoot ? 'Whole run · ' : '') + milliseconds(model.duration), 'data-run-duration': model.duration ?? '' })]),
       p(`${model.runId} · ${model.state} · exit ${model.exitCode ?? 'not reported'}`),
       p(model.endedAt ? `Ended ${model.endedAt}` : `Started ${model.startedAt}`));
     if (model.partial) root.append(missing('This capture is incomplete. Playback and conclusions are held.'));
     root.append(p(`Evidence persistence: ${current.api?.persistence ?? current.api?.evidencePersistence ?? 'not confirmed'}. Trust: not evaluated.`, 'warning'));
     if (model.held && current.run.ended) root.append(p(`Replay held: ${model.held}`, 'warning'));
-    root.append(heading('Asked'), missing('Input is not retained in the run API. The input at the Given level is a draft, not a record of this run.'), heading('Answered'));
+    root.append(heading('Asked'), missing('Input is not retained in the run API. The input at the Given level is a draft, not a record of this run.'), heading(current.childRoot ? 'Owning run output' : 'Answered'));
     if (current.output !== undefined) root.append(values(current.output));
     else root.append(missing(current.outputError ?? 'No retained API output is available for this capture.'));
     const summary = current.output && typeof current.output === 'object' ? current.output.summary : null;
@@ -61,12 +61,12 @@ export function createRunContext(hooks) {
     if (!model.providers.length) root.append(p('No provider call could be joined to this capture. A declared provider alone does not establish execution.'));
     const replay = button('Replay this run', hooks.replay); replay.disabled = !model.timeline;
     const copy = button('Copy link', async () => {
-      try { await navigator.clipboard.writeText(runLink(model, location.href)); copy.textContent = 'Link copied'; }
+      try { await navigator.clipboard.writeText(runLink({...model,childRoot:current.childRoot}, location.href)); copy.textContent = 'Link copied'; }
       catch { copy.textContent = 'Copy unavailable'; }
     }); copy.disabled = !current.api?.runId;
     root.append(el('div', { class: 'evidence-actions' }, [replay, copy, button('Download captured evidence', () => {
       download('run-evidence.json', JSON.stringify({ format: 'sfx-run-evidence-export.v1', basis: 'Browser capture; no ledger disposition',
-        run: current.api ?? { runId: current.run.id }, output: current.output, sceneDigest: current.deck.snapshotDigest,
+        run: current.api ?? { runId: current.run.id }, childRoot: current.childRoot ?? undefined, output: current.output, sceneDigest: current.deck.snapshotDigest,
         limitations: ['Input not retained', 'Provider bodies not captured', 'No trust disposition evaluated', ...(model.held ? [model.held] : [])],
         records: [current.run.startRecord, ...current.run.events.map(e => e.record)] }, null, 2));
     })]));
@@ -117,7 +117,7 @@ export function createRunContext(hooks) {
     model: () => model,
     update(snapshot) {
       current = snapshot;
-      const next = `${snapshot.deck?.snapshotDigest}:${snapshot.deck?.scenarioId}:${snapshot.run?.id}:${snapshot.run?.events.length}:${snapshot.run?.ambiguous}:${snapshot.api?.state}:${snapshot.api?.persistence ?? snapshot.api?.evidencePersistence}:${snapshot.output !== undefined}:${snapshot.outputError ?? ''}`;
+      const next = `${snapshot.childRoot ?? ''}:${snapshot.deck?.snapshotDigest}:${snapshot.deck?.scenarioId}:${snapshot.run?.id}:${snapshot.run?.events.length}:${snapshot.run?.ambiguous}:${snapshot.api?.state}:${snapshot.api?.persistence ?? snapshot.api?.evidencePersistence}:${snapshot.output !== undefined}:${snapshot.outputError ?? ''}`;
       if (next !== key) {
         key = next; model = evidenceModel(snapshot.deck, snapshot.run, snapshot.api); report(); timing(); selectedKey = '';
       }

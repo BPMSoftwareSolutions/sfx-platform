@@ -13,9 +13,12 @@ const { capabilityId,namespaceId } = deck;
 const sets = { capability_navigation:[{row_kind:'POLICY',state:'RESOLVED',label:'fixture'},
   ...deck.scenarios.map(s => ({row_kind:'SCENARIO',scenario_id:s.id,scenario_version_pk:s.versionPk,is_root:s.isRoot})),{row_kind:'COORDINATE',coordinate:'fixture',label:'Fixture'}] };
 for (const kind of new Set(deck.nodes.map(n => n.kind))) {
-  sets[kind] = deck.nodes.filter(n => n.kind === kind);
-  sets.capability_navigation.push({ row_kind:'NODE',coordinate:'fixture',node:kind,label:kind,source_result_set:kind,
-    state:'POPULATED',presentation:'field-list',item_count:sets[kind].length,declaration:JSON.stringify({sceneKey:'{id}',childLabel:'label'}) });
+  // Keep result-set identities independent of the drawing's part vocabulary.
+  // The console must follow source_result_set even when the two names differ.
+  const set='fixture_records_'+kind;
+  sets[set] = deck.nodes.filter(n => n.kind === kind);
+  sets.capability_navigation.push({ row_kind:'NODE',coordinate:'fixture',node:kind,label:kind,source_result_set:set,
+    state:'POPULATED',presentation:'field-list',item_count:sets[set].length,declaration:JSON.stringify({sceneKey:'{id}',childLabel:'label'}) });
 }
 export const data = new Map([
   ['/workspace/circuits/' + capabilityId + '/scenario',deck],

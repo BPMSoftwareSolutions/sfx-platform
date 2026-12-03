@@ -6,6 +6,7 @@
 // (specification rule 7: clients hold no conditions on capability content).
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { workspaceUrl } from './workspace-url.mjs';
 import { workspace, nodeStatus, nodeRows } from './explorer-model.mjs';
 const [base, ...capabilities] = process.argv.slice(2);
 assert(base && capabilities.length, 'Supply base URL and capability IDs');
@@ -25,7 +26,7 @@ assert(sources['explorer.js'].indexOf('consoleSlots(') < sources['explorer.js'].
 
 const evidence = [];
 for (const capabilityId of capabilities) {
-  const response = await fetch(new URL(`/workspace/capability-details?${new URLSearchParams({ capabilityId })}`, base));
+  const response = await fetch(new URL(workspaceUrl('/workspace/circuits/{capabilityId}/details',{capabilityId}),base));
   assert.equal(response.status, 200, capabilityId);
   const document = await response.json(), ws = workspace(document);
   const placed = ws.coordinates.flatMap(c => [...c.groups.flatMap(g => g.nodes), ...c.empty, ...c.diagnostics]).map(n => n.node);

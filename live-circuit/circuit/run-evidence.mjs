@@ -6,8 +6,9 @@ import { buildTraversal } from './traversal.js';
 export const milliseconds = value => !Number.isFinite(value) ? 'Not captured' : value < 1000 ? `${value.toFixed(1)} ms` : `${(value / 1000).toFixed(2)} s`;
 export function runLink(run, base) {
   const url = new URL('/circuit/explorer', base);
-  for (const [key, value] of [['run', run.runId], ['capability', run.capabilityId], ['namespace', run.namespaceId]])
+  for (const [key, value] of [['run', run.runId], ['capability', run.capabilityId], ['namespace', run.namespaceId], ['child', run.childRoot]])
     if (value) url.searchParams.set(key, value);
+  if (run.childRoot) url.searchParams.set('at','observe');
   return url.href;
 }
 

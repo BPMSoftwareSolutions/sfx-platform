@@ -171,6 +171,11 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   function invocations(deck,run) {
     const owning=runtime.owningRun(), runId=runtime.state.apiId;
     const graph=executionGraph(owning,state.capability,runtime.state.childRoot ?? undefined);
+    if(runtime.state.childRoot && owning && !graph) {
+      invokedKey=null;
+      $('cm-invocations').replaceChildren(line('The selected child execution graph is unavailable. Its evidence is held.','cm-note warning'));
+      return;
+    }
     const children=nestedInvocations(owning,graph?.rootExecutionId);
     let parent=null;
     for(const {record} of owning?.events ?? []) {
@@ -229,7 +234,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   function enrich(levels,evidence) {
     const runs=levels['observe-1'],root=levels['circuit-1'];
     if(runs) {
-      const said=evidence ? [evidence.terminal?.kind==='variant'?evidence.terminal.variantId:evidence.state,milliseconds(evidence.duration)].join(' · ') : null;
+      const said=evidence ? [evidence.terminal?.kind==='variant'?evidence.terminal.variantId:evidence.state,(runtime.state.childRoot?'whole run ':'')+milliseconds(evidence.duration)].join(' · ') : null;
       runs.sub=said ? 'Run '+evidence.runId+' · '+said : 'Open a run, replay the latest, or run it from its input contract.';
       const fact=root?.facts.find(f=>f.to==='at=observe&n=1');
       if(fact) Object.assign(fact,{value:said ?? 'No run open',tone:evidence?.terminal?.classification==='failure' || evidence?.state==='failed'?'danger':evidence?'good':'quiet'});

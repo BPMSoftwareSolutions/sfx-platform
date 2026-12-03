@@ -72,6 +72,8 @@ export function scenarioConsole(deck) {
   // Navigation targets can summarize several shapes. Evidence belongs to the
   // precise published scene node, including the port and the outcome boundary.
   function evidenceId(node) {
+    // Legends and result captions link to a level but have no testimony of their own.
+    if(!node.part) return null;
     if(node.part==='then') return cap.then.scene;
     if(node.part==='call') return calls.get(operations[node.steps?.[0]-1]?.scene);
     if(node.end==='unmatched') return null;

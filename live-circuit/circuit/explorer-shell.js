@@ -81,7 +81,11 @@ function dockPanels() {
     el('section', { id: 'run-steps', 'aria-label': 'Execution steps' })]);
   const invoked = panel('invocations', 'Capabilities it invoked', 'nest', [el('div', { id: 'cm-invocations' })]);
   const history = panel('runs-history', 'Your runs', 'history', [
-    el('p', { class: 'cm-note', id: 'runs-storage', text: 'Runs admitted in this server session. History is held in memory; a server restart clears it.' }),
+    el('form', { id:'open-recorded-run', class:'cm-actions' }, [
+      el('label', { for:'recorded-run-id', text:'Run ID' }),
+      el('input', { id:'recorded-run-id', class:'cm-input', required:'', pattern:'[a-zA-Z0-9\\-]+', autocomplete:'off', placeholder:'Existing run for this capability' }),
+      el('button', { type:'submit', class:'cm-btn', text:'Open recorded run' })]),
+    el('p', { class: 'cm-note', id: 'runs-storage' }),
     el('div', { class: 'cm-actions' }, [
       el('label', { class: 'check' }, [el('input', { type: 'checkbox', id: 'runs-all' }), 'All capabilities']),
       el('button', { id: 'runs-refresh', class: 'cm-btn', type: 'button', text: 'Refresh runs' })]),

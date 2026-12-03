@@ -39,6 +39,7 @@ test('all five console drawings retain their published component targets without
     assert(drawing.nodes.length>0);
     assert(!drawing.trace);
     for(const node of drawing.nodes) {
+      if(!node.part) assert.equal(scene.evidenceId(node),null,node.id+' is navigation only');
       const q=new URLSearchParams(node.href);
       if(q.has('at')) assert(levels[q.get('at')+'-'+(q.get('n') || 1)],node.href);
     }

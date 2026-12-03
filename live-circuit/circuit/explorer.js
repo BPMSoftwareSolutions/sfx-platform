@@ -1,4 +1,4 @@
-// Capability Explorer: the capability console over published reads. The
+// The shared capability console consumes published reads. The
 // console (maintenance.js) draws the scenario circuit and opens each part one
 // level beneath it. The circuit runtime (circuit-runtime.js) supplies live and
 // replayed evidence, run controls, Observe and declared detail. This module
@@ -41,8 +41,11 @@ const runtime = createCircuitRuntime({
 });
 maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild });
 
+// A navigation owns its run and child identity while the scene is loading.
+// The observer attaches only after the declaration arrives.
+let pendingSelection = null;
 function syncUrl(push = false) {
-  const url = new URL(location.href), circuit = runtime.selection();
+  const url = new URL(location.href), circuit = pendingSelection ?? runtime.selection();
   for (const key of ['node', 'row', 'page', 'detailPage', 'view', 'nestedLayout', 'display']) url.searchParams.delete(key);
   for (const [key, value] of [['capability', state.capability], ['namespace', state.namespace], ['scenario', state.scenario],
     ['detail', circuit.detail], ['pointer', circuit.pointer], ['run', circuit.run], ['child', circuit.child]])
@@ -78,6 +81,7 @@ async function open(refresh = false, requested = {}) {
 }
 async function readScene(refresh = false, requested = {}) {
   const serial = ++state.sceneSerial;
+  pendingSelection = requested;
   state.sceneError = null;
   runtime.clear('Reading the circuit…'); render();
   const q = new URLSearchParams({ capabilityId: state.capability });
@@ -92,7 +96,13 @@ async function readScene(refresh = false, requested = {}) {
     await runtime.install(r.body, requested);
     if (serial !== state.sceneSerial) return;
     runtime.state.selectedNode = maintenance.selected();
-    if (requested.run && requested.run !== runtime.selection().run) await runtime.openRun(requested.run);
+    // Show the declaration immediately, even if the selected stream stays open.
+    render();
+    pendingSelection = null;
+    if (requested.run && requested.run !== runtime.selection().run) {
+      await runtime.openRun(requested.run);
+      if (serial !== state.sceneSerial) return;
+    }
   }
   render(); runtime.render();
 }
@@ -105,8 +115,8 @@ function openCapability(item, requested = {}) {
   const id = item.capabilityId;
   maintenance.reset(requested.at);
   if (id !== state.capability || (item.namespaceId ?? '') !== state.namespace || requested.run) runtime.reset();
-  Object.assign(state, { capability: id, namespace: item.namespaceId ?? '', scenario: '' });
-  runtime.state.childRoot = requested.child ?? null;
+  Object.assign(state, { capability: id, namespace: item.namespaceId ?? '', scenario: requested.scenario ?? '' });
+  pendingSelection = requested;
   syncUrl(true); open(false, requested);
 }
 // A capability a run invoked opens on its own circuit, scoped to its retained
@@ -119,7 +129,7 @@ function render() {
   maintenance.render(); renderHeader(); renderStatus();
 }
 function renderHeader() {
-  document.title = `${state.capability ? state.capability + ' · ' : ''}Capability Explorer · SFX`;
+  document.title = `${state.capability ? state.capability + ' · ' : ''}Capability console · SFX`;
   const choice = $('scenario-choice'), select = $('scenario'), scenarios = state.ws?.scenarios ?? [];
   choice.hidden = scenarios.length < 2 && !(state.scenario && !scenario());
   if (choice.hidden) return;
@@ -154,6 +164,14 @@ async function identity(node) {
   }
 }
 $('scenario').addEventListener('change', event => changeScenario(event.target.value));
+// A known run remains readable even when the host cannot list session history.
+$('open-recorded-run').addEventListener('submit', event => {
+  event.preventDefault();
+  const input = $('recorded-run-id');
+  openCapability({ capabilityId: state.capability, namespaceId: state.namespace },
+    { run: input.value, scenario: state.scenario, at: 'observe' });
+  input.value = '';
+});
 // The universal capability's objective composer, in the catalogue. Run admits
 // it, then Explorer opens that circuit and follows the run.
 async function followObjectiveRun(runId) {
@@ -173,6 +191,7 @@ createObjectiveRun({
 });
 window.addEventListener('popstate', () => {
   const p = new URLSearchParams(location.search), previous = { ...state }, requested = requestedFrom(p), circuit = runtime.selection();
+  pendingSelection = null;
   maintenance.restore(p);
   Object.assign(state, { capability: p.get('capability') ?? '', namespace: p.get('namespace') ?? '', scenario: p.get('scenario') ?? '' });
   if (state.capability !== previous.capability || state.namespace !== previous.namespace || (requested.child ?? null) !== circuit.child) {
