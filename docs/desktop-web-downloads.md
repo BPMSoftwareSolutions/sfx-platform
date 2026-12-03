@@ -44,10 +44,13 @@ Material differences from the slides are deliberate:
   guide, without automatically navigating away and risking cancellation of the
   native transfer. Refreshing guides never starts another download.
 
-## Automatic publication and delivery
+## Publication and delivery
 
 Desktop publication is independent of SDA/API/webapp deployment.
-`.github/workflows/desktop-release.yml` runs for changed desktop inputs and
+`.github/workflows/desktop-release.yml` runs only when dispatched from main
+(`gh workflow run desktop-release.yml --ref main`); no push starts it, because
+its four native platforms cost about 190 billed minutes per release. Pull
+requests that touch the desktop qualify the Linux package only. The release
 uses its own concurrency group. Its scope compares against the independently
 published catalogue, builds changed packages through the native desktop workflow,
 and promotes downloads only after every native package has qualified.

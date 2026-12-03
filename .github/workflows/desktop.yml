@@ -21,6 +21,8 @@ on:
         description: 'Sign Windows packages with the staging Azure Artifact Signing profile'
         type: boolean
         default: false
+  # Pull requests qualify the Linux package only. Windows and both Macs run when
+  # a release or a manual dispatch builds the packages.
   pull_request:
     paths: ['desktop/**', 'sfx', 'sfx.ps1', 'sfx.cmd', '.github/workflows/desktop.yml']
 permissions:
@@ -43,7 +45,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, ubuntu-24.04]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04"]' || '["windows-latest","ubuntu-24.04"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -105,6 +107,7 @@ jobs:
             desktop/.test-output/sign-in/
   mac:
     name: Mac ${{ matrix.arch }} native install
+    if: github.event_name != 'pull_request'
     # Main publication and explicit signing dispatches use the signing environment.
     environment: ${{ inputs.mac_sign && 'staging' || '' }}
     timeout-minutes: 45

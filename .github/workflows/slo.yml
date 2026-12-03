@@ -1,8 +1,9 @@
 name: SLO tracking
+# Tool checks run on pull requests only; documentation pushes to main start nothing.
+# The hourly probe is the governed PLT-BROWSER-AVAILABILITY measurement.
 on:
-  push:
-    branches: [main]
-    paths: &slo_paths
+  pull_request:
+    paths:
       - 'docs/sla/**'
       - 'tools/slo/**'
       - 'tools/reconcile/**'
@@ -10,8 +11,6 @@ on:
       - '.github/workflows/slo.yml'
       - 'docs/Establishing the SLA.md'
       - 'AGENTS.md'
-  pull_request:
-    paths: *slo_paths
   schedule:
     # Hourly read-only probe of the governed hosted browser (PLT-BROWSER-AVAILABILITY).
     - cron: '17 * * * *'
@@ -30,7 +29,7 @@ permissions:
 
 jobs:
   check:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

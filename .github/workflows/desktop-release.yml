@@ -1,19 +1,9 @@
 name: Desktop release
+# Dispatched only, from main: four native platforms (two of them macOS) cost about
+# 190 billed minutes per release, so a push never starts one. The scope job
+# compares main against the published catalogue and rebuilds only when desktop
+# inputs changed since the last publication.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'desktop/**'
-      - 'live-circuit/circuit/**'
-      - '!live-circuit/circuit/web-assets.mjs'
-      - '!live-circuit/circuit/verify-*.mjs'
-      - '!live-circuit/circuit/*.test.mjs'
-      - 'clients/api/**'
-      - 'deploy/desktop/**'
-      - 'docs/desktop-ide-api-catalog.json'
-      - 'docs/semantic-agent-ide-api-inventory.json'
-      - '.github/workflows/desktop.yml'
-      # Publication-only workflow changes can be exercised by manual dispatch.
   workflow_dispatch:
 permissions:
   contents: read

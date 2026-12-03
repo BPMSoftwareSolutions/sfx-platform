@@ -39,9 +39,18 @@ test('frontend inputs cannot trigger automatic legacy deployment, including mixe
     const file = 'live-circuit/circuit/' + asset;
     assert(matches(file, frontend), 'Frontend publication misses ' + file);
   }
-  const native = pushPaths(await workflow('desktop-release.yml'));
-  for (const file of ['live-circuit/circuit/web-assets.mjs','live-circuit/circuit/verify-view.mjs',
-    'deploy/frontend/Dockerfile','.github/workflows/frontend.yml','.github/workflows/desktop-release.yml'])
-    assert(!matches(file, native), 'Web image or publication policy triggers native installers: ' + file);
-  assert(matches('live-circuit/circuit/explorer.js', native), 'Desktop must still qualify changes to its shipped Explorer');
+  // Native installers cost about 190 billed minutes per release: no push starts one.
+  const release = (await workflow('desktop-release.yml')).replaceAll('\r\n', '\n');
+  assert.doesNotMatch(release, /^  (?:push|pull_request|schedule):/m, 'Desktop release is dispatched only');
+  assert.match(release, /^  workflow_dispatch:/m);
+});
+
+test('checks run on pull requests; a push to main starts only the frontend deploy', async () => {
+  const workflow = name => readFile(new URL('../../.github/workflows/' + name, import.meta.url), 'utf8');
+  for (const name of ['client-checks.yml', 'slo.yml', 'desktop.yml'])
+    assert.doesNotMatch(await workflow(name), /^  push:/m, name + ' must not run on push');
+  // Pull requests qualify the Linux desktop package; Windows and both Macs run for releases.
+  const packages = await workflow('desktop.yml');
+  assert.match(packages, /^    if: github\.event_name != 'pull_request'$/m, 'Mac packaging is skipped on pull requests');
+  assert.match(packages, /github\.event_name == 'pull_request' && '\["ubuntu-24\.04"\]'/, 'Pull requests run the Linux package only');
 });

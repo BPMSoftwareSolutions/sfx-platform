@@ -1,11 +1,6 @@
 name: Windows client checks
+# Checks run on pull requests (or by dispatch), never again on the push to main.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'clients/api/**'
-      - 'clients/api/client-sources.json'
-      - '.github/workflows/client-checks.yml'
   pull_request:
     paths:
       - 'clients/api/**'
