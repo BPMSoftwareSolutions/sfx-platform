@@ -4,7 +4,8 @@
 // Each kept run opens on its run page in each of the page's themes. At the end of its clock, and in its middle, what
 // the stage shows (experience-observe.mjs) is held to the playback the kept export carries: every schedule it plays
 // is one of the playback's, every appearance and light stands as that schedule says for the moment, and each value's
-// panel says the value the export carries, as the page says it. The theme carries across the experience switch both
+// panel says the value the export carries, as the page says it. At the end of its clock every word a tile or an end
+// panel holds stands inside it, as rendered, and on no other word it holds. The theme carries across the experience switch both
 // ways: chosen on the experience it is the console's, and chosen on the console it is the experience's.
 // What it expects comes from the kept export and the experience's own data, never typed here.
 import assert from 'node:assert/strict';
@@ -91,6 +92,25 @@ try {
       assert.equal(shows.text,textOf(v,said),label+' '+slot.id+': its panel says the value the export carries');
     });
   };
+  // Every word a tile or an end panel holds stands inside it as the page renders it, and on no other word it holds:
+  // across, the extent Chromium renders; up and down, four fifths of its size above its line and the last fifth below.
+  const fits=async label=>{
+    const crowded=await page.locator('#experience-body svg.cx-svg').evaluate(svg=>{
+      const out=[];
+      for(const f of svg.querySelectorAll('g.cx-frames > rect.cx-tile, g.cx-frames > rect.cx-end')) {
+        const [x,y,w,h]=['x','y','width','height'].map(a=>Number(f.getAttribute(a)));
+        const held=[...svg.querySelectorAll('g.cx-words > text')].filter(t=>{ const tx=Number(t.getAttribute('x')),ty=Number(t.getAttribute('y')); return tx>=x && tx<=x+w && ty>=y && ty<=y+h; }).map(t=>{
+          const b=t.getBBox(),size=Number(t.getAttribute('font-size')),line=Number(t.getAttribute('y'));
+          return {what:t.textContent,x:b.x,y:line-size*0.8,w:b.width,h:size};
+        });
+        const at=`${f.getAttribute('class').split(' ')[0]} at ${x},${y}`;
+        for(const a of held) if(a.x<x-0.5 || a.y<y-0.5 || a.x+a.w>x+w+0.5 || a.y+a.h>y+h+0.5) out.push(`${at}: "${a.what}" stands outside it`);
+        held.forEach((a,i)=>held.slice(i+1).forEach(b=>{ if(a.x<b.x+b.w && b.x<a.x+a.w && a.y<b.y+b.h && b.y<a.y+a.h) out.push(`${at}: "${a.what}" stands on "${b.what}"`); }));
+      }
+      return out;
+    });
+    assert.deepEqual(crowded,[],label+': every tile and end panel holds its words as the page renders them');
+  };
   const themes=new Set();
   for(const {R,read,exported} of kept) {
     reading=read;
@@ -103,6 +123,7 @@ try {
       themes.add(id);
       await choose(id);
       await holds(exported,exported.layers.evidence.ms,`Run ${R.id.slice(0,8)} in ${id}, at completion`);
+      await fits(`Run ${R.id.slice(0,8)} in ${id}`);
       await control('replay').click();
       const seek=strip.locator('[data-strip-input=seek]');
       await seek.fill('500'); await seek.dispatchEvent('input');

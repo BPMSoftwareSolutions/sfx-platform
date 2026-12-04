@@ -412,7 +412,7 @@
   "hold": 6000,
   "ahead": 8000,
   "between": 1000,
-  "charW": 8.2,
+  "advance": 0.6,
   "head": {
    "ask": 900,
    "end": 480

@@ -71,6 +71,29 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
   const kids = (/** @type {any} */ x) => T.executions.filter((/** @type {any} */ c) => c.parent === x.key);
   const endOf = (/** @type {any} */ E, /** @type {string | null} */ variant) => E?.ends.find((/** @type {any} */ e) => e.variant === variant) ?? E?.ends.find((/** @type {any} */ e) => e.variant === 'unmatched');
   const word = (/** @type {string} */ cls, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ size, /** @type {string} */ text, /** @type {Clocked | undefined} */ appear) => D.words.push({ class: cls, x: r1(x), y: r1(y), size, text, ...(appear ? { appear } : {}) });
+  // How many characters at a size stand within a room, at the vocabulary's advance; and how wide words stand.
+  const holds = (/** @type {number} */ room, /** @type {number} */ size) => Math.max(1, Math.floor(room / (size * S.advance)));
+  const wide = (/** @type {string} */ text, /** @type {number} */ size) => String(text).length * size * S.advance;
+  /**
+   * Words broken into lines that each stand within a room at a size: between words; a word no line holds, after the last
+   * mark in it that is not a letter or a digit (an id's separators) that leaves the line within the room; and only where
+   * it has none, between its characters. Nothing is cut short: the box that holds them grows to their lines.
+   * @param {string} text @param {number} size @param {number} room @returns {string[]}
+   */
+  const fit = (text, size, room) => {
+    const most = holds(room, size), lines = [];
+    let line = '';
+    for (const w of String(text).split(/\s+/).filter(Boolean)) {
+      line = !line ? w : line.length + 1 + w.length <= most ? `${line} ${w}` : (lines.push(line), w);
+      while (line.length > most) {
+        const marks = [...line.slice(0, most)].map((ch, i) => (/[^\p{L}\p{N}]/u.test(ch) ? i + 1 : 0)), at = Math.max(...marks) || most;
+        lines.push(line.slice(0, at));
+        line = line.slice(at);
+      }
+    }
+    if (line) lines.push(line);
+    return lines;
+  };
   const popOf = (/** @type {any} */ hit, /** @type {string[][]} */ groups) => {
     const lines = groups.flatMap(([cls, text]) => wrap(text, S.pop.chars).map((t) => [cls, t]));
     const w = S.pop.w, h = S.pop.pad * 2 + lines.length * S.pop.line;
@@ -119,7 +142,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
       D.frames.push({ class: 'cx-panel', x: r1(px), y: r1(cy), w: r1(pw), h: r1(ph), rx: 16, ...(appear ? { appear } : {}), light: light('cx-panel', it.a, it.b, it.failed) });
       D.glyphs.push({ class: 'cx-panel-glyph', name: it.show.glyph, x: r1(px + 16), y: r1(cy + 14), size: 20, ...(appear ? { appear } : {}) });
       word('cx-panel-name', px + 46, cy + 30, 15, it.show.label, appear);
-      const sub = Math.floor((pw - 60 - it.show.label.length * 8.6) / 6.8);
+      const sub = holds(pw - 60 - wide(it.show.label, 15), 12);
       if (sub > 12) {
         word('cx-panel-sub cx-doing', px + pw - 16, cy + 30, 12, wrap(it.doing, sub)[0], during(it.a, it.b));
         if (it.b != null) word('cx-panel-sub cx-done', px + pw - 16, cy + 30, 12, wrap(it.done, sub)[0], filled);
@@ -155,7 +178,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
   const beat = (b, cap, cx, cy, r, mode, span) => {
     const k = beatKind(b.step.beat);
     D.beats.push(disc(k, cx, cy, r, light(`cx-beat cx-k-${k.id}`, b.from, b.to, b.failed)));
-    const chars = Math.floor(span / S.charW);
+    const chars = holds(span, 14);
     const doing = wrap(b.step.say.doing, chars), done = wrap(b.step.say.done, chars);
     const [wx, wy, cls] = mode === 'below' ? [cx, cy + r + 22, 'cx-say cx-mid'] : [cx + r + 12, cy - 4, 'cx-say'];
     doing.forEach((t, i) => word(`${cls} cx-doing`, wx, wy + i * 16, 14, t, until(b.to)));
@@ -172,55 +195,76 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
       ...b.children.map((/** @type {any} */ c) => ['cx-pop-w', fill(W.invoked, { capability: nameOf(M, c.capability), took: took(c.admitted, c.returned), variant: c.variant ?? W.noOutcome })]),
       ['cx-pop-w cx-pop-open', W.opens],
     ], opens(cap));
-    return { bottom: ty + 6, lines };
+    return { bottom: ty + 6, lines, hit };
   };
 
-  /** A tile: an invoked capability, its ring filling as its steps run, its time and the end it reached. @param {any} c @param {number} x @param {number} y @param {number} w */
-  const tile = (c, x, y, w) => {
-    const cap = M.capabilities.get(c.capability), E = M.experiences.get(c.capability), end = c.returned != null ? endOf(E, c.variant) : undefined, h = S.tile.h;
-    const appear = from(c.admitted);
-    D.frames.push({ class: 'cx-tile', x: r1(x), y: r1(y), w: r1(w), h, rx: 14, ...(appear ? { appear } : {}), light: light(`cx-tile cx-tone-${end?.tone ?? 'partial'}`, c.admitted, c.returned, end?.tone === 'bad') });
-    const done = c.operations.flatMap((/** @type {any} */ o) => o.runs.map((/** @type {any} */ r) => r.to)).filter((/** @type {any} */ t) => t != null).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b);
-    const n = Math.max(1, c.returned != null ? done.length : c.operations.length);
-    /** @type {[number, number][]} */
-    const pts = [[0, 100]];
-    if (c.admitted > 0) pts.push([c.admitted, 100]);
-    done.forEach((t, i) => { const f = r1(100 - ((i + 1) / n) * 100); if (pts[pts.length - 1][0] === t) pts[pts.length - 1][1] = f; else if (t > pts[pts.length - 1][0]) pts.push([t, f]); });
-    if (pts[pts.length - 1][0] < total) pts.push([total, pts[pts.length - 1][1]]);
-    const keyTimes = pts.map(([t]) => kt(t));
-    for (let i = 1; i < keyTimes.length; i++) if (Number(keyTimes[i]) <= Number(keyTimes[i - 1])) keyTimes[i] = String(Math.min(1, Number(keyTimes[i - 1]) + 0.0001));
-    keyTimes[keyTimes.length - 1] = '1';
-    const cx = x + 32, cy = y + 34;
-    D.rings.push({ cx: r1(cx), cy: r1(cy), r: 21, fill: { values: pts.map(([, f]) => String(f)).join(';'), keyTimes: keyTimes.join(';') }, ...(appear ? { appear } : {}) });
-    const emblem = E?.component?.emblem ?? emblemOf(M, cap);
-    if (emblem) D.marks.push({ asset: emblem, x: r1(cx - 14), y: r1(cy - 14), size: 28, ...(appear ? { appear } : {}) });
-    else D.glyphs.push({ class: 'cx-tile-glyph', name: E?.component?.glyph ?? M.kinds.derive.glyph, x: r1(cx - 12), y: r1(cy - 12), size: 24, ...(appear ? { appear } : {}) });
-    const title = wrap(nameOf(M, c.capability), Math.floor((w - 74) / 7.2)).slice(0, 2);
-    title.forEach((t, i) => word('cx-tile-name', x + 64, y + 28 + i * 16, 13, t, appear));
-    word('cx-via', x + 64, y + 30 + title.length * 16, 11, spoken(c.by ?? ''), appear);
-    if (c.returned != null) word('cx-time', x + 14, y + h - 14, 11, secs(c.returned - c.admitted), from(c.returned));
-    if (end) {
-      D.glyphs.push({ class: `cx-end-glyph cx-tone-${end.tone}`, name: end.glyph, x: r1(x + 66), y: r1(y + h - 27), size: 16, ...(from(c.returned) ? { appear: from(c.returned) } : {}) });
-      word(`cx-end-say cx-tone-${end.tone}`, x + 88, y + h - 14, 12, wrap(end.say, Math.floor((w - 100) / 6.6))[0], from(c.returned));
-    }
-    hitOf(`${nameOf(M, c.capability)}: ${end?.say ?? ''}`, { x, y, w, h }, [
-      ['cx-pop-w cx-pop-head', nameOf(M, c.capability)],
-      ['cx-pop-w', fill(W.tileSays, { by: spoken(c.by ?? ''), steps: c.operations.length })],
-      ['cx-pop-w', spanOf(c.admitted, c.returned)],
-      ['cx-pop-w', end ? fill(W.endSays, { say: end.say, variant: c.variant ?? W.noOutcome }) : W.noOutcome],
-      ['cx-pop-w cx-pop-open', W.opens],
-    ], opens(c.capability), appear);
+  /**
+   * A tile: an invoked capability, its ring filling as its steps run, its time and the end it reached. Its words are
+   * fitted to its width, each part after the one before it, and it grows down to hold their lines.
+   * @param {any} c @param {number} w @returns {{ h: number, at: (x: number, y: number) => void }}
+   */
+  const tileOf = (c, w) => {
+    const cap = M.capabilities.get(c.capability), E = M.experiences.get(c.capability), end = c.returned != null ? endOf(E, c.variant) : undefined;
+    const room = w - 64 - 14, title = fit(nameOf(M, c.capability), 13, room), via = fit(spoken(c.by ?? ''), 11, room);
+    const viaAt = 30 + title.length * 16, base = Math.max(S.tile.h - 14, viaAt + (via.length - 1) * 14 + 22);
+    const tookSays = c.returned != null ? secs(c.returned - c.admitted) : null;
+    const gx = Math.max(66, 24 + wide(tookSays ?? '', 11)), say = end ? fit(end.say, 12, w - gx - 22 - 14) : [];
+    const h = Math.max(S.tile.h, base + Math.max(0, say.length - 1) * 16 + 14);
+    return {
+      h,
+      at: (x, y) => {
+        const appear = from(c.admitted);
+        D.frames.push({ class: 'cx-tile', x: r1(x), y: r1(y), w: r1(w), h, rx: 14, ...(appear ? { appear } : {}), light: light(`cx-tile cx-tone-${end?.tone ?? 'partial'}`, c.admitted, c.returned, end?.tone === 'bad') });
+        const done = c.operations.flatMap((/** @type {any} */ o) => o.runs.map((/** @type {any} */ r) => r.to)).filter((/** @type {any} */ t) => t != null).sort((/** @type {number} */ a, /** @type {number} */ b) => a - b);
+        const n = Math.max(1, c.returned != null ? done.length : c.operations.length);
+        /** @type {[number, number][]} */
+        const pts = [[0, 100]];
+        if (c.admitted > 0) pts.push([c.admitted, 100]);
+        done.forEach((/** @type {number} */ t, /** @type {number} */ i) => { const f = r1(100 - ((i + 1) / n) * 100); if (pts[pts.length - 1][0] === t) pts[pts.length - 1][1] = f; else if (t > pts[pts.length - 1][0]) pts.push([t, f]); });
+        if (pts[pts.length - 1][0] < total) pts.push([total, pts[pts.length - 1][1]]);
+        const keyTimes = pts.map(([t]) => kt(t));
+        for (let i = 1; i < keyTimes.length; i++) if (Number(keyTimes[i]) <= Number(keyTimes[i - 1])) keyTimes[i] = String(Math.min(1, Number(keyTimes[i - 1]) + 0.0001));
+        keyTimes[keyTimes.length - 1] = '1';
+        const cx = x + 32, cy = y + 34;
+        D.rings.push({ cx: r1(cx), cy: r1(cy), r: 21, fill: { values: pts.map(([, f]) => String(f)).join(';'), keyTimes: keyTimes.join(';') }, ...(appear ? { appear } : {}) });
+        const emblem = E?.component?.emblem ?? emblemOf(M, cap);
+        if (emblem) D.marks.push({ asset: emblem, x: r1(cx - 14), y: r1(cy - 14), size: 28, ...(appear ? { appear } : {}) });
+        else D.glyphs.push({ class: 'cx-tile-glyph', name: E?.component?.glyph ?? M.kinds.derive.glyph, x: r1(cx - 12), y: r1(cy - 12), size: 24, ...(appear ? { appear } : {}) });
+        title.forEach((t, i) => word('cx-tile-name', x + 64, y + 28 + i * 16, 13, t, appear));
+        via.forEach((t, i) => word('cx-via', x + 64, y + viaAt + i * 14, 11, t, appear));
+        if (tookSays != null) word('cx-time', x + 14, y + base, 11, tookSays, from(c.returned));
+        if (end) {
+          D.glyphs.push({ class: `cx-end-glyph cx-tone-${end.tone}`, name: end.glyph, x: r1(x + gx), y: r1(y + base - 13), size: 16, ...(from(c.returned) ? { appear: from(c.returned) } : {}) });
+          say.forEach((t, i) => word(`cx-end-say cx-tone-${end.tone}`, x + gx + 22, y + base + i * 16, 12, t, from(c.returned)));
+        }
+        hitOf(`${nameOf(M, c.capability)}: ${end?.say ?? ''}`, { x, y, w, h }, [
+          ['cx-pop-w cx-pop-head', nameOf(M, c.capability)],
+          ['cx-pop-w', fill(W.tileSays, { by: spoken(c.by ?? ''), steps: c.operations.length })],
+          ['cx-pop-w', spanOf(c.admitted, c.returned)],
+          ['cx-pop-w', end ? fill(W.endSays, { say: end.say, variant: c.variant ?? W.noOutcome }) : W.noOutcome],
+          ['cx-pop-w cx-pop-open', W.opens],
+        ], opens(c.capability), appear);
+      },
+    };
   };
 
-  /** An execution's end: its glyph, words and variant, in its tone, once it returns. @param {any} E @param {any} x @param {number} ex @param {number} ey @param {number} ew @param {number} eh */
+  /**
+   * An execution's end: its glyph, words and variant, in its tone, once it returns. Its words and its variant are fitted
+   * to its width, the variant below the words, and it grows down to hold their lines. @param {any} E @param {any} x
+   * @param {number} ex @param {number} ey @param {number} ew @param {number} eh its least height @returns {number} its height
+   */
   const endPanel = (E, x, ex, ey, ew, eh) => {
-    if (x.returned == null) return;
+    if (x.returned == null) return eh;
     const end = endOf(E, x.variant), appear = from(x.returned);
-    if (!end) return;
-    D.frames.push({ class: `cx-end cx-tone-${end.tone}`, x: r1(ex), y: r1(ey), w: ew, h: eh, rx: 14, ...(appear ? { appear } : {}) });
+    if (!end) return eh;
+    const room = ew - 54 - 14, say = fit(end.say, 16, room);
+    const variant = fit(fill(W.endVariant, { variant: x.variant ?? W.noOutcome, took: secs(x.returned - x.admitted) }), 11, room);
+    const vy = Math.max(eh - 14, 30 + (say.length - 1) * 19 + 14), h = Math.max(eh, vy + (variant.length - 1) * 14 + 14);
+    D.frames.push({ class: `cx-end cx-tone-${end.tone}`, x: r1(ex), y: r1(ey), w: ew, h, rx: 14, ...(appear ? { appear } : {}) });
     D.glyphs.push({ class: `cx-end-glyph cx-tone-${end.tone}`, name: end.glyph, x: r1(ex + 14), y: r1(ey + 14), size: 28, ...(appear ? { appear } : {}) });
-    wrap(end.say, Math.floor((ew - 70) / 8.4)).slice(0, 2).forEach((t, i) => word(`cx-end-say cx-big cx-tone-${end.tone}`, ex + 54, ey + 30 + i * 19, 16, t, appear));
-    word('cx-variant', ex + 54, ey + eh - 14, 11, fill(W.endVariant, { variant: x.variant ?? W.noOutcome, took: secs(x.returned - x.admitted) }), appear);
+    say.forEach((t, i) => word(`cx-end-say cx-big cx-tone-${end.tone}`, ex + 54, ey + 30 + i * 19, 16, t, appear));
+    variant.forEach((t, i) => word('cx-variant', ex + 54, ey + vy + i * 14, 11, t, appear));
+    return h;
   };
 
   /**
@@ -241,7 +285,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
     const given = input == null ? [] : (C.given ?? []).map((/** @type {any} */ g, /** @type {number} */ i) => ({ g, gx: hx - (i + 1) * (S.card.given + 16) }));
     const left = given.length ? given[given.length - 1].gx : hx;
     word('cx-title', cx0 + pad + 72, y + pad + 26, 24, C.title, appear);
-    wrap(C.promise ?? (cap ? named(cap) : ''), Math.min(96, Math.floor((left - 16 - (cx0 + pad + 72)) / 6.6))).slice(0, 2).forEach((t, i) => word('cx-promise', cx0 + pad + 72, y + pad + 48 + i * 17, 13, t, appear));
+    wrap(C.promise ?? (cap ? named(cap) : ''), Math.min(96, holds(left - 16 - (cx0 + pad + 72), 13))).slice(0, 2).forEach((t, i) => word('cx-promise', cx0 + pad + 72, y + pad + 48 + i * 17, 13, t, appear));
     for (const { g, gx } of given) value({ label: g.label, value: `/${g.field}`, glyph: g.glyph, as: 'badge' }, /** @type {string} */ (input), gx, y + pad, S.card.given, 58, appear);
     hitOf(C.title, { x: cx0 + pad, y: y + pad, w: 640, h: 64 }, [
       ['cx-pop-w cx-pop-head', `${C.title} · ${nameOf(M, x.capability)}`],
@@ -249,8 +293,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
       ['cx-pop-w cx-pop-open', W.opens],
     ], opens(x.capability), appear);
     if (C.headline && base != null) value(C.headline, base, hx, y + pad, S.card.headline, 58, from(knownAt(C.headline.value)));
-    endPanel(E, x, cx0 + w - pad - S.end.w, y + pad, S.end.w, 58);
-    let cy = y + pad + 58 + 26;
+    let cy = y + pad + endPanel(E, x, cx0 + w - pad - S.end.w, y + pad, S.end.w, 58) + 26;
     const regions = C.regions ?? [];
     const gathered = new Set(regions.flatMap((/** @type {any} */ r) => r.gathers));
     // The executions a region gathers: the first of each line of descent below the card whose capability it names.
@@ -294,7 +337,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
             if (cell >= 2) { ry += h + 8; cell = 0; }
           }
           if (cell) ry += showKind({}).h + 8;
-          for (const c of tilesOf(b)) { tile(c, sx + 14, ry, colW - 28); ry += S.tile.h + 10; }
+          for (const c of tilesOf(b)) { const t = tileOf(c, colW - 28); t.at(sx + 14, ry); ry += t.h + 10; }
           ry += 6;
         }
         const h = ry - cy + 6;
@@ -304,16 +347,33 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
       for (const f of D.frames) if (f.class === 'cx-stage' && f.h === 0) f.h = r1(tallest);
       cy += tallest + 20;
     } else {
-      const n = bs.length, span = (w - pad * 2) / Math.max(1, n), r = S.card.r;
-      let low = cy;
-      bs.forEach((/** @type {any} */ b, /** @type {number} */ i) => {
-        const bx = cx0 + pad + span * i + span / 2;
-        const { bottom } = beat(b, x.capability, bx, cy + r + 6, r, 'below', span - 8);
-        let by = bottom + 8;
-        showsOf(b).forEach((/** @type {any} */ v) => { value(v, base ?? '', bx - span / 2 + 4, by, span - 8, showKind({}).h, from(b.to)); by += showKind({}).h + 8; });
-        for (const c of tilesOf(b)) { tile(c, bx - span / 2 + 4, by, span - 8); by += S.tile.h + 10; }
-        low = Math.max(low, by);
+      const n = bs.length, span = (w - pad * 2) / Math.max(1, n), r = S.card.r, lo = cx0 + pad, hi = cx0 + w - pad;
+      // The beats stand first; what stands below a beat is then placed clear of everything the row holds, so a tile wider
+      // than its beat's span stands below its neighbours' words and tiles, not on them.
+      /** @type {{ x: number, y: number, w: number, h: number }[]} */
+      const taken = [];
+      const clear = (/** @type {number} */ bx, /** @type {number} */ by, /** @type {number} */ bw, /** @type {number} */ bh) => {
+        for (let on = taken.find((t) => bx < t.x + t.w && t.x < bx + bw && by < t.y + t.h && t.y < by + bh); on; on = taken.find((t) => bx < t.x + t.w && t.x < bx + bw && by < t.y + t.h && t.y < by + bh)) by = on.y + on.h + 10;
+        return by;
+      };
+      const row = bs.map((/** @type {any} */ b, /** @type {number} */ i) => {
+        const bx = lo + span * i + span / 2, { bottom, hit } = beat(b, x.capability, bx, cy + r + 6, r, 'below', span - 8);
+        taken.push(hit);
+        return { b, bx, bottom };
       });
+      let low = cy;
+      for (const { b, bx, bottom } of row) {
+        let by = bottom + 8;
+        for (const v of showsOf(b)) { const vh = showKind({}).h; value(v, base ?? '', bx - span / 2 + 4, by, span - 8, vh, from(b.to)); taken.push({ x: bx - span / 2 + 4, y: by, w: span - 8, h: vh }); by += vh + 8; }
+        for (const c of tilesOf(b)) {
+          const tw = Math.min(hi - lo, Math.max(span - 8, S.tile.w)), tx = Math.max(lo, Math.min(hi - tw, bx - tw / 2)), t = tileOf(c, tw);
+          by = clear(tx, by, tw, t.h);
+          t.at(tx, by);
+          taken.push({ x: tx, y: by, w: tw, h: t.h });
+          by += t.h + 10;
+        }
+        low = Math.max(low, by);
+      }
       cy = low + 16;
     }
     for (const rg of regions) {
@@ -322,12 +382,14 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
       const rx = cx0 + pad, rw = w - pad * 2, per = Math.max(1, Math.floor((rw - 28 + S.tile.gap) / (S.tile.w + S.tile.gap)));
       const first = Math.min(...list.map((/** @type {any} */ c) => c.admitted));
       const last = list.every((/** @type {any} */ c) => c.returned != null) ? Math.max(...list.map((/** @type {any} */ c) => c.returned)) : null;
-      const rows = Math.ceil(list.length / per);
-      let rh = 50 + rows * (S.tile.h + S.tile.gap) + 4;
+      const tiles = list.map((/** @type {any} */ c) => tileOf(c, S.tile.w)), rows = /** @type {number[]} */ ([]);
+      tiles.forEach((t, i) => { rows[Math.floor(i / per)] = Math.max(rows[Math.floor(i / per)] ?? 0, t.h); });
+      const rowAt = rows.map((_, k) => cy + 46 + rows.slice(0, k).reduce((sum, rh) => sum + rh + S.tile.gap, 0));
+      let rh = 50 + rows.reduce((sum, h) => sum + h + S.tile.gap, 0) + 4;
       const at = D.frames.length;
       D.glyphs.push({ class: 'cx-stage-glyph', name: rg.glyph, x: r1(rx + 14), y: r1(cy + 14), size: 20, ...(from(first) ? { appear: from(first) } : {}) });
       word('cx-stage-name', rx + 42, cy + 30, 15, rg.label, from(first));
-      list.forEach((/** @type {any} */ c, /** @type {number} */ i) => tile(c, rx + 14 + (i % per) * (S.tile.w + S.tile.gap), cy + 46 + Math.floor(i / per) * (S.tile.h + S.tile.gap), S.tile.w));
+      tiles.forEach((t, i) => t.at(rx + 14 + (i % per) * (S.tile.w + S.tile.gap), rowAt[Math.floor(i / per)]));
       // Its panels: what the sources returned, each filled once every execution of the capability it waits for has returned.
       const items = base == null ? [] : (rg.shows ?? []).map((/** @type {any} */ v) => {
         const of = list.filter((/** @type {any} */ c) => c.capability === v.after && (v.by == null || c.by === v.by));
@@ -372,8 +434,8 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
     ['cx-pop-w cx-pop-open', W.opens],
   ], opens(root.capability));
   const ex = width - m - S.head.end;
-  endPanel(E, root, ex, m, S.head.end, 76);
-  if (E.result && root.returned != null) E.result.shows.forEach((/** @type {any} */ v, /** @type {number} */ i) => value(v, '', ex + i * ((S.head.end + 12) / 2), m + 88, (S.head.end - 12) / 2, 56, from(root.returned)));
+  const eh = endPanel(E, root, ex, m, S.head.end, 76);
+  if (E.result && root.returned != null) E.result.shows.forEach((/** @type {any} */ v, /** @type {number} */ i) => value(v, '', ex + i * ((S.head.end + 12) / 2), m + eh + 12, (S.head.end - 12) / 2, 56, from(root.returned)));
   // Its steps, on one track.
   const bs = beatsOf(E, root), ty = S.track.y, r = S.track.r, n = bs.length;
   const step = (width - 2 * (m + S.track.inset)) / Math.max(1, n - 1);
@@ -404,7 +466,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
       if (b.step.child.as === 'card' && M.experiences.has(c.capability)) {
         D.wires.push({ class: 'cx-handoff', d: `M${r1(xs[i])} ${ty + r}V${r1(y)}`, ...(from(c.admitted) ? { appear: from(c.admitted) } : {}), light: light('cx-handoff', c.admitted, c.returned, false) });
         y += card(c, m, y, width - 2 * m, b.step.child.output ?? null, b.step.child.input ?? null) + S.card.top;
-      } else if (b.step.child.as === 'tile' || b.step.child.as === 'card') { tile(c, xs[i] - S.tile.w / 2, y, S.tile.w); y += S.tile.h + S.card.top; }
+      } else if (b.step.child.as === 'tile' || b.step.child.as === 'card') { const t = tileOf(c, S.tile.w); t.at(xs[i] - S.tile.w / 2, y); y += t.h + S.card.top; }
     }
   });
   // The run's clock.

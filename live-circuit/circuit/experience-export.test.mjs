@@ -3,6 +3,9 @@
 //   For each run the export made again from the reads is the kept one, and the kept one verifies from its sources
 //   alone: it reproduces, was made with this checkout's data, and its tie-out is the one recorded in it (a recorded
 //   finding is a fact of that run, not a failure). The verifier says so with its exit code.
+//   In the playback made from each run's reads, everything a tile or an end panel holds stands inside it, and nothing
+//   it holds stands on anything else it holds: its words measured at the vocabulary's advance (how wide a character
+//   stands, as a share of its size).
 // When the engine or the data changes on purpose, make the kept exports again from the same reads and review the
 // difference: node live-circuit/circuit/experience-export.test.mjs --write
 import test from 'node:test';
@@ -14,10 +17,34 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { experienceExport, verifyExport } from './experience-export.js';
 import { RUNS, pageReads, maybe } from './experience-kept.mjs';
+import { K } from './experience-data.js';
 
 const WRITE = process.argv.includes('--write');
 const verifier = fileURLToPath(new URL('verify-experience-export.mjs', import.meta.url));
 const exitOf = file => new Promise(resolve => execFile(process.execPath, [verifier, file], { maxBuffer: 64 << 20 }, e => resolve(e ? e.code : 0)));
+
+// What a frame holds, each as the box it stands in. A word stands from its x as wide as its characters at the
+// vocabulary's advance, and rises four fifths of its size above its line and falls the last fifth below it. A ring's
+// glyph or emblem stands within the ring, as one with it.
+const boxesIn = (P, f) => {
+  const within = (x, y) => x >= f.x && x <= f.x + f.w && y >= f.y && y <= f.y + f.h;
+  const rings = P.rings.filter(r => within(r.cx, r.cy)).map(r => ({ what: 'ring', x: r.cx - r.r, y: r.cy - r.r, w: 2 * r.r, h: 2 * r.r }));
+  const inRing = g => rings.some(r => g.x >= r.x && g.y >= r.y && g.x + g.size <= r.x + r.w && g.y + g.size <= r.y + r.h);
+  return [
+    ...P.words.filter(w => within(w.x, w.y)).map(w => ({ what: w.text, x: w.x, y: w.y - w.size * 0.8, w: w.text.length * w.size * K.stage.advance, h: w.size })),
+    ...rings,
+    ...[...P.glyphs, ...P.marks].filter(g => within(g.x + g.size / 2, g.y + g.size / 2) && !inRing(g)).map(g => ({ what: g.name ?? g.asset, x: g.x, y: g.y, w: g.size, h: g.size })),
+  ];
+};
+const inside = (a, f) => a.x >= f.x - 0.5 && a.y >= f.y - 0.5 && a.x + a.w <= f.x + f.w + 0.5 && a.y + a.h <= f.y + f.h + 0.5;
+const meet = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+const crowded = P => P.frames.filter(f => ['cx-tile', 'cx-end'].includes(f.class.split(' ')[0])).flatMap(f => {
+  const held = boxesIn(P, f), at = `${f.class.split(' ')[0]} at ${f.x},${f.y} (${f.w} wide)`;
+  return [
+    ...held.filter(a => !inside(a, f)).map(a => `${at}: "${a.what}" stands outside it`),
+    ...held.flatMap((a, i) => held.slice(i + 1).filter(b => meet(a, b)).map(b => `${at}: "${a.what}" stands on "${b.what}"`)),
+  ];
+});
 
 for (const R of RUNS) {
   const short = R.id.slice(0, 8), file = new URL('export.json', R.kept);
@@ -29,11 +56,16 @@ for (const R of RUNS) {
     continue;
   }
   const kept = maybe(file);
+  let once;
+  const made = () => (once ??= kept.then(async was => experienceExport({ ...(await pageReads(R)), at: was?.exported.at ?? new Date().toISOString() })));
   test(`run ${short}: the export made from its kept reads is the kept one`, async () => {
     const was = await kept;
     assert(was, `No kept export for run ${short}: make it with node live-circuit/circuit/experience-export.test.mjs --write`);
-    const doc = await experienceExport({ ...(await pageReads(R)), at: was.exported.at });
-    assert.deepEqual(doc, was);
+    assert.deepEqual(await made(), was);
+  });
+  test(`run ${short}: each tile and end panel holds its words, and nothing it holds stands on anything else`, async () => {
+    assert.equal(typeof K.stage.advance, 'number', 'The vocabulary says how wide a character stands');
+    assert.deepEqual(crowded((await made()).layers.playback), []);
   });
   test(`run ${short}: the kept export verifies from its sources alone`, async () => {
     const was = await kept, v = await verifyExport(was);

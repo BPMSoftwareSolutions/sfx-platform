@@ -233,6 +233,20 @@ A live stage uses elapsed time from the observed start. It lays out received evi
 `stage.ahead` spans ahead so the clock can advance between records. The run's exit holds
 the stage. A scenario return within a looping run does not end observation.
 
+### Words fitted to their room
+
+The stage measures every word at the vocabulary's `stage.advance`: how wide a character stands,
+as a share of its size. A beat's words break into lines at it. A tile or an end panel fits its
+words to its own width. They break between words, or within an identifier after one of its
+separators (`EQUITY_MARKET_PRICE_EVIDENCE_` / `RESOLVED · 1.85 s`). Nothing is cut short, so the
+tie-out still finds each end's words. Instead the tile or panel grows down to hold its lines,
+and what stands below it moves down. A tile under one of a card's beats is at least
+`stage.tile.w` wide and centred on its beat. It is placed clear of the row's beats and tiles,
+however narrow the beat's span (a card with 15 beats gives each beat 98 px).
+
+`advance` is 0.6. In the desktop's Chromium on Windows, the widest framed word measured 0.567
+(sans, `Unmatched`) and the mono variant line 0.534 (Consolas). SF Mono on macOS is exactly 0.6.
+
 ## The experience playback export
 
 An ended run's page offers **Export experience playback** (glyph `checklist`), the `actions` block on
@@ -324,7 +338,9 @@ variants are simply the values its provider reports.
 2. **`experience-export.test.mjs`:** on the kept evidence of runs 321bffd5 (OV3 handing the work to
    the executive financial report) and ebf2933f (OV3 answering a market price question), it builds
    the export from the reads and requires it to equal the kept `export.json` except `exported.at`,
-   and verifies the kept export: it reproduces and its tie-out is the one recorded. When the engine
+   and verifies the kept export: it reproduces and its tie-out is the one recorded. In each playback
+   made from the reads, everything a tile or an end panel holds stands inside it and on nothing
+   else it holds, with words measured at `stage.advance`. When the engine
    or data changes on purpose, the kept exports are made again from the same reads and the
    difference is what is reviewed.
 3. **`experience-guard.test.mjs`:** no `experience*` module (`verify-experience-export.mjs`
@@ -345,7 +361,9 @@ variants are simply the values its provider reports.
    middle it holds what the stage shows (`experience-observe.mjs`) to the kept export: every
    schedule the stage plays is one the playback names and every one it names is played, every
    appearance and light stands as its schedule says for that moment, and each value's panel says
-   the value the export carries, as the page says it. It also operates the real switch and browser history, exercises the shared replay
+   the value the export carries, as the page says it. At the end of each run's clock, in each
+   theme, every word a tile or an end panel holds stands inside it as Chromium renders it, and on
+   no other word it holds. It also operates the real switch and browser history, exercises the shared replay
    controls, checks the objective draft and theme across switches, verifies the downloaded file,
    and counts run requests and workspace writes.
 

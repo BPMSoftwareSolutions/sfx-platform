@@ -429,7 +429,7 @@
     "hold",
     "ahead",
   "between",
-    "charW",
+    "advance",
     "head",
     "track",
     "card",
@@ -466,10 +466,11 @@
     "minimum": 0,
     "description": "How long, in milliseconds, a page following a running run waits after one layout before the next. The stage is drawn whole, so the records that arrive meanwhile are laid out together."
    },
-   "charW": {
+   "advance": {
      "type": "number",
-     "minimum": 0,
-     "description": "The width of a character of a beat's words, for breaking them into lines."
+     "exclusiveMinimum": 0,
+     "maximum": 1,
+     "description": "How wide a character stands, as a share of its size, for fitting words to their room: a beat's words break into lines at it, and a tile or an end panel grows to hold its words measured at it."
     },
     "head": {
      "type": "object",
