@@ -45,12 +45,13 @@ export function cameraSlots(c,P,{drawn}) {
     act('in','zoom-in'),act('fit','fit',true)]};
 }
 
-// The camera on the canvas. The canvas stands whole in the window below where it starts: the room left there (--cm-room)
-// bounds every circuit, and the estate's canvas is that tall. map: the console's circuit host, persistent while the circuit in it is drawn again;
+// The camera on the canvas. The canvas stands whole in the window below where it starts and above foot (the console's
+// status line, which stays at the window's foot): the room left there (--cm-room) bounds every circuit, and the estate's
+// canvas is that tall. map: the console's circuit host, persistent while the circuit in it is drawn again;
 // host: the camera's controls, persistent; draw(host, slots): the camera block drawn into it, patched so a
 // pressed control keeps focus. show(view, key) after every draw: view the look shown (its camera, or none),
 // key the circuit it is (a look, capability, child and run newly drawn opens fitted).
-export function mountCamera({map,host,draw}) {
+export function mountCamera({map,host,draw,foot=null}) {
   let P=null,key=null,cam=null,drag=null,swallow=false,said='';
   const svg=()=>map.querySelector('svg.cm-circuit');
   // Each drawing's own fit while the camera holds it: its view box and its viewBox animation, given back on Fit.
@@ -110,12 +111,13 @@ export function mountCamera({map,host,draw}) {
   function fit() { cam=null;paint();map.scrollIntoView?.({block:'nearest'}); }
   let room=0;
   function measure() {
-    const next=Math.max(320,Math.floor(innerHeight-(map.getBoundingClientRect().top+scrollY)-16));
-    if(next!==room) { room=next; map.style.setProperty('--cm-room',next+'px'); }
+    const below=foot && getComputedStyle(foot).position==='sticky' ? foot.offsetHeight : 0;
+    const next=Math.max(320,Math.floor(document.documentElement.clientHeight-below-(map.getBoundingClientRect().top+scrollY)-12));
+    if(next!==room) { room=next; map.style.setProperty('--cm-room',next+'px'); map.style.scrollMarginBottom=(below+12)+'px'; }
   }
   measure();
   addEventListener('resize',measure);
-  if(typeof ResizeObserver==='function') new ResizeObserver(measure).observe(document.documentElement);
+  if(typeof ResizeObserver==='function') { const seen=new ResizeObserver(measure); seen.observe(document.documentElement); if(foot) seen.observe(foot); }
   function keys(e) {
     if(!P || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select')) return;
     const k=e.key;

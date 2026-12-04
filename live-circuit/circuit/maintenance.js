@@ -63,7 +63,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
   // The person's camera over a look that holds one, its controls drawn from the camera block beside the circuit.
-  const camera=mountCamera({map,host:$('cm-camera'),draw:(host,slots)=>redraw(host,n=>block(n,'camera',slots))});
+  const camera=mountCamera({map,host:$('cm-camera'),foot:$('status'),draw:(host,slots)=>redraw(host,n=>block(n,'camera',slots))});
   let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',dot={key:'',now:0,to:0,pace:1,said:'',raf:0,last:0},seekUntil=0,opened=null,routeError=null,runsOpened=null,evidenceKey='',queued=false;
   // The drawing on the map, and for the estate look the run it draws.
   let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',phasesShown='',prefix=null;

@@ -124,15 +124,16 @@ try {
   const cameraAct=name=>cameraBar.locator('[data-camera-act="'+name+'"]');
   const shown=()=>page.evaluate(()=>{ const s=document.querySelector('#cm-map svg.cm-circuit'),v=s.viewBox.animVal;
     return {x:v.x,y:v.y,w:v.width,h:v.height,glides:Boolean(s.querySelector(':scope > animate[attributeName=viewBox]')),scale:s.getScreenCTM().a,box:s.getAttribute('viewBox')}; });
-  // At the top of the page, where the circuit, every chip of it and the camera's controls stand against the window.
+  // At the top of the page, where the circuit, every chip of it and the camera's controls stand against the window
+  // above the console's status line, which stays at the window's foot.
   const atTop=()=>page.evaluate(()=>{ scrollTo(0,0);
     const s=document.querySelector('#cm-map svg.cm-circuit').getBoundingClientRect(),bar=document.querySelector('[data-camera]');
-    const c=bar && !bar.hidden ? bar.getBoundingClientRect() : null;
+    const c=bar && !bar.hidden ? bar.getBoundingClientRect() : null,status=document.querySelector('#status').getBoundingClientRect();
     const out=[...document.querySelectorAll('#cm-map svg.cm-circuit .cm-f-chip')].map(f=>f.getBoundingClientRect())
       .filter(f=>f.left<s.left-0.5 || f.top<s.top-0.5 || f.right>s.right+0.5 || f.bottom>s.bottom+0.5).length;
-    return {circuit:Math.round(s.bottom),camera:c ? Math.round(c.bottom) : null,view:innerHeight,out}; });
+    return {circuit:Math.round(s.bottom),camera:c ? Math.round(c.bottom) : null,view:Math.round(Math.min(document.documentElement.clientHeight,status.top)),out}; });
   const seenWhole=async label=>{ const w=await atTop();
-    assert(w.circuit<=w.view,label+': at the top of the page the whole circuit stands in the window ('+w.circuit+' of '+w.view+'px)');
+    assert(w.circuit<=w.view,label+': at the top of the page the whole circuit stands in the window, above its status line ('+w.circuit+' of '+w.view+'px)');
     assert(w.camera===null || w.camera<=w.view,label+': and so does its camera ('+w.camera+' of '+w.view+'px)');
     assert.equal(w.out,0,label+': every chip stands on the canvas'); };
   const pointOf=(x,y)=>page.evaluate(([x,y])=>{ const s=document.querySelector('#cm-map svg.cm-circuit');
@@ -204,7 +205,7 @@ try {
       await page.evaluate(()=>scrollTo(0,400));
       await page.keyboard.press('0');
       await zoomSays(100);
-      const inView=await page.evaluate(()=>{ const r=document.querySelector('#cm-map svg.cm-circuit').getBoundingClientRect(); return [r.top,r.bottom,innerHeight]; });
+      const inView=await page.evaluate(()=>{ const r=document.querySelector('#cm-map svg.cm-circuit').getBoundingClientRect(); return [r.top,r.bottom,Math.min(document.documentElement.clientHeight,document.querySelector('#status').getBoundingClientRect().top)]; });
       assert(inView[0]>=0 && inView[1]<=inView[2],'Fit brings the whole canvas into view ('+inView.map(Math.round).join(', ')+')');
       const again=await shown();
       assert(again.glides,'Fit gives the canvas its own fit back');
