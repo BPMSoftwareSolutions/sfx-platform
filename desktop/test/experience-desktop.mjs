@@ -136,7 +136,19 @@ try {
   const {R,read,exported}=kept[0];
   const reads=()=>heard.filter(h=>h.path.startsWith('/workspace/runs/')).length;
   const beforeReopen=reads();
+  // A tab opened before babb3ec has the old vocabulary in its module map.
+  // Serve that shape on the shell's first import, then serve the installed
+  // assets on the recovery read. All run evidence is still the retained run.
+  const kindsRoute='**/circuit/experience/data/kinds.json';
+  let kindsRequests=0, persist=false;
+  await page.route(kindsRoute,async route=>{
+    if (++kindsRequests!==1 && !persist) return route.continue();
+    const res=await route.fetch(), previous=await res.json();
+    delete previous.stage.advance; previous.stage.charW=8.2;
+    await route.fulfill({response:res,json:previous});
+  });
   reading=read; await open(R,exported);
+  assert.equal(kindsRequests,2,'A mixed release recovers once in the same document');
   assert.equal(reads(),beforeReopen,'Reopening a retained run reuses its completed reads');
   const links=name=>page.getByRole('link',{name,exact:true});
   const draft=strip.locator('[data-objective-input]');
@@ -194,6 +206,18 @@ try {
   assert.equal(reads(),prior,'Switching, playing and exporting issued no further run reads');
   assert.deepEqual(errors,[]); assert.deepEqual(writes,[]);
   console.log('PASS shared run, objective draft, replay, pause, step, seek, speed, history, themes and verified export');
+  // A consistently broken release must still fail validation and leave Live circuit usable.
+  persist=true; kindsRequests=0;
+  await page.goto(new URL(W.switch.home,origin).href);
+  const alert=page.locator('#experience-body [role=alert]');
+  await alert.waitFor();
+  assert.match(await alert.innerText(),/\$\.stage: advance is missing/);
+  assert.match(await alert.innerText(),/\$\.stage\.charW:/);
+  assert.equal(await page.locator('body > [role=alert]').count(),0);
+  assert.equal(kindsRequests,2,'Persistent inconsistency stops after one fresh read');
+  await links(W.switch.live).click();
+  assert.equal(await alert.isVisible(),false);
+  console.log('PASS mixed-release recovery and explicit failure for invalid assets');
 } finally {
   const child=app.process();
   if(child.exitCode===null && !child.signalCode) {

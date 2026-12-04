@@ -45,7 +45,11 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
         hosts.top.replaceChildren(back);
         hosts.page.textContent = W.page.reading;
         loading = import('./experience.js').then(module => { factory = module.createExperience; frame(); })
-          .catch(error => { hosts.page.textContent = error.message; });
+          .catch(error => {
+            const alert = document.createElement('pre');
+            alert.setAttribute('role', 'alert'); alert.textContent = error.message;
+            hosts.page.replaceChildren(alert);
+          });
       }
       controller?.draw();
       if (update) frame();

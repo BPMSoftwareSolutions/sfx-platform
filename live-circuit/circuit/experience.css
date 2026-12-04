@@ -1,5 +1,6 @@
 /* Keep the stage artwork and its typography local to the experience. */
 @scope (.xp-surface) {
+pre[role="alert"]{white-space:pre-wrap;overflow-wrap:anywhere}
 :scope{
   color-scheme:dark;
   --bg:#08090a;

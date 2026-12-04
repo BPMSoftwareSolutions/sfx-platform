@@ -102,7 +102,7 @@ tests and the export's verifier run the same code.
 
 | Module | What it does |
 |---|---|
-| `experience-data.js` | Loads `experience/registry.json`. Holds every document to its contract at load with `contract-check.js`. A departure stops the page and is said in full |
+| `experience-data.js` | Loads the registered documents and validates them against their contracts. If loading or validation fails in an open tab, it reads the static registry, documents and schemas once more outside the browser's module cache. A persistent failure is shown in the Live experience pane. This recovery leaves the shared run and playhead untouched. |
 | `experience-fill.js` | `fill(template, values)`: a template of the words, filled. A module of its own so that the console fills the switch's links without loading the experience. `experience-data.js` re-exports it |
 | `experience-derive.js` | `derive(capability, kinds)`: a capability document becomes a derived UI/UX contract, plus the operations no derive rule names |
 | `experience-align.js` | `align(...)`: a UI/UX contract against its capability document, the run's timeline and the vocabulary. Returns problems, notes and each step's status |
