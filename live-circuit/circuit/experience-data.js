@@ -31,11 +31,7 @@ export const sizes = registry.icons.sizes;
 export { registry, contracts };
 
 // A template's {names} filled; a [segment] is said only where every name in it has a value.
-export function fill(template, values) {
-  const has = k => values[k] !== undefined && values[k] !== null && values[k] !== '';
-  return String(template).replace(/\[([^[\]]*)\]/g, (_, inner) => [...inner.matchAll(/\{([a-zA-Z]+)\}/g)].every(([, k]) => has(k)) ? inner : '')
-    .replace(/\{([a-zA-Z]+)\}/g, (m, k) => has(k) ? String(values[k]) : m);
-}
+export { fill } from './experience-fill.js';
 
 // An operation's name within its capability: its id without the capability's own prefix (<capability>.).
 export const localName = (id, capability) => String(id).startsWith(capability + '.') ? String(id).slice(capability.length + 1) : String(id);

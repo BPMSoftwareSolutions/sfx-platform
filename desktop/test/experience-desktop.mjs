@@ -31,15 +31,17 @@ delete env.ELECTRON_DISABLE_SANDBOX;
 delete env.SFX_API_ENDPOINT;
 const app=await electron.launch({args:[desktopRoot],env,chromiumSandbox:true,timeout:60000});
 try {
-  const page=await app.firstWindow(),errors=[],writes=[];
+  const page=await app.firstWindow(),errors=[],writes=[],heard=[];
   page.setDefaultTimeout(30000);
   let reading=kept[0].read,watching=true;
   page.on('pageerror',e=>{ if(watching) errors.push(e.message); });
   await page.route('**/workspace/**',async route=>{
     const req=route.request(),url=new URL(req.url());
     if(req.method()!=='GET') { writes.push(req.method()+' '+url.pathname); return route.fulfill({status:405,json:{error:'NOT_KEPT'}}); }
-    try { return route.fulfill({status:200,json:await reading(url.pathname+url.search)}); }
-    catch(e) { return route.fulfill({status:e.status ?? 500,json:e.body ?? {error:String(e.message)}}); }
+    // Each read that reaches the network, its query in one order, with how it was answered.
+    const asked=new URL(url); asked.searchParams.sort();
+    try { const json=await reading(url.pathname+url.search); heard.push({path:asked.pathname+asked.search,status:200}); return route.fulfill({status:200,json}); }
+    catch(e) { heard.push({path:asked.pathname+asked.search,status:e.status ?? 500}); return route.fulfill({status:e.status ?? 500,json:e.body ?? {error:String(e.message)}}); }
   });
   await page.waitForURL(url=>url.protocol==='http:',{waitUntil:'load'});
   const origin=new URL(page.url()).origin;
@@ -107,9 +109,26 @@ try {
   watching=true;
   await open(R);
   assert.deepEqual(await themeNow(),[back,back],'Chosen on the console, the theme is the experience\'s');
+  // A read is read once. What the console has received, the experience does not ask again, and an ended run opened
+  // again on the experience asks nothing: the kept run has ended, so each of its reads is one that cannot change. The
+  // browser's kept reads are cleared first, so the console reads its run afresh.
+  const quiet=async()=>{ for(let seen=-1;seen!==heard.length;) { seen=heard.length; await page.waitForTimeout(1500); } };
+  await page.evaluate(()=>caches.keys().then(names=>Promise.all(names.map(name=>caches.delete(name)))));
+  heard.length=0; watching=false;
+  await page.goto(new URL(toConsole,origin).href);
+  await page.locator('#cm-bar').getByRole('link',{name:W.switch.experience,exact:true}).and(page.locator(`[href="${toExperience}"]`)).waitFor();
+  await quiet();
+  const byConsole=new Set(heard.filter(h=>h.status===200).map(h=>h.path));
+  assert(byConsole.size>0,'The console reads its run');
+  heard.length=0; watching=true;
+  await open(R); await quiet();
+  assert.deepEqual(heard.map(h=>h.path).filter(path=>byConsole.has(path)),[],'The experience asks nothing the console has read');
+  heard.length=0;
+  await open(R); await quiet();
+  assert.deepEqual(heard.map(h=>h.path),[],'An ended run opened again on the experience asks nothing');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability experience · '+kept.length+' kept runs over their retained reads only, each in '+themes.size+' themes, at the end and the middle of its clock: every schedule the playback names played and standing as it says, every value the export carries said in its panel; the theme carried across the experience switch both ways; zero workspace writes');
+  console.log('PASS Electron capability experience · '+kept.length+' kept runs over their retained reads only, each in '+themes.size+' themes, at the end and the middle of its clock: every schedule the playback names played and standing as it says, every value the export carries said in its panel; the theme carried across the experience switch both ways; no read the console received asked again, and an ended run opened again asking nothing; zero workspace writes');
 } finally {
   const child=app.process();
   if(child.exitCode===null && !child.signalCode) {

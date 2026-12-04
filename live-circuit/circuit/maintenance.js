@@ -8,7 +8,10 @@
 // again from fresh documents whenever what they show changes. Opening a level
 // reads; it never admits a run.
 import {block,redraw,withBlocks} from './console-blocks.js';
-import {blocks as experienceBlocks,W as XW,fill as xfill} from './experience-data.js';
+// The experience switch's words and block only: the console never loads the experience itself.
+import XW from './experience/data/words.json' with { type: 'json' };
+import switchBlock from './experience/data/blocks/experience-switch.json' with { type: 'json' };
+import {fill as xfill} from './experience-fill.js';
 import {mountCamera} from './console-camera.js';
 import {createConsole} from './console-view.js';
 import {scenarioConsole,estateDrawing,runEstate,statusesOf,timingOf,estateTiming} from './console-scene.js';
@@ -25,6 +28,11 @@ import { executionGraph, invokingNode, createExecutionPrefix, runExecutions } fr
 import { OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { nodeRows, nodeStatus, rowLabel, sceneKey, selectionForScene } from './explorer-model.mjs';
 import { circuitParts, readTrail, stage, draftScope, sectionsFor, catalogueMatches } from './maintenance-model.mjs';
+// The reads the console receives are kept in this browser for a while (workspace-reads.js), so that the experience,
+// opened on the same run, does not read them again. The console's own reads and what it does with them are unchanged.
+import XK from './experience/data/kinds.json' with { type: 'json' };
+import { keepReads } from './workspace-reads.js';
+keepReads(XK.reads.keep);
 
 const $ = id => document.getElementById(id);
 const button = (text, onclick, attrs = {}) => el('button', { type:'button', class:'cm-btn', text, onclick, ...attrs });
@@ -152,7 +160,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const owning=runtime.owningRun?.() ?? null,run=runtime.state.apiId ?? runtime.state.pinned ?? (owning ? runtime.runIdOf(owning) : null)
       ?? new URLSearchParams(location.search).get('run');
     const S=XW.switch,href=run ? xfill(XW.runPage,{run}) : state.capability ? xfill(XW.opensAlone,{capability:state.capability}) : S.home;
-    withBlocks({blocks:experienceBlocks},()=>block(host,'experience-switch',{label:S.label,look:{nav:'cm-views',link:'cm-view',now:'cm-now',large:true},links:[
+    withBlocks({blocks:{[switchBlock.id]:switchBlock}},()=>block(host,switchBlock.id,{label:S.label,look:{nav:'cm-views',link:'cm-view',now:'cm-now',large:true},links:[
       {href:location.pathname+location.search,glyph:S.liveGlyph,text:S.live,now:'cm-now',current:'page'},
       {href,glyph:S.experienceGlyph,text:S.experience,now:'',current:''}]}));
   }

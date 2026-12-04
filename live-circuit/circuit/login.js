@@ -4,6 +4,8 @@
 import { $ } from './site.js';
 import { safeReturn } from './access-policy.mjs';
 import { clearSecrets } from './website.js';
+// A sign-in or sign-out forgets the workspace reads this browser keeps (workspace-reads.js).
+import { forgetReads } from './workspace-reads.js';
 const session = '/workspace/session';
 const messages = {
   AUTHENTICATION_REJECTED: 'The identifier or password was not accepted.',
@@ -67,6 +69,7 @@ $('sign-in').addEventListener('submit', async event => {
   $('submit').disabled = true;
   status('Signing in…');
   try {
+    await forgetReads();
     const result = await call(session, { method: 'POST', body: JSON.stringify({ identifier, password }) });
     if (result.ok && result.body?.disposition === 'AUTHENTICATED') {
       status('Signed in.', 'ok');
@@ -86,6 +89,7 @@ $('sign-in').addEventListener('submit', async event => {
 $('sign-out').addEventListener('click', async () => {
   $('sign-out').disabled = true;
   try {
+    await forgetReads();
     const result = await call(`${session}/logout`, { method: 'POST', body: '{}' });
     status(signedOut[result.body?.disposition] ?? 'Sign-out could not be confirmed.', result.body?.disposition === 'REVOCATION_UNCONFIRMED' ? 'error' : 'ok');
     render({ authenticated: false });

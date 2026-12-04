@@ -14,6 +14,7 @@
   "shows",
   "statuses",
   "charts",
+  "reads",
   "stage",
   "words"
  ],
@@ -399,6 +400,26 @@
    },
    "description": "The charts a show drawn as a chart may be (its chart's form), each laid out by experience-chart.js from the figures the output carries: what each says and the glyph it is drawn with. A new chart is a new entry here, its layout there and its look in the stylesheet."
   },
+  "reads": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "atOnce",
+    "keep"
+   ],
+   "properties": {
+    "atOnce": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "How many of a page's reads are in flight at once. The API host answers each request on one of a bounded number of request kernels, one request a kernel at a time, and a request that finds none free waits for one: reads sent all at once take no less time than the same reads in turn, and hold the reads that draw the stage behind reads that only fill it. The page sends the rest in turn, those that draw first."
+    },
+    "keep": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "How long, in milliseconds, this browser keeps the workspace reads the console and the experience receive (workspace-reads.js), so that each read is read once. A kept read stands for asking it again only when it cannot have changed since; a sign-out, or a read refused for the session, forgets them all."
+    }
+   }
+  },
   "stage": {
    "type": "object",
    "additionalProperties": false,
@@ -406,6 +427,8 @@
     "width",
     "margin",
     "hold",
+    "ahead",
+  "between",
     "charW",
     "head",
     "track",
@@ -433,7 +456,17 @@
      "minimum": 0,
      "description": "How long, in milliseconds, the end of a run holds before it plays again."
     },
-    "charW": {
+    "ahead": {
+     "type": "number",
+     "minimum": 0,
+     "description": "How far ahead of now, in milliseconds, a running run is laid out, so its clock plays on in real time between the layouts its records bring; the page lays it out again before its clock gets there."
+    },
+    "between": {
+    "type": "number",
+    "minimum": 0,
+    "description": "How long, in milliseconds, a page following a running run waits after one layout before the next. The stage is drawn whole, so the records that arrive meanwhile are laid out together."
+   },
+   "charW": {
      "type": "number",
      "minimum": 0,
      "description": "The width of a character of a beat's words, for breaking them into lines."

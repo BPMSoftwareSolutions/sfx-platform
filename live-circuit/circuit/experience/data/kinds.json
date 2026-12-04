@@ -402,10 +402,16 @@
    "glyph": "blocks"
   }
  ],
+ "reads": {
+  "atOnce": 2,
+  "keep": 900000
+ },
  "stage": {
   "width": 1600,
   "margin": 40,
   "hold": 6000,
+  "ahead": 8000,
+  "between": 1000,
   "charW": 8.2,
   "head": {
    "ask": 900,

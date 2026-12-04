@@ -30,22 +30,29 @@ export function ranScenarios(run, capability, roots, entry) {
 // The reads that draw a capability the run executed, through the page's read (a workspace path → its body; a failure
 // throws): its entry scenario, its details (null where it did not answer, with why), and each other scenario its
 // executions ran. Each read as the page holds it: a slide without its image, which its svg gives again.
-//   readCircuit(read, { capability, namespace, scenario, roots }, run) → { capability, scenarios: [{ path, body }], details }
-export async function readCircuit(read, { capability, namespace = null, scenario = null, roots = [] }, run = null) {
+//   readCircuit(read, { capability, namespace, scenario, roots }, run, early?) → { capability, scenarios: [{ path, body }], details }
+//   early, where given, has the entry scenario alone as soon as it is read ({ capability, scenarios: [entry], details: null,
+//   detailsBecause: null }), so a page can draw the capability while its other reads are still on their way.
+export async function readCircuit(read, { capability, namespace = null, scenario = null, roots = [] }, run = null, early = null) {
   const path = (kind, scenarioId) => workspaceUrl('/workspace/circuits/{capabilityId}/' + kind,
     { capabilityId: capability, ...(namespace ? { namespaceId: namespace } : {}), ...(scenarioId ? { scenarioId } : {}) });
   const plain = body => ({ ...body, slides: (body.slides ?? []).map(({ imageUrl, ...slide }) => slide),
     ...(body.detailSlides ? { detailSlides: body.detailSlides.map(({ imageUrl, ...slide }) => slide) } : {}) });
   const scenarioRead = async id => { const p = path('scenario', id); return { path: p, body: plain(await read(p)) }; };
   const first = await scenarioRead(scenario);
+  early?.({ capability, scenarios: [first], details: null, detailsBecause: null });
   const [details, ...more] = await Promise.all([
     read(path('details')).then(body => ({ path: path('details'), body }), error => ({ path: path('details'), because: error.message })),
     ...(run ? ranScenarios(run, capability, roots, first.body) : []).map(scenarioRead)]);
   return { capability, scenarios: [first, ...more], details: 'body' in details ? { path: details.path, body: details.body } : null,
     ...('because' in details ? { detailsBecause: details.because } : {}) };
 }
-// A capability's document from its reads (readCircuit).
-export const circuitDocument = c => documentOf(c.scenarios[0].body, c.scenarios.slice(1).map(s => s.body), c.details?.body ?? null);
+// A capability's document from its reads (readCircuit): made once for the same reads, which a page lays out again and again.
+const made = new WeakMap();
+export const circuitDocument = c => {
+  if (!made.has(c)) made.set(c, documentOf(c.scenarios[0].body, c.scenarios.slice(1).map(s => s.body), c.details?.body ?? null));
+  return made.get(c);
+};
 
 export function derive(cap, M) {
   const K = M.kinds, W = M.words, refused = [];

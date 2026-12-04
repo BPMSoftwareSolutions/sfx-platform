@@ -5,10 +5,11 @@
 // Its chrome (the top row, the trail, the page head, the notes and the stage frame) is mounted before any read, and
 // the reads fill it. It reads what the console reads and nothing else: the run, its records (paged once for an ended
 // run, followed on its event stream while it runs), its output once it has returned, and each executed capability's
-// scenario and details reads, each once, through one cache. The experience's engine lays the run out
-// (experience-timeline.js, experience-derive.js, experience-export.js playbackOf), and console-blocks.js draws it from
-// the experience's pages and blocks. Every word is in experience/data. It admits no run, polls nothing, and writes
-// nothing but the export it is asked for.
+// scenario and details reads, each once, through one cache. Every read is asked for as soon as it is known and none
+// is waited for: what has landed is drawn, and each read that lands fills the stage. The experience's engine lays the
+// run out (experience-timeline.js, experience-derive.js, experience-export.js playbackOf), and console-blocks.js draws
+// it from the experience's pages and blocks. Every word is in experience/data. It admits no run, polls nothing, and
+// writes nothing but the export it is asked for.
 import { mountSprite, block, workspaceBlock, withBlocks, redraw } from './console-blocks.js';
 import { blocks, sizes, pages, W, K, model, authored, fill } from './experience-data.js';
 import { recordsOf, timelineOf, capabilitiesOf } from './experience-timeline.js';
@@ -21,6 +22,8 @@ import { readEventStream, inlineGraph } from './observe-panel.js';
 import { capturedTimestamp } from './deck-trace.js';
 import { ended } from './estate-runs.mjs';
 import { download } from './run-surfaces.js';
+import { keepReads, keptRead } from './workspace-reads.js';
+keepReads(K.reads.keep);
 
 const q = new URLSearchParams(location.search);
 const runId = q.get('run') || null, cap = q.get('cap') || null;
@@ -51,6 +54,8 @@ const S = {
   outputAt: null,
   running: false,     // followed on the event stream
   held: false,        // it returned while the page followed it: the ended state is held, not replayed
+  returned: false,    // its exit record has arrived: its stage is held while the estate records the run
+  endKnown: null,     // when a read of the run that says it has ended arrived
   because: null,      // why the page cannot draw what it was asked for
   failures: new Map(),// each capability whose circuit could not be read or made a document, with why
   circuits: [],       // each capability's reads, as the last layout used them
@@ -62,7 +67,53 @@ const cursor = () => S.events.at(-1)?.cursor ?? 0;
 
 // ---- Reads ----
 
-async function request(path) {
+// The API host answers each request on one of a bounded number of request kernels, one request a kernel at a time, and a
+// request that finds none free waits for one (sfx-api host/serve.py). Reads sent all at once take no less time than the
+// same reads in turn, and hold the reads that draw the stage behind reads that only fill it. So the page keeps at most
+// kinds.json reads.atOnce in flight, and sends the next by its rank, the first asked first within a rank: the run and
+// its records; the graphs their markers name; the run's own capability's scenarios; the output; each other
+// capability's scenarios; and last each details read, which the stage does not need to draw.
+const RANK = { run: 0, graph: 1, root: 2, output: 3, scenario: 4, details: 5 };
+const waiting = [];
+let inFlight = 0;
+async function request(path, rank = RANK.run) {
+  const kept = await reused(path);
+  if (kept !== undefined) return kept;
+  return new Promise((resolve, reject) => { waiting.push({ path, rank, resolve, reject }); send(); });
+}
+// A read this browser has kept (workspace-reads.js), from the console or from this page, stands for asking it again
+// only when it cannot have changed since: the run's own read once it says the run has ended; once the run has ended,
+// its output and the graphs its markers name; its records read from the host, when they were asked after a read of
+// the run said it had ended; and each circuit read asked after the run started. Every other read is asked of the host.
+const keptAt = new Map();
+async function reused(path) {
+  const k = await keptRead(path);
+  if (!k) return undefined;
+  const [where] = path.split('?'), askedSince = at => Date.parse(k.sent) >= at;
+  const stands = where === runs ? ended(k.body)
+    : where === `${runs}/output` || where === `${runs}/graph` ? Boolean(S.run && ended(S.run))
+    : where === `${runs}/events` ? S.endKnown !== null && askedSince(Date.parse(S.endKnown))
+    : where.startsWith('/workspace/circuits/') ? Boolean(S.run) && askedSince(capturedTimestamp(S.run.startedAt))
+    : false;
+  if (!stands) return undefined;
+  keptAt.set(path, k.at);
+  return k.body;
+}
+// The run's read; one that says the run has ended says so from when it arrived.
+async function readRun() {
+  const run = await request(runs);
+  if (ended(run)) S.endKnown ??= keptAt.get(runs) ?? new Date().toISOString();
+  return run;
+}
+function send() {
+  while (inFlight < K.reads.atOnce && waiting.length) {
+    const next = waiting.reduce((first, w) => w.rank < first.rank ? w : first);
+    waiting.splice(waiting.indexOf(next), 1);
+    inFlight++;
+    fetchRead(next.path).then(next.resolve, next.reject).finally(() => { inFlight--; send(); });
+  }
+}
+async function fetchRead(path) {
   const response = await fetch(path, { credentials: 'same-origin', redirect: 'error', cache: 'no-store', headers: { accept: 'application/json' } });
   const text = await response.text();
   let body; try { body = JSON.parse(text); } catch { body = text; }
@@ -75,18 +126,24 @@ async function request(path) {
 // Each circuit read once, through one cache, as the console reads the scenarios a run executed. A read that failed
 // stays failed: it is said, never read again on the page's behalf.
 const cache = new Map();
-const read = path => { if (!cache.has(path)) cache.set(path, request(path)); return cache.get(path); };
+// A circuit read's rank: a details read last; a scenario of the capability the page is about before any other's.
+const rankOf = path => {
+  const [where] = path.split('?'), capability = decodeURIComponent(where.split('/').at(-2) ?? '');
+  return where.endsWith('/details') ? RANK.details : capability === (S.run?.capability?.subject ?? cap) ? RANK.root : RANK.scenario;
+};
+const read = path => { if (!cache.has(path)) cache.set(path, request(path, rankOf(path))); return cache.get(path); };
 
-// Events as the page receives them: a graph.captured marker that carries no graph has its graph read, as the console
-// reads it; one the host cannot serve stays the marker.
-async function take(events) {
+// Events as the page receives them, kept at once. A graph.captured marker that carries no graph has its graph read, as
+// the console reads it, without holding back the events behind it: the records stand with the marker until the graph
+// lands, and the stage is laid out again then. One the host cannot serve (409) stays the marker.
+const graphReads = new Map();
+function take(events) {
   for (const e of events) {
     if (!Number.isSafeInteger(e?.cursor) || e.cursor <= cursor()) continue;
     const marker = e.kind === 'graph.captured' && !inlineGraph(e) ? e.payload?.rootExecutionId : null;
-    if (marker && !S.graphs.has(marker)) {
-      try { S.graphs.set(marker, await request(`${runs}/graph?rootExecutionId=${encodeURIComponent(marker)}`)); }
-      catch (error) { if (error.status !== 409) throw error; }
-    }
+    if (marker && !graphReads.has(marker)) graphReads.set(marker, request(`${runs}/graph?rootExecutionId=${encodeURIComponent(marker)}`, RANK.graph).then(
+      graph => { S.graphs.set(marker, graph); changed(); },
+      error => { if (error.status !== 409) { S.because = fill(W.reasons.recordsFailed, { why: error.message }); draw(); } }));
     S.events.push(e);
   }
 }
@@ -94,38 +151,83 @@ async function take(events) {
 async function retained(after) {
   for (;;) {
     const p = await request(`${runs}/events?after=${after}`);
-    await take(p.events ?? []);
+    take(p.events ?? []);
     if (!p.hasMore || !(p.nextCursor > after)) return;
     after = p.nextCursor;
   }
 }
-// The run's output, once it has returned.
-async function readOutput() {
-  if (S.run?.output && S.run.output.available === false) S.output = { read: false, because: fill(W.reasons.outputFailed, { why: JSON.stringify(S.run.output) }) };
-  else {
-    try { S.output = { read: true, value: await request(`${runs}/output`) }; }
-    catch (e) { S.output = { read: false, because: fill(W.reasons.outputFailed, { why: e.message }) }; }
-  }
-  S.outputAt = new Date().toISOString();
+// An ended run's records: the ones its event stream carried to its end frame, where this browser kept that stream
+// whole (from the first record, none missing or cut short, the run's exit among them); otherwise its retained ones.
+async function records() {
+  const k = await keptRead(`${runs}/events/stream?after=0`), events = k?.body?.events ?? [];
+  const whole = k && !k.body.gap && events.length && events.every((e, i) => e?.cursor === i + 1 && !e.truncated && !e.payload?.truncated)
+    && events.some(e => e.kind === 'run.exited');
+  return whole ? take(events) : retained(0);
 }
-// The circuits of every capability the run executed, each scenario it ran read once.
-async function circuitsOf(built, also = []) {
+// The run's output, once it has returned.
+// Asked as the run's exit record arrives (early), an output the host does not serve yet is waited for, not failed.
+async function readOutput(early = false) {
+  if (S.run?.output && S.run.output.available === false && !early) S.output = { read: false, because: fill(W.reasons.outputFailed, { why: JSON.stringify(S.run.output) }) };
+  else {
+    try { S.output = { read: true, value: await request(`${runs}/output`, RANK.output) }; }
+    catch (e) { if (early) return; S.output = { read: false, because: fill(W.reasons.outputFailed, { why: e.message }) }; }
+  }
+  S.outputAt = keptAt.get(`${runs}/output`) ?? new Date().toISOString();
+}
+// ---- Circuits: each capability's reads, asked for the moment the records name it ----
+// A layout never waits for a read. Every capability the records name has its reads asked for at once, all of them
+// together, and the stage is laid out again as each lands: a capability is drawn as soon as its entry scenario is in,
+// and its details and the other scenarios it ran fill it as they arrive. Only an ended run's last layout and its
+// export wait for every read (complete).
+const landed = new Map();   // capability → its reads, as far as they have landed
+const asked = new Map();    // capability → { key, done }: the reads last asked for, and what they were asked with
+const readsOf = r => r ? [r.scenarios.map(s => s.path).join(' '), r.details?.path ?? '', r.detailsBecause ?? ''].join('|') : '';
+const wantedOf = (built, also = []) => {
   const ran = built ? capabilitiesOf(built) : [];
-  const wanted = [...ran, ...also.filter(a => !ran.some(c => c.capability === a.capability))];
-  const got = await Promise.all(wanted.map(c => readCircuit(read, c, built?.run ?? null).then(
-    r => { S.failures.delete(c.capability); return r; },
-    e => { S.failures.set(c.capability, fill(W.reasons.circuitFailed, { capability: c.capability, why: e.message })); return null; })));
-  return got.filter(Boolean);
+  return [...ran, ...also.filter(a => !ran.some(c => c.capability === a.capability))];
+};
+function ask(built, also = []) {
+  // The scenarios a capability ran are read from the run's graphs, which grow as its records arrive.
+  const now = S.events.length + '|' + S.graphs.size;
+  return Promise.all(wantedOf(built, also).map(c => {
+    const key = JSON.stringify(c) + '|' + now, was = asked.get(c.capability);
+    if (was?.key === key) return was.done;
+    const done = readCircuit(read, c, built?.run ?? null, r => { if (!landed.has(c.capability)) { landed.set(c.capability, r); changed(); } }).then(
+      r => { S.failures.delete(c.capability); if (readsOf(r) !== readsOf(landed.get(c.capability))) { landed.set(c.capability, r); changed(); } return r; },
+      e => { S.failures.set(c.capability, fill(W.reasons.circuitFailed, { capability: c.capability, why: e.message })); changed(); return null; });
+    asked.set(c.capability, { key, done });
+    return done;
+  }));
+}
+const circuitsFor = (built, also = []) => wantedOf(built, also).map(c => landed.get(c.capability)).filter(Boolean);
+// Every read in: every graph a marker names, and every read of every capability the records then name.
+async function complete(also = []) {
+  for (;;) {
+    const graphs = graphReads.size;
+    await Promise.all(graphReads.values());
+    const built = runId && S.events.length ? timelineOf(recordsOf(S.events, S.graphs)) : null;
+    await ask(built && !built.refused ? built : null, also);
+    if (graphReads.size === graphs) return built && !built.refused ? built : null;
+  }
 }
 
 // ---- Layout: records, then the timeline, then the stage ----
 
-let laying = false, again = false;
-// A new layout starts only when the last has finished and something has arrived since.
+let laying = false, again = false, laid = -Infinity;
+// A new layout starts only when the last has finished and something has arrived since, each in a task of its own: the
+// stage is drawn whole, so the page draws and answers between layouts, and the records that arrive meanwhile are laid out
+// together. While a run is followed, layouts are at least kinds.json stage.between apart.
 function changed() { again = true; if (!laying) void lay(); }
 async function lay() {
   laying = true;
-  try { while (again) { again = false; await layOnce(); } }
+  try {
+    while (again) {
+      await new Promise(r => setTimeout(r, S.running ? Math.max(0, laid + K.stage.between - performance.now()) : 0));
+      again = false;
+      laid = performance.now();
+      await layOnce();
+    }
+  }
   catch (e) { S.because = e.message; draw(); }
   finally { laying = false; }
 }
@@ -135,25 +237,37 @@ async function layOnce() {
   const usable = built && !built.refused ? built : null;
   if (page === 'alignment') return layAlignment(usable);
   if (!usable) return draw();
-  const circuits = await circuitsOf(usable);
-  const elapsed = S.running ? Math.max(0, Date.now() - capturedTimestamp(usable.run.startedAt)) : 0;
+  void ask(usable);
+  const circuits = circuitsFor(usable);
+  const rootCap = usable.timeline.executions[0]?.capability;
+  // The root's reads are on their way: the frame stands, saying so.
+  if (!landed.has(rootCap) && !S.failures.has(rootCap)) return draw();
+  // The run's own capability has returned: nothing after it happens on the stage, which is held there. The host publishes
+  // the run's exit record, and serves its output, only once it has completed the run, which has taken over a minute.
+  if (S.running && usable.timeline.executions[0]?.returned != null) Object.assign(S, { running: false, held: true, returned: true });
+  // A running run is laid out ahead of now, to the second whole kinds.json stage.ahead after it, so its clock plays on in
+  // real time until its next layout, and the stage's length, which every animation's timing is a part of, changes only
+  // once a span.
+  const elapsed = S.running ? (Math.floor(sinceStart(usable) / K.stage.ahead) + 2) * K.stage.ahead : 0;
   const P = playbackOf({ built: usable, circuits, output: S.output, at: S.outputAt ?? new Date().toISOString(), running: S.running, elapsed });
   for (const [c, why] of P.failed) S.failures.set(c, fill(W.reasons.capFailed, { capability: c, why }));
-  const rootCap = usable.timeline.executions[0]?.capability;
   if (!P.stage && !S.running) S.because = S.failures.get(rootCap) ?? W.reasons.noRun;
-  Object.assign(S, { circuits, P, built: usable, elapsed });
+  Object.assign(S, { circuits, P, built: usable });
   draw();
 }
 // The alignment page: the capability's contract beside its circuit, aligned against the run where one is open.
 async function layAlignment(built) {
   const alone = { capability: cap };
+  void ask(built, [alone]);
+  // Its reads are on their way: the frame stands, saying so.
+  if (!landed.has(cap) && !S.failures.has(cap)) return draw();
   if (built) {
-    const circuits = await circuitsOf(built, [alone]);
+    const circuits = circuitsFor(built, [alone]);
     const P = playbackOf({ built, circuits, output: S.output, at: S.outputAt ?? new Date().toISOString() });
     for (const [c, why] of P.failed) S.failures.set(c, fill(W.reasons.capFailed, { capability: c, why }));
     Object.assign(S, { circuits, P, built });
   } else {
-    const circuits = await circuitsOf(null, [alone]);
+    const circuits = circuitsFor(null, [alone]);
     const capabilities = new Map();
     for (const c of circuits) { try { capabilities.set(c.capability, circuitDocument(c)); } catch (e) { S.failures.set(c.capability, fill(W.reasons.capFailed, { capability: c.capability, why: e.message })); } }
     const M0 = model({ capabilities });
@@ -217,7 +331,8 @@ function scope() {
     lede: root.component ? (root.component.kind === W.page.objectiveKind ? W.page.lede.objective : W.page.lede.other) : '' };
   s.crumbs = { links: [estateCrumb(), ...runCrumb], glyph: W.page.runGlyph, title: fill(W.page.runCrumb, { short }) };
   s.notes.read = S.because ? note('unread', S.because) : reading ? note('reading', W.page.reading)
-    : values?.read ? note('read', fill(W.page.read, { at: values.read.at })) : note('unread', values?.because ?? W.reasons.running);
+    : values?.read ? note('read', fill(W.page.read, { at: values.read.at, minutes: K.reads.keep / 60000 }))
+    : note('unread', S.returned && !S.output ? W.reasons.returned : values?.because ?? W.reasons.running);
   s.stage = S.P?.stage ?? (reading ? frame() : null);
   s.live = shown(values);
   // Until the run has returned, a value not yet read waits: it exists and is on its way.
@@ -253,16 +368,27 @@ function draw() {
   hosts.page.setAttribute('aria-busy', String(!S.P && !S.because && Boolean(runId || cap)));
   clock(s.stage);
 }
-// The run's clock. An ended run plays from its start on its own clock, holds and plays again. A running run stands as
-// it stands now, and does not repeat. A run that returned while the page followed it holds its ended state.
+// The run's clock. An ended run plays from its start on its own clock, holds and plays again; a layout that fills it
+// as its reads land keeps its clock where it is. A running run plays in real time, at the time since it started: its
+// stage is laid out ahead of now (kinds.json stage ahead), and laid out again before its clock gets there, with no
+// read. A run that returned while the page followed it holds its ended state.
+let relay = null, clockedSvg = null, clockedDur = null;
+const sinceStart = built => Math.max(0, Date.now() - capturedTimestamp(built.run.startedAt));
 function clock(stage) {
   const svg = hosts.page.querySelector('svg.cx-svg');
   if (!svg || page !== 'run' || !S.P?.stage || stage !== S.P.stage) return;
-  const T = S.built.timeline, total = parseFloat(stage.dur) * 1000;
-  if (S.running) { svg.setCurrentTime(Math.min(S.elapsed, total - 1) / 1000); svg.pauseAnimations(); }
+  const T = S.built.timeline;
+  clearTimeout(relay);
+  if (S.running) {
+    // The stage's clock runs on by itself between layouts. It is set only where the stage is new to it, stood still, or
+    // changed its length; and the stage is laid out again when the clock reaches the next whole span.
+    const since = sinceStart(S.built);
+    if (svg !== clockedSvg || svg.animationsPaused() || stage.dur !== clockedDur) { svg.setCurrentTime(since / 1000); svg.unpauseAnimations(); }
+    relay = setTimeout(changed, (Math.floor(since / K.stage.ahead) + 1) * K.stage.ahead - since);
+  }
   else if (S.held) { svg.setCurrentTime(T.ms / 1000); svg.pauseAnimations(); }
-  else if (stage !== clocked) { svg.setCurrentTime(0); svg.unpauseAnimations(); }
-  clocked = stage;
+  else if (clocked === null) { svg.setCurrentTime(0); svg.unpauseAnimations(); }
+  clocked = stage; clockedSvg = svg; clockedDur = stage.dur;
 }
 
 // ---- The export ----
@@ -274,7 +400,9 @@ async function exportPlayback() {
   // Say so before the tie-out takes the thread.
   await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
   try {
-    const doc = await experienceExport({ run: S.run, records: recordsOf(S.events, S.graphs), output: S.output, circuits: S.circuits, at: new Date().toISOString() });
+    // The export's sources are every read: any still on its way is waited for.
+    const built = await complete();
+    const doc = await experienceExport({ run: S.run, records: recordsOf(S.events, S.graphs), output: S.output, circuits: circuitsFor(built), at: new Date().toISOString() });
     download(fill(W.export.file, { short: doc.run.short }), JSON.stringify(doc));
     const t = doc.tieOut, rules = t.rules.length;
     tell(t.tiedOut ? 'ties' : 'findings', t.tiedOut ? fill(W.export.ties, { rules })
@@ -295,31 +423,46 @@ mountSprite();
 draw();
 async function open() {
   if (!runId) { if (cap) changed(); return; }
-  try { S.run = await request(runs); }
+  // The run first, as the console reads it: an ended run's records are its retained ones, read with its output; a
+  // running run's arrive on its event stream from the first, and the host serves no retained read of a run in progress.
+  try { S.run = await readRun(); }
   catch (e) { S.because = fill(W.reasons.runFailed, { why: e.message }); return draw(); }
   if (ended(S.run)) {
-    try { await Promise.all([retained(0), readOutput()]); }
-    catch (e) { S.because = fill(W.reasons.recordsFailed, { why: e.message }); return draw(); }
+    const [failed] = await Promise.all([records().then(() => null, e => e), readOutput()]);
+    if (failed) { S.because = fill(W.reasons.recordsFailed, { why: failed.message }); return draw(); }
+    changed();
+    await complete();
     return changed();
   }
   // A running run: its records as they arrive, each laying the stage out again.
   S.running = true;
-  draw();
-  let why = null;
+  changed();
+  let why = null, early = null;
   try {
     const response = await fetch(`${runs}/events/stream?after=${cursor()}`, { credentials: 'same-origin', redirect: 'error' });
-    await readEventStream(response, async (kind, event) => {
+    await readEventStream(response, (kind, event) => {
       if (kind === 'gap' || kind === 'end') return;
-      await take([event]);
+      take([event]);
+      // The run's exit record: the host publishes it once it has completed the run and serves the output from then, and
+      // ends the stream only once the estate has recorded the run, which can take far longer. The output is asked for
+      // now; the stage is held, if its capability's return did not already hold it.
+      if (event.kind === 'run.exited' && !early) {
+        Object.assign(S, { running: false, held: true, returned: true });
+        early = readOutput(true).then(changed);
+      }
       changed();
     });
   } catch (e) { why = e.message; }
-  // The stream has ended: the records it did not carry, then the run as it stands.
-  try { await retained(cursor()); S.run = await request(runs); }
+  // The stream has ended: the records it did not carry, and the run as it stands, read together.
+  try { [, S.run] = await Promise.all([retained(cursor()), readRun()]); }
   catch (e) { why ??= e.message; }
   if (!S.run || !ended(S.run)) { S.running = false; S.because = fill(W.reasons.recordsFailed, { why: why ?? S.run?.state }); return draw(); }
-  await readOutput();
+  // The output asked for at the return is waited for, not asked again; one the host did not serve then is read now.
+  await early;
+  if (!S.output?.read) await readOutput();
   Object.assign(S, { running: false, held: true });
+  changed();
+  await complete();
   changed();
 }
 void open();

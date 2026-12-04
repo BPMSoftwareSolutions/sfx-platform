@@ -12,9 +12,11 @@ import { configuration } from '../../clients/api/sfx-api.mjs';
 import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
 import { readCircuit, circuitDocument, contractFor } from './experience-derive.js';
 import { align } from './experience-align.js';
-import { model, authored, W, fill } from './experience-data.js';
+import { model, authored, W, K, fill } from './experience-data.js';
 
-const V = W.sweep, started = Date.now(), AT_ONCE = 6;
+// As many reads in flight as a page keeps (kinds.json reads.atOnce): the API host serves every request on a few request
+// kernels, one at a time each, so more would only hold everyone else's requests behind the sweep's.
+const V = W.sweep, started = Date.now(), AT_ONCE = K.reads.atOnce;
 let reads = 0, bytes = 0;
 const { endpoint, token } = configuration({});
 const forward = path => fetch(endpoint + path, { headers: { authorization: 'Bearer ' + token, accept: 'application/json' }, redirect: 'error' });

@@ -14,7 +14,7 @@
    "other": "Each step lights as it works and acts out what it does. The capabilities it hands work to open as their own cards, the sources they consult fill as they are read, and what they find appears as it becomes known. Point at any part to see what it stands for; open it to see its UI/UX contract beside its circuit."
   },
   "objectiveKind": "objective",
-  "read": "The values are the run's own, read from its output where the estate retains it at {at}, held in this page's memory and kept nowhere.",
+  "read": "The values are the run's own, read from its output where the estate retains it at {at}. This browser keeps the reads it receives for {minutes} minutes, so that each is read once, and forgets them when you sign out.",
   "notes": {
    "read": {
     "tone": "quiet",
@@ -137,6 +137,7 @@
   "recordsFailed": "The run's records could not be read: {why}",
   "circuitFailed": "The circuit of {capability} could not be read: {why}",
   "running": "The run is still going: its output is read once it returns.",
+  "returned": "The run has returned: its output is read once the estate has recorded the run.",
   "noRun": "The run names no execution the experience can draw.",
   "capFailed": "The capability {capability} could not be read: {why}"
  },

@@ -1,4 +1,5 @@
 import { workspaceUrl } from './workspace-url.mjs';
+import { forgetReads } from './workspace-reads.js';
 // Shared behavior for the platform pages (home, sign-in): host data, session,
 // release identity and the database circuit preview. Every value shown comes
 // from a same-origin read; a value that cannot be read is shown as unavailable.
@@ -63,6 +64,7 @@ export async function circuitPreview({ figure, caption, link, label }, hero) {
 }
 
 export async function signOut() {
+  await forgetReads();
   return json('/workspace/session/logout', { method: 'POST', body: '{}' });
 }
 
