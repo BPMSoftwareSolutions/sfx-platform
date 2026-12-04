@@ -339,17 +339,36 @@ function traceOf(view, d, run, R, N, executions, timing = null) {
       const z = s.kind === 'received' ? between(t0, t1) : s.kind === 'pending' ? between(t1, t2) : between(t2, null);
       if (z) s.word.appear = z;
     }
-    // The canvas fits the cards shown so far: from the run's own, it glides out to take in each card as it appears, and holds them all at the end.
-    const F = V.views[view].fit, chips = new Map();
-    for (const fr of d.frames) if (fr.card && !chips.has(fr.card)) chips.set(fr.card, fr);
+    // The canvas fits what is shown so far: from the run's own card, it glides out to take in each card as it appears, with everything drawn
+    // for it (its chip, its pins and the calls into it) and the view's margin around, and holds the whole drawing once every card is shown.
+    const F = V.views[view].fit, extent = new Map();
+    const grow = (/** @type {string} */ card, /** @type {number[]} */ q) => {
+      const e = extent.get(card);
+      extent.set(card, e ? [Math.min(e[0], q[0]), Math.min(e[1], q[1]), Math.max(e[2], q[2]), Math.max(e[3], q[3])] : q);
+    };
+    for (const fr of d.frames) if (fr.card) grow(fr.card, [fr.x, fr.y, fr.x + fr.w, fr.y + fr.h]);
+    for (const w of d.wires) {
+      const card = w.card ?? (w.to ? cardOfPart(w.to) : undefined);
+      if (!card || !extent.has(card) || !w.d) continue;
+      // Every point a wire passes, each move of a multi-part path (a chip's pins) included.
+      const at = [...w.d.matchAll(/([MLHV])([^MLHV]*)/g)].reduce((/** @type {{ x: number, y: number, q: number[] }} */ s, [, c, args]) => {
+        const n = args.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+        if (c === 'H') s.x = n[0]; else if (c === 'V') s.y = n[0]; else [s.x, s.y] = n;
+        s.q = [Math.min(s.q[0], s.x), Math.min(s.q[1], s.y), Math.max(s.q[2], s.x), Math.max(s.q[3], s.y)];
+        return s;
+      }, { x: 0, y: 0, q: [Infinity, Infinity, -Infinity, -Infinity] }).q;
+      if (at.every(Number.isFinite)) grow(card, at);
+    }
+    const [wx, wy, ww, wh] = String(d.box).split(' ').map(Number), whole = [wx, wy, wx + ww, wy + wh];
+    const order = [...reached.entries()].filter(([card]) => extent.has(card)).sort((p, q) => p[1] - q[1]);
     let box = /** @type {number[] | null} */ (null);
     /** @type {[number, string][]} */
     const keys = [];
     const glide = F.glide / total, say = (/** @type {number[]} */ q) => q.map(r1).join(' ');
-    for (const [card, at] of [...reached.entries()].sort((p, q) => p[1] - q[1])) {
-      const fr = chips.get(card);
-      if (!fr) continue;
-      const next = [Math.min(box?.[0] ?? 0, fr.x - F.margin), Math.min(box?.[1] ?? 0, fr.y - F.margin), Math.max(box?.[2] ?? 0, fr.x + fr.w + F.margin), Math.max(box?.[3] ?? 0, fr.y + fr.h + F.margin)];
+    for (const [i, [card, at]] of order.entries()) {
+      const e = extent.get(card);
+      const next = i === order.length - 1 ? whole : [Math.max(whole[0], Math.min(box?.[0] ?? 0, e[0] - F.margin)), Math.max(whole[1], Math.min(box?.[1] ?? 0, e[1] - F.margin)),
+        Math.min(whole[2], Math.max(box?.[2] ?? 0, e[2] + F.margin)), Math.min(whole[3], Math.max(box?.[3] ?? 0, e[3] + F.margin))];
       if (!box) { keys.push([0, say([next[0], next[1], next[2] - next[0], next[3] - next[1]])]); box = next; continue; }
       if (next.every((z, j) => z === box?.[j])) continue;
       const from = Math.max(timeOf(at), keys[keys.length - 1][0]), to = Math.min(1, from + glide);

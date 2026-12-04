@@ -98,9 +98,11 @@
 .cm-k-white{--k:var(--text)}
 .cm-k-muted{--k:var(--muted)}
 .cm-circuit-frame{margin:0 0 14px;padding:0;border:1px solid var(--line);border-radius:18px;background:radial-gradient(120% 90% at 30% 0%,rgba(var(--accent-rgb),.08),transparent 60%),var(--bg);overflow:auto hidden}
-.cm-circuit{display:block;width:100%;height:auto;max-height:calc(100vh - 150px);margin:0 auto}
+/* Every circuit stands whole in the room the window leaves below the canvas's top (--cm-room, console-camera.js). */
+.cm-circuit{display:block;width:100%;height:auto;max-height:var(--cm-room,calc(100vh - 150px));margin:0 auto}
 .cm-circuit.cm-focus{max-height:56vh}
-.cm-circuit.cm-wide{width:auto;max-height:none}
+/* The scenario circuit blueprint stands at its one scale at most, drawn smaller to stand whole on a smaller canvas. */
+.cm-circuit.cm-wide{width:auto;max-width:100%;max-height:var(--cm-room,calc(100vh - 150px))}
 .cm-frames,.cm-hits,.cm-chips{isolation:auto}
 .cm-f{fill:none;stroke:var(--k);stroke-width:2}
 .cm-f-boundary{fill:color-mix(in srgb,var(--k) 3%,transparent);stroke-width:2.5;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--k) 45%,transparent))}
@@ -121,8 +123,15 @@
 .cm-w-received{fill:var(--gold)}
 .cm-w-pending{fill:var(--accent-light)}
 .cm-w-returned{fill:var(--green)}
-.cm-circuit.cm-fit{width:100%;height:calc(100vh - 190px);min-height:520px;max-height:none}
+.cm-circuit.cm-fit{width:100%;height:var(--cm-room,calc(100vh - 190px));min-height:320px;max-height:none}
 .cm-circuit.cm-dots{background-image:radial-gradient(rgba(var(--accent-rgb),.22) 1.1px,transparent 1.6px);background-size:22px 22px}
+/* The camera over a circuit whose view holds one (blocks/camera.json): zoom out, the zoom, zoom in, fit. */
+.cm-camera{display:flex;align-items:center;gap:2px;height:40px;box-sizing:border-box;padding:0 5px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg-2) 90%,transparent);backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.32);font-size:12.5px;color:var(--muted)}
+.cm-camera-hint{padding:0 10px 0 8px;white-space:nowrap}
+.cm-camera-act{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:30px;height:30px;padding:0 7px;border:0;border-radius:999px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
+.cm-camera-act:hover:not(:disabled){background:var(--panel-2)}
+.cm-camera-act:disabled{opacity:.42;cursor:default}
+.cm-camera-zoom{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;color:var(--text)}
 .cm-wire{fill:none;stroke:var(--k);stroke-width:2;stroke-linejoin:round}
 .cm-w-lead{stroke-width:3.5}
 .cm-dashed{stroke-dasharray:8 7}

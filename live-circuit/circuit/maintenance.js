@@ -7,7 +7,8 @@
 // and the estate home's runs are the console's pages (run-surfaces.js), drawn
 // again from fresh documents whenever what they show changes. Opening a level
 // reads; it never admits a run.
-import {block} from './console-blocks.js';
+import {block,redraw} from './console-blocks.js';
+import {mountCamera} from './console-camera.js';
 import {createConsole} from './console-view.js';
 import {scenarioConsole,estateDrawing,runEstate,statusesOf,timingOf,estateTiming} from './console-scene.js';
 import {components,traceOf,runOf as runStates,executionsOf,placeOf,stepOf as reached} from './console-layout.js';
@@ -61,6 +62,8 @@ const PART_LEVELS=new Set(['given','field','event','operation','provider','outco
 export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true}) {
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
+  // The person's camera over a look that holds one, its controls drawn from the camera block beside the circuit.
+  const camera=mountCamera({map,host:$('cm-camera'),draw:(host,slots)=>redraw(host,n=>block(n,'camera',slots))});
   let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',dot={key:'',now:0,to:0,pace:1,said:'',raf:0,last:0},seekUntil=0,opened=null,routeError=null,runsOpened=null,evidenceKey='',queued=false;
   // The drawing on the map, and for the estate look the run it draws.
   let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',phasesShown='',prefix=null;
@@ -644,6 +647,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       map.replaceChildren(el('div',{class:'cm-empty',id:'empty'},[line(said)]));
     }
     if(lastFrame) frame(lastFrame.deck,lastFrame.deck===deck?lastFrame.traversal:null,{run:lastFrame.run,playback:lastFrame.playback});
+    // The camera holds for the circuit drawn: a look, capability, child and, in the estate, run newly drawn opens fitted.
+    camera.show(V.views[lk],[lk,state.capability ?? '',runtime.state.childRoot ?? '',lk==='estate' && now?.source ? runtime.runIdOf(now.source) ?? now.runId ?? '' : ''].join('|'));
     levelBody({at,n,entry,levels,deck,doc,ws,sc,key,changes,evidence});
     if(active?.isConnected && lens.contains(active) && document.activeElement!==active) {
       active.focus({preventScroll:true});

@@ -102,6 +102,10 @@
       "as": "glyphs"
     },
     {
+      "file": "data/blocks/camera.json",
+      "as": "block"
+    },
+    {
       "file": "data/blocks/run-strip.json",
       "as": "block"
     },

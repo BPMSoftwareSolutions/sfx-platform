@@ -81,7 +81,9 @@
       "about",
       "text",
       "pop",
-      "trace"
+      "trace",
+      "scale",
+      "camera"
      ],
      "properties": {
       "label": {
@@ -100,6 +102,11 @@
       "width": {
        "type": "number",
        "minimum": 0
+      },
+      "scale": {
+       "type": "number",
+       "exclusiveMinimum": 0,
+       "description": "The page's pixels to the drawing's units, one for every capability: the most the drawing stands at (the drawing's display). On a canvas narrower than that, or a window shorter, it is drawn smaller to stand whole, and it never scrolls across."
       },
       "text": {
        "type": "object",
@@ -138,6 +145,9 @@
       },
       "trace": {
        "$ref": "#/$defs/route"
+      },
+      "camera": {
+       "$ref": "#/$defs/camera"
       }
      },
      "additionalProperties": {
@@ -155,7 +165,7 @@
        }
       ]
      },
-     "description": "The blueprint laid wide: its width is what its pages need, each as wide as its operations or its providers, so the view declares none."
+     "description": "The blueprint laid wide: its width is what its pages need, each as wide as its operations or its providers, so the view declares none. It stands at its scale at most, fit whole to a smaller canvas, and the person's camera zooms into it."
     },
     "blueprint": {
      "type": "object",
@@ -421,7 +431,8 @@
       "grid",
       "chip",
       "pin",
-      "fit"
+      "fit",
+      "camera"
      ],
      "properties": {
       "label": {
@@ -478,6 +489,9 @@
       },
       "trace": {
        "$ref": "#/$defs/route"
+      },
+      "camera": {
+       "$ref": "#/$defs/camera"
       }
      },
      "additionalProperties": {
@@ -495,7 +509,7 @@
        }
       ]
      },
-     "description": "The estate view: a chip for each capability the run executed, in a grid, each holding its scenario circuit blueprint (the wide view's drawing of it, at the chip's scale); its width comes from its columns, so it declares none. grid, chip and pin lay the chips out; fit says how the canvas fits the chips shown so far (its margin, and how long each widening takes, in seconds)."
+     "description": "The estate view: a chip for each capability the run executed, in a grid, each holding its scenario circuit blueprint (the wide view's drawing of it, at the chip's scale); its width comes from its columns, so it declares none. grid, chip and pin lay the chips out; fit says how the canvas fits what is shown so far: everything drawn for each chip shown (its chip, its pins and the calls into it) with its margin around, each widening taking its glide in seconds, and the whole drawing once every chip is shown. The person's camera zooms and pans over it; while it holds, the canvas no longer fits itself."
     }
    }
   },
@@ -873,6 +887,50 @@
       "$ref": "#/$defs/visit"
      },
      "description": "Through the run's calls: back from the call to the operation's provider, once the card it invoked has answered."
+    }
+   }
+  },
+  "camera": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "least",
+    "most",
+    "step",
+    "wheel",
+    "pan"
+   ],
+   "description": "The person's camera over the view's drawing, held by the console apart from the drawing (console-camera.js). Its zoom is a share of the drawing as the canvas fits it (1), taken about a point that stays where it stood, and it pans. Until the person moves it the canvas fits the drawing itself; once moved it holds across every redraw of the same circuit, and the canvas no longer fits itself, until Fit gives the canvas its own fit back. A look newly drawn opens fitted. A view that declares none fits its drawing to the canvas and holds no camera.",
+   "properties": {
+    "least": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 1,
+     "description": "The least zoom: the drawing at its smallest, as a share of the drawing fitted to the canvas."
+    },
+    "most": {
+     "type": "number",
+     "minimum": 1,
+     "maximum": 64,
+     "description": "The most zoom, as a multiple of the drawing fitted to the canvas."
+    },
+    "step": {
+     "type": "number",
+     "exclusiveMinimum": 1,
+     "maximum": 4,
+     "description": "What one press of zoom in (its control, or +) multiplies the zoom by; zoom out (its control, or -) divides it by the same."
+    },
+    "wheel": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 0.05,
+     "description": "The zoom a wheel turned with Ctrl (or ⌘), or a pinch, makes about the pointer: e^(wheel × the pixels turned up). The wheel alone scrolls the page."
+    },
+    "pan": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "maximum": 400,
+     "description": "How far an arrow key moves the view that way, in the page's pixels. A drag moves the drawing with the pointer and opens nothing."
     }
    }
   }

@@ -20,6 +20,13 @@
       "edge": 36,
       "top": 100,
       "scale": 0.6,
+      "camera": {
+        "least": 0.5,
+        "most": 8,
+        "step": 1.25,
+        "wheel": 0.002,
+        "pan": 60
+      },
       "lane": {
         "side": 300,
         "gap": 20
@@ -551,6 +558,13 @@
       "fit": {
         "margin": 40,
         "glide": 0.9
+      },
+      "camera": {
+        "least": 0.5,
+        "most": 12,
+        "step": 1.25,
+        "wheel": 0.002,
+        "pan": 60
       },
       "text": {
         "title": 30,

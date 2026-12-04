@@ -1,0 +1,119 @@
+{
+  "$schema": "contracts/block.schema.json",
+  "id": "camera",
+  "label": "Camera",
+  "meaning": "Over a circuit whose view holds a camera: zoom out, the zoom as a share of the circuit fitted to the canvas, zoom in, and fit, each a glyph with its words and what it does; a control that cannot act says why on hover or focus. How else the camera moves is said beside them.",
+  "slots": {
+    "label": {
+      "kind": "text",
+      "required": true,
+      "about": "What the controls are, for a reader who cannot see them."
+    },
+    "hint": {
+      "kind": "text",
+      "about": "The other ways to move the camera: the wheel with Ctrl or a pinch, and a drag."
+    },
+    "controls": {
+      "kind": "list",
+      "required": true,
+      "about": "In order: each control its name, glyph, words and what it does, and why it cannot act now where it cannot; the zoom itself is a readout, its words and what they say.",
+      "fields": {
+        "name": "value",
+        "glyph": "value",
+        "text": "text",
+        "word": "text",
+        "about": "text",
+        "why": "text",
+        "readout": "flag"
+      }
+    }
+  },
+  "parts": [
+    {
+      "tag": "div",
+      "class": "cm-camera",
+      "attrs": {
+        "role": "toolbar",
+        "aria-label": "@label"
+      },
+      "children": [
+        {
+          "tag": "span",
+          "when": "@hint",
+          "class": "cm-camera-hint",
+          "text": "@hint"
+        },
+        {
+          "each": "@controls",
+          "as": "c",
+          "children": [
+            {
+              "tag": "output",
+              "when": "@c/readout",
+              "class": "cm-camera-zoom",
+              "attrs": {
+                "data-camera-zoom": "@c/name",
+                "title": "@c/about",
+                "aria-label": "@c/about"
+              },
+              "text": "@c/text"
+            },
+            {
+              "unless": "@c/readout",
+              "children": [
+                {
+                  "tag": "button",
+                  "unless": "@c/why",
+                  "class": "cm-camera-act",
+                  "attrs": {
+                    "type": "button",
+                    "data-camera-act": "@c/name",
+                    "aria-label": "@c/text",
+                    "title": "@c/about"
+                  },
+                  "children": [
+                    {
+                      "icon": "@c/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "when": "@c/word",
+                      "class": "cm-camera-word",
+                      "text": "@c/word"
+                    }
+                  ]
+                },
+                {
+                  "tag": "button",
+                  "when": "@c/why",
+                  "class": "cm-camera-act",
+                  "attrs": {
+                    "type": "button",
+                    "data-camera-act": "@c/name",
+                    "aria-label": "@c/text",
+                    "title": "@c/why",
+                    "disabled": true,
+                    "aria-description": "@c/why"
+                  },
+                  "children": [
+                    {
+                      "icon": "@c/glyph",
+                      "size": "sm"
+                    },
+                    {
+                      "tag": "span",
+                      "when": "@c/word",
+                      "class": "cm-camera-word",
+                      "text": "@c/word"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

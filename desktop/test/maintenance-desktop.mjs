@@ -117,6 +117,30 @@ try {
       }).slice(0,5).map(n=>{ const s=getComputedStyle(n); return `opacity ${s.opacity}, stroke ${s.strokeOpacity}, fill ${s.fillOpacity}: `+n.outerHTML.slice(0,140); }); });
     assert.deepEqual(faded,[],label);
   };
+  // The person's camera (views.json camera, blocks/camera.json): the view box the circuit shows, whether the canvas
+  // still fits itself to the chips shown (its viewBox animation), the zoom it says, and the drawing's point under a
+  // place on the page.
+  const cameraBar=page.locator('[data-camera]'),readout=cameraBar.locator('output[data-camera-zoom]');
+  const cameraAct=name=>cameraBar.locator('[data-camera-act="'+name+'"]');
+  const shown=()=>page.evaluate(()=>{ const s=document.querySelector('#cm-map svg.cm-circuit'),v=s.viewBox.animVal;
+    return {x:v.x,y:v.y,w:v.width,h:v.height,glides:Boolean(s.querySelector(':scope > animate[attributeName=viewBox]')),scale:s.getScreenCTM().a,box:s.getAttribute('viewBox')}; });
+  // At the top of the page, where the circuit, every chip of it and the camera's controls stand against the window.
+  const atTop=()=>page.evaluate(()=>{ scrollTo(0,0);
+    const s=document.querySelector('#cm-map svg.cm-circuit').getBoundingClientRect(),bar=document.querySelector('[data-camera]');
+    const c=bar && !bar.hidden ? bar.getBoundingClientRect() : null;
+    const out=[...document.querySelectorAll('#cm-map svg.cm-circuit .cm-f-chip')].map(f=>f.getBoundingClientRect())
+      .filter(f=>f.left<s.left-0.5 || f.top<s.top-0.5 || f.right>s.right+0.5 || f.bottom>s.bottom+0.5).length;
+    return {circuit:Math.round(s.bottom),camera:c ? Math.round(c.bottom) : null,view:innerHeight,out}; });
+  const seenWhole=async label=>{ const w=await atTop();
+    assert(w.circuit<=w.view,label+': at the top of the page the whole circuit stands in the window ('+w.circuit+' of '+w.view+'px)');
+    assert(w.camera===null || w.camera<=w.view,label+': and so does its camera ('+w.camera+' of '+w.view+'px)');
+    assert.equal(w.out,0,label+': every chip stands on the canvas'); };
+  const pointOf=(x,y)=>page.evaluate(([x,y])=>{ const s=document.querySelector('#cm-map svg.cm-circuit');
+    const p=new DOMPoint(x,y).matrixTransform(s.getScreenCTM().inverse()); return {x:p.x,y:p.y}; },[x,y]);
+  const close=(a,b,label,eps=0.01)=>assert(Math.abs(a-b)<=eps*Math.max(1,Math.abs(b)),label+': '+a+' is not '+b);
+  const zoomSays=async n=>assert.match(await readout.textContent(),said('camera-zoom',{n}),'The camera says '+n+'%');
+  const changed=async (was,label)=>{ await page.waitForFunction(w=>{ const v=document.querySelector('#cm-map svg.cm-circuit')?.viewBox.animVal;
+    return v && [v.x,v.y,v.width,v.height].join(' ')!==w; },[was.x,was.y,was.w,was.h].join(' '),{timeout:3000}).catch(()=>assert.fail(label)); return shown(); };
   for(const [name,look] of [['Capability node','node'],['SideFX node language','language'],
     ['In the estate','estate'],['Circuit in rows','blueprint'],['Scenario circuit blueprint','wide']]) {
     await page.getByRole('link',{name,exact:true}).click();
@@ -127,6 +151,94 @@ try {
     routed(o,look);
     assert(o.lights.some(l=>l.component===returned && l.state==='done' && l.stroked),look+' lights the outcome the run returned');
     assert(o.lights.some(l=>l.component===event && l.state==='done'),look+' lights the event the run observed');
+    const P=V.views[look].camera;
+    assert.equal(await cameraBar.isVisible(),Boolean(P),look+(P ? ' offers' : ' offers no')+' camera');
+    // A look newly drawn opens fitted, whatever the last one was zoomed to, and every circuit is seen whole.
+    if(P) await zoomSays(100);
+    await seenWhole(look);
+    if(look==='estate') {
+      const fitted=await shown();
+      assert(fitted.glides,'Fitted, the estate glides out to take in each chip as it appears');
+      // At rest, every chip shown, the fitted canvas holds the whole drawing.
+      fitted.box.split(' ').map(Number).forEach((v,i)=>close([fitted.x,fitted.y,fitted.w,fitted.h][i],v,'Fitted at rest, the estate shows its whole drawing'));
+      await cameraAct('in').click();
+      let b=await changed(fitted,'Zoom in moves the camera');
+      close(fitted.w/b.w,P.step,'Zoom in multiplies the zoom by the view\'s step');
+      assert(!b.glides,'Held, the camera stops the canvas fitting itself');
+      await zoomSays(Math.round(P.step*100));
+      // Ctrl and the wheel, or a pinch, zoom about the pointer: the drawing's point under it stays under it.
+      const r=await circuit.boundingBox(),px=r.x+r.width*0.3,py=r.y+r.height*0.4,before=await pointOf(px,py);
+      await page.mouse.move(px,py);
+      await page.keyboard.down('Control');await page.mouse.wheel(0,-100);await page.keyboard.up('Control');
+      const wheeled=await changed(b,'Ctrl and the wheel zoom');
+      close(b.w/wheeled.w,Math.exp(P.wheel*100),'The wheel turned up zooms in at the view\'s rate');
+      const after=await pointOf(px,py);
+      close(after.x,before.x,'The point under the pointer stays across');close(after.y,before.y,'The point under the pointer stays down');
+      // The wheel alone scrolls the page and leaves the camera where it is.
+      await page.mouse.wheel(0,40);await page.waitForTimeout(150);
+      const scrolled=await shown();
+      assert.deepEqual([scrolled.x,scrolled.y,scrolled.w],[wheeled.x,wheeled.y,wheeled.w],'The wheel alone does not zoom');
+      await page.evaluate(()=>scrollTo(0,0));
+      // A drag pans the drawing, from a part's link too, and opens nothing.
+      const from=await page.evaluate(()=>{ const s=document.querySelector('#cm-map svg.cm-circuit').getBoundingClientRect();
+        for(const a of document.querySelectorAll('#cm-map svg.cm-circuit a.cm-hit')) { const h=a.getBoundingClientRect(),x=h.x+h.width/2,y=h.y+h.height/2;
+          if(h.width>8 && x>s.left+150 && x<s.right-150 && y>s.top+100 && y<s.bottom-100) return {x,y}; } return null; });
+      assert(from,'A part of the zoomed estate stands on the canvas');
+      const at=page.url(),panFrom=await shown();
+      await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(from.x+120,from.y+60,{steps:6});await page.mouse.up();
+      const panned=await changed(panFrom,'A drag pans');
+      close(panned.x,panFrom.x-120/panFrom.scale,'The drag moves the drawing across with the pointer');
+      close(panned.y,panFrom.y-60/panFrom.scale,'The drag moves the drawing down with the pointer');
+      close(panned.w,panFrom.w,'A drag keeps the zoom');
+      await page.waitForTimeout(200);
+      assert.equal(page.url(),at,'A drag opens nothing');
+      // From the keyboard, on the canvas: an arrow moves the view that way, - zooms out, 0 fits, + zooms in.
+      await page.locator('#cm-map').focus();
+      await page.keyboard.press('ArrowLeft');
+      const left=await changed(panned,'An arrow pans');
+      close(left.x,panned.x-P.pan/panned.scale,'ArrowLeft shows what is to the left, by the view\'s pan');
+      await page.keyboard.press('-');
+      const out=await changed(left,'- zooms out');
+      close(left.w/out.w,1/P.step,'- divides the zoom by the step');
+      // Fit brings the whole canvas back into view from wherever the page was scrolled.
+      await page.evaluate(()=>scrollTo(0,400));
+      await page.keyboard.press('0');
+      await zoomSays(100);
+      const inView=await page.evaluate(()=>{ const r=document.querySelector('#cm-map svg.cm-circuit').getBoundingClientRect(); return [r.top,r.bottom,innerHeight]; });
+      assert(inView[0]>=0 && inView[1]<=inView[2],'Fit brings the whole canvas into view ('+inView.map(Math.round).join(', ')+')');
+      const again=await shown();
+      assert(again.glides,'Fit gives the canvas its own fit back');
+      assert.deepEqual([again.x,again.y,again.w,again.h],[fitted.x,fitted.y,fitted.w,fitted.h],'Fit shows the drawing as the canvas fitted it');
+      assert(await cameraAct('fit').isDisabled(),'Fitted, Fit cannot act');
+      assert.equal(await cameraAct('fit').getAttribute('title'),C.words['camera-fitted'],'and says why');
+      await page.keyboard.press('+');
+      await zoomSays(Math.round(P.step*100));
+    }
+    // The scenario circuit blueprint stands at one scale at most: on a canvas narrower than that, it is drawn smaller
+    // to fit, whole, and nothing scrolls across.
+    if(look==='wide') {
+      await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1100,800));
+      await page.waitForFunction(()=>innerWidth<1100);
+      const fit=await page.evaluate(()=>{ const map=document.querySelector('#cm-map'),f=map.querySelector('.cm-circuit-frame'),s=f.querySelector('svg.cm-circuit');
+        const r=s.getBoundingClientRect(),fr=f.getBoundingClientRect();
+        return {display:Number(s.getAttribute('width')),frame:f.clientWidth,across:[map.scrollWidth-map.clientWidth,f.scrollWidth-f.clientWidth],
+          left:r.left-fr.left,right:fr.right-r.right,height:r.height,view:innerHeight}; });
+      assert(fit.display>fit.frame,'At its one scale the drawing ('+fit.display+'px) is wider than this canvas ('+fit.frame+'px)');
+      assert.deepEqual(fit.across,[0,0],'The scenario circuit blueprint fits its canvas: nothing scrolls across');
+      assert(fit.left>=-0.5 && fit.right>=-0.5,'The whole circuit stands inside its frame');
+      await seenWhole('The scenario circuit blueprint on a narrow canvas');
+      // Its camera zooms into the fitted blueprint, and Fit gives its whole box back.
+      const whole=await shown();
+      await cameraAct('in').click();
+      const closer=await changed(whole,'Zoom in on the scenario circuit blueprint');
+      close(whole.w/closer.w,P.step,'Zoom in multiplies the blueprint\'s zoom by its step');
+      await cameraAct('fit').click();
+      await zoomSays(100);
+      const back=await shown();
+      assert.deepEqual([back.x,back.y,back.w,back.h],[whole.x,whole.y,whole.w,whole.h],'Fit shows the whole blueprint again');
+      await app.evaluate(({BrowserWindow})=>BrowserWindow.getAllWindows()[0].setSize(1600,1000));
+      await page.waitForFunction(()=>innerWidth>=1500);
+    }
   }
   // The run strip replays the retained run in place and returns to live. Its track is the run's clock, a mark
   // for each step, and the range over it seeks that clock.
@@ -334,9 +446,20 @@ try {
   await page.waitForFunction(()=>document.querySelector('#cm-lens [data-panel=runs-page] .cm-timeline-at')?.getAttribute('x1')==='0');
   await page.locator('#cm-map').getByText(said('estate-head-none')).waitFor();
   assert.equal(await nested.count(),0);
-  // Seek into the run, without changing view or waiting for another read.
+  // Seek into the run, without changing view or waiting for another read. The camera holds while the estate is
+  // drawn again: a chip appearing changes the drawing, not where the person is looking.
+  const unheld=await shown();
+  await cameraAct('in').click();
+  const held=await changed(unheld,'Zoom in before the estate is drawn again');
+  const drawnBefore=await circuit.elementHandle();
   await seekTo(12000);
   await nested.waitFor();
+  assert(await drawnBefore.evaluate(s=>!s.isConnected),'The estate was drawn again');
+  const holding=await shown();
+  assert.deepEqual([holding.x,holding.y,holding.w,holding.h,holding.glides],[held.x,held.y,held.w,held.h,false],'The camera holds across a redraw');
+  await cameraAct('fit').click();
+  await zoomSays(100);
+  assert((await shown()).glides,'Fit gives the redrawn estate its own fit back');
   await seekTo(7000);
   await page.locator('#cm-map').getByText(said('estate-head-one')).waitFor();
   await slider.press('Home');
@@ -371,7 +494,7 @@ try {
   assert.equal(new URL(page.url()).searchParams.get('look'),'estate');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, each run\'s route and lights placed by the run clock, the dot travelling the route as a replay plays, explicit details unavailability, the run strip page (modes, marks, seek, pause, step, live, each control saying why it cannot act, typing kept across redraws), full and partial run clocks, delayed nested reads, child redraw after rewind, operation level restored, the Runs page, its estate playback exported and verified again from its sources, catalogue filter, the estate home page with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, the scenario circuit blueprint fitted whole to a narrow canvas, the estate camera (zoom by button, Ctrl and the wheel about the pointer, drag and keys, Fit, held across a redraw), each run\'s route and lights placed by the run clock, the dot travelling the route as a replay plays, explicit details unavailability, the run strip page (modes, marks, seek, pause, step, live, each control saying why it cannot act, typing kept across redraws), full and partial run clocks, delayed nested reads, child redraw after rewind, operation level restored, the Runs page, its estate playback exported and verified again from its sources, catalogue filter, the estate home page with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

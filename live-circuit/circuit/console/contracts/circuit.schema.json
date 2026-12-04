@@ -449,7 +449,8 @@
    "properties": {
     "box": {
      "type": "string",
-     "pattern": "^0 0 [0-9.]+ [0-9.]+$"
+     "pattern": "^0 0 [0-9.]+ [0-9.]+$",
+     "description": "The drawing's whole extent, in its own units. Fitted, it is drawn whole on the canvas, and the canvas stands whole in the window below where it starts (as tall as the room left there), so a circuit is seen whole at once until the person's camera zooms in."
     },
     "width": {
      "type": "number"
@@ -605,7 +606,7 @@
           "values",
           "keyTimes"
          ],
-         "description": "In the estate view, the canvas fitting the cards shown so far: a view box held while no card appears, gliding out to take in each one as it does.",
+         "description": "In the estate view, the canvas fitting what is shown so far: a view box held while no card appears, gliding out to take in each card as it does with everything drawn for it (its chip, its pins and the calls into it) and the view's margin around, and holding the whole drawing (its box) once every card is shown. A camera the person holds sets it aside until Fit.",
          "properties": {
           "values": {
            "type": "string",
@@ -702,12 +703,12 @@
     "class": {
      "type": "string",
      "pattern": "^[a-z][a-z0-9 -]*$",
-     "description": "A class the whole drawing takes (cm-wide: a drawing wider than a screen, which scrolls across rather than shrinking its words)."
+     "description": "A class the whole drawing takes (cm-wide: the scenario circuit blueprint, at its one scale at most and drawn smaller to stand whole on a smaller canvas; cm-fit: the estate, as tall as the room the window leaves the canvas)."
     },
     "display": {
      "type": "number",
      "minimum": 0,
-     "description": "The width the drawing stands at on the page, in pixels: a drawing wider than a screen keeps one scale for every capability and scrolls across."
+     "description": "The most the drawing stands at on the page, in pixels: one scale for every capability (views.json scale). On a canvas narrower than that, or a window shorter, the drawing is drawn smaller to stand whole; it never scrolls across."
     },
     "anchors": {
      "type": "array",

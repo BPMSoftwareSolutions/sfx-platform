@@ -93,6 +93,39 @@ test('the circuit contract times every mark on the run clock, and the engine dra
   assert.deepEqual(problems(drawingContract(), drawing), [], 'The estate the engine draws holds the circuit contract');
 });
 
+// Fitted, the estate's canvas takes in everything drawn for each card shown so far (circuit contract trace fit): when it
+// has glided out to a card, that card's chip, its pins and every wire shown by then stand inside the view box; once every
+// card is shown, it holds the whole drawing.
+const shownAt = (part, t) => { const a = part.appear; if (!a) return true; const k = a.keyTimes.split(';').map(Number); return a.values.split(';')[k.findLastIndex(x => x <= t + 1e-9)] === 'visible'; };
+function extentOf(path) {
+  const xs = [], ys = []; let x = 0, y = 0;
+  for (const [, op, args] of path.matchAll(/([MLHV])([^MLHV]*)/g)) {
+    const n = args.trim().split(/[\s,]+/).filter(Boolean).map(Number);
+    if (op === 'H') for (const v of n) { x = v; xs.push(x); ys.push(y); }
+    else if (op === 'V') for (const v of n) { y = v; xs.push(x); ys.push(y); }
+    else for (let i = 0; i + 1 < n.length; i += 2) { x = n[i]; y = n[i + 1]; xs.push(x); ys.push(y); }
+  }
+  return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+}
+test('fitted, the estate takes in everything drawn for each card shown so far, and the whole drawing once every card is shown', async () => {
+  const drawing = (await exported()).layers.playback.drawing, fit = drawing.trace.fit;
+  assert(fit, 'The estate glides to fit its cards');
+  const boxes = fit.values.split(';').map(v => v.split(' ').map(Number)), times = fit.keyTimes.split(';').map(Number);
+  assert.deepEqual(boxes.at(-1), drawing.box.split(' ').map(Number), 'With every card shown, the canvas fits the whole drawing');
+  const parts = [...drawing.frames.filter(f => f.card).map(f => ({ appear: f.appear, at: [f.x, f.y, f.x + f.w, f.y + f.h], what: f.card })),
+    ...drawing.wires.filter(w => w.d).map(w => ({ appear: w.appear, at: extentOf(w.d), what: w.class }))];
+  // Where the glide comes to rest on a card: the first key, and the end of each glide.
+  for (let k = 0; k < boxes.length; k++) {
+    if (k > 0 && boxes[k].join() === boxes[k - 1].join()) continue;
+    const [x, y, w, h] = boxes[k], from = k > 0 ? times[k - 1] : 0;
+    for (const p of parts.filter(p => shownAt(p, from))) {
+      const [x0, y0, x1, y1] = p.at;
+      assert(x0 >= x - 1e-6 && y0 >= y - 1e-6 && x1 <= x + w + 1e-6 && y1 <= y + h + 1e-6,
+        `At ${times[k]} the canvas (${boxes[k].join(' ')}) leaves out ${p.what} (${p.at.join(' ')}), shown since ${from}`);
+    }
+  }
+});
+
 test('every step the run ran is a mark on the route, timed as the evidence times it', async () => {
   const doc = await exported(), steps = doc.layers.playback.drawing.trace.marks.steps;
   const expected = doc.layers.evidence.executions.flatMap(spanned), id = m => m.key + ' ' + m.step;

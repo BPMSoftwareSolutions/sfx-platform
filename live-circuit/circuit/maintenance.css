@@ -19,6 +19,11 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
   --blue: var(--accent-2); --violet: var(--orchid); --observation: var(--accent-light); --panel-solid: var(--panel); }
 #cm-bar, #cm-map, #cm-lens { background: none; }
 #cm-map { overflow: auto; border-radius: 16px; }
+#cm-map:focus { outline: none; }
+#cm-map { scroll-margin-top: 80px; }
+#cm-map.cm-panning, #cm-map.cm-panning * { cursor: grabbing !important; user-select: none; }
+/* The camera's controls stand over the canvas's lower right, taking no room of their own. */
+#cm-camera:not([hidden]) { position: relative; z-index: 5; align-self: flex-end; height: 40px; margin: -52px 12px 12px 0; }
 #cm-map .cm-circuit-frame { margin: 0; }
 #cm-lens { margin-top: 14px; overflow-wrap: anywhere; scroll-margin-top: 80px; }
 #cm-lens:focus { outline: none; }

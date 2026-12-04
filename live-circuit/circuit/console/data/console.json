@@ -899,7 +899,21 @@
     "run-said-exporting": "Reading the circuits the run executed and tying out its estate playback…",
     "run-said-exported": "Estate playback exported. It ties out: every rule holds across its {rules} rules.",
     "run-said-exported-findings": "Estate playback exported with {n} findings across {r} of its {rules} rules. The export lists each.",
-    "run-said-export-failed": "The estate playback could not be exported: {why}"
+    "run-said-export-failed": "The estate playback could not be exported: {why}",
+    "camera-label": "Zoom and pan the circuit",
+    "camera-hint": "Ctrl + scroll or pinch to zoom · drag to pan",
+    "camera-zoom": "{n}%",
+    "camera-zoom-about": "The zoom, as a share of the circuit fitted to the canvas",
+    "camera-out": "Zoom out",
+    "camera-in": "Zoom in",
+    "camera-fit": "Fit",
+    "camera-out-about": "Zoom out of the circuit (−)",
+    "camera-in-about": "Zoom into the circuit (+)",
+    "camera-fit-about": "Fit the whole circuit to the canvas again (0)",
+    "camera-fitted": "The whole circuit already fits the canvas",
+    "camera-least": "Zoomed out as far as this view goes",
+    "camera-most": "Zoomed in as far as this view goes",
+    "camera-waiting": "Nothing is drawn to zoom yet"
   },
   "outcomes": {
     "ready": {
