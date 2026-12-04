@@ -1695,3 +1695,27 @@ const runsFor = (runs, ex, consoles, readRuns) => (/** @type {string} */ c) => {
 return {wideView,blueprint,nodeView,language,estateView,components,traceOf,runOf,executionsOf,runsFor};
 }
 export const {wideView,blueprint,nodeView,language,estateView,components,traceOf,runOf,executionsOf,runsFor}=layoutEngine();
+
+/**
+ * Where the run clock places the dot on a drawing's clock (0 to 1 of its trace's dur): a run still going, where its route ends; an ended
+ * run, followed live or replayed to its end, the whole route; a replay, the mark of the step its first execution has under way, or the
+ * route's start before its first step. A replay of a scenario that has returned is placed as one replayed to its end.
+ * @param {any} trace a view's trace (traceOf) @param {{ key: string | null, step: number, running: boolean, replaying: boolean, terminal: boolean }} at
+ */
+export function placeOf(trace, { key, step, running, replaying, terminal }) {
+  if (running) return trace.marks.end;
+  if (!replaying || terminal) return 1;
+  return step ? trace.marks.steps.find((/** @type {any} */ m) => m.key === key && m.step === step)?.t ?? 0 : 0;
+}
+
+/**
+ * The step of a capability's run a traversal has reached: its furthest operation under way, waiting or passed.
+ * @param {any} t a traversal state (traversal.js) @param {Map<string, string>} scenes the capability document's scene nodes, by component
+ */
+export function stepOf(t, scenes) {
+  if (!t || !scenes) return 0;
+  let n = 0;
+  for (const [key, id] of scenes) if (key.startsWith('operation-') && (t.current?.has(id) || t.busy?.has(id) || t.visited?.has(id) || t.phases?.has(id)))
+    n = Math.max(n, Number(key.slice('operation-'.length)));
+  return n;
+}

@@ -8,7 +8,7 @@ export const CIRCUIT_FILES = new Map([
   ...['console-design.css','console-theme.css'].map(name=>['/circuit/'+name,[name,'text/css; charset=utf-8']]),
   ...['console-data.js','contract-check.js','console-documents.js','console-layout.js','console-blocks.js','console-view.js','console-scene.js'].map(name=>['/circuit/'+name,[name,'text/javascript; charset=utf-8']]),
   ['/circuit/maintenance.css', ['maintenance.css','text/css; charset=utf-8']],
-  ...['maintenance.js','maintenance-model.mjs','workspace-url.mjs'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
+  ...['maintenance.js','maintenance-model.mjs','workspace-url.mjs','estate-export.js'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],

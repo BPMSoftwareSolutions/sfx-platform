@@ -69,9 +69,24 @@
           "glyph": "@console/runs/actions/download/glyph",
           "text": "@console/runs/actions/download/label",
           "about": "@console/runs/actions/download/about"
+        },
+        {
+          "name": "export",
+          "glyph": "@console/runs/actions/export/glyph",
+          "text": "@console/runs/actions/export/label",
+          "about": "@console/runs/actions/export/about",
+          "why": "@console/runs/why/{@player/blocked/export}/label"
         }
       ],
-      "said": "@console/words/run-said-{@said}"
+      "said": {
+        "fill": "@console/words/run-said-{@said/kind}",
+        "with": {
+          "n": "@said/n",
+          "r": "@said/r",
+          "rules": "@said/rules",
+          "why": "@said/why"
+        }
+      }
     },
     {
       "block": "vitals",

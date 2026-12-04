@@ -8,13 +8,15 @@ import * as contracts from '../src/ui/contracts.mjs';
 import * as drafts from '../src/ui/drafts.mjs';
 const { validateContract, providerDraft } = contracts, { circuitDraft, localDiff } = drafts;
 import { serviceMap } from '../src/ui/service-map.mjs';
-import { permitsFullscreen } from '../src/permissions.mjs';
+import { permitsFullscreen, savesDownload } from '../src/permissions.mjs';
 
 const permissionOrigin = 'http://127.0.0.1:8792';
 assert(permitsFullscreen(permissionOrigin, permissionOrigin + '/', 'fullscreen', permissionOrigin + '/circuit/explorer'));
 for (const permission of ['automatic-fullscreen','media','display-capture','clipboard-read','geolocation','unknown']) assert(!permitsFullscreen(permissionOrigin, permissionOrigin + '/', permission, permissionOrigin));
 for (const requestingUrl of ['https://evil.invalid',permissionOrigin + '.evil.invalid','http://127.0.0.1:8793','about:blank',undefined]) assert(!permitsFullscreen(permissionOrigin, permissionOrigin + '/', 'fullscreen', requestingUrl));
 assert(!permitsFullscreen(permissionOrigin, 'https://evil.invalid/', 'fullscreen', permissionOrigin));
+assert(savesDownload(permissionOrigin, 'blob:' + permissionOrigin + '/2f6c1b7e-0d55-4c1e-9a43-6a1d8c0e9b21'), 'A file the console makes saves');
+for (const url of ['https://evil.invalid/x.json','blob:https://evil.invalid/x','blob:' + permissionOrigin + '.evil.invalid/x',permissionOrigin + '/circuit/x.json','data:application/json,{}',undefined]) assert(!savesDownload(permissionOrigin, url), String(url));
 
 const contract = { contract: 'provider-configuration-contract', version: 1, id: 'novel.quantum-service', title: 'An extension', kind: 'a-kind-not-known-to-the-host',
   fields: [{ id: 'temperature', label: 'Temperature', widget: 'number', required: true }] };

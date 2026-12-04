@@ -10,11 +10,12 @@
 import {block} from './console-blocks.js';
 import {createConsole} from './console-view.js';
 import {scenarioConsole,estateDrawing,runEstate,statusesOf} from './console-scene.js';
-import {components,traceOf,runOf as runStates,executionsOf} from './console-layout.js';
+import {components,traceOf,runOf as runStates,executionsOf,placeOf,stepOf as reached} from './console-layout.js';
 import {runFromEvidence,runsDocument,workDocument,catalogueDocument,runReport,playerDocument,executionsOf as executionsRead} from './console-documents.js';
 import {createRunList,drawStrip,drawRuns,drawEstate,actOn,evidenceExport,download} from './run-surfaces.js';
 import {liveRow,ended} from './estate-runs.mjs';
 import {runLink} from './run-evidence.mjs';
+import {estateExport} from './estate-export.js';
 import {capturedTimestamp} from './deck-trace.js';
 import {marks,V,C,pages} from './console-data.js';
 import { el } from './dom.js';
@@ -200,7 +201,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     return {mode:!playback ? 'live' : playback.preparing ? 'replay' : clock.done ? 'ended' : clock.paused ? 'paused' : 'replay',run,
       clock:src && Number.isFinite(length) ? {at:Math.min(Math.max(0,at),length),length,paused:Boolean(playback && !playback.preparing && !clock.done && clock.paused),steps} : null,
       speed:cap ? rs.rate : null,rates:cap ? policy?.replayRates ?? {} : {},policy:Boolean(policy),preparing:Boolean(playback?.preparing),
-      capability:cap,signedIn:signedIn(),held:Boolean(model?.held && src?.ended),
+      capability:cap,signedIn:signedIn(),held:Boolean(model?.held && src?.ended),estate:Boolean(owning?.graph && !owning.ambiguous),
       observer:{connection,seen:rs.apiOwned ? Number(Boolean(rs.apiRun)) : runtime.liveRuns().length},
       objective:objective.state(),scenarios:cap ? scenarios() : []};
   }
@@ -246,6 +247,39 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     objective:()=>objective.submit(),
     mic:e=>objective.mic(e)
   });
+  // What an action on the run did, said beside its actions ({kind, …}: console.json words run-said-<kind>); said for
+  // a while, or until the next is said.
+  function tell(next,{lasts=true}={}) {
+    said=next;clearTimeout(saidTimer);
+    if(lasts) saidTimer=setTimeout(()=>{ said=null; drawPages(); },next.kind.startsWith('export') ? 12000 : 4000);
+    drawPages();
+  }
+  // The ended run's estate playback, exported with every source it is drawn from and tied out (estate-export.js):
+  // the run's records, the API host's run read and every scenario read its executions ran, each read as the estate
+  // look reads it. Its findings are the point of it, so it downloads whether or not it ties out.
+  async function exportEstate() {
+    const owning=runtime.owningRun?.() ?? null;
+    if(!owning?.ended) return;
+    tell({kind:'exporting'},{lasts:false});
+    try {
+      const reads=await estateReads(owning);
+      // Say so before the tie-out takes the thread.
+      await new Promise(r=>requestAnimationFrame(()=>setTimeout(r)));
+      const doc=estateExport({records:[owning.startRecord,...owning.events.map(e=>e.record)],api:runtime.snapshot()?.api ?? null,reads,at:new Date().toISOString()});
+      download('estate-playback-'+String(doc.run.id ?? 'run').slice(0,8)+'.json',JSON.stringify(doc,null,2));
+      const t=doc.tieOut,rules=t.rules.length;
+      tell(t.tiedOut ? {kind:'exported',rules} : {kind:'exported-findings',n:t.findings.length,r:new Set(t.findings.map(f=>f.rule)).size,rules});
+    } catch(e) { tell({kind:'export-failed',why:e.message}); }
+  }
+  // Every scenario read the run's estate draws from, once each is in: a base read can name more executed scenarios.
+  async function estateReads(run) {
+    for(;;) {
+      const pending=new Set(),used=new Set();
+      runEstate(run,{consoleOf,read:(...args)=>{ const entry=read(...args); used.add(entry); if(entry.state==='loading') pending.add(entry.pending); return entry; }});
+      if(!pending.size) return [...new Set([...used].filter(e=>e.state==='ready').map(e=>e.deck))];
+      await Promise.all(pending);
+    }
+  }
   const listRows=()=>list.document(state.capability || null,zone).rows;
   actOn(lens,{
     run(name) {
@@ -253,9 +287,9 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       if(name==='download') return download('run-evidence.json',JSON.stringify(evidenceExport({snapshot:runtime.snapshot(),model:runtime.evidence(),testimony:runtime.testimony()}),null,2));
       if(name==='copy') {
         const snap=runtime.snapshot(),m=runtime.evidence();
-        const done=next=>{ said=next; clearTimeout(saidTimer); saidTimer=setTimeout(()=>{ said=null; drawPages(); },4000); drawPages(); };
-        Promise.resolve().then(()=>navigator.clipboard.writeText(runLink({...m,childRoot:snap?.childRoot},location.href))).then(()=>done('copied'),()=>done('uncopied'));
+        Promise.resolve().then(()=>navigator.clipboard.writeText(runLink({...m,childRoot:snap?.childRoot},location.href))).then(()=>tell({kind:'copied'}),()=>tell({kind:'uncopied'}));
       }
+      if(name==='export') return exportEstate();
     },
     list(name,v) {
       if(name==='again') return list.load();
@@ -297,13 +331,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     place(traversal);
   }
   // The step of the open capability's run a traversal has reached: its furthest operation under way or passed.
-  function stepOf(t) {
-    if(!t || !scene) return 0;
-    let n=0;
-    for(const [key,id] of scene.scenes) if(key.startsWith('operation-') && (t.current?.has(id) || t.busy?.has(id) || t.visited?.has(id) || t.phases?.has(id)))
-      n=Math.max(n,Number(key.slice('operation-'.length)));
-    return n;
-  }
+  function stepOf(t) { return scene ? reached(t,scene.scenes) : 0; }
   // Where the run clock places the dot on the drawing's clock: a run still going, where its route ends; an ended run,
   // followed live or replayed to its end, whole; a replay, at the step under way. The dot travels there along the
   // route at its view's speed, lighting each part as it passes and leaving the route behind it lit, then waits; a
@@ -317,9 +345,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(!svg || !trace?.marks) return;
     const playback=runtime.state.playback,replaying=Boolean(playback && !playback.clock.done);
     const key=shown.executions?.[0]?.key ?? 'root',s=stepOf(t),running=opened?.state==='running';
-    const at=running ? trace.marks.end
-      : !replaying || t?.terminal ? 1
-      : s ? trace.marks.steps.find(m=>m.key===key && m.step===s)?.t ?? 0 : 0;
+    const at=placeOf(trace,{key,step:s,running,replaying,terminal:Boolean(t?.terminal)});
     const to=Math.min(at,0.9999)*trace.seconds,id=[looking(),state.capability,runtime.state.childRoot ?? '',opened?.id ?? '',playback?.id ?? ''].join('|');
     if(id!==dot.key) { dot.key=id;dot.now=running || replaying ? 0 : to;dot.to=to; }
     if(to!==dot.to || to<dot.now) {

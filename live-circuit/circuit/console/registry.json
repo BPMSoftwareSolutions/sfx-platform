@@ -140,6 +140,7 @@
     "contracts/catalogue.schema.json",
     "contracts/circuit.schema.json",
     "contracts/console.schema.json",
+    "contracts/estate-export.schema.json",
     "contracts/glyphs.schema.json",
     "contracts/player.schema.json",
     "contracts/registry.schema.json",

@@ -51,7 +51,7 @@ test('the run strip document holds its contract in every state the strip passes 
     return i && { n: o.ordinal, label: o.name, from: i.from, state: i.to <= at ? 'done' : i.from <= at ? 'current' : 'pending', to: 'at=operation&n=' + o.ordinal };
   }).filter(Boolean);
   const held = { id: run.id, capability: cap.id, namespace: deck.namespaceId, state: 'completed', source: 'live', pinned: false };
-  const base = { rates, speed: Object.values(rates)[0] ?? null, policy: Boolean(deck.observationMap.flowPolicy), signedIn: true, held: false,
+  const base = { rates, speed: Object.values(rates)[0] ?? null, policy: Boolean(deck.observationMap.flowPolicy), signedIn: true, held: false, estate: true,
     observer: { connection: 'open', seen: runs.length }, objective: { text: '', voice: 'ready', status: null }, scenarios: [] };
   const states = [
     { mode: 'live', capability: null, run: null, clock: null, observer: { connection: 'connecting', seen: 0 } },
@@ -76,6 +76,12 @@ test('the run strip document holds its contract in every state the strip passes 
   assert.equal(ended.blocked.step, 'at-end');
   assert.equal(ended.blocked.live, undefined, 'a run the reader chose returns to live');
   assert.equal(paused.clock.marks.length, steps(0).length);
+  // The estate playback exports once the run has ended, from records that hold its complete execution graph.
+  assert.equal(opening.blocked.export, 'no-run');
+  assert.equal(running.blocked.export, 'ends-first');
+  assert.equal(ended.blocked.export, undefined);
+  assert.equal(home.blocked.export, undefined, 'the estate home exports the run it holds');
+  assert.equal(playerDocument({ ...base, ...states[5], estate: false }).blocked.export, 'no-estate');
 });
 
 test('the run list document says what became of a run named by its ID and whether every capability is listed', () => {

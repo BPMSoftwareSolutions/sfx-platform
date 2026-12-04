@@ -5,7 +5,7 @@ import { readFile, writeFile, stat } from 'node:fs/promises';
 import { desktopRoot, platformRoot } from './paths.mjs';
 import { startDesktopHost } from './server.mjs';
 import { createIdentity } from './session.mjs';
-import { permitsFullscreen } from './permissions.mjs';
+import { permitsFullscreen, savesDownload } from './permissions.mjs';
 import { validateContract } from './ui/contracts.mjs';
 import { parseTrackerTsv, projection, digest } from './ui/project-model.mjs';
 app.setName('SideFX');
@@ -32,7 +32,14 @@ else app.whenReady().then(async () => {
   const isolated = session.fromPartition(`sidefx-${process.pid}`);
   isolated.setPermissionRequestHandler((wc, permission, callback, details) => callback(permitsFullscreen(host.origin, wc?.getURL(), permission, details.requestingUrl)));
   isolated.setPermissionCheckHandler((wc, permission, requestingOrigin) => permitsFullscreen(host.origin, wc?.getURL(), permission, requestingOrigin));
-  isolated.on('will-download', event => event.preventDefault());
+  // A file the console makes (run evidence, an estate playback export) is saved where the reader chooses, through
+  // the native save dialog; SFX_DESKTOP_DOWNLOADS names a folder that takes it without one. Nothing else downloads.
+  isolated.on('will-download', (event, item) => {
+    if (!savesDownload(host.origin, item.getURL())) return event.preventDefault();
+    const name = path.basename(item.getFilename());
+    if (process.env.SFX_DESKTOP_DOWNLOADS) item.setSavePath(path.join(process.env.SFX_DESKTOP_DOWNLOADS, name));
+    else item.setSaveDialogOptions({ defaultPath: path.join(app.getPath('downloads'), name) });
+  });
   await isolated.cookies.set(host.cookie);
   // Packaged assets and same-origin services only. No renderer gets Node.
   // The same-origin Explorer is trusted packaged code; hosted executable UI

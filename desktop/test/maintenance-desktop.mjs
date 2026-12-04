@@ -6,7 +6,7 @@
 // What it expects comes from the console's engine, data and contracts over the same retained read: the
 // run strip, the Runs level and the estate home are the console's pages, read by their data attributes.
 import assert from 'node:assert/strict';
-import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {mkdir,mkdtemp,readdir,readFile,rm} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {_electron as electron} from 'playwright';
@@ -18,6 +18,7 @@ import {V,C} from '../../live-circuit/circuit/console-data.js';
 import {observeCircuit} from '../../live-circuit/circuit/console-observe.mjs';
 import {observeRecord,capturedTimestamp} from '../../live-circuit/circuit/deck-trace.js';
 import {liveRow,mergeRuns} from '../../live-circuit/circuit/estate-runs.mjs';
+import {verifyExport} from '../../live-circuit/circuit/estate-export.js';
 
 const retained=new URL('../../docs/replay-timing-fidelity/',import.meta.url);
 const deck=JSON.parse(await readFile(new URL('scene.json',retained)));
@@ -45,7 +46,8 @@ const data=new Map([
 ]);
 
 const profile=await mkdtemp(join(tmpdir(),'sfx-maintenance-'));
-const env={...process.env,SFX_DESKTOP_USER_DATA:profile,SFX_SESSION_HOME:join(profile,'empty'),
+const saved=join(profile,'downloads');await mkdir(saved);
+const env={...process.env,SFX_DESKTOP_USER_DATA:profile,SFX_DESKTOP_DOWNLOADS:saved,SFX_SESSION_HOME:join(profile,'empty'),
   SFX_API_CONFIG:join(profile,'empty.json')};
 delete env.ELECTRON_RUN_AS_NODE;
 delete env.ELECTRON_DISABLE_SANDBOX;
@@ -63,6 +65,9 @@ try {
   });
   await page.route('**/events',route=>route.fulfill({status:200,contentType:'text/event-stream',body:capture}));
   await page.waitForURL(url=>url.protocol==='http:',{waitUntil:'load'});
+  // The shell holds the console in a sandboxed frame that may save what the console makes (its exports).
+  const sandbox=(await page.locator('#explorer-frame').getAttribute('sandbox')).split(/\s+/);
+  assert.deepEqual(sandbox.sort(),['allow-downloads','allow-forms','allow-same-origin','allow-scripts'],'The console\'s frame saves its exports, and gains nothing else');
   const url=new URL('/circuit/explorer',page.url());
   url.search=new URLSearchParams({capability:capabilityId,namespace:namespaceId}).toString();
   await page.goto(url.href);
@@ -202,7 +207,27 @@ try {
   assert(Object.values(W.states).some(s=>s.label===kicker),'The run head says the run\'s state');
   await runsPage.locator('.cm-timeline-scope').getByText(new RegExp('^'+W.scopes.captured.label)).waitFor();
   assert(await runsPage.locator('.cm-span').count()>0,'Its time is drawn');
-  assert.equal(await runsPage.locator('[data-run-act]').count(),3,'Its actions: replay, copy its link, download its evidence');
+  assert.equal(await runsPage.locator('[data-run-act]').count(),4,'Its actions: replay, copy its link, download its evidence, export its estate playback');
+  // The ended run's estate playback exports: its sources and every layer drawn from them, tied out, saved as a file
+  // that verifies again from its sources alone. Exporting reads, and writes nothing to the workspace.
+  const exporting=runsPage.locator('[data-run-act=export]');
+  assert.equal(await exporting.isDisabled(),false,'The ended run exports its estate playback');
+  await exporting.click();
+  await runsPage.locator('.cm-run-said').filter({hasText:/^Estate playback exported/}).waitFor({timeout:60000});
+  // The download saves after the console says so: wait for the whole file.
+  let exported=[],doc=null;
+  for(let i=0;i<100 && !doc;i++) {
+    exported=(await readdir(saved)).filter(f=>/^estate-playback-.+\.json$/.test(f));
+    if(exported.length) try { doc=JSON.parse(await readFile(join(saved,exported[0]),'utf8')); } catch { doc=null; }
+    if(!doc) await page.waitForTimeout(100);
+  }
+  assert.equal(exported.length,1,'One export is saved');
+  const again=verifyExport(doc);
+  assert.equal(doc.format,'sfx-estate-playback-export.v1');
+  const departs=again.tieOut.findings.filter(f=>f.rule==='export-reproduces' || f.rule==='export-contract').map(f=>f.said);
+  assert(again.reproduces && again.recorded,'The saved export verifies again from its sources, to the tie-out it records: '+
+    JSON.stringify({reproduces:again.reproduces,recorded:again.recorded,departs:departs.slice(0,8)}));
+  assert.deepEqual(writes,[],'Exporting writes nothing to the workspace');
   await fullBrightness('Runs');
   // Run this capability opens its input contract with the form focused.
   await act('run').click();
@@ -346,7 +371,7 @@ try {
   assert.equal(new URL(page.url()).searchParams.get('look'),'estate');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, each run\'s route and lights placed by the run clock, the dot travelling the route as a replay plays, explicit details unavailability, the run strip page (modes, marks, seek, pause, step, live, each control saying why it cannot act, typing kept across redraws), full and partial run clocks, delayed nested reads, child redraw after rewind, operation level restored, the Runs page, catalogue filter, the estate home page with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, each run\'s route and lights placed by the run clock, the dot travelling the route as a replay plays, explicit details unavailability, the run strip page (modes, marks, seek, pause, step, live, each control saying why it cannot act, typing kept across redraws), full and partial run clocks, delayed nested reads, child redraw after rewind, operation level restored, the Runs page, its estate playback exported and verified again from its sources, catalogue filter, the estate home page with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

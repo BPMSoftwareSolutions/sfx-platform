@@ -333,7 +333,8 @@
     "scopes",
     "spans",
     "marks",
-    "actions"
+    "actions",
+    "tie-out"
    ],
    "description": "The run surfaces’ keyed words (the run strip, the objective composer, the run lists and the run report), each value a document gives (contracts/player.schema.json, run-list.schema.json, runs.schema.json) with its words, glyph, tone and what it says in full.",
    "properties": {
@@ -487,7 +488,9 @@
       "signed-out",
       "held",
       "running",
-      "no-policy"
+      "no-policy",
+      "ends-first",
+      "no-estate"
      ],
      "properties": {
       "no-capability": {
@@ -518,6 +521,12 @@
        "$ref": "#/$defs/said"
       },
       "no-policy": {
+       "$ref": "#/$defs/said"
+      },
+      "ends-first": {
+       "$ref": "#/$defs/said"
+      },
+      "no-estate": {
        "$ref": "#/$defs/said"
       }
      },
@@ -750,7 +759,8 @@
       "replay",
       "copy",
       "download",
-      "say"
+      "say",
+      "export"
      ],
      "properties": {
       "replay": {
@@ -764,9 +774,106 @@
       },
       "say": {
        "$ref": "#/$defs/said"
+      },
+      "export": {
+       "$ref": "#/$defs/said"
       }
      },
      "description": "What can be done with the run a Runs level holds."
+    },
+    "tie-out": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "rules"
+     ],
+     "description": "The estate playback export’s tie-out (contracts/estate-export.schema.json): each rule it holds, what it holds and what a finding of it says, its values filled from the finding.",
+     "properties": {
+      "rules": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "export-contract",
+        "export-reproduces",
+        "evidence-run",
+        "evidence-timing",
+        "scenario-reads",
+        "testimony-bound",
+        "invocation-bound",
+        "outcome-declared",
+        "capability-contract",
+        "capability-operations",
+        "capability-boundary",
+        "playback-contract",
+        "playback-cards",
+        "playback-executions",
+        "route-order",
+        "lights-evidence",
+        "statuses-evidence",
+        "playback-clock",
+        "playback-placement"
+       ],
+       "properties": {
+        "export-contract": {
+         "$ref": "#/$defs/rule"
+        },
+        "export-reproduces": {
+         "$ref": "#/$defs/rule"
+        },
+        "evidence-run": {
+         "$ref": "#/$defs/rule"
+        },
+        "evidence-timing": {
+         "$ref": "#/$defs/rule"
+        },
+        "scenario-reads": {
+         "$ref": "#/$defs/rule"
+        },
+        "testimony-bound": {
+         "$ref": "#/$defs/rule"
+        },
+        "invocation-bound": {
+         "$ref": "#/$defs/rule"
+        },
+        "outcome-declared": {
+         "$ref": "#/$defs/rule"
+        },
+        "capability-contract": {
+         "$ref": "#/$defs/rule"
+        },
+        "capability-operations": {
+         "$ref": "#/$defs/rule"
+        },
+        "capability-boundary": {
+         "$ref": "#/$defs/rule"
+        },
+        "playback-contract": {
+         "$ref": "#/$defs/rule"
+        },
+        "playback-cards": {
+         "$ref": "#/$defs/rule"
+        },
+        "playback-executions": {
+         "$ref": "#/$defs/rule"
+        },
+        "route-order": {
+         "$ref": "#/$defs/rule"
+        },
+        "lights-evidence": {
+         "$ref": "#/$defs/rule"
+        },
+        "statuses-evidence": {
+         "$ref": "#/$defs/rule"
+        },
+        "playback-clock": {
+         "$ref": "#/$defs/rule"
+        },
+        "playback-placement": {
+         "$ref": "#/$defs/rule"
+        }
+       }
+      }
+     }
     }
    }
   }
@@ -818,6 +925,37 @@
     },
     "about": {
      "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "rule": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "tone",
+    "glyph",
+    "about",
+    "found"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/short"
+    },
+    "tone": {
+     "$ref": "#/$defs/tone"
+    },
+    "glyph": {
+     "$ref": "#/$defs/name"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "found": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600,
+     "description": "A finding of the rule, each {value} filled from it."
     }
    }
   }

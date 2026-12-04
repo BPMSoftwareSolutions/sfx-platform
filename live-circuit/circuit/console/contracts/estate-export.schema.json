@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "An estate playback export (sfx-platform console)",
+  "description": "One run's estate playback, exported with everything it was drawn from and the tie-out that checks each layer against the others, built by live-circuit/circuit/estate-export.js in both clients and in Node. The sources are what the API host published, as the console held them: the run's records, the run read and every scenario read the run executed. The layers are derived from the sources only, by the console's own code: the evidence (each execution, its steps, its outcome and its timing on the run clock), the scenario blueprints, the capability documents (contracts/capability.schema.json) and the playback (the estate drawing, contracts/circuit.schema.json $defs/drawing, with its route, lights, statuses and where the run clock binds the dot). The tie-out holds every rule across the layers and lists each finding; verify-estate-export.mjs derives the layers again from the sources and repeats it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "format", "exported", "run", "sources", "layers", "tieOut"],
+  "properties": {
+    "$schema": {"const": "contracts/estate-export.schema.json"},
+    "format": {"const": "sfx-estate-playback-export.v1"},
+    "exported": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["at", "tool"],
+      "properties": {
+        "at": {"$ref": "#/$defs/instant"},
+        "tool": {"const": "live-circuit/circuit/estate-export.js"}
+      },
+      "description": "When the export was made and by what."
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "capability", "namespace", "state", "records", "executions"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1, "maxLength": 200},
+        "capability": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/id"}], "description": "The capability the run's own execution ran, from its graph."},
+        "namespace": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1, "maxLength": 200}]},
+        "state": {"type": "string", "minLength": 1, "maxLength": 40, "description": "The run read's state, else ended or running as its records say."},
+        "records": {"type": "integer", "minimum": 0},
+        "executions": {"type": "integer", "minimum": 0}
+      },
+      "description": "The run the export is of, in brief."
+    },
+    "sources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run", "records", "scenarios"],
+      "properties": {
+        "run": {"type": ["object", "null"], "description": "The API host's run read as the console held it (state, start, end, exit, admission and completion where published), or null where none was read."},
+        "records": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["kind"],
+            "properties": {"kind": {"enum": ["run-start", "observation", "run-end"]}}
+          },
+          "description": "The run's records as the console holds them (deck-trace.js), the run's start first, in the order they arrived."
+        },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["capability", "scenario", "namespace", "snapshot", "read"],
+            "properties": {
+              "capability": {"$ref": "#/$defs/id"},
+              "scenario": {"$ref": "#/$defs/id"},
+              "namespace": {"oneOf": [{"type": "null"}, {"type": "string", "minLength": 1, "maxLength": 200}]},
+              "snapshot": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+              "read": {"type": "object", "description": "The scenario read as the console received it, without each slide's image (imageUrl), which the svg it carries gives again."}
+            }
+          },
+          "description": "Every scenario read the run's executions ran, one each."
+        }
+      }
+    },
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["evidence", "scenarios", "capabilities", "playback"],
+      "properties": {
+        "evidence": {"$ref": "#/$defs/evidence"},
+        "scenarios": {"type": "array", "items": {"$ref": "#/$defs/blueprint"}},
+        "capabilities": {"type": "array", "items": {"$ref": "#/$defs/capability"}},
+        "playback": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/playback"}], "description": "Null where the estate cannot be drawn from the sources; the tie-out says why."}
+      }
+    },
+    "tieOut": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tiedOut", "rules", "findings"],
+      "properties": {
+        "tiedOut": {"type": "boolean", "description": "Every rule held: no finding."},
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "layers", "checked", "findings"],
+            "properties": {
+              "id": {"$ref": "#/$defs/rule"},
+              "layers": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/layer"}},
+              "checked": {"type": "integer", "minimum": 0, "description": "How many things the rule held, of what it checks."},
+              "findings": {"type": "integer", "minimum": 0}
+            }
+          },
+          "description": "Every rule, in the order the tie-out holds them."
+        },
+        "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "minLength": 1, "maxLength": 200},
+    "instant": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?Z$"},
+    "ms": {"type": "number", "description": "Milliseconds on the run clock, from its start."},
+    "rule": {
+      "enum": ["export-contract", "export-reproduces", "evidence-run", "evidence-timing", "scenario-reads", "testimony-bound", "invocation-bound",
+        "outcome-declared", "capability-contract", "capability-operations", "capability-boundary", "playback-contract", "playback-cards",
+        "playback-executions", "route-order", "lights-evidence", "statuses-evidence", "playback-clock", "playback-placement"],
+      "description": "A rule of the tie-out (data/console.json runs tie-out rules says each)."
+    },
+    "layer": {"enum": ["export", "evidence", "scenario", "capability", "playback"]},
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rule", "said"],
+      "properties": {
+        "rule": {"$ref": "#/$defs/rule"},
+        "said": {"type": "string", "minLength": 1, "maxLength": 2000, "description": "The finding in words (data/console.json runs tie-out rules found)."},
+        "execution": {"type": ["string", "null"], "maxLength": 600, "description": "The execution's key, or null for a run's root execution its records name no ID for."},
+        "capability": {"type": "string", "maxLength": 200},
+        "scenario": {"type": "string", "maxLength": 200},
+        "step": {"type": "integer", "minimum": 1},
+        "card": {"type": "string", "pattern": "^card-[0-9]+$"},
+        "node": {"type": "string", "maxLength": 400},
+        "at": {"$ref": "#/$defs/ms"},
+        "expected": {"description": "What the rule requires there."},
+        "found": {"description": "What the layers hold there."}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run", "clock", "executions"],
+      "properties": {
+        "run": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "started", "ended", "held", "exit", "graphs"],
+          "properties": {
+            "id": {"type": "string"},
+            "started": {"type": "string"},
+            "ended": {"type": "boolean"},
+            "held": {"type": "boolean", "description": "The records are ambiguous (two starts, two captures of one graph, another process's end)."},
+            "exit": {"type": ["integer", "null"]},
+            "graphs": {"type": "integer", "minimum": 0}
+          }
+        },
+        "clock": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["start", "length", "scope"],
+          "properties": {
+            "start": {"type": "string", "description": "Where the run clock starts: the run's admission where the run read publishes it, else the observer's start."},
+            "length": {"$ref": "#/$defs/ms"},
+            "scope": {"enum": ["whole-run", "partial-run"]}
+          }
+        },
+        "executions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["key", "capability", "parent", "depth", "invocation", "admitted", "returned", "phase", "outcome", "scenarios", "steps", "testimony"],
+            "properties": {
+              "key": {"type": ["string", "null"]},
+              "capability": {"$ref": "#/$defs/id"},
+              "parent": {"type": ["string", "null"]},
+              "depth": {"type": "integer", "minimum": 0},
+              "invocation": {
+                "oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false,
+                  "required": ["scenario", "namespace", "cell", "cellExecution", "at", "step", "span"],
+                  "properties": {"scenario": {"type": ["string", "null"]}, "namespace": {"type": ["string", "null"]}, "cell": {"type": "string"},
+                    "cellExecution": {"type": "string"}, "at": {"$ref": "#/$defs/ms"},
+                    "step": {"type": ["integer", "null"], "minimum": 1, "description": "The invoking operation's step in its parent's capability, or null where no operation stands for the cell."},
+                    "span": {"oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["from", "to"],
+                      "properties": {"from": {"$ref": "#/$defs/ms"}, "to": {"$ref": "#/$defs/ms"}}}],
+                      "description": "When the invoking cell execution started and completed on the run clock, or null where its testimony is not held."}}}]
+              },
+              "admitted": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ms"}]},
+              "returned": {"oneOf": [{"type": "null"}, {"$ref": "#/$defs/ms"}]},
+              "phase": {"enum": ["received", "pending", "returned"]},
+              "outcome": {
+                "oneOf": [{"type": "null"}, {"type": "object", "additionalProperties": false, "required": ["variant", "contract", "disposition"],
+                  "properties": {"variant": {"type": ["string", "null"]}, "contract": {"type": ["string", "null"]}, "disposition": {"type": ["string", "null"]}}}]
+              },
+              "scenarios": {"type": "array", "items": {"$ref": "#/$defs/id"}, "description": "The scenarios the execution ran, in the order its graph took them."},
+              "steps": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["step", "node", "from", "to", "failed"],
+                  "properties": {"step": {"type": "integer", "minimum": 1}, "node": {"type": "string"}, "from": {"$ref": "#/$defs/ms"}, "to": {"$ref": "#/$defs/ms"}, "failed": {"type": "boolean"}}
+                },
+                "description": "Each of its capability's operations its testimony shows it ran, by the operation's step: from its first testimony's start to its last's completion."
+              },
+              "testimony": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["own", "parent", "unbound", "unplanned"],
+                "properties": {
+                  "own": {"type": "integer", "minimum": 0, "description": "Testimony whose own cell a scenario read binds."},
+                  "parent": {"type": "integer", "minimum": 0, "description": "Testimony bound through its nearest bound parent cell."},
+                  "unbound": {"type": "integer", "minimum": 0, "description": "Testimony of a planned cell no read binds, nor any parent of it."},
+                  "unplanned": {"type": "integer", "minimum": 0, "description": "Testimony of a cell its execution's graph does not plan."}
+                }
+              }
+            }
+          },
+          "description": "Every execution in the run, the run's own first, then each in the order the run admitted it."
+        }
+      }
+    },
+    "blueprint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability", "scenario", "namespace", "snapshot", "input", "output", "variants", "operations"],
+      "properties": {
+        "capability": {"$ref": "#/$defs/id"},
+        "scenario": {"$ref": "#/$defs/id"},
+        "namespace": {"type": ["string", "null"]},
+        "snapshot": {"type": "string"},
+        "input": {"type": ["string", "null"], "description": "Its boundary's input contract."},
+        "output": {"type": ["string", "null"], "description": "Its boundary's outcome contract."},
+        "variants": {"type": "array", "items": {"type": "string"}, "description": "The outcome variants its boundary declares."},
+        "operations": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["node", "label"], "properties": {"node": {"type": "string"}, "label": {"type": "string"}}},
+          "description": "Its operation nodes, in the order its bindings run them."
+        }
+      },
+      "description": "One scenario read's circuit blueprint, as the tie-out reads it."
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["capability", "scenarios", "document", "operations"],
+      "properties": {
+        "capability": {"$ref": "#/$defs/id"},
+        "scenarios": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/id"}, "description": "The reads it is drawn from, in the order its executions ran them."},
+        "document": {"type": "object", "description": "Its capability document (contracts/capability.schema.json)."},
+        "operations": {"type": "array", "items": {"type": "string"}, "description": "The scene node each of its operations stands for, by step."}
+      }
+    },
+    "playback": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["look", "cards", "executions", "clock", "route", "lights", "statuses", "calls", "placement", "drawing"],
+      "properties": {
+        "look": {"const": "estate"},
+        "cards": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["card", "capability", "operations"],
+            "properties": {"card": {"type": "string"}, "capability": {"type": "string"}, "operations": {"type": "array", "items": {"type": "string"}, "description": "Its operation parts' names, by step."}}}
+        },
+        "executions": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["key", "capability", "parent", "by", "operations"],
+            "properties": {"key": {"type": ["string", "null"]}, "capability": {"type": "string"}, "parent": {"type": ["string", "null"]}, "by": {"type": ["string", "null"]},
+              "operations": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["id", "role"],
+                "properties": {"id": {"type": "string"}, "role": {"enum": ["step", "call"]}, "calls": {"type": "array", "items": {"type": "string"}}}}}}}
+        },
+        "clock": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["length", "timed"],
+          "properties": {"length": {"$ref": "#/$defs/ms"}, "timed": {"type": ["number", "null"], "description": "The span the estate says it timed: its first admission to its last return."}}
+        },
+        "route": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["seconds", "end", "marks"],
+          "properties": {
+            "seconds": {"type": "number"},
+            "end": {"type": "number"},
+            "marks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["key", "step", "t"],
+              "properties": {"key": {"type": ["string", "null"]}, "step": {"type": "integer"}, "t": {"type": "number"}}}}
+          }
+        },
+        "lights": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["node", "card", "part", "final"],
+            "properties": {"node": {"type": "string"}, "card": {"type": ["string", "null"]}, "part": {"type": ["string", "null"]}, "step": {"type": ["integer", "null"]}, "final": {"type": "string"}}}
+        },
+        "statuses": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["capability", "kind", "on"],
+            "properties": {"capability": {"type": "string"}, "kind": {"type": "string"}, "on": {"type": "boolean"}}}
+        },
+        "calls": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": {"from": {"type": "string"}, "to": {"type": "string"}}}
+        },
+        "placement": {
+          "type": "array",
+          "items": {"type": "object", "additionalProperties": false, "required": ["at", "bound"],
+            "properties": {"at": {"$ref": "#/$defs/ms"}, "bound": {"oneOf": [{"enum": ["start", "end"]},
+              {"type": "object", "additionalProperties": false, "required": ["key", "step"], "properties": {"key": {"type": ["string", "null"]}, "step": {"type": "integer"}}}]}}},
+          "description": "Where a replay's run clock binds the dot at each instant a step of the run starts: a step's mark, the route's start or its end."
+        },
+        "drawing": {"type": "object", "description": "The estate drawing of the whole run, with its route and lights (contracts/circuit.schema.json $defs/drawing)."}
+      }
+    }
+  }
+}

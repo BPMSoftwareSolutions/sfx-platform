@@ -1,0 +1,72 @@
+[
+ {
+  "capabilityId": "request-capability-from-objective-v3",
+  "namespaceId": null,
+  "scenarioId": null,
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario",
+  "file": "scenarios/request-capability-from-objective-v3.request-capability-from-objective-v3.json"
+ },
+ {
+  "capabilityId": "ask-system-one",
+  "namespaceId": "sidefx:capabilities",
+  "scenarioId": "ask-system-one",
+  "path": "/sfx/v1/circuits/ask-system-one/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-system-one",
+  "file": "scenarios/ask-system-one.ask-system-one.json"
+ },
+ {
+  "capabilityId": "http-exchange",
+  "namespaceId": "sidefx:capabilities",
+  "scenarioId": "http-exchange",
+  "path": "/sfx/v1/circuits/http-exchange/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=http-exchange",
+  "file": "scenarios/http-exchange.http-exchange.json"
+ },
+ {
+  "capabilityId": "ask-model",
+  "namespaceId": "sidefx:capabilities",
+  "scenarioId": "ask-model",
+  "path": "/sfx/v1/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model",
+  "file": "scenarios/ask-model.ask-model.json"
+ },
+ {
+  "capabilityId": "resolve-equity-market-price-evidence-v2",
+  "namespaceId": "sidefx:capabilities",
+  "scenarioId": "resolve-equity-market-price-evidence-v2",
+  "path": "/sfx/v1/circuits/resolve-equity-market-price-evidence-v2/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=resolve-equity-market-price-evidence-v2",
+  "file": "scenarios/resolve-equity-market-price-evidence-v2.resolve-equity-market-price-evidence-v2.json"
+ },
+ {
+  "capabilityId": "skip-provider-exchange",
+  "namespaceId": "sidefx:capabilities",
+  "scenarioId": "skip-provider-exchange",
+  "path": "/sfx/v1/circuits/skip-provider-exchange/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=skip-provider-exchange",
+  "file": "scenarios/skip-provider-exchange.skip-provider-exchange.json"
+ },
+ {
+  "capabilityId": "apply-declared-change",
+  "namespaceId": "sidefx:capabilities",
+  "scenarioId": "apply-declared-change",
+  "path": "/sfx/v1/circuits/apply-declared-change/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=apply-declared-change",
+  "file": "scenarios/apply-declared-change.apply-declared-change.json"
+ },
+ {
+  "capabilityId": "read-dsl-authoring-fingerprint",
+  "namespaceId": "sidefx:capabilities",
+  "scenarioId": "read-dsl-authoring-fingerprint",
+  "path": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=read-dsl-authoring-fingerprint",
+  "file": "scenarios/read-dsl-authoring-fingerprint.read-dsl-authoring-fingerprint.json"
+ },
+ {
+  "capabilityId": "request-capability-from-objective-v3",
+  "namespaceId": "sidefx:capabilities",
+  "scenarioId": "request-capability-from-objective-v3-turn",
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=request-capability-from-objective-v3-turn",
+  "file": "scenarios/request-capability-from-objective-v3.request-capability-from-objective-v3-turn.json"
+ },
+ {
+  "capabilityId": "request-capability-from-objective-v3",
+  "namespaceId": "sidefx:capabilities",
+  "scenarioId": "request-capability-from-objective-v3-finish",
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=request-capability-from-objective-v3-finish",
+  "file": "scenarios/request-capability-from-objective-v3.request-capability-from-objective-v3-finish.json"
+ }
+]

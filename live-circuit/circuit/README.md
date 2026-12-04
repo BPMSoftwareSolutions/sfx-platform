@@ -33,7 +33,9 @@ splitters, Paged/Linear switch or separate execution player.
   mounted. The Runs level (the root observation) is the console's `runs` page: the run's
   facts, what it was asked and answered, its provider calls, the executions in the run, where its
   time went, the testimony counts (the lists are in **Download evidence**) and this capability's
-  runs. The Given level holds
+  runs. **Export estate playback** saves an ended run's estate playback with its sources and its
+  tie-out (`estate-export.js`, [estate playback export](../../docs/estate-playback-export/README.md)).
+  The Given level holds
   Observe. Component levels hold the binding, declared record, captured
   evidence and the declaration detail with its provider view.
 - **Child invocations:** a child capability the run invoked opens as its own
@@ -492,6 +494,11 @@ Reduced-motion preference suppresses glow while retaining the position marker,
 traversal states and evidence states.
 
 ## Checks
+
+`node live-circuit/circuit/verify-estate-export.mjs <export.json>` verifies an estate playback
+export from its sources alone. It holds the file to its contract, derives every layer again,
+and repeats the tie-out. It exits 0 when the export ties out, 1 with findings, and 2 when the
+export does not reproduce or departs from its contract.
 
 `node live-circuit/circuit/verify-live-flow.mjs <scene.json> <capture.sse> [<browser-samples.json>]`
 checks every actual receipt prefix without a replay timeline: both provider

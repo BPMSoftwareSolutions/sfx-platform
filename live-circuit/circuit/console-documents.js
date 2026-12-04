@@ -196,7 +196,8 @@ export function runsDocument(capability,runs) {
 //        clock: { at, length, paused, steps: [{ n, label, from, state, to }] } | null (milliseconds), speed, rates: the flow
 //        policy’s replayRates ({ name: multiple }), policy: whether the open capability declares a flow policy,
 //        preparing: whether a replay is reading its circuits before its clock starts,
-//        capability: the open one or null, signedIn, held, observer: { connection, seen },
+//        capability: the open one or null, signedIn, held, estate: whether the run's records hold a complete execution
+//        graph to draw its estate from, observer: { connection, seen },
 //        objective: { text, voice, status }, scenarios: [{ id, label, selected }] }
 // In the estate home, with no capability open, Replay opens an ended run on the capability it executed; the
 // clock plays only on a capability.
@@ -219,6 +220,9 @@ export function playerDocument(s) {
   const seek=records ?? (home ? 'no-capability' : going ?? (!s.policy ? 'no-policy' : null));
   if(seek) blocked.seek=seek;
   if(s.mode==='live' && !run?.pinned) blocked.live='following';
+  // The estate playback exports once the run has ended, from the execution graph its records capture.
+  const exporting=!run ? 'no-run' : run.state==='running' ? 'ends-first' : !s.estate ? 'no-estate' : null;
+  if(exporting) blocked.export=exporting;
   return held('player',{$schema:'contracts/player.schema.json',mode:s.mode,run,
     clock:c ? {at:Math.round(Math.max(0,c.at)/100)/10,length:Math.round(length/100)/10,x:across(c.at),paused:Boolean(c.paused),
       marks:c.steps.slice(0,400).map(m=>({n:m.n,label:String(m.label).slice(0,200),state:m.state,x:across(m.from),to:m.to}))} : null,

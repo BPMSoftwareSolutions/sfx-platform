@@ -36,6 +36,7 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 | `run-context.js`, `observe-panel.js` | The run's snapshot, a component's evidence panel, and Observe in the Given level |
 | `objective-run.js` | The objective composer's state (its text, dictation and status), and the objective run panel, which stays in code until its block is designed |
 | `estate-runs.mjs` | Run rows from the live channel and the caller's retained runs, merged newest first, and the capability a retained run names |
+| `estate-export.js` | The estate playback export: the run's sources, the evidence, scenario, capability and playback layers derived from them by the console's own code, and the 19-rule tie-out that holds them against each other; `verify-estate-export.mjs` repeats it offline |
 
 The console's documents carry every fact the reads carry and nothing else. A
 fact no read carries is null, and the document's `unread` map names it by its
@@ -102,7 +103,11 @@ returns `LOOP` early and goes on. A running run shows its clock so far, and
 Replay, Step and seek wait for its end. The Runs level shows the run's facts,
 what it was asked and answered, the providers it called, the executions in the
 run, where its time went and the testimony counts. *Download evidence* carries the
-raw testimony lists. A fact not yet known is left out rather than drawn empty. An
+raw testimony lists. *Export estate playback* saves an ended run's estate playback with every
+source it is drawn from, tied out rule by rule, findings and all
+([estate playback export](../../estate-playback-export/README.md)); a finding is a
+place where the playback, the capability documents, the scenario blueprints and the
+run evidence part. A fact not yet known is left out rather than drawn empty. An
 execution tile opens its own console scoped to the child's execution in the same
 run (`child=<rootExecutionId>`), and its lens links back to the invoking capability.
 Copied child links retain the execution identity. If its graph is missing, the
@@ -157,6 +162,7 @@ From the platform root:
 
 ```sh
 node --test live-circuit/circuit/console-contracts.test.mjs live-circuit/circuit/maintenance.test.mjs live-circuit/circuit/estate-runs.test.mjs live-circuit/circuit/run-surfaces.test.mjs
+node --test live-circuit/circuit/estate-export.test.mjs
 node live-circuit/circuit/verify-run-evidence.mjs
 (cd desktop && pnpm run verify:maintenance)
 ```
@@ -182,11 +188,20 @@ catalogue page. It
 also opens the estate home with no capability, lists the capture's runs of every
 capability with a page of retained runs in the API host's list shape, reads the
 next page, replays a run on its own capability, and opens a run by its ID alone.
+It exports the retained run's estate playback, saved by the desktop as the console's
+own file, and verifies the file again from its sources.
 Neither check writes to the workspace. No check invents workspace data.
 
 `run-surfaces.test.mjs` holds the run strip, run list, runs and export documents
 to their contracts over the retained capture, in every state the strip passes
 through. It requires words for every value a contract enumerates.
+
+`estate-export.test.mjs` holds the estate playback export over a retained live run
+and its scenario reads ([evidence](../../estate-playback-export/evidence/ebf2933f/)):
+where each rule holds, each finding the run gives, and one changed source or layer
+per rule that the rule must find. When console work changes what the estate draws,
+export a live run and run `node live-circuit/circuit/verify-estate-export.mjs <file>`.
+A new finding is a place where the playback departs from the evidence.
 
 Retained evidence does not prove a live run. Before calling console or run-surface
 work done, run the reference objective *What's MSFT market price today?* in the

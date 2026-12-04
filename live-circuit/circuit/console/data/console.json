@@ -895,7 +895,11 @@
     "strip-scenario-root": "{name} (root)",
     "strip-scenario-called": "{name} (called scenario)",
     "strip-unavailable": "The run strip could not be drawn ({error}).",
-    "page-unavailable": "This page could not be drawn ({error})."
+    "page-unavailable": "This page could not be drawn ({error}).",
+    "run-said-exporting": "Reading the circuits the run executed and tying out its estate playback…",
+    "run-said-exported": "Estate playback exported. It ties out: every rule holds across its {rules} rules.",
+    "run-said-exported-findings": "Estate playback exported with {n} findings across {r} of its {rules} rules. The export lists each.",
+    "run-said-export-failed": "The estate playback could not be exported: {why}"
   },
   "outcomes": {
     "ready": {
@@ -1165,6 +1169,18 @@
         "tone": "quiet",
         "glyph": "uncertain",
         "about": "Replay keeps the clock and the rates the capability’s flow policy declares."
+      },
+      "ends-first": {
+        "label": "The run is still going: its estate playback exports once it ends.",
+        "tone": "quiet",
+        "glyph": "hourglass",
+        "about": "An export ties out a whole run, from its admission to its end."
+      },
+      "no-estate": {
+        "label": "No complete execution graph is held for this run: no estate to export.",
+        "tone": "quiet",
+        "glyph": "uncertain",
+        "about": "The estate draws a run from the executions its records capture; a capture that is incomplete or ambiguous draws none."
       }
     },
     "observer": {
@@ -1429,6 +1445,149 @@
         "tone": "quiet",
         "glyph": "mic",
         "about": "Say the run’s summary aloud."
+      },
+      "export": {
+        "label": "Export estate playback",
+        "tone": "quiet",
+        "glyph": "checklist",
+        "about": "Export this run’s estate playback with the records, run read and scenario reads it is drawn from, tied out: its evidence, scenario blueprints, capability documents and playback held against each other, each finding said."
+      }
+    },
+    "tie-out": {
+      "rules": {
+        "export-contract": {
+          "label": "The export holds to its contract.",
+          "tone": "quiet",
+          "glyph": "contract",
+          "about": "The export is held to contracts/estate-export.schema.json.",
+          "found": "The export departs from its contract at {node}: {found}."
+        },
+        "export-reproduces": {
+          "label": "Every layer comes from the export’s sources.",
+          "tone": "quiet",
+          "glyph": "reconcile",
+          "about": "Each layer is derived again from the export’s sources alone and is the one the export carries.",
+          "found": "The {node} layer is not the one the export’s sources give."
+        },
+        "evidence-run": {
+          "label": "The records hold one whole run.",
+          "tone": "quiet",
+          "glyph": "receipt",
+          "about": "The run started and ended, its capture is not ambiguous, it is the run the API host’s run read names, the kernel captured a graph for every execution and each execution returned.",
+          "found": "The run’s records do not hold one whole run: [{capability}’s ]{node} is {found}, where {expected} is required."
+        },
+        "evidence-timing": {
+          "label": "Every execution keeps time within the run.",
+          "tone": "quiet",
+          "glyph": "clock",
+          "about": "Each execution returns after it is admitted, within the run clock; each step within its execution’s admission and return; each child within the operation that invoked it, to the coarser clock’s millisecond.",
+          "found": "{capability}: its {node}[ of step {step}] at {found} ms is outside {expected} on the run clock."
+        },
+        "scenario-reads": {
+          "label": "Every scenario an execution ran has its read.",
+          "tone": "quiet",
+          "glyph": "page",
+          "about": "Each scenario each execution ran has a scenario read of its capability and namespace, whose observation map is of its own snapshot.",
+          "found": "{capability} ran {scenario}, and the export holds {found} for it[, where {expected} is required]."
+        },
+        "testimony-bound": {
+          "label": "Every testimony ties to the blueprint.",
+          "tone": "quiet",
+          "glyph": "binding",
+          "about": "Each testimony is of a cell its execution’s captured graph planned, and the scenario reads bind that cell, or its nearest parent cell.",
+          "found": "{capability}: {found} testimony {node}: its cell is not one the blueprint binds."
+        },
+        "invocation-bound": {
+          "label": "Every invocation comes from an operation of its caller.",
+          "tone": "quiet",
+          "glyph": "connect",
+          "about": "Each nested invocation’s invoking cell ties to an operation of its parent’s scenario reads.",
+          "found": "{capability} was invoked from {node}, which no operation of its caller’s blueprint stands for."
+        },
+        "outcome-declared": {
+          "label": "Every execution returns an outcome its scenario declares.",
+          "tone": "quiet",
+          "glyph": "contract",
+          "about": "Each execution’s returned outcome is a variant the boundary of the last scenario it ran declares, under that boundary’s outcome contract.",
+          "found": "{capability} returned {found}; its scenario {scenario} declares {expected}."
+        },
+        "capability-contract": {
+          "label": "Every capability document holds to its contract.",
+          "tone": "quiet",
+          "glyph": "contract",
+          "about": "Each capability’s document is held to contracts/capability.schema.json.",
+          "found": "{capability}’s document departs from its contract at {node}: {found}."
+        },
+        "capability-operations": {
+          "label": "Every capability’s operations are its reads’.",
+          "tone": "quiet",
+          "glyph": "list",
+          "about": "Each capability document’s operations are its scenario reads’ operation nodes, one each, in the order the reads run them, named as the reads name them.",
+          "found": "{capability} step {step} is {found} where its reads have {expected}."
+        },
+        "capability-boundary": {
+          "label": "Every capability’s boundary is its reads’.",
+          "tone": "quiet",
+          "glyph": "input-mark",
+          "about": "Each capability’s input contract is its first read’s, and its outcome contract and variants its last read’s.",
+          "found": "{capability}’s {node} is {found} where its reads have {expected}."
+        },
+        "playback-contract": {
+          "label": "The playback holds to the circuit contract.",
+          "tone": "quiet",
+          "glyph": "layout",
+          "about": "The estate drawing is held to the circuit contract’s drawing, and carries the dot’s route.",
+          "found": "The estate playback departs from its circuit contract at {node}: {found}."
+        },
+        "playback-cards": {
+          "label": "One card per capability, in the order the run reached it.",
+          "tone": "quiet",
+          "glyph": "blocks",
+          "about": "The estate draws one card for each capability the run executed, in the order the run first reached it, each drawing its capability’s operations in order.",
+          "found": "{card} draws {found} where {expected} is required."
+        },
+        "playback-executions": {
+          "label": "The playback’s executions are the evidence’s.",
+          "tone": "quiet",
+          "glyph": "nest",
+          "about": "The estate’s executions are the evidence’s, in the order the run admitted them, each with its capability’s operations, each call drawn from the operation that made it.",
+          "found": "{capability}: the playback’s {node} is {found} where the evidence has {expected}."
+        },
+        "route-order": {
+          "label": "The route takes each step once, in the order it ran.",
+          "tone": "quiet",
+          "glyph": "route",
+          "about": "The dot’s route marks each step of each execution once, along the route, in the order the evidence started them.",
+          "found": "{capability} step {step}: its mark is at {found}, where {expected}."
+        },
+        "lights-evidence": {
+          "label": "Each operation is lit as its executions ran it.",
+          "tone": "quiet",
+          "glyph": "check-circle",
+          "about": "At the run’s end each operation of each card is lit done where every execution of its capability ran it, failed where one failed it, and neither where an execution did not run it.",
+          "found": "{capability} step {step} is lit {found}; its executions say {expected}."
+        },
+        "statuses-evidence": {
+          "label": "Each chip says the phase its execution reached.",
+          "tone": "quiet",
+          "glyph": "signal",
+          "about": "Each card’s status word is the phase its capability’s latest execution reached.",
+          "found": "{capability} says {found} where its latest execution reached {expected}."
+        },
+        "playback-clock": {
+          "label": "The playback’s clock is the run’s.",
+          "tone": "quiet",
+          "glyph": "stopwatch",
+          "about": "The replay clock spans the run clock, and the time the estate says it timed is from its first admission to its last return.",
+          "found": "The playback’s {node} is {found} ms where the run’s is {expected} ms."
+        },
+        "playback-placement": {
+          "label": "A replay binds the dot for the step under way.",
+          "tone": "quiet",
+          "glyph": "replay",
+          "about": "At each instant a step of the run runs, the replay’s run clock binds the dot for a step then under way.",
+          "found": "At {at} ms {capability} step {step} is under way, and the replay binds the dot for {found}."
+        }
       }
     }
   }
