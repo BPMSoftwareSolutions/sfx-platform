@@ -26,6 +26,7 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 | `contract-check.js` | Holding a document to its contract, in the browser and in Node, with no dependency |
 | `console-documents.js` | The adapter: the capability, runs (with each run's report), change set, catalogue, run strip and run list documents built from the API host's reads and the client's state, and held to their contracts |
 | `console-layout.js` | The layout engine: the five views, each component's level, the run's route and its lights |
+| `console-camera.js` | The person's camera over the circuit (zoom, pan and Fit) for a view that declares one, and the canvas's room in the window |
 | `explorer-shell.js` | The mounted landmarks: console bar, run strip, circuit, lens, panel dock and status line |
 | `console-scene.js` | Each look drawn from the capability document, the published scene node each drawn part stands for, and the run's estate |
 | `maintenance.js` | The console controller: the trail, the run clock that drives the dot along the route, lens bodies, child invocations and the catalogue page |
@@ -36,7 +37,7 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 | `run-context.js`, `observe-panel.js` | The run's snapshot, a component's evidence panel, and Observe in the Given level |
 | `objective-run.js` | The objective composer's state (its text, dictation and status), and the objective run panel, which stays in code until its block is designed |
 | `estate-runs.mjs` | Run rows from the live channel and the caller's retained runs, merged newest first, and the capability a retained run names |
-| `estate-export.js` | The estate playback export: the run's sources, the evidence, scenario, capability and playback layers derived from them by the console's own code, and the 19-rule tie-out that holds them against each other; `verify-estate-export.mjs` repeats it offline |
+| `estate-export.js` | The estate playback export: the run's sources, the evidence, scenario, capability and playback layers derived from them by the console's own code, and the 20-rule tie-out that holds them against each other; `verify-estate-export.mjs` repeats it offline |
 
 The console's documents carry every fact the reads carry and nothing else. A
 fact no read carries is null, and the document's `unread` map names it by its
@@ -132,6 +133,27 @@ admitted them; a finished replay draws the whole run. Without a run, the look
 shows the capability's declaration. The former Estate workspace (`/circuit/estate`)
 and its flight screens are retired.
 
+The canvas stands whole in the window. Every circuit is held to the room left
+below the canvas's top and above the status line, which stays at the window's
+foot (`--cm-room`, measured by `console-camera.js`, never under 320px). The
+estate's canvas is that tall. The scenario circuit blueprint is drawn at its one
+scale (`views.json` wide `scale`) at most, and smaller where the window is narrower,
+so it never scrolls across. Fitted, the estate takes in everything drawn for each
+chip shown so far (its chip, its pins and the calls into it) with the view's
+margin, and the whole drawing once every chip is shown (`traceOf`).
+
+The wide and estate looks declare a camera (`views.json` `camera`: least and most
+zoom, a control's step, the wheel's rate and an arrow key's pan). The camera block
+(`blocks/camera.json`) draws zoom out, the zoom, zoom in and **Fit** beneath the
+canvas. Ctrl (or ⌘) with the wheel, or a pinch, zooms about the pointer. The wheel
+alone scrolls the page, so a page that the canvas fills still scrolls. A drag pans,
+from a part's link too, and opens nothing. On the focused canvas or its controls,
+`+` and `-` zoom, the arrows pan and `0` fits. Once moved, the camera holds across
+every redraw of the same circuit, a replay's included, and sets the estate's own
+fit aside. **Fit** gives the fit back and brings the whole canvas into view. A look,
+capability, child or run newly drawn opens fitted. A control that cannot act is
+disabled and says why.
+
 Explorer opens with no capability selected and none preselected. That console is
 the estate home. It follows every run the live channel carries, of any capability
 and any client, and draws the newest one, or the run the user chose, in the
@@ -169,7 +191,7 @@ From the platform root:
 
 ```sh
 node --test live-circuit/circuit/console-contracts.test.mjs live-circuit/circuit/maintenance.test.mjs live-circuit/circuit/estate-runs.test.mjs live-circuit/circuit/run-surfaces.test.mjs
-node --test live-circuit/circuit/estate-export.test.mjs
+node --test live-circuit/circuit/console-camera.test.mjs live-circuit/circuit/estate-export.test.mjs
 node live-circuit/circuit/verify-run-evidence.mjs
 (cd desktop && pnpm run verify:maintenance)
 ```
@@ -191,7 +213,10 @@ so. It covers the five looks, with the retained run's route, dot and lights read
 from the page by `console-observe.mjs`, the step under way highlighted in replay,
 the dot travelling the route as a replay plays (at four or more places while it
 moves, with the parts it passed lit), replay controls, a component level restored on reload, the Runs level and the
-catalogue page. It
+catalogue page. It holds every look whole in the window above the status line, and
+the scenario circuit blueprint whole in a narrow window with nothing to scroll across.
+It drives the estate camera: zoom by button, by Ctrl and the wheel about the pointer,
+by drag and keys, Fit, and the camera held across a replay's redraw. It
 also opens the estate home with no capability, lists the capture's runs of every
 capability with a page of retained runs in the API host's list shape, reads the
 next page, replays a run on its own capability, and opens a run by its ID alone.
@@ -202,6 +227,10 @@ Neither check writes to the workspace. No check invents workspace data.
 `run-surfaces.test.mjs` holds the run strip, run list, runs and export documents
 to their contracts over the retained capture, in every state the strip passes
 through. It requires words for every value a contract enumerates.
+
+`console-camera.test.mjs` requires the camera of the wide and estate views and the
+blueprint's scale, and holds the camera's zoom about a point, its bounds, the
+wheel, the pan and the camera block's slots in the console's words.
 
 `estate-export.test.mjs` holds the estate playback export over a retained live run
 and its scenario reads ([evidence](../../estate-playback-export/evidence/ebf2933f/)):
