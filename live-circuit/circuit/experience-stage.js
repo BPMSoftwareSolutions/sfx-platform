@@ -42,9 +42,9 @@ const empty = () => ({ frames: [], wires: [], words: [], glyphs: [], marks: [], 
 /**
  * A run as the person lives it, from its timeline. running: the run has not ended, and elapsed is the time since it
  * started (ms): it is laid out to then, with no hold.
- * @param {any} M the model (experience-data.js model) @param {any} T the run's timeline @param {{ running?: boolean, elapsed?: number }} [at]
+ * @param {any} M the model (experience-data.js model) @param {any} T the run's timeline @param {{ running?: boolean, elapsed?: number, bind?: Function }} [at]
  */
-export function runStage(M, T, { running = false, elapsed = 0 } = {}) {
+export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
   const K = M.kinds, S = K.stage, W = K.words;
   const beatKind = (/** @type {string} */ id) => K.beats.find((/** @type {any} */ b) => b.id === id);
   const showKind = (/** @type {any} */ show) => K.shows.find((/** @type {any} */ k) => k.id === (show.as ?? 'words'));
@@ -83,7 +83,7 @@ export function runStage(M, T, { running = false, elapsed = 0 } = {}) {
   // A span's words where both its ends are known; otherwise the time since it started, unsaid.
   const spanOf = (/** @type {number | null} */ a, /** @type {number | null} */ b) => (a != null && b != null ? fill(W.span, { from: secs(a), to: secs(b), took: secs(b - a) }) : a != null ? fillWords(PAGE.stage.since, { from: secs(a) }) : W.notRun);
   const took = (/** @type {number | null} */ a, /** @type {number | null} */ b) => (a != null && b != null ? secs(b - a) : PAGE.stage.underWay);
-  const value = (/** @type {any} */ show, /** @type {string} */ base, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {Clocked | undefined} */ appear, /** @type {any} */ kept) => {
+  const valueFor = (/** @type {any} */ execution) => (/** @type {any} */ show, /** @type {string} */ base, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {Clocked | undefined} */ appear, /** @type {any} */ kept) => {
     const id = `v${++nv}`;
     const as = show.as ?? 'words';
     const C = as === 'chart' ? show.chart : null;
@@ -91,6 +91,7 @@ export function runStage(M, T, { running = false, elapsed = 0 } = {}) {
     const chart = C ? { chart: { form: C.form, w: r1(w), label: show.label, ...(C.items ? { items: C.items.map((/** @type {any} */ it) => ({ label: it.label, pointer: base + it.value, ...(it.from ? { from: it.from } : {}), ...(it.step ? { step: it.step } : {}), ...(it.role ? { role: it.role } : {}) })) } : {}), ...(C.rows ? { rows: C.rows } : {}), ...(C.count ? { count: C.count } : {}), ...(C.tones ? { tones: C.tones } : {}), ...(C.prefix ? { prefix: C.prefix } : {}) } } : {};
     // A value read from an execution's kept outcome names that execution's capability, the operation that invoked it and its own operation.
     pointers[id] = { ...(kept ? { kept } : {}), ...(show.value ? { pointer: base + show.value } : {}), ...(as === 'document' ? { whole: true } : {}), ...(show.from ? { from: show.from } : {}), ...chart };
+    bind?.(id, execution, show, pointers[id], base);
     D.values.push({ id, x: r1(x), y: r1(y), w: r1(w), h: r1(h), label: show.label, glyph: show.glyph, as, ...(show.wide ? { wide: true } : {}), ...(C ? { chart: true } : {}), ...(C || as === 'document' || (show.from && !show.from.cell) ? { rich: true } : {}), ...(show.unit ? { unit: show.unit } : {}), ...(appear ? { appear } : {}) });
   };
   /** Only while a part works: shown from a to b (from a on, while it has not ended). @returns {Clocked | undefined} */
@@ -105,9 +106,9 @@ export function runStage(M, T, { running = false, elapsed = 0 } = {}) {
   /**
    * Panels under a card's stages, two to a row (a wide one takes the row), each there from when its step starts, shimmering with what the step
    * is doing, and filled once it is done. @param {{ show: any, base: string, a: number | null, b: number | null, failed: boolean, doing: string, done: string, kept?: any }[]} items
-   * @param {number} x @param {number} y @param {number} w @returns {number} the height they take
+   * @param {number} x @param {number} y @param {number} w @param {Function} value @returns {number} the height they take
    */
-  const panels = (items, x, y, w) => {
+  const panels = (items, x, y, w, value) => {
     const cols = S.panel.cols, gap = S.panel.gap, cw = (w - gap * (cols - 1)) / cols;
     let cy = y, col = 0, rowH = 0;
     for (const it of items) {
@@ -227,6 +228,7 @@ export function runStage(M, T, { running = false, elapsed = 0 } = {}) {
    * to the input its caller handed it, or null: its head shows its given fields from there, beside its headline. @returns {number} its height
    */
   const card = (/** @type {any} */ x, /** @type {number} */ cx0, /** @type {number} */ y, /** @type {number} */ w, /** @type {string | null} */ base, /** @type {string | null} */ input) => {
+    const value = valueFor(x);
     const E = M.experiences.get(x.capability), cap = M.capabilities.get(x.capability), C = E.component, end = x.returned != null ? endOf(E, x.variant) : undefined;
     const appear = from(x.admitted), pad = S.card.pad;
     const frameAt = D.frames.length;
@@ -335,11 +337,11 @@ export function runStage(M, T, { running = false, elapsed = 0 } = {}) {
           failed: false, doing: fill(W.regionWaits, { capability: name, n: of.length }), done: fill(W.regionRead, { capability: name, n: of.length }),
         };
       });
-      if (items.length) rh += panels(items, rx + 14, cy + rh - 4, rw - 28) + 4;
+      if (items.length) rh += panels(items, rx + 14, cy + rh - 4, rw - 28, value) + 4;
       D.frames.splice(at, 0, { class: 'cx-region', x: r1(rx), y: r1(cy), w: r1(rw), h: r1(rh), rx: 14, ...(from(first) ? { appear: from(first) } : {}), light: light('cx-region', first, last, false) });
       cy += rh + 20;
     }
-    if (stepPanels.length) cy += panels(stepPanels, cx0 + pad, cy, w - pad * 2) + 4;
+    if (stepPanels.length) cy += panels(stepPanels, cx0 + pad, cy, w - pad * 2, value) + 4;
     if (E.result && base != null && x.returned != null) {
       const done = from(x.returned);
       word('cx-stage-name', cx0 + pad + 2, cy + 18, 16, E.result.label, done);
@@ -357,6 +359,7 @@ export function runStage(M, T, { running = false, elapsed = 0 } = {}) {
 
   // The run's own capability heads the stage: its component, what the person asked, and the end it reaches.
   const root = T.executions.find((/** @type {any} */ x) => x.parent === null);
+  const value = valueFor(root);
   const E = M.experiences.get(root.capability), C = E.component, m = S.margin;
   if (C.emblem) D.marks.push({ asset: C.emblem, x: m, y: m, size: 76 });
   else D.glyphs.push({ class: 'cx-card-glyph', name: C.glyph, x: m + 10, y: m + 10, size: 56 });

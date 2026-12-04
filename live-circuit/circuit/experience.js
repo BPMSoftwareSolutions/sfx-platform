@@ -91,7 +91,7 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
     // real time until its next layout, and the stage's length, which every animation's timing is a part of, changes only
     // once a span.
     const elapsed = S.running ? (Math.floor(sinceStart(usable) / K.stage.ahead) + 2) * K.stage.ahead : 0;
-    const P = playbackOf({ built: usable, circuits, output: S.output, at: S.outputAt ?? new Date().toISOString(), running: S.running, elapsed });
+    const P = playbackOf({ built: usable, circuits, output: S.output, at: S.outputAt ?? new Date().toISOString(), running: S.running, elapsed, observing: !source?.ambiguous });
     for (const [c, why] of P.failed) S.failures.set(c, fill(W.reasons.capFailed, { capability: c, why }));
     if (!P.stage && !S.running) S.because = S.failures.get(rootCap) ?? W.reasons.noRun;
     Object.assign(S, { circuits, P, built: usable });
@@ -174,11 +174,16 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
     s.crumbs = { links: [estateCrumb(), ...runCrumb], glyph: W.page.runGlyph, title: fill(W.page.runCrumb, { short }) };
     s.notes.read = S.because ? note('unread', S.because) : reading ? note('reading', W.page.reading)
       : values?.read ? note('read', fill(W.page.read, { at: values.read.at }))
-      : note('unread', source?.ended && !S.output ? W.reasons.returned : values?.because ?? W.reasons.running);
+      : values?.because ? note('unread', values.because)
+      : note('reading', source?.ended ? W.reasons.returned : W.stage.following);
     s.stage = S.P?.stage ?? (reading ? frame() : null);
     s.live = shown(values);
-    // Until the run has returned, a value not yet read waits: it exists and is on its way.
-    if (!S.output) s.kinds = { ...K, words: { ...K.words, notRead: W.stage.waiting } };
+    if (S.P?.stage && !values?.read) {
+      // A live receipt establishes visibility itself. Keep the completed stage's
+      // recorded animation schedules for replay and export.
+      const published = s.stage.values.filter(v => Object.hasOwn(values.values, v.id));
+      s.stage = { ...s.stage, values: published.map(({ appear, ...v }) => v) };
+    }
     s.caps = M && M.experiences.size ? strip(M.experiences.values()) : null;
     return s;
   }

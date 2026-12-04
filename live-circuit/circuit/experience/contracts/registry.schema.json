@@ -33,6 +33,7 @@
      "as": {
       "enum": [
        "kinds",
+       "stream-bindings",
        "words",
        "tie-out",
        "page",

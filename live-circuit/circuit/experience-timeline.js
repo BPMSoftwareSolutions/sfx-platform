@@ -13,7 +13,7 @@
 import { newRun, applyRecord, capturedTimestamp } from './deck-trace.js';
 import { runExecutions, executionGraph, nestedInvocations } from './nested-execution.js';
 import { apiRecord, inlineGraph } from './observe-panel.js';
-import { localName, W } from './experience-data.js';
+import { localName, W, streamBindings } from './experience-data.js';
 import { bareRunId } from './estate-runs.mjs';
 
 const CELL = /^cell:[a-z]+:/;
@@ -123,14 +123,42 @@ export function timelineOf(records, { at = new Date().toISOString() } = {}) {
   return { timeline, roots: new Map(xs.map(x => [keyOf.get(x.key), x.key])), run };
 }
 
-// The outcome a region's panel reads: the first execution of the capability the operation `by` invoked, its operation
-// cell's outcome as the run's testimony keeps it inline; null where none does.
-export function keptOutcome({ timeline, roots, run }, kept) {
-  const x = timeline.executions.find(e => e.capability === kept.capability && (kept.by == null || e.by === kept.by));
-  const root = x && roots.get(x.key);
-  if (!root) return null;
-  for (const p of run.cells.values()) if (p.rootExecutionId === root && String(p.cellId ?? '').endsWith('.' + kept.cell) && p.outcomeShape?.payload) return p.outcomeShape.payload;
-  return null;
+// Index each received prefix once. Component and root identities stay intact even
+// when different invocations publish the same operation or field name.
+const receiptIndexes = new WeakMap();
+export function cellPayload(built, execution, rule) {
+  let index = receiptIndexes.get(built);
+  if (!index) {
+    index = new Map();
+    for (const p of built.run.cells.values()) {
+      const prefix = `cell:${p.cellAltitude}:`;
+      if (!p.cellId?.startsWith(prefix)) continue;
+      if (!index.has(p.rootExecutionId)) index.set(p.rootExecutionId, new Map());
+      const cells = index.get(p.rootExecutionId), id = p.cellId.slice(prefix.length);
+      if (!cells.has(id)) cells.set(id, [p]);
+      else if (p.inputShape?.payload != null || p.outcomeShape?.payload != null) cells.get(id).push(p);
+    }
+    receiptIndexes.set(built, index);
+  }
+  const cells = index.get(built.roots.get(execution.key));
+  if (!cells) return;
+  const alternatives = rule.shape === 'outcomeShape' ? streamBindings.projections?.[execution.capability]?.[rule.cell] : null;
+  for (const part of [rule, ...(alternatives ?? [])]) {
+    const receipts = cells.get(execution.capability + '.' + part.cell);
+    const matches = p => p[rule.shape]?.payload != null && !p[rule.shape].payloadRef &&
+      (!part.contract || p[rule.shape].contractId === part.contract);
+    // A missing first-turn value cannot be supplied by a later turn.
+    const receipt = rule.first ? receipts && matches(receipts[0]) && receipts[0] : receipts?.findLast(matches);
+    const shape = receipt?.[rule.shape];
+    if (shape) return part.member ? { [part.member]: shape.payload } : shape.payload;
+  }
+}
+
+// A whole result cell and the declared expressions that publish its fields
+// both carry evidence for this panel, including in a completed export.
+export function keptOutcome(built, kept) {
+  const matches = built.timeline.executions.filter(e => e.capability === kept.capability && (kept.by == null || e.by === kept.by));
+  return matches.length === 1 ? cellPayload(built, matches[0], { cell: kept.cell, shape: 'outcomeShape' }) : null;
 }
 
 // Each capability the run executed, in the order it first appears: the namespace and scenario its first invocation

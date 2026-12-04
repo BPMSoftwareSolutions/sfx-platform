@@ -155,7 +155,7 @@ export function createCircuitRuntime(shell) {
     state.childRoot = typeof requested.child === 'string' && requested.child ? requested.child : null;
     state.deck = deck; state.selectedNode = null; state.message = deck.slides.length ? null
       : `Circuit held: ${deck.findings?.map(f => f.code).join(', ') ?? deck.status}. Select another declared scenario.`;
-    observePanel.select(deck);
+    observePanel.select(deck, requested.run);
     // The flow policy's rates, by its own names: its normal rate until the reader chooses another.
     const rates = Object.values(deck.observationMap?.flowPolicy?.replayRates ?? {}).filter(v => Number.isFinite(v) && v > 0);
     state.rate = deck.observationMap?.flowPolicy?.replayRates?.normal ?? rates[0] ?? 1;
@@ -377,7 +377,7 @@ export function createCircuitRuntime(shell) {
   return {
     state, install, clear, render, openDetail, closeDetail, focus, hasComponent, viewDeck,
     // Every capability can be run from its input, even when its circuit read failed.
-    selectInput: selection => observePanel.select(selection),
+    selectInput: (selection, runId) => observePanel.select(selection, runId),
     owningRun, latestRun, evidence: () => context.model(), snapshot: () => context.snapshot(),
     replayLatest, togglePause, step: () => state.playback?.clock.next(), seek: position => { if (root) seek(position); }, seekFraction, live,
     speed: rate => { if (!Number.isFinite(rate) || rate <= 0) return; state.rate = rate; state.playback?.clock.speed(rate); render(); },

@@ -1,7 +1,7 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "A run's values, as the experience shows them (sfx-platform experience)",
- "description": "What the experience page reads for a stage while it runs (experience-values.js): the run's own output, read where the estate retains it through the page's session, and the value at each pointer the stage names (its pointers), by the pointer's id. Held in the page's memory, never written. Absent, it says why the values were not read, and the page draws each as not read.",
+ "description": "The values the stage can display from the owning run's published inputs, outcomes and final output. Keys identify stage pointers. The read identifies the final output when available. The values can already be populated from the event stream while the read is null.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -47,7 +47,7 @@
     "null"
    ],
    "maxLength": 240,
-   "description": "Why nothing was read, when nothing was."
+   "description": "Why the final output could not be read, if known."
   },
   "values": {
    "type": "object",
@@ -68,7 +68,7 @@
      }
     ]
    },
-   "description": "Each value the stage shows, by its pointer's id: words, a number, or the part of a document its selection picks, set as blocks. A pointer or selection with nothing behind it in the output has no member here, and the page says so."
+   "description": "Each value the stage shows, by its pointer's id: words, a number, or the part of a document its selection picks, set as blocks. A value that its sources have not published has no member here."
   }
  },
  "$defs": {

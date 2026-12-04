@@ -1,6 +1,7 @@
 {
  "$schema": "contracts/registry.schema.json",
  "documents": [
+  { "as": "stream-bindings", "file": "data/stream-bindings.json" },
   {
    "file": "data/kinds.json",
    "as": "kinds"
@@ -67,6 +68,7 @@
   }
  ],
  "contracts": [
+  "contracts/stream-bindings.schema.json",
   "contracts/experience-export.schema.json",
   "contracts/experience.schema.json",
   "contracts/kinds.schema.json",

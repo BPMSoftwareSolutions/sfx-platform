@@ -60,7 +60,7 @@
  "stage": {
   "since": "From {from}: still under way",
   "underWay": "still under way",
-  "waiting": "Read once the run returns"
+  "following": "Following live events. Values appear as each step publishes them."
  },
  "switch": {
   "label": "How to watch it",
@@ -137,8 +137,8 @@
   "runIdentity": "The returned run identity differs from the selected run.",
   "recordsFailed": "The run's records could not be read: {why}",
   "circuitFailed": "The circuit of {capability} could not be read: {why}",
-  "running": "The run is still going: its output is read once it returns.",
-  "returned": "The run has returned: its output is read once the estate has recorded the run.",
+  "running": "Final output has not been read.",
+  "returned": "Execution ended. Showing the values published so far while the final output is read.",
   "gap": "The observer reported incomplete run evidence.",
   "noRun": "The run names no execution the experience can draw.",
   "capFailed": "The capability {capability} could not be read: {why}"

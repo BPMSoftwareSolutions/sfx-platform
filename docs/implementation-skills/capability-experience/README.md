@@ -197,6 +197,19 @@ The experience consumes the owning run's records, including nested executions, i
 of the currently drawn console look or child. For a run already received on the estate channel
 it uses those records and reads the stored result and output when needed. A gap stays visible.
 
+When the run ID is known, the observer subscribes while the scenario is being read. Both
+views use that subscription. An inline input or outcome can fill a panel as soon as its
+record and the panel's declaration are available. The live page shows one status while it
+waits for further events. It does not request the final output to fill a live panel.
+
+`experience/data/stream-bindings.json` identifies the publishing operation, shape contract
+and field. An inner expression can publish part of a result before its parent returns.
+Resolve each value in its owning execution or an unambiguous child at the named call site.
+A record containing only timing, disposition or a payload reference advances the circuit
+without supplying financial figures. The final output supplies any report fields it is
+the first to publish. If that read fails, retain the values received through the stream
+and show the read error.
+
 Both drawings use the same declaration promises. The declaration queue prioritizes scenario
 reads and limits concurrency to `kinds.json` `reads.atOnce`. Each arriving declaration or graph
 can fill a stage already on screen. An export waits for the declarations it needs.
@@ -218,8 +231,7 @@ last record. Pause, step, seek and speed all take effect on this same timeline.
 
 A live stage uses elapsed time from the observed start. It lays out received evidence up to
 `stage.ahead` spans ahead so the clock can advance between records. The run's exit holds
-the stage. A scenario return within a looping run does not end observation. Values come from
-the returned output and the cell outcomes the engine already holds.
+the stage. A scenario return within a looping run does not end observation.
 
 ## The experience playback export
 
@@ -272,6 +284,37 @@ the tie-out again. It prints one line per rule and each finding, and exits 0 whe
 ties out, 1 when it reproduces with findings, and 2 when it does not reproduce, departs from its
 contract, cannot be read, or was made with a vocabulary or authored contract whose digest is not the
 checkout's.
+
+### `evidence-ends` findings are the estate's, not the export's
+
+An `evidence-ends` finding means a run's record and its capability's published declaration
+disagree. The page draws such an end as `unmatched`, and the export lists it. The estate publishes
+how an outcome is matched: each scenario read's `observationMap.flowPolicy.boundaryPolicy` says
+`variantMatch: "exact"`, with a slot for the reported variant that matches none. Never make such
+an end match in the platform: do not map a reported variant onto a declared one, and do not add
+reported variants to a derived contract. Either would hide a declaration that does not say what its
+capability returns. The fix is the capability's declaration in the estate. The export ties out once
+the estate's declarations name what their providers report.
+
+The 26 findings in every report run so far (321bffd5, e97e9e00, abffad4a, 1719df18) come from six
+capability declarations. Read on staging on 2026-12-04 (`/workspace/circuits/<id>/details` `sets`
+`capability_routing` and `routing_evidence`, and the scenario read's `observationMap` boundaries),
+none declares routing (`semantics.routing` and `semantics.requiredRouting` absent, no route
+edge). Their declared variants are not what their return records carry
+(`execution-outcome-returned.v1` `outcomeContractId` and `outcomeVariant`). Run 1719df18:
+
+| Capability | Declared variants | Returned | Returns in 1719df18 |
+|---|---|---|---|
+| `http-exchange` | `EXCHANGED`, `HTTP_ERROR` (`http-exchange-result.v1`) | `completed`, with no outcome contract | 12 |
+| `scrape-web-page` | `RETURNED` (`web-page.v1`) | `completed` | 6 |
+| `apply-declared-change` | `RETURNED` (`declared-change-receipt.v1`) | `COMMITTED` | 3 |
+| `ask-model` | `RETURNED` (`model-ask-evidence.v1`) | `MODEL_RESPONSE_OBTAINED`, with no outcome contract (2); `RESPONSE_FORMAT_NOT_SATISFIED` (1) | 3 |
+| `download-artifact` | `RETURNED` (`artifact-download.v1`) | `DELIVERED` | 1 |
+| `deliver-estate-artifact` | `RETURNED` (`artifact-delivery-receipt.v1`) | `DELIVERED` | 1 |
+
+Each capability that matches in the same run, such as `generate-executive-financial-report`
+(`GENERATED`) and `fetch-finance15-module` (`FETCHED`), also declares no routing. Its declared
+variants are simply the values its provider reports.
 
 ## Tests
 
@@ -328,6 +371,20 @@ are the estate export's (`docs/estate-playback-export/evidence/ebf2933f/`), read
 folder here holds only the reads that folder lacks. Neither client serves either folder.
 
 ## Historical measurements
+
+On 2026-12-04 the local desktop submitted **Generate a financial performance report for AVGO**
+to OV3 on staging. For run `447a2017-2335-4ca6-95c0-849ed5894536` the objective was visible
+12.7 seconds after admission. At 30.3 seconds 19 panels, including five financial charts,
+were visible before any final output request. Switching live views kept one subscription.
+The completed view showed 68 panels and 12 charts. Chrome reproduced all 506 stage schedules
+at completion and at the paused midpoint. Switching through all five circuit looks and back
+made no additional run reads.
+
+For upstream investigation, staging run `b51bf759-2c18-45ba-8fe0-9753dadd3fbd` published
+the Finance15 response body at cursor 331. Its later report-building cells continued to
+publish progress, but no cell after cursor 335 supplied an inline outcome. To show report
+sections earlier for runs with this event pattern, the API host needs to publish their
+values or a readable per-step projection when those sections are produced.
 
 On 2026-12-04, the local desktop submitted **Generate a financial performance report for AVGO**
 to OV3 through the staging API host. Run `1719df18-aeaf-4050-9093-3245f07360c9` completed

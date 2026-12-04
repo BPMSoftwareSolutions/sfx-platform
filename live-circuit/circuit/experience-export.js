@@ -22,7 +22,7 @@ import { timelineOf, runOf, keptOutcome } from './experience-timeline.js';
 import { circuitDocument, contractFor, derive as deriveContract } from './experience-derive.js';
 import { align } from './experience-align.js';
 import { runStage } from './experience-stage.js';
-import { valuesOf, valueAt } from './experience-values.js';
+import { streamValues, valuesOf, valueAt } from './experience-values.js';
 import { W as PAGE } from './experience-data.js';
 
 export const FORMAT = 'sfx-experience-playback-export.v1';
@@ -40,7 +40,7 @@ const schema = file => contracts.get(file);
 // Everything the page draws a run from: each capability's document from its reads, the contract that draws it, the
 // alignment, the stage and its values. A circuit whose reads do not make a document is named with why.
 //   playbackOf({ built, circuits, output, at, running, elapsed }) → { M, chosen, A, stage, values, failed }
-export function playbackOf({ built, circuits, output = null, at, running = false, elapsed = 0 }) {
+export function playbackOf({ built, circuits, output = null, at, running = false, elapsed = 0, observing = true }) {
   const capabilities = new Map(), failed = new Map();
   for (const c of circuits) { try { capabilities.set(c.capability, circuitDocument(c)); } catch (e) { failed.set(c.capability, e.message); } }
   const timelines = new Map([[built.timeline.short, built.timeline]]);
@@ -49,8 +49,15 @@ export function playbackOf({ built, circuits, output = null, at, running = false
   const M = model({ capabilities, timelines, experiences: new Map([...chosen].map(([c, x]) => [c, x.contract])) });
   const A = align(M);
   const root = built.timeline.executions[0]?.capability;
-  const stage = M.experiences.has(root) ? runStage(M, built.timeline, { running, elapsed }) : null;
-  const values = stage ? valuesOf(stage, { output, built, at }) : null;
+  const stream = observing ? streamValues(built, M.experiences) : null;
+  const stage = M.experiences.has(root) ? runStage(M, built.timeline, { running, elapsed, bind: stream?.bind }) : null;
+  const values = !stage ? null : !output && stream ? { read: null, because: null, values: stream.values } : valuesOf(stage, { output, built, at });
+  // The final report supplies its own formatted fields. Omitted fields and a
+  // failed final read must not discard evidence that reached the live page.
+  if (output && values && stream) {
+    for (const [id, value] of Object.entries(stream.values))
+      if (!Object.hasOwn(values.values, id)) values.values[id] = value;
+  }
   return { M, chosen, A, stage, values, failed };
 }
 
@@ -328,11 +335,13 @@ const CHECKS = {
     const P = H.L.playback, V = H.L.values;
     if (!P || !V) return;
     const out = H.S.output.read && H.S.output.value && typeof H.S.output.value === 'object' ? H.S.output.value : null;
+    const published = H.built && !H.built.refused ? streamValues(H.built, H.M.experiences) : null;
+    if (published) runStage(H.M, H.built.timeline, { bind: published.bind });
     for (const [id, ref] of Object.entries(P.pointers ?? {})) {
       H.check();
       const label = P.values.find(v => v.id === id)?.label;
       const source = ref.kept ? keptOutcome(H.built, ref.kept) : out;
-      const want = source == null ? undefined : valueAt(source, ref) ?? undefined;
+      const want = (source == null ? undefined : valueAt(source, ref)) ?? published?.values[id];
       const got = V.values[id];
       if (!same(got, want)) H.find({ node: id, label, found: got === undefined ? null : got, expected: want === undefined ? null : want });
       else if (got === undefined && source == null && !V.because && !ref.kept) H.find({ node: id, label, found: null, expected: PAGE.reasons.outputFailed });

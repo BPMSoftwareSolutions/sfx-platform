@@ -1,0 +1,38 @@
+{
+ "$schema": "contracts/stream-bindings.schema.json",
+ "projections": {
+  "fetch-finance15-module": {
+   "result": [
+    { "cell": "result:expression", "contract": "semantic-value.v1" },
+    { "cell": "result:expression.then", "contract": "semantic-value.v1" },
+    { "cell": "result:expression.then.fields.response", "contract": "semantic-value.v1", "member": "response" }
+   ]
+  }
+ },
+ "capabilities": {
+  "request-capability-from-objective-v3": [
+   { "cell": "return", "shape": "outcomeShape", "contract": "objective-pursuit.v1", "output": true },
+   { "cell": "prepare-catalogue", "shape": "inputShape", "contract": "objective-pursuit-request.v1", "fields": { "You asked": "/payload/objective" } },
+   { "cell": "decide", "shape": "outcomeShape", "contract": "semantic-value.v1", "first": true, "fields": { "Chosen": "/executionTarget" } },
+   { "cell": "model", "shape": "outcomeShape", "contract": "semantic-value.v1", "first": true, "fields": { "Why": "/result/response/structuredValue/reason" } }
+  ],
+  "generate-executive-financial-report": [
+   { "cell": "return", "shape": "outcomeShape", "contract": "executive-financial-report.v1", "output": true },
+   { "cell": "prepare", "shape": "inputShape", "contract": "executive-financial-report-request.v3", "fields": { "Ticker": "/ticker" } },
+   {
+    "child": "fetch-finance15-module", "by": "fetch-financial-data", "cell": "result", "shape": "outcomeShape", "contract": "fetch-finance15-module-result.v1",
+    "fields": { "Price": "/response/body/currentPrice/raw", "Free cash flow": "/response/body/freeCashflow/raw" },
+    "figures": {
+     "table": "Financial data from Finance15", "chart": "What Finance15 returned, in dollars", "columns": ["Figure", "Value"],
+     "items": {
+      "EBITDA": "/response/body/ebitda/raw",
+      "Operating cash flow": "/response/body/operatingCashflow/raw",
+      "Free cash flow": "/response/body/freeCashflow/raw",
+      "Total cash": "/response/body/totalCash/raw",
+      "Total debt": "/response/body/totalDebt/raw"
+     }
+    }
+   }
+  ]
+ }
+}

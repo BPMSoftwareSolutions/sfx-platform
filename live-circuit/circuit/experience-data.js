@@ -21,6 +21,7 @@ if (departures.length) {
 }
 const all = as => loaded.filter(([kind]) => kind === as).map(([, doc]) => doc);
 export const [K] = all('kinds'), [W] = all('words'), [T] = all('tie-out');
+export const [streamBindings] = all('stream-bindings');
 export const blocks = Object.fromEntries(all('block').map(b => [b.id, b]));
 export const pages = Object.fromEntries(all('page').map(p => [p.id, p]));
 // Every authored UI/UX contract, by its capability.

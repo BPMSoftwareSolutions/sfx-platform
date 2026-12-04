@@ -391,12 +391,14 @@ export function createObservePanel(hooks) {
       $('payload').value = ''; $('payload-contract').textContent = 'Reading the selected capability…';
       $('payload-schema').textContent = ''; $('observe-result').hidden = true; status(''); schema = undefined; renderFields();
     },
-    async select(deck) {
+    async select(deck, keepRun) {
       const next = JSON.stringify([deck.capabilityId, deck.namespaceId]);
       if (key === next) return;
       if (key) drafts.set(key, $('payload').value);
-      release(); key = next; schema = undefined; template = undefined; const generation = ++serial;
-      $('payload').value = drafts.get(key) ?? ''; $('observe-result').hidden = true;
+      const observing = run && run.id === keepRun;
+      if (!observing) { release(); $('observe-result').hidden = true; }
+      key = next; schema = undefined; template = undefined; const generation = ++serial;
+      $('payload').value = drafts.get(key) ?? '';
       $('payload-contract').textContent = 'Reading the capability input contract…'; $('payload-schema').textContent = ''; renderFields();
       try {
         if (!deck.snapshotDigest) throw new Error('The circuit read failed, so its input contract is unavailable. Enter the capability’s JSON input directly.');

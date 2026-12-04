@@ -100,7 +100,7 @@ maintenance.restore(params);
 objective.refresh();
 
 // A navigation owns its run and child identity while the scene is loading.
-// The observer attaches only after the declaration arrives.
+// A known run can be observed while its declaration is still in flight.
 watch = createLiveWatch({ runtime, maintenance, declaration: path => bodyOf(declaration(path)),
   read: path => bodyOf(read(path)), requestedRun: () => pendingSelection?.run, render });
 watch.show(initialUrl);
@@ -152,15 +152,15 @@ async function readScene(refresh = false, requested = {}) {
   if (state.namespace) q.set('namespaceId', state.namespace);
   if (state.scenario) q.set('scenarioId', state.scenario);
   if (refresh) q.set('refresh', '1');
+  const follow = () => runtime.openRun(requested.run, requested.initial).catch(error => {
+    if (serial === state.sceneSerial) watch.failed(error.message);
+  });
+  const following = requested.run && !requested.pin && requested.run !== runtime.selection().run ? follow() : null;
   const r = await declaration(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
   if (serial !== state.sceneSerial) return;
   if (!r.ok) {
     state.sceneError = readError(r); runtime.clear(`Circuit unavailable (${state.sceneError}).`);
-    runtime.selectInput({ capabilityId: state.capability, namespaceId: state.namespace });
-    if (requested.run && requested.run !== runtime.selection().run) {
-      pendingSelection = null;
-      await runtime.openRun(requested.run, requested.initial);
-    }
+    runtime.selectInput({ capabilityId: state.capability, namespaceId: state.namespace }, requested.run);
   }
   else {
     state.namespace ||= r.body.namespaceId ?? '';
@@ -169,16 +169,15 @@ async function readScene(refresh = false, requested = {}) {
     runtime.state.selectedNode = maintenance.selected();
     // Show the declaration immediately, even if the selected stream stays open.
     render();
-    pendingSelection = null;
     // A run this page holds from the live channel replays from its own records;
     // any other run is read by its ID.
     if (requested.pin) runtime.pin(requested.pin);
-    if (requested.run && requested.run !== runtime.selection().run) {
-      await runtime.openRun(requested.run, requested.initial);
-      if (serial !== state.sceneSerial) return;
-    }
-    if (requested.replay) runtime.replay();
   }
+  pendingSelection = null;
+  if (following) await following;
+  else if (requested.run && requested.run !== runtime.selection().run) await follow();
+  if (serial !== state.sceneSerial) return;
+  if (r.ok && requested.replay) runtime.replay();
   render(); runtime.render();
 }
 function changeScenario(id) {
