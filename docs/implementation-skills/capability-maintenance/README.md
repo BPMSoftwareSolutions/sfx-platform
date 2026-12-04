@@ -246,7 +246,7 @@ export a live run and run `node live-circuit/circuit/verify-estate-export.mjs <f
 A new finding is a place where the playback departs from the evidence.
 
 Retained evidence does not prove a live run. Before calling console or run-surface
-work done, run the reference objective *What's MSFT market price today?* in the
+work done, run the reference objective *Generate a financial performance report for AVGO* in the
 desktop app on staging, signed in through the `sfx login` session. Follow it to
 its end, replay it, and open the child it chose. Check the strip's states, the
 Runs level, the route, dot and lights (`console-observe.mjs`), and the frame

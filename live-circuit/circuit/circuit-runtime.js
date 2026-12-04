@@ -326,7 +326,10 @@ export function createCircuitRuntime(shell) {
       stopReplay(); closeDetail();
       await shell.loadRoot();
     },
-    admitted: id => { disconnect(); stopReplay(); Object.assign(state, { apiOwned: true, apiRun: null, apiGap: false, apiId: id, apiResult: null, output: undefined, outputError: null, pinned: null }); state.connection = `API run ${id}`; shell.location(false); schedule(); },
+    admitted: (id, initial) => { disconnect(); stopReplay(); Object.assign(state, { apiOwned: true, apiRun: null, apiGap: false, apiId: id, apiResult: initial ?? null, output: undefined, outputError: null, pinned: null }); state.connection = `API run ${id}`; shell.location(false); schedule(); },
+    output: (id, value) => {
+      if (id === state.apiId) { state.output = value; state.outputError = null; schedule(); }
+    },
     completed: (result, output, error) => {
       if (result.runId !== state.apiId) return;
       const previous = state.apiResult;
@@ -386,7 +389,7 @@ export function createCircuitRuntime(shell) {
     pin: id => { if (!heldRun(id)) return false; stopReplay(); state.pinned = id; shell.location(false); render(); return true; },
     // Replay the open run from its admission once it has ended.
     replay: () => { const run = latestRun(); if (run?.ended) startReplay(run); },
-    reset: () => { state.pinned = null; observePanel.reset(); }, openRun: id => observePanel.open(id),
+    reset: () => { state.pinned = null; observePanel.reset(); }, openRun: (id, initial) => observePanel.open(id, initial),
     selection: () => ({ detail: state.detailId, pointer: state.detailPointer, run: state.apiId ?? state.pinned, child: state.childRoot })
   };
 }

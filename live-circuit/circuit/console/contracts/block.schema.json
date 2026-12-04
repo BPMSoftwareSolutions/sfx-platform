@@ -371,7 +371,7 @@
      "type": "object",
      "propertyNames": {
       "type": "string",
-      "pattern": "^(id|viewBox|preserveAspectRatio|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|d|points|transform|path|dur|begin|repeatCount|keyPoints|keyTimes|calcMode|attributeName|values|rotate|marker-end|mask|maskUnits|maskContentUnits|marker-start|refX|refY|markerWidth|markerHeight|markerUnits|orient|offset|pathLength|dx|dy|gradientUnits|fx|fy|focusable|font-size|name|open|hidden|href|title|lang|rel|target|role|tabindex|type|for|value|min|max|step|selected|checked|disabled|placeholder|rows|readonly|required|maxlength|low|high|optimum|method|action|download|datetime|cite|aria-[a-z]+(?:-[a-z]+)*|data-[a-z]+(?:-[a-z]+)*)$"
+      "pattern": "^(id|viewBox|preserveAspectRatio|x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|d|points|transform|path|dur|begin|fill|repeatCount|keyPoints|keyTimes|calcMode|attributeName|values|rotate|marker-end|mask|maskUnits|maskContentUnits|marker-start|refX|refY|markerWidth|markerHeight|markerUnits|orient|offset|pathLength|dx|dy|gradientUnits|fx|fy|focusable|font-size|name|open|hidden|href|title|lang|rel|target|role|tabindex|type|for|value|min|max|step|selected|checked|disabled|placeholder|rows|readonly|required|maxlength|low|high|optimum|method|action|download|datetime|cite|aria-[a-z]+(?:-[a-z]+)*|data-[a-z]+(?:-[a-z]+)*)$"
      },
      "additionalProperties": {
       "$ref": "#/$defs/value"

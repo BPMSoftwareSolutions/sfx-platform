@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/circuit/console-theme.css">
 <link rel="stylesheet" href="/circuit/console-design.css">
 <link rel="stylesheet" href="/circuit/maintenance.css">
+<link rel="stylesheet" href="/circuit/experience.css">
 </head>
 <body class="console-page">
 <!-- Explorer is the capability console: the trail and toolbar, the run strip,
@@ -16,6 +17,12 @@
      every landmark and control before reading workspace data. -->
 <div id="region-header" data-region="header"></div>
 <div id="region-console" data-region="console" class="console-surface"></div>
+<header hidden class="xp-surface ws-head" id="experience-head"><div class="xp-top" data-slot="top"></div></header>
+<section hidden class="xp-surface wb-body ws-body" id="experience-body">
+  <div class="ws-view"><div class="ws-top" data-slot="crumbs"></div>
+    <section class="wb-page wb-ls-page" data-slot="page" aria-busy="true"></section>
+  </div>
+</section>
 <div id="region-footer" data-region="footer"></div>
 <script type="module" src="/circuit/explorer.js"></script>
 </body>

@@ -1,13 +1,6 @@
-/*
- * The capability experience's look (/circuit/experience): the design's, in Dark and in Light. Three parts, nothing else:
- *   1. every rule of the design's page stylesheets whose selector matches an element the run and alignment pages draw,
- *      with the design's colour tokens on the page root for Dark and for [data-theme="light"];
- *   2. the design's experience stylesheet, whole;
- *   3. the page's top row, marked below: the design keeps Dark and Light alone at the top right, and the experience page
- *      also stands its export action and the experience switch there, in the same pill look.
- * The page loads no other stylesheet. The console's look (console-theme.css, console-design.css) is the console's own.
- */
-:root{
+/* Keep the stage artwork and its typography local to the experience. */
+@scope (.xp-surface) {
+:scope{
   color-scheme:dark;
   --bg:#08090a;
   --bg-rgb:8,9,10;
@@ -48,8 +41,8 @@
   --ease:cubic-bezier(.2,.7,.2,1);
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
-body{
+:scope{scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--bg)}
+:scope{
   background:var(--bg);
   color:var(--text);
   font-family:var(--font);
@@ -59,24 +52,9 @@ body{
   -moz-osx-font-smoothing:grayscale;
   letter-spacing:-0.011em;
   overflow-x:hidden;
-  min-height:100vh;
+  min-height:0;
   display:flex;
   flex-direction:column;
-}
-body::before{
-  content:"";
-  position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:
-    radial-gradient(900px 500px at 50% -10%,rgba(var(--accent-rgb),0.18),transparent 70%),
-    radial-gradient(700px 400px at 85% 20%,rgba(var(--accent-2-rgb),0.08),transparent 70%);
-}
-body::after{
-  content:"";
-  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.35;
-  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
-  background-size:64px 64px;
-  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 75%);
-  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 20%,transparent 75%);
 }
 img,svg{max-width:100%}
 a{color:var(--accent-2)}
@@ -85,19 +63,18 @@ a:hover{color:var(--text)}
 :focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:6px}
 h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-0.035em;font-weight:600;max-width:900px;margin:0 auto}
 @media(max-width:600px){
-:root{--gutter:16px}
+:scope{--gutter:16px}
 }
 @media(prefers-reduced-motion:reduce){
-html{scroll-behavior:auto}
+:scope{scroll-behavior:auto}
 *,*::before,*::after{animation:none!important;transition:none!important}
 }
 @media print{
-body::before,body::after,.site-nav,.skip-link,.nav-toggle{display:none}
-body{background:#fff;color:#000}
+:scope::before,:scope::after,.site-nav,.skip-link,.nav-toggle{display:none}
+:scope{background:#fff;color:#000}
 }
 .wb-body{--spring:cubic-bezier(.34,1.4,.64,1);--rail-w:64px;--side-w:276px;--top-h:56px;--danger-rgb:255,143,143;
   display:block;height:100vh;height:100dvh;min-height:0;overflow:hidden;font-size:14px;line-height:1.5;letter-spacing:-0.006em}
-.wb-body::before,.wb-body::after{display:none}
 :where(.wb-body) :where(a){text-decoration:none;-webkit-tap-highlight-color:transparent}
 :where(.wb-body) :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .wb-sprite{position:absolute;width:0;height:0;overflow:hidden}
@@ -148,8 +125,8 @@ body{background:#fff;color:#000}
 @container (max-width:600px){
 .wb-ls-actions .wb-btn{white-space:normal;min-width:0;max-width:100%;height:auto}
 }
-:root{--ig-shadow:rgba(0,0,0,.35)}
-:root[data-theme="light"]{color-scheme:light;--bg:#f4f6fa;--bg-rgb:244,246,250;--bg-2:#ffffff;--panel:rgba(15,23,42,.035);--panel-2:rgba(15,23,42,.07);--line:rgba(15,23,42,.12);--line-2:rgba(15,23,42,.2);--text:#151b28;--muted:#566176;--muted-2:#6f7889;--accent:#4b53c4;--accent-rgb:75,83,196;--accent-2:#4b53c4;--accent-2-rgb:75,83,196;--accent-3:#5a62d6;--accent-light:#3a42b0;--accent-dark:#e6e7fa;--glow:rgba(75,83,196,.18);--gold:#8a6100;--gold-rgb:138,97,0;--green:#0f7a58;--green-rgb:15,122,88;--orchid:#8a3fa8;--orchid-rgb:138,63,168;--danger:#b4312a;--rail:#e9edf4;--side:#eef1f6;--raise:#ffffff;--raise-2:#f7f8fb;--focus:#4b53c4;--ig-shadow:rgba(15,23,42,.12)}
+:scope{--ig-shadow:rgba(0,0,0,.35)}
+:scope[data-theme="light"]{color-scheme:light;--bg:#f4f6fa;--bg-rgb:244,246,250;--bg-2:#ffffff;--panel:rgba(15,23,42,.035);--panel-2:rgba(15,23,42,.07);--line:rgba(15,23,42,.12);--line-2:rgba(15,23,42,.2);--text:#151b28;--muted:#566176;--muted-2:#6f7889;--accent:#4b53c4;--accent-rgb:75,83,196;--accent-2:#4b53c4;--accent-2-rgb:75,83,196;--accent-3:#5a62d6;--accent-light:#3a42b0;--accent-dark:#e6e7fa;--glow:rgba(75,83,196,.18);--gold:#8a6100;--gold-rgb:138,97,0;--green:#0f7a58;--green-rgb:15,122,88;--orchid:#8a3fa8;--orchid-rgb:138,63,168;--danger:#b4312a;--rail:#e9edf4;--side:#eef1f6;--raise:#ffffff;--raise-2:#f7f8fb;--focus:#4b53c4;--ig-shadow:rgba(15,23,42,.12)}
 .ws-body{height:auto;min-height:100vh;overflow:visible;margin:0;background:var(--bg);color:var(--text)}
 .ws-top{padding:12px 8px 0}
 .ws-split{display:flex;align-items:flex-start;margin:0}
@@ -162,7 +139,7 @@ body{background:#fff;color:#000}
 .ws-theme[aria-current="page"]{background:var(--panel-2);color:var(--text)}
 .ws-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
 .ws-body{--ws-lit:#8ab4f8}
-[data-theme="light"] .ws-body{--ws-lit:#1a73e8}
+:scope[data-theme="light"]{--ws-lit:#1a73e8}
 .ws-mark{display:block;width:34px;height:34px;object-fit:contain}
 @media (max-width:800px){
 .ws-themes{position:static;margin-bottom:8px}
@@ -468,10 +445,12 @@ body{background:#fff;color:#000}
 /* ---- sfx-platform: the experience page's top row ----
  * The export action, the experience switch and Dark/Light stand together at the top right, where the design keeps
  * Dark/Light alone; each is the design's own block in its own look. A switch link's glyph stands beside its words. */
-.xp-top{position:absolute;top:16px;right:32px;display:flex;align-items:center;gap:8px}
+.xp-top{display:flex;justify-content:flex-end;align-items:center;flex-wrap:wrap;gap:8px}
 .xp-top .ws-themes{position:static}
 .xp-top .wb-ls-actions{margin:0}
 .ws-theme{gap:6px}
 @media (max-width:800px){
 .xp-top{position:static;flex-wrap:wrap;margin-bottom:8px}
+}
+
 }

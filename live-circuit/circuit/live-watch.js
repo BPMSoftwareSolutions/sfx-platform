@@ -1,0 +1,135 @@
+// Two addresses for one mounted Explorer session. Changing the presentation never reopens the observer.
+import W from './experience/data/words.json' with { type: 'json' };
+import { fill } from './experience-fill.js';
+
+export function createLiveWatch({ runtime, maintenance, declaration, read, requestedRun, render }) {
+  const surface = document.getElementById('region-console');
+  const strip = surface.querySelector('[data-slot="run-strip"]');
+  const head = document.getElementById('experience-head'), body = document.getElementById('experience-body');
+  strip.before(head);
+  strip.after(body);
+  const hosts = { top: head.querySelector('[data-slot=top]'), crumbs: body.querySelector('[data-slot=crumbs]'), page: body.querySelector('[data-slot=page]') };
+  const consoleSlots = ['console-bar', 'circuit', 'lens'].map(name => surface.querySelector(`[data-slot="${name}"]`));
+  const theme = () => surface.dataset.theme;
+  let circuit = new URL(W.switch.console, location.origin), active = false, cap, requested, controller, selection, failure;
+  let factory, loading, external;
+  const path = url => url.pathname + url.search;
+  const circuitHref = () => path(circuit);
+  const experienceUrl = run => {
+    const url = new URL(W.switch.home, location.origin);
+    if (cap) url.searchParams.set('cap', cap);
+    if (run) url.searchParams.set('run', run);
+    return url;
+  };
+  function address(url, push = false) {
+    history[push ? 'pushState' : 'replaceState']({ circuit: circuitHref() }, '', url);
+  }
+  function show(url, update = true) {
+    active = url.pathname === W.switch.home;
+    if (active) {
+      cap = url.searchParams.get('cap'); requested = url.searchParams.get('run');
+      if (history.state?.circuit) circuit = new URL(history.state.circuit, location.origin);
+      else {
+        circuit = new URL(W.switch.console, location.origin);
+        if (cap) circuit.searchParams.set('capability', cap);
+        if (requested) circuit.searchParams.set('run', requested);
+      }
+    } else circuit = new URL(url);
+    for (const slot of consoleSlots) slot.hidden = active;
+    head.hidden = body.hidden = !active;
+    if (active) {
+      head.dataset.theme = body.dataset.theme = theme();
+      if (!loading) {
+        const back = document.createElement('a');
+        back.href = circuitHref(); back.textContent = W.switch.live;
+        hosts.top.replaceChildren(back);
+        hosts.page.textContent = W.page.reading;
+        loading = import('./experience.js').then(module => { factory = module.createExperience; frame(); })
+          .catch(error => { hosts.page.textContent = error.message; });
+      }
+      controller?.draw();
+      if (update) frame();
+    }
+  }
+  function switchTo(url) {
+    address(url, true);
+    show(url);
+    render();
+    const nav = (active ? head : surface.querySelector('#cm-bar')).querySelector(`nav[aria-label="${W.switch.label}"] [aria-current="page"]`);
+    nav?.focus({ preventScroll: true });
+  }
+  // Explicit links retain their real destinations for copy, modifier-click and opening another tab.
+  document.addEventListener('click', event => {
+    if (event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const a = event.target.closest('a[href]');
+    if (!a) return;
+    const url = new URL(a.getAttribute('href'), location.href);
+    if (url.origin !== location.origin || url.hash || a.hasAttribute('data-theme-choice')) return;
+    if (url.pathname === W.switch.home && (active || a.closest('#cm-bar'))) {
+      event.preventDefault();
+      if (url.href !== location.href) switchTo(url);
+    } else if (active && url.pathname === W.switch.console && a.closest('#experience-head')) {
+      event.preventDefault(); switchTo(circuit);
+    }
+  });
+  // Strip actions that open a console level take the reader there with the same session.
+  strip.addEventListener('click', event => {
+    if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (active && event.target.closest('[data-strip-act=run],a.cm-strip-chip,a[data-strip-step]')) switchTo(circuit);
+  }, true);
+  strip.addEventListener('click', event => {
+    if (active && event.target.closest('[data-strip-act=theme]')) frame();
+  });
+  function frame() {
+    if (!active || !factory) return;
+    const rs = runtime.state, playback = rs.playback;
+    const source = playback?.allSource ?? runtime.owningRun();
+    const id = requestedRun() ?? rs.apiId ?? runtime.runIdOf(source) ?? requested;
+    if (id && id !== requested) {
+      requested = id; cap = null; failure = null;
+      address(experienceUrl(id));
+    }
+    const key = JSON.stringify([id, cap]);
+    if (key !== selection) {
+      controller?.dispose();
+      selection = key;
+      controller = factory({ hosts, runId: id, cap, read: declaration, consoleHref: circuitHref, theme,
+        chooseTheme: choice => { maintenance.theme(choice); head.dataset.theme = body.dataset.theme = choice; } });
+    }
+    if (head.dataset.theme !== theme()) {
+      head.dataset.theme = body.dataset.theme = theme();
+      controller.draw();
+    }
+    // Global channel runs already have their records. Only their stored result and output are missing.
+    const matches = source && runtime.runIdOf(source) === id;
+    if (!rs.apiOwned && id && matches && source.ended && external?.id !== id) {
+      const entry = external = { id };
+      const base = '/workspace/runs/' + encodeURIComponent(id);
+      Promise.allSettled([read(base), read(base + '/output')]).then(([run, output]) => {
+        if (run.status === 'fulfilled') {
+          if (run.value?.runId === id) entry.run = run.value;
+          else entry.error = W.reasons.runIdentity;
+        }
+        if (output.status === 'fulfilled') entry.output = output.value;
+        const failed = [run, output].find(result => result.status === 'rejected');
+        if (failed) entry.error = failed.reason.message;
+        frame();
+      });
+    }
+    const result = rs.apiOwned && rs.apiId === id ? { run: rs.apiResult, output: rs.output, error: rs.outputError }
+      : external && external.id === id ? external : {};
+    controller.update({ ...result, error: failure ?? result.error, playback: matches ? playback : null, source: matches ? source : null });
+  }
+  return {
+    get active() { return active; }, show, frame, circuitUrl: () => new URL(circuit),
+    failed(message) { failure = fill(W.reasons.runFailed, { why: message }); frame(); },
+    writeCircuit(url, push) {
+      circuit = url;
+      if (!active) { if (url.href !== location.href) address(url, push); return; }
+      const id = url.searchParams.get('run');
+      if (id && id !== requested) { cap = null; requested = id; failure = null; }
+      address(experienceUrl(requested));
+      controller?.draw(); frame();
+    }
+  };
+}

@@ -69,7 +69,7 @@
             "keyTimes": "@f/appear/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           },
           {
@@ -81,7 +81,7 @@
             "keyTimes": "@f/light/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           }
          ]
@@ -110,7 +110,7 @@
             "keyTimes": "@w/appear/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           },
           {
@@ -122,7 +122,7 @@
             "keyTimes": "@w/light/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           }
          ]
@@ -151,7 +151,7 @@
             "keyTimes": "@r/appear/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           },
           {
@@ -181,7 +181,7 @@
               "keyTimes": "@r/fill/keyTimes",
               "dur": "@drawing/dur",
               "calcMode": "linear",
-              "repeatCount": "indefinite"
+              "fill": "freeze"
              }
             }
            ]
@@ -215,7 +215,7 @@
             "keyTimes": "@b/light/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           },
           {
@@ -227,7 +227,7 @@
             "keyTimes": "@b/appear/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           },
           {
@@ -291,7 +291,7 @@
             "keyTimes": "@m/appear/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           },
           {
@@ -342,7 +342,7 @@
             "keyTimes": "@g/appear/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           }
          ]
@@ -376,7 +376,7 @@
             "keyTimes": "@t/appear/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           },
           {
@@ -405,7 +405,7 @@
             "keyTimes": "@v/appear/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "discrete",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           },
           {
@@ -793,7 +793,7 @@
             "keyTimes": "@drawing/clock/hand/keyTimes",
             "dur": "@drawing/dur",
             "calcMode": "linear",
-            "repeatCount": "indefinite"
+            "fill": "freeze"
            }
           }
          ]
@@ -869,7 +869,7 @@
               "keyTimes": "@h/appear/keyTimes",
               "dur": "@drawing/dur",
               "calcMode": "discrete",
-              "repeatCount": "indefinite"
+              "fill": "freeze"
              }
             }
            ]

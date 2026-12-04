@@ -1,3 +1,5 @@
+import { keptRead } from './workspace-reads.js';
+import { ended } from './estate-runs.mjs';
 import { workspaceUrl } from './workspace-url.mjs';
 // Same-origin API transport and input-contract guidance. The kernel owns execution.
 export function payloadTemplate(schema, root = schema, depth = 0) {
@@ -202,9 +204,17 @@ export function createObservePanel(hooks) {
     feed?.abort(); feed = new AbortController(); const signal = feed.signal;
     busy = true; buttons(); $('observe-resume').hidden = true;
     status(`Observing API run ${selected.id}`);
+    const retained = ended(selected.initial?.run);
+    const read = async path => {
+      if (retained) {
+        const cached = await keptRead(path);
+        if (cached && (!path.includes('/events?') || cached.sent >= selected.initial.endedAtRead)) return cached.body;
+      }
+      return request(path, { signal });
+    };
+    const outputPath = `${prefix}/${encodeURIComponent(selected.id)}/output`;
     let terminal = false;
     try {
-      const response = await fetch(`${prefix}/${encodeURIComponent(selected.id)}/events/stream?after=${selected.cursor}`, { signal });
       const receive = async (kind, event) => {
         if (run !== selected || signal.aborted) return;
         if (kind === 'gap') { selected.gap = true; hooks.gap(); return; }
@@ -218,7 +228,8 @@ export function createObservePanel(hooks) {
         let graph = inlineGraph(event);
         if (marker && !graph) {
           try {
-            graph = await request(`${prefix}/${encodeURIComponent(selected.id)}/graph${markerRoot ? `?rootExecutionId=${encodeURIComponent(markerRoot)}` : ''}`, { signal });
+            graph = await read(`${prefix}/${encodeURIComponent(selected.id)}/graph${markerRoot ? `?rootExecutionId=${encodeURIComponent(markerRoot)}` : ''}`);
+            if (signal.aborted || run !== selected) return;
           } catch (error) {
             // A nested graph the host cannot serve (a retained capture without
             // that projection) is a declared gap, not a run failure: the
@@ -230,9 +241,20 @@ export function createObservePanel(hooks) {
         const record = apiRecord(event, graph);
         if (record) hooks.record(record);
         selected.cursor = event.cursor;
-        if (event.kind === 'run.exited') selected.exit = event.payload;
+        if (event.kind === 'run.exited') {
+          selected.exit = event.payload;
+          // The host can publish output before the stream closes for persistence.
+          selected.outputRead = read(outputPath).then(value => {
+            if (run === selected && !signal.aborted) hooks.output?.(selected.id, value);
+            return { value };
+          }, () => null);
+        }
       };
-      await readEventStream(response, receive);
+      if (retained) terminal = true;
+      else {
+        const response = await fetch(`${prefix}/${encodeURIComponent(selected.id)}/events/stream?after=${selected.cursor}`, { signal });
+        await readEventStream(response, receive);
+      }
       if (signal.aborted || run !== selected) return;
       if (!terminal) throw new Error('Event connection ended before the run finished.');
       // An ended run may have left the host's live window. Reopen its
@@ -241,26 +263,29 @@ export function createObservePanel(hooks) {
         let page;
         do {
           const after = selected.cursor;
-          page = await request(`${prefix}/${encodeURIComponent(selected.id)}/events?after=${after}`, { signal });
+          page = await read(`${prefix}/${encodeURIComponent(selected.id)}/events?after=${after}`);
           if (page.runId !== selected.id || !Array.isArray(page.events)) throw new Error('Retained run identity is invalid.');
           for (const event of page.events) await receive(event.kind, event);
           if (page.hasMore && selected.cursor <= after) throw new Error('Retained run cursor did not advance.');
         } while (page.hasMore);
         if (!selected.exit) { selected.gap = true; hooks.gap(); }
       }
-      const result = await request(`${prefix}/${encodeURIComponent(selected.id)}`, { signal });
+      const result = retained ? selected.initial.run : await request(`${prefix}/${encodeURIComponent(selected.id)}`, { signal });
+      if (signal.aborted || run !== selected) return;
       if (!result.state) {
         const observed = selected.exit?.state ? `Execution ${selected.exit.state}. ` : '';
         throw new Error(observed + 'The estate has not returned the stored run result.');
       }
       status(`API run ${selected.id} · ${result.state}${result.failure ? ` · ${result.failure.message}` : ''}${selected.gap ? ' · Event gap: circuit evidence held' : ''}`, result.state === 'failed' || selected.gap);
       try {
-        const output = await request(`${prefix}/${encodeURIComponent(selected.id)}/output`, { signal });
+        const early = await selected.outputRead;
+        const output = early ? early.value : await read(outputPath);
+        if (signal.aborted || run !== selected) return;
         $('observe-output').textContent = typeof output === 'string' ? output : JSON.stringify(output, null, 2);
         $('observe-result').hidden = false;
         publish(selected, result, output);
         watchPersistence(selected, result, output, undefined, signal);
-      } catch (error) { if (error.status === 401) throw error; $('observe-output').textContent = error.message; $('observe-result').hidden = false; publish(selected, result, undefined, error.message); watchPersistence(selected, result, undefined, error.message, signal); }
+      } catch (error) { if (signal.aborted || run !== selected) return; if (error.status === 401) throw error; $('observe-output').textContent = error.message; $('observe-result').hidden = false; publish(selected, result, undefined, error.message); watchPersistence(selected, result, undefined, error.message, signal); }
       selected.finished = true;
       // Older state reads contain only observer times. Read the retained
       // envelope once, independently of the output and without delaying it.
@@ -354,11 +379,11 @@ export function createObservePanel(hooks) {
     buttons();
   }).catch(error => status(error.message, true));
   return {
-    async open(id) {
+    async open(id, initial = null) {
       if (!/^[a-zA-Z0-9-]+$/.test(id)) throw new Error('Invalid run identity.');
       feed?.abort();
-      run = { id, cursor: 0 }; $('observe-external').hidden = false;
-      hooks.admitted(id); await follow();
+      run = { id, cursor: 0, initial }; $('observe-external').hidden = false;
+      hooks.admitted(id, initial?.run); await follow();
     },
     reset() {
       if (key) drafts.set(key, $('payload').value);

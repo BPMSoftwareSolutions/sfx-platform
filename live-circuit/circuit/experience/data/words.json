@@ -14,7 +14,7 @@
    "other": "Each step lights as it works and acts out what it does. The capabilities it hands work to open as their own cards, the sources they consult fill as they are read, and what they find appears as it becomes known. Point at any part to see what it stands for; open it to see its UI/UX contract beside its circuit."
   },
   "objectiveKind": "objective",
-  "read": "The values are the run's own, read from its output where the estate retains it at {at}. This browser keeps the reads it receives for {minutes} minutes, so that each is read once, and forgets them when you sign out.",
+  "read": "Run output read at {at}. Both views share this run's evidence.",
   "notes": {
    "read": {
     "tone": "quiet",
@@ -43,10 +43,10 @@
   "vocabularyGlyph": "catalog",
   "empty": {
    "glyph": "target",
-   "title": "The capability experience",
+   "title": "Live experience",
    "kicker": "No run open",
    "lede": "Open a run to watch it as the person who asked for it lives it: each capability it executes stands as a UI component, its steps light as they work, and its values appear as they become known.",
-   "note": "No run is open. The estate's runs are listed in the live circuit's estate home, and any of them opens here from the experience switch.",
+   "note": "Enter an objective above to start a run, or choose a run from the estate.",
    "links": "The way to the estate's runs",
    "open": "The estate's runs"
   },
@@ -66,7 +66,7 @@
   "label": "How to watch it",
   "live": "Live circuit",
   "liveGlyph": "route",
-  "experience": "Experience",
+  "experience": "Live experience",
   "experienceGlyph": "target",
   "home": "/circuit/experience",
   "console": "/circuit/explorer",
@@ -134,10 +134,12 @@
   "outputFailed": "The run's output could not be read: {why}",
   "outputAnswered": "The run's output answered {kind}.",
   "runFailed": "The run could not be read: {why}",
+  "runIdentity": "The returned run identity differs from the selected run.",
   "recordsFailed": "The run's records could not be read: {why}",
   "circuitFailed": "The circuit of {capability} could not be read: {why}",
   "running": "The run is still going: its output is read once it returns.",
   "returned": "The run has returned: its output is read once the estate has recorded the run.",
+  "gap": "The observer reported incomplete run evidence.",
   "noRun": "The run names no execution the experience can draw.",
   "capFailed": "The capability {capability} could not be read: {why}"
  },

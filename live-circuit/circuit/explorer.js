@@ -14,11 +14,16 @@ import { mountPane, headerSlots, consoleSlots } from './explorer-shell.js';
 import { mountSprite } from './console-blocks.js';
 import { C } from './console-data.js';
 import { mountFooter } from './footer.js';
+import { keptRead } from './workspace-reads.js';
+import kinds from './experience/data/kinds.json' with { type: 'json' };
+import { createLiveWatch } from './live-watch.js';
 import { ended, retainedCapability } from './estate-runs.mjs';
 
-const params = new URLSearchParams(location.search);
+const initialUrl = new URL(location.href);
+const initialExperience = initialUrl.pathname === '/circuit/experience';
+const params = initialExperience && history.state?.circuit ? new URL(history.state.circuit, location.origin).searchParams : initialUrl.searchParams;
 const requestedFrom = p => ({ detail: p.get('detail'), pointer: p.get('pointer') ?? '', run: p.get('run'), child: p.get('child') });
-const state = { capability: params.get('capability') ?? '', namespace: params.get('namespace') ?? '', scenario: params.get('scenario') ?? '',
+const state = { capability: params.get('capability') ?? (params.has('run') ? '' : params.get('cap') ?? ''), namespace: params.get('namespace') ?? '', scenario: params.get('scenario') ?? '',
   catalog: [], catalogAt: null, catalogError: null, catalogRetry: null, document: null, ws: null, detailsError: null, detailsMs: null, sceneError: null,
   serial: 0, sceneSerial: 0, health: null };
 // The unavailable state belongs to the reader that failed.
@@ -31,7 +36,38 @@ mountPane($('region-header'), 'header', headerSlots());
 mountPane($('region-console'), 'main', consoleSlots());
 mountFooter();
 
-let maintenance, signedIn = true;
+let maintenance, watch, pendingSelection = null, signedIn = true;
+// Declarations requested by either drawing share the same in-flight promise, including a refused read.
+const declarations = new Map(), queued = [];
+let reading = 0, retainedSince = null;
+function pump() {
+  while (reading < kinds.reads.atOnce && queued.length) {
+    const i = queued.findIndex(item => item.url.pathname.endsWith('/scenario'));
+    const [{ url, resolve }] = queued.splice(i < 0 ? 0 : i, 1);
+    reading++;
+    read(url.pathname + url.search).then(resolve).finally(() => { reading--; pump(); });
+  }
+}
+function declaration(path) {
+  const url = new URL(path, location.origin);
+  url.searchParams.sort();
+  if (!declarations.has(url.href)) {
+    const promise = (async () => {
+      if (retainedSince && !url.searchParams.has('refresh')) {
+        const cached = await keptRead(path);
+        if (cached && Date.parse(cached.sent) >= retainedSince) return { ok: true, body: cached.body };
+      }
+      return new Promise(resolve => { queued.push({ url, resolve }); pump(); });
+    })();
+    declarations.set(url.href, promise);
+  }
+  return declarations.get(url.href);
+}
+async function bodyOf(reading) {
+  const r = await reading;
+  if (!r.ok) throw new Error(readError(r));
+  return r.body;
+}
 // The universal capability's objective composer, always in the run strip. Run
 // admits it, then Explorer opens that capability's Runs level and follows the run.
 const objective = createObjectiveRun({
@@ -52,7 +88,7 @@ const runtime = createCircuitRuntime({
   scenario: id => changeScenario(id),
   location: push => syncUrl(push),
   component: id => maintenance?.component(id),
-  frame: (...args) => maintenance?.frame(...args),
+  frame: (...args) => { maintenance?.frame(...args); watch?.frame(); },
   prepareReplay: playback => maintenance?.prepareReplay(playback),
   openRun: (row, options) => openRun(row, options),
   runsChanged: () => maintenance?.runsChanged(),
@@ -60,20 +96,22 @@ const runtime = createCircuitRuntime({
 });
 maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild, readScene: readExecutedScene,
   objective, openRun, openRecordedRun, changeScenario, scenarios: scenarioChoices, signedIn: () => signedIn });
+maintenance.restore(params);
 objective.refresh();
 
 // A navigation owns its run and child identity while the scene is loading.
 // The observer attaches only after the declaration arrives.
-let pendingSelection = null;
+watch = createLiveWatch({ runtime, maintenance, declaration: path => bodyOf(declaration(path)),
+  read: path => bodyOf(read(path)), requestedRun: () => pendingSelection?.run, render });
+watch.show(initialUrl);
 function syncUrl(push = false) {
-  const url = new URL(location.href), circuit = pendingSelection ?? runtime.selection();
+  const url = watch.circuitUrl(), circuit = pendingSelection ?? runtime.selection();
   for (const key of ['node', 'row', 'page', 'detailPage', 'view', 'nestedLayout', 'display']) url.searchParams.delete(key);
   for (const [key, value] of [['capability', state.capability], ['namespace', state.namespace], ['scenario', state.scenario],
     ['detail', circuit.detail], ['pointer', circuit.pointer], ['run', circuit.run], ['child', circuit.child]])
     if (value !== null && value !== undefined && value !== '') url.searchParams.set(key, value); else url.searchParams.delete(key);
   maintenance?.write(url);
-  if (url.href === location.href) return;
-  history[push ? 'pushState' : 'replaceState'](null, '', url);
+  watch.writeCircuit(url, push);
 }
 // The selected scenario: the requested one, or the root when none is requested.
 // A called scenario of another capability selects no section scenario.
@@ -84,6 +122,7 @@ function scenario() {
 
 // Reads: details and scene in parallel; the circuit draws as soon as its scene arrives.
 async function open(refresh = false, requested = {}) {
+  if (refresh) { declarations.clear(); retainedSince = null; }
   const serial = ++state.serial;
   Object.assign(state, { document: null, ws: null, detailsError: null, detailsMs: null });
   render();
@@ -94,7 +133,7 @@ async function open(refresh = false, requested = {}) {
   if (state.namespace) q.set('namespaceId', state.namespace);
   if (refresh) q.set('refresh', '1');
   const started = performance.now();
-  const details = read(workspaceUrl('/workspace/circuits/{capabilityId}/details', q)).then(r => {
+  const details = declaration(workspaceUrl('/workspace/circuits/{capabilityId}/details', q)).then(r => {
     if (serial !== state.serial) return;
     state.detailsMs = Math.round(performance.now() - started);
     if (!r.ok) state.detailsError = readError(r);
@@ -113,11 +152,15 @@ async function readScene(refresh = false, requested = {}) {
   if (state.namespace) q.set('namespaceId', state.namespace);
   if (state.scenario) q.set('scenarioId', state.scenario);
   if (refresh) q.set('refresh', '1');
-  const r = await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
+  const r = await declaration(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
   if (serial !== state.sceneSerial) return;
   if (!r.ok) {
     state.sceneError = readError(r); runtime.clear(`Circuit unavailable (${state.sceneError}).`);
     runtime.selectInput({ capabilityId: state.capability, namespaceId: state.namespace });
+    if (requested.run && requested.run !== runtime.selection().run) {
+      pendingSelection = null;
+      await runtime.openRun(requested.run, requested.initial);
+    }
   }
   else {
     state.namespace ||= r.body.namespaceId ?? '';
@@ -131,7 +174,7 @@ async function readScene(refresh = false, requested = {}) {
     // any other run is read by its ID.
     if (requested.pin) runtime.pin(requested.pin);
     if (requested.run && requested.run !== runtime.selection().run) {
-      await runtime.openRun(requested.run);
+      await runtime.openRun(requested.run, requested.initial);
       if (serial !== state.sceneSerial) return;
     }
     if (requested.replay) runtime.replay();
@@ -145,6 +188,7 @@ function changeScenario(id) {
 }
 function openCapability(item, requested = {}) {
   const id = item.capabilityId;
+  if (id !== state.capability || requested.run !== runtime.state.apiId) { declarations.clear(); retainedSince = null; }
   maintenance.reset(requested.at, requested.n, requested.look);
   if (id !== state.capability || (item.namespaceId ?? '') !== state.namespace || requested.run) runtime.reset();
   Object.assign(state, { capability: id, namespace: item.namespaceId ?? '', scenario: requested.scenario ?? '' });
@@ -190,7 +234,7 @@ async function readExecutedScene({ capabilityId, namespaceId, scenarioId }) {
   const q = new URLSearchParams({ capabilityId });
   if (namespaceId) q.set('namespaceId', namespaceId);
   if (scenarioId) q.set('scenarioId', scenarioId);
-  const r = await read(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
+  const r = await declaration(workspaceUrl('/workspace/circuits/{capabilityId}/scenario', q));
   if (!r.ok) throw new Error(readError(r));
   if (r.body?.capabilityId !== capabilityId || scenarioId && r.body.scenarioId !== scenarioId || !r.body.slides?.length)
     throw new Error('the scenario read returned another capability or no circuit');
@@ -198,7 +242,10 @@ async function readExecutedScene({ capabilityId, namespaceId, scenarioId }) {
 }
 
 function render() {
-  maintenance.render(); renderHeader(); renderStatus();
+  maintenance.render();
+  if (!watch?.active) renderHeader();
+  renderStatus();
+  watch?.frame();
 }
 function renderHeader() {
   document.title = `${state.capability ? state.capability + ' · ' : ''}Capability console · SFX`;
@@ -250,7 +297,11 @@ async function followObjectiveRun(runId) {
   await runtime.openRun(runId);
 }
 window.addEventListener('popstate', () => {
-  const p = new URLSearchParams(location.search), previous = { ...state }, requested = requestedFrom(p), circuit = runtime.selection();
+  const url = new URL(location.href), previousCircuit = watch.circuitUrl();
+  watch.show(url, false);
+  const target = watch.circuitUrl();
+  if (target.href === previousCircuit.href) { render(); return; }
+  const p = target.searchParams, previous = { ...state }, requested = requestedFrom(p), circuit = runtime.selection();
   pendingSelection = null;
   maintenance.restore(p);
   Object.assign(state, { capability: p.get('capability') ?? '', namespace: p.get('namespace') ?? '', scenario: p.get('scenario') ?? '' });
@@ -279,7 +330,32 @@ async function loadCatalog() {
   }
   maintenance.render();
 }
-open(false, requestedFrom(params));
+async function openInitial() {
+  const requested = requestedFrom(params);
+  if (initialExperience) requested.run = initialUrl.searchParams.get('run');
+  if (initialExperience && requested.run) {
+    const generation = state.serial;
+    try {
+      const path = '/workspace/runs/' + encodeURIComponent(requested.run);
+      const cached = await keptRead(path);
+      const reuse = cached && ended(cached.body);
+      const run = reuse ? cached.body : await bodyOf(read(path));
+      if (generation !== state.serial) return;
+      if (run.runId !== requested.run) throw new Error('Run identity is invalid.');
+      if (!requested.child || !state.capability) {
+        state.capability = run.capability?.subject ?? state.capability;
+        state.namespace = run.capability?.namespace ?? state.namespace;
+      }
+      if (ended(run)) retainedSince = Date.parse(run.startedAt);
+      requested.initial = { run, endedAtRead: reuse ? cached.at : new Date().toISOString() };
+    } catch (error) {
+      if (generation === state.serial) watch.failed(error.message);
+      return;
+    }
+  }
+  return open(false, requested);
+}
+void openInitial();
 void loadCatalog();
 // Explorer never preselects a capability: without one it is the estate home.
 read('/workspace/home').then(host => {

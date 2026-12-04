@@ -14,6 +14,7 @@ import { newRun, applyRecord, capturedTimestamp } from './deck-trace.js';
 import { runExecutions, executionGraph, nestedInvocations } from './nested-execution.js';
 import { apiRecord, inlineGraph } from './observe-panel.js';
 import { localName, W } from './experience-data.js';
+import { bareRunId } from './estate-runs.mjs';
 
 const CELL = /^cell:[a-z]+:/;
 const operationOf = cellId => String(cellId).replace(CELL, '');
@@ -61,6 +62,7 @@ export function runOf(records) {
   const start = records.find(r => r.kind === 'run-start');
   if (!start) return null;
   const run = newRun(start);
+  run.id = start.api?.runId ?? bareRunId(run.id);
   for (const r of records) if (r !== start) applyRecord(run, r, capturedTimestamp(r.receivedAt));
   return run;
 }

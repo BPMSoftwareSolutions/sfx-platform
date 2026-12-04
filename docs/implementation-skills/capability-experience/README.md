@@ -10,69 +10,32 @@ out what they do. A capability that a step hands the work to opens as its own ca
 consults fill as they return, its values appear as they become known, and every end reads in its
 tone.
 
-It is a second way to watch a run, beside the live circuit console, on its own page in both
-clients: `live-circuit/circuit/experience.html`, served at `/circuit/experience`. The experience
-switch takes the person there and back. One generic engine draws it from data for any run of any
-capability. With it comes an export of the playback, tied out against the scenario circuits and the
-run's evidence.
+Live experience has its own address and artwork. Both addresses mount Explorer once.
+`live-watch.js` changes the visible presentation on navigation and keeps the same
+objective composer, observer, run records, declaration reads and replay clock in memory.
+Run submits the typed or dictated objective to OV3 through the existing controller.
+Playback controls act on that same clock in both directions. Only explicit submission admits a run.
 
-## What stays exactly as it is
+## Implementation boundaries
 
-The live circuit console keeps every function it has and behaves exactly as before, in both
-clients: its five looks, the estate home, the trail, the lens and its levels, the Runs level and the
-catalogue, the run strip, the panel dock and the status line, Observe, Download evidence, Copy link,
-Say the summary, the estate playback export and `verify-estate-export.mjs`, the camera and Fit, the
-theme and every URL it understands. Its files keep their content, with these additions only:
+Keep the five console looks, their lens and the estate home. Load the experience engine
+on first use. Draw its stage and alignment from its registered data. Its stylesheet is
+scoped to the experience surface. Both routes use the same authenticated browser or desktop session.
 
-1. the experience switch, mounted in the console bar (`#cm-bar`) after the toolbar:
-   `console-view.js` `createConsole({ after })` draws it each time the toolbar is drawn,
-   `maintenance.js` `experienceSwitch` gives it its links, and `maintenance.css` spaces it from what
-   follows as the toolbar is spaced. The console imports only what the switch needs: the words
-   (`experience/data/words.json`), its one block (`experience/data/blocks/experience-switch.json`)
-   and `experience-fill.js`. It never loads `experience-data.js`, so it never loads the experience's
-   registry or holds the experience's documents to their contracts;
-2. `console-blocks.js` `withBlocks({ blocks, sizes }, draw)`: while the experience draws, its own
-   block types and glyph sizes. The console never sets one, so it draws exactly as before;
-3. the experience's files in `web-assets.mjs`, the desktop server (`/circuit/experience` serves
-   `experience.html`), `deploy/frontend/prepare.mjs` (asset paths up to two folders under
-   `experience/`, and `experience/registry.json` copied beside the console's) and
-   `.github/workflows/frontend.yml`;
-4. a memo in `contract-check.js` `problems()`: within one call, each check of a value against a
-   schema at a place is made once and its findings reused. The findings are the same, case for
-   case. Holding the experience's documents at load took 6.1 s without it (the stage contract's
-   `oneOf` branches check the same values again and again) and takes about 0.1 s with it;
-5. the reads it receives kept in the browser for a while (`workspace-reads.js`, see
-   [Kept reads](#kept-reads)): `maintenance.js` imports `experience/data/kinds.json` for how long
-   and calls `keepReads` once. The console's requests, the responses it gets and what it does
-   with them are unchanged. `login.js` and `site.js` `signOut` forget the kept reads at sign-in and
-   sign-out;
-6. the governing documents.
-
-Every console test passes unchanged. A change to any console behaviour is a defect.
-
-## What you must not do
-
-1. **Do not retrofit the console to the experience.** Restyle, re-lay out, rename and rewire
-   nothing of the console. It keeps its own palette, layout and words.
-2. **Do not fit the experience into the console's layout.** It is not a sixth look, a pane, a dock
-   panel, a lens level, a mode of the run strip, or anything drawn inside the console's landmarks.
-3. **Do not leave anything out because the console has something like it.** The Runs level, the
-   objective run panel, the evidence panel, the estate look and the estate playback export are no
-   substitute for any part of the experience.
-4. **Write no capability-specific code.** No `experience*.js` module holds a capability's id, an
+1. **Write no capability-specific code.** No `experience*.js` module holds a capability's id, an
    operation's name, a port platform's id, an input field's name, a pointer into an output, a
    figure's name, a document's heading, a region or stage id, or a word. A capability's experience
    is the data of its UI/UX contract. `experience-guard.test.mjs` enforces this from the data.
-5. **Put no words in code.** Every word the pages draw is in `experience/data/words.json`, the
+2. **Put no words in code.** Every word the pages draw is in `experience/data/words.json`, the
    vocabulary (`experience/data/kinds.json` `words`), a UI/UX contract or a capability document.
-6. **Invent no reads.** No new API operation. Opening, switching, refreshing or exporting admits no
+3. **Invent no reads.** No new API operation. Opening, switching, refreshing or exporting admits no
    run, starts no reader job and polls nothing.
-7. **Ship nothing synthetic.** The kept evidence stays in `docs/`, read by the tests through
+4. **Ship nothing synthetic.** The kept evidence stays in `docs/`, read by the tests through
    `experience-kept.mjs`. The made-up figures that make a chart draw every mark it has are in
    `experience-guard.test.mjs` alone. Neither client serves or calls either.
-8. **Change nothing of the look.** Palette, typography, spacing, radii, motion, glyph choices, chart
+5. **Change nothing of the look.** Palette, typography, spacing, radii, motion, glyph choices, chart
    forms and their layout, and words are the experience's own data and stylesheet, value for value.
-9. **Write no test that restates a schema rule, or types an expected word, value, selector or
+6. **Write no test that restates a schema rule, or types an expected word, value, selector or
    count.** The contracts and the kept evidence drive the tests.
 
 ## The page
@@ -91,7 +54,7 @@ sign-in and the desktop's session.
 
 `web-assets.mjs` `CIRCUIT_FILES` serves the page, its modules, `experience.css` and every file
 `experience/registry.json` registers to serve, at `/circuit/experience/<file>`. `experience` is a
-reserved circuit slug. The desktop server serves `/circuit/experience` as `experience.html`.
+reserved circuit slug. Both clients serve the shared `explorer.html` at that address.
 
 ### The look
 
@@ -106,10 +69,8 @@ for figures below zero (`--cx-warm`). `experience.css` holds it all:
 - the top row's placement of the export action, the switch and the theme pill side by side at the
   right (the only rules the platform adds: the design draws the theme pill alone there).
 
-The page loads neither `console-theme.css` nor `console-design.css`, and no other stylesheet. The
-theme control is the Dark/Light pill. It reads and writes the console's `localStorage` key
-`sfx.console.theme` and sets `data-theme` on the root as the console's `theme()` does, so the theme
-carries across the switch.
+The shared strip uses console styles. The experience theme pill sets the same preference
+as the strip and applies it to both surfaces.
 
 Glyphs come from the console's sprite (`console/data/glyphs.json`), mounted once with
 `mountSprite()`. Artwork is by reference: the console registry's emblems through `console-data.js`
@@ -123,23 +84,16 @@ One block type, `experience-switch`, in the experience's data: two links, the cu
 | Link | Glyph |
 |---|---|
 | Live circuit | `route` (the console's glyph for its scenario circuit blueprint) |
-| Experience | `target` (the objective component's glyph) |
+| Live experience | `target` (the objective component's glyph) |
 
 It is drawn with `console-blocks.js` in two places: in the console bar after the toolbar, with the
 console view choice's classes (`cm-views`, `cm-view`, `cm-now`); and on the experience's top row,
 at the right, before Dark and Light, in the pill look.
 
-- From the console, Experience goes to `?run=<the run the console holds>`, else to the run its
-  address asks for (the experience reads a run on its own, so it opens even where the console
-  could not read the run's capability), else `?cap=<the selected capability>`, else
-  `/circuit/experience`.
-- From the experience, Live circuit goes to the console's own link for that run (its `linkFor`),
-  on the alignment page to the console's link for that capability, and on the empty state to
-  `/circuit/explorer`.
-- They are plain links. Switching admits and stops nothing. The choice is not remembered.
-
-The switch moves between two pages at the owner's decision of 2026-12-04. It is not one of the
-retired Explorer view switches, which switched presentations inside one page.
+The switch opens the owning run, including from a child circuit. The return link
+restores the console's current capability, child, scenario, look and level. A direct
+experience URL resolves the run through its published read. The switch and browser
+history navigate inside the mounted document. Modified links can open a separate tab.
 
 ## The engine
 
@@ -158,7 +112,7 @@ tests and the export's verifier run the same code.
 | `experience-chart.js` | The twelve chart forms laid out from a run's figures |
 | `experience-values.js` | `valuesOf(stage, sources)`: the value at every pointer the stage names, from the output or the kept outcome a panel names. `shown(values)`: each number said as the page says it |
 | `experience-export.js` | The playback export and its tie-out |
-| `experience.html`, `experience.js` | The page and its controller: mounts, reads, lays out, draws with `console-blocks.js`, follows a live run, switches, sets the theme and exports |
+| `explorer.html`, `live-watch.js`, `experience.js` | The page and its controller: mounts, reads, lays out, draws with `console-blocks.js`, follows a live run, switches, sets the theme and exports |
 | `workspace-reads.js` | Shared with the console: `keepReads(keep)` keeps the workspace reads a page receives in this browser for a while, `keptRead(path)` gives a read's copy, `forgetReads()` forgets them all (see [Kept reads](#kept-reads)) |
 | `experience-observe.mjs` | What a browser check reads of the stage shown (its clock, each animation's schedule and what its element shows now, each value panel's text), and what the kept playback says for the same moment |
 | `experience-kept.mjs` | Node, tests only: the kept evidence's reads, answered through the client's workspace adapter, and a run read as the page reads a retained run |
@@ -235,102 +189,37 @@ document's `unread`. A contract whose `aligns` names them is aligned on the memb
 carries, and each unread member is noted, never a problem. A derived contract carries `null` for
 them.
 
-## Reads
+## Reads and timing
 
-| What | Read | When |
-|---|---|---|
-| The run's state | `/workspace/runs/<runId>` | On opening |
-| A retained run's records | `/workspace/runs/<runId>/events?after=<cursor>`, paged, as the console replays a run opened by its ID | Once |
-| A running run's records | `/workspace/runs/<runId>/events/stream?after=<cursor>`, as `observe-panel.js` follows a run | While it runs |
-| A graph a record only marks | `/workspace/runs/<runId>/graph?rootExecutionId=<id>`, for a `graph.captured` record that carries no graph; a 409 is a graph not kept | Once per marker |
-| The run's output | `/workspace/runs/<runId>/output` | Once: on opening an ended run, or as a running run's exit record arrives; read again at the stream's end only if the host did not serve it then |
-| Each capability's document | `/workspace/circuits/<capability>/scenario` and `/details` (with `namespaceId` where the run names one, and `scenarioId` for each other scenario its executions ran), as `experience-derive.js` `readCircuit` reads them; built by `capabilityDocument` | Once per capability the run executed |
-| A kept outcome | The inline `outcomeShape.payload` of the cell testimony a region panel names, in the records already read | No further read |
+The shared observer validates event identity and cursor, resolves graph markers and reads the
+stored result and output. A retained deep link reads event pages. A running run uses its stream.
+The experience consumes the owning run's records, including nested executions, independently
+of the currently drawn console look or child. For a run already received on the estate channel
+it uses those records and reads the stored result and output when needed. A gap stays visible.
 
-There is no other read. A read that fails is drawn as not read, with its reason. A read this browser
-kept stands for asking it again where it cannot have changed ([Kept reads](#kept-reads)).
-
-Every read is asked for as soon as it is known, and the page waits for none of them. The run read,
-its records and, for a retained run, its output are asked for together on opening. A graph read is
-asked for when its marker arrives, and the stage is laid out again when it lands. A capability's
-document reads are asked for when the timeline first names the capability. The capability is drawn
-as soon as its entry scenario is in (`readCircuit`'s `early`), and drawn again when its details and
-other scenarios land. Until the run's own capability is in, the stage frame stands and says that it
-is reading. A layout takes milliseconds, so no layout ever waits on a read.
-
-The page asks for reads early, but it sends them in turn. The API host answers every request on one
-of its request kernels, one request a kernel at a time. A request that finds no kernel free waits
-for one, and is refused as busy after the host's wait (sfx-api `host/serve.py` `Facade.answer`; its
-`sfx-api.config.json` starts two). Reads sent all at once take no less time than the same reads in
-turn, and the reads that draw the stage wait behind reads that only fill it. On staging on
-2026-12-04, a 432-byte run read took 0.6–0.85 s alone and 28.5 s sent 0.5 s after six circuit reads.
-So the page keeps at most `kinds.json` `reads.atOnce` reads in flight, and sends the next by its
-rank, first asked first within a rank:
-
-1. the run and its records;
-2. the graphs their markers name;
-3. the run's own capability's scenarios;
-4. the output;
-5. each other capability's scenarios;
-6. each details read, which the stage does not need to draw.
-
-`experience-sweep.mjs` keeps the same number in flight.
+Both drawings use the same declaration promises. The declaration queue prioritizes scenario
+reads and limits concurrency to `kinds.json` `reads.atOnce`. Each arriving declaration or graph
+can fill a stage already on screen. An export waits for the declarations it needs.
 
 ### Kept reads
 
-The page reads a run once, whichever page read it first. Both the console and the experience call
-`workspace-reads.js` `keepReads(kinds.json reads.keep)` as they load. From then on, each workspace
-read the page receives (a GET under `/workspace/` answered 200) is copied into the origin's Cache
-Storage (`sfx-workspace-reads`), with when it was asked and when it arrived. An event stream that
-reaches its end frame is kept as the records it carried; one cut off is not kept. The page gets the
-response it asked for, unchanged. A copy older than `reads.keep` (15 minutes) is never used and is
-removed when a page next loads. A sign-in or sign-out (`login.js`, `site.js` `signOut`, or a write
-to `/workspace/session` through a page that keeps reads) and any workspace read refused with 401
-forget every copy. The desktop's browser session lives in memory for the app's life, so there the
-copies never reach the disk.
-
-The experience lets a copy stand for a read only when the read cannot have changed since:
-
-- the run read, once it says the run has ended;
-- an ended run's records: from its kept event stream when that stream ran from the first record to
-  its end frame, with no record missing or cut short and the run's exit among them; otherwise from
-  its retained pages, a kept page only when it was asked after a run read said the run had ended;
-- an ended run's output, and the graphs its markers name;
-- each circuit read asked after the run started.
-
-Every other read goes to the host. So the experience opened after the console has read a run asks
-the host for none of the run's reads, and an ended run opened again asks the host for nothing. The
-read note says where the values were read, when the output read arrived (kept or not) and how long
-this browser keeps reads (`words.json` `page.read`).
+The open document shares run evidence in memory. Reopening a retained run by URL can also reuse
+short-lived JSON reads from `workspace-reads.js`. Only an ended run's cached state qualifies.
+A cached retained event page must have been requested after completion was known. A cached
+declaration must have been requested since that run started. Sign-in, sign-out and session
+refusals clear the stored copies. The observer consumes the event stream once.
 
 ### The clock and the layouts
 
-A retained run plays from its start on its own clock, holds for `kinds.json` `stage.hold` and plays
-again. A layout that lands while it plays fills the stage without restarting its clock. Each layout
-runs in a task of its own, and a new one starts only once the last has finished and something has
-arrived since.
+A completed run opens on its recorded end. Replay starts only on user action. Both views
+use the same `PlaybackClock`. To place the SVG, convert the console's admission-relative
+position to time since the observed run start. Hold the stage before the first and after the
+last record. Pause, step, seek and speed all take effect on this same timeline.
 
-A running run rebuilds its timeline on each event that changes it. While it runs, its layouts are
-at least `stage.between` apart, and its clock plays in real time at the run's elapsed time. Its
-stage runs to the end of the `stage.ahead` span after the one now under way, so it ends between one
-and two spans past now. It is laid out again as each span passes, so the clock never runs off the
-stage's end, and the stage's length changes once a span, not on every event. The clock is set to the
-run's elapsed time only when the stage is new, paused or a new length; otherwise it plays on.
-
-When the run's own capability returns, nothing more happens on the stage, and the stage is held at
-that return. The host publishes the run's exit record only once it has completed the run (sfx-api
-`features/complete-api-run.feature`: "A run's end is published only after its output is stored").
-It ends the event stream only once the estate has recorded the run. On staging on 2026-12-04, the exit
-record came 16 s and 85 s after the run's exit time. When it arrives, the output is asked for, and
-the stage is held if the return did not already hold it. Until the output is in, the note says the
-run has returned and that its output is read once the estate has recorded the run (`words.json`
-`reasons.returned`). When the stream ends, the page reads the records it did not carry and the run.
-It waits for the output read already asked for, and reads the output again only if the host did not
-serve it then. It then lays the stage out a last time and offers the export.
-
-Values fill as they become known: from the output once the run has returned, and from a kept outcome
-when the record that keeps it arrives. Until then a panel keeps its waiting look. What a read does
-not carry is drawn as not read: the `warn` note with the reason, "Not read" or "Not in the output".
+A live stage uses elapsed time from the observed start. It lays out received evidence up to
+`stage.ahead` spans ahead so the clock can advance between records. The run's exit holds
+the stage. A scenario return within a looping run does not end observation. Values come from
+the returned output and the cell outcomes the engine already holds.
 
 ## The experience playback export
 
@@ -413,12 +302,14 @@ checkout's.
    middle it holds what the stage shows (`experience-observe.mjs`) to the kept export: every
    schedule the stage plays is one the playback names and every one it names is played, every
    appearance and light stands as its schedule says for that moment, and each value's panel says
-   the value the export carries, as the page says it. It holds that the theme carries across the
-   switch both ways, and that each switch links the run. The desktop keeps its window on its shell
-   and lets only the console's frame navigate, so, as the console's check does, it opens each page
-   at the window and follows each switch by the address it links. It then forgets the kept reads,
-   opens the run on the console and follows the switch: the experience asks for nothing the console
-   received, and the ended run opened again asks for nothing. It makes no workspace write.
+   the value the export carries, as the page says it. It also operates the real switch and browser history, exercises the shared replay
+   controls, checks the objective draft and theme across switches, verifies the downloaded file,
+   and counts run requests and workspace writes.
+
+   For live visual qualification, submit **Generate a financial performance report for AVGO**
+   through Live experience in the signed-in app. Observe the same run in both views while it is
+   active, then replay, pause, step, seek and export it. Inspect the console looks and the report
+   panels against that run's evidence. Record the run ID and the export findings.
 5. **`experience-sweep.mjs`** (Node, reads only, the `sfx login` session through the client's own
    `configuration`; the bearer goes in each read's header and is never printed): reads every
    catalogue capability as `readCircuit` reads it, builds its document with `capabilityDocument`,
@@ -436,9 +327,18 @@ format (`reads.json` indexes each read and its body file) and the export made fr
 are the estate export's (`docs/estate-playback-export/evidence/ebf2933f/`), read unchanged; its
 folder here holds only the reads that folder lacks. Neither client serves either folder.
 
-## Measurements
+## Historical measurements
 
-Recorded as each is taken.
+On 2026-12-04, the local desktop submitted **Generate a financial performance report for AVGO**
+to OV3 through the staging API host. Run `1719df18-aeaf-4050-9093-3245f07360c9` completed
+after one admission and one event stream. Switching views while the run was active kept that
+stream open. In Chrome, all five console looks and Live experience kept the paused playhead
+without an additional run read. All 506 stage schedules and 68 value panels matched the export
+at completion and at the shared midpoint. The SVG geometry and accessible marks of all
+12 financial charts matched their exported figures. The export reproduced its 36 executions across
+15 capabilities. Its tie-out reported 26 returned variants absent from their published declarations.
+
+The following measurements cover the earlier standalone experience implementation.
 
 | What | Measured |
 |---|---|

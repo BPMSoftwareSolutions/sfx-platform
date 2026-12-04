@@ -35,7 +35,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       let root, file;
       if (url.pathname.startsWith('/circuit/')) {
         root = path.join(platform, 'live-circuit/circuit');
-        file = url.pathname === '/circuit/explorer' ? 'explorer.html' : url.pathname === '/circuit/experience' ? 'experience.html' : decodeURIComponent(url.pathname.slice(9));
+        file = ['/circuit/explorer', '/circuit/experience'].includes(url.pathname) ? 'explorer.html' : decodeURIComponent(url.pathname.slice(9));
       } else if (url.pathname === '/desktop/catalog.json') {
         root = path.join(platform, 'docs'); file = 'desktop-ide-api-catalog.json';
       } else if (url.pathname.startsWith('/desktop/') || url.pathname === '/') {

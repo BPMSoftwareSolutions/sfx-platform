@@ -159,3 +159,6 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 .cm-status .error { color: var(--danger); }
 
 #recorded-run-id { width: min(100%, 25rem); min-width: 0; }
+
+.xp-surface[hidden], #region-console .region-slot[hidden] { display: none; }
+#experience-head { padding: 0 0 12px; }

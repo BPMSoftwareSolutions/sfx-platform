@@ -28,8 +28,7 @@ import { executionGraph, invokingNode, createExecutionPrefix, runExecutions } fr
 import { OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { nodeRows, nodeStatus, rowLabel, sceneKey, selectionForScene } from './explorer-model.mjs';
 import { circuitParts, readTrail, stage, draftScope, sectionsFor, catalogueMatches } from './maintenance-model.mjs';
-// The reads the console receives are kept in this browser for a while (workspace-reads.js), so that the experience,
-// opened on the same run, does not read them again. The console's own reads and what it does with them are unchanged.
+// Keep short-lived JSON copies for a retained run opened by URL. Both live views use one mounted observer.
 import XK from './experience/data/kinds.json' with { type: 'json' };
 import { keepReads } from './workspace-reads.js';
 keepReads(XK.reads.keep);
@@ -120,7 +119,6 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     trail=readTrail(q);
     if(!trail.length && q.has('at')) trail=[level(q)];
   }
-  restore(new URLSearchParams(location.search));
   function write(url) {
     const q=url.searchParams,step=trail.findLast(s=>s[0]==='level');
     q.set('look',looking());q.set('at',step?.[1] ?? 'circuit');q.set('n',step?.[2] ?? '1');
@@ -157,7 +155,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // The run is the one the console holds, else the one its address asks for: the experience reads a run on its own,
   // so it opens even where the console could not read the run's capability.
   function experienceSwitch(host) {
-    const owning=runtime.owningRun?.() ?? null,run=runtime.state.apiId ?? runtime.state.pinned ?? (owning ? runtime.runIdOf(owning) : null)
+    const owning=runtime.state.playback?.allSource ?? runtime.owningRun?.() ?? null,run=runtime.state.apiId ?? runtime.state.pinned ?? (owning ? runtime.runIdOf(owning) : null)
       ?? new URLSearchParams(location.search).get('run');
     const S=XW.switch,href=run ? xfill(XW.runPage,{run}) : state.capability ? xfill(XW.opensAlone,{capability:state.capability}) : S.home;
     withBlocks({blocks:{[switchBlock.id]:switchBlock}},()=>block(host,switchBlock.id,{label:S.label,look:{nav:'cm-views',link:'cm-view',now:'cm-now',large:true},links:[
@@ -847,7 +845,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
 
   surfaces();
-  return { render,frame,prepareReplay,write,restore,surfaces,
+  return { render,frame,prepareReplay,write,restore,surfaces,theme,
     // What became of the run the reader named by its ID, said in the run list: { state, id, code? } or null.
     opening:next=>list.opening(next),
     // The live channel carried a run's start or end.
