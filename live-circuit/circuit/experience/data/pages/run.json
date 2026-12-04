@@ -1,0 +1,85 @@
+{
+ "$schema": "contracts/workspace.schema.json",
+ "id": "run",
+ "title": "@head/title",
+ "about": "A run as the person who asked for it lives it: its own capability's component heads it, each step lights as it works and acts out what it does, the capability it hands the work to opens as its own card with its stages, sources and headline facts, and every end reads in its tone; on the run's own clock, the run's own values read from its output. With no run open, the page head and a note leading to the estate's runs.",
+ "source": {
+  "description": "The run's stage as live-circuit/circuit/experience-stage.js lays it out from each capability's UI/UX contract (data/experiences, or derived by experience-derive.js), each capability's document (console-documents.js capabilityDocument over its published scenario and details reads) and the run's timeline (experience-timeline.js over the run's records); its values read from the run's output and the kept outcomes in its records (experience-values.js). The words from data/words.json and data/kinds.json.",
+  "from": "live-circuit/circuit/experience/contracts/stage.schema.json"
+ },
+ "reads": {
+  "words": {
+   "file": "live-circuit/circuit/experience/data/words.json"
+  },
+  "kinds": {
+   "file": "live-circuit/circuit/experience/data/kinds.json"
+  }
+ },
+ "top": [
+  {
+   "block": "crumbs",
+   "label": "@words/page/where",
+   "links": "@crumbs/links",
+   "glyph": "@crumbs/glyph",
+   "title": "@crumbs/title"
+  }
+ ],
+ "blocks": [
+  {
+   "block": "page-head",
+   "glyph": "@head/glyph",
+   "kicker": "@head/kicker",
+   "title": "@head/title",
+   "lede": "@head/lede"
+  },
+  {
+   "block": "note",
+   "when": "@notes/read?",
+   "tone": "@notes/read/tone",
+   "glyph": "@notes/read/glyph",
+   "text": "@notes/read/text"
+  },
+  {
+   "block": "note",
+   "when": "@notes/circuits?",
+   "tone": "@notes/circuits/tone",
+   "glyph": "@notes/circuits/glyph",
+   "text": "@notes/circuits/text"
+  },
+  {
+   "block": "note",
+   "when": "@notes/export?",
+   "tone": "@notes/export/tone",
+   "glyph": "@notes/export/glyph",
+   "text": "@notes/export/text"
+  },
+  {
+   "block": "actions",
+   "when": "@empty?",
+   "label": "@words/page/empty/links",
+   "links": "@empty/links"
+  },
+  {
+   "block": "stage",
+   "when": "@stage?",
+   "label": "@stage/label",
+   "drawing": "@stage",
+   "live": "@live",
+   "words": "@kinds/words"
+  },
+  {
+   "block": "section",
+   "when": "@caps?",
+   "glyph": "@words/page/invokedGlyph",
+   "title": "@words/page/invoked",
+   "note": "@words/page/invokedNote",
+   "body": [
+    {
+     "block": "cap-strip",
+     "label": "@words/page/invoked",
+     "links": "@caps"
+    }
+   ]
+  }
+ ]
+}

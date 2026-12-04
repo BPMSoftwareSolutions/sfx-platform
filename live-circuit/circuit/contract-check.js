@@ -31,10 +31,25 @@ function pointer(root,ref) {
     .reduce((s,k)=>{ if(s==null || !Object.hasOwn(s,k)) throw new Error('No '+ref+' in the contract'); return s[k]; },root);
 }
 
+// Within one holding, each form is held to each part of the document at each place once: a part that several
+// forms of a oneOf or anyOf reach (a nested part both an element and a group describe) says what it said before
+// again, rather than being held again. What is found, and its order, is what holding it again would find.
+let seen=null;
 export function problems(schema,value) {
-  const found=[];
-  check(schema,value,'$',schema,found);
+  const found=[],was=seen;
+  seen=new WeakMap();
+  try { check(schema,value,'$',schema,found); } finally { seen=was; }
   return found;
+}
+function check(s,v,at,root,out) {
+  if(v===null || typeof v!=='object' || s===null || typeof s!=='object') return hold(s,v,at,root,out);
+  let bySchema=seen.get(s);
+  if(!bySchema) seen.set(s,bySchema=new WeakMap());
+  let byPlace=bySchema.get(v);
+  if(!byPlace) bySchema.set(v,byPlace=new Map());
+  let held=byPlace.get(at);
+  if(!held) { held=[]; hold(s,v,at,root,held); byPlace.set(at,held); }
+  out.push(...held);
 }
 export const holds=(schema,value)=>problems(schema,value).length===0;
 const MAPS=new Set(['properties','patternProperties','$defs']),LISTS=new Set(['allOf','anyOf','oneOf']),
@@ -48,7 +63,7 @@ export function unknown(schema,at='#') {
     : ONE.has(k) ? unknown(v,at+'/'+k) : []);
 }
 
-function check(s,v,at,root,out) {
+function hold(s,v,at,root,out) {
   if(s===true) return;
   if(s===false) { out.push(at+': nothing is allowed here'); return; }
   for(const k of Object.keys(s)) if(!KEYWORDS.has(k) && !ANNOTATIONS.has(k)) throw new Error('The contract uses '+k+', which this check does not know ('+at+')');

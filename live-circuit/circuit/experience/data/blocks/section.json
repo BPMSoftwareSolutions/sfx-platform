@@ -1,0 +1,64 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "section",
+ "label": "Section",
+ "meaning": "A section of the page: its heading, a note beside it, and what it holds; with an id, a link to it lands on it.",
+ "slots": {
+  "title": {
+   "kind": "text",
+   "required": true
+  },
+  "note": {
+   "kind": "text"
+  },
+  "id": {
+   "kind": "text"
+  },
+  "body": {
+   "kind": "content",
+   "required": true
+  },
+  "glyph": {
+   "kind": "value",
+   "about": "One of the app's glyphs, before the heading, the section's guide."
+  }
+ },
+ "parts": [
+  {
+   "tag": "section",
+   "attrs": {
+    "id": "@id"
+   },
+   "children": [
+    {
+     "tag": "div",
+     "class": "wb-section-h",
+     "children": [
+      {
+       "tag": "h2",
+       "children": [
+        {
+         "icon": "@glyph",
+         "size": "sm",
+         "when": "@glyph"
+        },
+        {
+         "text": "@title"
+        }
+       ]
+      },
+      {
+       "tag": "span",
+       "class": "wb-muted",
+       "text": "@note",
+       "when": "@note"
+      }
+     ]
+    },
+    {
+     "slot": "@body"
+    }
+   ]
+  }
+ ]
+}

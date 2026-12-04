@@ -1,0 +1,1459 @@
+{
+ "$schema": "contracts/experience.schema.json",
+ "capability": "generate-executive-financial-report",
+ "origin": "authored",
+ "aligns": {
+  "experience": "generate-executive-financial-report.v1",
+  "authority": {
+   "id": "generate-executive-financial-report.v1",
+   "version": 124456,
+   "digest": "sha256:9362c5070c90a3b54b517862042f959b33c5d30c18e5810dab8f2842817eb5ea"
+  },
+  "scenario": "sha256:611a2d4814d334825183dacab63b412d3e9f8067091827943e6eb64cc07dfabf",
+  "input": "executive-financial-report-request.v3",
+  "output": "executive-financial-report.v1"
+ },
+ "component": {
+  "kind": "report",
+  "title": "Executive financial report",
+  "promise": "Analyzes the company's financial position, writes the analyst's commentary, and delivers the report.",
+  "glyph": "page",
+  "emblem": "generate-executive-financial-report",
+  "headline": {
+   "label": "Company",
+   "value": "/companyName",
+   "glyph": "company",
+   "as": "words"
+  },
+  "given": [
+   {
+    "field": "ticker",
+    "label": "Ticker",
+    "glyph": "input-mark"
+   }
+  ],
+  "stages": [
+   {
+    "id": "analyze",
+    "label": "Analyze",
+    "glyph": "flask"
+   },
+   {
+    "id": "company",
+    "label": "Company",
+    "glyph": "company"
+   },
+   {
+    "id": "commentary",
+    "label": "Commentary",
+    "glyph": "pencil"
+   },
+   {
+    "id": "finalize",
+    "label": "Finalize",
+    "glyph": "checklist"
+   },
+   {
+    "id": "deliver",
+    "label": "Keep and deliver",
+    "glyph": "envelope"
+   }
+  ],
+  "regions": [
+   {
+    "id": "sources",
+    "label": "Sources consulted",
+    "glyph": "globe",
+    "gathers": [
+     "fetch-finance15-module",
+     "read-yahoo-financial-statements",
+     "scrape-web-page"
+    ],
+    "shows": [
+     {
+      "label": "Financial data from Finance15",
+      "value": "/delivery/content",
+      "from": {
+       "sections": [
+        {
+         "heading": "Appendix A: Inputs and sources"
+        }
+       ],
+       "part": "table",
+       "rows": {
+        "column": "Source",
+        "starts": "rapidapi:financial-data"
+       },
+       "columns": [
+        "Input",
+        "Value",
+        "Source"
+       ]
+      },
+      "glyph": "database",
+      "as": "table",
+      "after": "fetch-finance15-module",
+      "by": "fetch-financial-data"
+     },
+     {
+      "label": "What Finance15 returned, in dollars",
+      "glyph": "trend",
+      "as": "chart",
+      "after": "fetch-finance15-module",
+      "by": "fetch-financial-data",
+      "chart": {
+       "form": "bars",
+       "prefix": "$",
+       "items": [
+        {
+         "label": "EBITDA",
+         "value": "/delivery/content",
+         "from": {
+          "sections": [
+           {
+            "heading": "Appendix A: Inputs and sources"
+           }
+          ],
+          "part": "table",
+          "rows": {
+           "column": "Input",
+           "is": "ebitda"
+          },
+          "cell": "Value"
+         }
+        },
+        {
+         "label": "Operating cash flow",
+         "value": "/delivery/content",
+         "from": {
+          "sections": [
+           {
+            "heading": "Appendix A: Inputs and sources"
+           }
+          ],
+          "part": "table",
+          "rows": {
+           "column": "Input",
+           "is": "operatingCashFlow"
+          },
+          "cell": "Value"
+         }
+        },
+        {
+         "label": "Free cash flow",
+         "value": "/delivery/content",
+         "from": {
+          "sections": [
+           {
+            "heading": "Appendix A: Inputs and sources"
+           }
+          ],
+          "part": "table",
+          "rows": {
+           "column": "Input",
+           "is": "freeCashFlow"
+          },
+          "cell": "Value"
+         }
+        },
+        {
+         "label": "Total cash",
+         "value": "/delivery/content",
+         "from": {
+          "sections": [
+           {
+            "heading": "Appendix A: Inputs and sources"
+           }
+          ],
+          "part": "table",
+          "rows": {
+           "column": "Input",
+           "is": "totalCash"
+          },
+          "cell": "Value"
+         }
+        },
+        {
+         "label": "Total debt",
+         "value": "/delivery/content",
+         "from": {
+          "sections": [
+           {
+            "heading": "Appendix A: Inputs and sources"
+           }
+          ],
+          "part": "table",
+          "rows": {
+           "column": "Input",
+           "is": "totalDebt"
+          },
+          "cell": "Value"
+         }
+        },
+        {
+         "label": "Net debt",
+         "value": "/delivery/content",
+         "from": {
+          "sections": [
+           {
+            "heading": "Appendix A: Inputs and sources"
+           }
+          ],
+          "part": "table",
+          "rows": {
+           "column": "Input",
+           "is": "netDebt"
+          },
+          "cell": "Value"
+         }
+        }
+       ]
+      }
+     },
+     {
+      "label": "How revenue becomes cash",
+      "glyph": "funnel",
+      "as": "chart",
+      "after": "fetch-finance15-module",
+      "by": "fetch-financial-data",
+      "cell": "result",
+      "chart": {
+       "form": "funnel",
+       "prefix": "$",
+       "items": [
+        {
+         "label": "Revenue",
+         "value": "/response/body/totalRevenue/fmt"
+        },
+        {
+         "label": "Gross profit",
+         "value": "/response/body/grossProfits/fmt"
+        },
+        {
+         "label": "EBITDA",
+         "value": "/response/body/ebitda/fmt"
+        },
+        {
+         "label": "Operating cash flow",
+         "value": "/response/body/operatingCashflow/fmt"
+        },
+        {
+         "label": "Free cash flow",
+         "value": "/response/body/freeCashflow/fmt"
+        }
+       ]
+      }
+     },
+     {
+      "label": "Margins",
+      "glyph": "target",
+      "as": "chart",
+      "after": "fetch-finance15-module",
+      "by": "fetch-financial-data",
+      "cell": "result",
+      "chart": {
+       "form": "rings",
+       "items": [
+        {
+         "label": "Gross margin",
+         "value": "/response/body/grossMargins/fmt"
+        },
+        {
+         "label": "EBITDA margin",
+         "value": "/response/body/ebitdaMargins/fmt"
+        },
+        {
+         "label": "Operating margin",
+         "value": "/response/body/operatingMargins/fmt"
+        },
+        {
+         "label": "Profit margin",
+         "value": "/response/body/profitMargins/fmt"
+        }
+       ]
+      }
+     },
+     {
+      "label": "Where analysts put the price",
+      "glyph": "measure",
+      "as": "chart",
+      "after": "fetch-finance15-module",
+      "by": "fetch-financial-data",
+      "cell": "result",
+      "chart": {
+       "form": "range",
+       "prefix": "$",
+       "items": [
+        {
+         "label": "Low",
+         "value": "/response/body/targetLowPrice/fmt",
+         "role": "low"
+        },
+        {
+         "label": "High",
+         "value": "/response/body/targetHighPrice/fmt",
+         "role": "high"
+        },
+        {
+         "label": "Median",
+         "value": "/response/body/targetMedianPrice/fmt",
+         "role": "mark"
+        },
+        {
+         "label": "Mean",
+         "value": "/response/body/targetMeanPrice/fmt",
+         "role": "mark"
+        },
+        {
+         "label": "Price now",
+         "value": "/response/body/currentPrice/fmt",
+         "role": "now"
+        }
+       ]
+      }
+     },
+     {
+      "label": "Growth and returns",
+      "glyph": "difference",
+      "as": "chart",
+      "after": "fetch-finance15-module",
+      "by": "fetch-financial-data",
+      "cell": "result",
+      "chart": {
+       "form": "diverge",
+       "items": [
+        {
+         "label": "Revenue growth",
+         "value": "/response/body/revenueGrowth/fmt"
+        },
+        {
+         "label": "Earnings growth",
+         "value": "/response/body/earningsGrowth/fmt"
+        },
+        {
+         "label": "Return on equity",
+         "value": "/response/body/returnOnEquity/fmt"
+        },
+        {
+         "label": "Return on assets",
+         "value": "/response/body/returnOnAssets/fmt"
+        }
+       ]
+      }
+     },
+     {
+      "label": "What the analysts say",
+      "glyph": "person-required",
+      "as": "facts",
+      "after": "fetch-finance15-module",
+      "by": "fetch-financial-data",
+      "cell": "result",
+      "facts": [
+       {
+        "label": "Recommendation",
+        "value": "/response/body/recommendationKey",
+        "glyph": "verified",
+        "as": "badge"
+       },
+       {
+        "label": "Mean rating, 1 a strong buy",
+        "value": "/response/body/recommendationMean/fmt",
+        "glyph": "gauge",
+        "as": "number"
+       },
+       {
+        "label": "Analysts",
+        "value": "/response/body/numberOfAnalystOpinions/fmt",
+        "glyph": "person-required",
+        "as": "number"
+       },
+       {
+        "label": "Revenue per share",
+        "value": "/response/body/revenuePerShare/fmt",
+        "glyph": "calc",
+        "as": "number"
+       },
+       {
+        "label": "Cash per share",
+        "value": "/response/body/totalCashPerShare/fmt",
+        "glyph": "database",
+        "as": "number"
+       },
+       {
+        "label": "Debt to equity",
+        "value": "/response/body/debtToEquity/fmt",
+        "glyph": "shield",
+        "as": "number"
+       }
+      ]
+     },
+     {
+      "label": "Statistics from Finance15",
+      "value": "/delivery/content",
+      "from": {
+       "sections": [
+        {
+         "heading": "Appendix A: Inputs and sources"
+        }
+       ],
+       "part": "table",
+       "rows": {
+        "column": "Source",
+        "starts": "rapidapi:statistics"
+       },
+       "columns": [
+        "Input",
+        "Value",
+        "Source"
+       ]
+      },
+      "glyph": "gauge",
+      "as": "table",
+      "after": "fetch-finance15-module",
+      "by": "fetch-statistics"
+     },
+     {
+      "label": "Statement pages read",
+      "value": "/delivery/content",
+      "from": {
+       "sections": [
+        {
+         "heading": "Appendix C: Evidence chain"
+        }
+       ],
+       "part": "table",
+       "rows": {
+        "column": "Source",
+        "starts": "statement page"
+       },
+       "columns": [
+        "Source",
+        "Status",
+        "HTTP",
+        "Response hash"
+       ]
+      },
+      "glyph": "statement",
+      "as": "table",
+      "after": "read-yahoo-financial-statements"
+     },
+     {
+      "label": "Yahoo's price and key statistics",
+      "value": "/delivery/content",
+      "from": {
+       "sections": [
+        {
+         "heading": "Appendix C: Evidence chain"
+        }
+       ],
+       "part": "table",
+       "rows": {
+        "column": "Source",
+        "starts": "yahoo:"
+       },
+       "columns": [
+        "Source",
+        "Status",
+        "HTTP",
+        "Response hash"
+       ]
+      },
+      "glyph": "globe",
+      "as": "table",
+      "after": "scrape-web-page",
+      "by": "scrape-key-statistics"
+     },
+     {
+      "label": "Checked against Yahoo's figures",
+      "value": "/delivery/content",
+      "from": {
+       "sections": [
+        {
+         "heading": "Appendix B: Reference deviations"
+        }
+       ],
+       "part": "table"
+      },
+      "glyph": "difference",
+      "as": "table",
+      "after": "scrape-web-page",
+      "by": "scrape-key-statistics",
+      "wide": true
+     }
+    ]
+   }
+  ]
+ },
+ "steps": [
+  {
+   "operation": "prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Preparing the request",
+    "done": "Request prepared"
+   },
+   "presents": "folded",
+   "into": "analyze",
+   "stage": "analyze"
+  },
+  {
+   "operation": "analyze",
+   "beat": "analyze",
+   "say": {
+    "doing": "Analyzing the financial position",
+    "done": "Position analyzed"
+   },
+   "presents": "beat",
+   "stage": "analyze",
+   "child": {
+    "as": "tile"
+   },
+   "shows": [
+    {
+     "label": "FPA score",
+     "value": "/fpaScore",
+     "glyph": "gauge",
+     "as": "number"
+    },
+    {
+     "label": "Grade",
+     "value": "/fpaGrade",
+     "glyph": "badge",
+     "as": "badge"
+    },
+    {
+     "label": "FPA score",
+     "value": "/delivery/content",
+     "from": {
+      "sections": [
+       {
+        "heading": "Scorecard"
+       }
+      ],
+      "part": "table",
+      "rows": {
+       "column": "Dimension",
+       "is": "Total"
+      }
+     },
+     "glyph": "gauge",
+     "as": "chart",
+     "chart": {
+      "form": "gauge",
+      "rows": {
+       "label": "Dimension",
+       "value": "Score",
+       "max": "Max",
+       "note": "Driver"
+      }
+     }
+    },
+    {
+     "label": "The scorecard's profile",
+     "value": "/delivery/content",
+     "from": {
+      "sections": [
+       {
+        "heading": "Scorecard"
+       }
+      ],
+      "part": "table",
+      "rows": {
+       "column": "Dimension",
+       "not": [
+        "Total"
+       ]
+      }
+     },
+     "glyph": "hexagons",
+     "as": "chart",
+     "chart": {
+      "form": "radar",
+      "rows": {
+       "label": "Dimension",
+       "value": "Score",
+       "max": "Max",
+       "note": "Driver"
+      }
+     }
+    },
+    {
+     "label": "From market cap to enterprise value",
+     "glyph": "waterfall",
+     "as": "chart",
+     "chart": {
+      "form": "bridge",
+      "prefix": "$",
+      "items": [
+       {
+        "label": "Market cap",
+        "value": "/delivery/content",
+        "from": {
+         "sections": [
+          {
+           "heading": "Valuation",
+           "part": "table"
+          }
+         ],
+         "cell": "Market cap"
+        },
+        "step": "total"
+       },
+       {
+        "label": "Net debt",
+        "value": "/delivery/content",
+        "from": {
+         "sections": [
+          {
+           "heading": "Appendix A: Inputs and sources"
+          }
+         ],
+         "part": "table",
+         "rows": {
+          "column": "Input",
+          "is": "netDebt"
+         },
+         "cell": "Value"
+        },
+        "step": "add"
+       },
+       {
+        "label": "Enterprise value",
+        "value": "/delivery/content",
+        "from": {
+         "sections": [
+          {
+           "heading": "Valuation",
+           "part": "table"
+          }
+         ],
+         "cell": "Enterprise value"
+        },
+        "step": "total"
+       }
+      ]
+     }
+    },
+    {
+     "label": "Valuation multiples",
+     "glyph": "measure",
+     "as": "chart",
+     "chart": {
+      "form": "dots",
+      "items": [
+       {
+        "label": "EV / EBITDA",
+        "value": "/delivery/content",
+        "from": {
+         "sections": [
+          {
+           "heading": "Valuation",
+           "part": "table"
+          }
+         ],
+         "cell": "EV / EBITDA"
+        }
+       },
+       {
+        "label": "P/E (trailing EPS)",
+        "value": "/delivery/content",
+        "from": {
+         "sections": [
+          {
+           "heading": "Valuation",
+           "part": "table"
+          }
+         ],
+         "cell": "P/E (trailing EPS)"
+        }
+       },
+       {
+        "label": "P/E (annual net income)",
+        "value": "/delivery/content",
+        "from": {
+         "sections": [
+          {
+           "heading": "Valuation",
+           "part": "table"
+          }
+         ],
+         "cell": "P/E (annual net income)"
+        }
+       },
+       {
+        "label": "P/B",
+        "value": "/delivery/content",
+        "from": {
+         "sections": [
+          {
+           "heading": "Valuation",
+           "part": "table"
+          }
+         ],
+         "cell": "P/B"
+        }
+       },
+       {
+        "label": "Price / DCF value",
+        "value": "/delivery/content",
+        "from": {
+         "sections": [
+          {
+           "heading": "Valuation",
+           "part": "table"
+          }
+         ],
+         "cell": "Price / DCF value"
+        }
+       }
+      ]
+     }
+    },
+    {
+     "label": "Valuation",
+     "value": "/delivery/content",
+     "from": {
+      "sections": [
+       {
+        "heading": "Valuation"
+       }
+      ]
+     },
+     "glyph": "trend",
+     "as": "sections"
+    },
+    {
+     "label": "Liquidity and leverage",
+     "value": "/delivery/content",
+     "from": {
+      "sections": [
+       {
+        "heading": "Liquidity and leverage"
+       }
+      ]
+     },
+     "glyph": "shield",
+     "as": "sections"
+    },
+    {
+     "label": "Financial health checks against their rules",
+     "value": "/delivery/content",
+     "from": {
+      "sections": [
+       {
+        "heading": "Financial health checks"
+       }
+      ]
+     },
+     "glyph": "checklist",
+     "as": "chart",
+     "chart": {
+      "form": "meters",
+      "rows": {
+       "label": "Check",
+       "value": "Observed",
+       "rule": "Rule",
+       "result": "Result"
+      },
+      "tones": [
+       {
+        "is": "PASS",
+        "tone": "good",
+        "glyph": "check-circle"
+       },
+       {
+        "is": "FAIL",
+        "tone": "bad",
+        "glyph": "refused"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "operation": "identify",
+   "beat": "statement",
+   "say": {
+    "doing": "Naming the company",
+    "done": "Company named"
+   },
+   "presents": "folded",
+   "into": "scrape",
+   "stage": "company"
+  },
+  {
+   "operation": "scrape",
+   "beat": "fetch",
+   "say": {
+    "doing": "Reading the company's profile",
+    "done": "Profile read"
+   },
+   "presents": "beat",
+   "stage": "company",
+   "child": {
+    "as": "tile"
+   },
+   "shows": [
+    {
+     "label": "Company",
+     "value": "/companyName",
+     "glyph": "company"
+    },
+    {
+     "label": "Company profile",
+     "glyph": "company",
+     "as": "facts",
+     "wide": true,
+     "facts": [
+      {
+       "label": "Company",
+       "value": "/companyName",
+       "glyph": "company"
+      },
+      {
+       "label": "Ticker",
+       "value": "/ticker",
+       "glyph": "input-mark",
+       "as": "badge"
+      },
+      {
+       "label": "Price",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Appendix A: Inputs and sources",
+          "part": "table"
+         }
+        ],
+        "rows": {
+         "column": "Input",
+         "is": "marketPrice"
+        },
+        "cell": "Value"
+       },
+       "glyph": "trend",
+       "as": "number"
+      },
+      {
+       "label": "Market cap",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Valuation",
+          "part": "table"
+         }
+        ],
+        "cell": "Market cap"
+       },
+       "glyph": "gauge",
+       "as": "number"
+      },
+      {
+       "label": "Enterprise value",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Valuation",
+          "part": "table"
+         }
+        ],
+        "cell": "Enterprise value"
+       },
+       "glyph": "gauge",
+       "as": "number"
+      },
+      {
+       "label": "Shares outstanding",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Appendix A: Inputs and sources",
+          "part": "table"
+         }
+        ],
+        "rows": {
+         "column": "Input",
+         "is": "sharesOutstanding"
+        },
+        "cell": "Value"
+       },
+       "glyph": "layers",
+       "as": "number"
+      },
+      {
+       "label": "Revenue",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Appendix A: Inputs and sources",
+          "part": "table"
+         }
+        ],
+        "rows": {
+         "column": "Input",
+         "is": "revenue"
+        },
+        "cell": "Value"
+       },
+       "glyph": "receipt",
+       "as": "number"
+      },
+      {
+       "label": "Net income",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Appendix A: Inputs and sources",
+          "part": "table"
+         }
+        ],
+        "rows": {
+         "column": "Input",
+         "is": "netIncome"
+        },
+        "cell": "Value"
+       },
+       "glyph": "calc",
+       "as": "number"
+      },
+      {
+       "label": "Free cash flow",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Appendix A: Inputs and sources",
+          "part": "table"
+         }
+        ],
+        "rows": {
+         "column": "Input",
+         "is": "freeCashFlow"
+        },
+        "cell": "Value"
+       },
+       "glyph": "waterfall",
+       "as": "number"
+      },
+      {
+       "label": "Trailing EPS",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Appendix A: Inputs and sources",
+          "part": "table"
+         }
+        ],
+        "rows": {
+         "column": "Input",
+         "is": "trailingEps"
+        },
+        "cell": "Value"
+       },
+       "glyph": "calc",
+       "as": "number"
+      },
+      {
+       "label": "Beta",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Appendix A: Inputs and sources",
+          "part": "table"
+         }
+        ],
+        "rows": {
+         "column": "Input",
+         "is": "beta"
+        },
+        "cell": "Value"
+       },
+       "glyph": "signal",
+       "as": "number"
+      },
+      {
+       "label": "Last dividend",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Appendix A: Inputs and sources",
+          "part": "table"
+         }
+        ],
+        "rows": {
+         "column": "Input",
+         "is": "lastDividend"
+        },
+        "cell": "Value"
+       },
+       "glyph": "receipt",
+       "as": "number"
+      },
+      {
+       "label": "P/E",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Valuation",
+          "part": "table"
+         }
+        ],
+        "cell": "P/E (trailing EPS)"
+       },
+       "glyph": "equal",
+       "as": "number"
+      },
+      {
+       "label": "P/B",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Valuation",
+          "part": "table"
+         }
+        ],
+        "cell": "P/B"
+       },
+       "glyph": "equal",
+       "as": "number"
+      },
+      {
+       "label": "EV / EBITDA",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Valuation",
+          "part": "table"
+         }
+        ],
+        "cell": "EV / EBITDA"
+       },
+       "glyph": "equal",
+       "as": "number"
+      },
+      {
+       "label": "DCF value per share",
+       "value": "/delivery/content",
+       "from": {
+        "sections": [
+         {
+          "heading": "Valuation",
+          "part": "table"
+         }
+        ],
+        "cell": "DCF value per share"
+       },
+       "glyph": "trend",
+       "as": "number"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "operation": "compose",
+   "beat": "statement",
+   "say": {
+    "doing": "Gathering the figures",
+    "done": "Figures gathered"
+   },
+   "presents": "folded",
+   "into": "model",
+   "stage": "commentary"
+  },
+  {
+   "operation": "compose-model",
+   "beat": "statement",
+   "say": {
+    "doing": "Briefing the analyst model",
+    "done": "Model briefed"
+   },
+   "presents": "folded",
+   "into": "model",
+   "stage": "commentary"
+  },
+  {
+   "operation": "model",
+   "beat": "write",
+   "say": {
+    "doing": "Writing the commentary",
+    "done": "Commentary written"
+   },
+   "presents": "beat",
+   "stage": "commentary",
+   "child": {
+    "as": "folded"
+   },
+   "shows": [
+    {
+     "label": "Model",
+     "value": "/modelTestimony/analyst/receipt/model",
+     "glyph": "sparkle"
+    },
+    {
+     "label": "Tokens out",
+     "value": "/modelTestimony/analyst/receipt/usage/outputTokens",
+     "glyph": "pencil",
+     "as": "number"
+    },
+    {
+     "label": "The analyst's commentary",
+     "value": "/delivery/content",
+     "from": {
+      "sections": [
+       {
+        "level": 1,
+        "part": "text"
+       },
+       {
+        "heading": "Executive summary"
+       },
+       {
+        "heading": "What the numbers do not say on their own"
+       },
+       {
+        "heading": "Strengths"
+       },
+       {
+        "heading": "Risks"
+       },
+       {
+        "heading": "What to watch"
+       },
+       {
+        "heading": "Bottom line"
+       },
+       {
+        "heading": "Data caveats"
+       }
+      ]
+     },
+     "glyph": "pencil",
+     "as": "sections",
+     "wide": true
+    }
+   ]
+  },
+  {
+   "operation": "review",
+   "beat": "statement",
+   "say": {
+    "doing": "Gathering the draft",
+    "done": "Draft gathered"
+   },
+   "presents": "folded",
+   "into": "review-model",
+   "stage": "commentary"
+  },
+  {
+   "operation": "review-compose-model",
+   "beat": "statement",
+   "say": {
+    "doing": "Briefing the reviewer",
+    "done": "Reviewer briefed"
+   },
+   "presents": "folded",
+   "into": "review-model",
+   "stage": "commentary"
+  },
+  {
+   "operation": "review-model",
+   "beat": "review",
+   "say": {
+    "doing": "Reviewing the commentary",
+    "done": "Commentary reviewed"
+   },
+   "presents": "beat",
+   "stage": "commentary",
+   "child": {
+    "as": "folded"
+   },
+   "shows": [
+    {
+     "label": "Model",
+     "value": "/modelTestimony/reviewer/receipt/model",
+     "glyph": "sparkle"
+    },
+    {
+     "label": "Tokens out",
+     "value": "/modelTestimony/reviewer/receipt/usage/outputTokens",
+     "glyph": "eye",
+     "as": "number"
+    },
+    {
+     "label": "The reviewer's notes",
+     "value": "/delivery/content",
+     "from": {
+      "sections": [
+       {
+        "heading": "Commentary review"
+       }
+      ]
+     },
+     "glyph": "eye",
+     "as": "sections"
+    }
+   ]
+  },
+  {
+   "operation": "render",
+   "beat": "render",
+   "say": {
+    "doing": "Laying out the report",
+    "done": "Report laid out"
+   },
+   "presents": "beat",
+   "stage": "finalize"
+  },
+  {
+   "operation": "validate",
+   "beat": "statement",
+   "say": {
+    "doing": "Reading the rules",
+    "done": "Rules read"
+   },
+   "presents": "folded",
+   "into": "validate-rules",
+   "stage": "finalize"
+  },
+  {
+   "operation": "validate-rules",
+   "beat": "validate",
+   "say": {
+    "doing": "Checking the report's rules",
+    "done": "Rules checked"
+   },
+   "presents": "beat",
+   "stage": "finalize",
+   "shows": [
+    {
+     "label": "Validation",
+     "value": "/validationStatus",
+     "glyph": "checklist",
+     "as": "badge"
+    },
+    {
+     "label": "The checks by result",
+     "value": "/delivery/content",
+     "from": {
+      "sections": [
+       {
+        "heading": "Deterministic validation",
+        "part": "table"
+       }
+      ]
+     },
+     "glyph": "cluster",
+     "as": "chart",
+     "chart": {
+      "form": "donut",
+      "count": {
+       "by": "Result"
+      },
+      "tones": [
+       {
+        "is": "PASS",
+        "tone": "good",
+        "glyph": "check-circle"
+       },
+       {
+        "is": "FAIL",
+        "tone": "bad",
+        "glyph": "refused"
+       }
+      ]
+     }
+    },
+    {
+     "label": "Every check, by severity",
+     "value": "/delivery/content",
+     "from": {
+      "sections": [
+       {
+        "heading": "Deterministic validation",
+        "part": "table"
+       }
+      ],
+      "columns": [
+       "Check",
+       "Kind",
+       "Severity",
+       "Result",
+       "Detail"
+      ]
+     },
+     "glyph": "blocks",
+     "as": "chart",
+     "wide": true,
+     "chart": {
+      "form": "waffle",
+      "rows": {
+       "label": "Check",
+       "result": "Result",
+       "group": "Severity",
+       "note": "Detail"
+      },
+      "tones": [
+       {
+        "is": "PASS",
+        "tone": "good",
+        "glyph": "check-circle"
+       },
+       {
+        "is": "FAIL",
+        "tone": "bad",
+        "glyph": "refused"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "operation": "finish",
+   "beat": "seal",
+   "say": {
+    "doing": "Finishing the report",
+    "done": "Report finished"
+   },
+   "presents": "beat",
+   "stage": "finalize"
+  },
+  {
+   "operation": "retain",
+   "beat": "keep",
+   "say": {
+    "doing": "Keeping the report",
+    "done": "Report kept"
+   },
+   "presents": "beat",
+   "stage": "deliver",
+   "child": {
+    "as": "folded"
+   },
+   "shows": [
+    {
+     "label": "Kept",
+     "value": "/retentionDisposition",
+     "glyph": "database",
+     "as": "badge"
+    }
+   ]
+  },
+  {
+   "operation": "deliver-prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Addressing the delivery",
+    "done": "Delivery addressed"
+   },
+   "presents": "folded",
+   "into": "deliver",
+   "stage": "deliver"
+  },
+  {
+   "operation": "deliver",
+   "beat": "deliver",
+   "say": {
+    "doing": "Delivering the report",
+    "done": "Report delivered"
+   },
+   "presents": "beat",
+   "stage": "deliver",
+   "child": {
+    "as": "folded"
+   },
+   "shows": [
+    {
+     "label": "Delivery",
+     "value": "/deliveryDisposition",
+     "glyph": "envelope",
+     "as": "badge"
+    }
+   ]
+  },
+  {
+   "operation": "return",
+   "beat": "return",
+   "say": {
+    "doing": "Handing the report back",
+    "done": "Report ready"
+   },
+   "presents": "beat",
+   "stage": "deliver"
+  }
+ ],
+ "result": {
+  "label": "The report",
+  "shows": [
+   {
+    "label": "File",
+    "value": "/report/name",
+    "glyph": "file"
+   },
+   {
+    "label": "Size",
+    "value": "/report/byteLength",
+    "glyph": "digest",
+    "as": "number",
+    "unit": "bytes"
+   },
+   {
+    "label": "Delivered",
+    "value": "/delivery/deliveredAt",
+    "glyph": "calendar"
+   },
+   {
+    "label": "Note",
+    "value": "/delivery/deliveryNote",
+    "glyph": "info",
+    "as": "long"
+   },
+   {
+    "label": "Report",
+    "value": "/delivery/content",
+    "glyph": "page",
+    "as": "document"
+   }
+  ]
+ },
+ "ends": [
+  {
+   "variant": "GENERATED",
+   "tone": "good",
+   "say": "Report ready",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "PARTIAL",
+   "tone": "partial",
+   "say": "Report made with gaps",
+   "glyph": "alert"
+  },
+  {
+   "variant": "NOT_RETAINED",
+   "tone": "bad",
+   "say": "Report made but not kept",
+   "glyph": "refused"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Ended, its outcome undeclared",
+   "glyph": "alert"
+  }
+ ]
+}

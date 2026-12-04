@@ -46,9 +46,13 @@ function data(x,s) {
   return Object.fromEntries(members(x).map(([k,v])=>[k,data(v,s)]));
 }
 const enabled=(p,s)=>(!p.when || present(resolve(p.when,s))) && (!p.unless || !present(resolve(p.unless,s)));
+// Another page's own blocks and glyph sizes, while it draws: the capability experience's (experience/registry.json).
+// The console's own drawing never sets one, so it draws exactly as it does without.
+let scope=null;
+export function withBlocks(set,draw) { const was=scope; scope=set; try { return draw(); } finally { scope=was; } }
 function glyph(name,size) {
   const icon=document.createElementNS(svg,'svg'),use=document.createElementNS(svg,'use');
-  icon.setAttribute('class','wb-i '+(size==='sm'?'wb-i-sm':''));
+  icon.setAttribute('class','wb-i '+(scope?.sizes ? scope.sizes[size ?? 'md'] ?? '' : size==='sm'?'wb-i-sm':''));
   icon.setAttribute('aria-hidden','true'); use.setAttribute('href','#i-'+name); icon.append(use); return icon;
 }
 export function mountSprite() {
@@ -96,7 +100,7 @@ function parts(host,list,s,ns=false) {
   }
 }
 export function block(host,id,slots) {
-  const spec=blocks[id];
+  const spec=scope?.blocks?.[id] ?? blocks[id];
   if(!spec) throw new Error('Unknown console block '+id);
   parts(host,spec.parts,slots);
 }

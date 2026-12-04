@@ -3,7 +3,8 @@ import {mountSprite,scopeFor,workspaceBlock,drawCatalogue} from './console-block
 
 // One persistent SVG per displayed drawing. Opening a level changes focus and
 // the lens without restarting the run, the chip reveal or the camera animation.
-export function createConsole({bar,map,lens,navigate,linkFor}) {
+// after(bar), where given, draws more of the bar after the toolbar each time the toolbar is drawn.
+export function createConsole({bar,map,lens,navigate,linkFor,after}) {
   mountSprite();
   let previous, nodes=[], hits=[], listing=false;
   // The catalogue's own links (its queues and pages) are read against the catalogue it lists.
@@ -32,6 +33,7 @@ export function createConsole({bar,map,lens,navigate,linkFor}) {
     const [toolbar,circuit,...levels]=pages.capability.blocks;
     bar.replaceChildren();lens.replaceChildren();
     for(const b of [...pages.capability.top,toolbar]) workspaceBlock(bar,b,s);
+    after?.(bar);
     if(!drawing) {
       previous=null;nodes=[];hits=[];map.replaceChildren();rewrite(bar);
       return nodes;

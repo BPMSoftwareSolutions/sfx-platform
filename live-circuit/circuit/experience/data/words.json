@@ -1,0 +1,243 @@
+{
+ "$schema": "contracts/words.schema.json",
+ "page": {
+  "where": "Where you are",
+  "estate": "The estate",
+  "estateHref": "/circuit/explorer",
+  "estateGlyph": "home",
+  "runTitle": "{title}, as it runs",
+  "runCrumb": "Run {short}",
+  "runGlyph": "play",
+  "kicker": "Run {short} · as the person lives it",
+  "lede": {
+   "objective": "Each step lights as it works and acts out what it does. The capability your objective hands the work to opens as its own card, the sources it consults fill as they are read, and what it finds appears as it becomes known. Point at any part to see what it stands for; open it to see its UI/UX contract beside its circuit.",
+   "other": "Each step lights as it works and acts out what it does. The capabilities it hands work to open as their own cards, the sources they consult fill as they are read, and what they find appears as it becomes known. Point at any part to see what it stands for; open it to see its UI/UX contract beside its circuit."
+  },
+  "objectiveKind": "objective",
+  "read": "The values are the run's own, read from its output where the estate retains it at {at}, held in this page's memory and kept nowhere.",
+  "notes": {
+   "read": {
+    "tone": "quiet",
+    "glyph": "verified"
+   },
+   "unread": {
+    "tone": "warn",
+    "glyph": "alert"
+   },
+   "reading": {
+    "tone": "quiet",
+    "glyph": "info"
+   },
+   "empty": {
+    "tone": "quiet",
+    "glyph": "info"
+   }
+  },
+  "invoked": "Every capability the run invoked",
+  "invokedNote": "Each opens its UI/UX contract beside its scenario circuit.",
+  "invokedGlyph": "route",
+  "alignCrumb": "Its UI/UX contract",
+  "alignGlyph": "connect",
+  "alignLede": "Its scenario circuit on the left, its UI/UX contract on the right: each operation wired to the beat it stands as (a dashed wire folds it into another), each outcome variant to its end. Green holds; amber stands for the run as it ran; red has no step.",
+  "vocabulary": "The vocabulary",
+  "vocabularyGlyph": "catalog",
+  "empty": {
+   "glyph": "target",
+   "title": "The capability experience",
+   "kicker": "No run open",
+   "lede": "Open a run to watch it as the person who asked for it lives it: each capability it executes stands as a UI component, its steps light as they work, and its values appear as they become known.",
+   "note": "No run is open. The estate's runs are listed in the live circuit's estate home, and any of them opens here from the experience switch.",
+   "links": "The way to the estate's runs",
+   "open": "The estate's runs"
+  },
+  "reading": "Reading the run…",
+  "title": "{title} · The capability experience",
+  "action": "ghost"
+ },
+ "opens": "/circuit/experience?cap={capability}&run={run}",
+ "opensAlone": "/circuit/experience?cap={capability}",
+ "runPage": "/circuit/experience?run={run}",
+ "stage": {
+  "since": "From {from}: still under way",
+  "underWay": "still under way",
+  "waiting": "Read once the run returns"
+ },
+ "switch": {
+  "label": "How to watch it",
+  "live": "Live circuit",
+  "liveGlyph": "route",
+  "experience": "Experience",
+  "experienceGlyph": "target",
+  "home": "/circuit/experience",
+  "console": "/circuit/explorer",
+  "consoleRun": "/circuit/explorer?run={run}[&capability={capability}][&namespace={namespace}]",
+  "consoleCapability": "/circuit/explorer?capability={capability}[&namespace={namespace}]"
+ },
+ "theme": {
+  "label": "Theme",
+  "dark": "Dark",
+  "light": "Light"
+ },
+ "export": {
+  "label": "Its playback",
+  "action": "Export experience playback",
+  "glyph": "checklist",
+  "file": "experience-playback-{short}.json",
+  "running": "The run is still going: its experience playback exports once it ends.",
+  "exporting": "Reading the run's circuits and tying out its experience playback…",
+  "ties": "Experience playback exported. It ties out: every rule holds across its {rules} rules.",
+  "findings": "Experience playback exported with {n} findings across {r} of its {rules} rules. The export lists each.",
+  "failed": "The experience playback could not be exported: {why}",
+  "madeCall": "made a call",
+  "madeNoCall": "made no call in this run",
+  "noChild": "nothing of how its child appears",
+  "notes": {
+   "running": {
+    "tone": "quiet",
+    "glyph": "info"
+   },
+   "exporting": {
+    "tone": "quiet",
+    "glyph": "info"
+   },
+   "ties": {
+    "tone": "quiet",
+    "glyph": "verified"
+   },
+   "findings": {
+    "tone": "warn",
+    "glyph": "alert"
+   },
+   "failed": {
+    "tone": "warn",
+    "glyph": "alert"
+   }
+  },
+  "verify": {
+   "usage": "Usage: node live-circuit/circuit/verify-experience-export.mjs <export.json>",
+   "unreadable": "The export cannot be read: {why}",
+   "head": "Run {run} of {capability}, exported {at}",
+   "reproduces": "Reproduces from its sources: {said}.",
+   "recorded": "Tie-out recorded in it: {said}.",
+   "digests": "Made with this checkout's vocabulary and authored contracts: {said}.",
+   "yes": "yes",
+   "no": "no",
+   "again": "the one found again",
+   "notAgain": "not the one found again",
+   "checked": "{n} checked",
+   "found": "{n} found",
+   "ties": "It ties out.",
+   "findings": "{n} findings across {r} of {rules} rules."
+  }
+ },
+ "reasons": {
+  "outputFailed": "The run's output could not be read: {why}",
+  "outputAnswered": "The run's output answered {kind}.",
+  "runFailed": "The run could not be read: {why}",
+  "recordsFailed": "The run's records could not be read: {why}",
+  "circuitFailed": "The circuit of {capability} could not be read: {why}",
+  "running": "The run is still going: its output is read once it returns.",
+  "noRun": "The run names no execution the experience can draw.",
+  "capFailed": "The capability {capability} could not be read: {why}"
+ },
+ "unread": "Not read",
+ "align": {
+  "where": {
+   "headline": "headline",
+   "component": "component",
+   "given": "given {field}",
+   "stage": "stage {id}",
+   "region": "region {id}",
+   "regionShows": "region {id} shows {label}",
+   "stepShows": "{op} shows {label}",
+   "stepBeat": "{op} beat",
+   "result": "result {label}",
+   "end": "end {variant}",
+   "fact": "{where} fact {label}",
+   "tone": "{where} tone {is}",
+   "item": "{where} item {label}"
+  },
+  "aligns": {
+   "experience": "experience",
+   "authorityId": "authority id",
+   "authorityVersion": "authority version",
+   "authorityDigest": "authority digest",
+   "scenario": "scenario",
+   "input": "input",
+   "output": "output"
+  },
+  "glyph": "{c} {where}: {g} is none of the app's glyphs",
+  "chartForm": "{c} {where}: a chart of {form}, which is none of the vocabulary's charts",
+  "chartReadsNone": "{c} {where}: a chart of {form} reads {r}, and names none",
+  "chartReadsOther": "{c} {where}: a chart of {form} reads {reads}, and names {r}",
+  "chartNeeds": "{c} {where}: a chart of {form} needs the column of each row's {need}, and names none",
+  "chartOwnValue": "{c} {where}: a chart of {form} reads its items, and the show names a value of its own",
+  "chartNoPart": "{c} {where}: a chart of {form} reads the rows of a table, and selects no part of a document",
+  "itemRoleNone": "{c} {where}: a role of a chart of {form} names none",
+  "itemRoleOther": "{c} {where}: names a role, and a chart of {form} has none",
+  "itemNoCell": "{c} {where}: selects a part of a document and no cell of it",
+  "itemStepNone": "{c} {where}: a step of a chart of {form} names none",
+  "itemStepOther": "{c} {where}: names a step, and a chart of {form} has none",
+  "tone": "{c} {where}: tone {tone} is none of the vocabulary's statuses",
+  "factNoCell": "{c} {where}: selects a part of a document and no cell of it",
+  "showKind": "{c} {where}: as {as}, which is none of the vocabulary's shows",
+  "showFacts": "{c} {where}: has facts and is drawn as {kind}",
+  "showChart": "{c} {where}: has a chart and is drawn as {kind}",
+  "showCell": "{c} {where}: a cell is a fact's, and it is drawn as {kind}",
+  "showNoPart": "{c} {where}: as {kind} selects no part of a document",
+  "showWhole": "{c} {where}: selects a part of a document, and {kind} is drawn whole",
+  "showWide": "{c} {where}: wide, and {kind} is no panel",
+  "regionPanel": "{c} {where}: a region shows panels, and {kind} is none",
+  "regionWaits": "{c} {where}: waits for {after}, which the region does not gather",
+  "regionBy": "{c} {where}: waits for {after} invoked by {by}, which no kept run did",
+  "regionCell": "{c} {where}: reads the kept outcome of {after}'s {cell}, an operation no kept run of it ran",
+  "onlyRegion": "{c} {where}: waits for {after}, and only a region's panel waits",
+  "panelPlace": "{c} {where}: a panel stands under a step's stage or in a region, and this stands in neither",
+  "noDocument": "{c}: no capability document of the console's holds it",
+  "alignsDiffer": "{c}: aligns {k} names {has}, and the capability's document says {want}",
+  "alignsUnread": "Its document does not read its {k} ({why}), so the {k} this contract names ({has}) is not held to it.",
+  "given": "{c}: given {field} is no field of {contract}",
+  "component": "{c}: component {kind} is none of the vocabulary's",
+  "emblem": "{c}: emblem {emblem} is none of the console's emblems",
+  "gathers": "{c}: region {id} gathers {g}, which no capability document holds",
+  "twice": "{c}: a step names an operation twice",
+  "beat": "{c} {op}: beat {beat} is none of the vocabulary's",
+  "ranDeclared": "{c} {op}: says ran, and the declaration has it",
+  "ranNote": "Run {short} executed {op}, which the current declaration (version {version}) no longer has. Its beat stands for the run as it ran.",
+  "noOperation": "{c} {op}: no operation of its circuit is named so",
+  "noOperationRan": "{c} {op}: no operation of its circuit or of a kept run is named so",
+  "foldNone": "{c} {op}: folds into {into}, which is no step of it",
+  "foldFolded": "{c} {op}: folds into {into}, which folds itself",
+  "foldStage": "{c} {op}: stands in {stage}, and the beat it folds into in {host}",
+  "stageNone": "{c} {op}: its component has stages and it names none",
+  "stageOther": "{c} {op}: stage {stage} is none of its component's",
+  "childInput": "{c} {op}: names where its child's input stands, and only a card shows it",
+  "childNoCall": "{c} {op}: says how its child appears, and no kept run's graph made it a call",
+  "callNoChild": "{c} {op}: a kept run's graph made it a call, and it says not how the capability it invokes appears",
+  "noStep": "{c}: operation {name} of its circuit has no step",
+  "ranNoStep": "{c}: run {short} executed {name}, which has no step",
+  "noEnd": "{c}: variant {v} has no end",
+  "endOther": "{c}: an end for {v}, which its outcome contract does not declare",
+  "twoEnds": "{c}: a variant has two ends",
+  "variantNote": "Run {short} returned {variant}, which {contract} does not declare: it is drawn as the unmatched end.",
+  "derivedNote": "Derived from its declared operations alone. Author it to give each beat the person's words, fold what the person need not follow, and show what it returns.",
+  "missingNote": "Run {short} executed {op}, which its contract has no step for: it stands as derive draws it."
+ },
+ "derive": {
+  "refused": "{c} {op}: no rule of kinds.json derive names its platform ({platform}) or its kind ({kind})"
+ },
+ "through": {
+  "events": "/workspace/runs/{run}/events, reduced by deck-trace.js and nested-execution.js",
+  "output": "/workspace/runs/{run}/output"
+ },
+ "sweep": {
+  "head": "The experience sweep of {endpoint}: {n} capabilities in the catalogue, {a} with an authored contract",
+  "tally": "{read} read and laid out ({derived} derived, {authored} authored), {unread} not read; {reads} reads, {kb} KB, {s} s",
+  "unread": "Not read",
+  "refused": "Refused by derive",
+  "problems": "Alignment problems",
+  "clean": "Every capability derives, and every contract aligns with its capability's current document.",
+  "found": "{refused} refused, {problems} alignment problems, {unread} capabilities not read.",
+  "failed": "The sweep could not read the catalogue: {why}"
+ }
+}

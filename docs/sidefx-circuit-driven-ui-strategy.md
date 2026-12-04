@@ -128,3 +128,5 @@ No complete UI framework rewrite; no generic visual designer; no four new mandat
 **Proposed:** Circuit Explorer is the first post-login capability experience. Its four UI regions are declared provider slots. UI/UX implementations and assets belong in `sfx-providers`, exposed through a generic, governed provider-loading API. `sfx-platform` is the thin consumer/composer. Every region and provider drilldown follows the original scenario blueprint grammar. Runtime telemetry projects onto the admitted blueprint.
 
 **Not yet proven:** existing vocabulary alignment; precise provider API contract; exact package boundaries; UI loading/security mechanics; four-region conformance; performance budgets; live operation-level telemetry coverage. None should be represented as already admitted or implemented merely because this strategy has been documented.
+
+**Marked (2026-12-04):** The proposal that UI/UX implementations belong in `sfx-providers` does not apply to the capability experience: the product contract places it in sfx-platform's own source (2026-12-04).

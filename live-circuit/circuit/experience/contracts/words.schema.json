@@ -1,0 +1,101 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The experience's words (sfx-platform experience)",
+ "description": "Every word the capability experience's pages say that no UI/UX contract, capability document or the vocabulary (data/kinds.json words) says: the pages', the stage's words for a part still under way, the experience switch's, the theme's, the export's, the empty state's, the reasons a read is drawn as not read, the alignment check's findings and notes, and derive's refusals; and the addresses a page links to, as templates. {names} are filled by the module that says them; a [segment] is said only where every name in it has a value.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "page",
+  "opens",
+  "opensAlone",
+  "runPage",
+  "stage",
+  "switch",
+  "theme",
+  "export",
+  "reasons",
+  "unread",
+  "align",
+  "derive",
+  "through",
+  "sweep"
+ ],
+ "$defs": {
+  "text": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 600
+  },
+  "set": {
+   "type": "object",
+   "minProperties": 1,
+   "propertyNames": {
+    "pattern": "^[a-zA-Z][a-zA-Z-]*$"
+   },
+   "additionalProperties": {
+    "anyOf": [
+     {
+      "$ref": "#/$defs/text"
+     },
+     {
+      "$ref": "#/$defs/set"
+     }
+    ]
+   }
+  },
+  "href": {
+   "type": "string",
+   "pattern": "^/circuit/[a-z-]+(\\?[A-Za-z0-9={}&_-]*)?$"
+  }
+ },
+ "properties": {
+  "$schema": {
+   "const": "contracts/words.schema.json"
+  },
+  "page": {
+   "$ref": "#/$defs/set"
+  },
+  "opens": {
+   "$ref": "#/$defs/href"
+  },
+  "opensAlone": {
+   "$ref": "#/$defs/href"
+  },
+  "runPage": {
+   "$ref": "#/$defs/href"
+  },
+  "stage": {
+   "$ref": "#/$defs/set"
+  },
+  "switch": {
+   "$ref": "#/$defs/set"
+  },
+  "theme": {
+   "$ref": "#/$defs/set"
+  },
+  "export": {
+   "$ref": "#/$defs/set"
+  },
+  "reasons": {
+   "$ref": "#/$defs/set"
+  },
+  "unread": {
+   "$ref": "#/$defs/text"
+  },
+  "align": {
+   "$ref": "#/$defs/set"
+  },
+  "derive": {
+   "$ref": "#/$defs/set"
+  },
+  "through": {
+   "description": "How each layer a run's export carries was read: the API read it came from and what reduced it ({run} the run).",
+   "$ref": "#/$defs/set"
+  },
+  "sweep": {
+   "description": "What experience-sweep.mjs says of the catalogue it sweeps.",
+   "$ref": "#/$defs/set"
+  }
+ }
+}

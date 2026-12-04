@@ -1,0 +1,177 @@
+[
+ {
+  "path": "/sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1",
+  "status": 200,
+  "file": "bodies/001.json"
+ },
+ {
+  "path": "/sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1/events",
+  "status": 200,
+  "file": "bodies/002.json"
+ },
+ {
+  "path": "/sfx/v1/runs/321bffd5-2dc3-7ed3-c468-1eaba69bf3b1/output",
+  "status": 200,
+  "file": "bodies/003.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario",
+  "status": 200,
+  "file": "bodies/004.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-turn",
+  "status": 200,
+  "file": "bodies/005.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-finish",
+  "status": 200,
+  "file": "bodies/006.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/details",
+  "status": 200,
+  "file": "bodies/007.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/ask-system-one/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-system-one",
+  "status": 200,
+  "file": "bodies/008.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/ask-system-one/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/009.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/http-exchange/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=http-exchange",
+  "status": 200,
+  "file": "bodies/010.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/http-exchange/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/011.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model",
+  "status": 200,
+  "file": "bodies/012.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/ask-model/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/013.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/generate-executive-financial-report/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=generate-executive-financial-report",
+  "status": 200,
+  "file": "bodies/014.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/generate-executive-financial-report/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/015.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/analyze-financial-position/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=analyze-financial-position",
+  "status": 200,
+  "file": "bodies/016.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/analyze-financial-position/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/017.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/score-financial-performance/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=score-financial-performance",
+  "status": 200,
+  "file": "bodies/018.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/score-financial-performance/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/019.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/normalize-financial-position/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=normalize-financial-position",
+  "status": 200,
+  "file": "bodies/020.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/normalize-financial-position/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/021.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/fetch-finance15-module/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=fetch-finance15-module",
+  "status": 200,
+  "file": "bodies/022.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/fetch-finance15-module/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/023.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/read-yahoo-financial-statements/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=read-yahoo-financial-statements",
+  "status": 200,
+  "file": "bodies/024.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/read-yahoo-financial-statements/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/025.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/scrape-web-page/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=scrape-web-page",
+  "status": 200,
+  "file": "bodies/026.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/scrape-web-page/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/027.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/apply-declared-change/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=apply-declared-change",
+  "status": 200,
+  "file": "bodies/028.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/apply-declared-change/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/029.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/download-artifact/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=download-artifact",
+  "status": 200,
+  "file": "bodies/030.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/download-artifact/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/031.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/deliver-estate-artifact/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=deliver-estate-artifact",
+  "status": 200,
+  "file": "bodies/032.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/deliver-estate-artifact/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/033.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=read-dsl-authoring-fingerprint",
+  "status": 200,
+  "file": "bodies/034.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/035.json"
+ }
+]

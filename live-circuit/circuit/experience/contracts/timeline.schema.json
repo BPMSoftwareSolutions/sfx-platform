@@ -1,0 +1,207 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A run's timeline (sfx-platform experience)",
+ "description": "A kept run as the experience plays it, read from its retained events by experience-timeline.js: every capability it executed, the execution and operation that invoked each, when it was admitted and returned and what it returned, and each operation in its graph's order with every time it ran. Milliseconds from the run's first kept event. No request, answer, payload, input or output value is kept: those stay where the estate retains the run, and a page reads them there.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "run",
+  "short",
+  "read",
+  "ms",
+  "executions"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/timeline.schema.json"
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+  },
+  "short": {
+   "type": "string",
+   "pattern": "^[0-9a-f]{8}$",
+   "description": "The run's short id; the document's file name."
+  },
+  "read": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "by",
+    "through",
+    "events"
+   ],
+   "properties": {
+    "at": {
+     "type": "string",
+     "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$"
+    },
+    "by": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "through": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "events": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "ms": {
+   "type": [
+    "integer",
+    "null"
+   ],
+   "minimum": 0,
+   "description": "The run's length, to its last kept event."
+  },
+  "executions": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "key",
+     "capability",
+     "parent",
+     "depth",
+     "by",
+     "admitted",
+     "returned",
+     "disposition",
+     "variant",
+     "operations"
+    ],
+    "properties": {
+     "key": {
+      "type": "string",
+      "pattern": "^(root|[0-9]+)$"
+     },
+     "capability": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+     },
+     "parent": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^(root|[0-9]+)$"
+     },
+     "depth": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "by": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 80,
+      "description": "The invoking operation of its parent, by name."
+     },
+     "admitted": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "returned": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 0
+     },
+     "disposition": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 60
+     },
+     "variant": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "maxLength": 80
+     },
+     "operations": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "id",
+        "role",
+        "runs",
+        "calls"
+       ],
+       "properties": {
+        "id": {
+         "type": "string",
+         "pattern": "^[a-z][a-z0-9.-]{0,79}$",
+         "description": "The operation, by its name within its capability. An operation is named within its capability as the estate declares it: its id without the capability's prefix, which may hold a dot (operation.1)."
+        },
+        "role": {
+         "enum": [
+          "step",
+          "call"
+         ]
+        },
+        "runs": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "from",
+           "to",
+           "disposition"
+          ],
+          "properties": {
+           "from": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "minimum": 0
+           },
+           "to": {
+            "type": [
+             "integer",
+             "null"
+            ],
+            "minimum": 0
+           },
+           "disposition": {
+            "type": "string",
+            "maxLength": 60
+           }
+          }
+         }
+        },
+        "calls": {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "pattern": "^[0-9]+$"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

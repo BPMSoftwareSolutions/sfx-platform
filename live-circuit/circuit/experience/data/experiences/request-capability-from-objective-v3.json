@@ -1,0 +1,278 @@
+{
+ "$schema": "contracts/experience.schema.json",
+ "capability": "request-capability-from-objective-v3",
+ "origin": "authored",
+ "aligns": {
+  "experience": "request-capability-from-objective-v3.v1",
+  "authority": {
+   "id": "request-capability-from-objective-v3.v1",
+   "version": 125006,
+   "digest": "sha256:7fefdafc447e995c6d21f9c6ad23f50ff02b455b9e59a8cf5db0a99e8548a352"
+  },
+  "scenario": "sha256:8d93846668f93110ee1bbfca90ddb8f3492cb39a75d2767ec834770b924c3cc5",
+  "input": "objective-pursuit-request.v1",
+  "output": "objective-pursuit-request.v1"
+ },
+ "component": {
+  "kind": "objective",
+  "title": "Your objective",
+  "promise": "Understands what you asked, chooses the capability that fits, and checks the result against what you asked.",
+  "glyph": "target",
+  "emblem": "request-capability-from-objective-v3",
+  "headline": {
+   "label": "You asked",
+   "value": "/objective",
+   "glyph": "chat",
+   "as": "long"
+  },
+  "given": [
+   {
+    "field": "objective",
+    "label": "Objective",
+    "glyph": "target"
+   }
+  ]
+ },
+ "steps": [
+  {
+   "operation": "prepare-catalogue",
+   "beat": "statement",
+   "say": {
+    "doing": "Opening the catalog",
+    "done": "Catalog open"
+   },
+   "presents": "folded",
+   "into": "compose"
+  },
+  {
+   "operation": "compose",
+   "beat": "think",
+   "say": {
+    "doing": "Reading your objective",
+    "done": "Objective understood"
+   },
+   "presents": "beat"
+  },
+  {
+   "operation": "select",
+   "beat": "choose",
+   "say": {
+    "doing": "Finding the capability that fits",
+    "done": "Capability chosen"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "folded"
+   },
+   "shows": [
+    {
+     "label": "Chosen",
+     "value": "/turns/0/capability",
+     "glyph": "catalog",
+     "as": "badge"
+    }
+   ]
+  },
+  {
+   "operation": "prepare-variation",
+   "beat": "transform",
+   "say": {
+    "doing": "Preparing the plan",
+    "done": "Plan prepared"
+   },
+   "presents": "folded",
+   "into": "model"
+  },
+  {
+   "operation": "compose-model",
+   "beat": "statement",
+   "say": {
+    "doing": "Writing to the model",
+    "done": "Written to the model"
+   },
+   "presents": "folded",
+   "into": "model"
+  },
+  {
+   "operation": "model",
+   "beat": "ask",
+   "say": {
+    "doing": "Planning with the model",
+    "done": "Plan made"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "folded"
+   }
+  },
+  {
+   "operation": "decide",
+   "beat": "decide",
+   "say": {
+    "doing": "Deciding what to run",
+    "done": "Decided"
+   },
+   "presents": "beat",
+   "shows": [
+    {
+     "label": "Why",
+     "value": "/turns/0/reason",
+     "glyph": "explanation",
+     "as": "long"
+    }
+   ]
+  },
+  {
+   "operation": "act",
+   "beat": "hand-off",
+   "say": {
+    "doing": "Working on it",
+    "done": "Work handed back"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "card",
+    "output": "/invocationResult/result",
+    "input": "/turns/0/input"
+   }
+  },
+  {
+   "operation": "observe",
+   "beat": "check",
+   "say": {
+    "doing": "Checking the result",
+    "done": "Result checked"
+   },
+   "presents": "beat",
+   "shows": [
+    {
+     "label": "Verified",
+     "value": "/verification/status",
+     "glyph": "verified",
+     "as": "badge"
+    }
+   ]
+  },
+  {
+   "operation": "retain",
+   "beat": "keep",
+   "say": {
+    "doing": "Keeping the result",
+    "done": "Result kept"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "folded"
+   }
+  },
+  {
+   "operation": "route",
+   "beat": "route",
+   "say": {
+    "doing": "Seeing whether more is needed",
+    "done": "Nothing more needed"
+   },
+   "presents": "beat",
+   "shows": [
+    {
+     "label": "Pursuit",
+     "value": "/pursuitDisposition",
+     "glyph": "loop",
+     "as": "badge"
+    }
+   ]
+  },
+  {
+   "operation": "remember-prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Preparing what to remember",
+    "done": "Ready to remember"
+   },
+   "presents": "folded",
+   "into": "remember"
+  },
+  {
+   "operation": "remember",
+   "beat": "remember",
+   "say": {
+    "doing": "Remembering for next time",
+    "done": "Remembered"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "folded"
+   },
+   "shows": [
+    {
+     "label": "Facts kept",
+     "value": "/retention/memoryFactsAdded",
+     "glyph": "history",
+     "as": "number"
+    }
+   ]
+  },
+  {
+   "operation": "record-prepare",
+   "beat": "statement",
+   "say": {
+    "doing": "Preparing the record",
+    "done": "Record prepared"
+   },
+   "presents": "folded",
+   "into": "record"
+  },
+  {
+   "operation": "record",
+   "beat": "record",
+   "say": {
+    "doing": "Recording the run",
+    "done": "Run recorded"
+   },
+   "presents": "beat",
+   "child": {
+    "as": "folded"
+   }
+  },
+  {
+   "operation": "return",
+   "beat": "return",
+   "say": {
+    "doing": "Handing back",
+    "done": "Done"
+   },
+   "presents": "beat"
+  }
+ ],
+ "result": {
+  "label": "Outcome",
+  "shows": [
+   {
+    "label": "Status",
+    "value": "/status",
+    "glyph": "check-circle",
+    "as": "badge"
+   },
+   {
+    "label": "Objective",
+    "value": "/objectiveFulfillment",
+    "glyph": "target",
+    "as": "badge"
+   }
+  ]
+ },
+ "ends": [
+  {
+   "variant": "RETURNED",
+   "tone": "good",
+   "say": "Returned",
+   "glyph": "check-circle"
+  },
+  {
+   "variant": "unmatched",
+   "tone": "partial",
+   "say": "Finished, its outcome undeclared",
+   "glyph": "alert"
+  }
+ ]
+}

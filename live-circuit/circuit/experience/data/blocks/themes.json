@@ -1,0 +1,46 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "themes",
+ "label": "Theme",
+ "meaning": "The page's Dark and Light pill: each theme a plain link, the current one marked. Choosing one sets the page's theme and keeps it where the console keeps its own, so it carries across the experience switch.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true,
+   "about": "What the pill is, for a reader who cannot see it."
+  },
+  "themes": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "id": "value",
+    "text": "text",
+    "current": "value"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "ws-themes",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "each": "@themes",
+     "as": "t",
+     "tag": "a",
+     "class": "ws-theme",
+     "attrs": {
+      "href": "@t/href",
+      "data-theme-choice": "@t/id",
+      "aria-current": "@t/current"
+     },
+     "text": "@t/text"
+    }
+   ]
+  }
+ ]
+}

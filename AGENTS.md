@@ -38,6 +38,11 @@ or "execution runtime". The
   execution player, or run a legacy mode or design preview beside the console. The console's
   estate look is the only estate observability surface: the separate Estate workspace
   (`/circuit/estate`) and its flight screens are retired and are not to be restored.
+- The capability experience (`/circuit/experience`) is the second way to watch a run, beside the
+  console in both clients. The experience switch in the console bar and on its page moves between
+  them. The switch is not a retired view switch. The experience's contracts, data and artwork are its
+  own source in `live-circuit/circuit/experience/`, shared by both clients. Read the
+  [capability experience skill](docs/implementation-skills/capability-experience/README.md) before working on it.
 - Ship nothing synthetic: no example, fixture or simulation data in either client. Show API
   projections and user input only. Acceptance checks use API reads or retained API evidence.
 - Web and desktop share a client-owned Explorer layout. Mount panes and controls before

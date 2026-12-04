@@ -1,0 +1,57 @@
+[
+ {
+  "path": "/sfx/v1/runs/ebf2933f-8545-4190-b881-f1e77325709c/output",
+  "status": 200,
+  "file": "bodies/001.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/details",
+  "status": 200,
+  "file": "bodies/002.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/ask-system-one/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/003.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/http-exchange/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/004.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/ask-model/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/005.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/resolve-equity-market-price-evidence-v2/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/006.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/skip-provider-exchange/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/007.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/apply-declared-change/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/008.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities",
+  "status": 200,
+  "file": "bodies/009.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-turn",
+  "status": 200,
+  "file": "bodies/010.json"
+ },
+ {
+  "path": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-finish",
+  "status": 200,
+  "file": "bodies/011.json"
+ }
+]

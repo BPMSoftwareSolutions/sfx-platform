@@ -1,0 +1,90 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The experience's own files (sfx-platform experience)",
+ "description": "Every data document the capability experience loads (each held at load to the contract its $schema names, its own or the console's), every contract of its own, the console contracts its documents are held to, and the icon sizes its blocks draw. The browser and desktop load and serve exactly these, at /circuit/experience/<file>; no kept evidence is among them.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "documents",
+  "contracts",
+  "console",
+  "icons"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/registry.schema.json"
+  },
+  "documents": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "as"
+    ],
+    "properties": {
+     "file": {
+      "type": "string",
+      "pattern": "^data/([a-z]+/)?[a-z0-9-]+\\.json$"
+     },
+     "as": {
+      "enum": [
+       "kinds",
+       "words",
+       "tie-out",
+       "page",
+       "block",
+       "experience"
+      ],
+      "description": "kinds: the vocabulary; words: the pages' words; tie-out: the export's rules; page: a page under the console's workspace contract; block: a block type under the console's block contract; experience: an authored UI/UX contract."
+     }
+    }
+   }
+  },
+  "contracts": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^contracts/[a-z][a-z-]*\\.schema\\.json$"
+   }
+  },
+  "console": {
+   "type": "array",
+   "uniqueItems": true,
+   "description": "The console's contracts (console/registry.json) this registry's documents name in $schema.",
+   "items": {
+    "type": "string",
+    "pattern": "^contracts/[a-z][a-z-]*\\.schema\\.json$"
+   }
+  },
+  "icons": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sizes"
+   ],
+   "properties": {
+    "sizes": {
+     "type": "object",
+     "description": "The class each icon size draws with (a part's size); the full size draws none.",
+     "propertyNames": {
+      "enum": [
+       "xs",
+       "sm",
+       "md"
+      ]
+     },
+     "additionalProperties": {
+      "type": "string",
+      "pattern": "^([a-z][a-z0-9-]*)?$"
+     }
+    }
+   }
+  }
+ }
+}

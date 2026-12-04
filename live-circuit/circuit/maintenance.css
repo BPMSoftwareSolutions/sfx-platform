@@ -18,6 +18,8 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 .console-surface { --white: var(--text); --dim: var(--muted); --red: var(--danger); --amber: var(--gold); --cyan: var(--accent-2);
   --blue: var(--accent-2); --violet: var(--orchid); --observation: var(--accent-light); --panel-solid: var(--panel); }
 #cm-bar, #cm-map, #cm-lens { background: none; }
+/* The experience switch after the toolbar, spaced from what follows as the toolbar is. */
+#cm-bar > .cm-views { margin: 0 0 12px; }
 #cm-map { overflow: auto; border-radius: 16px; }
 #cm-map:focus { outline: none; }
 #cm-map { scroll-margin-top: 80px; }

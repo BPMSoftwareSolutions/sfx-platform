@@ -1,0 +1,882 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A capability's UI/UX contract (sfx-platform experience)",
+ "description": "How one capability stands before the person while it runs toward their objective: the component it stands as, a beat for every operation of its scenario circuit with what the person reads while it runs and once it is done, how each capability it invokes appears, the values it shows from its own output, and an end for every outcome it declares. It names the capability's contracts and circuit by identity and digest (aligns), and every step, field and variant by the names the capability's document gives them, so experience-align.js holds it to the capability contract, the scenario circuit and every kept run of it: an operation with no beat, a beat for an operation the circuit lacks, an input field or variant the contract does not declare, or a value its output does not carry is a finding. One document a capability, data/experiences/<capability>.json. The words are the person's, not the estate's: short, plain, in the present while a step runs and in the past once it is done.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "capability",
+  "origin",
+  "aligns",
+  "component",
+  "steps",
+  "ends"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/experience.schema.json"
+  },
+  "capability": {
+   "$ref": "#/$defs/id",
+   "description": "The capability, by its id in the estate; the document's file name."
+  },
+  "origin": {
+   "enum": [
+    "authored",
+    "derived"
+   ],
+   "description": "authored: written by a person, or by the consumer's agent loop, and held by the check; derived: drafted by experience-derive.js from the capability's declared operations alone, for an author to refine. experience-derive.js never writes over an authored contract."
+  },
+  "aligns": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "experience",
+    "authority",
+    "scenario",
+    "input",
+    "output"
+   ],
+   "properties": {
+    "experience": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 120,
+     "description": "The experience the estate declares for the capability (its words' experience id), which this contract realizes; null where it declares none."
+    },
+    "authority": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "id",
+      "version",
+      "digest"
+     ],
+     "properties": {
+      "id": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 160
+      },
+      "version": {
+       "type": [
+        "integer",
+        "null"
+       ],
+       "minimum": 1,
+       "description": "Null where the capability's document does not read it (its unread names it)."
+      },
+      "digest": {
+       "anyOf": [
+        {
+         "$ref": "#/$defs/digest"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "description": "Null where the capability's document does not read it."
+      }
+     },
+     "description": "The execution authority whose operations the steps name."
+    },
+    "scenario": {
+     "anyOf": [
+      {
+       "$ref": "#/$defs/digest"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "The scenario's digest; null where the capability's document does not read it (its unread names it)."
+    },
+    "input": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "minLength": 1,
+     "maxLength": 160,
+     "description": "The input contract's id."
+    },
+    "output": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "minLength": 1,
+     "maxLength": 160,
+     "description": "The outcome contract's id."
+    }
+   },
+   "description": "What this contract was written against. The check holds each to the capability's document: a change in the estate this contract has not caught up with is a finding, never drawn over. A member the capability's document lists unread is noted beside the circuit, never a problem; a derived contract carries null for it."
+  },
+  "component": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "title",
+    "glyph"
+   ],
+   "properties": {
+    "kind": {
+     "$ref": "#/$defs/name",
+     "description": "The kind of component it stands as: one of data/kinds.json components."
+    },
+    "title": {
+     "$ref": "#/$defs/words",
+     "description": "What the person calls it."
+    },
+    "promise": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160,
+     "description": "What it does for the person, in one line."
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph",
+     "description": "The glyph it wears where it has no emblem."
+    },
+    "emblem": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[a-z][a-z0-9-]{0,79}$",
+     "description": "The capability's emblem, one of the console registry's emblems, by id; null where it has none."
+    },
+    "headline": {
+     "$ref": "#/$defs/show",
+     "description": "The value that heads the component once it is known, from its own output."
+    },
+    "given": {
+     "type": "array",
+     "maxItems": 6,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "field",
+       "label",
+       "glyph"
+      ],
+      "properties": {
+       "field": {
+        "$ref": "#/$defs/field",
+        "description": "A field of the capability's input contract."
+       },
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "glyph": {
+        "$ref": "#/$defs/glyph"
+       }
+      }
+     },
+     "description": "The input fields the component names, each a field its input contract declares."
+    },
+    "stages": {
+     "type": "array",
+     "maxItems": 8,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "label",
+       "glyph"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/name"
+       },
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "glyph": {
+        "$ref": "#/$defs/glyph"
+       }
+      }
+     },
+     "description": "The component's own stages, in order: each a column of the steps that name it. Without stages the steps stand in one row."
+    },
+    "regions": {
+     "type": "array",
+     "maxItems": 4,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "label",
+       "glyph",
+       "gathers"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/name"
+       },
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "glyph": {
+        "$ref": "#/$defs/glyph"
+       },
+       "gathers": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "uniqueItems": true,
+        "items": {
+         "$ref": "#/$defs/id"
+        },
+        "description": "The capabilities that stand here as tiles wherever the run reaches them beneath this component, in the order it reached them. Beneath a gathered tile nothing more is gathered: its own calls fold into it."
+       },
+       "shows": {
+        "type": "array",
+        "maxItems": 16,
+        "items": {
+         "$ref": "#/$defs/show"
+        },
+        "description": "Panels under the region's tiles, each waiting for the gathered capability it names (after): what those sources returned, from the component's own output."
+       }
+      }
+     },
+     "description": "Rows of tiles the component gathers from everything it invokes, at any depth: the sources a report consulted, whichever step reached them."
+    }
+   }
+  },
+  "steps": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "operation",
+     "beat",
+     "say",
+     "presents"
+    ],
+    "properties": {
+     "operation": {
+      "$ref": "#/$defs/name",
+      "description": "An operation of the capability's scenario circuit, by its name within the capability."
+     },
+     "beat": {
+      "$ref": "#/$defs/name",
+      "description": "What it acts out: one of data/kinds.json beats."
+     },
+     "say": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "doing",
+       "done"
+      ],
+      "properties": {
+       "doing": {
+        "$ref": "#/$defs/say",
+        "description": "While it runs."
+       },
+       "done": {
+        "$ref": "#/$defs/say",
+        "description": "Once it is done."
+       },
+       "failed": {
+        "$ref": "#/$defs/say",
+        "description": "If it fails; without it the component's end says why."
+       }
+      }
+     },
+     "presents": {
+      "enum": [
+       "beat",
+       "folded"
+      ],
+      "description": "beat: it stands as a beat of its own; folded: it lights with the beat it folds into (into), whose time it adds to."
+     },
+     "into": {
+      "$ref": "#/$defs/name",
+      "description": "The operation of the beat it folds into, when folded."
+     },
+     "stage": {
+      "$ref": "#/$defs/name",
+      "description": "The component's stage it stands in."
+     },
+     "child": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "as"
+      ],
+      "properties": {
+       "as": {
+        "enum": [
+         "card",
+         "tile",
+         "folded"
+        ],
+        "description": "How the capability it invokes appears (data/kinds.json presents)."
+       },
+       "output": {
+        "$ref": "#/$defs/pointer",
+        "description": "Where this capability's own output carries the invoked capability's output, so the invoked one's values are read there."
+       },
+       "input": {
+        "$ref": "#/$defs/pointer",
+        "description": "Where this capability's own output carries the input it handed the capability it invokes, so a card shows that capability's own given fields (its component's given) read there. Only for a card."
+       }
+      },
+      "description": "For an operation the run's graph makes a call: how what it invokes stands before the person."
+     },
+     "shows": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+       "$ref": "#/$defs/show"
+      },
+      "description": "The values it reveals, from the capability's own output: beside it once it is done, or as a panel under the card's stages from when it starts."
+     },
+     "ran": {
+      "type": "boolean",
+      "description": "true for an operation a kept run executed that the capability's current declaration no longer has: its beat stands for the run as it ran."
+     }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "presents": {
+         "const": "folded"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "into"
+       ]
+      }
+     }
+    ]
+   },
+   "description": "One entry for every operation of the circuit (and every operation a kept run executed), in the circuit's order."
+  },
+  "result": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "shows"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/words"
+    },
+    "shows": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 12,
+     "items": {
+      "$ref": "#/$defs/show"
+     }
+    }
+   },
+   "description": "What the component shows once the capability returns, from its own output."
+  },
+  "ends": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "variant",
+     "tone",
+     "say",
+     "glyph"
+    ],
+    "properties": {
+     "variant": {
+      "type": "string",
+      "pattern": "^([A-Z][A-Z0-9_]*|unmatched)$",
+      "description": "A variant the outcome contract declares, or unmatched for what no variant names."
+     },
+     "tone": {
+      "enum": [
+       "good",
+       "partial",
+       "bad"
+      ]
+     },
+     "say": {
+      "$ref": "#/$defs/say"
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     }
+    }
+   },
+   "description": "An end for every variant the capability's outcome contract declares, and the end no variant matches."
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+  },
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9.-]{0,79}$",
+   "description": "An operation's name. An operation is named within its capability as the estate declares it: its id without the capability's prefix, which may hold a dot (operation.1)."
+  },
+  "field": {
+   "type": "string",
+   "pattern": "^[A-Za-z][A-Za-z0-9_]{0,79}$"
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "glyph": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "One of the app's glyphs (the console sprite, console/data/glyphs.json), by name."
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 60
+  },
+  "say": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 48
+  },
+  "pointer": {
+   "type": "string",
+   "pattern": "^(/[A-Za-z0-9_]+)+$",
+   "maxLength": 200,
+   "description": "A JSON pointer into the capability's own output."
+  },
+  "show": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "glyph"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/words"
+    },
+    "value": {
+     "$ref": "#/$defs/pointer"
+    },
+    "from": {
+     "$ref": "#/$defs/selection"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "as": {
+     "$ref": "#/$defs/name",
+     "description": "How it is drawn: one of data/kinds.json shows (words when it says none): words, number, badge and long beside or under its step; facts, sections, table and chart as a panel under the card's stages, there from when its step starts and filled when it is done; document in the reading frame."
+    },
+    "unit": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 16
+    },
+    "facts": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 16,
+     "items": {
+      "$ref": "#/$defs/fact"
+     },
+     "description": "For a panel of facts: each fact, in order."
+    },
+    "wide": {
+     "type": "boolean",
+     "description": "A panel that takes the whole row under the card's stages, its text set in columns."
+    },
+    "after": {
+     "$ref": "#/$defs/id",
+     "description": "For a region's panel: the gathered capability whose executions it waits for; it is filled once every one of them under the card has returned."
+    },
+    "by": {
+     "$ref": "#/$defs/name",
+     "description": "For a region's panel: only the executions of that capability the operation of this name invoked (the source one read reached)."
+    },
+    "chart": {
+     "$ref": "#/$defs/chart"
+    },
+    "cell": {
+     "$ref": "#/$defs/name",
+     "description": "For a region's panel: the operation of the execution it waits for whose kept outcome its values are read from (each pointer, its facts' and its chart's items', into that outcome), where the run's events keep it; otherwise they are read from the capability's own output."
+    }
+   },
+   "allOf": [
+    {
+     "if": {
+      "required": [
+       "as"
+      ],
+      "properties": {
+       "as": {
+        "const": "facts"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "facts"
+      ]
+     }
+    },
+    {
+     "if": {
+      "required": [
+       "as"
+      ],
+      "properties": {
+       "as": {
+        "const": "chart"
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "chart"
+      ]
+     }
+    },
+    {
+     "if": {
+      "not": {
+       "required": [
+        "as"
+       ],
+       "properties": {
+        "as": {
+         "enum": [
+          "facts",
+          "chart"
+         ]
+        }
+       }
+      }
+     },
+     "then": {
+      "required": [
+       "value"
+      ]
+     }
+    }
+   ],
+   "description": "A value from the capability's own output, by pointer (and, for a document the output carries, the part of it selected), read where the run is kept when the page is built; never copied into data."
+  },
+  "fact": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "value",
+    "glyph"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/words"
+    },
+    "value": {
+     "$ref": "#/$defs/pointer"
+    },
+    "from": {
+     "$ref": "#/$defs/selection"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "as": {
+     "enum": [
+      "words",
+      "number",
+      "badge"
+     ],
+     "description": "words (the default), number or badge."
+    },
+    "unit": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 16
+    }
+   },
+   "description": "One fact of a panel: a value of the output, or one cell of a table in a document the output carries (from, with cell)."
+  },
+  "selection": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sections"
+   ],
+   "properties": {
+    "sections": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 12,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+       "heading": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "description": "The section's heading as the document writes it."
+       },
+       "level": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 6,
+        "description": "The heading's level (1 is the document's title)."
+       },
+       "part": {
+        "enum": [
+         "all",
+         "text",
+         "bullets",
+         "table"
+        ],
+        "description": "What of this section, over the selection's part."
+       }
+      }
+     },
+     "description": "The sections of the document (markdown) at the pointer, each the first whose heading matches, in this order; with more than one, each keeps its heading."
+    },
+    "part": {
+     "enum": [
+      "all",
+      "text",
+      "bullets",
+      "table"
+     ],
+     "description": "What of each section: all of it with the sections under it (the default), or of its own lines its paragraphs, its list or its first table."
+    },
+    "rows": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "column"
+     ],
+     "properties": {
+      "column": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      "is": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      },
+      "starts": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 80
+      },
+      "not": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 12,
+       "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80
+       },
+       "description": "Rows whose column is none of these."
+      }
+     },
+     "description": "A table's rows whose column is, or starts with, the words given, or is none of those named."
+    },
+    "columns": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 12,
+     "uniqueItems": true,
+     "items": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 60
+     },
+     "description": "A table's columns to keep, in this order."
+    },
+    "cell": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60,
+     "description": "For a fact: the column whose cell, in the first row kept, is the value."
+    }
+   },
+   "description": "A part of a document the capability's output carries, as markdown, selected by its structure (its sections' headings, its tables' columns and rows), never by its words: the reader sets it as headings, paragraphs, lists and tables."
+  },
+  "chart": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "form"
+   ],
+   "properties": {
+    "form": {
+     "$ref": "#/$defs/name",
+     "description": "One of data/kinds.json charts: gauge, radar, meters, bars, dots, bridge, funnel, rings, range, diverge, donut or waffle."
+    },
+    "items": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 16,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "value"
+      ],
+      "properties": {
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "value": {
+        "$ref": "#/$defs/pointer"
+       },
+       "from": {
+        "$ref": "#/$defs/selection"
+       },
+       "step": {
+        "enum": [
+         "total",
+         "add",
+         "less"
+        ],
+        "description": "For a bridge: a whole (from zero), or what is added to or taken from the whole before it."
+       },
+       "role": {
+        "enum": [
+         "low",
+         "high",
+         "mark",
+         "now"
+        ],
+        "description": "For a range: an end of its span, a mark inside it, or the figure now."
+       }
+      }
+     },
+     "description": "For a chart that reads items (bars, dots, a bridge, a funnel, rings, a range, diverging bars): each figure, in order, a value of the output (or of the kept outcome the show reads) or one cell of a table in a document it carries (from, with cell)."
+    },
+    "rows": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label"
+     ],
+     "properties": {
+      "label": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      "value": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      "max": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      "rule": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      "result": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      "note": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      },
+      "group": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      }
+     },
+     "description": "For a chart that reads rows (gauge, radar, meters, waffle): the columns of the show's table that are each row's name, its figure, and its maximum, its rule (>= 1), its result, its group, or a note its tip says."
+    },
+    "count": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "by"
+     ],
+     "properties": {
+      "by": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 60
+      }
+     },
+     "description": "For a chart that counts (a donut): the column of the show's table its rows are counted by."
+    },
+    "tones": {
+     "type": "array",
+     "minItems": 1,
+     "maxItems": 8,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "is",
+       "tone",
+       "glyph"
+      ],
+      "properties": {
+       "is": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 40,
+        "description": "A result or a split, as the table writes it."
+       },
+       "tone": {
+        "$ref": "#/$defs/name",
+        "description": "One of data/kinds.json statuses."
+       },
+       "glyph": {
+        "$ref": "#/$defs/glyph"
+       }
+      }
+     },
+     "description": "The status and glyph of a result or a counted value, in the order a donut or a waffle lays them; one with none is drawn plainly."
+    },
+    "prefix": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 4,
+     "description": "Written before a figure the output writes without it ($ for dollars)."
+    }
+   },
+   "description": "A chart of figures the output carries: its form, and the figures it reads (items, or the columns of the show's own table for rows and count), laid out by experience-chart.js when the run is read; the figures stay where the run is kept."
+  }
+ }
+}

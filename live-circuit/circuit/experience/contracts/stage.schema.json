@@ -1,0 +1,705 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A stage: one drawing of the capability experience, laid out (sfx-platform experience)",
+ "description": "What experience-stage.js lays out from the UI/UX contracts (data/experiences), the capabilities and a kept run's timeline (experience-timeline.js), and the stage block draws as SVG with no code: a run as the person lives it (kind run), or a capability's circuit beside its UI/UX contract (kind alignment). Every part stands where the layout puts it; what changes on the run's clock (a part appearing, a beat lighting as it runs, a ring filling, the clock's hand) is a discrete or linear animation whose values and key times are data. A value the person sees is never here: a value names its pointer by id, and the page reads it from the run's own output, held in the server's memory, by that id. Nothing else of a run is kept.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "id",
+  "kind",
+  "label",
+  "box",
+  "dur",
+  "frames",
+  "wires",
+  "words",
+  "glyphs",
+  "marks",
+  "beats",
+  "rings",
+  "values",
+  "hits"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/stage.schema.json"
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]*$"
+  },
+  "kind": {
+   "enum": [
+    "run",
+    "alignment",
+    "vocabulary"
+   ]
+  },
+  "capability": {
+   "$ref": "#/$defs/id",
+   "description": "The capability the drawing is of: the run's own, or the one aligned."
+  },
+  "run": {
+   "type": "string",
+   "pattern": "^[0-9a-f-]{8,36}$",
+   "description": "The run it plays, as its timeline names it."
+  },
+  "label": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 240,
+   "description": "What the drawing is, for a reader who cannot see it."
+  },
+  "box": {
+   "type": "string",
+   "pattern": "^0 0 [0-9]+ [0-9]+$"
+  },
+  "dur": {
+   "type": "string",
+   "pattern": "^[0-9]+(\\.[0-9]+)?s$",
+   "description": "The clock every animation runs on: the run's time and the hold after it."
+  },
+  "pointers": {
+   "type": "object",
+   "description": "Every value the drawing shows: its id to the JSON pointer into the run's output it is read at, and, for a document there, the part of it selected (the UI/UX contract's selection, as it says it); for a chart, the chart and the width it is laid out to.",
+   "propertyNames": {
+    "pattern": "^v[0-9]+$"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+     "pointer": {
+      "type": "string",
+      "pattern": "^(/[^/]+)+$"
+     },
+     "whole": {
+      "const": true,
+      "description": "A document the output carries, read whole."
+     },
+     "from": {
+      "type": "object",
+      "required": [
+       "sections"
+      ],
+      "description": "A selection as contracts/experience.schema.json selection says it, held there."
+     },
+     "chart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "form",
+       "w",
+       "label"
+      ],
+      "properties": {
+       "form": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,39}$"
+       },
+       "w": {
+        "type": "number",
+        "minimum": 0,
+        "description": "The width the chart is laid out to: its panel's body."
+       },
+       "label": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 120,
+        "description": "What the chart is named by for a reader who cannot see it: its show's label."
+       },
+       "items": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "label",
+          "pointer"
+         ],
+         "properties": {
+          "label": {
+           "type": "string",
+           "minLength": 1
+          },
+          "pointer": {
+           "type": "string",
+           "pattern": "^(/[^/]+)+$"
+          },
+          "from": {
+           "type": "object",
+           "required": [
+            "sections"
+           ]
+          },
+          "step": {
+           "enum": [
+            "total",
+            "add",
+            "less"
+           ]
+          },
+          "role": {
+           "enum": [
+            "low",
+            "high",
+            "mark",
+            "now"
+           ]
+          }
+         }
+        },
+        "description": "Each figure's pointer into the run's output (made whole from the step's output), and its selection where it is a document's cell."
+       },
+       "rows": {
+        "type": "object"
+       },
+       "count": {
+        "type": "object"
+       },
+       "tones": {
+        "type": "array"
+       },
+       "prefix": {
+        "type": "string"
+       }
+      },
+      "description": "A chart as contracts/experience.schema.json chart says it (its rows, count, tones and prefix held there), its items' pointers made whole."
+     },
+     "kept": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "capability",
+       "cell"
+      ],
+      "properties": {
+       "capability": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]{0,79}$"
+       },
+       "by": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9.-]{0,79}$"
+       },
+       "cell": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9.-]{0,79}$"
+       }
+      },
+      "description": "The execution whose kept outcome the pointer reads: the first of that capability's executions the operation by invoked, its operation cell's outcome, as the run's events keep it."
+     }
+    },
+    "anyOf": [
+     {
+      "required": [
+       "pointer"
+      ]
+     },
+     {
+      "required": [
+       "chart"
+      ]
+     }
+    ]
+   }
+  },
+  "frames": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/frame"
+   }
+  },
+  "wires": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/wire"
+   }
+  },
+  "words": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/word"
+   }
+  },
+  "glyphs": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/glyph"
+   }
+  },
+  "marks": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/mark"
+   }
+  },
+  "beats": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/beat"
+   }
+  },
+  "rings": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/ring"
+   }
+  },
+  "values": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/value"
+   }
+  },
+  "hits": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/hit"
+   }
+  },
+  "clock": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "x1",
+    "x2",
+    "y",
+    "hand"
+   ],
+   "description": "The run's clock under the drawing: its line, and the hand that moves along it as the run plays.",
+   "properties": {
+    "x1": {
+     "type": "number"
+    },
+    "x2": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "hand": {
+     "$ref": "#/$defs/clocked"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "id": {
+   "type": "string",
+   "pattern": "^[a-z0-9][a-z0-9-]*$"
+  },
+  "cls": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*( [a-z][a-z0-9-]*)*$"
+  },
+  "clocked": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "values",
+    "keyTimes"
+   ],
+   "description": "A change on the run's clock: the values in turn, at their key times (fractions of dur, from 0 to 1).",
+   "properties": {
+    "values": {
+     "type": "string",
+     "minLength": 1
+    },
+    "keyTimes": {
+     "type": "string",
+     "pattern": "^0(;[0-9.]+)*$"
+    }
+   }
+  },
+  "frame": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "class",
+    "x",
+    "y",
+    "w",
+    "h",
+    "rx"
+   ],
+   "properties": {
+    "class": {
+     "$ref": "#/$defs/cls"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "w": {
+     "type": "number",
+     "minimum": 0
+    },
+    "h": {
+     "type": "number",
+     "minimum": 0
+    },
+    "rx": {
+     "type": "number",
+     "minimum": 0
+    },
+    "appear": {
+     "$ref": "#/$defs/clocked"
+    },
+    "light": {
+     "$ref": "#/$defs/clocked"
+    }
+   }
+  },
+  "wire": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "class",
+    "d"
+   ],
+   "properties": {
+    "class": {
+     "$ref": "#/$defs/cls"
+    },
+    "d": {
+     "type": "string",
+     "pattern": "^M"
+    },
+    "appear": {
+     "$ref": "#/$defs/clocked"
+    },
+    "light": {
+     "$ref": "#/$defs/clocked"
+    }
+   }
+  },
+  "word": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "class",
+    "x",
+    "y",
+    "size",
+    "text"
+   ],
+   "properties": {
+    "class": {
+     "$ref": "#/$defs/cls"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "size": {
+     "type": "number",
+     "minimum": 8,
+     "maximum": 48
+    },
+    "text": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 120
+    },
+    "appear": {
+     "$ref": "#/$defs/clocked"
+    }
+   }
+  },
+  "glyph": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "class",
+    "name",
+    "x",
+    "y",
+    "size"
+   ],
+   "properties": {
+    "class": {
+     "$ref": "#/$defs/cls"
+    },
+    "name": {
+     "$ref": "#/$defs/id"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "size": {
+     "type": "number",
+     "minimum": 8
+    },
+    "appear": {
+     "$ref": "#/$defs/clocked"
+    }
+   }
+  },
+  "mark": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "asset",
+    "x",
+    "y",
+    "size"
+   ],
+   "properties": {
+    "asset": {
+     "$ref": "#/$defs/id"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "size": {
+     "type": "number",
+     "minimum": 8
+    },
+    "appear": {
+     "$ref": "#/$defs/clocked"
+    }
+   }
+  },
+  "beat": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "glyph",
+    "cx",
+    "cy",
+    "r",
+    "gx",
+    "gy",
+    "gs",
+    "light"
+   ],
+   "description": "A step as the person sees it: a disc with its beat's glyph, lit as it waits, works (acting out its kind) and is done or failed.",
+   "properties": {
+    "kind": {
+     "$ref": "#/$defs/id"
+    },
+    "glyph": {
+     "$ref": "#/$defs/id"
+    },
+    "cx": {
+     "type": "number"
+    },
+    "cy": {
+     "type": "number"
+    },
+    "r": {
+     "type": "number",
+     "minimum": 4
+    },
+    "gx": {
+     "type": "number",
+     "description": "The glyph's box: its left, its top and its size, within the disc."
+    },
+    "gy": {
+     "type": "number"
+    },
+    "gs": {
+     "type": "number",
+     "minimum": 4
+    },
+    "light": {
+     "$ref": "#/$defs/clocked"
+    },
+    "appear": {
+     "$ref": "#/$defs/clocked"
+    }
+   }
+  },
+  "ring": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "cx",
+    "cy",
+    "r",
+    "fill"
+   ],
+   "description": "A tile's ring: drawn on a length of 100, its gap (stroke-dashoffset) closing as the capability's steps run.",
+   "properties": {
+    "cx": {
+     "type": "number"
+    },
+    "cy": {
+     "type": "number"
+    },
+    "r": {
+     "type": "number",
+     "minimum": 4
+    },
+    "fill": {
+     "$ref": "#/$defs/clocked"
+    },
+    "appear": {
+     "$ref": "#/$defs/clocked"
+    }
+   }
+  },
+  "value": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "x",
+    "y",
+    "w",
+    "h",
+    "label",
+    "glyph",
+    "as"
+   ],
+   "description": "A value the person sees, by its pointer's id: its label and glyph, how it is drawn, and its unit.",
+   "properties": {
+    "id": {
+     "type": "string",
+     "pattern": "^v[0-9]+$"
+    },
+    "x": {
+     "type": "number"
+    },
+    "y": {
+     "type": "number"
+    },
+    "w": {
+     "type": "number",
+     "minimum": 0
+    },
+    "h": {
+     "type": "number",
+     "minimum": 0
+    },
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 60
+    },
+    "glyph": {
+     "$ref": "#/$defs/id"
+    },
+    "as": {
+     "$ref": "#/$defs/id",
+     "description": "One of the vocabulary's shows; facts stand as one value each."
+    },
+    "wide": {
+     "type": "boolean",
+     "description": "A panel across the whole row, its text set in columns."
+    },
+    "rich": {
+     "const": true,
+     "description": "Its value is a part of a document, set as blocks (headings, paragraphs, list items, tables)."
+    },
+    "unit": {
+     "type": "string",
+     "maxLength": 24
+    },
+    "appear": {
+     "$ref": "#/$defs/clocked"
+    },
+    "chart": {
+     "const": true,
+     "description": "A chart: drawn from the read (contracts/live.schema.json chart), its figures as a table under it."
+    }
+   }
+  },
+  "hit": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "hit",
+    "pop"
+   ],
+   "description": "Where a part is pointed at: its area, the link it opens one level deeper, and the popup that says, from the data, what it stands for.",
+   "properties": {
+    "label": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 240
+    },
+    "href": {
+     "type": "string",
+     "minLength": 1
+    },
+    "hit": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "x",
+      "y",
+      "w",
+      "h",
+      "rx"
+     ],
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      },
+      "w": {
+       "type": "number"
+      },
+      "h": {
+       "type": "number"
+      },
+      "rx": {
+       "type": "number"
+      }
+     }
+    },
+    "pop": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "x",
+      "y",
+      "w",
+      "h",
+      "words"
+     ],
+     "properties": {
+      "x": {
+       "type": "number"
+      },
+      "y": {
+       "type": "number"
+      },
+      "w": {
+       "type": "number"
+      },
+      "h": {
+       "type": "number"
+      },
+      "words": {
+       "type": "array",
+       "items": {
+        "$ref": "#/$defs/word"
+       }
+      }
+     }
+    },
+    "appear": {
+     "$ref": "#/$defs/clocked"
+    }
+   }
+  }
+ }
+}

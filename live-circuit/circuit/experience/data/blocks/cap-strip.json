@@ -1,0 +1,60 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "cap-strip",
+ "label": "Capabilities",
+ "meaning": "Every capability a page can open, each a link with its artwork or glyph and its name.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true,
+   "about": "What the links are, for a reader who cannot see them."
+  },
+  "links": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "mark": "value",
+    "glyph": "value",
+    "label": "text",
+    "about": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "cx-caps",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "each": "@links",
+     "as": "link",
+     "tag": "a",
+     "class": "cx-cap",
+     "attrs": {
+      "href": "@link/href",
+      "title": "@link/about"
+     },
+     "children": [
+      {
+       "mark": "@link/mark",
+       "when": "@link/mark?"
+      },
+      {
+       "icon": "@link/glyph",
+       "size": "sm",
+       "unless": "@link/mark?"
+      },
+      {
+       "tag": "span",
+       "text": "@link/label"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

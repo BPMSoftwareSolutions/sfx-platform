@@ -1,0 +1,69 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The experience playback export's rules (sfx-platform experience)",
+ "description": "The rules the experience playback export ties out, in the order it holds them: each one's id, the layers it ties and its words (what it holds, what it checks, and how a finding reads, {names} filled from the finding and a [segment] said only where each of its names has a value). Each rule's check is in live-circuit/circuit/experience-export.js, keyed by its id; a rule with no check, or a check with no rule, fails the tests.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "rules"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/tie-out.schema.json"
+  },
+  "rules": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "layers",
+     "label",
+     "about",
+     "found"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z]+(-[a-z]+)+$"
+     },
+     "layers": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "enum": [
+        "export",
+        "sources",
+        "evidence",
+        "circuits",
+        "contracts",
+        "alignment",
+        "playback",
+        "values"
+       ]
+      }
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 600
+     },
+     "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+     },
+     "found": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     }
+    }
+   }
+  }
+ }
+}

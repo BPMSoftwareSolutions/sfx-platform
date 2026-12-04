@@ -1,0 +1,483 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The experience playback export (sfx-platform experience)",
+ "description": "One ended run's capability experience with everything it is drawn from, and the tie-out that holds the UI/UX contracts against the capabilities' scenario circuits and the run's evidence. live-circuit/circuit/experience-export.js builds it in both clients and in Node from what the page holds, and verify-experience-export.mjs verifies it again from its sources alone. Each layer is also held to its own contract by the tie-out (export-contract): evidence to timeline.schema.json, each circuit to the console's capability.schema.json, each UI/UX contract to experience.schema.json, playback to stage.schema.json and values to live.schema.json.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "format",
+  "exported",
+  "run",
+  "sources",
+  "layers",
+  "tieOut"
+ ],
+ "$defs": {
+  "id": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "instant": {
+   "type": "string",
+   "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]{1,7})?Z$"
+  },
+  "digest": {
+   "type": "string",
+   "pattern": "^sha256:[0-9a-f]{64}$"
+  },
+  "rule": {
+   "type": "string",
+   "pattern": "^[a-z]+(-[a-z]+)+$",
+   "description": "A rule of the tie-out, as data/tie-out.json names it."
+  },
+  "layer": {
+   "enum": [
+    "export",
+    "sources",
+    "evidence",
+    "circuits",
+    "contracts",
+    "alignment",
+    "playback",
+    "values"
+   ]
+  },
+  "finding": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "rule",
+    "said"
+   ],
+   "properties": {
+    "rule": {
+     "$ref": "#/$defs/rule"
+    },
+    "said": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 2000,
+     "description": "The finding in words (data/tie-out.json found)."
+    },
+    "execution": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 40,
+     "description": "The execution's key in the timeline."
+    },
+    "capability": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "operation": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "node": {
+     "type": "string",
+     "maxLength": 600
+    },
+    "expected": {
+     "description": "What the rule requires there."
+    },
+    "found": {
+     "description": "What the layers hold there."
+    }
+   }
+  },
+  "read": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "path",
+    "body"
+   ],
+   "properties": {
+    "path": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 600,
+     "description": "The workspace read as the page made it."
+    },
+    "body": {
+     "description": "What it answered, as the page held it."
+    }
+   }
+  }
+ },
+ "properties": {
+  "$schema": {
+   "const": "contracts/experience-export.schema.json"
+  },
+  "format": {
+   "const": "sfx-experience-playback-export.v1"
+  },
+  "exported": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "at",
+    "tool",
+    "kinds",
+    "authored"
+   ],
+   "properties": {
+    "at": {
+     "$ref": "#/$defs/instant"
+    },
+    "tool": {
+     "const": "live-circuit/circuit/experience-export.js"
+    },
+    "kinds": {
+     "$ref": "#/$defs/digest",
+     "description": "The digest of the vocabulary (data/kinds.json) the export was made with."
+    },
+    "authored": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,119}$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/digest"
+     },
+     "description": "The digest of each authored UI/UX contract the export used, by its capability."
+    }
+   },
+   "description": "When the export was made, by what, and the digests of the data it was made with."
+  },
+  "run": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "short",
+    "capability",
+    "state"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/id"
+    },
+    "short": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{8}$"
+    },
+    "capability": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 200,
+     "description": "The capability the run's own execution ran."
+    },
+    "state": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 40,
+     "description": "The run read's state."
+    }
+   },
+   "description": "The run the export is of, in brief."
+  },
+  "sources": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "run",
+    "records",
+    "output",
+    "circuits"
+   ],
+   "properties": {
+    "run": {
+     "type": [
+      "object",
+      "null"
+     ],
+     "description": "The run read (/workspace/runs/<id>) as the page held it, or null where none was read."
+    },
+    "records": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "type": "object",
+      "required": [
+       "kind",
+       "seq"
+      ],
+      "properties": {
+       "kind": {
+        "enum": [
+         "run-start",
+         "observation",
+         "run-end"
+        ]
+       },
+       "seq": {
+        "type": "integer",
+        "minimum": 1
+       }
+      }
+     },
+     "description": "The run's records as the page holds them (observe-panel.js apiRecord, deck-trace.js), each without the API event it was made from, in cursor order. A graph.captured marker's record carries the graph the page read for it."
+    },
+    "output": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "read",
+      "because"
+     ],
+     "properties": {
+      "read": {
+       "type": "boolean"
+      },
+      "value": {
+       "description": "The run's output, where it was read."
+      },
+      "because": {
+       "type": [
+        "string",
+        "null"
+       ],
+       "maxLength": 600,
+       "description": "Why it was not read."
+      }
+     }
+    },
+    "circuits": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "capability",
+       "scenarios",
+       "details"
+      ],
+      "properties": {
+       "capability": {
+        "$ref": "#/$defs/id"
+       },
+       "scenarios": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+         "$ref": "#/$defs/read"
+        },
+        "description": "Its scenario reads: the entry first, then each other scenario its executions ran."
+       },
+       "details": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "$ref": "#/$defs/read"
+         }
+        ]
+       },
+       "detailsBecause": {
+        "type": "string",
+        "maxLength": 600,
+        "description": "Why its details read did not answer."
+       }
+      }
+     },
+     "description": "Every scenario and details read of the capabilities the run executed, each once."
+    }
+   },
+   "description": "Everything the layers are derived from, each once, as the page held it."
+  },
+  "layers": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "evidence",
+    "circuits",
+    "contracts",
+    "alignment",
+    "playback",
+    "values"
+   ],
+   "properties": {
+    "evidence": {
+     "type": "object",
+     "description": "The run's timeline (timeline.schema.json)."
+    },
+    "circuits": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "capability",
+       "document"
+      ],
+      "properties": {
+       "capability": {
+        "$ref": "#/$defs/id"
+       },
+       "document": {
+        "type": "object",
+        "description": "Its capability document (the console's capability.schema.json)."
+       }
+      }
+     }
+    },
+    "contracts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "capability",
+       "origin",
+       "digest",
+       "contract"
+      ],
+      "properties": {
+       "capability": {
+        "$ref": "#/$defs/id"
+       },
+       "origin": {
+        "enum": [
+         "authored",
+         "derived"
+        ]
+       },
+       "digest": {
+        "oneOf": [
+         {
+          "type": "null"
+         },
+         {
+          "$ref": "#/$defs/digest"
+         }
+        ],
+        "description": "An authored contract's digest; null for a derived one."
+       },
+       "contract": {
+        "type": "object",
+        "description": "The UI/UX contract (experience.schema.json)."
+       }
+      }
+     }
+    },
+    "alignment": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "problems",
+      "notes",
+      "steps"
+     ],
+     "properties": {
+      "problems": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "maxLength": 2000
+       }
+      },
+      "notes": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "maxLength": 2000
+        }
+       }
+      },
+      "steps": {
+       "type": "object",
+       "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+         "enum": [
+          "holds",
+          "ran",
+          "missing"
+         ]
+        }
+       }
+      }
+     },
+     "description": "Each contract's alignment against its circuit and the run."
+    },
+    "playback": {
+     "type": "object",
+     "description": "The run's stage (stage.schema.json)."
+    },
+    "values": {
+     "type": "object",
+     "description": "The values the stage names (live.schema.json)."
+    }
+   }
+  },
+  "tieOut": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tiedOut",
+    "rules",
+    "findings"
+   ],
+   "properties": {
+    "tiedOut": {
+     "type": "boolean",
+     "description": "Every rule held: no finding."
+    },
+    "rules": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "layers",
+       "checked",
+       "findings"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/rule"
+       },
+       "layers": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+         "$ref": "#/$defs/layer"
+        }
+       },
+       "checked": {
+        "type": "integer",
+        "minimum": 0,
+        "description": "How many things the rule held."
+       },
+       "findings": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     },
+     "description": "Every rule, in the order data/tie-out.json holds them."
+    },
+    "findings": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/finding"
+     }
+    }
+   }
+  }
+ }
+}

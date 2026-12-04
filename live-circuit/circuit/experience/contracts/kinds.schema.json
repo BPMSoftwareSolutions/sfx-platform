@@ -1,0 +1,920 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The experience's vocabulary (sfx-platform experience)",
+ "description": "What every capability's UI/UX contract draws with: the kinds of component a capability stands as, the kinds of beat a step acts out, how the beats of a capability no one has authored yet are derived from its declared operations, and the tones an outcome takes. One document, data/kinds.json. Nothing in it names a capability: a UI/UX contract names these kinds, and the check refuses a kind this document lacks.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "components",
+  "beats",
+  "derive",
+  "tones",
+  "presents",
+  "shows",
+  "statuses",
+  "charts",
+  "stage",
+  "words"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/kinds.schema.json"
+  },
+  "components": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "meaning",
+     "glyph"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "label": {
+      "$ref": "#/$defs/words"
+     },
+     "meaning": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "description": "What the person sees of a capability that stands as this kind, and why it suits what the capability does."
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     }
+    }
+   },
+   "description": "The kinds of UI component a capability can stand as. Each is drawn by the stage from the contract's own data; a kind adds no code of its own."
+  },
+  "beats": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "acts",
+     "glyph"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "label": {
+      "$ref": "#/$defs/words"
+     },
+     "acts": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300,
+      "description": "What the beat acts out while its step runs: the motion the stylesheet gives the beat's class (xp-beat-<id>) in its doing state, in words."
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     }
+    }
+   },
+   "description": "The kinds of beat: what a step does for the person, each with the glyph it wears and what it acts out while it runs. A UI/UX contract gives every step one."
+  },
+  "derive": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "component",
+    "glyph",
+    "call",
+    "platforms",
+    "kinds",
+    "child",
+    "ends"
+   ],
+   "properties": {
+    "component": {
+     "$ref": "#/$defs/name",
+     "description": "The component a derived contract stands as: one of components."
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph",
+     "description": "The glyph a derived component wears when its capability has no emblem."
+    },
+    "call": {
+     "$ref": "#/$defs/name",
+     "description": "The beat of a step that invokes another capability (a call in the run's graph)."
+    },
+    "platforms": {
+     "type": "object",
+     "propertyNames": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/name"
+     },
+     "description": "The beat of an operation by the platform of the port it is bound through, read first."
+    },
+    "kinds": {
+     "type": "object",
+     "propertyNames": {
+      "enum": [
+       "statement",
+       "invocation",
+       "transformation",
+       "other"
+      ]
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/name"
+     },
+     "description": "The beat of an operation by its declared kind, read when no platform says. An operation neither names is refused, never given a beat by guess."
+    },
+    "child": {
+     "enum": [
+      "card",
+      "tile",
+      "folded"
+     ],
+     "description": "How a derived contract presents a capability it invokes."
+    },
+    "ends": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "good",
+      "partial",
+      "bad"
+     ],
+     "properties": {
+      "good": {
+       "$ref": "#/$defs/glyph"
+      },
+      "partial": {
+       "$ref": "#/$defs/glyph"
+      },
+      "bad": {
+       "$ref": "#/$defs/glyph"
+      }
+     },
+     "description": "The glyph a derived end wears, by its tone."
+    }
+   },
+   "description": "How experience-derive.js drafts a UI/UX contract from a capability's declared operations alone, for an author to refine. Every rule reads a declared fact (the operation's kind, its port's platform, whether the run's graph made it a call); none reads a name."
+  },
+  "tones": {
+   "type": "object",
+   "propertyNames": {
+    "enum": [
+     "success",
+     "failure",
+     "unmatched"
+    ]
+   },
+   "additionalProperties": {
+    "enum": [
+     "good",
+     "partial",
+     "bad"
+    ]
+   },
+   "required": [
+    "success",
+    "failure",
+    "unmatched"
+   ],
+   "description": "The tone a derived end takes from its variant's classification in the capability's outcome contract, and the end no variant matches."
+  },
+  "presents": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "card",
+    "tile",
+    "folded"
+   ],
+   "properties": {
+    "card": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "meaning",
+      "glyph"
+     ],
+     "properties": {
+      "meaning": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "glyph": {
+       "$ref": "#/$defs/glyph"
+      }
+     }
+    },
+    "tile": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "meaning",
+      "glyph"
+     ],
+     "properties": {
+      "meaning": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "glyph": {
+       "$ref": "#/$defs/glyph"
+      }
+     }
+    },
+    "folded": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "meaning",
+      "glyph"
+     ],
+     "properties": {
+      "meaning": {
+       "type": "string",
+       "minLength": 1,
+       "maxLength": 300
+      },
+      "glyph": {
+       "$ref": "#/$defs/glyph"
+      }
+     }
+    }
+   },
+   "description": "What each way of presenting an invoked capability means, in words: as its own card, as a tile in its caller's card, or folded into the caller's step. Each with the glyph it is drawn with."
+  },
+  "shows": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "meaning",
+     "glyph",
+     "stands",
+     "h"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "meaning": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     },
+     "stands": {
+      "enum": [
+       "beside",
+       "band",
+       "panel",
+       "reading"
+      ],
+      "description": "Where a value of this kind stands: beside the step that makes it known, in a band under the run's own steps, in a panel under the card's stages (appearing as its step starts and filled when it is done), or in the card's reading frame at the end."
+     },
+     "h": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Its height; for facts, the height of one fact."
+     },
+     "cells": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2,
+      "description": "For a value beside its step in a card's stage: how many of the stage's two cells it takes (words a whole row, a number or a badge half)."
+     }
+    }
+   },
+   "description": "The kinds of value a UI/UX contract shows (a show's as): what each is, the glyph it is drawn with, where it stands and how tall. A new kind is a new entry here and its look in the stylesheet."
+  },
+  "statuses": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "meaning"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "meaning": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     }
+    }
+   },
+   "description": "The statuses a chart gives a result or a split (a show's chart tones): each one the stylesheet colours (cx-tone-<id>), never drawn without its glyph and its word."
+  },
+  "charts": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "reads",
+     "under",
+     "meaning",
+     "glyph"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "needs": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+       "enum": [
+        "label",
+        "value",
+        "max",
+        "rule",
+        "result",
+        "group",
+        "note"
+       ]
+      },
+      "description": "For a chart that reads rows: the columns a show must name for it."
+     },
+     "under": {
+      "enum": [
+       "part",
+       "figures"
+      ],
+      "description": "What stands under the chart: the part of the document its table stands in, as written (its table and its notes), or its figures as a table."
+     },
+     "roles": {
+      "const": true,
+      "description": "Its items each name a role (low, high, a mark, now)."
+     },
+     "steps": {
+      "const": true,
+      "description": "Its items each name a step (a whole, or what is added or taken away)."
+     },
+     "reads": {
+      "enum": [
+       "items",
+       "rows",
+       "count"
+      ],
+      "description": "What a show drawn as this chart names: items (each figure by pointer, or a document's cell), rows (the columns of the show's table that are each row's name, figure, maximum, rule and result) or count (the columns of the show's table it counts by and splits by)."
+     },
+     "meaning": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 300
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     }
+    }
+   },
+   "description": "The charts a show drawn as a chart may be (its chart's form), each laid out by experience-chart.js from the figures the output carries: what each says and the glyph it is drawn with. A new chart is a new entry here, its layout there and its look in the stylesheet."
+  },
+  "stage": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "width",
+    "margin",
+    "hold",
+    "charW",
+    "head",
+    "track",
+    "card",
+    "end",
+    "tile",
+    "chart",
+    "panel",
+    "pop",
+    "clock",
+    "align",
+    "vocabulary"
+   ],
+   "properties": {
+    "width": {
+     "type": "number",
+     "minimum": 0
+    },
+    "margin": {
+     "type": "number",
+     "minimum": 0
+    },
+    "hold": {
+     "type": "number",
+     "minimum": 0,
+     "description": "How long, in milliseconds, the end of a run holds before it plays again."
+    },
+    "charW": {
+     "type": "number",
+     "minimum": 0,
+     "description": "The width of a character of a beat's words, for breaking them into lines."
+    },
+    "head": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "ask",
+      "end"
+     ],
+     "properties": {
+      "ask": {
+       "type": "number",
+       "minimum": 0
+      },
+      "end": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "track": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "y",
+      "r",
+      "inset"
+     ],
+     "properties": {
+      "y": {
+       "type": "number",
+       "minimum": 0
+      },
+      "r": {
+       "type": "number",
+       "minimum": 0
+      },
+      "inset": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "card": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "pad",
+      "gap",
+      "r",
+      "headline",
+      "given",
+      "top"
+     ],
+     "properties": {
+      "pad": {
+       "type": "number",
+       "minimum": 0
+      },
+      "gap": {
+       "type": "number",
+       "minimum": 0
+      },
+      "r": {
+       "type": "number",
+       "minimum": 0
+      },
+      "headline": {
+       "type": "number",
+       "minimum": 0
+      },
+      "given": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The width of each given field's box in a card's head, beside its headline."
+      },
+      "top": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "end": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "w"
+     ],
+     "properties": {
+      "w": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "tile": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "w",
+      "h",
+      "gap"
+     ],
+     "properties": {
+      "w": {
+       "type": "number",
+       "minimum": 0
+      },
+      "h": {
+       "type": "number",
+       "minimum": 0
+      },
+      "gap": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "chart": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "pad",
+      "top",
+      "row",
+      "bar",
+      "label",
+      "value",
+      "radius",
+      "gap",
+      "tick",
+      "room",
+      "arc",
+      "arcW",
+      "sweep",
+      "radar",
+      "rings",
+      "dot",
+      "ticks",
+      "donut",
+      "hole",
+      "cell",
+      "cellGap",
+      "funnelBar",
+      "ring",
+      "ringW",
+      "ringGap",
+      "text",
+      "legend",
+      "tipW",
+      "tipLine",
+      "chars",
+      "compact"
+     ],
+     "properties": {
+      "pad": {
+       "type": "number",
+       "minimum": 0
+      },
+      "top": {
+       "type": "number",
+       "minimum": 0
+      },
+      "row": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The height of a chart's row."
+      },
+      "bar": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 24,
+       "description": "A bar's thickness: at most 24, the band's rest left as air."
+      },
+      "label": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The width of the column of names at a chart's left."
+      },
+      "value": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The width kept at a chart's right for a figure, a result or a total."
+      },
+      "radius": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The rounding of a bar's data end; its baseline end is square."
+      },
+      "gap": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The gap in the surface's colour between touching marks."
+      },
+      "tick": {
+       "type": "number",
+       "minimum": 0,
+       "description": "How far a rule's mark reaches above and below its bar."
+      },
+      "room": {
+       "type": "number",
+       "minimum": 1,
+       "description": "A meter against a rule runs to this much past the larger of its figure and its rule."
+      },
+      "arc": {
+       "type": "number",
+       "minimum": 0,
+       "description": "A gauge's outer radius."
+      },
+      "arcW": {
+       "type": "number",
+       "minimum": 0,
+       "description": "A gauge's thickness."
+      },
+      "sweep": {
+       "type": "number",
+       "minimum": 90,
+       "maximum": 330,
+       "description": "How many degrees a gauge's arc turns through."
+      },
+      "radar": {
+       "type": "number",
+       "minimum": 0,
+       "description": "A radar's radius."
+      },
+      "rings": {
+       "type": "integer",
+       "minimum": 1,
+       "description": "The rings a radar draws at even shares."
+      },
+      "dot": {
+       "type": "number",
+       "minimum": 4,
+       "description": "A dot's radius: at least 4, so it reads."
+      },
+      "ticks": {
+       "type": "integer",
+       "minimum": 1,
+       "description": "About how many steps a scale's ticks take."
+      },
+      "donut": {
+       "type": "number",
+       "minimum": 0,
+       "description": "A donut's outer radius."
+      },
+      "hole": {
+       "type": "number",
+       "minimum": 0,
+       "description": "A donut's inner radius."
+      },
+      "cell": {
+       "type": "number",
+       "minimum": 8,
+       "description": "A waffle's cell."
+      },
+      "cellGap": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The gap between a waffle's cells."
+      },
+      "funnelBar": {
+       "type": "number",
+       "minimum": 0,
+       "maximum": 24,
+       "description": "A funnel's bar."
+      },
+      "ring": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The outermost ring's radius."
+      },
+      "ringW": {
+       "type": "number",
+       "minimum": 0,
+       "description": "A ring's thickness."
+      },
+      "ringGap": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The gap between rings."
+      },
+      "text": {
+       "type": "number",
+       "minimum": 8
+      },
+      "legend": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The height of a legend's row."
+      },
+      "tipW": {
+       "type": "number",
+       "minimum": 0
+      },
+      "tipLine": {
+       "type": "number",
+       "minimum": 0
+      },
+      "chars": {
+       "type": "integer",
+       "minimum": 1,
+       "description": "A figure longer than this many characters is written compact at its bar (52.3B); its tip says it as the output writes it."
+      },
+      "compact": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "at",
+         "suffix"
+        ],
+        "properties": {
+         "at": {
+          "type": "number",
+          "minimum": 1
+         },
+         "suffix": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+         }
+        }
+       },
+       "description": "How a figure is written compact, the largest first: from at, divided by it, with its suffix."
+      }
+     },
+     "description": "The sizes a chart is laid out with (experience-chart.js), in the pixels of the panel it stands in."
+    },
+    "panel": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "cols",
+      "gap",
+      "head",
+      "factW",
+      "factGap"
+     ],
+     "properties": {
+      "cols": {
+       "type": "integer",
+       "minimum": 1,
+       "description": "How many panels stand side by side under a card's stages; a wide panel takes the whole row."
+      },
+      "gap": {
+       "type": "number",
+       "minimum": 0
+      },
+      "head": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The height of a panel's head: its glyph, its label and the step it comes from."
+      },
+      "factW": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The least width of a fact in a panel of facts; as many stand on a row as fit."
+      },
+      "factGap": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "pop": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "w",
+      "pad",
+      "line",
+      "chars"
+     ],
+     "properties": {
+      "w": {
+       "type": "number",
+       "minimum": 0
+      },
+      "pad": {
+       "type": "number",
+       "minimum": 0
+      },
+      "line": {
+       "type": "number",
+       "minimum": 0
+      },
+      "chars": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "clock": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "tick"
+     ],
+     "properties": {
+      "tick": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "align": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "row",
+      "opW",
+      "right"
+     ],
+     "properties": {
+      "row": {
+       "type": "number",
+       "minimum": 0
+      },
+      "opW": {
+       "type": "number",
+       "minimum": 0
+      },
+      "right": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    },
+    "vocabulary": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "w",
+      "h",
+      "gap"
+     ],
+     "properties": {
+      "w": {
+       "type": "number",
+       "minimum": 0
+      },
+      "h": {
+       "type": "number",
+       "minimum": 0
+      },
+      "gap": {
+       "type": "number",
+       "minimum": 0
+      }
+     }
+    }
+   },
+   "description": "The sizes experience-stage.js lays every stage out with: the width, the head, the track of the run's own steps, a card, an end, a tile, the panels under a card's stages, a popup, the clock's ticks, the alignment's rows and the vocabulary's cards."
+  },
+  "words": {
+   "type": "object",
+   "additionalProperties": {
+    "type": "string",
+    "minLength": 1,
+    "maxLength": 120
+   },
+   "description": "Every word a stage or a page says that no UI/UX contract, capability or run says: {names} are filled by experience-stage.js."
+  }
+ },
+ "$defs": {
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$"
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 60
+  },
+  "glyph": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]{0,39}$",
+   "description": "One of the app's glyphs (the console sprite, console/data/glyphs.json), by name; the check holds it."
+  }
+ }
+}

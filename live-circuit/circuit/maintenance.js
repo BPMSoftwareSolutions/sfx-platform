@@ -7,7 +7,8 @@
 // and the estate home's runs are the console's pages (run-surfaces.js), drawn
 // again from fresh documents whenever what they show changes. Opening a level
 // reads; it never admits a run.
-import {block,redraw} from './console-blocks.js';
+import {block,redraw,withBlocks} from './console-blocks.js';
+import {blocks as experienceBlocks,W as XW,fill as xfill} from './experience-data.js';
 import {mountCamera} from './console-camera.js';
 import {createConsole} from './console-view.js';
 import {scenarioConsole,estateDrawing,runEstate,statusesOf,timingOf,estateTiming} from './console-scene.js';
@@ -143,7 +144,19 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     }
     return target.pathname+target.search;
   }
-  const view=createConsole({bar,map,lens,linkFor,navigate(url){
+  // The experience switch after the toolbar: the console and the capability experience (/circuit/experience) on the
+  // same run, or the same capability, in the console's view-choice look. Plain links: switching admits and stops nothing.
+  // The run is the one the console holds, else the one its address asks for: the experience reads a run on its own,
+  // so it opens even where the console could not read the run's capability.
+  function experienceSwitch(host) {
+    const owning=runtime.owningRun?.() ?? null,run=runtime.state.apiId ?? runtime.state.pinned ?? (owning ? runtime.runIdOf(owning) : null)
+      ?? new URLSearchParams(location.search).get('run');
+    const S=XW.switch,href=run ? xfill(XW.runPage,{run}) : state.capability ? xfill(XW.opensAlone,{capability:state.capability}) : S.home;
+    withBlocks({blocks:experienceBlocks},()=>block(host,'experience-switch',{label:S.label,look:{nav:'cm-views',link:'cm-view',now:'cm-now',large:true},links:[
+      {href:location.pathname+location.search,glyph:S.liveGlyph,text:S.live,now:'cm-now',current:'page'},
+      {href,glyph:S.experienceGlyph,text:S.experience,now:'',current:''}]}));
+  }
+  const view=createConsole({bar,map,lens,linkFor,after:experienceSwitch,navigate(url){
     if(url.pathname.endsWith('/catalogue')) { const q=url.searchParams; return go([['catalogue',q.get('facet') ?? pages.catalogue.inputs.facet.default,q.get('page') ?? '1']]); }
     const q=url.searchParams,next=q.get('look');
     // In the estate home every part belongs to a chip; the run's own chip names no capability in its links.

@@ -1,0 +1,40 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "note",
+ "label": "Note",
+ "meaning": "A note in the workbench's tone: quiet, warn or danger, with its glyph and its words.",
+ "slots": {
+  "tone": {
+   "kind": "value",
+   "required": true,
+   "about": "quiet, warn or danger (public/css/workbench.css wb-note-*)."
+  },
+  "glyph": {
+   "kind": "value",
+   "required": true
+  },
+  "text": {
+   "kind": "text",
+   "required": true
+  }
+ },
+ "parts": [
+  {
+   "tag": "p",
+   "class": [
+    "wb-note",
+    "wb-note-{@tone}"
+   ],
+   "children": [
+    {
+     "icon": "@glyph",
+     "size": "sm"
+    },
+    {
+     "tag": "span",
+     "text": "@text"
+    }
+   ]
+  }
+ ]
+}

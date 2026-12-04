@@ -1,0 +1,152 @@
+{
+ "$schema": "contracts/tie-out.schema.json",
+ "rules": [
+  {
+   "id": "export-contract",
+   "layers": ["export"],
+   "label": "The export holds to its contract.",
+   "about": "The export is held to contracts/experience-export.schema.json.",
+   "found": "The export departs from its contract at {node}: {found}."
+  },
+  {
+   "id": "export-reproduces",
+   "layers": ["export"],
+   "label": "Every layer reproduces from the sources alone.",
+   "about": "Each layer, derived again from the export's sources by the experience's own modules, is the one the export carries.",
+   "found": "The {layer} layer the export carries is not the one its sources derive[, first at {node}]."
+  },
+  {
+   "id": "evidence-run",
+   "layers": ["evidence"],
+   "label": "The timeline names every execution, once.",
+   "about": "The timeline names every execution the run's records name, the run's own first, each once, with its parent and its invoking operation, and nothing else.",
+   "found": "{capability}[ (execution {execution})]: its {node} is {found}[ where the records say {expected}]."
+  },
+  {
+   "id": "evidence-timing",
+   "layers": ["evidence"],
+   "label": "Every instant is the records'.",
+   "about": "Every admission, return and operation run is at the records' instant on the run clock, within the estate export's tolerance.",
+   "found": "{capability}[ (execution {execution})]: its {node}[ of {operation}] at {found} ms is not the records' {expected} ms."
+  },
+  {
+   "id": "circuit-reads",
+   "layers": ["evidence", "circuits"],
+   "label": "Every capability has its circuit.",
+   "about": "Every capability the evidence executed has its document, built from its scenario read.",
+   "found": "{capability}: its document[ ({found})] is not built from its scenario read[ {scenario}]."
+  },
+  {
+   "id": "contract-chosen",
+   "layers": ["circuits", "contracts"],
+   "label": "Each capability is drawn by its contract.",
+   "about": "Each capability's UI/UX contract is the registered authored one where there is one, else exactly what derive makes of its document.",
+   "found": "{capability}: its contract is {found}, and the registry and derive make it {expected}[, first at {node}]."
+  },
+  {
+   "id": "contract-aligns",
+   "layers": ["circuits", "contracts"],
+   "label": "Each contract names its capability.",
+   "about": "Each contract's aligns names its document's authority id, version and digest, its scenario's digest, and its input and output contracts.",
+   "found": "{capability}: aligns {node} names {found}, and its document says {expected}."
+  },
+  {
+   "id": "contract-steps",
+   "layers": ["circuits", "contracts"],
+   "label": "Every operation has its step.",
+   "about": "Every operation of each circuit has a step. Every step names an operation of its circuit or says ran. Every folded step folds into a beat of its own stage.",
+   "found": "{capability}: {operation}[ {node}] is {found}[ where its circuit says {expected}]."
+  },
+  {
+   "id": "contract-ends",
+   "layers": ["circuits", "contracts"],
+   "label": "Every variant has its end.",
+   "about": "Each contract has an end for every variant its circuit declares and for unmatched, and no other.",
+   "found": "{capability}: {variant} is {found} in its contract[ where its circuit declares {expected}]."
+  },
+  {
+   "id": "contract-vocabulary",
+   "layers": ["contracts"],
+   "label": "Every contract speaks the vocabulary.",
+   "about": "Every component, beat, kind of value, chart form, status, glyph and emblem a contract names is the vocabulary's and the app's.",
+   "found": "{capability}: {node} {found} is none of the vocabulary's or the app's."
+  },
+  {
+   "id": "evidence-steps",
+   "layers": ["evidence", "contracts"],
+   "label": "Every operation that ran has a step.",
+   "about": "Every operation the evidence shows ran has a step in its capability's contract.",
+   "found": "{capability}[ (execution {execution})]: {operation} ran and its contract has no step for it."
+  },
+  {
+   "id": "evidence-calls",
+   "layers": ["evidence", "contracts"],
+   "label": "Every call has a step that says how its child appears.",
+   "about": "Every call the evidence shows is made by a step that says how its child appears, and no step says so where no call was made.",
+   "found": "{capability}: {operation}[ (execution {execution})] {node}, and its step says {found}."
+  },
+  {
+   "id": "evidence-ends",
+   "layers": ["evidence", "contracts"],
+   "label": "Every outcome returned has its end.",
+   "about": "Every variant an execution returned is an end of its contract, or is drawn as unmatched.",
+   "found": "{capability} (execution {execution}) returned {found}, which its contract does not declare: it is drawn as {expected}."
+  },
+  {
+   "id": "playback-contract",
+   "layers": ["playback"],
+   "label": "The stage holds to its contract.",
+   "about": "The stage is held to contracts/stage.schema.json.",
+   "found": "The stage departs from its contract at {node}: {found}."
+  },
+  {
+   "id": "playback-executions",
+   "layers": ["evidence", "contracts", "playback"],
+   "label": "Every execution stands once, as its caller presents it.",
+   "about": "Every execution stands in the stage once, as its caller's step presents it: card, tile, folded, or gathered into a region.",
+   "found": "{capability} (execution {execution}) stands {found} times as {node}, where its caller presents it {expected}."
+  },
+  {
+   "id": "playback-beats",
+   "layers": ["contracts", "playback"],
+   "label": "Every step stands as its beat, in order.",
+   "about": "Every step stands as its beat or folds into its host, in its stage, in its contract's order.",
+   "found": "{capability}[ (execution {execution})]: {node} {found}[ where its contract says {expected}]."
+  },
+  {
+   "id": "playback-timing",
+   "layers": ["evidence", "playback"],
+   "label": "Every part keeps the run's clock.",
+   "about": "Each part appears at its execution's admission. Each beat is lit over its operation's runs. Each end appears at its return. The clock runs the run's length.",
+   "found": "{capability}[ (execution {execution})]: its {node}[ {operation}] at {found} is not the evidence's {expected}."
+  },
+  {
+   "id": "playback-ends",
+   "layers": ["evidence", "contracts", "playback"],
+   "label": "Every end reads in its tone.",
+   "about": "Each execution's end is drawn in the tone, glyph and words its contract gives the variant it returned.",
+   "found": "{capability} (execution {execution}): its end {node} is {found} where its contract gives {expected}."
+  },
+  {
+   "id": "playback-words",
+   "layers": ["contracts", "playback"],
+   "label": "Every word drawn is declared.",
+   "about": "Every word the stage draws is one the vocabulary, a UI/UX contract or a capability document declares.",
+   "found": "The stage draws {found}, which no vocabulary, contract or capability document declares."
+  },
+  {
+   "id": "values-read",
+   "layers": ["sources", "contracts", "values"],
+   "label": "Every value is what its source holds.",
+   "about": "Every value the stage names is read at its pointer, in the output or in the kept outcome its panel names, and is what that source holds there: a document part is its selection, a chart its figures. Otherwise it carries why it was not read.",
+   "found": "{node} ({label}) holds {found} where its source holds {expected}."
+  },
+  {
+   "id": "values-timing",
+   "layers": ["evidence", "playback", "values"],
+   "label": "Every value appears when it is known.",
+   "about": "Every value appears when the step that shows it is done, or when the execution that keeps it returns.",
+   "found": "{node} ({label}) appears at {found} where it is known at {expected}."
+  }
+ ]
+}

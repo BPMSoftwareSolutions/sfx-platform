@@ -1,14 +1,22 @@
 // Browser files shared by the web image and the legacy same-origin observer.
 import consoleRegistry from './console/registry.json' with { type: 'json' };
+import experienceRegistry from './experience/registry.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
 // The console's own files, exactly as its registry lists them.
 const consoleFiles = ['registry.json', ...consoleRegistry.documents.map(d => d.file), ...consoleRegistry.contracts, ...Object.values(consoleRegistry.emblems)];
+// The capability experience's own files, exactly as its registry lists them.
+const experienceFiles = ['registry.json', ...experienceRegistry.documents.map(d => d.file), ...experienceRegistry.contracts];
 export const CIRCUIT_FILES = new Map([
   ...consoleFiles.map(file => ['/circuit/console/' + file, ['console/' + file, consoleType[file.split('.').pop()]]]),
   ...['console-design.css','console-theme.css'].map(name=>['/circuit/'+name,[name,'text/css; charset=utf-8']]),
   ...['console-data.js','contract-check.js','console-documents.js','console-layout.js','console-blocks.js','console-view.js','console-scene.js','console-camera.js'].map(name=>['/circuit/'+name,[name,'text/javascript; charset=utf-8']]),
   ['/circuit/maintenance.css', ['maintenance.css','text/css; charset=utf-8']],
   ...['maintenance.js','maintenance-model.mjs','workspace-url.mjs','estate-export.js'].map(name => ['/circuit/' + name, [name,'text/javascript; charset=utf-8']]),
+  // The capability experience (/circuit/experience): its page, its engine and its own data.
+  ['/circuit/experience', ['experience.html', 'text/html; charset=utf-8']],
+  ['/circuit/experience.css', ['experience.css', 'text/css; charset=utf-8']],
+  ...['experience.js','experience-data.js','experience-derive.js','experience-align.js','experience-timeline.js','experience-stage.js','experience-document.js','experience-chart.js','experience-values.js','experience-export.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
+  ...experienceFiles.map(file => ['/circuit/experience/' + file, ['experience/' + file, 'application/json; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
@@ -77,6 +85,6 @@ export const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'estate', 'deck', 'decks', 'deck-slide',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

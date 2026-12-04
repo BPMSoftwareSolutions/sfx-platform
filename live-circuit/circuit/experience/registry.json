@@ -1,0 +1,92 @@
+{
+ "$schema": "contracts/registry.schema.json",
+ "documents": [
+  {
+   "file": "data/kinds.json",
+   "as": "kinds"
+  },
+  {
+   "file": "data/words.json",
+   "as": "words"
+  },
+  {
+   "file": "data/tie-out.json",
+   "as": "tie-out"
+  },
+  {
+   "file": "data/pages/run.json",
+   "as": "page"
+  },
+  {
+   "file": "data/pages/alignment.json",
+   "as": "page"
+  },
+  {
+   "file": "data/blocks/stage.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/cap-strip.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/crumbs.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/page-head.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/note.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/section.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/actions.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/experience-switch.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/themes.json",
+   "as": "block"
+  },
+  {
+   "file": "data/experiences/request-capability-from-objective-v3.json",
+   "as": "experience"
+  },
+  {
+   "file": "data/experiences/generate-executive-financial-report.json",
+   "as": "experience"
+  }
+ ],
+ "contracts": [
+  "contracts/experience-export.schema.json",
+  "contracts/experience.schema.json",
+  "contracts/kinds.schema.json",
+  "contracts/live.schema.json",
+  "contracts/registry.schema.json",
+  "contracts/stage.schema.json",
+  "contracts/tie-out.schema.json",
+  "contracts/timeline.schema.json",
+  "contracts/words.schema.json"
+ ],
+ "console": [
+  "contracts/block.schema.json",
+  "contracts/capability.schema.json",
+  "contracts/workspace.schema.json"
+ ],
+ "icons": {
+  "sizes": {
+   "xs": "wb-i-xs",
+   "sm": "wb-i-sm",
+   "md": ""
+  }
+ }
+}

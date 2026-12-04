@@ -1,0 +1,76 @@
+{
+ "$schema": "contracts/workspace.schema.json",
+ "id": "alignment",
+ "title": "@head/title",
+ "about": "A capability's UI/UX contract beside its scenario circuit: every operation the circuit declares (and every one the open run executed that it does not) wired to the beat it stands as, every outcome variant to its end, and what the alignment check notes; then the vocabulary every contract is written in, each beat acting out what it means.",
+ "source": {
+  "description": "The alignment as live-circuit/circuit/experience-stage.js lays it out from the capability's UI/UX contract (data/experiences, or derived by experience-derive.js), its document (console-documents.js capabilityDocument over its published scenario and details reads) and the alignment check (experience-align.js) against the open run's timeline; the vocabulary from data/kinds.json. The words from data/words.json and data/kinds.json.",
+  "from": "live-circuit/circuit/experience/contracts/stage.schema.json"
+ },
+ "reads": {
+  "words": {
+   "file": "live-circuit/circuit/experience/data/words.json"
+  },
+  "kinds": {
+   "file": "live-circuit/circuit/experience/data/kinds.json"
+  }
+ },
+ "top": [
+  {
+   "block": "crumbs",
+   "label": "@words/page/where",
+   "links": "@crumbs/links",
+   "glyph": "@crumbs/glyph",
+   "title": "@crumbs/title"
+  }
+ ],
+ "blocks": [
+  {
+   "block": "page-head",
+   "glyph": "@head/glyph",
+   "kicker": "@head/kicker",
+   "title": "@head/title",
+   "lede": "@head/lede"
+  },
+  {
+   "block": "note",
+   "when": "@notes/read?",
+   "tone": "@notes/read/tone",
+   "glyph": "@notes/read/glyph",
+   "text": "@notes/read/text"
+  },
+  {
+   "block": "note",
+   "when": "@notes/circuits?",
+   "tone": "@notes/circuits/tone",
+   "glyph": "@notes/circuits/glyph",
+   "text": "@notes/circuits/text"
+  },
+  {
+   "block": "cap-strip",
+   "when": "@caps?",
+   "label": "@words/page/invoked",
+   "links": "@caps"
+  },
+  {
+   "block": "stage",
+   "when": "@stage?",
+   "label": "@stage/label",
+   "drawing": "@stage"
+  },
+  {
+   "block": "section",
+   "when": "@vocabulary?",
+   "glyph": "@words/page/vocabularyGlyph",
+   "title": "@words/page/vocabulary",
+   "note": "@vocabulary/label",
+   "body": [
+    {
+     "block": "stage",
+     "label": "@vocabulary/label",
+     "drawing": "@vocabulary"
+    }
+   ]
+  }
+ ]
+}

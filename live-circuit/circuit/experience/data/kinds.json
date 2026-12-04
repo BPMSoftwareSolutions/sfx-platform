@@ -1,0 +1,569 @@
+{
+ "$schema": "contracts/kinds.schema.json",
+ "components": [
+  {
+   "id": "objective",
+   "label": "Objective",
+   "meaning": "What the person asked for, how the estate understood it and chose the capability that fits, the work it handed off, and whether the result meets the objective. It heads every run.",
+   "glyph": "target"
+  },
+  {
+   "id": "report",
+   "label": "Report",
+   "meaning": "A document being made: its stages side by side, the sources it consults as tiles, its headline facts as they are known, and the delivered document itself at the end.",
+   "glyph": "page"
+  },
+  {
+   "id": "steps",
+   "label": "Its steps",
+   "meaning": "A capability's circuit as the person sees it: each step a beat in the circuit's order, lighting as it runs, with the end it reached. Every capability stands this way until its UI/UX contract is authored.",
+   "glyph": "stages"
+  }
+ ],
+ "beats": [
+  {
+   "id": "think",
+   "label": "Understand",
+   "acts": "Dots pulse one after another across the disc while the words are read.",
+   "glyph": "sparkle"
+  },
+  {
+   "id": "choose",
+   "label": "Choose",
+   "acts": "The catalog's cards fan out and one rises to the front.",
+   "glyph": "catalog"
+  },
+  {
+   "id": "ask",
+   "label": "Ask a model",
+   "acts": "A question goes out and dots type in the answer's bubble.",
+   "glyph": "chat"
+  },
+  {
+   "id": "decide",
+   "label": "Decide",
+   "acts": "The route sways between its two paths and settles on one.",
+   "glyph": "route"
+  },
+  {
+   "id": "hand-off",
+   "label": "Hand off",
+   "acts": "The work passes to the capability that takes it: the disc pulses outward while it works.",
+   "glyph": "handover"
+  },
+  {
+   "id": "check",
+   "label": "Check",
+   "acts": "A ring sweeps round the result and closes when it holds.",
+   "glyph": "verified"
+  },
+  {
+   "id": "keep",
+   "label": "Keep",
+   "acts": "The store fills tier by tier as the record is written.",
+   "glyph": "database"
+  },
+  {
+   "id": "remember",
+   "label": "Remember",
+   "acts": "The clock hand winds back: what was learned is kept for next time.",
+   "glyph": "history"
+  },
+  {
+   "id": "record",
+   "label": "Record",
+   "acts": "Lines are written into the ledger one by one.",
+   "glyph": "ledger"
+  },
+  {
+   "id": "route",
+   "label": "Next turn",
+   "acts": "The loop turns once while the estate decides whether more is needed.",
+   "glyph": "loop"
+  },
+  {
+   "id": "return",
+   "label": "Return",
+   "acts": "The result is handed back: the check grows into place.",
+   "glyph": "check-circle"
+  },
+  {
+   "id": "analyze",
+   "label": "Analyze",
+   "acts": "The flask bubbles while the figures are worked through.",
+   "glyph": "flask"
+  },
+  {
+   "id": "fetch",
+   "label": "Fetch",
+   "acts": "The globe turns while a page is reached over the web.",
+   "glyph": "globe"
+  },
+  {
+   "id": "write",
+   "label": "Write",
+   "acts": "The pen writes a line, lifts, and writes the next.",
+   "glyph": "pencil"
+  },
+  {
+   "id": "review",
+   "label": "Review",
+   "acts": "The eye reads down the words and blinks at each correction.",
+   "glyph": "eye"
+  },
+  {
+   "id": "render",
+   "label": "Lay out",
+   "acts": "The page's blocks drop into place one after another.",
+   "glyph": "layout"
+  },
+  {
+   "id": "validate",
+   "label": "Validate",
+   "acts": "Each rule on the list is ticked in turn.",
+   "glyph": "checklist"
+  },
+  {
+   "id": "seal",
+   "label": "Seal",
+   "acts": "The badge stamps down and the work is finished.",
+   "glyph": "badge"
+  },
+  {
+   "id": "deliver",
+   "label": "Deliver",
+   "acts": "The envelope seals and flies to where the person reads it.",
+   "glyph": "envelope"
+  },
+  {
+   "id": "statement",
+   "label": "Run a statement",
+   "acts": "The estate's database works the statement: its rows light in turn.",
+   "glyph": "statement"
+  },
+  {
+   "id": "transform",
+   "label": "Reshape",
+   "acts": "The data is turned into the shape the next step needs.",
+   "glyph": "derive"
+  },
+  {
+   "id": "secure",
+   "label": "Take a key",
+   "acts": "A key turns in the vault's lock.",
+   "glyph": "key"
+  },
+  {
+   "id": "exchange",
+   "label": "Exchange",
+   "acts": "A request goes out and its answer comes back along the line.",
+   "glyph": "connect"
+  },
+  {
+   "id": "dispatch",
+   "label": "Dispatch",
+   "acts": "The work is sent to the runtime that carries it out.",
+   "glyph": "flight"
+  }
+ ],
+ "derive": {
+  "component": "steps",
+  "glyph": "stages",
+  "call": "hand-off",
+  "platforms": {
+   "sda-embodiment-plan-port.v1": "statement",
+   "sfx-estate-run-statement-port.v1": "statement",
+   "sfx-sqlserver-execute-port.v1": "statement",
+   "sda-authority-transformation-port.v1": "transform",
+   "generic-capability-invocation.v1": "hand-off",
+   "sda-node-consumer-runtime.v1": "dispatch",
+   "sfx-http-vault-exchange-port.v1": "exchange",
+   "sfx-estate-credential-port.v1": "secure",
+   "sfx-vault-host-read-port.v1": "secure",
+   "sfx-vault-reference-read-port.v1": "secure",
+   "sfx-vault-reference-carry-port.v1": "secure"
+  },
+  "kinds": {
+   "statement": "statement",
+   "transformation": "transform",
+   "invocation": "hand-off"
+  },
+  "child": "tile",
+  "ends": {
+   "good": "check-circle",
+   "partial": "alert",
+   "bad": "refused"
+  }
+ },
+ "tones": {
+  "success": "good",
+  "failure": "bad",
+  "unmatched": "partial"
+ },
+ "presents": {
+  "card": {
+   "meaning": "Stands as its own card under its caller, its steps lighting as they run.",
+   "glyph": "page"
+  },
+  "tile": {
+   "meaning": "Stands as a tile in its caller's card: its name, a ring that fills as its steps run, its time and the end it reached.",
+   "glyph": "layers"
+  },
+  "folded": {
+   "meaning": "Stands inside its caller's step: the step stays busy while it works, and its time is the step's.",
+   "glyph": "collapse"
+  }
+ },
+ "shows": [
+  {
+   "id": "words",
+   "meaning": "One line of words, beside the step that makes it known.",
+   "glyph": "pilcrow",
+   "stands": "beside",
+   "h": 56,
+   "cells": 2
+  },
+  {
+   "id": "number",
+   "meaning": "A number, large, beside the step that makes it known.",
+   "glyph": "calc",
+   "stands": "beside",
+   "h": 56,
+   "cells": 1
+  },
+  {
+   "id": "badge",
+   "meaning": "A status as a pill, beside the step that makes it known.",
+   "glyph": "badge",
+   "stands": "beside",
+   "h": 56,
+   "cells": 1
+  },
+  {
+   "id": "long",
+   "meaning": "Several lines, clamped, in a band under the steps; it scrolls within its box.",
+   "glyph": "pilcrow",
+   "stands": "band",
+   "h": 96
+  },
+  {
+   "id": "document",
+   "meaning": "A whole document the capability delivers, set as a document (its headings, paragraphs, lists and tables) in a reading frame of its own.",
+   "glyph": "page",
+   "stands": "reading",
+   "h": 520
+  },
+  {
+   "id": "facts",
+   "meaning": "A panel of facts, each a value with its label and glyph, read from the output or picked from a document's table.",
+   "glyph": "blocks",
+   "stands": "panel",
+   "h": 64
+  },
+  {
+   "id": "sections",
+   "meaning": "A panel of sections of a document the capability writes, set as written: commentary, findings, lists and tables.",
+   "glyph": "heading",
+   "stands": "panel",
+   "h": 400
+  },
+  {
+   "id": "table",
+   "meaning": "A panel holding one table of a document, its rows picked by a column's value and its columns chosen.",
+   "glyph": "rows",
+   "stands": "panel",
+   "h": 300
+  },
+  {
+   "id": "chart",
+   "meaning": "A panel holding a chart of figures the output carries (one of the charts below), each mark saying its figure on hover or focus, and the figures as a table under it.",
+   "glyph": "trend",
+   "stands": "panel",
+   "h": 380
+  }
+ ],
+ "statuses": [
+  {
+   "id": "good",
+   "meaning": "A result that holds (a check passed): drawn in the theme's green, always with its glyph and its word."
+  },
+  {
+   "id": "warn",
+   "meaning": "A result to look at (a warning): drawn in the theme's gold, always with its glyph and its word."
+  },
+  {
+   "id": "bad",
+   "meaning": "A result that does not hold (a check failed): drawn in the theme's red, always with its glyph and its word."
+  }
+ ],
+ "charts": [
+  {
+   "id": "gauge",
+   "reads": "rows",
+   "needs": [
+    "label",
+    "value",
+    "max"
+   ],
+   "under": "part",
+   "meaning": "One figure against its maximum, as an arc: the figure large in its middle, what it is of under it and its note (a grade) under that. For a headline score.",
+   "glyph": "gauge"
+  },
+  {
+   "id": "radar",
+   "reads": "rows",
+   "needs": [
+    "label",
+    "value",
+    "max"
+   ],
+   "under": "part",
+   "meaning": "A profile: each row of a table a spoke, its figure's share of its own maximum, the shape the shares make over rings at even shares. For the dimensions of one score.",
+   "glyph": "hexagons"
+  },
+  {
+   "id": "meters",
+   "reads": "rows",
+   "needs": [
+    "label",
+    "value"
+   ],
+   "under": "part",
+   "meaning": "A meter for each row of a table: its figure against its own maximum, or against its rule with the rule marked and the row's result beside it in its tone, glyph and word.",
+   "glyph": "gauge"
+  },
+  {
+   "id": "bars",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "A bar for each figure named, on one scale from zero, its figure at its tip; a figure the output does not have stands as it is written, with no bar. For amounts side by side.",
+   "glyph": "trend"
+  },
+  {
+   "id": "dots",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "A dot for each figure named on a scale with round ticks, a stem from zero, its figure beside it; one the output does not have stands as written. For ratios read against a scale.",
+   "glyph": "measure"
+  },
+  {
+   "id": "bridge",
+   "reads": "items",
+   "steps": true,
+   "under": "figures",
+   "meaning": "How one figure becomes another: a whole, what is added or taken away, and the whole it comes to, each bar starting where the last ended.",
+   "glyph": "waterfall"
+  },
+  {
+   "id": "funnel",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "How much of the first figure each next one keeps (revenue to gross profit to cash): centred bars narrowing, joined by necks, each with its share of the first.",
+   "glyph": "funnel"
+  },
+  {
+   "id": "rings",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "Shares of a whole (margins), each a ring of its own round one centre, the first outermost, each named with its figure in a list beside them.",
+   "glyph": "target"
+  },
+  {
+   "id": "range",
+   "reads": "items",
+   "roles": true,
+   "under": "figures",
+   "meaning": "Where a figure stands in a span: the span between its low and high ends, the marks inside it named above, and the figure now as a dot named under it.",
+   "glyph": "measure"
+  },
+  {
+   "id": "diverge",
+   "reads": "items",
+   "under": "figures",
+   "meaning": "Figures that may fall either side of zero (growth, returns): each a bar from a centre line, above zero in the accent, below it in the warm hue.",
+   "glyph": "difference"
+  },
+  {
+   "id": "donut",
+   "reads": "count",
+   "under": "figures",
+   "meaning": "A whole and its parts: a table's rows counted by one column, each value a slice in its tone, the whole in the middle, a legend with each part's count and share.",
+   "glyph": "cluster"
+  },
+  {
+   "id": "waffle",
+   "reads": "rows",
+   "needs": [
+    "label",
+    "result"
+   ],
+   "under": "part",
+   "meaning": "Every row of a table its own cell in its result's tone, grouped by one column, each cell's tip the row itself. For a set of checks where each one counts.",
+   "glyph": "blocks"
+  }
+ ],
+ "stage": {
+  "width": 1600,
+  "margin": 40,
+  "hold": 6000,
+  "charW": 8.2,
+  "head": {
+   "ask": 900,
+   "end": 480
+  },
+  "track": {
+   "y": 300,
+   "r": 34,
+   "inset": 60
+  },
+  "card": {
+   "pad": 24,
+   "gap": 16,
+   "r": 22,
+   "headline": 320,
+   "given": 170,
+   "top": 56
+  },
+  "end": {
+   "w": 280
+  },
+  "tile": {
+   "w": 228,
+   "h": 104,
+   "gap": 14
+  },
+  "chart": {
+   "pad": 14,
+   "top": 10,
+   "row": 32,
+   "bar": 14,
+   "label": 210,
+   "value": 120,
+   "radius": 4,
+   "gap": 2,
+   "tick": 7,
+   "room": 1.25,
+   "arc": 96,
+   "arcW": 16,
+   "sweep": 240,
+   "radar": 112,
+   "rings": 4,
+   "dot": 6,
+   "ticks": 4,
+   "donut": 88,
+   "hole": 58,
+   "cell": 18,
+   "funnelBar": 22,
+   "ring": 84,
+   "ringW": 11,
+   "ringGap": 5,
+   "cellGap": 4,
+   "text": 12.5,
+   "legend": 26,
+   "tipW": 280,
+   "tipLine": 17,
+   "chars": 12,
+   "compact": [
+    {
+     "at": 1000000000000,
+     "suffix": "T"
+    },
+    {
+     "at": 1000000000,
+     "suffix": "B"
+    },
+    {
+     "at": 1000000,
+     "suffix": "M"
+    },
+    {
+     "at": 1000,
+     "suffix": "K"
+    }
+   ]
+  },
+  "panel": {
+   "cols": 2,
+   "gap": 16,
+   "head": 46,
+   "factW": 168,
+   "factGap": 10
+  },
+  "pop": {
+   "w": 380,
+   "pad": 12,
+   "line": 19,
+   "chars": 50
+  },
+  "clock": {
+   "tick": 10000
+  },
+  "align": {
+   "row": 50,
+   "opW": 560,
+   "right": 900
+  },
+  "vocabulary": {
+   "w": 288,
+   "h": 140,
+   "gap": 14
+  }
+ },
+ "words": {
+  "seconds": "{n} s",
+  "panelFrom": "{stage} · {say}",
+  "chartTable": "The figures",
+  "chartFigure": "Figure",
+  "chartValue": "Value",
+  "chartNone": "not in the output",
+  "meterOf": "{value} of {max}",
+  "ruleSays": "Rule {rule}",
+  "bridgeAdd": "+{value}",
+  "bridgeLess": "−{value}",
+  "countOf": "{n} of {total}",
+  "gaugeOf": "of {max}",
+  "chartZero": "0",
+  "chartAll": "in all",
+  "chartShare": "{n} · {share}%",
+  "groupOf": "{group} · {n}",
+  "funnelShare": "{share}% of {first}",
+  "regionWaits": "{capability}: under way",
+  "regionRead": "{capability}: returned",
+  "span": "From {from} to {to}: {took}",
+  "notRun": "Did not run in this run",
+  "operations": "Operations",
+  "invoked": "Invoked {capability}: {took}, {variant}",
+  "noOutcome": "no outcome",
+  "opens": "Opens its UI/UX contract beside its circuit",
+  "tileSays": "Invoked by {by}; {steps} steps",
+  "endSays": "{say} ({variant})",
+  "endVariant": "{variant} · {took}",
+  "cardSays": "{capability}, version {version}: {steps} beats",
+  "clock": "Run {run}: {took} on its own clock",
+  "runLabel": "{title}: run {run} as the person lived it, {took}",
+  "authored": "Authored",
+  "derived": "Derived",
+  "alignsHead": "{origin} UI/UX contract: the {component} component, \"{title}\"",
+  "alignsFacts": "Aligns with version {version}, authority {authority}…, scenario {scenario}…, {input} in, {output} out",
+  "circuitHead": "Its scenario circuit",
+  "contractHead": "Its UI/UX contract",
+  "ranNotDeclared": "Ran in a kept run; the declaration no longer has it",
+  "st-holds": "aligned",
+  "st-ran": "as it ran",
+  "st-missing": "no step",
+  "presentsAs": "Invoked capability as a {as}",
+  "inStage": "in {stage}",
+  "showsWhat": "shows {what}",
+  "outcomeHead": "Outcome contract {contract}",
+  "endsHead": "Its ends",
+  "unmatched": "Any other outcome",
+  "unmatchedAbout": "An outcome its contract does not declare",
+  "notesHead": "What the alignment check notes",
+  "alignLabel": "{title}: its scenario circuit beside its UI/UX contract",
+  "beatsHead": "Beats: each kind of step, acting out what it means",
+  "componentsHead": "Components, and how an invoked capability is presented",
+  "vocabularyLabel": "The vocabulary every UI/UX contract is written in",
+  "notRead": "Not read",
+  "noValue": "Not in the output"
+ }
+}

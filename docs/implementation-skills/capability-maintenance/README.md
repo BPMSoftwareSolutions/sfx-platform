@@ -5,6 +5,8 @@ Implementation guide. The [product contract](../../sla/product-contract.md) gove
 Explorer is the capability console, in the browser and the desktop alike. No
 legacy Explorer presentation runs beside it: no capability tree, side panes,
 splitters, Paged/Linear switch, execution player or separate design preview.
+The capability experience is not one: the experience switch reaches it (see the
+[capability experience skill](../capability-experience/README.md)).
 Published scenario, details, run and observer reads drive the console directly.
 
 The console is sfx-platform's own source, and the web and desktop apps share it.

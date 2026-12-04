@@ -1,0 +1,886 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "stage",
+ "label": "Stage",
+ "meaning": "A stage of the capability experience, as SVG from its laid-out data: each step a beat that waits, works (acting out its kind) and ends; each invoked capability a card or a tile whose ring fills as its steps run; the values read from the run's own output; the run's clock. Every change is on the run's own clock, and every part pointed at shows its popup and opens its UI/UX contract.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true,
+   "about": "What the drawing is, for a reader who cannot see it."
+  },
+  "drawing": {
+   "kind": "data",
+   "required": true,
+   "about": "One stage, as experience-stage.js lays it out."
+  },
+  "live": {
+   "kind": "data",
+   "required": false,
+   "about": "The run's values by their pointers' ids, as the experience page read them, and whether it read them."
+  },
+  "words": {
+   "kind": "data",
+   "required": false,
+   "about": "The words a value says when it was not read, or is not in the output."
+  }
+ },
+ "parts": [
+  {
+   "tag": "figure",
+   "class": [
+    "cx-stage-frame",
+    "cx-{@drawing/kind}"
+   ],
+   "children": [
+    {
+     "tag": "svg",
+     "class": "cx-svg",
+     "attrs": {
+      "viewBox": "@drawing/box",
+      "role": "group",
+      "aria-label": "@label",
+      "focusable": "false"
+     },
+     "children": [
+      {
+       "tag": "g",
+       "class": "cx-frames",
+       "children": [
+        {
+         "each": "@drawing/frames",
+         "as": "f",
+         "tag": "rect",
+         "class": "@f/class",
+         "attrs": {
+          "x": "@f/x",
+          "y": "@f/y",
+          "width": "@f/w",
+          "height": "@f/h",
+          "rx": "@f/rx"
+         },
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@f/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@f/appear/values",
+            "keyTimes": "@f/appear/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          },
+          {
+           "tag": "animate",
+           "when": "@f/light?",
+           "attrs": {
+            "attributeName": "class",
+            "values": "@f/light/values",
+            "keyTimes": "@f/light/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
+       "class": "cx-wires",
+       "children": [
+        {
+         "each": "@drawing/wires",
+         "as": "w",
+         "tag": "path",
+         "class": "@w/class",
+         "attrs": {
+          "d": "@w/d"
+         },
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@w/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@w/appear/values",
+            "keyTimes": "@w/appear/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          },
+          {
+           "tag": "animate",
+           "when": "@w/light?",
+           "attrs": {
+            "attributeName": "class",
+            "values": "@w/light/values",
+            "keyTimes": "@w/light/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
+       "class": "cx-rings",
+       "attrs": {
+        "aria-hidden": "true"
+       },
+       "children": [
+        {
+         "each": "@drawing/rings",
+         "as": "r",
+         "tag": "g",
+         "class": "cx-ring-g",
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@r/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@r/appear/values",
+            "keyTimes": "@r/appear/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          },
+          {
+           "tag": "circle",
+           "class": "cx-ring-bg",
+           "attrs": {
+            "cx": "@r/cx",
+            "cy": "@r/cy",
+            "r": "@r/r"
+           }
+          },
+          {
+           "tag": "circle",
+           "class": "cx-ring",
+           "attrs": {
+            "cx": "@r/cx",
+            "cy": "@r/cy",
+            "r": "@r/r",
+            "pathLength": "100"
+           },
+           "children": [
+            {
+             "tag": "animate",
+             "attrs": {
+              "attributeName": "stroke-dashoffset",
+              "values": "@r/fill/values",
+              "keyTimes": "@r/fill/keyTimes",
+              "dur": "@drawing/dur",
+              "calcMode": "linear",
+              "repeatCount": "indefinite"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
+       "class": "cx-beats",
+       "attrs": {
+        "aria-hidden": "true"
+       },
+       "children": [
+        {
+         "each": "@drawing/beats",
+         "as": "b",
+         "tag": "g",
+         "class": [
+          "cx-beat",
+          "cx-k-{@b/kind}"
+         ],
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@b/light?",
+           "attrs": {
+            "attributeName": "class",
+            "values": "@b/light/values",
+            "keyTimes": "@b/light/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          },
+          {
+           "tag": "animate",
+           "when": "@b/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@b/appear/values",
+            "keyTimes": "@b/appear/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          },
+          {
+           "tag": "circle",
+           "class": "cx-halo",
+           "attrs": {
+            "cx": "@b/cx",
+            "cy": "@b/cy",
+            "r": "@b/r"
+           }
+          },
+          {
+           "tag": "circle",
+           "class": "cx-disc",
+           "attrs": {
+            "cx": "@b/cx",
+            "cy": "@b/cy",
+            "r": "@b/r"
+           }
+          },
+          {
+           "tag": "g",
+           "class": "cx-act",
+           "children": [
+            {
+             "tag": "use",
+             "class": "cx-glyph",
+             "attrs": {
+              "href": "#i-{@b/glyph}",
+              "x": "@b/gx",
+              "y": "@b/gy",
+              "width": "@b/gs",
+              "height": "@b/gs"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
+       "class": "cx-marks",
+       "attrs": {
+        "aria-hidden": "true"
+       },
+       "children": [
+        {
+         "each": "@drawing/marks",
+         "as": "m",
+         "tag": "g",
+         "class": "cx-mark",
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@m/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@m/appear/values",
+            "keyTimes": "@m/appear/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          },
+          {
+           "tag": "foreignObject",
+           "class": "cx-fo",
+           "attrs": {
+            "x": "@m/x",
+            "y": "@m/y",
+            "width": "@m/size",
+            "height": "@m/size"
+           },
+           "children": [
+            {
+             "mark": "@m/asset"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
+       "class": "cx-glyphs",
+       "attrs": {
+        "aria-hidden": "true"
+       },
+       "children": [
+        {
+         "each": "@drawing/glyphs",
+         "as": "g",
+         "tag": "use",
+         "class": "@g/class",
+         "attrs": {
+          "href": "#i-{@g/name}",
+          "x": "@g/x",
+          "y": "@g/y",
+          "width": "@g/size",
+          "height": "@g/size"
+         },
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@g/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@g/appear/values",
+            "keyTimes": "@g/appear/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
+       "class": "cx-words",
+       "attrs": {
+        "aria-hidden": "true"
+       },
+       "children": [
+        {
+         "each": "@drawing/words",
+         "as": "t",
+         "tag": "text",
+         "class": "@t/class",
+         "attrs": {
+          "x": "@t/x",
+          "y": "@t/y",
+          "font-size": "@t/size"
+         },
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@t/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@t/appear/values",
+            "keyTimes": "@t/appear/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          },
+          {
+           "text": "@t/text"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
+       "class": "cx-values",
+       "children": [
+        {
+         "each": "@drawing/values",
+         "as": "v",
+         "tag": "g",
+         "class": "cx-value",
+         "children": [
+          {
+           "tag": "animate",
+           "when": "@v/appear?",
+           "attrs": {
+            "attributeName": "visibility",
+            "values": "@v/appear/values",
+            "keyTimes": "@v/appear/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "discrete",
+            "repeatCount": "indefinite"
+           }
+          },
+          {
+           "tag": "foreignObject",
+           "class": "cx-fo",
+           "attrs": {
+            "x": "@v/x",
+            "y": "@v/y",
+            "width": "@v/w",
+            "height": "@v/h"
+           },
+           "children": [
+            {
+             "tag": "div",
+             "class": [
+              "cx-val",
+              "cx-as-{@v/as}",
+              "cx-wide-{@v/wide?}"
+             ],
+             "children": [
+              {
+               "tag": "div",
+               "class": "cx-val-label",
+               "children": [
+                {
+                 "icon": "@v/glyph",
+                 "size": "xs"
+                },
+                {
+                 "tag": "span",
+                 "text": "@v/label"
+                },
+                {
+                 "tag": "span",
+                 "class": "cx-unit",
+                 "when": "@v/unit?",
+                 "text": "@v/unit"
+                }
+               ]
+              },
+              {
+               "tag": "div",
+               "class": "cx-val-v",
+               "when": "@live/values/{@v/id}?",
+               "children": [
+                {
+                 "tag": "svg",
+                 "class": "cx-ch",
+                 "when": "@v/chart?",
+                 "attrs": {
+                  "viewBox": "@live/values/{@v/id}/chart/box",
+                  "role": "img",
+                  "aria-label": "@live/values/{@v/id}/chart/label"
+                 },
+                 "children": [
+                  {
+                   "each": "@live/values/{@v/id}/chart/rects",
+                   "as": "c",
+                   "tag": "rect",
+                   "class": "@c/class",
+                   "attrs": {
+                    "x": "@c/x",
+                    "y": "@c/y",
+                    "width": "@c/w",
+                    "height": "@c/h",
+                    "rx": "@c/rx?"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/paths",
+                   "as": "c",
+                   "tag": "path",
+                   "class": "@c/class",
+                   "attrs": {
+                    "d": "@c/d"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/circles",
+                   "as": "c",
+                   "tag": "circle",
+                   "class": "@c/class",
+                   "attrs": {
+                    "cx": "@c/cx",
+                    "cy": "@c/cy",
+                    "r": "@c/r"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/lines",
+                   "as": "c",
+                   "tag": "line",
+                   "class": "@c/class",
+                   "attrs": {
+                    "x1": "@c/x1",
+                    "y1": "@c/y1",
+                    "x2": "@c/x2",
+                    "y2": "@c/y2"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/texts",
+                   "as": "c",
+                   "tag": "text",
+                   "class": "@c/class",
+                   "attrs": {
+                    "x": "@c/x",
+                    "y": "@c/y"
+                   },
+                   "text": "@c/text"
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/glyphs",
+                   "as": "c",
+                   "tag": "use",
+                   "class": "@c/class",
+                   "attrs": {
+                    "href": "#i-{@c/name}",
+                    "x": "@c/x",
+                    "y": "@c/y",
+                    "width": "@c/size",
+                    "height": "@c/size"
+                   }
+                  },
+                  {
+                   "each": "@live/values/{@v/id}/chart/marks",
+                   "as": "m",
+                   "tag": "g",
+                   "class": "cx-ch-mark",
+                   "attrs": {
+                    "tabindex": "0",
+                    "role": "img",
+                    "aria-label": "@m/label"
+                   },
+                   "children": [
+                    {
+                     "tag": "rect",
+                     "class": "cx-ch-hit",
+                     "when": "@m/hit/w?",
+                     "attrs": {
+                      "x": "@m/hit/x",
+                      "y": "@m/hit/y",
+                      "width": "@m/hit/w",
+                      "height": "@m/hit/h",
+                      "rx": "6"
+                     }
+                    },
+                    {
+                     "tag": "path",
+                     "class": "cx-ch-hit",
+                     "when": "@m/hit/d?",
+                     "attrs": {
+                      "d": "@m/hit/d"
+                     }
+                    },
+                    {
+                     "tag": "g",
+                     "class": "cx-ch-tip",
+                     "children": [
+                      {
+                       "tag": "rect",
+                       "class": "cx-ch-tip-box",
+                       "attrs": {
+                        "x": "@m/tip/x",
+                        "y": "@m/tip/y",
+                        "width": "@m/tip/w",
+                        "height": "@m/tip/h",
+                        "rx": "8"
+                       }
+                      },
+                      {
+                       "each": "@m/tip/lines",
+                       "as": "l",
+                       "tag": "text",
+                       "class": "@l/class",
+                       "attrs": {
+                        "x": "@l/x",
+                        "y": "@l/y"
+                       },
+                       "text": "@l/text"
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "tag": "div",
+                 "class": "cx-doc",
+                 "when": "@v/rich?",
+                 "children": [
+                  {
+                   "each": "@live/values/{@v/id}/blocks",
+                   "as": "b",
+                   "children": [
+                    {
+                     "tag": "div",
+                     "class": [
+                      "cx-h",
+                      "cx-h{@b/level?}"
+                     ],
+                     "when": "@b/h?",
+                     "children": [
+                      {
+                       "each": "@b/h",
+                       "as": "r",
+                       "tag": "span",
+                       "class": [
+                        "cx-r",
+                        "cx-m-{@r/m?}"
+                       ],
+                       "text": "@r/t"
+                      }
+                     ]
+                    },
+                    {
+                     "tag": "p",
+                     "class": "cx-p",
+                     "when": "@b/p?",
+                     "children": [
+                      {
+                       "each": "@b/p",
+                       "as": "r",
+                       "tag": "span",
+                       "class": [
+                        "cx-r",
+                        "cx-m-{@r/m?}"
+                       ],
+                       "text": "@r/t"
+                      }
+                     ]
+                    },
+                    {
+                     "tag": "div",
+                     "class": "cx-li",
+                     "when": "@b/li?",
+                     "children": [
+                      {
+                       "each": "@b/li",
+                       "as": "r",
+                       "tag": "span",
+                       "class": [
+                        "cx-r",
+                        "cx-m-{@r/m?}"
+                       ],
+                       "text": "@r/t"
+                      }
+                     ]
+                    },
+                    {
+                     "tag": "div",
+                     "class": "cx-tw",
+                     "when": "@b/table?",
+                     "children": [
+                      {
+                       "tag": "table",
+                       "class": "cx-table",
+                       "children": [
+                        {
+                         "tag": "thead",
+                         "children": [
+                          {
+                           "tag": "tr",
+                           "children": [
+                            {
+                             "each": "@b/table/head",
+                             "as": "c",
+                             "tag": "th",
+                             "children": [
+                              {
+                               "each": "@c/runs",
+                               "as": "r",
+                               "tag": "span",
+                               "class": [
+                                "cx-r",
+                                "cx-m-{@r/m?}"
+                               ],
+                               "text": "@r/t"
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        },
+                        {
+                         "tag": "tbody",
+                         "children": [
+                          {
+                           "each": "@b/table/rows",
+                           "as": "row",
+                           "tag": "tr",
+                           "children": [
+                            {
+                             "each": "@row/cells",
+                             "as": "c",
+                             "tag": "td",
+                             "children": [
+                              {
+                               "each": "@c/runs",
+                               "as": "r",
+                               "tag": "span",
+                               "class": [
+                                "cx-r",
+                                "cx-m-{@r/m?}"
+                               ],
+                               "text": "@r/t"
+                              }
+                             ]
+                            }
+                           ]
+                          }
+                         ]
+                        }
+                       ]
+                      }
+                     ]
+                    }
+                   ]
+                  }
+                 ]
+                },
+                {
+                 "text": "@live/values/{@v/id}?",
+                 "unless": "@v/rich?"
+                }
+               ]
+              },
+              {
+               "tag": "div",
+               "class": "cx-val-v cx-val-none",
+               "unless": "@live/values/{@v/id}?",
+               "children": [
+                {
+                 "text": "@words/noValue",
+                 "when": "@live/read?"
+                },
+                {
+                 "text": "@words/notRead",
+                 "unless": "@live/read?"
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
+       "class": "cx-clock",
+       "when": "@drawing/clock?",
+       "attrs": {
+        "aria-hidden": "true"
+       },
+       "children": [
+        {
+         "tag": "line",
+         "class": "cx-clock-line",
+         "attrs": {
+          "x1": "@drawing/clock/x1",
+          "y1": "@drawing/clock/y",
+          "x2": "@drawing/clock/x2",
+          "y2": "@drawing/clock/y"
+         }
+        },
+        {
+         "tag": "circle",
+         "class": "cx-clock-hand",
+         "attrs": {
+          "cx": "@drawing/clock/x1",
+          "cy": "@drawing/clock/y",
+          "r": "7"
+         },
+         "children": [
+          {
+           "tag": "animate",
+           "attrs": {
+            "attributeName": "cx",
+            "values": "@drawing/clock/hand/values",
+            "keyTimes": "@drawing/clock/hand/keyTimes",
+            "dur": "@drawing/dur",
+            "calcMode": "linear",
+            "repeatCount": "indefinite"
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "g",
+       "class": "cx-hits",
+       "children": [
+        {
+         "each": "@drawing/hits",
+         "as": "h",
+         "children": [
+          {
+           "tag": "a",
+           "when": "@h/href?",
+           "class": "cx-hit",
+           "attrs": {
+            "href": "@h/href",
+            "aria-label": "@h/label"
+           },
+           "children": [
+            {
+             "tag": "rect",
+             "class": "cx-hit-shape",
+             "attrs": {
+              "x": "@h/hit/x",
+              "y": "@h/hit/y",
+              "width": "@h/hit/w",
+              "height": "@h/hit/h",
+              "rx": "@h/hit/rx"
+             }
+            },
+            {
+             "tag": "g",
+             "class": "cx-pop-g",
+             "attrs": {
+              "aria-hidden": "true"
+             },
+             "children": [
+              {
+               "tag": "rect",
+               "class": "cx-pop-box",
+               "attrs": {
+                "x": "@h/pop/x",
+                "y": "@h/pop/y",
+                "width": "@h/pop/w",
+                "height": "@h/pop/h",
+                "rx": "12"
+               }
+              },
+              {
+               "each": "@h/pop/words",
+               "as": "t",
+               "tag": "text",
+               "class": "@t/class",
+               "attrs": {
+                "x": "@t/x",
+                "y": "@t/y",
+                "font-size": "@t/size"
+               },
+               "text": "@t/text"
+              }
+             ]
+            },
+            {
+             "tag": "animate",
+             "when": "@h/appear?",
+             "attrs": {
+              "attributeName": "visibility",
+              "values": "@h/appear/values",
+              "keyTimes": "@h/appear/keyTimes",
+              "dur": "@drawing/dur",
+              "calcMode": "discrete",
+              "repeatCount": "indefinite"
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
