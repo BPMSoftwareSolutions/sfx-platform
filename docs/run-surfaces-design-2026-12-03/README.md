@@ -4,7 +4,8 @@
 clients draw these surfaces from the pages below (`run-surfaces.js`); the code panels they replaced
 are removed. It is step 4 of the live-circuit implementation review: each surface was designed first,
 as blocks and words under sfx-platform's contracts, and then built from that data. The
-[live verification](#live-verification-2026-12-03) records two runs of the reference objective. The [capability maintenance skill](../implementation-skills/capability-maintenance/README.md)
+[live verification](#live-verification-2026-12-03) records two runs of the reference objective, and
+[the trace fix](#the-trace-stopped-travelling-and-the-fix) a third. The [capability maintenance skill](../implementation-skills/capability-maintenance/README.md)
 describes the console these surfaces belong to.
 
 ## What the design is
@@ -208,3 +209,51 @@ Replaying the root shows its own scenario: the dot waits until the root's first 
 6 s in, passes through it, and rests at `LOOP` for the remaining 14 s. The work in between is in the
 turn and finish scenarios and the executions they invoked, each opened from the strip's scenario
 choice or the run's execution tiles.
+
+## The trace stopped travelling, and the fix
+
+After step 4 reached staging, the owner reported that the trace no longer travelled through the
+circuit lighting each part as it connected.
+
+**Cause.** Step 3 made the run clock place the dot. Its `place()` paused every SMIL clock in the
+drawing and set it to the mark of the step under way, so the dot jumped from mark to mark, or stood
+whole, and never travelled. The checks read the dot's place at each mark, not its travel, so none
+failed. In the live runs above, "passes through it" was a jump.
+
+**Fix** (`maintenance.js` `place`, `travel` and `clockAt`):
+- The run clock still names the mark the dot is bound for. The dot now travels there along the
+  route each frame, at the view's speed (in a replay, at least the replay's rate), lighting each
+  part as it passes, then waits.
+- A mark further than the view's `catch` time at that speed is reached within it. `catch` is a
+  required field of each view's trace (`views.json`, 1 s in every view; `views.schema.json`).
+- A seek, or a mark behind the dot, places it at once. A run, look or capability newly drawn starts
+  the dot where its route starts. An ended run opened without a replay stands whole.
+- A scenario that returned while its run goes on is drawn returned: the objective's root after
+  `LOOP` no longer stays busy. The strip and the Runs level keep the run's own state.
+- The objective composer's status said the chosen capability "opens as it starts", which nothing
+  does. It now reads *Following run {run} on its circuit.*
+- The desktop check samples a replay and fails unless the dot stands at four or more places on the
+  route while it moves, with the parts it passed lit.
+
+**Live run ebf2933f** (admitted 00:19:26Z on 2026-12-04, 18.671 s), driven as above, admitted
+nothing else and wrote nothing else:
+- *Following, wide look.* Admission took 2.5 s. The run's records reached the console about 10 s
+  after admission, by which time the root had returned `LOOP`. The dot then travelled from the
+  route's start through the input, operation and provider to `LOOP` in about a second, each part
+  lit in turn.
+- *Replay at the `normal` rate.* The dot waited at the route's start until the root's first
+  operation, 7.1 s into the run clock. It travelled through the operation and provider to `LOOP`
+  between 7.1 and 8.3 s (14 sampled states), and stood there until the clock ended at 18.8 s.
+- *Estate look, replaying the same run from its retained reads* (reads only). The replay read its
+  chips' scenarios for 4.7 s before its clock started, while the strip read *Replay 0 s*. From 7 s
+  each chip's route travelled in turn as the run reached it, nine chips by 16.2 s, with every part
+  it passed left lit.
+- *Frames.* Following: p50 16.7 ms, p95 16.8 ms, max 50 ms. Replay: p50 16.7 ms, p95 16.8 ms,
+  max 33.3 ms. No long task either way, and the map was never blank.
+- Opening the chosen child (`resolve-equity-market-price-evidence-v2`) took 17.8 s, all of it the
+  API host's reads.
+
+Two behaviours remain as they were before step 3:
+- The estate look draws the declaration alone until the kernel publishes the run's first graph,
+  about 7 s in.
+- A replay in the estate look does not say it is reading its chips before its clock starts.

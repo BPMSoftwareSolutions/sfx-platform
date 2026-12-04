@@ -28,7 +28,7 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 | `console-layout.js` | The layout engine: the five views, each component's level, the run's route and its lights |
 | `explorer-shell.js` | The mounted landmarks: console bar, run strip, circuit, lens, panel dock and status line |
 | `console-scene.js` | Each look drawn from the capability document, the published scene node each drawn part stands for, and the run's estate |
-| `maintenance.js` | The console controller: the trail, the run clock that places the dot, lens bodies, child invocations and the catalogue page |
+| `maintenance.js` | The console controller: the trail, the run clock that drives the dot along the route, lens bodies, child invocations and the catalogue page |
 | `console-observe.mjs` | What a browser check reads of the circuit shown: the dot's place, the route and each light's class at that moment |
 | `circuit-runtime.js` | Headless observation: live receipts, replay clock, child scoping and declaration detail |
 | `nested-execution.js` | Run projections: each execution in a run, the scenarios it ran, its invoking operation and the replay prefix |
@@ -49,10 +49,21 @@ The run's route and lights are the engine's: each view's trace in `views.json`,
 walked by `traceOf` on the drawing shown and lit by `lightsOf`, which the
 circuit block draws as the dot, the route behind it and each part's light. The
 run is the runs document's, built from the open run's evidence (completed,
-failed or running). The run clock only places the dot on that route: the trace
-marks where each step stands lit as current, and the clock pauses the drawing
-there (a replay at the step under way, a running run where its route ends, an
-ended run whole). In the estate look, until the run's circuits are available at
+failed or running). The run clock drives the drawing's clock. The trace marks
+where each step stands lit as current, and the run clock names the mark the dot
+is bound for: in a replay, the step under way; for a running run, where its
+route ends; for an ended run, the whole route. The dot travels there along the
+route at the view's speed (in a replay, at least the replay's rate), lighting
+each part as it passes and leaving the route behind it lit, then waits. A mark
+further than the view's `catch` seconds at that speed is reached within `catch`,
+so a live run whose records arrive late catches up without jumping. A seek, or a
+mark behind the dot, places it at once. A run, look or capability newly drawn
+starts the dot where its route starts. An ended run opened without a replay
+stands whole. Never freeze the drawing at a mark in place of this travel: step 3
+did, and the trace stopped moving through the circuit. The circuit draws the open
+scenario. A scenario that returned while its run goes on (a looping capability's
+root after `LOOP`) is drawn returned, and the strip and the Runs level keep the
+run's own state. In the estate look, until the run's circuits are available at
 the clock's position, the declaration stands alone. Only mapped scene identities
 are evidence: a navigation link on a legend or result caption is not.
 
@@ -165,7 +176,8 @@ evidence only: the retained scenario read and its observer capture. Every read
 it did not retain answers unavailable, so it also checks that the console says
 so. It covers the five looks, with the retained run's route, dot and lights read
 from the page by `console-observe.mjs`, the step under way highlighted in replay,
-replay controls, a component level restored on reload, the Runs level and the
+the dot travelling the route as a replay plays (at four or more places while it
+moves, with the parts it passed lit), replay controls, a component level restored on reload, the Runs level and the
 catalogue page. It
 also opens the estate home with no capability, lists the capture's runs of every
 capability with a page of retained runs in the API host's list shape, reads the

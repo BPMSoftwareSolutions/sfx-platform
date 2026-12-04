@@ -60,7 +60,7 @@ const PART_LEVELS=new Set(['given','field','event','operation','provider','outco
 export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true}) {
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
-  let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',placed='',opened=null,routeError=null,runsOpened=null,evidenceKey='',queued=false;
+  let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',dot={key:'',now:0,to:0,pace:1,said:'',raf:0,last:0},seekUntil=0,opened=null,routeError=null,runsOpened=null,evidenceKey='',queued=false;
   // The drawing on the map, and for the estate look the run it draws.
   let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',phasesShown='',prefix=null;
   const scenes=new Map();
@@ -81,7 +81,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   function prepare() {
     const deck=runtime.state.deck,details=state.document?.capabilityId===deck?.capabilityId ? state.document : null;
     if(source===deck && sourceDetails===details && model) return;
-    source=deck;sourceDetails=details;model=circuitParts(deck);scene=null;error=null;ready=false;placed='';
+    source=deck;sourceDetails=details;model=circuitParts(deck);scene=null;error=null;ready=false;dot.key='';
     if(deck) try { scene=scenarioConsole(deck,[],details); } catch(e) { error=e.message; }
     if(deck) {
       scenes.set(sceneKey(deck.capabilityId,deck.scenarioId),{state:'ready',deck});
@@ -238,9 +238,9 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   actOn(strip ?? document.createElement('div'),{
     strip:name=>({run:runForm,replay:()=>runtime.replayLatest(),pause:()=>runtime.togglePause(),step:()=>runtime.step(),live:()=>runtime.live(),
       theme:()=>theme(surface.dataset.theme==='light'?'dark':'light')})[name]?.(),
-    input:(name,v)=>name==='scenario' ? changeScenario?.(v) : name==='speed' ? runtime.speed(Number(v)) : name==='seek' ? runtime.seekFraction(Number(v)/1000) : undefined,
+    input:(name,v)=>name==='scenario' ? changeScenario?.(v) : name==='speed' ? runtime.speed(Number(v)) : name==='seek' ? (seeking(),runtime.seekFraction(Number(v)/1000)) : undefined,
     // A step's mark puts the clock where the step began, where the clock can seek, and opens the step's level.
-    mark:n=>{ const s=stripSteps.get(n); if(s && !stripDoc?.blocked.seek) runtime.seek(s.from); go([['level','operation',String(n)]]); },
+    mark:n=>{ const s=stripSteps.get(n); if(s && !stripDoc?.blocked.seek) { seeking(); runtime.seek(s.from); } go([['level','operation',String(n)]]); },
     held:openHeld,
     typed:text=>{ objective.typed(text); surfaces(); },
     objective:()=>objective.submit(),
@@ -304,25 +304,48 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       n=Math.max(n,Number(key.slice('operation-'.length)));
     return n;
   }
-  // The dot's place on the drawing's clock: a run still going waits where its route ends; an ended run,
-  // followed live or replayed to its end, stands whole; a replay stands at the step under way.
+  // Where the run clock places the dot on the drawing's clock: a run still going, where its route ends; an ended run,
+  // followed live or replayed to its end, whole; a replay, at the step under way. The dot travels there along the
+  // route at its view's speed, lighting each part as it passes and leaving the route behind it lit, then waits; a
+  // place further than the view's catch-up time at that speed is reached within it. A seek, or a place behind the
+  // dot, places it at once. A run, look or capability newly drawn starts the dot where its route starts, or, for a run
+  // already ended and not replayed, shows it whole. The route of a run still going grows as the run goes on, and a
+  // second along it is the same distance in every drawing of it, so the dot travels on across each redraw.
+  function seeking() { seekUntil=performance.now()+400; }
   function place(t) {
     const svg=map.querySelector('svg.cm-circuit'),trace=shown?.trace;
     if(!svg || !trace?.marks) return;
-    const playback=runtime.state.playback,replaying=playback && !playback.clock.done;
-    const key=shown.executions?.[0]?.key ?? 'root',s=stepOf(t);
-    const at=opened?.state==='running' ? trace.marks.end
+    const playback=runtime.state.playback,replaying=Boolean(playback && !playback.clock.done);
+    const key=shown.executions?.[0]?.key ?? 'root',s=stepOf(t),running=opened?.state==='running';
+    const at=running ? trace.marks.end
       : !replaying || t?.terminal ? 1
       : s ? trace.marks.steps.find(m=>m.key===key && m.step===s)?.t ?? 0 : 0;
-    const said=[trace.d.length,trace.seconds,at].join('|');
-    if(said===placed && svg.dataset.placed===said) return;
-    placed=said;svg.dataset.placed=said;
-    // A nested svg (an estate chip's blueprint) keeps a clock of its own: every one stands at the same moment, so nothing
-    // in the drawing plays apart from the run clock.
-    for(const clock of [svg,...svg.querySelectorAll('svg')]) {
-      clock.pauseAnimations?.();
-      clock.setCurrentTime?.(Math.min(at,0.9999)*trace.seconds);
+    const to=Math.min(at,0.9999)*trace.seconds,id=[looking(),state.capability,runtime.state.childRoot ?? '',opened?.id ?? '',playback?.id ?? ''].join('|');
+    if(id!==dot.key) { dot.key=id;dot.now=running || replaying ? 0 : to;dot.to=to; }
+    if(to!==dot.to || to<dot.now) {
+      if(to<dot.now || performance.now()<seekUntil) dot.now=to;
+      dot.to=to;
+      dot.pace=Math.max(replaying ? playback.clock.rate || 1 : 1,(to-dot.now)/V.views[looking()].trace.catch);
     }
+    dot.said=[trace.d.length,trace.seconds,at].join('|');
+    clockAt(svg);
+    if(dot.now<dot.to && !dot.raf) { dot.last=0;dot.raf=requestAnimationFrame(travel); }
+  }
+  function travel(time) {
+    dot.raf=0;
+    const dt=dot.last ? Math.min(0.1,(time-dot.last)/1000) : 0;
+    dot.last=time;dot.now=Math.min(dot.to,dot.now+dt*dot.pace);
+    const svg=map.querySelector('svg.cm-circuit');
+    if(svg) clockAt(svg);
+    if(dot.now<dot.to) dot.raf=requestAnimationFrame(travel);
+  }
+  // Every clock in the drawing stands at the dot's moment: a nested svg (an estate chip's blueprint) keeps a clock of its
+  // own, so nothing plays apart from the run clock. The drawing names where the dot was placed once it stands there.
+  function clockAt(svg) {
+    const still=dot.now>=dot.to;
+    if(svg.animationsPaused?.() && Math.abs((svg.getCurrentTime?.() ?? -1)-dot.now)<1e-6 && (still ? svg.dataset.placed===dot.said : !('placed' in svg.dataset))) return;
+    for(const clock of [svg,...svg.querySelectorAll('svg')]) { clock.pauseAnimations?.(); clock.setCurrentTime?.(dot.now); }
+    if(still) svg.dataset.placed=dot.said; else delete svg.dataset.placed;
   }
 
   // The estate look with a run open, as the design draws it: every capability
@@ -457,7 +480,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // own proposals, each at the component it changes. Both are held to their contracts as they are built.
   const clip=(v,n)=>{ const s=value(v); return s.length<=n ? s : s.slice(0,n-1)+'…'; };
   function documentsOf(changes) {
-    const id=scene.cap.id,runs=runsNow();
+    const id=scene.cap.id,runs=drawnRuns();
     opened=runs.runs[0] ?? null;
     try {
       const edits=[...changes.values()].map(c=>{
@@ -494,9 +517,15 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       doc=runsDocument(id,[{...run,report,...(executions ? {executions} : {})}]);
     } catch(e) { reportError=e.message; }
     if(!doc) try { doc=runsDocument(id,run ? [run] : []); } catch(e) { error=e.message; doc=runsDocument(id,[]); }
-    runsCache={model,scene,key,doc};
+    // The circuit draws the open scenario: one that returned while its run goes on (a looping capability returns and
+    // carries on in its other scenarios) is drawn returned, its route through to the outcome it returned. The strip
+    // and the Runs level keep the run's own state.
+    let drawing=doc;
+    if(run?.state==='running' && model?.terminal) try { drawing=runsDocument(id,[runFromEvidence(scene.cap,scene.scenes,model,run.source,{scoped:true})]); } catch { drawing=doc; }
+    runsCache={model,scene,key,doc,drawing};
     return doc;
   }
+  function drawnRuns() { runsNow(); return runsCache.drawing ?? runsCache.doc; }
   // The executions in the open run where it reached another capability, each opening its own console scoped to
   // its execution in the same run; a child's tile names the operation that invoked it, where the circuit shows it.
   function executionsNow(owning) {

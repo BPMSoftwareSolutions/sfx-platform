@@ -741,6 +741,7 @@
     "leave",
     "end",
     "hold",
+    "catch",
     "sample",
     "own",
     "input",
@@ -760,6 +761,11 @@
      "type": "number",
      "minimum": 0,
      "description": "How long, in seconds, the dot rests where the run ended, every part showing what it did, before the run plays again."
+    },
+    "catch": {
+     "type": "number",
+     "exclusiveMinimum": 0,
+     "description": "The longest, in seconds, the dot takes to reach where a run clock places it: a place further than its speed covers in that time is reached faster, within it. A seek places the dot at once."
     },
     "sample": {
      "type": "number",

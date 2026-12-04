@@ -128,6 +128,15 @@ try {
   assert.equal(await slider.count(),1,'The seek track is in the run strip');
   await act('replay').click();
   await mode('replay');
+  // As the replay plays, the dot travels the route, lighting each part as it passes: the drawing's clock moves
+  // through the places between the steps, and the parts it has passed stay lit behind it.
+  const travelled=new Set();let passed=0;
+  for(let i=0;i<80 && travelled.size<4;i++) {
+    await page.waitForTimeout(100);
+    const o=await page.evaluate(`(${observeCircuit})(document.querySelector('#cm-map svg.cm-circuit'))`);
+    if(o.placed===null && o.at>0) { travelled.add(Math.round(o.at*100)); passed=Math.max(passed,o.lights.filter(l=>l.state==='done' || l.state==='visited').length); }
+  }
+  assert(travelled.size>=4 && passed>0,'The dot travels the route as the replay plays, and what it passed stays lit');
   await page.locator(strip+'.cm-strip-mode').getByText(W.modes.replay.label,{exact:true}).waitFor();
   assert.equal(await slider.isDisabled(),false,'The track seeks a replay');
   assert.match(await at(),said('strip-at',{length:Math.round(await duration()/100)/10}),'The track spans the replay clock');
@@ -337,7 +346,7 @@ try {
   assert.equal(new URL(page.url()).searchParams.get('look'),'estate');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, each run\'s route and lights placed by the run clock, explicit details unavailability, the run strip page (modes, marks, seek, pause, step, live, each control saying why it cannot act, typing kept across redraws), full and partial run clocks, delayed nested reads, child redraw after rewind, operation level restored, the Runs page, catalogue filter, the estate home page with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, each run\'s route and lights placed by the run clock, the dot travelling the route as a replay plays, explicit details unavailability, the run strip page (modes, marks, seek, pause, step, live, each control saying why it cannot act, typing kept across redraws), full and partial run clocks, delayed nested reads, child redraw after rewind, operation level restored, the Runs page, catalogue filter, the estate home page with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

@@ -95,6 +95,7 @@
         "speed": 1600,
         "dot": 11,
         "hold": 2.5,
+        "catch": 1,
         "sample": 2,
         "enter": [
           {
@@ -214,6 +215,7 @@
         "speed": 1600,
         "dot": 11,
         "hold": 2.5,
+        "catch": 1,
         "sample": 2,
         "enter": [
           {
@@ -328,6 +330,7 @@
         "speed": 900,
         "dot": 11,
         "hold": 2.5,
+        "catch": 1,
         "sample": 2,
         "enter": [
           {
@@ -456,6 +459,7 @@
         "speed": 1300,
         "dot": 11,
         "hold": 2.5,
+        "catch": 1,
         "sample": 2,
         "enter": [
           {
@@ -565,6 +569,7 @@
         "speed": 10000,
         "dot": 9,
         "hold": 3,
+        "catch": 1,
         "sample": 2,
         "enter": [
           {

@@ -1251,10 +1251,10 @@
         "about": "The API host is admitting the objective to the universal capability."
       },
       "following": {
-        "label": "Following run {run}: the capability it chose opens as it starts.",
+        "label": "Following run {run} on its circuit.",
         "tone": "good",
         "glyph": "signal",
-        "about": "The universal capability admitted the objective; its run opens as it starts."
+        "about": "The universal capability admitted the objective. Its run plays on this circuit; once the run invokes a capability, that capability's chip opens its circuit in this run."
       },
       "sign-in": {
         "label": "Sign in to run an objective. Nothing was admitted.",
