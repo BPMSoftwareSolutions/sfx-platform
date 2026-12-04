@@ -60,7 +60,8 @@
  "stage": {
   "since": "From {from}: still under way",
   "underWay": "still under way",
-  "following": "Following live events. Values appear as each step publishes them."
+  "following": "Following live events. Values appear as each step publishes them.",
+  "noFields": "Some completed steps have no published values for their panels."
  },
  "switch": {
   "label": "How to watch it",

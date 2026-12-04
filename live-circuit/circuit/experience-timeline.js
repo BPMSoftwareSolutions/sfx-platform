@@ -126,6 +126,7 @@ export function timelineOf(records, { at = new Date().toISOString() } = {}) {
 // Index each received prefix once. Component and root identities stay intact even
 // when different invocations publish the same operation or field name.
 const receiptIndexes = new WeakMap();
+const decoded = new WeakMap();
 export function cellPayload(built, execution, rule) {
   let index = receiptIndexes.get(built);
   if (!index) {
@@ -140,24 +141,50 @@ export function cellPayload(built, execution, rule) {
     }
     receiptIndexes.set(built, index);
   }
-  const cells = index.get(built.roots.get(execution.key));
-  if (!cells) return;
   const alternatives = rule.shape === 'outcomeShape' ? streamBindings.projections?.[execution.capability]?.[rule.cell] : null;
   for (const part of [rule, ...(alternatives ?? [])]) {
-    const receipts = cells.get(execution.capability + '.' + part.cell);
+    let origin = execution;
+    if (part !== rule && part.child) {
+      const children = built.timeline.executions.filter(x => x.parent === execution.key && x.capability === part.child && x.by === part.by);
+      if (children.length !== 1) continue;
+      origin = children[0];
+    }
+    const receipts = index.get(built.roots.get(origin.key))?.get(origin.capability + '.' + part.cell);
     const matches = p => p[rule.shape]?.payload != null && !p[rule.shape].payloadRef &&
       (!part.contract || p[rule.shape].contractId === part.contract);
     // A missing first-turn value cannot be supplied by a later turn.
     const receipt = rule.first ? receipts && matches(receipts[0]) && receipts[0] : receipts?.findLast(matches);
     const shape = receipt?.[rule.shape];
-    if (shape) return part.member ? { [part.member]: shape.payload } : shape.payload;
+    if (!shape || Object.entries(part.where ?? {}).some(([k, v]) => shape.payload?.[k] !== v)) continue;
+    let value = shape.payload;
+    if (part.json !== undefined) {
+      // Decode only the declared response body from this invocation. A digest,
+      // an unsuccessful exchange or malformed JSON supplies no financial data.
+      const raw = part.json ? value?.[part.json] : value;
+      if (typeof raw !== 'string') continue;
+      let fields = decoded.get(shape);
+      if (!fields) { fields = new Map(); decoded.set(shape, fields); }
+      if (!fields.has(part.json)) {
+        try { fields.set(part.json, JSON.parse(raw)); } catch { fields.set(part.json, null); }
+      }
+      value = fields.get(part.json);
+      if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+    }
+    return part.member ? { [part.member]: value } : value;
   }
 }
 
 // A whole result cell and the declared expressions that publish its fields
 // both carry evidence for this panel, including in a completed export.
 export function keptOutcome(built, kept) {
-  const matches = built.timeline.executions.filter(e => e.capability === kept.capability && (kept.by == null || e.by === kept.by));
+  const xs = built.timeline.executions;
+  const parents = kept.owner != null ? new Map(xs.map(e => [e.key, e.parent])) : null;
+  const matches = xs.filter(e => {
+    if (e.capability !== kept.capability || (kept.by != null && e.by !== kept.by)) return false;
+    if (!parents) return true;
+    for (let parent = e.parent; parent != null; parent = parents.get(parent)) if (parent === kept.owner) return true;
+    return false;
+  });
   return matches.length === 1 ? cellPayload(built, matches[0], { cell: kept.cell, shape: 'outcomeShape' }) : null;
 }
 

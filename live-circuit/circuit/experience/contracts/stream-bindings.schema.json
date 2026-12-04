@@ -6,7 +6,9 @@
   "$schema": { "const": "contracts/stream-bindings.schema.json" },
   "projections": { "type": "object", "additionalProperties": { "type": "object", "additionalProperties": {
    "type": "array", "items": { "type": "object", "required": ["cell", "contract"], "additionalProperties": false,
-    "properties": { "cell": { "type": "string" }, "contract": { "type": "string" }, "member": { "type": "string" } } }
+    "properties": { "cell": { "type": "string" }, "contract": { "type": "string" }, "member": { "type": "string" },
+     "child": { "type": "string" }, "by": { "type": "string" }, "json": { "type": "string" },
+     "where": { "type": "object", "additionalProperties": { "type": ["number", "string", "boolean"] } } } }
   } } },
   "capabilities": { "type": "object", "additionalProperties": { "type": "array", "items": { "$ref": "#/$defs/binding" } } }
  },

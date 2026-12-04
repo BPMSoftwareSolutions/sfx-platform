@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { RUNS } from './experience-kept.mjs';
 import { streamBindings } from './experience-data.js';
-import { timelineOf } from './experience-timeline.js';
+import { keptOutcome, timelineOf } from './experience-timeline.js';
 import { experienceExport, playbackOf, verifyExport } from './experience-export.js';
+import { readEndedRun } from './live-watch.js';
 
 // Deliver successive prefixes of the retained AVGO stream. No terminal record,
 // root output, or future cell is available to the reader.
@@ -13,13 +14,17 @@ test('the objective and financial charts appear on their own publishing events',
   const root = sources.run.capability.subject;
   const input = streamBindings.capabilities[root].find(b => b.shape === 'inputShape');
   const finance = Object.values(streamBindings.capabilities).flat().find(b => b.figures);
-  const response = streamBindings.projections[finance.child][finance.cell].find(p => p.member);
+  const exchange = streamBindings.projections[finance.child][finance.cell].find(p => p.child);
   const indexOf = (cap, cell, shape) => sources.records.findIndex(({ payload: p }) =>
     p.cellId === `cell:${p.cellAltitude}:${cap}.${cell}` && p[shape]?.payload != null);
   const read = count => {
     const built = timelineOf(sources.records.slice(0, count));
     assert.equal(built.run.ended, false);
-    const { stage, values } = playbackOf({ built, circuits: sources.circuits, observing: true, running: true, elapsed: built.timeline.ms });
+    const { stage, values } = playbackOf({ built, circuits: sources.circuits, observing: true, running: true, elapsed: built.timeline.ms, livePanels: true });
+    for (const frame of stage.frames.filter(f => f.class === 'cx-panel')) {
+      assert.ok(stage.values.some(v => Object.hasOwn(values.values, v.id) && v.x >= frame.x && v.x < frame.x + frame.w &&
+        v.y >= frame.y && v.y < frame.y + frame.h), 'Every live panel contains a published value');
+    }
     return Object.fromEntries(stage.values.filter(v => Object.hasOwn(values.values, v.id)).map(v => [v.label, values.values[v.id]]));
   };
   const first = indexOf(root, input.cell, input.shape);
@@ -28,18 +33,31 @@ test('the objective and financial charts appear on their own publishing events',
   assert.equal(read(first)[objective], undefined);
   assert.equal(read(first + 1)[objective], sources.output.value.objective);
 
-  const published = indexOf(finance.child, response.cell, 'outcomeShape');
+  // Earlier model calls used the same exchange operation. Only a body from
+  // the exchange nested under this report's financial-data call can fill it.
+  const full = timelineOf(sources.records), xs = full.timeline.executions;
+  const service = xs.find(x => x.capability === finance.child && x.by === finance.by);
+  const child = xs.find(x => x.parent === service.key && x.capability === exchange.child && x.by === exchange.by);
+  const published = sources.records.findIndex(({ payload: p }) => p.rootExecutionId === full.roots.get(child.key) &&
+    p.cellId === `cell:${p.cellAltitude}:${exchange.child}.${exchange.cell}` && p.outcomeShape?.payload);
   assert.ok(published > first);
   assert.equal(read(published)[finance.figures.chart], undefined);
   const values = read(published + 1);
   assert.ok(values[finance.figures.chart].chart.marks.length > 0);
-  const raw = sources.records[published].payload.outcomeShape.payload;
+  const raw = JSON.parse(sources.records[published].payload.outcomeShape.payload[exchange.json]);
+  const kept = { capability: exchange.child, by: exchange.by, cell: exchange.cell };
+  assert.equal(keptOutcome(full, kept), null, 'Several turns used the same exchange');
+  assert.ok(keptOutcome(full, { ...kept, owner: service.key }) === sources.records[published].payload.outcomeShape.payload,
+    'Replay resolves the exact exchange in the finance branch');
   const rows = values[finance.figures.table].blocks[0].table.rows;
   for (const { cells } of rows) {
     const path = finance.figures.items[cells[0].runs[0].t].split('/').slice(2);
     assert.equal(cells[1].runs[0].t, String(path.reduce((v, key) => v[key], raw)));
   }
   assert.equal(values[objective], sources.output.value.objective);
+  // Later source calls can return with timing alone. Keep displaying earlier
+  // values and never allocate an empty chart while the final output is pending.
+  assert.ok(read(sources.records.findIndex(r => r.kind === 'run-end'))[finance.figures.chart].chart.marks.length);
 });
 
 test('a failed final output read preserves published values in the playback and its export', async () => {
@@ -52,4 +70,18 @@ test('a failed final output read preserves published values in the playback and 
   const checked = await verifyExport(doc);
   assert.ok(checked.reproduces && checked.recorded);
   assert.deepEqual(checked.tieOut.findings.filter(f => ['values-read', 'export-contract'].includes(f.rule)), []);
+});
+
+test('the estate subscription displays the final output even while its summary read is pending', async () => {
+  const { sources } = JSON.parse(await readFile(new URL('export.json', RUNS[0].kept), 'utf8'));
+  const { promise, resolve } = Promise.withResolvers(), updates = [], reads = [];
+  const done = readEndedRun(sources.run.runId, async path => {
+    reads.push(path);
+    return path.endsWith('/output') ? sources.output.value : promise;
+  }, part => updates.push(part));
+  await new Promise(setImmediate);
+  assert.deepEqual(updates, [{ output: sources.output.value }]);
+  resolve(sources.run); await done;
+  assert.deepEqual(updates[1], { run: sources.run });
+  assert.deepEqual(reads, ['/workspace/runs/' + sources.run.runId, '/workspace/runs/' + sources.run.runId + '/output']);
 });

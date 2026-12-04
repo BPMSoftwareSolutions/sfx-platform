@@ -205,10 +205,45 @@ waits for further events. It does not request the final output to fill a live pa
 `experience/data/stream-bindings.json` identifies the publishing operation, shape contract
 and field. An inner expression can publish part of a result before its parent returns.
 Resolve each value in its owning execution or an unambiguous child at the named call site.
+A successful exchange nested under the declared Finance15 call can publish its JSON
+response body before the enclosing operation returns. Only the declared body of that
+exchange supplies these figures. Other calls to the same exchange provide no evidence
+for the panel. When multiple turns use the same source and call site, keep the owning
+card's execution key in the playback pointer.
 A record containing only timing, disposition or a payload reference advances the circuit
 without supplying financial figures. The final output supplies any report fields it is
 the first to publish. If that read fails, retain the values received through the stream
 and show the read error.
+
+While watching a run, allocate a chart or table panel when it has a published value.
+Until then, show the source activity and its observed return. Group missing fields by
+source so an empty panel cannot imply that a financial result was delivered. A completed
+report with missing source values keeps the same availability information in replay
+and export.
+
+### Publication needed for longer reports
+
+Staging run `30a9ca71-50ad-4327-961d-37d4f83d6699` requested a financial report for
+O'Reilly Auto Parts. Its 2,987 events have contiguous cursors and the closing capture
+reports zero drops. Cursor 418 was the last cell to include an input or outcome shape.
+OV3 called the report at cursor 1218. Its source calls returned, but no later event
+contained the report's financial figures or a readable reference to them.
+
+This matches the SDA observation filter's declared invocation byte budget. Its
+`observation-filter.v1` conformance corpus specifies that once the cumulative budget
+is exceeded, later events keep scalar testimony and suppress shapes. The default is
+524,288 bytes. Counting the compact published observation payloads through the last
+shape, excluding graph and lifecycle records, gives 523,038 bytes on this run and
+523,690 bytes on the shorter AVGO run `45b4672f-c0ac-45d7-9653-07abff10b251`.
+A contiguous stream alone therefore does not qualify live report delivery.
+
+**Request for the API host and estate owner.** Publish the declared, redacted business
+output or an authorized readable reference when a source returns, including after the
+diagnostic shape budget is exhausted. Tie it to the run, execution, call site and output
+contract. Preserve disclosure and size limits. Qualify with a multi-turn report whose
+financial call starts after the last diagnostic shape. Verify that a financial figure
+and its chart are visible before the root output can be read. Raising a client's read
+limit or fetching the completed report cannot establish this property.
 
 Both drawings use the same declaration promises. The declaration queue prioritizes scenario
 reads and limits concurrency to `kinds.json` `reads.atOnce`. Each arriving declaration or graph
@@ -389,6 +424,18 @@ are the estate export's (`docs/estate-playback-export/evidence/ebf2933f/`), read
 folder here holds only the reads that folder lacks. Neither client serves either folder.
 
 ## Historical measurements
+
+On 2026-12-04 the hosted browser submitted **Generate a financial performance report for
+AVGO** to OV3. Run `5c1dde0f-3c97-4b70-b40d-857c676ec117` used one event stream.
+Browser measurements found 19 visible value slots and five charts with painted marks at
+42.3 seconds, before the final output read. After the read there were 68 slots and 12
+charts. In contrast, withholding the final output from the retained multi-turn run
+`30a9ca71-50ad-4327-961d-37d4f83d6699` left no published financial chart values.
+The corrected browser showed the actual source returns and no empty chart frames.
+Releasing that run's single output read produced 18 populated panels with eight charts.
+The completed report did not contain all the source figures either. Its downloaded
+playback reproduced from its sources. Its 38 findings concerned undeclared returned
+variants. There were no value or layout contract findings.
 
 On 2026-12-04 the local desktop submitted **Generate a financial performance report for AVGO**
 to OV3 on staging. For run `447a2017-2335-4ca6-95c0-849ed5894536` the objective was visible

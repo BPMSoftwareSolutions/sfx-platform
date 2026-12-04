@@ -40,7 +40,7 @@ const schema = file => contracts.get(file);
 // Everything the page draws a run from: each capability's document from its reads, the contract that draws it, the
 // alignment, the stage and its values. A circuit whose reads do not make a document is named with why.
 //   playbackOf({ built, circuits, output, at, running, elapsed }) → { M, chosen, A, stage, values, failed }
-export function playbackOf({ built, circuits, output = null, at, running = false, elapsed = 0, observing = true }) {
+export function playbackOf({ built, circuits, output = null, at, running = false, elapsed = 0, observing = true, livePanels = false }) {
   const capabilities = new Map(), failed = new Map();
   for (const c of circuits) { try { capabilities.set(c.capability, circuitDocument(c)); } catch (e) { failed.set(c.capability, e.message); } }
   const timelines = new Map([[built.timeline.short, built.timeline]]);
@@ -50,7 +50,8 @@ export function playbackOf({ built, circuits, output = null, at, running = false
   const A = align(M);
   const root = built.timeline.executions[0]?.capability;
   const stream = observing ? streamValues(built, M.experiences) : null;
-  const stage = M.experiences.has(root) ? runStage(M, built.timeline, { running, elapsed, bind: stream?.bind }) : null;
+  let stage = M.experiences.has(root) ? runStage(M, built.timeline, { running, elapsed, bind: stream?.bind,
+    published: livePanels && !output?.read ? (stream?.values ?? {}) : undefined }) : null;
   const values = !stage ? null : !output && stream ? { read: null, because: null, values: stream.values } : valuesOf(stage, { output, built, at });
   // The final report supplies its own formatted fields. Omitted fields and a
   // failed final read must not discard evidence that reached the live page.
@@ -58,6 +59,10 @@ export function playbackOf({ built, circuits, output = null, at, running = false
     for (const [id, value] of Object.entries(stream.values))
       if (!Object.hasOwn(values.values, id)) values.values[id] = value;
   }
+  // A completed report can also lack a source's values. Replay and export
+  // keep the same compact layout and the source's recorded return time.
+  if (stage && values && output && stage.values.some(v => !Object.hasOwn(values.values, v.id)))
+    stage = runStage(M, built.timeline, { running, elapsed, published: values.values });
   return { M, chosen, A, stage, values, failed };
 }
 

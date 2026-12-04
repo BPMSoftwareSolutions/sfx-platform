@@ -91,7 +91,7 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
     // real time until its next layout, and the stage's length, which every animation's timing is a part of, changes only
     // once a span.
     const elapsed = S.running ? (Math.floor(sinceStart(usable) / K.stage.ahead) + 2) * K.stage.ahead : 0;
-    const P = playbackOf({ built: usable, circuits, output: S.output, at: S.outputAt ?? new Date().toISOString(), running: S.running, elapsed, observing: !source?.ambiguous });
+    const P = playbackOf({ built: usable, circuits, output: S.output, at: S.outputAt ?? new Date().toISOString(), running: S.running, elapsed, observing: !source?.ambiguous, livePanels: true });
     for (const [c, why] of P.failed) S.failures.set(c, fill(W.reasons.capFailed, { capability: c, why }));
     if (!P.stage && !S.running) S.because = S.failures.get(rootCap) ?? W.reasons.noRun;
     Object.assign(S, { circuits, P, built: usable });

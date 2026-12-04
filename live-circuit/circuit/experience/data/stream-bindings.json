@@ -5,7 +5,9 @@
    "result": [
     { "cell": "result:expression", "contract": "semantic-value.v1" },
     { "cell": "result:expression.then", "contract": "semantic-value.v1" },
-    { "cell": "result:expression.then.fields.response", "contract": "semantic-value.v1", "member": "response" }
+    { "cell": "result:expression.then.fields.response", "contract": "semantic-value.v1", "member": "response" },
+    { "cell": "result:expression.then.fields.response.value", "contract": "semantic-value.v1", "json": "", "member": "response" },
+    { "child": "http-exchange", "by": "exchange", "cell": "exchange", "contract": "semantic-value.v1", "where": { "status": "200" }, "json": "body", "member": "response" }
    ]
   }
  },

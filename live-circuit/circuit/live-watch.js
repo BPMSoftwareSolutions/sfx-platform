@@ -2,6 +2,17 @@
 import W from './experience/data/words.json' with { type: 'json' };
 import { fill } from './experience-fill.js';
 
+// For runs followed on the estate channel, publish the stored output and
+// summary independently. The shared observer already holds the events.
+export function readEndedRun(id, read, update) {
+  const base = '/workspace/runs/' + encodeURIComponent(id);
+  const failed = error => update({ error: error.message });
+  return Promise.all([
+    read(base).then(run => update(run?.runId === id ? { run } : { error: W.reasons.runIdentity }), failed),
+    read(base + '/output').then(output => update({ output }), failed),
+  ]);
+}
+
 export function createLiveWatch({ runtime, maintenance, declaration, read, requestedRun, render }) {
   const surface = document.getElementById('region-console');
   const strip = surface.querySelector('[data-slot="run-strip"]');
@@ -108,15 +119,9 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
     const matches = source && runtime.runIdOf(source) === id;
     if (!rs.apiOwned && id && matches && source.ended && external?.id !== id) {
       const entry = external = { id };
-      const base = '/workspace/runs/' + encodeURIComponent(id);
-      Promise.allSettled([read(base), read(base + '/output')]).then(([run, output]) => {
-        if (run.status === 'fulfilled') {
-          if (run.value?.runId === id) entry.run = run.value;
-          else entry.error = W.reasons.runIdentity;
-        }
-        if (output.status === 'fulfilled') entry.output = output.value;
-        const failed = [run, output].find(result => result.status === 'rejected');
-        if (failed) entry.error = failed.reason.message;
+      void readEndedRun(id, read, part => {
+        if (external !== entry) return;
+        Object.assign(entry, part);
         frame();
       });
     }

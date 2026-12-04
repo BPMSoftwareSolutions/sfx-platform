@@ -42,9 +42,9 @@ const empty = () => ({ frames: [], wires: [], words: [], glyphs: [], marks: [], 
 /**
  * A run as the person lives it, from its timeline. running: the run has not ended, and elapsed is the time since it
  * started (ms): it is laid out to then, with no hold.
- * @param {any} M the model (experience-data.js model) @param {any} T the run's timeline @param {{ running?: boolean, elapsed?: number, bind?: Function }} [at]
+ * @param {any} M the model (experience-data.js model) @param {any} T the run's timeline @param {{ running?: boolean, elapsed?: number, bind?: Function, published?: Record<string, any> }} [at]
  */
-export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
+export function runStage(M, T, { running = false, elapsed = 0, bind, published } = {}) {
   const K = M.kinds, S = K.stage, W = K.words;
   const beatKind = (/** @type {string} */ id) => K.beats.find((/** @type {any} */ b) => b.id === id);
   const showKind = (/** @type {any} */ show) => K.shows.find((/** @type {any} */ k) => k.id === (show.as ?? 'words'));
@@ -115,7 +115,9 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
     // A value read from an execution's kept outcome names that execution's capability, the operation that invoked it and its own operation.
     pointers[id] = { ...(kept ? { kept } : {}), ...(show.value ? { pointer: base + show.value } : {}), ...(as === 'document' ? { whole: true } : {}), ...(show.from ? { from: show.from } : {}), ...chart };
     bind?.(id, execution, show, pointers[id], base);
+    if (published && !Object.hasOwn(published, id)) return false;
     D.values.push({ id, x: r1(x), y: r1(y), w: r1(w), h: r1(h), label: show.label, glyph: show.glyph, as, ...(show.wide ? { wide: true } : {}), ...(C ? { chart: true } : {}), ...(C || as === 'document' || (show.from && !show.from.cell) ? { rich: true } : {}), ...(show.unit ? { unit: show.unit } : {}), ...(appear ? { appear } : {}) });
+    return true;
   };
   /** Only while a part works: shown from a to b (from a on, while it has not ended). @returns {Clocked | undefined} */
   const during = (/** @type {number | null} */ a, /** @type {number | null} */ b) => (a == null ? undefined : b == null ? from(a) : { values: a > 0 ? 'hidden;visible;hidden' : 'visible;hidden', keyTimes: a > 0 ? `0;${kt(a)};${kt(Math.max(b, a + 1))}` : `0;${kt(b)}` });
@@ -133,12 +135,25 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
    */
   const panels = (items, x, y, w, value) => {
     const cols = S.panel.cols, gap = S.panel.gap, cw = (w - gap * (cols - 1)) / cols;
+    let missingAt = Infinity;
     let cy = y, col = 0, rowH = 0;
     for (const it of items) {
       const span = it.show.wide ? cols : 1;
+      const previous = [cy, col, rowH];
       if (col + span > cols) { cy += rowH + gap; col = 0; rowH = 0; }
       const pw = span * cw + (span - 1) * gap, px = x + col * (cw + gap), ph = panelH(it.show, pw);
       const appear = from(it.a), filled = from(it.b);
+      const bx = px + 14, by = cy + S.panel.head, bw = pw - 28, start = D.values.length;
+      if (it.show.as === 'facts') {
+        const k = showKind(it.show), per = Math.max(1, Math.floor((bw + S.panel.factGap) / (S.panel.factW + S.panel.factGap))), fw = (bw - S.panel.factGap * (per - 1)) / per;
+        it.show.facts.forEach((/** @type {any} */ f, /** @type {number} */ j) => value(f, it.base, bx + (j % per) * (fw + S.panel.factGap), by + Math.floor(j / per) * (k.h + S.panel.factGap), fw, k.h, filled, it.kept));
+      } else value(it.show, it.base, bx, by, bw, showKind(it.show).h, filled, it.kept);
+      if (published && D.values.length === start) {
+        // Keep the slot IDs stable while only giving space to published content.
+        [cy, col, rowH] = previous;
+        if (it.b != null) missingAt = Math.min(missingAt, it.b);
+        continue;
+      }
       D.frames.push({ class: 'cx-panel', x: r1(px), y: r1(cy), w: r1(pw), h: r1(ph), rx: 16, ...(appear ? { appear } : {}), light: light('cx-panel', it.a, it.b, it.failed) });
       D.glyphs.push({ class: 'cx-panel-glyph', name: it.show.glyph, x: r1(px + 16), y: r1(cy + 14), size: 20, ...(appear ? { appear } : {}) });
       word('cx-panel-name', px + 46, cy + 30, 15, it.show.label, appear);
@@ -147,17 +162,19 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
         word('cx-panel-sub cx-doing', px + pw - 16, cy + 30, 12, wrap(it.doing, sub)[0], during(it.a, it.b));
         if (it.b != null) word('cx-panel-sub cx-done', px + pw - 16, cy + 30, 12, wrap(it.done, sub)[0], filled);
       }
-      const bx = px + 14, by = cy + S.panel.head, bw = pw - 28;
-      const working = during(it.a, it.b);
+      const working = !published && during(it.a, it.b);
       if (working) [0.92, 0.74, 0.84].forEach((f, j) => D.frames.push({ class: 'cx-skel', x: r1(bx + 4), y: r1(by + 8 + j * 22), w: r1((bw - 8) * f), h: 10, rx: 5, appear: working }));
-      if (it.show.as === 'facts') {
-        const k = showKind(it.show), per = Math.max(1, Math.floor((bw + S.panel.factGap) / (S.panel.factW + S.panel.factGap))), fw = (bw - S.panel.factGap * (per - 1)) / per;
-        it.show.facts.forEach((/** @type {any} */ f, /** @type {number} */ j) => value(f, it.base, bx + (j % per) * (fw + S.panel.factGap), by + Math.floor(j / per) * (k.h + S.panel.factGap), fw, k.h, filled, it.kept));
-      } else value(it.show, it.base, bx, by, bw, showKind(it.show).h, filled, it.kept);
       col += span; rowH = Math.max(rowH, ph);
       if (col >= cols) { cy += rowH + gap; col = 0; rowH = 0; }
     }
-    return col ? cy + rowH + gap - y : cy - y;
+    if (col) cy += rowH + gap;
+    if (Number.isFinite(missingAt)) {
+      for (const line of fit(PAGE.stage.noFields, 14, w - 28)) {
+        word('cx-time', x + 14, cy + 18, 14, line, from(missingAt));
+        cy += 22;
+      }
+    }
+    return cy - y;
   };
 
   /** An execution's beats: each step presented as a beat with the steps folded into it, when they ran, and what each invoked. @param {any} E @param {any} x */
@@ -394,8 +411,9 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
       const items = base == null ? [] : (rg.shows ?? []).map((/** @type {any} */ v) => {
         const of = list.filter((/** @type {any} */ c) => c.capability === v.after && (v.by == null || c.by === v.by));
         const name = nameOf(M, v.after);
+        const scoped = v.cell && T.executions.filter((/** @type {any} */ c) => c.capability === v.after && (v.by == null || c.by === v.by)).length > 1;
         return {
-          show: v, base: v.cell ? '' : base, ...(v.cell ? { kept: { capability: v.after, ...(v.by ? { by: v.by } : {}), cell: v.cell } } : {}), a: of.length ? Math.min(...of.map((/** @type {any} */ c) => c.admitted)) : null, b: of.length && of.every((/** @type {any} */ c) => c.returned != null) ? Math.max(...of.map((/** @type {any} */ c) => c.returned)) : null,
+          show: v, base: v.cell ? '' : base, ...(v.cell ? { kept: { capability: v.after, ...(v.by ? { by: v.by } : {}), cell: v.cell, ...(scoped ? { owner: x.key } : {}) } } : {}), a: of.length ? Math.min(...of.map((/** @type {any} */ c) => c.admitted)) : null, b: of.length && of.every((/** @type {any} */ c) => c.returned != null) ? Math.max(...of.map((/** @type {any} */ c) => c.returned)) : null,
           failed: false, doing: fill(W.regionWaits, { capability: name, n: of.length }), done: fill(W.regionRead, { capability: name, n: of.length }),
         };
       });
@@ -404,15 +422,18 @@ export function runStage(M, T, { running = false, elapsed = 0, bind } = {}) {
       cy += rh + 20;
     }
     if (stepPanels.length) cy += panels(stepPanels, cx0 + pad, cy, w - pad * 2, value) + 4;
-    if (E.result && base != null && x.returned != null) {
+    if (E.result && base != null && (x.returned != null || published && running)) {
       const done = from(x.returned);
-      word('cx-stage-name', cx0 + pad + 2, cy + 18, 16, E.result.label, done);
+      const headingY = cy, start = D.values.length;
       cy += 32;
       const short = E.result.shows.filter((/** @type {any} */ v) => stands(v) === 'beside'), long = E.result.shows.filter((/** @type {any} */ v) => stands(v) !== 'beside');
       const vw = Math.min(320, (w - pad * 2 - 12 * (short.length - 1)) / Math.max(1, short.length));
-      short.forEach((/** @type {any} */ v, /** @type {number} */ i) => value(v, base, cx0 + pad + i * (vw + 12), cy, vw, 56, done));
-      if (short.length) cy += 68;
-      for (const v of long) { const h = showKind(v).h; value(v, base, cx0 + pad, cy, w - pad * 2, h, done); cy += h + 12; }
+      let shortCount = 0;
+      for (const v of short) if (value(v, base, cx0 + pad + shortCount * (vw + 12), cy, vw, 56, done)) shortCount++;
+      if (shortCount) cy += 68;
+      for (const v of long) { const h = showKind(v).h; if (value(v, base, cx0 + pad, cy, w - pad * 2, h, done)) cy += h + 12; }
+      if (D.values.length > start || !published) word('cx-stage-name', cx0 + pad + 2, headingY + 18, 16, E.result.label, done);
+      else cy = headingY;
     }
     const h = cy - y + pad - 12;
     D.frames.splice(frameAt > 0 ? frameAt : 0, 0, { class: 'cx-card', x: r1(cx0), y: r1(y), w: r1(w), h: r1(h), rx: 20, ...(appear ? { appear } : {}), light: light(`cx-card cx-tone-${end?.tone ?? 'partial'}`, x.admitted, x.returned, end?.tone === 'bad') });
