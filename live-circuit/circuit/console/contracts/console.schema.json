@@ -808,6 +808,7 @@
         "playback-cards",
         "playback-executions",
         "route-order",
+        "route-timing",
         "lights-evidence",
         "statuses-evidence",
         "playback-clock",
@@ -857,6 +858,9 @@
          "$ref": "#/$defs/rule"
         },
         "route-order": {
+         "$ref": "#/$defs/rule"
+        },
+        "route-timing": {
          "$ref": "#/$defs/rule"
         },
         "lights-evidence": {

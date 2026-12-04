@@ -50,10 +50,17 @@ The run's route and lights are the engine's: each view's trace in `views.json`,
 walked by `traceOf` on the drawing shown and lit by `lightsOf`, which the
 circuit block draws as the dot, the route behind it and each part's light. The
 run is the runs document's, built from the open run's evidence (completed,
-failed or running). The run clock drives the drawing's clock. The trace marks
-where each step stands lit as current, and the run clock names the mark the dot
-is bound for: in a replay, the step under way; for a running run, where its
-route ends; for an ended run, the whole route. The dot travels there along the
+failed or running). The run clock drives the drawing's clock. Under the circuit
+contract, the trace marks each step of each execution: where it stands on the route,
+lit as current, and when it ran on the run clock (`from`, `to`), with when the
+route returns. The run clock names the mark the dot is bound for:
+- in a replay, the deepest step under way, by the marks alone (`markAt`);
+- for a running run, where its route ends;
+- for an ended run, the whole route.
+
+The marks are timed from the console's evidence model (`timingOf`,
+`estateTiming`). A run still going is timed by no run clock, so its marks carry
+null spans. The dot travels there along the
 route at the view's speed (in a replay, at least the replay's rate), lighting
 each part as it passes and leaving the route behind it lit, then waits. A mark
 further than the view's `catch` seconds at that speed is reached within `catch`,
@@ -198,8 +205,12 @@ through. It requires words for every value a contract enumerates.
 
 `estate-export.test.mjs` holds the estate playback export over a retained live run
 and its scenario reads ([evidence](../../estate-playback-export/evidence/ebf2933f/)):
-where each rule holds, each finding the run gives, and one changed source or layer
-per rule that the rule must find. When console work changes what the estate draws,
+- that the circuit contract times every mark and binds the dot by the marks;
+- where each rule holds, and each finding the run gives;
+- one changed source or layer per rule, which the rule must find.
+
+Write such tests from the contract first, and keep them red until the contract,
+the engine and the console align. Never assert a platform defect as expected. When console work changes what the estate draws,
 export a live run and run `node live-circuit/circuit/verify-estate-export.mjs <file>`.
 A new finding is a place where the playback departs from the evidence.
 

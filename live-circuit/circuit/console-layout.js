@@ -182,9 +182,13 @@ function middleOf(node) {
  * The dot's route through one view, walked along the drawing's declared wires. A view whose trace goes through the run's steps visits, for each step
  * of the capability, what the step calls and back; one whose trace goes through the run's calls (the estate) visits each execution's card in turn,
  * and at every operation that called, the card of each execution it reached, in the order the run made them, out along the call and back.
+ * Each step's mark carries the span the step ran on the run clock and the route says when the run it draws returned (the circuit contract's
+ * marks), from the run's evidence as the caller's timing gives it; with no timing, the route is drawn untimed.
  * @param {string} view @param {any} d @param {any} run @param {any} R @param {number} N @param {any[]} [executions] the run's, for a trace through its calls
+ * @param {{ spans: Map<string, { from: number, to: number | null }>, returned: number | null } | null} [timing] each step's span by `${key} ${step}` (key root for the
+ *   execution the view is drawn for), and when that run returned, in ms on the run clock (timingOf, estateTiming)
  */
-function traceOf(view, d, run, R, N, executions) {
+function traceOf(view, d, run, R, N, executions, timing = null) {
   if (!run) return null;
   const T = V.views[view].trace, failed = R.state === 'failed', running = R.state === 'running', last = failed ? Math.max(0, R.failedAt) + 1 : running ? R.reached : N;
   /** @type {{ id: string, into: boolean, at: number }[]} */
@@ -207,13 +211,15 @@ function traceOf(view, d, run, R, N, executions) {
     const X = executions ?? [], byKey = new Map(X.map((/** @type {any} */ x) => [x.key, x])), cardOf = cardsOf(X);
     /** One execution's card, entered, stepped through and left; at each call, the card of the execution it reached and back. @param {any} x */
     const walk = (x) => {
-      const card = /** @type {string} */ (cardOf.get(x.capability)), ops = x.operations, stop = x.key === 'root' && failed ? Math.max(0, R.failedAt) + 1 : 0;
+      // The contract names the execution the view is drawn for root, and each it called by its key in the run.
+      const root = x === X[0], key = root ? 'root' : x.key;
+      const card = /** @type {string} */ (cardOf.get(x.capability)), ops = x.operations, stop = root && failed ? Math.max(0, R.failedAt) + 1 : 0;
       for (const v of T.enter) visit(v, 1, card);
       for (let s = 1; s <= ops.length; s++) {
-        if (stop && s === stop) { const at = visits.length; for (const v of T.fail) visit(v, s, card); mark(x.key, s, at); return false; }
+        if (stop && s === stop) { const at = visits.length; for (const v of T.fail) visit(v, s, card); mark(key, s, at); return false; }
         const step = visits.length;
         for (const v of T.step) visit(v, s, card);
-        mark(x.key, s, step);
+        mark(key, s, step);
         // A run still going: the route ends on the step its first execution has reached.
         if (running && x === X[0] && s === R.reached) return false;
         for (const k of ops[s - 1].calls ?? []) {
@@ -289,8 +295,12 @@ function traceOf(view, d, run, R, N, executions) {
   const trace = { d: `M${pts.map(([x, y]) => `${r1(x)} ${r1(y)}`).join('L')}`, r: T.dot, dur: `${r1(total)}s`, keyPoints: '0;1;1', keyTimes: `0;${f};1`, class: `cm-dot cm-k-${V.tones[view][failed ? 'failure' : 'success']}`,
     // What the dot has passed stays lit behind it: the same route drawn up to the dot, on the dot's clock, and held whole while the run's end shows.
     trail: { class: `cm-run-trail cm-k-${V.tones[view][failed ? 'failure' : 'success']}`, offsets: '1;0;0' },
-    // Where on the dot's clock (0 to 1 of dur) each step begins and the run ends, for a run clock that places the dot itself.
-    seconds: r1(total), marks: { steps: marks.map((m) => ({ key: m.key, step: m.step, t: Math.round(Math.min(1, (visits[m.i].at / length) * f) * 1e4) / 1e4 })), end: f } };
+    // Where on the dot's clock (0 to 1 of dur) each step begins and the run ends, and when on the run clock each step ran and the run returned,
+    // for a run clock that places the dot itself (markAt).
+    seconds: r1(total), marks: { steps: marks.map((m) => {
+      const span = timing?.spans.get(`${m.key} ${m.step}`);
+      return { key: m.key, step: m.step, t: Math.round(Math.min(1, (visits[m.i].at / length) * f) * 1e4) / 1e4, from: span?.from ?? null, to: span ? span.to : null };
+    }), end: f, returned: timing?.returned ?? null } };
   // Through the run's calls, each card stands hidden until the dot first reaches it, and so does every wire into it: each circuit appears as it is
   // invoked, its chip, its parts and its own wires at once, a call when the dot first takes it. Under each, what its execution has reached shows in
   // turn, and the canvas widens to fit every card shown so far.
@@ -452,7 +462,7 @@ function estateView(cap, runs, ex, decls, runsOf, consoles) {
     const callers = X.filter((/** @type {any} */ e) => e.capability === c && e.parent !== null).map((/** @type {any} */ e) => `${byKey.get(e.parent).capability} · ${e.by}`);
     const hx = x0 + C.pad, inspect = console ? wide(W['estate-inspect'], T.small) + 16 : 0;
     A.node({
-      id: `card-${i}`, card, label: c, cls: tone, box: [hx, y0 + C.pad, pw, C.head + C.sub], ...(me ? { at: 'boundary' } : console ? { href: `?cap=${c}` } : {}),
+      id: `card-${i}`, card, label: c, cls: tone, box: [hx, y0 + C.pad, pw, C.head + C.sub], ...(me ? { at: 'boundary' } : console ? { href: hrefOf(c, 'estate', 'circuit') } : {}),
       shapes: [A.rect([hx, y0 + C.pad, pw, C.head + C.sub], 'cm-s cm-s-bare', 10)],
       glyphs: d.emblem ? [] : [A.g('capability', hx, y0 + C.pad + 6, 26, tone)],
       marks: d.emblem ? [A.m(d.emblem, hx, y0 + C.pad + 4, 30)] : [],
@@ -1697,15 +1707,36 @@ return {wideView,blueprint,nodeView,language,estateView,components,traceOf,runOf
 export const {wideView,blueprint,nodeView,language,estateView,components,traceOf,runOf,executionsOf,runsFor}=layoutEngine();
 
 /**
- * Where the run clock places the dot on a drawing's clock (0 to 1 of its trace's dur): a run still going, where its route ends; an ended
- * run, followed live or replayed to its end, the whole route; a replay, the mark of the step its first execution has under way, or the
- * route's start before its first step. A replay of a scenario that has returned is placed as one replayed to its end.
- * @param {any} trace a view's trace (traceOf) @param {{ key: string | null, step: number, running: boolean, replaying: boolean, terminal: boolean }} at
+ * Where a run clock at `ms` binds the dot, by the circuit contract's marks alone: the mark of the step under way then (from ≤ ms ≤ to), the
+ * one that started last where several are (a call's steps start after the step that made it, so the deepest); between steps, the last that
+ * started; before the first, the route's start; once the run the route draws has returned, the route's end. Untimed marks bind nothing.
+ * @param {any} trace a view's trace (traceOf) @param {number} ms on the run clock
+ * @returns {{ t: number, mark: { key: string, step: number } | null }} t on the dot's clock (0 to 1 of dur)
  */
-export function placeOf(trace, { key, step, running, replaying, terminal }) {
+export function markAt(trace, ms) {
+  const marks = trace?.marks;
+  if (!marks) return { t: 0, mark: null };
+  if (marks.returned != null && ms >= marks.returned) return { t: marks.end, mark: null };
+  /** @type {any} */ let now = null, last = null;
+  const later = (/** @type {any} */ m, /** @type {any} */ than) => !than || m.from > than.from || (m.from === than.from && m.t > than.t);
+  for (const m of marks.steps) {
+    if (m.from == null || m.from > ms) continue;
+    if (later(m, last)) last = m;
+    if ((m.to == null || ms <= m.to) && later(m, now)) now = m;
+  }
+  const m = now ?? last;
+  return m ? { t: m.t, mark: { key: m.key, step: m.step } } : { t: 0, mark: null };
+}
+
+/**
+ * Where the run clock places the dot on a drawing's clock (0 to 1 of its trace's dur): a run still going, where its route ends; an ended
+ * run, followed live or replayed to its end, the whole route; a replay, where its run clock binds the dot by the route's marks (markAt).
+ * @param {any} trace a view's trace (traceOf) @param {{ running: boolean, replaying: boolean, ms: number }} at ms: the replay's place on the run clock
+ */
+export function placeOf(trace, { running, replaying, ms }) {
   if (running) return trace.marks.end;
-  if (!replaying || terminal) return 1;
-  return step ? trace.marks.steps.find((/** @type {any} */ m) => m.key === key && m.step === step)?.t ?? 0 : 0;
+  if (!replaying) return 1;
+  return markAt(trace, ms).t;
 }
 
 /**

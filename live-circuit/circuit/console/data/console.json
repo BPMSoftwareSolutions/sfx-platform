@@ -1560,6 +1560,13 @@
           "about": "The dot’s route marks each step of each execution once, along the route, in the order the evidence started them.",
           "found": "{capability} step {step}: its mark is at {found}, where {expected}."
         },
+        "route-timing": {
+          "label": "Every step’s mark is timed as the step ran.",
+          "tone": "quiet",
+          "glyph": "route",
+          "about": "Each step of each execution is marked on the dot’s route with the span it ran on the run clock, as the evidence times it, to the coarser clock’s millisecond; no mark stands for a step that did not run.",
+          "found": "{capability} step {step} is marked as running {found} ms on the run clock, where the evidence has {expected}."
+        },
         "lights-evidence": {
           "label": "Each operation is lit as its executions ran it.",
           "tone": "quiet",
@@ -1578,15 +1585,15 @@
           "label": "The playback’s clock is the run’s.",
           "tone": "quiet",
           "glyph": "stopwatch",
-          "about": "The replay clock spans the run clock, and the time the estate says it timed is from its first admission to its last return.",
+          "about": "The replay clock spans the run clock, the time the estate says it timed is from its first admission to its last return, and the route returns when the execution it is drawn for returned.",
           "found": "The playback’s {node} is {found} ms where the run’s is {expected} ms."
         },
         "playback-placement": {
           "label": "A replay binds the dot for the step under way.",
           "tone": "quiet",
           "glyph": "replay",
-          "about": "At each instant a step of the run runs, the replay’s run clock binds the dot for a step then under way.",
-          "found": "At {at} ms {capability} step {step} is under way, and the replay binds the dot for {found}."
+          "about": "At each instant a step of the run runs, a run clock binds the dot by the route’s marks alone (markAt) to a step then under way: the deepest, where a call is under way.",
+          "found": "At {at} ms {capability} step {step} is under way, and the route’s marks bind the dot to {found}."
         }
       }
     }

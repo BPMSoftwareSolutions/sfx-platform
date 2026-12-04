@@ -9,7 +9,7 @@
 // reads; it never admits a run.
 import {block} from './console-blocks.js';
 import {createConsole} from './console-view.js';
-import {scenarioConsole,estateDrawing,runEstate,statusesOf} from './console-scene.js';
+import {scenarioConsole,estateDrawing,runEstate,statusesOf,timingOf,estateTiming} from './console-scene.js';
 import {components,traceOf,runOf as runStates,executionsOf,placeOf,stepOf as reached} from './console-layout.js';
 import {runFromEvidence,runsDocument,workDocument,catalogueDocument,runReport,playerDocument,executionsOf as executionsRead} from './console-documents.js';
 import {createRunList,drawStrip,drawRuns,drawEstate,actOn,evidenceExport,download} from './run-surfaces.js';
@@ -328,24 +328,25 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(evidenceOf()!==evidenceKey) later();
     // A run still going draws its route again each time it reaches another step.
     if(opened?.state==='running' && Math.max(1,stepOf(traversal))!==opened.steps) later();
-    place(traversal);
+    place();
   }
   // The step of the open capability's run a traversal has reached: its furthest operation under way or passed.
   function stepOf(t) { return scene ? reached(t,scene.scenes) : 0; }
   // Where the run clock places the dot on the drawing's clock: a run still going, where its route ends; an ended run,
-  // followed live or replayed to its end, whole; a replay, at the step under way. The dot travels there along the
+  // followed live or replayed to its end, whole; a replay, where its run clock binds the dot by the route's marks alone
+  // (console-layout.js markAt): the deepest step under way, timed as the evidence times it. The dot travels there along the
   // route at its view's speed, lighting each part as it passes and leaving the route behind it lit, then waits; a
   // place further than the view's catch-up time at that speed is reached within it. A seek, or a place behind the
   // dot, places it at once. A run, look or capability newly drawn starts the dot where its route starts, or, for a run
   // already ended and not replayed, shows it whole. The route of a run still going grows as the run goes on, and a
   // second along it is the same distance in every drawing of it, so the dot travels on across each redraw.
   function seeking() { seekUntil=performance.now()+400; }
-  function place(t) {
+  function place() {
     const svg=map.querySelector('svg.cm-circuit'),trace=shown?.trace;
     if(!svg || !trace?.marks) return;
     const playback=runtime.state.playback,replaying=Boolean(playback && !playback.clock.done);
-    const key=shown.executions?.[0]?.key ?? 'root',s=stepOf(t),running=opened?.state==='running';
-    const at=placeOf(trace,{key,step:s,running,replaying,terminal:Boolean(t?.terminal)});
+    const running=opened?.state==='running';
+    const at=placeOf(trace,{running,replaying,ms:replaying ? playback.clock.position : 0});
     const to=Math.min(at,0.9999)*trace.seconds,id=[looking(),state.capability,runtime.state.childRoot ?? '',opened?.id ?? '',playback?.id ?? ''].join('|');
     if(id!==dot.key) { dot.key=id;dot.now=running || replaying ? 0 : to;dot.to=to; }
     if(to!==dot.to || to<dot.now) {
@@ -574,12 +575,23 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     };
     return executionsRead(all,{run:owning,runId,to,by});
   }
+  // When each step of the run ran on the run clock, for the marks the route carries (the circuit contract's trace marks):
+  // the estate's executions over the whole run, whatever prefix a replay draws; another look's, the open capability's
+  // evidence model. Kept until the run, or a scenario read it needs, changes.
+  let timed={key:'',timing:null};
+  function timingFor(estate) {
+    if(!estate) return timingOf(scene.scenes,runtime.evidence?.());
+    const owning=runtime.owningRun?.(),key=[owning?.id,owning?.events.length,owning?.ended,...[...scenes].map(([c,e])=>c+':'+e.state)].join('|');
+    if(timed.key!==key) timed={key,timing:owning ? estateTiming(owning,runEstate(owning,{read,consoleOf}),runtime.snapshot?.()?.api ?? null) : null};
+    return timed.timing;
+  }
   // The open run's route and lights on the drawing shown, from the view's trace in data.
   function traced(lk,drawing) {
     if(!opened || !drawing) return drawing;
     try {
-      const executions=lk==='estate' && drawing.executions ? drawing.executions : executionsOf(scene.cap,null);
-      const t=traceOf(lk,drawing,opened,runStates(scene.cap,opened),scene.cap.authority.operations.length,executions);
+      const estate=lk==='estate' && Boolean(drawing.executions);
+      const executions=estate ? drawing.executions : executionsOf(scene.cap,null);
+      const t=traceOf(lk,drawing,opened,runStates(scene.cap,opened),scene.cap.authority.operations.length,executions,timingFor(estate));
       drawing.trace=t?.trace ?? null;drawing.lights=t?.lights ?? [];
     } catch(e) { drawing.trace=null;drawing.lights=[];routeError=e.message; }
     return drawing;

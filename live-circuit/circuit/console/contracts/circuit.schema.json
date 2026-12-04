@@ -627,9 +627,10 @@
          "additionalProperties": false,
          "required": [
           "steps",
-          "end"
+          "end",
+          "returned"
          ],
-         "description": "Where on the dot's clock (0 to 1 of dur) a run clock places the dot: at each step of each execution, over the first part that step lights as current; and where the run's route ends.",
+         "description": "Where on the dot's clock (0 to 1 of dur) a run clock places the dot, and when: each step of each execution the route takes, over the first part that step lights as current, with the span the step ran on the run clock (ms from the run clock's start, as the run's evidence times it); where the route ends; and when the execution the view is drawn for returned. A run clock at T binds the dot to the mark of the step under way at T (from ≤ T ≤ to), the one that started last where several are (a call's steps start after the step that made it, so the deepest); between steps to the last that started; before the first, to the route's start (0); once T reaches returned, to the route's end (console-layout.js markAt).",
          "properties": {
           "steps": {
            "type": "array",
@@ -639,13 +640,15 @@
             "required": [
              "key",
              "step",
-             "t"
+             "t",
+             "from",
+             "to"
             ],
             "properties": {
              "key": {
               "type": "string",
               "minLength": 1,
-              "description": "The execution the step belongs to: root, or the run's key for a nested execution."
+              "description": "The execution the step belongs to: root for the execution the view is drawn for, and for each execution it called, that execution's key in the run."
              },
              "step": {
               "type": "integer",
@@ -655,6 +658,22 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1
+             },
+             "from": {
+              "type": [
+               "number",
+               "null"
+              ],
+              "minimum": 0,
+              "description": "When the step started on the run clock, in ms: its first testimony's start. Null where no run clock times the run (a run still going, or one held with no clock)."
+             },
+             "to": {
+              "type": [
+               "number",
+               "null"
+              ],
+              "minimum": 0,
+              "description": "When the step completed on the run clock, in ms: its last testimony's completion. Null where the step has not completed, or no run clock times the run."
              }
             }
            }
@@ -662,7 +681,16 @@
           "end": {
            "type": "number",
            "minimum": 0,
-           "maximum": 1
+           "maximum": 1,
+           "description": "Where on the dot's clock the route ends."
+          },
+          "returned": {
+           "type": [
+            "number",
+            "null"
+           ],
+           "minimum": 0,
+           "description": "When the execution the view is drawn for returned, in ms on the run clock; null where it has not, or no run clock times the run."
           }
          }
         }

@@ -11,6 +11,9 @@ import { apiRecord, inlineGraph } from './observe-panel.js';
 import { estateExport, verifyExport, RULES } from './estate-export.js';
 import { contracts, C } from './console-data.js';
 import { problems } from './contract-check.js';
+import * as layout from './console-layout.js';
+import * as scene from './console-scene.js';
+import { observeRecord } from './deck-trace.js';
 
 const retained = new URL('../../docs/estate-playback-export/evidence/ebf2933f/', import.meta.url);
 const json = async url => JSON.parse(await readFile(url, 'utf8'));
@@ -46,7 +49,7 @@ const payloads = (s, type) => s.records.map(r => r.payload).filter(p => p?.obser
 test('the retained run exports every layer, held to its contract', async () => {
   const doc = await exported();
   assert.deepEqual(problems(contracts.get('contracts/estate-export.schema.json'), doc), []);
-  assert.equal(doc.format, 'sfx-estate-playback-export.v1');
+  assert.equal(doc.format, 'sfx-estate-playback-export.v2');
   assert.equal(doc.exported.at, AT);
   assert.equal(doc.run.id, 'ebf2933f-8545-4190-b881-f1e77325709c');
   assert.equal(doc.run.capability, ROOT);
@@ -68,17 +71,75 @@ test('the retained run exports every layer, held to its contract', async () => {
   assert.deepEqual(doc.tieOut.rules.map(r => r.id), RULES.map(r => r.id));
 });
 
-test('the layers tie out wherever the declarations and the playback agree with the evidence', async () => {
-  const doc = await exported();
-  for (const r of doc.tieOut.rules) {
-    assert(r.checked > 0, r.id + ' checks something');
-    if (['outcome-declared', 'playback-contract', 'playback-placement'].includes(r.id)) continue;
-    assert.deepEqual(found(doc, r.id), [], r.id + ' holds');
+// ---- The playback's alignment with the run, under the circuit contract ----
+// The circuit contract is what ties a playback to its run. Every step the run ran is a mark on the dot's route, timed on
+// the run clock as the evidence times that step, so a run clock binds the dot by the marks alone: to the deepest step
+// under way, at the route's start before the first and at its end once the run the route draws has returned. These
+// hold on every rule the platform owns. What the declarations say (outcome-declared) is the estate's to answer.
+const drawingContract = () => { const c = contracts.get('contracts/circuit.schema.json'); return { ...c, ...c.$defs.drawing }; };
+// The circuit contract names the execution a view is drawn for root, and every execution it called by its run key.
+const markKey = x => x.depth === 0 ? 'root' : x.key;
+const spanned = x => x.steps.map(s => ({ key: markKey(x), step: s.step, from: s.from, to: s.to, capability: x.capability }));
+const underWay = (doc, T) => doc.layers.evidence.executions.flatMap(spanned).filter(s => s.from - 1 <= T && T <= s.to + 1);
+
+test('the circuit contract times every mark on the run clock, and the engine draws them so', async () => {
+  const doc = await exported(), drawing = doc.layers.playback.drawing;
+  // Each departure is refused on its own: a form the drawing misses is named by its first problem.
+  const without = change => { const bare = copy(drawing); change(bare.trace.marks); return problems(drawingContract(), bare).join('\n'); };
+  assert.match(without(m => delete m.steps[0].from), /\$\.trace\.marks\.steps\[0\]: from is missing/, 'A mark says when its step started on the run clock');
+  assert.match(without(m => delete m.steps[0].to), /\$\.trace\.marks\.steps\[0\]: to is missing/, 'and when it completed');
+  assert.match(without(m => delete m.returned), /\$\.trace\.marks: returned is missing/, 'The route says when the execution it draws returned');
+  assert.match(without(m => { m.steps[0].from = 'soon'; }), /\$\.trace\.marks\.steps\[0\]\.from: a string, where number or null is required/, 'on the run clock, in milliseconds');
+  assert.deepEqual(problems(drawingContract(), drawing), [], 'The estate the engine draws holds the circuit contract');
+});
+
+test('every step the run ran is a mark on the route, timed as the evidence times it', async () => {
+  const doc = await exported(), steps = doc.layers.playback.drawing.trace.marks.steps;
+  const expected = doc.layers.evidence.executions.flatMap(spanned), id = m => m.key + ' ' + m.step;
+  assert.equal(expected.length, 87, 'Every operation of every execution ran');
+  assert.deepEqual(steps.map(id).sort(), expected.map(id).sort(), 'One mark for each step of each execution, and no other');
+  assert.equal(steps.filter(m => m.key === 'root').length, doc.layers.evidence.executions[0].steps.length, 'The root\'s marks are keyed root');
+  for (const e of expected) {
+    const m = steps.find(m => id(m) === id(e));
+    assert(Math.abs(m.from - e.from) <= 1 && Math.abs(m.to - e.to) <= 1, e.capability + ' step ' + e.step + ' is marked from ' + m.from + ' to ' + m.to + ', where the evidence has ' + e.from + ' to ' + e.to);
   }
-  const steps = doc.layers.evidence.executions.reduce((n, x) => n + x.steps.length, 0);
-  assert.equal(steps, 87, 'Every operation of every execution ran');
-  assert.equal(rule(doc, 'route-order').checked, 87);
-  assert.equal(doc.tieOut.tiedOut, false);
+  assert.equal(doc.layers.playback.drawing.trace.marks.returned, doc.layers.evidence.executions[0].returned, 'The route returns when the root returned');
+});
+
+test('a run clock binds the dot by the marks alone, to the deepest step under way', async () => {
+  assert.equal(typeof layout.markAt, 'function', 'The console places the dot by the contract\'s marks (console-layout.js markAt)');
+  const doc = await exported(), trace = doc.layers.playback.drawing.trace, X = doc.layers.evidence.executions;
+  for (const s of X.flatMap(spanned)) {
+    const T = (s.from + s.to) / 2, { mark } = layout.markAt(trace, T), now = underWay(doc, T);
+    assert(mark && now.some(u => u.key === mark.key && u.step === mark.step), 'At ' + T + ' ms the dot is bound to ' + JSON.stringify(mark) + ', where ' + now.map(u => u.capability + ' ' + u.step).join(', ') + ' is under way');
+  }
+  // Where a call is under way, the dot is in it, not on the operation that made it.
+  const child = X.find(x => x.capability === 'ask-system-one'), first = child.steps[0], T = (first.from + first.to) / 2;
+  assert(underWay(doc, T).some(u => u.key === 'root'), 'The root\'s operation that called it is under way too');
+  assert.deepEqual(layout.markAt(trace, T).mark, { key: child.key, step: 1 });
+  assert.deepEqual(layout.markAt(trace, 0), { t: 0, mark: null }, 'Before the run\'s first step, the dot waits at the route\'s start');
+  assert.deepEqual(layout.markAt(trace, trace.marks.returned), { t: trace.marks.end, mark: null }, 'Once the root has returned, the dot is at the route\'s end');
+});
+
+test('a run still going is timed by no run clock, so the console times no mark of it', async () => {
+  // The run and its estate as the console holds them (console-scene.js runEstate), from the retained sources.
+  const s = await source, decks = new Map(s.reads.map(d => [d.capabilityId + '\n' + d.scenarioId, d]));
+  const read = (c, id) => { const d = id ? decks.get(c + '\n' + id) : s.reads.find(d => d.capabilityId === c && d.scenarioId === d.rootScenarioId);
+    return d ? { state: 'ready', deck: d } : { state: 'error', error: 'unread' }; };
+  const consoleOf = ds => scene.scenarioConsole(ds[0], ds.slice(1));
+  const timed = records => { const runs = []; for (const r of records) observeRecord(runs, r, Date.parse(r.receivedAt ?? '') || 0);
+    return scene.estateTiming(runs[0], scene.runEstate(runs[0], { read, consoleOf }), s.api); };
+  assert.equal(timed(s.records).spans.size, 87, 'An ended run times every step it ran');
+  assert.equal(timed(s.records.filter(r => r.kind !== 'run-end')), null, 'Before its end, none');
+});
+
+test('the retained run ties out on every rule the platform owns', async () => {
+  const doc = await exported();
+  for (const r of doc.tieOut.rules) assert(r.checked > 0, r.id + ' checks something');
+  assert.equal(rule(doc, 'route-timing').checked, 87, 'Each step\'s mark is held to its evidence');
+  assert.equal(rule(doc, 'playback-placement').checked, 87, 'and the dot bound at each instant a step ran');
+  assert.deepEqual(doc.tieOut.findings.filter(f => f.rule !== 'outcome-declared').map(f => f.said), []);
+  assert.equal(doc.layers.playback.placement, undefined, 'Placement is the contract\'s marks bound by the run clock, never a re-run of the replay');
 });
 
 test('eight executions return an outcome their scenario does not declare', async () => {
@@ -94,44 +155,6 @@ test('eight executions return an outcome their scenario does not declare', async
     ['apply-declared-change', 'COMMITTED', ['RETURNED']],
     ['apply-declared-change', 'COMMITTED', ['RETURNED']]]);
   assert.equal(rule(doc, 'outcome-declared').checked, 12);
-});
-
-test('the estate links a nested capability\'s chip without the look and level its circuit contract requires', async () => {
-  const doc = await exported();
-  const departures = found(doc, 'playback-contract');
-  const { cards, drawing } = doc.layers.playback, nodes = drawing.nodes;
-  const head = card => nodes.find(n => n.id === card.card);
-  assert.equal(head(cards[0]).href, '?cap=' + ROOT + '&look=estate&at=boundary', 'The root\'s chip opens its boundary, as its contract allows');
-  const nested = cards.slice(1);
-  assert.deepEqual(nested.map(c => head(c).href), nested.map(c => '?cap=' + c.capability), 'Each nested chip links to its console by name alone');
-  assert.deepEqual(departures.map(f => f.node), nested.map(c => '$.nodes[' + nodes.indexOf(head(c)) + '].href'), 'Each nested chip head, and nothing else');
-  assert(departures.every(f => /^"\?cap=[a-z0-9.-]+" does not match /.test(f.found)));
-});
-
-test('a replay binds the dot to the route\'s end once the root\'s scenario returns, ahead of the step under way', async () => {
-  const doc = await exported();
-  const r = rule(doc, 'playback-placement'), misses = found(doc, 'playback-placement');
-  assert.equal(r.checked, 87, 'One instant for each step the run ran');
-  assert.equal(misses.length, 86);
-  const first = doc.layers.playback.placement[0];
-  assert.deepEqual(first.bound, { key: keyOf(doc, ROOT), step: 1 }, 'While the root\'s first step runs, the dot is bound for it');
-  assert(misses.every(f => f.found === 'end'), 'After the root returns LOOP, the dot is bound for the end of the route');
-  const child = misses.find(f => f.capability === 'ask-system-one');
-  assert.equal(child.step, 1);
-  assert(child.expected.some(e => e.key === keyOf(doc, 'ask-system-one') && e.step === 1));
-  assert.match(child.said, /ask-system-one/);
-});
-
-test('placement holds where the run clock binds the dot for a step under way', async () => {
-  const doc = copy(await exported());
-  const misses = found(doc, 'playback-placement');
-  for (const p of doc.layers.playback.placement) {
-    const miss = misses.find(f => f.at === p.at);
-    if (miss) p.bound = { key: miss.expected[0].key, step: miss.expected[0].step };
-  }
-  const v = verifyExport(doc);
-  assert.deepEqual(v.tieOut.findings.filter(f => f.rule === 'playback-placement'), []);
-  assert.deepEqual(v.tieOut.findings.filter(f => f.rule === 'export-reproduces').map(f => f.node), ['playback'], 'The changed layer no longer comes from its sources');
 });
 
 test('an export verifies again from its sources alone, to the same tie-out', async () => {
@@ -153,6 +176,10 @@ test('a run whose records name no root execution exports, held to its contract, 
   assert(doc.tieOut.findings.some(f => f.execution === null), 'Its findings name the root execution by its null key');
   assert.deepEqual(found(doc, 'evidence-run').map(f => f.said), [
     'The run’s records do not hold one whole run: ' + ROOT + '’s returned is pending, where returned is required.'], 'A segment naming its capability is said where the finding holds one');
+  // Its root execution has no ID, and its marks are keyed root as the contract names it: the dot follows its steps.
+  assert.deepEqual(found(doc, 'playback-contract'), []);
+  assert.deepEqual(found(doc, 'route-timing'), []);
+  assert.deepEqual(found(doc, 'playback-placement'), []);
   const v = verifyExport(copy(doc));
   assert.equal(v.reproduces, true);
   assert.equal(v.recorded, true);
@@ -270,7 +297,7 @@ test('playback-executions: an execution the playback leaves out is found', async
 
 test('route-order: a step the route takes before one that ran earlier is found', async () => {
   const doc = copy(await exported());
-  const marks = doc.layers.playback.route.marks, a = marks.find(m => m.key === keyOf(doc, 'ask-model') && m.step === 1), b = marks.find(m => m.key === keyOf(doc, 'ask-system-one') && m.step === 1);
+  const marks = doc.layers.playback.drawing.trace.marks.steps, a = marks.find(m => m.key === keyOf(doc, 'ask-model') && m.step === 1), b = marks.find(m => m.key === keyOf(doc, 'ask-system-one') && m.step === 1);
   [a.t, b.t] = [b.t, a.t];
   assert(verifyExport(doc).tieOut.findings.some(f => f.rule === 'route-order' && f.capability === 'ask-model'));
 });
@@ -297,4 +324,29 @@ test('playback-clock: a playback clock that is not the run\'s is found', async (
   const doc = copy(await exported());
   doc.layers.playback.clock.length += 400;
   assert(verifyExport(doc).tieOut.findings.some(f => f.rule === 'playback-clock' && f.node === 'length'));
+});
+
+test('route-timing: a mark timed otherwise than the step it marks is found', async () => {
+  const doc = copy(await exported());
+  const m = doc.layers.playback.drawing.trace.marks.steps.find(m => m.key === keyOf(doc, 'ask-model') && m.step === 2);
+  m.from += 250;
+  const f = verifyExport(doc).tieOut.findings.find(f => f.rule === 'route-timing' && f.capability === 'ask-model');
+  assert.equal(f?.step, 2);
+});
+
+test('playback-placement: a route that returns before its run did leaves the dot at the end while steps run, and is found', async () => {
+  const doc = copy(await exported()), marks = doc.layers.playback.drawing.trace.marks;
+  // What run 38f926d3 showed: the route ended when the root's first scenario returned, while its calls ran on.
+  marks.returned = marks.steps.find(m => m.key === 'root' && m.step === 1).to;
+  const placed = verifyExport(doc).tieOut.findings.filter(f => f.rule === 'playback-placement');
+  assert(placed.some(f => f.capability === 'ask-model' && f.found === 'end'), 'A step run after the route returned is found with the dot at the end');
+});
+
+test('playback-placement: marks that keep the dot out of a call under way are found', async () => {
+  const doc = copy(await exported());
+  // The called executions' marks timed before the run began: the dot stays on the operation that made each call.
+  for (const m of doc.layers.playback.drawing.trace.marks.steps) if (m.key !== 'root') { m.from = 0; m.to = 1; }
+  const f = verifyExport(doc).tieOut.findings.find(f => f.rule === 'playback-placement' && f.capability === 'ask-system-one');
+  assert(f, 'The dot is on the root\'s operation while ask-system-one runs');
+  assert.equal(f.found.capability, doc.run.capability);
 });

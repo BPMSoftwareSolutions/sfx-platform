@@ -7,7 +7,7 @@
   "required": ["$schema", "format", "exported", "run", "sources", "layers", "tieOut"],
   "properties": {
     "$schema": {"const": "contracts/estate-export.schema.json"},
-    "format": {"const": "sfx-estate-playback-export.v1"},
+    "format": {"const": "sfx-estate-playback-export.v2"},
     "exported": {
       "type": "object",
       "additionalProperties": false,
@@ -109,7 +109,7 @@
     "rule": {
       "enum": ["export-contract", "export-reproduces", "evidence-run", "evidence-timing", "scenario-reads", "testimony-bound", "invocation-bound",
         "outcome-declared", "capability-contract", "capability-operations", "capability-boundary", "playback-contract", "playback-cards",
-        "playback-executions", "route-order", "lights-evidence", "statuses-evidence", "playback-clock", "playback-placement"],
+        "playback-executions", "route-order", "route-timing", "lights-evidence", "statuses-evidence", "playback-clock", "playback-placement"],
       "description": "A rule of the tie-out (data/console.json runs tie-out rules says each)."
     },
     "layer": {"enum": ["export", "evidence", "scenario", "capability", "playback"]},
@@ -249,7 +249,7 @@
     "playback": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["look", "cards", "executions", "clock", "route", "lights", "statuses", "calls", "placement", "drawing"],
+      "required": ["look", "cards", "executions", "clock", "lights", "statuses", "calls", "drawing"],
       "properties": {
         "look": {"const": "estate"},
         "cards": {
@@ -270,17 +270,6 @@
           "required": ["length", "timed"],
           "properties": {"length": {"$ref": "#/$defs/ms"}, "timed": {"type": ["number", "null"], "description": "The span the estate says it timed: its first admission to its last return."}}
         },
-        "route": {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["seconds", "end", "marks"],
-          "properties": {
-            "seconds": {"type": "number"},
-            "end": {"type": "number"},
-            "marks": {"type": "array", "items": {"type": "object", "additionalProperties": false, "required": ["key", "step", "t"],
-              "properties": {"key": {"type": ["string", "null"]}, "step": {"type": "integer"}, "t": {"type": "number"}}}}
-          }
-        },
         "lights": {
           "type": "array",
           "items": {"type": "object", "additionalProperties": false, "required": ["node", "card", "part", "final"],
@@ -295,14 +284,7 @@
           "type": "array",
           "items": {"type": "object", "additionalProperties": false, "required": ["from", "to"], "properties": {"from": {"type": "string"}, "to": {"type": "string"}}}
         },
-        "placement": {
-          "type": "array",
-          "items": {"type": "object", "additionalProperties": false, "required": ["at", "bound"],
-            "properties": {"at": {"$ref": "#/$defs/ms"}, "bound": {"oneOf": [{"enum": ["start", "end"]},
-              {"type": "object", "additionalProperties": false, "required": ["key", "step"], "properties": {"key": {"type": ["string", "null"]}, "step": {"type": "integer"}}}]}}},
-          "description": "Where a replay's run clock binds the dot at each instant a step of the run starts: a step's mark, the route's start or its end."
-        },
-        "drawing": {"type": "object", "description": "The estate drawing of the whole run, with its route and lights (contracts/circuit.schema.json $defs/drawing)."}
+        "drawing": {"type": "object", "description": "The estate drawing of the whole run, with its route, its marks timed on the run clock, and its lights (contracts/circuit.schema.json $defs/drawing). Where a run clock binds the dot is its marks alone (console-layout.js markAt)."}
       }
     }
   }

@@ -3,7 +3,8 @@
 // no read carries stay unread in the document; the run clock remains Explorer's.
 import {wideView,blueprint,nodeView,language,estateView} from './console-layout.js';
 import {capabilityDocument} from './console-documents.js';
-import {runExecutions,executionGraph,executedScenarios,invokingNode} from './nested-execution.js';
+import {runExecutions,executionGraph,executedScenarios,invokingNode,scopeExecution} from './nested-execution.js';
+import {evidenceModel} from './run-evidence.mjs';
 const draws={wide:(cap,runs)=>wideView(cap,runs),blueprint:(cap,runs)=>blueprint(cap,runs),node:(cap,runs)=>nodeView(cap,runs,[cap.id]),language:(cap,runs)=>language(cap,runs),
   estate:(cap,runs)=>estateView(cap,runs,null,new Map([[cap.id,cap]]),()=>runs,new Set([cap.id]))};
 // One scenario read draws its own circuit. An execution that ran several of its
@@ -84,6 +85,47 @@ export function runEstate(run,{read,consoleOf}) {
   const admitted=kept.map(x=>x.admittedAt).filter(Number.isFinite),back=kept.map(x=>x.returnedAt);
   const ms=run?.ended && admitted.length && kept.length===all.length && back.every(Number.isFinite) ? Math.max(...back)-Math.min(...admitted) : null;
   return {all,chips,kept,notes,hidden:all.length-kept.length-notes.length,ms};
+}
+
+// When each step of a run ran on the run clock, for the marks its route carries (the circuit contract's trace marks),
+// as the console's evidence model times it (run-evidence.mjs): by `${key} ${step}`, root for the execution the view is
+// drawn for; and when that run returned. Null where no run clock times the run (a run still going).
+const ms=v=>Math.round(v*1000)/1000;
+const stepsOf=scenes=>new Map([...scenes].filter(([k])=>/^operation-[0-9]+$/.test(k)).map(([k,id])=>[id,Number(k.slice(10))]));
+function spanInto(spans,key,step,i) {
+  const k=key+' '+step,z=spans.get(k);
+  spans.set(k,z ? {from:Math.min(z.from,ms(i.from)),to:Math.max(z.to,ms(i.to))} : {from:ms(i.from),to:ms(i.to)});
+}
+//   One capability's view: model, evidenceModel(deck, run, api) of the execution it is drawn for; scenes, its document's.
+//   Its route returns where that scenario returned.
+export function timingOf(scenes,model) {
+  const t=model?.timeline;
+  if(!Number.isFinite(t?.start)) return null;
+  const step=stepsOf(scenes),spans=new Map();
+  for(const i of model.operations) { const s=step.get(i.nodeId); if(s && Number.isFinite(i.from) && Number.isFinite(i.to)) spanInto(spans,'root',s,i); }
+  return {spans,returned:Number.isFinite(t.window?.to) ? ms(t.window.to) : null};
+}
+//   The estate: each execution the plan keeps (runEstate), timed on each scenario its chip reads, over the whole run (its
+//   records to its end, whatever prefix the estate draws); its route returns where the run's first execution returned.
+export function estateTiming(run,plan,api=null) {
+  // The run clock ends with the run (run-evidence.mjs onRunClock): a run still going times nothing yet.
+  if(!run?.ended) return null;
+  const spans=new Map();let start=null;
+  plan.kept.forEach((x,i)=>{
+    const chip=plan.chips.get(x.capability);
+    if(chip?.state!=='ready') return;
+    const scoped=scopeExecution(run,executionGraph(run,x.capability,x.key ?? undefined)),step=stepsOf(chip.scene.scenes);
+    for(const d of chip.decks) {
+      let model=null;
+      try { model=evidenceModel(d,scoped,api); } catch { model=null; }
+      if(!Number.isFinite(model?.timeline?.start)) continue;
+      start??=model.timeline.start;
+      for(const o of model.operations) { const s=step.get(o.nodeId); if(s && Number.isFinite(o.from) && Number.isFinite(o.to)) spanInto(spans,i===0 ? 'root' : x.key,s,o); }
+    }
+  });
+  if(start==null) return null;
+  const back=plan.kept[0]?.returnedAt;
+  return {spans,returned:Number.isFinite(back) ? ms(back-start) : null};
 }
 
 // The last run across the estate, as the design draws it: every capability the

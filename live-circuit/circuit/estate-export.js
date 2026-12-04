@@ -8,22 +8,22 @@
 //                 outcome and its timing on the run clock (nested-execution.js, deck-trace.js)
 //   scenarios     each scenario read's circuit blueprint: its boundary and its operations
 //   capabilities  each capability's document (console-documents.js capabilityDocument, as console-scene.js draws it)
-//   playback      the estate drawing of the whole run with its route, lights and statuses (console-scene.js,
-//                 console-layout.js), its clock, and where a replay's run clock binds the dot at each instant a step
-//                 of the run starts (console-layout.js placeOf, as maintenance.js places it)
+//   playback      the estate drawing of the whole run (console-scene.js, console-layout.js) under the circuit contract:
+//                 its route, each step a mark timed on the run clock, and when the route returns; its lights, its
+//                 statuses and its clock. Where a run clock binds the dot is the marks alone (console-layout.js
+//                 markAt), so the tie-out holds the marks against the evidence and never re-runs the replay.
 // Every rule (RULES, and data/console.json runs tie-out for its words) is checked, and each departure is a finding.
 // Nothing here reads, admits or writes: the console reads the sources before it exports.
 import {C,contracts} from './console-data.js';
 import {problems} from './contract-check.js';
-import {newRun,observeRecord,applyRecord,capturedTimestamp} from './deck-trace.js';
-import {runExecutions,executionGraph,executedScenarios,invokingNode,scopeExecution,createExecutionPrefix} from './nested-execution.js';
-import {scenarioConsole,runEstate,estateDrawing,statusesOf} from './console-scene.js';
-import {traceOf,runOf,placeOf,stepOf} from './console-layout.js';
+import {observeRecord,capturedTimestamp} from './deck-trace.js';
+import {runExecutions,executionGraph,executedScenarios,invokingNode,scopeExecution} from './nested-execution.js';
+import {scenarioConsole,runEstate,estateDrawing,statusesOf,estateTiming} from './console-scene.js';
+import {traceOf,runOf,markAt} from './console-layout.js';
 import {runFromEvidence} from './console-documents.js';
 import {evidenceModel,runReplayTimeline} from './run-evidence.mjs';
-import {buildTraversal,traversalState} from './traversal.js';
 
-export const FORMAT='sfx-estate-playback-export.v1';
+export const FORMAT='sfx-estate-playback-export.v2';
 const TOOL='live-circuit/circuit/estate-export.js';
 // Two instants are the same within the coarser of the two clocks' resolution: the kernel stamps admissions to the
 // millisecond, testimony to a tenth of a microsecond.
@@ -45,6 +45,7 @@ export const RULES=[
   ['playback-cards',['evidence','capability','playback']],
   ['playback-executions',['evidence','capability','playback']],
   ['route-order',['evidence','playback']],
+  ['route-timing',['evidence','playback']],
   ['lights-evidence',['evidence','capability','playback']],
   ['statuses-evidence',['evidence','playback']],
   ['playback-clock',['evidence','playback']],
@@ -90,7 +91,7 @@ export function derive(sources) {
   const capabilities=plan ? [...plan.chips.values()].filter(c=>c.state==='ready').map(chip=>({capability:chip.capability,scenarios:chip.decks.map(d=>d.scenarioId),
     document:chip.scene.cap,operations:chip.scene.cap.authority.operations.map(o=>chip.scene.scenes.get('operation-'+o.ordinal) ?? '')})) : [];
   let playback=null;
-  try { playback=playbackOf(run,sources.run,plan,evidence,deckOf,read,consoleOf); } catch { playback=null; }
+  try { playback=playbackOf(run,sources.run,plan,evidence,deckOf,consoleOf); } catch { playback=null; }
   return JSON.parse(JSON.stringify({evidence,scenarios,capabilities,playback}));
 }
 
@@ -176,26 +177,24 @@ function blueprintOf(d) {
     variants:(b?.variants ?? []).map(v=>v.variantId ?? v.caption),operations};
 }
 
-// The estate playback of the whole run, as the console draws it, and where its replay binds the dot.
-function playbackOf(run,api,plan,evidence,deckOf,read,consoleOf) {
+// The estate playback of the whole run, as the console draws it: its drawing, each step's mark on the dot's route timed on
+// the run clock as the console's evidence model times it (console-scene.js estateTiming). Where a run clock binds the dot
+// is the contract's marks alone (console-layout.js markAt), so the tie-out holds the marks; it never re-runs the replay.
+function playbackOf(run,api,plan,evidence,deckOf,consoleOf) {
   if(!run || !plan?.kept.length || plan.notes.length || plan.hidden) return null;
   const rootCap=plan.kept[0].capability,rootDeck=deckOf(rootCap,null);
   if(!rootDeck) return null;
   const scene=consoleOf([rootDeck]),runId=bare(api?.runId ?? run.id);
-  const declsOf=p=>new Map(p.kept.map(x=>[x.capability,p.chips.get(x.capability).scene]));
+  const decls=new Map(plan.kept.map(x=>[x.capability,plan.chips.get(x.capability).scene]));
   // The run the console opens on the root's scenario: one that returned while its run goes on is drawn returned.
-  const rootGraph=executionGraph(run,rootCap),scoped=scopeExecution(run,rootGraph);
+  const scoped=scopeExecution(run,executionGraph(run,rootCap));
   const model=evidenceModel(rootDeck,scoped,api ?? null);
   let opened=runFromEvidence(scene.cap,scene.scenes,model,'/workspace/runs/'+runId);
   if(opened.state==='running' && model.terminal) opened=runFromEvidence(scene.cap,scene.scenes,model,'/workspace/runs/'+runId,{scoped:true});
   if(opened.state==='running') opened.steps=Math.max(1,...(evidence.executions[0]?.steps ?? []).map(s=>s.step));
-  const draw=(p,ended)=>{
-    const d=estateDrawing(scene,{run:{id:runId,state:ended ? 'completed' : 'running'},ms:p.ms,executions:p.kept},declsOf(p));
-    const t=traceOf('estate',d,opened,runOf(scene.cap,opened),scene.cap.authority.operations.length,d.executions);
-    d.trace=t?.trace ?? null;d.lights=t?.lights ?? [];
-    return d;
-  };
-  const d=draw(plan,run.ended);
+  const d=estateDrawing(scene,{run:{id:runId,state:run.ended ? 'completed' : 'running'},ms:plan.ms,executions:plan.kept},decls);
+  const t=traceOf('estate',d,opened,runOf(scene.cap,opened),scene.cap.authority.operations.length,d.executions,estateTiming(run,plan,api ?? null));
+  d.trace=t?.trace ?? null;d.lights=t?.lights ?? [];
   const byHit=new Map(d.nodes.map(n=>[n.hit,n]));
   const name=n=>String(n.label).replace(/^[0-9]+ · /,'');
   const cards=[...d.cards].map(([card,capability])=>({card,capability,operations:d.nodes.filter(n=>n.card===card && n.part==='operation')
@@ -203,43 +202,12 @@ function playbackOf(run,api,plan,evidence,deckOf,read,consoleOf) {
   const lights=d.lights.map(l=>{ const n=byHit.get(l.hit); return {node:n?.id ?? '',card:n?.card ?? null,part:n?.part ?? null,step:n?.steps?.length===1 ? n.steps[0] : null,final:lit(l.values)}; });
   const status=statusesOf(d,plan.kept),statuses=d.statuses.map(s=>({capability:s.capability,kind:s.kind,on:Boolean(status.find(w=>w.name===s.name)?.on)}));
   const calls=d.anchors.filter(a=>a.part==='port-out' && a.to).map(a=>({from:a.card,to:a.to}));
-  // A replay: the root's scenario on its replay clock (circuit-runtime.js), the estate drawn from the run's
-  // records up to the clock (maintenance.js runSource), and the dot placed by the root's step under way.
-  const timeline=runReplayTimeline(rootDeck,scoped,api ?? null),traversal=buildTraversal(rootDeck,scoped,timeline);
-  const prefixOf=createExecutionPrefix(run),drawn=new Map();
-  const instants=[...new Set(evidence.executions.flatMap(x=>x.steps.map(s=>round((s.from+s.to)/2))))].sort((a,b)=>a-b);
-  const replayed=newRun(scoped.startRecord),frames=timeline.frames.slice().sort((a,b)=>a.at-b.at);
-  let next=0;
-  const placement=instants.map(at=>{
-    // The replay clock and the run clock start at the same instant (run-evidence.mjs onRunClock, clockOf).
-    const position=at+clockStart(evidence)-timeline.start;
-    while(next<frames.length && frames[next].at<=position) for(const r of frames[next++].records) applyRecord(replayed,r);
-    const t=traversalState(traversal,{position,run:replayed});
-    const src=prefixOf(timeline.start+position),p=runEstate(src,{read,consoleOf});
-    const key=p.kept.map(x=>x.key).join('\n')+(src.ended ? '\nended' : '');
-    if(!drawn.has(key)) drawn.set(key,p.kept.length && !p.notes.length ? draw(p,src.ended) : null);
-    const shown=drawn.get(key);
-    if(!shown?.trace) return {at,bound:'start'};
-    const f=placeOf(shown.trace,{key:shown.executions?.[0]?.key ?? 'root',step:stepOf(t,scene.scenes),running:opened.state==='running',replaying:true,terminal:Boolean(t.terminal)});
-    return {at,bound:boundOf(shown.trace,f)};
-  });
+  // The replay clock the console plays the run on (circuit-runtime.js): the root's scenario on the run clock.
+  const timeline=runReplayTimeline(rootDeck,scoped,api ?? null);
   const {cards:_,...drawing}=d;
   return {look:'estate',cards,executions:d.executions.map(x=>({key:x.key,capability:x.capability,parent:x.parent,by:x.by,
       operations:x.operations.map(o=>({id:o.id,role:o.role,...(o.calls ? {calls:o.calls} : {})}))})),
-    clock:{length:round(timeline.duration),timed:plan.ms==null ? null : round(plan.ms)},
-    route:d.trace ? {seconds:d.trace.seconds,end:d.trace.marks.end,marks:d.trace.marks.steps} : {seconds:0,end:0,marks:[]},
-    lights,statuses,calls,placement,drawing};
-}
-// The run clock's start in epoch milliseconds, as the evidence layer gives it.
-const clockStart=e=>capturedTimestamp(e.clock.start);
-// The mark a place on the drawing's clock binds the dot for: the route's end, a step's mark, or its start.
-function boundOf(trace,f) {
-  if(f>=1 || f>=trace.marks.end) return 'end';
-  const marks=trace.marks.steps;
-  const exact=marks.find(m=>m.t===f);
-  if(exact) return {key:exact.key,step:exact.step};
-  const before=marks.filter(m=>m.t<=f).at(-1);
-  return before ? {key:before.key,step:before.step} : 'start';
+    clock:{length:round(timeline.duration),timed:plan.ms==null ? null : round(plan.ms)},lights,statuses,calls,drawing};
 }
 
 // ---- The tie-out ----
@@ -347,12 +315,15 @@ export function tieOut(layers,sources,{exportProblems=[],reproduce=[]}={}) {
   check('playback-contract');
   if(!playback) {
     find('playback-contract',{node:'$',found:'not drawn'});
-    for(const id of ['playback-cards','playback-executions','route-order','lights-evidence','statuses-evidence','playback-clock','playback-placement']) check(id,0);
+    for(const id of ['playback-cards','playback-executions','route-order','route-timing','lights-evidence','statuses-evidence','playback-clock','playback-placement']) check(id,0);
   } else {
     const drawingContract=contracts.get('contracts/circuit.schema.json'),asDrawing={...drawingContract,...drawingContract.$defs.drawing};
     const p=problems(asDrawing,playback.drawing);
     departs('playback-contract',{},p);
-    if(!playback.drawing.trace || !playback.route.marks.length) find('playback-contract',{node:'$.trace',found:'no route'});
+    const trace=playback.drawing.trace,marks=trace?.marks.steps ?? [];
+    if(!marks.length) find('playback-contract',{node:'$.trace',found:'no route'});
+    // The contract names the execution the estate is drawn for root, and each it called by its key.
+    const markKey=x=>x===X[0] ? 'root' : x.key;
 
     // One card per capability, in the order the run first reached it, each drawing its capability's operations.
     const order=[...new Set(X.map(name))];
@@ -382,18 +353,28 @@ export function tieOut(layers,sources,{exportProblems=[],reproduce=[]}={}) {
     }
 
     // The route takes each step once, in the order the steps ran.
-    const marks=playback.route.marks,markOf=(k,s)=>marks.filter(m=>m.key===k && m.step===s);
+    const markOf=(k,st)=>marks.filter(m=>m.key===k && m.step===st);
     for(let i=1;i<marks.length;i++) if(marks[i].t<marks[i-1].t) find('route-order',{node:'marks',execution:marks[i].key,step:marks[i].step,expected:'at or after '+marks[i-1].t,found:marks[i].t});
-    const ran=X.flatMap(x=>x.steps.map(s=>({x,s}))).sort((a,b)=>a.s.from-b.s.from || X.indexOf(a.x)-X.indexOf(b.x));
+    const ran=X.flatMap(x=>x.steps.map(st=>({x,s:st}))).sort((a,b)=>a.s.from-b.s.from || X.indexOf(a.x)-X.indexOf(b.x));
     check('route-order',ran.length);
     let latest=null;
-    for(const {x,s} of ran) {
-      const m=markOf(x.key,s.step);
-      if(m.length!==1) { find('route-order',{execution:x.key,capability:name(x),step:s.step,expected:1,found:m.length}); continue; }
-      if(m[0].t<0 || m[0].t>playback.route.end) find('route-order',{execution:x.key,capability:name(x),step:s.step,expected:[0,playback.route.end],found:m[0].t});
-      if(latest && m[0].t<latest.t) find('route-order',{execution:x.key,capability:name(x),step:s.step,expected:'after '+latest.capability+' step '+latest.step,found:m[0].t});
-      if(!latest || m[0].t>=latest.t) latest={t:m[0].t,capability:name(x),step:s.step};
+    for(const {x,s:st} of ran) {
+      const m=markOf(markKey(x),st.step);
+      if(m.length!==1) { find('route-order',{execution:x.key,capability:name(x),step:st.step,expected:1,found:m.length}); continue; }
+      if(m[0].t<0 || m[0].t>trace.marks.end) find('route-order',{execution:x.key,capability:name(x),step:st.step,expected:[0,trace.marks.end],found:m[0].t});
+      if(latest && m[0].t<latest.t) find('route-order',{execution:x.key,capability:name(x),step:st.step,expected:'after '+latest.capability+' step '+latest.step,found:m[0].t});
+      if(!latest || m[0].t>=latest.t) latest={t:m[0].t,capability:name(x),step:st.step};
     }
+
+    // Each step's mark is timed on the run clock as the evidence times the step, and no mark stands for a step that did not run.
+    check('route-timing',ran.length);
+    for(const {x,s:st} of ran) {
+      const [m]=markOf(markKey(x),st.step);
+      if(m && (m.from==null || m.to==null || Math.abs(m.from-st.from)>T || Math.abs(m.to-st.to)>T))
+        find('route-timing',{execution:x.key,capability:name(x),step:st.step,expected:[st.from,st.to],found:[m.from,m.to]});
+    }
+    for(const m of marks) if(!ran.some(({x,s:st})=>markKey(x)===m.key && st.step===m.step))
+      find('route-timing',{execution:m.key,capability:X.find(x=>markKey(x)===m.key)?.capability ?? m.key,step:m.step,expected:'no step',found:[m.from,m.to]});
 
     // At the run's end each operation is lit as its executions ran it.
     const capOfCard=new Map(playback.cards.map(c=>[c.card,c.capability]));
@@ -422,21 +403,29 @@ export function tieOut(layers,sources,{exportProblems=[],reproduce=[]}={}) {
     }
 
     // The playback's clock is the run's.
-    check('playback-clock',2);
+    check('playback-clock',3);
     if(Math.abs(playback.clock.length-evidence.clock.length)>T) find('playback-clock',{node:'length',expected:evidence.clock.length,found:playback.clock.length});
     const admitted=X.map(x=>x.admitted).filter(v=>v!=null),back=X.map(x=>x.returned);
     const timed=admitted.length && back.every(v=>v!=null) && evidence.run.ended ? round(Math.max(...back)-Math.min(...admitted)) : null;
     if((timed==null) !== (playback.clock.timed==null) || (timed!=null && Math.abs(timed-playback.clock.timed)>T)) find('playback-clock',{node:'timed',expected:timed,found:playback.clock.timed});
+    // The route returns when the execution it is drawn for returned.
+    const root=X[0]?.returned ?? null,returned=trace?.marks.returned ?? null;
+    if((root==null)!==(returned==null) || (root!=null && Math.abs(root-returned)>T)) find('playback-clock',{node:'return',expected:root,found:returned});
 
-    // A replay binds the dot for a step under way at each instant a step runs.
-    check('playback-placement',playback.placement.length);
-    for(const {at,bound} of playback.placement) {
-      const under=X.flatMap(x=>x.steps.filter(s=>s.from-T<=at && at<=s.to+T).map(s=>({key:x.key,capability:x.capability,step:s.step,depth:x.depth})))
-        .sort((a,b)=>b.depth-a.depth);
-      if(typeof bound==='object' && under.some(u=>u.key===bound.key && u.step===bound.step)) continue;
-      const deepest=under[0];
-      find('playback-placement',{at,execution:deepest?.key,capability:deepest?.capability,step:deepest?.step,expected:under.map(({key,capability,step})=>({key,capability,step})),
-        found:typeof bound==='object' ? {key:bound.key,capability:X.find(x=>x.key===bound.key)?.capability ?? bound.key,step:bound.step} : bound});
+    // At each instant a step runs, a run clock binds the dot by the contract's marks alone (markAt) to the deepest step then
+    // under way: a step under way (within the clock's tolerance), with none under way (strictly) in an execution deeper than it.
+    const instants=[...new Set(ran.map(({s:st})=>round((st.from+st.to)/2)))].sort((a,b)=>a-b);
+    const steps=X.flatMap(x=>x.steps.map(st=>({key:markKey(x),execution:x.key,capability:x.capability,step:st.step,depth:x.depth,from:st.from,to:st.to})));
+    check('playback-placement',instants.length);
+    for(const at of instants) {
+      const under=steps.filter(u=>u.from-T<=at && at<=u.to+T).sort((a,b)=>b.depth-a.depth);
+      const deep=Math.max(-1,...steps.filter(u=>u.from<=at && at<=u.to).map(u=>u.depth));
+      const {t,mark}=markAt(trace,at),bound=mark ? under.find(u=>u.key===mark.key && u.step===mark.step) : null;
+      if(bound && bound.depth>=deep) continue;
+      const deepest=under[0],drawn=mark ? X.find(x=>markKey(x)===mark.key) : null;
+      find('playback-placement',{at,execution:deepest?.execution,capability:deepest?.capability,step:deepest?.step,
+        expected:under.map(({execution,capability,step})=>({key:execution,capability,step})),
+        found:mark ? {key:drawn?.key ?? mark.key,capability:drawn?.capability ?? mark.key,step:mark.step} : t>0 ? 'end' : 'start'});
     }
   }
 

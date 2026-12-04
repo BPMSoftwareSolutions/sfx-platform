@@ -18,7 +18,7 @@ import {V,C} from '../../live-circuit/circuit/console-data.js';
 import {observeCircuit} from '../../live-circuit/circuit/console-observe.mjs';
 import {observeRecord,capturedTimestamp} from '../../live-circuit/circuit/deck-trace.js';
 import {liveRow,mergeRuns} from '../../live-circuit/circuit/estate-runs.mjs';
-import {verifyExport} from '../../live-circuit/circuit/estate-export.js';
+import {verifyExport,FORMAT} from '../../live-circuit/circuit/estate-export.js';
 
 const retained=new URL('../../docs/replay-timing-fidelity/',import.meta.url);
 const deck=JSON.parse(await readFile(new URL('scene.json',retained)));
@@ -223,7 +223,7 @@ try {
   }
   assert.equal(exported.length,1,'One export is saved');
   const again=verifyExport(doc);
-  assert.equal(doc.format,'sfx-estate-playback-export.v1');
+  assert.equal(doc.format,FORMAT,'The export is made in the current format');
   const departs=again.tieOut.findings.filter(f=>f.rule==='export-reproduces' || f.rule==='export-contract').map(f=>f.said);
   assert(again.reproduces && again.recorded,'The saved export verifies again from its sources, to the tie-out it records: '+
     JSON.stringify({reproduces:again.reproduces,recorded:again.recorded,departs:departs.slice(0,8)}));
