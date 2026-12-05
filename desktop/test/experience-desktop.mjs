@@ -224,38 +224,37 @@ try {
   const verified=await verifyExport(saved);
   assert(verified.reproduces && verified.recorded);
   const held=await position();
-  await page.evaluate(()=>{window.print=()=>{
-    const paper=document.querySelector('.xp-paper');
-    window.printed={sheets:paper.querySelectorAll('.xp-sheet').length,
-      moving:paper.querySelectorAll('animate').length,
-      executions:paper.lastElementChild.querySelectorAll('tbody tr').length};
-    window.dispatchEvent(new Event('afterprint'));
-  };});
+  const pdf=join(profile,fill(W.export.pdfFile,{short:R.id.slice(0,8)}));
+  async function checkPdf() {
+    let bytes;
+    for(let i=0;i<1200;i++) {
+      bytes=await readFile(pdf).catch(()=>null);
+      if(bytes?.includes('%%EOF')) break;
+      await page.waitForTimeout(100);
+    }
+    assert.equal(bytes?.subarray(0,5).toString(),'%PDF-');
+    assert(bytes.includes('PdfCraft'));
+    assert(bytes.includes('/Outlines'));
+    assert(bytes.includes('/ToUnicode'));
+    assert(bytes.includes('%%EOF'));
+  }
   await links(W.export.pdf).click();
-  await page.waitForFunction(()=>window.printed && !document.querySelector('.xp-paper'));
-  const printed=await page.evaluate(()=>window.printed);
-  assert(printed.sheets>1);
-  assert.equal(printed.moving,0);
-  assert.equal(printed.executions,saved.layers.evidence.executions.length);
+  await checkPdf();
+  assert.equal(await page.locator('.xp-paper').count(),0);
+  await rm(pdf);
   assert.equal(await position(),held);
   await control('live').click();
   assert.equal(await page.evaluate(()=>performance.timeOrigin),originTime);
   assert.equal(reads(),prior,'Switching, playing and exporting issued no further run reads');
   assert.deepEqual(errors,[]); assert.deepEqual(writes,[]);
   console.log('PASS shared run, objective draft, replay, pause, step, seek, speed, history, themes and verified export');
-  // Exercise the packaged shell's save bridge with the same retained reads.
+  // Exercise the actual sandboxed download path as well.
   await page.goto(origin);
-  await page.waitForFunction(()=>typeof document.querySelector('#explorer-frame')?.saveExperiencePdf==='function');
+  await page.locator('#explorer-frame').waitFor({state:'attached'});
   await page.locator('#explorer-frame').evaluate((frame,url)=>{frame.src=url;},new URL(fill(W.runPage,{run:R.id}),origin).href);
   const frame=page.frameLocator('#explorer-frame');
   await frame.getByRole('link',{name:W.export.pdf,exact:true,includeHidden:true}).evaluate(a=>a.click());
-  const pdf=join(profile,'experience-'+R.id.slice(0,8)+'.pdf');
-  let bytes;
-  for(let i=0;i<300 && !bytes?.length;i++) {
-    bytes=await readFile(pdf).catch(()=>null);
-    if(!bytes?.length) await page.waitForTimeout(100);
-  }
-  assert.equal(bytes?.subarray(0,5).toString(),'%PDF-');
+  await checkPdf();
   console.log('PASS complete experience PDF from the sandboxed desktop frame');
   // A consistently broken release must still fail validation and leave Live circuit usable.
   persist=true; kindsRequests=0;

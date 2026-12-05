@@ -11,7 +11,6 @@ import { shown } from './experience-values.js';
 import { capturedTimestamp } from './deck-trace.js';
 import { ended } from './estate-runs.mjs';
 import { download } from './run-surfaces.js';
-import { printExperience } from './experience-print.js';
 
 export function createExperience({ hosts, runId, cap, read, consoleHref, theme, chooseTheme }) {
   const short = runId?.slice(0, 8), page = cap ? 'alignment' : 'run';
@@ -257,9 +256,12 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
   // ---- The export ----
 
   function tell(kind, text) { S.exportNote = { ...W.export.notes[kind], text }; draw(); }
+  let exporting = false;
   async function exportPlayback(pdf = false) {
     if (S.running) return tell('running', W.export.running);
-    tell('exporting', W.export.exporting);
+    if (exporting) return;
+    exporting = true;
+    tell('exporting', pdf ? W.export.pdfBuilding : W.export.exporting);
     // Say so before the tie-out takes the thread.
     await new Promise(r => requestAnimationFrame(() => setTimeout(r)));
     try {
@@ -269,15 +271,18 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
       const doc = await experienceExport({ run: S.run, records: S.records, output: S.output, circuits: circuitsFor(built), at: new Date().toISOString() });
       if (disposed) return;
       if (pdf) {
-        delete S.exportNote;
-        draw();
-        return await printExperience(doc);
+        const { experiencePdf } = await import('./experience-pdf.js');
+        const bytes = await experiencePdf(doc);
+        download(fill(W.export.pdfFile, { short: doc.run.short }), bytes, 'application/pdf');
+        if (!disposed) tell('ties', W.export.pdfReady);
+        return;
       }
       download(fill(W.export.file, { short: doc.run.short }), JSON.stringify(doc));
       const t = doc.tieOut, rules = t.rules.length;
       tell(t.tiedOut ? 'ties' : 'findings', t.tiedOut ? fill(W.export.ties, { rules })
         : fill(W.export.findings, { n: t.findings.length, r: new Set(t.findings.map(f => f.rule)).size, rules }));
-    } catch (e) { tell('failed', fill(W.export.failed, { why: e.message })); }
+    } catch (e) { if (!disposed) tell('failed', fill(pdf ? W.export.pdfFailed : W.export.failed, { why: e.message ?? String(e) })); }
+    finally { exporting = false; }
   }
   function action(event) {
     const a = event.target.closest('a[href]');

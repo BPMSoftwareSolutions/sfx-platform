@@ -1,5 +1,4 @@
-// Both the print dialog and the offline PDFCraft exporter use the completed playback.
-// Build a separate drawing so printing cannot seek or restart the shared observer.
+// Build a detached final drawing without changing the shared observer.
 import { block, withBlocks } from './console-blocks.js';
 import { blocks, sizes, K, W } from './experience-data.js';
 import { shown } from './experience-values.js';
@@ -164,20 +163,4 @@ export async function paper(doc) {
     host.remove();
     throw error;
   }
-}
-
-export async function printExperience(doc) {
-  if (document.querySelector('.xp-paper')) return;
-  const host = await paper(doc);
-  // The packaged shell owns its save dialog. Its sandboxed frame never needs modal permissions.
-  if (window.frameElement?.saveExperiencePdf) {
-    try { await window.frameElement.saveExperiencePdf(host, doc.run.short); }
-    finally { host.remove(); }
-    return;
-  }
-  const title = document.title;
-  const restore = () => { host.remove(); document.title = title; window.removeEventListener('afterprint', restore); };
-  document.title = words.paperTitle + ' ' + doc.run.short;
-  window.addEventListener('afterprint', restore);
-  try { window.print(); } catch (error) { restore(); throw error; }
 }

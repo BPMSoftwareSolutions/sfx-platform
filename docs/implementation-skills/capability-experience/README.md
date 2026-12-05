@@ -314,37 +314,26 @@ clipped or cut with "…":
 
 ## PDF export
 
-On an ended run, **Print / Save PDF** prepares a separate drawing at the end of the
-shared timeline. The open playhead stays where it was. The browser opens its print
-dialog. Select Save as PDF and use the CSS paper sizes where available. Desktop opens
-a file dialog and renders the same sheets through Electron.
+On an ended run, select **Export PDF** in Live experience. Both clients load
+the bundled PDFCraft WebAssembly module and download the document locally.
+The existing playback position and shared run subscription stay in place.
+An export error appears on the page. There is no print dialog, CLI setup or
+report upload.
 
-The landscape sheets retain the stage, charts and source outcomes. Portrait pages
-carry content that would otherwise require scrolling, including the full delivered
-document. Stage details preserve the text normally shown on hover. The execution
-record lists each invocation, its reported outcome and timing.
-The PDF is static. Keep the playback JSON for replay and evidence verification.
+The PDF uses the complete final drawing, including regions outside the viewport.
+Landscape sheets preserve the stage artwork. Portrait appendices include
+overflowing content, hover details and the execution record. The artwork is
+rasterized at 192 dpi with a searchable Unicode text layer and section bookmarks.
+Keep the playback JSON for interactive replay and evidence verification.
 
-### PDFCraft
-
-For a reproducible local export, save **Export experience playback** and use the
-[PDFCraft CLI](https://github.com/storytold/pdfcraft/releases) with Chrome and the
-desktop Playwright dependencies installed. Tested with PDFCraft 0.23.2.
+The [PDFCraft build guide](../../../tools/pdfcraft/README.md) records the source
+revision and rebuild steps. For offline inspection of retained playback, the
+following command verifies the JSON and runs the same exporter in Chrome with
+the desktop Playwright dependencies installed.
 
 ```sh
 node desktop/scripts/export-experience-pdf.mjs playback.json experience.pdf
 ```
-
-The command checks the playback against this checkout, renders the shared sheets
-offline, then uses PDFCraft to write and reopen the PDF. It reports any existing
-playback findings and leaves an existing destination untouched. The command uses
-`pdfcraft-cli` on PATH or the executable named by `PDFCRAFT_CLI`.
-
-Set `PDFCRAFT_CLI` when launching Desktop to use the same PDFCraft finishing step
-in its save dialog. On Windows with the Linux CLI, set `PDFCRAFT_WSL` to the
-distribution name and `PDFCRAFT_CLI` to the absolute Linux executable path.
-Without either setting Desktop saves Chromium's PDF directly. Browser printing
-uses the browser's PDF writer. Neither route uploads the report to PDFCraft.
 
 ## The experience playback export
 

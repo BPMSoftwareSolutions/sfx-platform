@@ -6,7 +6,7 @@ import { randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypt
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { createProjectService } from './project-service.mjs';
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const types = { '.wasm': 'application/wasm', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 export function routeAllowed(method, pathname) {
   return method === 'GET' && (pathname.startsWith('/workspace/') || ['/healthz', '/events'].includes(pathname))
@@ -36,6 +36,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       if (url.pathname.startsWith('/circuit/')) {
         root = path.join(platform, 'live-circuit/circuit');
         file = ['/circuit/explorer', '/circuit/experience'].includes(url.pathname) ? 'explorer.html' : decodeURIComponent(url.pathname.slice(9));
+        if (file === 'explorer.html') res.setHeader('content-security-policy', policy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
       } else if (url.pathname === '/desktop/catalog.json') {
         root = path.join(platform, 'docs'); file = 'desktop-ide-api-catalog.json';
       } else if (url.pathname.startsWith('/desktop/') || url.pathname === '/') {

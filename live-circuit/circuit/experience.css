@@ -460,7 +460,7 @@ h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-0.035em;font-
 
 }
 
-/* The detached print layout measures the same 1600-unit stage at any viewport width. */
+/* The detached export layout measures the same 1600-unit stage at any viewport width. */
 .xp-surface.xp-paper{display:block;position:absolute;left:-100000px;top:0;width:1600px;pointer-events:none;background:white}
 .xp-paper *{animation:none!important;transition:none!important}
 .xp-paper :is(.cx-val-v,.cx-tw){scrollbar-width:none}
@@ -479,18 +479,6 @@ h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-0.035em;font-
 .xp-paper .xp-appendix :is(th,td){position:static;white-space:normal;overflow-wrap:anywhere;font-size:9pt;padding:4pt}
 .xp-paper .xp-appendix :is(tr,.cx-li){break-inside:avoid}
 .xp-paper .xp-appendix :is(h1,.cx-h1,.cx-h2,.cx-h3,.cx-h4){break-after:avoid}
-@page xp-stage{size:A3 landscape;margin:12mm}
-@page xp-detail{size:A4 portrait;margin:16mm;@bottom-right{content:counter(page);font:9pt Arial;color:#566176}}
-@media print{
-  html:has(.xp-paper),body:has(.xp-paper){display:block!important;width:auto!important;height:auto!important;max-width:none!important;overflow:visible!important;margin:0!important;padding:0!important;background:white!important}
-  body:has(.xp-paper)>:not(.xp-paper,#console-symbols){display:none!important}
-  html:has(.xp-paper),body:has(.xp-paper){page:xp-stage;color-scheme:light}
-  body:has(.xp-paper)>#console-symbols{position:fixed;width:0;height:0}
-  .xp-surface.xp-paper{position:static;width:auto;overflow:visible;print-color-adjust:exact;-webkit-print-color-adjust:exact}
-  .xp-sheet{page:xp-stage}
-  .xp-sheet+.xp-sheet{break-before:page}
-  .xp-appendix{page:xp-detail;break-before:page}
-  .xp-detail+.xp-detail:not(.xp-document){break-before:auto;margin-top:9mm}
-  .xp-detail h1{break-after:avoid}
-  .xp-detail .cx-ch{break-inside:avoid;max-height:105mm}
-}
+.xp-paper .xp-sheet{width:1496px}
+.xp-paper .xp-appendix{display:flow-root;width:674px}
+.xp-paper .xp-detail .cx-ch{max-height:395px}

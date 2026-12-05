@@ -3,7 +3,6 @@ import path from 'node:path';
 import { mkdirSync } from 'node:fs';
 import { readFile, writeFile, stat } from 'node:fs/promises';
 import { desktopRoot, platformRoot } from './paths.mjs';
-import { finishPdf } from './pdfcraft.mjs';
 import { startDesktopHost } from './server.mjs';
 import { createIdentity } from './session.mjs';
 import { permitsFullscreen, savesDownload } from './permissions.mjs';
@@ -84,16 +83,6 @@ else app.whenReady().then(async () => {
     catch (error) { return { ok: false, error: /^[A-Z_]+(?::|$)/.test(error.message) ? error.message.split(':')[0] : 'DESKTOP_OPERATION_FAILED' }; }
   });
   handle('status', identity.status);
-  handle('experience-pdf', async short => {
-    if (typeof short !== 'string' || !/^[a-z0-9-]{1,8}$/i.test(short)) throw Error('INVALID_RUN');
-    const name = 'experience-' + short + '.pdf';
-    const target = process.env.SFX_DESKTOP_DOWNLOADS ? path.join(process.env.SFX_DESKTOP_DOWNLOADS, name)
-      : (await dialog.showSaveDialog(window, { defaultPath: name, filters: [{ name: 'PDF', extensions: ['pdf'] }] })).filePath;
-    if (!target) return;
-    const bytes = await window.webContents.printToPDF({ printBackground: true, preferCSSPageSize: true, generateDocumentOutline: true });
-    const configured = process.env.PDFCRAFT_CLI || process.env.PDFCRAFT_WSL;
-    await writeFile(target, configured ? await finishPdf(bytes, 'Live experience ' + short) : bytes);
-  });
   handle('connect', value => { if (typeof value !== 'string' || value.length > 2048) throw new Error('ENDPOINT_INVALID'); return identity.connect(value); });
   handle('verify', identity.verify);
   handle('login', identity.login);

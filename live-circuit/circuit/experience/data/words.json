@@ -82,7 +82,11 @@
  "export": {
   "label": "Its playback",
   "action": "Export experience playback",
-  "pdf": "Print / Save PDF",
+  "pdf": "Export PDF",
+  "pdfFile": "experience-{short}.pdf",
+  "pdfBuilding": "Creating the full Live experience PDF with PDFCraft...",
+  "pdfReady": "PDFCraft prepared the Live experience for download.",
+  "pdfFailed": "PDFCraft could not export this experience. {why}",
   "paperTitle": "Live experience",
   "continued": "Full content follows in the appendix",
   "executions": "Execution record",

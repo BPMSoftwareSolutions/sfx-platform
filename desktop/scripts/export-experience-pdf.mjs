@@ -1,9 +1,7 @@
-// Offline export. Chromium lays out the same vector sheets as the console. PDFCraft
-// writes the final document and reopens it before anything is copied to the destination.
+// Verify the retained playback and use the same local PDFCraft exporter as both clients.
 import { chromium } from 'playwright';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { finishPdf } from '../src/pdfcraft.mjs';
 import { fileURLToPath } from 'node:url';
 import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
 import { verifyExport } from '../../live-circuit/circuit/experience-export.js';
@@ -18,7 +16,6 @@ const root = fileURLToPath(new URL('../../live-circuit/circuit/', import.meta.ur
 const destination = resolve(output);
 let bytes;
 const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || 'chrome' });
-let title;
 try {
   const page = await browser.newPage({ serviceWorkers: 'block' });
   const origin = 'http://localhost';
@@ -33,14 +30,16 @@ try {
     return route.fulfill({ path: join(root, file[0]), contentType: file[1] });
   });
   await page.goto(origin);
-  title = await page.evaluate(async doc => {
+  const [download] = await Promise.all([page.waitForEvent('download', { timeout: 120000 }), page.evaluate(async doc => {
     const { mountSprite } = await import('/circuit/console-blocks.js');
-    const { paper } = await import('/circuit/experience-print.js');
+    const { experiencePdf } = await import('/circuit/experience-pdf.js');
     mountSprite();
-    const host = await paper(doc);
-    return document.title = host.querySelector('header strong').textContent + ' ' + doc.run.short;
-  }, doc);
-  bytes = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true, outline: true });
+    const a = document.createElement('a');
+    a.download = 'experience.pdf';
+    a.href = URL.createObjectURL(new Blob([await experiencePdf(doc)], { type: 'application/pdf' }));
+    a.click();
+  }, doc)]);
+  bytes = await readFile(await download.path());
 } finally { await browser.close(); }
-await writeFile(destination, await finishPdf(bytes, title), { flag: 'wx' });
+await writeFile(destination, bytes, { flag: 'wx' });
 console.log(destination);
