@@ -19,7 +19,20 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
   const records = run => run ? [run.startRecord, ...run.events.map(e => e.record)] : [];
   const landed = new Map();   // capability → its reads, as far as they have landed
   const asked = new Map();    // capability → { key, done }: the reads last asked for, and what they were asked with
-  const readsOf = r => r ? [r.scenarios.map(s => s.path).join(' '), r.details?.path ?? '', r.detailsBecause ?? ''].join('|') : '';
+  const checks = new Map();   // one fresh scenario read per disputed declaration in this run
+  function accept(id, r, early = false) {
+    const old = landed.get(id);
+    if (early && old) {
+      if (r.scenarios.length < old.scenarios.length) return;
+      r = { ...old, scenarios: r.scenarios };
+    }
+    // readCircuit strips slide images, but preserves the shared observation maps by reference.
+    if (old && old.details?.body === r.details?.body && old.detailsBecause === r.detailsBecause &&
+        old.scenarios.length === r.scenarios.length && r.scenarios.every((s, i) =>
+          s.path === old.scenarios[i].path && s.body.observationMap === old.scenarios[i].body.observationMap)) return;
+    landed.set(id, r);
+    changed();
+  }
   const wantedOf = (built, also = []) => {
     const ran = built ? capabilitiesOf(built) : [];
     return [...ran, ...also.filter(a => !ran.some(c => c.capability === a.capability))];
@@ -27,17 +40,24 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
   function ask(built, also = []) {
     // The scenarios a capability ran are read from the run's graphs, which grow as its records arrive.
     const graphCount = source?.graphs?.size ?? 0;
+    const returned = new Map();
+    for (const x of built?.timeline.executions ?? []) {
+      if (!x.variant) continue;
+      if (!returned.has(x.capability)) returned.set(x.capability, new Set());
+      returned.get(x.capability).add(x.variant);
+    }
     return Promise.all(wantedOf(built, also).map(c => {
       const selection = c.capability === S.run?.capability?.subject && !c.namespace
         ? { ...c, namespace: S.run.capability.namespace } : c;
-      const key = JSON.stringify([selection, graphCount]), was = asked.get(c.capability);
+      const variants = [...(returned.get(c.capability) ?? [])];
+      const key = JSON.stringify([selection, graphCount, variants]), was = asked.get(c.capability);
       if (was?.key === key) return was.done;
       const done = readCircuit(read, selection, built?.run ?? null, r => {
-        if (!disposed && !landed.has(c.capability)) { landed.set(c.capability, r); changed(); }
-      }).then(r => {
+        if (!disposed && asked.get(c.capability)?.key === key) accept(c.capability, r, true);
+      }, { variants, checks }).then(r => {
         if (disposed || asked.get(c.capability)?.key !== key) return;
         S.failures.delete(c.capability);
-        if (readsOf(r) !== readsOf(landed.get(c.capability))) { landed.set(c.capability, r); changed(); }
+        accept(c.capability, r);
       }, error => {
         if (disposed || asked.get(c.capability)?.key !== key) return;
         S.failures.set(c.capability, fill(W.reasons.circuitFailed, { capability: c.capability, why: error.message }));

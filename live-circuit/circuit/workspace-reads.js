@@ -32,6 +32,8 @@ export function keepReads(keep) {
 
 async function store(url, sent, text) {
   const body = await text;
+  // Reopening a run must see the corrected declaration under its ordinary read address.
+  if (/^\/workspace\/circuits\/[^/]+\/(scenario|details)$/.test(url.pathname)) url.searchParams.delete('refresh');
   await (await caches.open(STORE)).put(keyOf(url.pathname + url.search),
     new Response(body, { headers: { 'content-type': 'application/json', [SENT]: sent, [AT]: new Date().toISOString() } }));
 }

@@ -30,10 +30,9 @@ export function ranScenarios(run, capability, roots, entry) {
 // The reads that draw a capability the run executed, through the page's read (a workspace path → its body; a failure
 // throws): its entry scenario, its details (null where it did not answer, with why), and each other scenario its
 // executions ran. Each read as the page holds it: a slide without its image, which its svg gives again.
-//   readCircuit(read, { capability, namespace, scenario, roots }, run, early?) → { capability, scenarios: [{ path, body }], details }
-//   early, where given, has the entry scenario alone as soon as it is read ({ capability, scenarios: [entry], details: null,
-//   detailsBecause: null }), so a page can draw the capability while its other reads are still on their way.
-export async function readCircuit(read, { capability, namespace = null, scenario = null, roots = [] }, run = null, early = null) {
+//   early receives the entry and any corrected scenarios while details are still on their way.
+//   A live reader accepts a second argument to refresh a disputed scenario. checks belongs to one run.
+export async function readCircuit(read, { capability, namespace = null, scenario = null, roots = [] }, run = null, early = null, { variants = [], checks = new Map() } = {}) {
   const path = (kind, scenarioId) => workspaceUrl('/workspace/circuits/{capabilityId}/' + kind,
     { capabilityId: capability, ...(namespace ? { namespaceId: namespace } : {}), ...(scenarioId ? { scenarioId } : {}) });
   const plain = body => ({ ...body, slides: (body.slides ?? []).map(({ imageUrl, ...slide }) => slide),
@@ -41,10 +40,24 @@ export async function readCircuit(read, { capability, namespace = null, scenario
   const scenarioRead = async id => { const p = path('scenario', id); return { path: p, body: plain(await read(p)) }; };
   const first = await scenarioRead(scenario);
   early?.({ capability, scenarios: [first], details: null, detailsBecause: null });
-  const [details, ...more] = await Promise.all([
+  // The last executed scenario supplies the outcome in capabilityDocument. A page may have
+  // read it before the declaration changed. Check a disagreement once, including late returns.
+  async function scenariosOf() {
+    const ids = run ? ranScenarios(run, capability, roots, first.body) : [];
+    const scenes = [first, ...await Promise.all(ids.map(scenarioRead))];
+    const last = scenes.at(-1), deck = last.body;
+    const boundary = deck.observationMap?.boundaries?.find(b => b.scenarioId === deck.scenarioId);
+    if (variants.some(id => !boundary?.variants?.some(v => (v.variantId ?? v.caption) === id))) {
+      if (!checks.has(last.path)) checks.set(last.path, read(last.path, true).then(plain));
+      scenes[scenes.length - 1] = { path: last.path, body: await checks.get(last.path) };
+      early?.({ capability, scenarios: scenes, details: null, detailsBecause: null });
+    }
+    return scenes;
+  }
+  const [details, scenarios] = await Promise.all([
     read(path('details')).then(body => ({ path: path('details'), body }), error => ({ path: path('details'), because: error.message })),
-    ...(run ? ranScenarios(run, capability, roots, first.body) : []).map(scenarioRead)]);
-  return { capability, scenarios: [first, ...more], details: 'body' in details ? { path: details.path, body: details.body } : null,
+    scenariosOf()]);
+  return { capability, scenarios, details: 'body' in details ? { path: details.path, body: details.body } : null,
     ...('because' in details ? { detailsBecause: details.because } : {}) };
 }
 // A capability's document from its reads (readCircuit): made once for the same reads, which a page lays out again and again.

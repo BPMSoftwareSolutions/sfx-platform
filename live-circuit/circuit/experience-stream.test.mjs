@@ -6,6 +6,39 @@ import { streamBindings } from './experience-data.js';
 import { keptOutcome, timelineOf } from './experience-timeline.js';
 import { experienceExport, playbackOf, verifyExport } from './experience-export.js';
 import { readEndedRun } from './live-watch.js';
+import { readCircuit } from './experience-derive.js';
+import { handoffPath } from './experience-stage.js';
+
+// Outcome fields and card bounds from the published reads and playback of Kroger run
+// 06fd341d-f528-4489-aa0c-c68561da1bc7. The earlier retained declaration only knew RETURNED.
+test('a late return checks the disputed scenario once and keeps both published classifications', async () => {
+  const old = JSON.parse(await readFile(new URL('bodies/026.json', RUNS[0].kept), 'utf8'));
+  const scenarioId = old.scenarioId, selection = { capability: scenarioId, scenario: scenarioId };
+  const variants = [{ variantId: 'NOT_SCRAPED', classification: 'failure' }, { variantId: 'SCRAPED', classification: 'success' }];
+  const current = { scenarioId, observationMap: { boundaries: [{ scenarioId, variants }] } };
+  const checks = new Map(), refreshed = [], early = [];
+  const read = async (path, refresh) => {
+    if (path.includes('/details')) return null;
+    if (!refresh) return old;
+    refreshed.push(path);
+    return current;
+  };
+  const observe = ids => readCircuit(read, selection, null, r => early.push(r), { variants: ids, checks });
+  const initial = await observe([]);
+  assert.equal(refreshed.length, 0);
+  const [a, b] = await Promise.all([observe(['SCRAPED']), observe(['SCRAPED', 'NOT_SCRAPED'])]);
+  assert.deepEqual(refreshed, [initial.scenarios[0].path]);
+  for (const r of [a, b, early.at(-1)]) assert.deepEqual(r.scenarios[0].body.observationMap.boundaries[0].variants, variants);
+  assert.deepEqual(initial.scenarios[0].body.observationMap.boundaries[0].variants.map(v => v.variantId), ['RETURNED']);
+  const stillMissing = await readCircuit(async () => old, selection, null, null, { variants: ['SCRAPED'] });
+  assert.deepEqual(stillMissing.scenarios, initial.scenarios);
+});
+
+test('the handoff to the last Kroger card passes outside the report from y=1246 through y=8984', () => {
+  const path = y => handoffPath(660, 334, 658, y, 1600, 40, 56);
+  assert.equal(path(658), 'M660 334V658');
+  assert.equal(path(9040), 'M660 334V630H20V9012H660V9040');
+});
 
 // Deliver successive prefixes of the retained AVGO stream. No terminal record,
 // root output, or future cell is available to the reader.

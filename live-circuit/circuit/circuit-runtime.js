@@ -386,12 +386,25 @@ export function createCircuitRuntime(shell) {
     if (estateWide()) { if (run?.ended) shell.openRun?.(liveRow(run), { replay: true }); return; }
     if (run?.ended) startReplay(run); else if (!run) connect(true);
   }
-  function togglePause() { const clock = state.playback?.clock; if (!clock) return; if (clock.paused) clock.resume(); else clock.pause(); }
+  // Publish a chosen position to both views before another control or view switch can
+  // observe the preceding animation frame. Continuous playback still batches its frames.
+  function showPosition() {
+    if (!frame) return;
+    cancelAnimationFrame(frame); frame = 0;
+    render();
+  }
+  function togglePause() {
+    const clock = state.playback?.clock;
+    if (!clock) return;
+    if (clock.paused) clock.resume(); else clock.pause();
+    showPosition();
+  }
   // Seek to a share of the run's clock; the whole of it is the exact end.
   function seekFraction(f) {
     const duration = (state.playback?.timeline ?? context.model()?.timeline)?.duration;
     if (!root || !Number.isFinite(duration)) return;
     seek(f >= 1 ? duration : Math.max(0, f) * duration);
+    showPosition();
   }
   function live() {
     stopReplay();
@@ -403,7 +416,8 @@ export function createCircuitRuntime(shell) {
     // Every capability can be run from its input, even when its circuit read failed.
     selectInput: (selection, runId) => observePanel.select(selection, runId),
     owningRun, latestRun, evidence: () => context.model(), snapshot: () => context.snapshot(),
-    replayLatest, togglePause, step: () => state.playback?.clock.next(), seek: position => { if (root) seek(position); }, seekFraction, live,
+    replayLatest, togglePause, step: () => { state.playback?.clock.next(); showPosition(); },
+    seek: position => { if (root) { seek(position); showPosition(); } }, seekFraction, live,
     speed: rate => { if (!Number.isFinite(rate) || rate <= 0) return; state.rate = rate; state.playback?.clock.speed(rate); render(); },
     // What the latest frame testified, for Download evidence: the traversal's evidence and the replay clock.
     testimony: () => ({ evidence: lastView?.evidence ?? null, playback: state.playback }),

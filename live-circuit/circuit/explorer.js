@@ -48,9 +48,12 @@ function pump() {
     read(url.pathname + url.search).then(resolve).finally(() => { reading--; pump(); });
   }
 }
-function declaration(path) {
+function declaration(path, refresh = false) {
   const url = new URL(path, location.origin);
+  if (refresh) url.searchParams.set('refresh', '1');
   url.searchParams.sort();
+  const ordinary = new URL(url);
+  ordinary.searchParams.delete('refresh');
   if (!declarations.has(url.href)) {
     const promise = (async () => {
       if (retainedSince && !url.searchParams.has('refresh')) {
@@ -60,6 +63,13 @@ function declaration(path) {
       return new Promise(resolve => { queued.push({ url, resolve }); pump(); });
     })();
     declarations.set(url.href, promise);
+    if (url.href !== ordinary.href) {
+      promise.then(result => {
+        if (declarations.get(url.href) !== promise) return;
+        declarations.delete(url.href);
+        if (result.ok) declarations.set(ordinary.href, promise);
+      });
+    }
   }
   return declarations.get(url.href);
 }
@@ -101,7 +111,7 @@ objective.refresh();
 
 // A navigation owns its run and child identity while the scene is loading.
 // A known run can be observed while its declaration is still in flight.
-watch = createLiveWatch({ runtime, maintenance, declaration: path => bodyOf(declaration(path)),
+watch = createLiveWatch({ runtime, maintenance, declaration: (path, refresh) => bodyOf(declaration(path, refresh)),
   read: path => bodyOf(read(path)), requestedRun: () => pendingSelection?.run, render });
 watch.show(initialUrl);
 function syncUrl(push = false) {

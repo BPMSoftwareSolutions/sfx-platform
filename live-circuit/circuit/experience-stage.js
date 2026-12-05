@@ -51,6 +51,15 @@ export function valueBox(K) {
 /** A template's {names} filled. @param {string} t @param {Record<string, string | number>} v */
 const fill = (t, v) => t.replace(/\{([a-z]+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const r1 = (/** @type {number} */ n) => Math.round(n * 10) / 10;
+
+// Reach later cards through the outer margin and turn only in the gaps between cards.
+/** @param {number} x @param {number} start @param {number} first @param {number} y
+ * @param {number} width @param {number} margin @param {number} gap */
+export function handoffPath(x, start, first, y, width, margin, gap) {
+  const rail = x < width / 2 ? margin / 2 : width - margin / 2;
+  const around = y === first ? '' : `V${r1(first - gap / 2)}H${rail}V${r1(y - gap / 2)}H${r1(x)}`;
+  return `M${r1(x)} ${start}${around}V${r1(y)}`;
+}
 /** A beat's disc: its centre and radius, and its glyph's box within it. @param {any} k @param {number} cx @param {number} cy @param {number} r @param {any} light */
 const disc = (k, cx, cy, r, light) => ({ kind: k.id, glyph: k.glyph, cx: r1(cx), cy: r1(cy), r, gx: r1(cx - r * 0.55), gy: r1(cy - r * 0.55), gs: r1(r * 1.1), light });
 const empty = () => ({ frames: [], wires: [], words: [], glyphs: [], marks: [], beats: [], rings: [], values: [], hits: [] });
@@ -543,13 +552,15 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published, 
   band.forEach(({ show, at }, i) => { const next = band[i + 1]?.at; value(show, '', m + S.track.inset - r, y, width - 2 * (m + S.track.inset - r), 66, next != null && at != null ? { values: 'hidden;visible;hidden', keyTimes: `0;${kt(at)};${kt(next)}` } : from(at)); });
   if (band.length) y += 66;
   y += S.card.top;
+  const firstTop = y;
   // Every capability a step hands the work to, as its own card; a tile or nothing (folded) for the rest. A capability whose
   // contract could not be drawn (its circuit was not read) stands as a tile, its name and times its timeline's.
   bs.forEach((/** @type {any} */ b, /** @type {number} */ i) => {
     if (!b.step.child) return;
     for (const c of b.children) {
       if (b.step.child.as === 'card' && M.experiences.has(c.capability)) {
-        D.wires.push({ class: 'cx-handoff', d: `M${r1(xs[i])} ${ty + r}V${r1(y)}`, ...(from(c.admitted) ? { appear: from(c.admitted) } : {}), light: light('cx-handoff', c.admitted, c.returned, false) });
+        const d = handoffPath(xs[i], ty + r, firstTop, y, width, m, S.card.top);
+        D.wires.push({ class: 'cx-handoff', d, ...(from(c.admitted) ? { appear: from(c.admitted) } : {}), light: light('cx-handoff', c.admitted, c.returned, false) });
         y += card(c, m, y, width - 2 * m, b.step.child.output ?? null, b.step.child.input ?? null) + S.card.top;
       } else if (b.step.child.as === 'tile' || b.step.child.as === 'card') { const t = tileOf(c, S.tile.w); t.at(xs[i] - S.tile.w / 2, y); y += t.h + S.card.top; }
     }

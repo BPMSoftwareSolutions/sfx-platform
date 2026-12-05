@@ -249,6 +249,11 @@ Both drawings use the same declaration promises. The declaration queue prioritiz
 reads and limits concurrency to `kinds.json` `reads.atOnce`. Each arriving declaration or graph
 can fill a stage already on screen. An export waits for the declarations it needs.
 
+When a return names a variant missing from its scenario, Live experience checks that scenario
+once per run against a fresh API read. Both views can reuse the corrected declaration. The
+check leaves the run subscription and playhead in place. A variant still absent stays unmatched.
+Handoffs to later cards follow the outer margin so they clear earlier report panels.
+
 ### Kept reads
 
 The open document shares run evidence in memory. Reopening a retained run by URL can also reuse
