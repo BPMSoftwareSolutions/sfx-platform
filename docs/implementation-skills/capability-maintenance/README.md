@@ -28,8 +28,8 @@ keyboard focus, the drill trail and sibling arrows usable in both clients.
 | `contract-check.js` | Holding a document to its contract, in the browser and in Node, with no dependency |
 | `console-documents.js` | The adapter: the capability, runs (with each run's report), change set, catalogue, run strip and run list documents built from the API host's reads and the client's state, and held to their contracts |
 | `console-layout.js` | The layout engine: the five views, each component's level, the run's route and its lights |
-| `console-camera.js` | The person's camera over the circuit (zoom, pan and Fit) for a view that declares one, and the canvas's room in the window |
-| `explorer-shell.js` | The mounted landmarks: console bar, run strip, circuit, lens, panel dock and status line |
+| `console-camera.js` | The person's camera over the circuit (zoom, pan and Fit) for a view that declares one, full screen in every look, and the canvas's room in the window or on the screen |
+| `explorer-shell.js` | The mounted landmarks: console bar, run strip, circuit (the stage that holds the canvas and its controls), lens, panel dock and status line |
 | `console-scene.js` | Each look drawn from the capability document, the published scene node each drawn part stands for, and the run's estate |
 | `maintenance.js` | The console controller: the trail, the run clock that drives the dot along the route, lens bodies, child invocations and the catalogue page |
 | `console-observe.mjs` | What a browser check reads of the circuit shown: the dot's place, the route and each light's class at that moment |
@@ -162,6 +162,19 @@ fit aside. **Fit** gives the fit back and brings the whole canvas into view. A l
 capability, child or run newly drawn opens fitted. A control that cannot act is
 disabled and says why.
 
+Every look, the estate home's included, offers **Full screen** last in the camera
+block, and alone where the look holds no camera. It puts the stage (`#cm-stage`:
+the canvas and its controls) on the whole screen, and every circuit is held to the
+screen's room. It waits for no drawing, so the estate home can stand on a screen
+before its first run arrives. The control, `F` on the canvas or its controls, or
+Esc returns the canvas to the console. The desktop hands Esc to the page, so the
+console handles it there. A part opened from the canvas on the screen returns it
+to the console first, so its level opens in view beneath the circuit. A link that
+opens another circuit keeps the screen. A window that does not allow full screen,
+or refuses it, disables the control, which says why. The desktop's console frames
+carry `allow="fullscreen"`, and the desktop permits a user-initiated fullscreen
+from its own origin only (`desktop/src/permissions.mjs`).
+
 Explorer opens with no capability selected and none preselected. That console is
 the estate home. It follows every run the live channel carries, of any capability
 and any client, and draws one of them in the estate look:
@@ -248,7 +261,11 @@ moves, with the parts it passed lit), replay controls, a component level restore
 catalogue page. It holds every look whole in the window above the status line, and
 the scenario circuit blueprint whole in a narrow window with nothing to scroll across.
 It drives the estate camera: zoom by button, by Ctrl and the wheel about the pointer,
-by drag and keys, Fit, and the camera held across a replay's redraw. It
+by drag and keys, Fit, and the camera held across a replay's redraw. From the
+shell's own frame it puts the canvas on the screen in every look and in the estate
+home, by the control, `F` and Esc. There it holds the canvas filling the screen,
+each circuit whole on it, and its controls. It checks that a part opened there
+returns the canvas to the console with the part's level in view. It
 also opens the estate home with no capability, lists the capture's runs of every
 capability with a page of retained runs in the API host's list shape, reads the
 next page, replays a run on its own capability, and opens a run by its ID alone.
@@ -262,7 +279,9 @@ through. It requires words for every value a contract enumerates.
 
 `console-camera.test.mjs` requires the camera of the wide and estate views and the
 blueprint's scale, and holds the camera's zoom about a point, its bounds, the
-wheel, the pan and the camera block's slots in the console's words.
+wheel, the pan and the camera block's slots in the console's words. It requires
+full screen in every look, last or alone, and leaving it in the same place. A
+window that does not allow it, or refuses it, must say why.
 
 `estate-export.test.mjs` holds the estate playback export over a retained live run
 and its scenario reads ([evidence](../../estate-playback-export/evidence/ebf2933f/)):
