@@ -42,7 +42,7 @@ const glyphsOf = slide => [...(slide.blueprint?.glyphs ?? []), ...(slide.bluepri
 // latest run across the estate, or the run the reader picked (pinned).
 export function createCircuitRuntime(shell) {
   const state = { deck: null, selectedNode: null, detailId: null, detailPointer: '', childRoot: null,
-    runs: [], joined: new Map(), pinned: null, lastSeq: 0, instance: null, connection: 'connecting', playback: null,
+    runs: [], joined: new Map(), pinned: null, following: null, lag: null, lastSeq: 0, instance: null, connection: 'connecting', playback: null,
     apiOwned: false, apiRun: null, apiGap: false, apiId: null, apiResult: null, output: undefined, outputError: null,
     replayError: null, rate: 1, message: 'Choose a capability to read its circuit.' };
   const root = $('cm-map');
@@ -56,6 +56,18 @@ export function createCircuitRuntime(shell) {
   const runIdOf = run => run?.startRecord?.api?.runId ?? bareRunId(run?.startRecord?.runId ?? run?.id);
   // A run this page holds from its run-start, whole enough to draw and replay.
   const heldRun = id => id ? state.runs.find(run => !run.ambiguous && runIdOf(run) === id) ?? null : null;
+  // Where the channel placed a run's end: runs that ended are ordered by it.
+  const endOf = run => run.events.findLast(e => e.record?.kind === 'run-end')?.record?.seq ?? -1;
+  // The run the estate home follows: the one it is following, until that run ends; else the newest run still
+  // running; once none is running, the run that ended last. A run starting meanwhile is listed, not followed.
+  function followed() {
+    const now = state.following ? state.runs.find(run => runIdOf(run) === state.following) : null;
+    if (now && !now.ended) return now;
+    const next = state.runs.filter(run => !run.ended).at(-1)
+      ?? state.runs.reduce((last, run) => run.ended && (!last || endOf(run) > endOf(last)) ? run : last, null);
+    state.following = next ? runIdOf(next) : null;
+    return next;
+  }
   // Every run the channel carried since this page subscribed, newest last.
   const liveRuns = () => [...state.runs.map(liveRow),
     ...[...state.joined.values()].filter(row => !state.runs.some(run => runIdOf(run) === row.runId))];
@@ -173,7 +185,7 @@ export function createCircuitRuntime(shell) {
   // returns to live; the estate home otherwise follows the newest run anywhere.
   const owningRun = () => state.apiOwned ? state.apiRun
     : state.pinned ? heldRun(state.pinned)
-    : estateWide() ? state.runs.at(-1) ?? null
+    : estateWide() ? followed()
     : state.runs.filter(item => executionGraph(item, capability())).at(-1);
   function latestRun() {
     if (estateWide()) return owningRun();
@@ -282,12 +294,21 @@ export function createCircuitRuntime(shell) {
       try {
         const record = JSON.parse(message.data);
         const instance = record.observationKey?.split(':').slice(0, -1).join(':');
-        if (state.instance && state.instance !== instance) { state.runs = []; state.lastSeq = 0; stopReplay(); }
+        if (state.instance && state.instance !== instance) { state.runs = []; state.lastSeq = 0; state.following = null; state.lag = null; stopReplay(); }
         state.instance = instance;
         if (record.seq <= state.lastSeq) return;
         state.lastSeq = record.seq;
+        // How far behind the channel delivers: from when the API host received the record to when it reached this
+        // page. A replay of a run the page asked for is old by design and says nothing of the channel.
+        const received = Date.parse(record.receivedAt);
+        if (!replay && Number.isFinite(received)) state.lag = { seconds: Math.max(0, (Date.now() - received) / 1000), at: Date.now() };
         const observed = observeRecord(state.runs, record);
-        if (state.runs.length > 20) state.runs.shift();
+        // Let the oldest run that ended go first, never the run followed or picked while another can go.
+        if (state.runs.length > 20) {
+          const kept = new Set([state.following, state.pinned]);
+          const i = state.runs.findIndex(run => run.ended && !kept.has(runIdOf(run)));
+          state.runs.splice(i < 0 ? 0 : i, 1);
+        }
         // A run that started before this page subscribed is still named on
         // every record: list it, with its evidence here beginning part-way.
         const id = record.api?.runId ?? bareRunId(record.runId), admission = record.api?.kind === 'run.admitted';
@@ -384,6 +405,9 @@ export function createCircuitRuntime(shell) {
     // What the latest frame testified, for Download evidence: the traversal's evidence and the replay clock.
     testimony: () => ({ evidence: lastView?.evidence ?? null, playback: state.playback }),
     liveRuns, runIdOf, held: id => Boolean(heldRun(id)),
+    // The run the estate home draws: the one picked, else the one it follows; and how far behind the channel is.
+    following: () => estateWide() && !state.apiOwned ? runIdOf(owningRun()) ?? null : null,
+    lag: () => state.apiOwned || !globalObserver ? null : state.lag,
     // Keep a run this page holds in view: in the estate home, or on the
     // capability it executed, where it replays from the records held here.
     pin: id => { if (!heldRun(id)) return false; stopReplay(); state.pinned = id; shell.location(false); render(); return true; },

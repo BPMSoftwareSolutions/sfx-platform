@@ -60,6 +60,38 @@ test('the objective and financial charts appear on their own publishing events',
   assert.ok(read(sources.records.findIndex(r => r.kind === 'run-end'))[finance.figures.chart].chart.marks.length);
 });
 
+// After the API's diagnostic shape budget is spent, a capability's return (its
+// scenario cell) is the one event that still carries its outcome.
+test('financial figures draw from the source return after the shape budget is spent', async () => {
+  const { sources } = JSON.parse(await readFile(new URL('export.json', RUNS[0].kept), 'utf8'));
+  const finance = Object.values(streamBindings.capabilities).flat().find(b => b.figures);
+  const records = sources.records;
+  const result = records.findIndex(({ payload: p }) => p.cellId === `cell:mechanic:${finance.child}.${finance.cell}` &&
+    p.outcomeShape?.contractId === finance.contract && p.outcomeShape.payload != null);
+  const scenario = records.findIndex(({ payload: p }, i) => i > result && p.cellId === `cell:scenario:${finance.child}` &&
+    p.rootExecutionId === records[result].payload.rootExecutionId);
+  const exchange = records.findIndex(({ payload: p }) => p.cellId?.endsWith(':http-exchange.exchange') &&
+    p.rootExecutionId?.includes(finance.child));
+  assert.ok(exchange > 0 && result > exchange && scenario > result);
+  // Every shape from the source's exchange on is suppressed, as when the budget is spent before it returns.
+  const shapes = ['inputShape', 'outcomeShape', 'requestShape', 'responseShape', 'modelResponse'];
+  const spent = records.map((r, i) => i < exchange ? r : { ...r, payload: Object.fromEntries(
+    Object.entries(r.payload).filter(([k]) => !shapes.includes(k))) });
+  const end = records.findIndex(r => r.kind === 'run-end');
+  const chartAt = (stream, count) => {
+    const built = timelineOf(stream.slice(0, count));
+    const { stage, values } = playbackOf({ built, circuits: sources.circuits, observing: true, running: true, elapsed: built.timeline.ms, livePanels: true });
+    const v = stage.values.find(v => v.label === finance.figures.chart);
+    return v && values.values[v.id];
+  };
+  assert.equal(chartAt(spent, end), undefined, 'Without the return nothing after the budget carries figures');
+  const returned = spent.map((r, i) => i !== scenario ? r : { ...r, payload: { ...r.payload,
+    outcomeShape: { contractId: finance.contract, payload: records[result].payload.outcomeShape.payload } } });
+  assert.equal(chartAt(returned, scenario), undefined);
+  assert.ok(chartAt(returned, scenario + 1).chart.marks.length > 0, 'The return draws the chart as it arrives');
+  assert.ok(scenario + 1 < end);
+});
+
 test('a failed final output read preserves published values in the playback and its export', async () => {
   const { sources, exported } = JSON.parse(await readFile(new URL('export.json', RUNS[0].kept), 'utf8'));
   const output = { read: false, because: 'Final output unavailable' };

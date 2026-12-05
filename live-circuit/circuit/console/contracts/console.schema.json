@@ -326,6 +326,7 @@
     "controls",
     "why",
     "observer",
+    "lag",
     "voice",
     "objective",
     "retained",
@@ -556,6 +557,51 @@
       }
      },
      "description": "The live channel’s connection; open says how many runs it carried ({n})."
+    },
+    "lag": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "late",
+      "current",
+      "behind",
+      "spans"
+     ],
+     "properties": {
+      "late": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Seconds past which the live channel is said to be behind (player observer lag state behind)."
+      },
+      "current": {
+       "$ref": "#/$defs/said"
+      },
+      "behind": {
+       "$ref": "#/$defs/said"
+      },
+      "spans": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "seconds",
+        "minutes",
+        "hours"
+       ],
+       "properties": {
+        "seconds": {
+         "$ref": "#/$defs/short"
+        },
+        "minutes": {
+         "$ref": "#/$defs/short"
+        },
+        "hours": {
+         "$ref": "#/$defs/short"
+        }
+       },
+       "description": "A lag in words: under a minute ({s}), under an hour ({m}, {s}), and longer ({h}, {m})."
+      }
+     },
+     "description": "How far behind the live channel delivers runs, said beside its connection: current or behind, each with the span ({span}) and when the newest record reached the page ({time})."
     },
     "voice": {
      "type": "object",

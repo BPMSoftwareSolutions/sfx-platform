@@ -54,6 +54,34 @@
       "kind": "text",
       "about": "The choice to list every capability's runs, offered on a capability's Runs level only."
     },
+    "running-title": {
+      "kind": "text",
+      "about": "The heading over the other runs running now, on the estate home."
+    },
+    "running-about": {
+      "kind": "text",
+      "about": "What the runs running now are, and that the circuit follows one at a time."
+    },
+    "running": {
+      "kind": "list",
+      "about": "On the estate home, every other run still running, newest first, each opening to be followed instead; absent elsewhere.",
+      "fields": {
+        "id": "value",
+        "href": "value",
+        "about": "text",
+        "time": "text",
+        "started": "value",
+        "capability": "text",
+        "short": "text",
+        "state": "value",
+        "state-word": "text",
+        "source": "value",
+        "source-word": "text",
+        "open": "value",
+        "open-word": "text",
+        "glyph": "value"
+      }
+    },
     "days": {
       "kind": "list",
       "required": true,
@@ -244,6 +272,127 @@
             "aria-live": "polite"
           },
           "text": "@opening"
+        },
+        {
+          "tag": "section",
+          "class": "cm-runs-running",
+          "when": "@running/0",
+          "attrs": {
+            "aria-label": "@running-title",
+            "data-run-running": true
+          },
+          "children": [
+            {
+              "tag": "h4",
+              "class": "cm-runs-day-head",
+              "text": "@running-title"
+            },
+            {
+              "tag": "p",
+              "class": "cm-runs-about",
+              "text": "@running-about"
+            },
+            {
+              "tag": "ol",
+              "class": "cm-runs-rows",
+              "children": [
+                {
+                  "tag": "li",
+                  "each": "@running",
+                  "as": "r",
+                  "children": [
+                    {
+                      "tag": "a",
+                      "class": "cm-runrow cm-runrow-{@r/state}",
+                      "attrs": {
+                        "href": "@r/href",
+                        "title": "@r/about",
+                        "data-run-id": "@r/id",
+                        "data-run-open": "@r/open",
+                        "data-run-source": "@r/source"
+                      },
+                      "children": [
+                        {
+                          "tag": "time",
+                          "class": "cm-runrow-time",
+                          "when": "@r/time",
+                          "attrs": {
+                            "datetime": "@r/started"
+                          },
+                          "text": "@r/time"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-time cm-runrow-unread",
+                          "unless": "@r/time",
+                          "text": "@unknown"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-dot",
+                          "attrs": {
+                            "aria-hidden": "true"
+                          }
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-main",
+                          "children": [
+                            {
+                              "tag": "strong",
+                              "class": "cm-runrow-cap",
+                              "when": "@r/capability",
+                              "text": "@r/capability"
+                            },
+                            {
+                              "tag": "strong",
+                              "class": "cm-runrow-cap cm-runrow-unread",
+                              "unless": "@r/capability",
+                              "text": "@unnamed"
+                            },
+                            {
+                              "tag": "small",
+                              "class": "cm-runrow-facts",
+                              "children": [
+                                {
+                                  "tag": "code",
+                                  "text": "@r/short"
+                                },
+                                {
+                                  "tag": "span",
+                                  "class": "cm-runrow-state",
+                                  "text": "@r/state-word"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-source cm-runrow-source-{@r/source}",
+                          "text": "@r/source-word"
+                        },
+                        {
+                          "tag": "span",
+                          "class": "cm-runrow-open",
+                          "children": [
+                            {
+                              "icon": "@r/glyph",
+                              "size": "sm"
+                            },
+                            {
+                              "tag": "span",
+                              "text": "@r/open-word"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
         },
         {
           "tag": "p",

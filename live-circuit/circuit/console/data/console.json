@@ -723,6 +723,8 @@
     "page-previous": "Previous page",
     "page-next": "Next page",
     "estate-drawing-unavailable": "The run’s estate drawing is unavailable ({error}).",
+    "circuit-route-unavailable": "The run’s route cannot be drawn on this circuit ({error}).",
+    "circuit-contract-departs": "This circuit departs from its contract, so the run is not drawn as the contract requires: {problems}",
     "estate-drawing-instead": "The run’s estate drawing is unavailable ({error}). This capability’s declaration is drawn instead.",
     "estate-note": "Not drawn yet: {capability} · {why}.",
     "estate-note-many": "Not drawn yet: {capability} · {why} ({n} executions).",
@@ -749,7 +751,8 @@
     "circuit-choose": "Choose a capability from the catalogue.",
     "home-title": "The estate",
     "home-run-selected": "Selected run {id} · {capability} · {state}",
-    "home-run-newest": "Newest run {id} · {capability} · {state}",
+    "home-run-following": "Following run {id} · {capability} · {state}",
+    "home-run-last": "Last run to end {id} · {capability} · {state}",
     "home-capability-unnamed": "capability not named",
     "home-run-ended": "ended",
     "home-run-running": "running",
@@ -812,6 +815,8 @@
     "objective-run": "Run",
     "objective-dictate": "Dictate",
     "list-title": "Runs across the estate",
+    "list-running-title": "Also running now",
+    "list-running-about": "Runs still running beside the one the circuit follows. The circuit stays on its run until it ends; open one of these to follow it instead.",
     "list-title-of": "Its runs",
     "list-about": "Every run the live channel carries since this page opened, of any capability and from any client, with your runs the identity database retains, newest first.",
     "list-live": "{n} live",
@@ -1221,6 +1226,26 @@
         "tone": "danger",
         "glyph": "signal-off",
         "about": "The API host’s live channel cannot be reached; no live run is shown."
+      }
+    },
+    "lag": {
+      "late": 10,
+      "current": {
+        "label": "{span} behind · {time}",
+        "tone": "good",
+        "glyph": "signal",
+        "about": "How long the newest record the live channel delivered took from the API host receiving it to reaching this page, and when it arrived."
+      },
+      "behind": {
+        "label": "Live channel {span} behind · {time}",
+        "tone": "warn",
+        "glyph": "signal-off",
+        "about": "The API host publishes its live channel late: a run from any client appears here this long after it happens. The delay is the API host’s publishing, not this page. The time is when the newest record arrived; a channel gone quiet keeps it."
+      },
+      "spans": {
+        "seconds": "{s} s",
+        "minutes": "{m} min {s} s",
+        "hours": "{h} h {m} min"
       }
     },
     "voice": {

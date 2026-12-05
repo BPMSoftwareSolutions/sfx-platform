@@ -3,6 +3,7 @@
  "projections": {
   "fetch-finance15-module": {
    "result": [
+    { "return": true, "contract": "fetch-finance15-module-result.v1" },
     { "cell": "result:expression", "contract": "semantic-value.v1" },
     { "cell": "result:expression.then", "contract": "semantic-value.v1" },
     { "cell": "result:expression.then.fields.response", "contract": "semantic-value.v1", "member": "response" },

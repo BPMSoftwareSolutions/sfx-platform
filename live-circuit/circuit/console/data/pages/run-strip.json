@@ -147,6 +147,15 @@
           "n": "@player/observer/seen"
         }
       },
+      "lag": "@player/observer/lag/state",
+      "lag-word": {
+        "fill": "@console/runs/lag/{@player/observer/lag/state}/label",
+        "with": {
+          "span": "@player/observer/lag/span",
+          "time": "@player/observer/lag/time"
+        }
+      },
+      "lag-about": "@console/runs/lag/{@player/observer/lag/state}/about",
       "theme-label": "@console/runs/controls/theme/label"
     }
   ]

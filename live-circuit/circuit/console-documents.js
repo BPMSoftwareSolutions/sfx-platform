@@ -255,8 +255,10 @@ export function executionsOf(all,{run,runId,to=()=>null,by=new Map(),at=new Date
 //   estate home; all: whether a Runs level lists every capability's runs; opening: the run the reader named by its
 //   ID, { state: reading|unnamed|refused, id, code? } or null; zone: the reader's IANA time zone
 const OPENS=new Set(['completed','failed','ended','returned']);
-export function runListDocument({rows,retained,capability=null,all=!capability,opening=null,zone}) {
-  const unread={},days=new Map();
+//   following: on the estate home, the run its circuit draws (circuit-runtime.js following); the other runs still running
+//   are listed apart, newest first, each to be followed instead. Elsewhere undefined, and no runs are listed apart.
+export function runListDocument({rows,retained,capability=null,all=!capability,opening=null,zone,following}) {
+  const unread={},days=new Map(),running=[],home=following!==undefined;
   const part=(t,o)=>Number.isFinite(t) ? new Intl.DateTimeFormat('en-CA',{timeZone:zone,hourCycle:'h23',...o}).format(t) : null;
   for(const row of rows) {
     const at=Date.parse(row.startedAt ?? row.seenAt ?? ''),day=part(at,{year:'numeric',month:'2-digit',day:'2-digit'});
@@ -273,10 +275,12 @@ export function runListDocument({rows,retained,capability=null,all=!capability,o
       href:'/circuit/explorer?run='+row.runId+(plain(row.capabilityId) ? '&capability='+row.capabilityId : '')+(plain(row.namespaceId) ? '&namespace='+row.namespaceId : '')};
     if(!days.has(day)) days.set(day,[]);
     days.get(day).push(item);
+    if(home && row.source==='live' && state==='running' && !row.joined && row.runId!==following && running.length<50) running.push(item);
   }
   return held('run-list',{$schema:'contracts/run-list.schema.json',scope:{capability,all:Boolean(all)},live:{count:rows.filter(r=>r.source==='live').length},retained,
     days:[...days].slice(0,400).map(([day,runs])=>({day,runs})),
-    opening:opening ? {state:opening.state,id:String(opening.id).slice(0,80),...(opening.code ? {code:opening.code} : {})} : null,unread});
+    opening:opening ? {state:opening.state,id:String(opening.id).slice(0,80),...(opening.code ? {code:opening.code} : {})} : null,unread,
+    running:home ? {following:following ? String(following).slice(0,80) : null,runs:running} : null});
 }
 
 // The change set: the open page's own proposals, each at the component it changes. What no read carries

@@ -49,10 +49,13 @@ const keyOf = (/** @type {string} */ at, /** @type {number} [n] */ n) => `${at}-
  * One drawing: frames, wires, words and nodes, each node a group of shapes, glyphs, marks and words, with its popup and the link that opens it.
  * @param {string} cap @param {string} view
  */
-function drawing(cap, view) {
+// The run the drawing draws (the circuit contract's run): the open run of the runs document it is drawn with, or null.
+/** @param {any} runs */
+const drawnRun = (runs) => { const r = runs?.runs?.[0]; return r ? { id: String(r.id), state: r.state } : null; };
+function drawing(cap, view, runs) {
   const G = V.views[view];
   /** @type {any} */
-  const d = { frames: [], wires: [], words: [], nodes: [], anchors: [], here: {}, trace: null, lights: [] };
+  const d = { frames: [], wires: [], words: [], nodes: [], anchors: [], here: {}, run: drawnRun(runs), trace: null, lights: [] };
   /** @type {any[]} */
   const pending = [];
   // The popups still to lay out, kept with the drawing (not written): the estate view lays a blueprint's popups out again at its chip's scale.
@@ -421,7 +424,7 @@ function executionsOf(cap, ex) {
  * @param {Set<string>} consoles the capabilities this console is built for
  */
 function estateView(cap, runs, ex, decls, runsOf, consoles) {
-  const A = drawing(cap.id, 'estate'), { G } = A, T = G.text, C = G.chip, Pn = G.pin, run = runs.runs[0] ?? null;
+  const A = drawing(cap.id, 'estate', runs), { G } = A, T = G.text, C = G.chip, Pn = G.pin, run = runs.runs[0] ?? null;
   const X = executionsOf(cap, ex), cardOf = cardsOf(X), caps = [...cardOf.keys()], byKey = new Map(X.map((/** @type {any} */ x) => [x.key, x]));
   const firstOf = (/** @type {string} */ c) => X.find((/** @type {any} */ x) => x.capability === c);
   const count = (/** @type {string} */ c) => X.filter((/** @type {any} */ x) => x.capability === c).length;
@@ -690,7 +693,7 @@ function lightsOf(view, d, pts, length, moving, busy, R, N, shown = new Map(), r
 
 /** The scenario circuit blueprint. @param {any} cap @param {any} runs */
 function blueprint(cap, runs) {
-  const A = drawing(cap.id, 'blueprint'), { G } = A, T = G.text;
+  const A = drawing(cap.id, 'blueprint', runs), { G } = A, T = G.text;
   const ops = cap.authority.operations, N = ops.length, P = V.page, pages = Math.max(1, Math.ceil(N / P));
   const run = runs.runs[0] ?? null, R = runOf(cap, run), F = findingsOf(cap, run);
   const width = G.width, gx = G.lane.edge, gw = G.lane.side, tx = width - G.lane.edge - G.lane.side;
@@ -897,7 +900,7 @@ function blueprint(cap, runs) {
  * @param {any} cap @param {any} runs
  */
 function wideView(cap, runs) {
-  const A = drawing(cap.id, 'wide'), { G } = A, T = G.text;
+  const A = drawing(cap.id, 'wide', runs), { G } = A, T = G.text;
   const ops = cap.authority.operations, N = ops.length, P = V.page, pages = Math.max(1, Math.ceil(N / P));
   const run = runs.runs[0] ?? null, R = runOf(cap, run), F = findingsOf(cap, run);
   const pidOf = (/** @type {any} */ o) => o.provider ?? o.calls ?? o.platform;
@@ -1128,7 +1131,7 @@ function wideView(cap, runs) {
 
 /** The capability as one node: its callers above, its providers beside it, its outcomes below. @param {any} cap @param {any} runs @param {string[]} consoles */
 function nodeView(cap, runs, consoles) {
-  const A = drawing(cap.id, 'node'), { G } = A, T = G.text;
+  const A = drawing(cap.id, 'node', runs), { G } = A, T = G.text;
   const run = runs.runs[0] ?? null, F = findingsOf(cap, run);
   const width = G.width, sx = G.spine, nw = G.node.width, nx = sx - nw / 2, ny = G.node.top, nh = G.node.height;
 
@@ -1295,7 +1298,7 @@ function d0(A, x, y) { A.d.frames.push({ x: x - 7, y: y - 7, w: 14, h: 14, rx: 7
 
 /** The capability in the SideFX node language. @param {any} cap @param {any} runs */
 function language(cap, runs) {
-  const A = drawing(cap.id, 'language'), { G } = A, T = G.text;
+  const A = drawing(cap.id, 'language', runs), { G } = A, T = G.text;
   const run = runs.runs[0] ?? null, F = findingsOf(cap, run);
   const width = G.width, height = G.height, J = G.junction;
 

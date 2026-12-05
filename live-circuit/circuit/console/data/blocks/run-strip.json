@@ -148,6 +148,18 @@
       "kind": "text",
       "required": true
     },
+    "lag": {
+      "kind": "value",
+      "about": "How far behind the live channel delivers runs: current or behind; absent until a record arrives."
+    },
+    "lag-word": {
+      "kind": "text",
+      "about": "The lag and when the newest record arrived, in words."
+    },
+    "lag-about": {
+      "kind": "text",
+      "about": "What the lag means."
+    },
     "theme-label": {
       "kind": "text",
       "required": true
@@ -608,6 +620,16 @@
                   "text": "@observer-word"
                 }
               ]
+            },
+            {
+              "tag": "span",
+              "class": "cm-strip-lag cm-strip-lag-{@lag}",
+              "when": "@lag",
+              "attrs": {
+                "role": "status",
+                "title": "@lag-about"
+              },
+              "text": "@lag-word"
             },
             {
               "tag": "button",

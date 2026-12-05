@@ -251,7 +251,8 @@
       "additionalProperties": false,
       "required": [
         "connection",
-        "seen"
+        "seen",
+        "lag"
       ],
       "properties": {
         "connection": {
@@ -266,6 +267,49 @@
           "type": "integer",
           "minimum": 0,
           "description": "How many runs the live channel has carried since the page opened."
+        },
+        "lag": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "seconds",
+                "state",
+                "span",
+                "time"
+              ],
+              "properties": {
+                "seconds": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "From when the API host received the newest record the channel delivered (its receivedAt) to when it reached this page, in whole seconds."
+                },
+                "state": {
+                  "enum": [
+                    "current",
+                    "behind"
+                  ],
+                  "description": "behind where that is more than the console's late seconds (data/console.json runs lag late), else current."
+                },
+                "span": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40,
+                  "description": "The seconds in the console's words (data/console.json runs lag spans)."
+                },
+                "time": {
+                  "type": "string",
+                  "pattern": "^[0-9]{2}:[0-9]{2}:[0-9]{2}$",
+                  "description": "When that record reached this page, in the reader's time zone. A channel gone quiet keeps the time of the last record that reached it."
+                }
+              }
+            }
+          ],
+          "description": "How far behind the live channel delivers runs, measured on its newest record; null until a record arrives, while the console follows one run by its own stream, or where the channel is not observed."
         }
       },
       "description": "The live channel the console follows runs on."

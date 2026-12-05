@@ -149,7 +149,9 @@ export function cellPayload(built, execution, rule) {
       if (children.length !== 1) continue;
       origin = children[0];
     }
-    const receipts = index.get(built.roots.get(origin.key))?.get(origin.capability + '.' + part.cell);
+    // A capability's return is its scenario cell, cell:scenario:<capability>. The API keeps
+    // publishing that outcome after the run's diagnostic shape budget is spent.
+    const receipts = index.get(built.roots.get(origin.key))?.get(part.return ? origin.capability : origin.capability + '.' + part.cell);
     const matches = p => p[rule.shape]?.payload != null && !p[rule.shape].payloadRef &&
       (!part.contract || p[rule.shape].contractId === part.contract);
     // A missing first-turn value cannot be supplied by a later turn.

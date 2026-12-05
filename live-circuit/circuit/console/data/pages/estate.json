@@ -103,6 +103,34 @@
           }
         }
       },
+      "running-title": "@console/words/list-running-title",
+      "running-about": "@console/words/list-running-about",
+      "running": {
+        "each": "@list/running/runs",
+        "as": "r",
+        "fields": {
+          "id": "@r/id",
+          "href": "@r/href",
+          "about": {
+            "fill": "@console/words/list-row-about",
+            "with": {
+              "open": "@console/runs/opens/{@r/open}/label",
+              "id": "@r/id"
+            }
+          },
+          "time": "@r/time",
+          "started": "@r/started",
+          "capability": "@r/capability",
+          "short": "@r/short",
+          "state": "@r/state",
+          "state-word": "@console/runs/states/{@r/state}/label",
+          "source": "@r/source",
+          "source-word": "@console/runs/sources/{@r/source}/label",
+          "open": "@r/open",
+          "open-word": "@console/runs/opens/{@r/open}/label",
+          "glyph": "@console/runs/opens/{@r/open}/glyph"
+        }
+      },
       "none": "@console/words/list-none",
       "unknown": "@console/words/list-day-unknown",
       "unnamed": "@console/words/list-capability-unnamed",

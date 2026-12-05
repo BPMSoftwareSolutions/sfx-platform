@@ -12,7 +12,8 @@
     "retained",
     "days",
     "unread",
-    "opening"
+    "opening",
+    "running"
   ],
   "properties": {
     "$schema": {
@@ -40,6 +41,40 @@
           "description": "Whether a capability's Runs level lists the runs of every capability, as its reader chose; true on the estate home."
         }
       }
+    },
+    "running": {
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "following",
+            "runs"
+          ],
+          "properties": {
+            "following": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 80,
+              "description": "The run the estate home's circuit draws: the run the reader picked, else the run it follows (the one it is following until it ends, else the newest still running, else the one that ended last); null before the channel carries one."
+            },
+            "runs": {
+              "type": "array",
+              "maxItems": 50,
+              "items": {
+                "$ref": "#/$defs/run"
+              },
+              "description": "Every other run the live channel carries that is still running, newest first, each opening to be followed in its place."
+            }
+          }
+        }
+      ],
+      "description": "On the estate home, the runs running now: the one its circuit follows, and every other, listed rather than followed. Null on a capability's Runs level."
     },
     "live": {
       "type": "object",

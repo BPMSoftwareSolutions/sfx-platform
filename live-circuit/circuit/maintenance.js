@@ -22,9 +22,12 @@ import {liveRow,ended} from './estate-runs.mjs';
 import {runLink} from './run-evidence.mjs';
 import {estateExport} from './estate-export.js';
 import {capturedTimestamp} from './deck-trace.js';
-import {marks,V,C,pages} from './console-data.js';
+import {marks,V,C,pages,contracts} from './console-data.js';
+import {problems} from './contract-check.js';
+import {evidenceModel} from './run-evidence.mjs';
+import {buildTraversal,traversalState} from './traversal.js';
 import { el } from './dom.js';
-import { executionGraph, invokingNode, createExecutionPrefix, runExecutions } from './nested-execution.js';
+import { executionGraph, invokingNode, createExecutionPrefix, runExecutions, scopeExecution } from './nested-execution.js';
 import { OBJECTIVE_CAPABILITY } from './objective-run.js';
 import { nodeRows, nodeStatus, rowLabel, sceneKey, selectionForScene } from './explorer-model.mjs';
 import { circuitParts, readTrail, stage, draftScope, sectionsFor, catalogueMatches } from './maintenance-model.mjs';
@@ -339,7 +342,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     surfaces();
     // The estate home draws nothing until the run reaches its first graph:
     // keep following the run so its circuits appear as it reaches them.
-    if(home()) { const now=estateNow(); if(estateKey(now)!==estateShown) later(); else if(phasesOf(now)!==phasesShown) statuses(now); }
+    // In the estate home the run's route grows as its root execution reaches another step, and ends with it.
+    if(home()) { const now=estateNow(); if(estateKey(now)!==estateShown || homeKey(now)!==homeShown) later(); else if(phasesOf(now)!==phasesShown) statuses(now); }
     if(!ready || source!==deck) return;
     // The run clock starts before the first graph. The declaration drawn
     // there has no cards. Keep following the prefix even in that state so
@@ -349,7 +353,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     else if(now && phasesOf(now)!==phasesShown) statuses(now);
     if(evidenceOf()!==evidenceKey) later();
     // A run still going draws its route again each time it reaches another step.
-    if(opened?.state==='running' && Math.max(1,stepOf(traversal))!==opened.steps) later();
+    if(!home() && opened?.state==='running' && Math.max(1,stepOf(traversal))!==opened.steps) later();
     place();
   }
   // The step of the open capability's run a traversal has reached: its furthest operation under way or passed.
@@ -607,13 +611,51 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(timed.key!==key) timed={key,timing:owning ? estateTiming(owning,runEstate(owning,{read,consoleOf}),runtime.snapshot?.()?.api ?? null) : null};
     return timed.timing;
   }
+  // The estate home's run, as a capability's console holds its open run: the run the home follows, read through its root
+  // capability's own root scenario (the root chip's first read) and the run's records, as the runs document holds a run
+  // (runFromEvidence), with the step a run still going has reached. Its route is laid and lit as on that capability's
+  // console. Built again only when the run's records, or the read it is read through, change.
+  let homed={key:'',run:null,drawing:null,cap:null},homeShown='';
+  const homeKey=now=>{ const h=homeRun(now); return h.drawing ? [h.drawing.id,h.drawing.state,h.drawing.steps ?? '',h.drawing.seconds ?? ''].join('|') : ''; };
+  function homeRun(now) {
+    const src=now?.source,x=now?.kept?.[0],chip=x ? now.chips.get(x.capability) : null;
+    if(!src || chip?.state!=='ready') return homed.key ? homed={key:'',run:null,drawing:null,cap:null} : homed;
+    const deck=chip.decks[0],key=[src.id,src.events.length,src.ended,deck.capabilityId,deck.scenarioId,deck.snapshotDigest].join('|');
+    if(homed.key===key) return homed;
+    const own=consoleOf([deck]),scoped=scopeExecution(src,executionGraph(src,own.cap.id));
+    let run=null,drawing=null;
+    try {
+      const e=evidenceModel(deck,scoped,null);
+      if(e) {
+        run=runFromEvidence(own.cap,own.scenes,e,'observer');
+        if(run.state==='running') run.steps=Math.max(1,reached(traversalState(buildTraversal(deck,scoped),{run:scoped}),own.scenes));
+        // A root that returned while its run goes on (a looping capability) is drawn returned, as on its console.
+        drawing=run.state==='running' && e.terminal ? runFromEvidence(own.cap,own.scenes,e,'observer',{scoped:true}) : run;
+        drawing=runsDocument(own.cap.id,[drawing]).runs[0];
+      }
+    } catch(e) { run=null;drawing=null;routeError=e.message; }
+    return homed={key,run,drawing,cap:own.cap};
+  }
+  // Every drawing shown is held to the circuit contract (contracts/circuit.schema.json $defs/drawing) when it, its run or
+  // its route changes: one that draws a run carries that run's route and lights. A departure is said, never passed.
+  const drawingContract=(c=>({...c,...c.$defs.drawing}))(contracts.get('contracts/circuit.schema.json'));
+  const heldDrawings=new WeakMap();
+  let departs=null;
+  function hold(drawing) {
+    if(!drawing) { departs=null; return; }
+    const key=[drawing.run?.id,drawing.run?.state,drawing.trace?.d?.length,drawing.trace?.seconds,drawing.lights?.length].join('|');
+    if(heldDrawings.get(drawing)?.key!==key) heldDrawings.set(drawing,{key,found:problems(drawingContract,drawing)});
+    const found=heldDrawings.get(drawing).found;
+    departs=found.length ? found.slice(0,4).join('; ') : null;
+  }
   // The open run's route and lights on the drawing shown, from the view's trace in data.
   function traced(lk,drawing) {
-    if(!opened || !drawing) return drawing;
+    const cap=scene?.cap ?? homed.cap;
+    if(!opened || !drawing || !cap) return drawing;
     try {
       const estate=lk==='estate' && Boolean(drawing.executions);
-      const executions=estate ? drawing.executions : executionsOf(scene.cap,null);
-      const t=traceOf(lk,drawing,opened,runStates(scene.cap,opened),scene.cap.authority.operations.length,executions,timingFor(estate));
+      const executions=estate ? drawing.executions : executionsOf(cap,null);
+      const t=traceOf(lk,drawing,opened,runStates(cap,opened),cap.authority.operations.length,executions,timingFor(estate));
       drawing.trace=t?.trace ?? null;drawing.lights=t?.lights ?? [];
     } catch(e) { drawing.trace=null;drawing.lights=[];routeError=e.message; }
     return drawing;
@@ -637,7 +679,12 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
         ? say(now.source ? 'circuit-declaration-until' : 'circuit-open-run')
         : V.views[look].about;
     }
-    if(home()) levels['circuit-1']=estateHead(now);
+    if(home()) {
+      levels['circuit-1']=estateHead(now);
+      // The home's open run is the run it follows, as its root capability's console would hold it.
+      const h=homeRun(now);
+      opened=h.drawing;homeShown=homeKey(now);
+    }
     const entry=levels[at+'-'+n];
     ready=false;
     const cap=scene?.cap.id ?? state.capability;
@@ -654,7 +701,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       ready=true;
     } catch(e) { error=e.message; shown=null; }
     else if(home() && drawn) try {
-      shown=drawn;
+      shown=traced(lk,drawn);
       view.show({...input,circuit:{views:{estate:shown},components:levels}});
       statuses(now);
       ready=true;
@@ -665,6 +712,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
         say(cap ? 'circuit-reading' : 'circuit-choose');
       map.replaceChildren(el('div',{class:'cm-empty',id:'empty'},[line(said)]));
     }
+    hold(ready ? shown : null);
     if(lastFrame) frame(lastFrame.deck,lastFrame.deck===deck?lastFrame.traversal:null,{run:lastFrame.run,playback:lastFrame.playback});
     // The camera holds for the circuit drawn: a look, capability, child and, in the estate, run newly drawn opens fitted.
     camera.show(V.views[lk],[lk,state.capability ?? '',runtime.state.childRoot ?? '',lk==='estate' && now?.source ? runtime.runIdOf(now.source) ?? now.runId ?? '' : ''].join('|'));

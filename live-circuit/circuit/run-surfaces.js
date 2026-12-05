@@ -44,15 +44,16 @@ export function createRunList({liveRuns,changed}) {
     kept={...next,count:next.rows.length || (next.state==='read' ? 0 : null)};
     touch();
   }
-  // The list document for a capability's Runs level, or the estate home's (capability null), and the rows it
-  // lists, for opening one. Built again only when the list or the live channel's rows change.
-  function document(capability,zone) {
+  // The list document for a capability's Runs level, or the estate home's (capability null, with the run its circuit
+  // follows, so the other runs still running are listed apart), and the rows it lists, for opening one. Built again
+  // only when the list, the live channel's rows or the run followed change.
+  function document(capability,zone,following) {
     const live=liveRuns(),all=!capability || scope.all;
-    const key=[version,capability,all,zone,live.length,live.map(r=>r.runId+r.state).join()].join('|');
+    const key=[version,capability,all,zone,following,live.length,live.map(r=>r.runId+r.state).join()].join('|');
     if(cache.key===key) return cache;
     const rows=mergeRuns(live,kept.rows).filter(row=>all || executed(row,capability));
     const retained={state:kept.state,count:kept.count,more:Boolean(kept.before),...(kept.reason ? {reason:kept.reason} : {}),...(kept.code ? {code:kept.code} : {})};
-    cache={key,rows,doc:runListDocument({rows,retained,capability,all,opening,zone})};
+    cache={key,rows,doc:runListDocument({rows,retained,capability,all,opening,zone,...(capability ? {} : {following:following ?? null})})};
     return cache;
   }
   return {load,document,scope,
