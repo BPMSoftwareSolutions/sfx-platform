@@ -221,7 +221,9 @@
    "glyph": "pilcrow",
    "stands": "beside",
    "line": 22,
-   "cells": 2
+   "cells": 2,
+   "char": 9,
+   "caps": 10.8
   },
   {
    "id": "number",
@@ -237,7 +239,10 @@
    "glyph": "badge",
    "stands": "beside",
    "line": 22,
-   "cells": 1
+   "cells": 1,
+   "char": 7.2,
+   "caps": 8.64,
+   "inset": 10
   },
   {
    "id": "long",

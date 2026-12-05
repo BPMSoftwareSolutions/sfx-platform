@@ -307,6 +307,21 @@
       "minimum": 1,
       "maximum": 2,
       "description": "For a value beside its step in a card's stage: how many of the stage's two cells it takes at least (words a whole row, a number or a badge half). A value whose label is wider than that takes the whole row, so no label is cut."
+     },
+     "char": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "For a value beside its step whose words break into lines: the widest a character of its value stands, at its size. Once its value is known, its words break into lines within its box (between words, or after an id's separators), and its box grows by its value line for each line past the first, so no value is cut. A kind without it keeps its value on one line."
+     },
+     "caps": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "The widest a capital of its value stands, at its size, where capitals stand wider than char."
+     },
+     "inset": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The room its value leaves each side of its words, within its box (a badge's pill)."
      }
     },
     "allOf": [
@@ -343,6 +358,21 @@
          {
           "required": [
            "cells"
+          ]
+         },
+         {
+          "required": [
+           "char"
+          ]
+         },
+         {
+          "required": [
+           "caps"
+          ]
+         },
+         {
+          "required": [
+           "inset"
           ]
          }
         ]

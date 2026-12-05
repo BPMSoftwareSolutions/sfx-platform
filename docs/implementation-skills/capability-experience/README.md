@@ -282,6 +282,31 @@ however narrow the beat's span (a card with 15 beats gives each beat 98 px).
 `advance` is 0.6. In the desktop's Chromium on Windows, the widest framed word measured 0.567
 (sans, `Unmatched`) and the mono variant line 0.534 (Consolas). SF Mono on macOS is exactly 0.6.
 
+### The value box
+
+A value beside its step, a fact in a panel and a field in a card's head each stand in the
+vocabulary's value box, as the design draws it (`designs/capability-experience` in sfx-website).
+`kinds.json` `stage.value` sets its border, padding, label line and gap. Each beside kind sets its
+value line (`line`: words 22, a number 24, a badge 22 with its pill). Nothing in a value box is
+clipped or cut with "…":
+
+- **Its height** is the sum of those numbers. A row of boxes stands as tall as its tallest.
+- **Its least width** is its label's: the glyph, the gap and each character at `labelChar` (8.4).
+  A number or a badge takes half a stage's row, or the whole row when its label needs it
+  (`Tokens out`, `Validation`). A fact takes as many cells as its label needs.
+- **A long value breaks into lines.** Words and a badge declare how wide a character stands at
+  their size (`char`, and `caps` for a capital). Once the values are read, `playbackOf` lays the
+  stage out again with the words each box says (`runStage` `said`). Those words break as a tile's
+  do, and the box grows by its value line for each extra line. This is a platform addition: the
+  design sizes a box from its label and type only. Examples are the capability id under
+  *Capability chosen* and the report's file name. A number stays on one line.
+- **The stylesheet sets every line exactly** (`line-height`, `height`, `padding`), never a
+  line-height inherited from the page. The page's 1.5 had made a number's line 27 tall in a box
+  with room for 21.
+- **The label's glyph is 14 px.** The page is mounted on the console's surface, whose own glyph
+  rule (`.console-surface .wb-i`, 20 px) outranks `.wb-i-xs`. `experience.css` sets the value
+  label's glyph to its size again.
+
 ## The experience playback export
 
 An ended run's page offers **Export experience playback** (glyph `checklist`), the `actions` block on
@@ -389,7 +414,10 @@ variants are simply the values its provider reports.
    check and every check a rule. The vocabulary's chart forms are the ones `experience-chart.js`
    lays out, and the kept playbacks lay out every one. Each chart a kept playback lays out, laid
    out again over the test's own made-up figures so that it draws every mark its form has, holds
-   the `live` contract's chart and draws only classes `experience.css` styles.
+   the `live` contract's chart and draws only classes `experience.css` styles. Every value box a
+   kept playback lays out is at least its kind's height and its label's width. `experience.css`
+   sets the box's lines to `kinds.json` `stage.value` and each kind's `line`, as the design's
+   `stage.mjs --check` `fits` holds them. The box's classes are read from the stage block.
 4. **`desktop/test/experience-desktop.mjs`** (`npm run verify:experience` in `desktop/`): answers the
    page's reads in Electron with the kept retained reads, as the client's workspace adapter answers
    them, and opens each kept run in each theme the page offers. At the end of its clock and in its
@@ -398,7 +426,8 @@ variants are simply the values its provider reports.
    appearance and light stands as its schedule says for that moment, and each value's panel says
    the value the export carries, as the page says it. At the end of each run's clock, in each
    theme, every word a tile or an end panel holds stands inside it as Chromium renders it, and on
-   no other word it holds. It also operates the real switch and browser history, exercises the shared replay
+   no other word it holds. Every value stands whole: no box of a kind with a value line clips its
+   label or its value, across or below. It also operates the real switch and browser history, exercises the shared replay
    controls, checks the objective draft and theme across switches, verifies the downloaded file,
    and counts run requests and workspace writes.
 

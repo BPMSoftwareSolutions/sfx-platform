@@ -22,7 +22,7 @@ import { timelineOf, runOf, keptOutcome } from './experience-timeline.js';
 import { circuitDocument, contractFor, derive as deriveContract } from './experience-derive.js';
 import { align } from './experience-align.js';
 import { runStage } from './experience-stage.js';
-import { streamValues, valuesOf, valueAt } from './experience-values.js';
+import { streamValues, valuesOf, valueAt, shown } from './experience-values.js';
 import { W as PAGE } from './experience-data.js';
 
 export const FORMAT = 'sfx-experience-playback-export.v1';
@@ -50,8 +50,9 @@ export function playbackOf({ built, circuits, output = null, at, running = false
   const A = align(M);
   const root = built.timeline.executions[0]?.capability;
   const stream = observing ? streamValues(built, M.experiences) : null;
-  let stage = M.experiences.has(root) ? runStage(M, built.timeline, { running, elapsed, bind: stream?.bind,
-    published: livePanels && !output?.read ? (stream?.values ?? {}) : undefined }) : null;
+  const lay = how => M.experiences.has(root) ? runStage(M, built.timeline, { running, elapsed, ...how }) : null;
+  let published = livePanels && !output?.read ? (stream?.values ?? {}) : undefined;
+  let stage = lay({ bind: stream?.bind, published });
   const values = !stage ? null : !output && stream ? { read: null, because: null, values: stream.values } : valuesOf(stage, { output, built, at });
   // The final report supplies its own formatted fields. Omitted fields and a
   // failed final read must not discard evidence that reached the live page.
@@ -62,7 +63,13 @@ export function playbackOf({ built, circuits, output = null, at, running = false
   // A completed report can also lack a source's values. Replay and export
   // keep the same compact layout and the source's recorded return time.
   if (stage && values && output && stage.values.some(v => !Object.hasOwn(values.values, v.id)))
-    stage = runStage(M, built.timeline, { running, elapsed, published: values.values });
+    published = values.values;
+  // Each value's box holds its words: laid out again once they are known, as the page says them (its value, or that the
+  // output was not read or does not hold it). A value keeps its id.
+  if (stage && values) {
+    const known = shown(values).values, absent = values.read ? K.words.noValue : K.words.notRead;
+    stage = lay({ published, said: Object.fromEntries(Object.keys(stage.pointers).map(id => [id, Object.hasOwn(known, id) ? known[id] : absent])) });
+  }
   return { M, chosen, A, stage, values, failed };
 }
 

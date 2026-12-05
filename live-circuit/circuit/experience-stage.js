@@ -57,10 +57,12 @@ const empty = () => ({ frames: [], wires: [], words: [], glyphs: [], marks: [], 
 
 /**
  * A run as the person lives it, from its timeline. running: the run has not ended, and elapsed is the time since it
- * started (ms): it is laid out to then, with no hold.
- * @param {any} M the model (experience-data.js model) @param {any} T the run's timeline @param {{ running?: boolean, elapsed?: number, bind?: Function, published?: Record<string, any> }} [at]
+ * started (ms): it is laid out to then, with no hold. said: the words each value's box says, by its id, as the page says
+ * them (its value as experience-values.js shown says it, or that it is absent); a box whose kind breaks its words into
+ * lines grows to hold them.
+ * @param {any} M the model (experience-data.js model) @param {any} T the run's timeline @param {{ running?: boolean, elapsed?: number, bind?: Function, published?: Record<string, any>, said?: Record<string, any> }} [at]
  */
-export function runStage(M, T, { running = false, elapsed = 0, bind, published } = {}) {
+export function runStage(M, T, { running = false, elapsed = 0, bind, published, said } = {}) {
   const K = M.kinds, S = K.stage, W = K.words;
   const beatKind = (/** @type {string} */ id) => K.beats.find((/** @type {any} */ b) => b.id === id);
   const showKind = (/** @type {any} */ show) => K.shows.find((/** @type {any} */ k) => k.id === (show.as ?? 'words'));
@@ -109,21 +111,28 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
   const endOf = (/** @type {any} */ E, /** @type {string | null} */ variant) => E?.ends.find((/** @type {any} */ e) => e.variant === variant) ?? E?.ends.find((/** @type {any} */ e) => e.variant === 'unmatched');
   const word = (/** @type {string} */ cls, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ size, /** @type {string} */ text, /** @type {Clocked | undefined} */ appear) => D.words.push({ class: cls, x: r1(x), y: r1(y), size, text, ...(appear ? { appear } : {}) });
   // How many characters at a size stand within a room, at the vocabulary's advance; and how wide words stand.
-  const holds = (/** @type {number} */ room, /** @type {number} */ size) => Math.max(1, Math.floor(room / (size * S.advance)));
+  const holds = (/** @type {number} */ room, /** @type {number} */ size, advance = S.advance) => Math.max(1, Math.floor(room / (size * advance)));
   const wide = (/** @type {string} */ text, /** @type {number} */ size) => String(text).length * size * S.advance;
   /**
    * Words broken into lines that each stand within a room at a size: between words; a word no line holds, after the last
    * mark in it that is not a letter or a digit (an id's separators) that leaves the line within the room; and only where
-   * it has none, between its characters. Nothing is cut short: the box that holds them grows to their lines.
-   * @param {string} text @param {number} size @param {number} room @returns {string[]}
+   * it has none, between its characters. Nothing is cut short: the box that holds them grows to their lines. A character
+   * stands at the advance, a capital at caps where capitals stand wider.
+   * @param {string} text @param {number} size @param {number} room @param {number} [advance] @param {number} [caps] @returns {string[]}
    */
-  const fit = (text, size, room) => {
-    const most = holds(room, size), lines = [];
+  const fit = (text, size, room, advance = S.advance, caps = advance) => {
+    const most = holds(room, size, advance), lines = [];
+    // How many characters, at the advance, a run of them stands as wide as.
+    const count = (/** @type {string} */ t) => (caps === advance ? t.length : [...t].reduce((n, ch) => n + (/\p{Lu}/u.test(ch) ? caps / advance : 1), 0));
     let line = '';
     for (const w of String(text).split(/\s+/).filter(Boolean)) {
-      line = !line ? w : line.length + 1 + w.length <= most ? `${line} ${w}` : (lines.push(line), w);
-      while (line.length > most) {
-        const marks = [...line.slice(0, most)].map((ch, i) => (/[^\p{L}\p{N}]/u.test(ch) ? i + 1 : 0)), at = Math.max(...marks) || most;
+      line = !line ? w : count(line) + 1 + count(w) <= most ? `${line} ${w}` : (lines.push(line), w);
+      while (count(line) > most) {
+        // The most of its characters a line holds (at least one), broken after the last separator among them.
+        let held = 0;
+        for (let n = 0; held < line.length && n + count(line[held]) <= most; held++) n += count(line[held]);
+        held = Math.max(1, held);
+        const marks = [...line.slice(0, held)].map((ch, i) => (/[^\p{L}\p{N}]/u.test(ch) ? i + 1 : 0)), at = Math.max(...marks) || held;
         lines.push(line.slice(0, at));
         line = line.slice(at);
       }
@@ -143,6 +152,24 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
   // A span's words where both its ends are known; otherwise the time since it started, unsaid.
   const spanOf = (/** @type {number | null} */ a, /** @type {number | null} */ b) => (a != null && b != null ? fill(W.span, { from: secs(a), to: secs(b), took: secs(b - a) }) : a != null ? fillWords(PAGE.stage.since, { from: secs(a) }) : W.notRun);
   const took = (/** @type {number | null} */ a, /** @type {number | null} */ b) => (a != null && b != null ? secs(b - a) : PAGE.stage.underWay);
+  /**
+   * How tall a value's box stands to hold its words, once they are known: its kind's box, and its value line again for
+   * each line past the first its words break into within the box, each character at its kind's char (a capital at its
+   * caps). A kind with no char keeps its value on one line. @param {any} show @param {number} w @param {any} words
+   */
+  const wordsH = (show, w, words) => {
+    const k = showKind(show), h = box.h(show.as ?? 'words');
+    if (h == null || k?.char == null || typeof words !== 'string') return 0;
+    const room = w - 2 * (S.value.border + S.value.padX + (k.inset ?? 0));
+    return h + (fit(words, 1, room, k.char, k.caps ?? k.char).length - 1) * k.line;
+  };
+  /** The boxes placed since start stand as tall as the tallest of them, and at least least. @param {number} start @param {number} least @returns {number} */
+  const even = (start, least) => {
+    const placed = D.values.slice(start), h = Math.max(least, ...placed.map((/** @type {any} */ v) => v.h));
+    for (const v of placed) v.h = h;
+    return h;
+  };
+  // A value's box at x, y, w wide and at least h tall, growing to hold its words. It returns how tall it stands (0 when it is not drawn).
   const valueFor = (/** @type {any} */ execution) => (/** @type {any} */ show, /** @type {string} */ base, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ w, /** @type {number} */ h, /** @type {Clocked | undefined} */ appear, /** @type {any} */ kept) => {
     const id = `v${++nv}`;
     const as = show.as ?? 'words';
@@ -152,9 +179,10 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
     // A value read from an execution's kept outcome names that execution's capability, the operation that invoked it and its own operation.
     pointers[id] = { ...(kept ? { kept } : {}), ...(show.value ? { pointer: base + show.value } : {}), ...(as === 'document' ? { whole: true } : {}), ...(show.from ? { from: show.from } : {}), ...chart };
     bind?.(id, execution, show, pointers[id], base);
-    if (published && !Object.hasOwn(published, id)) return false;
-    D.values.push({ id, x: r1(x), y: r1(y), w: r1(w), h: r1(h), label: show.label, glyph: show.glyph, as, ...(show.wide ? { wide: true } : {}), ...(C ? { chart: true } : {}), ...(C || as === 'document' || (show.from && !show.from.cell) ? { rich: true } : {}), ...(show.unit ? { unit: show.unit } : {}), ...(appear ? { appear } : {}) });
-    return true;
+    if (published && !Object.hasOwn(published, id)) return 0;
+    const tall = r1(Math.max(h, wordsH(show, w, said?.[id])));
+    D.values.push({ id, x: r1(x), y: r1(y), w: r1(w), h: tall, label: show.label, glyph: show.glyph, as, ...(show.wide ? { wide: true } : {}), ...(C ? { chart: true } : {}), ...(C || as === 'document' || (show.from && !show.from.cell) ? { rich: true } : {}), ...(show.unit ? { unit: show.unit } : {}), ...(appear ? { appear } : {}) });
+    return tall;
   };
   /** Only while a part works: shown from a to b (from a on, while it has not ended). @returns {Clocked | undefined} */
   const during = (/** @type {number | null} */ a, /** @type {number | null} */ b) => (a == null ? undefined : b == null ? from(a) : { values: a > 0 ? 'hidden;visible;hidden' : 'visible;hidden', keyTimes: a > 0 ? `0;${kt(a)};${kt(Math.max(b, a + 1))}` : `0;${kt(b)}` });
@@ -179,13 +207,15 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
       const span = it.show.wide ? cols : 1;
       const previous = [cy, col, rowH];
       if (col + span > cols) { cy += rowH + gap; col = 0; rowH = 0; }
-      const pw = span * cw + (span - 1) * gap, px = x + col * (cw + gap), ph = panelH(it.show, pw);
+      const pw = span * cw + (span - 1) * gap, px = x + col * (cw + gap);
+      let ph = panelH(it.show, pw);
       const appear = from(it.a), filled = from(it.b);
       const bx = px + 14, by = cy + S.panel.head, bw = pw - 28, start = D.values.length;
       if (it.show.as === 'facts') {
         const { rows, cw } = factsOf(it.show, bw), g = S.panel.factGap;
         let fy = by;
-        for (const row of rows) { for (const { show: f, at, n } of row.items) value(f, it.base, bx + at * (cw + g), fy, n * cw + (n - 1) * g, row.h, filled, it.kept); fy += row.h + g; }
+        for (const row of rows) { const at0 = D.values.length; for (const { show: f, at, n } of row.items) value(f, it.base, bx + at * (cw + g), fy, n * cw + (n - 1) * g, row.h, filled, it.kept); fy += even(at0, row.h) + g; }
+        ph = S.panel.head + (fy - by) + 10;
       } else value(it.show, it.base, bx, by, bw, showKind(it.show).h, filled, it.kept);
       if (published && D.values.length === start) {
         // Keep the slot IDs stable while only giving space to published content.
@@ -342,6 +372,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
     const left = given.length ? given[given.length - 1].gx : hx;
     word('cx-title', cx0 + pad + 72, y + pad + 26, 24, C.title, appear);
     wrap(C.promise ?? (cap ? named(cap) : ''), Math.min(96, holds(left - 16 - (cx0 + pad + 72), 13))).slice(0, 2).forEach((t, i) => word('cx-promise', cx0 + pad + 72, y + pad + 48 + i * 17, 13, t, appear));
+    const headAt = D.values.length;
     for (const { g, gx } of given) value({ label: g.label, value: `/${g.field}`, glyph: g.glyph, as: 'badge' }, /** @type {string} */ (input), gx, y + pad, S.card.given, 58, appear);
     hitOf(C.title, { x: cx0 + pad, y: y + pad, w: 640, h: 64 }, [
       ['cx-pop-w cx-pop-head', `${C.title} · ${nameOf(M, x.capability)}`],
@@ -349,7 +380,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
       ['cx-pop-w cx-pop-open', W.opens],
     ], opens(x.capability), appear);
     if (C.headline && base != null) value(C.headline, base, hx, y + pad, S.card.headline, 58, from(knownAt(C.headline.value)));
-    let cy = y + pad + endPanel(E, x, cx0 + w - pad - S.end.w, y + pad, S.end.w, 58) + 26;
+    let cy = y + pad + endPanel(E, x, cx0 + w - pad - S.end.w, y + pad, S.end.w, even(headAt, 58)) + 26;
     const regions = C.regions ?? [];
     const gathered = new Set(regions.flatMap((/** @type {any} */ r) => r.gathers));
     // The executions a region gathers: the first of each line of descent below the card whose capability it names.
@@ -384,7 +415,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
           ry = Math.max(ry + r * 2 + 12, bottom + 8);
           // Its values, two cells to a row: each takes the cells its kind says (words a row, a number or a badge half), or the row when its label needs it.
           const { rows, cw } = grid(showsOf(b), colW - 28, 8, 2, 0);
-          for (const row of rows) { for (const { show: v, at, n } of row.items) value(v, base ?? '', sx + 14 + at * (cw + 8), ry, n * cw + (n - 1) * 8, row.h, from(b.to)); ry += row.h + 8; }
+          for (const row of rows) { const at0 = D.values.length; for (const { show: v, at, n } of row.items) value(v, base ?? '', sx + 14 + at * (cw + 8), ry, n * cw + (n - 1) * 8, row.h, from(b.to)); ry += even(at0, row.h) + 8; }
           for (const c of tilesOf(b)) { const t = tileOf(c, colW - 28); t.at(sx + 14, ry); ry += t.h + 10; }
           ry += 6;
         }
@@ -412,7 +443,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
       let low = cy;
       for (const { b, bx, bottom } of row) {
         let by = bottom + 8;
-        for (const v of showsOf(b)) { const vh = boxH(v); value(v, base ?? '', bx - span / 2 + 4, by, span - 8, vh, from(b.to)); taken.push({ x: bx - span / 2 + 4, y: by, w: span - 8, h: vh }); by += vh + 8; }
+        for (const v of showsOf(b)) { const vh = value(v, base ?? '', bx - span / 2 + 4, by, span - 8, boxH(v), from(b.to)) || boxH(v); taken.push({ x: bx - span / 2 + 4, y: by, w: span - 8, h: vh }); by += vh + 8; }
         for (const c of tilesOf(b)) {
           const tw = Math.min(hi - lo, Math.max(span - 8, S.tile.w)), tx = Math.max(lo, Math.min(hi - tw, bx - tw / 2)), t = tileOf(c, tw);
           by = clear(tx, by, tw, t.h);
@@ -459,10 +490,10 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
       cy += 32;
       const short = E.result.shows.filter((/** @type {any} */ v) => stands(v) === 'beside'), long = E.result.shows.filter((/** @type {any} */ v) => stands(v) !== 'beside');
       const vw = Math.min(320, (w - pad * 2 - 12 * (short.length - 1)) / Math.max(1, short.length));
-      const sh = Math.max(0, ...short.map(boxH));
+      const sh = Math.max(0, ...short.map(boxH)), shortAt = D.values.length;
       let shortCount = 0;
       for (const v of short) if (value(v, base, cx0 + pad + shortCount * (vw + 12), cy, vw, sh, done)) shortCount++;
-      if (shortCount) cy += sh + 12;
+      if (shortCount) cy += even(shortAt, sh) + 12;
       for (const v of long) { const h = showKind(v).h; if (value(v, base, cx0 + pad, cy, w - pad * 2, h, done)) cy += h + 12; }
       if (D.values.length > start || !published) word('cx-stage-name', cx0 + pad + 2, headingY + 18, 16, E.result.label, done);
       else cy = headingY;
@@ -488,9 +519,11 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
   ], opens(root.capability));
   const ex = width - m - S.head.end;
   const eh = endPanel(E, root, ex, m, S.head.end, 76);
+  const endAt = D.values.length;
   if (E.result && root.returned != null) E.result.shows.forEach((/** @type {any} */ v, /** @type {number} */ i) => value(v, '', ex + i * ((S.head.end + 12) / 2), m + eh + 12, (S.head.end - 12) / 2, boxH(v), from(root.returned)));
-  // Its steps, on one track.
-  const bs = beatsOf(E, root), ty = S.track.y, r = S.track.r, n = bs.length;
+  const endLow = D.values.length > endAt ? m + eh + 12 + even(endAt, 0) : 0;
+  // Its steps, on one track: at the track's place, or lower where its end's values have grown to hold their words.
+  const bs = beatsOf(E, root), r = S.track.r, ty = Math.max(S.track.y, endLow + S.card.gap + r), n = bs.length;
   const step = (width - 2 * (m + S.track.inset)) / Math.max(1, n - 1);
   const xs = bs.map((/** @type {any} */ _b, /** @type {number} */ i) => m + S.track.inset + i * step);
   for (let i = 0; i + 1 < n; i++) D.wires.push({ class: 'cx-seg', d: `M${r1(xs[i] + r)} ${ty}H${r1(xs[i + 1] - r)}`, light: light('cx-seg', bs[i].to, bs[i].to, false) });
@@ -502,8 +535,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
     let by = bottom + 8;
     for (const v of b.step.shows ?? []) {
       if (stands(v) !== 'beside') { band.push({ show: v, at: b.to }); continue; }
-      value(v, '', xs[i] - (step - 10) / 2, by, step - 10, boxH(v), from(b.to));
-      by += boxH(v) + 8;
+      by += (value(v, '', xs[i] - (step - 10) / 2, by, step - 10, boxH(v), from(b.to)) || boxH(v)) + 8;
     }
     low = Math.max(low, by);
   });
