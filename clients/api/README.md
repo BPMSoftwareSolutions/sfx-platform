@@ -10,6 +10,7 @@ modules shared by the desktop and browser gateway.
 | `sfx-api.mjs`, `install*`, `windows-launcher.ps1` | Installed CLI, arguments and launcher installation |
 | `auth.mjs`, `session-store.*`, `credential.ps1`, `login-input/` | Client sign-in, hidden password input and OS-protected session storage |
 | `workspace.mjs` | Adapt browser and desktop views to published API reads and streams |
+| `hosted-acceptance.mjs`, `hosted-validators.cjs`, `strict-json.mjs` | Verify authenticated discovery, retained receipt bytes and delivery proofs for hosted profiles v5 and v6 |
 | `run-response.mjs` | Read API run responses and decode retained trace chunks |
 | `*.test.mjs`, `client-sources.json` | Client transport tests and the pinned password-input helper |
 

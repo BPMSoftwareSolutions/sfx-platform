@@ -10,6 +10,8 @@ import { randomUUID } from 'node:crypto';
 import { sessionStore } from './session-store.mjs';
 import { declaredRunBody, followDeclaredRun } from './run-response.mjs';
 import { authenticate, authCommands, authHelp, parseAuth, authEndpoint } from './auth.mjs';
+import { executeHosted, hostedCapabilities, invocationError } from './hosted-acceptance.mjs';
+import { strictJson } from './strict-json.mjs';
 
 const help = `Usage:
   sfx-api capability observe <identity> --input <text|JSON|@file.json|-> --json [--trace]
@@ -89,7 +91,7 @@ export function parseCommand(argv, { readStdin = () => {
     const fromStdin = values.input === '-';
     const raw = fromStdin ? readStdin().replace(/^\uFEFF/, '') : file ? fs.readFileSync(values.input.slice(1), 'utf8').replace(/^\uFEFF/, '') : values.input;
     if (inputType === 'text') input = raw;
-    else { try { input = JSON.parse(raw); } catch { if (file || inputType === 'json') throw new Error('Input is not valid JSON.'); input = raw; } }
+    else { try { input = hostedCapabilities.has(positionals[2]) ? strictJson(raw) : JSON.parse(raw); } catch { if (file || inputType === 'json' || hostedCapabilities.has(positionals[2])) throw new Error('Input is not valid JSON.'); input = raw; } }
   }
   return { ...values, timeout, resume, author, runId: resume ? positionals[1] : undefined,
     submission: resume ? undefined : { object: 'capability', operation: 'observe', subject: author ? 'apply-declared-change' : positionals[2],
@@ -151,6 +153,13 @@ export function configuration(options, sessions = sessionStore()) {
 }
 
 export async function execute(options, config, io = { out: value => process.stdout.write(value), err: value => process.stderr.write(value) }) {
+  if (hostedCapabilities.has(options.submission?.subject)) return executeHosted(options, config, io, async timeout => {
+    let output = '';
+    const result = await execute({ timeout, submission: { object: 'capability', operation: 'observe',
+      subject: 'read-hosted-execution-profile', input: {} } }, config, { out: value => { output += value; }, err: io.err });
+    if (result.exitCode !== 0) throw new Error('PROFILE_DISCOVERY_FAILED');
+    return strictJson(output.trim());
+  });
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new Error('Client wait timed out; the remote run was not cancelled.')), options.timeout);
   const interrupt = () => controller.abort(new Error('Client interrupted; the remote run was not cancelled.'));
@@ -255,7 +264,16 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     } else {
       const options = parseCommand(argv, inputOptions);
       if (options.help) process.stdout.write(help);
-      else process.exitCode = (await execute(options, configuration(options))).exitCode;
+      else {
+        let config;
+        try { config = configuration(options); }
+        catch (error) {
+          if (!hostedCapabilities.has(options.submission?.subject)) throw error;
+          process.stdout.write(JSON.stringify(invocationError(randomUUID(), 'caller', 'CALLER_REQUIRED')) + '\n');
+          process.exitCode = 1;
+        }
+        if (config) process.exitCode = (await execute(options, config)).exitCode;
+      }
     }
   } catch (error) { process.stderr.write(`[sfx-api] ${error.message}\n`); process.exitCode = error.message === 'LOGIN_CANCELLED' ? 130 : 1; }
 }
