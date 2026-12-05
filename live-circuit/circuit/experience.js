@@ -11,6 +11,7 @@ import { shown } from './experience-values.js';
 import { capturedTimestamp } from './deck-trace.js';
 import { ended } from './estate-runs.mjs';
 import { download } from './run-surfaces.js';
+import { printExperience } from './experience-print.js';
 
 export function createExperience({ hosts, runId, cap, read, consoleHref, theme, chooseTheme }) {
   const short = runId?.slice(0, 8), page = cap ? 'alignment' : 'run';
@@ -211,7 +212,10 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
 
   function topRow(host) {
     if (page === 'run' && !source?.ambiguous && ended(S.run) && S.P?.stage && S.output)
-      block(host, 'actions', { label: W.export.label, links: [{ href: '#', glyph: W.export.glyph, text: W.export.action, kind: W.page.action }] });
+      block(host, 'actions', { label: W.export.label, links: [
+        { href: '#', glyph: W.export.glyph, text: W.export.action, kind: W.page.action },
+        { href: '#pdf', glyph: W.export.glyph, text: W.export.pdf, kind: W.page.action }
+      ] });
     const here = location.pathname + location.search;
     block(host, 'experience-switch', { label: W.switch.label, look: { nav: 'ws-themes', link: 'ws-theme', now: '', large: false }, links: [
       { href: consoleHref(), glyph: W.switch.liveGlyph, text: W.switch.live, now: '', current: '' },
@@ -253,7 +257,7 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
   // ---- The export ----
 
   function tell(kind, text) { S.exportNote = { ...W.export.notes[kind], text }; draw(); }
-  async function exportPlayback() {
+  async function exportPlayback(pdf = false) {
     if (S.running) return tell('running', W.export.running);
     tell('exporting', W.export.exporting);
     // Say so before the tie-out takes the thread.
@@ -263,6 +267,12 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
       const built = await complete();
       if (disposed) return;
       const doc = await experienceExport({ run: S.run, records: S.records, output: S.output, circuits: circuitsFor(built), at: new Date().toISOString() });
+      if (disposed) return;
+      if (pdf) {
+        delete S.exportNote;
+        draw();
+        return await printExperience(doc);
+      }
       download(fill(W.export.file, { short: doc.run.short }), JSON.stringify(doc));
       const t = doc.tieOut, rules = t.rules.length;
       tell(t.tiedOut ? 'ties' : 'findings', t.tiedOut ? fill(W.export.ties, { rules })
@@ -274,7 +284,8 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
     if (!a || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const choice = a.dataset.themeChoice;
     if (choice) { event.preventDefault(); chooseTheme(choice); draw(); return; }
-    if (a.getAttribute('href') === '#') { event.preventDefault(); void exportPlayback(); }
+    const href = a.getAttribute('href');
+    if (href === '#' || href === '#pdf') { event.preventDefault(); void exportPlayback(href === '#pdf'); }
   }
   hosts.top.addEventListener('click', action);
   draw();

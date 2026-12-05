@@ -15,7 +15,7 @@ export const CIRCUIT_FILES = new Map([
   // The capability experience (/circuit/experience): its page, its engine and its own data.
   ['/circuit/experience', ['explorer.html', 'text/html; charset=utf-8']],
   ['/circuit/experience.css', ['experience.css', 'text/css; charset=utf-8']],
-  ...['experience.js','experience-fill.js','experience-data.js','experience-derive.js','experience-align.js','experience-timeline.js','experience-stage.js','experience-document.js','experience-chart.js','experience-values.js','experience-export.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
+  ...['experience.js','experience-print.js','experience-fill.js','experience-data.js','experience-derive.js','experience-align.js','experience-timeline.js','experience-stage.js','experience-document.js','experience-chart.js','experience-values.js','experience-export.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
   ...experienceFiles.map(file => ['/circuit/experience/' + file, ['experience/' + file, 'application/json; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],

@@ -12,5 +12,6 @@ if (process.isMainFrame) contextBridge.exposeInMainWorld('sidefx', Object.freeze
   },
   importContract: () => ipcRenderer.invoke('desktop:import-contract'),
   importProjects: () => ipcRenderer.invoke('desktop:import-projects'),
+  saveExperiencePdf: short => ipcRenderer.invoke('desktop:experience-pdf', short),
   exportDraft: draft => ipcRenderer.invoke('desktop:export-draft', draft)
 }));

@@ -18,6 +18,7 @@ import { join } from 'node:path';
 import { experienceExport, verifyExport } from './experience-export.js';
 import { RUNS, pageReads, maybe } from './experience-kept.mjs';
 import { K } from './experience-data.js';
+import { sheets } from './experience-print.js';
 
 const WRITE = process.argv.includes('--write');
 const verifier = fileURLToPath(new URL('verify-experience-export.mjs', import.meta.url));
@@ -56,6 +57,17 @@ for (const R of RUNS) {
     continue;
   }
   const kept = maybe(file);
+  test(`run ${short}: print sheets cover the entire drawing and keep panels, tiles and values together`, async () => {
+    const stage = (await kept).layers.playback, pages = sheets(stage);
+    assert.equal(pages[0].top, 0);
+    assert.equal(pages.at(-1).end, Number(stage.box.split(' ').at(-1)));
+    for (const [i, page] of pages.entries()) {
+      assert.ok(page.end > page.top);
+      if (i) assert.equal(page.top, pages[i - 1].end);
+    }
+    const boxes = [...stage.values, ...stage.frames.filter(f => ['cx-panel', 'cx-tile'].includes(f.class))];
+    for (const box of boxes) assert.ok(pages.some(p => p.top <= box.y && p.end >= box.y + box.h));
+  });
   let once;
   const made = () => (once ??= kept.then(async was => experienceExport({ ...(await pageReads(R)), at: was?.exported.at ?? new Date().toISOString() })));
   test(`run ${short}: the export made from its kept reads is the kept one`, async () => {

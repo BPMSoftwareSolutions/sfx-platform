@@ -223,11 +223,40 @@ try {
   assert.equal(saved?.run.id,R.id);
   const verified=await verifyExport(saved);
   assert(verified.reproduces && verified.recorded);
+  const held=await position();
+  await page.evaluate(()=>{window.print=()=>{
+    const paper=document.querySelector('.xp-paper');
+    window.printed={sheets:paper.querySelectorAll('.xp-sheet').length,
+      moving:paper.querySelectorAll('animate').length,
+      executions:paper.lastElementChild.querySelectorAll('tbody tr').length};
+    window.dispatchEvent(new Event('afterprint'));
+  };});
+  await links(W.export.pdf).click();
+  await page.waitForFunction(()=>window.printed && !document.querySelector('.xp-paper'));
+  const printed=await page.evaluate(()=>window.printed);
+  assert(printed.sheets>1);
+  assert.equal(printed.moving,0);
+  assert.equal(printed.executions,saved.layers.evidence.executions.length);
+  assert.equal(await position(),held);
   await control('live').click();
   assert.equal(await page.evaluate(()=>performance.timeOrigin),originTime);
   assert.equal(reads(),prior,'Switching, playing and exporting issued no further run reads');
   assert.deepEqual(errors,[]); assert.deepEqual(writes,[]);
   console.log('PASS shared run, objective draft, replay, pause, step, seek, speed, history, themes and verified export');
+  // Exercise the packaged shell's save bridge with the same retained reads.
+  await page.goto(origin);
+  await page.waitForFunction(()=>typeof document.querySelector('#explorer-frame')?.saveExperiencePdf==='function');
+  await page.locator('#explorer-frame').evaluate((frame,url)=>{frame.src=url;},new URL(fill(W.runPage,{run:R.id}),origin).href);
+  const frame=page.frameLocator('#explorer-frame');
+  await frame.getByRole('link',{name:W.export.pdf,exact:true,includeHidden:true}).evaluate(a=>a.click());
+  const pdf=join(profile,'experience-'+R.id.slice(0,8)+'.pdf');
+  let bytes;
+  for(let i=0;i<300 && !bytes?.length;i++) {
+    bytes=await readFile(pdf).catch(()=>null);
+    if(!bytes?.length) await page.waitForTimeout(100);
+  }
+  assert.equal(bytes?.subarray(0,5).toString(),'%PDF-');
+  console.log('PASS complete experience PDF from the sandboxed desktop frame');
   // A consistently broken release must still fail validation and leave Live circuit usable.
   persist=true; kindsRequests=0;
   await page.goto(new URL(W.switch.home,origin).href);

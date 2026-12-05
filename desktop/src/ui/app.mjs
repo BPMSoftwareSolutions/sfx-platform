@@ -15,6 +15,32 @@ const workspaceFrames = () => document.querySelectorAll('#explorer iframe');
 // Keep a bare Explorer link in its mounted desktop tab, including links in
 // project circuit frames. Only packaged, same-origin workspace links participate.
 function bindWorkspaceFrame(frame) {
+  frame.saveExperiencePdf = async (source, short) => {
+    if (document.querySelector('.xp-paper')) throw Error('PDF_EXPORT_IN_PROGRESS');
+    const css = document.createElement('link');
+    css.rel = 'stylesheet'; css.href = '/circuit/experience.css';
+    const loaded = new Promise((resolve, reject) => {
+      css.onload = resolve; css.onerror = () => reject(Error('PDF_STYLES_UNAVAILABLE'));
+    });
+    // Keep the frame's SVG nodes and their resource references in their original document.
+    const paper = document.importNode(source, true);
+    const sprite = document.importNode(frame.contentDocument.getElementById('console-symbols'), true);
+    // The desktop chrome has global header and table rules. Keep those on screen only.
+    const styles = [...document.querySelectorAll('link[rel=stylesheet]')].map(link => [link, link.media]);
+    for (const [link] of styles) link.media = 'screen';
+    document.head.append(css);
+    document.body.append(sprite, paper);
+    try {
+      await loaded;
+      await Promise.all([...paper.querySelectorAll('img')].map(image => image.decode()));
+      await document.fonts.ready;
+      const result = await window.sidefx.saveExperiencePdf(short);
+      if (!result.ok) throw Error(result.error);
+    } finally {
+      paper.remove(); sprite.remove(); css.remove();
+      for (const [link, media] of styles) link.media = media;
+    }
+  };
   frame.addEventListener('load', () => {
     const doc = frame.contentDocument;
     if (!doc || frame.contentWindow.location.pathname !== '/circuit/explorer') return;

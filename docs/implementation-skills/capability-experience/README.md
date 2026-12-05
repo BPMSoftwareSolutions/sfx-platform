@@ -312,6 +312,40 @@ clipped or cut with "…":
   rule (`.console-surface .wb-i`, 20 px) outranks `.wb-i-xs`. `experience.css` sets the value
   label's glyph to its size again.
 
+## PDF export
+
+On an ended run, **Print / Save PDF** prepares a separate drawing at the end of the
+shared timeline. The open playhead stays where it was. The browser opens its print
+dialog. Select Save as PDF and use the CSS paper sizes where available. Desktop opens
+a file dialog and renders the same sheets through Electron.
+
+The landscape sheets retain the stage, charts and source outcomes. Portrait pages
+carry content that would otherwise require scrolling, including the full delivered
+document. Stage details preserve the text normally shown on hover. The execution
+record lists each invocation, its reported outcome and timing.
+The PDF is static. Keep the playback JSON for replay and evidence verification.
+
+### PDFCraft
+
+For a reproducible local export, save **Export experience playback** and use the
+[PDFCraft CLI](https://github.com/storytold/pdfcraft/releases) with Chrome and the
+desktop Playwright dependencies installed. Tested with PDFCraft 0.23.2.
+
+```sh
+node desktop/scripts/export-experience-pdf.mjs playback.json experience.pdf
+```
+
+The command checks the playback against this checkout, renders the shared sheets
+offline, then uses PDFCraft to write and reopen the PDF. It reports any existing
+playback findings and leaves an existing destination untouched. The command uses
+`pdfcraft-cli` on PATH or the executable named by `PDFCRAFT_CLI`.
+
+Set `PDFCRAFT_CLI` when launching Desktop to use the same PDFCraft finishing step
+in its save dialog. On Windows with the Linux CLI, set `PDFCRAFT_WSL` to the
+distribution name and `PDFCRAFT_CLI` to the absolute Linux executable path.
+Without either setting Desktop saves Chromium's PDF directly. Browser printing
+uses the browser's PDF writer. Neither route uploads the report to PDFCraft.
+
 ## The experience playback export
 
 An ended run's page offers **Export experience playback** (glyph `checklist`), the `actions` block on
