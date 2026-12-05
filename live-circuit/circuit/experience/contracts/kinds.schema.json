@@ -269,8 +269,7 @@
      "id",
      "meaning",
      "glyph",
-     "stands",
-     "h"
+     "stands"
     ],
     "properties": {
      "id": {
@@ -296,17 +295,63 @@
      "h": {
       "type": "number",
       "minimum": 0,
-      "description": "Its height; for facts, the height of one fact."
+      "description": "Its height, for a kind drawn at a fixed height (in a band, a panel or the reading frame); for facts, the least height of a row of facts, a row standing as tall as its tallest fact needs."
+     },
+     "line": {
+      "type": "number",
+      "minimum": 0,
+      "description": "For a value beside its step: the height of its value line, as the stylesheet sets it (its line-height and the value's own padding). Its box is the vocabulary's value box (stage.value) around that line, so a box is always as tall as its words and never clips them."
      },
      "cells": {
       "type": "integer",
       "minimum": 1,
       "maximum": 2,
-      "description": "For a value beside its step in a card's stage: how many of the stage's two cells it takes (words a whole row, a number or a badge half)."
+      "description": "For a value beside its step in a card's stage: how many of the stage's two cells it takes at least (words a whole row, a number or a badge half). A value whose label is wider than that takes the whole row, so no label is cut."
      }
-    }
+    },
+    "allOf": [
+     {
+      "if": {
+       "properties": {
+        "stands": {
+         "const": "beside"
+        }
+       }
+      },
+      "then": {
+       "required": [
+        "line",
+        "cells"
+       ],
+       "not": {
+        "required": [
+         "h"
+        ]
+       }
+      },
+      "else": {
+       "required": [
+        "h"
+       ],
+       "not": {
+        "anyOf": [
+         {
+          "required": [
+           "line"
+          ]
+         },
+         {
+          "required": [
+           "cells"
+          ]
+         }
+        ]
+       }
+      }
+     }
+    ]
    },
-   "description": "The kinds of value a UI/UX contract shows (a show's as): what each is, the glyph it is drawn with, where it stands and how tall. A new kind is a new entry here and its look in the stylesheet."
+   "description": "The kinds of value a UI/UX contract shows (a show's as): what each is, the glyph it is drawn with, where it stands and how tall (a fixed height, or for a value beside its step its value line, its box derived around it). A new kind is a new entry here and its look in the stylesheet."
   },
   "statuses": {
    "type": "array",
@@ -436,6 +481,7 @@
     "end",
     "tile",
     "chart",
+    "value",
     "panel",
     "pop",
     "clock",
@@ -798,6 +844,63 @@
       }
      },
      "description": "The sizes a chart is laid out with (experience-chart.js), in the pixels of the panel it stands in."
+    },
+    "value": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "border",
+      "padY",
+      "padX",
+      "label",
+      "gap",
+      "glyph",
+      "glyphGap",
+      "labelChar"
+     ],
+     "description": "The box a value beside its step (or a fact) stands in: its label line over its value line. Its height is border, padding, the label line, the gap and its kind's line, and the stylesheet sets every one of these exactly (experience-guard.test.mjs holds it), never a line-height inherited or left to the font, so the box holds its words in every client. Its least width is its label's: the glyph, the gap and each character at labelChar.",
+     "properties": {
+      "border": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The width of its border."
+      },
+      "padY": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Its padding above and below."
+      },
+      "padX": {
+       "type": "number",
+       "minimum": 0,
+       "description": "Its padding left and right."
+      },
+      "label": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The height of its label line (its glyph and its words, in capitals)."
+      },
+      "gap": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The space between its label line and its value line."
+      },
+      "glyph": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The size of the label's glyph."
+      },
+      "glyphGap": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The space after the glyph, and before a unit."
+      },
+      "labelChar": {
+       "type": "number",
+       "minimum": 0,
+       "description": "The widest a character of a label stands, in capitals at the label's size, measured over the design's font stack for labels of six characters or more; a label is laid out at this width, so a cell too narrow for it is never chosen."
+      }
+     }
     },
     "panel": {
      "type": "object",

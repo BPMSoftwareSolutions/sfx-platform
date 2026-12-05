@@ -5,7 +5,8 @@
 // the stage shows (experience-observe.mjs) is held to the playback the kept export carries: every schedule it plays
 // is one of the playback's, every appearance and light stands as that schedule says for the moment, and each value's
 // panel says the value the export carries, as the page says it. At the end of its clock every word a tile or an end
-// panel holds stands inside it, as rendered, and on no other word it holds. The theme carries across the experience switch both
+// panel holds stands inside it, as rendered, and on no other word it holds, and every value stands whole: no value box
+// clips its label or its value. The theme carries across the experience switch both
 // ways: chosen on the experience it is the console's, and chosen on the console it is the experience's.
 // What it expects comes from the kept export and the experience's own data, never typed here.
 import assert from 'node:assert/strict';
@@ -16,7 +17,7 @@ import {_electron as electron} from 'playwright';
 import {desktopRoot} from '../src/paths.mjs';
 import {RUNS,keptReads,maybe} from '../../live-circuit/circuit/experience-kept.mjs';
 import {observeExperience,schedulesOf,due,textOf} from '../../live-circuit/circuit/experience-observe.mjs';
-import {W,fill} from '../../live-circuit/circuit/experience-data.js';
+import {K,W,fill} from '../../live-circuit/circuit/experience-data.js';
 import {verifyExport} from '../../live-circuit/circuit/experience-export.js';
 import {said} from '../../live-circuit/circuit/experience-values.js';
 import {capturedTimestamp} from '../../live-circuit/circuit/deck-trace.js';
@@ -111,6 +112,26 @@ try {
     });
     assert.deepEqual(crowded,[],label+': every tile and end panel holds its words as the page renders them');
   };
+  // Every value stands whole: no box of a kind with a value line (kinds.json) clips its label or its value, across with
+  // "…" or below its edge, as the page renders it.
+  const whole=async label=>{
+    const kinds=K.shows.filter(k=>k.line!=null).map(k=>k.id);
+    const clipped=await page.locator('#experience-body svg.cx-svg').evaluate((svg,kinds)=>{
+      const out=[],scale=svg.getScreenCTM().a;
+      for(const box of svg.querySelectorAll('.cx-val')) {
+        if(!kinds.some(id=>box.classList.contains('cx-as-'+id))) continue;
+        const b=box.getBoundingClientRect(),edge=parseFloat(getComputedStyle(box).borderTopWidth)*scale;
+        const name=box.querySelector('.cx-val-label>span')?.textContent;
+        for(const part of box.querySelectorAll('.cx-val-label>span, .cx-val-v')) {
+          const r=part.getBoundingClientRect(),what=`${name}: "${part.textContent}"`;
+          if(part.scrollWidth>part.clientWidth || part.scrollHeight>part.clientHeight) out.push(what+' is cut short');
+          if(r.left<b.left+edge-0.5 || r.right>b.right-edge+0.5 || r.bottom>b.bottom-edge+0.5) out.push(what+' stands past its box');
+        }
+      }
+      return out;
+    },kinds);
+    assert.deepEqual(clipped,[],label+': every value stands whole as the page renders it');
+  };
   const themes=new Set();
   for(const {R,read,exported} of kept) {
     reading=read;
@@ -124,6 +145,7 @@ try {
       await choose(id);
       await holds(exported,exported.layers.evidence.ms,`Run ${R.id.slice(0,8)} in ${id}, at completion`);
       await fits(`Run ${R.id.slice(0,8)} in ${id}`);
+      await whole(`Run ${R.id.slice(0,8)} in ${id}`);
       await control('replay').click();
       const seek=strip.locator('[data-strip-input=seek]');
       await seek.fill('500'); await seek.dispatchEvent('input');

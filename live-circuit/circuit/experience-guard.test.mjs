@@ -9,10 +9,15 @@
 //   Every rule of the tie-out (data/tie-out.json) has its check in the export (experience-export.js), and every check a rule.
 //   Every chart the kept playbacks lay out, laid out again from figures made up for it (example, below) so that it draws
 //   every mark its form has, holds the live contract's chart and draws only classes experience.css styles.
+//   Every value box the kept playbacks lay out is at least as tall as its kind's box and as wide as its label, and
+//   experience.css sets the box's lines to the vocabulary's numbers (kinds.json stage.value and each kind's line): the
+//   layout derives the box from those numbers and the stylesheet draws it with its own, so where they differ a value is
+//   clipped. The box's classes are the stage block's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
-import { K, W, T, registry, documents, localName } from './experience-data.js';
+import { K, W, T, registry, documents, localName, blocks } from './experience-data.js';
+import { valueBox } from './experience-stage.js';
 import { iconNames } from './console-data.js';
 import { CHECKED } from './experience-export.js';
 import { draw, forms } from './experience-chart.js';
@@ -211,4 +216,63 @@ for (const { run, id, chart } of charts) test(`run ${run} ${id}: its ${chart.for
   assert.deepEqual(problems(chartContract, drawn.chart), []);
   const classes = new Set([...strings(drawn.chart)].filter(([k]) => k === 'class').flatMap(([, v]) => v.split(/\s+/)));
   assert.deepEqual([...classes].filter(c => !styled.has(c)), []);
+});
+
+// The value box as the stage block draws it: the box a value's foreignObject holds, the class its kind adds, its label
+// (the part with the glyph) and its value line (the part shown once the value is read). Read from the block.
+function* parts(n) { if (Array.isArray(n)) for (const x of n) yield* parts(x); else if (n && typeof n === 'object') { yield n; for (const v of Object.values(n)) yield* parts(v); } }
+const holdsGlyph = n => n?.children?.some(p => p.icon);
+const valueBlock = [...parts(Object.values(blocks))].find(n => n.tag === 'foreignObject' && n.children?.some(c => c.children?.some(holdsGlyph)))?.children[0];
+const [boxClass, kindClass] = valueBlock?.class ?? [];
+const labelClass = valueBlock?.children.find(holdsGlyph)?.class;
+const lineClass = valueBlock?.children.find(c => c.class !== labelClass && typeof c.class === 'string' && c.when)?.class;
+
+/**
+ * What keeps a value from being clipped (the design's stage.mjs fits): every value box laid out is at least as tall as
+ * its kind's box and as wide as its label, and the stylesheet sets the box's padding, border, gap, label line and each
+ * kind's value line to the vocabulary's numbers. @param {Record<string, any>} laid the stages @param {string} sheet
+ */
+function fits(laid, sheet) {
+  const V = K.stage.value, box = valueBox(K), found = [];
+  // A rule's declarations, by the selector it is written with (one rule a line, as the stylesheet is written).
+  const rule = sel => {
+    const line = sheet.split('\n').find(l => l.startsWith(`${sel}{`));
+    if (!line) return null;
+    const body = line.slice(sel.length + 1, line.lastIndexOf('}'));
+    return Object.fromEntries(body.split(';').filter(Boolean).map(d => [d.slice(0, d.indexOf(':')).trim(), d.slice(d.indexOf(':') + 1).trim()]));
+  };
+  const px = v => (v == null ? NaN : Number.parseFloat(v));
+  const holds = (sel, prop, want, read = px) => {
+    const r = rule(sel), got = r?.[prop] != null ? read(r[prop]) : NaN;
+    if (got !== want) found.push(`experience.css ${sel} ${prop} is ${r?.[prop] ?? 'not set'}, the vocabulary's value box says ${want}px`);
+  };
+  holds(`.${boxClass}`, 'padding', V.padY);
+  holds(`.${boxClass}`, 'padding', V.padX, v => px(v.split(/\s+/)[1] ?? v));
+  holds(`.${boxClass}`, 'gap', V.gap);
+  holds(`.${boxClass}`, 'border', V.border);
+  holds(`.${labelClass}`, 'height', V.label);
+  holds(`.${labelClass}`, 'line-height', V.label);
+  holds(`.${labelClass}`, 'gap', V.glyphGap);
+  for (const k of K.shows.filter(k => k.line != null)) {
+    const sel = `.${kindClass.replace(/\{[^}]*\}/, k.id)} .${lineClass}`, r = rule(sel);
+    const got = r ? px(r['line-height']) + (r.padding ? px(r.padding.split(/\s+/)[0]) * 2 : 0) : NaN;
+    if (got !== k.line) found.push(`experience.css ${sel} sets a value line of ${Number.isNaN(got) ? 'nothing' : `${got}px`}, the vocabulary's ${k.id} says ${k.line}px`);
+  }
+  for (const [id, P] of Object.entries(laid)) {
+    for (const v of P.values ?? []) {
+      const h = box.h(v.as);
+      if (h == null) continue;
+      if (v.h < h) found.push(`${id} ${v.id} (${v.label}): its box is ${v.h} tall, a ${v.as} needs ${h}`);
+      if (v.w < box.w(v)) found.push(`${id} ${v.id} (${v.label}): its box is ${v.w} wide, its label needs ${Math.round(box.w(v) * 10) / 10}`);
+    }
+  }
+  return found;
+}
+
+test('every value box the kept playbacks lay out holds its words, and experience.css draws the box the vocabulary declares', async () => {
+  assert(boxClass && kindClass && labelClass && lineClass, 'the stage block draws a value in its box, its label over its value line');
+  assert(K.shows.some(k => k.line != null), 'the vocabulary declares a value line');
+  const laid = Object.fromEntries(exports.map(x => [x.run, x.doc.layers.playback]));
+  assert(Object.values(laid).some(P => P.values.some(v => valueBox(K).h(v.as) != null)), 'the kept playbacks lay out value boxes');
+  assert.deepEqual(fits(laid, await text('experience.css')), []);
 });

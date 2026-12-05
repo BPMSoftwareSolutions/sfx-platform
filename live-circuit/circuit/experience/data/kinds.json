@@ -220,7 +220,7 @@
    "meaning": "One line of words, beside the step that makes it known.",
    "glyph": "pilcrow",
    "stands": "beside",
-   "h": 56,
+   "line": 22,
    "cells": 2
   },
   {
@@ -228,7 +228,7 @@
    "meaning": "A number, large, beside the step that makes it known.",
    "glyph": "calc",
    "stands": "beside",
-   "h": 56,
+   "line": 24,
    "cells": 1
   },
   {
@@ -236,7 +236,7 @@
    "meaning": "A status as a pill, beside the step that makes it known.",
    "glyph": "badge",
    "stands": "beside",
-   "h": 56,
+   "line": 22,
    "cells": 1
   },
   {
@@ -487,6 +487,16 @@
      "suffix": "K"
     }
    ]
+  },
+  "value": {
+   "border": 1,
+   "padY": 6,
+   "padX": 10,
+   "label": 16,
+   "gap": 4,
+   "glyph": 14,
+   "glyphGap": 6,
+   "labelChar": 8.4
   },
   "panel": {
    "cols": 2,

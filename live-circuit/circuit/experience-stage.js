@@ -32,6 +32,22 @@ export function wrap(text, max) {
   return lines.map((l) => (l.length > 120 ? `${l.slice(0, 119)}…` : l));
 }
 
+/**
+ * A value box (a value beside its step, or a fact), as the vocabulary declares it (kinds.json stage.value and its kind's line): how tall it stands
+ * around its kind's value line, and how wide its label needs it, at the widest a label's character stands. Every box is laid out at least so, so no
+ * value's words and no label are clipped in any client. @param {any} K the vocabulary
+ */
+export function valueBox(K) {
+  const V = K.stage.value;
+  const kindOf = (/** @type {string} */ as) => K.shows.find((/** @type {any} */ k) => k.id === as);
+  return {
+    /** Its height, for a kind with a value line; a kind drawn at a fixed height has none. @param {string} as */
+    h: (as) => { const k = kindOf(as); return k?.line == null ? null : V.border * 2 + V.padY * 2 + V.label + V.gap + k.line; },
+    /** The width its label needs: its glyph, its words and its unit. @param {{ label: string, unit?: string }} v */
+    w: (v) => V.border * 2 + V.padX * 2 + V.glyph + V.glyphGap + v.label.length * V.labelChar + (v.unit ? V.glyphGap + v.unit.length * V.labelChar : 0),
+  };
+}
+
 /** A template's {names} filled. @param {string} t @param {Record<string, string | number>} v */
 const fill = (t, v) => t.replace(/\{([a-z]+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 const r1 = (/** @type {number} */ n) => Math.round(n * 10) / 10;
@@ -49,6 +65,27 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
   const beatKind = (/** @type {string} */ id) => K.beats.find((/** @type {any} */ b) => b.id === id);
   const showKind = (/** @type {any} */ show) => K.shows.find((/** @type {any} */ k) => k.id === (show.as ?? 'words'));
   const stands = (/** @type {any} */ show) => showKind(show)?.stands ?? 'beside';
+  const box = valueBox(K);
+  /** A value's box height: its kind's, derived from its value line. @param {any} show */
+  const boxH = (show) => box.h(show.as ?? 'words') ?? showKind(show).h;
+  /** The cells a value takes of so many, each so wide with so much between: its kind's, or more when its label needs them. @param {any} show @param {number} cw @param {number} gap @param {number} most */
+  const cellsOf = (show, cw, gap, most) => { let n = Math.min(most, showKind(show).cells ?? 1); while (n < most && n * cw + (n - 1) * gap < box.w(show)) n++; return n; };
+  /**
+   * Values laid out in rows of so many cells, each taking the cells its label needs, each row as tall as its tallest box (and at least least).
+   * @param {any[]} shows @param {number} w @param {number} gap @param {number} most @param {number} least @returns {{ rows: { h: number, items: { show: any, at: number, n: number }[] }[], cw: number }}
+   */
+  const grid = (shows, w, gap, most, least) => {
+    const cw = (w - gap * (most - 1)) / most;
+    /** @type {{ h: number, used: number, items: { show: any, at: number, n: number }[] }[]} */
+    const rows = [];
+    for (const show of shows) {
+      const n = cellsOf(show, cw, gap, most);
+      if (!rows.length || rows[rows.length - 1].used + n > most) rows.push({ h: least, used: 0, items: [] });
+      const row = rows[rows.length - 1];
+      row.items.push({ show, at: row.used, n }); row.used += n; row.h = Math.max(row.h, boxH(show));
+    }
+    return { rows, cw };
+  };
   const secs = (/** @type {number} */ ms) => fill(W.seconds, { n: (ms / 1000).toFixed(ms < 10000 ? 2 : 1) });
   const total = running ? Math.max(elapsed, T.ms + 1) : T.ms + S.hold;
   const kt = (/** @type {number} */ ms) => String(Math.round((Math.max(0, Math.min(ms, total)) / total) * 10000) / 10000);
@@ -121,12 +158,13 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
   };
   /** Only while a part works: shown from a to b (from a on, while it has not ended). @returns {Clocked | undefined} */
   const during = (/** @type {number | null} */ a, /** @type {number | null} */ b) => (a == null ? undefined : b == null ? from(a) : { values: a > 0 ? 'hidden;visible;hidden' : 'visible;hidden', keyTimes: a > 0 ? `0;${kt(a)};${kt(Math.max(b, a + 1))}` : `0;${kt(b)}` });
+  /** A panel's facts in rows: as many cells a row as fit at the least width of a fact, each fact taking the cells its label needs. @param {any} show @param {number} bw */
+  const factsOf = (show, bw) => grid(show.facts, bw, S.panel.factGap, Math.max(1, Math.floor((bw + S.panel.factGap) / (S.panel.factW + S.panel.factGap))), showKind(show).h);
   /** A panel's height: its head and its body (a kind's height, or its facts in rows). @param {any} show @param {number} w */
   const panelH = (show, w) => {
     const k = showKind(show);
     if (show.as !== 'facts') return S.panel.head + k.h + 16;
-    const per = Math.max(1, Math.floor((w - 28 + S.panel.factGap) / (S.panel.factW + S.panel.factGap)));
-    return S.panel.head + Math.ceil(show.facts.length / per) * (k.h + S.panel.factGap) + 10;
+    return S.panel.head + factsOf(show, w - 28).rows.reduce((/** @type {number} */ s, /** @type {any} */ r) => s + r.h + S.panel.factGap, 0) + 10;
   };
   /**
    * Panels under a card's stages, two to a row (a wide one takes the row), each there from when its step starts, shimmering with what the step
@@ -145,8 +183,9 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
       const appear = from(it.a), filled = from(it.b);
       const bx = px + 14, by = cy + S.panel.head, bw = pw - 28, start = D.values.length;
       if (it.show.as === 'facts') {
-        const k = showKind(it.show), per = Math.max(1, Math.floor((bw + S.panel.factGap) / (S.panel.factW + S.panel.factGap))), fw = (bw - S.panel.factGap * (per - 1)) / per;
-        it.show.facts.forEach((/** @type {any} */ f, /** @type {number} */ j) => value(f, it.base, bx + (j % per) * (fw + S.panel.factGap), by + Math.floor(j / per) * (k.h + S.panel.factGap), fw, k.h, filled, it.kept));
+        const { rows, cw } = factsOf(it.show, bw), g = S.panel.factGap;
+        let fy = by;
+        for (const row of rows) { for (const { show: f, at, n } of row.items) value(f, it.base, bx + at * (cw + g), fy, n * cw + (n - 1) * g, row.h, filled, it.kept); fy += row.h + g; }
       } else value(it.show, it.base, bx, by, bw, showKind(it.show).h, filled, it.kept);
       if (published && D.values.length === start) {
         // Keep the slot IDs stable while only giving space to published content.
@@ -201,7 +240,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
     doing.forEach((t, i) => word(`${cls} cx-doing`, wx, wy + i * 16, 14, t, until(b.to)));
     if (b.to != null) done.forEach((t, i) => word(`${cls} cx-done`, wx, wy + i * 16, 14, t, from(b.to)));
     const lines = Math.max(doing.length, b.to != null ? done.length : 0);
-    const ty = wy + lines * 16;
+    const ty = wy + (b.to != null ? done.length : doing.length) * 16;
     if (b.to != null) word(`cx-time${mode === 'below' ? ' cx-mid' : ''}`, wx, ty, 12, secs(b.to - b.from), from(b.to));
     else if (b.from == null && !running) word(`cx-time${mode === 'below' ? ' cx-mid' : ''}`, wx, ty, 12, W.notRun);
     const hit = mode === 'below' ? { x: cx - span / 2, y: cy - r - 8, w: span, h: r * 2 + 8 + 22 + lines * 16 + 8 } : { x: cx - r - 8, y: cy - r - 8, w: span, h: Math.max(r * 2 + 16, lines * 16 + 34) };
@@ -212,7 +251,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
       ...b.children.map((/** @type {any} */ c) => ['cx-pop-w', fill(W.invoked, { capability: nameOf(M, c.capability), took: took(c.admitted, c.returned), variant: c.variant ?? W.noOutcome })]),
       ['cx-pop-w cx-pop-open', W.opens],
     ], opens(cap));
-    return { bottom: ty + 6, lines, hit };
+    return { bottom: wy + lines * 16 + 6, lines, hit };
   };
 
   /**
@@ -343,17 +382,9 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
           const r = S.card.r;
           const { bottom } = beat(b, x.capability, sx + 14 + r, ry + r, r, 'right', colW - 28);
           ry = Math.max(ry + r * 2 + 12, bottom + 8);
-          // Its values, two cells to a row: each takes the cells its kind says (words a row, a number or a badge half).
-          const vw = (colW - 28 - 8) / 2;
-          let cell = 0;
-          for (const v of showsOf(b)) {
-            const n = Math.min(2, showKind(v).cells ?? 1), h = showKind(v).h;
-            if (cell + n > 2) { ry += h + 8; cell = 0; }
-            value(v, base ?? '', sx + 14 + cell * (vw + 8), ry, n * vw + (n - 1) * 8, h, from(b.to));
-            cell += n;
-            if (cell >= 2) { ry += h + 8; cell = 0; }
-          }
-          if (cell) ry += showKind({}).h + 8;
+          // Its values, two cells to a row: each takes the cells its kind says (words a row, a number or a badge half), or the row when its label needs it.
+          const { rows, cw } = grid(showsOf(b), colW - 28, 8, 2, 0);
+          for (const row of rows) { for (const { show: v, at, n } of row.items) value(v, base ?? '', sx + 14 + at * (cw + 8), ry, n * cw + (n - 1) * 8, row.h, from(b.to)); ry += row.h + 8; }
           for (const c of tilesOf(b)) { const t = tileOf(c, colW - 28); t.at(sx + 14, ry); ry += t.h + 10; }
           ry += 6;
         }
@@ -381,7 +412,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
       let low = cy;
       for (const { b, bx, bottom } of row) {
         let by = bottom + 8;
-        for (const v of showsOf(b)) { const vh = showKind({}).h; value(v, base ?? '', bx - span / 2 + 4, by, span - 8, vh, from(b.to)); taken.push({ x: bx - span / 2 + 4, y: by, w: span - 8, h: vh }); by += vh + 8; }
+        for (const v of showsOf(b)) { const vh = boxH(v); value(v, base ?? '', bx - span / 2 + 4, by, span - 8, vh, from(b.to)); taken.push({ x: bx - span / 2 + 4, y: by, w: span - 8, h: vh }); by += vh + 8; }
         for (const c of tilesOf(b)) {
           const tw = Math.min(hi - lo, Math.max(span - 8, S.tile.w)), tx = Math.max(lo, Math.min(hi - tw, bx - tw / 2)), t = tileOf(c, tw);
           by = clear(tx, by, tw, t.h);
@@ -428,9 +459,10 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
       cy += 32;
       const short = E.result.shows.filter((/** @type {any} */ v) => stands(v) === 'beside'), long = E.result.shows.filter((/** @type {any} */ v) => stands(v) !== 'beside');
       const vw = Math.min(320, (w - pad * 2 - 12 * (short.length - 1)) / Math.max(1, short.length));
+      const sh = Math.max(0, ...short.map(boxH));
       let shortCount = 0;
-      for (const v of short) if (value(v, base, cx0 + pad + shortCount * (vw + 12), cy, vw, 56, done)) shortCount++;
-      if (shortCount) cy += 68;
+      for (const v of short) if (value(v, base, cx0 + pad + shortCount * (vw + 12), cy, vw, sh, done)) shortCount++;
+      if (shortCount) cy += sh + 12;
       for (const v of long) { const h = showKind(v).h; if (value(v, base, cx0 + pad, cy, w - pad * 2, h, done)) cy += h + 12; }
       if (D.values.length > start || !published) word('cx-stage-name', cx0 + pad + 2, headingY + 18, 16, E.result.label, done);
       else cy = headingY;
@@ -456,7 +488,7 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
   ], opens(root.capability));
   const ex = width - m - S.head.end;
   const eh = endPanel(E, root, ex, m, S.head.end, 76);
-  if (E.result && root.returned != null) E.result.shows.forEach((/** @type {any} */ v, /** @type {number} */ i) => value(v, '', ex + i * ((S.head.end + 12) / 2), m + eh + 12, (S.head.end - 12) / 2, 56, from(root.returned)));
+  if (E.result && root.returned != null) E.result.shows.forEach((/** @type {any} */ v, /** @type {number} */ i) => value(v, '', ex + i * ((S.head.end + 12) / 2), m + eh + 12, (S.head.end - 12) / 2, boxH(v), from(root.returned)));
   // Its steps, on one track.
   const bs = beatsOf(E, root), ty = S.track.y, r = S.track.r, n = bs.length;
   const step = (width - 2 * (m + S.track.inset)) / Math.max(1, n - 1);
@@ -470,8 +502,8 @@ export function runStage(M, T, { running = false, elapsed = 0, bind, published }
     let by = bottom + 8;
     for (const v of b.step.shows ?? []) {
       if (stands(v) !== 'beside') { band.push({ show: v, at: b.to }); continue; }
-      value(v, '', xs[i] - (step - 10) / 2, by, step - 10, showKind({}).h, from(b.to));
-      by += showKind({}).h + 8;
+      value(v, '', xs[i] - (step - 10) / 2, by, step - 10, boxH(v), from(b.to));
+      by += boxH(v) + 8;
     }
     low = Math.max(low, by);
   });
