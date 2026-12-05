@@ -88,7 +88,7 @@ const runtime = createCircuitRuntime({
   scenario: id => changeScenario(id),
   location: push => syncUrl(push),
   component: id => maintenance?.component(id),
-  frame: (...args) => { maintenance?.frame(...args); watch?.frame(); },
+  frame: (...args) => { maintenance?.frame(...args); watch?.frame(); if (lagText() !== statusLag) renderStatus(); },
   prepareReplay: playback => maintenance?.prepareReplay(playback),
   openRun: (row, options) => openRun(row, options),
   runsChanged: () => maintenance?.runsChanged(),
@@ -260,6 +260,9 @@ function scenarioChoices() {
   if (state.scenario && !current) choices.push({ id: state.scenario, label: said('strip-scenario-called', names.get(state.scenario) || state.scenario), selected: true });
   return choices;
 }
+// How far behind the live channel delivers, said in the status line as the strip says it.
+let statusLag = '';
+const lagText = () => maintenance?.lagSaid()?.text ?? '';
 function renderStatus() {
   const d = state.document, deck = runtime.state.deck, parts = [];
   if (state.health) parts.push(el('span', { text: `${state.health.release} · kernel ${state.health.kernelLanguage ?? ''} ${String(state.health.kernelDigest ?? '').replace('sha256:', '').slice(0, 12)}` }));
@@ -269,6 +272,9 @@ function renderStatus() {
   if (deck) parts.push(el('span', { text: `Circuit: database scene ${deck.snapshotDigest?.slice(0, 12) ?? ''} · read ${deck.readAt ? new Date(deck.readAt).toLocaleTimeString() : 'time not reported'}` }));
   else if (state.sceneError) parts.push(el('span', { class: 'error', text: `Circuit: ${state.sceneError}` }));
   if (!state.capability) parts.push(el('span', { text: 'Estate home · following runs across the estate' }));
+  const lag = maintenance?.lagSaid();
+  statusLag = lag?.text ?? '';
+  if (lag) parts.push(el('span', { class: 'status-lag status-lag-' + lag.state, title: lag.about, text: lag.text }));
   $('status').replaceChildren(...(parts.length ? parts : [el('span', { text: 'Ready to read a capability.' })]));
 }
 

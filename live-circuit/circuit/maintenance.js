@@ -227,8 +227,21 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       clock:src && Number.isFinite(length) ? {at:Math.min(Math.max(0,at),length),length,paused:Boolean(playback && !playback.preparing && !clock.done && clock.paused),steps} : null,
       speed:cap ? rs.rate : null,rates:cap ? policy?.replayRates ?? {} : {},policy:Boolean(policy),preparing:Boolean(playback?.preparing),
       capability:cap,signedIn:signedIn(),held:Boolean(model?.held && src?.ended),estate:Boolean(owning?.graph && !owning.ambiguous),
-      observer:{connection,seen:rs.apiOwned ? Number(Boolean(rs.apiRun)) : runtime.liveRuns().length},
+      observer:{connection,seen:rs.apiOwned ? Number(Boolean(rs.apiRun)) : runtime.liveRuns().length,lag:lagOf(runtime.lag?.())},
       objective:objective.state(),scenarios:cap ? scenarios() : []};
+  }
+  // How far behind the live channel delivers, as the strip and the status line say it: the newest record's delay from
+  // the API host receiving it to this page, in the console's words, and when it arrived (player observer lag).
+  function lagOf(l) {
+    if(!l || !Number.isFinite(l.seconds)) return null;
+    const n=Math.round(l.seconds),W=C.runs.lag,h=Math.floor(n/3600),m=Math.floor(n/60)%60,sec=n%60;
+    const span=(n<60 ? W.spans.seconds : n<3600 ? W.spans.minutes : W.spans.hours).replace('{h}',h).replace('{m}',n<3600 ? Math.floor(n/60) : m).replace('{s}',sec);
+    const time=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).format(l.at);
+    return {seconds:n,state:n>W.late ? 'behind' : 'current',span,time};
+  }
+  function lagSaid() {
+    const l=lagOf(runtime.lag?.());
+    return l ? {state:l.state,text:C.runs.lag[l.state].label.replace('{span}',l.span).replace('{time}',l.time),about:C.runs.lag[l.state].about} : null;
   }
   // A strip or page that cannot be drawn says so where it stands; the circuit and the run clock go on.
   function surfaces() {
@@ -252,7 +265,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       if(parts.some((p,i)=>p!==shownParts[i])) { shownParts=parts; drawRuns(runsPage,{runs,run:runs.runs[0] ?? null,player:stripDoc,list:listDoc,said,inputs},view.rewrite); }
     }
     else if(estatePage.parentElement===lens) {
-      const {doc:listDoc}=list.document(null,zone),parts=[listDoc,inputs.look];
+      const {doc:listDoc}=list.document(null,zone,runtime.following?.() ?? null),parts=[listDoc,inputs.look];
       if(parts.some((p,i)=>p!==shownParts[i])) { shownParts=parts; drawEstate(estatePage,{list:listDoc,inputs},view.rewrite); }
     }
   }
@@ -484,6 +497,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
   // What the estate drawing leaves out, said in the lens beneath it.
   function estateNotes() {
+    if(departs) lens.append(line(say('circuit-contract-departs',{problems:departs}),'cm-note warning'));
+    else if(routeError) lens.append(line(say('circuit-route-unavailable',{error:routeError}),'cm-note warning'));
     if(looking()!=='estate' || !est.source) return;
     if(est.error) lens.append(line(say(home() ? 'estate-drawing-unavailable' : 'estate-drawing-instead',{error:est.error}),'cm-note warning'));
     const said=new Map();
@@ -615,15 +630,15 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // capability's own root scenario (the root chip's first read) and the run's records, as the runs document holds a run
   // (runFromEvidence), with the step a run still going has reached. Its route is laid and lit as on that capability's
   // console. Built again only when the run's records, or the read it is read through, change.
-  let homed={key:'',run:null,drawing:null,cap:null},homeShown='';
+  let homed={key:'',run:null,drawing:null,cap:null,error:null},homeShown='';
   const homeKey=now=>{ const h=homeRun(now); return h.drawing ? [h.drawing.id,h.drawing.state,h.drawing.steps ?? '',h.drawing.seconds ?? ''].join('|') : ''; };
   function homeRun(now) {
     const src=now?.source,x=now?.kept?.[0],chip=x ? now.chips.get(x.capability) : null;
-    if(!src || chip?.state!=='ready') return homed.key ? homed={key:'',run:null,drawing:null,cap:null} : homed;
+    if(!src || chip?.state!=='ready') return homed.key ? homed={key:'',run:null,drawing:null,cap:null,error:null} : homed;
     const deck=chip.decks[0],key=[src.id,src.events.length,src.ended,deck.capabilityId,deck.scenarioId,deck.snapshotDigest].join('|');
     if(homed.key===key) return homed;
     const own=consoleOf([deck]),scoped=scopeExecution(src,executionGraph(src,own.cap.id));
-    let run=null,drawing=null;
+    let run=null,drawing=null,error=null;
     try {
       const e=evidenceModel(deck,scoped,null);
       if(e) {
@@ -633,8 +648,8 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
         drawing=run.state==='running' && e.terminal ? runFromEvidence(own.cap,own.scenes,e,'observer',{scoped:true}) : run;
         drawing=runsDocument(own.cap.id,[drawing]).runs[0];
       }
-    } catch(e) { run=null;drawing=null;routeError=e.message; }
-    return homed={key,run,drawing,cap:own.cap};
+    } catch(e) { run=null;drawing=null;error=e.message; }
+    return homed={key,run,drawing,cap:own.cap,error};
   }
   // Every drawing shown is held to the circuit contract (contracts/circuit.schema.json $defs/drawing) when it, its run or
   // its route changes: one that draws a run carries that run's route and lights. A departure is said, never passed.
@@ -684,7 +699,9 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       // The home's open run is the run it follows, as its root capability's console would hold it.
       const h=homeRun(now);
       opened=h.drawing;homeShown=homeKey(now);
+      if(h.error) routeError=h.error;
     }
+    else if(!scene) opened=null;
     const entry=levels[at+'-'+n];
     ready=false;
     const cap=scene?.cap.id ?? state.capability;
@@ -735,7 +752,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   function estateHead(now) {
     const src=now?.source,row=src ? runtime.liveRuns().find(r=>r.runId===runtime.runIdOf(src)) : null;
     return {title:say('home-title'),glyph:'signal',tone:'quiet',facts:[],actions:[],trail:[],
-      sub:row ? say(runtime.state.pinned ? 'home-run-selected' : 'home-run-newest',{id:row.runId,capability:row.capabilityId ?? say('home-capability-unnamed'),state:say(src.ended ? 'home-run-ended' : 'home-run-running')})
+      sub:row ? say(runtime.state.pinned ? 'home-run-selected' : src.ended ? 'home-run-last' : 'home-run-following',{id:row.runId,capability:row.capabilityId ?? say('home-capability-unnamed'),state:say(src.ended ? 'home-run-ended' : 'home-run-running')})
         : say('home-about')};
   }
   function homeState(now) {
@@ -893,7 +910,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   }
 
   surfaces();
-  return { render,frame,prepareReplay,write,restore,surfaces,theme,
+  return { render,frame,prepareReplay,write,restore,surfaces,theme,lagSaid,
     // What became of the run the reader named by its ID, said in the run list: { state, id, code? } or null.
     opening:next=>list.opening(next),
     // The live channel carried a run's start or end.

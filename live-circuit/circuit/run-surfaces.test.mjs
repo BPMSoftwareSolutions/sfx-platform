@@ -52,15 +52,15 @@ test('the run strip document holds its contract in every state the strip passes 
   }).filter(Boolean);
   const held = { id: run.id, capability: cap.id, namespace: deck.namespaceId, state: 'completed', source: 'live', pinned: false };
   const base = { rates, speed: Object.values(rates)[0] ?? null, policy: Boolean(deck.observationMap.flowPolicy), signedIn: true, held: false, estate: true,
-    observer: { connection: 'open', seen: runs.length }, objective: { text: '', voice: 'ready', status: null }, scenarios: [] };
+    observer: { connection: 'open', seen: runs.length, lag: { seconds: 2, state: 'current', span: '2 s', time: '23:47:11' } }, objective: { text: '', voice: 'ready', status: null }, scenarios: [] };
   const states = [
-    { mode: 'live', capability: null, run: null, clock: null, observer: { connection: 'connecting', seen: 0 } },
+    { mode: 'live', capability: null, run: null, clock: null, observer: { connection: 'connecting', seen: 0, lag: null } },
     { mode: 'live', capability: null, run: { ...held, capability: cap.id, state: 'ended' }, clock: { at: length, length, paused: false, steps: [] } },
     { mode: 'live', capability: cap.id, run: { ...held, state: 'running' }, clock: { at: length / 2, length: length / 2, paused: false, steps: steps(length / 2) } },
     { mode: 'replay', capability: cap.id, run: held, clock: { at: 0, length, paused: false, steps: steps(0) }, preparing: true },
     { mode: 'paused', capability: cap.id, run: held, clock: { at: length * 0.58, length, paused: true, steps: steps(length * 0.58) } },
     { mode: 'ended', capability: cap.id, run: { ...held, pinned: true }, clock: { at: length, length, paused: false, steps: steps(length) } },
-    { mode: 'live', capability: cap.id, run: null, clock: null, signedIn: false, observer: { connection: 'unavailable', seen: 0 },
+    { mode: 'live', capability: cap.id, run: null, clock: null, signedIn: false, observer: { connection: 'unavailable', seen: 0, lag: null },
       objective: { text: 'x', voice: 'unsupported', status: { say: 'refused', tone: C.runs.objective.refused.tone, code: 'HTTP_503' } } }];
   for (const s of states) {
     const doc = playerDocument({ ...base, ...s });

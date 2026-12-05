@@ -1231,13 +1231,13 @@
     "lag": {
       "late": 10,
       "current": {
-        "label": "{span} behind · {time}",
+        "label": "Channel {span} behind · {time}",
         "tone": "good",
         "glyph": "signal",
         "about": "How long the newest record the live channel delivered took from the API host receiving it to reaching this page, and when it arrived."
       },
       "behind": {
-        "label": "Live channel {span} behind · {time}",
+        "label": "Live channel {span} behind · runs appear late · {time}",
         "tone": "warn",
         "glyph": "signal-off",
         "about": "The API host publishes its live channel late: a run from any client appears here this long after it happens. The delay is the API host’s publishing, not this page. The time is when the newest record arrived; a channel gone quiet keeps it."

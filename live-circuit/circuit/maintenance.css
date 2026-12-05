@@ -162,3 +162,6 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 
 .xp-surface[hidden], #region-console .region-slot[hidden] { display: none; }
 #experience-head { padding: 0 0 12px; }
+
+/* The live channel's lag in the status line: behind is said in the warning tone. */
+#status .status-lag-behind{color:var(--gold,#e0b04d);font-weight:600}
