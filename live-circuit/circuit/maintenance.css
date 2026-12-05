@@ -24,9 +24,18 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 #cm-map:focus { outline: none; }
 #cm-map { scroll-margin-top: 80px; }
 #cm-map.cm-panning, #cm-map.cm-panning * { cursor: grabbing !important; user-select: none; }
+/* The stage: the canvas and its controls, which full screen puts alone on the screen. */
+#cm-stage { display: flex; flex-direction: column; min-width: 0; }
 /* The camera's controls stand over the canvas's lower right, taking no room of their own. */
 #cm-camera:not([hidden]) { position: relative; z-index: 5; align-self: flex-end; height: 40px; margin: -52px 12px 12px 0; }
 #cm-map .cm-circuit-frame { margin: 0; }
+/* On the screen the canvas fills it, every circuit held to the screen's room (--cm-room) and centred on the canvas,
+   a component's level among them: the level itself opens beneath the circuit, back in the console. */
+#cm-stage:fullscreen { box-sizing: border-box; width: 100%; height: 100%; padding: 12px; background: var(--bg); overflow: hidden; }
+#cm-stage:fullscreen > #cm-map { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#cm-stage:fullscreen > #cm-map > .cm-circuit-frame, #cm-stage:fullscreen > #cm-map > .cm-empty { flex: 1; min-height: 0; }
+#cm-stage:fullscreen > #cm-map > .cm-circuit-frame { display: grid; align-content: center; }
+#cm-stage:fullscreen .cm-circuit.cm-focus { max-height: var(--cm-room); }
 #cm-lens { margin-top: 14px; overflow-wrap: anywhere; scroll-margin-top: 80px; }
 #cm-lens:focus { outline: none; }
 .cm-empty { display: grid; place-items: center; min-height: 240px; border: 1px dashed var(--line-2); border-radius: 16px; color: var(--muted); }

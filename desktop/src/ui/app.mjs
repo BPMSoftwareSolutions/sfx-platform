@@ -38,7 +38,7 @@ function openProjectCircuit({capability,run,label}) {
   const key=run || 'capability:'+capability;
   if(!circuitSessions.has(key)) {
     const frame=document.createElement('iframe');frame.id='project-circuit-'+crypto.randomUUID();frame.title='Project circuit '+(label || capability);
-    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-downloads');
+    frame.setAttribute('sandbox','allow-scripts allow-same-origin allow-forms allow-downloads');frame.setAttribute('allow','fullscreen');
     bindWorkspaceFrame(frame);
     frame.src='/circuit/explorer?'+new URLSearchParams({capability,...(run?{run}:{})});
     $('explorer').append(frame);circuitSessions.set(key,frame);

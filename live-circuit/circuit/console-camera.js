@@ -4,6 +4,8 @@
 // and panned. Until the person moves it the canvas fits the drawing itself (the estate's viewBox animation, the
 // blueprint's whole box); once moved it holds across every redraw of the same circuit, and the canvas no longer
 // fits itself, until Fit gives the canvas its own fit back. The camera block (blocks/camera.json) draws its controls.
+// Every look, camera or none, the estate home's included, may stand on the whole screen: the canvas and its controls
+// alone there, every circuit held to the screen's room, until the person leaves it.
 import {C} from './console-data.js';
 
 const round=v=>Math.round(v*1000)/1000;
@@ -28,11 +30,16 @@ export const panned=(c,dx,dy)=>({...c,x:c.x+dx,y:c.y+dy});
 // The zoom a wheel turn makes: turned up (deltaY < 0) zooms in.
 export const wheel=(deltaY,P)=>Math.exp(-deltaY*P.wheel);
 
-// The camera block's slots: zoom out, the zoom, zoom in and fit, in the console's words. A control that cannot act
-// says why: nothing drawn yet, zoomed as far as the view goes, or already fitted.
-export function cameraSlots(c,P,{drawn}) {
+// The camera block's slots, in the console's words: where the view holds a camera (P), zoom out, the zoom, zoom in and
+// fit; in every look, last, full screen, or on the screen leaving it. screen says what the window allows: able, full
+// (the canvas is on the screen) and refused (why the window last refused it). Full screen waits for no drawing: the
+// estate home may stand on the screen before its first run arrives. A control that cannot act says why: nothing drawn
+// yet, zoomed as far as the view goes, already fitted, or a window that does not allow full screen or refused it.
+export function cameraSlots(c,P,{drawn,screen}) {
   const W=C.words,z=c ? zoomOf(c) : 1,eps=1e-9;
-  const why=name=>!drawn ? W['camera-waiting']
+  const why=name=>name==='screen' ? (!screen.able ? W['camera-screen-unavailable'] : screen.refused ? fill(W['camera-screen-refused'],{reason:screen.refused}) : undefined)
+    : name==='windowed' ? undefined
+    : !drawn ? W['camera-waiting']
     : name==='out' && z<=P.least*(1+eps) ? W['camera-least']
     : name==='in' && z>=P.most*(1-eps) ? W['camera-most']
     : name==='fit' && !c ? W['camera-fitted'] : undefined;
@@ -40,20 +47,26 @@ export function cameraSlots(c,P,{drawn}) {
     const w=why(name);
     return {name,glyph,text:W['camera-'+name],about:W['camera-'+name+'-about'],...(worded ? {word:W['camera-'+name]} : {}),...(w ? {why:w} : {})};
   };
+  const last=screen.full ? act('windowed','collapse') : act('screen','expand');
+  if(!P) return {label:W['camera-label-screen'],controls:[last]};
   return {label:W['camera-label'],hint:W['camera-hint'],controls:[act('out','zoom-out'),
     {name:'zoom',readout:true,text:fill(W['camera-zoom'],{n:Math.round(z*100)}),about:W['camera-zoom-about']},
-    act('in','zoom-in'),act('fit','fit',true)]};
+    act('in','zoom-in'),act('fit','fit',true),last]};
 }
 
 // The camera on the canvas. The canvas stands whole in the window below where it starts and above foot (the console's
 // status line, which stays at the window's foot): the room left there (--cm-room) bounds every circuit, and the estate's
-// canvas is that tall. map: the console's circuit host, persistent while the circuit in it is drawn again;
-// host: the camera's controls, persistent; draw(host, slots): the camera block drawn into it, patched so a
-// pressed control keeps focus. show(view, key) after every draw: view the look shown (its camera, or none),
-// key the circuit it is (a look, capability, child and run newly drawn opens fitted).
-export function mountCamera({map,host,draw,foot=null}) {
-  let P=null,key=null,cam=null,drag=null,swallow=false,said='';
+// canvas is that tall. On the screen, the room is the screen's below the canvas's top, within the stage's padding.
+// map: the console's circuit host, persistent while the circuit in it is drawn again; host: the camera's controls,
+// persistent; stage: the persistent element around both that goes on the screen; draw(host, slots): the camera block
+// drawn into it, patched so a pressed control keeps focus. show(view, key) after every draw: view the look shown (its
+// camera, or none), key the circuit it is (a look, capability, child and run newly drawn opens fitted). full() says
+// whether the canvas is on the screen; windowed() returns it to the console, settled when it has.
+export function mountCamera({map,host,stage,draw,foot=null}) {
+  let P=null,key=null,cam=null,drag=null,swallow=false,said='',refused='';
   const svg=()=>map.querySelector('svg.cm-circuit');
+  const full=()=>Boolean(stage) && document.fullscreenElement===stage;
+  const screenNow=()=>({able:Boolean(stage?.requestFullscreen && document.fullscreenEnabled),full:full(),...(refused ? {refused} : {})});
   // Each drawing's own fit while the camera holds it: its view box and its viewBox animation, given back on Fit.
   const own=new WeakMap();
   function hold(s) {
@@ -79,10 +92,19 @@ export function mountCamera({map,host,draw,foot=null}) {
   function paint() {
     const s=svg();
     if(s && P) { if(cam) hold(s); else release(s); }
-    host.hidden=!P;
-    if(!P) return;
-    const slots=cameraSlots(cam,P,{drawn:Boolean(s)}),next=JSON.stringify(slots);
+    host.hidden=false;
+    const slots=cameraSlots(cam,P,{drawn:Boolean(s),screen:screenNow()}),next=JSON.stringify(slots);
     if(next!==said) { said=next; draw(host,slots); }
+  }
+  // Full screen: the stage, the canvas and its controls, alone on the screen; asked again, or on the screen, it
+  // returns them to the console. A window that refuses it is said on the control.
+  function screen() {
+    if(full()) return void windowed();
+    if(!screenNow().able) return;
+    stage.requestFullscreen({navigationUI:'hide'}).then(()=>{ refused=''; },e=>{ refused=e?.message || String(e); paint(); });
+  }
+  function windowed() {
+    return full() ? document.exitFullscreen().catch(()=>{}) : Promise.resolve();
   }
   // The camera taken over the box the canvas shows now, mid-glide or whole.
   function take() {
@@ -108,20 +130,31 @@ export function mountCamera({map,host,draw,foot=null}) {
     cam=panned(cam,dx/a,dy/a);paint();
   }
   // Fit: the whole drawing on the canvas, and the whole canvas in view.
-  function fit() { cam=null;paint();map.scrollIntoView?.({block:'nearest'}); }
+  function fit() { cam=null;paint();if(!full()) map.scrollIntoView?.({block:'nearest'}); }
   let room=0;
+  // The room every circuit is held to: in the console, the window's below the canvas's top at the top of the page and
+  // above the status line; on the screen, the screen's below the canvas's top and within the stage's padding. Each less
+  // the canvas's frame.
   function measure() {
-    const below=foot && getComputedStyle(foot).position==='sticky' ? foot.offsetHeight : 0;
-    const next=Math.max(320,Math.floor(document.documentElement.clientHeight-below-(map.getBoundingClientRect().top+scrollY)-12));
+    const view=document.documentElement.clientHeight,top=map.getBoundingClientRect().top;
+    const below=full() ? 0 : foot && getComputedStyle(foot).position==='sticky' ? foot.offsetHeight : 0;
+    const next=Math.max(320,Math.floor(full() ? view-top-(parseFloat(getComputedStyle(stage).paddingBottom) || 0)-2 : view-below-(top+scrollY)-12));
     if(next!==room) { room=next; map.style.setProperty('--cm-room',next+'px'); map.style.scrollMarginBottom=(below+12)+'px'; }
   }
   measure();
   addEventListener('resize',measure);
-  if(typeof ResizeObserver==='function') { const seen=new ResizeObserver(measure); seen.observe(document.documentElement); if(foot) seen.observe(foot); }
+  if(typeof ResizeObserver==='function') { const seen=new ResizeObserver(measure); seen.observe(document.documentElement); if(foot) seen.observe(foot); if(stage) seen.observe(stage); }
+  // On the screen and off it, by the control, F, Esc or the window: the room and the control follow.
+  document.addEventListener('fullscreenchange',()=>{ measure(); paint(); });
+  // Esc leaves the screen. A browser takes Esc for itself there; a window that hands it to the page (the desktop's)
+  // leaves it here.
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && full()) { e.preventDefault(); windowed(); } });
   function keys(e) {
-    if(!P || e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select')) return;
+    if(e.altKey || e.ctrlKey || e.metaKey || e.target.closest?.('input,textarea,select')) return;
     const k=e.key;
-    if(k==='+' || k==='=') zoomBy(P.step);
+    if(k==='f' || k==='F') screen();
+    else if(!P) return;
+    else if(k==='+' || k==='=') zoomBy(P.step);
     else if(k==='-' || k==='_') zoomBy(1/P.step);
     else if(k==='0') fit();
     else if(k==='ArrowLeft' || k==='ArrowRight') panBy(k==='ArrowLeft' ? -P.pan : P.pan,0);
@@ -165,8 +198,10 @@ export function mountCamera({map,host,draw,foot=null}) {
   host.addEventListener('keydown',keys);
   host.addEventListener('click',e=>{
     const b=e.target.closest?.('[data-camera-act]');
-    if(!b || b.disabled || !P) return;
+    if(!b || b.disabled) return;
     const name=b.dataset.cameraAct;
+    if(name==='screen' || name==='windowed') return screen();
+    if(!P) return;
     if(name==='in') zoomBy(P.step);
     else if(name==='out') zoomBy(1/P.step);
     else if(name==='fit') fit();
@@ -176,6 +211,8 @@ export function mountCamera({map,host,draw,foot=null}) {
       P=view?.camera ?? null;
       if(k!==key) { key=k; cam=null; }
       paint();
-    }
+    },
+    full,
+    windowed
   };
 }

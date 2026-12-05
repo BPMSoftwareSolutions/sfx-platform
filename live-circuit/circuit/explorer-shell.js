@@ -36,8 +36,10 @@ export function consoleSlots() {
   return {
     'console-bar': () => [el('div', { id: 'cm-bar' })],
     'run-strip': () => [],
-    // The canvas, which takes focus for the camera's keys, and the camera's controls over its lower right.
-    circuit: () => [el('div', { id: 'cm-map', 'aria-live': 'off', tabindex: '-1' }), el('div', { id: 'cm-camera', 'data-camera': '', hidden: '' })],
+    // The canvas, which takes focus for the camera's keys, and the camera's controls over its lower right, on the
+    // stage that full screen puts on the whole screen.
+    circuit: () => [el('div', { id: 'cm-stage' }, [el('div', { id: 'cm-map', 'aria-live': 'off', tabindex: '-1' }),
+      el('div', { id: 'cm-camera', 'data-camera': '', hidden: '' })])],
     lens: () => [el('section', { id: 'cm-lens', tabindex: '-1', 'aria-label': 'Component' })],
     dock: () => [el('div', { id: 'cm-dock', hidden: '' }, dockPanels())],
     'status-bar': () => [el('footer', { class: 'cm-status', id: 'status', role: 'status', text: 'Ready to read a capability.' })]

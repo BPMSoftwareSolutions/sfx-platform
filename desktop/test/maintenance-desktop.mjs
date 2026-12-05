@@ -153,7 +153,9 @@ try {
     assert(o.lights.some(l=>l.component===returned && l.state==='done' && l.stroked),look+' lights the outcome the run returned');
     assert(o.lights.some(l=>l.component===event && l.state==='done'),look+' lights the event the run observed');
     const P=V.views[look].camera;
-    assert.equal(await cameraBar.isVisible(),Boolean(P),look+(P ? ' offers' : ' offers no')+' camera');
+    // Every look offers full screen; a look that holds a camera offers its zoom besides.
+    assert(await cameraAct('screen').isVisible(),look+' offers full screen');
+    assert.equal(await readout.isVisible(),Boolean(P),look+(P ? ' offers' : ' offers no')+' camera');
     // A look newly drawn opens fitted, whatever the last one was zoomed to, and every circuit is seen whole.
     if(P) await zoomSays(100);
     await seenWhole(look);
@@ -493,9 +495,98 @@ try {
   await page.waitForURL(u=>new URL(u).searchParams.get('capability')===capabilityId && new URL(u).searchParams.get('run')===runId);
   await mode('replay');
   assert.equal(new URL(page.url()).searchParams.get('look'),'estate');
+  // Full screen, in every look and in the estate home, as the shell holds the console: in its frame, which may put
+  // the canvas on the whole screen and gains nothing else by it. The canvas and its controls stand alone on the
+  // window, the canvas filling it and every circuit whole on it, until the control, F or Esc returns them to the
+  // console. A part opened from the canvas returns them too, and its level opens beneath the circuit.
+  await page.goto(new URL('/',page.url()).href);
+  await page.locator('#auth-local').click();
+  await page.locator('#workspace-status').filter({hasText:'Disconnected'}).waitFor();
+  await page.locator('[data-view=explorer]').click();
+  const holder=page.locator('#explorer-frame');
+  assert.equal(await holder.getAttribute('allow'),'fullscreen','The console\'s frame may put its canvas on the whole screen, and gains nothing else');
+  const framed=async query=>{
+    const f=await (await holder.elementHandle()).contentFrame(),went=page.waitForEvent('framenavigated',x=>x===f);
+    await holder.evaluate((n,src)=>{ n.src=src; },'/circuit/explorer'+query);
+    await went;
+    await f.waitForLoadState('load');
+    await f.locator('#cm-map .cm-circuit-frame, #cm-map .cm-empty').first().waitFor();
+    return f;
+  };
+  const screenAct=(f,name)=>f.locator('[data-camera] [data-camera-act="'+name+'"]');
+  // Where the canvas and its controls stand: on the screen or not, the window the frame's document has, the canvas
+  // (the circuit's frame, or what it says while nothing is drawn), the circuit and its chips, the controls, the status line.
+  const screenOf=f=>f.evaluate(()=>{
+    const box=n=>{ const r=n.getBoundingClientRect(); return {l:r.left,t:r.top,r:r.right,b:r.bottom,w:r.width,h:r.height}; };
+    const stage=document.fullscreenElement,map=document.querySelector('#cm-map'),bar=document.querySelector('[data-camera]');
+    const canvas=map.querySelector('.cm-circuit-frame, .cm-empty'),s=map.querySelector('svg.cm-circuit'),c=s ? box(s) : null;
+    return {holds:Boolean(stage?.contains(map) && stage.contains(bar)),stage:stage ? box(stage) : null,
+      view:{w:document.documentElement.clientWidth,h:document.documentElement.clientHeight},canvas:canvas ? box(canvas) : null,circuit:c,camera:box(bar),
+      status:document.querySelector('#status').getBoundingClientRect().top,
+      out:c ? [...s.querySelectorAll('.cm-f-chip')].map(box).filter(x=>x.l<c.l-0.5 || x.t<c.t-0.5 || x.r>c.r+0.5 || x.b>c.b+0.5).length : 0};
+  });
+  const shellOf=()=>page.evaluate(()=>{ const r=document.querySelector('#explorer-frame').getBoundingClientRect();
+    return {full:document.fullscreenElement?.id ?? null,w:innerWidth,h:innerHeight,frame:[r.width,r.height]}; });
+  const settled=()=>page.waitForTimeout(500);
+  const enter=async (f,label,how='control')=>{
+    if(how==='F') { await f.locator('#cm-map').focus(); await page.keyboard.press('f'); }
+    else await screenAct(f,'screen').click();
+    await f.waitForFunction(()=>Boolean(document.fullscreenElement),null,{timeout:5000}).catch(()=>assert.fail(label+': the canvas goes on the screen'));
+    await settled();
+    const shell=await shellOf(),o=await screenOf(f),c=o.canvas;
+    assert.equal(shell.full,'explorer-frame',label+': the shell puts the console\'s frame on the screen');
+    assert(Math.abs(shell.frame[0]-shell.w)<1 && Math.abs(shell.frame[1]-shell.h)<1,label+': the frame fills the window');
+    assert(o.holds,label+': the canvas and its controls are what stands on the screen');
+    assert(Math.abs(o.stage.w-o.view.w)<1 && Math.abs(o.stage.h-o.view.h)<1,label+': and they fill it');
+    assert(c.l>=0 && c.t>=0 && c.r<=o.view.w+0.5 && c.b<=o.view.h+0.5,label+': the canvas stands whole on the screen');
+    assert(c.w>=o.view.w-40 && c.h>=o.view.h-40,label+': and fills it ('+Math.round(c.w)+'×'+Math.round(c.h)+' of '+o.view.w+'×'+o.view.h+')');
+    if(o.circuit) {
+      assert(o.circuit.l>=c.l-0.5 && o.circuit.t>=c.t-0.5 && o.circuit.r<=c.r+0.5 && o.circuit.b<=c.b+0.5,label+': the whole circuit stands on the canvas');
+      assert.equal(o.out,0,label+': every chip stands on the canvas');
+    }
+    assert(o.camera.t>=c.t && o.camera.b<=c.b && o.camera.r<=c.r,label+': its controls stand on the canvas');
+    assert(await screenAct(f,'windowed').isVisible(),label+': its control now leaves full screen');
+    assert.equal(await screenAct(f,'screen').count(),0,label+': and offers it no longer');
+    return o;
+  };
+  const leave=async (f,label,how='control')=>{
+    if(how==='Esc') await page.keyboard.press('Escape');
+    else if(how==='F') await page.keyboard.press('f');
+    else await screenAct(f,'windowed').click();
+    await f.waitForFunction(()=>!document.fullscreenElement,null,{timeout:5000}).catch(()=>assert.fail(label+': '+how+' returns the canvas to the console'));
+    await page.waitForFunction(()=>!document.fullscreenElement);
+    await settled();
+    const o=await screenOf(f);
+    assert(await screenAct(f,'screen').isVisible(),label+': back in the console, its control offers full screen again');
+    if(o.circuit) assert(o.circuit.b<=Math.min(o.view.h,o.status)+0.5,label+': and the circuit stands whole above the status line again');
+  };
+  let f=await framed('?'+new URLSearchParams({capability:capabilityId,namespace:namespaceId}));
+  for(const [name,look,ways] of [['Capability node','node',['control','control']],['SideFX node language','language',['F','F']],
+    ['In the estate','estate',['control','Esc']],['Circuit in rows','blueprint',['control','control']],['Scenario circuit blueprint','wide',['F','Esc']]]) {
+    await f.getByRole('link',{name,exact:true}).click();
+    await f.waitForURL(u=>u.searchParams.get('look')===look);
+    await f.locator('#cm-map .cm-circuit').waitFor();
+    await enter(f,'Full screen, '+look,ways[0]);
+    if(V.views[look].camera) {
+      // Its camera moves on the screen as it does in the console.
+      await screenAct(f,'in').click();
+      await f.locator('[data-camera] output[data-camera-zoom]').getByText(said('camera-zoom',{n:Math.round(V.views[look].camera.step*100)})).waitFor();
+      await screenAct(f,'fit').click();
+    }
+    await leave(f,'Full screen, '+look,ways[1]);
+  }
+  await enter(f,'A part opened from the canvas on the screen');
+  await f.locator('#cm-map a.cm-hit[href*="at=operation&n=1"]').first().locator('.cm-hit-shape').first().click();
+  await f.waitForFunction(()=>!document.fullscreenElement,null,{timeout:5000}).catch(()=>assert.fail('A part opened from the canvas returns it to the console'));
+  await f.locator('#cm-lens [data-panel=component-evidence]').waitFor();
+  assert.equal(new URL(f.url()).searchParams.get('at'),'operation','A part opened from the canvas on the screen opens its level');
+  assert(await f.locator('#cm-lens').evaluate(n=>n.getBoundingClientRect().top<innerHeight),'and its level is in view beneath the circuit');
+  f=await framed('');
+  await enter(f,'Full screen, the estate home');
+  await leave(f,'Full screen, the estate home','Esc');
   assert.deepEqual(errors,[]);
   assert.deepEqual(writes,[]);
-  console.log('PASS Electron capability console · five looks over retained reads only, the scenario circuit blueprint fitted whole to a narrow canvas, the estate camera (zoom by button, Ctrl and the wheel about the pointer, drag and keys, Fit, held across a redraw), each run\'s route and lights placed by the run clock, the dot travelling the route as a replay plays, explicit details unavailability, the run strip page (modes, marks, seek, pause, step, live, each control saying why it cannot act, typing kept across redraws), full and partial run clocks, delayed nested reads, child redraw after rewind, operation level restored, the Runs page, its estate playback exported and verified again from its sources, catalogue filter, the estate home page with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
+  console.log('PASS Electron capability console · five looks over retained reads only, the scenario circuit blueprint fitted whole to a narrow canvas, the estate camera (zoom by button, Ctrl and the wheel about the pointer, drag and keys, Fit, held across a redraw), full screen in every look and the estate home from the shell\'s frame (by its control, F and Esc, a part opened from it returning to the console), each run\'s route and lights placed by the run clock, the dot travelling the route as a replay plays, explicit details unavailability, the run strip page (modes, marks, seek, pause, step, live, each control saying why it cannot act, typing kept across redraws), full and partial run clocks, delayed nested reads, child redraw after rewind, operation level restored, the Runs page, its estate playback exported and verified again from its sources, catalogue filter, the estate home page with no capability, live and retained runs of every capability, earlier retained runs by page, replay on the run\'s own capability, a run opened by its ID alone, zero workspace writes');
 } finally {
   // End this isolated test process even on macOS where closing hides the window.
   const child=app.process();

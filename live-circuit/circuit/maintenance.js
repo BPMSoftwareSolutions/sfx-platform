@@ -73,8 +73,9 @@ const PART_LEVELS=new Set(['given','field','event','operation','provider','outco
 export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true}) {
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
-  // The person's camera over a look that holds one, its controls drawn from the camera block beside the circuit.
-  const camera=mountCamera({map,host:$('cm-camera'),foot:$('status'),draw:(host,slots)=>redraw(host,n=>block(n,'camera',slots))});
+  // The person's camera over a look that holds one, and full screen in every look, its controls drawn from the camera
+  // block beside the circuit.
+  const camera=mountCamera({map,host:$('cm-camera'),stage:$('cm-stage'),foot:$('status'),draw:(host,slots)=>redraw(host,n=>block(n,'camera',slots))});
   let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',dot={key:'',now:0,to:0,pace:1,said:'',raf:0,last:0,d:'',len:0,moving:0},seekUntil=0,opened=null,routeError=null,runsOpened=null,evidenceKey='',queued=false;
   // The drawing on the map, and for the estate look the run it draws.
   let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',phasesShown='',prefix=null;
@@ -166,6 +167,13 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
       {href,glyph:S.experienceGlyph,text:S.experience,now:'',current:''}]}));
   }
   const view=createConsole({bar,map,lens,linkFor,after:experienceSwitch,navigate(url){
+    // A part opened from the canvas on the screen opens its level beneath the circuit: the canvas returns to the
+    // console first, so the level is seen. A link that opens a circuit keeps the screen.
+    const beneath=url.pathname.endsWith('/catalogue') || level(url.searchParams)[1]!=='circuit';
+    if(beneath && camera.full()) return void camera.windowed().then(()=>opens(url));
+    return opens(url);
+  }});
+  function opens(url) {
     if(url.pathname.endsWith('/catalogue')) { const q=url.searchParams; return go([['catalogue',q.get('facet') ?? pages.catalogue.inputs.facet.default,q.get('page') ?? '1']]); }
     const q=url.searchParams,next=q.get('look');
     // In the estate home every part belongs to a chip; the run's own chip names no capability in its links.
@@ -183,7 +191,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     if(step[1]==='sections') return down('sections');
     const same=(current()[1] ?? 'circuit')===step[1] && (current()[2] ?? '1')===step[2];
     go([step],!same && step[1]!=='circuit');
-  }});
+  }
   // The design's light and dark themes, remembered for this browser.
   function theme(next) {
     for(const host of [surface,...surface.querySelectorAll('.console-surface')]) host.dataset.theme=next;

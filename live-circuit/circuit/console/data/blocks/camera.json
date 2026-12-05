@@ -2,21 +2,21 @@
   "$schema": "contracts/block.schema.json",
   "id": "camera",
   "label": "Camera",
-  "meaning": "Over a circuit whose view holds a camera: zoom out, the zoom as a share of the circuit fitted to the canvas, zoom in, and fit, each a glyph with its words and what it does; a control that cannot act says why on hover or focus. How else the camera moves is said beside them.",
+  "meaning": "Over every circuit: zoom out, the zoom as a share of the circuit fitted to the canvas, zoom in and fit where its view holds a camera, and in every look full screen, which puts the canvas and these controls alone on the screen and, there, leaves it. Each is a glyph with its words and what it does; a control that cannot act says why on hover or focus. How else a camera moves is said beside them.",
   "slots": {
     "label": {
       "kind": "text",
       "required": true,
-      "about": "What the controls are, for a reader who cannot see them."
+      "about": "What the controls are, for a reader who cannot see them: zoom, pan and full screen, or full screen alone where the view holds no camera."
     },
     "hint": {
       "kind": "text",
-      "about": "The other ways to move the camera: the wheel with Ctrl or a pinch, and a drag."
+      "about": "The other ways to move a camera, where the view holds one: the wheel with Ctrl or a pinch, and a drag."
     },
     "controls": {
       "kind": "list",
       "required": true,
-      "about": "In order: each control its name, glyph, words and what it does, and why it cannot act now where it cannot; the zoom itself is a readout, its words and what they say.",
+      "about": "In order: each control its name, glyph, words and what it does, and why it cannot act now where it cannot; the zoom itself is a readout, its words and what they say. Full screen, or leaving it, comes last.",
       "fields": {
         "name": "value",
         "glyph": "value",
