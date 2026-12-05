@@ -44,8 +44,8 @@ The product has five architecture components. There are no others.
 | Estate database | Declarations | A cloud database |
 | Identity database | Identity, runs and evidence | A cloud database |
 | SFX platform, the consumer | The front end: hosted browser, desktop, installed CLI and installer publication | sfx-platform; the browser front end runs on sidefx-web-staging |
-| API host | The declared SideFX API: authentication, admission, transport, and published reads, delivery and streams | sfx-api, remote on Azure staging |
-| Runtime kernel, the SDA (scenario-driven architecture) kernel | Execution of admitted mechanics and declared provider profiles, in its conformant languages: Node, Python and C# | An Azure image |
+| API host | The declared SideFX API handles authentication, admission, transport, published reads, delivery and streams | sfx-api on Google Kubernetes Engine in staging |
+| Runtime kernel, the SDA (scenario-driven architecture) kernel | Execution of admitted mechanics and declared provider profiles in its conformant languages | The GKE API image |
 
 **Flow.** The SFX platform calls the API host. The API host admits the request, and the runtime
 kernel executes it against the estate and identity databases. Results return to the SFX platform only

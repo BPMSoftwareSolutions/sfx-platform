@@ -1,7 +1,6 @@
 # SideFX platform service level agreement
 
-**Status:** governing platform component agreement, version 1.3, effective 2026-11-07
-at 14:10:00 UTC (09:10:00 America/New_York); revision 1.3 effective 2026-12-03 at 14:57:00 UTC. **Owner:** sfx-platform.
+**Status:** governing platform component agreement, version 1.4, effective 2026-12-05 at 17:59:43 UTC. **Owner:** sfx-platform.
 
 This component agreement sits under the [product boundary and lifecycle contract](product-contract.md).
 The [capability authoring SLA](authoring-sla.md) governs authoring across its owning boundaries;
@@ -321,6 +320,10 @@ a component summary, not a replacement for those contracts.
   GitHub Actions spend. PLT-BROWSER-AVAILABILITY becomes acceptance-only: the probe runs only on
   demand. Targets, windows and the cumulative start are unchanged; earlier observations stay
   bound to their own revision.
+- Version 1.4 takes effect at the first verified observation of the [deployed gateway](https://github.com/BPMSoftwareSolutions/sfx-platform/actions/runs/47550898196)
+  on 2026-12-05 at 17:59:43 UTC. The staging API origin is `https://api-staging.sidefx.io`.
+  The browser origin, targets and cumulative start remain unchanged. Earlier observations
+  retain their original environment and catalogue.
 - Adding a surface, such as the content delivery host, adds its objectives with their measurement
   status declared honestly.
 - `node tools/slo/slo.mjs validate` must pass after every change to the catalogue or the ledger.
