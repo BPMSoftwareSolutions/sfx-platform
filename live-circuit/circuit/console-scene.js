@@ -149,7 +149,9 @@ export function estateDrawing(root,model,scenes) {
   const cards=new Map(X.map(x=>x.capability).filter((c,i,a)=>a.indexOf(c)===i).map((c,i)=>['card-'+(i+1),c]));
   const statuses=d.status.map(s=>({capability:cards.get(s.card),kind:s.kind,name:'cm-st-'+s.card+'-'+s.kind}));
   d.status.forEach((s,i)=>{ s.word.class+=' cm-st '+statuses[i].name; });
-  d.cards=cards;
+  // Which capability each card is (the playback export reads it), kept with the drawing, not drawn: the circuit contract
+  // allows no member beyond what is drawn.
+  Object.defineProperty(d,'cards',{value:cards});
   delete d.status;
   // The executions the dot's route goes through (traceOf), kept with the drawing.
   Object.defineProperty(d,'executions',{value:X});

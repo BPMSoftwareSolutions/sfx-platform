@@ -15,7 +15,7 @@ import {fill as xfill} from './experience-fill.js';
 import {mountCamera} from './console-camera.js';
 import {createConsole} from './console-view.js';
 import {scenarioConsole,estateDrawing,runEstate,statusesOf,timingOf,estateTiming} from './console-scene.js';
-import {components,traceOf,runOf as runStates,executionsOf,placeOf,stepOf as reached} from './console-layout.js';
+import {components,traceOf,runOf as runStates,executionsOf,placeOf,routeLength,stepOf as reached} from './console-layout.js';
 import {runFromEvidence,runsDocument,workDocument,catalogueDocument,runReport,playerDocument,executionsOf as executionsRead} from './console-documents.js';
 import {createRunList,drawStrip,drawRuns,drawEstate,actOn,evidenceExport,download} from './run-surfaces.js';
 import {liveRow,ended} from './estate-runs.mjs';
@@ -75,7 +75,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   const drafts=new Map(),pending=new Map(),recent=[];
   // The person's camera over a look that holds one, its controls drawn from the camera block beside the circuit.
   const camera=mountCamera({map,host:$('cm-camera'),foot:$('status'),draw:(host,slots)=>redraw(host,n=>block(n,'camera',slots))});
-  let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',dot={key:'',now:0,to:0,pace:1,said:'',raf:0,last:0},seekUntil=0,opened=null,routeError=null,runsOpened=null,evidenceKey='',queued=false;
+  let look,trail,source,scene,error,model,lastFrame,ready=false,catalogueQuery='',dot={key:'',now:0,to:0,pace:1,said:'',raf:0,last:0,d:'',len:0,moving:0},seekUntil=0,opened=null,routeError=null,runsOpened=null,evidenceKey='',queued=false;
   // The drawing on the map, and for the estate look the run it draws.
   let shown=null,est={sig:null,key:'',kept:[],notes:[],chips:new Map()},estateShown='',phasesShown='',prefix=null;
   const scenes=new Map();
@@ -377,8 +377,10 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   // route at its view's speed, lighting each part as it passes and leaving the route behind it lit, then waits; a
   // place further than the view's catch-up time at that speed is reached within it. A seek, or a place behind the
   // dot, places it at once. A run, look or capability newly drawn starts the dot where its route starts, or, for a run
-  // already ended and not replayed, shows it whole. The route of a run still going grows as the run goes on, and a
-  // second along it is the same distance in every drawing of it, so the dot travels on across each redraw.
+  // already ended and not replayed, shows it whole. The route of a run still going grows as the run goes on: drawn
+  // again, the dot stands where it stood, the same distance along the route, and travels on from there to where the
+  // run has reached. Its clock is not carried over, because the dot's clock does not measure the same distance in
+  // every drawing (a route its view's speed covers within a second is drawn over a second, console-layout.js traceOf).
   function seeking() { seekUntil=performance.now()+400; }
   function place() {
     const svg=map.querySelector('svg.cm-circuit'),trace=shown?.trace;
@@ -387,7 +389,13 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const running=opened?.state==='running';
     const at=placeOf(trace,{running,replaying,ms:replaying ? playback.clock.position : 0});
     const to=Math.min(at,0.9999)*trace.seconds,id=[looking(),state.capability,runtime.state.childRoot ?? '',opened?.id ?? '',playback?.id ?? ''].join('|');
+    const len=routeLength(trace.d),moving=trace.marks.end*trace.seconds;
     if(id!==dot.key) { dot.key=id;dot.now=running || replaying ? 0 : to;dot.to=to; }
+    else if(trace.d!==dot.d && dot.len>0 && dot.moving>0 && len>0 && moving>0) {
+      dot.now=Math.min(1,dot.now/dot.moving)*Math.min(dot.len,len)/len*moving;
+      dot.to=-1;
+    }
+    Object.assign(dot,{d:trace.d,len,moving});
     if(to!==dot.to || to<dot.now) {
       if(to<dot.now || performance.now()<seekUntil) dot.now=to;
       dot.to=to;

@@ -67,7 +67,13 @@ null spans. The dot travels there along the
 route at the view's speed (in a replay, at least the replay's rate), lighting
 each part as it passes and leaving the route behind it lit, then waits. A mark
 further than the view's `catch` seconds at that speed is reached within `catch`,
-so a live run whose records arrive late catches up without jumping. A seek, or a
+so a live run whose records arrive late catches up without jumping. A running
+run's route grows as its records arrive. Each time it is drawn again, the dot keeps
+its distance along the route and travels on to the new end (`routeLength`). Never
+carry the dot's clock across the redraw: a route its view's speed covers within a
+second is drawn over a second, so one clock second is a different distance in
+each drawing (the estate's speed covers every route that way), and the dot would
+jump to the new end. A seek, or a
 mark behind the dot, places it at once. A run, look or capability newly drawn
 starts the dot where its route starts. An ended run opened without a replay
 stands whole. Never freeze the drawing at a mark in place of this travel: step 3
@@ -158,8 +164,32 @@ disabled and says why.
 
 Explorer opens with no capability selected and none preselected. That console is
 the estate home. It follows every run the live channel carries, of any capability
-and any client, and draws the newest one, or the run the user chose, in the
-estate look. Its lens lists **Runs across the estate**: the runs the live
+and any client, and draws one of them in the estate look:
+- The run the user chose, while they hold it.
+- Otherwise the newest running run, kept until that run ends. A run that starts
+  meanwhile is listed under **Also running now** (the run list's `running`) and
+  is never switched to.
+- With nothing running, the run that ended last.
+
+The home follows only runs it holds whole. A run whose records the channel cannot
+tell apart from another's (`ambiguous`, from overlapping starts with no run ID) is
+listed and never followed. The home reads its run through the root chip's first
+scenario read, as that capability's console holds the run. The drawing names
+that run (`run`), so under the circuit contract it carries the run's trace and
+lights. The dot travels the route as records arrive, and once the run ends,
+`estateTiming` times its marks. Each drawing shown is checked against the
+circuit contract's `drawing` at runtime. If it departs, the circuit level's
+notes say how, and a route the engine refuses is said in place
+(`circuit-route-unavailable`).
+
+The run strip and the status line say how far behind the live channel delivers.
+The lag runs from the newest record's `receivedAt` to its arrival here (player
+`observer.lag`). Past `runs.lag.late` seconds the channel is shown behind. A
+replay the page asked for is not counted. A run that appears late while the
+channel shows behind is late because of the channel, not the console. Measure the
+channel before you change the console.
+
+Its lens lists **Runs across the estate**: the runs the live
 channel has carried since the page opened, merged with the caller's runs the
 identity database retains, newest first (`GET /workspace/retained-runs`, which
 the API host answers from `GET /sfx/v1/retained-runs`, 50 at a time; **Show

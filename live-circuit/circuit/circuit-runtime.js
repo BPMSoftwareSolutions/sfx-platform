@@ -59,12 +59,15 @@ export function createCircuitRuntime(shell) {
   // Where the channel placed a run's end: runs that ended are ordered by it.
   const endOf = run => run.events.findLast(e => e.record?.kind === 'run-end')?.record?.seq ?? -1;
   // The run the estate home follows: the one it is following, until that run ends; else the newest run still
-  // running; once none is running, the run that ended last. A run starting meanwhile is listed, not followed.
+  // running; once none is running, the run that ended last. A run starting meanwhile is listed, not followed. Only
+  // a run the page holds whole is followed: one whose records the channel cannot tell apart from another's
+  // (ambiguous, deck-trace.js) draws nothing, and is listed only.
   function followed() {
-    const now = state.following ? state.runs.find(run => runIdOf(run) === state.following) : null;
+    const whole = state.runs.filter(run => !run.ambiguous);
+    const now = state.following ? whole.find(run => runIdOf(run) === state.following) : null;
     if (now && !now.ended) return now;
-    const next = state.runs.filter(run => !run.ended).at(-1)
-      ?? state.runs.reduce((last, run) => run.ended && (!last || endOf(run) > endOf(last)) ? run : last, null);
+    const next = whole.filter(run => !run.ended).at(-1)
+      ?? whole.reduce((last, run) => run.ended && (!last || endOf(run) > endOf(last)) ? run : last, null);
     state.following = next ? runIdOf(next) : null;
     return next;
   }

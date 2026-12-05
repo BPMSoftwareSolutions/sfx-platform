@@ -49,7 +49,8 @@ export function createRunList({liveRuns,changed}) {
   // only when the list, the live channel's rows or the run followed change.
   function document(capability,zone,following) {
     const live=liveRuns(),all=!capability || scope.all;
-    const key=[version,capability,all,zone,following,live.length,live.map(r=>r.runId+r.state).join()].join('|');
+    // A live row names its capability once the run's first graph arrives, where its start did not name it.
+    const key=[version,capability,all,zone,following,live.length,live.map(r=>[r.runId,r.state,r.capabilityId ?? '',r.capabilities?.length ?? 0].join(' ')).join()].join('|');
     if(cache.key===key) return cache;
     const rows=mergeRuns(live,kept.rows).filter(row=>all || executed(row,capability));
     const retained={state:kept.state,count:kept.count,more:Boolean(kept.before),...(kept.reason ? {reason:kept.reason} : {}),...(kept.code ? {code:kept.code} : {})};

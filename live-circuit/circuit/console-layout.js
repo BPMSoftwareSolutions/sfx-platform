@@ -165,6 +165,14 @@ function pointsOf(path) {
   return pts;
 }
 
+/** How long a route is, in the drawing's units: the way its dot travels (a trace's d). @param {string} d */
+function routeLength(d) {
+  const p = pointsOf(d);
+  let n = 0;
+  for (let k = 1; k < p.length; k++) n += Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]);
+  return n;
+}
+
 /** A node's middle: its hit shape's. @param {any} node @returns {number[]} */
 function middleOf(node) {
   const h = node.hit;
@@ -1724,9 +1732,9 @@ const runsFor = (runs, ex, consoles, readRuns) => (/** @type {string} */ c) => {
 };
 
 
-return {wideView,blueprint,nodeView,language,estateView,components,traceOf,runOf,executionsOf,runsFor};
+return {wideView,blueprint,nodeView,language,estateView,components,traceOf,routeLength,runOf,executionsOf,runsFor};
 }
-export const {wideView,blueprint,nodeView,language,estateView,components,traceOf,runOf,executionsOf,runsFor}=layoutEngine();
+export const {wideView,blueprint,nodeView,language,estateView,components,traceOf,routeLength,runOf,executionsOf,runsFor}=layoutEngine();
 
 /**
  * Where a run clock at `ms` binds the dot, by the circuit contract's marks alone: the mark of the step under way then (from ≤ ms ≤ to), the

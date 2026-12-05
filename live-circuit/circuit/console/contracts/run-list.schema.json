@@ -61,7 +61,7 @@
                 "null"
               ],
               "maxLength": 80,
-              "description": "The run the estate home's circuit draws: the run the reader picked, else the run it follows (the one it is following until it ends, else the newest still running, else the one that ended last); null before the channel carries one."
+              "description": "The run the estate home's circuit draws: the run the reader picked, else the run it follows (the one it is following until it ends, else the newest still running, else the one that ended last), of the runs the page holds whole: a run whose records the channel cannot tell apart from another's is listed, never followed; null before the channel carries one."
             },
             "runs": {
               "type": "array",
@@ -74,7 +74,7 @@
           }
         }
       ],
-      "description": "On the estate home, the runs running now: the one its circuit follows, and every other, listed rather than followed. Null on a capability's Runs level."
+      "description": "On the estate home, the runs running now: the one its circuit follows, and every other, listed rather than followed. A run that starts while the home follows another is listed here until the followed run ends; the home never switches to it. Null on a capability's Runs level."
     },
     "live": {
       "type": "object",
