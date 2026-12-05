@@ -15,7 +15,7 @@ const errors = [];
 try {
   const page = await app.firstWindow(); page.on('pageerror', e => errors.push(e.message));
   await page.locator('#auth-change').click(); await page.locator('#endpoint').waitFor();
-  assert.equal(await page.locator('#endpoint').inputValue(), 'https://sfx-api-test.azurewebsites.net');
+  assert.equal(await page.locator('#endpoint').inputValue(), 'https://api-staging.sidefx.io');
   await page.setViewportSize({ width: 1440, height: 860 });
   await page.screenshot({ path: path.join(output, '01-workspace.png') });
   assert.equal(await page.locator('#workspace').evaluate(n => n.inert), true);

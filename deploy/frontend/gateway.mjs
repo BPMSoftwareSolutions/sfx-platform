@@ -11,7 +11,7 @@ import { declaredWorkspaceResponse } from '../../clients/api/workspace.mjs';
 import { createDownloadHandler } from '../../live-circuit/circuit/download-host.mjs';
 import { desktopCatalogUrl } from '../../live-circuit/circuit/published-desktop-catalog.mjs';
 
-export const apiOrigin = 'https://sfx-api-test.azurewebsites.net';
+export const apiOrigin = 'https://api-staging.sidefx.io';
 
 const prefix = '/workspace';
 const session = prefix + '/session';

@@ -4,6 +4,12 @@ import { createServer } from 'node:http';
 import { randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { apiOrigin, gateway } from './gateway.mjs';
+import { stagedApi } from '../../clients/api/sfx-api.mjs';
+
+test('the gateway and new CLI and desktop workspaces use the GCP staging origin', () => {
+  assert.equal(apiOrigin, 'https://api-staging.sidefx.io');
+  assert.equal(stagedApi, apiOrigin);
+});
 
 test('browser cookie boundary and live relay through the published routes', { timeout: 10000 }, async t => {
   const token = randomBytes(32).toString('base64');

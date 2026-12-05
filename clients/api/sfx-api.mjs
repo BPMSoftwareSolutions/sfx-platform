@@ -104,7 +104,7 @@ export function normalizeEndpoint(value) {
   return url.href.replace(/\/+$/, '');
 }
 
-export const stagedApi = 'https://sfx-api-test.azurewebsites.net';
+export const stagedApi = 'https://api-staging.sidefx.io';
 const retiredHost = 'https://sidefx-staging-fyfhb9gubneqbpaz.eastus2-01.azurewebsites.net';
 
 function clientProfile() {

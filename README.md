@@ -2,7 +2,10 @@
 
 Open the [staging Explorer](https://sidefx-web-staging.azurewebsites.net/circuit/explorer)
 to sign in, open a capability, and observe a run. The browser gateway owns the session
-cookie and sends workspace reads and run operations to the independently hosted SideFX API.
+cookie and sends workspace reads and run operations to the [GCP staging API](https://api-staging.sidefx.io/sfx/v1/session).
+The browser stays on Azure. Desktop and CLI users with an existing Azure workspace
+can select GCP with `sfx-api login --endpoint https://api-staging.sidefx.io`.
+Sessions belong to their origin. Verify the selected account with `sfx-api whoami`.
 
 The web release builds and deploys a frontend image on the existing Azure plan. Desktop
 packages have a separate release. The old staging API slot is stopped. Desktop and the CLI use the independently hosted API. [Frontend release and signed-in browser evidence](docs/frontend-release.md)

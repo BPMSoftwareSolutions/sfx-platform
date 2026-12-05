@@ -33,7 +33,7 @@ receipt's named code (for example `DSL_PROVIDER_UNKNOWN`); re-authoring an
 unchanged source reports `UNCHANGED`/`EXISTING` rows and retains the source in
 `capability_dsl_source`.
 
-The CLI uses `https://sfx-api-test.azurewebsites.net` on staging. Run
+The CLI uses `https://api-staging.sidefx.io` on staging. Run
 `sfx-api login` for the hidden prompt and `sfx-api whoami --json` to verify your endpoint.
 Submissions, including declaration writers, use `POST /sfx/v1/runs` with an idempotency key.
 An active run is followed by SSE. Completed state, output and trace are read by the same run ID.
