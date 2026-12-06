@@ -228,7 +228,11 @@
        ],
        "properties": {
         "route": {
-         "const": "GET /sfx/v1/circuits"
+         "description": "The route the catalogue was read from: the published backend the screens read (list-ontology-declarations), or the estate's own catalogue route, which it passes through and which the kept review of 2026-12-05 read.",
+         "enum": [
+          "GET /sfx/v1/ontology/declarations",
+          "GET /sfx/v1/circuits"
+         ]
         },
         "entries": {
          "$ref": "#/$defs/count"

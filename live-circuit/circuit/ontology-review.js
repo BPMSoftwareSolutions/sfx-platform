@@ -1,6 +1,6 @@
 // The ontology review and what each ontology maintenance screen draws of it, projected from the API host's published
-// reads: the capability catalogue (/workspace/circuits), the declarations read in full (/workspace/circuits/<id>/details)
-// with every read that was refused, and the estate topology (/workspace/estate-execution/topology). Every check is data
+// reads (READS): the estate's declarations, the declarations read in full with every read that was refused, and the
+// estate topology. Every check is data
 // (ontology/data/checks.json) and every word a screen says is the surface's (ontology/data/surface.json): this module
 // names no capability, provider, term or word. Environment-neutral: the page and the Node tests run the same code.
 //
@@ -8,6 +8,7 @@
 // designs/ontology-maintenance/scripts/ontology.mjs). The design draws a few subjects it picked; the platform opens any.
 // What the design picked is a parameter here (prefer, opens, newest), never data.
 //
+//   READS: the published backends the screens read, as the API host serves them
 //   readsOf({ catalogue, details, refused, topology }) → the reads as the projections take them
 //   reviewOf(reads, checks, { environment, prefer }) → { review, vocabulary, classification, findings, R }
 //   declarationOf, familyOf, providerOf, explorerOf, relationshipsOf, chartOf: one screen's subject, laid out on demand
@@ -27,18 +28,30 @@ const story = e => { try { return JSON.parse(e?.userStory || '{}'); } catch { re
 const listsOf = p => String(p.platform_capabilities ?? '').split(',').filter(Boolean);
 
 /**
+ * The published backends the screens read: host capabilities sfx-api publishes for them (list-ontology-declarations,
+ * read-ontology-declaration, read-ontology-topology), which pass the estate's own answers through. The client reads each
+ * at the same path under /workspace.
+ */
+export const READS = Object.freeze({
+  catalogue: 'GET /sfx/v1/ontology/declarations',
+  declaration: 'GET /sfx/v1/ontology/declarations/{id}',
+  topology: 'GET /sfx/v1/ontology/topology',
+});
+
+/**
  * The reads as the projections take them. catalogue: the catalogue read's capabilities; details: each declaration read
  * in full, by capability; refused: each details read that was refused, by capability ({ status, code }); topology: the
- * topology read, or null where it was not read. tried: the details reads asked for, in the order asked.
+ * topology read, or null where it was not read. tried: the details reads asked for, in the order asked. catalogueRoute:
+ * the route the catalogue was read from, the published backend's unless the reads say otherwise.
  */
-export function readsOf({ catalogue = [], details = {}, refused = {}, topology = null, tried = null, catalogueAt = null }) {
+export function readsOf({ catalogue = [], details = {}, refused = {}, topology = null, tried = null, catalogueAt = null, catalogueRoute = READS.catalogue }) {
   // By capability, so what is projected never depends on which read landed first.
   const read = Object.fromEntries(Object.entries(details).filter(([, d]) => d?.status === 'READ').sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)));
   const order = tried ?? [...Object.keys(details), ...Object.keys(refused)];
   const log = order.filter(id => read[id] || refused[id]).map(id => read[id] ? { id, status: 200, code: null } : { id, status: refused[id].status, code: refused[id].code ?? null });
   // When the review read the estate: its first declaration's read, else the catalogue's.
   const readAt = Object.values(read).map(d => d.readAt).filter(Boolean).sort()[0] ?? catalogueAt;
-  return { catalogue, details: read, log, topology, readAt };
+  return { catalogue, details: read, log, topology, readAt, route: catalogueRoute };
 }
 
 /** Every record the checks run over, by what they run over. */
@@ -192,7 +205,7 @@ export function reviewOf(K, C, S, { environment = null, prefer = null } = {}) {
   const review = {
     read: {
       at: K.readAt, label: said({ day: '2-digit', month: 'short', year: 'numeric' }), day: said({ day: '2-digit', month: 'short' }), environment,
-      catalogue: { route: 'GET /sfx/v1/circuits', entries: R.entries.length },
+      catalogue: { route: K.route, entries: R.entries.length },
       sample: { tried: K.log.length, read: R.read.length, failed: K.log.filter(l => l.status !== 200).map(l => ({ id: l.id, status: l.status, code: l.code ?? null })) },
       topology: R.topology[0] ?? null,
     },

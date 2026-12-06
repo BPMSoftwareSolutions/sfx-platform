@@ -4,7 +4,7 @@
  "title": "@surface/words/declaration-title",
  "about": "One declaration opened on its five semantic levels, identity to physical, as one circuit: the open level's facts as tiles with their states, the change set's proposal at that level in an editor, and beside it what the declaration's own read says, the one warning to verify the draft and the way to its source rows.",
  "source": {
-  "description": "Projected in the page from each declaration's catalogue entry and its details (GET /sfx/v1/circuits/{id}/details), or what the reader refused.",
+  "description": "Projected in the page from each declaration's catalogue entry and its details (GET /sfx/v1/ontology/declarations/{id}), or what the reader refused.",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {

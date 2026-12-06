@@ -4,7 +4,7 @@
  "title": "@surface/words/generations-title",
  "about": "A capability declared under several IDs: every version in order with its gaps, two of them compared field by field with what flags each, and beside them the disposition a reviewer proposes, the identity that stays, its callers and the change set it previews.",
  "source": {
-  "description": "Projected in the page from the catalogue entries of each family of IDs (GET /sfx/v1/circuits) and the operations of the declarations read that call them.",
+  "description": "Projected in the page from the catalogue entries of each family of IDs (GET /sfx/v1/ontology/declarations) and the operations of the declarations read that call them.",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {

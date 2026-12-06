@@ -4,7 +4,7 @@
  "title": "@surface/words/classification-title",
  "about": "The proposed taxonomy of the product capabilities: a domain tree with each domain’s groups, the capabilities of the open domain a page at a time with their digests, and beside them the classification a reviewer drafts for a selection.",
  "source": {
-  "description": "Projected in the page from the catalogue (GET /sfx/v1/circuits), placed in domains by ontology/data/checks.json.",
+  "description": "Projected in the page from the catalogue (GET /sfx/v1/ontology/declarations), placed in domains by ontology/data/checks.json.",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {

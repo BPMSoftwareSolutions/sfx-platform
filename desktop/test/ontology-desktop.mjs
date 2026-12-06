@@ -13,13 +13,16 @@ import { _electron as electron } from 'playwright';
 import { desktopRoot } from '../src/paths.mjs';
 import { DAYS, keptAnswers, keptReads } from '../../live-circuit/circuit/ontology-kept.mjs';
 import { projectionsOf, scopeOf } from '../../live-circuit/circuit/ontology-scope.js';
-import { sampleOf } from '../../live-circuit/circuit/ontology-review.js';
+import { READS, sampleOf } from '../../live-circuit/circuit/ontology-review.js';
 import { checks, surface, pages, files } from '../../live-circuit/circuit/ontology-data.js';
 import { resolve } from '../../live-circuit/circuit/console-blocks.js';
 
 const day = DAYS[0], answer = await keptAnswers(day), reads = await keptReads(day);
 const measures = pages.trends.inputs.measure.options, W = surface.words;
 const sample = sampleOf(reads.catalogue, checks);
+// The workspace path the page reads each published backend at.
+const workspace = route => '/workspace' + route.replace(/^GET \/sfx\/v1/, '');
+const declarationAt = workspace(READS.declaration).replace('{id}', '');
 const opening = projectionsOf({ catalogue: reads.catalogue, catalogueAt: reads.catalogueAt, topology: reads.topology }, { checks, surface, measures });
 const profile = await mkdtemp(join(tmpdir(), 'sfx-ontology-'));
 const env = { ...process.env, SFX_DESKTOP_USER_DATA: profile, SFX_DESKTOP_DOWNLOADS: profile, SFX_SESSION_HOME: join(profile, 'empty'), SFX_API_CONFIG: join(profile, 'empty.json') };
@@ -44,7 +47,7 @@ try {
   const origin = new URL(page.url()).origin;
   const idle = () => page.waitForSelector('[data-om=view][aria-busy=false]', { timeout: 120000 });
   const tiles = () => page.locator('.om-tiles .om-tile-value strong').allInnerTexts();
-  const details = () => heard.filter(p => p.endsWith('/details')).map(p => decodeURIComponent(p.split('/')[3]));
+  const details = () => heard.filter(p => p.startsWith(declarationAt)).map(p => decodeURIComponent(p.slice(declarationAt.length)));
 
   for (const theme of ['light', 'dark']) {
     await page.goto(origin + '/');
@@ -55,7 +58,7 @@ try {
     await page.waitForURL(url => url.pathname === '/circuit/ontology/findings');
     await page.waitForSelector('.om-tiles'); await idle();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme, 'the page wears the theme chosen');
-    assert.deepEqual(heard.sort(), ['/workspace/circuits', '/workspace/estate-execution/topology'], theme + ': opening reads the catalogue and the topology only');
+    assert.deepEqual(heard.sort(), [workspace(READS.catalogue), workspace(READS.topology)].sort(), theme + ': opening reads the declarations and the topology only');
     const unsampled = await tiles();
     assert.equal(unsampled[0], String(opening.P.review.figures.entries), 'every catalogue entry is counted');
     assert.equal(unsampled[1], '0', 'nothing is sampled before the checks run');

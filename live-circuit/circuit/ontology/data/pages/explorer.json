@@ -4,7 +4,7 @@
  "title": "@surface/words/explorer-title",
  "about": "One declaration in the estate's semantic graph: what it references at one hop or two, the capabilities that call it when its incoming links are followed, each node a link to where it is worked on; beside it the declaration's semantic objects or the source its read returned.",
  "source": {
-  "description": "Projected in the page from each declaration's details (GET /sfx/v1/circuits/{id}/details), the operations and provider references of the declarations read, and the published topology (GET /sfx/v1/estate-execution/topology).",
+  "description": "Projected in the page from each declaration's details (GET /sfx/v1/ontology/declarations/{id}), the operations and provider references of the declarations read, and the published topology (GET /sfx/v1/ontology/topology).",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {

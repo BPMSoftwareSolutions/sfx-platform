@@ -52,6 +52,13 @@ test('browser cookie boundary and live relay through the published routes', { ti
       assert.deepEqual([...q.keys()].filter(k => !['capabilityId', 'before', 'limit'].includes(k)), []);
       return send(200, { contractId: 'retained-run-list.v1', status: 'READ', runs: [], before: null, query: Object.fromEntries(q) });
     }
+    // The ontology maintenance screens' backends, published host capabilities: the estate's answers passed through.
+    if (req.url === '/sfx/v1/ontology/declarations') return send(200, [{ capabilityId: 'say-hello-world', namespaceId: 'sidefx' }]);
+    if (req.url === '/sfx/v1/ontology/declarations/say-hello-world')
+      return send(200, { contractId: 'capability-details.v1', status: 'READ', capabilityId: 'say-hello-world', sets: { capability_navigation: [] } });
+    if (req.url === '/sfx/v1/ontology/declarations/refused-port.v1')
+      return send(422, { error: { code: 'CELL_EXECUTION_FAILED', message: 'refused by the estate reader' } });
+    if (req.url === '/sfx/v1/ontology/topology') return send(200, { contractId: 'estate-topology-result.v1', capabilities: [], relationships: [] });
     return send(404, {});
   });
   const listen = async server => {
@@ -94,6 +101,24 @@ test('browser cookie boundary and live relay through the published routes', { ti
   assert.equal((await (await fetch(base + '/retained-runs', { headers: { cookie } })).json()).contractId, 'retained-run-list.v1');
   for (const bad of ['limit=0', 'limit=abc', 'before=yesterday', 'capabilityId=a%0Ab'])
     assert.equal((await fetch(base + '/retained-runs?' + bad, { headers: { cookie } })).status, 400, bad);
+  // The ontology maintenance screens read the estate through their published backends only: the declarations as the
+  // client's catalogue, one declaration in full with its reader's refusal named, and the topology as it answers.
+  const declarations = await fetch(base + '/ontology/declarations?ignored=1', { headers: { cookie } });
+  assert.equal(declarations.status, 200);
+  const catalogue = await declarations.json();
+  assert.equal(catalogue.contractId, 'circuit-catalog.v1');
+  assert.deepEqual(catalogue.capabilities.map(c => c.capabilityId), ['say-hello-world']);
+  const declaration = await fetch(base + '/ontology/declarations/say-hello-world', { headers: { cookie } });
+  assert.equal(declaration.status, 200);
+  assert.equal((await declaration.json()).capabilityId, 'say-hello-world');
+  const refusal = await fetch(base + '/ontology/declarations/refused-port.v1', { headers: { cookie } });
+  assert.equal(refusal.status, 422);
+  assert.deepEqual(await refusal.json(), { error: 'CELL_EXECUTION_FAILED' });
+  const topology = await fetch(base + '/ontology/topology?ignored=1', { headers: { cookie } });
+  assert.equal(topology.status, 200);
+  assert.equal((await topology.json()).contractId, 'estate-topology-result.v1');
+  // The estate topology read the screens used before their backends were published no longer leaves the gateway.
+  assert.equal((await fetch(base + '/estate-execution/topology', { headers: { cookie } })).status, 501);
   assert.equal(admissions, 0);
   const run = await post('/runs', { ...write, cookie, 'idempotency-key': key, authorization: 'Bearer do-not-forward' }, { subject: 'say-hello-world' });
   assert.equal((await run.json()).runId, runId);

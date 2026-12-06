@@ -4,7 +4,7 @@
  "title": "@surface/words/consistency-title",
  "about": "A promise traced through a declaration’s five semantic levels: each level down the page with its state and the rule that found something, and beside them the open level’s question, what it declares, the scenario’s outcome and the change set that would make them agree.",
  "source": {
-  "description": "Projected in the page from each declaration's catalogue entry and details (GET /sfx/v1/circuits/{id}/details), run through ontology/data/checks.json.",
+  "description": "Projected in the page from each declaration's catalogue entry and details (GET /sfx/v1/ontology/declarations/{id}), run through ontology/data/checks.json.",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {

@@ -1,38 +1,34 @@
-# Ontology maintenance: integration status
+The screens now read only the three backends sfx-api published, and it works on staging. The docs are pushed to main as `a1b3ddc` (`[skip ci]`). The code change is in the working tree for you to commit, as you did with `29211bb`. Pushing it to main will start the frontend deploy.
 
-Status note, end of 2026-12-06. It says where the integration stands and what each open item
-waits on. [The dated record](README.md) holds the evidence. The
-[implementation guide](../implementation-skills/ontology-maintenance/README.md) describes the screens.
+**What changed in the code**
+- The shared client adapter ([workspace.mjs](clients/api/workspace.mjs)) now forwards `/workspace/ontology/declarations`, `/workspace/ontology/declarations/<id>` and `/workspace/ontology/topology`. Answers get the same checks as the estate's own catalogue and details reads. It no longer forwards `/workspace/estate-execution/topology`, which only these screens used.
+- The page reads its routes from one list (`READS` in [ontology-review.js](live-circuit/circuit/ontology-review.js)), and the surface's words name the new routes.
+- The review now records which route its catalogue was read from. The saved reads from 2026-12-05 still say `/circuits`, so the comparison against the design still holds.
+- Tests were written first and failed before the change. Gateway tests cover the three forwards, a refusal keeping its code, and the old topology route being closed. One new ontology test checks the recorded route.
 
-## Where it stands
+**Tests**
+- The ontology tests pass, 115 of 115, and the desktop check passes in both themes.
+- In the wider client suites, 361 of 364 pass and 2 are skipped. The one failure is the same existing experience-stream test.
+- The desktop's `verify`, `projects` and `auth` checks pass. Its CLI and signing checks didn't run here: they need Node 22.12 and `pwsh`, which this machine doesn't have.
 
-- **Built in both clients.** The eleven screens are at `/circuit/ontology/<screen>` in the browser
-  and the desktop. The owner committed them in `29211bb`.
-- **On their published backends.** The screens read only the three host capabilities sfx-api
-  published for them (catalog generation 14, sfx-api `13ada6c`):
-  - `GET /sfx/v1/ontology/declarations`;
-  - `GET /sfx/v1/ontology/declarations/{id}`;
-  - `GET /sfx/v1/ontology/topology`.
+**Live on staging** (desktop, your `sfx login` session, read-only)
+- Opening read only the declarations (4.0 s) and the topology (5.1 s); Findings showed 862 entries.
+- One declaration read on its own (7.9 s).
+- `sfx-sqlserver-read-port.v1` was still refused with 422 and its code, and the screen said why.
+- All 11 screens drew with no page errors.
+- The new routes returned the same answers as the old ones: all 862 catalogue entries, and one declaration differing only in `readAt`.
 
-  The change that moves them there is in the working tree, for the owner to commit.
-- **Verified.** The ontology suites and the desktop check pass over the kept reads. On staging,
-  opening the screens read only the declarations and the topology. Opening a declaration read just
-  that one, and a refused declaration kept its 422 and code. The backends answered the estate's own
-  answers entry for entry. No page error was raised, and nothing was written.
+**Docs**
+- [integration-status.md](docs/ontology-maintenance/integration-status.md) is no longer a copy of my earlier message. It is now a status note listing each open item and who it waits on, so you can hand it back to sfx-api.
+- The dated record, the backends request and the implementation guide now name the new routes and today's results.
 
-## Open items
+**Your decision: the details repair.** Until you choose, the 8 declarations keep failing with 422. sfx-api's two options trade off like this:
+- **Raise the limit in `analysis.engineering_change_apply`.** This is the smaller change, but it loosens the estate's oversight cap for every change.
+- **Apply a change in segments.** This keeps the cap, but needs new work in the estate's change process.
 
-| Item | Waits on | State |
-|---|---|---|
-| The 8 declarations the details reading refuses | The owner's decision | The repair is written (sfx-embody `e20b676`, retained candidate `8a9358b4…`). The estate's change step refuses a source over 131,072 characters, and the repaired procedure is 286,292. Either raise the limit in `analysis.engineering_change_apply`, or add a way to apply a change in segments. |
-| Reading the whole catalogue in one call ([call 1](../request-ontology-maintenance-backends-2026-12-06.md#1-the-declarations-a-review-reads-in-one-call)) | sfx-api | Offered: a run the person starts with **Run checks**. Today the checks read a sample of 68. |
-| Earlier reviews for Quality trends ([call 2](../request-ontology-maintenance-backends-2026-12-06.md#2-earlier-reviews)) | sfx-api | Offered: call 1's run output, kept and listed. The trend reads the list when it opens, so the list must be a read. |
-| Change sets ([call 3](../request-ontology-maintenance-backends-2026-12-06.md#3-change-sets)) | The owners, then sfx-api | Open: where a draft is kept, and whether submitting one is a request in the estate's lifecycle. |
-| Moving the screens to the backends | The owner | In the working tree: the adapter, the controller, the engine's `READS`, the kept-read loader, the surface's words and the tests. |
+Which is right depends on why the cap is 131,072 characters, and the record doesn't say.
 
-## Notes
-
-- **Speed.** A declaration read took 10.6–26.8 s alone earlier on 2026-12-06. On revision 9 the
-  desktop's declaration reads took 4.9–8.0 s. sfx-api measured 1.8–6.7 s for its three backends.
-- **Unrelated failure.** `experience-stream.test.mjs`, *the estate subscription displays the final
-  output even while its summary read is pending*, fails with or without these changes.
+**Still open with sfx-api**
+- **Reading the whole catalogue in one call:** sfx-api offered to build it as a run the person starts with Run checks. That fits the platform's rule, because it's an explicit action.
+- **Earlier reviews for Quality trends:** sfx-api offered to keep each run's output as the history. The trends screen reads that list when it opens, so the list must be a read, not a run.
+- **Change sets:** you and the other owners first need to decide where drafts are kept, and whether submitting one is a request in the estate's lifecycle.

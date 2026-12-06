@@ -44,8 +44,8 @@ function selected(params, keys, limits = {}, invalid = () => 'INVALID_CIRCUIT_SE
   return payload;
 }
 
-async function catalog(params, get) {
-  const data = await declared('/circuits', refreshOf(params), get);
+async function catalog(params, get, path = '/circuits') {
+  const data = await declared(path, refreshOf(params), get);
   if (!Array.isArray(data)) throw new CircuitReadError('CIRCUIT_CATALOG_CONTRACT_MISMATCH');
   return { contractId: 'circuit-catalog.v1', count: data.length, readAt: new Date().toISOString(), capabilities: data };
 }
@@ -72,10 +72,10 @@ async function scenario(params, get) {
 // empty workspace.
 const detailsRefusals = { NOT_FOUND: ['CAPABILITY_NOT_FOUND', 404], NOT_SELECTED: ['CAPABILITY_NOT_SELECTED', 404],
   NAMESPACE_MISMATCH: ['CAPABILITY_NAMESPACE_MISMATCH', 409] };
-async function details(params, get) {
+async function details(params, get, at = id => `/circuits/${id}/details`) {
   const payload = selected(params, ['capabilityId', 'namespaceId']);
   if (!payload.capabilityId) throw new CircuitReadError('CAPABILITY_REQUIRED', 400);
-  const data = await declared(`/circuits/${encodeURIComponent(payload.capabilityId)}/details`, { namespaceId: payload.namespaceId, ...refreshOf(params) }, get);
+  const data = await declared(at(encodeURIComponent(payload.capabilityId)), { namespaceId: payload.namespaceId, ...refreshOf(params) }, get);
   if (data.capabilityId !== payload.capabilityId) throw new CircuitReadError('CIRCUIT_SELECTION_MISMATCH');
   if (detailsRefusals[data.status]) throw new CircuitReadError(...detailsRefusals[data.status]);
   if (data.status !== 'READ' || payload.namespaceId && data.namespaceId !== payload.namespaceId ||
@@ -113,8 +113,19 @@ async function crosswalk(params, get) {
   return { ...data, source: 'database' };
 }
 
+// The ontology maintenance screens' backends, host capabilities sfx-api publishes for them: the estate's declarations
+// and one declaration in full, passed through, held to the same contracts as the estate's own reads.
+const ontologyDeclarations = (params, get) => catalog(params, get, '/ontology/declarations');
+const ontologyDeclaration = (params, get) => details(params, get, id => `/ontology/declarations/${id}`);
+
 function workspaceRead(path, params) {
   if (path === '/workspace/circuits') return catalog;
+  if (path === '/workspace/ontology/declarations') return ontologyDeclarations;
+  const declaration = /^\/workspace\/ontology\/declarations\/([^/]+)$/.exec(path);
+  if (declaration) {
+    params.set('capabilityId', decodeURIComponent(declaration[1]));
+    return ontologyDeclaration;
+  }
   if (path === '/workspace/pages') return page;
   const circuit = /^\/workspace\/circuits\/([^/]+)\/(details|scenario)$/.exec(path);
   if (circuit) {
@@ -157,9 +168,9 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
       }
       return forward('/sfx/v1/retained-runs' + (query.size ? '?' + query : ''));
     }
-    // The estate topology the API host publishes: its capabilities, as far as its bound, and the relationships it
-    // declares between them. The ontology review reads it once; nothing of the client's query leaves.
-    if (path === '/workspace/estate-execution/topology') return forward('/sfx/v1/estate-execution/topology');
+    // The estate topology the ontology screens' backend publishes: its capabilities, as far as its bound, and the
+    // relationships it declares between them. The ontology review reads it once; nothing of the client's query leaves.
+    if (path === '/workspace/ontology/topology') return forward('/sfx/v1/ontology/topology');
     const params = new URLSearchParams(url.search);
     const read = workspaceRead(path, params);
     if (read) {

@@ -4,7 +4,7 @@
  "title": "@surface/words/findings-title",
  "about": "The ontology review: what the review read (the catalogue, the sample, the contracts it resolved), the repair queue of every check that found something, the worst first, filtered by scope and severity, and the open finding beside it with its evidence and the one page where it is repaired.",
  "source": {
-  "description": "Projected in the page from the catalogue (GET /sfx/v1/circuits), the declarations read in full (GET /sfx/v1/circuits/{id}/details) and the topology (GET /sfx/v1/estate-execution/topology); every check is ontology/data/checks.json.",
+  "description": "Projected in the page from the catalogue (GET /sfx/v1/ontology/declarations), the declarations read in full (GET /sfx/v1/ontology/declarations/{id}) and the topology (GET /sfx/v1/ontology/topology); every check is ontology/data/checks.json.",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {

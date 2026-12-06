@@ -1,17 +1,19 @@
 // The ontology maintenance surface (/circuit/ontology/<screen>): one page at every screen's address, the same in the
 // browser and the desktop app. It mounts the bar and the sections before it reads anything, then reads the estate only
-// through the client's published workspace reads: the catalogue (/workspace/circuits) and the topology
-// (/workspace/estate-execution/topology) when it opens, a declaration in full (/workspace/circuits/<id>/details) when a
-// screen opens one, and the sample the checks name only when the person runs the checks. Reads go two at a time, the
+// through the backends the API host publishes for these screens (READS), at the same paths under /workspace: the
+// declarations and the topology when it opens, a declaration in full when a screen opens one, and the sample the checks
+// name only when the person runs the checks. Reads go two at a time, the
 // one a screen opens first. Every read stays held while the person moves between screens (they move within this page),
 // and each screen is projected from what is held (ontology-scope.js, ontology-review.js); a read that is refused or does
 // not finish is said on the page. Opening a screen admits no run and writes nothing.
 import { pages, blocks, sizes, files, checks, surface } from './ontology-data.js';
 import { withBlocks, workspaceBlock, mountSprite, redraw, resolve } from './console-blocks.js';
 import { scopeOf, projectionsOf } from './ontology-scope.js';
-import { sampleOf } from './ontology-review.js';
+import { READS, sampleOf } from './ontology-review.js';
 
 const W = surface.words, AT_ONCE = 2, HOME = '/circuit/ontology/';
+// Where the client reads a backend: its path under /sfx/v1, under /workspace.
+const workspace = route => '/workspace' + route.replace(/^GET \/sfx\/v1/, '');
 const set = { blocks, sizes, links: new RegExp(`^(?:${Object.keys(pages).join('|')})(?:\\?|$)`) };
 const measures = pages.trends.inputs.measure.options;
 const fill = (t, r) => t.replace(/\{([a-z]+)\}/g, (m, k) => (r[k] === undefined || r[k] === null ? '' : String(r[k])));
@@ -43,8 +45,8 @@ function unfinished(route) { held.said.set(route, fill(W['read-unfinished'], { r
 
 async function opening() {
   const reads = [
-    get('/workspace/circuits').then(r => r.status === 200 ? Object.assign(held, { catalogue: r.body.capabilities ?? [], catalogueAt: r.body.readAt ?? null }) : refused('GET /sfx/v1/circuits', r), () => unfinished('GET /sfx/v1/circuits')),
-    get('/workspace/estate-execution/topology').then(r => r.status === 200 ? (held.topology = r.body) : refused('GET /sfx/v1/estate-execution/topology', r), () => unfinished('GET /sfx/v1/estate-execution/topology')),
+    get(workspace(READS.catalogue)).then(r => r.status === 200 ? Object.assign(held, { catalogue: r.body.capabilities ?? [], catalogueAt: r.body.readAt ?? null }) : refused(READS.catalogue, r), () => unfinished(READS.catalogue)),
+    get(workspace(READS.topology)).then(r => r.status === 200 ? (held.topology = r.body) : refused(READS.topology, r), () => unfinished(READS.topology)),
   ];
   await Promise.all(reads);
   if (checksAsked) runChecks();
@@ -59,9 +61,9 @@ function want(id, first) {
 }
 function pump() {
   while (flying.size < AT_ONCE && queue.length) {
-    const id = queue.shift(), route = `GET /sfx/v1/circuits/${id}/details`;
+    const id = queue.shift(), route = READS.declaration.replace('{id}', id);
     held.asked.push(id); flying.add(id);
-    get(`/workspace/circuits/${encodeURIComponent(id)}/details`)
+    get(workspace(READS.declaration.replace('{id}', encodeURIComponent(id))))
       // A refused declaration is the review's to say (what it tried and what each refusal's code was), not the status line's.
       .then(r => { if (r.status === 200) held.details[id] = r.body; else held.refused[id] = { status: r.status, code: r.code }; },
         () => unfinished(route))
@@ -79,7 +81,7 @@ function runChecks() {
 // What is read and being read, said in one line; the view is busy while a read is in flight.
 function said() {
   const lines = [];
-  if (!held.catalogue && !held.said.has('GET /sfx/v1/circuits')) lines.push(W['reading-catalogue']);
+  if (!held.catalogue && !held.said.has(READS.catalogue)) lines.push(W['reading-catalogue']);
   if (held.sample) {
     const done = held.sample.filter(id => held.details[id] || held.refused[id]);
     if (done.length < held.sample.length) lines.push(fill(W['reading-sample'], { n: done.length, of: held.sample.length, refused: done.filter(id => held.refused[id]).length }));

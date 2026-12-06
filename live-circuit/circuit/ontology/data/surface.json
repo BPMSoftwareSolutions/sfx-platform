@@ -353,7 +353,7 @@
   },
   "reader": {
    "label": "Details reader",
-   "about": "What GET /sfx/v1/circuits/{id}/details answered for it.",
+   "about": "What GET /sfx/v1/ontology/declarations/{id} answered for it.",
    "code": true
   },
   "conformance": {
@@ -409,12 +409,12 @@
   "foot-read": "Review · {label}",
   "foot-nothing": "No changes applied",
   "run-checks": "Run checks",
-  "run-checks-about": "Reads the sample the checks name in full (GET /sfx/v1/circuits/{id}/details, two at a time) and runs every check of ontology/data/checks.json over it.",
+  "run-checks-about": "Reads the sample the checks name in full (GET /sfx/v1/ontology/declarations/{id}, two at a time) and runs every check of ontology/data/checks.json over it.",
   "findings-title": "Ontology review",
   "entries": "Catalogue entries",
-  "entries-about": "Every capability the catalogue lists: GET /sfx/v1/circuits, read {label}.",
+  "entries-about": "Every capability the catalogue lists: GET /sfx/v1/ontology/declarations, read {label}.",
   "sampled": "Declarations sampled",
-  "sampled-about": "Declarations read in full (GET /sfx/v1/circuits/{id}/details): those the checks include, every sixteenth catalogue ID, and each one opened here. A refused read is listed with its code.",
+  "sampled-about": "Declarations read in full (GET /sfx/v1/ontology/declarations/{id}): those the checks include, every sixteenth catalogue ID, and each one opened here. A refused read is listed with its code.",
   "resolved": "Sample contract references resolved",
   "resolved-about": "Every contract the sampled declarations reference, and how many resolve to a declared contract and its schema.",
   "queue": "Repair queue",

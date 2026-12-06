@@ -4,7 +4,7 @@
  "title": "@surface/words/relationships-title",
  "about": "What depends on a capability: the sampled capabilities whose operations invoke it or bind it as a provider, counted and drawn as a graph, beside what the published estate topology says, which is nothing yet.",
  "source": {
-  "description": "Projected in the page from the operations of the declarations read (GET /sfx/v1/circuits/{id}/details) and the published topology (GET /sfx/v1/estate-execution/topology).",
+  "description": "Projected in the page from the operations of the declarations read (GET /sfx/v1/ontology/declarations/{id}) and the published topology (GET /sfx/v1/ontology/topology).",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {

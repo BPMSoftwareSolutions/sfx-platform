@@ -4,7 +4,7 @@
  "title": "@surface/words/vocabulary-title",
  "about": "The outcome vocabulary: the status words the catalogue uses, grouped by what they say, each with how it is reviewed; beside the table the open term with its classification, the question its meaning turns on, and the decision a reviewer stages.",
  "source": {
-  "description": "Projected in the page from the status words of the catalogue entries (GET /sfx/v1/circuits) and the classified outcomes of the declarations read.",
+  "description": "Projected in the page from the status words of the catalogue entries (GET /sfx/v1/ontology/declarations) and the classified outcomes of the declarations read.",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {

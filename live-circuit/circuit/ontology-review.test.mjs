@@ -5,9 +5,9 @@
 // would, so nothing expected is typed here. Every projection also holds its contract.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { DAYS, keptReads, design } from './ontology-kept.mjs';
-import { readsOf, reviewOf, recordsOf, declarationOf, familyOf, providerOf, explorerOf, relationshipsOf, linker, sampleOf, openOf, idsOf, familiesOf, calledOf } from './ontology-review.js';
+import { READS, readsOf, reviewOf, recordsOf, declarationOf, familyOf, providerOf, explorerOf, relationshipsOf, linker, sampleOf, openOf, idsOf, familiesOf, calledOf } from './ontology-review.js';
 import { checks, surface, held } from './ontology-data.js';
 
 for (const day of DAYS) {
@@ -28,6 +28,15 @@ for (const day of DAYS) {
   test(`${day}: the review is the design's`, () => {
     assert.deepEqual(P.review, want);
     held('review', P.review);
+  });
+  // The review says which route its catalogue was read from: the kept reads keep theirs (reads.json), and reads that
+  // name none were read from the published backend the page reads (READS).
+  test(`${day}: the review names the route its catalogue was read from`, async () => {
+    const index = JSON.parse(await readFile(new URL(`../../docs/ontology-maintenance/evidence/${day}/reads.json`, import.meta.url), 'utf8'));
+    assert.equal(P.review.read.catalogue.route, index.reads.find(r => r.file === 'circuits.json.gz').route);
+    const live = reviewOf(readsOf({ ...(await keptReads(day)), catalogueRoute: undefined }), checks, surface, { environment: want.read.environment });
+    assert.equal(live.review.read.catalogue.route, READS.catalogue);
+    held('review', live.review);
   });
   test(`${day}: the status vocabulary and the classification are the design's`, async () => {
     assert.deepEqual(P.vocabulary, await design(day, 'review/vocabulary.json'));
