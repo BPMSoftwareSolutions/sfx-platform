@@ -71,6 +71,9 @@ reads make worse never moves the screen to another subject, and never reads that
   view is first shown after the session is verified, is locked to `/circuit/ontology/<screen>`, and is
   cleared with the workspace. `desktop/src/server.mjs` serves `ontology.html` at every screen's address.
 - **Theme.** The page wears the console's theme (`sfx.console.theme`).
+- **Explanations.** A block's explanation (`.om-pop`) is not displayed until what it explains is pointed
+  at or focused. `ontology.js` then opens it below that, or above when the window has no room below,
+  and always inside the window, so no screen scrolls sideways and the sections column cuts off none.
 
 ## Reads
 
@@ -145,8 +148,9 @@ cd desktop && npm run verify:ontology
   served.
 - `desktop/test/ontology-desktop.mjs` drives the desktop in sandboxed Electron over the kept reads. Opening
   reads only the catalogue and the topology. Running the checks reads the sample in order, at most two at
-  a time. Every screen draws from the same reads, in the same page, in both themes. A fresh declaration
-  address reads only that declaration. Nothing is written.
+  a time. Every screen draws from the same reads, in the same page, in both themes, and neither it nor
+  the sections column scrolls sideways. The **Run checks** explanation opens inside the window and closes
+  when the pointer leaves. A fresh declaration address reads only that declaration. Nothing is written.
 
 ### Live check
 
@@ -160,7 +164,7 @@ the session the desktop holds.
 2. Open **Declarations**. Confirm one declaration is read, and the address names it.
 3. Run the checks from **Findings**. Time the sample, count the refusals, and confirm at most two reads in
    flight.
-4. Visit every screen. Confirm no read repeats and no page error is raised.
+4. Visit every screen. Confirm no read repeats, no page error is raised and nothing scrolls sideways.
 5. On the web, sign out and open a screen. Confirm that signing in returns to it.
 
 Record the result in [the dated record](../../ontology-maintenance/README.md).

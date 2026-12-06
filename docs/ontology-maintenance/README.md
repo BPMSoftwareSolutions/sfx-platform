@@ -164,6 +164,28 @@ reads only:
   failed request.
 - Explorer's header links to the screens.
 
+### Explanations inside the window, 2026-12-06
+
+Checking the web app turned up a defect in both clients. The screens explain each control and figure on
+hover or focus (`.om-pop`). Each explanation sat under what it explains and was only made invisible when
+closed. Closed, it still took room, so every screen scrolled sideways: at 1440 px the findings were
+1641 px wide. An explanation near the right edge, such as that of **Run checks**, opened past the
+window, and the sections column cut off its own.
+
+`fa9c769` makes `ontology.js` open an explanation while what it explains is pointed at or focused. It
+opens below that, or above when the window has no room below, and always inside the window. A closed one
+is not displayed. The desktop check failed first. It expects no screen and no sections column to scroll
+sideways, and the **Run checks** explanation to open inside the window and close when the pointer
+leaves.
+
+- **Offline.** The ontology suites pass, 115 of 115, and `verify:ontology` passes in both themes. The
+  client suites pass 362 of 365, with 2 skipped and the experience-stream failure above.
+- **Web.** Frontend run `47668770415` published `fa9c769`. On sidefx-web-staging, signed in with the
+  owner's session, GET reads only, at 1440 and 1100 px in both themes: no screen and no sections column
+  scrolled sideways. The **Run checks** explanation opened inside the window (1058–1434 px at 1440 px)
+  and closed when the pointer left. A section's explanation opened past the column, which ends at
+  248 px, to 389 px. Nothing was written, and the page raised no error.
+
 ## What is not built
 
 - Change sets: drafting, validating and submitting.
