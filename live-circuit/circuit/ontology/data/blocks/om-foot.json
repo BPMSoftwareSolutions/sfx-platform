@@ -1,0 +1,30 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-foot",
+ "label": "Foot",
+ "meaning": "The line under every page: that it is a design, and what it was read from.",
+ "slots": {
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "text": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "footer",
+   "class": "om-foot",
+   "children": [
+    {
+     "tag": "span",
+     "each": "@items",
+     "as": "i",
+     "class": "om-foot-item",
+     "text": "@i/text"
+    }
+   ]
+  }
+ ]
+}

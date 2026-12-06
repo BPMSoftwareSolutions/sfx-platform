@@ -1,0 +1,368 @@
+{
+ "$schema": "contracts/workspace.schema.json",
+ "id": "generations",
+ "title": "@surface/words/generations-title",
+ "about": "A capability declared under several IDs: every version in order with its gaps, two of them compared field by field with what flags each, and beside them the disposition a reviewer proposes, the identity that stays, its callers and the change set it previews.",
+ "source": {
+  "description": "Projected in the page from the catalogue entries of each family of IDs (GET /sfx/v1/circuits) and the operations of the declarations read that call them.",
+  "from": "live-circuit/circuit/ontology-review.js"
+ },
+ "vars": {
+  "here": "generations"
+ },
+ "reads": {
+  "surface": {
+   "file": "live-circuit/circuit/ontology/data/surface.json"
+  },
+  "target": {
+   "index": "@changes/*/targets/*",
+   "key": "key",
+   "carry": {
+    "cs": "@changes/*"
+   }
+  }
+ },
+ "inputs": {
+  "family": {
+   "label": "Capability",
+   "kind": "text",
+   "default": "",
+   "from": "@open/families",
+   "about": "The capability whose versions are reconciled.",
+   "glyph": "revision",
+   "placement": "inline"
+  },
+  "a": {
+   "label": "First version",
+   "kind": "text",
+   "default": "@subjects/family-{@inputs/family}/compare/0",
+   "about": "The first version compared.",
+   "placement": "inline"
+  },
+  "b": {
+   "label": "Second version",
+   "kind": "text",
+   "default": "@subjects/family-{@inputs/family}/compare/1",
+   "about": "The second version compared.",
+   "placement": "inline"
+  },
+  "disposition": {
+   "label": "Disposition",
+   "kind": "choice",
+   "default": "fold",
+   "set": "link",
+   "placement": "inline",
+   "about": "What the reviewer proposes for the two IDs.",
+   "options": [
+    {
+     "id": "keep",
+     "label": "Keep separate"
+    },
+    {
+     "id": "fold",
+     "label": "Fold into generations"
+    },
+    {
+     "id": "retire",
+     "label": "Retire an ID"
+    }
+   ]
+  },
+  "aliases": {
+   "label": "Preserve old IDs as aliases",
+   "kind": "switch",
+   "default": true,
+   "on": "Kept as aliases",
+   "off": "Not kept",
+   "placement": "inline",
+   "about": "Whether the IDs that fold away still resolve, so their callers keep working."
+  }
+ },
+ "top": [
+  {
+   "block": "om-bar",
+   "brand": "@surface/bar/brand",
+   "product": "@surface/bar/product",
+   "home": "findings",
+   "environment": "@surface/bar/environment",
+   "environment-about": "@surface/bar/environment-about",
+   "search": "@surface/bar/search",
+   "search-href": "explorer",
+   "search-about": "@surface/bar/search-about",
+   "person": "@surface/bar/person"
+  }
+ ],
+ "panels": {
+  "left": {
+   "title": "@surface/bar/product",
+   "blocks": [
+    {
+     "block": "om-nav",
+     "label": "@surface/bar/nav",
+     "items": {
+      "each": "@surface/nav",
+      "as": "s",
+      "fields": {
+       "href": "{@key}",
+       "label": "@s/label",
+       "glyph": "@s/glyph",
+       "about": "@s/about",
+       "current": "@select/{@here}/{@key}?"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "blocks": [
+  {
+   "block": "om-head",
+   "title": "@surface/words/generations-title",
+   "code": "@inputs/family"
+  },
+  {
+   "block": "om-chips",
+   "label": "@surface/kinds/capability/label",
+   "items": {
+    "each": "@control/family/options",
+    "as": "o",
+    "fields": {
+     "label": "@o/label",
+     "href": "?family={@o/id}&a={@subjects/family-{@o/id}/compare/0}&b={@subjects/family-{@o/id}/compare/1}&disposition={@inputs/disposition}",
+     "glyph": "@surface/kinds/capability/glyph",
+     "current": "@select/{@inputs/family}/{@o/id}?"
+    }
+   }
+  },
+  {
+   "block": "om-split",
+   "look": "wide",
+   "main": [
+    {
+     "block": "om-box",
+     "title": "@surface/words/lineage",
+     "note": "@surface/words/lineage-note",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-versions",
+       "label": "@surface/words/lineage",
+       "items": {
+        "each": "@subjects/family-{@inputs/family}/lineage",
+        "as": "m",
+        "fields": {
+         "label": "@m/key",
+         "href": "?family={@inputs/family}&a={@inputs/b}&b={@m/key}&disposition={@inputs/disposition}",
+         "state": "@m/state",
+         "current": "@select/{@inputs/a}/{@m/key}?",
+         "picked": "@select/{@inputs/b}/{@m/key}?",
+         "about": "@m/id?"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "block": "om-box",
+     "title": "@surface/words/compare-declarations",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-compare",
+       "label": "@surface/words/compare-declarations",
+       "head-field": "@surface/words/field",
+       "a-label": "@inputs/a",
+       "b-label": "@inputs/b",
+       "flags": "@surface/flags",
+       "rows": [
+        {
+         "label": "@surface/words/row-name",
+         "a": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/name/value?",
+         "a-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/name/state?}/label?",
+         "a-state": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/name/state?",
+         "a-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/name/state?}/glyph?",
+         "a-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/name/flag?",
+         "b": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/name/value?",
+         "b-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/name/state?}/label?",
+         "b-state": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/name/state?",
+         "b-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/name/state?}/glyph?",
+         "b-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/name/flag?"
+        },
+        {
+         "label": "@surface/words/row-intent",
+         "a": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/intent/value?",
+         "a-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/intent/state?}/label?",
+         "a-state": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/intent/state?",
+         "a-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/intent/state?}/glyph?",
+         "a-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/intent/flag?",
+         "b": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/intent/value?",
+         "b-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/intent/state?}/label?",
+         "b-state": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/intent/state?",
+         "b-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/intent/state?}/glyph?",
+         "b-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/intent/flag?"
+        },
+        {
+         "label": "@surface/words/row-promise",
+         "a": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/promise/value?",
+         "a-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/promise/state?}/label?",
+         "a-state": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/promise/state?",
+         "a-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/promise/state?}/glyph?",
+         "a-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/promise/flag?",
+         "b": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/promise/value?",
+         "b-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/promise/state?}/label?",
+         "b-state": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/promise/state?",
+         "b-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/promise/state?}/glyph?",
+         "b-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/promise/flag?"
+        },
+        {
+         "label": "@surface/words/row-digest",
+         "a": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/digest/value?",
+         "a-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/digest/state?}/label?",
+         "a-state": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/digest/state?",
+         "a-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/digest/state?}/glyph?",
+         "a-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/digest/flag?",
+         "b": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/digest/value?",
+         "b-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/digest/state?}/label?",
+         "b-state": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/digest/state?",
+         "b-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/digest/state?}/glyph?",
+         "b-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/digest/flag?"
+        },
+        {
+         "label": "@surface/words/row-callers",
+         "a": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/callers/value?",
+         "a-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/callers/state?}/label?",
+         "a-state": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/callers/state?",
+         "a-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/callers/state?}/glyph?",
+         "a-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/cells/callers/flag?",
+         "b": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/callers/value?",
+         "b-none": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/callers/state?}/label?",
+         "b-state": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/callers/state?",
+         "b-glyph": "@surface/states/{@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/callers/state?}/glyph?",
+         "b-flag": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/cells/callers/flag?"
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "side": [
+    {
+     "block": "om-box",
+     "title": "@surface/words/proposed-disposition",
+     "note": "@surface/words/disposition-note",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-radios",
+       "label": "@surface/words/proposed-disposition",
+       "items": {
+        "each": "@surface/dispositions",
+        "as": "d",
+        "fields": {
+         "href": "?family={@inputs/family}&a={@inputs/a}&b={@inputs/b}&disposition={@key}",
+         "label": "@d/label",
+         "note": "@d/note",
+         "current": "@select/{@inputs/disposition}/{@key}?"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "block": "om-box",
+     "title": "@surface/words/canonical",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-pick",
+       "label": "@surface/words/canonical",
+       "placeholder": "@surface/words/choose-identity",
+       "items": [
+        {
+         "value": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/id?",
+         "label": "@subjects/family-{@inputs/family}/byV/{@inputs/a}/id?"
+        },
+        {
+         "value": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/id?",
+         "label": "@subjects/family-{@inputs/family}/byV/{@inputs/b}/id?"
+        }
+       ]
+      },
+      {
+       "block": "om-toggle",
+       "control": "@control/aliases"
+      },
+      {
+       "block": "om-alert",
+       "unless": "@subjects/family-{@inputs/family}/known",
+       "tone": "warn",
+       "glyph": "@surface/severities/warn/glyph",
+       "text": "@surface/words/callers-unknown"
+      },
+      {
+       "block": "om-alert",
+       "when": "@subjects/family-{@inputs/family}/known",
+       "tone": "info",
+       "glyph": "@surface/severities/info/glyph",
+       "text": {
+        "fill": "@surface/words/callers-known",
+        "with": {
+         "n": "@subjects/family-{@inputs/family}/calls"
+        }
+       }
+      },
+      {
+       "block": "om-alert",
+       "unless": "@target/family-{@inputs/family}?",
+       "tone": "info",
+       "glyph": "@surface/severities/info/glyph",
+       "text": "@surface/words/no-family-proposal"
+      },
+      {
+       "block": "om-actions",
+       "look": "end",
+       "label": "@surface/words/preview-change",
+       "items": [
+        {
+         "href": "relationships",
+         "label": "@surface/words/inspect-callers",
+         "kind": "ghost"
+        }
+       ]
+      },
+      {
+       "block": "om-actions",
+       "when": "@target/family-{@inputs/family}?",
+       "look": "end",
+       "label": "@surface/words/preview-change",
+       "items": [
+        {
+         "href": "changes?cs={@target/family-{@inputs/family}/cs/id}",
+         "label": "@surface/words/preview-change",
+         "glyph": "eye",
+         "kind": "primary"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "block": "om-foot",
+   "items": [
+    {
+     "text": "@surface/words/foot-surface"
+    },
+    {
+     "text": {
+      "fill": "@surface/words/foot-read",
+      "with": {
+       "label": "@review/read/label"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

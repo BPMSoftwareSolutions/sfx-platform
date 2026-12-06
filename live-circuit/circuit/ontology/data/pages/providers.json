@@ -1,0 +1,342 @@
+{
+ "$schema": "contracts/workspace.schema.json",
+ "id": "providers",
+ "title": "@surface/problems/identity/title",
+ "about": "A provider the estate cannot resolve, or one no reference gives a role: who names it, what refuses them, the mechanic of a similar name or the mechanic it serves, drawn as a graph; beside it the ways it is resolved, the checks the repair must pass and its preview.",
+ "source": {
+  "description": "Projected in the page from the provider references and conformance rows of the declarations read (GET /sfx/v1/circuits/{id}/details).",
+  "from": "live-circuit/circuit/ontology-review.js"
+ },
+ "vars": {
+  "here": "providers"
+ },
+ "reads": {
+  "surface": {
+   "file": "live-circuit/circuit/ontology/data/surface.json"
+  },
+  "target": {
+   "index": "@changes/*/targets/*",
+   "key": "key",
+   "carry": {
+    "cs": "@changes/*"
+   }
+  }
+ },
+ "inputs": {
+  "prov": {
+   "label": "Provider",
+   "kind": "text",
+   "default": "",
+   "from": "@open/providers",
+   "about": "The provider open in the graph.",
+   "glyph": "company",
+   "placement": "inline"
+  },
+  "resolve": {
+   "label": "Resolution",
+   "kind": "choice",
+   "default": "bind",
+   "set": "link",
+   "placement": "inline",
+   "about": "How the reviewer resolves it: for a missing identity, bind, declare or leave it; for a missing role, the role it plays.",
+   "options": [
+    {
+     "id": "bind",
+     "label": "Bind an existing provider"
+    },
+    {
+     "id": "declare",
+     "label": "Declare a new provider"
+    },
+    {
+     "id": "leave",
+     "label": "Leave unresolved"
+    },
+    {
+     "id": "fixture",
+     "label": "A fixture"
+    },
+    {
+     "id": "simulator",
+     "label": "A simulator"
+    },
+    {
+     "id": "production",
+     "label": "A production provider"
+    }
+   ]
+  },
+  "zoom": {
+   "label": "Zoom",
+   "kind": "choice",
+   "default": "fit",
+   "set": "link",
+   "placement": "inline",
+   "about": "The graph fitted to its frame, or drawn larger to read.",
+   "options": [
+    {
+     "id": "fit",
+     "label": "Fit"
+    },
+    {
+     "id": "in",
+     "label": "Zoomed in"
+    }
+   ]
+  }
+ },
+ "top": [
+  {
+   "block": "om-bar",
+   "brand": "@surface/bar/brand",
+   "product": "@surface/bar/product",
+   "home": "findings",
+   "environment": "@surface/bar/environment",
+   "environment-about": "@surface/bar/environment-about",
+   "search": "@surface/bar/search",
+   "search-href": "explorer",
+   "search-about": "@surface/bar/search-about",
+   "person": "@surface/bar/person"
+  }
+ ],
+ "panels": {
+  "left": {
+   "title": "@surface/bar/product",
+   "blocks": [
+    {
+     "block": "om-nav",
+     "label": "@surface/bar/nav",
+     "items": {
+      "each": "@surface/nav",
+      "as": "s",
+      "fields": {
+       "href": "{@key}",
+       "label": "@s/label",
+       "glyph": "@s/glyph",
+       "about": "@s/about",
+       "current": "@select/{@here}/{@key}?"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "blocks": [
+  {
+   "block": "om-head",
+   "title": "@surface/problems/{@subjects/provider-{@inputs/prov}/problem}/title",
+   "chip": "@surface/states/{@subjects/provider-{@inputs/prov}/state}/label",
+   "chip-tone": "@subjects/provider-{@inputs/prov}/state",
+   "chip-glyph": "@surface/states/{@subjects/provider-{@inputs/prov}/state}/glyph",
+   "code": "@subjects/provider-{@inputs/prov}/id"
+  },
+  {
+   "block": "om-chips",
+   "label": "@surface/nav/providers/label",
+   "items": {
+    "each": "@control/prov/options",
+    "as": "o",
+    "fields": {
+     "label": "@o/label",
+     "href": "?prov={@o/id}&resolve={@target/provider-{@o/id}/cs/resolution}",
+     "glyph": "@surface/kinds/provider/glyph",
+     "tone": "@subjects/provider-{@o/id}/state",
+     "about": "@surface/problems/{@subjects/provider-{@o/id}/problem}/title",
+     "current": "@select/{@inputs/prov}/{@o/id}?"
+    }
+   }
+  },
+  {
+   "block": "om-split",
+   "look": "wide",
+   "main": [
+    {
+     "block": "om-graph",
+     "label": "@subjects/provider-{@inputs/prov}/id",
+     "graph": "@graphs/provider-{@inputs/prov}",
+     "words": "@surface",
+     "zoom": "@inputs/zoom",
+     "tools": [
+      {
+       "href": "?prov={@inputs/prov}&resolve={@inputs/resolve}&zoom=in",
+       "glyph": "zoom-in",
+       "label": "@surface/words/zoom-in"
+      },
+      {
+       "href": "?prov={@inputs/prov}&resolve={@inputs/resolve}&zoom=fit",
+       "glyph": "zoom-out",
+       "label": "@surface/words/zoom-out"
+      },
+      {
+       "href": "?prov={@inputs/prov}&resolve={@inputs/resolve}&zoom=fit",
+       "glyph": "fit",
+       "label": "@surface/words/fit"
+      }
+     ],
+     "legend": [
+      {
+       "glyph": "arrow-right",
+       "label": "@surface/words/legend-declared",
+       "tone": "capability"
+      },
+      {
+       "glyph": "gap",
+       "label": "@surface/words/legend-missing",
+       "tone": "danger"
+      },
+      {
+       "glyph": "link",
+       "label": "@surface/words/legend-similar",
+       "tone": "mechanic"
+      }
+     ]
+    },
+    {
+     "block": "om-box",
+     "title": "@surface/words/refused-by",
+     "when": "@subjects/provider-{@inputs/prov}/refusals/0?",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-pairs",
+       "label": "@surface/words/refused-by",
+       "items": {
+        "each": "@subjects/provider-{@inputs/prov}/refusals",
+        "as": "r",
+        "fields": {
+         "label": "@r/capability",
+         "value": "@r/code",
+         "code": true,
+         "tone": "danger",
+         "about": "@r/rule"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "block": "om-box",
+     "title": "@surface/words/callers",
+     "unless": "@subjects/provider-{@inputs/prov}/refusals/0?",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-members",
+       "label": "@surface/words/callers",
+       "items": {
+        "each": "@subjects/provider-{@inputs/prov}/callers",
+        "as": "c",
+        "fields": {
+         "id": "@c"
+        }
+       },
+       "more": {
+        "text": {
+         "fill": "@surface/words/members-more",
+         "with": {
+          "more": "@subjects/provider-{@inputs/prov}/more"
+         }
+        },
+        "except": [
+         "and 0 more"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "side": [
+    {
+     "block": "om-box",
+     "title": "@surface/problems/{@subjects/provider-{@inputs/prov}/problem}/action",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-pairs",
+       "label": "@surface/words/expected-kind",
+       "items": [
+        {
+         "label": "@surface/words/expected-kind",
+         "value": "@surface/kinds/{@subjects/provider-{@inputs/prov}/expected}/label",
+         "code": true
+        }
+       ]
+      },
+      {
+       "block": "om-alert",
+       "tone": "warn",
+       "glyph": "@surface/severities/warn/glyph",
+       "text": "@surface/problems/{@subjects/provider-{@inputs/prov}/problem}/alert"
+      },
+      {
+       "block": "om-radios",
+       "label": "@surface/problems/{@subjects/provider-{@inputs/prov}/problem}/action",
+       "items": {
+        "each": "@surface/problems/{@subjects/provider-{@inputs/prov}/problem}/resolutions",
+        "as": "r",
+        "fields": {
+         "href": "?prov={@inputs/prov}&resolve={@key}&zoom={@inputs/zoom}",
+         "label": "@r/label",
+         "note": "@r/note",
+         "find": "@r/find?",
+         "current": "@select/{@inputs/resolve}/{@key}?"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "block": "om-box",
+     "title": "@surface/words/required-checks",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-checks",
+       "label": "@surface/words/required-checks",
+       "items": {
+        "each": "@target/provider-{@inputs/prov}/cs/checks",
+        "as": "c",
+        "fields": {
+         "title": "@c/title",
+         "line": "@c/line",
+         "state": "@c/state",
+         "state-glyph": "@surface/states/{@c/state}/glyph",
+         "chip": "@surface/states/{@c/state}/chip?"
+        }
+       }
+      },
+      {
+       "block": "om-actions",
+       "look": "wide",
+       "label": "@surface/words/preview-repair",
+       "items": [
+        {
+         "href": "changes?cs={@target/provider-{@inputs/prov}/cs/id}",
+         "label": "@surface/words/preview-repair",
+         "glyph": "eye",
+         "kind": "primary"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "block": "om-foot",
+   "items": [
+    {
+     "text": "@surface/words/foot-surface"
+    },
+    {
+     "text": {
+      "fill": "@surface/words/foot-read",
+      "with": {
+       "label": "@review/read/label"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

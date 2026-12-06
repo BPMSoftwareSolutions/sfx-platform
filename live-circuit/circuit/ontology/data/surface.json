@@ -1,0 +1,814 @@
+{
+ "$schema": "contracts/surface.schema.json",
+ "about": "Every word the ontology maintenance screens say that is not the estate's own or a check's (ontology/data/checks.json): the bar, the sections, the five semantic levels, the kinds of object, the severities and states with their glyphs, each fact's name and what it says, and each screen's words. A screen names a word by its ID; nothing is written in a block.",
+ "bar": {
+  "brand": "SideFX",
+  "product": "Ontology",
+  "environment": "SideFX API",
+  "environment-about": "Every page draws the estate as the SideFX API publishes it, read when the page opened: GET reads only.",
+  "search": "Search ontology (capability, provider, term)",
+  "search-about": "Opens the explorer, where a capability, a provider or a term is found by its ID.",
+  "person": "Signed in to SideFX",
+  "nav": "Ontology sections"
+ },
+ "nav": {
+  "findings": {
+   "label": "Findings",
+   "glyph": "finding",
+   "about": "The ontology review: every check of the estate's declarations, the repair queue first."
+  },
+  "explorer": {
+   "label": "Explorer",
+   "glyph": "relations",
+   "about": "A declaration and what it references, one hop or two, drawn as a graph."
+  },
+  "declarations": {
+   "label": "Declarations",
+   "glyph": "file",
+   "about": "A declaration through its five semantic levels, repaired one level at a time."
+  },
+  "classification": {
+   "label": "Classification",
+   "glyph": "folders",
+   "about": "Every product capability in a proposed domain tree."
+  },
+  "providers": {
+   "label": "Providers",
+   "glyph": "layers",
+   "about": "A provider the estate refuses or cannot place, and how it is resolved."
+  },
+  "relationships": {
+   "label": "Relationships",
+   "glyph": "network",
+   "about": "What depends on a capability, read from inside every sampled declaration."
+  },
+  "vocabulary": {
+   "label": "Vocabulary",
+   "glyph": "ledger",
+   "about": "The status words outcomes use, in sets of near-synonyms, each with its review."
+  },
+  "generations": {
+   "label": "Generations",
+   "glyph": "revision",
+   "about": "A capability made again as -vN IDs, compared and reconciled into generations."
+  },
+  "consistency": {
+   "label": "Consistency",
+   "glyph": "shield",
+   "about": "A promise traced through the five semantic levels."
+  },
+  "trends": {
+   "label": "Quality trends",
+   "glyph": "trend",
+   "about": "Each check's count over the reviews this page has measured."
+  },
+  "changes": {
+   "label": "Change sets",
+   "glyph": "difference",
+   "about": "Every proposed repair, reviewed and validated before it is declared."
+  }
+ },
+ "levels": {
+  "identity": {
+   "label": "Identity",
+   "glyph": "badge",
+   "about": "What the declaration is called and where it stands: namespace, name, mode, feature and its definition's digest.",
+   "question": "Is it named as what it is?",
+   "inspect": "Inspect its name and place.",
+   "proposed": "Proposed identity"
+  },
+  "affordance": {
+   "label": "Affordance",
+   "glyph": "target",
+   "about": "What it offers a caller: its actor, intent, outcome and promise, and which of its statuses count as success.",
+   "question": "Does the promise match the outcome?",
+   "inspect": "Inspect its promise.",
+   "proposed": "Proposed affordance"
+  },
+  "scenario": {
+   "label": "Scenario",
+   "glyph": "stages",
+   "about": "The scenario that shows it keeping its promise: Given, When and Then.",
+   "question": "Does the scenario show the promise kept?",
+   "inspect": "Inspect the declared outcome.",
+   "proposed": "Proposed scenario"
+  },
+  "execution": {
+   "label": "Execution",
+   "glyph": "route",
+   "about": "What runs: its operations, ports, the mechanics they run on and the authority they run under.",
+   "question": "Does every operation run on a declared mechanic?",
+   "inspect": "Inspect operations and ports.",
+   "proposed": "Proposed execution"
+  },
+  "physical": {
+   "label": "Physical",
+   "glyph": "plug",
+   "about": "Who provides it: the providers it binds and the role each plays.",
+   "question": "Is every provider declared, with its role?",
+   "inspect": "Inspect provider bindings.",
+   "proposed": "Proposed physical binding"
+  }
+ },
+ "kinds": {
+  "capability": {
+   "label": "Capability",
+   "glyph": "layers"
+  },
+  "mechanic": {
+   "label": "Mechanic",
+   "glyph": "hexagons"
+  },
+  "provider": {
+   "label": "Provider",
+   "glyph": "company"
+  },
+  "more": {
+   "label": "More",
+   "glyph": "dots"
+  },
+  "scenario": {
+   "label": "Scenario",
+   "glyph": "stages"
+  },
+  "input": {
+   "label": "Input",
+   "glyph": "input-mark"
+  },
+  "event": {
+   "label": "Event",
+   "glyph": "bolt"
+  },
+  "outcome": {
+   "label": "Outcome",
+   "glyph": "target"
+  },
+  "contract": {
+   "label": "Contract",
+   "glyph": "contract"
+  },
+  "authority": {
+   "label": "Execution authority",
+   "glyph": "shield"
+  },
+  "port": {
+   "label": "Port",
+   "glyph": "plug"
+  },
+  "domain": {
+   "label": "Domain",
+   "glyph": "domain",
+   "about": "A grouping of capabilities by what they are for."
+  }
+ },
+ "severities": {
+  "danger": {
+   "label": "Refuses or blocks",
+   "glyph": "alert"
+  },
+  "warn": {
+   "label": "Needs review",
+   "glyph": "advisory"
+  },
+  "info": {
+   "label": "Notice",
+   "glyph": "info"
+  }
+ },
+ "scopes": {
+  "catalogue": {
+   "label": "Whole catalogue",
+   "glyph": "catalog"
+  },
+  "sample": {
+   "label": "Sampled declarations",
+   "glyph": "file"
+  },
+  "topology": {
+   "label": "Estate topology",
+   "glyph": "network"
+  }
+ },
+ "states": {
+  "ok": {
+   "label": "Available",
+   "glyph": "check-circle",
+   "tone": "good"
+  },
+  "warn": {
+   "label": "Review needed",
+   "glyph": "advisory",
+   "tone": "warn"
+  },
+  "danger": {
+   "label": "Refused",
+   "glyph": "alert",
+   "tone": "danger",
+   "flag": "alert"
+  },
+  "missing": {
+   "label": "Missing",
+   "glyph": "gap",
+   "tone": "danger"
+  },
+  "unchecked": {
+   "label": "Unchecked",
+   "glyph": "bind-unchecked",
+   "tone": "quiet",
+   "chip": "Not checked"
+  },
+  "pending": {
+   "label": "Pending",
+   "glyph": "hourglass",
+   "tone": "warn",
+   "chip": "Pending"
+  },
+  "unverified": {
+   "label": "Unverified",
+   "glyph": "uncertain",
+   "tone": "quiet",
+   "chip": "Unverified"
+  },
+  "gap": {
+   "label": "Not declared",
+   "glyph": "gap",
+   "tone": "danger"
+  },
+  "plain": {
+   "label": "Read",
+   "glyph": "check",
+   "tone": "quiet"
+  },
+  "passed": {
+   "label": "Holds",
+   "glyph": "check-circle",
+   "tone": "good"
+  },
+  "none": {
+   "label": "Not a version of it",
+   "glyph": "gap",
+   "tone": "quiet"
+  }
+ },
+ "facts": {
+  "namespace": {
+   "label": "Namespace",
+   "about": "The namespace the catalogue lists it under: sidefx:capabilities for a product capability, sidefx:platform-capabilities for a mechanic.",
+   "code": true
+  },
+  "name": {
+   "label": "Display name",
+   "about": "The name the catalogue shows, which should be its ID."
+  },
+  "mode": {
+   "label": "Mode",
+   "about": "What kind of declaration the catalogue says it is."
+  },
+  "feature": {
+   "label": "Feature",
+   "about": "The feature it is grouped under; every sampled capability is its own."
+  },
+  "digest": {
+   "label": "Definition digest",
+   "about": "The SHA-256 of its definition, its first twelve characters: what every read names it by.",
+   "code": true
+  },
+  "generations": {
+   "label": "Generations",
+   "about": "How many definitions the estate keeps of it, newest current."
+  },
+  "actor": {
+   "label": "Actor",
+   "about": "Who its story says it serves."
+  },
+  "intent": {
+   "label": "Intent",
+   "about": "What its story says the actor wants."
+  },
+  "outcome": {
+   "label": "Outcome",
+   "about": "What its story says the actor gets."
+  },
+  "promise": {
+   "label": "Promise",
+   "about": "What the catalogue says it establishes."
+  },
+  "classified": {
+   "label": "Statuses classified",
+   "about": "How many of its statuses say whether they count as success or failure."
+  },
+  "scenario": {
+   "label": "Scenario",
+   "about": "Its main scenario's name."
+  },
+  "given": {
+   "label": "Given",
+   "about": "What its main scenario starts from."
+  },
+  "when": {
+   "label": "When",
+   "about": "What happens in its main scenario."
+  },
+  "then": {
+   "label": "Then",
+   "about": "What its main scenario ends with."
+  },
+  "operations": {
+   "label": "Operations",
+   "about": "The operations its execution plan runs, or for a mechanic, the sampled operations that run on it."
+  },
+  "ports": {
+   "label": "Ports",
+   "about": "The ports its operations call through."
+  },
+  "mechanics": {
+   "label": "Mechanics",
+   "about": "The platform mechanics its operations run on.",
+   "code": true
+  },
+  "authority": {
+   "label": "Execution authority",
+   "about": "The authority its events run under.",
+   "code": true
+  },
+  "read": {
+   "label": "Details read",
+   "about": "What the details reader answered when the review read it."
+  },
+  "callers": {
+   "label": "Sampled callers",
+   "about": "How many sampled capabilities run on it."
+  },
+  "providers": {
+   "label": "Providers",
+   "about": "The providers it binds, or for a mechanic, the providers listed through it."
+  },
+  "roleless": {
+   "label": "Without a role",
+   "about": "Its provider references that say nothing of their role."
+  },
+  "fixtures": {
+   "label": "Fixtures and simulators",
+   "about": "Its providers named as a fixture or a simulator."
+  },
+  "reader": {
+   "label": "Details reader",
+   "about": "What GET /sfx/v1/circuits/{id}/details answered for it.",
+   "code": true
+  },
+  "conformance": {
+   "label": "Conformance",
+   "about": "What the estate's conformance check says of it.",
+   "code": true
+  },
+  "story": {
+   "label": "Story",
+   "about": "Its user story: the actor, what the actor wants and what the actor gets."
+  }
+ },
+ "tags": {
+  "unresolved": "Unresolved",
+  "refused": "Refused by the details reader",
+  "similar": "Similar name · unlinked",
+  "roleless": "No role",
+  "missing": "Missing provider",
+  "caller": "Caller",
+  "as-provider": "Bound as a provider"
+ },
+ "edges": {
+  "references": "references",
+  "runs-on": "runs on",
+  "provides": "provides",
+  "similar": "similar",
+  "as-provider": "as provider",
+  "invokes": "invokes"
+ },
+ "reviews": {
+  "check": {
+   "label": "Check case",
+   "chip": "Review meaning",
+   "tone": "warn"
+  },
+  "inspect": {
+   "label": "Inspect",
+   "chip": "Inspect its uses",
+   "tone": "info"
+  },
+  "compare": {
+   "label": "Compare",
+   "chip": "Compare within its set",
+   "tone": "quiet"
+  }
+ },
+ "classifications": {
+  "success": "Success",
+  "failure": "Failure",
+  "none": "Not classified"
+ },
+ "words": {
+  "foot-read": "Review · {label}",
+  "foot-nothing": "No changes applied",
+  "run-checks": "Run checks",
+  "run-checks-about": "Reads the sample the checks name in full (GET /sfx/v1/circuits/{id}/details, two at a time) and runs every check of ontology/data/checks.json over it.",
+  "findings-title": "Ontology review",
+  "entries": "Catalogue entries",
+  "entries-about": "Every capability the catalogue lists: GET /sfx/v1/circuits, read {label}.",
+  "sampled": "Declarations sampled",
+  "sampled-about": "Declarations read in full (GET /sfx/v1/circuits/{id}/details): those the checks include, every sixteenth catalogue ID, and each one opened here. A refused read is listed with its code.",
+  "resolved": "Sample contract references resolved",
+  "resolved-about": "Every contract the sampled declarations reference, and how many resolve to a declared contract and its schema.",
+  "queue": "Repair queue",
+  "scope": "Scope",
+  "severity": "Severity",
+  "apply": "Apply",
+  "identifier": "Identifier",
+  "evidence": "Evidence",
+  "missing-fields": "Missing fields",
+  "queue-empty": "Nothing in the queue at this scope and severity.",
+  "members": "Found in",
+  "members-more": "and {more} more",
+  "declaration-title": "Repair declaration",
+  "draft": "Draft",
+  "levels-label": "The five semantic levels",
+  "declaration-evidence": "Declaration evidence",
+  "verify": "Verify this draft against the source declaration.",
+  "inspect-rows": "Inspect source rows",
+  "inspect-rows-about": "The rows the details reader returned for it, by set, in the explorer's Source view.",
+  "proposed-scenario": "Proposed scenario",
+  "proposed": "Proposed",
+  "requires-review": "Draft · requires review",
+  "current": "Current",
+  "no-proposal": "No change set proposes a change at this level yet.",
+  "outcome-classification": "Outcome classification",
+  "select-status": "Select a status",
+  "discard": "Discard",
+  "save-draft": "Save draft",
+  "validate": "Validate change",
+  "level-facts": "What the declaration says",
+  "explorer-title": "Ontology explorer",
+  "hops": "Reach",
+  "fit": "Fit",
+  "zoom-in": "Zoom in",
+  "zoom-out": "Zoom out",
+  "relations": "Relations",
+  "source": "Source",
+  "semantic-objects": "Semantic objects",
+  "inspect-declaration": "Inspect declaration",
+  "graph-source": "Source: sampled declarations",
+  "topology-links": "Published topology returned {relationships} links",
+  "read-version": "Capability version",
+  "read-model": "Estate model",
+  "read-at": "Read at",
+  "read-digest": "Definition digest",
+  "read-status": "Details reader",
+  "contracts": "Contracts",
+  "expected-kind": "Expected kind",
+  "required-checks": "Required checks",
+  "preview-repair": "Preview repair",
+  "legend-declared": "Declared reference",
+  "legend-missing": "Missing identity",
+  "legend-similar": "Similar name, unlinked",
+  "callers": "Callers",
+  "refused-by": "Refused by",
+  "relationships-title": "Relationships",
+  "relationships-lede": "What depends on a capability, read from inside every sampled declaration: the estate's topology publishes no relationship yet.",
+  "calls": "Calls in the sample",
+  "calls-about": "Operations of the sampled declarations that name it.",
+  "caller-count": "Calling capabilities",
+  "caller-count-about": "Sampled capabilities with at least one such operation.",
+  "topology-returned": "Topology relationships",
+  "topology-returned-about": "What the published estate topology says depends on anything: nothing, for {capabilities} of the {total} entries it returned.",
+  "vocabulary-title": "Outcome vocabulary",
+  "vocabulary-lede": "{distinct} distinct statuses · {single} used by a single capability",
+  "source-terms": "Source terms",
+  "term": "Term",
+  "review": "Review",
+  "review-meaning": "Review meaning",
+  "current-classification": "Current classification",
+  "proposed-classification": "Proposed classification",
+  "unchanged": "Unchanged",
+  "meaning-in-context": "Meaning in context",
+  "decision-scope": "Scope",
+  "scope-scenario": "Selected scenario only",
+  "scope-capability": "Every scenario of this capability",
+  "scope-estate": "Every capability using the term",
+  "rationale": "Decision rationale",
+  "rationale-placeholder": "Enter the reasoning for this classification decision…",
+  "view-usages": "View usages",
+  "stage-decision": "Stage decision",
+  "uses": "Uses in the catalogue",
+  "sampled-classified": "Classified in the sample",
+  "its-scenario": "Its scenario",
+  "its-statuses": "Its statuses",
+  "used-by": "Used by",
+  "generations-title": "Reconcile capability versions",
+  "lineage": "Version lineage",
+  "lineage-note": "(choose for comparison)",
+  "compare-declarations": "Compare declarations",
+  "field": "Field",
+  "proposed-disposition": "Proposed disposition",
+  "disposition-note": "This is a proposed decision only.",
+  "canonical": "Canonical identity",
+  "choose-identity": "Choose identity",
+  "aliases": "Preserve old IDs as aliases",
+  "callers-unknown": "Caller impact is unknown.",
+  "callers-known": "Sampled operations that call a version of it: {n}",
+  "inspect-callers": "Inspect callers",
+  "preview-change": "Preview change set",
+  "not-declared": "Not declared",
+  "row-name": "Display name",
+  "row-intent": "Intent",
+  "row-promise": "Promise",
+  "row-digest": "Definition digest",
+  "row-callers": "Caller references",
+  "classification-title": "Classification manager",
+  "product": "product capabilities",
+  "unplaced": "unplaced by keyword matching",
+  "proposed-taxonomy": "Proposed taxonomy",
+  "domain-tree": "Domain tree",
+  "add-domain": "Add a domain",
+  "capabilities": "Capabilities",
+  "selected": "selected",
+  "view-declarations": "View declarations",
+  "capability": "Capability",
+  "identifier-digest": "Definition digest",
+  "page": "Page",
+  "previous": "Previous page",
+  "next": "Next page",
+  "classify-selection": "Classify selection",
+  "domain": "Domain",
+  "feature": "Feature",
+  "actor": "Actor",
+  "purpose": "Purpose",
+  "purpose-product": "Product",
+  "purpose-demonstration": "Demonstration",
+  "purpose-exercise": "Exercise",
+  "check-scenarios": "Check each scenario before applying this classification.",
+  "release-impact": "Review release impact",
+  "preview-changes": "Preview changes",
+  "unassigned": "Unassigned",
+  "consistency-title": "Semantic consistency",
+  "consistency-lede": "Trace a promise through the five semantic levels.",
+  "evidence-needed": "Evidence needed",
+  "current-promise": "Current promise",
+  "declared-outcome": "Declared outcome",
+  "load-evidence": "Load scenario evidence",
+  "proposed-promise": "Proposed promise",
+  "suggested-draft": "Suggested draft",
+  "compare-scenario": "Compare with scenario",
+  "rule": "Rule",
+  "view-rule": "View rule",
+  "trends-title": "Ontology quality trends",
+  "illustrative": "Not measured here",
+  "illustrative-about": "A review this page did not read.",
+  "span": "Reviews",
+  "coverage": "{label} review coverage",
+  "latest-review": "Latest review",
+  "open-affected": "Open affected capabilities",
+  "like-scopes": "Compare like scopes. Sample coverage can change between reviews.",
+  "sample-findings": "Sample findings",
+  "inspect": "Inspect",
+  "snapshot": "Review",
+  "value": "Count",
+  "basis": "Basis",
+  "measured": "Measured",
+  "illustrative-point": "Not measured",
+  "changes-title": "Review change set",
+  "back": "Back to the findings",
+  "change-set": "Change set",
+  "declarations-count": "Declarations",
+  "drafted": "Drafted",
+  "drafted-by": "Drafted by",
+  "declaration-changes": "Declaration changes",
+  "mark-as": "Mark proposal as",
+  "mark-draft": "Draft",
+  "mark-ready": "Ready for review",
+  "prevent-recurrence": "Prevent recurrence",
+  "prevent-lede": "Add or update a validation rule to stop the same issue from being introduced again.",
+  "check-future": "Check future declarations",
+  "check-future-note": "Validate declarations against a rule during publication and change review.",
+  "on-match": "On match",
+  "test-rule": "Test rule against catalogue",
+  "validation": "Validation",
+  "evidence-attach": "Provide a scenario reference that demonstrates the proposed change.",
+  "attach": "Attach scenario reference",
+  "run-validation": "Run validation",
+  "submit": "Submit for approval",
+  "submit-about": "Opens once every validation check holds.",
+  "change-sets": "Change sets",
+  "not-read": "Not read",
+  "read-code": "Refusal code",
+  "none-said": "None",
+  "objects-none": "The details reader refused it, so nothing it declares can be read here. Its callers and the providers that list it are drawn from their own reads.",
+  "incoming": "Follow incoming links",
+  "incoming-note": "Sampled capabilities that call it: {n}",
+  "contracts-none": "It names no contract the reader returned.",
+  "find-terms": "Search terms…",
+  "no-term-proposal": "No change set reviews this term yet. Its scenario decides what it means.",
+  "sampled-split": "{success} success · {failure} failure of {sampled} sampled",
+  "set": "Set",
+  "meaning-question": "Does its scenario make this status a success or a failure?",
+  "no-family-proposal": "No change set reconciles this capability yet.",
+  "page-of": "Page {page} of {count}",
+  "page-empty": "No capability on this page: the domain has fewer pages.",
+  "find-capabilities": "Search capabilities (hello, sql, provider)",
+  "no-domain-proposal": "No change set classifies this domain yet.",
+  "pages-label": "Pages",
+  "trend-true": "Includes reviews not measured here",
+  "trend-false": "Measured {label} · earlier reviews need the review history the API host does not yet publish",
+  "bases-label": "What each point rests on",
+  "snapshots": "Each review compared",
+  "compare-about": "Each review’s count side by side.",
+  "span-about": "How many reviews the trend reaches back.",
+  "compare-false": "Compare snapshots",
+  "compare-true": "Hide comparison",
+  "prevent-note": "Add or update a validation rule to stop the same issue from being introduced again.",
+  "recur-off": "No rule checks future declarations, so the finding can come back.",
+  "run-validation-about": "Runs the checks above once the API host publishes change-set validation.",
+  "attach-about": "Opens the screen where the proposal’s subject is worked on, to name the evidence that demonstrates it.",
+  "subject": "Subject",
+  "answers": "Answers",
+  "test-rule-about": "Opens the findings this rule makes over the whole catalogue today.",
+  "to-decide": "To be decided by the reviewer",
+  "foot-surface": "Ontology maintenance",
+  "reading-catalogue": "Reading the catalogue and the topology through the SideFX API…",
+  "reading-sample": "Reading the sample in full: {n} of {of} read, {refused} refused. The checks over it run again as each lands.",
+  "reading-declaration": "Reading {id} in full…",
+  "read-refused": "The SideFX API refused {route}: {status} {code}.",
+  "read-unfinished": "The read of {route} did not finish. Open the screen again to read it again.",
+  "illustrative-chip-true": "Not measured here",
+  "changes-none": "No change set is held here. A change set is drafted from a finding and taken by the estate through a published host capability; the API host does not yet publish the change-set capabilities, so nothing can be drafted, validated or submitted from this page."
+ },
+ "statuses": {
+  "draft": {
+   "label": "Draft",
+   "glyph": "pencil"
+  },
+  "awaiting-evidence": {
+   "label": "Evidence needed",
+   "glyph": "hourglass"
+  },
+  "awaiting-decision": {
+   "label": "Decision needed",
+   "glyph": "question"
+  }
+ },
+ "fields": {
+  "given": {
+   "letter": "I",
+   "label": "Given",
+   "kind": "Input"
+  },
+  "when": {
+   "letter": "E",
+   "label": "When",
+   "kind": "Event",
+   "tone": "info"
+  },
+  "then": {
+   "letter": "O",
+   "label": "Then",
+   "kind": "Outcome",
+   "tone": "good"
+  },
+  "intent": {
+   "letter": "A",
+   "label": "Intent",
+   "kind": "Affordance"
+  },
+  "outcome": {
+   "letter": "A",
+   "label": "Outcome",
+   "kind": "Affordance"
+  },
+  "promise": {
+   "letter": "A",
+   "label": "Promise",
+   "kind": "Affordance"
+  },
+  "provider": {
+   "letter": "P",
+   "label": "Provider",
+   "kind": "Physical"
+  },
+  "role": {
+   "letter": "P",
+   "label": "Role",
+   "kind": "Physical"
+  },
+  "classification": {
+   "letter": "S",
+   "label": "Classification",
+   "kind": "Scenario"
+  },
+  "name": {
+   "letter": "N",
+   "label": "Display name",
+   "kind": "Identity"
+  },
+  "purpose": {
+   "letter": "N",
+   "label": "Purpose",
+   "kind": "Identity"
+  }
+ },
+ "purposes": {
+  "product": "Product",
+  "demonstration": "Demonstration",
+  "exercise": "Exercise"
+ },
+ "problems": {
+  "identity": {
+   "title": "Provider identity",
+   "action": "Resolve reference",
+   "alert": "A similarly named mechanic exists. Verify the binding.",
+   "resolutions": {
+    "bind": {
+     "label": "Bind an existing provider",
+     "note": "Name the declared provider it is.",
+     "find": "Find provider by ID"
+    },
+    "declare": {
+     "label": "Declare a new provider",
+     "note": "Declare it as a provider of its own."
+    },
+    "leave": {
+     "label": "Leave unresolved",
+     "note": "Both callers stay refused."
+    }
+   }
+  },
+  "role": {
+   "title": "Provider role",
+   "action": "Declare its role",
+   "alert": "Its ID names a fixture. Verify it is not bound where a production provider should be.",
+   "resolutions": {
+    "fixture": {
+     "label": "A fixture",
+     "note": "Bound for tests and proofs only."
+    },
+    "simulator": {
+     "label": "A simulator",
+     "note": "Stands in for a production provider in a simulation."
+    },
+    "production": {
+     "label": "A production provider",
+     "note": "Bound where the capability runs for real."
+    }
+   }
+  }
+ },
+ "dispositions": {
+  "keep": {
+   "label": "Keep separate",
+   "note": "Maintain both as independent IDs."
+  },
+  "fold": {
+   "label": "Fold into generations",
+   "note": "Treat both as versions of one identity."
+  },
+  "retire": {
+   "label": "Retire an ID",
+   "note": "Retire one of the IDs and keep the other."
+  }
+ },
+ "flags": {
+  "name-mismatch": "Name mismatch",
+  "same-intent": "Same intent",
+  "template": "Template text",
+  "run-tied": "Tied to one run",
+  "intent-is-id": "Intent is an ID"
+ },
+ "on": {
+  "warn": {
+   "label": "Warn",
+   "glyph": "advisory"
+  },
+  "block": {
+   "label": "Block",
+   "glyph": "refused"
+  }
+ },
+ "bases": {
+  "measured": {
+   "label": "Measured",
+   "glyph": "check-circle",
+   "tone": "good",
+   "about": "Read through the SideFX API."
+  },
+  "illustrative": {
+   "label": "Not measured",
+   "glyph": "eye",
+   "tone": "quiet",
+   "about": "A review this page did not read."
+  }
+ },
+ "address": {
+  "true": "on",
+  "false": "off"
+ },
+ "flip": {
+  "true": "off",
+  "false": "on"
+ }
+}

@@ -157,6 +157,9 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
       }
       return forward('/sfx/v1/retained-runs' + (query.size ? '?' + query : ''));
     }
+    // The estate topology the API host publishes: its capabilities, as far as its bound, and the relationships it
+    // declares between them. The ontology review reads it once; nothing of the client's query leaves.
+    if (path === '/workspace/estate-execution/topology') return forward('/sfx/v1/estate-execution/topology');
     const params = new URLSearchParams(url.search);
     const read = workspaceRead(path, params);
     if (read) {

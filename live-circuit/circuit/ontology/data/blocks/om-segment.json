@@ -1,0 +1,58 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-segment",
+ "label": "Segments",
+ "meaning": "A few views or settings side by side as links, the one picked lit: under a line as tabs of one part, or as joined pills.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "current": "value"
+   }
+  },
+  "look": {
+   "kind": "value",
+   "about": "pills: joined pills; absent: tabs under a line."
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "om-segment om-segment-{@look}",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "each": "@items",
+     "as": "s",
+     "class": "om-seg",
+     "attrs": {
+      "href": "@s/href",
+      "aria-current": "@s/current"
+     },
+     "children": [
+      {
+       "icon": "@s/glyph",
+       "size": "sm",
+       "when": "@s/glyph"
+      },
+      {
+       "tag": "span",
+       "text": "@s/label"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ontology · SideFX</title>
+<link rel="icon" href="/circuit/assets/sfx-emblem.png">
+<link rel="stylesheet" href="/circuit/ontology.css">
+<script type="module" src="/circuit/ontology.js"></script>
+</head>
+<body class="om-page">
+<!-- The ontology maintenance surface: one page at every screen's address (/circuit/ontology/<screen>). The client mounts
+     the bar, the sections and the screen's frame before it reads the estate; each read says its own availability. -->
+<form class="om-frame" method="get" action="" data-om="frame">
+<div class="om-frame-top" data-om="top"></div>
+<div class="om-frame-split">
+<div class="om-frame-left" data-om="left"></div>
+<main class="om-frame-view" data-om="view" aria-busy="true">
+<p class="om-frame-status" data-om="status" role="status" aria-live="polite" hidden></p>
+<div class="om-frame-page" data-om="page"></div>
+</main>
+</div>
+</form>
+</body>
+</html>

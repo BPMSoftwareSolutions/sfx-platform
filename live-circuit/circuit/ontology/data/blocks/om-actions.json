@@ -1,0 +1,69 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-actions",
+ "label": "Actions",
+ "meaning": "The buttons of a part of a page: each its glyph and words, primary or secondary, a link to where it acts; one that cannot act yet says why on hover.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "kind": "value",
+    "about": "text",
+    "disabled": "flag"
+   }
+  },
+  "look": {
+   "kind": "value",
+   "about": "wide: each button the column's width; end: to the right."
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "om-actions om-actions-{@look}",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "each": "@items",
+     "as": "a",
+     "class": "om-btn om-btn-{@a/kind}",
+     "attrs": {
+      "href": "@a/href",
+      "aria-disabled": "@a/disabled"
+     },
+     "children": [
+      {
+       "icon": "@a/glyph",
+       "size": "sm",
+       "when": "@a/glyph"
+      },
+      {
+       "tag": "span",
+       "text": "@a/label"
+      },
+      {
+       "tag": "span",
+       "when": "@a/about",
+       "class": "om-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@a/about"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

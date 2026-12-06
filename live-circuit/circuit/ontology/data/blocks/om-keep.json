@@ -1,0 +1,36 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-keep",
+ "label": "Kept values",
+ "meaning": "What the page’s links have set, kept in its form as hidden fields, so applying a control keeps the open finding, domain or measure.",
+ "slots": {
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "name": "value",
+    "value": "value"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "attrs": {
+    "hidden": true
+   },
+   "children": [
+    {
+     "tag": "input",
+     "each": "@items",
+     "as": "k",
+     "attrs": {
+      "type": "hidden",
+      "name": "@k/name",
+      "value": "@k/value"
+     }
+    }
+   ]
+  }
+ ]
+}

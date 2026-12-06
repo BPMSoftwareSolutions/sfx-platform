@@ -1,0 +1,447 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The ontology surface's words and its identity map (sfx-platform ontology maintenance)",
+ "description": "Every word the screens say that is neither the estate's nor a check's, each said by ID so no block holds a word: the bar, the sections, the five semantic levels, the kinds of object, the severities, scopes and states with their glyphs, each fact's name and what it says, the words of a change set, and each page's words. Beside them, the identity map the pages light their current part by (select/<a>/<b> is \"true\" where a is b), which the page computes.",
+ "oneOf": [
+  {
+   "$ref": "#/$defs/surface"
+  },
+  {
+   "$ref": "#/$defs/select"
+  }
+ ],
+ "$defs": {
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 48
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "glyph": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "description": "One of the app's glyphs (src/views/workbench/icons.js)."
+  },
+  "said": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "glyph"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/words"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "chip": {
+     "$ref": "#/$defs/words"
+    },
+    "tone": {
+     "enum": [
+      "good",
+      "warn",
+      "danger",
+      "quiet",
+      "info"
+     ],
+     "description": "The tone a value in this state is drawn in."
+    },
+    "flag": {
+     "$ref": "#/$defs/glyph",
+     "description": "The glyph a row in this state is flagged with beside its name; none is no flag."
+    }
+   }
+  },
+  "map": {
+   "type": "object",
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "$ref": "#/$defs/said"
+   }
+  },
+  "surface": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "$schema",
+    "about",
+    "bar",
+    "nav",
+    "levels",
+    "kinds",
+    "severities",
+    "scopes",
+    "states",
+    "facts",
+    "tags",
+    "edges",
+    "reviews",
+    "classifications",
+    "words",
+    "statuses",
+    "fields",
+    "purposes",
+    "problems",
+    "dispositions",
+    "flags",
+    "on",
+    "bases",
+    "address",
+    "flip"
+   ],
+   "properties": {
+    "$schema": {
+     "const": "contracts/surface.schema.json"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "bar": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/words"
+     }
+    },
+    "nav": {
+     "$ref": "#/$defs/map",
+     "description": "The sections, in the order the bar lists them, each a workspace of the same ID."
+    },
+    "levels": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "identity",
+      "affordance",
+      "scenario",
+      "execution",
+      "physical"
+     ],
+     "patternProperties": {
+      "^(identity|affordance|scenario|execution|physical)$": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "label",
+        "glyph",
+        "about",
+        "question",
+        "inspect",
+        "proposed"
+       ],
+       "properties": {
+        "label": {
+         "$ref": "#/$defs/words"
+        },
+        "proposed": {
+         "$ref": "#/$defs/words",
+         "description": "The heading of a change set’s proposal at this level."
+        },
+        "glyph": {
+         "$ref": "#/$defs/glyph"
+        },
+        "about": {
+         "$ref": "#/$defs/words"
+        },
+        "question": {
+         "$ref": "#/$defs/words"
+        },
+        "inspect": {
+         "$ref": "#/$defs/words"
+        }
+       }
+      }
+     }
+    },
+    "kinds": {
+     "$ref": "#/$defs/map"
+    },
+    "severities": {
+     "$ref": "#/$defs/map"
+    },
+    "scopes": {
+     "$ref": "#/$defs/map"
+    },
+    "states": {
+     "$ref": "#/$defs/map"
+    },
+    "facts": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^[a-z]+$"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "about"
+      ],
+      "properties": {
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "about": {
+        "$ref": "#/$defs/words"
+       },
+       "code": {
+        "type": "boolean",
+        "description": "Its value is an identifier or a status code, drawn as code."
+       }
+      }
+     }
+    },
+    "tags": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/words"
+     }
+    },
+    "edges": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/words"
+     }
+    },
+    "reviews": {
+     "type": "object",
+     "description": "How a term is reviewed: its word in the table, the chip beside it when open, and their tone.",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "chip",
+       "tone"
+      ],
+      "properties": {
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "chip": {
+        "$ref": "#/$defs/words"
+       },
+       "tone": {
+        "enum": [
+         "warn",
+         "info",
+         "quiet"
+        ]
+       }
+      }
+     }
+    },
+    "classifications": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/words"
+     }
+    },
+    "words": {
+     "type": "object",
+     "propertyNames": {
+      "$ref": "#/$defs/name"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/words"
+     }
+    },
+    "statuses": {
+     "$ref": "#/$defs/map"
+    },
+    "fields": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "letter",
+       "label",
+       "kind"
+      ],
+      "properties": {
+       "letter": {
+        "type": "string",
+        "pattern": "^[A-Z]$"
+       },
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "kind": {
+        "$ref": "#/$defs/words"
+       },
+       "tone": {
+        "enum": [
+         "good",
+         "info"
+        ],
+        "description": "The tone of its letter on the scenario rail; none is the accent."
+       }
+      }
+     }
+    },
+    "purposes": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/words"
+     }
+    },
+    "problems": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "identity",
+      "role"
+     ],
+     "description": "What is wrong with a provider, each with its page’s words and the ways it is resolved.",
+     "patternProperties": {
+      "^(identity|role)$": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "title",
+        "action",
+        "alert",
+        "resolutions"
+       ],
+       "properties": {
+        "title": {
+         "$ref": "#/$defs/words"
+        },
+        "action": {
+         "$ref": "#/$defs/words"
+        },
+        "alert": {
+         "$ref": "#/$defs/words"
+        },
+        "resolutions": {
+         "type": "object",
+         "propertyNames": {
+          "$ref": "#/$defs/name"
+         },
+         "additionalProperties": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "label",
+           "note"
+          ],
+          "properties": {
+           "label": {
+            "$ref": "#/$defs/words"
+           },
+           "note": {
+            "$ref": "#/$defs/words"
+           },
+           "find": {
+            "$ref": "#/$defs/words",
+            "description": "What a field under it finds by, where resolving it means naming something."
+           }
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "dispositions": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "note"
+      ],
+      "properties": {
+       "label": {
+        "$ref": "#/$defs/words"
+       },
+       "note": {
+        "$ref": "#/$defs/words"
+       }
+      }
+     }
+    },
+    "flags": {
+     "type": "object",
+     "description": "What marks a version in a comparison, each its word.",
+     "propertyNames": {
+      "$ref": "#/$defs/name"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/words"
+     }
+    },
+    "on": {
+     "$ref": "#/$defs/map"
+    },
+    "bases": {
+     "$ref": "#/$defs/map",
+     "description": "What a review’s count rests on: measured, or illustrative until that review is read."
+    },
+    "address": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "true",
+      "false"
+     ],
+     "properties": {
+      "true": {
+       "const": "on"
+      },
+      "false": {
+       "const": "off"
+      }
+     },
+     "description": "A switch as the address says it, so a link keeps the switches the page has set."
+    },
+    "flip": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "true",
+      "false"
+     ],
+     "properties": {
+      "true": {
+       "const": "off"
+      },
+      "false": {
+       "const": "on"
+      }
+     },
+     "description": "A switch turned the other way, as the address says it, for a link that turns it."
+    }
+   }
+  },
+  "select": {
+   "type": "object",
+   "minProperties": 1,
+   "propertyNames": {
+    "$ref": "#/$defs/name"
+   },
+   "additionalProperties": {
+    "type": "object",
+    "minProperties": 1,
+    "maxProperties": 1,
+    "additionalProperties": {
+     "const": "true"
+    }
+   },
+   "description": "Each ID with itself: select/<a>/<b> is \"true\" where a is b, and absent otherwise."
+  }
+ }
+}

@@ -1,0 +1,699 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "An ontology review, laid out (sfx-platform ontology maintenance)",
+ "description": "What the review (ontology-review.js reviewOf) makes of one read of the estate, for the screens that draw the whole estate: the review (what was read, its figures, every check's findings and the repair queue under each pick of its filters), the status vocabulary (the sets of near-synonyms and the statuses a check finds slipping, each with its scenario), and the proposed classification (every product capability in the domain its ID places it in, in pages). Counts, IDs, states and the estate's own words only: nothing of a declaration is copied whole.",
+ "oneOf": [
+  {
+   "$ref": "#/$defs/review"
+  },
+  {
+   "$ref": "#/$defs/vocabulary"
+  },
+  {
+   "$ref": "#/$defs/classification"
+  }
+ ],
+ "$defs": {
+  "id": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 48
+  },
+  "count": {
+   "type": "integer",
+   "minimum": 0
+  },
+  "words": {
+   "type": "string",
+   "maxLength": 600
+  },
+  "finding": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "level",
+    "severity",
+    "scope",
+    "found",
+    "n",
+    "of",
+    "line",
+    "subject",
+    "alert",
+    "evidence",
+    "missing",
+    "members",
+    "more",
+    "repair",
+    "opens"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/name"
+    },
+    "level": {
+     "enum": [
+      "identity",
+      "affordance",
+      "scenario",
+      "execution",
+      "physical"
+     ]
+    },
+    "severity": {
+     "enum": [
+      "danger",
+      "warn",
+      "info"
+     ]
+    },
+    "scope": {
+     "enum": [
+      "catalogue",
+      "sample",
+      "topology"
+     ]
+    },
+    "found": {
+     "type": "boolean"
+    },
+    "n": {
+     "$ref": "#/$defs/count"
+    },
+    "of": {
+     "$ref": "#/$defs/count"
+    },
+    "line": {
+     "oneOf": [
+      {
+       "$ref": "#/$defs/words"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "description": "What it found, in a line. Null where its records are not read."
+    },
+    "subject": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "description": "The one found the screens open first: a drawn one where there is one."
+    },
+    "alert": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "evidence": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "label",
+       "value"
+      ],
+      "properties": {
+       "label": {
+        "type": "string"
+       },
+       "value": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "missing": {
+     "type": "array",
+     "items": {
+      "type": "string"
+     }
+    },
+    "members": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/id"
+     }
+    },
+    "more": {
+     "$ref": "#/$defs/count"
+    },
+    "repair": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "href",
+      "label",
+      "glyph"
+     ],
+     "properties": {
+      "href": {
+       "type": "string",
+       "pattern": "^[a-z][a-z0-9-]*(\\?[a-z]+=[a-z0-9-]+(&[a-z]+=[a-z0-9-]+)*)?$"
+      },
+      "label": {
+       "type": "string"
+      },
+      "glyph": {
+       "$ref": "#/$defs/name"
+      }
+     }
+    },
+    "opens": {
+     "type": "boolean",
+     "description": "Whether the repair opens on its subject (a drawn one), or on the page alone."
+    },
+    "read": {
+     "const": false,
+     "description": "Present only on a check whose records are not read yet (its scope's reads not made): it is neither found nor clean."
+    }
+   }
+  },
+  "review": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "read",
+    "figures",
+    "levels",
+    "findings",
+    "queues",
+    "blank"
+   ],
+   "properties": {
+    "read": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "at",
+      "label",
+      "day",
+      "environment",
+      "catalogue",
+      "sample",
+      "topology"
+     ],
+     "properties": {
+      "at": {
+       "type": "string",
+       "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+      },
+      "label": {
+       "type": "string"
+      },
+      "day": {
+       "type": "string"
+      },
+      "environment": {
+       "type": [
+        "string",
+        "null"
+       ]
+      },
+      "catalogue": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "route",
+        "entries"
+       ],
+       "properties": {
+        "route": {
+         "const": "GET /sfx/v1/circuits"
+        },
+        "entries": {
+         "$ref": "#/$defs/count"
+        }
+       }
+      },
+      "sample": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "tried",
+        "read",
+        "failed"
+       ],
+       "properties": {
+        "tried": {
+         "$ref": "#/$defs/count"
+        },
+        "read": {
+         "$ref": "#/$defs/count"
+        },
+        "failed": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "id",
+           "status",
+           "code"
+          ],
+          "properties": {
+           "id": {
+            "$ref": "#/$defs/id"
+           },
+           "status": {
+            "type": [
+             "integer",
+             "string"
+            ]
+           },
+           "code": {
+            "type": [
+             "string",
+             "null"
+            ]
+           }
+          }
+         }
+        }
+       }
+      },
+      "topology": {
+       "type": [
+        "object",
+        "null"
+       ]
+      }
+     }
+    },
+    "figures": {
+     "type": "object",
+     "additionalProperties": {
+      "anyOf": [
+       {
+        "$ref": "#/$defs/count"
+       },
+       {
+        "type": "object",
+        "additionalProperties": {
+         "$ref": "#/$defs/count"
+        }
+       }
+      ]
+     }
+    },
+    "levels": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "identity",
+      "affordance",
+      "scenario",
+      "execution",
+      "physical"
+     ],
+     "properties": {
+      "identity": {
+       "$ref": "#/$defs/count"
+      },
+      "affordance": {
+       "$ref": "#/$defs/count"
+      },
+      "scenario": {
+       "$ref": "#/$defs/count"
+      },
+      "execution": {
+       "$ref": "#/$defs/count"
+      },
+      "physical": {
+       "$ref": "#/$defs/count"
+      }
+     }
+    },
+    "findings": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/finding"
+     }
+    },
+    "queues": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^(all|catalogue|sample|topology)-(all|danger|warn|info)$"
+     },
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": {
+       "const": true
+      }
+     },
+     "description": "The repair queue under each pick of its scope and severity: the checks that found something, by ID."
+    },
+    "blank": {
+     "type": "object",
+     "additionalProperties": {
+      "const": true
+     },
+     "description": "The picks that leave the queue empty."
+    }
+   }
+  },
+  "term": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "term",
+    "key",
+    "uses",
+    "success",
+    "failure",
+    "sampled",
+    "review"
+   ],
+   "properties": {
+    "term": {
+     "type": "string"
+    },
+    "key": {
+     "$ref": "#/$defs/name"
+    },
+    "uses": {
+     "$ref": "#/$defs/count"
+    },
+    "success": {
+     "$ref": "#/$defs/count"
+    },
+    "failure": {
+     "$ref": "#/$defs/count"
+    },
+    "sampled": {
+     "$ref": "#/$defs/count"
+    },
+    "review": {
+     "enum": [
+      "check",
+      "inspect",
+      "compare"
+     ],
+     "description": "check: a check finds it slipping; inspect: the sample classifies it; compare: only its uses are known."
+    },
+    "set": {
+     "$ref": "#/$defs/name"
+    }
+   }
+  },
+  "said": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "classification"
+   ],
+   "properties": {
+    "value": {
+     "type": "string"
+    },
+    "classification": {
+     "enum": [
+      "success",
+      "failure",
+      null
+     ]
+    }
+   }
+  },
+  "vocabulary": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "distinct",
+    "single",
+    "capabilities",
+    "rule",
+    "sets",
+    "terms",
+    "reviews"
+   ],
+   "properties": {
+    "distinct": {
+     "$ref": "#/$defs/count"
+    },
+    "single": {
+     "$ref": "#/$defs/count"
+    },
+    "capabilities": {
+     "$ref": "#/$defs/count"
+    },
+    "rule": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "sets": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "label",
+       "terms"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/name"
+       },
+       "label": {
+        "type": "string"
+       },
+       "terms": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/term"
+        }
+       }
+      }
+     }
+    },
+    "terms": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/term"
+     }
+    },
+    "reviews": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "term",
+       "key",
+       "capability",
+       "classification",
+       "uses",
+       "scenario",
+       "variants"
+      ],
+      "properties": {
+       "term": {
+        "type": "string"
+       },
+       "key": {
+        "$ref": "#/$defs/name"
+       },
+       "capability": {
+        "$ref": "#/$defs/id"
+       },
+       "classification": {
+        "enum": [
+         "success",
+         "failure",
+         null
+        ]
+       },
+       "uses": {
+        "$ref": "#/$defs/count"
+       },
+       "scenario": {
+        "type": [
+         "object",
+         "null"
+        ],
+        "additionalProperties": false,
+        "properties": {
+         "name": {
+          "type": "string"
+         },
+         "given": {
+          "type": "string"
+         },
+         "when": {
+          "type": "string"
+         },
+         "then": {
+          "type": "string"
+         }
+        }
+       },
+       "variants": {
+        "type": "array",
+        "items": {
+         "$ref": "#/$defs/said"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "classification": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "product",
+    "unplaced",
+    "words",
+    "domains",
+    "digests",
+    "actors"
+   ],
+   "properties": {
+    "product": {
+     "$ref": "#/$defs/count"
+    },
+    "unplaced": {
+     "$ref": "#/$defs/count"
+    },
+    "words": {
+     "$ref": "#/$defs/count"
+    },
+    "domains": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "label",
+       "size",
+       "groups",
+       "count",
+       "pages"
+      ],
+      "properties": {
+       "id": {
+        "$ref": "#/$defs/name"
+       },
+       "label": {
+        "type": "string"
+       },
+       "size": {
+        "$ref": "#/$defs/count"
+       },
+       "groups": {
+        "type": "array",
+        "items": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "id",
+          "size"
+         ],
+         "properties": {
+          "id": {
+           "type": "string"
+          },
+          "size": {
+           "$ref": "#/$defs/count"
+          }
+         }
+        }
+       },
+       "count": {
+        "$ref": "#/$defs/count",
+        "description": "How many pages it has."
+       },
+       "pages": {
+        "type": "object",
+        "propertyNames": {
+         "pattern": "^[1-9][0-9]*$"
+        },
+        "additionalProperties": {
+         "type": "object",
+         "additionalProperties": false,
+         "required": [
+          "n",
+          "ids",
+          "prev",
+          "next"
+         ],
+         "properties": {
+          "n": {
+           "type": "integer",
+           "minimum": 1
+          },
+          "ids": {
+           "type": "array",
+           "items": {
+            "$ref": "#/$defs/id"
+           }
+          },
+          "prev": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          },
+          "next": {
+           "type": [
+            "integer",
+            "null"
+           ]
+          }
+         }
+        },
+        "description": "Each page by its number, as the address carries it, with its neighbours."
+       }
+      }
+     }
+    },
+    "digests": {
+     "type": "object",
+     "additionalProperties": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^[0-9a-f]{12}$"
+     },
+     "description": "Each product capability's definition digest, its first twelve characters: what the page names it by."
+    },
+    "actors": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "uses"
+      ],
+      "properties": {
+       "id": {
+        "type": "string"
+       },
+       "uses": {
+        "$ref": "#/$defs/count"
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

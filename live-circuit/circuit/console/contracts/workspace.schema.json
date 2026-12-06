@@ -474,7 +474,7 @@
       "kind",
       "default"
      ],
-     "description": "Words a person types, such as the catalogue's filter: the page reads them as they are typed.",
+     "description": "Words a person types, such as the catalogue's filter: the page reads them as they are typed. With from, the identifier of a subject the page opens, any its address names: the subjects it offers come from what it reads.",
      "properties": {
       "label": {
        "$ref": "#/$defs/words"
@@ -484,7 +484,15 @@
       },
       "default": {
        "type": "string",
-       "maxLength": 200
+       "maxLength": 200,
+       "description": "The words before any are typed, or a reference to them (@source/path), read once every input whose default is no reference is set. With from and no words, the first subject from offers."
+      },
+      "from": {
+       "type": "string",
+       "minLength": 2,
+       "maxLength": 240,
+       "pattern": "^@[a-z][a-z0-9-]*(?:/[A-Za-z0-9_.{}@/-]+)?$",
+       "description": "A reference to the subjects the page offers to open, a list of { id, label } it reads or projects, drawn as the input's control options (@control/<name>/options). The input is set to any identifier its address names, offered or not; a value the page cannot open draws as nothing read."
       },
       "hint": {
        "$ref": "#/$defs/words",

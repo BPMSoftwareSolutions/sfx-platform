@@ -1,0 +1,68 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-line",
+ "label": "Rule line",
+ "meaning": "The rule a page checks, in one line with its glyph, and a link to its finding.",
+ "slots": {
+  "glyph": {
+   "kind": "value",
+   "required": true
+  },
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "text": {
+   "kind": "text",
+   "required": true
+  },
+  "href": {
+   "kind": "text"
+  },
+  "link": {
+   "kind": "text"
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "om-line",
+   "children": [
+    {
+     "icon": "@glyph"
+    },
+    {
+     "tag": "p",
+     "children": [
+      {
+       "tag": "strong",
+       "text": "@label"
+      },
+      {
+       "tag": "span",
+       "text": "@text"
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "when": "@href",
+     "class": "om-line-link",
+     "attrs": {
+      "href": "@href"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "text": "@link"
+      },
+      {
+       "icon": "external",
+       "size": "sm"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

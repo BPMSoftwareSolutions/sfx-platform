@@ -20,6 +20,7 @@
     "verify": "node test/cli.mjs && node test/verify.mjs && node test/projects.mjs && node test/auth.mjs && node --test test/windows-signing.test.mjs",
     "verify:maintenance": "node scripts/prepare.mjs && node test/maintenance-desktop.mjs",
     "verify:experience": "node scripts/prepare.mjs && node test/experience-desktop.mjs",
+    "verify:ontology": "node scripts/prepare.mjs && node test/ontology-desktop.mjs",
     "verify:desktop": "node test/desktop.mjs && node test/projects-desktop.mjs && node test/auth-desktop.mjs",
     "pack": "node scripts/prepare.mjs && electron-builder --dir",
     "dist:windows": "node scripts/build-native.mjs windows",

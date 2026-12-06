@@ -1,0 +1,298 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-graph",
+ "label": "Graph",
+ "meaning": "A graph of a declaration's references laid out in columns: each node a card with its kind's glyph, its ID and kind and a tag where something is wrong, a link to the page that draws it; each edge a wire with what it means, dashed where nothing links the two; zoom and fit as links, the legend, and what the graph was read from.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "graph": {
+   "kind": "data",
+   "required": true,
+   "about": "The laid-out graph (data/graphs)."
+  },
+  "words": {
+   "kind": "data",
+   "required": true,
+   "about": "The surface: each kind's glyph and word, each tag's and edge's word."
+  },
+  "zoom": {
+   "kind": "value",
+   "about": "fit or in."
+  },
+  "tools": {
+   "kind": "list",
+   "fields": {
+    "href": "text",
+    "glyph": "value",
+    "label": "text"
+   }
+  },
+  "legend": {
+   "kind": "list",
+   "fields": {
+    "glyph": "value",
+    "label": "text",
+    "tone": "value"
+   }
+  },
+  "foot": {
+   "kind": "list",
+   "fields": {
+    "label": "text",
+    "text": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "figure",
+   "class": "om-graph om-zoom-{@zoom}",
+   "children": [
+    {
+     "tag": "div",
+     "class": "om-graph-frame",
+     "children": [
+      {
+       "tag": "svg",
+       "class": "om-graph-svg",
+       "attrs": {
+        "viewBox": "@graph/box",
+        "width": "@graph/width",
+        "height": "@graph/height",
+        "role": "img",
+        "aria-label": "@label"
+       },
+       "children": [
+        {
+         "tag": "defs",
+         "children": [
+          {
+           "tag": "marker",
+           "attrs": {
+            "id": "om-arrow",
+            "viewBox": "0 0 10 10",
+            "refX": 8,
+            "refY": 5,
+            "markerWidth": 7,
+            "markerHeight": 7,
+            "orient": "auto-start-reverse"
+           },
+           "children": [
+            {
+             "tag": "path",
+             "class": "om-arrow-head",
+             "attrs": {
+              "d": "M 0 0 L 10 5 L 0 10 z"
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "tag": "g",
+         "children": [
+          {
+           "tag": "g",
+           "each": "@graph/edges",
+           "as": "e",
+           "children": [
+            {
+             "tag": "path",
+             "class": "om-edge om-edge-{@e/tone} om-dash-{@e/dashed?}",
+             "attrs": {
+              "d": "@e/d",
+              "marker-end": "url(#om-arrow)"
+             }
+            },
+            {
+             "tag": "foreignObject",
+             "when": "@e/named",
+             "attrs": {
+              "x": "@e/bx",
+              "y": "@e/by",
+              "width": 96,
+              "height": 22
+             },
+             "children": [
+              {
+               "tag": "span",
+               "class": "om-edge-label",
+               "text": "@words/edges/{@e/label}"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "tag": "g",
+         "children": [
+          {
+           "tag": "a",
+           "each": "@graph/nodes",
+           "as": "nd",
+           "class": "om-node-link",
+           "attrs": {
+            "href": "@nd/to"
+           },
+           "children": [
+            {
+             "tag": "rect",
+             "class": "om-node om-tone-{@nd/tone} om-focus-{@nd/focus?}",
+             "attrs": {
+              "x": "@nd/x",
+              "y": "@nd/y",
+              "width": "@nd/w",
+              "height": "@nd/h",
+              "rx": 12
+             }
+            },
+            {
+             "tag": "foreignObject",
+             "attrs": {
+              "x": "@nd/x",
+              "y": "@nd/y",
+              "width": "@nd/w",
+              "height": "@nd/h"
+             },
+             "children": [
+              {
+               "tag": "span",
+               "class": "om-node-body om-tone-{@nd/tone}",
+               "children": [
+                {
+                 "tag": "span",
+                 "class": "om-node-icon",
+                 "children": [
+                  {
+                   "icon": "@words/kinds/{@nd/kind}/glyph"
+                  }
+                 ]
+                },
+                {
+                 "tag": "span",
+                 "class": "om-node-text",
+                 "children": [
+                  {
+                   "tag": "strong",
+                   "unless": "@nd/more?",
+                   "text": "@nd/id"
+                  },
+                  {
+                   "tag": "strong",
+                   "when": "@nd/more?",
+                   "text": "+{@nd/more}"
+                  },
+                  {
+                   "tag": "small",
+                   "text": "@words/kinds/{@nd/kind}/label"
+                  },
+                  {
+                   "tag": "span",
+                   "when": "@nd/tag",
+                   "class": "om-tag om-tone-{@nd/tone}",
+                   "text": "@words/tags/{@nd/tag}"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "nav",
+       "when": "@tools",
+       "class": "om-graph-tools",
+       "attrs": {
+        "aria-label": "@label"
+       },
+       "children": [
+        {
+         "tag": "a",
+         "each": "@tools",
+         "as": "t",
+         "class": "om-tool",
+         "attrs": {
+          "href": "@t/href",
+          "aria-label": "@t/label"
+         },
+         "children": [
+          {
+           "icon": "@t/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "class": "om-pop",
+           "attrs": {
+            "role": "tooltip"
+           },
+           "text": "@t/label"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "ul",
+     "when": "@legend",
+     "class": "om-legend",
+     "children": [
+      {
+       "tag": "li",
+       "each": "@legend",
+       "as": "g",
+       "class": "om-tone-{@g/tone}",
+       "children": [
+        {
+         "icon": "@g/glyph",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@g/label"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "figcaption",
+     "when": "@foot",
+     "class": "om-graph-foot",
+     "children": [
+      {
+       "tag": "span",
+       "each": "@foot",
+       "as": "f",
+       "children": [
+        {
+         "tag": "strong",
+         "when": "@f/label",
+         "text": "@f/label"
+        },
+        {
+         "tag": "span",
+         "text": "@f/text"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -9,9 +9,11 @@ let contextGeneration = 0;
 const native = async (method, value) => { const generation = contextGeneration; const r = await window.sidefx[method](value); if (['importContract', 'importProjects', 'exportDraft'].includes(method) && generation !== contextGeneration) throw new Error('Workspace changed. Open or export this draft again.'); if (!r.ok) throw new Error(r.error); return r.value; };
 let currentProvider, currentCircuit, baseValues = {}, contracts = [], projects, auth, activeView = 'explorer', workspaceReady = false;
 let sessionApi;
-const views = ['explorer', 'projects', 'providers', 'build', 'services', 'connection'];
+const views = ['explorer', 'ontology', 'projects', 'providers', 'build', 'services', 'connection'];
 const circuitSessions=new Map();
-const workspaceFrames = () => document.querySelectorAll('#explorer iframe');
+const workspaceFrames = () => document.querySelectorAll('#explorer iframe, #ontology iframe');
+// The ontology maintenance surface reads the estate when its view is first shown, never when the workspace opens.
+const ONTOLOGY = '/circuit/ontology/findings';
 // Keep a bare Explorer link in its mounted desktop tab, including links in
 // project circuit frames. Only packaged, same-origin workspace links participate.
 function bindWorkspaceFrame(frame) {
@@ -51,6 +53,7 @@ function show(view) {
   for (const id of views) $(id).hidden = id !== view;
   document.querySelectorAll('[data-view]').forEach(b => { b.classList.toggle('selected', b.dataset.view === view); b.setAttribute('aria-current', b.dataset.view === view ? 'page' : 'false'); });
   if(view==='projects') projects?.onShow();
+  if(view==='ontology' && workspaceReady && !$('ontology-frame').getAttribute('src')) $('ontology-frame').src = pausedFrames.get('ontology-frame') ?? ONTOLOGY;
 }
 document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => show(b.dataset.view));
 $('connection-chip').onclick = () => show('connection');
@@ -64,7 +67,7 @@ function lockWorkspace() {
   for (const frame of workspaceFrames()) {
     if (!frame.getAttribute('src')) continue;
     let url = frame.src;
-    try { if (frame.contentWindow.location.pathname === '/circuit/explorer') url = frame.contentWindow.location.href; } catch {}
+    try { if (/^\/circuit\/(?:explorer|ontology\/[a-z-]+)$/.test(frame.contentWindow.location.pathname)) url = frame.contentWindow.location.href; } catch {}
     pausedFrames.set(frame.id, url); frame.removeAttribute('src');
   }
   $('workspace-status').textContent = 'Session verification required';
@@ -75,7 +78,7 @@ function clearWorkspace() {
   projects?.reset(); pausedFrames.clear();
   for (const frame of circuitSessions.values()) frame.remove(); circuitSessions.clear();
   while ($('circuit-tabs').children.length > 1) $('circuit-tabs').lastChild.remove();
-  $('explorer-frame').removeAttribute('src'); $('explorer-frame').hidden = false;
+  $('explorer-frame').removeAttribute('src'); $('explorer-frame').hidden = false; $('ontology-frame').removeAttribute('src');
   contracts = []; updateOptions(); renderContract();
   $('circuit-form').reset(); $('operations').replaceChildren(); addOperation(); invalidateCircuit();
   $('search').value = ''; activeView = 'explorer';

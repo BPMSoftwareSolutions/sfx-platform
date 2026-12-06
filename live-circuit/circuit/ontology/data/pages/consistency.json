@@ -1,0 +1,310 @@
+{
+ "$schema": "contracts/workspace.schema.json",
+ "id": "consistency",
+ "title": "@surface/words/consistency-title",
+ "about": "A promise traced through a declaration’s five semantic levels: each level down the page with its state and the rule that found something, and beside them the open level’s question, what it declares, the scenario’s outcome and the change set that would make them agree.",
+ "source": {
+  "description": "Projected in the page from each declaration's catalogue entry and details (GET /sfx/v1/circuits/{id}/details), run through ontology/data/checks.json.",
+  "from": "live-circuit/circuit/ontology-review.js"
+ },
+ "vars": {
+  "here": "consistency"
+ },
+ "reads": {
+  "surface": {
+   "file": "live-circuit/circuit/ontology/data/surface.json"
+  },
+  "checks": {
+   "file": "live-circuit/circuit/ontology/data/checks.json"
+  },
+  "rule": {
+   "index": "@checks/rules/*",
+   "key": "id"
+  },
+  "lvl": {
+   "index": "@subjects/*/levels/*",
+   "key": "key"
+  },
+  "target": {
+   "index": "@changes/*/targets/*",
+   "key": "key",
+   "carry": {
+    "cs": "@changes/*"
+   }
+  }
+ },
+ "inputs": {
+  "cap": {
+   "label": "Capability",
+   "kind": "text",
+   "default": "",
+   "from": "@open/capabilities",
+   "about": "The declaration whose promise is traced.",
+   "glyph": "layers",
+   "placement": "inline"
+  },
+  "level": {
+   "label": "Level",
+   "kind": "choice",
+   "default": "affordance",
+   "set": "link",
+   "placement": "inline",
+   "glyph": "layers",
+   "about": "The level open beside the trace.",
+   "options": [
+    {
+     "id": "identity",
+     "label": "Identity"
+    },
+    {
+     "id": "affordance",
+     "label": "Affordance"
+    },
+    {
+     "id": "scenario",
+     "label": "Scenario"
+    },
+    {
+     "id": "execution",
+     "label": "Execution"
+    },
+    {
+     "id": "physical",
+     "label": "Physical"
+    }
+   ]
+  }
+ },
+ "top": [
+  {
+   "block": "om-bar",
+   "brand": "@surface/bar/brand",
+   "product": "@surface/bar/product",
+   "home": "findings",
+   "environment": "@surface/bar/environment",
+   "environment-about": "@surface/bar/environment-about",
+   "search": "@surface/bar/search",
+   "search-href": "explorer",
+   "search-about": "@surface/bar/search-about",
+   "person": "@surface/bar/person"
+  }
+ ],
+ "panels": {
+  "left": {
+   "title": "@surface/bar/product",
+   "blocks": [
+    {
+     "block": "om-nav",
+     "label": "@surface/bar/nav",
+     "items": {
+      "each": "@surface/nav",
+      "as": "s",
+      "fields": {
+       "href": "{@key}",
+       "label": "@s/label",
+       "glyph": "@s/glyph",
+       "about": "@s/about",
+       "current": "@select/{@here}/{@key}?"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "blocks": [
+  {
+   "block": "om-head",
+   "title": "@surface/words/consistency-title",
+   "sub": "@surface/words/consistency-lede"
+  },
+  {
+   "block": "om-filters",
+   "label": "@surface/words/consistency-title",
+   "controls": [
+    {
+     "c": "@control/cap"
+    }
+   ],
+   "keep": [
+    {
+     "name": "level",
+     "value": "@inputs/level"
+    }
+   ],
+   "submit": "@surface/words/apply"
+  },
+  {
+   "block": "om-split",
+   "look": "even",
+   "main": [
+    {
+     "block": "om-levels",
+     "label": "@surface/words/levels-label",
+     "look": "column",
+     "rules": "@rule",
+     "items": {
+      "each": "@subjects/declaration-{@inputs/cap}/levels",
+      "as": "l",
+      "fields": {
+       "href": "?cap={@inputs/cap}&level={@l/id}",
+       "n": "@l/n",
+       "label": "@surface/levels/{@l/id}/label",
+       "glyph": "@surface/levels/{@l/id}/glyph",
+       "state": "@l/state",
+       "state-glyph": "@surface/states/{@l/state}/glyph",
+       "state-label": "@surface/states/{@l/state}/label",
+       "rule": "@l/rule",
+       "content": "@l/content",
+       "inspect": "@surface/levels/{@l/id}/inspect",
+       "current": "@select/{@inputs/level}/{@l/id}?",
+       "about": "@surface/levels/{@l/id}/about"
+      }
+     }
+    }
+   ],
+   "side": [
+    {
+     "block": "om-box",
+     "title": "@surface/levels/{@inputs/level}/question",
+     "chip": "@surface/states/{@lvl/{@inputs/cap}-{@inputs/level}/item/state}/label",
+     "chip-tone": "@surface/states/{@lvl/{@inputs/cap}-{@inputs/level}/item/state}/tone",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-chips",
+       "when": "@target/{@inputs/cap}-{@inputs/level}?",
+       "label": "@surface/words/change-set",
+       "items": [
+        {
+         "label": "@surface/statuses/{@target/{@inputs/cap}-{@inputs/level}/cs/status}/label",
+         "glyph": "@surface/statuses/{@target/{@inputs/cap}-{@inputs/level}/cs/status}/glyph",
+         "tone": "warn",
+         "href": "changes?cs={@target/{@inputs/cap}-{@inputs/level}/cs/id}",
+         "about": "@target/{@inputs/cap}-{@inputs/level}/cs/title"
+        }
+       ]
+      },
+      {
+       "block": "om-facts",
+       "label": "@surface/words/level-facts",
+       "items": {
+        "each": "@lvl/{@inputs/cap}-{@inputs/level}/item/facts",
+        "as": "f",
+        "fields": {
+         "label": "@surface/facts/{@f/id}/label",
+         "value": "@f/value",
+         "state": "@f/state",
+         "state-glyph": "@surface/states/{@f/state}/glyph",
+         "state-label": "@surface/states/{@f/state}/label",
+         "about": "@surface/facts/{@f/id}/about"
+        }
+       }
+      },
+      {
+       "block": "om-pairs",
+       "when": "@target/{@inputs/cap}-{@inputs/level}?",
+       "label": "@surface/words/declared-outcome",
+       "items": [
+        {
+         "label": "@surface/words/declared-outcome",
+         "value": "@subjects/declaration-{@inputs/cap}/scenario/then?",
+         "none": "@surface/states/missing/label",
+         "about": "@surface/fields/then/kind"
+        }
+       ]
+      },
+      {
+       "block": "om-actions",
+       "when": "@target/{@inputs/cap}-{@inputs/level}?",
+       "label": "@surface/words/load-evidence",
+       "items": [
+        {
+         "href": "declarations?decl={@inputs/cap}&level=scenario",
+         "label": "@surface/words/load-evidence",
+         "glyph": "external",
+         "kind": "link"
+        }
+       ]
+      },
+      {
+       "block": "om-box",
+       "when": "@target/{@inputs/cap}-{@inputs/level}?",
+       "title": "@surface/levels/{@target/{@inputs/cap}-{@inputs/level}/cs/level}/proposed",
+       "chip": "@surface/words/suggested-draft",
+       "chip-tone": "good",
+       "look": "plain",
+       "body": [
+        {
+         "block": "om-gwt",
+         "label": "@surface/levels/{@target/{@inputs/cap}-{@inputs/level}/cs/level}/proposed",
+         "items": {
+          "each": "@target/{@inputs/cap}-{@inputs/level}/cs/changes",
+          "as": "c",
+          "fields": {
+           "letter": "@surface/fields/{@c/field}/letter",
+           "label": "@surface/fields/{@c/field}/label",
+           "kind": "@surface/fields/{@c/field}/kind",
+           "current": "@c/current",
+           "current-label": "@surface/words/current",
+           "proposed": "@c/proposed",
+           "tone": "@surface/fields/{@c/field}/tone?"
+          }
+         }
+        },
+        {
+         "block": "om-actions",
+         "look": "end",
+         "label": "@target/{@inputs/cap}-{@inputs/level}/cs/title",
+         "items": [
+          {
+           "href": "declarations?decl={@inputs/cap}&level=scenario",
+           "label": "@surface/words/compare-scenario",
+           "kind": "primary"
+          },
+          {
+           "href": "changes?cs={@target/{@inputs/cap}-{@inputs/level}/cs/id}",
+           "label": "@surface/words/save-draft",
+           "kind": "ghost"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "block": "om-alert",
+       "unless": "@target/{@inputs/cap}-{@inputs/level}?",
+       "tone": "info",
+       "glyph": "@surface/severities/info/glyph",
+       "text": "@surface/words/no-proposal"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "block": "om-line",
+   "when": "@lvl/{@inputs/cap}-{@inputs/level}/item/rule",
+   "glyph": "@surface/severities/info/glyph",
+   "label": "@surface/words/rule",
+   "text": "@rule/{@lvl/{@inputs/cap}-{@inputs/level}/item/rule}/item/title",
+   "href": "findings?f={@lvl/{@inputs/cap}-{@inputs/level}/item/rule}",
+   "link": "@surface/words/view-rule"
+  },
+  {
+   "block": "om-foot",
+   "items": [
+    {
+     "text": "@surface/words/foot-surface"
+    },
+    {
+     "text": {
+      "fill": "@surface/words/foot-read",
+      "with": {
+       "label": "@review/read/label"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

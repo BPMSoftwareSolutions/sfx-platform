@@ -1,0 +1,93 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-objects",
+ "label": "Semantic objects",
+ "meaning": "The semantic objects a declaration declares, by kind: each its glyph, name and count, a kind holding an object the estate refuses marked, opening to the IDs it holds.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "label": "text",
+    "glyph": "value",
+    "n": "text",
+    "state": "value",
+    "flag": "value",
+    "ids": "data"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "ul",
+   "class": "om-objects",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "li",
+     "each": "@items",
+     "as": "o",
+     "class": "om-object om-state-{@o/state}",
+     "children": [
+      {
+       "tag": "details",
+       "children": [
+        {
+         "tag": "summary",
+         "children": [
+          {
+           "icon": "chev-down",
+           "size": "sm"
+          },
+          {
+           "icon": "@o/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@o/label"
+          },
+          {
+           "icon": "@o/flag",
+           "size": "sm",
+           "when": "@o/flag"
+          },
+          {
+           "tag": "span",
+           "class": "om-count",
+           "text": "@o/n"
+          }
+         ]
+        },
+        {
+         "tag": "ul",
+         "class": "om-object-ids",
+         "children": [
+          {
+           "tag": "li",
+           "each": "@o/ids",
+           "as": "i",
+           "children": [
+            {
+             "tag": "code",
+             "class": "om-code",
+             "text": "@i"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

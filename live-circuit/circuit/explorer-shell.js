@@ -80,7 +80,8 @@ export function headerSlots() {
   const brand = el('a', { class: 'brand', href: '/circuit/home', 'aria-label': 'SFX Live Circuit Platform home' });
   brand.append(el('img', { src: '/circuit/assets/sfx-logo-wordmark.png', alt: 'SFX' }), el('span', { class: 'divider' }), el('span', { class: 'label', text: 'Live Circuit Platform' }));
   const nav = el('span', { class: 'site-nav' }, [el('a', { href: '/circuit/home', text: 'Home' })]);
-  nav.append(el('a', { href: '/circuit/explorer', text: 'Explorer', 'aria-current': 'page' }));
+  nav.append(el('a', { href: '/circuit/explorer', text: 'Explorer', 'aria-current': 'page' }),
+    el('a', { href: '/circuit/ontology/findings', text: 'Ontology' }));
   return {
     brand: () => [brand],
     'primary-navigation': () => [nav],

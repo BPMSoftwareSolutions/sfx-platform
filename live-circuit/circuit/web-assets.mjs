@@ -1,11 +1,15 @@
 // Browser files shared by the web image and the legacy same-origin observer.
 import consoleRegistry from './console/registry.json' with { type: 'json' };
 import experienceRegistry from './experience/registry.json' with { type: 'json' };
+import ontologyRegistry from './ontology/registry.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
 // The console's own files, exactly as its registry lists them.
 const consoleFiles = ['registry.json', ...consoleRegistry.documents.map(d => d.file), ...consoleRegistry.contracts, ...Object.values(consoleRegistry.emblems)];
 // The capability experience's own files, exactly as its registry lists them.
 const experienceFiles = ['registry.json', ...experienceRegistry.documents.map(d => d.file), ...experienceRegistry.contracts];
+// The ontology maintenance surface's own files, exactly as its registry lists them, and its screens, one address each.
+const ontologyFiles = ['registry.json', ...ontologyRegistry.documents.map(d => d.file), ...ontologyRegistry.contracts];
+const ontologyScreens = ontologyRegistry.documents.filter(d => d.as === 'page').map(d => d.file.replace(/^data\/pages\/|\.json$/g, ''));
 export const CIRCUIT_FILES = new Map([
   ['/circuit/assets/pdfcraft.js', ['assets/pdfcraft.js','text/javascript']],
   ['/circuit/assets/pdfcraft-licenses.txt', ['assets/pdfcraft-licenses.txt','text/plain']],
@@ -20,6 +24,11 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/experience.css', ['experience.css', 'text/css; charset=utf-8']],
   ...['experience.js','experience-print.js','experience-pdf.js','experience-fill.js','experience-data.js','experience-derive.js','experience-align.js','experience-timeline.js','experience-stage.js','experience-document.js','experience-chart.js','experience-values.js','experience-export.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
   ...experienceFiles.map(file => ['/circuit/experience/' + file, ['experience/' + file, 'application/json; charset=utf-8']]),
+  // The ontology maintenance surface (/circuit/ontology/<screen>): its page at every screen, its engine and its own data.
+  ...['', ...ontologyScreens.map(s => '/' + s)].map(s => ['/circuit/ontology' + s, ['ontology.html', 'text/html; charset=utf-8']]),
+  ['/circuit/ontology.css', ['ontology.css', 'text/css; charset=utf-8']],
+  ...['ontology.js','ontology-data.js','ontology-review.js','ontology-scope.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
+  ...ontologyFiles.map(file => ['/circuit/ontology/' + file, ['ontology/' + file, 'application/json; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
@@ -89,6 +98,6 @@ export const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'estate', 'deck', 'decks', 'deck-slide',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

@@ -1,0 +1,320 @@
+{
+ "$schema": "contracts/workspace.schema.json",
+ "id": "declarations",
+ "title": "@surface/words/declaration-title",
+ "about": "One declaration opened on its five semantic levels, identity to physical, as one circuit: the open level's facts as tiles with their states, the change set's proposal at that level in an editor, and beside it what the declaration's own read says, the one warning to verify the draft and the way to its source rows.",
+ "source": {
+  "description": "Projected in the page from each declaration's catalogue entry and its details (GET /sfx/v1/circuits/{id}/details), or what the reader refused.",
+  "from": "live-circuit/circuit/ontology-review.js"
+ },
+ "vars": {
+  "here": "declarations"
+ },
+ "reads": {
+  "surface": {
+   "file": "live-circuit/circuit/ontology/data/surface.json"
+  },
+  "lvl": {
+   "index": "@subjects/*/levels/*",
+   "key": "key"
+  },
+  "target": {
+   "index": "@changes/*/targets/*",
+   "key": "key",
+   "carry": {
+    "cs": "@changes/*"
+   }
+  }
+ },
+ "inputs": {
+  "decl": {
+   "label": "Declaration",
+   "kind": "text",
+   "default": "",
+   "from": "@open/declarations",
+   "about": "The declaration open on its five levels.",
+   "glyph": "file",
+   "placement": "inline"
+  },
+  "level": {
+   "label": "Level",
+   "kind": "choice",
+   "default": "scenario",
+   "set": "link",
+   "placement": "inline",
+   "glyph": "layers",
+   "about": "The semantic level open under the circuit.",
+   "options": [
+    {
+     "id": "identity",
+     "label": "Identity"
+    },
+    {
+     "id": "affordance",
+     "label": "Affordance"
+    },
+    {
+     "id": "scenario",
+     "label": "Scenario"
+    },
+    {
+     "id": "execution",
+     "label": "Execution"
+    },
+    {
+     "id": "physical",
+     "label": "Physical"
+    }
+   ]
+  }
+ },
+ "top": [
+  {
+   "block": "om-bar",
+   "brand": "@surface/bar/brand",
+   "product": "@surface/bar/product",
+   "home": "findings",
+   "environment": "@surface/bar/environment",
+   "environment-about": "@surface/bar/environment-about",
+   "search": "@surface/bar/search",
+   "search-href": "explorer",
+   "search-about": "@surface/bar/search-about",
+   "person": "@surface/bar/person"
+  }
+ ],
+ "panels": {
+  "left": {
+   "title": "@surface/bar/product",
+   "blocks": [
+    {
+     "block": "om-nav",
+     "label": "@surface/bar/nav",
+     "items": {
+      "each": "@surface/nav",
+      "as": "s",
+      "fields": {
+       "href": "{@key}",
+       "label": "@s/label",
+       "glyph": "@s/glyph",
+       "about": "@s/about",
+       "current": "@select/{@here}/{@key}?"
+      }
+     }
+    }
+   ]
+  }
+ },
+ "blocks": [
+  {
+   "block": "om-head",
+   "title": "@surface/words/declaration-title",
+   "chip": "@surface/kinds/{@subjects/declaration-{@inputs/decl}/kind}/label",
+   "chip-tone": "@subjects/declaration-{@inputs/decl}/kind",
+   "chip-glyph": "@surface/kinds/{@subjects/declaration-{@inputs/decl}/kind}/glyph",
+   "chip-about": "@subjects/declaration-{@inputs/decl}/namespace",
+   "code": "@subjects/declaration-{@inputs/decl}/id",
+   "tag": "@surface/words/draft"
+  },
+  {
+   "block": "om-chips",
+   "label": "@surface/nav/declarations/label",
+   "items": {
+    "each": "@control/decl/options",
+    "as": "o",
+    "fields": {
+     "label": "@o/label",
+     "href": "?decl={@o/id}&level={@inputs/level}",
+     "glyph": "@surface/kinds/{@subjects/declaration-{@o/id}/kind}/glyph",
+     "about": "@subjects/declaration-{@o/id}/namespace",
+     "current": "@select/{@inputs/decl}/{@o/id}?"
+    }
+   }
+  },
+  {
+   "block": "om-levels",
+   "label": "@surface/words/levels-label",
+   "look": "row",
+   "items": {
+    "each": "@subjects/declaration-{@inputs/decl}/levels",
+    "as": "l",
+    "fields": {
+     "href": "?decl={@inputs/decl}&level={@l/id}",
+     "n": "@l/n",
+     "label": "@surface/levels/{@l/id}/label",
+     "glyph": "@surface/levels/{@l/id}/glyph",
+     "state": "@l/state",
+     "state-glyph": "@surface/states/{@l/state}/glyph",
+     "state-label": "@surface/states/{@l/state}/label",
+     "current": "@select/{@inputs/level}/{@l/id}?",
+     "about": "@surface/levels/{@l/id}/question"
+    }
+   }
+  },
+  {
+   "block": "om-split",
+   "look": "wide",
+   "main": [
+    {
+     "block": "om-box",
+     "title": "@surface/words/level-facts",
+     "glyph": "@surface/levels/{@inputs/level}/glyph",
+     "note": "@surface/levels/{@inputs/level}/question",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-facts",
+       "label": "@surface/words/level-facts",
+       "items": {
+        "each": "@lvl/{@inputs/decl}-{@inputs/level}/item/facts",
+        "as": "f",
+        "fields": {
+         "label": "@surface/facts/{@f/id}/label",
+         "value": "@f/value",
+         "state": "@f/state",
+         "state-glyph": "@surface/states/{@f/state}/glyph",
+         "state-label": "@surface/states/{@f/state}/label",
+         "about": "@surface/facts/{@f/id}/about"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "block": "om-box",
+     "when": "@target/{@inputs/decl}-{@inputs/level}?",
+     "title": "@surface/levels/{@target/{@inputs/decl}-{@inputs/level}/cs/level}/proposed",
+     "chip": "@surface/words/requires-review",
+     "chip-tone": "warn",
+     "note": "{@target/{@inputs/decl}-{@inputs/level}/cs/id} · {@target/{@inputs/decl}-{@inputs/level}/cs/title}",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-gwt",
+       "label": "@surface/levels/{@target/{@inputs/decl}-{@inputs/level}/cs/level}/proposed",
+       "items": {
+        "each": "@target/{@inputs/decl}-{@inputs/level}/cs/changes",
+        "as": "c",
+        "fields": {
+         "letter": "@surface/fields/{@c/field}/letter",
+         "label": "@surface/fields/{@c/field}/label",
+         "kind": "@surface/fields/{@c/field}/kind",
+         "current": "@c/current",
+         "current-label": "@surface/words/current",
+         "proposed": "@c/proposed",
+         "tone": "@surface/fields/{@c/field}/tone?"
+        }
+       }
+      },
+      {
+       "block": "om-pick",
+       "when": "@select/scenario/{@target/{@inputs/decl}-{@inputs/level}/cs/level}?",
+       "label": "@surface/words/outcome-classification",
+       "placeholder": "@surface/words/select-status",
+       "items": {
+        "each": "@surface/classifications",
+        "as": "c",
+        "fields": {
+         "value": "{@key}",
+         "label": "@c"
+        }
+       }
+      },
+      {
+       "block": "om-actions",
+       "look": "end",
+       "label": "@target/{@inputs/decl}-{@inputs/level}/cs/title",
+       "items": [
+        {
+         "href": "findings?f={@target/{@inputs/decl}-{@inputs/level}/cs/finding}",
+         "label": "@surface/words/discard",
+         "kind": "ghost"
+        },
+        {
+         "href": "changes?cs={@target/{@inputs/decl}-{@inputs/level}/cs/id}",
+         "label": "@surface/words/save-draft",
+         "glyph": "pencil",
+         "kind": "ghost"
+        },
+        {
+         "href": "changes?cs={@target/{@inputs/decl}-{@inputs/level}/cs/id}",
+         "label": "@surface/words/validate",
+         "glyph": "check-circle",
+         "kind": "primary"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "block": "om-alert",
+     "unless": "@target/{@inputs/decl}-{@inputs/level}?",
+     "tone": "info",
+     "glyph": "@surface/severities/info/glyph",
+     "text": "@surface/words/no-proposal"
+    }
+   ],
+   "side": [
+    {
+     "block": "om-box",
+     "title": "@surface/words/declaration-evidence",
+     "look": "plain",
+     "body": [
+      {
+       "block": "om-pairs",
+       "label": "@surface/words/declaration-evidence",
+       "items": {
+        "each": "@subjects/declaration-{@inputs/decl}/evidence",
+        "as": "e",
+        "fields": {
+         "label": "@surface/facts/{@e/id}/label",
+         "value": "@e/value",
+         "none": "@surface/states/{@e/state}/label",
+         "code": "@surface/facts/{@e/id}/code?",
+         "tone": "@surface/states/{@e/state}/tone",
+         "about": "@surface/facts/{@e/id}/about"
+        }
+       }
+      },
+      {
+       "block": "om-alert",
+       "when": "@target/{@inputs/decl}-{@inputs/level}?",
+       "tone": "warn",
+       "glyph": "@surface/severities/warn/glyph",
+       "text": "@surface/words/verify"
+      },
+      {
+       "block": "om-actions",
+       "look": "wide",
+       "label": "@surface/words/inspect-rows",
+       "items": [
+        {
+         "href": "explorer?obj={@inputs/decl}&lens=source",
+         "label": "@surface/words/inspect-rows",
+         "glyph": "external",
+         "kind": "link",
+         "about": "@surface/words/inspect-rows-about"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "block": "om-foot",
+   "items": [
+    {
+     "text": "@surface/words/foot-surface"
+    },
+    {
+     "text": {
+      "fill": "@surface/words/foot-read",
+      "with": {
+       "label": "@review/read/label"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

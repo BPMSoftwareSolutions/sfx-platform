@@ -1,0 +1,92 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-tree",
+ "label": "Domain tree",
+ "meaning": "A proposed taxonomy as a tree: each domain a folder with its size, a link that lists it, the one open lit and its largest groups under it.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "label": "text",
+    "href": "text",
+    "current": "value",
+    "size": "text",
+    "groups": "list"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "ul",
+   "class": "om-tree",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "li",
+     "each": "@items",
+     "as": "d",
+     "children": [
+      {
+       "tag": "a",
+       "class": "om-tree-node",
+       "attrs": {
+        "href": "@d/href",
+        "aria-current": "@d/current"
+       },
+       "children": [
+        {
+         "icon": "folder",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@d/label"
+        },
+        {
+         "tag": "span",
+         "class": "om-count",
+         "text": "@d/size"
+        }
+       ]
+      },
+      {
+       "tag": "ul",
+       "when": "@d/current",
+       "class": "om-tree-groups",
+       "children": [
+        {
+         "tag": "li",
+         "each": "@d/groups",
+         "as": "g",
+         "class": "om-tree-leaf",
+         "children": [
+          {
+           "icon": "folder",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@g/label"
+          },
+          {
+           "tag": "span",
+           "class": "om-count",
+           "text": "@g/size"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

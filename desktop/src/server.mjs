@@ -35,7 +35,10 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       let root, file;
       if (url.pathname.startsWith('/circuit/')) {
         root = path.join(platform, 'live-circuit/circuit');
-        file = ['/circuit/explorer', '/circuit/experience'].includes(url.pathname) ? 'explorer.html' : decodeURIComponent(url.pathname.slice(9));
+        file = ['/circuit/explorer', '/circuit/experience'].includes(url.pathname) ? 'explorer.html'
+          // The ontology maintenance surface: one page at every screen's address (/circuit/ontology/<screen>).
+          : /^\/circuit\/ontology(?:\/[a-z-]+)?$/.test(url.pathname) ? 'ontology.html'
+          : decodeURIComponent(url.pathname.slice(9));
         if (file === 'explorer.html') res.setHeader('content-security-policy', policy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
       } else if (url.pathname === '/desktop/catalog.json') {
         root = path.join(platform, 'docs'); file = 'desktop-ide-api-catalog.json';

@@ -1,0 +1,82 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-facts",
+ "label": "Facts",
+ "meaning": "What one level of a declaration says, as big tiles: each value with its name and its state's glyph, a value not declared said as missing, and on hover what the value is.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "label": "text",
+    "value": "text",
+    "state": "value",
+    "state-glyph": "value",
+    "state-label": "text",
+    "about": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "om-facts",
+   "attrs": {
+    "role": "list",
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "div",
+     "each": "@items",
+     "as": "f",
+     "class": "om-fact om-state-{@f/state}",
+     "attrs": {
+      "role": "listitem",
+      "tabindex": 0
+     },
+     "children": [
+      {
+       "tag": "span",
+       "class": "om-fact-head",
+       "children": [
+        {
+         "icon": "@f/state-glyph",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@f/label"
+        }
+       ]
+      },
+      {
+       "tag": "span",
+       "when": "@f/value",
+       "class": "om-fact-value",
+       "text": "@f/value"
+      },
+      {
+       "tag": "span",
+       "unless": "@f/value",
+       "class": "om-fact-value om-fact-missing",
+       "text": "@f/state-label"
+      },
+      {
+       "tag": "span",
+       "class": "om-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@f/about"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

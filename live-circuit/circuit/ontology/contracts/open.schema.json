@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "What each screen offers to open (sfx-platform ontology maintenance)",
+ "description": "The subjects a screen's own control lists, projected from the review and the reads (ontology-review.js openOf): the subjects the findings name for the screen, the worst first, then what is read in full. Never a pick: a person opens any subject by its address, and one the list does not name is opened all the same. Each option carries the key the screen's address takes and the identifier it opens.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "declarations",
+  "capabilities",
+  "providers",
+  "families",
+  "relationships",
+  "terms",
+  "changes"
+ ],
+ "properties": {
+  "declarations": {
+   "$ref": "#/$defs/options",
+   "description": "The declaration each finding names for a declaration screen (declarations, consistency, explorer), the worst first."
+  },
+  "capabilities": {
+   "$ref": "#/$defs/options",
+   "description": "Every capability the catalogue lists and every mechanic the declarations read run on: those the findings name first, then the rest by ID. What the explorer and the consistency trace reach."
+  },
+  "providers": {
+   "$ref": "#/$defs/options",
+   "description": "The provider each finding names for the providers screen, the worst first."
+  },
+  "families": {
+   "$ref": "#/$defs/options",
+   "description": "Every version family the catalogue holds, the largest first."
+  },
+  "relationships": {
+   "$ref": "#/$defs/options",
+   "description": "The capabilities the sampled operations call or bind as a provider, the most called first."
+  },
+  "terms": {
+   "$ref": "#/$defs/options",
+   "description": "Every status word the vocabulary counts, those a check reviews first."
+  },
+  "changes": {
+   "$ref": "#/$defs/options",
+   "description": "The change sets the person holds, each by its ID and title."
+  }
+ },
+ "$defs": {
+  "options": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The key the screen's address takes."
+     },
+     "label": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The identifier it opens, as the estate names it."
+     }
+    }
+   }
+  }
+ }
+}

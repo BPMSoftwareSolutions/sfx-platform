@@ -1,0 +1,61 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-pick",
+ "label": "Choice to draft",
+ "meaning": "A choice a reviewer drafts on the page, as a select of its options with the proposed one picked; the change set holds it, not the page's address.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "placeholder": {
+   "kind": "text"
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "value": "value",
+    "label": "text",
+    "selected": "value"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "label",
+   "class": "om-pick",
+   "children": [
+    {
+     "tag": "span",
+     "class": "om-select-label",
+     "text": "@label"
+    },
+    {
+     "tag": "select",
+     "class": "om-select-box",
+     "children": [
+      {
+       "tag": "option",
+       "when": "@placeholder",
+       "attrs": {
+        "value": ""
+       },
+       "text": "@placeholder"
+      },
+      {
+       "tag": "option",
+       "each": "@items",
+       "as": "o",
+       "attrs": {
+        "value": "@o/value",
+        "selected": "@o/selected"
+       },
+       "text": "@o/label"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

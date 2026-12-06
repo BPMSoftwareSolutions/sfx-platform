@@ -1,0 +1,62 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-nav",
+ "label": "Sections",
+ "meaning": "The surface's sections, each its glyph and name, the one open lit; each says on hover what it holds.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "current": "value",
+    "about": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "om-nav",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "each": "@items",
+     "as": "i",
+     "class": "om-nav-item",
+     "attrs": {
+      "href": "@i/href",
+      "aria-current": "@i/current"
+     },
+     "children": [
+      {
+       "icon": "@i/glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@i/label"
+      },
+      {
+       "tag": "span",
+       "class": "om-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@i/about"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

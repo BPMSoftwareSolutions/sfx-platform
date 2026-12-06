@@ -1,0 +1,142 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-bar",
+ "label": "Top bar",
+ "meaning": "The ontology surface's bar: the SideFX mark and the surface's name, the environment it reads with what that means on hover, the search that opens the explorer, and who is signed in.",
+ "slots": {
+  "brand": {
+   "kind": "text",
+   "required": true
+  },
+  "product": {
+   "kind": "text",
+   "required": true
+  },
+  "home": {
+   "kind": "text",
+   "required": true,
+   "about": "Where the mark leads: the findings."
+  },
+  "environment": {
+   "kind": "text",
+   "required": true
+  },
+  "environment-about": {
+   "kind": "text",
+   "required": true
+  },
+  "search": {
+   "kind": "text",
+   "required": true
+  },
+  "search-href": {
+   "kind": "text",
+   "required": true
+  },
+  "search-about": {
+   "kind": "text",
+   "required": true
+  },
+  "person": {
+   "kind": "text",
+   "required": true
+  }
+ },
+ "parts": [
+  {
+   "tag": "header",
+   "class": "om-bar",
+   "children": [
+    {
+     "tag": "a",
+     "class": "om-brand",
+     "attrs": {
+      "href": "@home"
+     },
+     "children": [
+      {
+       "icon": "brand"
+      },
+      {
+       "tag": "span",
+       "text": "@brand"
+      }
+     ]
+    },
+    {
+     "tag": "span",
+     "class": "om-product",
+     "text": "@product"
+    },
+    {
+     "tag": "span",
+     "class": "om-env",
+     "attrs": {
+      "tabindex": 0
+     },
+     "children": [
+      {
+       "tag": "span",
+       "text": "@environment"
+      },
+      {
+       "tag": "span",
+       "class": "om-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@environment-about"
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "class": "om-search",
+     "attrs": {
+      "href": "@search-href"
+     },
+     "children": [
+      {
+       "icon": "search",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@search"
+      },
+      {
+       "tag": "span",
+       "class": "om-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@search-about"
+      }
+     ]
+    },
+    {
+     "tag": "span",
+     "class": "om-person",
+     "attrs": {
+      "tabindex": 0,
+      "aria-label": "@person"
+     },
+     "children": [
+      {
+       "icon": "user",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "class": "om-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@person"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

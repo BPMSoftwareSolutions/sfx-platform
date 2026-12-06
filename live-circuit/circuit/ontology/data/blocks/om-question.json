@@ -1,0 +1,49 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-question",
+ "label": "Question",
+ "meaning": "The question a reviewer answers, in one line with its glyph; what to weigh in answering it opens on hover or focus.",
+ "slots": {
+  "question": {
+   "kind": "text",
+   "required": true
+  },
+  "about": {
+   "kind": "text",
+   "required": true
+  },
+  "glyph": {
+   "kind": "value",
+   "required": true
+  },
+  "tone": {
+   "kind": "value"
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "om-question om-tone-{@tone}",
+   "attrs": {
+    "tabindex": 0
+   },
+   "children": [
+    {
+     "icon": "@glyph"
+    },
+    {
+     "tag": "strong",
+     "text": "@question"
+    },
+    {
+     "tag": "span",
+     "class": "om-pop om-pop-wide",
+     "attrs": {
+      "role": "tooltip"
+     },
+     "text": "@about"
+    }
+   ]
+  }
+ ]
+}

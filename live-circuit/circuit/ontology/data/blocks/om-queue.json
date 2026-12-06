@@ -1,0 +1,106 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-queue",
+ "label": "Repair queue",
+ "meaning": "The checks that found something, the worst first, each a row with its severity's glyph, its title and what it found, opening its detail beside the queue; the open one lit. A row the filters leave out is not drawn; when they leave none, the queue says so. It carries the controls that reach it, so a change lights it.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "in": "flag",
+    "current": "value",
+    "severity": "value",
+    "glyph": "value",
+    "title": "text",
+    "line": "text",
+    "about": "text"
+   }
+  },
+  "empty": {
+   "kind": "text",
+   "required": true
+  },
+  "none": {
+   "kind": "flag",
+   "about": "The filters leave no row."
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "om-queue",
+   "attrs": {
+    "role": "list",
+    "aria-label": "@label",
+    "data-ws-impact": "@reached-by"
+   },
+   "children": [
+    {
+     "each": "@items",
+     "as": "q",
+     "children": [
+      {
+       "tag": "a",
+       "when": "@q/in",
+       "class": "om-q om-sev-{@q/severity}",
+       "attrs": {
+        "href": "@q/href",
+        "role": "listitem",
+        "aria-current": "@q/current"
+       },
+       "children": [
+        {
+         "tag": "span",
+         "class": "om-q-glyph",
+         "children": [
+          {
+           "icon": "@q/glyph"
+          }
+         ]
+        },
+        {
+         "tag": "span",
+         "class": "om-q-text",
+         "children": [
+          {
+           "tag": "strong",
+           "text": "@q/title"
+          },
+          {
+           "tag": "small",
+           "text": "@q/line"
+          }
+         ]
+        },
+        {
+         "icon": "chev-right",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "class": "om-pop",
+         "attrs": {
+          "role": "tooltip"
+         },
+         "text": "@q/about"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "tag": "p",
+   "when": "@none",
+   "class": "om-empty",
+   "text": "@empty"
+  }
+ ]
+}

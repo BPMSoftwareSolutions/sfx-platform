@@ -1,0 +1,146 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-filters",
+ "label": "Filters",
+ "meaning": "The page's own selects, each an input of the page drawn from its control record, with the page's other picks kept beside them and a button that applies them when no script runs; links beside them where the page has some.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "look": {
+   "kind": "value",
+   "about": "search: the first select drawn as a search field."
+  },
+  "controls": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "c": "data"
+   }
+  },
+  "keep": {
+   "kind": "list",
+   "fields": {
+    "name": "value",
+    "value": "value"
+   }
+  },
+  "submit": {
+   "kind": "text",
+   "required": true
+  },
+  "links": {
+   "kind": "list",
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "kind": "value",
+    "about": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "om-filters om-filters-{@look}",
+   "attrs": {
+    "role": "group",
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "label",
+     "each": "@controls",
+     "as": "f",
+     "class": "om-select",
+     "children": [
+      {
+       "tag": "span",
+       "class": "om-select-label",
+       "children": [
+        {
+         "icon": "@f/c/glyph",
+         "size": "sm",
+         "when": "@f/c/glyph"
+        },
+        {
+         "tag": "span",
+         "text": "@f/c/label"
+        }
+       ]
+      },
+      {
+       "tag": "select",
+       "class": "om-select-box",
+       "attrs": {
+        "name": "@f/c/name",
+        "data-ws-input": true
+       },
+       "children": [
+        {
+         "tag": "option",
+         "each": "@f/c/options",
+         "as": "o",
+         "attrs": {
+          "value": "@o/id",
+          "selected": "@o/selected"
+         },
+         "text": "@o/label"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "input",
+     "each": "@keep",
+     "as": "k",
+     "attrs": {
+      "type": "hidden",
+      "name": "@k/name",
+      "value": "@k/value"
+     }
+    },
+    {
+     "tag": "button",
+     "class": "om-go",
+     "attrs": {
+      "type": "submit",
+      "data-ws-go": true
+     },
+     "text": "@submit"
+    },
+    {
+     "tag": "a",
+     "each": "@links",
+     "as": "l",
+     "class": "om-btn om-btn-{@l/kind}",
+     "attrs": {
+      "href": "@l/href"
+     },
+     "children": [
+      {
+       "icon": "@l/glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@l/label"
+      },
+      {
+       "tag": "span",
+       "when": "@l/about",
+       "class": "om-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@l/about"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

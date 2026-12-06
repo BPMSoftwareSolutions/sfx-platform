@@ -1,0 +1,446 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "A drawing, laid out (sfx-platform ontology maintenance)",
+ "description": "A figure the screens draw as inline SVG, every number placed by the review (ontology-review.js layOut, chartOf), so a block holds no geometry: a graph of a declaration's references in columns (each node with its kind, tone, tag and where it opens; each edge's path, meaning and label box), or a check's trend over the reviews (its ticks, each review's point, measured or illustrative, and the newest called out). Every color is a class.",
+ "oneOf": [
+  {
+   "$ref": "#/$defs/graph"
+  },
+  {
+   "$ref": "#/$defs/chart"
+  }
+ ],
+ "$defs": {
+  "n": {
+   "type": "number"
+  },
+  "tone": {
+   "enum": [
+    "capability",
+    "mechanic",
+    "provider",
+    "danger",
+    "warn",
+    "muted",
+    "plain",
+    "hint"
+   ]
+  },
+  "node": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "kind",
+    "tone",
+    "tag",
+    "to",
+    "x",
+    "y",
+    "w",
+    "h"
+   ],
+   "properties": {
+    "id": {
+     "type": "string",
+     "minLength": 1
+    },
+    "kind": {
+     "enum": [
+      "capability",
+      "mechanic",
+      "provider",
+      "more"
+     ]
+    },
+    "tone": {
+     "$ref": "#/$defs/tone"
+    },
+    "tag": {
+     "enum": [
+      "unresolved",
+      "refused",
+      "similar",
+      "roleless",
+      "missing",
+      "caller",
+      "as-provider",
+      null
+     ]
+    },
+    "focus": {
+     "type": "boolean"
+    },
+    "more": {
+     "type": "integer",
+     "minimum": 1,
+     "description": "A node that stands for the rest: how many."
+    },
+    "to": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "pattern": "^[a-z]+\\?[a-z]+=[a-z0-9-]+$",
+     "description": "The page that draws it, where a screen opens one."
+    },
+    "x": {
+     "$ref": "#/$defs/n"
+    },
+    "y": {
+     "$ref": "#/$defs/n"
+    },
+    "w": {
+     "$ref": "#/$defs/n"
+    },
+    "h": {
+     "$ref": "#/$defs/n"
+    }
+   }
+  },
+  "edge": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "from",
+    "to",
+    "label",
+    "tone",
+    "d",
+    "lx",
+    "ly",
+    "bx",
+    "by",
+    "named"
+   ],
+   "properties": {
+    "named": {
+     "type": "boolean",
+     "description": "Whether its label is drawn: once for every target and kind of edge, so edges that meet do not stack their words."
+    },
+    "from": {
+     "type": "string"
+    },
+    "to": {
+     "type": "string"
+    },
+    "label": {
+     "enum": [
+      "references",
+      "runs-on",
+      "provides",
+      "similar",
+      "as-provider",
+      "invokes"
+     ]
+    },
+    "tone": {
+     "$ref": "#/$defs/tone"
+    },
+    "dashed": {
+     "type": "boolean",
+     "description": "Nothing links the two: a hint only."
+    },
+    "d": {
+     "type": "string",
+     "pattern": "^M [-0-9. ]+ C [-0-9. ]+$"
+    },
+    "lx": {
+     "$ref": "#/$defs/n"
+    },
+    "ly": {
+     "$ref": "#/$defs/n"
+    },
+    "bx": {
+     "$ref": "#/$defs/n"
+    },
+    "by": {
+     "$ref": "#/$defs/n"
+    }
+   }
+  },
+  "graph": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "title",
+    "width",
+    "height",
+    "box",
+    "nodes",
+    "edges"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string"
+    },
+    "width": {
+     "$ref": "#/$defs/n"
+    },
+    "height": {
+     "$ref": "#/$defs/n"
+    },
+    "box": {
+     "type": "string",
+     "pattern": "^0 0 [0-9]+ [0-9]+$",
+     "description": "The view box, written as the drawing’s own words."
+    },
+    "nodes": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/node"
+     }
+    },
+    "edges": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/edge"
+     }
+    },
+    "calls": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "callers": {
+     "type": "integer",
+     "minimum": 0
+    }
+   }
+  },
+  "point": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "x",
+    "y",
+    "value",
+    "label",
+    "basis"
+   ],
+   "properties": {
+    "x": {
+     "$ref": "#/$defs/n"
+    },
+    "y": {
+     "$ref": "#/$defs/n"
+    },
+    "value": {
+     "type": "integer",
+     "minimum": 0
+    },
+    "label": {
+     "type": "string"
+    },
+    "basis": {
+     "enum": [
+      "measured",
+      "illustrative"
+     ]
+    }
+   }
+  },
+  "chart": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "measure",
+    "title",
+    "span",
+    "width",
+    "height",
+    "box",
+    "plot",
+    "yTicks",
+    "xTicks",
+    "points",
+    "segments",
+    "callout",
+    "illustrative"
+   ],
+   "properties": {
+    "id": {
+     "type": "string"
+    },
+    "measure": {
+     "type": "string"
+    },
+    "title": {
+     "type": "string",
+     "minLength": 1,
+     "description": "What the measure counts."
+    },
+    "span": {
+     "type": "integer",
+     "minimum": 2
+    },
+    "width": {
+     "$ref": "#/$defs/n"
+    },
+    "height": {
+     "$ref": "#/$defs/n"
+    },
+    "box": {
+     "type": "string",
+     "pattern": "^0 0 [0-9]+ [0-9]+$",
+     "description": "The view box, written as the drawing’s own words."
+    },
+    "plot": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "left",
+      "right",
+      "top",
+      "bottom"
+     ],
+     "properties": {
+      "left": {
+       "$ref": "#/$defs/n"
+      },
+      "right": {
+       "$ref": "#/$defs/n"
+      },
+      "top": {
+       "$ref": "#/$defs/n"
+      },
+      "bottom": {
+       "$ref": "#/$defs/n"
+      }
+     }
+    },
+    "yTicks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "x",
+       "y",
+       "ty",
+       "label"
+      ],
+      "properties": {
+       "x": {
+        "$ref": "#/$defs/n"
+       },
+       "y": {
+        "$ref": "#/$defs/n"
+       },
+       "ty": {
+        "$ref": "#/$defs/n"
+       },
+       "label": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "xTicks": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "x",
+       "y",
+       "label"
+      ],
+      "properties": {
+       "x": {
+        "$ref": "#/$defs/n"
+       },
+       "y": {
+        "$ref": "#/$defs/n"
+       },
+       "label": {
+        "type": "string"
+       }
+      }
+     }
+    },
+    "points": {
+     "type": "array",
+     "minItems": 1,
+     "items": {
+      "$ref": "#/$defs/point"
+     }
+    },
+    "segments": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "d",
+       "basis"
+      ],
+      "properties": {
+       "d": {
+        "type": "string"
+       },
+       "basis": {
+        "enum": [
+         "measured",
+         "illustrative"
+        ]
+       }
+      }
+     }
+    },
+    "callout": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "x",
+      "y",
+      "bx",
+      "by",
+      "bw",
+      "bh",
+      "value",
+      "basis"
+     ],
+     "properties": {
+      "x": {
+       "$ref": "#/$defs/n"
+      },
+      "y": {
+       "$ref": "#/$defs/n"
+      },
+      "bx": {
+       "$ref": "#/$defs/n"
+      },
+      "by": {
+       "$ref": "#/$defs/n"
+      },
+      "bw": {
+       "$ref": "#/$defs/n"
+      },
+      "bh": {
+       "$ref": "#/$defs/n"
+      },
+      "value": {
+       "type": "string"
+      },
+      "basis": {
+       "enum": [
+        "measured",
+        "illustrative"
+       ]
+      }
+     }
+    },
+    "illustrative": {
+     "type": "boolean",
+     "description": "Whether any review it draws is illustrative: the page says so beside it."
+    }
+   }
+  }
+ }
+}

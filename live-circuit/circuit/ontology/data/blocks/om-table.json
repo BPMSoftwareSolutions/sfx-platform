@@ -1,0 +1,145 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-table",
+ "label": "Capabilities",
+ "meaning": "A page of capabilities to classify: each a row with a box to pick it, its ID opening where it is worked on, and its definition digest; how many are picked is counted as the boxes are ticked, with no script.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "head-pick": {
+   "kind": "text",
+   "required": true
+  },
+  "head-name": {
+   "kind": "text",
+   "required": true
+  },
+  "head-id": {
+   "kind": "text",
+   "required": true
+  },
+  "rows": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "name": "text",
+    "code": "text",
+    "href": "text",
+    "picked": "flag"
+   }
+  },
+  "picked": {
+   "kind": "text",
+   "required": true
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "om-table-wrap",
+   "children": [
+    {
+     "tag": "table",
+     "class": "om-table",
+     "attrs": {
+      "aria-label": "@label"
+     },
+     "children": [
+      {
+       "tag": "thead",
+       "children": [
+        {
+         "tag": "tr",
+         "children": [
+          {
+           "tag": "th",
+           "children": [
+            {
+             "tag": "span",
+             "class": "om-sr",
+             "text": "@head-pick"
+            }
+           ]
+          },
+          {
+           "tag": "th",
+           "text": "@head-name"
+          },
+          {
+           "tag": "th",
+           "text": "@head-id"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "tbody",
+       "children": [
+        {
+         "tag": "tr",
+         "each": "@rows",
+         "as": "r",
+         "children": [
+          {
+           "tag": "td",
+           "children": [
+            {
+             "tag": "input",
+             "class": "om-row-pick",
+             "attrs": {
+              "type": "checkbox",
+              "aria-label": "@r/name",
+              "checked": "@r/picked"
+             }
+            }
+           ]
+          },
+          {
+           "tag": "td",
+           "children": [
+            {
+             "tag": "a",
+             "attrs": {
+              "href": "@r/href"
+             },
+             "text": "@r/name"
+            }
+           ]
+          },
+          {
+           "tag": "td",
+           "children": [
+            {
+             "tag": "code",
+             "class": "om-code",
+             "text": "@r/code"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "p",
+     "class": "om-picked",
+     "children": [
+      {
+       "tag": "span",
+       "class": "om-picked-n"
+      },
+      {
+       "tag": "span",
+       "text": "@picked"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,75 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-tiles",
+ "label": "Tiles",
+ "meaning": "A row of big numbers, each with what it is out of and its name, a link to where it is worked on, saying on hover how it was counted.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "value": "text",
+    "of": "text",
+    "label": "text",
+    "about": "text",
+    "href": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "om-tiles",
+   "attrs": {
+    "role": "list",
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "each": "@items",
+     "as": "t",
+     "class": "om-tile",
+     "attrs": {
+      "href": "@t/href",
+      "role": "listitem"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "class": "om-tile-value",
+       "children": [
+        {
+         "tag": "strong",
+         "text": "@t/value"
+        },
+        {
+         "tag": "small",
+         "when": "@t/of",
+         "text": "@t/of"
+        }
+       ]
+      },
+      {
+       "tag": "span",
+       "class": "om-tile-label",
+       "text": "@t/label"
+      },
+      {
+       "tag": "span",
+       "class": "om-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@t/about"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -43,10 +43,13 @@ function data(x,s) {
     const args=data(x.with,s);
     return String(resolve(x.fill,s) ?? '').replace(/\{([^}]+)\}/g,(_,k)=>args[k] ?? '');
   }
+  // Words with values they may not be (a text treatment's except): when they are one, there are no words.
+  if('text' in x && Array.isArray(x.except)) { const v=data(x.text,s); return x.except.some(e=>String(e)===String(v)) ? undefined : v; }
   return Object.fromEntries(members(x).map(([k,v])=>[k,data(v,s)]));
 }
 const enabled=(p,s)=>(!p.when || present(resolve(p.when,s))) && (!p.unless || !present(resolve(p.unless,s)));
-// Another page's own blocks and glyph sizes, while it draws: the capability experience's (experience/registry.json).
+// Another page's own blocks, glyph sizes and screen addresses while it draws (links: the relative addresses its links may
+// take): the capability experience's (experience/registry.json), the ontology maintenance surface's (ontology/registry.json).
 // The console's own drawing never sets one, so it draws exactly as it does without.
 let scope=null;
 export function withBlocks(set,draw) { const was=scope; scope=set; try { return draw(); } finally { scope=was; } }
@@ -86,7 +89,7 @@ function parts(host,list,s,ns=false) {
         const v=resolve(expr,s);
         // An attribute whose value is empty is left out: a flag such as open stands only where its value says so.
         if(v==null || v===false || v==='') continue;
-        if(attr==='href' && !/^(?:#|\?|catalogue(?:\?|$)|capability\?|\/circuit\/)/.test(v)) continue;
+        if(attr==='href' && !/^(?:#|\?|catalogue(?:\?|$)|capability\?|\/circuit\/)/.test(v) && !scope?.links?.test(v)) continue;
         node.setAttribute(attr,v===true?'':String(v));
       }
       host.append(node);

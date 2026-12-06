@@ -1,0 +1,63 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "om-toggle",
+ "label": "Switch",
+ "meaning": "A switch of the page, drawn from its input's control record: on or off with its name and what it does; a hidden off under it, so off is said too.",
+ "slots": {
+  "control": {
+   "kind": "data",
+   "required": true
+  },
+  "note": {
+   "kind": "text"
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "om-toggle",
+   "children": [
+    {
+     "tag": "input",
+     "attrs": {
+      "type": "hidden",
+      "name": "@control/name",
+      "value": "off"
+     }
+    },
+    {
+     "tag": "label",
+     "class": "om-toggle-row",
+     "children": [
+      {
+       "tag": "input",
+       "class": "om-switch",
+       "attrs": {
+        "type": "checkbox",
+        "name": "@control/name",
+        "value": "on",
+        "checked": "@control/value",
+        "data-ws-input": true
+       }
+      },
+      {
+       "tag": "span",
+       "class": "om-toggle-text",
+       "children": [
+        {
+         "tag": "strong",
+         "text": "@control/label"
+        },
+        {
+         "tag": "small",
+         "when": "@note",
+         "text": "@note"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
