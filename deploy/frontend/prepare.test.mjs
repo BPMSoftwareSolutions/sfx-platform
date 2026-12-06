@@ -26,6 +26,14 @@ test('the image ships exactly the registered browser assets and their local modu
   // The ontology maintenance screens ship in the browser image as they do in the desktop, behind the same sign-in.
   assert.match(await readFile(path.join(context, 'public/ontology.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
   assert.doesNotMatch(await readFile(path.join(context, 'public/login.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
+  // The gateway's own modules ship with every file they import, JSON included: the image starts from them alone.
+  const outside = (await readdir(context, { withFileTypes: true, recursive: true }))
+    .filter(e => e.isFile() && /\.mjs$/.test(e.name) && !path.relative(context, e.parentPath).split(path.sep).includes('public'));
+  for (const e of outside) {
+    const file = path.join(e.parentPath, e.name), module = await readFile(file, 'utf8');
+    for (const match of module.matchAll(/(?:\bfrom\s*|\bimport\s*(?:\(\s*)?)['"](\.\.?\/[^'"]+)['"]/g))
+      await assert.doesNotReject(readFile(path.join(path.dirname(file), match[1])), path.relative(context, file) + ' imports unpackaged ' + match[1]);
+  }
   await assert.rejects(prepare(context), { code: 'EEXIST' });
 });
 
