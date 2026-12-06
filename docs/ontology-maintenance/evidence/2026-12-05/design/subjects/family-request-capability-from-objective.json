@@ -1,0 +1,740 @@
+{
+ "id": "request-capability-from-objective",
+ "lineage": [
+  {
+   "v": 1,
+   "key": "v1",
+   "id": "request-capability-from-objective",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "write a database-defined message to standard output",
+     "state": "warn",
+     "flag": "template"
+    },
+    "promise": {
+     "value": "the configured message is delivered through the sda-json-cli.v1 standard-output interface",
+     "state": "warn",
+     "flag": "template"
+    },
+    "digest": {
+     "value": "edf2185f058d",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 2,
+   "key": "v2",
+   "id": "request-capability-from-objective-v2",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective-v2",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "turn one caller objective into exactly one admitted governed capability invocation",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "turn one caller objective into exactly one admitted governed capability invocation",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "b8a8bb5ab163",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 3,
+   "key": "v3",
+   "id": "request-capability-from-objective-v3",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "d8ea216d16c4",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": "1",
+     "state": "ok",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 4,
+   "key": "v4",
+   "id": "request-capability-from-objective-v4",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective-v2",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "turn one caller objective into exactly one admitted governed capability invocation",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "turn one caller objective into exactly one admitted governed capability invocation",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "1ead226cdf4a",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 5,
+   "key": "v5",
+   "id": "request-capability-from-objective-v5",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective-v5",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "Act on a person's natural-language objective the way an agent does: recall what the estate remembers for them, then turn by turn let the model look up, verify and act through one declared MCP capability at a time, read each actual result before the next action, and correct its input when a call is refused or finds nothing, until it answers the person with what it did and found; then remember what it learned and retain the conversation, every turn with its result",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Act on a person's natural-language objective the way an agent does: recall what the estate remembers for them, then turn by turn let the model look up, verify and act through one declared MCP capability at a time, read each actual result before the next action, and correct its input when a call is refused or finds nothing, until it answers the person with what it did and found; then remember what it learned and retain the conversation, every turn with its result",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "df05d44beacb",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  }
+ ],
+ "byV": {
+  "v1": {
+   "v": 1,
+   "key": "v1",
+   "id": "request-capability-from-objective",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "write a database-defined message to standard output",
+     "state": "warn",
+     "flag": "template"
+    },
+    "promise": {
+     "value": "the configured message is delivered through the sda-json-cli.v1 standard-output interface",
+     "state": "warn",
+     "flag": "template"
+    },
+    "digest": {
+     "value": "edf2185f058d",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v2": {
+   "v": 2,
+   "key": "v2",
+   "id": "request-capability-from-objective-v2",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective-v2",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "turn one caller objective into exactly one admitted governed capability invocation",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "turn one caller objective into exactly one admitted governed capability invocation",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "b8a8bb5ab163",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v3": {
+   "v": 3,
+   "key": "v3",
+   "id": "request-capability-from-objective-v3",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocation and outcome-driven completion. Retain actual results and resume completed work.",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "d8ea216d16c4",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": "1",
+     "state": "ok",
+     "flag": null
+    }
+   }
+  },
+  "v4": {
+   "v": 4,
+   "key": "v4",
+   "id": "request-capability-from-objective-v4",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective-v2",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "turn one caller objective into exactly one admitted governed capability invocation",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "turn one caller objective into exactly one admitted governed capability invocation",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "1ead226cdf4a",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v5": {
+   "v": 5,
+   "key": "v5",
+   "id": "request-capability-from-objective-v5",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "request-capability-from-objective-v5",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "Act on a person's natural-language objective the way an agent does: recall what the estate remembers for them, then turn by turn let the model look up, verify and act through one declared MCP capability at a time, read each actual result before the next action, and correct its input when a call is refused or finds nothing, until it answers the person with what it did and found; then remember what it learned and retain the conversation, every turn with its result",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Act on a person's natural-language objective the way an agent does: recall what the estate remembers for them, then turn by turn let the model look up, verify and act through one declared MCP capability at a time, read each actual result before the next action, and correct its input when a call is refused or finds nothing, until it answers the person with what it did and found; then remember what it learned and retain the conversation, every turn with its result",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "df05d44beacb",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v6": {
+   "v": 6,
+   "key": "v6",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v7": {
+   "v": 7,
+   "key": "v7",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v8": {
+   "v": 8,
+   "key": "v8",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v9": {
+   "v": 9,
+   "key": "v9",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v10": {
+   "v": 10,
+   "key": "v10",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v11": {
+   "v": 11,
+   "key": "v11",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v12": {
+   "v": 12,
+   "key": "v12",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v13": {
+   "v": 13,
+   "key": "v13",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v14": {
+   "v": 14,
+   "key": "v14",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v15": {
+   "v": 15,
+   "key": "v15",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v16": {
+   "v": 16,
+   "key": "v16",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  },
+  "v17": {
+   "v": 17,
+   "key": "v17",
+   "id": null,
+   "state": "none",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "none",
+     "flag": null
+    }
+   }
+  }
+ },
+ "gaps": [],
+ "calls": 1,
+ "known": true,
+ "compare": [
+  "v2",
+  "v4"
+ ]
+}

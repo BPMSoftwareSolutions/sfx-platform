@@ -1,0 +1,198 @@
+{
+ "id": "explorer-serve-api-request-1-true",
+ "title": "serve-api-request",
+ "width": 1308,
+ "height": 506,
+ "box": "0 0 1308 506",
+ "nodes": [
+  {
+   "id": "serve-api-request",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": null,
+   "focus": true,
+   "to": "explorer?obj=serve-api-request",
+   "x": 30,
+   "y": 210,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "generic-capability-invocation",
+   "kind": "provider",
+   "tone": "danger",
+   "tag": "unresolved",
+   "to": "providers?prov=generic-capability-invocation",
+   "x": 450,
+   "y": 30,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "sql-database-reader",
+   "kind": "provider",
+   "tone": "provider",
+   "tag": null,
+   "to": "relationships?rel=sql-database-reader",
+   "x": 450,
+   "y": 150,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "sda-authority-transformation-port.v1",
+   "kind": "mechanic",
+   "tone": "mechanic",
+   "tag": null,
+   "to": null,
+   "x": 450,
+   "y": 270,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "generic-capability-invocation.v1",
+   "kind": "mechanic",
+   "tone": "mechanic",
+   "tag": null,
+   "to": null,
+   "x": 450,
+   "y": 390,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+   "kind": "provider",
+   "tone": "provider",
+   "tag": null,
+   "to": null,
+   "x": 870,
+   "y": 90,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+   "kind": "provider",
+   "tone": "provider",
+   "tag": null,
+   "to": null,
+   "x": 870,
+   "y": 210,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "scenario_kernel.adapters.SemanticTransformationEngine",
+   "kind": "provider",
+   "tone": "provider",
+   "tag": null,
+   "to": null,
+   "x": 870,
+   "y": 330,
+   "w": 300,
+   "h": 86
+  }
+ ],
+ "edges": [
+  {
+   "from": "serve-api-request",
+   "to": "generic-capability-invocation",
+   "label": "references",
+   "tone": "danger",
+   "named": true,
+   "d": "M 330 253 C 390 253 390 73 442 73",
+   "lx": 390,
+   "ly": 163,
+   "bx": 342,
+   "by": 152
+  },
+  {
+   "from": "serve-api-request",
+   "to": "sql-database-reader",
+   "label": "references",
+   "tone": "plain",
+   "named": true,
+   "d": "M 330 253 C 390 253 390 193 442 193",
+   "lx": 390,
+   "ly": 223,
+   "bx": 342,
+   "by": 212
+  },
+  {
+   "from": "serve-api-request",
+   "to": "sda-authority-transformation-port.v1",
+   "label": "runs-on",
+   "tone": "plain",
+   "named": true,
+   "d": "M 330 253 C 390 253 390 313 442 313",
+   "lx": 390,
+   "ly": 283,
+   "bx": 342,
+   "by": 272
+  },
+  {
+   "from": "serve-api-request",
+   "to": "generic-capability-invocation.v1",
+   "label": "runs-on",
+   "tone": "plain",
+   "named": true,
+   "d": "M 330 253 C 390 253 390 433 442 433",
+   "lx": 390,
+   "ly": 343,
+   "bx": 342,
+   "by": 332
+  },
+  {
+   "from": "generic-capability-invocation",
+   "to": "generic-capability-invocation.v1",
+   "label": "similar",
+   "tone": "hint",
+   "dashed": true,
+   "named": true,
+   "d": "M 750 73 C 810 73 810 433 750 433",
+   "lx": 796,
+   "ly": 253,
+   "bx": 748,
+   "by": 242
+  },
+  {
+   "from": "sda-authority-transformation-port.v1",
+   "to": "ScenarioKernel.Adapters.Consumer.SemanticTransformationEngine",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 750 313 C 810 313 810 133 862 133",
+   "lx": 810,
+   "ly": 223,
+   "bx": 762,
+   "by": 212
+  },
+  {
+   "from": "sda-authority-transformation-port.v1",
+   "to": "ScenarioKernel.NodePlatform.Execution.AuthorityTransformation",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 750 313 C 810 313 810 253 862 253",
+   "lx": 810,
+   "ly": 283,
+   "bx": 762,
+   "by": 272
+  },
+  {
+   "from": "sda-authority-transformation-port.v1",
+   "to": "scenario_kernel.adapters.SemanticTransformationEngine",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 750 313 C 810 313 810 373 862 373",
+   "lx": 810,
+   "ly": 343,
+   "bx": 762,
+   "by": 332
+  }
+ ],
+ "callers": 0
+}

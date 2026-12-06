@@ -1,0 +1,683 @@
+{
+ "about": "The reads of the estate ontology review of 2026-12-05, through the SideFX API on staging with the sfx login session: GET reads only, one in flight. The sample is every details read not marked sample: false, in the order asked; two declarations were read in full apart from it. Each answer is kept as the API returned it (bodies compressed with gzip, keyed by capability ID in details.json.gz); each refusal keeps its body here.",
+ "readAt": "2026-12-05T18:32:42.2424441Z",
+ "host": "api-staging.sidefx.io",
+ "reads": [
+  {
+   "route": "GET /sfx/v1/circuits",
+   "status": 200,
+   "bytes": 892512,
+   "sha256": "ee5d43dc574b38cc9f89a549d17827096e6d521c63d4959c5976a3a68ce62190",
+   "file": "circuits.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/estate-execution/topology",
+   "status": 200,
+   "bytes": 105702,
+   "sha256": "81b0118ec855dcbe1e0db06c91200d796abd9cdab38102fad673f83a498e1ae3",
+   "file": "topology.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/sql-database-reader/details",
+   "id": "sql-database-reader",
+   "status": 200,
+   "bytes": 196503,
+   "ms": 4621,
+   "sha256": "be33c7035475b14b4e24e00ccbb59f5a9ccc91796c19de7f09e40a2f790619ac",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/read-capability-meaning/details",
+   "id": "read-capability-meaning",
+   "status": 200,
+   "bytes": 183531,
+   "ms": 4537,
+   "sha256": "e5ab1118efc282b3d66fb24d3077f138fbaaca3823fbbf55cc740467bd2146da",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/request-capability-from-objective-v5/details",
+   "id": "request-capability-from-objective-v5",
+   "status": 200,
+   "bytes": 607203,
+   "ms": 5931,
+   "sha256": "71e601bf774007a860c8f5120e63e22100abc78e0a5eb779e3a3a69dc8e9f749",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/generate-executive-financial-report-v17/details",
+   "id": "generate-executive-financial-report-v17",
+   "status": 200,
+   "bytes": 182737,
+   "ms": 4728,
+   "sha256": "7e0a2ca81cf2fd23061308e3137fb6deae82868970f2355f0542a347a1b1865b",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/model-declare-semantic-object/details",
+   "id": "model-declare-semantic-object",
+   "status": 200,
+   "bytes": 210016,
+   "ms": 5219,
+   "sha256": "e2c7d529f12389c50811fbbb5eb2825a320ab8288f861096bfa723e8d5cfa243",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/nerdery-view-wildlife-home/details",
+   "id": "nerdery-view-wildlife-home",
+   "status": 200,
+   "bytes": 223951,
+   "ms": 5010,
+   "sha256": "b29c783a36e67d0ffb0e01c63734bd909c360a4da9eb296c4d5bb7c201a1d163",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/sfx-sqlserver-read-port.v1/details",
+   "id": "sfx-sqlserver-read-port.v1",
+   "status": 422,
+   "bytes": 235,
+   "ms": 3377,
+   "body": {
+    "error": {
+     "code": "CELL_EXECUTION_FAILED",
+     "message": "Cannot insert the value NULL into column 'execution_operation_pk', table '@narr'; column does not allow nulls. INSERT fails.\nThe statement has been terminated."
+    }
+   }
+  },
+  {
+   "route": "GET /sfx/v1/circuits/sda-embodiment-plan-port.v1/details",
+   "id": "sda-embodiment-plan-port.v1",
+   "status": 422,
+   "bytes": 235,
+   "ms": 3230,
+   "body": {
+    "error": {
+     "code": "CELL_EXECUTION_FAILED",
+     "message": "Cannot insert the value NULL into column 'execution_operation_pk', table '@narr'; column does not allow nulls. INSERT fails.\nThe statement has been terminated."
+    }
+   }
+  },
+  {
+   "route": "GET /sfx/v1/circuits/generic-capability-invocation.v1/details",
+   "id": "generic-capability-invocation.v1",
+   "status": 422,
+   "bytes": 235,
+   "ms": 3419,
+   "body": {
+    "error": {
+     "code": "CELL_EXECUTION_FAILED",
+     "message": "Cannot insert the value NULL into column 'execution_operation_pk', table '@narr'; column does not allow nulls. INSERT fails.\nThe statement has been terminated."
+    }
+   }
+  },
+  {
+   "route": "GET /sfx/v1/circuits/resolve-equity-market-price-evidence-v2/details",
+   "id": "resolve-equity-market-price-evidence-v2",
+   "status": 200,
+   "bytes": 509204,
+   "ms": 6280,
+   "sha256": "e34b34aa14cc9d1de293364cfd0e48231006e70bacc417146f96adf12dc65a7e",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/manage-capability-capsule/details",
+   "id": "manage-capability-capsule",
+   "status": 200,
+   "bytes": 1994768,
+   "ms": 8585,
+   "sha256": "324d9bbfbf6e1ce3a3dffac25111384bddb38a7dfb376fe300bda66806b03201",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/start-workflow-run/details",
+   "id": "start-workflow-run",
+   "status": 200,
+   "bytes": 216572,
+   "ms": 5244,
+   "sha256": "60d8d643da18992b5e61a2ec5485d0eba77ef4c95e030647715893b3e16ad503",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/serve-api-request/details",
+   "id": "serve-api-request",
+   "status": 200,
+   "bytes": 579595,
+   "ms": 5689,
+   "sha256": "8cb5740a924ede6e79243e0dbbc601cb5171fd27ec61359a5ed23fcdd0d1e220",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/complete-run-evidence/details",
+   "id": "complete-run-evidence",
+   "status": 200,
+   "bytes": 182842,
+   "ms": 4679,
+   "sha256": "1852f85d85dea45e93ca4895d09e5f44ffd4d6ab7ebec99c90c59b55b9c1beb1",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/admit-consumer-source-facts/details",
+   "id": "admit-consumer-source-facts",
+   "status": 200,
+   "bytes": 196107,
+   "ms": 4560,
+   "sha256": "b60fb31790aa45dd9bdf3e9cb39f2657c8455715d51103c33de79cfb408edde3",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/analysis-capability-composition-mechanic/details",
+   "id": "analysis-capability-composition-mechanic",
+   "status": 200,
+   "bytes": 189388,
+   "ms": 4719,
+   "sha256": "fac888232ca05cb8d3fe7afd1ccd3a4689b5e1142f12c57c65a96234bcf86be7",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/analysis-read-selected-definition/details",
+   "id": "analysis-read-selected-definition",
+   "status": 200,
+   "bytes": 186035,
+   "ms": 4820,
+   "sha256": "2b5a583e2276a2ddf3644960c64e31f04c516c2fd9dd927267d5087e759d6532",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/apply-declared-change/details",
+   "id": "apply-declared-change",
+   "status": 200,
+   "bytes": 241496,
+   "ms": 5069,
+   "sha256": "25638128f0601a02fc47703980b03eafbc1a041c58b072c93b14e3406800cc24",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/assess-summary-fidelity/details",
+   "id": "assess-summary-fidelity",
+   "status": 200,
+   "bytes": 188506,
+   "ms": 4759,
+   "sha256": "e5690cc6c58cbb9f0013bdb797641b8a3f80d0de92882f47eff6cadb0035f6ca",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/author-provider-configuration-change/details",
+   "id": "author-provider-configuration-change",
+   "status": 200,
+   "bytes": 190438,
+   "ms": 4709,
+   "sha256": "d737273741a79abe93b6e5041ef065105078c061bb096e97d00af82cdc652479",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/bind-external-credential-reference/details",
+   "id": "bind-external-credential-reference",
+   "status": 200,
+   "bytes": 357264,
+   "ms": 4881,
+   "sha256": "15075ccb52895cd5ecd76c49cbe27536f24e726adbd7be2c2dd93ce691bb0955",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/compile-capability-dsl/details",
+   "id": "compile-capability-dsl",
+   "status": 200,
+   "bytes": 184150,
+   "ms": 4689,
+   "sha256": "c6b5a22cf93dedf8f99be93ada3af0a84447df2eb4bd0ccad7eb5598a1cbef92",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/construct-consumer-projection-plan/details",
+   "id": "construct-consumer-projection-plan",
+   "status": 200,
+   "bytes": 181508,
+   "ms": 4389,
+   "sha256": "b3d11360412800f7fa69bc4d956f879a42f5d97e85571b0c6136ab73a97283f3",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/consumer-write-provider/details",
+   "id": "consumer-write-provider",
+   "status": 200,
+   "bytes": 179782,
+   "ms": 4601,
+   "sha256": "2a1831f7457cf02c5d2c9c36df9be888462af53966a1094441d7871d2558a6e3",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/csharp-missing-positive-integer/details",
+   "id": "csharp-missing-positive-integer",
+   "status": 200,
+   "bytes": 187128,
+   "ms": 4551,
+   "sha256": "f28056b8cdd835ced9f658c6f5bbe1ce67dd95e6a2510afe68d4e170ce784e3a",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/deliver-financial-report/details",
+   "id": "deliver-financial-report",
+   "status": 200,
+   "bytes": 229888,
+   "ms": 19948,
+   "sha256": "49ce99bf2408b98fb59f6afcfb6e7bd9d56dfb208c6758c074781f775cf621fd",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/detect-hand-authored-code/details",
+   "id": "detect-hand-authored-code",
+   "status": 200,
+   "bytes": 203560,
+   "ms": 4957,
+   "sha256": "bc99d78205a74bd6c21e3b373bda904b72bd955e05827538cd53273a0b028e5e",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/download-artifact/details",
+   "id": "download-artifact",
+   "status": 200,
+   "bytes": 201656,
+   "ms": 5099,
+   "sha256": "d4c7eb0c671e4b85c0b86e24a0ca25a1d042643cb00b5e0d0a41414ca50c6e9c",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/evaluate-sidefx-proof-binding/details",
+   "id": "evaluate-sidefx-proof-binding",
+   "status": 200,
+   "bytes": 381381,
+   "ms": 5252,
+   "sha256": "0bb225686717a24e2994fafd1b839268bbe8bb76bbfe60792f6fcb46e8d51142",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/fetch-financial-fundamentals/details",
+   "id": "fetch-financial-fundamentals",
+   "status": 200,
+   "bytes": 282187,
+   "ms": 5260,
+   "sha256": "6960c47e9744b22a1a87f6199fe62880559065b2f2d4e5fa8adc7f9136decc36",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/generate-executive-financial-report-v11/details",
+   "id": "generate-executive-financial-report-v11",
+   "status": 200,
+   "bytes": 229600,
+   "ms": 5318,
+   "sha256": "9da09d37e963ba0d096f92d771c619c3f81af94dd62eee434bf8d3c9fced517b",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/generate-governed-narration/details",
+   "id": "generate-governed-narration",
+   "status": 200,
+   "bytes": 599705,
+   "ms": 6225,
+   "sha256": "c9f890a864e35d794546f9fd466507ae23542eb04c4f25fc1882de02ce7ad985",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/http-exchange/details",
+   "id": "http-exchange",
+   "status": 200,
+   "bytes": 220878,
+   "ms": 4584,
+   "sha256": "8b76896f145193d9e6a5a803a2eac53bc5aada4ff596f3fc8567d57fe2f899cd",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/list-principal-runs/details",
+   "id": "list-principal-runs",
+   "status": 200,
+   "bytes": 181530,
+   "ms": 4541,
+   "sha256": "4ded4b1a5d97a3ab6a1641fff65256b5b77c9274956670bc09b0f24fb95e6fd9",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/model-author-capability-meaning/details",
+   "id": "model-author-capability-meaning",
+   "status": 200,
+   "bytes": 229550,
+   "ms": 5359,
+   "sha256": "68718e5d77b33fba6dec95bce1bdbc25afafe448c93dd26bf65b603eb09bffed",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/model-declare-provider-mechanic/details",
+   "id": "model-declare-provider-mechanic",
+   "status": 200,
+   "bytes": 211348,
+   "ms": 5398,
+   "sha256": "199a83f59f8ad34eb677953dda0ef8eb78ece26d2a9abe76645eadc5d266d3d1",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/model-remove-port-provider-entries/details",
+   "id": "model-remove-port-provider-entries",
+   "status": 200,
+   "bytes": 213346,
+   "ms": 5180,
+   "sha256": "6cfda30a0450082cf5b11409fc6528f3508fd63d4cb8109e11e20c1553f8f600",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/nerdery-browse-animal-collection/details",
+   "id": "nerdery-browse-animal-collection",
+   "status": 200,
+   "bytes": 229698,
+   "ms": 5319,
+   "sha256": "4fb0301d088a6366b02742bf59216f56769a3708c0c145ec1dd1b6d05990e931",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/normalize-financial-position/details",
+   "id": "normalize-financial-position",
+   "status": 200,
+   "bytes": 327061,
+   "ms": 5241,
+   "sha256": "6909f0327c7aa1d412681a06b7c1912eec7c399327a29bcd161efd8de6d073fe",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/open-api-run-stream/details",
+   "id": "open-api-run-stream",
+   "status": 200,
+   "bytes": 173715,
+   "ms": 5289,
+   "sha256": "9629f3eba0c1c0e47b15deab8cf17525589a826ee6a830f97afad85cab4cd444",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/orchestrate-scoped-worker-flights/details",
+   "id": "orchestrate-scoped-worker-flights",
+   "status": 200,
+   "bytes": 232999,
+   "ms": 5080,
+   "sha256": "b2a541ee83f1500eddca6710babaee225102cb89cf2f31e785d5a01da07e202d",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/probe-for-each-echo/details",
+   "id": "probe-for-each-echo",
+   "status": 200,
+   "bytes": 150455,
+   "ms": 4010,
+   "sha256": "f1ab3868a478291b2007d1cc087c8138b8cef3c0092a1548798550d4f98164c9",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/project-capability-revelation/details",
+   "id": "project-capability-revelation",
+   "status": 200,
+   "bytes": 725761,
+   "ms": 5662,
+   "sha256": "26dc57940fdbd8ddb105cdc0042773854df95db3eadf95c0964abb5a8395559a",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/project-presentation-lifecycle/details",
+   "id": "project-presentation-lifecycle",
+   "status": 200,
+   "bytes": 171639,
+   "ms": 4788,
+   "sha256": "dadf1452eb06e55ffe76e6ecfb87a68a692d2f9acdd6e721466199c640b0d029",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/propose-capability-circuit/details",
+   "id": "propose-capability-circuit",
+   "status": 200,
+   "bytes": 221116,
+   "ms": 5461,
+   "sha256": "645bb513fe65bf2bdf39898fda8d85cf77f4f7bf161b58692af980e4e7906235",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/provision-capability-artifacts/details",
+   "id": "provision-capability-artifacts",
+   "status": 200,
+   "bytes": 659754,
+   "ms": 5681,
+   "sha256": "ed276a28951d668b96262573865139f86497d8a5fc29771b58820a9c8b8f97d5",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/python-binascii/details",
+   "id": "python-binascii",
+   "status": 200,
+   "bytes": 153380,
+   "ms": 4808,
+   "sha256": "57411619d2803c2349dd61c4663f8e33cc6438a6a0432d0ad72bec22ddc15998",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/read-argv-note/details",
+   "id": "read-argv-note",
+   "status": 200,
+   "bytes": 151950,
+   "ms": 4739,
+   "sha256": "9b54426cfcdb6972fa2feb57d413923835f7949be6e9e66a77d687df22422f43",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/read-capability-verification-recipe/details",
+   "id": "read-capability-verification-recipe",
+   "status": 200,
+   "bytes": 187041,
+   "ms": 4810,
+   "sha256": "3e8ff393ea90f1c69d2be1cc3e33a8bbac5240fb47c8373400f173561ed63576",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/read-dsl-authoring-fingerprint/details",
+   "id": "read-dsl-authoring-fingerprint",
+   "status": 200,
+   "bytes": 184519,
+   "ms": 6231,
+   "sha256": "c5a829ce7cfab790bd55ecbb2ac44e7f308e8f88d62e2ea92656dfc05f44e182",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/read-flight-recording/details",
+   "id": "read-flight-recording",
+   "status": 200,
+   "bytes": 183871,
+   "ms": 16578,
+   "sha256": "957d40046e9f945d7260b9dd74a89af2ed6a34755b2178058c57972a662ce7b8",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/read-objective-agent-readiness/details",
+   "id": "read-objective-agent-readiness",
+   "status": 200,
+   "bytes": 187608,
+   "ms": 4928,
+   "sha256": "2b83c256b34edb70451d47d06d04fcea9eaa64383f93deb6777c741b15934338",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/read-retained-artifact/details",
+   "id": "read-retained-artifact",
+   "status": 200,
+   "bytes": 181424,
+   "ms": 4969,
+   "sha256": "5fae4de757fb5da56bb1e4c9235b0926ac7202bd30e4b81ae5de9e60e98d3c58",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/read-standards-crosswalk/details",
+   "id": "read-standards-crosswalk",
+   "status": 200,
+   "bytes": 185872,
+   "ms": 4689,
+   "sha256": "a9bb5882b1a237a44c8002a690ddb74afd43925c00fad060059b3e63ba0cb255",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/realize-node-execute-bounded-process/details",
+   "id": "realize-node-execute-bounded-process",
+   "status": 200,
+   "bytes": 261991,
+   "ms": 5261,
+   "sha256": "b4d6a50e2faa9a3b40822a0c4f2e2c9704874a28d9ea15fb01dc0dc3364672eb",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/render-scenario-topology-page/details",
+   "id": "render-scenario-topology-page",
+   "status": 200,
+   "bytes": 266686,
+   "ms": 5578,
+   "sha256": "4a3f9ea5e417d9669c4392bdb1eaed6cc8b3122cd9489227a66d7c1f2ac4eea7",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/resolve-api-request/details",
+   "id": "resolve-api-request",
+   "status": 200,
+   "bytes": 391781,
+   "ms": 5160,
+   "sha256": "5f64f61189aca0227102cfcf312cfa0f5da1f1aade5be9bb0c1365d79cd6fe57",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/resolve-product-promise-fit/details",
+   "id": "resolve-product-promise-fit",
+   "status": 200,
+   "bytes": 571372,
+   "ms": 5209,
+   "sha256": "0678d9078b20cf9ed49d2cb6fc0d0ebbc9979043249f5a8c3df630a18623c1e7",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/review-flight-plan/details",
+   "id": "review-flight-plan",
+   "status": 200,
+   "bytes": 246775,
+   "ms": 5301,
+   "sha256": "28fd6c2d0d497f816a47e7d60931d957cc9dd4c792186cae642d0d91689ad867",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/sda-cli-invoke/details",
+   "id": "sda-cli-invoke",
+   "status": 200,
+   "bytes": 167898,
+   "ms": 4058,
+   "sha256": "141ab8cd54fb318780e012ca4a90dbee0d346cb479055b61b42a95129ffef6ba",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/sda-governed-http-exchange-port.v1/details",
+   "id": "sda-governed-http-exchange-port.v1",
+   "status": 422,
+   "bytes": 235,
+   "ms": 3338,
+   "body": {
+    "error": {
+     "code": "CELL_EXECUTION_FAILED",
+     "message": "Cannot insert the value NULL into column 'execution_operation_pk', table '@narr'; column does not allow nulls. INSERT fails.\nThe statement has been terminated."
+    }
+   }
+  },
+  {
+   "route": "GET /sfx/v1/circuits/sda-scenario-semantic-carrier-extraction-port.v1/details",
+   "id": "sda-scenario-semantic-carrier-extraction-port.v1",
+   "status": 422,
+   "bytes": 235,
+   "ms": 3249,
+   "body": {
+    "error": {
+     "code": "CELL_EXECUTION_FAILED",
+     "message": "Cannot insert the value NULL into column 'execution_operation_pk', table '@narr'; column does not allow nulls. INSERT fails.\nThe statement has been terminated."
+    }
+   }
+  },
+  {
+   "route": "GET /sfx/v1/circuits/sfx-brotli-decode-port.v1/details",
+   "id": "sfx-brotli-decode-port.v1",
+   "status": 422,
+   "bytes": 235,
+   "ms": 3339,
+   "body": {
+    "error": {
+     "code": "CELL_EXECUTION_FAILED",
+     "message": "Cannot insert the value NULL into column 'execution_operation_pk', table '@narr'; column does not allow nulls. INSERT fails.\nThe statement has been terminated."
+    }
+   }
+  },
+  {
+   "route": "GET /sfx/v1/circuits/sfx-identity-evidence-read-run-port.v1/details",
+   "id": "sfx-identity-evidence-read-run-port.v1",
+   "status": 422,
+   "bytes": 235,
+   "ms": 3230,
+   "body": {
+    "error": {
+     "code": "CELL_EXECUTION_FAILED",
+     "message": "Cannot insert the value NULL into column 'execution_operation_pk', table '@narr'; column does not allow nulls. INSERT fails.\nThe statement has been terminated."
+    }
+   }
+  },
+  {
+   "route": "GET /sfx/v1/circuits/sfx-vault-file-read-port.v1/details",
+   "id": "sfx-vault-file-read-port.v1",
+   "status": 422,
+   "bytes": 235,
+   "ms": 3350,
+   "body": {
+    "error": {
+     "code": "CELL_EXECUTION_FAILED",
+     "message": "Cannot insert the value NULL into column 'execution_operation_pk', table '@narr'; column does not allow nulls. INSERT fails.\nThe statement has been terminated."
+    }
+   }
+  },
+  {
+   "route": "GET /sfx/v1/circuits/store-credential/details",
+   "id": "store-credential",
+   "status": 200,
+   "bytes": 170048,
+   "ms": 5081,
+   "sha256": "bdc08abe82d4fdcfe268b83a0a03c42e2d127eea3add385aa1ce10b8bcbb3f26",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/verify-admitted-capability-lifecycle/details",
+   "id": "verify-admitted-capability-lifecycle",
+   "status": 200,
+   "bytes": 549268,
+   "ms": 5552,
+   "sha256": "519c5012ffbf141557e8f838d407dca64691f8ccb279f3371a297ba208715bc9",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/verify-retained-delivery-bytes/details",
+   "id": "verify-retained-delivery-bytes",
+   "status": 200,
+   "bytes": 229464,
+   "ms": 5547,
+   "sha256": "ec99c6f7ccb4558364a40d20883454ce1e11929df60a4be649e9e05384a430cc",
+   "file": "details.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/circuits/accept-worker-handoff/details",
+   "id": "accept-worker-handoff",
+   "status": 200,
+   "bytes": 205402,
+   "sha256": "3b1f764616a383026572c1f0051224add62957008e949a2133348da60dd999b6",
+   "file": "details.json.gz",
+   "sample": false
+  },
+  {
+   "route": "GET /sfx/v1/circuits/list-providers/details",
+   "id": "list-providers",
+   "status": 200,
+   "bytes": 179392,
+   "sha256": "b211fa3ff516b6b310b40ab34fc13480582afa95a10865688f75f512d3b61dee",
+   "file": "details.json.gz",
+   "sample": false
+  }
+ ]
+}

@@ -1,0 +1,1133 @@
+{
+ "read": {
+  "at": "2026-12-05T18:32:42.2424441Z",
+  "label": "05 Dec 2026",
+  "day": "05 Dec",
+  "environment": "Staging",
+  "catalogue": {
+   "route": "GET /sfx/v1/circuits",
+   "entries": 862
+  },
+  "sample": {
+   "tried": 68,
+   "read": 62,
+   "failed": [
+    {
+     "id": "sfx-sqlserver-read-port.v1",
+     "status": 422,
+     "code": "CELL_EXECUTION_FAILED"
+    },
+    {
+     "id": "sda-embodiment-plan-port.v1",
+     "status": 422,
+     "code": "CELL_EXECUTION_FAILED"
+    },
+    {
+     "id": "generic-capability-invocation.v1",
+     "status": 422,
+     "code": "CELL_EXECUTION_FAILED"
+    },
+    {
+     "id": "sda-governed-http-exchange-port.v1",
+     "status": 422,
+     "code": "CELL_EXECUTION_FAILED"
+    },
+    {
+     "id": "sda-scenario-semantic-carrier-extraction-port.v1",
+     "status": 422,
+     "code": "CELL_EXECUTION_FAILED"
+    },
+    {
+     "id": "sfx-brotli-decode-port.v1",
+     "status": 422,
+     "code": "CELL_EXECUTION_FAILED"
+    },
+    {
+     "id": "sfx-identity-evidence-read-run-port.v1",
+     "status": 422,
+     "code": "CELL_EXECUTION_FAILED"
+    },
+    {
+     "id": "sfx-vault-file-read-port.v1",
+     "status": 422,
+     "code": "CELL_EXECUTION_FAILED"
+    }
+   ]
+  },
+  "topology": {
+   "key": "topology",
+   "capabilities": 500,
+   "total": 862,
+   "relationships": 0,
+   "truncated": true
+  }
+ },
+ "figures": {
+  "entries": 862,
+  "product": 761,
+  "platform": 101,
+  "sampled": 62,
+  "contracts": 230,
+  "resolved": 230,
+  "operations": 327,
+  "references": 699,
+  "mechanics": 27,
+  "calls": {
+   "fixed": 51,
+   "runtime": 49,
+   "asProvider": 12
+  },
+  "actors": 116,
+  "words": 178
+ },
+ "levels": {
+  "identity": 8,
+  "affordance": 4,
+  "scenario": 4,
+  "execution": 2,
+  "physical": 2
+ },
+ "findings": [
+  {
+   "id": "mechanic-undeclared",
+   "level": "execution",
+   "severity": "danger",
+   "scope": "sample",
+   "found": true,
+   "n": 20,
+   "of": 27,
+   "line": "28 of 62 sampled capabilities",
+   "subject": "sda-embodiment-plan-port.v1",
+   "alert": "Details read failed · 422",
+   "evidence": [
+    {
+     "label": "Sampled operations",
+     "value": "55"
+    },
+    {
+     "label": "Sampled callers",
+     "value": "28"
+    },
+    {
+     "label": "Providers listed through it",
+     "value": "16"
+    }
+   ],
+   "missing": [
+    "name",
+    "mode",
+    "story",
+    "scenario"
+   ],
+   "members": [
+    "sda-embodiment-plan-port.v1",
+    "generic-capability-invocation.v1",
+    "sfx-vault-host-read-port.v1",
+    "sfx-vault-reference-carry-port.v1",
+    "sfx-estate-credential-port.v1",
+    "sfx-estate-run-statement-port.v1",
+    "sfx-identity-credential-port.v1",
+    "sfx-vault-reference-read-port.v1",
+    "cpython-binascii-bounded-v1-port.v1",
+    "sda-argv-reading-port.v1",
+    "sfx-estate-csharp-missing-positive-integer-port.v1",
+    "sfx-estate-data-source-port.v1",
+    "sfx-http-vault-exchange-port.v1",
+    "sfx-identity-evidence-complete-run-port.v1",
+    "sfx-identity-list-principal-runs-port.v1",
+    "sfx-identity-read-flight-recording-port.v1",
+    "sfx-sqlserver-execute-port.v1",
+    "sfx-sqlserver-statement-port.v1",
+    "sfx-vault-host-write-port.v1",
+    "sfx-vault-reference-seal-port.v1"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "declarations?decl=sda-embodiment-plan-port-v1&level=scenario",
+    "label": "Open declaration",
+    "glyph": "external"
+   },
+   "opens": true
+  },
+  {
+   "id": "provider-identity",
+   "level": "physical",
+   "severity": "danger",
+   "scope": "sample",
+   "found": true,
+   "n": 3,
+   "of": 65,
+   "line": "3 capabilities refused",
+   "subject": "generic-capability-invocation",
+   "alert": "TOPOLOGY_PROVIDER_NOT_DECLARED",
+   "evidence": [
+    {
+     "label": "Refused callers",
+     "value": "2"
+    },
+    {
+     "label": "Rule",
+     "value": "provider_identity_declared"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "generic-capability-invocation",
+    "argv-provider.provideArguments"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "providers?prov=generic-capability-invocation&resolve=bind",
+    "label": "Resolve provider",
+    "glyph": "external"
+   },
+   "opens": true
+  },
+  {
+   "id": "provider-role",
+   "level": "physical",
+   "severity": "warn",
+   "scope": "sample",
+   "found": true,
+   "n": 625,
+   "of": 699,
+   "line": "625 of 699 sampled references",
+   "subject": "fixture-166-provider",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Sampled references",
+     "value": "699"
+    },
+    {
+     "label": "Without a role",
+     "value": "625"
+    },
+    {
+     "label": "Fixture and simulator providers",
+     "value": "13"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "fixture-166-provider",
+    "generic-capability-invocation",
+    "fixture-fin15-provider",
+    "fixture-rt1-provider",
+    "sfx-provider-simulator.capability-invocation.v1",
+    "sfx-provider-simulator.model-response.v1",
+    "vrc-accept-provider",
+    "vrc-candidate-provider",
+    "vrc-conform-provider",
+    "vrc-context-provider",
+    "vrc-evidence-provider",
+    "vrc-invoke-provider",
+    "vrc-migration-provider",
+    "vrc-repo-provider",
+    "argv-provider.provideArguments",
+    "cpython-binascii-bounded-v1",
+    "design-altitude-contracts-provider",
+    "design-altitude-feature-provider",
+    "design-altitude-intent-provider",
+    "design-altitude-providers-provider",
+    "design-altitude-topology-provider",
+    "http-client-vault-exchange",
+    "scenario_kernel.adapters.SemanticTransformationEngine",
+    "scenario_kernel.platform.consumer"
+   ],
+   "more": 34,
+   "repair": {
+    "href": "providers?prov=fixture-166-provider&resolve=fixture",
+    "label": "Give a role",
+    "glyph": "external"
+   },
+   "opens": true
+  },
+  {
+   "id": "vocabulary-uncontrolled",
+   "level": "scenario",
+   "severity": "warn",
+   "scope": "catalogue",
+   "found": true,
+   "n": 179,
+   "of": 254,
+   "line": "179 of 254 statuses used once",
+   "subject": "ACCEPTED",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Distinct statuses",
+     "value": "254"
+    },
+    {
+     "label": "Used by one capability",
+     "value": "179"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "ACCEPTED",
+    "ADMITTED",
+    "AGENT_MEMORY_NOT_FOUND",
+    "ALLOWED",
+    "ALTITUDE_REQUEST_EMBEDDED_CONTEXT",
+    "ALTITUDE_REQUEST_OVERSIZED",
+    "AMBIGUOUS",
+    "AMBIGUOUS_COUNTERPART",
+    "APPENDED",
+    "ASSEMBLED",
+    "ATTACHED",
+    "AUTHENTICATED",
+    "AWAITING_DECISION",
+    "BASELINE",
+    "BATCHES_COMPLETE",
+    "BEGUN",
+    "BOUND_CONSISTENT",
+    "BOUND_INCONSISTENT",
+    "BOUND_NO_COUNTERPART",
+    "BSP",
+    "CAPABILITY_DELIVERABLE_ABSENT",
+    "CAPABILITY_DELIVERABLE_NOT_RETAINED",
+    "CAPABILITY_DELIVERABLE_UNDECLARED",
+    "CAPABILITY_FIT_NOT_APPLICABLE"
+   ],
+   "more": 155,
+   "repair": {
+    "href": "vocabulary",
+    "label": "Open vocabulary",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "template-text",
+   "level": "affordance",
+   "severity": "warn",
+   "scope": "catalogue",
+   "found": true,
+   "n": 40,
+   "of": 862,
+   "line": "40 catalogue entries",
+   "subject": "list-providers",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Catalogue entries",
+     "value": "40"
+    },
+    {
+     "label": "Template words",
+     "value": "Write a database-defined message to standard output"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "list-providers",
+    "read-capability-meaning",
+    "admit-declared-contract",
+    "author-provider-configuration-change",
+    "authoring-altitude-model-stubs",
+    "carry-consumer-authority-context",
+    "compile-declared-authority",
+    "compose-resolve-equity-market-price-evidence",
+    "consumer-execution-provider",
+    "contract-admission-provider",
+    "database-query-provider",
+    "dispatch-pair-demo",
+    "execute-consumer-plan",
+    "execute-semantic-execution-graph",
+    "execute-semantic-value-graph",
+    "hello-world-2",
+    "hello-world-sql",
+    "invoke-database-capability",
+    "load-memory-scenario",
+    "plan-capability-embodiment",
+    "plan-consumer-execution",
+    "project-native-expressions",
+    "proof-flow",
+    "read-authority"
+   ],
+   "more": 16,
+   "repair": {
+    "href": "consistency?cap=list-providers",
+    "label": "Trace the promise",
+    "glyph": "external"
+   },
+   "opens": true
+  },
+  {
+   "id": "statuses-unclassified",
+   "level": "scenario",
+   "severity": "warn",
+   "scope": "sample",
+   "found": true,
+   "n": 18,
+   "of": 62,
+   "line": "18 of 62 sampled capabilities",
+   "subject": "author-provider-configuration-change",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Sampled capabilities",
+     "value": "18 of 62"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "author-provider-configuration-change",
+    "bind-external-credential-reference",
+    "construct-consumer-projection-plan",
+    "consumer-write-provider",
+    "detect-hand-authored-code",
+    "evaluate-sidefx-proof-binding",
+    "generate-governed-narration",
+    "list-providers",
+    "manage-capability-capsule",
+    "project-capability-revelation",
+    "propose-capability-circuit",
+    "provision-capability-artifacts",
+    "read-argv-note",
+    "read-capability-meaning",
+    "realize-node-execute-bounded-process",
+    "resolve-product-promise-fit",
+    "sda-cli-invoke",
+    "verify-admitted-capability-lifecycle"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "vocabulary",
+    "label": "Open vocabulary",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "promise-missing",
+   "level": "affordance",
+   "severity": "warn",
+   "scope": "catalogue",
+   "found": true,
+   "n": 11,
+   "of": 862,
+   "line": "11 product capabilities",
+   "subject": "authority-read-provider",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Product capabilities",
+     "value": "11"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "authority-read-provider",
+    "consumer-object-provider",
+    "consumer-plan-provider",
+    "consumer-write-provider",
+    "embodiment-plan-provider",
+    "embodiment-write-provider",
+    "enroll-ide-user",
+    "execution-graph-read-provider",
+    "native-expression-projection",
+    "provision-capability-artifacts",
+    "resolve-estate-dependency-closure"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "consistency",
+    "label": "Trace the promise",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "placeholder-promise",
+   "level": "affordance",
+   "severity": "warn",
+   "scope": "catalogue",
+   "found": true,
+   "n": 8,
+   "of": 862,
+   "line": "8 catalogue entries",
+   "subject": "advance-sidefx-current-corpus-pointer",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Catalogue entries",
+     "value": "8"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "advance-sidefx-current-corpus-pointer",
+    "execute-admitted-capability",
+    "manage-capability-capsule",
+    "project-capability-revelation",
+    "publish-sidefx-evidence-receipt",
+    "resolve-capability-reinforcing-fit",
+    "resolve-scenario-reinforcing-fit",
+    "verify-reinforcing-fit-language"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "consistency",
+    "label": "Trace the promise",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "status-slip",
+   "level": "scenario",
+   "severity": "warn",
+   "scope": "sample",
+   "found": true,
+   "n": 2,
+   "of": 82,
+   "line": "2 sampled statuses",
+   "subject": "NO_ROUTE",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Sampled statuses",
+     "value": "2"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "NO_ROUTE",
+    "projected"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "vocabulary?term=no-route",
+    "label": "Review the term",
+    "glyph": "external"
+   },
+   "opens": true
+  },
+  {
+   "id": "relationships-unpublished",
+   "level": "execution",
+   "severity": "warn",
+   "scope": "topology",
+   "found": true,
+   "n": 1,
+   "of": 1,
+   "line": "500 of 862 entries returned",
+   "subject": "topology",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Entries returned",
+     "value": "500 of 862"
+    },
+    {
+     "label": "Relationships",
+     "value": "0"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "topology"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "relationships",
+    "label": "Open relationships",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "circuit-unavailable",
+   "level": "identity",
+   "severity": "info",
+   "scope": "catalogue",
+   "found": true,
+   "n": 862,
+   "of": 862,
+   "line": "862 of 862 entries say no circuit",
+   "subject": "accept-worker-handoff",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Entries saying no circuit",
+     "value": "862 of 862"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "accept-worker-handoff",
+    "adapt-job-market-intelligence-evidence",
+    "admit-api-run",
+    "admit-api-run-live",
+    "admit-canonical-circuit-blueprint",
+    "admit-capability-authority",
+    "admit-capsule-execution-closure",
+    "admit-consumer-source-facts",
+    "admit-declared-contract",
+    "admit-execution-vector",
+    "admit-external-market-representation",
+    "admit-grid-move",
+    "admit-kernel-specification",
+    "admit-language-declaration",
+    "admit-registry-asset",
+    "admit-schema-family",
+    "advance-sidefx-current-corpus-pointer",
+    "analysis-capability-composition-assemble",
+    "analysis-capability-composition-clone",
+    "analysis-capability-composition-contracts",
+    "analysis-capability-composition-decompose",
+    "analysis-capability-composition-draft",
+    "analysis-capability-composition-feature",
+    "analysis-capability-composition-mechanic"
+   ],
+   "more": 838,
+   "repair": {
+    "href": "explorer",
+    "label": "Explore",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "domain-unplaced",
+   "level": "identity",
+   "severity": "info",
+   "scope": "catalogue",
+   "found": true,
+   "n": 191,
+   "of": 761,
+   "line": "191 of 761 by keyword matching",
+   "subject": "admit-capability-authority",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Product capabilities",
+     "value": "761"
+    },
+    {
+     "label": "Unplaced",
+     "value": "191"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "admit-capability-authority",
+    "admit-consumer-source-facts",
+    "admit-declared-contract",
+    "admit-grid-move",
+    "admit-registry-asset",
+    "apply-data-source-revision",
+    "argv-provider",
+    "assess-summary-fidelity",
+    "authority-read-provider",
+    "await-owner-decision",
+    "build-capability-lineage-batch",
+    "build-grid-frame",
+    "call-mcp-tool",
+    "capture-estate-live-observation",
+    "capture-estate-live-observation-facts",
+    "carry-consumer-authority-context",
+    "clone-capability",
+    "compile-declared-authority",
+    "connect-mcp-server",
+    "construct-consumer-projection-plan",
+    "construct-embodiment-plan",
+    "construct-model-connection-runtime-closure",
+    "construct-transformation-removal",
+    "consumer-execution-provider"
+   ],
+   "more": 167,
+   "repair": {
+    "href": "classification",
+    "label": "Classify",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "feature-own",
+   "level": "identity",
+   "severity": "info",
+   "scope": "sample",
+   "found": true,
+   "n": 62,
+   "of": 62,
+   "line": "62 of 62 sampled capabilities",
+   "subject": "accept-worker-handoff",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Sampled capabilities",
+     "value": "62 of 62"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "accept-worker-handoff",
+    "admit-consumer-source-facts",
+    "analysis-capability-composition-mechanic",
+    "analysis-read-selected-definition",
+    "apply-declared-change",
+    "assess-summary-fidelity",
+    "author-provider-configuration-change",
+    "bind-external-credential-reference",
+    "compile-capability-dsl",
+    "complete-run-evidence",
+    "construct-consumer-projection-plan",
+    "consumer-write-provider",
+    "csharp-missing-positive-integer",
+    "deliver-financial-report",
+    "detect-hand-authored-code",
+    "download-artifact",
+    "evaluate-sidefx-proof-binding",
+    "fetch-financial-fundamentals",
+    "generate-executive-financial-report-v11",
+    "generate-executive-financial-report-v17",
+    "generate-governed-narration",
+    "http-exchange",
+    "list-principal-runs",
+    "list-providers"
+   ],
+   "more": 38,
+   "repair": {
+    "href": "classification",
+    "label": "Classify",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "name-differs",
+   "level": "identity",
+   "severity": "info",
+   "scope": "catalogue",
+   "found": true,
+   "n": 50,
+   "of": 862,
+   "line": "50 catalogue entries",
+   "subject": "admit-capability-authority",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Catalogue entries",
+     "value": "50"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "admit-capability-authority",
+    "authenticate-ide-user",
+    "author-canonical-circuit-blueprint-candidate",
+    "author-canonical-feature",
+    "author-capability-candidate-from-feature-reference",
+    "author-capability-in-estate-database",
+    "author-capability-scenario-conveyor",
+    "author-tooling-capability-candidate",
+    "bind-canonical-blueprint-review",
+    "compare-projected-tooling-migration-oracle",
+    "deliver-capsule-estate-cli",
+    "detect-hand-authored-code",
+    "determine-candidate-origin",
+    "enroll-ide-user",
+    "evaluate-semantic-carrier-compilation-evidence",
+    "evaluate-sidefx-proof-binding",
+    "execute-governed-serial-tooling-migration",
+    "extract-semantic-carrier-graph",
+    "generate-executive-financial-report-v11",
+    "generate-executive-financial-report-v12",
+    "generate-executive-financial-report-v13",
+    "generate-executive-financial-report-v14",
+    "generate-executive-financial-report-v15",
+    "generate-executive-financial-report-v17"
+   ],
+   "more": 26,
+   "repair": {
+    "href": "generations",
+    "label": "Reconcile versions",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "version-suffix",
+   "level": "identity",
+   "severity": "info",
+   "scope": "catalogue",
+   "found": true,
+   "n": 31,
+   "of": 862,
+   "line": "31 catalogue IDs",
+   "subject": "authoring-sla-assess-fulfillment-v1",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Catalogue IDs",
+     "value": "31"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "authoring-sla-assess-fulfillment-v1",
+    "authoring-sla-compile-v1",
+    "authoring-sla-design-v1",
+    "authoring-sla-draft-variation-v1",
+    "authoring-sla-inspect-v1",
+    "authoring-sla-install-revision-v1",
+    "authoring-sla-readback-v1",
+    "authoring-sla-select-evidence-v1",
+    "generate-executive-financial-report-v10",
+    "generate-executive-financial-report-v11",
+    "generate-executive-financial-report-v12",
+    "generate-executive-financial-report-v13",
+    "generate-executive-financial-report-v14",
+    "generate-executive-financial-report-v15",
+    "generate-executive-financial-report-v17",
+    "generate-executive-financial-report-v2",
+    "generate-executive-financial-report-v3",
+    "generate-executive-financial-report-v4",
+    "generate-executive-financial-report-v5",
+    "generate-executive-financial-report-v6",
+    "generate-executive-financial-report-v7",
+    "generate-executive-financial-report-v8",
+    "generate-executive-financial-report-v9",
+    "govern-strategic-decision-v2"
+   ],
+   "more": 7,
+   "repair": {
+    "href": "generations",
+    "label": "Reconcile versions",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "demo-unmarked",
+   "level": "identity",
+   "severity": "info",
+   "scope": "catalogue",
+   "found": true,
+   "n": 21,
+   "of": 862,
+   "line": "21 catalogue entries",
+   "subject": "analysis-draw-seeded-range",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Catalogue entries",
+     "value": "21"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "analysis-draw-seeded-range",
+    "concurrent-fanout-demo",
+    "csharp-maximum-adjacent-gap",
+    "csharp-missing-positive-integer",
+    "csharp-widest-vertical-path",
+    "dispatch-pair-demo",
+    "greet-by-name",
+    "hello-world-2",
+    "hello-world-sql",
+    "lane3-authoring-proof",
+    "lane3-placement-sandbox",
+    "missing-positive-integer",
+    "procedural-dungeon-dispatch-command",
+    "procedural-dungeon-governed-execution",
+    "procedural-dungeon-visibility-render",
+    "proof-flow",
+    "read-demo-acceptance",
+    "request-capability-from-objective-fixture",
+    "route-two-child-proof",
+    "run-pilot-container",
+    "say-hello-world"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "classification?domain=demonstration",
+    "label": "Classify",
+    "glyph": "external"
+   },
+   "opens": true
+  },
+  {
+   "id": "provider-named",
+   "level": "identity",
+   "severity": "info",
+   "scope": "catalogue",
+   "found": true,
+   "n": 21,
+   "of": 862,
+   "line": "21 catalogue entries",
+   "subject": "argv-provider",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Catalogue entries",
+     "value": "21"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "argv-provider",
+    "authority-read-provider",
+    "consumer-execution-provider",
+    "consumer-object-provider",
+    "consumer-plan-provider",
+    "consumer-write-provider",
+    "contract-admission-provider",
+    "database-query-provider",
+    "embodiment-plan-provider",
+    "embodiment-write-provider",
+    "execution-graph-read-provider",
+    "model-add-provider",
+    "model-bind-provider",
+    "model-bind-slot-provider",
+    "model-configure-provider",
+    "model-declare-estate-provider",
+    "model-declare-fixture-provider",
+    "model-declare-overlay-provider",
+    "model-remove-provider",
+    "model-swap-port-provider",
+    "speech-provider"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "classification",
+    "label": "Classify",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "mode-missing",
+   "level": "identity",
+   "severity": "info",
+   "scope": "catalogue",
+   "found": true,
+   "n": 16,
+   "of": 862,
+   "line": "16 catalogue entries",
+   "subject": "sda-embodiment-plan-port.v1",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Catalogue entries",
+     "value": "16"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "sda-embodiment-plan-port.v1",
+    "author-canonical-feature",
+    "author-capability-candidate-from-feature-reference",
+    "author-capability-scenario-conveyor",
+    "detect-hand-authored-code",
+    "determine-candidate-origin",
+    "evaluate-sidefx-proof-binding",
+    "ingest-sidefx-json-authority",
+    "project-consumer-execution-embodiment-v2",
+    "realize-admitted-capability",
+    "resolve-governed-model-invocation-profile",
+    "resolve-governed-task",
+    "sda-governed-filesystem-output-port.v1",
+    "verify-capability-scenario-outcomes",
+    "verify-governed-model-invocation-parity",
+    "verify-sidefx-durable-store-admission"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "declarations?decl=sda-embodiment-plan-port-v1&level=identity",
+    "label": "Open declaration",
+    "glyph": "external"
+   },
+   "opens": true
+  },
+  {
+   "id": "scenario-named-apart",
+   "level": "scenario",
+   "severity": "info",
+   "scope": "catalogue",
+   "found": true,
+   "n": 11,
+   "of": 862,
+   "line": "11 catalogue entries",
+   "subject": "admit-capability-authority",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Catalogue entries",
+     "value": "11"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "admit-capability-authority",
+    "evaluate-semantic-carrier-compilation-evidence",
+    "extract-semantic-carrier-graph",
+    "ingest-sidefx-json-authority",
+    "manage-capability-capsule",
+    "manage-capsule-estate",
+    "project-and-prove-semantic-carrier-graph",
+    "prove-monotonic-execution-circuit",
+    "reveal-and-refine-capability-meaning",
+    "speech-provider",
+    "validate-semantic-carrier"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "consistency",
+    "label": "Trace the promise",
+    "glyph": "external"
+   },
+   "opens": false
+  },
+  {
+   "id": "garbled-text",
+   "level": "affordance",
+   "severity": "info",
+   "scope": "catalogue",
+   "found": true,
+   "n": 1,
+   "of": 862,
+   "line": "1 catalogue entries",
+   "subject": "generate-executive-financial-report-v14",
+   "alert": null,
+   "evidence": [
+    {
+     "label": "Catalogue entries",
+     "value": "1"
+    }
+   ],
+   "missing": [],
+   "members": [
+    "generate-executive-financial-report-v14"
+   ],
+   "more": 0,
+   "repair": {
+    "href": "consistency",
+    "label": "Trace the promise",
+    "glyph": "external"
+   },
+   "opens": false
+  }
+ ],
+ "queues": {
+  "all-all": {
+   "mechanic-undeclared": true,
+   "provider-identity": true,
+   "provider-role": true,
+   "vocabulary-uncontrolled": true,
+   "template-text": true,
+   "statuses-unclassified": true,
+   "promise-missing": true,
+   "placeholder-promise": true,
+   "status-slip": true,
+   "relationships-unpublished": true,
+   "circuit-unavailable": true,
+   "domain-unplaced": true,
+   "feature-own": true,
+   "name-differs": true,
+   "version-suffix": true,
+   "demo-unmarked": true,
+   "provider-named": true,
+   "mode-missing": true,
+   "scenario-named-apart": true,
+   "garbled-text": true
+  },
+  "all-danger": {
+   "mechanic-undeclared": true,
+   "provider-identity": true
+  },
+  "all-warn": {
+   "provider-role": true,
+   "vocabulary-uncontrolled": true,
+   "template-text": true,
+   "statuses-unclassified": true,
+   "promise-missing": true,
+   "placeholder-promise": true,
+   "status-slip": true,
+   "relationships-unpublished": true
+  },
+  "all-info": {
+   "circuit-unavailable": true,
+   "domain-unplaced": true,
+   "feature-own": true,
+   "name-differs": true,
+   "version-suffix": true,
+   "demo-unmarked": true,
+   "provider-named": true,
+   "mode-missing": true,
+   "scenario-named-apart": true,
+   "garbled-text": true
+  },
+  "catalogue-all": {
+   "vocabulary-uncontrolled": true,
+   "template-text": true,
+   "promise-missing": true,
+   "placeholder-promise": true,
+   "circuit-unavailable": true,
+   "domain-unplaced": true,
+   "name-differs": true,
+   "version-suffix": true,
+   "demo-unmarked": true,
+   "provider-named": true,
+   "mode-missing": true,
+   "scenario-named-apart": true,
+   "garbled-text": true
+  },
+  "catalogue-danger": {},
+  "catalogue-warn": {
+   "vocabulary-uncontrolled": true,
+   "template-text": true,
+   "promise-missing": true,
+   "placeholder-promise": true
+  },
+  "catalogue-info": {
+   "circuit-unavailable": true,
+   "domain-unplaced": true,
+   "name-differs": true,
+   "version-suffix": true,
+   "demo-unmarked": true,
+   "provider-named": true,
+   "mode-missing": true,
+   "scenario-named-apart": true,
+   "garbled-text": true
+  },
+  "sample-all": {
+   "mechanic-undeclared": true,
+   "provider-identity": true,
+   "provider-role": true,
+   "statuses-unclassified": true,
+   "status-slip": true,
+   "feature-own": true
+  },
+  "sample-danger": {
+   "mechanic-undeclared": true,
+   "provider-identity": true
+  },
+  "sample-warn": {
+   "provider-role": true,
+   "statuses-unclassified": true,
+   "status-slip": true
+  },
+  "sample-info": {
+   "feature-own": true
+  },
+  "topology-all": {
+   "relationships-unpublished": true
+  },
+  "topology-danger": {},
+  "topology-warn": {
+   "relationships-unpublished": true
+  },
+  "topology-info": {}
+ },
+ "blank": {
+  "catalogue-danger": true,
+  "topology-danger": true,
+  "topology-info": true
+ }
+}

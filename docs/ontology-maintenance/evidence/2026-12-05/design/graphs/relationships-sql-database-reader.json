@@ -1,0 +1,140 @@
+{
+ "id": "relationships-sql-database-reader",
+ "title": "sql-database-reader",
+ "width": 780,
+ "height": 626,
+ "box": "0 0 780 626",
+ "nodes": [
+  {
+   "id": "accept-worker-handoff",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": null,
+   "to": null,
+   "x": 30,
+   "y": 30,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "deliver-financial-report",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": null,
+   "to": null,
+   "x": 30,
+   "y": 150,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "orchestrate-scoped-worker-flights",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": null,
+   "to": null,
+   "x": 30,
+   "y": 270,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "serve-api-request",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": null,
+   "to": "explorer?obj=serve-api-request",
+   "x": 30,
+   "y": 390,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "start-workflow-run",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": null,
+   "to": null,
+   "x": 30,
+   "y": 510,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "sql-database-reader",
+   "kind": "capability",
+   "tone": "warn",
+   "focus": true,
+   "tag": "as-provider",
+   "to": "relationships?rel=sql-database-reader",
+   "x": 450,
+   "y": 270,
+   "w": 300,
+   "h": 86
+  }
+ ],
+ "edges": [
+  {
+   "from": "accept-worker-handoff",
+   "to": "sql-database-reader",
+   "label": "as-provider",
+   "tone": "warn",
+   "named": true,
+   "d": "M 330 73 C 390 73 390 313 442 313",
+   "lx": 390,
+   "ly": 193,
+   "bx": 342,
+   "by": 182
+  },
+  {
+   "from": "deliver-financial-report",
+   "to": "sql-database-reader",
+   "label": "as-provider",
+   "tone": "warn",
+   "named": false,
+   "d": "M 330 193 C 390 193 390 313 442 313",
+   "lx": 390,
+   "ly": 253,
+   "bx": 342,
+   "by": 242
+  },
+  {
+   "from": "orchestrate-scoped-worker-flights",
+   "to": "sql-database-reader",
+   "label": "as-provider",
+   "tone": "warn",
+   "named": false,
+   "d": "M 330 313 C 390 313 390 313 442 313",
+   "lx": 390,
+   "ly": 313,
+   "bx": 342,
+   "by": 302
+  },
+  {
+   "from": "serve-api-request",
+   "to": "sql-database-reader",
+   "label": "as-provider",
+   "tone": "warn",
+   "named": false,
+   "d": "M 330 433 C 390 433 390 313 442 313",
+   "lx": 390,
+   "ly": 373,
+   "bx": 342,
+   "by": 362
+  },
+  {
+   "from": "start-workflow-run",
+   "to": "sql-database-reader",
+   "label": "as-provider",
+   "tone": "warn",
+   "named": false,
+   "d": "M 330 553 C 390 553 390 313 442 313",
+   "lx": 390,
+   "ly": 433,
+   "bx": 342,
+   "by": 422
+  }
+ ],
+ "calls": 7,
+ "callers": 5
+}

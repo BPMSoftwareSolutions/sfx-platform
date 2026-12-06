@@ -1,0 +1,339 @@
+{
+ "distinct": 254,
+ "single": 179,
+ "capabilities": 862,
+ "rule": "status-slip",
+ "sets": [
+  {
+   "id": "completion",
+   "label": "Completion",
+   "terms": [
+    {
+     "term": "COMPLETE",
+     "key": "complete",
+     "uses": 8,
+     "success": 0,
+     "failure": 0,
+     "sampled": 0,
+     "review": "compare"
+    },
+    {
+     "term": "COMPLETED",
+     "key": "completed",
+     "uses": 3,
+     "success": 0,
+     "failure": 0,
+     "sampled": 0,
+     "review": "compare"
+    },
+    {
+     "term": "SUCCESS",
+     "key": "success",
+     "uses": 1,
+     "success": 0,
+     "failure": 0,
+     "sampled": 0,
+     "review": "compare"
+    }
+   ]
+  },
+  {
+   "id": "passing",
+   "label": "Passing",
+   "terms": [
+    {
+     "term": "PASS",
+     "key": "pass",
+     "uses": 2,
+     "success": 0,
+     "failure": 0,
+     "sampled": 0,
+     "review": "compare"
+    },
+    {
+     "term": "PASSED",
+     "key": "passed",
+     "uses": 2,
+     "success": 0,
+     "failure": 0,
+     "sampled": 0,
+     "review": "compare"
+    },
+    {
+     "term": "VERIFIED",
+     "key": "verified",
+     "uses": 8,
+     "success": 2,
+     "failure": 0,
+     "sampled": 2,
+     "review": "inspect"
+    }
+   ]
+  },
+  {
+   "id": "failure",
+   "label": "Failure",
+   "terms": [
+    {
+     "term": "FAIL",
+     "key": "fail",
+     "uses": 1,
+     "success": 0,
+     "failure": 0,
+     "sampled": 0,
+     "review": "compare"
+    },
+    {
+     "term": "FAILED",
+     "key": "failed",
+     "uses": 62,
+     "success": 0,
+     "failure": 8,
+     "sampled": 8,
+     "review": "inspect"
+    }
+   ]
+  },
+  {
+   "id": "refusal",
+   "label": "Refusal",
+   "terms": [
+    {
+     "term": "REFUSED",
+     "key": "refused",
+     "uses": 25,
+     "success": 0,
+     "failure": 5,
+     "sampled": 5,
+     "review": "inspect"
+    },
+    {
+     "term": "REJECTED",
+     "key": "rejected",
+     "uses": 4,
+     "success": 0,
+     "failure": 0,
+     "sampled": 0,
+     "review": "compare"
+    },
+    {
+     "term": "NOT_ADMITTED",
+     "key": "not-admitted",
+     "uses": 2,
+     "success": 0,
+     "failure": 0,
+     "sampled": 0,
+     "review": "compare"
+    }
+   ]
+  },
+  {
+   "id": "exceptions",
+   "label": "Exceptions",
+   "terms": [
+    {
+     "term": "NO_ROUTE",
+     "key": "no-route",
+     "uses": 1,
+     "success": 1,
+     "failure": 0,
+     "sampled": 1,
+     "review": "check"
+    },
+    {
+     "term": "projected",
+     "key": "projected",
+     "uses": 0,
+     "success": 1,
+     "failure": 0,
+     "sampled": 1,
+     "review": "check"
+    }
+   ]
+  }
+ ],
+ "terms": {
+  "complete": {
+   "term": "COMPLETE",
+   "key": "complete",
+   "uses": 8,
+   "success": 0,
+   "failure": 0,
+   "sampled": 0,
+   "review": "compare",
+   "set": "completion"
+  },
+  "completed": {
+   "term": "COMPLETED",
+   "key": "completed",
+   "uses": 3,
+   "success": 0,
+   "failure": 0,
+   "sampled": 0,
+   "review": "compare",
+   "set": "completion"
+  },
+  "success": {
+   "term": "SUCCESS",
+   "key": "success",
+   "uses": 1,
+   "success": 0,
+   "failure": 0,
+   "sampled": 0,
+   "review": "compare",
+   "set": "completion"
+  },
+  "pass": {
+   "term": "PASS",
+   "key": "pass",
+   "uses": 2,
+   "success": 0,
+   "failure": 0,
+   "sampled": 0,
+   "review": "compare",
+   "set": "passing"
+  },
+  "passed": {
+   "term": "PASSED",
+   "key": "passed",
+   "uses": 2,
+   "success": 0,
+   "failure": 0,
+   "sampled": 0,
+   "review": "compare",
+   "set": "passing"
+  },
+  "verified": {
+   "term": "VERIFIED",
+   "key": "verified",
+   "uses": 8,
+   "success": 2,
+   "failure": 0,
+   "sampled": 2,
+   "review": "inspect",
+   "set": "passing"
+  },
+  "fail": {
+   "term": "FAIL",
+   "key": "fail",
+   "uses": 1,
+   "success": 0,
+   "failure": 0,
+   "sampled": 0,
+   "review": "compare",
+   "set": "failure"
+  },
+  "failed": {
+   "term": "FAILED",
+   "key": "failed",
+   "uses": 62,
+   "success": 0,
+   "failure": 8,
+   "sampled": 8,
+   "review": "inspect",
+   "set": "failure"
+  },
+  "refused": {
+   "term": "REFUSED",
+   "key": "refused",
+   "uses": 25,
+   "success": 0,
+   "failure": 5,
+   "sampled": 5,
+   "review": "inspect",
+   "set": "refusal"
+  },
+  "rejected": {
+   "term": "REJECTED",
+   "key": "rejected",
+   "uses": 4,
+   "success": 0,
+   "failure": 0,
+   "sampled": 0,
+   "review": "compare",
+   "set": "refusal"
+  },
+  "not-admitted": {
+   "term": "NOT_ADMITTED",
+   "key": "not-admitted",
+   "uses": 2,
+   "success": 0,
+   "failure": 0,
+   "sampled": 0,
+   "review": "compare",
+   "set": "refusal"
+  },
+  "no-route": {
+   "term": "NO_ROUTE",
+   "key": "no-route",
+   "uses": 1,
+   "success": 1,
+   "failure": 0,
+   "sampled": 1,
+   "review": "check",
+   "set": "exceptions"
+  },
+  "projected": {
+   "term": "projected",
+   "key": "projected",
+   "uses": 0,
+   "success": 1,
+   "failure": 0,
+   "sampled": 1,
+   "review": "check",
+   "set": "exceptions"
+  }
+ },
+ "reviews": {
+  "no-route": {
+   "term": "NO_ROUTE",
+   "key": "no-route",
+   "capability": "orchestrate-scoped-worker-flights",
+   "classification": "success",
+   "uses": 1,
+   "scenario": {
+    "name": "Orchestrate scoped worker flights",
+    "given": "an active watcher profile with declared worker assignments and sql-database-reader bound to the provider port orchestrate-scoped-worker-flights-store",
+    "when": "the event is matched against its assignments and each matching worker flight is resolved",
+    "then": "asynchronous flight handoffs are established and returned PENDING while the watcher remains available"
+   },
+   "variants": [
+    {
+     "value": "FAILED",
+     "classification": "failure"
+    },
+    {
+     "value": "NOT_FOUND",
+     "classification": "failure"
+    },
+    {
+     "value": "NO_ROUTE",
+     "classification": "success"
+    },
+    {
+     "value": "ROUTED",
+     "classification": "success"
+    }
+   ]
+  },
+  "projected": {
+   "term": "projected",
+   "key": "projected",
+   "capability": "project-presentation-lifecycle",
+   "classification": "success",
+   "uses": 2,
+   "scenario": {
+    "name": "Preserve declared lifecycle transitions for projection",
+    "given": "an admitted lifecycle graph and its state, operation, availability, and feedback references",
+    "when": "presentation lifecycle is projected",
+    "then": "each state, transition, cause, patch, dependent refresh, and lineage fact is preserved without inventing timing, concurrency, or execution behavior"
+   },
+   "variants": [
+    {
+     "value": "projected",
+     "classification": "success"
+    }
+   ]
+  }
+ }
+}

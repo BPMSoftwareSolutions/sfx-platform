@@ -1,0 +1,436 @@
+{
+ "id": "read-capability-meaning",
+ "key": "read-capability-meaning",
+ "namespace": "sidefx:capabilities",
+ "kind": "capability",
+ "digest": "sha256:f20d0179ab68948630813ceebe2a85c20a096231e79cab16dc4da74d477e09bd",
+ "evidence": [
+  {
+   "id": "scenario",
+   "value": "Read one capability meaning",
+   "state": "ok"
+  },
+  {
+   "id": "reader",
+   "value": "HTTP 200",
+   "state": "ok"
+  },
+  {
+   "id": "conformance",
+   "value": "CONFORMANT_WITH_WARNINGS",
+   "state": "warn"
+  },
+  {
+   "id": "operations",
+   "value": "1",
+   "state": "plain"
+  },
+  {
+   "id": "providers",
+   "value": "16",
+   "state": "plain"
+  }
+ ],
+ "read": {
+  "status": 200,
+  "code": null,
+  "version": 790948,
+  "model": 34,
+  "at": "2026-12-05T18:34:07.7556455Z"
+ },
+ "scenario": {
+  "id": "read-capability-meaning",
+  "name": "Read one capability meaning",
+  "given": "one capability identity",
+  "when": "the capabilitys assembled declaration set is read under the reader boundary",
+  "then": "the declared meaning document is returned",
+  "variants": []
+ },
+ "conformance": {
+  "status": "CONFORMANT_WITH_WARNINGS",
+  "refuse": 0,
+  "warn": 2,
+  "violations": []
+ },
+ "levels": [
+  {
+   "id": "identity",
+   "key": "read-capability-meaning-identity",
+   "n": 1,
+   "content": "read-capability-meaning - read-capability-meaning",
+   "state": "ok",
+   "rule": null,
+   "rules": [
+    "circuit-unavailable",
+    "feature-own"
+   ],
+   "facts": [
+    {
+     "id": "namespace",
+     "value": "sidefx:capabilities",
+     "state": "ok"
+    },
+    {
+     "id": "name",
+     "value": "read-capability-meaning",
+     "state": "ok"
+    },
+    {
+     "id": "mode",
+     "value": "capability",
+     "state": "ok"
+    },
+    {
+     "id": "feature",
+     "value": "read-capability-meaning",
+     "state": "ok"
+    },
+    {
+     "id": "digest",
+     "value": "f20d0179ab68",
+     "state": "ok"
+    },
+    {
+     "id": "generations",
+     "value": "2",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "affordance",
+   "key": "read-capability-meaning-affordance",
+   "n": 2,
+   "content": "establishes read-capability-meaning-result.v1 - the declared meaning document is returned from read-capability-meaning-request.v1 - one capability identity",
+   "state": "warn",
+   "rule": "template-text",
+   "rules": [
+    "template-text"
+   ],
+   "facts": [
+    {
+     "id": "actor",
+     "value": "caller",
+     "state": "ok"
+    },
+    {
+     "id": "intent",
+     "value": "write a database-defined message to standard output",
+     "state": "warn"
+    },
+    {
+     "id": "outcome",
+     "value": "the caller observes the configured message",
+     "state": "warn"
+    },
+    {
+     "id": "promise",
+     "value": "the configured message is delivered through the sda-json-cli.v1 standard-output interface",
+     "state": "warn"
+    },
+    {
+     "id": "classified",
+     "value": "0 / 0",
+     "state": "warn"
+    }
+   ]
+  },
+  {
+   "id": "scenario",
+   "key": "read-capability-meaning-scenario",
+   "n": 3,
+   "content": "Given one capability identity; When the capabilitys assembled declaration set is read under the reader boundary; Then the declared meaning document is returned",
+   "state": "warn",
+   "rule": "statuses-unclassified",
+   "rules": [
+    "statuses-unclassified"
+   ],
+   "facts": [
+    {
+     "id": "scenario",
+     "value": "Read one capability meaning",
+     "state": "ok"
+    },
+    {
+     "id": "given",
+     "value": "one capability identity",
+     "state": "ok"
+    },
+    {
+     "id": "when",
+     "value": "the capabilitys assembled declaration set is read under the reader boundary",
+     "state": "ok"
+    },
+    {
+     "id": "then",
+     "value": "the declared meaning document is returned",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "execution",
+   "key": "read-capability-meaning-execution",
+   "n": 4,
+   "content": "0 read-capability-meaning.0 (mechanic sda-embodiment-plan-port.v1 on port read-capability-meaning-port)",
+   "state": "danger",
+   "rule": "mechanic-undeclared",
+   "rules": [
+    "mechanic-undeclared"
+   ],
+   "facts": [
+    {
+     "id": "operations",
+     "value": "1",
+     "state": "ok"
+    },
+    {
+     "id": "ports",
+     "value": "1",
+     "state": "ok"
+    },
+    {
+     "id": "mechanics",
+     "value": "sda-embodiment-plan-port.v1",
+     "state": "danger"
+    },
+    {
+     "id": "authority",
+     "value": "read-capability-meaning.v1",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "physical",
+   "key": "read-capability-meaning-physical",
+   "n": 5,
+   "content": "0 ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 fixture-166-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 fixture-fin15-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 fixture-rt1-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 sda-declared-read-graph-provider.v1 (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 sfx-provider-simulator.capability-invocation.v1 (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 sfx-provider-simulator.model-response.v1 (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 sfx-sqlserver-read-provider.v1 (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-accept-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-candidate-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-conform-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-context-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-evidence-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-invoke-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-migration-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-repo-provider (PLATFORM) platform=sda-embodiment-plan-port.v1",
+   "state": "warn",
+   "rule": "provider-role",
+   "rules": [
+    "provider-role"
+   ],
+   "facts": [
+    {
+     "id": "providers",
+     "value": "16",
+     "state": "ok"
+    },
+    {
+     "id": "roleless",
+     "value": "16",
+     "state": "warn"
+    },
+    {
+     "id": "fixtures",
+     "value": "13",
+     "state": "ok"
+    }
+   ]
+  }
+ ],
+ "operations": [
+  {
+   "n": 0,
+   "id": "read-capability-meaning.0",
+   "kind": "invoke-port",
+   "port": "read-capability-meaning-port",
+   "mechanic": "sda-embodiment-plan-port.v1",
+   "overlay": null
+  }
+ ],
+ "providers": [
+  {
+   "id": "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+   "kind": "platform",
+   "role": null,
+   "fixture": false
+  },
+  {
+   "id": "fixture-166-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "fixture-fin15-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "fixture-rt1-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": false
+  },
+  {
+   "id": "sfx-provider-simulator.capability-invocation.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "sfx-provider-simulator.model-response.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "sfx-sqlserver-read-provider.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": false
+  },
+  {
+   "id": "vrc-accept-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-candidate-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-conform-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-context-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-evidence-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-invoke-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-migration-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-repo-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  }
+ ],
+ "contracts": [
+  {
+   "role": "INPUT",
+   "id": "read-capability-meaning-request.v1",
+   "state": "ok"
+  },
+  {
+   "role": "OUTCOME",
+   "id": "read-capability-meaning-result.v1",
+   "state": "ok"
+  }
+ ],
+ "objects": [
+  {
+   "kind": "scenario",
+   "n": 1,
+   "ids": [
+    "read-capability-meaning"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "input",
+   "n": 1,
+   "ids": [
+    "read-capability-meaning-request"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "event",
+   "n": 1,
+   "ids": [
+    "capability-meaning-requested"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "outcome",
+   "n": 1,
+   "ids": [
+    "capability-meaning"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "contract",
+   "n": 2,
+   "ids": [
+    "read-capability-meaning-request.v1",
+    "read-capability-meaning-result.v1"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "authority",
+   "n": 1,
+   "ids": [
+    "read-capability-meaning.v1"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "port",
+   "n": 1,
+   "ids": [
+    "read-capability-meaning-port"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "provider",
+   "n": 16,
+   "ids": [
+    "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+    "fixture-166-provider",
+    "fixture-fin15-provider",
+    "fixture-rt1-provider",
+    "sda-declared-read-graph-provider.v1",
+    "sfx-provider-simulator.capability-invocation.v1",
+    "sfx-provider-simulator.model-response.v1",
+    "sfx-sqlserver-read-provider.v1",
+    "vrc-accept-provider",
+    "vrc-candidate-provider",
+    "vrc-conform-provider",
+    "vrc-context-provider",
+    "vrc-evidence-provider",
+    "vrc-invoke-provider",
+    "vrc-migration-provider",
+    "vrc-repo-provider"
+   ],
+   "state": "ok"
+  }
+ ],
+ "usage": null
+}

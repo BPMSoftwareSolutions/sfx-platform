@@ -1,0 +1,117 @@
+{
+ "id": "explorer-sda-embodiment-plan-port.v1-2-false",
+ "title": "sda-embodiment-plan-port.v1",
+ "width": 780,
+ "height": 506,
+ "box": "0 0 780 506",
+ "nodes": [
+  {
+   "id": "sda-embodiment-plan-port.v1",
+   "kind": "mechanic",
+   "tone": "danger",
+   "tag": "refused",
+   "focus": true,
+   "to": "explorer?obj=sda-embodiment-plan-port-v1",
+   "x": 30,
+   "y": 210,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+   "kind": "provider",
+   "tone": "provider",
+   "tag": null,
+   "to": null,
+   "x": 450,
+   "y": 30,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "fixture-166-provider",
+   "kind": "provider",
+   "tone": "warn",
+   "tag": "roleless",
+   "to": "providers?prov=fixture-166-provider",
+   "x": 450,
+   "y": 150,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "fixture-fin15-provider",
+   "kind": "provider",
+   "tone": "warn",
+   "tag": "roleless",
+   "to": null,
+   "x": 450,
+   "y": 270,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "more:providers",
+   "kind": "more",
+   "tone": "muted",
+   "tag": null,
+   "more": 13,
+   "to": null,
+   "x": 450,
+   "y": 390,
+   "w": 300,
+   "h": 86
+  }
+ ],
+ "edges": [
+  {
+   "from": "sda-embodiment-plan-port.v1",
+   "to": "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 330 253 C 390 253 390 73 442 73",
+   "lx": 390,
+   "ly": 163,
+   "bx": 342,
+   "by": 152
+  },
+  {
+   "from": "sda-embodiment-plan-port.v1",
+   "to": "fixture-166-provider",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 330 253 C 390 253 390 193 442 193",
+   "lx": 390,
+   "ly": 223,
+   "bx": 342,
+   "by": 212
+  },
+  {
+   "from": "sda-embodiment-plan-port.v1",
+   "to": "fixture-fin15-provider",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 330 253 C 390 253 390 313 442 313",
+   "lx": 390,
+   "ly": 283,
+   "bx": 342,
+   "by": 272
+  },
+  {
+   "from": "sda-embodiment-plan-port.v1",
+   "to": "more:providers",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 330 253 C 390 253 390 433 442 433",
+   "lx": 390,
+   "ly": 343,
+   "bx": 342,
+   "by": 332
+  }
+ ],
+ "callers": 28
+}

@@ -1,0 +1,2524 @@
+{
+ "product": 761,
+ "unplaced": 191,
+ "words": 178,
+ "domains": [
+  {
+   "id": "demonstration",
+   "label": "Demonstrations & exercises",
+   "size": 21,
+   "groups": [
+    {
+     "id": "csharp",
+     "size": 3
+    },
+    {
+     "id": "procedural",
+     "size": 3
+    }
+   ],
+   "count": 3,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "analysis-draw-seeded-range",
+      "concurrent-fanout-demo",
+      "csharp-maximum-adjacent-gap",
+      "csharp-missing-positive-integer",
+      "csharp-widest-vertical-path",
+      "dispatch-pair-demo",
+      "greet-by-name",
+      "hello-world-2",
+      "hello-world-sql",
+      "lane3-authoring-proof"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "lane3-placement-sandbox",
+      "missing-positive-integer",
+      "procedural-dungeon-dispatch-command",
+      "procedural-dungeon-governed-execution",
+      "procedural-dungeon-visibility-render",
+      "proof-flow",
+      "read-demo-acceptance",
+      "request-capability-from-objective-fixture",
+      "route-two-child-proof",
+      "run-pilot-container"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "say-hello-world"
+     ],
+     "prev": 2,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "wildlife",
+   "label": "Nerdery wildlife app",
+   "size": 18,
+   "groups": [
+    {
+     "id": "nerdery",
+     "size": 18
+    }
+   ],
+   "count": 2,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "nerdery-add-animal-attribute",
+      "nerdery-add-animal-definition",
+      "nerdery-browse-animal-collection",
+      "nerdery-record-animal-encounter",
+      "nerdery-register-wildlife-user",
+      "nerdery-remove-animal-attribute",
+      "nerdery-remove-animal-definition",
+      "nerdery-resolve-wildlife-access",
+      "nerdery-set-animal-team",
+      "nerdery-sign-in-wildlife-user"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "nerdery-update-animal-attribute",
+      "nerdery-update-animal-definition",
+      "nerdery-upload-encounter-photo",
+      "nerdery-view-animal-definition",
+      "nerdery-view-catalog-for-maintenance",
+      "nerdery-view-collected-animal",
+      "nerdery-view-collected-animals",
+      "nerdery-view-wildlife-home"
+     ],
+     "prev": 1,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "sla",
+   "label": "SLA authoring",
+   "size": 8,
+   "groups": [
+    {
+     "id": "authoring",
+     "size": 8
+    }
+   ],
+   "count": 1,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "authoring-sla-assess-fulfillment-v1",
+      "authoring-sla-compile-v1",
+      "authoring-sla-design-v1",
+      "authoring-sla-draft-variation-v1",
+      "authoring-sla-inspect-v1",
+      "authoring-sla-install-revision-v1",
+      "authoring-sla-readback-v1",
+      "authoring-sla-select-evidence-v1"
+     ],
+     "prev": null,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "model-editing",
+   "label": "Estate model editing",
+   "size": 44,
+   "groups": [
+    {
+     "id": "model",
+     "size": 44
+    }
+   ],
+   "count": 5,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "model-add-provider",
+      "model-author-capability-meaning",
+      "model-backfill-provider-labels",
+      "model-bind-provider",
+      "model-bind-provider-port",
+      "model-bind-slot-provider",
+      "model-configure-provider",
+      "model-declare-capability-feature",
+      "model-declare-capability-model-invocations",
+      "model-declare-contract"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "model-declare-estate-provider",
+      "model-declare-fixture-provider",
+      "model-declare-overlay-provider",
+      "model-declare-platform-capability",
+      "model-declare-port-overlay-rule",
+      "model-declare-port-provider-binding",
+      "model-declare-provider-identity",
+      "model-declare-provider-mechanic",
+      "model-declare-provider-port",
+      "model-declare-provider-port-implementation"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "model-declare-provider-role",
+      "model-declare-provider-slot",
+      "model-declare-semantic-object",
+      "model-declare-semantic-value-mechanics",
+      "model-derive-capability-technical-debt",
+      "model-dispose-unreferenced-transformation",
+      "model-fix-capability-outcome-identity",
+      "model-fix-readiness-provider-input-shape",
+      "model-fix-readiness-provider-output-shape",
+      "model-move-governed-exchange"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "model-rebind-port-platform",
+      "model-reconcile-scenario-variants",
+      "model-remove-capability-scenario",
+      "model-remove-port-provider-entries",
+      "model-remove-port-provider-reference",
+      "model-remove-provider",
+      "model-remove-scenario-operations",
+      "model-replace-port-configuration",
+      "model-scaffold-estate-provider-capability",
+      "model-select-definition-generation"
+     ],
+     "prev": 3,
+     "next": 5
+    },
+    "5": {
+     "n": 5,
+     "ids": [
+      "model-set-capability-generate-summary",
+      "model-set-capability-technical-debt",
+      "model-set-definition-label",
+      "model-swap-port-provider"
+     ],
+     "prev": 4,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "composition",
+   "label": "Composition & authoring",
+   "size": 72,
+   "groups": [
+    {
+     "id": "author",
+     "size": 10
+    },
+    {
+     "id": "analysis",
+     "size": 9
+    },
+    {
+     "id": "read",
+     "size": 9
+    },
+    {
+     "id": "compose",
+     "size": 6
+    }
+   ],
+   "count": 8,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "admit-canonical-circuit-blueprint",
+      "analysis-capability-composition-assemble",
+      "analysis-capability-composition-clone",
+      "analysis-capability-composition-contracts",
+      "analysis-capability-composition-decompose",
+      "analysis-capability-composition-draft",
+      "analysis-capability-composition-feature",
+      "analysis-capability-composition-mechanic",
+      "analysis-capability-composition-proof",
+      "analysis-capability-composition-scaffold"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "apply-declared-change",
+      "apply-engineering-change",
+      "assess-capability-dsl-parity",
+      "author-canonical-circuit-blueprint-candidate",
+      "author-canonical-feature",
+      "author-capability-candidate-from-feature-reference",
+      "author-capability-in-estate-database",
+      "author-capability-scenario-conveyor",
+      "author-one-scenario-candidate",
+      "author-one-scenario-solution"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "author-provider-configuration-change",
+      "author-tooling-capability-candidate",
+      "author-workspace-file",
+      "bind-canonical-blueprint-review",
+      "check-capability-feature-conformance",
+      "compile-capability-dsl",
+      "compose-api-response",
+      "compose-canonical-scenario-graph",
+      "compose-design-element",
+      "compose-flight-plan"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "compose-implementation-design",
+      "compose-resolve-equity-market-price-evidence",
+      "construct-capability-author-delegate-request",
+      "deliver-capability-change-api",
+      "deliver-capability-change-cli",
+      "deliver-capability-change-mcp",
+      "design-feature-gherkin",
+      "draft-capability-from-spec",
+      "draft-capability-purification",
+      "draft-object-revision"
+     ],
+     "prev": 3,
+     "next": 5
+    },
+    "5": {
+     "n": 5,
+     "ids": [
+      "draft-object-revision-from-spec",
+      "generate-capability-dsl-lineage-workbook",
+      "generate-engineering-change-report",
+      "generate-executable-capability-scaffold",
+      "inspect-canonical-circuit-blueprint-candidate",
+      "inspect-delegated-capability-candidate",
+      "materialize-projectable-capability-candidate",
+      "observe-capability-change",
+      "open-capability-change",
+      "operate-tooling-migration-promote"
+     ],
+     "prev": 4,
+     "next": 6
+    },
+    "6": {
+     "n": 6,
+     "ids": [
+      "probe-compose-altitude-request",
+      "project-canonical-circuit-blueprint",
+      "promote-capability-composition",
+      "promote-proven-implementation",
+      "promote-stored-procedure-capability",
+      "prove-canonical-blueprint-geometry",
+      "publish-capability-change",
+      "purify-capability",
+      "read-capability-dsl-source",
+      "read-capability-dsl-specification"
+     ],
+     "prev": 5,
+     "next": 7
+    },
+    "7": {
+     "n": 7,
+     "ids": [
+      "read-capability-feature-context",
+      "read-dsl-authoring-fingerprint",
+      "read-dsl-priority-queue",
+      "read-dsl-routing-matrix",
+      "read-engineering-change-history",
+      "read-technical-debt-currency",
+      "read-terminal-variant-repair-authority",
+      "repair-capability-topology",
+      "repair-next-harness-finding",
+      "repair-port-provider-binding"
+     ],
+     "prev": 6,
+     "next": 8
+    },
+    "8": {
+     "n": 8,
+     "ids": [
+      "repair-unreferenced-transformation",
+      "seal-capability-change"
+     ],
+     "prev": 7,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "estate-analysis",
+   "label": "Estate analysis",
+   "size": 32,
+   "groups": [
+    {
+     "id": "analysis",
+     "size": 16
+    },
+    {
+     "id": "determine",
+     "size": 5
+    },
+    {
+     "id": "read",
+     "size": 4
+    }
+   ],
+   "count": 4,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "analysis-read-active-estate-model",
+      "analysis-read-capability-model-invocation-declaration",
+      "analysis-read-capability-operator-bindings",
+      "analysis-read-capability-readiness",
+      "analysis-read-database-object-reachability",
+      "analysis-read-estate-model-brief",
+      "analysis-read-estate-model-identity",
+      "analysis-read-estate-model-stamp",
+      "analysis-read-execution-orphans",
+      "analysis-read-model-workload"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "analysis-read-provider-bindings",
+      "analysis-read-provider-slot-bindings",
+      "analysis-read-selected-definition",
+      "analysis-read-selected-definition-matches",
+      "analysis-read-slot-provider-candidates",
+      "analysis-schema-constraints-inventory",
+      "analyze-provider-bindings",
+      "construct-port-provider-binding",
+      "design-topology-and-verification",
+      "determine-authority-conformance"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "determine-behavioral-conformance",
+      "determine-execution-conformance",
+      "determine-platform-mechanic-conformance",
+      "determine-shape-conformance",
+      "govern-model-provider-binding",
+      "read-change-readiness",
+      "read-estate-execution-topology",
+      "read-objective-agent-readiness",
+      "read-topology-conformance",
+      "render-scenario-topology-page"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "resolve-provider-slot-bindings",
+      "verify-model-connection-conformance"
+     ],
+     "prev": 3,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "evidence",
+   "label": "Run evidence & workflow",
+   "size": 78,
+   "groups": [
+    {
+     "id": "read",
+     "size": 16
+    },
+    {
+     "id": "publish",
+     "size": 4
+    },
+    {
+     "id": "complete",
+     "size": 3
+    },
+    {
+     "id": "fly",
+     "size": 3
+    }
+   ],
+   "count": 8,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "accept-worker-handoff",
+      "adapt-job-market-intelligence-evidence",
+      "admit-api-run",
+      "admit-api-run-live",
+      "append-api-run-trace",
+      "append-run-trace-chunks",
+      "approve-flight-plan",
+      "assess-run-timing",
+      "assess-verification-evidence",
+      "assign-watcher-worker"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "assign-workflow-run",
+      "attach-run-to-recording",
+      "audit-run-failure-evidence",
+      "begin-flight-recording",
+      "bind-model-testimony-evidence",
+      "bind-worker-flight",
+      "complete-api-run",
+      "complete-flight-recording",
+      "complete-run-evidence",
+      "declare-watcher-profile"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "decode-trace-chunk",
+      "design-missing-fulfillment-workflow",
+      "estate-run-statement-refusal-control",
+      "evaluate-run-evidence-claim",
+      "evaluate-semantic-carrier-compilation-evidence",
+      "fly-flight-plan",
+      "fly-flight-step",
+      "fly-workflow-run",
+      "fulfill-flight-objective",
+      "generate-flight-execution-report-md"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "generate-flight-plan-report-md",
+      "heartbeat-watcher",
+      "list-flight-recordings",
+      "list-principal-runs",
+      "list-watchers",
+      "open-api-run-stream",
+      "operate-tooling-migration-run",
+      "orchestrate-scoped-worker-flights",
+      "plan-capability-flight",
+      "project-strategic-evidence-review"
+     ],
+     "prev": 3,
+     "next": 5
+    },
+    "5": {
+     "n": 5,
+     "ids": [
+      "prove-workflow-resumption",
+      "publish-bounded-tooling-migration-evidence",
+      "publish-implementation-evidence",
+      "publish-sidefx-evidence-receipt",
+      "publish-workflow-verification",
+      "read-flight-closure",
+      "read-flight-plan",
+      "read-flight-progress",
+      "read-flight-recording",
+      "read-identity-principal-runs"
+     ],
+     "prev": 4,
+     "next": 6
+    },
+    "6": {
+     "n": 6,
+     "ids": [
+      "read-invocation-evidence",
+      "read-run-cell-testimony",
+      "read-run-evidence",
+      "read-run-evidence-trust-policy",
+      "read-run-graphs",
+      "read-run-output",
+      "read-run-state",
+      "read-run-terminal-states",
+      "read-run-trace-chunks",
+      "read-watcher-profile"
+     ],
+     "prev": 5,
+     "next": 7
+    },
+    "7": {
+     "n": 7,
+     "ids": [
+      "read-watcher-worker",
+      "record-flight-plan",
+      "record-project-task-handoff",
+      "register-run-evidence",
+      "register-watcher",
+      "resolve-equity-market-price-evidence",
+      "resolve-equity-market-price-evidence-v2",
+      "resolve-flight-clearance",
+      "review-flight-plan",
+      "run-conversation-turn"
+     ],
+     "prev": 6,
+     "next": 8
+    },
+    "8": {
+     "n": 8,
+     "ids": [
+      "run-declared-graph",
+      "run-declared-query",
+      "select-retained-evidence-with-system-one",
+      "shutdown-watcher-worker",
+      "start-workflow-run",
+      "stop-watcher",
+      "upsert-flight-plan",
+      "verify-sidefx-evidence-ledger-integrity"
+     ],
+     "prev": 7,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "identity",
+   "label": "Identity & credentials",
+   "size": 13,
+   "groups": [
+    {
+     "id": "read",
+     "size": 3
+    }
+   ],
+   "count": 2,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "assess-dispatcher-identity-move",
+      "authenticate-ide-user",
+      "bind-external-credential-reference",
+      "check-api-session",
+      "enroll-ide-user",
+      "move-dispatcher-identity",
+      "open-api-session",
+      "project-sidefx-semantic-identity-index",
+      "read-api-session",
+      "read-credential-non-disclosure"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "read-principal-html-receipts",
+      "revoke-api-session",
+      "store-credential"
+     ],
+     "prev": 1,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "semantic",
+   "label": "Semantic carrier & corpus",
+   "size": 47,
+   "groups": [
+    {
+     "id": "resolve",
+     "size": 8
+    },
+    {
+     "id": "project",
+     "size": 6
+    },
+    {
+     "id": "construct",
+     "size": 4
+    }
+   ],
+   "count": 5,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "advance-sidefx-current-corpus-pointer",
+      "analyze-sidefx-semantic-gaps",
+      "analyze-sidefx-semantic-impact",
+      "assemble-sidefx-capability-authoring-context",
+      "authoring-altitude-model-stubs",
+      "bind-sidefx-semantic-query-receipt",
+      "classify-sidefx-semantic-corpus-sources",
+      "compare-sidefx-store-equivalence",
+      "construct-sidefx-evaluation-corpus-snapshot",
+      "construct-sidefx-evaluation-object-catalog"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "construct-sidefx-evaluation-relationship-graph",
+      "construct-sidefx-semantic-query-plan",
+      "derive-canonical-execution-graph",
+      "derive-canonical-type-graph",
+      "determine-sidefx-capability-authoring-disposition",
+      "determine-sidefx-evaluation-corpus-closure",
+      "enforce-altitude-request-cap",
+      "evaluate-sidefx-proof-binding",
+      "evaluate-sidefx-verification-coverage",
+      "execute-semantic-execution-graph"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "execute-semantic-value-graph",
+      "extract-semantic-carrier-graph",
+      "ground-sidefx-semantic-query-results",
+      "ingest-sidefx-json-authority",
+      "project-and-prove-semantic-carrier-graph",
+      "project-capability-revelation",
+      "project-semantic-element-realization",
+      "project-semantic-presentation-layer",
+      "project-sidefx-semantic-lexical-index",
+      "project-violation-ledger"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "read-capability-meaning",
+      "read-violation-ledger",
+      "record-violation-ledger-entries",
+      "resolve-capability-reinforcing-fit",
+      "resolve-csharp-semantic-reuse",
+      "resolve-scenario-reinforcing-fit",
+      "resolve-sidefx-capability-precedents",
+      "resolve-sidefx-current-corpus-pointer",
+      "resolve-sidefx-eligible-providers",
+      "resolve-sidefx-semantic-knowledge-request"
+     ],
+     "prev": 3,
+     "next": 5
+    },
+    "5": {
+     "n": 5,
+     "ids": [
+      "resolve-sidefx-semantic-pattern-candidates",
+      "retrieve-sidefx-semantic-candidates",
+      "reveal-and-refine-capability-meaning",
+      "trace-sidefx-scenario-lineage",
+      "validate-semantic-carrier",
+      "verify-reinforcing-fit-language",
+      "verify-sidefx-durable-store-admission"
+     ],
+     "prev": 4,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "capsule",
+   "label": "Capsules",
+   "size": 10,
+   "groups": [],
+   "count": 1,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "admit-capsule-execution-closure",
+      "decode-physical-capability-capsule",
+      "deliver-capsule-estate-cli",
+      "deliver-capsule-estate-mcp",
+      "establish-capsule-first-repository-closure",
+      "execute-capsule-direct",
+      "execute-capsule-runtime",
+      "manage-capability-capsule",
+      "manage-capsule-estate",
+      "operate-capsule-estate"
+     ],
+     "prev": null,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "migration",
+   "label": "Tooling migration",
+   "size": 8,
+   "groups": [
+    {
+     "id": "operate",
+     "size": 3
+    }
+   ],
+   "count": 1,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "audit-controlled-tooling-migration-batch",
+      "compare-projected-tooling-migration-oracle",
+      "construct-tooling-migration-execution-plan",
+      "execute-governed-serial-tooling-migration",
+      "operate-tooling-migration-conveyor",
+      "operate-tooling-migration-inventory",
+      "operate-tooling-migration-verify",
+      "transact-governed-tooling-responsibility-binding"
+     ],
+     "prev": null,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "objective",
+   "label": "Objectives, agents & models",
+   "size": 56,
+   "groups": [
+    {
+     "id": "read",
+     "size": 10
+    },
+    {
+     "id": "request",
+     "size": 5
+    },
+    {
+     "id": "verify",
+     "size": 4
+    },
+    {
+     "id": "execute",
+     "size": 3
+    }
+   ],
+   "count": 6,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "answer-api-response",
+      "ask-model",
+      "ask-system-one",
+      "assess-agent-routing",
+      "assess-objective-inquiry-suite",
+      "construct-model-role-conveyor-plan",
+      "declare-objective-outcome",
+      "delete-agent-memory",
+      "determine-model-role-provider-switch",
+      "discover-agent-capabilities"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "execute-governed-model-invocation",
+      "execute-governed-model-role-conveyor",
+      "execute-projected-model-provider-attempt",
+      "finalize-objective-result-deterministic",
+      "finalize-objective-result-summary",
+      "interlock-agent-operation",
+      "interpret-agent-invocation-result",
+      "list-agent-memories",
+      "manage-conversation",
+      "move-capability-to-ask-model"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "objective-agent-loop",
+      "objective-specialist-lane",
+      "objective-specialist-lane-v1",
+      "obtain-governed-model-response",
+      "obtain-governed-speech-media",
+      "prepare-objective-capability-request",
+      "prepare-objective-capability-selection",
+      "prepare-objective-result-summary",
+      "project-agent-memory",
+      "project-model-provider-protocol"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "pursue-objective",
+      "put-agent-memory",
+      "read-agent-capability-network",
+      "read-agent-memory",
+      "read-agent-routing-matrix",
+      "read-agent-specializations",
+      "read-agent-workbench-services",
+      "read-specialist-context",
+      "read-specialist-selection",
+      "read-task-disposition"
+     ],
+     "prev": 3,
+     "next": 5
+    },
+    "5": {
+     "n": 5,
+     "ids": [
+      "read-task-priority-queue",
+      "read-task-verification-plan",
+      "refuse-objective-capability-request",
+      "request-capability-from-objective",
+      "request-capability-from-objective-v2",
+      "request-capability-from-objective-v3",
+      "request-capability-from-objective-v4",
+      "request-capability-from-objective-v5",
+      "resolve-governed-model-invocation-profile",
+      "resolve-governed-task"
+     ],
+     "prev": 4,
+     "next": 6
+    },
+    "6": {
+     "n": 6,
+     "ids": [
+      "resolve-objective-capability-request",
+      "speech-provider",
+      "verify-agent-relevance-guard",
+      "verify-governed-model-invocation-parity",
+      "verify-model-role-conveyor-closure",
+      "verify-objective-fulfillment"
+     ],
+     "prev": 5,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "financial",
+   "label": "Financial & market",
+   "size": 37,
+   "groups": [
+    {
+     "id": "generate",
+     "size": 16
+    },
+    {
+     "id": "resolve",
+     "size": 6
+    },
+    {
+     "id": "analyze",
+     "size": 4
+    }
+   ],
+   "count": 4,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "admit-external-market-representation",
+      "analyze-financial-position",
+      "analyze-financial-position-circuit",
+      "analyze-financial-position-modules",
+      "analyze-financial-position-simulation",
+      "deliver-financial-report",
+      "detect-established-strategic-market-patterns",
+      "fetch-financial-fundamentals",
+      "generate-executive-financial-report",
+      "generate-executive-financial-report-v10"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "generate-executive-financial-report-v11",
+      "generate-executive-financial-report-v12",
+      "generate-executive-financial-report-v13",
+      "generate-executive-financial-report-v14",
+      "generate-executive-financial-report-v15",
+      "generate-executive-financial-report-v17",
+      "generate-executive-financial-report-v2",
+      "generate-executive-financial-report-v3",
+      "generate-executive-financial-report-v4",
+      "generate-executive-financial-report-v5"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "generate-executive-financial-report-v6",
+      "generate-executive-financial-report-v7",
+      "generate-executive-financial-report-v8",
+      "generate-executive-financial-report-v9",
+      "govern-strategic-decision",
+      "govern-strategic-decision-v2",
+      "normalize-financial-position",
+      "read-financial-circuit-fanout",
+      "read-yahoo-financial-statements",
+      "resolve-admitted-market-facts"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "resolve-bounded-market-interpretation",
+      "resolve-product-promise-fit",
+      "resolve-strategic-interpretation",
+      "resolve-strategic-market-fit",
+      "resolve-strategic-market-signals",
+      "score-financial-performance",
+      "simulate-financial-provider-streams"
+     ],
+     "prev": 3,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "presentation",
+   "label": "Presentation & UI",
+   "size": 45,
+   "groups": [
+    {
+     "id": "project",
+     "size": 17
+    },
+    {
+     "id": "ui",
+     "size": 7
+    },
+    {
+     "id": "read",
+     "size": 5
+    },
+    {
+     "id": "render",
+     "size": 4
+    }
+   ],
+   "count": 5,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "assure-presentation-provider-closure",
+      "convert-markdown-to-html",
+      "establish-human-capability-ownership-review-receipt",
+      "generate-estate-markdown-report",
+      "observe-native-presentation",
+      "project-accessibility-binding",
+      "project-activation-binding",
+      "project-adaptation-binding",
+      "project-availability-presentation",
+      "project-collection-presentation"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "project-document-presentation",
+      "project-feedback-presentation",
+      "project-input-binding",
+      "project-operation-binding",
+      "project-portfolio-alignment-view",
+      "project-presentation-hosting",
+      "project-presentation-lifecycle",
+      "project-presentation-state-binding",
+      "project-presentation-token-binding",
+      "project-source-selection-presentation"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "project-structured-data-presentation",
+      "project-validation-presentation",
+      "propose-python-library-binding",
+      "publish-provider-pages",
+      "python-html",
+      "python-markdown-page-operation",
+      "python-pdf-page-operation",
+      "read-circuit-presentation",
+      "read-declared-capability-document",
+      "read-owned-html-source"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "read-promotion-prepare-binding",
+      "read-ui-page",
+      "render-consumer-object",
+      "render-implementation-design",
+      "render-markdown-html-page",
+      "render-owned-pdf-html-page",
+      "resolve-render-roles",
+      "scrape-web-page",
+      "ui-page-landing",
+      "ui-page-provider-drilldown"
+     ],
+     "prev": 3,
+     "next": 5
+    },
+    "5": {
+     "n": 5,
+     "ids": [
+      "ui-region-footer",
+      "ui-region-header",
+      "ui-region-left-sidebar",
+      "ui-region-middle",
+      "ui-region-right-sidebar"
+     ],
+     "prev": 4,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "publication",
+   "label": "Content & publication",
+   "size": 35,
+   "groups": [
+    {
+     "id": "read",
+     "size": 9
+    },
+    {
+     "id": "deliver",
+     "size": 3
+    },
+    {
+     "id": "publish",
+     "size": 3
+    },
+    {
+     "id": "write",
+     "size": 3
+    }
+   ],
+   "count": 4,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "apply-verified-content-publication",
+      "construct-projectable-capability-publication-shape",
+      "consumer-write-provider",
+      "content-delivery-boundary",
+      "count-owned-artifacts-by-kind",
+      "deliver-artifact-to-filesystem",
+      "deliver-estate-artifact",
+      "deliver-realization-api",
+      "download-artifact",
+      "embodiment-write-provider"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "materialize-authorized-file-batch",
+      "prove-projected-sterility-before-publication",
+      "provision-capability-artifacts",
+      "publication-lifecycle",
+      "publish-estate-live-observation",
+      "publish-projected-capability",
+      "publish-python-reuse-result",
+      "pull-available-artifact",
+      "read-artifacts",
+      "read-authorized-file"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "read-authorized-file-through-capability",
+      "read-available-artifacts",
+      "read-capability-delivery-languages",
+      "read-content-publications",
+      "read-payload-profile",
+      "read-retained-artifact",
+      "read-retained-publication",
+      "resolve-scenario-solution-authoring-profile",
+      "serve-published-site",
+      "shape-governed-file-system-batch"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "verify-publication-delivery",
+      "verify-retained-delivery-bytes",
+      "write-binary-artifact",
+      "write-capability-embodiment",
+      "write-consumer-embodiment"
+     ],
+     "prev": 3,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "infrastructure",
+   "label": "Infrastructure",
+   "size": 12,
+   "groups": [
+    {
+     "id": "apply",
+     "size": 3
+    },
+    {
+     "id": "plan",
+     "size": 3
+    }
+   ],
+   "count": 2,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "apply-azure-infrastructure-plan",
+      "apply-gcp-infrastructure-plan",
+      "apply-infrastructure-plan",
+      "construct-deterministic-realization-plan",
+      "plan-azure-infrastructure",
+      "plan-gcp-infrastructure",
+      "plan-infrastructure",
+      "read-iac-tool-version",
+      "realize-admitted-capability",
+      "realize-node-execute-bounded-process"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "resolve-registered-realization-plan",
+      "verify-realization-lifecycle-contracts"
+     ],
+     "prev": 1,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "kernel",
+   "label": "Kernel & language conformance",
+   "size": 25,
+   "groups": [
+    {
+     "id": "admit",
+     "size": 4
+    },
+    {
+     "id": "python",
+     "size": 4
+    }
+   ],
+   "count": 3,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "admit-execution-vector",
+      "admit-kernel-specification",
+      "admit-language-declaration",
+      "admit-schema-family",
+      "assemble-python-library-report",
+      "derive-cross-language-equivalence",
+      "discover-language-bindings",
+      "generate-python-library-report",
+      "observe-csharp-source",
+      "observe-language-behavior"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "parse-csharp-source",
+      "parse-python-source",
+      "prove-cross-apply-ui-parity",
+      "prove-monotonic-execution-circuit",
+      "python-base64",
+      "python-binascii",
+      "python-hashlib",
+      "python-textwrap",
+      "read-kernel-acceptance-suite",
+      "read-python-library-sources"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "reproduce-target-execution-vector",
+      "research-missing-python-libraries",
+      "research-python-library-batch",
+      "sda-cli",
+      "sda-cli-invoke"
+     ],
+     "prev": 2,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "front-door",
+   "label": "API front door",
+   "size": 9,
+   "groups": [],
+   "count": 1,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "derive-api-operation-graph",
+      "open-api-estate-stream",
+      "project-api-estate-events",
+      "project-openapi-description",
+      "read-api-estate-scopes",
+      "resolve-api-request",
+      "resolve-http-request",
+      "serve-api-request",
+      "serve-http-request"
+     ],
+     "prev": null,
+     "next": null
+    }
+   }
+  },
+  {
+   "id": "unassigned",
+   "label": "Unassigned",
+   "size": 191,
+   "groups": [
+    {
+     "id": "read",
+     "size": 54
+    },
+    {
+     "id": "verify",
+     "size": 8
+    },
+    {
+     "id": "probe",
+     "size": 7
+    },
+    {
+     "id": "prove",
+     "size": 7
+    }
+   ],
+   "count": 20,
+   "pages": {
+    "1": {
+     "n": 1,
+     "ids": [
+      "admit-capability-authority",
+      "admit-consumer-source-facts",
+      "admit-declared-contract",
+      "admit-grid-move",
+      "admit-registry-asset",
+      "apply-data-source-revision",
+      "argv-provider",
+      "assess-summary-fidelity",
+      "authority-read-provider",
+      "await-owner-decision"
+     ],
+     "prev": null,
+     "next": 2
+    },
+    "2": {
+     "n": 2,
+     "ids": [
+      "build-capability-lineage-batch",
+      "build-grid-frame",
+      "call-mcp-tool",
+      "capture-estate-live-observation",
+      "capture-estate-live-observation-facts",
+      "carry-consumer-authority-context",
+      "clone-capability",
+      "compile-declared-authority",
+      "connect-mcp-server",
+      "construct-consumer-projection-plan"
+     ],
+     "prev": 1,
+     "next": 3
+    },
+    "3": {
+     "n": 3,
+     "ids": [
+      "construct-embodiment-plan",
+      "construct-model-connection-runtime-closure",
+      "construct-transformation-removal",
+      "consumer-execution-provider",
+      "consumer-object-provider",
+      "consumer-plan-provider",
+      "contract-admission-provider",
+      "converge-implementation-design",
+      "coordinate-project-task",
+      "count-declared-capabilities"
+     ],
+     "prev": 2,
+     "next": 4
+    },
+    "4": {
+     "n": 4,
+     "ids": [
+      "count-declared-contracts",
+      "database-query-provider",
+      "decide-implementation-admission",
+      "derive-capability-proof-obligations",
+      "derive-target-execution-graph",
+      "derive-target-projection-graph",
+      "design-intent-and-scope",
+      "design-providers-and-bindings",
+      "design-scenario-contracts",
+      "detect-hand-authored-code"
+     ],
+     "prev": 3,
+     "next": 5
+    },
+    "5": {
+     "n": 5,
+     "ids": [
+      "determine-candidate-origin",
+      "determine-execution-closure",
+      "determine-projected-shape-equivalence",
+      "discover-source-listings",
+      "embodiment-plan-provider",
+      "estate-database-direct-check",
+      "evaluate-scenario-solution-candidate",
+      "execute-admitted-capability",
+      "execute-consumer-plan",
+      "execute-declared-capability"
+     ],
+     "prev": 4,
+     "next": 6
+    },
+    "6": {
+     "n": 6,
+     "ids": [
+      "execution-graph-read-provider",
+      "fetch-finance15-module",
+      "find-dispatcher-bindings",
+      "find-sda-bound-capabilities",
+      "first-absent-integer",
+      "generate-governed-narration",
+      "generate-project-plan-report",
+      "govern-authoring-convergence",
+      "governed-detection",
+      "governed-formal-verification"
+     ],
+     "prev": 5,
+     "next": 7
+    },
+    "7": {
+     "n": 7,
+     "ids": [
+      "governed-repair",
+      "http-exchange",
+      "http-exchange-public",
+      "inspect-capability-circuit",
+      "inspect-provider-surface",
+      "install-engineering-revision",
+      "invoke-database-capability",
+      "list-capabilities",
+      "list-providers",
+      "load-memory-scenario"
+     ],
+     "prev": 6,
+     "next": 8
+    },
+    "8": {
+     "n": 8,
+     "ids": [
+      "maintain-capability-references",
+      "map-input-to-command",
+      "materialize-capability-embodiment",
+      "materialize-capability-outcome",
+      "materialize-converged-candidate",
+      "native-expression-projection",
+      "oal-minimal-continuation",
+      "observe-governed-http-exchange",
+      "observe-governed-repository",
+      "observe-live-model-connection"
+     ],
+     "prev": 7,
+     "next": 9
+    },
+    "9": {
+     "n": 9,
+     "ids": [
+      "observe-projected-target-execution",
+      "plan-capability-embodiment",
+      "plan-consumer-execution",
+      "preserve-admitted-projection-on-incomplete-regeneration",
+      "probe-classification-extension",
+      "probe-for-each-dispatch",
+      "probe-for-each-echo",
+      "probe-orphan-capture",
+      "probe-promotion-generator",
+      "probe-recurrence"
+     ],
+     "prev": 8,
+     "next": 10
+    },
+    "10": {
+     "n": 10,
+     "ids": [
+      "probe-runtime-modules",
+      "project-consumer-execution-embodiment-plan",
+      "project-consumer-execution-embodiment-v2",
+      "project-flow-composition",
+      "project-focus-navigation",
+      "project-governed-http-request-body",
+      "project-native-expressions",
+      "propose-capability-circuit",
+      "propose-capability-circuit-chunked",
+      "prove-cross-target-projection-equivalence"
+     ],
+     "prev": 9,
+     "next": 11
+    },
+    "11": {
+     "n": 11,
+     "ids": [
+      "prove-decision-point",
+      "prove-domain-isolation",
+      "prove-experience-closure",
+      "prove-mechanical-sterility",
+      "prove-projected-execution-behavior",
+      "prove-query-closure",
+      "provider-registry-intake",
+      "qualify-provider-candidate-completeness",
+      "read-analysis-procedure-inventory",
+      "read-argv-note"
+     ],
+     "prev": 10,
+     "next": 12
+    },
+    "12": {
+     "n": 12,
+     "ids": [
+      "read-authority",
+      "read-binding-row-growth",
+      "read-capability-authority",
+      "read-capability-circuit",
+      "read-capability-details",
+      "read-capability-emergence",
+      "read-capability-verification-recipe",
+      "read-deck-observation-map",
+      "read-declared-authority",
+      "read-declared-composition"
+     ],
+     "prev": 11,
+     "next": 13
+    },
+    "13": {
+     "n": 13,
+     "ids": [
+      "read-declared-contracts",
+      "read-declared-execution-graph",
+      "read-declared-identities",
+      "read-declared-object-source",
+      "read-declared-port-bindings",
+      "read-delegation-lineage",
+      "read-engineering-memory",
+      "read-estate-drawing-changes",
+      "read-estate-execution-activity",
+      "read-estate-execution-coverage"
+     ],
+     "prev": 12,
+     "next": 14
+    },
+    "14": {
+     "n": 14,
+     "ids": [
+      "read-estate-execution-provenance",
+      "read-estate-execution-revision",
+      "read-estate-model-complexity",
+      "read-fold-body-platforms",
+      "read-governed-exchange-chains",
+      "read-harness-authoring-state",
+      "read-host-provider-authority",
+      "read-invocation-timing",
+      "read-law-registry",
+      "read-live-scenario-circuit"
+     ],
+     "prev": 13,
+     "next": 15
+    },
+    "15": {
+     "n": 15,
+     "ids": [
+      "read-mcp-catalog",
+      "read-model-workload",
+      "read-modules-proof",
+      "read-next-harness-repair",
+      "read-observation-projection",
+      "read-observation-telemetry-authority",
+      "read-port-version",
+      "read-procedure-result-contract",
+      "read-project-tracker",
+      "read-projected-bodies"
+     ],
+     "prev": 14,
+     "next": 16
+    },
+    "16": {
+     "n": 16,
+     "ids": [
+      "read-provider-configuration",
+      "read-provider-inspection",
+      "read-provider-registry",
+      "read-report-job-progress",
+      "read-scenario-authority",
+      "read-scenario-bugs",
+      "read-scenario-terminal-coverage",
+      "read-skill-verification-recipe",
+      "read-standards-crosswalk",
+      "read-step-lineage"
+     ],
+     "prev": 15,
+     "next": 17
+    },
+    "17": {
+     "n": 17,
+     "ids": [
+      "read-stored-procedure-contract",
+      "read-transformation-declaration",
+      "reconcile-capability-references",
+      "reconstruct-capability-workspace",
+      "record-capability-outcome",
+      "record-owner-decision",
+      "refuse-proposed-capability",
+      "reproduce-target-structural-model",
+      "resolve-capability-proof-obligations",
+      "resolve-capability-references"
+     ],
+     "prev": 16,
+     "next": 18
+    },
+    "18": {
+     "n": 18,
+     "ids": [
+      "resolve-estate-dependency-closure",
+      "resolve-governed-scenario-route",
+      "resolve-platform-responsibilities",
+      "route-aware-consumer-execution-surface",
+      "search-provider-registry",
+      "select-estate-live-observation",
+      "skip-provider-exchange",
+      "sql-database-reader",
+      "stage-projected-candidate",
+      "subscribe-estate-live-observation"
+     ],
+     "prev": 17,
+     "next": 19
+    },
+    "19": {
+     "n": 19,
+     "ids": [
+      "summarize-release-checks",
+      "validate-email-address",
+      "verify-admitted-capability-lifecycle",
+      "verify-capability-authoring-lineage",
+      "verify-capability-scenario-outcomes",
+      "verify-governed-placement",
+      "verify-hosted-execution-receipt",
+      "verify-password-derivation",
+      "verify-provider-scenario",
+      "verify-repository-change"
+     ],
+     "prev": 18,
+     "next": 20
+    },
+    "20": {
+     "n": 20,
+     "ids": [
+      "version-satisfies-range"
+     ],
+     "prev": 19,
+     "next": null
+    }
+   }
+  }
+ ],
+ "digests": {
+  "accept-worker-handoff": "4d70c0b29810",
+  "adapt-job-market-intelligence-evidence": "525ff629eb93",
+  "admit-api-run": "6e40e2b441c1",
+  "admit-api-run-live": "bb6a6fe688b8",
+  "admit-canonical-circuit-blueprint": "eac40d649a77",
+  "admit-capability-authority": "bc603cc0722d",
+  "admit-capsule-execution-closure": "495fe588b2c5",
+  "admit-consumer-source-facts": "ff655873984b",
+  "admit-declared-contract": "d87b38dddb57",
+  "admit-execution-vector": "449cb3cb8064",
+  "admit-external-market-representation": "9e05f70f0714",
+  "admit-grid-move": "5fa808998b40",
+  "admit-kernel-specification": "9469be5f9fa0",
+  "admit-language-declaration": "eb8ffb1662e8",
+  "admit-registry-asset": "e6e1b09a0f74",
+  "admit-schema-family": "b5961776f083",
+  "advance-sidefx-current-corpus-pointer": "ea951f2bd2f6",
+  "analysis-capability-composition-assemble": "bd519e8a63ac",
+  "analysis-capability-composition-clone": "e4f3a13d71f0",
+  "analysis-capability-composition-contracts": "f2a6ecb80516",
+  "analysis-capability-composition-decompose": "6bf7d98898f0",
+  "analysis-capability-composition-draft": "639d0a8516d1",
+  "analysis-capability-composition-feature": "bc956f72f66e",
+  "analysis-capability-composition-mechanic": "5291581708c9",
+  "analysis-capability-composition-proof": "9add34f10946",
+  "analysis-capability-composition-scaffold": "3fd215db14ac",
+  "analysis-draw-seeded-range": "0709ddd5685b",
+  "analysis-read-active-estate-model": "7b2beaecf5e0",
+  "analysis-read-capability-model-invocation-declaration": "01561756a61c",
+  "analysis-read-capability-operator-bindings": "e16e8b87bbe2",
+  "analysis-read-capability-readiness": "cbc6c23df46b",
+  "analysis-read-database-object-reachability": "f64dd9b4c037",
+  "analysis-read-estate-model-brief": "9086ba509ce0",
+  "analysis-read-estate-model-identity": "6d784049566b",
+  "analysis-read-estate-model-stamp": "867b74c80da3",
+  "analysis-read-execution-orphans": "a3a92c0f6929",
+  "analysis-read-model-workload": "95d007f3952b",
+  "analysis-read-provider-bindings": "ae4b74977389",
+  "analysis-read-provider-slot-bindings": "95007797561e",
+  "analysis-read-selected-definition": "1ae62ec0cdd6",
+  "analysis-read-selected-definition-matches": "70c186e6a6a1",
+  "analysis-read-slot-provider-candidates": "9afc1960f67c",
+  "analysis-schema-constraints-inventory": "1d9cd3cdc89f",
+  "analyze-financial-position": "7c03eae913f5",
+  "analyze-financial-position-circuit": "d2db43d0608b",
+  "analyze-financial-position-modules": "d5eb46b74c54",
+  "analyze-financial-position-simulation": "96919906f247",
+  "analyze-provider-bindings": "298df070d3a2",
+  "analyze-sidefx-semantic-gaps": "cdb693ab7c34",
+  "analyze-sidefx-semantic-impact": "c406982e6688",
+  "answer-api-response": "215e988f3fc0",
+  "append-api-run-trace": "5a0aaaa69c25",
+  "append-run-trace-chunks": "47049bc852c0",
+  "apply-azure-infrastructure-plan": "b288a67e736f",
+  "apply-data-source-revision": "cf4b028b4b2b",
+  "apply-declared-change": "fabc4f932054",
+  "apply-engineering-change": "d789f5b9bb11",
+  "apply-gcp-infrastructure-plan": "7b2fa480b167",
+  "apply-infrastructure-plan": "814a1559ff30",
+  "apply-verified-content-publication": "c5b07b92170a",
+  "approve-flight-plan": "a4d33f3513b6",
+  "argv-provider": "564aa9373459",
+  "ask-model": "5655ca41bf38",
+  "ask-system-one": "b78dcad106a4",
+  "assemble-python-library-report": "e3b43dd1e57f",
+  "assemble-sidefx-capability-authoring-context": "6dc9ec1d0dc1",
+  "assess-agent-routing": "16629029ee90",
+  "assess-capability-dsl-parity": "595c91de33a3",
+  "assess-dispatcher-identity-move": "c9f82e555246",
+  "assess-objective-inquiry-suite": "5fe72219e38f",
+  "assess-run-timing": "a5b4c4975a02",
+  "assess-summary-fidelity": "3079cc92cd32",
+  "assess-verification-evidence": "0cc167235f10",
+  "assign-watcher-worker": "bb7d542aa39f",
+  "assign-workflow-run": "8e1d68e78e0e",
+  "assure-presentation-provider-closure": "2ca208753a24",
+  "attach-run-to-recording": "a7fcc2acc27e",
+  "audit-controlled-tooling-migration-batch": "0f3b75d0dce7",
+  "audit-run-failure-evidence": "422a476b9d12",
+  "authenticate-ide-user": "29a5d18d818f",
+  "author-canonical-circuit-blueprint-candidate": "1e8cff4bdc33",
+  "author-canonical-feature": "978cec056116",
+  "author-capability-candidate-from-feature-reference": "ab85eb2f4d84",
+  "author-capability-in-estate-database": "2dd0b378c58d",
+  "author-capability-scenario-conveyor": "a518ad7fe50f",
+  "author-one-scenario-candidate": "edc19681139e",
+  "author-one-scenario-solution": "1a3465e30a95",
+  "author-provider-configuration-change": "cfa1712987ca",
+  "author-tooling-capability-candidate": "f86cca76bf22",
+  "author-workspace-file": "d411aaf9c816",
+  "authoring-altitude-model-stubs": "b3349db0b2c5",
+  "authoring-sla-assess-fulfillment-v1": "fce7b4dcb423",
+  "authoring-sla-compile-v1": "46b1a3747bf1",
+  "authoring-sla-design-v1": "5aac39433ec1",
+  "authoring-sla-draft-variation-v1": "8e98706155bb",
+  "authoring-sla-inspect-v1": "7ca52b3cc78e",
+  "authoring-sla-install-revision-v1": "4c91e1a49dfc",
+  "authoring-sla-readback-v1": "f44bb31455eb",
+  "authoring-sla-select-evidence-v1": "dc1018fcf39d",
+  "authority-read-provider": "878ff66dc529",
+  "await-owner-decision": "9e6417c32554",
+  "begin-flight-recording": "f50a79e4d689",
+  "bind-canonical-blueprint-review": "2413abf51035",
+  "bind-external-credential-reference": "8bcd37b12935",
+  "bind-model-testimony-evidence": "e8cff446845e",
+  "bind-sidefx-semantic-query-receipt": "d69ded69aa94",
+  "bind-worker-flight": "ddccdeb1e492",
+  "build-capability-lineage-batch": "ad9028df707b",
+  "build-grid-frame": "68537d0c6ff1",
+  "call-mcp-tool": "3fd75151b7e5",
+  "capture-estate-live-observation": "b7dc9b1b37b6",
+  "capture-estate-live-observation-facts": "382edf0c3d81",
+  "carry-consumer-authority-context": "d8e4e77104c7",
+  "check-api-session": "d8cf60cad8a9",
+  "check-capability-feature-conformance": "91cd069d6588",
+  "classify-sidefx-semantic-corpus-sources": "ca6477f39a75",
+  "clone-capability": "fbad12606646",
+  "compare-projected-tooling-migration-oracle": "93ea444b21ed",
+  "compare-sidefx-store-equivalence": "9f51686dc280",
+  "compile-capability-dsl": "7c42b13c3cae",
+  "compile-declared-authority": "aba3a108b406",
+  "complete-api-run": "670f778773e6",
+  "complete-flight-recording": "2d21ebe84c56",
+  "complete-run-evidence": "8d578e3c6917",
+  "compose-api-response": "2f6f54dfe8b0",
+  "compose-canonical-scenario-graph": "3cecfa12391e",
+  "compose-design-element": "6271aac6f816",
+  "compose-flight-plan": "bc6769d88baf",
+  "compose-implementation-design": "8c83039f5621",
+  "compose-resolve-equity-market-price-evidence": "276f012b8573",
+  "concurrent-fanout-demo": "6eb9b7085b10",
+  "connect-mcp-server": "7262a19510c0",
+  "construct-capability-author-delegate-request": "e31476e0f142",
+  "construct-consumer-projection-plan": "b81424f599e5",
+  "construct-deterministic-realization-plan": "43242b71aa18",
+  "construct-embodiment-plan": "177eaf846c4c",
+  "construct-model-connection-runtime-closure": "6535b9674f5f",
+  "construct-model-role-conveyor-plan": "161ee3dd8624",
+  "construct-port-provider-binding": "3635ee79e2eb",
+  "construct-projectable-capability-publication-shape": "5d5c5a4def35",
+  "construct-sidefx-evaluation-corpus-snapshot": "5ccee382d227",
+  "construct-sidefx-evaluation-object-catalog": "6e6238acc5d1",
+  "construct-sidefx-evaluation-relationship-graph": "9c9fb32441c0",
+  "construct-sidefx-semantic-query-plan": "103d2d130cca",
+  "construct-tooling-migration-execution-plan": "c3b355430fdf",
+  "construct-transformation-removal": "e8b6641e622b",
+  "consumer-execution-provider": "e157933eb49d",
+  "consumer-object-provider": "318fad1ee7dd",
+  "consumer-plan-provider": "c23174ae1155",
+  "consumer-write-provider": "6befe1e36d65",
+  "content-delivery-boundary": "d18b14276933",
+  "contract-admission-provider": "e9575eb41e38",
+  "converge-implementation-design": "baf66ca8fa7b",
+  "convert-markdown-to-html": "122b79f11de8",
+  "coordinate-project-task": "f7df029bb47b",
+  "count-declared-capabilities": "680b4e8bf77b",
+  "count-declared-contracts": "399d11373391",
+  "count-owned-artifacts-by-kind": "be43ff507bd0",
+  "csharp-maximum-adjacent-gap": "d9cb545bd097",
+  "csharp-missing-positive-integer": "0731b6ae9b78",
+  "csharp-widest-vertical-path": "d5b0bbb79c71",
+  "database-query-provider": "a9a70ba572dc",
+  "decide-implementation-admission": "118407fdd9d2",
+  "declare-objective-outcome": "b0c449952121",
+  "declare-watcher-profile": "b8af1f5beab3",
+  "decode-physical-capability-capsule": "c178e7409eaf",
+  "decode-trace-chunk": "adb1995ff706",
+  "delete-agent-memory": "e541f8f57860",
+  "deliver-artifact-to-filesystem": "8ad6461e1050",
+  "deliver-capability-change-api": "6ad477b80b04",
+  "deliver-capability-change-cli": "e15540a3fbdd",
+  "deliver-capability-change-mcp": "115097f0f107",
+  "deliver-capsule-estate-cli": "2002348f1baf",
+  "deliver-capsule-estate-mcp": "e42bc36017b4",
+  "deliver-estate-artifact": "23d8e1dd7faf",
+  "deliver-financial-report": "1fddd3ae14af",
+  "deliver-realization-api": "bbfa74f170ac",
+  "derive-api-operation-graph": "a8e1eb70f68f",
+  "derive-canonical-execution-graph": "dae839862406",
+  "derive-canonical-type-graph": "e74935d0a80e",
+  "derive-capability-proof-obligations": "2f52f21db829",
+  "derive-cross-language-equivalence": "0fd76c193770",
+  "derive-target-execution-graph": "92913a6d4a7a",
+  "derive-target-projection-graph": "b5f3c08f887c",
+  "design-feature-gherkin": "9890c3fde2cf",
+  "design-intent-and-scope": "bb7d949fe977",
+  "design-missing-fulfillment-workflow": "775d9ba4e7c3",
+  "design-providers-and-bindings": "765143d81ddf",
+  "design-scenario-contracts": "3cc9ae5bfd1a",
+  "design-topology-and-verification": "ff099d2a0a83",
+  "detect-established-strategic-market-patterns": "ea30e6235241",
+  "detect-hand-authored-code": "cb304072cc71",
+  "determine-authority-conformance": "a10030339237",
+  "determine-behavioral-conformance": "3ff12d529b56",
+  "determine-candidate-origin": "ae4a0b3ccc5a",
+  "determine-execution-closure": "7b25e9f802d1",
+  "determine-execution-conformance": "07394181a13e",
+  "determine-model-role-provider-switch": "ec30741ca735",
+  "determine-platform-mechanic-conformance": "39827dcd22a4",
+  "determine-projected-shape-equivalence": "9b530fc2ca7c",
+  "determine-shape-conformance": "0cbd9857ead9",
+  "determine-sidefx-capability-authoring-disposition": "ea9e37f02a3b",
+  "determine-sidefx-evaluation-corpus-closure": "7b3047d97980",
+  "discover-agent-capabilities": "d8968f235047",
+  "discover-language-bindings": "3ccfaae0786b",
+  "discover-source-listings": "7ebd1d793340",
+  "dispatch-pair-demo": "d54280ec26b0",
+  "download-artifact": "5854bff9bc29",
+  "draft-capability-from-spec": "23d9f1b5485d",
+  "draft-capability-purification": "fa9e82309b29",
+  "draft-object-revision": "1995c1733f9a",
+  "draft-object-revision-from-spec": "a83e5b579a0a",
+  "embodiment-plan-provider": "47313ee8836a",
+  "embodiment-write-provider": "ea8b6b8ee2de",
+  "enforce-altitude-request-cap": "b09a9d4fde3c",
+  "enroll-ide-user": "3a8ff41ec688",
+  "establish-capsule-first-repository-closure": "7643751dc057",
+  "establish-human-capability-ownership-review-receipt": "3469b501139a",
+  "estate-database-direct-check": "f9f567105ea9",
+  "estate-run-statement-refusal-control": "65a90a000c85",
+  "evaluate-run-evidence-claim": "5b193ac53d9d",
+  "evaluate-scenario-solution-candidate": "76c1b31cbb9b",
+  "evaluate-semantic-carrier-compilation-evidence": "ac61169cbf53",
+  "evaluate-sidefx-proof-binding": "c689a23528ff",
+  "evaluate-sidefx-verification-coverage": "505d242c87ec",
+  "execute-admitted-capability": "78c664d33419",
+  "execute-capsule-direct": "c803c68b8a2e",
+  "execute-capsule-runtime": "d144ba11521a",
+  "execute-consumer-plan": "0b0b1da95fab",
+  "execute-declared-capability": "d69fc5107353",
+  "execute-governed-model-invocation": "5331f5700324",
+  "execute-governed-model-role-conveyor": "67051bc1f57b",
+  "execute-governed-serial-tooling-migration": "980d8966096d",
+  "execute-projected-model-provider-attempt": "42bda42085cc",
+  "execute-semantic-execution-graph": "0003f87a7cd1",
+  "execute-semantic-value-graph": "25b071d766ae",
+  "execution-graph-read-provider": "ac70cf90f008",
+  "extract-semantic-carrier-graph": "a61364df45c1",
+  "fetch-finance15-module": "642a82d168cf",
+  "fetch-financial-fundamentals": "7bb1e3276d45",
+  "finalize-objective-result-deterministic": "ec4245a0368c",
+  "finalize-objective-result-summary": "9578e797ff49",
+  "find-dispatcher-bindings": "a98e634d76ba",
+  "find-sda-bound-capabilities": "3e805b8571ab",
+  "first-absent-integer": "faa690053657",
+  "fly-flight-plan": "358701f0c2ff",
+  "fly-flight-step": "2fa3185105d8",
+  "fly-workflow-run": "8a6f14d65dbc",
+  "fulfill-flight-objective": "0257ca0d3636",
+  "generate-capability-dsl-lineage-workbook": "091f7fb8073e",
+  "generate-engineering-change-report": "0fb2f7e56ba5",
+  "generate-estate-markdown-report": "2fa9784824ef",
+  "generate-executable-capability-scaffold": "f70f62ebdf34",
+  "generate-executive-financial-report": "4257d47270d0",
+  "generate-executive-financial-report-v10": "e22a1f928e9e",
+  "generate-executive-financial-report-v11": "16a24b499f60",
+  "generate-executive-financial-report-v12": "4a554fe89dc8",
+  "generate-executive-financial-report-v13": "d5a77ea87b3e",
+  "generate-executive-financial-report-v14": "1e5aa05be208",
+  "generate-executive-financial-report-v15": "cde3e0c51977",
+  "generate-executive-financial-report-v17": "11cda95d6900",
+  "generate-executive-financial-report-v2": "b1cce2a30fd6",
+  "generate-executive-financial-report-v3": "21ce454eb269",
+  "generate-executive-financial-report-v4": "42f5176d2e6a",
+  "generate-executive-financial-report-v5": "c5a74ae6109e",
+  "generate-executive-financial-report-v6": "bddfc57b5def",
+  "generate-executive-financial-report-v7": "c952c9e2a847",
+  "generate-executive-financial-report-v8": "69e539be4dcf",
+  "generate-executive-financial-report-v9": "7e528245971c",
+  "generate-flight-execution-report-md": "8f9c184dfbc7",
+  "generate-flight-plan-report-md": "1506bc77f7ce",
+  "generate-governed-narration": "3568753d4ae8",
+  "generate-project-plan-report": "88d960fd57b2",
+  "generate-python-library-report": "8a72871c3faa",
+  "govern-authoring-convergence": "32623c60df59",
+  "govern-model-provider-binding": "31c10ea1b136",
+  "govern-strategic-decision": "2d2b7fa54d3e",
+  "govern-strategic-decision-v2": "f246c87d7dd2",
+  "governed-detection": "6ce71beed174",
+  "governed-formal-verification": "7390c226b761",
+  "governed-repair": "13214a1e954d",
+  "greet-by-name": "8de7bf4a1ab2",
+  "ground-sidefx-semantic-query-results": "7faadddfd9ce",
+  "heartbeat-watcher": "9fb133031a90",
+  "hello-world-2": "ec27febf7be4",
+  "hello-world-sql": "44425d8cccaf",
+  "http-exchange": "978b486f47d9",
+  "http-exchange-public": "276d0c4c9760",
+  "ingest-sidefx-json-authority": "441c68165417",
+  "inspect-canonical-circuit-blueprint-candidate": "6c3d8d4afbf9",
+  "inspect-capability-circuit": "f1f712e5791c",
+  "inspect-delegated-capability-candidate": "a0d93914138f",
+  "inspect-provider-surface": "bcc85340eb55",
+  "install-engineering-revision": "c0964e74c42d",
+  "interlock-agent-operation": "9b49c6eb65de",
+  "interpret-agent-invocation-result": "30d2e9cc2cbe",
+  "invoke-database-capability": "90a16ce00420",
+  "lane3-authoring-proof": "dfcc1efd3921",
+  "lane3-placement-sandbox": "ab26400f9ce7",
+  "list-agent-memories": "365c8dbb450c",
+  "list-capabilities": "afb12d042f57",
+  "list-flight-recordings": "25585e762596",
+  "list-principal-runs": "715c1c6fb307",
+  "list-providers": "be68de4b805a",
+  "list-watchers": "e93d10002038",
+  "load-memory-scenario": "319939eb7167",
+  "maintain-capability-references": "d60e7e66688c",
+  "manage-capability-capsule": "f83f598f0141",
+  "manage-capsule-estate": "1559f57499f8",
+  "manage-conversation": "2f9b08080539",
+  "map-input-to-command": "bcfd30c962c6",
+  "materialize-authorized-file-batch": "cac5c81db114",
+  "materialize-capability-embodiment": "763cc69a8564",
+  "materialize-capability-outcome": "ccc4889c29f6",
+  "materialize-converged-candidate": "ab8bceefec0d",
+  "materialize-projectable-capability-candidate": "6ae6537a6ab5",
+  "missing-positive-integer": "4f627758f677",
+  "model-add-provider": "3624cb4b6b33",
+  "model-author-capability-meaning": "357ce6fcdab2",
+  "model-backfill-provider-labels": "365b1a760e80",
+  "model-bind-provider": "4ebf75731996",
+  "model-bind-provider-port": "bdc52579b2b7",
+  "model-bind-slot-provider": "c150eab5f59c",
+  "model-configure-provider": "a953a4807ea3",
+  "model-declare-capability-feature": "e9b8630fed40",
+  "model-declare-capability-model-invocations": "5ef9818a3e74",
+  "model-declare-contract": "9405480db978",
+  "model-declare-estate-provider": "d1c08889fe86",
+  "model-declare-fixture-provider": "a52f51964612",
+  "model-declare-overlay-provider": "c50eb4a2c2ce",
+  "model-declare-platform-capability": "58580106c966",
+  "model-declare-port-overlay-rule": "dd8e8adb0c94",
+  "model-declare-port-provider-binding": "c151894d9196",
+  "model-declare-provider-identity": "7ad3a58efa2f",
+  "model-declare-provider-mechanic": "f9525aee4d73",
+  "model-declare-provider-port": "e76c15cd22bd",
+  "model-declare-provider-port-implementation": "ccac42295336",
+  "model-declare-provider-role": "4d7e6d35a9a8",
+  "model-declare-provider-slot": "933b0901a494",
+  "model-declare-semantic-object": "9ef43d6bfab0",
+  "model-declare-semantic-value-mechanics": "0ab361af8ab6",
+  "model-derive-capability-technical-debt": "198146acb6b0",
+  "model-dispose-unreferenced-transformation": "0e1c990727e0",
+  "model-fix-capability-outcome-identity": "9993a8011ed2",
+  "model-fix-readiness-provider-input-shape": "a75bd231518a",
+  "model-fix-readiness-provider-output-shape": "5be40a51c4b3",
+  "model-move-governed-exchange": "9aa86e5bb296",
+  "model-rebind-port-platform": "339173e40454",
+  "model-reconcile-scenario-variants": "5ebe8a4054b4",
+  "model-remove-capability-scenario": "53d221306c8b",
+  "model-remove-port-provider-entries": "1fa2bbafa963",
+  "model-remove-port-provider-reference": "808ffd8e5e95",
+  "model-remove-provider": "4478224c177b",
+  "model-remove-scenario-operations": "50ed47947a74",
+  "model-replace-port-configuration": "c8ec2a90fe3f",
+  "model-scaffold-estate-provider-capability": "64cde4749ca5",
+  "model-select-definition-generation": "24330ac74895",
+  "model-set-capability-generate-summary": "68f35702d025",
+  "model-set-capability-technical-debt": "cc9b444523b7",
+  "model-set-definition-label": "bb08116c9917",
+  "model-swap-port-provider": "4e2322eed49c",
+  "move-capability-to-ask-model": "87082bc2b3e4",
+  "move-dispatcher-identity": "f0758ab3bb49",
+  "native-expression-projection": "56081501bebb",
+  "nerdery-add-animal-attribute": "6d823eaee4e8",
+  "nerdery-add-animal-definition": "4c0ec0bf507f",
+  "nerdery-browse-animal-collection": "eb461aba77b1",
+  "nerdery-record-animal-encounter": "b7dc221df470",
+  "nerdery-register-wildlife-user": "d482de7d9c1e",
+  "nerdery-remove-animal-attribute": "c8ff9dec5946",
+  "nerdery-remove-animal-definition": "6af073c173e8",
+  "nerdery-resolve-wildlife-access": "52076b3cb439",
+  "nerdery-set-animal-team": "6f58e105d008",
+  "nerdery-sign-in-wildlife-user": "42dd1690f42e",
+  "nerdery-update-animal-attribute": "f7de7804c245",
+  "nerdery-update-animal-definition": "d7ebe4995fd4",
+  "nerdery-upload-encounter-photo": "2db358e7f0ed",
+  "nerdery-view-animal-definition": "3bd725c24dfa",
+  "nerdery-view-catalog-for-maintenance": "c8eebafead9e",
+  "nerdery-view-collected-animal": "f021faa07714",
+  "nerdery-view-collected-animals": "d8e8afdc3719",
+  "nerdery-view-wildlife-home": "911174fe53cf",
+  "normalize-financial-position": "ba95c53309d1",
+  "oal-minimal-continuation": "0f4ae99b9b89",
+  "objective-agent-loop": "1e675073acc3",
+  "objective-specialist-lane": "cc161e97c94e",
+  "objective-specialist-lane-v1": "de4772661de4",
+  "observe-capability-change": "b63a21f95a3b",
+  "observe-csharp-source": "b110a0565eb7",
+  "observe-governed-http-exchange": "a25674fced1d",
+  "observe-governed-repository": "7c8348399244",
+  "observe-language-behavior": "d17e29a5d2b3",
+  "observe-live-model-connection": "26c680366249",
+  "observe-native-presentation": "b9216e1d6d90",
+  "observe-projected-target-execution": "811ef0ffa611",
+  "obtain-governed-model-response": "6dc406ceb47a",
+  "obtain-governed-speech-media": "ff0df61e3fff",
+  "open-api-estate-stream": "3ea9d0a7fd60",
+  "open-api-run-stream": "ae3334a7aa75",
+  "open-api-session": "4d6de572e551",
+  "open-capability-change": "2ce138b44a24",
+  "operate-capsule-estate": "c616f2ef41e1",
+  "operate-tooling-migration-conveyor": "caf066cdd2f6",
+  "operate-tooling-migration-inventory": "b160023c88cf",
+  "operate-tooling-migration-promote": "283823db448f",
+  "operate-tooling-migration-run": "9a9455f9bad6",
+  "operate-tooling-migration-verify": "698a01fc18db",
+  "orchestrate-scoped-worker-flights": "f0bb373daa03",
+  "parse-csharp-source": "9d6e300fc5ea",
+  "parse-python-source": "08ca7c0b8105",
+  "plan-azure-infrastructure": "c9cadaa1b082",
+  "plan-capability-embodiment": "bd92017b2bcb",
+  "plan-capability-flight": "2cb4594b8e03",
+  "plan-consumer-execution": "e8038cb1a74f",
+  "plan-gcp-infrastructure": "6898223b48ae",
+  "plan-infrastructure": "33b561b699b7",
+  "prepare-objective-capability-request": "acd3accf8f3b",
+  "prepare-objective-capability-selection": "bcf4730f2e8c",
+  "prepare-objective-result-summary": "3ccb51fee1e7",
+  "preserve-admitted-projection-on-incomplete-regeneration": "f54ddecbd91d",
+  "probe-classification-extension": "d98700d5d00c",
+  "probe-compose-altitude-request": "bb4f6e02cd48",
+  "probe-for-each-dispatch": "93ad6158be90",
+  "probe-for-each-echo": "ffb6da0f1db7",
+  "probe-orphan-capture": "330e5e71b8a3",
+  "probe-promotion-generator": "3131f1c07d45",
+  "probe-recurrence": "388f8e120025",
+  "probe-runtime-modules": "b11343081d0b",
+  "procedural-dungeon-dispatch-command": "870244eb82f7",
+  "procedural-dungeon-governed-execution": "d9bdd073e0c3",
+  "procedural-dungeon-visibility-render": "1708c0265c2a",
+  "project-accessibility-binding": "5f63e51b875d",
+  "project-activation-binding": "b078887c54b1",
+  "project-adaptation-binding": "45d1af9366e4",
+  "project-agent-memory": "2a5a21d6e534",
+  "project-and-prove-semantic-carrier-graph": "64b7744f3f50",
+  "project-api-estate-events": "e15d432317d6",
+  "project-availability-presentation": "04ad4221d02f",
+  "project-canonical-circuit-blueprint": "6bd3b0fb4b6f",
+  "project-capability-revelation": "b92243382289",
+  "project-collection-presentation": "de36141398bb",
+  "project-consumer-execution-embodiment-plan": "bd723d6e5c61",
+  "project-consumer-execution-embodiment-v2": "363fb2aa3786",
+  "project-document-presentation": "44c2e0371c33",
+  "project-feedback-presentation": "3724fba36242",
+  "project-flow-composition": "5df30f0c5133",
+  "project-focus-navigation": "a76992070a2f",
+  "project-governed-http-request-body": "716227a20b94",
+  "project-input-binding": "e29feae1d3e3",
+  "project-model-provider-protocol": "29c71d8d8cb1",
+  "project-native-expressions": "0d8b41f0dc45",
+  "project-openapi-description": "a4c4198e5a2c",
+  "project-operation-binding": "e6656e2d263d",
+  "project-portfolio-alignment-view": "2a8c8ae8d9ea",
+  "project-presentation-hosting": "b9fe00742785",
+  "project-presentation-lifecycle": "ab87373efa0a",
+  "project-presentation-state-binding": "3c00ac90670e",
+  "project-presentation-token-binding": "78615a2b0698",
+  "project-semantic-element-realization": "7b175dcc4f74",
+  "project-semantic-presentation-layer": "4c06cfa1bf0d",
+  "project-sidefx-semantic-identity-index": "b0f0b8b06a40",
+  "project-sidefx-semantic-lexical-index": "5325b22a3072",
+  "project-source-selection-presentation": "351c4a61c848",
+  "project-strategic-evidence-review": "94bd4ad7b6e1",
+  "project-structured-data-presentation": "7dedcb94c7d8",
+  "project-validation-presentation": "e97d49aeff0a",
+  "project-violation-ledger": "521fd3b0ade2",
+  "promote-capability-composition": "7bef3b7c4d14",
+  "promote-proven-implementation": "85e396ce6e44",
+  "promote-stored-procedure-capability": "6bda2b2010c7",
+  "proof-flow": "b32a1674194f",
+  "propose-capability-circuit": "fbcc0cc43e5d",
+  "propose-capability-circuit-chunked": "4a9bb12025ac",
+  "propose-python-library-binding": "a623c324dfda",
+  "prove-canonical-blueprint-geometry": "e2554dfec325",
+  "prove-cross-apply-ui-parity": "c6bb813f091f",
+  "prove-cross-target-projection-equivalence": "e49c6ca5416d",
+  "prove-decision-point": "8e9ff3b48f75",
+  "prove-domain-isolation": "1d7c164c8c54",
+  "prove-experience-closure": "b1d016e6ea8f",
+  "prove-mechanical-sterility": "2727c2227ee0",
+  "prove-monotonic-execution-circuit": "18c73cc13240",
+  "prove-projected-execution-behavior": "71704d6f6ee7",
+  "prove-projected-sterility-before-publication": "af6cc0290b05",
+  "prove-query-closure": "aa0b7f00cc84",
+  "prove-workflow-resumption": "a9a032a0de3c",
+  "provider-registry-intake": "cd26323d48ef",
+  "provision-capability-artifacts": "a8d95201dec1",
+  "publication-lifecycle": "06f24c04672a",
+  "publish-bounded-tooling-migration-evidence": "37aa92cf5fc2",
+  "publish-capability-change": "862a24c09345",
+  "publish-estate-live-observation": "740a76db1f26",
+  "publish-implementation-evidence": "2eeab79485f0",
+  "publish-projected-capability": "e581a2299201",
+  "publish-provider-pages": "7ca1528ea4b0",
+  "publish-python-reuse-result": "09a628d1a397",
+  "publish-sidefx-evidence-receipt": "7423ec5a6870",
+  "publish-workflow-verification": "7dc14684cf0c",
+  "pull-available-artifact": "cd7c14135362",
+  "purify-capability": "416ffa232682",
+  "pursue-objective": "f955da909870",
+  "put-agent-memory": "3d1a6384244e",
+  "python-base64": "e0b10fe84910",
+  "python-binascii": "affdc9b2b118",
+  "python-hashlib": "774bd84f40de",
+  "python-html": "df4cef59a145",
+  "python-markdown-page-operation": "776c7e241a21",
+  "python-pdf-page-operation": "3eaead960abf",
+  "python-textwrap": "af164d03c002",
+  "qualify-provider-candidate-completeness": "e288c4060ffd",
+  "read-agent-capability-network": "e34e758f54c3",
+  "read-agent-memory": "98efc5a884f7",
+  "read-agent-routing-matrix": "16bb6da9d0c2",
+  "read-agent-specializations": "8dc0df76d389",
+  "read-agent-workbench-services": "fdcb3495b651",
+  "read-analysis-procedure-inventory": "a5fc6332dbae",
+  "read-api-estate-scopes": "9e001af52109",
+  "read-api-session": "dc2ef26761a8",
+  "read-argv-note": "48b386c2a1e8",
+  "read-artifacts": "40bd3bc4364f",
+  "read-authority": "b6418dee5c24",
+  "read-authorized-file": "90c3a568aa7b",
+  "read-authorized-file-through-capability": "ffa0f45db1b3",
+  "read-available-artifacts": "5aec8e1e6842",
+  "read-binding-row-growth": "4de956ad86ce",
+  "read-capability-authority": "40a90e03ed3f",
+  "read-capability-circuit": "e47bcfac12b0",
+  "read-capability-delivery-languages": "5c1168c75a91",
+  "read-capability-details": "053aa395281b",
+  "read-capability-dsl-source": "42a00796d772",
+  "read-capability-dsl-specification": "f9bb49394769",
+  "read-capability-emergence": "19c74a18c593",
+  "read-capability-feature-context": "cd55d86c8525",
+  "read-capability-meaning": "f20d0179ab68",
+  "read-capability-verification-recipe": "afa5a274d035",
+  "read-change-readiness": "5d3b97ce6a3e",
+  "read-circuit-presentation": "e4dfac7f18fd",
+  "read-content-publications": "fa032d243c0f",
+  "read-credential-non-disclosure": "da2ba243db7c",
+  "read-deck-observation-map": "68605855d5c9",
+  "read-declared-authority": "b1cd18903ce1",
+  "read-declared-capability-document": "4de08491abe9",
+  "read-declared-composition": "c2b86a11ce85",
+  "read-declared-contracts": "16c83a08e5d5",
+  "read-declared-execution-graph": "97521441e459",
+  "read-declared-identities": "e69905cac386",
+  "read-declared-object-source": "8cdf840eaa85",
+  "read-declared-port-bindings": "853b3f7b71a1",
+  "read-delegation-lineage": "e0b50b69a8b0",
+  "read-demo-acceptance": "17a0257c4539",
+  "read-dsl-authoring-fingerprint": "34ee055f361d",
+  "read-dsl-priority-queue": "3acf8c9d8c6e",
+  "read-dsl-routing-matrix": "d288961bcb2e",
+  "read-engineering-change-history": "e70733401bc4",
+  "read-engineering-memory": "f9540cbf9d73",
+  "read-estate-drawing-changes": "49d072572acc",
+  "read-estate-execution-activity": "fe30db5083c4",
+  "read-estate-execution-coverage": "587da7cac6ae",
+  "read-estate-execution-provenance": "a4f3dcafe98f",
+  "read-estate-execution-revision": "bf32c4d4f946",
+  "read-estate-execution-topology": "30657fc2fc22",
+  "read-estate-model-complexity": "bcea57a96e42",
+  "read-financial-circuit-fanout": "fe60e55dd24c",
+  "read-flight-closure": "08d176e4e4ae",
+  "read-flight-plan": "e3e9b4cce3c1",
+  "read-flight-progress": "fa88c8329377",
+  "read-flight-recording": "96040646b248",
+  "read-fold-body-platforms": "be96fe9089be",
+  "read-governed-exchange-chains": "dd11feb40c13",
+  "read-harness-authoring-state": "9fd6d9faa2bd",
+  "read-host-provider-authority": "8822e48b4d58",
+  "read-iac-tool-version": "4a495fa90ffb",
+  "read-identity-principal-runs": "abedcebff1b2",
+  "read-invocation-evidence": "e7f5ceb510d0",
+  "read-invocation-timing": "8a71285bfe26",
+  "read-kernel-acceptance-suite": "332fa8bc023d",
+  "read-law-registry": "8906f78c7bc1",
+  "read-live-scenario-circuit": "4ed61cef0829",
+  "read-mcp-catalog": "f3d109255338",
+  "read-model-workload": "cce37b4f4fed",
+  "read-modules-proof": "7e1033d73df6",
+  "read-next-harness-repair": "250d418bfa48",
+  "read-objective-agent-readiness": "f2262a733ade",
+  "read-observation-projection": "ddd356061087",
+  "read-observation-telemetry-authority": "bb0ac37d973b",
+  "read-owned-html-source": "479a98210094",
+  "read-payload-profile": "25e50153d9c7",
+  "read-port-version": "76542bc73040",
+  "read-principal-html-receipts": "f9ee7cbfe51c",
+  "read-procedure-result-contract": "ce26e3f91dc7",
+  "read-project-tracker": "0da8b7458d0c",
+  "read-projected-bodies": "372083c0562e",
+  "read-promotion-prepare-binding": "bddebb7248a4",
+  "read-provider-configuration": "efaae8e7326a",
+  "read-provider-inspection": "32c67ed39b83",
+  "read-provider-registry": "5cdd9dfb6433",
+  "read-python-library-sources": "709a58cf509d",
+  "read-report-job-progress": "ed18d23f55f7",
+  "read-retained-artifact": "eb8d38c52996",
+  "read-retained-publication": "4ca506bc74ce",
+  "read-run-cell-testimony": "fb69ef529e05",
+  "read-run-evidence": "55662e7743ec",
+  "read-run-evidence-trust-policy": "351f5aaefead",
+  "read-run-graphs": "a2767ca582ff",
+  "read-run-output": "ea312b6335b0",
+  "read-run-state": "34934ed37fdd",
+  "read-run-terminal-states": "21986fc3837a",
+  "read-run-trace-chunks": "7c181d6c8ded",
+  "read-scenario-authority": "fc085d56d04d",
+  "read-scenario-bugs": "3f06cca14a7c",
+  "read-scenario-terminal-coverage": "18577f239678",
+  "read-skill-verification-recipe": "c3db8356ee10",
+  "read-specialist-context": "f8d1f783aa4d",
+  "read-specialist-selection": "1b3bfffd7992",
+  "read-standards-crosswalk": "7fb73ae7fc58",
+  "read-step-lineage": "03edc1566ed5",
+  "read-stored-procedure-contract": "d7416e4b5c7a",
+  "read-task-disposition": "a72070a7c4f8",
+  "read-task-priority-queue": "e09956a0392f",
+  "read-task-verification-plan": "47e6dd5480e0",
+  "read-technical-debt-currency": "53b0ca651759",
+  "read-terminal-variant-repair-authority": "b73ccb23d260",
+  "read-topology-conformance": "e95dc9d17dc7",
+  "read-transformation-declaration": "c6f6ebd01e8b",
+  "read-ui-page": "806377f3519a",
+  "read-violation-ledger": "e9613c6537f2",
+  "read-watcher-profile": "101acde55002",
+  "read-watcher-worker": "5c700b438558",
+  "read-yahoo-financial-statements": "948537d25504",
+  "realize-admitted-capability": "68288bffb90f",
+  "realize-node-execute-bounded-process": "c274d2a118ea",
+  "reconcile-capability-references": "77d0f8bd5a7c",
+  "reconstruct-capability-workspace": "fd86fa278acf",
+  "record-capability-outcome": "41c4ec178da9",
+  "record-flight-plan": "f9b6300f70a1",
+  "record-owner-decision": "47edd4a8a976",
+  "record-project-task-handoff": "66824f76a462",
+  "record-violation-ledger-entries": "f2e61d81edd9",
+  "refuse-objective-capability-request": "1964a6a63759",
+  "refuse-proposed-capability": "96823252442f",
+  "register-run-evidence": "4e246d4d0345",
+  "register-watcher": "45fc3a877812",
+  "render-consumer-object": "d313101d9b59",
+  "render-implementation-design": "5c4c1607e790",
+  "render-markdown-html-page": "cf50e3817e36",
+  "render-owned-pdf-html-page": "e0c91553ee24",
+  "render-scenario-topology-page": "a1918e59e491",
+  "repair-capability-topology": "ac572a9e874e",
+  "repair-next-harness-finding": "2707bb6caf14",
+  "repair-port-provider-binding": "8295f1bb92ef",
+  "repair-unreferenced-transformation": "b3bec071057d",
+  "reproduce-target-execution-vector": "a0abe73dd9fc",
+  "reproduce-target-structural-model": "3169f3aaf6db",
+  "request-capability-from-objective": "edf2185f058d",
+  "request-capability-from-objective-fixture": "4409097fb76b",
+  "request-capability-from-objective-v2": "b8a8bb5ab163",
+  "request-capability-from-objective-v3": "d8ea216d16c4",
+  "request-capability-from-objective-v4": "1ead226cdf4a",
+  "request-capability-from-objective-v5": "df05d44beacb",
+  "research-missing-python-libraries": "d71a5aeb239c",
+  "research-python-library-batch": "84155ba456e0",
+  "resolve-admitted-market-facts": "b6440738c08e",
+  "resolve-api-request": "cae7699f3f15",
+  "resolve-bounded-market-interpretation": "87130e737bc2",
+  "resolve-capability-proof-obligations": "61f87e3d937b",
+  "resolve-capability-references": "b870bd5384ae",
+  "resolve-capability-reinforcing-fit": "04545e7feecd",
+  "resolve-csharp-semantic-reuse": "1d7a9df7a7c3",
+  "resolve-equity-market-price-evidence": "d7962ce110ec",
+  "resolve-equity-market-price-evidence-v2": "5b1685a85b4e",
+  "resolve-estate-dependency-closure": "b661aacd99eb",
+  "resolve-flight-clearance": "ba329ec62fa1",
+  "resolve-governed-model-invocation-profile": "21014f31eb54",
+  "resolve-governed-scenario-route": "d611d3a07775",
+  "resolve-governed-task": "41abb1228182",
+  "resolve-http-request": "3c36b47835b5",
+  "resolve-objective-capability-request": "44ddb191e396",
+  "resolve-platform-responsibilities": "3161b9e2ac8a",
+  "resolve-product-promise-fit": "3fdde174a6d8",
+  "resolve-provider-slot-bindings": "49528ddaf334",
+  "resolve-registered-realization-plan": "88eb0feaba2d",
+  "resolve-render-roles": "260ad806c08a",
+  "resolve-scenario-reinforcing-fit": "85a8926862b2",
+  "resolve-scenario-solution-authoring-profile": "b0144fd0c607",
+  "resolve-sidefx-capability-precedents": "2d54a6bb1a94",
+  "resolve-sidefx-current-corpus-pointer": "02c7e9cb5dcf",
+  "resolve-sidefx-eligible-providers": "3233f0d608b5",
+  "resolve-sidefx-semantic-knowledge-request": "1b0f53d08603",
+  "resolve-sidefx-semantic-pattern-candidates": "7123a0daced6",
+  "resolve-strategic-interpretation": "54a02dcf03a8",
+  "resolve-strategic-market-fit": "a367f9721ce1",
+  "resolve-strategic-market-signals": "6d439c6e9679",
+  "retrieve-sidefx-semantic-candidates": "e0dc4e2fc5b3",
+  "reveal-and-refine-capability-meaning": "c908014bbdf6",
+  "review-flight-plan": "72c637aaa091",
+  "revoke-api-session": "de97aae86880",
+  "route-aware-consumer-execution-surface": "933f75b499ab",
+  "route-two-child-proof": "091bf4209ab7",
+  "run-conversation-turn": "0a7839298f2d",
+  "run-declared-graph": "1ba14516501b",
+  "run-declared-query": "0446c76e532c",
+  "run-pilot-container": "72d6412b968d",
+  "say-hello-world": "62fedfffd049",
+  "score-financial-performance": "380a22c538db",
+  "scrape-web-page": "74dfbe04e7cc",
+  "sda-cli": "02cbf834800a",
+  "sda-cli-invoke": "94cd0e345071",
+  "seal-capability-change": "94339df1fbbb",
+  "search-provider-registry": "029ad10c059b",
+  "select-estate-live-observation": "b8caf3684e89",
+  "select-retained-evidence-with-system-one": "ebe82b6bd911",
+  "serve-api-request": "4b2fe5893734",
+  "serve-http-request": "cc1ae6b4b000",
+  "serve-published-site": "2f45d7a9c932",
+  "shape-governed-file-system-batch": "9a9ce7ed3f9c",
+  "shutdown-watcher-worker": "51e044d63ed8",
+  "simulate-financial-provider-streams": "362155f47bd2",
+  "skip-provider-exchange": "48c119125b85",
+  "speech-provider": "44206aff4873",
+  "sql-database-reader": "c2c84c411914",
+  "stage-projected-candidate": "aebcb4186c07",
+  "start-workflow-run": "2aee289a12f9",
+  "stop-watcher": "cb490d1927b7",
+  "store-credential": "8d4162bf0b5e",
+  "subscribe-estate-live-observation": "fa4509308c26",
+  "summarize-release-checks": "c9bbd6d11ebc",
+  "trace-sidefx-scenario-lineage": "9b89fe02f175",
+  "transact-governed-tooling-responsibility-binding": "8de14f2e27a3",
+  "ui-page-landing": "74f2b1251c9c",
+  "ui-page-provider-drilldown": "54c87f3663f6",
+  "ui-region-footer": "b06bf8f8d043",
+  "ui-region-header": "a827cd9fb4eb",
+  "ui-region-left-sidebar": "b15febf7130f",
+  "ui-region-middle": "adda7949cdac",
+  "ui-region-right-sidebar": "b543efba7132",
+  "upsert-flight-plan": "3134832272df",
+  "validate-email-address": "f2a4916ed86d",
+  "validate-semantic-carrier": "b44c59b25816",
+  "verify-admitted-capability-lifecycle": "4a973941b233",
+  "verify-agent-relevance-guard": "09eb01940a3e",
+  "verify-capability-authoring-lineage": "05cdbd9268b3",
+  "verify-capability-scenario-outcomes": "a92c0e5ee620",
+  "verify-governed-model-invocation-parity": "41fb58ea62e1",
+  "verify-governed-placement": "e7d5e1a4a873",
+  "verify-hosted-execution-receipt": "862c9bf90af5",
+  "verify-model-connection-conformance": "087991f22ba6",
+  "verify-model-role-conveyor-closure": "41691c2392a3",
+  "verify-objective-fulfillment": "b919d176e841",
+  "verify-password-derivation": "4148c73c5f62",
+  "verify-provider-scenario": "3e9495566da5",
+  "verify-publication-delivery": "146ae0f01c16",
+  "verify-realization-lifecycle-contracts": "97a1921b2764",
+  "verify-reinforcing-fit-language": "163164ff0893",
+  "verify-repository-change": "1036f4dd555e",
+  "verify-retained-delivery-bytes": "8bd911c075ac",
+  "verify-sidefx-durable-store-admission": "bd3e4e5e8235",
+  "verify-sidefx-evidence-ledger-integrity": "5cf4dbd56e11",
+  "version-satisfies-range": "ba45db8f205b",
+  "write-binary-artifact": "2d06e74998a9",
+  "write-capability-embodiment": "5b00a93072fc",
+  "write-consumer-embodiment": "c52f5ecb3c65"
+ },
+ "actors": [
+  {
+   "id": "caller",
+   "uses": 533
+  },
+  {
+   "id": "a capability author",
+   "uses": 90
+  },
+  {
+   "id": "SideFX semantic-brain evaluator",
+   "uses": 21
+  },
+  {
+   "id": "role",
+   "uses": 16
+  },
+  {
+   "id": "SDA maintainer",
+   "uses": 16
+  },
+  {
+   "id": "a caller",
+   "uses": 10
+  },
+  {
+   "id": "language maintainer",
+   "uses": 10
+  },
+  {
+   "id": "consumer",
+   "uses": 10
+  }
+ ]
+}

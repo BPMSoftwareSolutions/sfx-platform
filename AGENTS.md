@@ -43,6 +43,11 @@ or "execution runtime". The
   them. The switch is not a retired view switch. The experience's contracts, data and artwork are its
   own source in `live-circuit/circuit/experience/`, shared by both clients. Read the
   [capability experience skill](docs/implementation-skills/capability-experience/README.md) before working on it.
+- The ontology maintenance surface (`/circuit/ontology/<screen>`) reviews the estate's declarations
+  in both clients. It observes no run and is not an estate workspace. It reads only published reads,
+  and the sample only when the person runs the checks. Its contracts and data are its own source in
+  `live-circuit/circuit/ontology/`. Read the
+  [ontology maintenance skill](docs/implementation-skills/ontology-maintenance/README.md) before working on it.
 - Ship nothing synthetic: no example, fixture or simulation data in either client. Show API
   projections and user input only. Acceptance checks use API reads or retained API evidence.
 - Web and desktop share a client-owned Explorer layout. Mount panes and controls before

@@ -1,0 +1,92 @@
+{
+ "id": "provider-generic-capability-invocation",
+ "title": "generic-capability-invocation",
+ "width": 888,
+ "height": 266,
+ "box": "0 0 888 266",
+ "nodes": [
+  {
+   "id": "open-api-run-stream",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": "caller",
+   "to": null,
+   "x": 30,
+   "y": 30,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "serve-api-request",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": "caller",
+   "to": "explorer?obj=serve-api-request",
+   "x": 30,
+   "y": 150,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "generic-capability-invocation",
+   "kind": "provider",
+   "tone": "danger",
+   "tag": "missing",
+   "to": "providers?prov=generic-capability-invocation",
+   "x": 450,
+   "y": 30,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "generic-capability-invocation.v1",
+   "kind": "mechanic",
+   "tone": "mechanic",
+   "tag": "similar",
+   "to": null,
+   "x": 450,
+   "y": 150,
+   "w": 300,
+   "h": 86
+  }
+ ],
+ "edges": [
+  {
+   "from": "open-api-run-stream",
+   "to": "generic-capability-invocation",
+   "label": "references",
+   "tone": "danger",
+   "named": true,
+   "d": "M 330 73 C 390 73 390 73 442 73",
+   "lx": 390,
+   "ly": 73,
+   "bx": 342,
+   "by": 62
+  },
+  {
+   "from": "serve-api-request",
+   "to": "generic-capability-invocation",
+   "label": "references",
+   "tone": "danger",
+   "named": false,
+   "d": "M 330 193 C 390 193 390 73 442 73",
+   "lx": 390,
+   "ly": 133,
+   "bx": 342,
+   "by": 122
+  },
+  {
+   "from": "generic-capability-invocation",
+   "to": "generic-capability-invocation.v1",
+   "label": "similar",
+   "tone": "hint",
+   "dashed": true,
+   "named": true,
+   "d": "M 750 73 C 810 73 810 193 750 193",
+   "lx": 796,
+   "ly": 133,
+   "bx": 748,
+   "by": 122
+  }
+ ]
+}

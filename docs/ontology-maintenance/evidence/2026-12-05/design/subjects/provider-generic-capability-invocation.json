@@ -1,0 +1,34 @@
+{
+ "id": "generic-capability-invocation",
+ "key": "generic-capability-invocation",
+ "problem": "identity",
+ "state": "danger",
+ "expected": "provider",
+ "refusals": [
+  {
+   "capability": "open-api-run-stream",
+   "code": "TOPOLOGY_PROVIDER_NOT_DECLARED",
+   "rule": "provider_identity_declared",
+   "severity": "refuse"
+  },
+  {
+   "capability": "serve-api-request",
+   "code": "TOPOLOGY_PROVIDER_NOT_DECLARED",
+   "rule": "provider_identity_declared",
+   "severity": "refuse"
+  }
+ ],
+ "callers": [
+  "open-api-run-stream",
+  "serve-api-request"
+ ],
+ "more": 0,
+ "similar": [
+  "generic-capability-invocation.v1"
+ ],
+ "through": [],
+ "role": null,
+ "candidates": [],
+ "listed": 2,
+ "fixture": false
+}

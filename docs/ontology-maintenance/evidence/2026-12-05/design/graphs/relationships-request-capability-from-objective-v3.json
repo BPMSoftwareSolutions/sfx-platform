@@ -1,0 +1,48 @@
+{
+ "id": "relationships-request-capability-from-objective-v3",
+ "title": "request-capability-from-objective-v3",
+ "width": 780,
+ "height": 146,
+ "box": "0 0 780 146",
+ "nodes": [
+  {
+   "id": "generate-executive-financial-report-v17",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": null,
+   "to": null,
+   "x": 30,
+   "y": 30,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "request-capability-from-objective-v3",
+   "kind": "capability",
+   "tone": "warn",
+   "focus": true,
+   "tag": "as-provider",
+   "to": "relationships?rel=request-capability-from-objective-v3",
+   "x": 450,
+   "y": 30,
+   "w": 300,
+   "h": 86
+  }
+ ],
+ "edges": [
+  {
+   "from": "generate-executive-financial-report-v17",
+   "to": "request-capability-from-objective-v3",
+   "label": "as-provider",
+   "tone": "warn",
+   "named": true,
+   "d": "M 330 73 C 390 73 390 73 442 73",
+   "lx": 390,
+   "ly": 73,
+   "bx": 342,
+   "by": 62
+  }
+ ],
+ "calls": 1,
+ "callers": 1
+}

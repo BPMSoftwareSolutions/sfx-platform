@@ -1,0 +1,332 @@
+{
+ "id": "sda-embodiment-plan-port.v1",
+ "key": "sda-embodiment-plan-port-v1",
+ "namespace": "sidefx:platform-capabilities",
+ "kind": "mechanic",
+ "digest": "sha256:c7beae9f1f12ea616f503c07113e68ab908f810310964f22794f6e01cf23aef0",
+ "evidence": [
+  {
+   "id": "scenario",
+   "value": null,
+   "state": "missing"
+  },
+  {
+   "id": "reader",
+   "value": "HTTP 422",
+   "state": "danger"
+  },
+  {
+   "id": "callers",
+   "value": "28",
+   "state": "plain"
+  },
+  {
+   "id": "operations",
+   "value": "55",
+   "state": "plain"
+  }
+ ],
+ "read": {
+  "status": 422,
+  "code": "CELL_EXECUTION_FAILED",
+  "version": null,
+  "model": null,
+  "at": null
+ },
+ "scenario": null,
+ "conformance": null,
+ "levels": [
+  {
+   "id": "identity",
+   "key": "sda-embodiment-plan-port-v1-identity",
+   "n": 1,
+   "content": null,
+   "state": "missing",
+   "rule": null,
+   "rules": [
+    "circuit-unavailable",
+    "mode-missing"
+   ],
+   "facts": [
+    {
+     "id": "namespace",
+     "value": "sidefx:platform-capabilities",
+     "state": "ok"
+    },
+    {
+     "id": "name",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "mode",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "feature",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "digest",
+     "value": "c7beae9f1f12",
+     "state": "ok"
+    },
+    {
+     "id": "generations",
+     "value": null,
+     "state": "missing"
+    }
+   ]
+  },
+  {
+   "id": "affordance",
+   "key": "sda-embodiment-plan-port-v1-affordance",
+   "n": 2,
+   "content": null,
+   "state": "missing",
+   "rule": null,
+   "rules": [],
+   "facts": [
+    {
+     "id": "actor",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "intent",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "outcome",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "promise",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "classified",
+     "value": null,
+     "state": "missing"
+    }
+   ]
+  },
+  {
+   "id": "scenario",
+   "key": "sda-embodiment-plan-port-v1-scenario",
+   "n": 3,
+   "content": null,
+   "state": "missing",
+   "rule": null,
+   "rules": [],
+   "facts": [
+    {
+     "id": "scenario",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "given",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "when",
+     "value": null,
+     "state": "missing"
+    },
+    {
+     "id": "then",
+     "value": null,
+     "state": "missing"
+    }
+   ]
+  },
+  {
+   "id": "execution",
+   "key": "sda-embodiment-plan-port-v1-execution",
+   "n": 4,
+   "content": null,
+   "state": "danger",
+   "rule": "mechanic-undeclared",
+   "rules": [
+    "mechanic-undeclared"
+   ],
+   "facts": [
+    {
+     "id": "operations",
+     "value": "55",
+     "state": "ok"
+    },
+    {
+     "id": "callers",
+     "value": "28",
+     "state": "ok"
+    },
+    {
+     "id": "read",
+     "value": "HTTP 422 · CELL_EXECUTION_FAILED",
+     "state": "danger"
+    }
+   ]
+  },
+  {
+   "id": "physical",
+   "key": "sda-embodiment-plan-port-v1-physical",
+   "n": 5,
+   "content": null,
+   "state": "ok",
+   "rule": null,
+   "rules": [],
+   "facts": [
+    {
+     "id": "providers",
+     "value": "16",
+     "state": "ok"
+    },
+    {
+     "id": "fixtures",
+     "value": "13",
+     "state": "ok"
+    }
+   ]
+  }
+ ],
+ "operations": [],
+ "providers": [
+  {
+   "id": "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+   "kind": "platform",
+   "role": null,
+   "fixture": false
+  },
+  {
+   "id": "fixture-166-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "fixture-fin15-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "fixture-rt1-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": false
+  },
+  {
+   "id": "sfx-provider-simulator.capability-invocation.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "sfx-provider-simulator.model-response.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "sfx-sqlserver-read-provider.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": false
+  },
+  {
+   "id": "vrc-accept-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-candidate-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-conform-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-context-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-evidence-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-invoke-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-migration-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-repo-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  }
+ ],
+ "contracts": [],
+ "objects": [],
+ "usage": {
+  "operations": 55,
+  "callers": 28,
+  "capabilities": [
+   "accept-worker-handoff",
+   "analysis-capability-composition-mechanic",
+   "analysis-read-selected-definition",
+   "apply-declared-change",
+   "assess-summary-fidelity",
+   "author-provider-configuration-change",
+   "compile-capability-dsl",
+   "consumer-write-provider",
+   "deliver-financial-report",
+   "download-artifact",
+   "fetch-financial-fundamentals",
+   "http-exchange",
+   "list-providers",
+   "model-author-capability-meaning",
+   "model-declare-provider-mechanic",
+   "model-declare-semantic-object",
+   "model-remove-port-provider-entries",
+   "normalize-financial-position",
+   "orchestrate-scoped-worker-flights",
+   "propose-capability-circuit",
+   "read-capability-meaning",
+   "read-capability-verification-recipe",
+   "read-dsl-authoring-fingerprint",
+   "read-objective-agent-readiness"
+  ],
+  "more": 4
+ }
+}

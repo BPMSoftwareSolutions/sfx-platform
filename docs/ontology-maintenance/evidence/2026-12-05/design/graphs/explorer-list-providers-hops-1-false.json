@@ -1,0 +1,140 @@
+{
+ "id": "explorer-list-providers-1-false",
+ "title": "list-providers",
+ "width": 1200,
+ "height": 506,
+ "box": "0 0 1200 506",
+ "nodes": [
+  {
+   "id": "list-providers",
+   "kind": "capability",
+   "tone": "capability",
+   "tag": null,
+   "focus": true,
+   "to": "explorer?obj=list-providers",
+   "x": 30,
+   "y": 210,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "sda-embodiment-plan-port.v1",
+   "kind": "mechanic",
+   "tone": "mechanic",
+   "tag": null,
+   "to": "explorer?obj=sda-embodiment-plan-port-v1",
+   "x": 450,
+   "y": 210,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+   "kind": "provider",
+   "tone": "provider",
+   "tag": null,
+   "to": null,
+   "x": 870,
+   "y": 30,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "fixture-166-provider",
+   "kind": "provider",
+   "tone": "warn",
+   "tag": "roleless",
+   "to": "providers?prov=fixture-166-provider",
+   "x": 870,
+   "y": 150,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "fixture-fin15-provider",
+   "kind": "provider",
+   "tone": "warn",
+   "tag": "roleless",
+   "to": null,
+   "x": 870,
+   "y": 270,
+   "w": 300,
+   "h": 86
+  },
+  {
+   "id": "more:sda-embodiment-plan-port.v1",
+   "kind": "more",
+   "tone": "muted",
+   "tag": null,
+   "more": 13,
+   "to": null,
+   "x": 870,
+   "y": 390,
+   "w": 300,
+   "h": 86
+  }
+ ],
+ "edges": [
+  {
+   "from": "list-providers",
+   "to": "sda-embodiment-plan-port.v1",
+   "label": "runs-on",
+   "tone": "plain",
+   "named": true,
+   "d": "M 330 253 C 390 253 390 253 442 253",
+   "lx": 390,
+   "ly": 253,
+   "bx": 342,
+   "by": 242
+  },
+  {
+   "from": "sda-embodiment-plan-port.v1",
+   "to": "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 750 253 C 810 253 810 73 862 73",
+   "lx": 810,
+   "ly": 163,
+   "bx": 762,
+   "by": 152
+  },
+  {
+   "from": "sda-embodiment-plan-port.v1",
+   "to": "fixture-166-provider",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 750 253 C 810 253 810 193 862 193",
+   "lx": 810,
+   "ly": 223,
+   "bx": 762,
+   "by": 212
+  },
+  {
+   "from": "sda-embodiment-plan-port.v1",
+   "to": "fixture-fin15-provider",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 750 253 C 810 253 810 313 862 313",
+   "lx": 810,
+   "ly": 283,
+   "bx": 762,
+   "by": 272
+  },
+  {
+   "from": "sda-embodiment-plan-port.v1",
+   "to": "more:sda-embodiment-plan-port.v1",
+   "label": "provides",
+   "tone": "plain",
+   "named": true,
+   "d": "M 750 253 C 810 253 810 433 862 433",
+   "lx": 810,
+   "ly": 343,
+   "bx": 762,
+   "by": 332
+  }
+ ],
+ "callers": 0
+}

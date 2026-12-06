@@ -9,6 +9,7 @@ on a chat, a local plugin cache or an ignored design ZIP.
 | [Live-app inspection](live-app-inspection/SKILL.md) | Inspect the running desktop/web implementation before design or UI changes; record an honest before-state and qualify changes in the real app. |
 | [Capability maintenance](capability-maintenance/README.md) | Preserve the five console views, compare the reference projections and adapt published scenario reads. Its estate look draws every capability a run executes, including nested children and grandchildren. |
 | [Capability experience](capability-experience/README.md) | Build and keep the second way to watch a run: each capability it executed as the UI component its UI/UX contract describes, drawn by one data-driven engine at `/circuit/experience`, reached by the experience switch, with its playback export tied out against the scenario circuits and the run's evidence. |
+| [Ontology maintenance](ontology-maintenance/README.md) | Build and keep the eleven screens that review the estate's declarations as one ontology at `/circuit/ontology/<screen>`. They draw only from published reads, and read the sample only when the person runs the checks. The review is tied out against the design's documents laid out from the same reads. |
 
 The Estate Execution Topology and flight experience skills were retired with the Estate
 workspace on 2026-12-03. They are [historical records](../README.md#historical-records).

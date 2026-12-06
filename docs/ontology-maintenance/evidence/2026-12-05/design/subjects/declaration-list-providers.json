@@ -1,0 +1,437 @@
+{
+ "id": "list-providers",
+ "key": "list-providers",
+ "namespace": "sidefx:capabilities",
+ "kind": "capability",
+ "digest": "sha256:be68de4b805a117e2a1b5de9fe1220ebe654a094ef6f4aed6c4fc33e7ab38233",
+ "evidence": [
+  {
+   "id": "scenario",
+   "value": "List the declared providers",
+   "state": "ok"
+  },
+  {
+   "id": "reader",
+   "value": "HTTP 200",
+   "state": "ok"
+  },
+  {
+   "id": "conformance",
+   "value": "CONFORMANT_WITH_WARNINGS",
+   "state": "warn"
+  },
+  {
+   "id": "operations",
+   "value": "1",
+   "state": "plain"
+  },
+  {
+   "id": "providers",
+   "value": "16",
+   "state": "plain"
+  }
+ ],
+ "read": {
+  "status": 200,
+  "code": null,
+  "version": 981116,
+  "model": 34,
+  "at": "2026-12-05T18:32:42.2424441Z"
+ },
+ "scenario": {
+  "id": "list-providers",
+  "name": "List the declared providers",
+  "given": "one estate selection",
+  "when": "the declared providers are read under the reader boundary",
+  "then": "each declared provider is returned with its transport, source and binding counts",
+  "variants": []
+ },
+ "conformance": {
+  "status": "CONFORMANT_WITH_WARNINGS",
+  "refuse": 0,
+  "warn": 2,
+  "violations": []
+ },
+ "levels": [
+  {
+   "id": "identity",
+   "key": "list-providers-identity",
+   "n": 1,
+   "content": "list-providers - list-providers",
+   "state": "ok",
+   "rule": null,
+   "rules": [
+    "circuit-unavailable",
+    "domain-unplaced",
+    "feature-own"
+   ],
+   "facts": [
+    {
+     "id": "namespace",
+     "value": "sidefx:capabilities",
+     "state": "ok"
+    },
+    {
+     "id": "name",
+     "value": "list-providers",
+     "state": "ok"
+    },
+    {
+     "id": "mode",
+     "value": "capability",
+     "state": "ok"
+    },
+    {
+     "id": "feature",
+     "value": "list-providers",
+     "state": "ok"
+    },
+    {
+     "id": "digest",
+     "value": "be68de4b805a",
+     "state": "ok"
+    },
+    {
+     "id": "generations",
+     "value": "2",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "affordance",
+   "key": "list-providers-affordance",
+   "n": 2,
+   "content": "establishes provider-catalogue-result.v1 - each declared provider is returned with its transport, source and binding counts from provider-catalogue-request.v1 - one estate selection",
+   "state": "warn",
+   "rule": "template-text",
+   "rules": [
+    "template-text"
+   ],
+   "facts": [
+    {
+     "id": "actor",
+     "value": "caller",
+     "state": "ok"
+    },
+    {
+     "id": "intent",
+     "value": "write a database-defined message to standard output",
+     "state": "warn"
+    },
+    {
+     "id": "outcome",
+     "value": "the caller observes the configured message",
+     "state": "warn"
+    },
+    {
+     "id": "promise",
+     "value": "the configured message is delivered through the sda-json-cli.v1 standard-output interface",
+     "state": "warn"
+    },
+    {
+     "id": "classified",
+     "value": "0 / 0",
+     "state": "warn"
+    }
+   ]
+  },
+  {
+   "id": "scenario",
+   "key": "list-providers-scenario",
+   "n": 3,
+   "content": "Given one estate selection; When the declared providers are read under the reader boundary; Then each declared provider is returned with its transport, source and binding counts",
+   "state": "warn",
+   "rule": "statuses-unclassified",
+   "rules": [
+    "statuses-unclassified"
+   ],
+   "facts": [
+    {
+     "id": "scenario",
+     "value": "List the declared providers",
+     "state": "ok"
+    },
+    {
+     "id": "given",
+     "value": "one estate selection",
+     "state": "ok"
+    },
+    {
+     "id": "when",
+     "value": "the declared providers are read under the reader boundary",
+     "state": "ok"
+    },
+    {
+     "id": "then",
+     "value": "each declared provider is returned with its transport, source and binding counts",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "execution",
+   "key": "list-providers-execution",
+   "n": 4,
+   "content": "0 list-providers.0 (mechanic sda-embodiment-plan-port.v1 on port list-providers-port)",
+   "state": "danger",
+   "rule": "mechanic-undeclared",
+   "rules": [
+    "mechanic-undeclared"
+   ],
+   "facts": [
+    {
+     "id": "operations",
+     "value": "1",
+     "state": "ok"
+    },
+    {
+     "id": "ports",
+     "value": "1",
+     "state": "ok"
+    },
+    {
+     "id": "mechanics",
+     "value": "sda-embodiment-plan-port.v1",
+     "state": "danger"
+    },
+    {
+     "id": "authority",
+     "value": "list-providers.v1",
+     "state": "ok"
+    }
+   ]
+  },
+  {
+   "id": "physical",
+   "key": "list-providers-physical",
+   "n": 5,
+   "content": "0 ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 fixture-166-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 fixture-fin15-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 fixture-rt1-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 sda-declared-read-graph-provider.v1 (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 sfx-provider-simulator.capability-invocation.v1 (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 sfx-provider-simulator.model-response.v1 (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 sfx-sqlserver-read-provider.v1 (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-accept-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-candidate-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-conform-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-context-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-evidence-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-invoke-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-migration-provider (PLATFORM) platform=sda-embodiment-plan-port.v1 | 0 vrc-repo-provider (PLATFORM) platform=sda-embodiment-plan-port.v1",
+   "state": "warn",
+   "rule": "provider-role",
+   "rules": [
+    "provider-role"
+   ],
+   "facts": [
+    {
+     "id": "providers",
+     "value": "16",
+     "state": "ok"
+    },
+    {
+     "id": "roleless",
+     "value": "16",
+     "state": "warn"
+    },
+    {
+     "id": "fixtures",
+     "value": "13",
+     "state": "ok"
+    }
+   ]
+  }
+ ],
+ "operations": [
+  {
+   "n": 0,
+   "id": "list-providers.0",
+   "kind": "invoke-port",
+   "port": "list-providers-port",
+   "mechanic": "sda-embodiment-plan-port.v1",
+   "overlay": null
+  }
+ ],
+ "providers": [
+  {
+   "id": "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+   "kind": "platform",
+   "role": null,
+   "fixture": false
+  },
+  {
+   "id": "fixture-166-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "fixture-fin15-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "fixture-rt1-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "sda-declared-read-graph-provider.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": false
+  },
+  {
+   "id": "sfx-provider-simulator.capability-invocation.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "sfx-provider-simulator.model-response.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "sfx-sqlserver-read-provider.v1",
+   "kind": "platform",
+   "role": null,
+   "fixture": false
+  },
+  {
+   "id": "vrc-accept-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-candidate-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-conform-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-context-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-evidence-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-invoke-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-migration-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  },
+  {
+   "id": "vrc-repo-provider",
+   "kind": "platform",
+   "role": null,
+   "fixture": true
+  }
+ ],
+ "contracts": [
+  {
+   "role": "INPUT",
+   "id": "provider-catalogue-request.v1",
+   "state": "ok"
+  },
+  {
+   "role": "OUTCOME",
+   "id": "provider-catalogue-result.v1",
+   "state": "ok"
+  }
+ ],
+ "objects": [
+  {
+   "kind": "scenario",
+   "n": 1,
+   "ids": [
+    "list-providers"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "input",
+   "n": 1,
+   "ids": [
+    "provider-catalogue-request"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "event",
+   "n": 1,
+   "ids": [
+    "provider-catalogue-requested"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "outcome",
+   "n": 1,
+   "ids": [
+    "provider-catalogue"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "contract",
+   "n": 2,
+   "ids": [
+    "provider-catalogue-request.v1",
+    "provider-catalogue-result.v1"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "authority",
+   "n": 1,
+   "ids": [
+    "list-providers.v1"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "port",
+   "n": 1,
+   "ids": [
+    "list-providers-port"
+   ],
+   "state": "ok"
+  },
+  {
+   "kind": "provider",
+   "n": 16,
+   "ids": [
+    "ScenarioKernel.Adapters.Consumer.EmbodimentPlanInvocation",
+    "fixture-166-provider",
+    "fixture-fin15-provider",
+    "fixture-rt1-provider",
+    "sda-declared-read-graph-provider.v1",
+    "sfx-provider-simulator.capability-invocation.v1",
+    "sfx-provider-simulator.model-response.v1",
+    "sfx-sqlserver-read-provider.v1",
+    "vrc-accept-provider",
+    "vrc-candidate-provider",
+    "vrc-conform-provider",
+    "vrc-context-provider",
+    "vrc-evidence-provider",
+    "vrc-invoke-provider",
+    "vrc-migration-provider",
+    "vrc-repo-provider"
+   ],
+   "state": "ok"
+  }
+ ],
+ "usage": null
+}

@@ -1,0 +1,1138 @@
+{
+ "id": "generate-executive-financial-report",
+ "lineage": [
+  {
+   "v": 1,
+   "key": "v1",
+   "id": "generate-executive-financial-report",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "Generate and deliver a complete financial performance report for a company from its stock ticker alone. This executive report is the finished deliverable. To produce it, analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Generate and deliver a complete financial performance report for a company from its stock ticker alone. This executive report is the finished deliverable. To produce it, analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "4257d47270d0",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 2,
+   "key": "v2",
+   "id": "generate-executive-financial-report-v2",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v2",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "b1cce2a30fd6",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 3,
+   "key": "v3",
+   "id": "generate-executive-financial-report-v3",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "generate financial performance report",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "generate financial performance report",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "21ce454eb269",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 4,
+   "key": "v4",
+   "id": "generate-executive-financial-report-v4",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v4",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "42f5176d2e6a",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 5,
+   "key": "v5",
+   "id": "generate-executive-financial-report-v5",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v5",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report, composed of the fifteen capabilities of run 321bffd5, each bound as a provider",
+     "state": "warn",
+     "flag": "run-tied"
+    },
+    "promise": {
+     "value": "the executive financial report, composed of the fifteen capabilities of run 321bffd5, each bound as a provider",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "c5a74ae6109e",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 6,
+   "key": "v6",
+   "id": "generate-executive-financial-report-v6",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v6",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report, composed of the seven operations of run 321bffd5, each pinned to its provider capability",
+     "state": "warn",
+     "flag": "run-tied"
+    },
+    "promise": {
+     "value": "the executive financial report, composed of the seven operations of run 321bffd5, each pinned to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "bddfc57b5def",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 7,
+   "key": "v7",
+   "id": "generate-executive-financial-report-v7",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v7",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "c952c9e2a847",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 8,
+   "key": "v8",
+   "id": "generate-executive-financial-report-v8",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v8",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "69e539be4dcf",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 9,
+   "key": "v9",
+   "id": "generate-executive-financial-report-v9",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v9",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "7e528245971c",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 10,
+   "key": "v10",
+   "id": "generate-executive-financial-report-v10",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v10",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "e22a1f928e9e",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 11,
+   "key": "v11",
+   "id": "generate-executive-financial-report-v11",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V11",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "16a24b499f60",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 12,
+   "key": "v12",
+   "id": "generate-executive-financial-report-v12",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V12",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "4a554fe89dc8",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 13,
+   "key": "v13",
+   "id": "generate-executive-financial-report-v13",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V13",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "d5a77ea87b3e",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 14,
+   "key": "v14",
+   "id": "generate-executive-financial-report-v14",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V14",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "Executive financial report: the runâ€™s own capability",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Executive financial report: the runâ€™s own capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "1e5aa05be208",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 15,
+   "key": "v15",
+   "id": "generate-executive-financial-report-v15",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V15",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "cde3e0c51977",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 16,
+   "key": "v16",
+   "id": null,
+   "state": "gap",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    }
+   }
+  },
+  {
+   "v": 17,
+   "key": "v17",
+   "id": "generate-executive-financial-report-v17",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V17",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v17",
+     "state": "warn",
+     "flag": "intent-is-id"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v17",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "11cda95d6900",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  }
+ ],
+ "byV": {
+  "v1": {
+   "v": 1,
+   "key": "v1",
+   "id": "generate-executive-financial-report",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "Generate and deliver a complete financial performance report for a company from its stock ticker alone. This executive report is the finished deliverable. To produce it, analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Generate and deliver a complete financial performance report for a company from its stock ticker alone. This executive report is the finished deliverable. To produce it, analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "4257d47270d0",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v2": {
+   "v": 2,
+   "key": "v2",
+   "id": "generate-executive-financial-report-v2",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v2",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Generate a professional executive financial report for one ticker - analyze its financial position from fetched evidence, name the company, and have the governed model lane write the analyst commentary and a second governed pass review it against every writing rule, validate every calculation and the mechanical writing rules deterministically, and run as a trial of candidate rules (headline, executive summary, insights, strengths, risks, what to watch, bottom line, data caveats) from that analysis only, around computed tables (scorecard, valuation, reference DCF, scenario grid, liquidity and leverage, health checks, inputs and sources, reference deviations, evidence chain, model testimony); the report is retained as an owned markdown artifact",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "b1cce2a30fd6",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v3": {
+   "v": 3,
+   "key": "v3",
+   "id": "generate-executive-financial-report-v3",
+   "state": "ok",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "generate financial performance report",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "generate financial performance report",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "21ce454eb269",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v4": {
+   "v": 4,
+   "key": "v4",
+   "id": "generate-executive-financial-report-v4",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v4",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "42f5176d2e6a",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v5": {
+   "v": 5,
+   "key": "v5",
+   "id": "generate-executive-financial-report-v5",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v5",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report, composed of the fifteen capabilities of run 321bffd5, each bound as a provider",
+     "state": "warn",
+     "flag": "run-tied"
+    },
+    "promise": {
+     "value": "the executive financial report, composed of the fifteen capabilities of run 321bffd5, each bound as a provider",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "c5a74ae6109e",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v6": {
+   "v": 6,
+   "key": "v6",
+   "id": "generate-executive-financial-report-v6",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v6",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report, composed of the seven operations of run 321bffd5, each pinned to its provider capability",
+     "state": "warn",
+     "flag": "run-tied"
+    },
+    "promise": {
+     "value": "the executive financial report, composed of the seven operations of run 321bffd5, each pinned to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "bddfc57b5def",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v7": {
+   "v": 7,
+   "key": "v7",
+   "id": "generate-executive-financial-report-v7",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v7",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "c952c9e2a847",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v8": {
+   "v": 8,
+   "key": "v8",
+   "id": "generate-executive-financial-report-v8",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v8",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "69e539be4dcf",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v9": {
+   "v": 9,
+   "key": "v9",
+   "id": "generate-executive-financial-report-v9",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v9",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "7e528245971c",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v10": {
+   "v": 10,
+   "key": "v10",
+   "id": "generate-executive-financial-report-v10",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "generate-executive-financial-report-v10",
+     "state": "ok",
+     "flag": null
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "e22a1f928e9e",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v11": {
+   "v": 11,
+   "key": "v11",
+   "id": "generate-executive-financial-report-v11",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V11",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "the executive financial report flow of run 321bffd5: handle the request, select the tooling, construct the tooling input, act, retain, remember and record, each step bound to its provider capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "16a24b499f60",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v12": {
+   "v": 12,
+   "key": "v12",
+   "id": "generate-executive-financial-report-v12",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V12",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "4a554fe89dc8",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v13": {
+   "v": 13,
+   "key": "v13",
+   "id": "generate-executive-financial-report-v13",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V13",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "d5a77ea87b3e",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v14": {
+   "v": 14,
+   "key": "v14",
+   "id": "generate-executive-financial-report-v14",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V14",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "Executive financial report: the runâ€™s own capability",
+     "state": "ok",
+     "flag": null
+    },
+    "promise": {
+     "value": "Executive financial report: the runâ€™s own capability",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "1e5aa05be208",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v15": {
+   "v": 15,
+   "key": "v15",
+   "id": "generate-executive-financial-report-v15",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V15",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "warn",
+     "flag": "same-intent"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v3",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "cde3e0c51977",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  },
+  "v16": {
+   "v": 16,
+   "key": "v16",
+   "id": null,
+   "state": "gap",
+   "cells": {
+    "name": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    },
+    "intent": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    },
+    "promise": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    },
+    "digest": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "gap",
+     "flag": null
+    }
+   }
+  },
+  "v17": {
+   "v": 17,
+   "key": "v17",
+   "id": "generate-executive-financial-report-v17",
+   "state": "warn",
+   "cells": {
+    "name": {
+     "value": "Generate Executive Financial Report V17",
+     "state": "warn",
+     "flag": "name-mismatch"
+    },
+    "intent": {
+     "value": "generate-executive-financial-report-v17",
+     "state": "warn",
+     "flag": "intent-is-id"
+    },
+    "promise": {
+     "value": "generate-executive-financial-report-v17",
+     "state": "ok",
+     "flag": null
+    },
+    "digest": {
+     "value": "11cda95d6900",
+     "state": "ok",
+     "flag": null
+    },
+    "callers": {
+     "value": null,
+     "state": "unverified",
+     "flag": null
+    }
+   }
+  }
+ },
+ "gaps": [
+  "v16"
+ ],
+ "calls": 0,
+ "known": false,
+ "compare": [
+  "v4",
+  "v7"
+ ]
+}

@@ -1,0 +1,140 @@
+# Request: backends for the ontology maintenance screens
+
+Dated record, 2026-12-06. Addressed to sfx-api, which owns the API host's
+declared interface and its published host capabilities.
+
+Status, 2026-12-06: open. Nothing below is published. The screens are built in
+sfx-platform (uncommitted) and run against the three reads the API host
+already publishes. Each section says what a screen shows until its call is
+published.
+
+## Why now
+
+sfx-api's `features/README.md` records directions 20–22 of 2026-12-05. The
+maintenance screens' backends are host capabilities published to the host's
+catalog store, and sfx-platform implements the screens. It also says: "Their
+backends are published host capabilities, each with its own feature once
+sfx-platform's screens name their calls." This request names them.
+
+The screens are at `/circuit/ontology/<screen>` in both clients. They are built
+from sfx-website's design `designs/ontology-maintenance` (`1ddef256`) and the
+owner's review of 2026-12-05. The
+[implementation guide](implementation-skills/ontology-maintenance/README.md)
+describes them.
+
+## What the screens call today
+
+All three are the estate's capabilities, read through the client's workspace
+reads. The screens lay the review out themselves
+(`live-circuit/circuit/ontology-review.js`), from checks that are platform
+data (`ontology/data/checks.json`).
+
+| Call | Operation | When |
+|---|---|---|
+| `GET /sfx/v1/circuits` | `list-capabilities` | When the surface opens |
+| `GET /sfx/v1/estate-execution/topology` | `read-estate-execution-topology` | When the surface opens |
+| `GET /sfx/v1/circuits/{id}/details` | `read-capability-details` | When a screen opens a declaration, and for each declaration of the sample when the person runs the checks |
+
+Measured from the kept reads of 2026-12-05 (`api-staging.sidefx.io`, one read
+in flight, `docs/ontology-maintenance/evidence/2026-12-05/reads.json`):
+
+- the catalogue: 862 entries, 892,512 bytes;
+- the topology: 105,702 bytes;
+- the details: 70 reads, 62 `READ` and 8 refused with 422
+  `CELL_EXECUTION_FAILED`. Of 68 timed reads, the fastest took 3.2 s, the
+  median 5.0 s, the 90th percentile 5.9 s and the slowest 19.9 s; together
+  they took 361 s. The answers totalled 18.1 MB, with a median of 197 KB.
+
+The 8 refusals are the declarations whose reading has no execution operation.
+`read-capability-details.feature` in sfx-api already holds that repair, so this
+request does not repeat it.
+
+## The platform rule every call must keep
+
+The [product contract](sla/product-contract.md#invariants-enforcement-and-evidence)
+(*Read purity*) requires that opening, refreshing or selecting admits zero runs
+and causes zero domain mutations. A call a screen makes when it opens must
+therefore be a published read: an interface operation the active catalog adds
+(serve-api-request). A call made on a person's explicit action may admit a run
+through the front door (`POST /sfx/v1/runs`). The screen then follows that run
+on its events.
+
+## Calls the screens need
+
+### 1. The declarations a review reads, in one call
+
+**Screen:** Findings, on **Run checks** (an explicit action).
+
+**Today:** the client reads one declaration at a time, at most two in flight,
+because the API host serves every request on two kernels. The checks read a
+sample of 68: the declarations the checks name, then every sixteenth catalogue
+entry. The owner's review put the whole catalogue at 45–90 minutes of the API
+host's time. The findings screen labels the figures that come from the
+sample, so they read as indicative.
+
+**Needed:** the declarations of the whole catalogue (or of a named set),
+answered without one request per declaration and without holding the request
+kernels for the duration. It could be a paged read of many declarations, or a
+run the person starts.
+
+**What it answers:** either form works for the screens:
+
+- **the estate's answers, passed through:** each declaration as
+  `capability-details.v1`, with each refusal's status and code. The screens
+  need no change beyond the call.
+- **the review, answered by the host:** what `ontology-review.js` makes of the
+  reads today, in the shape `ontology/contracts/review.schema.json` declares.
+  The checks would then be declared beside the backend, not in the client.
+
+The choice is open question 2 in `read-capability-details.feature`. One fact
+bears on it. A change set's rule that warns or blocks a future declaration
+(call 3) can be enforced only where declarations are published. The checks
+that rule uses would have to be declared there as well.
+
+### 2. Earlier reviews
+
+**Screen:** Quality trends, when it opens. It is a read.
+
+**Today:** a trend draws one point, the review held in the page. It says that
+earlier reviews need a review history the API host does not publish yet. The
+design's history is illustrative and is not shipped.
+
+**Needed:** a read that lists the reviews kept for an environment, newest
+first, up to six, as the trend's span offers. Each review would carry:
+
+- when it was read and which catalogue generation it read;
+- how many declarations it tried and read, and each refusal's code;
+- each check's finding count.
+
+Something must also keep a review when the checks run. If call 1 is a run,
+the run's retained output could be the kept review, listed through
+`list-retained-runs` narrowed to that capability.
+
+### 3. Change sets
+
+**Screen:** Change sets, and every screen whose finding opens one.
+
+**Today:** the screen says that no change set is held. Fields that propose a
+value (a classification, a term, a provider's role) hold nothing past the page.
+
+**Needed:**
+
+| Call | Trigger | What it does |
+|---|---|---|
+| List change sets | When the screen opens (a read) | The change sets proposed for this estate, each with its finding, subject, status and author |
+| Read a change set | When one is opened (a read) | One change set, in the shape `ontology/contracts/change-set.schema.json` declares |
+| Save a draft | The person's action | Keeps the person's proposed changes, with each change's current and proposed value |
+| Validate | The person's action | Evaluates the change set's checks against the proposed declarations, and answers each check's result |
+| Submit | The person's action | Hands the change set to the estate's governed change. The estate owns every transition after that. |
+| Prevent recurrence | Part of submit | Registers the change set's rule (warn or block) for future declarations at publication |
+
+Which component keeps a draft, and whether submission is a request in the
+estate's lifecycle (the
+[product contract](sla/product-contract.md#canonical-request-and-feature-lifecycle)),
+is the owners' to decide. The screens need the calls, not a particular store.
+
+## Until each call is published
+
+The screens keep reading the three published reads. Run checks reads the
+sample. A trend draws only the held review. The Change sets screen says that
+no change set is held. None of these is shown as a failure of the API host.
