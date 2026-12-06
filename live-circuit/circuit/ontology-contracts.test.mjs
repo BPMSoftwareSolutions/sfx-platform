@@ -88,7 +88,7 @@ test("every glyph the surface's data names is in the console's sprite", () => {
 
 test('every source a page names is one it reads, one the engine projects, or its own', () => {
   // The page's own: its inputs and their controls, the identity map, its vars, and what a list it repeats over names each member.
-  const projected = ['review', 'vocabulary', 'classification', 'subjects', 'graphs', 'changes', 'open'];
+  const projected = ['review', 'vocabulary', 'classification', 'subjects', 'graphs', 'changes', 'open', 'history', 'listed'];
   for (const { doc } of pages) {
     const named = new Set(Object.keys(doc.reads ?? {}));
     const local = new Set(['inputs', 'control', 'controls', 'select', 'key', 'index', 'n', 'first', 'last', 'item', ...Object.keys(doc.vars ?? {})]);

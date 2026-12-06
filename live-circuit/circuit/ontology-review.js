@@ -28,15 +28,80 @@ const story = e => { try { return JSON.parse(e?.userStory || '{}'); } catch { re
 const listsOf = p => String(p.platform_capabilities ?? '').split(',').filter(Boolean);
 
 /**
- * The published backends the screens read: host capabilities sfx-api publishes for them (list-ontology-declarations,
- * read-ontology-declaration, read-ontology-topology), which pass the estate's own answers through. The client reads each
- * at the same path under /workspace.
+ * The published backends the screens read: host capabilities sfx-api publishes for them. The first three pass the
+ * estate's own answers through (list-ontology-declarations, read-ontology-declaration, read-ontology-topology); the others
+ * answer what the person kept: their reviews, newest first (list-ontology-reviews), and their change sets, listed and one
+ * by the run that kept it (list-ontology-change-sets, read-ontology-change-set). The client reads each at the same path
+ * under /workspace. Each is a read: a screen reads it when it opens.
  */
 export const READS = Object.freeze({
   catalogue: 'GET /sfx/v1/ontology/declarations',
   declaration: 'GET /sfx/v1/ontology/declarations/{id}',
   topology: 'GET /sfx/v1/ontology/topology',
+  reviews: 'GET /sfx/v1/ontology/reviews',
+  changeSets: 'GET /sfx/v1/ontology/change-sets',
+  changeSet: 'GET /sfx/v1/ontology/change-sets/{runId}',
 });
+
+/**
+ * The runs the person's Run checks starts through POST /sfx/v1/runs, host capabilities sfx-api publishes for them: the
+ * sample read a page at a time (read-ontology-declaration-set: at most page declarations a run, each answered as its
+ * details read answers it, cut to the sets named), and the review the checks lay out, kept (keep-ontology-review).
+ */
+export const RUNS = Object.freeze({
+  namespace: 'sidefx:capabilities',
+  declarations: Object.freeze({ capability: 'read-ontology-declaration-set', contract: 'read-ontology-declaration-set-request.v1', page: 8 }),
+  review: Object.freeze({ capability: 'keep-ontology-review', contract: 'keep-ontology-review-request.v1' }),
+});
+
+/** The result sets of a declaration the review reads (rows, setOf): a declaration-set run is asked for these alone. */
+export const SETS = Object.freeze(['capability_intent', 'capability_semantic_levels', 'capability_summary', 'contracts', 'execution_operations', 'ports',
+  'provider_conformance', 'providers', 'request_named_dispatch', 'scenario_events', 'scenario_inputs', 'scenario_outputs', 'scenarios']);
+
+/** The admission that starts one of RUNS with its payload (POST /sfx/v1/runs). */
+export const admissionOf = (run, payload) => ({ object: 'capability', operation: 'observe', subject: run.capability, namespace: RUNS.namespace,
+  input: { contractId: run.contract, payload } });
+
+/** The declarations in pages a declaration-set run reads, in the order given. */
+export function pagesOf(ids, size = RUNS.declarations.page) {
+  const out = [];
+  for (let i = 0; i < ids.length; i += size) out.push(ids.slice(i, i + size));
+  return out;
+}
+
+/**
+ * What a declaration-set run's answer (ontology-declaration-set.v1) lands for the page asked, as the reads hold it: each
+ * declaration read in full by capability, each refusal with its status and code, and each the answer holds nothing of.
+ * A page the run refused lands nothing, and carries the refusal's code.
+ */
+export function landedOf(page, answer) {
+  const details = {}, refused = {}, unanswered = [];
+  if (answer?.status !== 'READ' || !Array.isArray(answer.declarations)) return { details, refused, unanswered: [...page], code: answer?.code ?? null };
+  const byId = new Map(answer.declarations.map(e => [e.capabilityId, e]));
+  for (const id of page) {
+    const e = byId.get(id);
+    if (!e) unanswered.push(id);
+    else if (e.status === 'READ' && e.details?.status === 'READ') details[id] = e.details;
+    else refused[id] = { status: e.status, code: e.code ?? null };
+  }
+  return { details, refused, unanswered, code: null };
+}
+
+/**
+ * The reviews kept for the person that a trend draws, from list-ontology-reviews' answer (newest first): each that holds
+ * to the review contract and whose read names a time, once, oldest first; and each left out, with its problems.
+ * departures(kind, doc): a document's departures from the contract the registry names for its kind.
+ */
+export function historyOf(answer, departures) {
+  const reviews = [], departed = [], seen = new Set();
+  for (const k of [...(answer?.reviews ?? [])].reverse()) {
+    const problems = departures('review', k.review);
+    if (!problems.length && Number.isNaN(Date.parse(k.review.read.at))) problems.push('$.read.at: names no time');
+    if (problems.length) departed.unshift({ runId: k.runId, keptAt: k.keptAt, problems });
+    else if (!seen.has(k.review.read.at)) { seen.add(k.review.read.at); reviews.push(k); }
+  }
+  return { reviews: reviews.sort((a, b) => Date.parse(a.review.read.at) - Date.parse(b.review.read.at)), departed };
+}
 
 /**
  * The reads as the projections take them. catalogue: the catalogue read's capabilities; details: each declaration read
@@ -507,8 +572,12 @@ export function idsOf(R) {
   return out;
 }
 
-/** What each screen offers to open (contracts/open.schema.json): the subjects the findings name for it, the worst first, then what is read. P: reviewOf's answer; changes: the change sets the person holds, by ID. */
-export function openOf(P, R, C, changes = {}) {
+/**
+ * What each screen offers to open (contracts/open.schema.json): the subjects the findings name for it, the worst first, then
+ * what is read. P: reviewOf's answer; changes: the change sets the person holds, by ID; listed: the change sets kept for the
+ * person as list-ontology-change-sets answers them, newest first, which the screen offers before any is read in full.
+ */
+export function openOf(P, R, C, changes = {}, listed = null) {
   const of = ids => [...new Map(ids.filter(Boolean).map(id => [keyOf(id), { id: keyOf(id), label: id }])).values()];
   // The subject each finding names for a screen's list (a repair's in), the worst first.
   const named = list => P.findings.filter(f => f.found && f.subject && C.rules.find(r => r.id === f.id)?.repair.in === list).map(f => f.subject);
@@ -520,7 +589,7 @@ export function openOf(P, R, C, changes = {}) {
     families: of(familiesOf(R).map(f => f.id)),
     relationships: of(calledOf(R)),
     terms: [...new Map([...Object.values(reviews), ...Object.values(terms)].map(t => [t.key, { id: t.key, label: t.term }])).values()],
-    changes: Object.values(changes).map(c => ({ id: c.id, label: c.title })),
+    changes: (listed ?? Object.values(changes)).map(c => ({ id: c.id, label: c.title })),
   };
 }
 

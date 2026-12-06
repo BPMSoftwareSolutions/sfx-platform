@@ -1,0 +1,77 @@
+{
+ "about": "The answers of the ontology screens' new backends (sfx-api catalog generation 19), through the SideFX API on staging with the sfx login session, 2026-12-06 from 16:11 UTC: GET reads only, one in flight, no run admitted. The review history and the change sets are the signed-in caller's own: sfx-api's acceptance kept them with the same session (its features cite the runs). The runs are two of read-ontology-declaration-set's, read back by their IDs: a page of three with one refusal (4b9cfdcf), and a page of nine refused before anything was read (076a0419); 73ef39b8 is a page of eight, for its timing. Each answer is kept as the API returned it, in the file it names (gzip); the one 404 keeps its body here.",
+ "readAt": "2026-12-06T16:11:37Z",
+ "host": "api-staging.sidefx.io",
+ "reads": [
+  {
+   "route": "GET /sfx/v1/ontology/reviews",
+   "status": 200,
+   "bytes": 3047,
+   "ms": 2300,
+   "sha256": "c0f25e75b8e53cbb2c0e002ae5fc52972ff93f9650932079d15b5c18c24c5368",
+   "file": "reviews.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/ontology/change-sets",
+   "status": 200,
+   "bytes": 850,
+   "ms": 2200,
+   "sha256": "8b9b2795d08279549d356ccb8fdd0c5e47caac627e8ef6808dbcc5bfa12849c3",
+   "file": "change-sets.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/ontology/change-sets/ff27b82a-d524-c0d8-e850-ac11ac8c579c",
+   "status": 200,
+   "bytes": 1020,
+   "ms": 1300,
+   "sha256": "ea14b02671a41f6e8fd59c83134e12893edda9fab4e1f0a4e84d0ef18ba0e20d",
+   "file": "change-set-ff27b82a.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/ontology/change-sets/00000000-0000-0000-0000-000000000000",
+   "status": 404,
+   "bytes": 163,
+   "ms": 1300,
+   "sha256": "469b104cd6ce0619b9c601963d0b649fdab4ae674d0ab0e20d22c48edeec9c5e",
+   "body": {
+    "contractId": "ontology-change-set.v1",
+    "status": "NOT_FOUND",
+    "code": "ONTOLOGY_CHANGE_SET_NOT_FOUND",
+    "runId": "00000000-0000-0000-0000-000000000000",
+    "changeSet": null
+   }
+  },
+  {
+   "route": "GET /sfx/v1/runs/4b9cfdcf-78ac-059b-cfdc-26810be2f446",
+   "status": 200,
+   "bytes": 513,
+   "ms": 1500,
+   "sha256": "6c8230e1337cfe647ab66097b455478fe9856b2a65ac53c67d17c72c78a52da3",
+   "file": "run-4b9cfdcf.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/runs/4b9cfdcf-78ac-059b-cfdc-26810be2f446/output",
+   "status": 200,
+   "bytes": 56149,
+   "ms": 1400,
+   "sha256": "ee8b0d740edd8a64ee2370e2070c944404eb929d37ce0a0bdbcd5017b871e031",
+   "file": "output-4b9cfdcf.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/runs/73ef39b8-5fe4-5bd2-a2cd-1179e3c65450",
+   "status": 200,
+   "bytes": 513,
+   "ms": 1200,
+   "sha256": "231c3feeb4026ba6d14b3a68aa0bf36b72c45f164f95f6efa7755f4e14a4ebbd",
+   "file": "run-73ef39b8.json.gz"
+  },
+  {
+   "route": "GET /sfx/v1/runs/076a0419-308a-20cd-4b81-ca65f8d00734/output",
+   "status": 200,
+   "bytes": 197,
+   "ms": 1200,
+   "sha256": "4e429558f86656fcd112d430688450f27678c0cdf9ef7650246788f4ee676714",
+   "file": "output-076a0419.json.gz"
+  }
+ ]
+}

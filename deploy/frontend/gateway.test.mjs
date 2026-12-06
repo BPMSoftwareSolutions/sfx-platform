@@ -82,6 +82,13 @@ test('browser cookie boundary and live relay through the published routes', { ti
     if (req.url === '/sfx/v1/ontology/declarations/refused-port.v1')
       return send(422, { error: { code: 'CELL_EXECUTION_FAILED', message: 'refused by the estate reader' } });
     if (req.url === '/sfx/v1/ontology/topology') return send(200, { contractId: 'estate-topology-result.v1', capabilities: [], relationships: [] });
+    // The caller's kept reviews and change sets, as their backends answer them; a run that kept no change set is not found.
+    if (req.url === '/sfx/v1/ontology/reviews') return send(200, { contractId: 'ontology-review-history.v1', status: 'READ', reviews: [] });
+    if (req.url === '/sfx/v1/ontology/change-sets') return send(200, { contractId: 'ontology-change-set-list.v1', status: 'READ', changeSets: [] });
+    if (req.url === '/sfx/v1/ontology/change-sets/kept-run-1')
+      return send(200, { contractId: 'ontology-change-set.v1', status: 'READ', code: null, runId: 'kept-run-1', changeSet: { id: 'cs-0001' } });
+    if (req.url.startsWith('/sfx/v1/ontology/change-sets/'))
+      return send(404, { contractId: 'ontology-change-set.v1', status: 'NOT_FOUND', code: 'ONTOLOGY_CHANGE_SET_NOT_FOUND', runId: req.url.split('/').pop(), changeSet: null });
     return send(404, {});
   });
   const listen = async server => {
@@ -140,6 +147,21 @@ test('browser cookie boundary and live relay through the published routes', { ti
   const topology = await fetch(base + '/ontology/topology?ignored=1', { headers: { cookie } });
   assert.equal(topology.status, 200);
   assert.equal((await topology.json()).contractId, 'estate-topology-result.v1');
+  // The person's kept reviews and change sets, each as its backend answers it, a change set opened by the run that kept it.
+  const history = await fetch(base + '/ontology/reviews?ignored=1', { headers: { cookie } });
+  assert.equal(history.status, 200);
+  assert.equal((await history.json()).contractId, 'ontology-review-history.v1');
+  const keptList = await fetch(base + '/ontology/change-sets?ignored=1', { headers: { cookie } });
+  assert.equal(keptList.status, 200);
+  assert.equal((await keptList.json()).contractId, 'ontology-change-set-list.v1');
+  const opened = await fetch(base + '/ontology/change-sets/kept-run-1', { headers: { cookie } });
+  assert.equal(opened.status, 200);
+  assert.equal((await opened.json()).changeSet.id, 'cs-0001');
+  const unkept = await fetch(base + '/ontology/change-sets/no-such-run', { headers: { cookie } });
+  assert.equal(unkept.status, 404);
+  assert.equal((await unkept.json()).code, 'ONTOLOGY_CHANGE_SET_NOT_FOUND');
+  // Only a run's ID leaves in its place.
+  for (const bad of ['a%2Fb', 'x/y', 'a.b']) assert.equal((await fetch(base + '/ontology/change-sets/' + bad, { headers: { cookie } })).status, 501, bad);
   // The estate topology read the screens used before their backends were published no longer leaves the gateway.
   assert.equal((await fetch(base + '/estate-execution/topology', { headers: { cookie } })).status, 501);
   assert.equal(admissions, 0);

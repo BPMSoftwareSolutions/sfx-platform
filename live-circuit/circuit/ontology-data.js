@@ -36,6 +36,14 @@ export const sizes = registry.icons.sizes;
 export const files = Object.fromEntries(loaded.map(([, doc, file]) => ['live-circuit/circuit/ontology/' + file, doc]));
 export { registry, contracts };
 
+// A document's departures from the contract the registry names for its kind, held to that contract's own definition of
+// the kind where it has one (a review is one of three things review.schema.json declares): none where it holds.
+export function departures(kind, doc) {
+  const file = registry.projections[kind], contract = contracts.get(file);
+  if (!contract) throw new Error('No contract holds a projected ' + kind);
+  return problems(contract.$defs?.[kind] ? { $ref: '#/$defs/' + kind, $defs: contract.$defs } : contract, doc);
+}
+
 export function held(kind, doc) {
   const file = registry.projections[kind], contract = contracts.get(file);
   if (!contract) throw new Error('No contract holds a projected ' + kind);

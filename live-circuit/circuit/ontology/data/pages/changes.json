@@ -4,7 +4,7 @@
  "title": "@surface/words/changes-title",
  "about": "One change set opened for review: what it changes in its declaration, current beside proposed, how the proposal is marked, the rule that stops the finding coming back and what it does on a match; beside it the checks the change must pass with their states, the evidence it still needs, and the way to run them and submit it.",
  "source": {
-  "description": "The change sets the person holds, each drafted from a finding; the rules are the checks (ontology/data/checks.json). Nothing is applied: a change set is a draft until the estate takes it through a published host capability.",
+  "description": "The change sets kept for the person (GET /sfx/v1/ontology/change-sets), read when the screen opens, and the one opened, read in full by the run that kept it (GET /sfx/v1/ontology/change-sets/{runId}); the rules are the checks (ontology/data/checks.json). Nothing is applied: a change set is a draft until the estate takes it through its governed change, which the SideFX API does not yet publish.",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {
@@ -112,10 +112,10 @@
   },
   {
    "block": "om-alert",
-   "unless": "@changes/{@inputs/cs}",
    "tone": "info",
    "glyph": "@surface/severities/info/glyph",
-   "text": "@surface/words/changes-none"
+   "text": "@surface/words/changes-none",
+   "when": "@listed/none"
   },
   {
    "block": "om-keep",
@@ -351,7 +351,8 @@
        "label": "@surface/words/run-validation",
        "glyph": "play",
        "kind": "primary",
-       "about": "@surface/words/run-validation-about"
+       "about": "@surface/words/run-validation-about",
+       "disabled": true
       },
       {
        "href": "?cs={@inputs/cs}&on={@inputs/on}&recur={@surface/address/{@inputs/recur}}",

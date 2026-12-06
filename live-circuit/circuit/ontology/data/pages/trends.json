@@ -4,7 +4,7 @@
  "title": "@surface/words/trends-title",
  "about": "Each measured check's count over the reviews: the newest review's coverage as tiles, the open measure's trend with the measured reviews solid and the illustrative ones hollow on a dashed line, beside it the latest review's counts, each a link to its trend, the reviews side by side when compared, and the sampled findings whose counts move with the sample.",
  "source": {
-  "description": "Projected in the page from this review's findings; earlier reviews need the review history the API host does not yet publish.",
+  "description": "Projected in the page from this review's findings and the reviews kept for the person (GET /sfx/v1/ontology/reviews), read when the screen opens. Run checks keeps each review it completes.",
   "from": "live-circuit/circuit/ontology-review.js"
  },
  "vars": {
@@ -134,6 +134,18 @@
    "chip-tone": "warn",
    "chip-glyph": "@surface/bases/illustrative/glyph",
    "chip-about": "@surface/words/illustrative-about"
+  },
+  {
+   "block": "om-alert",
+   "when": "@history/departs",
+   "tone": "warn",
+   "glyph": "@surface/severities/warn/glyph",
+   "text": {
+    "fill": "@surface/words/reviews-departed",
+    "with": {
+     "n": "@history/departed"
+    }
+   }
   },
   {
    "block": "om-filters",

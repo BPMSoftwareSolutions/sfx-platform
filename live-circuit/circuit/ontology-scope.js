@@ -3,13 +3,14 @@
 // written in names them (console/contracts/workspace.schema.json). Environment-neutral: the page and the Node tests
 // build the same scope.
 //   @<read>          a file the page reads, as it is, or an index over another read: { item, ...carried } by key
-//   @<projection>    what the controller projects: review, vocabulary, classification, subjects, graphs, changes, open
+//   @<projection>    what the controller projects: review, vocabulary, classification, subjects, graphs, changes, open,
+//                    history (the reviews kept for the person a trend draws), listed (whether their change sets are read)
 //   @inputs/<name>   the address as set; @control/<name> each input's control; @controls those not placed inline
 //   @select/<a>/<b>  true where a is b, so a page lights what is current
 //   @<var>           the page's own vars
 // An input is set from the address only to a value it takes: a choice to one of its options, a switch to on or off, a
 // number within its range, a subject (text) to a key. Anything else leaves it at its default.
-//   projectionsOf(reads, { checks, surface, changes, measures }) → { K, P, R, ids, projections }: what the screens draw of the reads
+//   projectionsOf(reads, { checks, surface, changes, listed, history, measures }) → { K, P, R, ids, projections }: what the screens draw of the reads
 //   scopeOf(page, { files, projections, query }) → { scope, found }: found says what an index could not place
 //   lazy(make) → an object whose members are made on first read (a subject, a graph), so an index over it holds those made
 import { resolve } from './console-blocks.js';
@@ -49,7 +50,7 @@ export function lazy(make) {
  * readsOf takes them; changes: the change sets the person holds, by ID; measures: the checks a trend draws, as { id, label }.
  * A node of a graph opens where a thing of its kind is worked on: a provider on the providers screen, anything else in the explorer.
  */
-export function projectionsOf(reads, { checks, surface, changes = {}, measures = [] }) {
+export function projectionsOf(reads, { checks, surface, changes = {}, listed = null, history = null, measures = [] }) {
   const K = readsOf(reads), P = reviewOf(K, checks, surface, { environment: surface.bar.environment }), R = P.R;
   const ids = idsOf(R), families = new Map(familiesOf(R).map(f => [keyOf(f.id), f.id]));
   const linkOf = linker((screen, id, kind) => (screen === 'providers') === (kind === 'provider'));
@@ -67,14 +68,34 @@ export function projectionsOf(reads, { checks, surface, changes = {}, measures =
     if ((m = /^provider-(.+)$/.exec(name))) return provider(m[1])?.graph;
     if ((m = /^relationships-(.+)$/.exec(name))) return ids.has(m[1]) ? relationshipsOf(ids.get(m[1]), R, checks, linkOf) : undefined;
     if ((m = /^chart-(.+)-last-(\d+)$/.exec(name))) {
-      // This review, measured: the review history the trend reaches back over is not yet published by the API host.
+      // The reviews kept for the person, oldest first, then this one, each measured; this one once, if it is kept.
       const measure = measures.find(x => x.id === m[1]), f = P.review.findings.find(x => x.id === m[1]);
       if (!measure || !f || f.read === false || !P.review.read.day) return undefined;
-      return chartOf(measure, [{ label: P.review.read.day, value: f.n, basis: 'measured' }], Number(m[2]));
+      const earlier = (history?.reviews ?? []).map(k => k.review).filter(r => r.read.at !== P.review.read.at);
+      const points = [...earlier, P.review].flatMap(r => {
+        const n = r.findings.find(x => x.id === m[1]);
+        return n && n.read !== false ? [{ at: r.read.at, day: r.read.day, value: n.n, basis: 'measured' }] : [];
+      });
+      return chartOf(measure, labelled(points), Number(m[2]));
     }
     return undefined;
   });
-  return { K, P, R, ids, projections: { review: P.review, vocabulary: P.vocabulary, classification: P.classification, subjects, graphs, changes, open: openOf(P, R, checks, changes) } };
+  return {
+    K, P, R, ids,
+    projections: {
+      review: P.review, vocabulary: P.vocabulary, classification: P.classification, subjects, graphs, changes, open: openOf(P, R, checks, changes, listed),
+      // What is kept for the person: their reviews a trend draws and those it leaves out, and whether their change sets are read and none.
+      history: { read: Boolean(history), kept: history?.reviews.length ?? 0, departed: history?.departed.length ?? 0, departs: Boolean(history?.departed.length) },
+      listed: { read: Boolean(listed), none: Array.isArray(listed) && listed.length === 0 },
+    },
+  };
+}
+
+// Each point labelled by its day; points that share a day by their time as well, to the second where the minute is shared.
+function labelled(points) {
+  const shared = (key, p) => points.filter(q => key(q) === key(p)).length > 1;
+  const day = p => p.day, minute = p => p.day + p.at.slice(11, 16);
+  return points.map(p => ({ label: !shared(day, p) ? p.day : `${p.day} ${p.at.slice(11, shared(minute, p) ? 19 : 16)}`, value: p.value, basis: p.basis }));
 }
 
 // An index: every value at the read's path (a * for each member of a list or object), keyed by one of its members,

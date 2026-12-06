@@ -171,6 +171,12 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     // The estate topology the ontology screens' backend publishes: its capabilities, as far as its bound, and the
     // relationships it declares between them. The ontology review reads it once; nothing of the client's query leaves.
     if (path === '/workspace/ontology/topology') return forward('/sfx/v1/ontology/topology');
+    // What the person kept, as the screens' backends answer it: their reviews, their change sets, and one change set by the
+    // run that kept it (a run that kept none answers 404 with its code). Only a run's ID leaves in its place.
+    if (path === '/workspace/ontology/reviews') return forward('/sfx/v1/ontology/reviews');
+    if (path === '/workspace/ontology/change-sets') return forward('/sfx/v1/ontology/change-sets');
+    const changeSet = /^\/workspace\/ontology\/change-sets\/([A-Za-z0-9-]+)$/.exec(path);
+    if (changeSet) return forward('/sfx/v1/ontology/change-sets/' + changeSet[1]);
     const params = new URLSearchParams(url.search);
     const read = workspaceRead(path, params);
     if (read) {

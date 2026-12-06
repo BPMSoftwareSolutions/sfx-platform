@@ -6,9 +6,46 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { DAYS, keptReads, design } from './ontology-kept.mjs';
-import { READS, readsOf, reviewOf, recordsOf, declarationOf, familyOf, providerOf, explorerOf, relationshipsOf, linker, sampleOf, openOf, idsOf, familiesOf, calledOf } from './ontology-review.js';
-import { checks, surface, held } from './ontology-data.js';
+import { DAYS, keptReads, keptBackends, design } from './ontology-kept.mjs';
+import { READS, RUNS, SETS, readsOf, reviewOf, recordsOf, declarationOf, familyOf, providerOf, explorerOf, relationshipsOf, linker, sampleOf, openOf, idsOf, familiesOf, calledOf, pagesOf, landedOf, historyOf } from './ontology-review.js';
+import { checks, surface, held, departures } from './ontology-data.js';
+
+// A run of the declaration set keeps only the sets it is asked for, so it is asked for every set the engine reads.
+test('the checks ask a declaration-set run for exactly the result sets the engine reads', async () => {
+  const source = await readFile(new URL('./ontology-review.js', import.meta.url), 'utf8');
+  const read = new Set([...source.matchAll(/\b(?:rows\([^,()]+,\s*|setOf\()'([a-z_]+)'/g)].map(m => m[1]));
+  assert.deepEqual([...SETS].sort(), [...read].sort());
+});
+
+// The later backends' kept answers (2026-12-06): a page of three with one refusal, and a page refused before any read.
+const backends = await keptBackends();
+const answered = backends.declarationSets.find(o => o.status === 'READ'), refusedPage = backends.declarationSets.find(o => o.status !== 'READ');
+
+test('a page a declaration-set run read lands as the reads hold it: each declaration read in full, each refusal with its status and code', () => {
+  const page = answered.declarations.map(e => e.capabilityId), landed = landedOf(page, answered);
+  assert(answered.declarations.some(e => e.status === 'READ') && answered.declarations.some(e => e.status !== 'READ'), 'the kept page has both');
+  for (const e of answered.declarations) {
+    if (e.status === 'READ') assert.deepEqual(landed.details[e.capabilityId], e.details, e.capabilityId);
+    else assert.deepEqual(landed.refused[e.capabilityId], { status: e.status, code: e.code }, e.capabilityId);
+  }
+  assert.deepEqual(landed.unanswered, []);
+  // An entry the answer does not hold is not taken for a read.
+  const asked = [...page, 'not-in-the-answer'];
+  assert.deepEqual(landedOf(asked, answered).unanswered, ['not-in-the-answer']);
+});
+
+test('a page the run refused before reading lands nothing, and says its code', () => {
+  const page = answered.declarations.map(e => e.capabilityId), landed = landedOf(page, refusedPage);
+  assert.deepEqual([landed.details, landed.refused, landed.unanswered, landed.code], [{}, {}, page, refusedPage.code]);
+});
+
+test('a trend leaves out every kept review that departs from the review contract, and says how many', () => {
+  const h = historyOf(backends.history, departures);
+  // sfx-api's acceptance kept these with the session the evidence was read with; each holds a list where a review holds an object.
+  assert.equal(h.reviews.length + h.departed.length, backends.history.reviews.length);
+  assert.equal(h.departed.length, backends.history.reviews.filter(k => departures('review', k.review).length).length);
+  assert(h.departed.every(d => d.problems.length && d.runId), 'each departure names its run and its problems');
+});
 
 for (const day of DAYS) {
   const dir = new URL(`../../docs/ontology-maintenance/evidence/${day}/design/`, import.meta.url);
@@ -24,6 +61,27 @@ for (const day of DAYS) {
   const K = readsOf(await keptReads(day));
   const P = reviewOf(K, checks, surface, { environment: want.read.environment, prefer });
   const R = recordsOf(K, checks);
+
+  test(`${day}: the sample is read in pages a run takes, in the order the checks name it`, async () => {
+    const sample = sampleOf((await keptReads(day)).catalogue, checks), pages = pagesOf(sample);
+    assert.deepEqual(pages.flat(), sample);
+    assert(pages.every(p => p.length >= 1 && p.length <= RUNS.declarations.page), 'no page past the run\'s bound');
+    assert(pages.slice(0, -1).every(p => p.length === RUNS.declarations.page), 'every page but the last is full');
+  });
+
+  test(`${day}: the reviews kept for the person are drawn oldest first, each once, and a review whose read names no time is not`, async () => {
+    const reads = await keptReads(day);
+    const two = [reviewOf(readsOf({ catalogue: reads.catalogue, catalogueAt: reads.catalogueAt, topology: reads.topology }), checks, surface).review,
+      reviewOf(readsOf(reads), checks, surface).review];
+    const [earlier, later] = two.sort((a, b) => Date.parse(a.read.at) - Date.parse(b.read.at));
+    assert(Date.parse(earlier.read.at) < Date.parse(later.read.at), 'the two were read apart');
+    // As list-ontology-reviews answers: newest first. A review kept twice is one review; one whose read.at is no time is no review.
+    const timeless = { ...later, read: { ...later.read, at: later.read.at.replace(/T\d\d/, 'T25') } };
+    const kept = [later, later, timeless, earlier].map((review, i) => ({ runId: `kept-${i}`, keptAt: review.read.at, review }));
+    const h = historyOf({ ...backends.history, reviews: kept }, departures);
+    assert.deepEqual(h.reviews.map(k => k.review), [earlier, later]);
+    assert.deepEqual(h.departed.map(d => d.runId), ['kept-2']);
+  });
 
   test(`${day}: the review is the design's`, () => {
     assert.deepEqual(P.review, want);
