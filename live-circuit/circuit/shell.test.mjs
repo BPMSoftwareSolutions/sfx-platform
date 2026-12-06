@@ -144,4 +144,11 @@ test('Explorer and the experience draw the shell, and no header, footer, switch 
   const strip = await text('console/data/blocks/run-strip.json');
   assert.match(strip, /"data-pp-strip": "@label"/);
   assert.equal(strip.match(/"data-pp-control"/g)?.length, 8, 'run (twice), replay, pause, step (as one list, twice), seek, speed, live (twice)');
+  // Speed is mounted before the run's rates are read, as every control is: it says why it cannot act, never disappears.
+  const path = (n, want, up = []) => n && typeof n === 'object' ? (n.attrs?.['data-pp-control'] === want ? [...up, n]
+    : Object.values(n).reduce((found, c) => found ?? path(c, want, [...up, n]), null)) : null;
+  const speed = path(JSON.parse(strip), '@speed-label');
+  assert(speed, 'the strip marks Speed');
+  assert.deepEqual(speed.filter(n => 'when' in n || 'each' in n).map(n => n.when ?? n.each), [], 'Speed is drawn in every state');
+  assert.match(JSON.stringify(speed.at(-1)), /"disabled":"@speed-why","title":"@speed-why"/);
 });

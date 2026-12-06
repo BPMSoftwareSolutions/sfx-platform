@@ -219,6 +219,10 @@ export function playerDocument(s) {
   if(step) blocked.step=step;
   const seek=records ?? (home ? 'no-capability' : going ?? (!s.policy ? 'no-policy' : null));
   if(seek) blocked.seek=seek;
+  // Speed picks among the replay rates the open capability's flow policy declares.
+  const rated=Object.values(s.rates ?? {}).some(v=>Number.isFinite(v) && v>0);
+  const speed=home ? 'no-capability' : !s.policy ? 'no-policy' : !rated ? 'no-rates' : null;
+  if(speed) blocked.speed=speed;
   if(s.mode==='live' && !run?.pinned) blocked.live='following';
   // The estate playback exports once the run has ended, from the execution graph its records capture.
   const exporting=!run ? 'no-run' : run.state==='running' ? 'ends-first' : !s.estate ? 'no-estate' : null;

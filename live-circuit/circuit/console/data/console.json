@@ -1190,6 +1190,12 @@
         "glyph": "uncertain",
         "about": "Replay keeps the clock and the rates the capability’s flow policy declares."
       },
+      "no-rates": {
+        "label": "This capability’s flow policy declares no replay rates to play its runs at.",
+        "tone": "quiet",
+        "glyph": "stopwatch",
+        "about": "Speed picks among the replay rates the capability’s flow policy declares."
+      },
       "ends-first": {
         "label": "The run is still going: its estate playback exports once it ends.",
         "tone": "quiet",

@@ -6,3 +6,10 @@ The platform release and signed-in smoke are described in [frontend release](../
 
 `verify-downloads-public.mjs` verifies the independently promoted catalogue and installer custody.
 Client fixtures qualify rendering and interactions locally. They do not serve or deploy the API.
+
+`parity-record.mjs web|desktop` is the parity check's one observation helper. It opens Explorer, a run's experience
+and the ontology review in the deployed web app or the desktop app: signed in with the saved `sfx login` session, with
+the palette open, and signed out in a second window with no session. It reads the shell's `data-pp-*` marks back as the
+navigation's facts, writes them to `docs/app-parity/observed/<client>.json` under the shell's observed contract, and
+exits 1 when a cell does not hold. `live-circuit/circuit/shell-parity.test.mjs` holds both recordings to the
+navigation: 204 cells, 3 pages × 2 apps. It reads only, and admits no run.

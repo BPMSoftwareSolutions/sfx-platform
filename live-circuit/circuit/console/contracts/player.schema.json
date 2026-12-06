@@ -242,6 +242,9 @@
         },
         "export": {
           "$ref": "#/$defs/why"
+        },
+        "speed": {
+          "$ref": "#/$defs/why"
         }
       },
       "description": "Each control that cannot act now, with why. A control absent here can act."
@@ -434,9 +437,10 @@
         "running",
         "no-policy",
         "ends-first",
-        "no-estate"
+        "no-estate",
+        "no-rates"
       ],
-      "description": "Why a control cannot act: no capability is open, no run has started, the run's records are not on the page, the clock is not playing, the clock is at the run's end, the console already follows the newest run, the reader is signed out, the replay is held (its capture is incomplete), the run is still going, or the capability declares no flow policy to replay it by, the run must end before its estate playback exports, or its records hold no complete execution graph to draw an estate from."
+      "description": "Why a control cannot act: no capability is open, no run has started, the run's records are not on the page, the clock is not playing, the clock is at the run's end, the console already follows the newest run, the reader is signed out, the replay is held (its capture is incomplete), the run is still going, or the capability declares no flow policy to replay it by, or its flow policy declares no replay rates, the run must end before its estate playback exports, or its records hold no complete execution graph to draw an estate from."
     }
   }
 }

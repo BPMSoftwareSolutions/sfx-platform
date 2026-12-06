@@ -4,7 +4,8 @@
 // or the desktop records from each app's real pages (observe(), run in the page) to the facts the navigation says.
 //   OBSERVED: the pages the check observes, as the design names them
 //   rulesOf(nav, shells) → the rules no schema can say that the navigation or a shell breaks, one sentence each
-//   expectedOf(nav, page) → { fact: words | null }, what the page must show
+//   subjectOf(page, address) → the subject the page is titled by, from the address it was observed at
+//   expectedOf(nav, page, subject) → { fact: words | null }, what the page must show
 //   observedOf(nav, marks) → { fact: words | null }, from the marks recorded signed in, palette open and signed out
 //   cellsOf(expected, observed) → [{ fact, expected, value, state: holds | drifts | missing | na }]
 //   observe(root) → every marked element's attributes, in document order (run in a page)
@@ -14,6 +15,11 @@ export const OBSERVED = [
   { id: 'ontology', place: 'ontology', section: 'findings', address: '/circuit/ontology/findings', subject: 'Ontology review' },
 ];
 const fill = (t, r) => t.replace(/\{([a-z]+)\}/g, (m, k) => r[k] ?? m);
+// The subject an observed page is titled by, from the address it was observed at: the experience names its run.
+export function subjectOf(page, address = page.address) {
+  const run = new URL(address, 'https://observed.invalid').searchParams.get('run');
+  return run ? fill(page.subject, { run, short: run.slice(0, 8) }) : page.subject;
+}
 
 export function rulesOf(nav, shells) {
   const found = [], places = new Map(nav.places.map(p => [p.id, p])), commands = new Map(nav.commands.map(c => [c.id, c]));

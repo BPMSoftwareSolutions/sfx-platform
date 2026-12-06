@@ -82,6 +82,11 @@ test('the run strip document holds its contract in every state the strip passes 
   assert.equal(ended.blocked.export, undefined);
   assert.equal(home.blocked.export, undefined, 'the estate home exports the run it holds');
   assert.equal(playerDocument({ ...base, ...states[5], estate: false }).blocked.export, 'no-estate');
+  // Speed acts on the open capability's replay rates: with none open, no flow policy, or no rates, it says why.
+  assert.equal(opening.blocked.speed, 'no-capability');
+  assert.equal(ended.blocked.speed, undefined);
+  assert.equal(playerDocument({ ...base, ...states[5], policy: false, rates: {} }).blocked.speed, 'no-policy');
+  assert.equal(playerDocument({ ...base, ...states[5], rates: {} }).blocked.speed, 'no-rates');
 });
 
 test('the run list document says what became of a run named by its ID and whether every capability is listed', () => {

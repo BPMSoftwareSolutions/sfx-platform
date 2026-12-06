@@ -116,6 +116,7 @@
       },
       "base": "?cap={@inputs/cap}&look={@inputs/look}&",
       "speed-label": "@console/words/strip-speed",
+      "speed-why": "@console/runs/why/{@player/blocked/speed}/label",
       "speeds": {
         "each": "@player/speeds",
         "as": "v",

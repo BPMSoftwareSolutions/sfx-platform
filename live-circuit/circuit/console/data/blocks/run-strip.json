@@ -116,6 +116,10 @@
       "kind": "text",
       "required": true
     },
+    "speed-why": {
+      "kind": "text",
+      "about": "Why Speed cannot act now; absent when it can."
+    },
     "speeds": {
       "kind": "list",
       "required": false,
@@ -536,7 +540,9 @@
                   "tag": "select",
                   "attrs": {
                     "data-strip-input": "speed",
-                    "aria-label": "@speed-label"
+                    "aria-label": "@speed-label",
+                    "disabled": "@speed-why",
+                    "title": "@speed-why"
                   },
                   "children": [
                     {
@@ -552,7 +558,6 @@
                   ]
                 }
               ],
-              "when": "@speeds/0",
               "attrs": {
                 "data-pp-control": "@speed-label"
               }
