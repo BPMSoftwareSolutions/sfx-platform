@@ -45,6 +45,12 @@ in flight, `docs/ontology-maintenance/evidence/2026-12-05/reads.json`):
   median 5.0 s, the 90th percentile 5.9 s and the slowest 19.9 s; together
   they took 361 s. The answers totalled 18.1 MB, with a median of 197 KB.
 
+On 2026-12-06 the screens ran against the same host from the desktop, two reads
+in flight. The sample of 68 took 621 s. A read took a median of 15.7 s and at
+most 39.9 s, and the same 8 were refused. A lone read took 10.6–26.8 s that
+day. Eight declarations took 91.5 s two at a time, against 137.6–153.7 s one
+at a time ([the record](ontology-maintenance/README.md#live-2026-12-06)).
+
 The 8 refusals are the declarations whose reading has no execution operation.
 `read-capability-details.feature` in sfx-api already holds that repair, so this
 request does not repeat it.

@@ -78,11 +78,12 @@ reads make worse never moves the screen to another subject, and never reads that
 The sample is the declarations `checks.json` names (`sample.include`), then every sixteenth catalogue
 entry from the eighth. It is the owner's review's spread across the alphabet. Reading the whole catalogue
 would occupy the API host for 45–90 minutes. Reading the sample took six minutes one at a time on
-2026-12-05.
+2026-12-05, and ten minutes two at a time on 2026-12-06, when the host was slower.
 
 - **Ranked, two at a time.** The declaration a screen opens is read first, then the sample in the order
   the checks name it. At most two reads are in flight, because the API host serves every request on two
-  kernels, one at a time each.
+  kernels, one at a time each. On 2026-12-06 two at a time read eight declarations about 1.6 times
+  faster than one at a time.
 - **Held.** Moving between screens stays in the page (`pushState`, link and form interception), so every
   read stays held and is never read again.
 - **Refusals.** A catalogue or topology read that is refused or does not finish is said in the status line.

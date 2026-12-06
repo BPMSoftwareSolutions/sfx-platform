@@ -61,6 +61,41 @@ client serves it.
   its summary read is pending* (`experience-stream.test.mjs`), fails the same way with the
   ontology changes set aside.
 
+### Live, 2026-12-06
+
+The desktop app ran with the `sfx login` session against `api-staging.sidefx.io`, from 13:56 to
+14:07 UTC. It made GET reads only.
+
+- **Opening.** The session was verified in 3.1 s. Opening the Ontology view read the catalogue
+  (4.3 s) and the topology (3.6 s). The findings drew 862 entries and 0 sampled. The desktop's
+  Explorer frame reads the catalogue too. A reproduction in the shell, which counted the ontology
+  frame's reads apart, showed that the ontology frame reads each one once.
+- **One declaration.** Opening Declarations read `admit-declared-contract` (7.5 s), and the address
+  named it.
+- **The sample.** Run checks read the 68 declarations of the sample in the order the checks name
+  them, two at a time, in 621 s. 60 were read. The other 8 were refused with 422
+  `CELL_EXECUTION_FAILED`: the same 8 as on 2026-12-05. A read took between 8.5 s and 39.9 s, with a
+  median of 15.7 s. The Explorer frame read five scenarios of its own in that time.
+- **The window was used while the script waited.** Between about 420 s and 495 s, six more
+  declarations were opened, and each was read ahead of the rest of the sample, as ranked. The page
+  was left on the Explorer screen, so the script found no findings tiles after the sample. The
+  script's own flow was then reproduced twice over the kept reads with slow answers, in the shell
+  and outside it. Both times the page stayed on Findings and drew 862 entries, 60 sampled and 226
+  resolved.
+- **Every screen.** All eleven drew afterwards, no read repeated, and the page raised no error.
+
+At 14:22 UTC the same eight declarations were read three ways, through the desktop's session:
+
+| How | Total | Each read |
+|---|---|---|
+| One at a time | 153.7 s | 14.8–26.8 s |
+| Two at a time | 91.5 s | 18.9–30.1 s |
+| One at a time, again | 137.6 s | 10.6–25.5 s |
+
+Two at a time is about 1.6 times faster, so the surface keeps two reads in flight. A lone read took
+two to five times as long as on 2026-12-05 (median 5.0 s). The host was slower that day; the surface
+read the same way.
+
 ## What is not built
 
 - Change sets: drafting, validating and submitting.
