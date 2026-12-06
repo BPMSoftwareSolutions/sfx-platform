@@ -13,6 +13,8 @@ cleanup() {
 }
 trap cleanup EXIT
 node --test deploy/frontend/*.test.mjs
+# The one shell holds in both apps: every cell of each app's recorded pages (docs/app-parity/observed) holds.
+node --test live-circuit/circuit/shell-parity.test.mjs
 node deploy/frontend/prepare.mjs "$context/image"
 docker build --build-arg "FRONTEND_REVISION=${GITHUB_SHA:-development}" --tag "$image" "$context/image"
 container=$(docker run -d -e SFX_BROWSER_ORIGIN=https://browser.example -p 127.0.0.1::8080 "$image")
