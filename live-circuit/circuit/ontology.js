@@ -142,6 +142,26 @@ const settle = () => { const q = new URLSearchParams(); for (const [k, v] of new
 frame.addEventListener('change', e => { if (e.target.closest?.('[data-ws-input]')) settle(); });
 frame.addEventListener('submit', e => { e.preventDefault(); settle(); });
 window.addEventListener('popstate', () => draw());
+// A popup opens while what it explains is pointed at or focused: below it, or above it when the window has no room
+// below, and always inside the window. Closed, it takes no room, so no screen scrolls sideways.
+const GAP = 6;
+let explaining = null;
+const explained = n => { for (; n && n !== frame; n = n.parentElement) { const pop = n.querySelector?.(':scope > .om-pop'); if (pop) return pop; } return null; };
+function explain(pop) {
+  if (pop === explaining) return;
+  explaining?.removeAttribute('data-om-open');
+  if (!(explaining = pop)) return;
+  pop.setAttribute('data-om-open', '');
+  const a = pop.parentElement.getBoundingClientRect(), p = pop.getBoundingClientRect(), w = root.clientWidth, h = root.clientHeight;
+  const below = a.bottom + GAP, above = a.top - GAP - p.height;
+  pop.style.left = Math.max(GAP, Math.min(a.left, w - GAP - p.width)) + 'px';
+  pop.style.top = (below + p.height <= h - GAP || above < GAP ? below : above) + 'px';
+}
+frame.addEventListener('pointerover', e => explain(explained(e.target)));
+frame.addEventListener('pointerleave', () => explain(null));
+frame.addEventListener('focusin', e => explain(explained(e.target)));
+frame.addEventListener('focusout', e => { if (!explained(e.relatedTarget)) explain(null); });
+document.addEventListener('scroll', () => explain(null), true);
 
 const first = new URL(location.href);
 if (first.searchParams.get('checks') === 'run') { first.searchParams.delete('checks'); history.replaceState(null, '', first.pathname + first.search); }

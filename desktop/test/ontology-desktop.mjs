@@ -59,6 +59,13 @@ try {
     await page.waitForSelector('.om-tiles'); await idle();
     assert.equal(await page.evaluate(() => document.documentElement.dataset.theme), theme, 'the page wears the theme chosen');
     assert.deepEqual(heard.sort(), [workspace(READS.catalogue), workspace(READS.topology)].sort(), theme + ': opening reads the declarations and the topology only');
+    // An explanation near the window's right edge opens within the window when it is shown.
+    const run = page.getByRole('link', { name: W['run-checks'] });
+    await run.hover();
+    const shown = await run.evaluate(a => { const r = a.querySelector(':scope > .om-pop').getBoundingClientRect(); return { right: r.right, width: r.width, window: document.documentElement.clientWidth }; });
+    assert(shown.width > 0 && shown.right <= shown.window, theme + ': the explanation of Run checks stays in the window: ' + JSON.stringify(shown));
+    await page.mouse.move(0, 0);
+    assert.equal(await run.evaluate(a => a.querySelector(':scope > .om-pop').getBoundingClientRect().width), 0, theme + ': the explanation closes when the pointer leaves');
     const unsampled = await tiles();
     assert.equal(unsampled[0], String(opening.P.review.figures.entries), 'every catalogue entry is counted');
     assert.equal(unsampled[1], '0', 'nothing is sampled before the checks run');
@@ -80,6 +87,9 @@ try {
       await page.waitForFunction(() => document.querySelector('[data-om=page]').children.length);
       await idle();
       assert(await page.evaluate(() => window.__held === true), id + ': the section opens in the same page');
+      // No screen scrolls sideways, and neither do its sections: an explanation that is not shown takes no room.
+      const sideways = await page.evaluate(() => [document.documentElement, document.querySelector('[data-om=left]')].map(e => e.scrollWidth - e.clientWidth));
+      assert.deepEqual(sideways, [0, 0], id + ': nothing scrolls sideways');
       // The address names what the screen opened (it pins each subject it opens), and the scope is built from it.
       const { scope } = scopeOf(pages[id], { files, projections: held().projections, query: new URL(page.url()).searchParams });
       assert((await page.title()).startsWith(resolve(pages[id].title, scope) + ' · '), id + ': its title');
