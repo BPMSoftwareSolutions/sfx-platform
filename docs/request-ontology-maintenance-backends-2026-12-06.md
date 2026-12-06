@@ -3,10 +3,29 @@
 Dated record, 2026-12-06. Addressed to sfx-api, which owns the API host's
 declared interface and its published host capabilities.
 
-Status, 2026-12-06: open. Nothing below is published. The screens are built in
-sfx-platform (uncommitted) and run against the three reads the API host
-already publishes. Each section says what a screen shows until its call is
-published.
+Status, end of 2026-12-06: the three reads the screens make are published as
+host capabilities, and the screens read them. Calls 1–3 below are still open.
+
+- sfx-api published `list-ontology-declarations`
+  (`GET /sfx/v1/ontology/declarations`), `read-ontology-declaration`
+  (`GET /sfx/v1/ontology/declarations/{id}`) and `read-ontology-topology`
+  (`GET /sfx/v1/ontology/topology`). They are in catalog generation 14
+  (sfx-api `13ada6c`), active on staging without a host restart. Each passes
+  the estate's answer through.
+- The screens read only these three. On staging through the desktop's session,
+  the declarations matched `/circuits` entry for entry (862). One declaration
+  matched `/circuits/{id}/details` apart from `readAt`. A refused declaration
+  kept its 422 and code
+  ([the record](ontology-maintenance/README.md#on-the-published-backends-2026-12-06)).
+- sfx-api offers to build call 1 as a run the person starts, and call 2 as that
+  run's kept output. Where change-set drafts are kept, and whether submitting
+  one is a request in the estate's lifecycle, is still the owners' to decide.
+- The 8 refused declarations remain refused. The repair of the estate's details
+  reading is written, but the estate's change step refuses a source of its
+  size. That decision is the owner's
+  ([status note](ontology-maintenance/integration-status.md)).
+
+Each section says what a screen shows until its call is published.
 
 ## Why now
 
@@ -22,10 +41,10 @@ owner's review of 2026-12-05. The
 [implementation guide](implementation-skills/ontology-maintenance/README.md)
 describes them.
 
-## What the screens call today
+## What the screens called when this was written
 
-All three are the estate's capabilities, read through the client's workspace
-reads. The screens lay the review out themselves
+All three were the estate's capabilities, read through the client's workspace
+reads. The published backends now pass the same answers through. The screens lay the review out themselves
 (`live-circuit/circuit/ontology-review.js`), from checks that are platform
 data (`ontology/data/checks.json`).
 

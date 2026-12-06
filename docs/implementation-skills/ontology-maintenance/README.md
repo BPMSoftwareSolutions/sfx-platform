@@ -12,8 +12,8 @@ changes sfx-website. Everything the surface draws is sfx-platform's own source, 
 
 ## Implementation boundaries
 
-1. **Read only what the API host publishes.** The surface reads the estate through the client's
-   workspace reads and nothing else (see *Reads*). Opening a screen, moving between screens, choosing a
+1. **Read only what the API host publishes.** The surface reads the estate through the backends
+   sfx-api publishes for it, by the client's workspace adapter, and nothing else (see *Reads*). Opening a screen, moving between screens, choosing a
    subject or a setting admits no run and writes nothing. Only the person's **Run checks** reads the
    sample.
 2. **Invent no API operation.** A screen that needs more than these reads gets it from sfx-api, as a
@@ -69,11 +69,19 @@ reads make worse never moves the screen to another subject, and never reads that
 
 ## Reads
 
-| Read | Workspace route | When |
-|---|---|---|
-| The catalogue (`list-capabilities`) | `GET /workspace/circuits` | Once, when the surface opens |
-| The estate topology (`read-estate-execution-topology`) | `GET /workspace/estate-execution/topology` | Once, when the surface opens |
-| A declaration in full (`read-capability-details`) | `GET /workspace/circuits/<id>/details` | When a screen opens a declaration or capability, and for each declaration of the sample when the person runs the checks |
+The screens read only the backends sfx-api publishes for them. Each is a host capability in the
+API host's catalog, and each passes the estate's own answer through. `READS` in `ontology-review.js`
+names them. The client reads each at the same path under `/workspace`, and the adapter
+(`clients/api/workspace.mjs`) holds each to the contract of the estate read it passes through.
+
+| Read | Backend | Passes through | When |
+|---|---|---|---|
+| The declarations | `GET /sfx/v1/ontology/declarations` (`list-ontology-declarations`) | the catalogue (`list-capabilities`) | Once, when the surface opens |
+| The estate topology | `GET /sfx/v1/ontology/topology` (`read-ontology-topology`) | `read-estate-execution-topology` | Once, when the surface opens |
+| A declaration in full | `GET /sfx/v1/ontology/declarations/{id}` (`read-ontology-declaration`) | `read-capability-details` | When a screen opens a declaration or capability, and for each declaration of the sample when the person runs the checks |
+
+The review records the route its catalogue was read from. The kept reads of 2026-12-05 were read from
+the estate's own catalogue route, before the backends were published.
 
 The sample is the declarations `checks.json` names (`sample.include`), then every sixteenth catalogue
 entry from the eighth. It is the owner's review's spread across the alphabet. Reading the whole catalogue
@@ -106,7 +114,7 @@ would occupy the API host for 45–90 minutes. Reading the sample took six minut
 | `ontology/data/surface.json` | The bar, the sections and every word |
 | `ontology/data/pages/*.json` | The eleven screens, in the console's workspace grammar |
 | `ontology/data/blocks/*.json` | The surface's block types (`om-*`) |
-| `ontology-kept.mjs` | Test-only: the kept reads, answered through the client's workspace adapter |
+| `ontology-kept.mjs` | Test-only: the kept reads, answered through the client's workspace adapter at the backends' routes |
 
 The pages use the console's grammar (`console-blocks.js`, `console/contracts/workspace.schema.json`).
 The surface added three things to the grammar, and the console draws exactly as it did without them:
@@ -159,7 +167,9 @@ Record the result in [the dated record](../../ontology-maintenance/README.md).
 - **Proposal fields.** Fields that propose a value (a classification, a term, a role) hold nothing past
   the page until a change set can hold it.
 - **Declarations with no execution operation.** `read-capability-details` refuses each with 422
-  `CELL_EXECUTION_FAILED`. sfx-api's `read-capability-details.feature` holds the repair.
+  `CELL_EXECUTION_FAILED`, and `read-ontology-declaration` passes the refusal through. The repair is
+  the estate's procedure (sfx-api's `read-capability-details.feature`). It is written, but the estate's
+  change step refuses a source of its size; see [the status note](../../ontology-maintenance/integration-status.md).
 - **The whole catalogue.** The checks read a sample. Reading the whole catalogue waits on a read that
   answers the review without one read for each declaration.
 

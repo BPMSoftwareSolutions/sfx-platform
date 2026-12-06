@@ -18,11 +18,13 @@ Three inputs shaped them:
   screens and a lay-out tool. The tool became the platform's engine (`ontology-review.js`).
   sfx-website was read at its pin and not changed.
 - **sfx-api's directions 20–22 of 2026-12-05.** They make the screens' backends published host
-  capabilities, with no ontology-specific API operation. The screens use the three reads the API
-  host already publishes. The calls they still need are
+  capabilities, with no ontology-specific API operation. The screens first read the estate's own
+  reads. The same day sfx-api published their three backends, and the screens moved to them (see
+  *On the published backends*). The calls they still need are
   [requested from sfx-api](../request-ontology-maintenance-backends-2026-12-06.md).
 
-The code is left uncommitted in the working tree for the owner. These documents are committed.
+The owner committed the screens in `29211bb`. The move to the backends is left in the working tree
+for the owner. These documents are committed.
 
 ## Kept evidence
 
@@ -95,6 +97,39 @@ At 14:22 UTC the same eight declarations were read three ways, through the deskt
 Two at a time is about 1.6 times faster, so the surface keeps two reads in flight. A lone read took
 two to five times as long as on 2026-12-05 (median 5.0 s). The host was slower that day; the surface
 read the same way.
+
+### On the published backends, 2026-12-06
+
+Later that day sfx-api published the screens' three backends as host capabilities: catalog
+generation 14, sfx-api `13ada6c`. Each passes the estate's answer through. The screens moved to
+them:
+
+- `READS` in `ontology-review.js` names the backends. The page reads each at the same path under
+  `/workspace`.
+- The adapter (`clients/api/workspace.mjs`) forwards `/workspace/ontology/declarations`,
+  `/workspace/ontology/declarations/<id>` and `/workspace/ontology/topology`. It holds the first two to
+  the contracts of the catalogue and details reads. It no longer forwards
+  `/workspace/estate-execution/topology`, which only these screens read.
+- The review records the route its catalogue was read from. The kept reads keep `GET /sfx/v1/circuits`,
+  and live reads say `GET /sfx/v1/ontology/declarations`.
+- The tests answer the backends' routes with the kept estate reads (`ontology-kept.mjs`).
+
+**Offline.** The ontology suites pass, 115 of 115. `verify:ontology` passes in both themes. The
+gateway test covers the three forwards, a refusal's code, and the closed topology route. The client
+suites: 361 of 364 pass, 2 are skipped, and the experience-stream failure above remains. The desktop's
+`verify`, `projects` and `auth` checks pass. Its CLI and signing checks need Node 22.12 and `pwsh`,
+which the machine that ran them lacked.
+
+**Live.** The desktop ran against `api-staging.sidefx.io` with the `sfx login` session, GET only:
+
+- Opening the Ontology view read only the declarations (4.0 s) and the topology (5.1 s). The findings
+  drew 862 entries.
+- Declarations read one declaration through its backend (7.9 s).
+- `sfx-sqlserver-read-port.v1`, opened by address, was refused with 422 through its backend (5.2 s).
+  The explorer said the details reader refused it.
+- Every screen drew and the page raised no error.
+- Through the same session, the declarations matched `/circuits` entry for entry (862). One
+  declaration, `admit-declared-contract`, matched `/circuits/{id}/details` apart from `readAt`.
 
 ## What is not built
 
