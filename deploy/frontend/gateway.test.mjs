@@ -5,6 +5,29 @@ import { randomBytes, randomUUID } from 'node:crypto';
 import test from 'node:test';
 import { apiOrigin, gateway } from './gateway.mjs';
 import { stagedApi } from '../../clients/api/sfx-api.mjs';
+import { safeReturn } from '../../live-circuit/circuit/access-policy.mjs';
+import ontologyRegistry from '../../live-circuit/circuit/ontology/registry.json' with { type: 'json' };
+
+// Every ontology maintenance screen, by the address the browser serves it at.
+const ontologyScreens = ontologyRegistry.documents.filter(d => d.as === 'page').map(d => '/circuit/ontology/' + d.file.replace(/^data\/pages\/|\.json$/g, ''));
+
+test('signing in returns a person to the ontology screen they asked for, with its settings', async t => {
+  const server = gateway({ origin: 'https://staging.example', assets: 'public', request: () => { throw new Error('no API call'); } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  const local = 'http://127.0.0.1:' + server.address().port;
+  for (const screen of ontologyScreens) {
+    const asked = screen + '?f=template-text&scope=all';
+    const response = await fetch(local + asked, { redirect: 'manual' });
+    assert.equal(response.status, 303, screen);
+    assert.equal(response.headers.get('location'), '/circuit/login?return=' + encodeURIComponent(asked), screen);
+  }
+  // Only a screen's own address returns there: no deeper path, and never credentials in the address.
+  assert.equal(safeReturn('/circuit/ontology/findings/extra'), '/circuit/explorer');
+  assert.equal(safeReturn('/circuit/ontology/Findings'), '/circuit/explorer');
+  assert.equal(safeReturn('/circuit/ontology/findings?token=x&f=a'), '/circuit/ontology/findings?f=a');
+});
 
 test('the gateway and new CLI and desktop workspaces use the GCP staging origin', () => {
   assert.equal(apiOrigin, 'https://api-staging.sidefx.io');

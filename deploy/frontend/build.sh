@@ -31,6 +31,14 @@ grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fexplorer[[:space:]]*$'
 curl -fsS "$origin/circuit/explorer.js" -o "$context/module"
 cmp "$context/module" "$context/image/public/explorer.js"
 [[ $(curl -fsS -o /dev/null -w '%{content_type}' "$origin/circuit/maintenance-model.mjs") == text/javascript* ]]
+# The ontology maintenance screens are served in the browser as in the desktop: each screen behind sign-in, with the
+# page's module and its registry as prepared.
+curl -sS -D "$context/ontology" -o /dev/null "$origin/circuit/ontology/findings"
+grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fontology%2Ffindings[[:space:]]*$' "$context/ontology"
+curl -fsS "$origin/circuit/ontology.js" -o "$context/ontology-module"
+cmp "$context/ontology-module" "$context/image/public/ontology.js"
+curl -fsS "$origin/circuit/ontology/registry.json" -o "$context/ontology-registry"
+cmp "$context/ontology-registry" "$context/image/public/ontology/registry.json"
 for route in /sfx/v1/session /circuit/evidence-store.mjs /CIRCUIT/EXPLORER; do
   [[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin$route") == 404 ]]
 done

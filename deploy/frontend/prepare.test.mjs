@@ -23,6 +23,8 @@ test('the image ships exactly the registered browser assets and their local modu
   }
   assert(!files.has('run-api.mjs'));
   assert.match(await readFile(path.join(context, 'public/explorer.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
+  // The ontology maintenance screens ship in the browser image as they do in the desktop, behind the same sign-in.
+  assert.match(await readFile(path.join(context, 'public/ontology.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
   assert.doesNotMatch(await readFile(path.join(context, 'public/login.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
   await assert.rejects(prepare(context), { code: 'EEXIST' });
 });

@@ -5,8 +5,9 @@ export function safeReturn(value) {
   try {
     const url = new URL(value, 'https://return.invalid');
     if (url.origin !== 'https://return.invalid' || /%2f|%5c|%00/i.test(url.pathname)) return '/circuit/explorer';
+    // A circuit page, or an ontology maintenance screen (/circuit/ontology/<screen>), which signing in returns to.
     const circuit = url.pathname === '/circuit' || url.pathname === '/circuit/' ||
-      /^\/circuit\/[a-z][a-z0-9-]*$/.test(url.pathname) && !['/circuit/login', '/circuit/home', '/circuit/deck', '/circuit/decks', '/circuit/deck-slide'].includes(url.pathname);
+      /^\/circuit\/(?:ontology\/)?[a-z][a-z0-9-]*$/.test(url.pathname) && !['/circuit/login', '/circuit/home', '/circuit/deck', '/circuit/decks', '/circuit/deck-slide'].includes(url.pathname);
     if (!circuit && !['/operator', '/operator/enrollment'].includes(url.pathname)) return '/circuit/explorer';
     // Keep selection and run context, but never carry credentials through a URL.
     for (const key of [...url.searchParams.keys()]) if (/password|token|identifier|credential|authorization/i.test(key)) url.searchParams.delete(key);
