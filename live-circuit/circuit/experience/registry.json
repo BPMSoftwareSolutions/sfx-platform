@@ -1,7 +1,10 @@
 {
  "$schema": "contracts/registry.schema.json",
  "documents": [
-  { "as": "stream-bindings", "file": "data/stream-bindings.json" },
+  {
+   "as": "stream-bindings",
+   "file": "data/stream-bindings.json"
+  },
   {
    "file": "data/kinds.json",
    "as": "kinds"
@@ -48,14 +51,6 @@
   },
   {
    "file": "data/blocks/actions.json",
-   "as": "block"
-  },
-  {
-   "file": "data/blocks/experience-switch.json",
-   "as": "block"
-  },
-  {
-   "file": "data/blocks/themes.json",
    "as": "block"
   },
   {

@@ -1,0 +1,99 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-sections",
+ "label": "Sections",
+ "meaning": "The open place's sections beside the rail, the same in both apps: the place's name, then each section's glyph and name in order, the open one lit. Each is drawn with its id, name and glyph as data for the parity check.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "place": {
+   "kind": "text",
+   "required": true
+  },
+  "glyph": {
+   "kind": "value",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "id": "value",
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "about": "text",
+    "current": "value"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "pp-sections",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "p",
+     "class": "pp-sections-head",
+     "children": [
+      {
+       "icon": "@glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@place"
+      }
+     ]
+    },
+    {
+     "tag": "ul",
+     "class": "pp-sections-list",
+     "children": [
+      {
+       "tag": "li",
+       "each": "@items",
+       "as": "i",
+       "children": [
+        {
+         "tag": "a",
+         "class": "pp-section",
+         "attrs": {
+          "href": "@i/href",
+          "aria-current": "@i/current",
+          "data-pp-section": "@i/id",
+          "data-pp-label": "@i/label",
+          "data-pp-glyph": "@i/glyph"
+         },
+         "children": [
+          {
+           "icon": "@i/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@i/label"
+          },
+          {
+           "tag": "span",
+           "class": "pp-pop pp-pop-side",
+           "attrs": {
+            "role": "tooltip"
+           },
+           "text": "@i/about"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

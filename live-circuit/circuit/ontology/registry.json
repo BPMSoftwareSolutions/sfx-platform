@@ -62,10 +62,6 @@
    "as": "block"
   },
   {
-   "file": "data/blocks/om-bar.json",
-   "as": "block"
-  },
-  {
    "file": "data/blocks/om-box.json",
    "as": "block"
   },
@@ -127,10 +123,6 @@
   },
   {
    "file": "data/blocks/om-members.json",
-   "as": "block"
-  },
-  {
-   "file": "data/blocks/om-nav.json",
    "as": "block"
   },
   {

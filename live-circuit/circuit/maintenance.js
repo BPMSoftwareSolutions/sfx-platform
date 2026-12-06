@@ -7,11 +7,8 @@
 // and the estate home's runs are the console's pages (run-surfaces.js), drawn
 // again from fresh documents whenever what they show changes. Opening a level
 // reads; it never admits a run.
-import {block,redraw,withBlocks} from './console-blocks.js';
-// The experience switch's words and block only: the console never loads the experience itself.
-import XW from './experience/data/words.json' with { type: 'json' };
-import switchBlock from './experience/data/blocks/experience-switch.json' with { type: 'json' };
-import {fill as xfill} from './experience-fill.js';
+import {block,redraw} from './console-blocks.js';
+import {theme as shellTheme} from './shell.js';
 import {mountCamera} from './console-camera.js';
 import {createConsole} from './console-view.js';
 import {scenarioConsole,estateDrawing,runEstate,statusesOf,timingOf,estateTiming} from './console-scene.js';
@@ -68,9 +65,11 @@ const PART_LEVELS=new Set(['given','field','event','operation','provider','outco
 
 // Beside the reads and the selection, the console is given: objective, the objective composer's controller
 // (objective-run.js); openRun(row, options) and openRecordedRun(id), which open a run on the capability it
-// executed; changeScenario(id); scenarios(), the open capability's scenarios for the strip's choice; and
-// signedIn(), whether the reader may run a capability.
-export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true}) {
+// executed; changeScenario(id); scenarios(), the open capability's scenarios for the strip's choice; signedIn(),
+// whether the reader may run a capability; trail(steps), given the console's own steps (the capability, then each
+// level opened beneath it) for the shell's trail; and channel({label, tone, glyph}), the live channel as the strip
+// says it, for the shell's status bar.
+export function createMaintenance({state,runtime,scenario,sync,openCapability,openChild,readScene,objective,openRun,openRecordedRun,changeScenario,scenarios=()=>[],signedIn=()=>true,trail:toTrail=()=>{},channel=()=>{}}) {
   const bar=$('cm-bar'),lens=$('cm-lens'),map=$('cm-map'),dock=$('cm-dock'),surface=$('region-console') ?? map.parentElement;
   const drafts=new Map(),pending=new Map(),recent=[];
   // The person's camera over a look that holds one, and full screen in every look, its controls drawn from the camera
@@ -154,25 +153,16 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     }
     return target.pathname+target.search;
   }
-  // The experience switch after the toolbar: the console and the capability experience (/circuit/experience) on the
-  // same run, or the same capability, in the console's view-choice look. Plain links: switching admits and stops nothing.
-  // The run is the one the console holds, else the one its address asks for: the experience reads a run on its own,
-  // so it opens even where the console could not read the run's capability.
-  function experienceSwitch(host) {
-    const owning=runtime.state.playback?.allSource ?? runtime.owningRun?.() ?? null,run=runtime.state.apiId ?? runtime.state.pinned ?? (owning ? runtime.runIdOf(owning) : null)
-      ?? new URLSearchParams(location.search).get('run');
-    const S=XW.switch,href=run ? xfill(XW.runPage,{run}) : state.capability ? xfill(XW.opensAlone,{capability:state.capability}) : S.home;
-    withBlocks({blocks:{[switchBlock.id]:switchBlock}},()=>block(host,switchBlock.id,{label:S.label,look:{nav:'cm-views',link:'cm-view',now:'cm-now',large:true},links:[
-      {href:location.pathname+location.search,glyph:S.liveGlyph,text:S.live,now:'cm-now',current:'page'},
-      {href,glyph:S.experienceGlyph,text:S.experience,now:'',current:''}]}));
-  }
-  const view=createConsole({bar,map,lens,linkFor,after:experienceSwitch,navigate(url){
+  // The console's own steps go to the shell's trail, which draws them once after Explorer and its view; the switch
+  // between Live circuit and Experience is the shell's too.
+  function navigate(url) {
     // A part opened from the canvas on the screen opens its level beneath the circuit: the canvas returns to the
     // console first, so the level is seen. A link that opens a circuit keeps the screen.
     const beneath=url.pathname.endsWith('/catalogue') || level(url.searchParams)[1]!=='circuit';
     if(beneath && camera.full()) return void camera.windowed().then(()=>opens(url));
     return opens(url);
-  }});
+  }
+  const view=createConsole({bar,map,lens,linkFor,trail:toTrail,navigate});
   function opens(url) {
     if(url.pathname.endsWith('/catalogue')) { const q=url.searchParams; return go([['catalogue',q.get('facet') ?? pages.catalogue.inputs.facet.default,q.get('page') ?? '1']]); }
     const q=url.searchParams,next=q.get('look');
@@ -192,12 +182,11 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     const same=(current()[1] ?? 'circuit')===step[1] && (current()[2] ?? '1')===step[2];
     go([step],!same && step[1]!=='circuit');
   }
-  // The design's light and dark themes, remembered for this browser.
+  // The design's light and dark themes: the shell's one theme, chosen in its bar and kept by the app.
   function theme(next) {
     for(const host of [surface,...surface.querySelectorAll('.console-surface')]) host.dataset.theme=next;
-    try { localStorage.setItem('sfx.console.theme',next); } catch {}
   }
-  try { theme(localStorage.getItem('sfx.console.theme')==='light'?'light':'dark'); } catch { theme('dark'); }
+  shellTheme.follow(theme);
 
   // The run strip over every console, the estate home's included, mounted in its landmark before any read; and
   // the Runs level's and the estate home's pages, each a host the lens shows at its level and the dock keeps
@@ -255,6 +244,9 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   function surfaces() {
     try {
       const input=stripInput(),key=JSON.stringify(input,(k,v)=>(k==='at' || k==='length') && typeof v==='number' ? Math.round(v/100) : v);
+      // The live channel as the strip says it, for the shell's status bar.
+      const o=C.runs.observer[input.observer.connection];
+      if(o) channel({label:o.label.replace('{n}',String(input.observer.seen)),tone:o.tone,glyph:o.glyph});
       if(key!==stripKey) {
         stripKey=key;stripDoc=null;
         stripDoc=playerDocument(input);
@@ -284,7 +276,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
   };
   actOn(strip ?? document.createElement('div'),{
     strip:name=>({run:runForm,replay:()=>runtime.replayLatest(),pause:()=>runtime.togglePause(),step:()=>runtime.step(),live:()=>runtime.live(),
-      theme:()=>theme(surface.dataset.theme==='light'?'dark':'light')})[name]?.(),
+      })[name]?.(),
     input:(name,v)=>name==='scenario' ? changeScenario?.(v) : name==='speed' ? runtime.speed(Number(v)) : name==='seek' ? (seeking(),runtime.seekFraction(Number(v)/1000)) : undefined,
     // A step's mark puts the clock where the step began, where the clock can seek, and opens the step's level.
     mark:n=>{ const s=stripSteps.get(n); if(s && !stripDoc?.blocked.seek) { seeking(); runtime.seek(s.from); } go([['level','operation',String(n)]]); },
@@ -931,5 +923,7 @@ export function createMaintenance({state,runtime,scenario,sync,openCapability,op
     opening:next=>list.opening(next),
     // The live channel carried a run's start or end.
     runsChanged:()=>list.touch(),reset:(at,n='1',next) => { trail = at ? [['level',at,String(n)]] : []; runsOpened=null; if(looks.includes(next)) look=next; },component,selected,
-    open:at => go([['level',at,'1']]),run:runForm };
+    open:at => go([['level',at,'1']]),run:runForm,
+    // One of the console's own steps, opened from the shell's trail as the console opens its links: in place.
+    follow:route => navigate(new URL(route,'https://console.invalid/capability')) };
 }

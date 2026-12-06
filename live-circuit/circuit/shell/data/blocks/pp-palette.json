@@ -1,0 +1,183 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-palette",
+ "label": "Command palette",
+ "meaning": "The command palette over the shell, the same in both apps (Ctrl K): its field, then the places, the open place's sections and every command with its keys, then how a capability or a run is found by typing. Each command is drawn as data for the parity check.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "placeholder": {
+   "kind": "text",
+   "required": true
+  },
+  "close": {
+   "kind": "text",
+   "required": true
+  },
+  "close-href": {
+   "kind": "text",
+   "required": true
+  },
+  "groups": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "label": "text",
+    "items": "list"
+   }
+  },
+  "hints": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "label": "text",
+    "glyph": "value",
+    "about": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "pp-overlay",
+   "children": [
+    {
+     "tag": "div",
+     "class": "pp-palette",
+     "attrs": {
+      "role": "dialog",
+      "aria-label": "@label"
+     },
+     "children": [
+      {
+       "tag": "p",
+       "class": "pp-palette-field",
+       "children": [
+        {
+         "icon": "search",
+         "size": "sm"
+        },
+        {
+         "tag": "input",
+         "class": "pp-palette-input",
+         "attrs": {
+          "type": "search",
+          "placeholder": "@placeholder",
+          "aria-label": "@label"
+         }
+        },
+        {
+         "tag": "a",
+         "class": "pp-close",
+         "attrs": {
+          "href": "@close-href"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "class": "pp-kbd",
+           "text": "@close"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "div",
+       "class": "pp-palette-list",
+       "children": [
+        {
+         "each": "@groups",
+         "as": "g",
+         "children": [
+          {
+           "tag": "section",
+           "when": "@g/items",
+           "class": "pp-palette-group",
+           "children": [
+            {
+             "tag": "h3",
+             "class": "pp-palette-head",
+             "text": "@g/label"
+            },
+            {
+             "tag": "ul",
+             "class": "pp-palette-items",
+             "children": [
+              {
+               "tag": "li",
+               "each": "@g/items",
+               "as": "c",
+               "children": [
+                {
+                 "tag": "a",
+                 "class": "pp-palette-item",
+                 "attrs": {
+                  "href": "@c/href",
+                  "data-pp-command": "@c/command?",
+                  "data-pp-where": "palette",
+                  "data-pp-label": "@c/label",
+                  "data-pp-keys": "@c/keys?"
+                 },
+                 "children": [
+                  {
+                   "icon": "@c/glyph",
+                   "size": "sm"
+                  },
+                  {
+                   "tag": "span",
+                   "class": "pp-palette-label",
+                   "text": "@c/label"
+                  },
+                  {
+                   "tag": "span",
+                   "class": "pp-palette-sub",
+                   "when": "@c/sub",
+                   "text": "@c/sub"
+                  },
+                  {
+                   "tag": "span",
+                   "class": "pp-kbd",
+                   "when": "@c/keys?",
+                   "text": "@c/keys?"
+                  }
+                 ]
+                }
+               ]
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "each": "@hints",
+         "as": "h",
+         "class": "pp-palette-hint",
+         "children": [
+          {
+           "icon": "@h/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "strong",
+           "text": "@h/label"
+          },
+          {
+           "tag": "span",
+           "text": "@h/about"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

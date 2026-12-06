@@ -1,0 +1,120 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-tabs",
+ "label": "Phone tab bar",
+ "meaning": "On a phone, the rail becomes a tab bar at the foot: the navigation's phone places, each its glyph and name, the open one lit, then More with every place.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "current": "value"
+   }
+  },
+  "more": {
+   "kind": "text",
+   "required": true
+  },
+  "more-about": {
+   "kind": "text",
+   "required": true
+  },
+  "all": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "current": "value"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "pp-tabs",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "each": "@items",
+     "as": "i",
+     "class": "pp-tabs-item",
+     "attrs": {
+      "href": "@i/href",
+      "aria-current": "@i/current"
+     },
+     "children": [
+      {
+       "icon": "@i/glyph",
+       "size": "md"
+      },
+      {
+       "tag": "span",
+       "text": "@i/label"
+      }
+     ]
+    },
+    {
+     "tag": "details",
+     "class": "pp-tabs-more",
+     "children": [
+      {
+       "tag": "summary",
+       "class": "pp-tabs-item",
+       "attrs": {
+        "title": "@more-about"
+       },
+       "children": [
+        {
+         "icon": "dots",
+         "size": "md"
+        },
+        {
+         "tag": "span",
+         "text": "@more"
+        }
+       ]
+      },
+      {
+       "tag": "div",
+       "class": "pp-tabs-pop",
+       "children": [
+        {
+         "tag": "a",
+         "each": "@all",
+         "as": "a",
+         "class": "pp-tabs-row",
+         "attrs": {
+          "href": "@a/href",
+          "aria-current": "@a/current"
+         },
+         "children": [
+          {
+           "icon": "@a/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@a/label"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

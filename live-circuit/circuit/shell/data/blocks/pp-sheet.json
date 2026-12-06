@@ -1,0 +1,363 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-sheet",
+ "label": "Sign-in sheet",
+ "meaning": "The sign-in sheet over the shell, the same steps and words in both apps: the workspace (chosen on the desktop, the site's on the web), then the username and password, Sign in, the page it returns to, and local drafts. A form: the shell signs in through its client's carrier and says each refusal in its alert line. Its steps are drawn as data for the parity check.",
+ "slots": {
+  "brand": {
+   "kind": "text",
+   "required": true
+  },
+  "choose": {
+   "kind": "text",
+   "required": true
+  },
+  "choose-about": {
+   "kind": "text",
+   "required": true
+  },
+  "workspace-label": {
+   "kind": "text",
+   "required": true
+  },
+  "workspace": {
+   "kind": "text",
+   "required": true
+  },
+  "readonly": {
+   "kind": "value",
+   "about": "true where the app's shell fixes the workspace (the web's site)."
+  },
+  "workspace-note": {
+   "kind": "text",
+   "required": true
+  },
+  "change": {
+   "kind": "text",
+   "required": true
+  },
+  "title": {
+   "kind": "text",
+   "required": true
+  },
+  "username": {
+   "kind": "text",
+   "required": true
+  },
+  "password": {
+   "kind": "text",
+   "required": true
+  },
+  "show": {
+   "kind": "text",
+   "required": true
+  },
+  "submit": {
+   "kind": "text",
+   "required": true
+  },
+  "return": {
+   "kind": "text",
+   "required": true
+  },
+  "local": {
+   "kind": "text",
+   "required": true
+  },
+  "local-href": {
+   "kind": "text",
+   "required": true
+  },
+  "local-about": {
+   "kind": "text",
+   "required": true
+  },
+  "kept": {
+   "kind": "text",
+   "required": true
+  },
+  "help": {
+   "kind": "text",
+   "required": true
+  },
+  "error": {
+   "kind": "text",
+   "about": "Why the last attempt was refused, said in the alert line."
+  },
+  "progress": {
+   "kind": "text",
+   "about": "What the sheet is doing now."
+  },
+  "return-href": {
+   "kind": "text",
+   "about": "The page signing in returns to."
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "pp-overlay pp-scrim",
+   "children": [
+    {
+     "tag": "form",
+     "class": "pp-sheet-box pp-sheet",
+     "attrs": {
+      "role": "dialog",
+      "aria-modal": "true",
+      "aria-label": "@title",
+      "data-pp-form": "sign-in"
+     },
+     "children": [
+      {
+       "tag": "p",
+       "class": "pp-sheet-brand",
+       "children": [
+        {
+         "icon": "brand",
+         "size": "md"
+        },
+        {
+         "tag": "strong",
+         "text": "@brand"
+        }
+       ]
+      },
+      {
+       "tag": "h3",
+       "class": "pp-sheet-step",
+       "attrs": {
+        "data-pp-sheet": "choose",
+        "data-pp-label": "@choose"
+       },
+       "children": [
+        {
+         "icon": "cloud",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@choose"
+        }
+       ]
+      },
+      {
+       "tag": "p",
+       "class": "pp-sheet-about",
+       "text": "@choose-about"
+      },
+      {
+       "tag": "label",
+       "class": "pp-field",
+       "children": [
+        {
+         "tag": "span",
+         "class": "pp-field-name",
+         "text": "@workspace-label"
+        },
+        {
+         "tag": "span",
+         "class": "pp-field-row",
+         "children": [
+          {
+           "tag": "input",
+           "class": "pp-input",
+           "attrs": {
+            "type": "url",
+            "name": "workspace",
+            "value": "@workspace",
+            "readonly": "@readonly",
+            "required": true,
+            "maxlength": "2048"
+           }
+          },
+          {
+           "tag": "button",
+           "class": "pp-btn pp-btn-quiet",
+           "unless": "@readonly",
+           "attrs": {
+            "type": "button",
+            "data-pp-do": "change"
+           },
+           "text": "@change"
+          }
+         ]
+        },
+        {
+         "tag": "small",
+         "class": "pp-field-note",
+         "text": "@workspace-note"
+        }
+       ]
+      },
+      {
+       "tag": "h3",
+       "class": "pp-sheet-step",
+       "attrs": {
+        "data-pp-sheet": "title",
+        "data-pp-label": "@title"
+       },
+       "children": [
+        {
+         "icon": "user",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@title"
+        }
+       ]
+      },
+      {
+       "tag": "label",
+       "class": "pp-field",
+       "children": [
+        {
+         "tag": "span",
+         "class": "pp-field-name",
+         "text": "@username"
+        },
+        {
+         "tag": "input",
+         "class": "pp-input",
+         "attrs": {
+          "type": "text",
+          "name": "username",
+          "required": true,
+          "maxlength": "512"
+         }
+        }
+       ]
+      },
+      {
+       "tag": "label",
+       "class": "pp-field",
+       "children": [
+        {
+         "tag": "span",
+         "class": "pp-field-name",
+         "text": "@password"
+        },
+        {
+         "tag": "span",
+         "class": "pp-field-row",
+         "children": [
+          {
+           "tag": "input",
+           "class": "pp-input",
+           "attrs": {
+            "type": "password",
+            "name": "password",
+            "required": true,
+            "maxlength": "4096"
+           }
+          },
+          {
+           "tag": "button",
+           "class": "pp-btn pp-btn-quiet",
+           "attrs": {
+            "type": "button",
+            "data-pp-do": "show",
+            "aria-pressed": "false"
+           },
+           "children": [
+            {
+             "icon": "eye",
+             "size": "sm"
+            },
+            {
+             "tag": "span",
+             "text": "@show"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "p",
+       "class": "pp-sheet-error",
+       "attrs": {
+        "role": "alert"
+       },
+       "text": "@error"
+      },
+      {
+       "tag": "button",
+       "class": "pp-btn pp-btn-primary",
+       "attrs": {
+        "type": "submit"
+       },
+       "text": "@submit"
+      },
+      {
+       "tag": "p",
+       "class": "pp-sheet-progress",
+       "attrs": {
+        "role": "status",
+        "aria-live": "polite"
+       },
+       "text": "@progress"
+      },
+      {
+       "tag": "p",
+       "class": "pp-sheet-return",
+       "children": [
+        {
+         "icon": "arrow-right",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@return"
+        }
+       ]
+      },
+      {
+       "tag": "a",
+       "class": "pp-btn pp-btn-quiet pp-sheet-local",
+       "attrs": {
+        "href": "@local-href",
+        "data-pp-sheet": "local",
+        "data-pp-label": "@local"
+       },
+       "children": [
+        {
+         "icon": "pencil",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@local"
+        }
+       ]
+      },
+      {
+       "tag": "small",
+       "class": "pp-field-note",
+       "text": "@local-about"
+      },
+      {
+       "tag": "p",
+       "class": "pp-sheet-foot",
+       "children": [
+        {
+         "icon": "lock",
+         "size": "xs"
+        },
+        {
+         "tag": "span",
+         "text": "@kept"
+        },
+        {
+         "tag": "span",
+         "text": "@help"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

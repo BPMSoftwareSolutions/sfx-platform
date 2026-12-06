@@ -1,0 +1,107 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/shell/observed.json",
+ "title": "What a page of one of sfx-platform's apps shows of the navigation (sfx-platform, live-circuit/circuit/shell)",
+ "description": "The observed contract: for one app and each page observed, every navigation fact the page shows, as a value in the words the parity check compares (shell/parity.mjs: the window's title, the bar, the places and each one's label and glyph, the open place, each section, the trail, each command where it is reached with its keys, the theme, the account, the status bar and the sign-in sheet). A fact the page does not show is null. The build's one observation helper records the same facts from each app's rendered page, under this contract, and the check holds both to what the navigation says. Here it holds the record of today's two apps, read from sfx-platform's source, each fact with where it was found named as text.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "client",
+  "read",
+  "pages"
+ ],
+ "$defs": {
+  "fact": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "value",
+    "where"
+   ],
+   "properties": {
+    "value": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 240,
+     "description": "What the page shows, in the check's words; null where it shows nothing."
+    },
+    "where": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 160,
+     "description": "Where it was found in sfx-platform, or what was searched, named as text and never linked."
+    },
+    "note": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 300,
+     "description": "What a person meets there, in a sentence."
+    }
+   }
+  },
+  "page": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "address",
+    "facts"
+   ],
+   "properties": {
+    "address": {
+     "type": "string",
+     "pattern": "^/circuit/",
+     "maxLength": 160
+    },
+    "facts": {
+     "type": "object",
+     "propertyNames": {
+      "pattern": "^(title|bar|places|current|trail|switch|strip|theme|account|status|sheet|place-[a-z-]+|section-[a-z-]+|command-[a-z-]+)$"
+     },
+     "additionalProperties": {
+      "$ref": "#/$defs/fact"
+     },
+     "minProperties": 1
+    }
+   }
+  }
+ },
+ "properties": {
+  "$schema": {
+   "const": "contracts/observed.schema.json"
+  },
+  "client": {
+   "enum": [
+    "web",
+    "desktop"
+   ]
+  },
+  "read": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 200
+  },
+  "pages": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "explorer",
+    "experience",
+    "ontology"
+   ],
+   "properties": {
+    "explorer": {
+     "$ref": "#/$defs/page"
+    },
+    "experience": {
+     "$ref": "#/$defs/page"
+    },
+    "ontology": {
+     "$ref": "#/$defs/page"
+    }
+   }
+  }
+ }
+}

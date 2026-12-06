@@ -2,9 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Capability console · SFX Live Circuit Platform</title>
+<title>Explorer · SideFX</title>
 <link rel="icon" href="/circuit/assets/sfx-emblem.png">
 <link rel="stylesheet" href="/circuit/site.css">
+<link rel="stylesheet" href="/circuit/shell.css">
 <link rel="stylesheet" href="/circuit/run-evidence.css">
 <link rel="stylesheet" href="/circuit/console-theme.css">
 <link rel="stylesheet" href="/circuit/console-design.css">
@@ -12,18 +13,16 @@
 <link rel="stylesheet" href="/circuit/experience.css">
 </head>
 <body class="console-page">
-<!-- Explorer is the capability console: the trail and toolbar, the run strip,
-     the scenario circuit and the lens that opens beneath it. The client mounts
-     every landmark and control before reading workspace data. -->
-<div id="region-header" data-region="header"></div>
+<!-- Explorer, inside the one shell both apps draw (shell.js): the shell mounts the bar, the rail, the trail with
+     Explorer's two views (Live circuit and Experience) and the status bar, then the page mounts the run strip, the
+     console (its toolbar, the scenario circuit and the lens beneath it) and the experience in the shell's page, every
+     landmark and control before reading workspace data. -->
 <div id="region-console" data-region="console" class="console-surface"></div>
-<header hidden class="xp-surface ws-head" id="experience-head"><div class="xp-top" data-slot="top"></div></header>
 <section hidden class="xp-surface wb-body ws-body" id="experience-body">
-  <div class="ws-view"><div class="ws-top" data-slot="crumbs"></div>
+  <div class="ws-view"><div class="ws-top xp-run-head" data-slot="top"></div>
     <section class="wb-page wb-ls-page" data-slot="page" aria-busy="true"></section>
   </div>
 </section>
-<div id="region-footer" data-region="footer"></div>
 <script type="module" src="/circuit/explorer.js"></script>
 </body>
 </html>

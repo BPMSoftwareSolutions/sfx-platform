@@ -53,7 +53,8 @@
       "attrs": {
         "aria-label": "@label",
         "title": "@about",
-        "data-objective": true
+        "data-objective": true,
+        "data-pp-control": "@label"
       },
       "children": [
         {

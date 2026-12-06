@@ -160,10 +160,6 @@
       "kind": "text",
       "about": "What the lag means."
     },
-    "theme-label": {
-      "kind": "text",
-      "required": true
-    },
     "held-word": {
       "kind": "text",
       "about": "Its state, in words."
@@ -179,7 +175,8 @@
       "class": "cm-strip cm-strip-{@mode}",
       "attrs": {
         "aria-label": "@label",
-        "data-strip": true
+        "data-strip": true,
+        "data-pp-strip": "@label"
       },
       "children": [
         {
@@ -203,7 +200,8 @@
                     "disabled": true,
                     "data-strip-act": "@c/name",
                     "title": "@c/why",
-                    "aria-description": "@c/why"
+                    "aria-description": "@c/why",
+                    "data-pp-control": "@c/text"
                   },
                   "children": [
                     {
@@ -223,7 +221,8 @@
                   "attrs": {
                     "type": "button",
                     "data-strip-act": "@c/name",
-                    "title": "@c/about"
+                    "title": "@c/about",
+                    "data-pp-control": "@c/text"
                   },
                   "children": [
                     {
@@ -370,7 +369,8 @@
                     "data-strip-act": "@c/name",
                     "title": "@c/why",
                     "aria-label": "@c/text",
-                    "aria-description": "@c/why"
+                    "aria-description": "@c/why",
+                    "data-pp-control": "@c/text"
                   },
                   "children": [
                     {
@@ -393,7 +393,8 @@
                     "data-strip-act": "@c/name",
                     "title": "@c/about",
                     "aria-label": "@c/text",
-                    "aria-pressed": "@c/pressed"
+                    "aria-pressed": "@c/pressed",
+                    "data-pp-control": "@c/text"
                   },
                   "children": [
                     {
@@ -506,7 +507,8 @@
                     "aria-label": "@seek-label",
                     "disabled": "@seek-why",
                     "title": "@seek-why",
-                    "data-strip-input": "seek"
+                    "data-strip-input": "seek",
+                    "data-pp-control": "@seek-label"
                   }
                 }
               ]
@@ -550,7 +552,10 @@
                   ]
                 }
               ],
-              "when": "@speeds/0"
+              "when": "@speeds/0",
+              "attrs": {
+                "data-pp-control": "@speed-label"
+              }
             },
             {
               "each": "@return",
@@ -566,7 +571,8 @@
                     "data-strip-act": "@c/name",
                     "title": "@c/why",
                     "aria-label": "@c/text",
-                    "aria-description": "@c/why"
+                    "aria-description": "@c/why",
+                    "data-pp-control": "@c/text"
                   },
                   "children": [
                     {
@@ -588,7 +594,8 @@
                     "type": "button",
                     "data-strip-act": "@c/name",
                     "title": "@c/about",
-                    "aria-label": "@c/text"
+                    "aria-label": "@c/text",
+                    "data-pp-control": "@c/text"
                   },
                   "children": [
                     {
@@ -630,22 +637,6 @@
                 "title": "@lag-about"
               },
               "text": "@lag-word"
-            },
-            {
-              "tag": "button",
-              "class": "cm-strip-act cm-strip-theme",
-              "attrs": {
-                "type": "button",
-                "data-strip-act": "theme",
-                "title": "@theme-label",
-                "aria-label": "@theme-label"
-              },
-              "children": [
-                {
-                  "icon": "eye",
-                  "size": "sm"
-                }
-              ]
             }
           ]
         }

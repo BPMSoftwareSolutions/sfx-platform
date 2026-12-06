@@ -13,6 +13,7 @@ import { withBlocks, workspaceBlock, mountSprite, redraw, resolve } from './cons
 import { scopeOf, projectionsOf } from './ontology-scope.js';
 import { READS, RUNS, SETS, sampleOf, pagesOf, landedOf, historyOf, admissionOf } from './ontology-review.js';
 import { readEventStream } from './observe-panel.js';
+import { mountShell } from './shell.js';
 
 const W = surface.words, AT_ONCE = 2, RUNS_AT_ONCE = 2, HOME = '/circuit/ontology/';
 // Where the client reads a backend: its path under /sfx/v1, under /workspace.
@@ -21,12 +22,16 @@ const set = { blocks, sizes, links: new RegExp(`^(?:${Object.keys(pages).join('|
 const measures = pages.trends.inputs.measure.options;
 const fill = (t, r) => t.replace(/\{([a-z]+)\}/g, (m, k) => (r[k] === undefined || r[k] === null ? '' : String(r[k])));
 const root = document.documentElement;
-try { root.dataset.theme = localStorage.getItem('sfx.console.theme') === 'dark' ? 'dark' : 'light'; } catch { root.dataset.theme = 'light'; }
 root.classList.add('om-live');
 
-const frame = document.querySelector('[data-om=frame]'), top = frame.querySelector('[data-om=top]'), left = frame.querySelector('[data-om=left]');
+const frame = document.querySelector('[data-om=frame]');
 const view = frame.querySelector('[data-om=view]'), status = frame.querySelector('[data-om=status]'), body = frame.querySelector('[data-om=page]');
 mountSprite();
+
+// The one shell both apps draw, mounted before any read: its bar, rail, sections and trail; the screen's frame is its page.
+const screenOf = () => /^\/circuit\/ontology\/([a-z-]+)$/.exec(location.pathname)?.[1];
+const shell = mountShell({ place: 'ontology', section: pages[screenOf()] ? screenOf() : 'findings' });
+shell.page.append(frame);
 
 // The screen this address names; the surface opens on its findings.
 const screen = () => /^\/circuit\/ontology\/([a-z-]+)$/.exec(location.pathname)?.[1];
@@ -202,11 +207,9 @@ function draw() {
     const built = scope();
     for (const f of built.found) console.warn('ontology', id, f);
     s = built.scope;
-    redraw(top, h => { for (const b of page.top ?? []) workspaceBlock(h, b, s); });
-    redraw(left, h => { for (const b of page.panels?.left?.blocks ?? []) workspaceBlock(h, b, s); });
     redraw(body, h => { if (P) for (const b of page.blocks) workspaceBlock(h, b, s); });
   });
-  document.title = `${resolve(page.title, s) || id} · ${surface.bar.product} · ${surface.bar.brand}`;
+  shell.update({ section: id, subject: resolve(page.title, s) || id });
   // The subject a screen opens stays open as reads land: the address names it once it is open, so a finding the
   // reads make worse never moves the screen to another subject (or reads that one too).
   const pinned = new URLSearchParams(location.search);
@@ -232,7 +235,7 @@ function go(url, push = true) {
   if (url.searchParams.get('checks') === 'run') { url.searchParams.delete('checks'); runChecks(); }
   history[push ? 'pushState' : 'replaceState'](null, '', url.pathname + url.search);
   draw();
-  if (screen() !== was) window.scrollTo(0, 0);
+  if (screen() !== was) shell.page.scrollTo(0, 0);
 }
 document.addEventListener('click', e => {
   const a = e.target.closest?.('a[href]');

@@ -1127,12 +1127,6 @@
         "tone": "quiet",
         "glyph": "signal",
         "about": "Return to the newest run, as it happens."
-      },
-      "theme": {
-        "label": "Light or dark",
-        "tone": "quiet",
-        "glyph": "eye",
-        "about": "Draw the console light or dark."
       }
     },
     "why": {

@@ -29,6 +29,18 @@ test('signing in returns a person to the ontology screen they asked for, with it
   assert.equal(safeReturn('/circuit/ontology/findings?token=x&f=a'), '/circuit/ontology/findings?f=a');
 });
 
+test("the status bar's Platform status and release read the web app's own health, without a session or an API call", async t => {
+  const was = process.env.SFX_FRONTEND_REVISION;
+  process.env.SFX_FRONTEND_REVISION = '0123456789abcdef0123456789abcdef01234567';
+  const server = gateway({ origin: 'https://staging.example', assets: 'public', request: () => { throw new Error('no API call'); } });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); if (was === undefined) delete process.env.SFX_FRONTEND_REVISION; else process.env.SFX_FRONTEND_REVISION = was; });
+  const response = await fetch('http://127.0.0.1:' + server.address().port + '/healthz');
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { status: 'ok', client: 'web', release: '0123456789abcdef0123456789abcdef01234567', workspace: apiOrigin });
+});
+
 test('the gateway and new CLI and desktop workspaces use the GCP staging origin', () => {
   assert.equal(apiOrigin, 'https://api-staging.sidefx.io');
   assert.equal(stagedApi, apiOrigin);

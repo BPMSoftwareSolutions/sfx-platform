@@ -1,6 +1,6 @@
 // A projection of the Explorer session. The owning run supplies records and the playback clock.
 // Only declarations missing from the shared reads are requested while laying out the stage.
-import { block, workspaceBlock, withBlocks, redraw } from './console-blocks.js';
+import { block, workspaceBlock, withBlocks, redraw, slotsOf } from './console-blocks.js';
 import { blocks, sizes, pages, W, K, model, authored, fill } from './experience-data.js';
 import { timelineOf, capabilitiesOf } from './experience-timeline.js';
 import { readCircuit, circuitDocument, contractFor } from './experience-derive.js';
@@ -12,7 +12,7 @@ import { capturedTimestamp } from './deck-trace.js';
 import { ended } from './estate-runs.mjs';
 import { download } from './run-surfaces.js';
 
-export function createExperience({ hosts, runId, cap, read, consoleHref, theme, chooseTheme }) {
+export function createExperience({ hosts, runId, cap, read, trail = () => {} }) {
   const short = runId?.slice(0, 8), page = cap ? 'alignment' : 'run';
   const S = { records: [], failures: new Map(), running: false, run: null, output: null };
   let disposed = false, relay, playback, source, count = -1;
@@ -209,27 +209,30 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
   }
 
 
-  function topRow(host) {
+  // The head of the run: its Export row, once the run has ended and its stage and output are read. The switch to the
+  // console and the theme are the shell's, in its trail and its bar.
+  function headRow(host) {
     if (page === 'run' && !source?.ambiguous && ended(S.run) && S.P?.stage && S.output)
       block(host, 'actions', { label: W.export.label, links: [
         { href: '#', glyph: W.export.glyph, text: W.export.action, kind: W.page.action },
         { href: '#pdf', glyph: W.export.glyph, text: W.export.pdf, kind: W.page.action }
       ] });
-    const here = location.pathname + location.search;
-    block(host, 'experience-switch', { label: W.switch.label, look: { nav: 'ws-themes', link: 'ws-theme', now: '', large: false }, links: [
-      { href: consoleHref(), glyph: W.switch.liveGlyph, text: W.switch.live, now: '', current: '' },
-      { href: here, glyph: W.switch.experienceGlyph, text: W.switch.experience, now: '', current: 'page' }] });
-    block(host, 'themes', { label: W.theme.label, themes: ['dark', 'light'].map(id => ({ href: here, id, text: W.theme[id], current: id === theme() ? 'page' : '' })) });
+  }
+  // The page's crumbs as the shell's trail steps: the estate's crumb is Explorer itself, and is left to the shell; the
+  // page's own title is the last step, and the subject of the window's title.
+  function crumbs(s) {
+    const c = pages[page].top.filter(b => b.block === 'crumbs').map(b => slotsOf(b, s))[0];
+    if (!c) return trail([], null);
+    const steps = (c.links ?? []).filter(l => l.href !== W.page.estateHref).map(l => ({ href: l.href, label: l.label, glyph: l.glyph }));
+    trail([...steps, { href: '', label: c.title, glyph: c.glyph }], c.title);
   }
 
   function draw() {
     if (disposed || hosts.page.closest('[hidden]')) return;
     const s = scope();
-    // The empty page's title is the experience's own name, said once.
-    document.title = s.empty ? s.head.title : fill(W.page.title, { title: s.head.title });
+    crumbs(s);
     withBlocks({ blocks, sizes }, () => {
-      redraw(hosts.top, host => topRow(host));
-      redraw(hosts.crumbs, host => { for (const b of pages[page].top) workspaceBlock(host, b, s); });
+      redraw(hosts.top, host => headRow(host));
       redraw(hosts.page, host => { for (const b of pages[page].blocks) workspaceBlock(host, b, s); });
     });
     hosts.page.setAttribute('aria-busy', String(!S.P && !S.because && Boolean(runId || cap)));
@@ -287,8 +290,6 @@ export function createExperience({ hosts, runId, cap, read, consoleHref, theme, 
   function action(event) {
     const a = event.target.closest('a[href]');
     if (!a || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const choice = a.dataset.themeChoice;
-    if (choice) { event.preventDefault(); chooseTheme(choice); draw(); return; }
     const href = a.getAttribute('href');
     if (href === '#' || href === '#pdf') { event.preventDefault(); void exportPlayback(href === '#pdf'); }
   }

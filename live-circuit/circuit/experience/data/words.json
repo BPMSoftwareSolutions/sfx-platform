@@ -64,20 +64,10 @@
   "noFields": "Some completed steps have no published values for their panels."
  },
  "switch": {
-  "label": "How to watch it",
-  "live": "Live circuit",
-  "liveGlyph": "route",
-  "experience": "Live experience",
-  "experienceGlyph": "target",
   "home": "/circuit/experience",
   "console": "/circuit/explorer",
   "consoleRun": "/circuit/explorer?run={run}[&capability={capability}][&namespace={namespace}]",
   "consoleCapability": "/circuit/explorer?capability={capability}[&namespace={namespace}]"
- },
- "theme": {
-  "label": "Theme",
-  "dark": "Dark",
-  "light": "Light"
  },
  "export": {
   "label": "Its playback",

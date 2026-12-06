@@ -4,13 +4,8 @@
    declared detail, the objective composer) the console's look. */
 body.console-page { min-height: 100vh; display: flex; flex-direction: column; background: #080f1e; }
 
-/* The platform masthead: brand, navigation, environment and session. */
-#region-header { position: sticky; top: 0; z-index: 30; }
-#region-header > .region { display: flex; align-items: center; gap: 28px; height: 64px; padding: 0 var(--gutter);
-  background: var(--bar); border-bottom: 1px solid rgba(41,67,91,.6); backdrop-filter: blur(6px); }
-#region-header .region-slot:not([hidden]), #region-console .region-slot:not([hidden]) { display: contents; }
-#region-header a[aria-current="page"] { color: var(--cyan); }
-#identity { display: inline-flex; align-items: center; gap: 10px; }
+/* The shell (shell.js) draws the bar, the rail, the trail and the status bar; the console stands in its page. */
+#region-console .region-slot:not([hidden]) { display: contents; }
 
 /* The console: one column, the circuit first, the lens beneath it. */
 #region-console { flex: 1; min-width: 0; }
@@ -18,8 +13,6 @@ body.console-page { min-height: 100vh; display: flex; flex-direction: column; ba
 .console-surface { --white: var(--text); --dim: var(--muted); --red: var(--danger); --amber: var(--gold); --cyan: var(--accent-2);
   --blue: var(--accent-2); --violet: var(--orchid); --observation: var(--accent-light); --panel-solid: var(--panel); }
 #cm-bar, #cm-map, #cm-lens { background: none; }
-/* The experience switch after the toolbar, spaced from what follows as the toolbar is. */
-#cm-bar > .cm-views { margin: 0 0 12px; }
 #cm-map { overflow: auto; border-radius: 16px; }
 #cm-map:focus { outline: none; }
 #cm-map { scroll-margin-top: 80px; }

@@ -32,10 +32,11 @@ export function icon(name) {
 const panel = (name, label, glyph, body) => el('section', { class: 'cm-panel', 'data-panel': name, 'aria-label': label },
   [el('h3', { class: 'cm-set-head cm-panel-head' }, [icon(glyph), el('span', { text: label })]), ...body]);
 
+// The run strip first, under the shell's trail row, as it stands over the experience too; then the console's toolbar.
 export function consoleSlots() {
   return {
-    'console-bar': () => [el('div', { id: 'cm-bar' })],
     'run-strip': () => [],
+    'console-bar': () => [el('div', { id: 'cm-bar' })],
     // The canvas, which takes focus for the camera's keys, and the camera's controls over its lower right, on the
     // stage that full screen puts on the whole screen.
     circuit: () => [el('div', { id: 'cm-stage' }, [el('div', { id: 'cm-map', 'aria-live': 'off', tabindex: '-1' }),

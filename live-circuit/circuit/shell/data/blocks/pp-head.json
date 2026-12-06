@@ -1,0 +1,177 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-head",
+ "label": "Place head",
+ "meaning": "The head of a place's page under the shell: the place's glyph and name, the page's title and what it holds; where this app does not draw the place, a note saying where it is drawn and a link there; and the facts the page states, each a name and what it says now.",
+ "slots": {
+  "eyebrow": {
+   "kind": "text",
+   "required": true
+  },
+  "glyph": {
+   "kind": "value",
+   "required": true
+  },
+  "title": {
+   "kind": "text",
+   "required": true
+  },
+  "about": {
+   "kind": "text",
+   "required": true
+  },
+  "note": {
+   "kind": "text"
+  },
+  "note-glyph": {
+   "kind": "value"
+  },
+  "link": {
+   "kind": "text"
+  },
+  "link-href": {
+   "kind": "text"
+  },
+  "facts": {
+   "kind": "list",
+   "fields": {
+    "label": "text",
+    "value": "text",
+    "glyph": "value"
+   }
+  },
+  "actions": {
+   "kind": "list",
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "about": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "section",
+   "class": "pp-head",
+   "children": [
+    {
+     "tag": "p",
+     "class": "pp-eyebrow",
+     "children": [
+      {
+       "icon": "@glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@eyebrow"
+      }
+     ]
+    },
+    {
+     "tag": "h1",
+     "class": "pp-title",
+     "text": "@title"
+    },
+    {
+     "tag": "p",
+     "class": "pp-lede",
+     "text": "@about"
+    },
+    {
+     "tag": "p",
+     "class": "pp-note",
+     "when": "@note",
+     "children": [
+      {
+       "icon": "@note-glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@note"
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "class": "pp-head-link",
+     "when": "@link",
+     "attrs": {
+      "href": "@link-href"
+     },
+     "children": [
+      {
+       "tag": "span",
+       "text": "@link"
+      },
+      {
+       "icon": "arrow-right",
+       "size": "sm"
+      }
+     ]
+    },
+    {
+     "tag": "dl",
+     "class": "pp-facts",
+     "when": "@facts",
+     "children": [
+      {
+       "tag": "div",
+       "each": "@facts",
+       "as": "f",
+       "class": "pp-fact",
+       "children": [
+        {
+         "tag": "dt",
+         "children": [
+          {
+           "icon": "@f/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@f/label"
+          }
+         ]
+        },
+        {
+         "tag": "dd",
+         "text": "@f/value"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "p",
+     "class": "pp-head-actions",
+     "when": "@actions",
+     "children": [
+      {
+       "tag": "a",
+       "each": "@actions",
+       "as": "a",
+       "class": "pp-head-act",
+       "attrs": {
+        "href": "@a/href",
+        "title": "@a/about"
+       },
+       "children": [
+        {
+         "icon": "@a/glyph",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@a/label"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

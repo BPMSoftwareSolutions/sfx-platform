@@ -1,0 +1,109 @@
+{
+ "$schema": "contracts/shell.schema.json",
+ "client": "web",
+ "label": "Web",
+ "glyph": "globe",
+ "about": "The browser app: the gateway serves every page at its address, and the browser is its frame.",
+ "release": "Web · release {release}",
+ "frame": {
+  "kind": "browser",
+  "origin": "{origin}/",
+  "tab": "{title}",
+  "secure": "Connection is secure: the gateway serves over HTTPS and holds the session in a host-only cookie."
+ },
+ "carries": [
+  {
+   "id": "address",
+   "label": "Address",
+   "glyph": "link",
+   "how": "The browser's address bar and history. Every place and level is a URL, so Back, Forward, a bookmark and a shared link all land on the same page."
+  },
+  {
+   "id": "session",
+   "label": "Session",
+   "glyph": "lock",
+   "how": "The gateway's host-only cookie. A page opened with no session draws the sign-in sheet over the shell at /circuit/login?return=…, and returns to that page."
+  },
+  {
+   "id": "workspace",
+   "label": "Workspace",
+   "glyph": "cloud",
+   "how": "Chosen by the site: the gateway's workspace API. The sheet shows it, read only, with Chosen by this site."
+  },
+  {
+   "id": "theme",
+   "label": "Theme",
+   "glyph": "eye",
+   "how": "Kept in the site's local storage under sfx.theme."
+  },
+  {
+   "id": "tabs",
+   "label": "Tabs",
+   "glyph": "external",
+   "how": "The browser's own tabs. Open in a new tab opens one."
+  },
+  {
+   "id": "menu",
+   "label": "Menu",
+   "glyph": "menu",
+   "how": "The browser's own menu is the browser's. Every command is in the palette, and most in the bar, the trail or the account menu too."
+  },
+  {
+   "id": "keys",
+   "label": "Keys",
+   "glyph": "keyboard",
+   "how": "Ctrl on Windows and Linux, ⌘ on macOS. A key the browser keeps for itself (Ctrl T, Ctrl W, Ctrl L) stays the browser's."
+  },
+  {
+   "id": "files",
+   "label": "Files",
+   "glyph": "file",
+   "how": "The browser's file picker to import a contract, and its downloads to export one."
+  },
+  {
+   "id": "layout",
+   "label": "Layout",
+   "glyph": "phone",
+   "how": "Any width: the rail shows icons alone below 1150 px, and becomes a tab bar below 720 px on a phone."
+  }
+ ],
+ "adds": [
+  {
+   "id": "get-desktop",
+   "slot": "account",
+   "label": "Get the desktop app",
+   "glyph": "download",
+   "about": "Opens /download, where the desktop app for Windows, macOS and Linux is kept."
+  }
+ ],
+ "elsewhere": [
+  {
+   "place": "projects",
+   "glyph": "desktop",
+   "note": "Projects is in the desktop app today: it opens a project tracker from your computer, shows each project's tasks, plan and evidence, and opens a task's circuit in its own tab. The web app does not draw it yet.",
+   "link": "Get the desktop app",
+   "href": "/download"
+  },
+  {
+   "place": "providers",
+   "glyph": "desktop",
+   "note": "Providers is in the desktop app today: it opens a provider contract from your computer, checks it, and keeps it as a draft there while you are signed out. The web app does not draw it yet.",
+   "link": "Get the desktop app",
+   "href": "/download"
+  },
+  {
+   "place": "build",
+   "glyph": "desktop",
+   "note": "Build is in the desktop app today: it drafts a circuit from its given, operations and then, and exports the draft to your computer. The web app does not draw it yet.",
+   "link": "Get the desktop app",
+   "href": "/download"
+  },
+  {
+   "place": "services",
+   "glyph": "desktop",
+   "note": "Services is in the desktop app today: every screen and the workspace services each one reads. The web app does not draw it yet.",
+   "link": "Get the desktop app",
+   "href": "/download"
+  }
+ ]
+}

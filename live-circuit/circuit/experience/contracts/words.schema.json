@@ -12,7 +12,6 @@
   "runPage",
   "stage",
   "switch",
-  "theme",
   "export",
   "reasons",
   "unread",
@@ -69,9 +68,6 @@
    "$ref": "#/$defs/set"
   },
   "switch": {
-   "$ref": "#/$defs/set"
-  },
-  "theme": {
    "$ref": "#/$defs/set"
   },
   "export": {

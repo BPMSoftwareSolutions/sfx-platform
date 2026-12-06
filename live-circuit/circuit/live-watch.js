@@ -13,19 +13,22 @@ export function readEndedRun(id, read, update) {
   ]);
 }
 
-export function createLiveWatch({ runtime, maintenance, declaration, read, requestedRun, render }) {
+// The switch between the two is the shell's: its trail's views (a[data-pp-view]), Live circuit and Experience. The
+// experience gives its steps and subject to trail(steps, subject), for the shell's trail and the window's title.
+export function createLiveWatch({ runtime, maintenance, declaration, read, requestedRun, render, trail = () => {} }) {
   const surface = document.getElementById('region-console');
   const strip = surface.querySelector('[data-slot="run-strip"]');
-  const head = document.getElementById('experience-head'), body = document.getElementById('experience-body');
-  strip.before(head);
+  const body = document.getElementById('experience-body');
   strip.after(body);
-  const hosts = { top: head.querySelector('[data-slot=top]'), crumbs: body.querySelector('[data-slot=crumbs]'), page: body.querySelector('[data-slot=page]') };
+  const hosts = { top: body.querySelector('[data-slot=top]'), page: body.querySelector('[data-slot=page]') };
   const consoleSlots = ['console-bar', 'circuit', 'lens'].map(name => surface.querySelector(`[data-slot="${name}"]`));
   const theme = () => surface.dataset.theme;
   let circuit = new URL(W.switch.console, location.origin), active = false, cap, requested, controller, selection, failure;
   let factory, loading, external;
   const path = url => url.pathname + url.search;
   const circuitHref = () => path(circuit);
+  // The experience's address for a run, else a capability's UI/UX contract, else the experience alone.
+  const experienceHref = (run, capability) => run ? fill(W.runPage, { run }) : capability ? fill(W.opensAlone, { capability }) : W.switch.home;
   const experienceUrl = run => {
     const url = new URL(W.switch.home, location.origin);
     if (cap) url.searchParams.set('cap', cap);
@@ -47,13 +50,10 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
       }
     } else circuit = new URL(url);
     for (const slot of consoleSlots) slot.hidden = active;
-    head.hidden = body.hidden = !active;
+    body.hidden = !active;
     if (active) {
-      head.dataset.theme = body.dataset.theme = theme();
+      body.dataset.theme = theme();
       if (!loading) {
-        const back = document.createElement('a');
-        back.href = circuitHref(); back.textContent = W.switch.live;
-        hosts.top.replaceChildren(back);
         hosts.page.textContent = W.page.reading;
         loading = import('./experience.js').then(module => { factory = module.createExperience; frame(); })
           .catch(error => {
@@ -70,8 +70,7 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
     address(url, true);
     show(url);
     render();
-    const nav = (active ? head : surface.querySelector('#cm-bar')).querySelector(`nav[aria-label="${W.switch.label}"] [aria-current="page"]`);
-    nav?.focus({ preventScroll: true });
+    document.querySelector('a[data-pp-view][aria-current="page"]')?.focus({ preventScroll: true });
   }
   // Explicit links retain their real destinations for copy, modifier-click and opening another tab.
   document.addEventListener('click', event => {
@@ -79,11 +78,11 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
     const a = event.target.closest('a[href]');
     if (!a) return;
     const url = new URL(a.getAttribute('href'), location.href);
-    if (url.origin !== location.origin || url.hash || a.hasAttribute('data-theme-choice')) return;
-    if (url.pathname === W.switch.home && (active || a.closest('#cm-bar'))) {
+    if (url.origin !== location.origin || url.hash) return;
+    if (url.pathname === W.switch.home && (active || a.closest('[data-pp-view]'))) {
       event.preventDefault();
       if (url.href !== location.href) switchTo(url);
-    } else if (active && url.pathname === W.switch.console && a.closest('#experience-head')) {
+    } else if (active && url.pathname === W.switch.console && a.closest('[data-pp-view]')) {
       event.preventDefault(); switchTo(circuit);
     }
   });
@@ -92,9 +91,9 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (active && event.target.closest('[data-strip-act=run],a.cm-strip-chip,a[data-strip-step]')) switchTo(circuit);
   }, true);
-  strip.addEventListener('click', event => {
-    if (active && event.target.closest('[data-strip-act=theme]')) frame();
-  });
+  // The shell's theme reaches the experience as it reaches the console.
+  new MutationObserver(() => { if (active && body.dataset.theme !== theme()) { body.dataset.theme = theme(); controller?.draw(); } })
+    .observe(surface, { attributes: true, attributeFilter: ['data-theme'] });
   function frame() {
     if (!active || !factory) return;
     const rs = runtime.state, playback = rs.playback;
@@ -108,11 +107,10 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
     if (key !== selection) {
       controller?.dispose();
       selection = key;
-      controller = factory({ hosts, runId: id, cap, read: declaration, consoleHref: circuitHref, theme,
-        chooseTheme: choice => { maintenance.theme(choice); head.dataset.theme = body.dataset.theme = choice; } });
+      controller = factory({ hosts, runId: id, cap, read: declaration, trail });
     }
-    if (head.dataset.theme !== theme()) {
-      head.dataset.theme = body.dataset.theme = theme();
+    if (body.dataset.theme !== theme()) {
+      body.dataset.theme = theme();
       controller.draw();
     }
     // Global channel runs already have their records. Only their stored result and output are missing.
@@ -131,6 +129,7 @@ export function createLiveWatch({ runtime, maintenance, declaration, read, reque
   }
   return {
     get active() { return active; }, show, frame, circuitUrl: () => new URL(circuit),
+    experienceHref: (run, capability) => active ? location.pathname + location.search : experienceHref(run, capability),
     failed(message) { failure = fill(W.reasons.runFailed, { why: message }); frame(); },
     writeCircuit(url, push) {
       circuit = url;

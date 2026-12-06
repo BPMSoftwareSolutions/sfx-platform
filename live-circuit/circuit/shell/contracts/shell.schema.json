@@ -1,0 +1,339 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/shell/shell.json",
+ "title": "One app's frame and carriers around the one navigation (sfx-platform, live-circuit/circuit/shell)",
+ "description": "What one app, the web or the desktop, adds around the navigation both draw (navigation.schema.json): its frame (the browser's tab and address, or the window's title bar and tabs), how it carries each thing the navigation needs from its platform (the address, the session, the workspace, the theme, tabs, the menu, keys, files, the layout), its application menu where it has one (each item one of the navigation's commands or an operating system role), and the few items it adds in a slot the navigation leaves for them. A shell names no place, section, label, glyph, order or key of the navigation's: the parity check (shell/parity.mjs) refuses one that does.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "client",
+  "label",
+  "glyph",
+  "about",
+  "release",
+  "frame",
+  "carries",
+  "adds"
+ ],
+ "$defs": {
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 48
+  },
+  "glyph": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 32
+  },
+  "label": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 48
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "keys": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "pc",
+    "mac"
+   ],
+   "properties": {
+    "pc": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 16
+    },
+    "mac": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 16
+    }
+   }
+  },
+  "item": {
+   "oneOf": [
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "command"
+     ],
+     "properties": {
+      "command": {
+       "$ref": "#/$defs/name",
+       "description": "One of the navigation's commands, drawn with its label and keys."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "role"
+     ],
+     "properties": {
+      "role": {
+       "$ref": "#/$defs/name",
+       "description": "One of this shell's roles: the operating system's own items."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "places"
+     ],
+     "properties": {
+      "places": {
+       "const": true,
+       "description": "Every place of the navigation, in the rail's order."
+      }
+     }
+    },
+    {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "add"
+     ],
+     "properties": {
+      "add": {
+       "$ref": "#/$defs/name",
+       "description": "One of this shell's adds."
+      }
+     }
+    }
+   ]
+  }
+ },
+ "properties": {
+  "$schema": {
+   "const": "contracts/shell.schema.json"
+  },
+  "client": {
+   "enum": [
+    "web",
+    "desktop"
+   ]
+  },
+  "label": {
+   "$ref": "#/$defs/label"
+  },
+  "glyph": {
+   "$ref": "#/$defs/glyph"
+  },
+  "about": {
+   "$ref": "#/$defs/words"
+  },
+  "release": {
+   "$ref": "#/$defs/label",
+   "description": "What the status bar's App item says: the app and its release, {release} filled from the release the host reports (the gateway's health, the desktop's version and system)."
+  },
+  "frame": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "kind",
+    "origin",
+    "tab",
+    "secure"
+   ],
+   "properties": {
+    "kind": {
+     "enum": [
+      "browser",
+      "window"
+     ],
+     "description": "browser: the browser's tab strip and address bar around the app; window: the app's own title bar, its tab strip in it, and the menu bar under it."
+    },
+    "origin": {
+     "type": "string",
+     "pattern": "^(\\{origin\\}/|sfx://)$",
+     "description": "What a page's address starts with, before its path: the serving site's own origin ({origin}, the gateway that served the page), or the desktop's link scheme."
+    },
+    "tab": {
+     "const": "{title}",
+     "description": "A tab is named by the page's title, the navigation's product title filled."
+    },
+    "secure": {
+     "$ref": "#/$defs/words",
+     "description": "What the frame's lock says on hover."
+    }
+   }
+  },
+  "carries": {
+   "type": "array",
+   "minItems": 9,
+   "maxItems": 9,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "glyph",
+     "how"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "address",
+       "session",
+       "workspace",
+       "theme",
+       "tabs",
+       "menu",
+       "keys",
+       "files",
+       "layout"
+      ]
+     },
+     "label": {
+      "$ref": "#/$defs/label"
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     },
+     "how": {
+      "$ref": "#/$defs/words"
+     }
+    }
+   },
+   "description": "How the app carries each of the nine things the navigation asks of its platform, in the order the navigation screen draws them. Both shells say all nine."
+  },
+  "menu": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 8,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "label",
+     "items"
+    ],
+    "properties": {
+     "label": {
+      "$ref": "#/$defs/label"
+     },
+     "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 16,
+      "items": {
+       "$ref": "#/$defs/item"
+      }
+     }
+    }
+   },
+   "description": "The application menu, on every operating system, where the app has one."
+  },
+  "roles": {
+   "type": "array",
+   "maxItems": 12,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "label": {
+      "$ref": "#/$defs/label"
+     },
+     "keys": {
+      "$ref": "#/$defs/keys"
+     }
+    }
+   },
+   "description": "The operating system's own menu items, with the keys the system gives them."
+  },
+  "adds": {
+   "type": "array",
+   "maxItems": 2,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "slot",
+     "label",
+     "glyph",
+     "about"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "slot": {
+      "const": "account",
+      "description": "The one slot the navigation leaves for an app's own item: the account menu's foot."
+     },
+     "label": {
+      "$ref": "#/$defs/label"
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     },
+     "about": {
+      "$ref": "#/$defs/words"
+     }
+    }
+   },
+   "description": "What only this app offers, in the one slot left for it: the web's link to the desktop app."
+  },
+  "elsewhere": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "place",
+     "glyph",
+     "note"
+    ],
+    "properties": {
+     "place": {
+      "$ref": "#/$defs/name",
+      "description": "One of the navigation's places."
+     },
+     "glyph": {
+      "$ref": "#/$defs/glyph"
+     },
+     "note": {
+      "$ref": "#/$defs/words",
+      "description": "Where the place is drawn instead, and what it does there, said under its head."
+     },
+     "link": {
+      "$ref": "#/$defs/label",
+      "description": "The words of the link to where it is drawn."
+     },
+     "href": {
+      "type": "string",
+      "pattern": "^/[a-z][a-z0-9/-]*$",
+      "maxLength": 120,
+      "description": "Where that link goes, on this app's own origin."
+     }
+    }
+   },
+   "description": "The places this app does not draw yet. Each stands at its address as its head under the shell, saying where it is drawn instead: the rail, the palette and the trail reach every place in both apps."
+  }
+ },
+ "dependentRequired": {
+  "menu": [
+   "roles"
+  ]
+ }
+}

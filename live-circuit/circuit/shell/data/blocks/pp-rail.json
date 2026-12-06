@@ -1,0 +1,181 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-rail",
+ "label": "Rail",
+ "meaning": "The rail of places, the same in both apps: each place its glyph and name in the navigation's order, the open one lit, the foot's places at the foot, and the toggle that collapses it to icons. Each place is drawn with its id, name, glyph and group as data for the parity check.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "id": "value",
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "about": "text",
+    "current": "value",
+    "foot": "flag"
+   }
+  },
+  "collapse": {
+   "kind": "text",
+   "required": true
+  },
+  "collapse-href": {
+   "kind": "text",
+   "required": true
+  },
+  "collapse-keys": {
+   "kind": "text",
+   "required": true
+  },
+  "collapse-about": {
+   "kind": "text",
+   "required": true
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "pp-rail",
+   "attrs": {
+    "aria-label": "@label",
+    "data-pp-places": "rail"
+   },
+   "children": [
+    {
+     "tag": "ul",
+     "class": "pp-rail-list",
+     "children": [
+      {
+       "each": "@items",
+       "as": "i",
+       "children": [
+        {
+         "tag": "li",
+         "unless": "@i/foot",
+         "children": [
+          {
+           "tag": "a",
+           "class": "pp-rail-item",
+           "attrs": {
+            "href": "@i/href",
+            "aria-current": "@i/current",
+            "data-pp-place": "@i/id",
+            "data-pp-label": "@i/label",
+            "data-pp-glyph": "@i/glyph",
+            "data-pp-group": "main"
+           },
+           "children": [
+            {
+             "icon": "@i/glyph",
+             "size": "md"
+            },
+            {
+             "tag": "span",
+             "class": "pp-rail-label",
+             "text": "@i/label"
+            },
+            {
+             "tag": "span",
+             "class": "pp-pop pp-pop-side",
+             "attrs": {
+              "role": "tooltip"
+             },
+             "text": "@i/about"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "ul",
+     "class": "pp-rail-list pp-rail-foot",
+     "children": [
+      {
+       "each": "@items",
+       "as": "i",
+       "children": [
+        {
+         "tag": "li",
+         "when": "@i/foot",
+         "children": [
+          {
+           "tag": "a",
+           "class": "pp-rail-item",
+           "attrs": {
+            "href": "@i/href",
+            "aria-current": "@i/current",
+            "data-pp-place": "@i/id",
+            "data-pp-label": "@i/label",
+            "data-pp-glyph": "@i/glyph",
+            "data-pp-group": "foot"
+           },
+           "children": [
+            {
+             "icon": "@i/glyph",
+             "size": "md"
+            },
+            {
+             "tag": "span",
+             "class": "pp-rail-label",
+             "text": "@i/label"
+            },
+            {
+             "tag": "span",
+             "class": "pp-pop pp-pop-side",
+             "attrs": {
+              "role": "tooltip"
+             },
+             "text": "@i/about"
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "class": "pp-rail-toggle",
+     "attrs": {
+      "href": "@collapse-href",
+      "data-pp-command": "rail",
+      "data-pp-where": "rail",
+      "data-pp-label": "@collapse",
+      "data-pp-keys": "@collapse-keys"
+     },
+     "children": [
+      {
+       "icon": "sidebar",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "class": "pp-rail-label",
+       "text": "@collapse"
+      },
+      {
+       "tag": "span",
+       "class": "pp-pop pp-pop-side",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@collapse-about"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,192 @@
+{
+ "$schema": "contracts/shell.schema.json",
+ "client": "desktop",
+ "label": "Desktop",
+ "glyph": "desktop",
+ "about": "The desktop app: a native window on Windows, macOS and Linux. Its own server serves every page at the same address as the web, and the window is its frame.",
+ "release": "Desktop {release}",
+ "frame": {
+  "kind": "window",
+  "origin": "sfx://",
+  "tab": "{title}",
+  "secure": "The session's bearer is kept by the operating system's protected store, never in a page."
+ },
+ "carries": [
+  {
+   "id": "address",
+   "label": "Address",
+   "glyph": "link",
+   "how": "The window keeps each page's address and history. Back and Forward are the trail's and the Go menu's, Copy link copies the web address, and an sfx:// link opens the same page in the app."
+  },
+  {
+   "id": "session",
+   "label": "Session",
+   "glyph": "lock",
+   "how": "The operating system's protected store. The sign-in sheet opens over the shell when the session is missing or expires, and returns to the page."
+  },
+  {
+   "id": "workspace",
+   "label": "Workspace",
+   "glyph": "cloud",
+   "how": "Chosen in the sign-in sheet: any HTTPS workspace API, or the one sfx login named."
+  },
+  {
+   "id": "theme",
+   "label": "Theme",
+   "glyph": "eye",
+   "how": "Kept in the app's persistent storage under sfx.theme, across launches."
+  },
+  {
+   "id": "tabs",
+   "label": "Tabs",
+   "glyph": "external",
+   "how": "The window's tab strip, in its title bar where a browser keeps its tabs. Open in a new tab opens one."
+  },
+  {
+   "id": "menu",
+   "label": "Menu",
+   "glyph": "menu",
+   "how": "The application menu, on Windows, Linux and macOS alike. Each item is one of the navigation's commands with its keys, or an operating system role."
+  },
+  {
+   "id": "keys",
+   "label": "Keys",
+   "glyph": "keyboard",
+   "how": "Ctrl on Windows and Linux, ⌘ on macOS, the same keys as the web. The menu shows each one beside its item."
+  },
+  {
+   "id": "files",
+   "label": "Files",
+   "glyph": "file",
+   "how": "The operating system's open and save dialogs."
+  },
+  {
+   "id": "layout",
+   "label": "Layout",
+   "glyph": "desktop",
+   "how": "A window at least 1000 × 680: the rail shows icons alone below 1150 px."
+  }
+ ],
+ "menu": [
+  {
+   "label": "File",
+   "items": [
+    {
+     "command": "change-workspace"
+    },
+    {
+     "command": "sign-out"
+    },
+    {
+     "role": "close"
+    },
+    {
+     "role": "quit"
+    }
+   ]
+  },
+  {
+   "label": "Edit",
+   "items": [
+    {
+     "role": "edit"
+    }
+   ]
+  },
+  {
+   "label": "View",
+   "items": [
+    {
+     "command": "reload"
+    },
+    {
+     "command": "theme"
+    },
+    {
+     "command": "rail"
+    },
+    {
+     "role": "zoom"
+    },
+    {
+     "role": "fullscreen"
+    }
+   ]
+  },
+  {
+   "label": "Go",
+   "items": [
+    {
+     "command": "palette"
+    },
+    {
+     "command": "back"
+    },
+    {
+     "command": "forward"
+    },
+    {
+     "places": true
+    }
+   ]
+  },
+  {
+   "label": "Window",
+   "items": [
+    {
+     "role": "window"
+    }
+   ]
+  },
+  {
+   "label": "Help",
+   "items": [
+    {
+     "command": "shortcuts"
+    },
+    {
+     "command": "status"
+    }
+   ]
+  }
+ ],
+ "roles": [
+  {
+   "id": "close",
+   "label": "Close tab",
+   "keys": {
+    "pc": "Ctrl W",
+    "mac": "⌘ W"
+   }
+  },
+  {
+   "id": "quit",
+   "label": "Quit SideFX",
+   "keys": {
+    "pc": "Alt F4",
+    "mac": "⌘ Q"
+   }
+  },
+  {
+   "id": "edit",
+   "label": "Undo, Redo, Cut, Copy, Paste, Select all"
+  },
+  {
+   "id": "zoom",
+   "label": "Zoom in, Zoom out, Actual size"
+  },
+  {
+   "id": "fullscreen",
+   "label": "Full screen",
+   "keys": {
+    "pc": "F11",
+    "mac": "⌃ ⌘ F"
+   }
+  },
+  {
+   "id": "window",
+   "label": "Minimize, Zoom, Bring all to front"
+  }
+ ],
+ "adds": []
+}

@@ -7,7 +7,7 @@
 //   unknown(schema) → ['#/properties/x/format', …], every keyword this check would refuse
 const ANNOTATIONS=new Set(['$schema','$id','$comment','title','description','default','examples','deprecated','readOnly','writeOnly']);
 const KEYWORDS=new Set(['type','enum','const','$ref','$defs','required','properties','patternProperties','additionalProperties',
-  'propertyNames','minProperties','maxProperties','items','minItems','maxItems','uniqueItems','minLength','maxLength','pattern',
+  'propertyNames','prefixItems','minProperties','maxProperties','dependentRequired','items','minItems','maxItems','uniqueItems','minLength','maxLength','pattern',
   'minimum','maximum','exclusiveMinimum','exclusiveMaximum','oneOf','anyOf','allOf','not','if','then','else']);
 const patterns=new Map();
 const regex=p=>{ if(!patterns.has(p)) patterns.set(p,new RegExp(p,'u')); return patterns.get(p); };
@@ -52,7 +52,7 @@ function check(s,v,at,root,out) {
   out.push(...held);
 }
 export const holds=(schema,value)=>problems(schema,value).length===0;
-const MAPS=new Set(['properties','patternProperties','$defs']),LISTS=new Set(['allOf','anyOf','oneOf']),
+const MAPS=new Set(['properties','patternProperties','$defs']),LISTS=new Set(['allOf','anyOf','oneOf','prefixItems']),
   ONE=new Set(['additionalProperties','propertyNames','items','not','if','then','else']);
 export function unknown(schema,at='#') {
   if(typeof schema==='boolean') return [];
@@ -87,11 +87,14 @@ function hold(s,v,at,root,out) {
     if(s.minItems!=null && v.length<s.minItems) out.push(at+': fewer than '+s.minItems+' items');
     if(s.maxItems!=null && v.length>s.maxItems) out.push(at+': more than '+s.maxItems+' items');
     if(s.uniqueItems && v.some((x,i)=>v.findIndex(y=>equal(x,y))!==i)) out.push(at+': items repeat');
-    if(s.items!==undefined) v.forEach((x,i)=>check(s.items,x,at+'['+i+']',root,out));
+    // prefixItems holds each leading item to its own form; items holds the rest.
+    (s.prefixItems ?? []).forEach((p,i)=>{ if(i<v.length) check(p,v[i],at+'['+i+']',root,out); });
+    if(s.items!==undefined) v.forEach((x,i)=>{ if(i>=(s.prefixItems?.length ?? 0)) check(s.items,x,at+'['+i+']',root,out); });
   }
   if(kindOf(v)==='object') {
     const keys=Object.keys(v);
     for(const k of s.required ?? []) if(!Object.hasOwn(v,k)) out.push(at+': '+k+' is missing');
+    for(const [k,needs] of Object.entries(s.dependentRequired ?? {})) if(Object.hasOwn(v,k)) for(const n of needs) if(!Object.hasOwn(v,n)) out.push(at+': '+n+' is missing, where '+k+' is given');
     if(s.minProperties!=null && keys.length<s.minProperties) out.push(at+': fewer than '+s.minProperties+' members');
     if(s.maxProperties!=null && keys.length>s.maxProperties) out.push(at+': more than '+s.maxProperties+' members');
     for(const k of keys) {

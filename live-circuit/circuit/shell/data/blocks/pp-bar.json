@@ -1,0 +1,393 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-bar",
+ "label": "Bar",
+ "meaning": "The shell's bar, the same in both apps: the SideFX mark to Explorer, the command box that opens the palette (Ctrl K), the workspace's environment, Dark and Light, and the account menu, or Sign in when no one is. Each slot and command is drawn with its name as data for the parity check.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "brand": {
+   "kind": "text",
+   "required": true
+  },
+  "brand-href": {
+   "kind": "text",
+   "required": true
+  },
+  "brand-about": {
+   "kind": "text",
+   "required": true
+  },
+  "search": {
+   "kind": "text",
+   "required": true
+  },
+  "search-href": {
+   "kind": "text",
+   "required": true
+  },
+  "search-keys": {
+   "kind": "text",
+   "required": true
+  },
+  "search-about": {
+   "kind": "text",
+   "required": true
+  },
+  "environment": {
+   "kind": "text",
+   "required": true
+  },
+  "environment-glyph": {
+   "kind": "value",
+   "required": true
+  },
+  "environment-href": {
+   "kind": "text",
+   "required": true
+  },
+  "environment-about": {
+   "kind": "text",
+   "required": true
+  },
+  "theme": {
+   "kind": "text",
+   "required": true
+  },
+  "themes": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "id": "value"
+   },
+   "about": "Each theme's link; the one the page is in is lit by the page's own theme."
+  },
+  "account": {
+   "kind": "text",
+   "required": true
+  },
+  "open": {
+   "kind": "value",
+   "about": "open while the account menu is shown."
+  },
+  "who": {
+   "kind": "text",
+   "required": true
+  },
+  "workspace": {
+   "kind": "text",
+   "required": true
+  },
+  "expires": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "command": "value",
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "keys": "text",
+    "about": "text"
+   }
+  },
+  "adds": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "about": "text"
+   }
+  },
+  "signed-out": {
+   "kind": "flag"
+  },
+  "sign-in": {
+   "kind": "text",
+   "required": true
+  },
+  "sign-in-href": {
+   "kind": "text",
+   "required": true
+  }
+ },
+ "parts": [
+  {
+   "tag": "header",
+   "class": "pp-bar",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "class": "pp-brand",
+     "attrs": {
+      "href": "@brand-href",
+      "data-pp-bar": "brand",
+      "data-pp-label": "@brand"
+     },
+     "children": [
+      {
+       "icon": "brand",
+       "size": "md"
+      },
+      {
+       "tag": "span",
+       "class": "pp-brand-name",
+       "text": "@brand"
+      },
+      {
+       "tag": "span",
+       "class": "pp-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@brand-about"
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "class": "pp-search",
+     "attrs": {
+      "href": "@search-href",
+      "data-pp-bar": "search",
+      "data-pp-label": "@search",
+      "data-pp-command": "palette",
+      "data-pp-where": "bar",
+      "data-pp-keys": "@search-keys"
+     },
+     "children": [
+      {
+       "icon": "search",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "class": "pp-search-text",
+       "text": "@search"
+      },
+      {
+       "tag": "span",
+       "class": "pp-kbd",
+       "text": "@search-keys"
+      },
+      {
+       "tag": "span",
+       "class": "pp-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@search-about"
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "class": "pp-env",
+     "attrs": {
+      "href": "@environment-href",
+      "data-pp-bar": "environment",
+      "data-pp-label": "@environment"
+     },
+     "children": [
+      {
+       "icon": "@environment-glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@environment"
+      },
+      {
+       "tag": "span",
+       "class": "pp-pop",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@environment-about"
+      }
+     ]
+    },
+    {
+     "tag": "nav",
+     "class": "pp-themes",
+     "attrs": {
+      "aria-label": "@theme",
+      "data-pp-bar": "theme",
+      "data-pp-label": "@theme",
+      "data-pp-command": "theme",
+      "data-pp-where": "bar"
+     },
+     "children": [
+      {
+       "tag": "a",
+       "each": "@themes",
+       "as": "t",
+       "class": "pp-theme pp-theme-{@t/id}",
+       "attrs": {
+        "href": "@t/href",
+        "data-pp-theme": "@t/label"
+       },
+       "text": "@t/label"
+      }
+     ]
+    },
+    {
+     "tag": "details",
+     "unless": "@signed-out",
+     "class": "pp-account",
+     "attrs": {
+      "open": "@open",
+      "data-pp-bar": "account",
+      "data-pp-label": "@account"
+     },
+     "children": [
+      {
+       "tag": "summary",
+       "class": "pp-avatar",
+       "attrs": {
+        "aria-label": "@account"
+       },
+       "children": [
+        {
+         "icon": "user",
+         "size": "sm"
+        }
+       ]
+      },
+      {
+       "tag": "div",
+       "class": "pp-account-pop",
+       "children": [
+        {
+         "tag": "p",
+         "class": "pp-account-who",
+         "children": [
+          {
+           "icon": "verified",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@who"
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "class": "pp-account-line",
+         "children": [
+          {
+           "icon": "cloud",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@workspace"
+          }
+         ]
+        },
+        {
+         "tag": "p",
+         "class": "pp-account-line",
+         "children": [
+          {
+           "icon": "clock",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@expires"
+          }
+         ]
+        },
+        {
+         "tag": "a",
+         "each": "@items",
+         "as": "i",
+         "class": "pp-account-item",
+         "attrs": {
+          "href": "@i/href",
+          "data-pp-command": "@i/command",
+          "data-pp-where": "account",
+          "data-pp-label": "@i/label",
+          "data-pp-keys": "@i/keys"
+         },
+         "children": [
+          {
+           "icon": "@i/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@i/label"
+          },
+          {
+           "tag": "span",
+           "class": "pp-kbd",
+           "when": "@i/keys",
+           "text": "@i/keys"
+          }
+         ]
+        },
+        {
+         "tag": "a",
+         "each": "@adds",
+         "as": "a",
+         "class": "pp-account-item pp-account-add",
+         "attrs": {
+          "href": "@a/href",
+          "title": "@a/about"
+         },
+         "children": [
+          {
+           "icon": "@a/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@a/label"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "when": "@signed-out",
+     "class": "pp-signin",
+     "attrs": {
+      "href": "@sign-in-href",
+      "data-pp-bar": "account",
+      "data-pp-label": "@account",
+      "data-pp-command": "sign-in",
+      "data-pp-where": "bar"
+     },
+     "children": [
+      {
+       "icon": "user",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@sign-in"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

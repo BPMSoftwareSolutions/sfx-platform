@@ -107,6 +107,8 @@ export function block(host,id,slots) {
   if(!spec) throw new Error('Unknown console block '+id);
   parts(host,spec.parts,slots);
 }
+// The slots a block instance gives its block over a scope, as workspaceBlock draws them: for a page's steps elsewhere.
+export function slotsOf(instance,s) { const {block:id,...fields}=instance; return data(fields,s); }
 export function workspaceBlock(host,instance,s) {
   if(!enabled(instance,s)) return;
   const {block:id,...fields}=instance, slots=data(fields,s);

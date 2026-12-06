@@ -1,0 +1,59 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-step",
+ "label": "Trail step",
+ "meaning": "One of a page's own levels in the trail, under the place and its section or view: its glyph and name, the last one where the page stands.",
+ "slots": {
+  "href": {
+   "kind": "text",
+   "required": true
+  },
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "glyph": {
+   "kind": "value",
+   "required": true
+  }
+ },
+ "parts": [
+  {
+   "tag": "li",
+   "class": "pp-step-item",
+   "children": [
+    {
+     "tag": "span",
+     "class": "pp-step-sep",
+     "attrs": {
+      "aria-hidden": "true"
+     },
+     "children": [
+      {
+       "icon": "chev-right",
+       "size": "xs"
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "class": "pp-step",
+     "attrs": {
+      "href": "@href",
+      "data-pp-step": "@label"
+     },
+     "children": [
+      {
+       "icon": "@glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@label"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -85,6 +85,10 @@ export function gateway({ origin, assets, request = fetch }) {
         const identity = publicIdentity(await result.json());
         return identity ? { status: 200, identity } : { status: 502 };
       };
+      // The web app's own health, public: its release and the workspace API it reads through. The shell's status bar
+      // says the release from it, and its Platform status opens it.
+      if (path === '/healthz' && ['GET', 'HEAD'].includes(method))
+        return json(res, 200, { status: 'ok', client: 'web', release: process.env.SFX_FRONTEND_REVISION ?? null, workspace: apiOrigin });
       if (path.startsWith(prefix + '/') && method === 'POST') {
         if (req.headers.origin !== origin || req.headers['sec-fetch-site'] === 'cross-site' ||
             !/^application\/json(?:\s*;|$)/i.test(req.headers['content-type'] ?? ''))
@@ -110,12 +114,12 @@ export function gateway({ origin, assets, request = fetch }) {
           await old.body?.cancel();
         }
         res.setHeader('set-cookie', cookie(data.token, Math.ceil((Date.parse(identity.expiresAt) - Date.now()) / 1000)));
-        return json(res, 200, { disposition: 'AUTHENTICATED', authenticated: true, ...identity });
+        return json(res, 200, { disposition: 'AUTHENTICATED', authenticated: true, workspace: apiOrigin, ...identity });
       }
       if (path === session && method === 'GET') {
         const { status, identity } = await sessionRead();
         if (status === 401 && token) res.setHeader('set-cookie', cookie('', 0));
-        return json(res, status === 401 ? 200 : status, { authenticated: !!identity, observeRequiresSession: true, sessionApi: 'declared', ...identity });
+        return json(res, status === 401 ? 200 : status, { authenticated: !!identity, observeRequiresSession: true, sessionApi: 'declared', workspace: apiOrigin, ...identity });
       }
       if (path === session + '/logout' && method === 'POST') {
         res.setHeader('set-cookie', cookie('', 0));

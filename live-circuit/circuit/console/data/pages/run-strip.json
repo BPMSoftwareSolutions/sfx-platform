@@ -155,8 +155,7 @@
           "time": "@player/observer/lag/time"
         }
       },
-      "lag-about": "@console/runs/lag/{@player/observer/lag/state}/about",
-      "theme-label": "@console/runs/controls/theme/label"
+      "lag-about": "@console/runs/lag/{@player/observer/lag/state}/about"
     }
   ]
 }

@@ -1,0 +1,364 @@
+// The one shell both apps draw (sfx-website design sfx-platform-web-desktop-application-parity at 566d6a7f), from the one
+// navigation (shell/data/navigation.json) and the shell's block types, by the console's block renderer: the bar, the rail
+// of places, the open place's sections, the trail with the switch between a place's views, the status bar, and over them
+// the palette, the account menu, the keyboard shortcuts and the sign-in sheet. A page draws no bar or section panel of
+// its own: it mounts the shell, draws into shell.page, and tells the shell where it stands (update) and what its live
+// channel says (status). The shell is mounted before any read. A client adds only its frame and its carriers: the web's
+// (the gateway's session, the site's storage, the browser's tabs) or the desktop's (window.sidefx, the window's tabs,
+// the operating system's store), chosen here by whether the desktop's bridge is present.
+//   mountShell({ place, section, view, subject, steps, views, reload, signIn, signedIn, changed })
+//     → { page, root, update(state), status(id, said), command(id), signIn(), session() }
+//   reload(): what Reload does on the page (else the page loads again); signIn: false keeps the sheet closed on mount;
+//   signedIn(): what follows a sign-in (else the page loads again); changed({ session, release }): told after each draw.
+import { navigation as N, shells, blocks, sizes } from './shell-data.js';
+import { withBlocks, block, mountSprite, redraw } from './console-blocks.js';
+import { forgetReads } from './workspace-reads.js';
+
+const fill = (t, r) => String(t ?? '').replace(/\{([a-z]+)\}/g, (m, k) => (r[k] === undefined || r[k] === null ? '' : String(r[k])));
+const places = new Map(N.places.map(p => [p.id, p])), commands = new Map(N.commands.map(c => [c.id, c]));
+const mac = /Mac|iPhone|iPad/.test(globalThis.navigator?.platform ?? '');
+const keysOf = c => c?.keys ? (mac ? c.keys.mac : c.keys.pc) : '';
+const set = { blocks, sizes, links: /^\/(?:healthz|download)$/ };
+const draw = (host, id, slots) => withBlocks(set, () => block(host, id, slots));
+export const addressOf = (place, section = place.section) => place.address.replace('{section}', section ?? '');
+
+// ------------------------------------------------------------------------------------------------ the client's carriers
+const bridge = globalThis.sidefx?.shell ? globalThis.sidefx : null;
+export const client = bridge ? 'desktop' : 'web';
+async function call(path, init = {}) {
+  const r = await fetch(path, { credentials: 'same-origin', redirect: 'error', ...init,
+    headers: { accept: 'application/json', ...(init.body ? { 'content-type': 'application/json' } : {}) } });
+  let body = null; try { body = await r.json(); } catch {}
+  return { ok: r.ok, status: r.status, body };
+}
+const hostOf = url => { try { return new URL(url).host; } catch { return ''; } };
+// The environment a workspace API names in its host (api-staging.sidefx.io: Staging), else its host.
+export const environmentOf = url => { const h = hostOf(url), m = /^api-([a-z]+)\./.exec(h); return m ? m[1][0].toUpperCase() + m[1].slice(1) : h; };
+const web = {
+  async session() {
+    const s = await call('/workspace/session').catch(() => null);
+    const b = s?.body ?? {}, signedIn = b.authenticated === true;
+    return { state: !s?.ok ? 'unavailable' : signedIn ? 'verified' : b.disposition === 'SESSION_ENDED' ? 'expired' : 'signed-out',
+      who: b.identifier ?? (b.principalId ? 'principal ' + String(b.principalId).slice(0, 8) : ''), expires: b.expiresAt ?? null,
+      workspace: b.workspace ?? '', environment: environmentOf(b.workspace ?? '') };
+  },
+  // The web app's own health (the gateway's /healthz): a commit's release is said by its first seven characters.
+  async release() { const r = await call('/healthz').catch(() => null), v = r?.ok ? r.body?.release : null; return v ? (/^[0-9a-f]{40}$/.test(v) ? v.slice(0, 7) : v) : null; },
+  async signIn({ username, password }) {
+    await forgetReads();
+    const r = await call('/workspace/session', { method: 'POST', body: JSON.stringify({ identifier: username, password }) });
+    if (r.ok && r.body?.disposition === 'AUTHENTICATED') return { ok: true };
+    return { ok: false, code: r.body?.disposition ?? 'HTTP_' + r.status };
+  },
+  async signOut() { await forgetReads(); await call('/workspace/session/logout', { method: 'POST', body: '{}' }); },
+  theme: { get: async () => { try { return localStorage.getItem(N.theme.key) ?? localStorage.getItem('sfx.console.theme'); } catch { return null; } },
+    set: async v => { try { localStorage.setItem(N.theme.key, v); } catch {} } },
+  link: () => location.href,
+  openTab: href => window.open(href, '_blank', 'noopener'),
+  workspaceReadonly: true,
+  onSessionRequired: () => {},
+  onCommand: () => {},
+};
+const desktop = bridge && {
+  async session() {
+    const s = await bridge.status().then(r => r.ok ? r.value : null).catch(() => null);
+    return { state: !s ? 'unavailable' : s.local ? 'local' : s.verified ? 'verified' : s.endpoint ? (s.reason === 'SESSION_EXPIRED' ? 'expired' : 'signed-out') : 'signed-out',
+      who: s?.identifier ?? (s?.principalId ? 'principal ' + String(s.principalId).slice(0, 8) : ''), expires: s?.expiresAt ?? null,
+      workspace: s?.endpoint ?? '', environment: environmentOf(s?.endpoint ?? '') };
+  },
+  async release() { const s = await bridge.status().catch(() => null); return s?.ok ? s.value.release ?? null : null; },
+  async signIn({ workspace, username, password }) {
+    const s = await bridge.status().catch(() => null);
+    if (workspace && workspace !== s?.value?.endpoint) { const c = await bridge.connect(workspace); if (!c.ok) return { ok: false, code: c.error }; }
+    const r = await bridge.login({ username, password });
+    return r.ok ? { ok: true } : { ok: false, code: r.error };
+  },
+  async signOut() { await bridge.logout(); },
+  theme: { get: async () => (await bridge.preference(N.theme.key).catch(() => null))?.value ?? null, set: v => bridge.preference(N.theme.key, v) },
+  link: () => 'sfx://' + location.pathname.slice(1) + location.search,
+  openTab: href => bridge.openTab(href),
+  workspaceReadonly: false,
+  onSessionRequired: listener => bridge.onSessionRequired(listener),
+  onCommand: listener => bridge.onCommand(listener),
+};
+const carrier = desktop || web;
+const SH = shells[client];
+
+// ------------------------------------------------------------------------------------------------ the theme
+const media = globalThis.matchMedia?.('(prefers-color-scheme: dark)');
+let chosen = null;
+const themeNow = () => chosen ?? (N.theme.default === 'system' ? (media?.matches ? 'dark' : 'light') : N.theme.default);
+const themed = new Set();
+function applyTheme() {
+  const t = themeNow();
+  document.documentElement.dataset.theme = t;
+  for (const f of themed) f(t);
+}
+export const theme = { now: themeNow, follow(f) { themed.add(f); f(themeNow()); },
+  async set(t) { chosen = t; await carrier.theme.set(t); applyTheme(); } };
+media?.addEventListener?.('change', () => { if (!chosen) applyTheme(); });
+
+// ------------------------------------------------------------------------------------------------ explanations
+// An explanation opens while what it explains is pointed at or focused, below it, or above where the window has no room
+// below, always inside the window; a closed one is not displayed, so it never widens the page.
+function explain(pop) {
+  pop.setAttribute('data-pp-open', '');
+  const a = pop.parentElement.getBoundingClientRect(), w = pop.offsetWidth, h = pop.offsetHeight, m = 8;
+  const side = pop.classList.contains('pp-pop-side'), up = pop.classList.contains('pp-pop-up');
+  let left = side ? a.right + m : pop.classList.contains('pp-pop-end') ? a.right - w : a.left;
+  let top = side ? a.top + a.height / 2 - h / 2 : up || a.bottom + m + h > innerHeight - m ? a.top - m - h : a.bottom + m;
+  left = Math.max(m, Math.min(left, innerWidth - w - m)); top = Math.max(m, Math.min(top, innerHeight - h - m));
+  pop.style.left = left + 'px'; pop.style.top = top + 'px';
+}
+const shut = () => document.querySelectorAll('.pp-pop[data-pp-open]').forEach(p => p.removeAttribute('data-pp-open'));
+const popOf = e => [...(e.target.closest?.(':has(> .pp-pop)')?.children ?? [])].find(c => c.classList.contains('pp-pop'));
+
+// ------------------------------------------------------------------------------------------------ the shell
+export function mountShell(initial) {
+  mountSprite();
+  const st = { place: initial.place, section: initial.section ?? null, view: initial.view ?? null, subject: initial.subject ?? null,
+    steps: initial.steps ?? [], views: initial.views ?? {}, overlay: null, sheet: { error: '', progress: '', workspace: '' },
+    session: { state: 'checking', who: '', expires: null, workspace: '', environment: '' }, release: null,
+    said: { channel: null }, collapsed: false, account: false };
+  try { st.collapsed = localStorage.getItem('sfx.rail') === 'collapsed'; } catch {}
+  const place = () => places.get(st.place);
+  const root = document.createElement('div');
+  root.className = 'pp-app'; root.dataset.ppClient = client;
+  draw(root, 'pp-shell', { layout: 'wide', bar: [], rail: [], sections: [{}], trail: [], page: [], status: [], tabs: [{}], overlay: [{}] });
+  const shell = root.firstElementChild, region = n => shell.querySelector('.pp-shell-' + n);
+  const hosts = { bar: region('bar'), rail: region('rail'), sections: region('sections'), trail: region('trail'), page: region('page'), status: region('status'), tabs: region('tabs'), overlay: region('overlay') };
+  hosts.sections.replaceChildren(); hosts.tabs.replaceChildren(); hosts.overlay.replaceChildren();
+  document.body.prepend(root);
+  document.body.classList.add('pp-body');
+
+  const cmd = id => { const c = commands.get(id); return { command: id, label: c.label, glyph: c.glyph, keys: keysOf(c), about: c.about, href: '#' + id }; };
+  const placeHref = p => p.id === st.place && p.views ? (st.views[st.view] ?? addressOf(p)) : addressOf(p);
+  function barSlots() {
+    const B = Object.fromEntries(N.bar.map(b => [b.id, b])), s = st.session, signedOut = ['signed-out', 'expired', 'unavailable'].includes(s.state);
+    const ws = places.get('workspace');
+    return { label: N.product.brand, brand: B.brand.label, 'brand-href': addressOf(places.get(N.product.home)), 'brand-about': B.brand.about,
+      search: B.search.label, 'search-href': '#palette', 'search-keys': keysOf(commands.get('palette')), 'search-about': B.search.about,
+      environment: s.environment || hostOf(s.workspace) || B.environment.label, 'environment-glyph': B.environment.glyph, 'environment-href': addressOf(ws),
+      'environment-about': fill(B.environment.about, {}) + (s.workspace ? ' ' + hostOf(s.workspace) : ''),
+      theme: B.theme.label, themes: N.theme.options.map(o => ({ id: o.id, label: o.label, href: '#theme-' + o.id })),
+      account: B.account.label, open: st.account ? 'open' : '', who: s.who ? fill(N.session.who, { who: s.who }) : N.session.states.find(x => x.id === s.state)?.label ?? '',
+      workspace: hostOf(s.workspace) || s.workspace, expires: s.expires ? fill(N.session.expires, { at: new Date(s.expires).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) }) : '',
+      items: N.commands.filter(c => c.home === 'account').map(c => cmd(c.id)),
+      adds: SH.adds.map(a => ({ href: a.id === 'get-desktop' ? '/download' : '#' + a.id, label: a.label, glyph: a.glyph, about: a.about })),
+      'signed-out': signedOut, 'sign-in': commands.get('sign-in').label, 'sign-in-href': '#sign-in' };
+  }
+  function railSlots() {
+    const c = commands.get('rail');
+    return { label: N.rail.label, items: N.places.map(p => ({ id: p.id, href: placeHref(p), label: p.label, glyph: p.glyph, about: p.about, current: p.id === st.place ? 'page' : '', foot: p.group === 'foot' })),
+      collapse: st.collapsed ? N.rail.expand : N.rail.collapse, 'collapse-href': '#rail', 'collapse-keys': keysOf(c), 'collapse-about': c.about };
+  }
+  function trailSlots() {
+    const p = place(), steps = [{ href: placeHref(p), label: p.label, glyph: p.glyph }];
+    const section = p.sections?.find(s => s.id === st.section), view = p.views?.items.find(v => v.id === st.view);
+    if (section) steps.push({ href: addressOf(p, section.id), label: section.label, glyph: section.glyph });
+    if (view) steps.push({ href: st.views[view.id] ?? view.address, label: view.label, glyph: view.glyph });
+    const more = st.steps.map(s => ({ instance: { block: 'pp-step', href: s.href, label: s.label, glyph: s.glyph ?? 'chev-right' }, scope: {} }));
+    const [start, end] = [N.trail.actions.slice(0, 2), N.trail.actions.slice(2)].map(a => a.map(id => cmd(id)));
+    return { label: N.trail.label, start, steps, more, end, 'views-label': p.views?.label,
+      views: p.views ? p.views.items.map(v => ({ href: st.views[v.id] ?? v.address, label: v.label, glyph: v.glyph, about: v.about, current: v.id === st.view ? 'page' : '' })) : undefined };
+  }
+  function sectionSlots() {
+    const p = place();
+    return { label: N.sections.label, place: p.label, glyph: p.glyph,
+      items: p.sections.map(s => ({ id: s.id, href: addressOf(p, s.id), label: s.label, glyph: s.glyph, about: s.about, current: s.id === st.section ? 'page' : '' })) };
+  }
+  function statusSlots() {
+    const s = st.session, state = N.session.states.find(x => x.id === s.state) ?? N.session.states[1];
+    const item = id => N.status.find(x => x.id === id);
+    const ch = st.said.channel;
+    return { label: N.status.map(x => x.label).join(', '), items: [
+      { id: 'session', name: item('session').label, value: state.label, glyph: state.glyph, tone: state.tone, about: item('session').about, href: addressOf(places.get('workspace')) },
+      { id: 'workspace', name: item('workspace').label, value: hostOf(s.workspace) || s.workspace || '—', glyph: 'cloud', tone: 'quiet', about: item('workspace').about, href: addressOf(places.get('workspace')) },
+      { id: 'channel', name: item('channel').label, value: ch?.value ?? 'Not followed on this page', glyph: 'signal', tone: ch?.tone ?? 'quiet', about: item('channel').about, href: '#' },
+      { id: 'client', name: item('client').label, value: fill(SH.release, { release: st.release ?? '—' }), glyph: SH.glyph, tone: 'quiet', about: item('client').about, href: '#' },
+      { id: 'status-link', name: item('status-link').label, value: item('status-link').label, glyph: 'signal', tone: 'quiet', about: item('status-link').about, href: '/healthz', command: 'status' }] };
+  }
+  function tabsSlots() {
+    const all = N.places.map(p => ({ href: placeHref(p), label: p.label, glyph: p.glyph, current: p.id === st.place ? 'page' : '' }));
+    return { label: N.rail.label, items: N.phone.tabs.map(id => all[N.places.findIndex(p => p.id === id)]), more: N.phone.more, 'more-about': N.phone['more-about'], all };
+  }
+  function paletteSlots() {
+    const p = place(), item = (href, label, glyph, sub, command, keys) => ({ href, label, glyph, sub, ...(command ? { command } : {}), ...(keys ? { keys } : {}) });
+    const groups = [{ label: N.palette.places, items: N.places.map(x => item(placeHref(x), x.label, x.glyph, x.title)) }];
+    if (p.sections) groups.push({ label: fill(N.palette.sections, { place: p.label }), items: p.sections.map(s => item(addressOf(p, s.id), s.label, s.glyph, s.title)) });
+    groups.push({ label: N.palette.commands, items: N.commands.map(c => item('#' + c.id, c.label, c.glyph, c.about, c.id, keysOf(c))) });
+    return { label: N.palette.label, placeholder: N.palette.placeholder, close: N.palette.close.split(' ')[0], 'close-href': '#close', groups,
+      hints: [{ label: N.palette.capabilities, glyph: 'cube', about: N.palette['capabilities-about'] }, { label: N.palette.runs, glyph: 'replay', about: N.palette['runs-about'] }] };
+  }
+  function keysSlots() {
+    return { title: commands.get('shortcuts').label, close: N.palette.close.split(' ')[0], 'close-href': '#close', command: N.palette.commands, pc: 'Windows, Linux', mac: 'macOS',
+      rows: N.commands.filter(c => c.keys).map(c => ({ label: c.label, glyph: c.glyph, pc: c.keys.pc, mac: c.keys.mac })),
+      note: client === 'web' ? 'A key the browser keeps for itself stays the browser\'s.' : 'The menu shows each key beside its item.' };
+  }
+  function sheetSlots() {
+    const S = N.session.sheet, s = st.session, back = place();
+    return { brand: N.product.brand, choose: S.choose, 'choose-about': S['choose-about'], 'workspace-label': S.workspace, workspace: st.sheet.workspace || s.workspace,
+      readonly: carrier.workspaceReadonly ? 'readonly' : '', 'workspace-note': carrier.workspaceReadonly ? 'Chosen by this site.' : 'Use the HTTPS address your administrator gave you.',
+      change: S.change, title: s.state === 'expired' ? S.again : S.title, username: S.username, password: S.password, show: S.show, submit: S.submit,
+      return: fill(S.return, { place: back.label }), local: S.local, 'local-href': addressOf(places.get('providers')), 'local-about': S['local-about'],
+      kept: S.kept, help: S.help, error: st.sheet.error, progress: st.sheet.progress };
+  }
+
+  let shown = null;
+  function render() {
+    const p = place();
+    shell.classList.toggle('pp-rail-collapsed', st.collapsed);
+    redraw(hosts.bar, n => draw(n, 'pp-bar', barSlots()));
+    redraw(hosts.rail, n => draw(n, 'pp-rail', railSlots()));
+    if (p.sections) redraw(hosts.sections, n => draw(n, 'pp-sections', sectionSlots())); else hosts.sections.replaceChildren();
+    redraw(hosts.trail, n => draw(n, 'pp-trail', trailSlots()));
+    redraw(hosts.status, n => draw(n, 'pp-status', statusSlots()));
+    redraw(hosts.tabs, n => draw(n, 'pp-tabs', tabsSlots()));
+    if (shown !== st.overlay) {
+      hosts.overlay.replaceChildren();
+      if (st.overlay === 'palette') draw(hosts.overlay, 'pp-palette', paletteSlots());
+      if (st.overlay === 'keys') draw(hosts.overlay, 'pp-keys', keysSlots());
+      if (st.overlay === 'sheet') draw(hosts.overlay, 'pp-sheet', sheetSlots());
+      shown = st.overlay;
+      opened();
+    } else if (st.overlay === 'sheet') redraw(hosts.overlay, n => draw(n, 'pp-sheet', sheetSlots()));
+    document.title = fill(N.product.title, { subject: st.subject ?? p.title, place: p.label });
+    initial.changed?.({ session: st.session, release: st.release });
+  }
+  function opened() {
+    const o = hosts.overlay;
+    if (st.overlay === 'palette') { const input = o.querySelector('.pp-palette-input'); input.setAttribute('autocomplete', 'off'); input.focus(); }
+    if (st.overlay === 'keys') o.querySelector('.pp-close')?.focus();
+    if (st.overlay === 'sheet') {
+      const f = o.querySelector('form');
+      f.elements.workspace.setAttribute('autocomplete', 'url'); f.elements.workspace.spellcheck = false;
+      f.elements.username.setAttribute('autocomplete', 'username'); f.elements.username.spellcheck = false; f.elements.username.setAttribute('autocapitalize', 'none');
+      f.elements.password.setAttribute('autocomplete', 'current-password');
+      (carrier.workspaceReadonly || f.elements.workspace.value ? f.elements.username : f.elements.workspace).focus();
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------- the palette's search
+  let catalogue = null;
+  async function search(q) {
+    const list = hosts.overlay.querySelector('.pp-palette-list'), words = q.trim().toLowerCase();
+    if (!list) return;
+    for (const a of list.querySelectorAll('.pp-palette-item:not([data-pp-found])')) a.parentElement.hidden = !!words && !a.textContent.toLowerCase().includes(words);
+    for (const g of list.querySelectorAll('.pp-palette-group:not([data-pp-found])')) g.hidden = ![...g.querySelectorAll('li')].some(li => !li.hidden);
+    list.querySelectorAll('[data-pp-found]').forEach(n => n.remove());
+    const found = [];
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(q.trim()))
+      found.push([N.palette.runs, [{ href: '/circuit/explorer?run=' + encodeURIComponent(q.trim()), label: q.trim(), glyph: 'replay', sub: places.get('explorer').label }]]);
+    if (words.length >= 2) {
+      catalogue ??= call('/workspace/circuits').then(r => r.ok ? (r.body?.capabilities ?? r.body?.circuits ?? r.body ?? []) : []).catch(() => []);
+      const items = (await catalogue).filter?.(c => [c.capabilityId, c.title, c.name].some(v => String(v ?? '').toLowerCase().includes(words))).slice(0, 8) ?? [];
+      if (hosts.overlay.querySelector('.pp-palette-input')?.value.trim().toLowerCase() !== words) return;
+      if (items.length) found.push([N.palette.capabilities, items.map(c => ({ href: '/circuit/explorer?capability=' + encodeURIComponent(c.capabilityId), label: c.capabilityId, glyph: 'cube', sub: c.title ?? '' }))]);
+    }
+    for (const [label, items] of found) {
+      const g = document.createElement('section');
+      draw(g, 'pp-palette', { ...paletteSlots(), groups: [{ label, items }], hints: [] });
+      const section = g.querySelector('.pp-palette-group'); section.setAttribute('data-pp-found', ''); list.prepend(section);
+    }
+  }
+
+  // ---------------------------------------------------------------------------------------------- commands
+  async function run(id) {
+    st.account = false;
+    if (id === 'palette') { st.overlay = 'palette'; return render(); }
+    if (id === 'close') { st.overlay = st.session.state === 'verified' || !needsSession() ? null : 'sheet'; return render(); }
+    if (id === 'back') return history.back();
+    if (id === 'forward') return history.forward();
+    if (id === 'reload') { st.overlay = null; render(); return initial.reload ? initial.reload() : location.reload(); }
+    if (id === 'copy-link') { await navigator.clipboard?.writeText(carrier.link()).catch(() => {}); return say('channel', st.said.channel); }
+    if (id === 'new-tab') { st.overlay = null; render(); return carrier.openTab(location.pathname + location.search); }
+    if (id === 'rail') { st.collapsed = !st.collapsed; try { localStorage.setItem('sfx.rail', st.collapsed ? 'collapsed' : 'open'); } catch {} return render(); }
+    if (id === 'theme') return theme.set(themeNow() === 'dark' ? 'light' : 'dark');
+    if (id === 'shortcuts') { st.overlay = 'keys'; return render(); }
+    if (id === 'status') return void location.assign('/healthz');
+    if (id === 'change-workspace' || id === 'sign-in') { st.sheet.error = ''; st.overlay = 'sheet'; return render(); }
+    if (id === 'sign-out') { await carrier.signOut(); st.session = { ...st.session, state: 'signed-out', who: '', expires: null }; st.overlay = 'sheet'; return render(); }
+  }
+  const needsSession = () => place().needs === 'session';
+  function say(id, said) { st.said[id] = said; render(); }
+
+  // ---------------------------------------------------------------------------------------------- events
+  root.addEventListener('click', e => {
+    const a = e.target.closest('a, button');
+    if (!a || e.button !== 0 || !root.contains(a)) return;
+    const t = a.getAttribute('href');
+    if (t?.startsWith('#theme-')) { e.preventDefault(); return void theme.set(t.slice(7)); }
+    if (a.dataset.ppDo === 'show') { const p = a.closest('form').elements.password, on = p.type === 'password'; p.type = on ? 'text' : 'password'; a.setAttribute('aria-pressed', String(on)); return; }
+    if (a.dataset.ppDo === 'change') { const w = a.closest('form').elements.workspace; w.readOnly = false; w.select(); w.focus(); return; }
+    const id = a.dataset.ppCommand ?? (t?.startsWith('#') ? t.slice(1) : null);
+    if (id && (commands.has(id) || id === 'close')) { e.preventDefault(); return void run(id); }
+    if (t === '#' || t?.startsWith('#')) { e.preventDefault(); return; }
+    if ((e.ctrlKey || e.metaKey) && t?.startsWith('/circuit/')) { e.preventDefault(); return void carrier.openTab(t); }
+    if (st.overlay === 'palette' && t) { st.overlay = null; render(); }
+  });
+  root.addEventListener('toggle', e => { if (e.target.classList?.contains('pp-account')) st.account = e.target.open; }, true);
+  root.addEventListener('input', e => { if (e.target.classList.contains('pp-palette-input')) search(e.target.value); });
+  root.addEventListener('submit', async e => {
+    const f = e.target.closest('[data-pp-form="sign-in"]'); if (!f) return;
+    e.preventDefault();
+    const v = { workspace: f.elements.workspace.value.trim(), username: f.elements.username.value.trim(), password: f.elements.password.value };
+    f.elements.password.value = '';
+    st.sheet = { ...st.sheet, workspace: v.workspace, error: '', progress: 'Signing in…' }; render();
+    const r = await carrier.signIn(v).catch(() => ({ ok: false, code: 'IDENTITY_UNAVAILABLE' }));
+    if (r.ok) { st.sheet.progress = 'Signed in.'; render(); return void (initial.signedIn ? initial.signedIn() : location.reload()); }
+    st.sheet = { ...st.sheet, error: refusals[r.code] ?? `Sign-in was refused (${r.code}).`, progress: '' }; render();
+  });
+  root.addEventListener('pointerover', e => { const p = popOf(e); if (p) explain(p); });
+  root.addEventListener('pointerout', e => { if (!e.relatedTarget || !e.target.closest(':has(> .pp-pop)')?.contains(e.relatedTarget)) shut(); });
+  root.addEventListener('focusin', e => { shut(); const p = popOf(e); if (p && e.target.matches(':focus-visible')) explain(p); });
+  root.addEventListener('focusout', shut);
+  addEventListener('scroll', shut, true);
+  document.addEventListener('keydown', e => {
+    const mod = mac ? e.metaKey : e.ctrlKey, typing = e.target.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]');
+    if (mod && e.key.toLowerCase() === 'k') { e.preventDefault(); return void run('palette'); }
+    if (mod && e.key === '\\') { e.preventDefault(); return void run('rail'); }
+    if (e.key === '?' && !typing && !mod && !e.altKey) { e.preventDefault(); return void run('shortcuts'); }
+    if (e.key === 'Escape' && st.overlay && st.overlay !== 'sheet') { e.preventDefault(); return void run('close'); }
+    if (e.key === 'Escape' && st.account) { st.account = false; return render(); }
+    if (st.overlay === 'palette' && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) {
+      const items = [...hosts.overlay.querySelectorAll('li:not([hidden]) .pp-palette-item')].filter(a => !a.closest('[hidden]'));
+      const at = items.indexOf(document.activeElement);
+      if (e.key === 'Enter') { if (at < 0 && items[0]) { e.preventDefault(); items[0].click(); } return; }
+      e.preventDefault(); items[Math.max(0, Math.min(items.length - 1, at + (e.key === 'ArrowDown' ? 1 : -1)))]?.focus();
+    }
+  });
+  carrier.onCommand(id => commands.has(id) ? run(id) : places.has(id) ? location.assign(placeHref(places.get(id))) : null);
+  carrier.onSessionRequired(() => { st.session = { ...st.session, state: 'expired' }; st.overlay = 'sheet'; render(); });
+
+  // ---------------------------------------------------------------------------------------------- mount, then read
+  carrier.theme.get().then(t => { chosen = N.theme.options.some(o => o.id === t) ? t : null; applyTheme(); });
+  applyTheme();
+  render();
+  carrier.session().then(s => {
+    st.session = s;
+    if (s.state !== 'verified' && s.state !== 'local' && needsSession() && initial.signIn !== false) st.overlay = 'sheet';
+    render();
+  });
+  carrier.release().then(r => { st.release = r; render(); });
+
+  return {
+    page: hosts.page,
+    root,
+    update(next) { Object.assign(st, Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined))); render(); },
+    status: say,
+    command: run,
+    signIn() { st.overlay = 'sheet'; render(); },
+    session: () => st.session,
+  };
+}
+
+const refusals = {
+  AUTHENTICATION_REJECTED: 'The username or password was not accepted.',
+  THROTTLED: 'Too many sign-in attempts. Wait a moment, then try again.',
+  LOGIN_INPUT_INVALID: 'Enter a username and a password.',
+  IDENTITY_NOT_CONFIGURED: 'Sign-in is not configured on this host.',
+  IDENTITY_UNAVAILABLE: 'The identity service is unavailable. Try again shortly.',
+  IDENTITY_RESPONSE_INVALID: 'The identity service returned an unexpected response. No session was kept.',
+  SAME_ORIGIN_JSON_REQUIRED: 'The request was refused by the same-origin check.',
+  ENDPOINT_INVALID: 'Enter the HTTPS address of a workspace API.',
+};

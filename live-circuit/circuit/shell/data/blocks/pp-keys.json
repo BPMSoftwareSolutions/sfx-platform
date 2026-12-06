@@ -1,0 +1,184 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-keys",
+ "label": "Keyboard shortcuts",
+ "meaning": "Every key the shell answers, on one sheet over it, the same in both apps: each command's glyph and name, its keys on Windows and Linux and on macOS.",
+ "slots": {
+  "title": {
+   "kind": "text",
+   "required": true
+  },
+  "close": {
+   "kind": "text",
+   "required": true
+  },
+  "close-href": {
+   "kind": "text",
+   "required": true
+  },
+  "command": {
+   "kind": "text",
+   "required": true
+  },
+  "pc": {
+   "kind": "text",
+   "required": true
+  },
+  "mac": {
+   "kind": "text",
+   "required": true
+  },
+  "rows": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "label": "text",
+    "glyph": "value",
+    "pc": "text",
+    "mac": "text"
+   }
+  },
+  "note": {
+   "kind": "text",
+   "required": true
+  }
+ },
+ "parts": [
+  {
+   "tag": "div",
+   "class": "pp-overlay pp-scrim",
+   "children": [
+    {
+     "tag": "div",
+     "class": "pp-sheet-box pp-keys",
+     "attrs": {
+      "role": "dialog",
+      "aria-label": "@title"
+     },
+     "children": [
+      {
+       "tag": "header",
+       "class": "pp-sheet-head",
+       "children": [
+        {
+         "tag": "h2",
+         "children": [
+          {
+           "icon": "keyboard",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@title"
+          }
+         ]
+        },
+        {
+         "tag": "a",
+         "class": "pp-close",
+         "attrs": {
+          "href": "@close-href"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "class": "pp-kbd",
+           "text": "@close"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "table",
+       "class": "pp-keys-table",
+       "children": [
+        {
+         "tag": "thead",
+         "children": [
+          {
+           "tag": "tr",
+           "children": [
+            {
+             "tag": "th",
+             "text": "@command"
+            },
+            {
+             "tag": "th",
+             "text": "@pc"
+            },
+            {
+             "tag": "th",
+             "text": "@mac"
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "tag": "tbody",
+         "children": [
+          {
+           "tag": "tr",
+           "each": "@rows",
+           "as": "r",
+           "children": [
+            {
+             "tag": "td",
+             "children": [
+              {
+               "icon": "@r/glyph",
+               "size": "sm"
+              },
+              {
+               "tag": "span",
+               "text": "@r/label"
+              }
+             ]
+            },
+            {
+             "tag": "td",
+             "children": [
+              {
+               "tag": "span",
+               "class": "pp-kbd",
+               "text": "@r/pc"
+              }
+             ]
+            },
+            {
+             "tag": "td",
+             "children": [
+              {
+               "tag": "span",
+               "class": "pp-kbd",
+               "text": "@r/mac"
+              }
+             ]
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "tag": "p",
+       "class": "pp-sheet-note",
+       "children": [
+        {
+         "icon": "info",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@note"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

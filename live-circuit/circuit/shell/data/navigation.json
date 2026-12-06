@@ -1,0 +1,623 @@
+{
+ "$schema": "contracts/navigation.schema.json",
+ "about": "The one navigation sfx-platform's web and desktop apps draw (sfx-website design sfx-platform-web-desktop-application-parity, 566d6a7f): every place, its sections and address, the bar, the trail, the status bar, the palette, every command with its keys, the session and the theme. A client adds only its frame and the carriers its shell document declares.",
+ "product": {
+  "brand": "SideFX",
+  "glyph": "brand",
+  "home": "explorer",
+  "title": "{subject} · {place} · SideFX",
+  "about": "Opens Explorer, the estate's home."
+ },
+ "places": [
+  {
+   "id": "explorer",
+   "label": "Explorer",
+   "glyph": "route",
+   "group": "main",
+   "address": "/circuit/explorer",
+   "title": "The estate",
+   "about": "The estate's runs and every capability's scenario circuit: the estate home, the catalogue, a capability's console, and a run, live or as its experience.",
+   "needs": "session",
+   "view": "circuit",
+   "views": {
+    "label": "How to watch it",
+    "items": [
+     {
+      "id": "circuit",
+      "label": "Live circuit",
+      "glyph": "route",
+      "address": "/circuit/explorer",
+      "title": "Capability console",
+      "about": "The capability's scenario circuit as the console draws it, every part one level deeper, and a run on it live."
+     },
+     {
+      "id": "experience",
+      "label": "Experience",
+      "glyph": "target",
+      "address": "/circuit/experience",
+      "title": "The capability experience",
+      "about": "The run as the person who asked for it lives it, every capability it invoked a card under its UI/UX contract; or a capability's UI/UX contract beside its circuit."
+     }
+    ]
+   },
+   "strip": {
+    "label": "Run strip",
+    "glyph": "replay",
+    "about": "Over each of the place's views, under the trail row: the two ways to start a run, the run it holds and how it follows runs, the clock's controls, each saying why where it cannot act, and the run's steps across its clock, each a mark that puts the clock there. Switching views keeps the run and its clock.",
+    "controls": [
+     {
+      "id": "run",
+      "label": "Run it",
+      "glyph": "play",
+      "about": "Open this capability’s input contract, fill it and run it."
+     },
+     {
+      "id": "objective",
+      "label": "Start from an objective",
+      "glyph": "target",
+      "about": "Typed or dictated, the objective goes to the universal capability, which chooses a capability and runs it. The console follows that run."
+     },
+     {
+      "id": "replay",
+      "label": "Replay",
+      "glyph": "replay",
+      "about": "Play the held run again from its admission."
+     },
+     {
+      "id": "pause",
+      "label": "Pause",
+      "glyph": "pause",
+      "about": "Stop the clock where the run stands."
+     },
+     {
+      "id": "step",
+      "label": "Step",
+      "glyph": "step-fwd",
+      "about": "Move the clock to the next step of the run."
+     },
+     {
+      "id": "seek",
+      "label": "Seek the run",
+      "glyph": "route",
+      "about": "Each mark is a step of the run, where it stood lit; pick one to put the clock there."
+     },
+     {
+      "id": "speed",
+      "label": "Speed",
+      "glyph": "stopwatch",
+      "about": "The flow policy’s replay rates, offered where the capability declares some."
+     },
+     {
+      "id": "live",
+      "label": "Live",
+      "glyph": "signal",
+      "about": "Return to the newest run, as it happens."
+     }
+    ]
+   }
+  },
+  {
+   "id": "ontology",
+   "label": "Ontology",
+   "glyph": "meaning",
+   "group": "main",
+   "address": "/circuit/ontology/{section}",
+   "title": "Ontology review",
+   "about": "Where the estate's ontology is kept sound: the review's repair queue, each finding opening where it is repaired, every repair a change set.",
+   "needs": "session",
+   "section": "findings",
+   "sections": [
+    {
+     "id": "findings",
+     "label": "Findings",
+     "glyph": "finding",
+     "title": "Ontology review",
+     "about": "The ontology review: every check of the estate's declarations, the repair queue first."
+    },
+    {
+     "id": "explorer",
+     "label": "Semantic graph",
+     "glyph": "relations",
+     "title": "Semantic graph",
+     "about": "A declaration and what it references, one hop or two, drawn as a graph.",
+     "was": "Explorer"
+    },
+    {
+     "id": "declarations",
+     "label": "Declarations",
+     "glyph": "file",
+     "title": "Repair declaration",
+     "about": "A declaration through its five semantic levels, repaired one level at a time."
+    },
+    {
+     "id": "classification",
+     "label": "Classification",
+     "glyph": "folders",
+     "title": "Classification manager",
+     "about": "Every product capability in a proposed domain tree."
+    },
+    {
+     "id": "providers",
+     "label": "Provider identity",
+     "glyph": "layers",
+     "title": "Provider identity",
+     "about": "A provider the estate refuses or cannot place, and how it is resolved.",
+     "was": "Providers"
+    },
+    {
+     "id": "relationships",
+     "label": "Relationships",
+     "glyph": "network",
+     "title": "Relationships",
+     "about": "What depends on a capability, read from inside every sampled declaration."
+    },
+    {
+     "id": "vocabulary",
+     "label": "Vocabulary",
+     "glyph": "ledger",
+     "title": "Outcome vocabulary",
+     "about": "The status words outcomes use, in sets of near-synonyms, each with its review."
+    },
+    {
+     "id": "generations",
+     "label": "Generations",
+     "glyph": "revision",
+     "title": "Reconcile capability versions",
+     "about": "A capability made again as -vN IDs, compared and reconciled into generations."
+    },
+    {
+     "id": "consistency",
+     "label": "Consistency",
+     "glyph": "shield",
+     "title": "Semantic consistency",
+     "about": "A promise traced through the five semantic levels."
+    },
+    {
+     "id": "trends",
+     "label": "Quality trends",
+     "glyph": "trend",
+     "title": "Ontology quality trends",
+     "about": "Each check's count over the reviews, the measured and the illustrative apart."
+    },
+    {
+     "id": "changes",
+     "label": "Change sets",
+     "glyph": "difference",
+     "title": "Review change set",
+     "about": "Every proposed repair, reviewed and validated before it is declared."
+    }
+   ]
+  },
+  {
+   "id": "projects",
+   "label": "Projects",
+   "glyph": "timeline",
+   "group": "main",
+   "address": "/circuit/projects/{section}",
+   "title": "Projects",
+   "about": "The portfolio of projects, and one project's overview, tasks and blockers, plan, completion review and evidence.",
+   "needs": "session",
+   "section": "portfolio",
+   "sections": [
+    {
+     "id": "portfolio",
+     "label": "Portfolio",
+     "glyph": "catalog",
+     "title": "Projects",
+     "about": "Every project, with where it stands."
+    },
+    {
+     "id": "overview",
+     "label": "Overview",
+     "glyph": "eye",
+     "title": "Overview",
+     "about": "One project at a glance: its goal, its state and what blocks it."
+    },
+    {
+     "id": "tasks",
+     "label": "Tasks & blockers",
+     "glyph": "list",
+     "title": "Tasks & blockers",
+     "about": "The project's tasks, the open ones first, each with what blocks it."
+    },
+    {
+     "id": "plan",
+     "label": "Plan",
+     "glyph": "calendar",
+     "title": "Plan",
+     "about": "The project's plan, step by step, with each step's acceptance."
+    },
+    {
+     "id": "review",
+     "label": "Completion review",
+     "glyph": "verified",
+     "title": "Completion review",
+     "about": "What the project landed against what it planned."
+    },
+    {
+     "id": "evidence",
+     "label": "Evidence",
+     "glyph": "receipt",
+     "title": "Evidence",
+     "about": "The runs and artifacts the project's acceptance rests on, by identity and digest."
+    }
+   ]
+  },
+  {
+   "id": "providers",
+   "label": "Providers",
+   "glyph": "plug",
+   "group": "main",
+   "address": "/circuit/providers",
+   "title": "Provider workspace",
+   "about": "The providers a circuit binds: import a provider contract, and keep drafts while signed out.",
+   "needs": "none"
+  },
+  {
+   "id": "build",
+   "label": "Build",
+   "glyph": "assembly",
+   "group": "main",
+   "address": "/circuit/build",
+   "title": "Build a circuit",
+   "about": "Build a circuit from its given, its operations and its then, kept as a draft until it is declared.",
+   "needs": "none"
+  },
+  {
+   "id": "services",
+   "label": "Services",
+   "glyph": "checklist",
+   "group": "main",
+   "address": "/circuit/services",
+   "title": "Screens & service coverage",
+   "about": "Every screen and the workspace services each one reads, with what is built and what is planned.",
+   "needs": "session"
+  },
+  {
+   "id": "workspace",
+   "label": "Workspace",
+   "glyph": "cloud",
+   "group": "foot",
+   "address": "/circuit/workspace",
+   "title": "Your workspace",
+   "about": "The workspace API you are connected to, your session and when it expires, and signing in and out.",
+   "needs": "none"
+  }
+ ],
+ "bar": [
+  {
+   "id": "brand",
+   "label": "SideFX",
+   "glyph": "brand",
+   "about": "Opens Explorer, the estate's home."
+  },
+  {
+   "id": "search",
+   "label": "Search or jump to…",
+   "glyph": "search",
+   "command": "palette",
+   "about": "Opens the command palette: every place, section, capability, run and command, found by its name."
+  },
+  {
+   "id": "environment",
+   "label": "Environment",
+   "glyph": "cloud",
+   "about": "The workspace API this app reads and runs through, named by the environment it reports. Opens Workspace."
+  },
+  {
+   "id": "theme",
+   "label": "Dark or light",
+   "glyph": "eye",
+   "command": "theme",
+   "about": "The theme of every page, kept for the next visit."
+  },
+  {
+   "id": "account",
+   "label": "Account",
+   "glyph": "user",
+   "about": "Who is signed in, the workspace, when the session expires, the keyboard shortcuts and Sign out."
+  }
+ ],
+ "rail": {
+  "label": "Places",
+  "collapse": "Collapse the rail",
+  "expand": "Expand the rail",
+  "narrow": "Below 1150 px the rail shows its icons alone, each named on hover and keyboard focus."
+ },
+ "sections": {
+  "label": "Sections"
+ },
+ "trail": {
+  "label": "Where you are",
+  "actions": [
+   "back",
+   "forward",
+   "reload",
+   "copy-link"
+  ]
+ },
+ "status": [
+  {
+   "id": "session",
+   "label": "Session",
+   "about": "The session's state: verified, checking, expired, signed out, unavailable or local drafts."
+  },
+  {
+   "id": "workspace",
+   "label": "Workspace",
+   "about": "The workspace API host."
+  },
+  {
+   "id": "channel",
+   "label": "Live channel",
+   "about": "Whether the live channel is open, and how many runs it has seen since the app opened."
+  },
+  {
+   "id": "client",
+   "label": "App",
+   "about": "Which app this is and its release."
+  },
+  {
+   "id": "status-link",
+   "label": "Platform status",
+   "about": "The platform's status page: every service the app reads, and whether it answers."
+  }
+ ],
+ "commands": [
+  {
+   "id": "palette",
+   "label": "Search or jump to…",
+   "glyph": "search",
+   "group": "go",
+   "home": "bar",
+   "keys": {
+    "pc": "Ctrl K",
+    "mac": "⌘ K"
+   },
+   "about": "Opens the command palette."
+  },
+  {
+   "id": "back",
+   "label": "Back",
+   "glyph": "step-back",
+   "group": "go",
+   "home": "trail",
+   "keys": {
+    "pc": "Alt ←",
+    "mac": "⌘ ["
+   },
+   "about": "The page before this one."
+  },
+  {
+   "id": "forward",
+   "label": "Forward",
+   "glyph": "step-fwd",
+   "group": "go",
+   "home": "trail",
+   "keys": {
+    "pc": "Alt →",
+    "mac": "⌘ ]"
+   },
+   "about": "The page after this one, when you went back."
+  },
+  {
+   "id": "reload",
+   "label": "Reload",
+   "glyph": "refresh",
+   "group": "view",
+   "home": "trail",
+   "keys": {
+    "pc": "Ctrl R",
+    "mac": "⌘ R"
+   },
+   "about": "Reads this page's data again. Desktop's Refresh Explorer."
+  },
+  {
+   "id": "copy-link",
+   "label": "Copy link",
+   "glyph": "link",
+   "group": "view",
+   "home": "trail",
+   "about": "Copies this page's web address, which opens the same page in either app."
+  },
+  {
+   "id": "new-tab",
+   "label": "Open in a new tab",
+   "glyph": "external",
+   "group": "view",
+   "home": "palette",
+   "keys": {
+    "pc": "Ctrl Click",
+    "mac": "⌘ Click"
+   },
+   "about": "Opens a link beside this page, in a tab of its own."
+  },
+  {
+   "id": "rail",
+   "label": "Collapse the rail",
+   "glyph": "sidebar",
+   "group": "view",
+   "home": "rail",
+   "keys": {
+    "pc": "Ctrl \\",
+    "mac": "⌘ \\"
+   },
+   "about": "Shows the rail's icons alone, or its icons and names."
+  },
+  {
+   "id": "theme",
+   "label": "Dark or light",
+   "glyph": "eye",
+   "group": "view",
+   "home": "bar",
+   "about": "Switches every page between Dark and Light."
+  },
+  {
+   "id": "shortcuts",
+   "label": "Keyboard shortcuts",
+   "glyph": "keyboard",
+   "group": "help",
+   "home": "account",
+   "keys": {
+    "pc": "?",
+    "mac": "?"
+   },
+   "about": "Every key the app answers, on one sheet."
+  },
+  {
+   "id": "status",
+   "label": "Platform status",
+   "glyph": "signal",
+   "group": "help",
+   "home": "status",
+   "about": "The platform's status page."
+  },
+  {
+   "id": "change-workspace",
+   "label": "Change workspace",
+   "glyph": "cloud",
+   "group": "session",
+   "home": "account",
+   "about": "Opens the sign-in sheet at Choose your workspace."
+  },
+  {
+   "id": "sign-in",
+   "label": "Sign in",
+   "glyph": "user",
+   "group": "session",
+   "home": "bar",
+   "about": "Opens the sign-in sheet."
+  },
+  {
+   "id": "sign-out",
+   "label": "Sign out",
+   "glyph": "logout",
+   "group": "session",
+   "home": "account",
+   "about": "Ends the session on this device and returns to the sign-in sheet."
+  }
+ ],
+ "groups": [
+  {
+   "id": "go",
+   "label": "Go"
+  },
+  {
+   "id": "view",
+   "label": "View"
+  },
+  {
+   "id": "help",
+   "label": "Help"
+  },
+  {
+   "id": "session",
+   "label": "Session"
+  }
+ ],
+ "palette": {
+  "label": "Command palette",
+  "placeholder": "Search or jump to a place, a capability, a run or a command",
+  "places": "Places",
+  "sections": "Sections of {place}",
+  "commands": "Commands",
+  "capabilities": "Capabilities",
+  "capabilities-about": "Type a capability's name or ID: the catalogue the workspace publishes is searched.",
+  "runs": "Runs",
+  "runs-about": "Type a run's ID: any run, retained or running, opens in Explorer.",
+  "close": "Esc closes"
+ },
+ "session": {
+  "states": [
+   {
+    "id": "verified",
+    "label": "Session verified",
+    "glyph": "verified",
+    "tone": "good"
+   },
+   {
+    "id": "checking",
+    "label": "Verifying session",
+    "glyph": "hourglass",
+    "tone": "quiet"
+   },
+   {
+    "id": "signed-out",
+    "label": "Signed out",
+    "glyph": "lock",
+    "tone": "warn"
+   },
+   {
+    "id": "expired",
+    "label": "Session expired",
+    "glyph": "clock",
+    "tone": "warn"
+   },
+   {
+    "id": "unavailable",
+    "label": "Workspace unavailable",
+    "glyph": "signal-off",
+    "tone": "danger"
+   },
+   {
+    "id": "local",
+    "label": "Local drafts",
+    "glyph": "pencil",
+    "tone": "quiet"
+   }
+  ],
+  "who": "Signed in as {who}",
+  "expires": "Session expires {at}",
+  "sheet": {
+   "choose": "Choose your workspace",
+   "choose-about": "Connect SideFX to your estate.",
+   "workspace": "Workspace API",
+   "use": "Use workspace",
+   "change": "Change",
+   "title": "Sign in",
+   "again": "Sign in again",
+   "again-about": "Your session has expired.",
+   "username": "Username",
+   "password": "Password",
+   "show": "Show",
+   "submit": "Sign in",
+   "local": "Continue with local drafts",
+   "local-about": "Providers and Build keep drafts on this device while you are signed out.",
+   "help": "Need access? Contact your workspace administrator.",
+   "kept": "Your session is protected on this device.",
+   "return": "After you sign in, this page opens: {place}."
+  }
+ },
+ "theme": {
+  "key": "sfx.theme",
+  "default": "system",
+  "options": [
+   {
+    "id": "dark",
+    "label": "Dark"
+   },
+   {
+    "id": "light",
+    "label": "Light"
+   }
+  ],
+  "about": "One theme for every page, kept under one key. Until a person picks one, the app follows the system's."
+ },
+ "phone": {
+  "tabs": [
+   "explorer",
+   "ontology",
+   "projects",
+   "workspace"
+  ],
+  "more": "More",
+  "more-about": "Every other place, and the commands.",
+  "below": "Below 720 px the rail becomes a tab bar at the foot of the screen, the sections a list under the trail."
+ },
+ "states": {
+  "loading": "Reading {place}…",
+  "refused": "The workspace refused {place}: {why}. Reload reads it again.",
+  "empty": "{place} has nothing to show yet.",
+  "signed-out": "Sign in to open {place}. Providers and Build keep drafts on this device while you are signed out."
+ }
+}

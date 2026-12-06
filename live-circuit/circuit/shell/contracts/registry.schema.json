@@ -1,0 +1,79 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The shell's own files (sfx-platform)",
+ "description": "Every data document the one shell loads (each held at load to the contract its $schema names, its own or the console's), every contract of its own, the console contracts its block types are held to, and the icon sizes its blocks draw. Both apps load and serve exactly these, at /circuit/shell/<file>.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "documents",
+  "contracts",
+  "console",
+  "icons"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/registry.schema.json"
+  },
+  "documents": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "as"
+    ],
+    "properties": {
+     "file": {
+      "type": "string",
+      "pattern": "^data/([a-z]+/)?[a-z0-9-]+\\.json$"
+     },
+     "as": {
+      "enum": [
+       "navigation",
+       "shell",
+       "block"
+      ],
+      "description": "navigation: the one navigation both apps draw; shell: one app's frame and carriers; block: a block type under the console's block contract."
+     }
+    }
+   }
+  },
+  "contracts": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^contracts/[a-z-]+\\.schema\\.json$"
+   }
+  },
+  "console": {
+   "type": "array",
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^contracts/[a-z-]+\\.schema\\.json$"
+   },
+   "description": "The console contracts (live-circuit/circuit/console) the block types are held to."
+  },
+  "icons": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "sizes"
+   ],
+   "properties": {
+    "sizes": {
+     "type": "object",
+     "additionalProperties": {
+      "type": "string"
+     },
+     "description": "The class each icon size a block names draws with."
+    }
+   }
+  }
+ }
+}

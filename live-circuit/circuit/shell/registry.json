@@ -1,0 +1,81 @@
+{
+ "$schema": "contracts/registry.schema.json",
+ "documents": [
+  {
+   "file": "data/navigation.json",
+   "as": "navigation"
+  },
+  {
+   "file": "data/shells/web.json",
+   "as": "shell"
+  },
+  {
+   "file": "data/shells/desktop.json",
+   "as": "shell"
+  },
+  {
+   "file": "data/blocks/pp-bar.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-head.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-keys.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-palette.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-rail.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-sections.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-sheet.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-shell.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-status.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-step.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-tabs.json",
+   "as": "block"
+  },
+  {
+   "file": "data/blocks/pp-trail.json",
+   "as": "block"
+  }
+ ],
+ "contracts": [
+  "contracts/navigation.schema.json",
+  "contracts/observed.schema.json",
+  "contracts/registry.schema.json",
+  "contracts/shell.schema.json"
+ ],
+ "console": [
+  "contracts/block.schema.json"
+ ],
+ "icons": {
+  "sizes": {
+   "xs": "wb-i-xs",
+   "sm": "wb-i-sm",
+   "md": ""
+  }
+ }
+}

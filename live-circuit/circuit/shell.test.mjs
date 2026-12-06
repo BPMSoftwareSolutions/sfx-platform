@@ -1,0 +1,147 @@
+// The one shell's suite, the same for the web and desktop apps (sfx-website design
+// sfx-platform-web-desktop-application-parity at 566d6a7f). It reads shell/registry.json and the contracts as data: every
+// file in shell/ is registered once and served at /circuit/shell/<file>; every contract is one the checker reads in full;
+// every registered document holds its contract; every glyph the navigation, a shell or a block names is in the console's
+// sprite; the navigation and both shells break none of the rules no schema can say; the observed pages expect 204 cells,
+// 3 pages × 2 apps; and each observed page draws the shell, and none of the bars or section panels it drew of its own.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import path from 'node:path';
+import { readFile, readdir } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { problems, unknown } from './contract-check.js';
+import { CIRCUIT_FILES } from './web-assets.mjs';
+import { iconNames } from './console-data.js';
+import { OBSERVED, rulesOf, expectedOf } from './shell-parity.mjs';
+import { safeReturn } from './access-policy.mjs';
+
+const circuit = new URL('./', import.meta.url), home = new URL('./shell/', import.meta.url), consoleHome = new URL('./console/', import.meta.url);
+const read = async (file, at = home) => JSON.parse(await readFile(new URL(file, at), 'utf8'));
+const text = file => readFile(new URL(file, circuit), 'utf8');
+const registry = await read('registry.json'), consoleRegistry = await read('registry.json', consoleHome);
+const listed = ['registry.json', ...registry.documents.map(d => d.file), ...registry.contracts];
+const filesIn = async dir => (await readdir(dir, { recursive: true, withFileTypes: true })).filter(e => e.isFile()).map(e => path.join(e.parentPath, e.name));
+const contractOf = file => registry.contracts.includes(file) ? read(file) : read(file, consoleHome);
+const loaded = await Promise.all(registry.documents.map(async d => ({ ...d, doc: await read(d.file) })));
+const nav = loaded.find(d => d.as === 'navigation').doc;
+const shells = Object.fromEntries(loaded.filter(d => d.as === 'shell').map(d => [d.doc.client, d.doc]));
+
+test('the registry lists every file in the shell folder once, and the gateway serves each', async () => {
+  const onDisk = (await filesIn(home)).map(f => path.relative(fileURLToPath(home), f).replaceAll('\\', '/'));
+  assert.deepEqual(new Set(onDisk), new Set(listed));
+  assert.equal(new Set(listed).size, listed.length);
+  for (const file of listed) assert.equal(CIRCUIT_FILES.get('/circuit/shell/' + file)?.[0], 'shell/' + file, file);
+});
+
+test('the gateway serves the shell, its engine and its data module', () => {
+  for (const file of ['shell.css', 'shell.js', 'shell-data.js']) assert.equal(CIRCUIT_FILES.get('/circuit/' + file)?.[0], file, file);
+});
+
+test('one navigation, a shell for each app, and the block types both draw', () => {
+  assert.equal(loaded.filter(d => d.as === 'navigation').length, 1);
+  assert.deepEqual(Object.keys(shells).sort(), ['desktop', 'web']);
+  for (const d of loaded.filter(d => d.as === 'block')) assert.equal(d.file, `data/blocks/${d.doc.id}.json`, d.file);
+});
+
+test("every console contract the registry names is one of the console's own", () => {
+  for (const file of registry.console) assert(consoleRegistry.contracts.includes(file), file);
+});
+
+for (const file of registry.contracts) test(file + ' is JSON Schema 2020-12 the checker reads in full', async () => {
+  const contract = await read(file);
+  assert.equal(contract.$schema, 'https://json-schema.org/draft/2020-12/schema');
+  assert.deepEqual(unknown(contract), []);
+});
+
+for (const d of [{ file: 'registry.json', doc: null }, ...loaded]) test(d.file + ' holds the contract it names', async () => {
+  const doc = d.doc ?? await read(d.file);
+  assert(registry.contracts.includes(doc.$schema) || registry.console.includes(doc.$schema), doc.$schema);
+  assert.deepEqual(problems(await contractOf(doc.$schema), doc), []);
+});
+
+test("every glyph the navigation, a shell or a block names is in the console's sprite", () => {
+  const named = new Set(), walk = (v, key) => {
+    if (Array.isArray(v)) v.forEach(x => walk(x, key));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) { if (k !== 'slots') walk(x, k); }
+    else if (typeof v === 'string' && (key === 'glyph' || key === 'icon') && !v.startsWith('@')) named.add(v);
+  };
+  for (const d of loaded) walk(d.doc);
+  assert(named.size > 20, 'the shell names its glyphs');
+  for (const g of named) assert(iconNames.includes(g), g);
+});
+
+test('the navigation and both shells break none of the rules no schema can say', () => {
+  assert.deepEqual(rulesOf(nav, shells), []);
+});
+
+test('the observed pages expect 102 cells in each app: 204, 3 pages × 2 apps', () => {
+  const counts = OBSERVED.map(p => Object.values(expectedOf(nav, p)).filter(v => v !== null).length);
+  assert.deepEqual(counts, [31, 31, 40]);
+  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 204);
+});
+
+test('every command the navigation gives keys has them on both platforms, and none shares them with another', () => {
+  const seen = new Map();
+  for (const c of nav.commands.filter(c => c.keys)) {
+    assert(c.keys.pc && c.keys.mac, c.id);
+    assert(!seen.has(c.keys.pc), `${c.id} and ${seen.get(c.keys.pc)} share ${c.keys.pc}`);
+    seen.set(c.keys.pc, c.id);
+  }
+});
+
+// Every place the rail names has a page at its address in the web app: the place's own page where the web draws it, and
+// otherwise the place's head under the shell, saying where it is drawn instead.
+test('the web serves every place and section the rail and sections name, at its address', () => {
+  const pages = new Set(['explorer.html', 'ontology.html', 'place.html']);
+  for (const p of nav.places) for (const section of p.sections?.map(s => s.id) ?? [null]) {
+    const address = p.address.replace('{section}', section ?? '');
+    assert(pages.has(CIRCUIT_FILES.get(address)?.[0]), address);
+    assert.equal(safeReturn(address), address, 'signing in returns to ' + address);
+  }
+  for (const view of nav.places.find(p => p.id === 'explorer').views.items) assert.equal(CIRCUIT_FILES.get(view.address)?.[0], 'explorer.html', view.address);
+});
+
+test('the places the web does not draw yet stand as their heads, each saying where it is drawn', async () => {
+  const drawn = new Set(['explorer', 'ontology', 'workspace']), web = shells.web;
+  assert.deepEqual(web.elsewhere.map(e => e.place).sort(), nav.places.filter(p => !drawn.has(p.id)).map(p => p.id).sort());
+  assert.deepEqual(shells.desktop.elsewhere ?? [], []);
+  for (const file of ['place.html', 'place.js']) assert([...CIRCUIT_FILES.values()].some(([f]) => f === file), file);
+  assert.match(await text('place.js'), /mountShell\(/);
+});
+
+test("signing in on the web is the shell's sign-in sheet, over the shell, returning to the page asked for", async () => {
+  const html = await text('login.html'), login = await text('login.js');
+  assert.match(html, /<link rel="stylesheet" href="\/circuit\/shell\.css">/);
+  assert.match(login, /mountShell\(/);
+  assert.match(login, /safeReturn\(/);
+});
+
+// The pages the parity check observes draw the shell, and none of the bars or section panels they drew of their own.
+test('the ontology page draws the shell, and no bar or section panel of its own', async () => {
+  const html = await text('ontology.html'), ontology = await read('registry.json', new URL('./ontology/', import.meta.url));
+  assert.match(html, /<link rel="stylesheet" href="\/circuit\/shell\.css">/);
+  assert.doesNotMatch(html, /data-om="(top|left)"/);
+  assert.match(await text('ontology.js'), /mountShell\(/);
+  assert(!ontology.documents.some(d => /om-(bar|nav)\.json$/.test(d.file)), 'om-bar and om-nav are retired');
+  for (const d of ontology.documents.filter(d => d.as === 'page')) {
+    const page = await read(d.file, new URL('./ontology/', import.meta.url));
+    assert(!('top' in page) && !('panels' in page), d.file);
+  }
+});
+
+test('Explorer and the experience draw the shell, and no header, footer, switch or theme of their own', async () => {
+  const html = await text('explorer.html'), explorer = await text('explorer.js');
+  assert.match(html, /<link rel="stylesheet" href="\/circuit\/shell\.css">/);
+  assert.doesNotMatch(html, /region-header|region-footer|id="experience-head"/);
+  assert.match(explorer, /mountShell\(/);
+  assert.doesNotMatch(explorer, /mountFooter|headerSlots/);
+  // The switch between the views is the shell's trail's, and the theme the shell's bar's.
+  const experience = await read('registry.json', new URL('./experience/', import.meta.url));
+  assert(!experience.documents.some(d => /(experience-switch|themes)\.json$/.test(d.file)), 'the experience switch and themes blocks are retired');
+  assert.doesNotMatch(await text('console/data/blocks/run-strip.json'), /"data-strip-act": "theme"/);
+  for (const file of ['maintenance.js', 'experience.js', 'live-watch.js']) assert.doesNotMatch(await text(file), /sfx\.console\.theme|experience-switch|data-theme-choice/, file);
+  // The run strip says what it is and each of its controls, for the parity check.
+  const strip = await text('console/data/blocks/run-strip.json');
+  assert.match(strip, /"data-pp-strip": "@label"/);
+  assert.equal(strip.match(/"data-pp-control"/g)?.length, 8, 'run (twice), replay, pause, step (as one list, twice), seek, speed, live (twice)');
+});

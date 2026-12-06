@@ -1,10 +1,12 @@
 import {pages,C} from './console-data.js';
-import {mountSprite,scopeFor,workspaceBlock,drawCatalogue} from './console-blocks.js';
+import {mountSprite,scopeFor,workspaceBlock,drawCatalogue,slotsOf} from './console-blocks.js';
 
 // One persistent SVG per displayed drawing. Opening a level changes focus and
 // the lens without restarting the run, the chip reveal or the camera animation.
-// after(bar), where given, draws more of the bar after the toolbar each time the toolbar is drawn.
-export function createConsole({bar,map,lens,navigate,linkFor,after}) {
+// The bar holds the toolbar alone. The page's own steps (its top: the capability, then each level opened beneath it,
+// or the catalogue) go to trail(steps), where given, as {href, label, glyph}: the shell's trail draws them once, after
+// Explorer and its view. The page's home crumb is Explorer itself, and is left to the shell.
+export function createConsole({bar,map,lens,navigate,linkFor,trail}) {
   mountSprite();
   let previous, nodes=[], hits=[], listing=false;
   // The catalogue's own links (its queues and pages) are read against the catalogue it lists.
@@ -19,6 +21,17 @@ export function createConsole({bar,map,lens,navigate,linkFor,after}) {
       event.preventDefault();navigate(new URL(href,base(host)));
     });
   }
+  // A page's top as steps: a trail's steps after its home links, or a crumbs block's own title; each step's link read
+  // against the page it stands on and given its console address.
+  function stepsOf(top,s,page) {
+    const at=href=>linkFor && href && !href.startsWith('/') && !href.startsWith('#') ? linkFor(new URL(href,'https://console.invalid/'+page)) : href;
+    return (top ?? []).flatMap(b=>{
+      const v=slotsOf(b,s);
+      if(b.block==='trail') return (v.steps ?? []).map(x=>({href:at(x.href),route:x.href,label:x.label,glyph:x.glyph}));
+      if(b.block==='crumbs') return [{href:'',label:v.title,glyph:v.glyph}];
+      return [];
+    }).filter(x=>x.label);
+  }
   function rewrite(...hosts) {
     if(linkFor) for(const host of hosts) for(const a of host.querySelectorAll('a[href]')) {
       const route=a.dataset.route ?? a.getAttribute('href');
@@ -32,8 +45,8 @@ export function createConsole({bar,map,lens,navigate,linkFor,after}) {
     const s=scopeFor(input), drawing=input.circuit.views[input.look];
     const [toolbar,circuit,...levels]=pages.capability.blocks;
     bar.replaceChildren();lens.replaceChildren();
-    for(const b of [...pages.capability.top,toolbar]) workspaceBlock(bar,b,s);
-    after?.(bar);
+    workspaceBlock(bar,toolbar,s);
+    trail?.(stepsOf(pages.capability.top,s,'capability'));
     if(!drawing) {
       previous=null;nodes=[];hits=[];map.replaceChildren();rewrite(bar);
       return nodes;
@@ -59,6 +72,7 @@ export function createConsole({bar,map,lens,navigate,linkFor,after}) {
   function catalogue(doc,inputs,{typed}) {
     listing=true;
     drawCatalogue(lens,doc,inputs);
+    trail?.(stepsOf(pages.catalogue.top,{console:C,app:'/circuit/explorer?look=estate',inputs},'catalogue'));
     const count=doc.facets?.[inputs.facet]?.pages.length ?? 0;
     for(const [word,num] of [['page-previous',inputs.page-1],['page-next',inputs.page+1]]) {
       if(num<1 || num>count) continue;

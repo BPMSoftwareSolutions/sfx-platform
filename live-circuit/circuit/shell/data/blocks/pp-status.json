@@ -1,0 +1,78 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-status",
+ "label": "Status bar",
+ "meaning": "The status bar at the shell's foot, the same in both apps: the session, the workspace, the live channel, the app and its release, and the platform's status, each a glyph and what it says now, its name and meaning on hover. Each is drawn with its name as data for the parity check.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "id": "value",
+    "name": "text",
+    "value": "text",
+    "glyph": "value",
+    "tone": "value",
+    "about": "text",
+    "href": "text",
+    "command": "value"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "footer",
+   "class": "pp-status",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "a",
+     "each": "@items",
+     "as": "i",
+     "class": "pp-status-item pp-tone-{@i/tone}",
+     "attrs": {
+      "href": "@i/href",
+      "tabindex": 0,
+      "data-pp-status": "@i/id",
+      "data-pp-label": "@i/name",
+      "data-pp-command": "@i/command",
+      "data-pp-where": "status"
+     },
+     "children": [
+      {
+       "icon": "@i/glyph",
+       "size": "xs"
+      },
+      {
+       "tag": "span",
+       "text": "@i/value"
+      },
+      {
+       "tag": "span",
+       "class": "pp-pop pp-pop-up",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "children": [
+        {
+         "tag": "strong",
+         "text": "@i/name"
+        },
+        {
+         "tag": "span",
+         "text": "@i/about"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

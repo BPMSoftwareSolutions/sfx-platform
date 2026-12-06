@@ -3,8 +3,24 @@
 Dated record, 2026-12-06. Addressed to sfx-api, which owns the API host's
 declared interface and its published host capabilities.
 
-Status, end of 2026-12-06: the three reads the screens make are published as
-host capabilities, and the screens read them. Calls 1–3 below are still open.
+Status, end of 2026-12-06: calls 1 and 2 are published, and the screens use
+them. Of call 3, the reads and keeping a draft are published. Validating and
+submitting are not ([the record](ontology-maintenance/README.md#on-the-runs-and-kept-reads-2026-12-06)).
+
+- **Call 1** is the run `read-ontology-declaration-set` (catalog generation 19).
+  It reads up to 8 declarations, cut to the result sets asked for. **Run checks**
+  admits one run per page of the sample, at most two in flight.
+- **Call 2** is the run `keep-ontology-review`, which keeps the review as its
+  output, and the read `GET /sfx/v1/ontology/reviews`, which lists the newest
+  six kept for the caller. Run checks keeps each review it completes. Quality
+  trends reads the list when it opens.
+- **Call 3:** `GET /sfx/v1/ontology/change-sets` lists the change sets kept for
+  the caller, and `GET /sfx/v1/ontology/change-sets/{runId}` reads one. The
+  Change sets screen reads both. `keep-ontology-change-set` keeps a draft, but no
+  screen composes one yet; that is sfx-platform's work. Validate and submit are
+  not published. sfx-api will say when the submit contract is live.
+
+Earlier the same day:
 
 - sfx-api published `list-ontology-declarations`
   (`GET /sfx/v1/ontology/declarations`), `read-ontology-declaration`
@@ -160,6 +176,8 @@ is the owners' to decide. The screens need the calls, not a particular store.
 
 ## Until each call is published
 
-The screens keep reading the three published reads. Run checks reads the
-sample. A trend draws only the held review. The Change sets screen says that
-no change set is held. None of these is shown as a failure of the API host.
+When this was written, the screens kept reading the three published reads.
+Run checks read the sample. A trend drew only the held review. The Change sets
+screen said that no change set was held. None of these was shown as a failure
+of the API host. Since calls 1 and 2 and call 3's reads were published, only
+**Run validation** and **Submit for approval** wait. Both are disabled.

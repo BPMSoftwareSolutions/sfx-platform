@@ -1,0 +1,250 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-trail",
+ "label": "Trail",
+ "meaning": "Where the page stands, the same in both apps: Back and Forward, then the place and each level down to the page (the place's section or view, then the page's own levels), the last one where it stands; then, where the place is watched more than one way, the switch between its views, the open one lit; then Reload and Copy link. Each step, view and command is drawn as data for the parity check.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "start": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "command": "value",
+    "label": "text",
+    "glyph": "value",
+    "keys": "text"
+   }
+  },
+  "steps": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value"
+   },
+   "about": "The place, then its section or view."
+  },
+  "more": {
+   "kind": "content",
+   "about": "The page's own levels under them, each a trail step (pp-step)."
+  },
+  "views-label": {
+   "kind": "text",
+   "about": "The switch's accessible name."
+  },
+  "views": {
+   "kind": "list",
+   "fields": {
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "current": "value",
+    "about": "text"
+   },
+   "about": "The place's views, where it is watched more than one way."
+  },
+  "end": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "command": "value",
+    "label": "text",
+    "glyph": "value",
+    "keys": "text"
+   }
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "pp-trail",
+   "attrs": {
+    "aria-label": "@label"
+   },
+   "children": [
+    {
+     "tag": "span",
+     "class": "pp-trail-acts",
+     "children": [
+      {
+       "tag": "button",
+       "each": "@start",
+       "as": "a",
+       "class": "pp-act",
+       "attrs": {
+        "type": "button",
+        "aria-label": "@a/label",
+        "data-pp-command": "@a/command",
+        "data-pp-where": "trail",
+        "data-pp-label": "@a/label",
+        "data-pp-keys": "@a/keys"
+       },
+       "children": [
+        {
+         "icon": "@a/glyph",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "class": "pp-pop",
+         "attrs": {
+          "role": "tooltip"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "text": "@a/label"
+          },
+          {
+           "tag": "span",
+           "class": "pp-kbd",
+           "when": "@a/keys",
+           "text": "@a/keys"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "ol",
+     "class": "pp-steps",
+     "children": [
+      {
+       "tag": "li",
+       "each": "@steps",
+       "as": "s",
+       "class": "pp-step-item",
+       "children": [
+        {
+         "tag": "span",
+         "class": "pp-step-sep",
+         "attrs": {
+          "aria-hidden": "true"
+         },
+         "children": [
+          {
+           "icon": "chev-right",
+           "size": "xs"
+          }
+         ]
+        },
+        {
+         "tag": "a",
+         "class": "pp-step",
+         "attrs": {
+          "href": "@s/href",
+          "data-pp-step": "@s/label"
+         },
+         "children": [
+          {
+           "icon": "@s/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "text": "@s/label"
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "slot": "@more"
+      }
+     ]
+    },
+    {
+     "tag": "nav",
+     "class": "pp-views",
+     "when": "@views",
+     "attrs": {
+      "aria-label": "@views-label"
+     },
+     "children": [
+      {
+       "tag": "a",
+       "each": "@views",
+       "as": "v",
+       "class": "pp-view",
+       "attrs": {
+        "href": "@v/href",
+        "aria-current": "@v/current",
+        "data-pp-view": "@v/label",
+        "data-pp-where": "trail"
+       },
+       "children": [
+        {
+         "icon": "@v/glyph",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "text": "@v/label"
+        },
+        {
+         "tag": "span",
+         "class": "pp-pop",
+         "attrs": {
+          "role": "tooltip"
+         },
+         "text": "@v/about"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "span",
+     "class": "pp-trail-acts pp-trail-end",
+     "children": [
+      {
+       "tag": "button",
+       "each": "@end",
+       "as": "a",
+       "class": "pp-act",
+       "attrs": {
+        "type": "button",
+        "aria-label": "@a/label",
+        "data-pp-command": "@a/command",
+        "data-pp-where": "trail",
+        "data-pp-label": "@a/label",
+        "data-pp-keys": "@a/keys"
+       },
+       "children": [
+        {
+         "icon": "@a/glyph",
+         "size": "sm"
+        },
+        {
+         "tag": "span",
+         "class": "pp-pop pp-pop-end",
+         "attrs": {
+          "role": "tooltip"
+         },
+         "children": [
+          {
+           "tag": "span",
+           "text": "@a/label"
+          },
+          {
+           "tag": "span",
+           "class": "pp-kbd",
+           "when": "@a/keys",
+           "text": "@a/keys"
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

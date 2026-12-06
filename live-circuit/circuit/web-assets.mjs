@@ -2,6 +2,7 @@
 import consoleRegistry from './console/registry.json' with { type: 'json' };
 import experienceRegistry from './experience/registry.json' with { type: 'json' };
 import ontologyRegistry from './ontology/registry.json' with { type: 'json' };
+import shellRegistry from './shell/registry.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
 // The console's own files, exactly as its registry lists them.
 const consoleFiles = ['registry.json', ...consoleRegistry.documents.map(d => d.file), ...consoleRegistry.contracts, ...Object.values(consoleRegistry.emblems)];
@@ -10,7 +11,13 @@ const experienceFiles = ['registry.json', ...experienceRegistry.documents.map(d 
 // The ontology maintenance surface's own files, exactly as its registry lists them, and its screens, one address each.
 const ontologyFiles = ['registry.json', ...ontologyRegistry.documents.map(d => d.file), ...ontologyRegistry.contracts];
 const ontologyScreens = ontologyRegistry.documents.filter(d => d.as === 'page').map(d => d.file.replace(/^data\/pages\/|\.json$/g, ''));
+// The one shell's own files, exactly as its registry lists them.
+const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 export const CIRCUIT_FILES = new Map([
+  // The one shell both apps draw (shell.js), its engine and its own data.
+  ['/circuit/shell.css', ['shell.css', 'text/css; charset=utf-8']],
+  ...['shell.js','shell-data.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
+  ...shellFiles.map(file => ['/circuit/shell/' + file, ['shell/' + file, 'application/json; charset=utf-8']]),
   ['/circuit/assets/pdfcraft.js', ['assets/pdfcraft.js','text/javascript']],
   ['/circuit/assets/pdfcraft-licenses.txt', ['assets/pdfcraft-licenses.txt','text/plain']],
   ['/circuit/assets/pdfcraft_bg.wasm', ['assets/pdfcraft_bg.wasm','application/wasm']],

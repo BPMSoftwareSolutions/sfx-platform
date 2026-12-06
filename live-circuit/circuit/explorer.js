@@ -5,15 +5,15 @@
 // owns the reads, the selection and the address.
 import { createMaintenance } from './maintenance.js';
 import { workspaceUrl } from './workspace-url.mjs';
-import { $, json, session, signOut, release, footerRelease } from './site.js';
+import { $, json, session, release } from './site.js';
 import { el } from './dom.js';
 import { createCircuitRuntime } from './circuit-runtime.js';
 import { workspace, selectionForScene } from './explorer-model.mjs';
 import { createObjectiveRun, admissionBody, OBJECTIVE_CAPABILITY } from './objective-run.js';
-import { mountPane, headerSlots, consoleSlots } from './explorer-shell.js';
+import { mountPane, consoleSlots } from './explorer-shell.js';
 import { mountSprite } from './console-blocks.js';
 import { C } from './console-data.js';
-import { mountFooter } from './footer.js';
+import { mountShell } from './shell.js';
 import { keptRead } from './workspace-reads.js';
 import kinds from './experience/data/kinds.json' with { type: 'json' };
 import { createLiveWatch } from './live-watch.js';
@@ -30,13 +30,14 @@ const state = { capability: params.get('capability') ?? (params.has('run') ? '' 
 const read = path => json(path).catch(() => ({ ok: false, status: 0 }));
 const readError = result => result.body?.error?.code ?? (typeof result.body?.error === 'string' ? result.body.error : result.status ? `HTTP ${result.status}` : 'connection unavailable');
 
-// Mount the landmarks and every control before reading workspace data.
+// Mount the landmarks and every control before reading workspace data: the one shell both apps draw (its bar, rail,
+// trail with Explorer's two views, and status bar), then the console and the experience in the shell's page.
 mountSprite();
-mountPane($('region-header'), 'header', headerSlots());
+const shell = mountShell({ place: 'explorer', view: initialExperience ? 'experience' : 'circuit', reload: () => reload() });
 mountPane($('region-console'), 'main', consoleSlots());
-mountFooter();
+shell.page.append($('region-console'), $('experience-body'));
 
-let maintenance, watch, pendingSelection = null, signedIn = true;
+let maintenance, watch, pendingSelection = null, signedIn = true, consoleSteps = [], experienceSteps = [], experienceSubject = null;
 // Declarations requested by either drawing share the same in-flight promise, including a refused read.
 const declarations = new Map(), queued = [];
 let reading = 0, retainedSince = null;
@@ -86,7 +87,7 @@ const objective = createObjectiveRun({
   admit: objective => json('/workspace/runs', { method: 'POST',
     headers: { 'idempotency-key': crypto.randomUUID() }, body: JSON.stringify(admissionBody(objective)) }),
   follow: followObjectiveRun,
-  signIn: () => { location.assign('/circuit/login?return=' + encodeURIComponent(location.pathname + location.search)); },
+  signIn: () => shell.signIn(),
   currentCapability: () => state.capability,
   runState: () => ({ id: runtime.state.apiId, result: runtime.state.apiResult, output: runtime.state.output, error: runtime.state.outputError,
     run: runtime.state.apiRun, observedRun: runtime.state.apiRun }),
@@ -98,21 +99,23 @@ const runtime = createCircuitRuntime({
   scenario: id => changeScenario(id),
   location: push => syncUrl(push),
   component: id => maintenance?.component(id),
-  frame: (...args) => { maintenance?.frame(...args); watch?.frame(); if (lagText() !== statusLag) renderStatus(); },
+  frame: (...args) => { maintenance?.frame(...args); watch?.frame(); shellSoon(); if (lagText() !== statusLag) renderStatus(); },
   prepareReplay: playback => maintenance?.prepareReplay(playback),
   openRun: (row, options) => openRun(row, options),
   runsChanged: () => maintenance?.runsChanged(),
-  authenticationRequired: () => identity($('identity')).catch(() => {})
+  authenticationRequired: () => identity().catch(() => {})
 });
 maintenance = createMaintenance({ state, runtime, scenario: () => scenario(), sync: syncUrl, openCapability, openChild, readScene: readExecutedScene,
-  objective, openRun, openRecordedRun, changeScenario, scenarios: scenarioChoices, signedIn: () => signedIn });
+  objective, openRun, openRecordedRun, changeScenario, scenarios: scenarioChoices, signedIn: () => signedIn,
+  trail: steps => { consoleSteps = steps; renderShell(); }, channel });
 maintenance.restore(params);
 objective.refresh();
 
 // A navigation owns its run and child identity while the scene is loading.
 // A known run can be observed while its declaration is still in flight.
 watch = createLiveWatch({ runtime, maintenance, declaration: (path, refresh) => bodyOf(declaration(path, refresh)),
-  read: path => bodyOf(read(path)), requestedRun: () => pendingSelection?.run, render });
+  read: path => bodyOf(read(path)), requestedRun: () => pendingSelection?.run, render,
+  trail: (steps, subject) => { experienceSteps = steps; experienceSubject = subject; renderShell(); } });
 watch.show(initialUrl);
 function syncUrl(push = false) {
   const url = watch.circuitUrl(), circuit = pendingSelection ?? runtime.selection();
@@ -252,12 +255,46 @@ async function readExecutedScene({ capabilityId, namespaceId, scenarioId }) {
 
 function render() {
   maintenance.render();
-  if (!watch?.active) renderHeader();
+  renderShell();
   renderStatus();
   watch?.frame();
 }
-function renderHeader() {
-  document.title = `${state.capability ? state.capability + ' · ' : ''}Capability console · SFX`;
+// The shell's trail and title follow the open view: on Live circuit the console's own steps (the capability, then each
+// level opened beneath it) and the capability as the subject; on Experience the experience's steps and the run. The
+// switch between the views links the same run, or the same capability, either way.
+let shellKey = '', shellAt = 0;
+// From the run's frames, at most twice a second: the run the switch links may change as the live channel delivers.
+function shellSoon() { const now = performance.now(); if (now - shellAt > 500) { shellAt = now; renderShell(); } }
+function renderShell() {
+  if (!watch) return;
+  const experience = watch.active, circuit = watch.circuitUrl();
+  const owning = runtime.state.playback?.allSource ?? runtime.owningRun?.() ?? null;
+  const run = runtime.state.apiId ?? runtime.state.pinned ?? (owning ? runtime.runIdOf(owning) : null) ?? circuit.searchParams.get('run');
+  const views = { circuit: circuit.pathname + circuit.search, experience: watch.experienceHref(run, state.capability) };
+  const next = experience ? { view: 'experience', subject: experienceSubject, steps: experienceSteps, views }
+    : { view: 'circuit', subject: state.capability || null, steps: consoleSteps, views };
+  const key = JSON.stringify(next);
+  if (key !== shellKey) { shellKey = key; shell.update(next); }
+}
+// A console step in the shell's trail opens its level in place, as the console's own links do; any other click, or one
+// with a modifier, follows its address.
+shell.root.addEventListener('click', event => {
+  const a = event.target.closest('a[data-pp-step][href]');
+  if (!a || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || watch.active) return;
+  const step = consoleSteps.find(s => s.route && s.href === a.getAttribute('href'));
+  if (step) { event.preventDefault(); maintenance.follow(step.route); }
+});
+// The live channel, as the run strip says it, in the shell's status bar.
+let channelSaid = '';
+function channel({ label, tone }) {
+  if (label === channelSaid) return;
+  channelSaid = label;
+  shell.status('channel', { value: label, tone });
+}
+// Reload reads the open capability and the catalogue again, past any copy kept.
+function reload() {
+  void loadCatalog();
+  return open(true, requestedFrom(watch.circuitUrl().searchParams));
 }
 // The open capability's scenarios for the run strip's choice, offered where it
 // declares more than one or a called scenario is open.
@@ -275,7 +312,8 @@ let statusLag = '';
 const lagText = () => maintenance?.lagSaid()?.text ?? '';
 function renderStatus() {
   const d = state.document, deck = runtime.state.deck, parts = [];
-  if (state.health) parts.push(el('span', { text: `${state.health.release} · kernel ${state.health.kernelLanguage ?? ''} ${String(state.health.kernelDigest ?? '').replace('sha256:', '').slice(0, 12)}` }));
+  if (state.health) parts.push(el('span', { text: [String(state.health.release).slice(0, 12), state.health.kernelLanguage || state.health.kernelDigest
+    ? `kernel ${state.health.kernelLanguage ?? ''} ${String(state.health.kernelDigest ?? '').replace('sha256:', '').slice(0, 12)}`.trim() : null].filter(Boolean).join(' · ') }));
   if (d) parts.push(el('span', { text: `Details read ${new Date(d.readAt).toLocaleTimeString()} · ${state.detailsMs} ms · reading ${String(d.readingDefinitionSha256 ?? '').slice(0, 12)} · estate ${d.estateModelPk}` }));
   else if (state.detailsError) parts.push(el('span', { class: 'error', text: `Details: ${state.detailsError}` }));
   else if (state.capability) parts.push(el('span', { text: 'Reading capability details…' }));
@@ -288,22 +326,12 @@ function renderStatus() {
   $('status').replaceChildren(...(parts.length ? parts : [el('span', { text: 'Ready to read a capability.' })]));
 }
 
-// Identity, catalogue and controls.
-async function identity(node) {
-  if (!node) return;
+// Whether the reader may run a capability: the shell's account menu and sign-in sheet hold the session itself.
+async function identity() {
   const s = (await session()).body;
   // Running a capability needs a session where the host says observing does.
   signedIn = Boolean(s?.authenticated) || !s?.observeRequiresSession;
   maintenance?.surfaces();
-  if (s?.authenticated) {
-    const out = el('button', { type: 'button', class: 'button secondary small', text: 'Sign out' });
-    out.addEventListener('click', async () => { out.disabled = true; await signOut(); location.reload(); });
-    node.replaceChildren(el('span', { class: 'who', text: `Signed in as ${s.identifier ?? 'principal ' + s.principalId.slice(0, 8)}` }), out);
-  } else {
-    const parts = [el('a', { class: 'button secondary small', href: `/circuit/login?return=${encodeURIComponent(location.pathname + location.search)}`, text: 'Sign in' })];
-    if (s?.observeRequiresSession) parts.push(el('small', { class: 'who', text: 'Observe requires sign-in' }));
-    node.replaceChildren(...parts);
-  }
 }
 // The objective composer's run: open the universal capability's Runs level and follow it.
 async function followObjectiveRun(runId) {
@@ -373,14 +401,8 @@ async function openInitial() {
 void openInitial();
 void loadCatalog();
 // Explorer never preselects a capability: without one it is the estate home.
-read('/workspace/home').then(host => {
-  if (!host.ok) return;
-  const env = $('env');
-  if (env && host.body?.environment) { env.textContent = host.body.environment; env.hidden = false; }
-});
 release().catch(() => null).then(health => {
   state.health = health;
-  footerRelease($('release'), health);
   renderStatus();
 });
-identity($('identity')).catch(() => { if ($('identity')) $('identity').textContent = 'Session details unavailable'; });
+identity().catch(() => {});

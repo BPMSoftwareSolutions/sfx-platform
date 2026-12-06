@@ -1,0 +1,881 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/shell/navigation.json",
+ "title": "The one navigation of sfx-platform's web and desktop apps (sfx-platform, live-circuit/circuit/shell)",
+ "description": "Everything a person navigates by, in both apps, said once: the places of the rail in order with their sections and addresses, the bar's slots, the trail's actions, the status bar, every command with its keys, the command palette, the session and its sign-in sheet, the theme and the phone's tab bar. Both apps draw their shell from this document and nothing else; a client's own shell document (shell.schema.json) adds only its frame and its carriers. A label, a glyph, an order, an address or a key lives here and in no code.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "product",
+  "places",
+  "bar",
+  "rail",
+  "sections",
+  "trail",
+  "status",
+  "commands",
+  "groups",
+  "palette",
+  "session",
+  "theme",
+  "phone",
+  "states"
+ ],
+ "$defs": {
+  "name": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 48
+  },
+  "glyph": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*$",
+   "maxLength": 32,
+   "description": "One of the app's glyphs (the console's glyphs, console/data/glyphs.json), by name."
+  },
+  "label": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 48,
+   "description": "A name a person reads in the chrome: a few words."
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  },
+  "address": {
+   "type": "string",
+   "pattern": "^/circuit/[a-z/{}-]*$",
+   "maxLength": 80,
+   "description": "The page's path, the same in both apps; {section} stands for the open section's ID."
+  },
+  "keys": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "pc",
+    "mac"
+   ],
+   "properties": {
+    "pc": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 16,
+     "description": "On Windows and Linux, as the key hint draws it."
+    },
+    "mac": {
+     "type": "string",
+     "minLength": 1,
+     "maxLength": 16,
+     "description": "On macOS, as the key hint draws it."
+    }
+   }
+  },
+  "section": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "glyph",
+    "title",
+    "about"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/name",
+     "description": "Its address segment: today's, so no link changes."
+    },
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "title": {
+     "$ref": "#/$defs/label",
+     "description": "The page's title: the subject of the window's or tab's title."
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "was": {
+     "$ref": "#/$defs/label",
+     "description": "Its label today, where this document changes it (a label another place already holds)."
+    }
+   }
+  },
+  "place": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "glyph",
+    "group",
+    "address",
+    "title",
+    "about",
+    "needs"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/name"
+    },
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "group": {
+     "enum": [
+      "main",
+      "foot"
+     ],
+     "description": "main: in the rail's list, in order; foot: at the rail's foot."
+    },
+    "address": {
+     "$ref": "#/$defs/address"
+    },
+    "title": {
+     "$ref": "#/$defs/label",
+     "description": "The place's home page title."
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    },
+    "needs": {
+     "enum": [
+      "session",
+      "none"
+     ],
+     "description": "session: signed out, the place draws the sign-in sheet; none: it opens signed out too, its drafts kept on the device."
+    },
+    "section": {
+     "$ref": "#/$defs/name",
+     "description": "The section the place opens on."
+    },
+    "sections": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 16,
+     "items": {
+      "$ref": "#/$defs/section"
+     },
+     "description": "The place's sections, in the sections column, in order."
+    },
+    "view": {
+     "$ref": "#/$defs/name",
+     "description": "The view the place opens on."
+    },
+    "views": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "items"
+     ],
+     "description": "The ways a place is watched, each its own page with its own address, and the switch between them the shell draws in the trail row on each of them: Explorer's Live circuit and Experience. A place has sections or views, never both.",
+     "properties": {
+      "label": {
+       "$ref": "#/$defs/label",
+       "description": "The switch's accessible name."
+      },
+      "items": {
+       "type": "array",
+       "minItems": 2,
+       "maxItems": 4,
+       "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "id",
+         "label",
+         "glyph",
+         "address",
+         "title",
+         "about"
+        ],
+        "properties": {
+         "id": {
+          "$ref": "#/$defs/name"
+         },
+         "label": {
+          "$ref": "#/$defs/label"
+         },
+         "glyph": {
+          "$ref": "#/$defs/glyph"
+         },
+         "address": {
+          "$ref": "#/$defs/address"
+         },
+         "title": {
+          "$ref": "#/$defs/label"
+         },
+         "about": {
+          "$ref": "#/$defs/words"
+         }
+        }
+       }
+      }
+     }
+    },
+    "strip": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "glyph",
+      "about",
+      "controls"
+     ],
+     "description": "The run strip a place watched over a run keeps over each of its views, under the trail row, the same on every view and in both apps: its controls in the order they stand. Explorer's, from the run strip both apps draw today over the console and the experience.",
+     "properties": {
+      "label": {
+       "$ref": "#/$defs/label",
+       "description": "The strip's accessible name."
+      },
+      "glyph": {
+       "$ref": "#/$defs/glyph"
+      },
+      "about": {
+       "$ref": "#/$defs/words"
+      },
+      "controls": {
+       "type": "array",
+       "minItems": 8,
+       "maxItems": 8,
+       "description": "Every control the strip draws, once each, in the order it stands.",
+       "prefixItems": [
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "run"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "objective"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "replay"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "pause"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "step"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "seek"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "speed"
+          }
+         }
+        },
+        {
+         "$ref": "#/$defs/strip-control",
+         "properties": {
+          "id": {
+           "const": "live"
+          }
+         }
+        }
+       ],
+       "items": false
+      }
+     }
+    }
+   },
+   "dependentRequired": {
+    "sections": [
+     "section"
+    ],
+    "section": [
+     "sections"
+    ],
+    "views": [
+     "view"
+    ],
+    "view": [
+     "views"
+    ],
+    "strip": [
+     "views"
+    ]
+   },
+   "not": {
+    "required": [
+     "sections",
+     "views"
+    ]
+   }
+  },
+  "slot": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "glyph",
+    "about"
+   ],
+   "properties": {
+    "id": {
+     "enum": [
+      "brand",
+      "search",
+      "environment",
+      "theme",
+      "account"
+     ]
+    },
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "command": {
+     "$ref": "#/$defs/name",
+     "description": "The command the slot runs."
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "command": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "glyph",
+    "group",
+    "home",
+    "about"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/name"
+    },
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "group": {
+     "$ref": "#/$defs/name",
+     "description": "One of groups: where the palette and the shortcuts sheet list it."
+    },
+    "home": {
+     "enum": [
+      "bar",
+      "trail",
+      "rail",
+      "account",
+      "status",
+      "palette"
+     ],
+     "description": "Where the shell draws it, in both apps. Every command is in the palette too."
+    },
+    "keys": {
+     "$ref": "#/$defs/keys",
+     "description": "Its keys, the same in both apps. A command without keys is reached by its home and the palette."
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "state": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "glyph",
+    "tone"
+   ],
+   "properties": {
+    "id": {
+     "$ref": "#/$defs/name"
+    },
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "tone": {
+     "enum": [
+      "good",
+      "warn",
+      "danger",
+      "quiet"
+     ]
+    }
+   }
+  },
+  "strip-control": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "id",
+    "label",
+    "glyph",
+    "about"
+   ],
+   "properties": {
+    "id": {
+     "enum": [
+      "run",
+      "objective",
+      "replay",
+      "pause",
+      "step",
+      "seek",
+      "speed",
+      "live"
+     ],
+     "description": "run: run the open capability from its input contract; objective: the objective composer; replay, pause, step: the clock; seek: the track of the run's steps; speed: the flow policy's rates; live: back to the newest run."
+    },
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  }
+ },
+ "properties": {
+  "$schema": {
+   "const": "contracts/navigation.schema.json"
+  },
+  "about": {
+   "$ref": "#/$defs/words"
+  },
+  "product": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "brand",
+    "glyph",
+    "home",
+    "title",
+    "about"
+   ],
+   "properties": {
+    "brand": {
+     "$ref": "#/$defs/label"
+    },
+    "glyph": {
+     "$ref": "#/$defs/glyph"
+    },
+    "home": {
+     "$ref": "#/$defs/name",
+     "description": "The place the brand opens."
+    },
+    "title": {
+     "type": "string",
+     "pattern": "\\{subject\\}.*\\{place\\}",
+     "maxLength": 60,
+     "description": "Every window's and tab's title: the page's subject, then its place."
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "places": {
+   "type": "array",
+   "minItems": 2,
+   "maxItems": 10,
+   "items": {
+    "$ref": "#/$defs/place"
+   },
+   "description": "The rail, in order: the main places, then the foot's."
+  },
+  "bar": {
+   "type": "array",
+   "minItems": 5,
+   "maxItems": 5,
+   "items": {
+    "$ref": "#/$defs/slot"
+   },
+   "description": "The bar's slots, in order, left to right."
+  },
+  "rail": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "collapse",
+    "expand",
+    "narrow"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "collapse": {
+     "$ref": "#/$defs/label"
+    },
+    "expand": {
+     "$ref": "#/$defs/label"
+    },
+    "narrow": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "sections": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/label"
+    }
+   }
+  },
+  "trail": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "actions"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "actions": {
+     "type": "array",
+     "items": {
+      "$ref": "#/$defs/name"
+     },
+     "minItems": 1,
+     "maxItems": 6,
+     "description": "The commands at the trail's ends, in order."
+    }
+   }
+  },
+  "status": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 8,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label",
+     "about"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "label": {
+      "$ref": "#/$defs/label"
+     },
+     "about": {
+      "$ref": "#/$defs/words"
+     }
+    }
+   },
+   "description": "The status bar's items, in order."
+  },
+  "commands": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 40,
+   "items": {
+    "$ref": "#/$defs/command"
+   }
+  },
+  "groups": {
+   "type": "array",
+   "minItems": 1,
+   "maxItems": 8,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "label"
+    ],
+    "properties": {
+     "id": {
+      "$ref": "#/$defs/name"
+     },
+     "label": {
+      "$ref": "#/$defs/label"
+     }
+    }
+   }
+  },
+  "palette": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "placeholder",
+    "places",
+    "sections",
+    "commands",
+    "capabilities",
+    "capabilities-about",
+    "runs",
+    "runs-about",
+    "close"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/label"
+    },
+    "placeholder": {
+     "$ref": "#/$defs/words"
+    },
+    "places": {
+     "$ref": "#/$defs/label"
+    },
+    "sections": {
+     "type": "string",
+     "pattern": "\\{place\\}",
+     "maxLength": 48
+    },
+    "commands": {
+     "$ref": "#/$defs/label"
+    },
+    "capabilities": {
+     "$ref": "#/$defs/label"
+    },
+    "capabilities-about": {
+     "$ref": "#/$defs/words"
+    },
+    "runs": {
+     "$ref": "#/$defs/label"
+    },
+    "runs-about": {
+     "$ref": "#/$defs/words"
+    },
+    "close": {
+     "$ref": "#/$defs/label"
+    }
+   }
+  },
+  "session": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "states",
+    "who",
+    "expires",
+    "sheet"
+   ],
+   "properties": {
+    "states": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 8,
+     "items": {
+      "$ref": "#/$defs/state"
+     }
+    },
+    "who": {
+     "type": "string",
+     "pattern": "\\{who\\}",
+     "maxLength": 60
+    },
+    "expires": {
+     "type": "string",
+     "pattern": "\\{at\\}",
+     "maxLength": 60
+    },
+    "sheet": {
+     "type": "object",
+     "additionalProperties": {
+      "$ref": "#/$defs/words"
+     },
+     "required": [
+      "choose",
+      "choose-about",
+      "workspace",
+      "use",
+      "change",
+      "title",
+      "again",
+      "again-about",
+      "username",
+      "password",
+      "show",
+      "submit",
+      "local",
+      "local-about",
+      "help",
+      "kept",
+      "return"
+     ],
+     "description": "The sign-in sheet's words, the same in both apps."
+    }
+   }
+  },
+  "theme": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "key",
+    "default",
+    "options",
+    "about"
+   ],
+   "properties": {
+    "key": {
+     "const": "sfx.theme",
+     "description": "One key for every page, in both apps."
+    },
+    "default": {
+     "enum": [
+      "system",
+      "dark",
+      "light"
+     ]
+    },
+    "options": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 2,
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "id",
+       "label"
+      ],
+      "properties": {
+       "id": {
+        "enum": [
+         "dark",
+         "light"
+        ]
+       },
+       "label": {
+        "$ref": "#/$defs/label"
+       }
+      }
+     }
+    },
+    "about": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "phone": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tabs",
+    "more",
+    "more-about",
+    "below"
+   ],
+   "properties": {
+    "tabs": {
+     "type": "array",
+     "minItems": 2,
+     "maxItems": 4,
+     "items": {
+      "$ref": "#/$defs/name"
+     },
+     "description": "The places the phone's tab bar holds, in order; the rest are under More."
+    },
+    "more": {
+     "$ref": "#/$defs/label"
+    },
+    "more-about": {
+     "$ref": "#/$defs/words"
+    },
+    "below": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "states": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "loading",
+    "refused",
+    "empty",
+    "signed-out"
+   ],
+   "properties": {
+    "loading": {
+     "type": "string",
+     "pattern": "\\{place\\}",
+     "maxLength": 120
+    },
+    "refused": {
+     "type": "string",
+     "pattern": "\\{place\\}",
+     "maxLength": 160
+    },
+    "empty": {
+     "type": "string",
+     "pattern": "\\{place\\}",
+     "maxLength": 120
+    },
+    "signed-out": {
+     "type": "string",
+     "pattern": "\\{place\\}",
+     "maxLength": 200
+    }
+   },
+   "description": "What a place's page says in each state, the same in both apps."
+  }
+ }
+}

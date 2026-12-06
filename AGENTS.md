@@ -44,8 +44,9 @@ or "execution runtime". The
   own source in `live-circuit/circuit/experience/`, shared by both clients. Read the
   [capability experience skill](docs/implementation-skills/capability-experience/README.md) before working on it.
 - The ontology maintenance surface (`/circuit/ontology/<screen>`) reviews the estate's declarations
-  in both clients. It observes no run and is not an estate workspace. It reads only published reads,
-  and the sample only when the person runs the checks. Its contracts and data are its own source in
+  in both clients. It observes no estate run and is not an estate workspace. It reads only published
+  reads. Only the person's **Run checks** admits runs: the sample, read in pages, then the review kept.
+  Its contracts and data are its own source in
   `live-circuit/circuit/ontology/`. Read the
   [ontology maintenance skill](docs/implementation-skills/ontology-maintenance/README.md) before working on it.
 - Ship nothing synthetic: no example, fixture or simulation data in either client. Show API

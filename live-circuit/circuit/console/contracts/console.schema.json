@@ -448,8 +448,7 @@
       "pause",
       "step",
       "seek",
-      "live",
-      "theme"
+      "live"
      ],
      "properties": {
       "run": {
@@ -468,9 +467,6 @@
        "$ref": "#/$defs/said"
       },
       "live": {
-       "$ref": "#/$defs/said"
-      },
-      "theme": {
        "$ref": "#/$defs/said"
       }
      },

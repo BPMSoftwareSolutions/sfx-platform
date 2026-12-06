@@ -68,42 +68,6 @@
    ]
   }
  },
- "top": [
-  {
-   "block": "om-bar",
-   "brand": "@surface/bar/brand",
-   "product": "@surface/bar/product",
-   "home": "findings",
-   "environment": "@surface/bar/environment",
-   "environment-about": "@surface/bar/environment-about",
-   "search": "@surface/bar/search",
-   "search-href": "explorer",
-   "search-about": "@surface/bar/search-about",
-   "person": "@surface/bar/person"
-  }
- ],
- "panels": {
-  "left": {
-   "title": "@surface/bar/product",
-   "blocks": [
-    {
-     "block": "om-nav",
-     "label": "@surface/bar/nav",
-     "items": {
-      "each": "@surface/nav",
-      "as": "s",
-      "fields": {
-       "href": "{@key}",
-       "label": "@s/label",
-       "glyph": "@s/glyph",
-       "about": "@s/about",
-       "current": "@select/{@here}/{@key}?"
-      }
-     }
-    }
-   ]
-  }
- },
  "blocks": [
   {
    "block": "om-head",
