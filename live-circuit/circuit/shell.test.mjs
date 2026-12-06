@@ -80,6 +80,17 @@ test('the observed pages expect 102 cells in each app: 204, 3 pages × 2 apps', 
   assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 204);
 });
 
+test("the bar marks each of its slots with the slot's name, never with what it holds now", () => {
+  const bar = loaded.find(d => d.doc.id === 'pp-bar').doc, marked = [];
+  const walk = n => { if (n && typeof n === 'object') { if (n.attrs?.['data-pp-bar']) marked.push([n.attrs['data-pp-bar'], n.attrs['data-pp-label']]); Object.values(n).forEach(walk); } };
+  walk(bar.parts ?? bar);
+  assert(marked.length >= nav.bar.length);
+  // What a slot holds (the workspace's environment, who is signed in, until when) changes as the session is read; its
+  // name does not.
+  const held = ['@environment', '@who', '@workspace', '@expires'];
+  for (const [id, label] of marked) assert(!held.includes(label), `the bar's ${id} is marked with what it holds, ${label}`);
+});
+
 test('every command the navigation gives keys has them on both platforms, and none shares them with another', () => {
   const seen = new Map();
   for (const c of nav.commands.filter(c => c.keys)) {

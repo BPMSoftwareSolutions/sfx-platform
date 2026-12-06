@@ -138,7 +138,7 @@ export function mountShell(initial) {
     const ws = places.get('workspace');
     return { label: N.product.brand, brand: B.brand.label, 'brand-href': addressOf(places.get(N.product.home)), 'brand-about': B.brand.about,
       search: B.search.label, 'search-href': '#palette', 'search-keys': keysOf(commands.get('palette')), 'search-about': B.search.about,
-      environment: s.environment || hostOf(s.workspace) || B.environment.label, 'environment-glyph': B.environment.glyph, 'environment-href': addressOf(ws),
+      environment: s.environment || hostOf(s.workspace) || B.environment.label, 'environment-label': B.environment.label, 'environment-glyph': B.environment.glyph, 'environment-href': addressOf(ws),
       'environment-about': fill(B.environment.about, {}) + (s.workspace ? ' ' + hostOf(s.workspace) : ''),
       theme: B.theme.label, themes: N.theme.options.map(o => ({ id: o.id, label: o.label, href: '#theme-' + o.id })),
       account: B.account.label, open: st.account ? 'open' : '', who: s.who ? fill(N.session.who, { who: s.who }) : N.session.states.find(x => x.id === s.state)?.label ?? '',

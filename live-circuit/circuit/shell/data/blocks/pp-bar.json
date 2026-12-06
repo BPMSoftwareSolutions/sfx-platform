@@ -40,6 +40,11 @@
    "kind": "text",
    "required": true
   },
+  "environment-label": {
+   "kind": "text",
+   "required": true,
+   "about": "The slot's name, which marks it: what it holds changes as the session is read."
+  },
   "environment-glyph": {
    "kind": "value",
    "required": true
@@ -198,7 +203,7 @@
      "attrs": {
       "href": "@environment-href",
       "data-pp-bar": "environment",
-      "data-pp-label": "@environment"
+      "data-pp-label": "@environment-label"
      },
      "children": [
       {
