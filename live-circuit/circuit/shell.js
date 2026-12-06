@@ -54,6 +54,8 @@ const web = {
   theme: { get: async () => { try { return localStorage.getItem(N.theme.key) ?? localStorage.getItem('sfx.console.theme'); } catch { return null; } },
     set: async v => { try { localStorage.setItem(N.theme.key, v); } catch {} } },
   link: () => location.href,
+  // The platform's status: the web app's own health.
+  status: () => '/healthz',
   openTab: href => window.open(href, '_blank', 'noopener'),
   workspaceReadonly: true,
   onSessionRequired: () => {},
@@ -62,7 +64,7 @@ const web = {
 const desktop = bridge && {
   async session() {
     const s = await bridge.status().then(r => r.ok ? r.value : null).catch(() => null);
-    return { state: !s ? 'unavailable' : s.local ? 'local' : s.verified ? 'verified' : s.endpoint ? (s.reason === 'SESSION_EXPIRED' ? 'expired' : 'signed-out') : 'signed-out',
+    return { state: !s || s.reason === 'IDENTITY_UNAVAILABLE' ? 'unavailable' : s.local ? 'local' : s.verified ? 'verified' : s.reason === 'SESSION_EXPIRED' ? 'expired' : 'signed-out',
       who: s?.identifier ?? (s?.principalId ? 'principal ' + String(s.principalId).slice(0, 8) : ''), expires: s?.expiresAt ?? null,
       workspace: s?.endpoint ?? '', environment: environmentOf(s?.endpoint ?? '') };
   },
@@ -71,11 +73,14 @@ const desktop = bridge && {
     const s = await bridge.status().catch(() => null);
     if (workspace && workspace !== s?.value?.endpoint) { const c = await bridge.connect(workspace); if (!c.ok) return { ok: false, code: c.error }; }
     const r = await bridge.login({ username, password });
-    return r.ok ? { ok: true } : { ok: false, code: r.error };
+    return r.ok ? { ok: true, principal: r.value?.principalId ?? null } : { ok: false, code: r.error };
   },
-  async signOut() { await bridge.logout(); },
+  // Signed out on this device; LOGOUT_UNCONFIRMED where the server's revocation of the session was not confirmed.
+  async signOut() { const r = await bridge.logout().catch(() => null); return r?.ok && r.value?.remoteRevocationConfirmed === false ? 'LOGOUT_UNCONFIRMED' : null; },
   theme: { get: async () => (await bridge.preference(N.theme.key).catch(() => null))?.value ?? null, set: v => bridge.preference(N.theme.key, v) },
   link: () => 'sfx://' + location.pathname.slice(1) + location.search,
+  // The platform's status: the Workspace page, which states the session, the workspace API and the app's release.
+  status: () => addressOf(N.places.find(p => p.id === 'workspace')),
   openTab: href => bridge.openTab(href),
   workspaceReadonly: false,
   onSessionRequired: listener => bridge.onSessionRequired(listener),
@@ -95,7 +100,8 @@ function applyTheme() {
   for (const f of themed) f(t);
 }
 export const theme = { now: themeNow, follow(f) { themed.add(f); f(themeNow()); },
-  async set(t) { chosen = t; await carrier.theme.set(t); applyTheme(); } };
+  // The page wears the theme the moment it is chosen; the app keeps it for the next visit after.
+  async set(t) { chosen = t; applyTheme(); await carrier.theme.set(t); } };
 media?.addEventListener?.('change', () => { if (!chosen) applyTheme(); });
 
 // ------------------------------------------------------------------------------------------------ explanations
@@ -201,7 +207,7 @@ export function mountShell(initial) {
       readonly: carrier.workspaceReadonly ? 'readonly' : '', 'workspace-note': carrier.workspaceReadonly ? 'Chosen by this site.' : 'Use the HTTPS address your administrator gave you.',
       change: S.change, title: s.state === 'expired' ? S.again : S.title, username: S.username, password: S.password, show: S.show, submit: S.submit,
       return: fill(S.return, { place: back.label }), local: S.local, 'local-href': addressOf(places.get('providers')), 'local-about': S['local-about'],
-      kept: S.kept, help: S.help, error: st.sheet.error, progress: st.sheet.progress };
+      kept: S.kept, help: S.help, error: st.sheet.error, progress: st.sheet.progress, busy: st.sheet.busy ? 'disabled' : '' };
   }
 
   let shown = null;
@@ -222,6 +228,8 @@ export function mountShell(initial) {
       shown = st.overlay;
       opened();
     } else if (st.overlay === 'sheet') redraw(hosts.overlay, n => draw(n, 'pp-sheet', sheetSlots()));
+    // The sheet stands over the page: nothing beneath it takes input or focus until it is put away.
+    for (const k of ['bar', 'rail', 'sections', 'trail', 'page', 'status', 'tabs']) hosts[k].inert = st.overlay === 'sheet';
     document.title = fill(N.product.title, { subject: st.subject ?? p.title, place: p.label });
     initial.changed?.({ session: st.session, release: st.release });
   }
@@ -275,9 +283,14 @@ export function mountShell(initial) {
     if (id === 'rail') { st.collapsed = !st.collapsed; try { localStorage.setItem('sfx.rail', st.collapsed ? 'collapsed' : 'open'); } catch {} return render(); }
     if (id === 'theme') return theme.set(themeNow() === 'dark' ? 'light' : 'dark');
     if (id === 'shortcuts') { st.overlay = 'keys'; return render(); }
-    if (id === 'status') return void location.assign('/healthz');
+    if (id === 'status') return void location.assign(carrier.status());
     if (id === 'change-workspace' || id === 'sign-in') { st.sheet.error = ''; st.overlay = 'sheet'; return render(); }
-    if (id === 'sign-out') { await carrier.signOut(); st.session = { ...st.session, state: 'signed-out', who: '', expires: null }; st.overlay = 'sheet'; return render(); }
+    if (id === 'sign-out') {
+      // Signed out on this device; where the app could not confirm the server revoked the session, the sheet says so.
+      const said = await carrier.signOut();
+      st.session = { ...st.session, state: 'signed-out', who: '', expires: null };
+      st.sheet = { ...st.sheet, error: said ? refusals[said] ?? '' : '', progress: '', busy: false }; st.overlay = 'sheet'; return render();
+    }
   }
   const needsSession = () => place().needs === 'session';
   function say(id, said) { st.said[id] = said; render(); }
@@ -301,12 +314,24 @@ export function mountShell(initial) {
   root.addEventListener('submit', async e => {
     const f = e.target.closest('[data-pp-form="sign-in"]'); if (!f) return;
     e.preventDefault();
+    // One sign-in at a time: while one is under way the sheet takes no second.
+    if (st.sheet.busy) return;
     const v = { workspace: f.elements.workspace.value.trim(), username: f.elements.username.value.trim(), password: f.elements.password.value };
     f.elements.password.value = '';
-    st.sheet = { ...st.sheet, workspace: v.workspace, error: '', progress: 'Signing in…' }; render();
+    st.sheet = { ...st.sheet, workspace: v.workspace, error: '', progress: 'Signing in…', busy: true }; render();
     const r = await carrier.signIn(v).catch(() => ({ ok: false, code: 'IDENTITY_UNAVAILABLE' }));
-    if (r.ok) { st.sheet.progress = 'Signed in.'; render(); return void (initial.signedIn ? initial.signedIn() : location.reload()); }
-    st.sheet = { ...st.sheet, error: refusals[r.code] ?? `Sign-in was refused (${r.code}).`, progress: '' }; render();
+    if (r.ok) {
+      st.sheet.progress = 'Signed in.'; render();
+      if (initial.signedIn) return void initial.signedIn();
+      // A page holding a person's unsent work (a draft) may keep it through a sign-in of the principal it was read under:
+      // it takes the sign-in itself (pp-signed-in, cancelled), and the shell reads the session again and closes the sheet.
+      // Every other page loads again.
+      if (document.dispatchEvent(new CustomEvent('pp-signed-in', { cancelable: true, detail: { principal: r.principal ?? null } }))) return void location.reload();
+      st.session = await carrier.session(); st.overlay = null; st.sheet = { ...st.sheet, progress: '', busy: false }; return void render();
+    }
+    // Refused: the sheet says why, keeps the username and returns the person to the emptied password.
+    st.sheet = { ...st.sheet, error: refusals[r.code] ?? `Sign-in was refused (${r.code}).`, progress: '', busy: false }; render();
+    hosts.overlay.querySelector('[data-pp-form="sign-in"]')?.elements.password.focus();
   });
   root.addEventListener('pointerover', e => { const p = popOf(e); if (p) explain(p); });
   root.addEventListener('pointerout', e => { if (!e.relatedTarget || !e.target.closest(':has(> .pp-pop)')?.contains(e.relatedTarget)) shut(); });
@@ -320,6 +345,13 @@ export function mountShell(initial) {
     if (e.key === '?' && !typing && !mod && !e.altKey) { e.preventDefault(); return void run('shortcuts'); }
     if (e.key === 'Escape' && st.overlay && st.overlay !== 'sheet') { e.preventDefault(); return void run('close'); }
     if (e.key === 'Escape' && st.account) { st.account = false; return render(); }
+    // The sheet keeps keyboard focus: Tab past its last control comes round to its first, and Shift Tab the other way.
+    if (e.key === 'Tab' && st.overlay === 'sheet') {
+      const items = [...hosts.overlay.querySelectorAll('input, button, a[href], select, textarea')].filter(n => !n.disabled && n.getClientRects().length);
+      const at = items.indexOf(document.activeElement), last = items.length - 1;
+      if (e.shiftKey ? at <= 0 : at < 0 || at === last) { e.preventDefault(); items[e.shiftKey ? last : 0]?.focus(); }
+      return;
+    }
     if (st.overlay === 'palette' && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) {
       const items = [...hosts.overlay.querySelectorAll('li:not([hidden]) .pp-palette-item')].filter(a => !a.closest('[hidden]'));
       const at = items.indexOf(document.activeElement);
@@ -328,7 +360,17 @@ export function mountShell(initial) {
     }
   });
   carrier.onCommand(id => commands.has(id) ? run(id) : places.has(id) ? location.assign(placeHref(places.get(id))) : null);
-  carrier.onSessionRequired(() => { st.session = { ...st.session, state: 'expired' }; st.overlay = 'sheet'; render(); });
+  // The session needed again. An ended session puts the sheet over the page at once, saying why. A read the workspace
+  // refused (SESSION_CHECK_REQUIRED) asks for the session to be checked first: still verified, nothing is asked of the
+  // person and the page reports the refused read itself; not, the sheet says why.
+  carrier.onSessionRequired(async required => {
+    const reason = required?.reason;
+    const s = reason === 'SESSION_CHECK_REQUIRED' ? await carrier.session() : { ...st.session, state: 'expired' };
+    st.session = s;
+    if (s.state === 'verified') return render();
+    st.sheet = { ...st.sheet, error: refusals[s.state === 'unavailable' ? 'IDENTITY_UNAVAILABLE' : reason] ?? '', progress: '', busy: false };
+    st.overlay = 'sheet'; render();
+  });
 
   // ---------------------------------------------------------------------------------------------- mount, then read
   carrier.theme.get().then(t => { chosen = N.theme.options.some(o => o.id === t) ? t : null; applyTheme(); });
@@ -336,6 +378,8 @@ export function mountShell(initial) {
   render();
   carrier.session().then(s => {
     st.session = s;
+    // The sheet says why a session it was handed cannot open the page: the identity service unreachable, or the session ended.
+    if (!st.sheet.error) st.sheet.error = s.state === 'unavailable' ? refusals.IDENTITY_UNAVAILABLE : s.state === 'expired' ? refusals.SESSION_EXPIRED : '';
     if (s.state !== 'verified' && s.state !== 'local' && needsSession() && initial.signIn !== false) st.overlay = 'sheet';
     render();
   });
@@ -361,4 +405,14 @@ const refusals = {
   IDENTITY_RESPONSE_INVALID: 'The identity service returned an unexpected response. No session was kept.',
   SAME_ORIGIN_JSON_REQUIRED: 'The request was refused by the same-origin check.',
   ENDPOINT_INVALID: 'Enter the HTTPS address of a workspace API.',
+  // The desktop's own: its protected store and its one sign-in at a time.
+  HTTPS_ENDPOINT_REQUIRED: 'Enter the HTTPS address of a workspace API.',
+  SESSION_EXPIRED: 'Your session has expired. Sign in again to continue.',
+  SESSION_REJECTED: 'Please sign in again to continue.',
+  SESSION_SCOPE_INVALID: 'Please sign in again to continue.',
+  LOGIN_REQUIRED: 'Please sign in again to continue.',
+  LOGIN_INCOMPLETE: 'Your session could not be saved, and its revocation could not be confirmed. Unlock your device’s credential store, then sign in again.',
+  LOGIN_OPERATION_IN_PROGRESS: 'Another sign-in is still in progress. Wait, then try again.',
+  LOGOUT_UNCONFIRMED: 'Signed out on this device. The server’s revocation could not be confirmed: the session may stay valid there until it expires.',
+  SECURE_SESSION_STORE_UNAVAILABLE: 'Protected session storage is unavailable. Unlock your Windows account, macOS Keychain or Linux keyring, then try again.',
 };

@@ -5,7 +5,6 @@ import path from 'node:path';
 import { sessionStore } from '../../clients/api/session-store.mjs';
 import { authenticate, authEndpoint } from '../../clients/api/auth.mjs';
 import { createSessionLifecycle } from '../src/session.mjs';
-import { createAuthState } from '../src/ui/auth-state.mjs';
 
 const endpoint = 'https://auth-fixture.invalid';
 const principalId = '11111111-1111-4111-8111-111111111111';
@@ -156,34 +155,4 @@ try {
   assert.throws(identity.connection, /VERIFICATION_REQUIRED/);
 } finally { identity.dispose(); rmSync(temporary, { recursive: true, force: true }); }
 
-let phase, entered = [], cleared = 0, locks = 0, loginCalls = 0, verifyCalls = 0, failCode, waitLogin;
-let saved = false, currentPrincipal = principalId, currentEndpoint = endpoint;
-const bridge = async (method, value) => {
-  if (method === 'status') return { state: saved ? 'session-available' : 'disconnected', endpoint: currentEndpoint };
-  if (method === 'connect') { currentEndpoint = value; saved = false; return { state: 'disconnected', endpoint: value }; }
-  if (method === 'login') { loginCalls++; if (waitLogin) await new Promise(resolve => { waitLogin = resolve; }); if (failCode) throw new Error(failCode); saved = true; return metadata; }
-  if (method === 'verify') { verifyCalls++; if (failCode) throw new Error(failCode); return { ...metadata, endpoint: currentEndpoint, principalId: currentPrincipal }; }
-  if (method === 'logout') { saved = false; return { remoteRevocationConfirmed: false }; }
-};
-const model = createAuthState({ native: bridge, render: s => { phase = s; }, lock: () => locks++, enter: (s, same, refused) => entered.push({ s, same, refused }), clearContext: () => cleared++ });
-await model.start(); assert.equal(phase.phase, 'signin'); assert.equal(entered.length, 0);
-waitLogin = true; const credentials = { username: 'fixture', password: 'fixture' }; const signing = model.login(credentials);
-assert.equal(phase.phase, 'signing'); await model.login({ username: 'duplicate', password: 'fixture' }); assert.equal(loginCalls, 1);
-waitLogin(); waitLogin = null; await signing;
-assert.equal(verifyCalls, 1); assert.equal(credentials.password, ''); assert.equal(entered.length, 1); assert.equal(cleared, 1);
-await model.requireSession('SESSION_EXPIRED'); assert.equal(phase.contextual, true); assert.match(phase.message, /expired/);
-failCode = 'AUTHENTICATION_REJECTED'; await model.login({ username: 'fixture', password: 'fixture' }); assert.equal(phase.phase, 'signin'); assert.equal(entered.length, 1);
-failCode = null; await model.login({ username: 'fixture', password: 'fixture' }); assert.equal(entered.at(-1).same, true); assert.equal(cleared, 1);
-failCode = 'IDENTITY_UNAVAILABLE'; await model.requireSession('SESSION_CHECK_REQUIRED'); assert.equal(phase.phase, 'unavailable'); assert.equal(saved, true);
-failCode = null; const loginCount = loginCalls; await model.retry(); assert.equal(loginCalls, loginCount, 'Retry verifies a saved session without a new login');
-await model.requireSession('SESSION_REJECTED'); assert(!phase.message.includes('expired')); currentPrincipal = sessionId;
-await model.login({ username: 'other', password: 'fixture' }); assert.equal(entered.at(-1).same, false); assert.equal(cleared, 2);
-await model.requireSession('SESSION_CHECK_REQUIRED'); assert.equal(entered.at(-1).refused, true);
-const beforeReplacement = loginCalls;
-await model.requireSession('SESSION_REPLACED'); assert.equal(phase.phase, 'ready');
-assert.equal(entered.at(-1).refused, false); assert.equal(loginCalls, beforeReplacement);
-model.change(); await model.select('https://another-fixture.invalid'); assert.equal(cleared, 3); assert.equal(phase.contextual, false);
-failCode = 'IDENTITY_UNAVAILABLE'; await model.login({ username: 'fixture', password: 'fixture' }); assert.equal(phase.phase, 'signin', 'A fresh failure needs password re-entry');
-failCode = null; await model.logout(); assert.match(phase.message, /revocation could not be confirmed/);
-assert(locks > 0);
-console.log('PASS: native verification gate, scope/race isolation, failed-save revocation, no plaintext/renderer tokens, explicit auth states, duplicate guard, recovery and no action replay (fixture services).');
+console.log('PASS: native verification gate, scope/race isolation, failed-save revocation, no plaintext/renderer tokens, and expiry (fixture services). The sign-in sheet over each page is drawn by the shell (desktop/test/desktop.mjs).');

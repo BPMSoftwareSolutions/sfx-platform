@@ -9,8 +9,10 @@
 .cm-null{margin:0;color:var(--muted);font-style:italic}
 
 /* Popups: what an icon, a chip or a tile indicates, at full fidelity, on hover or focus. */
-.cm-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:20;display:flex;flex-direction:column;gap:4px;width:max-content;max-width:340px;padding:9px 11px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);box-shadow:0 12px 30px rgba(0,0,0,.35);color:var(--text);font-size:12px;font-weight:400;line-height:1.45;text-align:left;white-space:normal;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .2s,visibility .15s .2s}
-:is(.cm-vital,.cm-guide,.cm-flag):is(:hover,:focus-visible,:focus-within)>.cm-pop{opacity:1;visibility:visible}
+.cm-pop{position:absolute;left:0;top:calc(100% + 6px);z-index:20;flex-direction:column;gap:4px;width:max-content;max-width:340px;padding:9px 11px;border:1px solid var(--line-2);border-radius:10px;background:var(--bg-2);box-shadow:0 12px 30px rgba(0,0,0,.35);color:var(--text);font-size:12px;font-weight:400;line-height:1.45;text-align:left;white-space:normal;display:none;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s .2s,visibility .15s .2s,display .15s .2s allow-discrete}
+/* A closed explanation is not displayed, so it never widens the page; an open one fades in. */
+:is(.cm-vital,.cm-guide,.cm-flag):is(:hover,:focus-visible,:focus-within)>.cm-pop{display:flex;opacity:1;visibility:visible}
+@starting-style{:is(.cm-vital,.cm-guide,.cm-flag):is(:hover,:focus-visible,:focus-within)>.cm-pop{opacity:0}}
 
 /* Badges. */
 .cm-badge{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--cm-tone,var(--muted)) 16%,transparent);color:var(--cm-tone,var(--muted));font-size:11.5px;font-weight:500;white-space:nowrap}
@@ -123,7 +125,7 @@
 .cm-w-received{fill:var(--gold)}
 .cm-w-pending{fill:var(--accent-light)}
 .cm-w-returned{fill:var(--green)}
-.cm-circuit.cm-fit{width:100%;height:var(--cm-room,calc(100vh - 190px));min-height:320px;max-height:none}
+.cm-circuit.cm-fit{width:100%;height:var(--cm-room,calc(100vh - 190px));min-height:240px;max-height:none}
 .cm-circuit.cm-dots{background-image:radial-gradient(rgba(var(--accent-rgb),.22) 1.1px,transparent 1.6px);background-size:22px 22px}
 /* The camera over a circuit whose view holds one (blocks/camera.json): zoom out, the zoom, zoom in, fit. */
 .cm-camera{display:flex;align-items:center;gap:2px;height:40px;box-sizing:border-box;padding:0 5px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--bg-2) 90%,transparent);backdrop-filter:blur(6px);box-shadow:0 8px 24px rgba(0,0,0,.32);font-size:12.5px;color:var(--muted)}
@@ -236,7 +238,8 @@
 .cm-tool .cm-pop{left:auto;right:0}
 .cm-tool-count{min-width:18px;padding:0 6px;border-radius:999px;background:var(--accent);color:#fff;font-size:11px;font-weight:600;line-height:18px;text-align:center}
 :is(.cm-view,.cm-cap,.cm-tool,.cm-trail-link,.cm-lens-step,.cm-lens-act):focus-visible{outline:2px solid var(--accent-2);outline-offset:2px}
-:is(.cm-view,.cm-cap,.cm-tool):is(:hover,:focus-visible)>.cm-pop{opacity:1;visibility:visible}
+:is(.cm-view,.cm-cap,.cm-tool):is(:hover,:focus-visible)>.cm-pop{display:flex;opacity:1;visibility:visible}
+@starting-style{:is(.cm-view,.cm-cap,.cm-tool):is(:hover,:focus-visible)>.cm-pop{opacity:0}}
 
 /* The drill trail: how deep the page is, each level a glyph and its name. */
 .cm-trail{display:flex;flex-wrap:wrap;align-items:center;gap:2px;font-size:13px}

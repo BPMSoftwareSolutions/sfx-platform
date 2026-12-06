@@ -1,4 +1,0 @@
-/* Native-shell chrome only. The desktop rail carries navigation and identity,
-   so the console fills the frame without the browser masthead and footer. */
-#region-header,#region-footer{display:none!important}
-body{background:#06111f!important}

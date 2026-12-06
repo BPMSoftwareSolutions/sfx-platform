@@ -5,8 +5,11 @@ import { readFile, realpath } from 'node:fs/promises';
 import { randomBytes, randomUUID, createHash, timingSafeEqual } from 'node:crypto';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
+import { pathToFileURL } from 'node:url';
 import { createProjectService } from './project-service.mjs';
-const types = { '.wasm': 'application/wasm', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const types = { '.wasm': 'application/wasm', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain' };
+// The desktop's own places (Projects, Providers, Build, Services) draw their bodies under the place page's head.
+const places = '<script type="module" src="/desktop/places.mjs"></script><link rel="stylesheet" href="/desktop/places.css">';
 export const policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'";
 export function routeAllowed(method, pathname) {
   return method === 'GET' && (pathname.startsWith('/workspace/') || ['/healthz', '/events'].includes(pathname))
@@ -14,6 +17,8 @@ export function routeAllowed(method, pathname) {
 }
 export async function startDesktopHost({ platform, ui, getConnection, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
   const projects = createProjectService({getConnection,request});
+  // Every page and file at the address the web serves it: the web's own asset map (web-assets.mjs).
+  const { CIRCUIT_FILES } = await import(pathToFileURL(path.join(platform, 'live-circuit/circuit/web-assets.mjs')).href);
   const secret = randomBytes(32).toString('hex');
   let origin;
   const send = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
@@ -33,17 +38,16 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       const url = new URL(req.url, origin);
       route = url.pathname;
       let root, file;
+      if (url.pathname === '/' && req.method === 'GET') { res.writeHead(302, { location: '/circuit/explorer', 'cache-control': 'no-store' }); return res.end(); }
       if (url.pathname.startsWith('/circuit/')) {
         root = path.join(platform, 'live-circuit/circuit');
-        file = ['/circuit/explorer', '/circuit/experience'].includes(url.pathname) ? 'explorer.html'
-          // The ontology maintenance surface: one page at every screen's address (/circuit/ontology/<screen>).
-          : /^\/circuit\/ontology(?:\/[a-z-]+)?$/.test(url.pathname) ? 'ontology.html'
-          : decodeURIComponent(url.pathname.slice(9));
+        file = CIRCUIT_FILES.get(url.pathname)?.[0];
+        if (!file) return send(res, 404, { error: 'NOT_FOUND' });
         if (file === 'explorer.html') res.setHeader('content-security-policy', policy.replace("script-src 'self'", "script-src 'self' 'wasm-unsafe-eval'"));
       } else if (url.pathname === '/desktop/catalog.json') {
         root = path.join(platform, 'docs'); file = 'desktop-ide-api-catalog.json';
-      } else if (url.pathname.startsWith('/desktop/') || url.pathname === '/') {
-        root = ui; file = url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname.slice(9));
+      } else if (url.pathname.startsWith('/desktop/')) {
+        root = ui; file = decodeURIComponent(url.pathname.slice(9));
       }
       if (root && req.method === 'GET') {
         const absolute = path.resolve(root, file), relative = path.relative(root, absolute);
@@ -54,7 +58,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
           if (inside.startsWith('..') || path.isAbsolute(inside)) throw new Error();
           body = await readFile(actual);
         } catch { return send(res, 404, { error: 'NOT_FOUND' }); }
-        if (file === 'explorer.html') body = Buffer.from(body.toString().replace('</head>', '<link rel="stylesheet" href="/desktop/explorer.css"></head>'));
+        if (root !== ui && file === 'place.html') body = Buffer.from(body.toString().replace('</head>', places + '</head>'));
         res.writeHead(200, { 'content-type': types[path.extname(file)], 'cache-control': 'no-store' }); res.end(body); return;
       }
       if (!url.pathname.startsWith('/api/desktop/projects') && !routeAllowed(req.method,url.pathname)) return send(res,501,{error:'SERVICE_NOT_IMPLEMENTED'});

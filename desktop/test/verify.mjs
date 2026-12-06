@@ -8,13 +8,18 @@ import * as contracts from '../src/ui/contracts.mjs';
 import * as drafts from '../src/ui/drafts.mjs';
 const { validateContract, providerDraft } = contracts, { circuitDraft, localDiff } = drafts;
 import { serviceMap } from '../src/ui/service-map.mjs';
-import { permitsFullscreen, savesDownload } from '../src/permissions.mjs';
+import { permits, savesDownload } from '../src/permissions.mjs';
 
 const permissionOrigin = 'http://127.0.0.1:8792';
-assert(permitsFullscreen(permissionOrigin, permissionOrigin + '/', 'fullscreen', permissionOrigin + '/circuit/explorer'));
-for (const permission of ['automatic-fullscreen','media','display-capture','clipboard-read','geolocation','unknown']) assert(!permitsFullscreen(permissionOrigin, permissionOrigin + '/', permission, permissionOrigin));
-for (const requestingUrl of ['https://evil.invalid',permissionOrigin + '.evil.invalid','http://127.0.0.1:8793','about:blank',undefined]) assert(!permitsFullscreen(permissionOrigin, permissionOrigin + '/', 'fullscreen', requestingUrl));
-assert(!permitsFullscreen(permissionOrigin, 'https://evil.invalid/', 'fullscreen', permissionOrigin));
+// Each window shows one of the app's pages at its address: that page may put its canvas on the whole screen.
+const topPage = permissionOrigin + '/circuit/explorer?capability=x';
+assert(permits(permissionOrigin, topPage, 'fullscreen', permissionOrigin + '/circuit/explorer'));
+assert(permits(permissionOrigin, permissionOrigin + '/circuit/experience?run=1', 'fullscreen', permissionOrigin));
+// Copy link writes the page's link to the clipboard; nothing reads it.
+assert(permits(permissionOrigin, topPage, 'clipboard-sanitized-write', permissionOrigin));
+for (const permission of ['automatic-fullscreen','media','display-capture','clipboard-read','geolocation','unknown']) assert(!permits(permissionOrigin, topPage, permission, permissionOrigin), permission);
+for (const requestingUrl of ['https://evil.invalid',permissionOrigin + '.evil.invalid','http://127.0.0.1:8793','about:blank',undefined]) assert(!permits(permissionOrigin, topPage, 'fullscreen', requestingUrl));
+for (const top of ['https://evil.invalid/circuit/explorer', permissionOrigin + '/', permissionOrigin + '/workspace/runs']) assert(!permits(permissionOrigin, top, 'fullscreen', permissionOrigin), top);
 assert(savesDownload(permissionOrigin, 'blob:' + permissionOrigin + '/2f6c1b7e-0d55-4c1e-9a43-6a1d8c0e9b21'), 'A file the console makes saves');
 for (const url of ['https://evil.invalid/x.json','blob:https://evil.invalid/x','blob:' + permissionOrigin + '.evil.invalid/x',permissionOrigin + '/circuit/x.json','data:application/json,{}',undefined]) assert(!savesDownload(permissionOrigin, url), String(url));
 
@@ -71,9 +76,11 @@ try {
   assert.equal((await fetch(host.origin, { headers: { ...headers, origin: 'https://evil.invalid', 'sec-fetch-site': 'cross-site' } })).status, 403);
   const wrongHost = await new Promise((resolve, reject) => { const req = http.get(host.origin, { headers: { ...headers, host: 'evil.invalid' } }, res => { res.resume(); resolve(res.statusCode); }); req.on('error', reject); });
   assert.equal(wrongHost, 403);
-  const ui = await fetch(host.origin, { headers }); assert.equal(ui.status, 200); assert.match(ui.headers.get('content-security-policy'), /script-src 'self'/);
-  assert(!(await ui.text()).includes('server-only-secret'));
-  const explorer = await fetch(host.origin + '/circuit/explorer', { headers }); assert.equal(explorer.status, 200); assert.match(await explorer.text(), /desktop\/explorer.css/);
+  // The app opens on Explorer, the web's own page at its address.
+  const ui = await fetch(host.origin, { headers, redirect: 'manual' }); assert.equal(ui.status, 302); assert.equal(ui.headers.get('location'), '/circuit/explorer');
+  const explorer = await fetch(host.origin + '/circuit/explorer', { headers }); assert.equal(explorer.status, 200); assert.match(explorer.headers.get('content-security-policy'), /script-src 'self'/);
+  const page = await explorer.text(); assert(!page.includes('server-only-secret'));
+  assert.equal(page, await readFile(path.join(platformRoot(), 'live-circuit/circuit/explorer.html'), 'utf8'), "Explorer is the web's own page");
   assert.equal((await fetch(host.origin + '/desktop/%2e%2e%2fpackage.json', { headers })).status, 404);
   const read = await fetch(host.origin + '/workspace/scenario', { headers });
   assert.equal(read.status, 502); assert.deepEqual(await read.json(), { error: 'CIRCUIT_READ_TIMEOUT' });

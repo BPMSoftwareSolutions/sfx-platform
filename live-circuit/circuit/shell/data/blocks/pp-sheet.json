@@ -28,6 +28,10 @@
    "kind": "value",
    "about": "true where the app's shell fixes the workspace (the web's site)."
   },
+  "busy": {
+   "kind": "value",
+   "about": "true while a sign-in is under way: the sheet takes no second."
+  },
   "workspace-note": {
    "kind": "text",
    "required": true
@@ -286,7 +290,8 @@
        "tag": "button",
        "class": "pp-btn pp-btn-primary",
        "attrs": {
-        "type": "submit"
+        "type": "submit",
+        "disabled": "@busy"
        },
        "text": "@submit"
       },

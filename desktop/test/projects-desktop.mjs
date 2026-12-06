@@ -7,6 +7,9 @@ import {desktopRoot} from '../src/paths.mjs';
 import {createProjectService} from '../src/project-service.mjs';
 import {fixture,authorityFixture} from './project-fixture.mjs';
 import {projectFields,taskFields} from '../src/ui/project-model.mjs';
+import {verifiedSession} from './session-fixture.mjs';
+
+const principalA='11111111-1111-4111-8111-111111111111',principalB='22222222-2222-4222-8222-222222222222';
 
 // Only this test intercepts the local adapter. No fixture mode ships in the app.
 let document=fixture(),writes=0,reads=0,admissions=0;
@@ -42,8 +45,9 @@ const app=await electron.launch({...(executablePath?{executablePath}:{}),args:ex
 const errors=[];let page;
 try{
   page=await app.firstWindow();page.on('pageerror',e=>errors.push(e.message));
-  await page.getByRole('button',{name:'Continue with local drafts'}).click();
-  await page.locator('#workspace-status').filter({hasText:'Disconnected'}).waitFor();
+  // Projects at its address under the one shell, the session answered as a verified one by the test's own IPC fixture.
+  await page.waitForURL(u=>u.protocol==='http:',{waitUntil:'load'});
+  await verifiedSession(app,{principalId:principalA});
   await page.route('**/api/desktop/projects/**',async route=>{
     const req=route.request();let status,body;
     try{({status,body}=await service.handle(req.method(),new URL(req.url()),req.method()==='POST'?req.postDataJSON():undefined));}
@@ -51,7 +55,11 @@ try{
     await route.fulfill({status,contentType:'application/json',body:JSON.stringify(body)});
   });
   const pm=page.locator('#projects');
-  await page.locator('[data-view=projects]').click();
+  await page.goto(new URL('/circuit/projects/portfolio',page.url()).href);
+  // Opening the page reads nothing: the tracker's reader is a capability run, admitted only when the person asks.
+  await pm.getByRole('button',{name:'Refresh live',exact:true}).waitFor();
+  assert.equal(admissions,0,'Opening Projects admits no reader run');
+  await pm.getByRole('button',{name:'Refresh live',exact:true}).click();
   await pm.locator('.pm-metric strong').filter({hasText:/^23$/}).waitFor();
   assert.deepEqual(await pm.locator('.pm-metric strong').allTextContents(),['3','23','8','3']);
   assert.match(await pm.locator('.pm-legend').innerText(),/IN PROGRESS 4/);
@@ -69,14 +77,15 @@ try{
   assert.match(await pm.innerText(),/childStatus NO_MATCH/);
   assert.equal(await pm.locator('.pm-field').filter({has:page.locator('dt',{hasText:'Assigned task actor'})}).locator('dd').innerText(),'Not supplied');
   await page.screenshot({path:path.join(output,'projects-task-evidence.png')});
+  // A task's attempt opens its run in Explorer, in a new window at the run's address.
+  const opened=app.waitForEvent('window');
   await pm.getByRole('button',{name:'Run task attempt',exact:true}).click();
-  await page.locator('#explorer iframe[id^=project-circuit]').waitFor();
-  const frameId=await page.locator('#explorer iframe[id^=project-circuit]').getAttribute('id');
-  await page.locator('#'+frameId).evaluate(n=>n.dataset.retained='yes');
-  await page.locator('[data-view=projects]').click();
-  await page.locator('[data-view=explorer]').click();
-  assert.equal(await page.locator('#'+frameId).getAttribute('data-retained'),'yes');
-  await page.locator('[data-view=projects]').click();
+  const runWindow=await opened;
+  await runWindow.waitForURL(u=>new URL(u).pathname==='/circuit/explorer' && new URL(u).searchParams.has('run'));
+  const attempted=new URL(runWindow.url()).searchParams;
+  assert(runs.has(attempted.get('run')),'The window opens the run the attempt admitted');
+  assert.equal(attempted.get('capability'),runs.get(attempted.get('run')).subject,'at its capability');
+  await runWindow.close();
   await pm.getByRole('button',{name:'← Objective-agent full reliance',exact:true}).click();
   await pm.getByRole('button',{name:'oa-u4',exact:true}).click();
   await pm.getByRole('button',{name:'Edit task',exact:true}).click();
@@ -129,24 +138,31 @@ try{
   if(!process.env.SFX_PROJECT_SNAPSHOT){await pm.getByText('Read provenance',{exact:true}).click();assert.match(await pm.innerText(),/unverified-imported-reference/);}
   await pm.getByRole('button',{name:'+ New project',exact:true}).click();
   assert.equal(await pm.getByRole('button',{name:'Review changes',exact:true}).isDisabled(),true);
-  // Exercise an identity transition without real credentials or remote writes.
-  const fakeIdentity=async principalId=>app.evaluate(({ipcMain},principalId)=>{for(const method of ['status','connect','verify']){ipcMain.removeHandler('desktop:'+method);ipcMain.handle('desktop:'+method,()=>({ok:true,value:{state:'session-available',endpoint:'https://fixture.invalid',principalId,expiresAt:new Date(Date.now()+3600000).toISOString(),platform:process.platform}}));}},principalId);
-  await fakeIdentity('fixture-a');
-  await page.locator('[data-view=connection]').click();
-  await page.locator('#open-signin').click();
-  await page.locator('#endpoint').fill('https://fixture.invalid');
-  await page.getByRole('button',{name:'Use workspace',exact:true}).click();
-  await page.locator('#workspace-status').filter({hasText:'Session verified'}).waitFor();
-  assert.equal(await page.locator('#explorer iframe[id^=project-circuit]').count(),0,'Identity switch clears project-owned circuit sessions');
-  await page.locator('[data-view=projects]').click();
-  await pm.getByRole('button',{name:'Objective-agent full reliance',exact:true}).first().waitFor();
+
+  // The session ends while the person drafts: the shell's sign-in sheet stands over the page, which keeps the draft.
+  // A sign-in of the same principal keeps the page and the draft, reading and writing nothing until the person reads
+  // the tracker again; a sign-in of another principal loads the page again, the draft gone. Sign-in is answered by
+  // the test's own IPC fixture: no credentials, no remote writes.
+  await pm.getByRole('button',{name:'Refresh live',exact:true}).click();
   await pm.getByRole('button',{name:'Objective-agent full reliance',exact:true}).first().click();
   await pm.getByRole('button',{name:'Edit project',exact:true}).click();
   await pm.getByLabel('Goal',{exact:true}).fill('Keep this local draft through verification');
+  const signIn=async principalId=>{
+    await app.evaluate(({ipcMain,app:electronApp},principalId)=>{ ipcMain.removeHandler('desktop:login');
+      ipcMain.handle('desktop:login',async()=>({ok:true,value:{state:'session-available',endpoint:'https://api-staging.sidefx.io',principalId,verified:true,
+        expiresAt:new Date(Date.now()+3600000).toISOString(),platform:process.platform,release:electronApp.getVersion()}})); },principalId);
+    await app.evaluate(({BrowserWindow})=>{ for(const w of BrowserWindow.getAllWindows()) w.webContents.send('desktop:session-required',{state:'session-expired',reason:'SESSION_EXPIRED'}); });
+    const sheet=page.locator('[data-pp-form="sign-in"]');
+    await sheet.waitFor();
+    await sheet.locator('[name=username]').fill('fixture-person');
+    await sheet.locator('[name=password]').fill('fixture-only');
+    await sheet.locator('button[type=submit]').click();
+  };
   const readsBeforePause=reads,writesBeforePause=writes;
-  await page.locator('[data-view=connection]').click();await page.locator('#verify-session').click();
-  await page.locator('#workspace-status').filter({hasText:'Session verified'}).waitFor();
-  await page.locator('[data-view=projects]').click();
+  await page.evaluate(()=>{ window.keptPage=true; });
+  await signIn(principalA);
+  await page.locator('[data-pp-form="sign-in"]').waitFor({state:'detached'});
+  assert.equal(await page.evaluate(()=>window.keptPage),true,'A sign-in of the same principal keeps the page');
   await pm.getByRole('heading',{name:'Reopen your projects',exact:true}).waitFor();
   assert.equal(reads,readsBeforePause,'Reauthentication cannot automatically invoke the project reader');
   assert.equal(writes,writesBeforePause,'Reauthentication cannot replay a write');
@@ -154,13 +170,12 @@ try{
   await pm.getByRole('button',{name:'Refresh live',exact:true}).click();
   await pm.getByLabel('Goal',{exact:true}).waitFor();
   assert.equal(await pm.getByLabel('Goal',{exact:true}).inputValue(),'Keep this local draft through verification');
-  await page.locator('#explorer-frame').evaluate(n=>n.src='/circuit/explorer?capability=fixture-stale');
-  await fakeIdentity('fixture-b');
-  // Verification itself must isolate a changed remote principal.
-  await page.locator('[data-view=connection]').click();
-  await page.locator('#verify-session').click();
-  await page.waitForFunction(()=>document.querySelector('#explorer-frame').getAttribute('src')==='/circuit/explorer');
+  await signIn(principalB);
+  await page.waitForFunction(()=>window.keptPage!==true);
+  await pm.getByRole('button',{name:'Refresh live',exact:true}).waitFor();
+  assert.equal(await pm.getByLabel('Goal',{exact:true}).count(),0,'A sign-in of another principal leaves none of the draft');
+  assert.equal(reads,readsBeforePause+1,'and reads nothing until the person asks');
   assert.deepEqual(errors,[]);
-  const result={result:'PASS',platform:process.platform,packaged:!!executablePath,fixtureWrites:writes,liveEstateWrites:0,reads,checks:['portfolio counts','board','canonical evidence and null actor','unresolved run without admission','task attempt and retained circuit frame','stale draft and explicit rebase','semantic receipt/readback and export','create project with initial OPEN task','native snapshot import without write authority','identity switch clears project state and reloads Explorer']};
+  const result={result:'PASS',platform:process.platform,packaged:!!executablePath,fixtureWrites:writes,liveEstateWrites:0,reads,checks:['portfolio counts','board','canonical evidence and null actor','unresolved run without admission','no reader run on opening','task attempt opening its run in a new window','stale draft and explicit rebase','semantic receipt/readback and export','create project with initial OPEN task','native snapshot import without write authority','same-principal sign-in keeps the draft without reads or writes','a sign-in of another principal loads the page again']};
   await writeFile(path.join(output,'projects-desktop-verification.json'),JSON.stringify(result,null,2)+'\n');console.log(result);
 }catch(e){if(page){await page.screenshot({path:path.join(output,'projects-failure.png')}).catch(()=>{});await writeFile(path.join(output,'projects-failure.txt'),await page.locator('body').innerText()).catch(()=>{});}throw e;}finally{await app.close();}

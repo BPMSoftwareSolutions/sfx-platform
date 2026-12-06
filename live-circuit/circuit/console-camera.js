@@ -62,6 +62,8 @@ export function cameraSlots(c,P,{drawn,screen}) {
 // drawn into it, patched so a pressed control keeps focus. show(view, key) after every draw: view the look shown (its
 // camera, or none), key the circuit it is (a look, capability, child and run newly drawn opens fitted). full() says
 // whether the canvas is on the screen; windowed() returns it to the console, settled when it has.
+// The least room a circuit is drawn in (console-design.css holds the estate's canvas to it too).
+const FLOOR=240;
 export function mountCamera({map,host,stage,draw,foot=null}) {
   let P=null,key=null,cam=null,drag=null,swallow=false,said='',refused='';
   const svg=()=>map.querySelector('svg.cm-circuit');
@@ -132,18 +134,29 @@ export function mountCamera({map,host,stage,draw,foot=null}) {
   // Fit: the whole drawing on the canvas, and the whole canvas in view.
   function fit() { cam=null;paint();if(!full()) map.scrollIntoView?.({block:'nearest'}); }
   let room=0;
-  // The room every circuit is held to: in the console, the window's below the canvas's top at the top of the page and
-  // above the status line; on the screen, the screen's below the canvas's top and within the stage's padding. Each less
-  // the canvas's frame.
+  // What scrolls the page the canvas stands on: the nearest ancestor that scrolls (the shell's page pane, between the
+  // shell's bar and its status bar), else the window.
+  const scroller=()=>{ for(let n=map.parentElement;n && n!==document.body && n!==document.documentElement;n=n.parentElement) {
+    const y=getComputedStyle(n).overflowY; if(y==='auto' || y==='scroll') return n; } return null; };
+  // The room every circuit is held to: in the console, what the window shows of the page (in a pane, the pane's client
+  // area, its scrollbars apart) below the canvas's top at the top of the page and above the status line; on the
+  // screen, the screen's below the canvas's top and within the stage's padding. Each less the canvas's frame, and
+  // never under FLOOR, below which a circuit is too small to read and the page scrolls instead.
+  // Measured again when the window, the page, the status line or the stage changes size; and, in a pane, when what
+  // the pane holds does, which moves the canvas's top.
+  const seen=typeof ResizeObserver==='function' ? new ResizeObserver(()=>measure()) : null;
+  let held=null;
   function measure() {
-    const view=document.documentElement.clientHeight,top=map.getBoundingClientRect().top;
+    const view=document.documentElement.clientHeight,top=map.getBoundingClientRect().top,pane=full() ? null : scroller();
+    if(pane && pane!==held && seen) { held=pane; for(const n of pane.children) seen.observe(n); }
+    const shows=pane ? Math.min(view,pane.getBoundingClientRect().top+pane.clientTop+pane.clientHeight) : view,scrolled=pane ? pane.scrollTop : scrollY;
     const below=full() ? 0 : foot && getComputedStyle(foot).position==='sticky' ? foot.offsetHeight : 0;
-    const next=Math.max(320,Math.floor(full() ? view-top-(parseFloat(getComputedStyle(stage).paddingBottom) || 0)-2 : view-below-(top+scrollY)-12));
+    const next=Math.max(FLOOR,Math.floor(full() ? view-top-(parseFloat(getComputedStyle(stage).paddingBottom) || 0)-2 : shows-below-(top+scrolled)-12));
     if(next!==room) { room=next; map.style.setProperty('--cm-room',next+'px'); map.style.scrollMarginBottom=(below+12)+'px'; }
   }
   measure();
   addEventListener('resize',measure);
-  if(typeof ResizeObserver==='function') { const seen=new ResizeObserver(measure); seen.observe(document.documentElement); if(foot) seen.observe(foot); if(stage) seen.observe(stage); }
+  if(seen) { seen.observe(document.documentElement); if(foot) seen.observe(foot); if(stage) seen.observe(stage); }
   // On the screen and off it, by the control, F, Esc or the window: the room and the control follow.
   document.addEventListener('fullscreenchange',()=>{ measure(); paint(); });
   // Esc leaves the screen. A browser takes Esc for itself there; a window that hands it to the page (the desktop's)

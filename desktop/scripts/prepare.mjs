@@ -12,6 +12,9 @@ for (const file of new Set([...CIRCUIT_FILES.values()].map(([file]) => file))) {
   await mkdir(path.dirname(path.join(circuit, file)), { recursive: true });
   await cp(path.join(source, 'live-circuit/circuit', file), path.join(circuit, file));
 }
+// The desktop's server serves every page at the address the web serves it, from the web's own asset map; the files it
+// imports (the registries and the navigation) are among the files above.
+await cp(path.join(source, 'live-circuit/circuit/web-assets.mjs'), path.join(circuit, 'web-assets.mjs'));
 await mkdir(path.join(vendor, 'clients/api'), { recursive: true });
 for (const file of ['sfx-api.mjs', 'hosted-acceptance.mjs', 'hosted-validators.cjs', 'strict-json.mjs', 'workspace.mjs', 'run-response.mjs', 'session-store.mjs', 'session-store.ps1', 'auth.mjs'])
   await cp(path.join(source, 'clients/api', file), path.join(vendor, 'clients/api', file));

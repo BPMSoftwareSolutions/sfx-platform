@@ -8,8 +8,8 @@ const field=(label,value)=>{const n=el('div',undefined,'pm-field');n.append(el('
 const panel=(title,...children)=>{const n=el('section',undefined,'panel');if(title)n.append(el('h2',title));n.append(...children.filter(Boolean));return n;};
 const raw=(title,value)=>{const d=el('details');d.append(el('summary',title),el('pre',text(value)));return d;};
 const labels={projectId:'Project ID',displayName:'Project name',capabilityId:'Project capability',planMd:'Plan / context',status:'Workflow status',projectSponsor:'Human sponsor',assignedActor:'Assigned actor',actorRole:'Actor role',goal:'Goal',benefit:'Benefit',agentUserStory:'Actor user story',acceptanceCriteria:'Acceptance criteria',completionEvidenceRef:'Completion evidence reference',projectTaskId:'Task ID',description:'Description',md:'Context / decision and attribution',requiredOutcome:'Required outcome',capabilityRef:'Capability reference(s)',dependencyRefs:'Declared dependency task IDs',executionEvidenceRef:'Execution evidence reference',completionDisposition:'Completion disposition'};
-export function createProjects({root,native,openCircuit,projectReadAvailable = () => true}) {
-  const s={snapshot:null,screen:'portfolio',projectId:null,taskId:null,mode:'board',search:'',filter:'ALL',started:false,busy:false,error:null,jobs:[],attempts:[],attemptDrafts:{},draft:null,review:null,receipt:null,generation:0,needsRead:false};
+export function createProjects({root,native,openCircuit,projectReadAvailable = () => true,screen = 'portfolio'}) {
+  const s={snapshot:null,screen,projectId:null,taskId:null,mode:'board',search:'',filter:'ALL',started:false,busy:false,error:null,jobs:[],attempts:[],attemptDrafts:{},draft:null,review:null,receipt:null,generation:0,needsRead:false};
   const view=()=>s.snapshot?.view;
   const currentProject=()=>view()?.projects.find(p=>p.project_id===s.projectId);
   const currentTask=()=>view()?.tasks.find(t=>t.project_task_id===s.taskId);

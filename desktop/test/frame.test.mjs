@@ -1,0 +1,116 @@
+// The desktop's frame around the one shell (sfx-website design sfx-platform-web-desktop-application-parity at
+// 566d6a7f): its application menu is the desktop shell document's, each command with the navigation's words and keys;
+// an sfx:// link names a page at its address and nothing else; a window opens only the host's own pages; the desktop's
+// server serves every page at the address the web serves it; the app keeps a person's theme across launches; and a
+// session verified for another principal is another person's, so every window reads again under it.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { accelerator, menuTemplate } from '../src/menu.mjs';
+import { addressOfLink, linkOf, pageAllowed } from '../src/addresses.mjs';
+import { createPreferences } from '../src/preferences.mjs';
+import { principalWatch } from '../src/principal-watch.mjs';
+import { startDesktopHost } from '../src/server.mjs';
+import { platformRoot } from '../src/paths.mjs';
+import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
+
+const read = async rel => JSON.parse(await readFile(new URL('../../live-circuit/circuit/shell/data/' + rel, import.meta.url), 'utf8'));
+const nav = await read('navigation.json'), shell = await read('shells/desktop.json');
+
+test("the application menu is the desktop shell document's, each command with the navigation's words and keys", () => {
+  const sent = [], template = menuTemplate(nav, shell, { mac: false, command: id => sent.push(id) });
+  assert.deepEqual(template.map(m => m.label), ['File', 'Edit', 'View', 'Go', 'Window', 'Help']);
+  const items = template.flatMap(m => m.submenu);
+  for (const m of shell.menu) for (const it of m.items.filter(i => i.command)) {
+    const c = nav.commands.find(x => x.id === it.command), item = items.find(i => i.id === 'command-' + c.id);
+    assert.equal(item?.label, c.label, c.id);
+    assert.equal(item.accelerator ?? null, accelerator(c.keys?.pc), c.id);
+    item.click();
+    assert.equal(sent.at(-1), c.id);
+  }
+  // A key the page answers itself (the palette, the rail, the shortcuts) is shown beside its item, not answered twice.
+  for (const id of ['palette', 'rail']) assert.equal(items.find(i => i.id === 'command-' + id).registerAccelerator, false, id);
+  // Go opens each place.
+  const go = template.find(m => m.label === 'Go').submenu;
+  for (const p of nav.places) {
+    const item = go.find(i => i.id === 'place-' + p.id);
+    assert.equal(item?.label, p.label, p.id);
+    item.click();
+    assert.equal(sent.at(-1), p.id);
+  }
+  // The operating system's roles, in the words the shell document gives them.
+  for (const r of shell.roles.filter(r => r.keys)) assert(items.some(i => i.label === r.label && i.role), r.id);
+  for (const role of ['undo', 'redo', 'cut', 'copy', 'paste', 'selectAll', 'zoomIn', 'zoomOut', 'resetZoom', 'minimize'])
+    assert(items.some(i => i.role === role), role);
+  assert.equal(menuTemplate(nav, shell, { mac: true, command: () => {} })[0].role, 'appMenu');
+});
+
+test("a command's keys become the menu's accelerator, and a key the menu cannot hold none", () => {
+  assert.equal(accelerator('Ctrl K'), 'CmdOrCtrl+K');
+  assert.equal(accelerator('Ctrl R'), 'CmdOrCtrl+R');
+  assert.equal(accelerator('Ctrl \\'), 'CmdOrCtrl+\\');
+  assert.equal(accelerator('Alt ←'), 'Alt+Left');
+  assert.equal(accelerator('Alt →'), 'Alt+Right');
+  for (const none of ['?', 'Ctrl Click', '', undefined]) assert.equal(accelerator(none), null, String(none));
+});
+
+test('an sfx:// link names a page at its address, and nothing else', () => {
+  assert.equal(addressOfLink('sfx://circuit/explorer?capability=generate-executive-financial-report'), '/circuit/explorer?capability=generate-executive-financial-report');
+  assert.equal(addressOfLink('sfx://circuit/ontology/findings'), '/circuit/ontology/findings');
+  assert.equal(addressOfLink('sfx://circuit/projects/portfolio/'), '/circuit/projects/portfolio');
+  for (const bad of ['sfx://example.com/circuit/explorer', 'https://sidefx.io/circuit/explorer', 'sfx://circuit/../workspace/runs',
+    'sfx://circuit/%2e%2e/workspace', 'sfx://circuit/explorer#x', 'sfx://user@circuit/explorer', '', null]) assert.equal(addressOfLink(bad), null, String(bad));
+  assert.equal(linkOf('/circuit/experience?run=8de5b103'), 'sfx://circuit/experience?run=8de5b103');
+  assert.equal(addressOfLink(linkOf('/circuit/workspace')), '/circuit/workspace');
+});
+
+test("a window opens only the host's own pages", () => {
+  const origin = 'http://127.0.0.1:5000';
+  for (const ok of ['/circuit/explorer', '/circuit/experience?run=1', '/circuit/ontology/findings?decl=x', '/circuit/workspace']) assert(pageAllowed(origin, origin + ok), ok);
+  for (const bad of [origin + '/', origin + '/workspace/runs', origin + '/healthz', 'http://127.0.0.1:5001/circuit/explorer', 'https://sidefx.io/circuit/explorer', 'about:blank'])
+    assert(!pageAllowed(origin, bad), bad);
+});
+
+test('the desktop serves every page and file at the address the web serves it', async t => {
+  const host = await startDesktopHost({ platform: platformRoot(), ui: path.resolve(platformRoot(), 'desktop/src/ui'), getConnection: () => { throw new Error('SESSION_VERIFICATION_REQUIRED'); }, diagnostic: () => {} });
+  t.after(() => host.close());
+  const get = p => fetch(host.origin + p, { redirect: 'manual', headers: { cookie: `${host.cookie.name}=${host.cookie.value}` } });
+  // The app's pages: the web's public site (its home, get started, the operator pages) is not the app's.
+  const pages = [...CIRCUIT_FILES].filter(([address, [file]]) => address.startsWith('/circuit/') && file.endsWith('.html') && !/\.[a-z]+$/.test(address));
+  assert(pages.length > 20);
+  for (const [address, [file]] of pages) {
+    const r = await get(address);
+    assert.equal(r.status, 200, address);
+    const body = await r.text(), source = await readFile(path.join(platformRoot(), 'live-circuit/circuit', file), 'utf8');
+    // The desktop adds its own places' bodies to the place page, and nothing else to any page.
+    assert.equal(body.replace(/<script type="module" src="\/desktop\/places\.mjs"><\/script><link rel="stylesheet" href="\/desktop\/places\.css">/, ''), source, address);
+  }
+  for (const [address, [file]] of [...CIRCUIT_FILES].filter(([a]) => /\.(js|css|json)$/.test(a)).slice(0, 40))
+    assert.equal((await get(address)).status, 200, address + ' ' + file);
+  assert.equal((await get('/')).headers.get('location'), '/circuit/explorer');
+  assert.equal((await get('/circuit/not-a-page')).status, 404);
+  assert.match(await (await get('/circuit/workspace')).text(), /src="\/desktop\/places\.mjs"/);
+});
+
+test("the app keeps a person's theme across launches, and keeps nothing else", async t => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'sfx-preferences-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'preferences.json');
+  assert.equal(await createPreferences(file).get('sfx.theme'), null);
+  await createPreferences(file).set('sfx.theme', 'light');
+  assert.equal(await createPreferences(file).get('sfx.theme'), 'light');
+  for (const [key, value] of [['sfx.session', 'x'], ['__proto__', 'x'], ['sfx.theme', 'x'.repeat(65)], ['sfx.theme', 7]])
+    await assert.rejects(createPreferences(file).set(key, value), /PREFERENCE_INVALID/, key);
+});
+
+test('a session verified for another principal is told apart from the same principal verified again', () => {
+  const changed = principalWatch();
+  assert.equal(changed('principal-a'), false, 'The first principal the app verifies changes nothing');
+  assert.equal(changed('principal-a'), false, 'The same principal verified again changes nothing');
+  assert.equal(changed(null), false, 'A session with no principal (signed out) changes nothing');
+  assert.equal(changed('principal-a'), false, 'Signing back in as the same principal changes nothing');
+  assert.equal(changed('principal-b'), true, 'Another principal is a change');
+  assert.equal(changed('principal-b'), false, 'and is then the principal the app holds');
+});

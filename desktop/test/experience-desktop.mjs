@@ -6,9 +6,11 @@
 // is one of the playback's, every appearance and light stands as that schedule says for the moment, and each value's
 // panel says the value the export carries, as the page says it. At the end of its clock every word a tile or an end
 // panel holds stands inside it, as rendered, and on no other word it holds, and every value stands whole: no value box
-// clips its label or its value. The theme carries across the experience switch both
-// ways: chosen on the experience it is the console's, and chosen on the console it is the experience's.
-// What it expects comes from the kept export and the experience's own data, never typed here.
+// clips its label or its value. The page stands at its address in the window, under the one shell both apps draw, with
+// the desktop's session answered as a verified one (session-fixture.mjs). The theme is the shell bar's and carries
+// across the trail's views both ways: chosen on the experience it is the console's, and chosen on the console it is
+// the experience's. What it expects comes from the kept export, the experience's own data and the shell's navigation,
+// never typed here.
 import assert from 'node:assert/strict';
 import {mkdtemp,rm,readFile,readdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
@@ -21,6 +23,11 @@ import {K,W,fill} from '../../live-circuit/circuit/experience-data.js';
 import {verifyExport} from '../../live-circuit/circuit/experience-export.js';
 import {said} from '../../live-circuit/circuit/experience-values.js';
 import {capturedTimestamp} from '../../live-circuit/circuit/deck-trace.js';
+import {verifiedSession} from './session-fixture.mjs';
+
+// The trail's views of Explorer, by the labels the shell's navigation gives them.
+const nav=JSON.parse(await readFile(new URL('../../live-circuit/circuit/shell/data/navigation.json',import.meta.url),'utf8'));
+const views=Object.fromEntries(nav.places.find(p=>p.views?.items.some(v=>v.id==='experience')).views.items.map(v=>[v.id,v.label]));
 
 const kept=await Promise.all(RUNS.map(async R=>({R,read:await keptReads(R),exported:await maybe(new URL('export.json',R.kept))})));
 for(const {R,exported} of kept) assert(exported,'Run '+R.id+' keeps its export');
@@ -61,6 +68,7 @@ try {
     catch(e) { heard.push({path:asked.pathname+asked.search,status:e.status ?? 500}); return route.fulfill({status:e.status ?? 500,json:e.body ?? {error:String(e.message)}}); }
   });
   await page.waitForURL(url=>url.protocol==='http:',{waitUntil:'load'});
+  await verifiedSession(app);
   const origin=new URL(page.url()).origin;
   const strip=page.locator('[data-slot=run-strip]');
   const control=name=>strip.locator(`[data-strip-act="${name}"]`);
@@ -75,7 +83,10 @@ try {
     },schedulesOf(exported.layers.playback).length);
   };
   const themeNow=()=>page.evaluate(()=>[document.querySelector('#experience-body').dataset.theme,document.querySelector('#region-console').dataset.theme]);
-  const choose=async id=>{ await page.locator(`[data-slot=top] [data-theme-choice="${id}"]`).click(); assert.deepEqual(await themeNow(),[id,id],'The page wears the theme chosen'); };
+  // The shell bar's theme, as a person picks it.
+  const pick=id=>page.locator(`[data-pp-bar=theme] a[href="#theme-${id}"]`).click();
+  const choose=async id=>{ await pick(id); assert.deepEqual(await themeNow(),[id,id],'The page wears the theme chosen'); };
+  const view=id=>page.locator(`a[data-pp-view="${views[id]}"]`);
   // The stage held, at a moment of its clock, to the playback and values the kept export carries.
   const holds=async (exported,ms,label)=>{
     const P=exported.layers.playback,dur=Number.parseFloat(P.dur);
@@ -138,7 +149,7 @@ try {
     await open(R,exported);
     const events=await read('/workspace/runs/'+R.id+'/events?after=0');
     const lead=capturedTimestamp(exported.sources.records[0].payload.at)-capturedTimestamp(events.events.find(e=>e.kind==='run.admitted').payload.admittedAt);
-    const ids=await page.locator('[data-slot=top] [data-theme-choice]').evaluateAll(a=>a.map(x=>x.dataset.themeChoice));
+    const ids=await page.locator('[data-pp-bar=theme] a[href^="#theme-"]').evaluateAll(a=>a.map(x=>x.getAttribute('href').slice('#theme-'.length)));
     assert(ids.length>1,'The page offers its themes');
     for(const id of ids) {
       themes.add(id);
@@ -182,15 +193,14 @@ try {
   await control('replay').click();
   await control('pause').click();
   const paused=await position();
-  await control('theme').click();
-  assert.deepEqual(await themeNow(),[currentTheme,currentTheme]);
-  await control('theme').click();
-  assert.deepEqual(await themeNow(),[other,other]);
-  await links(W.switch.live).click();
-  assert.equal(await page.locator('#region-console').getAttribute('data-theme'),other);
+  await view('circuit').click();
+  assert.equal(await page.locator('#region-console').getAttribute('data-theme'),other,'The theme chosen on the experience is the console\'s');
   assert.equal(await position(),paused);
   assert.equal(await draft.inputValue(),entered);
-  await links(W.switch.experience).click();
+  await pick(currentTheme);
+  await page.waitForFunction(t=>document.querySelector('#region-console').dataset.theme===t,currentTheme);
+  await view('experience').click();
+  assert.deepEqual(await themeNow(),[currentTheme,currentTheme],'The theme chosen on the console is the experience\'s');
   assert.equal(await position(),paused);
   assert.equal(await draft.inputValue(),entered);
   await control('step').click();
@@ -210,7 +220,7 @@ try {
   assert.equal(await stageTime(),stageAt);
   assert.equal(await speed.inputValue(),rates.at(-1));
   await control('pause').click();
-  await links(W.switch.live).click(); await links(W.switch.experience).click();
+  await view('circuit').click(); await view('experience').click();
   await page.waitForFunction(at=>Number(document.querySelector('#cm-map').dataset.replayPosition)>at,midpoint);
   await control('pause').click();
   await links(W.export.action).click();
@@ -247,15 +257,7 @@ try {
   assert.equal(await page.evaluate(()=>performance.timeOrigin),originTime);
   assert.equal(reads(),prior,'Switching, playing and exporting issued no further run reads');
   assert.deepEqual(errors,[]); assert.deepEqual(writes,[]);
-  console.log('PASS shared run, objective draft, replay, pause, step, seek, speed, history, themes and verified export');
-  // Exercise the actual sandboxed download path as well.
-  await page.goto(origin);
-  await page.locator('#explorer-frame').waitFor({state:'attached'});
-  await page.locator('#explorer-frame').evaluate((frame,url)=>{frame.src=url;},new URL(fill(W.runPage,{run:R.id}),origin).href);
-  const frame=page.frameLocator('#explorer-frame');
-  await frame.getByRole('link',{name:W.export.pdf,exact:true,includeHidden:true}).evaluate(a=>a.click());
-  await checkPdf();
-  console.log('PASS complete experience PDF from the sandboxed desktop frame');
+  console.log('PASS shared run, objective draft, replay, pause, step, seek, speed, history, themes, verified export and its PDF through the window\'s download');
   // A consistently broken release must still fail validation and leave Live circuit usable.
   persist=true; kindsRequests=0;
   await page.goto(new URL(W.switch.home,origin).href);
@@ -265,7 +267,7 @@ try {
   assert.match(await alert.innerText(),/\$\.stage\.charW:/);
   assert.equal(await page.locator('body > [role=alert]').count(),0);
   assert.equal(kindsRequests,2,'Persistent inconsistency stops after one fresh read');
-  await links(W.switch.live).click();
+  await view('circuit').click();
   assert.equal(await alert.isVisible(),false);
   console.log('PASS mixed-release recovery and explicit failure for invalid assets');
 } finally {

@@ -16,7 +16,8 @@ delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX; delete env
 const application = await electron.launch({ executablePath: env.SFX_DESKTOP_EXECUTABLE, args: [], env, chromiumSandbox: true, timeout: 60000 });
 try {
   const page = await application.firstWindow();
-  await page.locator('#auth-dialog').waitFor();
+  // Explorer at its address, the shell's sign-in sheet over it: no session in this profile yet.
+  await page.locator('[data-pp-form="sign-in"]').waitFor();
   const runtime = await application.evaluate(({ app, BrowserWindow, Menu, safeStorage }) => ({
     packaged: app.isPackaged, arch: process.arch, resources: process.resourcesPath, userData: app.getPath('userData'),
     sandbox: BrowserWindow.getAllWindows()[0].webContents.getLastWebPreferences().sandbox,
@@ -28,12 +29,12 @@ try {
   assert(runtime.secureStorage); assert(runtime.roles.includes('quit')); assert(runtime.roles.includes('copy'));
   assert(runtime.resources.startsWith('/Applications/SideFX.app/'));
   const windowId = await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].id);
-  await page.locator('#explorer-frame').evaluate(frame => frame.dataset.macRetained = 'same-frame');
+  await page.evaluate(() => { document.documentElement.dataset.macRetained = 'same-page'; });
   await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].close());
   assert.equal(await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible()), false);
   await application.evaluate(({ app }) => app.emit('activate'));
   assert.equal(await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].id), windowId);
-  assert.equal(await page.locator('#explorer-frame').getAttribute('data-mac-retained'), 'same-frame');
+  assert.equal(await page.evaluate(() => document.documentElement.dataset.macRetained), 'same-page');
   assert.equal(await application.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].isVisible()), true);
   const storage = await application.evaluate(async ({ app, safeStorage }, phase) => {
     // Playwright's main-process eval has no dynamic-import callback. Node's
@@ -83,7 +84,7 @@ try {
   } else assert(!sessionFiles.some(file => file.endsWith('.encrypted')), 'LOGOUT_REMOVES_CIPHERTEXT');
   await mkdir(path.join(desktopRoot, '.test-output'), { recursive: true });
   await writeFile(path.join(desktopRoot, '.test-output', 'mac-runtime-' + phase + '.json'), JSON.stringify({
-    result: 'PASS', phase, runtime, lifecycle: 'close hides; activate restores same mounted frame; quit exits',
+    result: 'PASS', phase, runtime, lifecycle: 'close hides; activate restores the same page; quit exits',
     storage, identityService: 'fixture', liveAuthentication: false
   }, null, 2) + '\n');
 } finally { await application.close(); }

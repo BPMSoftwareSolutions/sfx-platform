@@ -19,6 +19,7 @@ import { projectionsOf, scopeOf } from '../../live-circuit/circuit/ontology-scop
 import { READS, RUNS, SETS, sampleOf, pagesOf, landedOf, historyOf, admissionOf } from '../../live-circuit/circuit/ontology-review.js';
 import { checks, surface, pages, files, departures } from '../../live-circuit/circuit/ontology-data.js';
 import { resolve } from '../../live-circuit/circuit/console-blocks.js';
+import { verifiedSession, chooseTheme } from './session-fixture.mjs';
 
 const day = DAYS[0], answer = await keptAnswers(day), reads = await keptReads(day), backends = await keptBackends();
 const measures = pages.trends.inputs.measure.options, W = surface.words;
@@ -35,6 +36,8 @@ delete env.ELECTRON_RUN_AS_NODE; delete env.ELECTRON_DISABLE_SANDBOX; delete env
 const app = await electron.launch({ args: [desktopRoot], env, chromiumSandbox: true, timeout: 60000 });
 try {
   const page = await app.firstWindow(), errors = [], writes = [];
+  await page.waitForURL(url => url.protocol === 'http:', { waitUntil: 'load' });
+  await verifiedSession(app);
   const runs = await keptRuns(day), outputs = new Map();
   let heard = [], admitted = [], flying = 0, most = 0, running = 0, mostRunning = 0;
   page.setDefaultTimeout(60000);
@@ -76,7 +79,7 @@ try {
 
   for (const theme of ['light', 'dark']) {
     await page.goto(origin + '/');
-    await page.evaluate(t => localStorage.setItem('sfx.console.theme', t), theme);
+    await chooseTheme(page, theme);
     heard = [];
     // Opening the surface lands on its findings and reads the catalogue and the topology, nothing else.
     await page.goto(origin + '/circuit/ontology');
@@ -119,13 +122,13 @@ try {
     assert.equal(full[1], String(P.P.review.figures.sampled), 'the declarations sampled are those read');
     // Every screen, reached by its section: drawn from the same reads as the scope builds it, in the page it opened in.
     for (const id of Object.keys(pages)) {
-      await page.locator(`.om-nav a[href="${id}"]`).click();
+      await page.locator(`.pp-shell-sections a[data-pp-section="${id}"]`).click();
       await page.waitForURL(url => url.pathname === '/circuit/ontology/' + id);
       await page.waitForFunction(() => document.querySelector('[data-om=page]').children.length);
       await idle();
       assert(await page.evaluate(() => window.__held === true), id + ': the section opens in the same page');
       // No screen scrolls sideways, and neither do its sections: an explanation that is not shown takes no room.
-      const sideways = await page.evaluate(() => [document.documentElement, document.querySelector('[data-om=left]')].map(e => e.scrollWidth - e.clientWidth));
+      const sideways = await page.evaluate(() => [document.documentElement, document.querySelector('.pp-shell-sections')].map(e => e.scrollWidth - e.clientWidth));
       assert.deepEqual(sideways, [0, 0], id + ': nothing scrolls sideways');
       // The address names what the screen opened (it pins each subject it opens), and the scope is built from it.
       const { scope } = scopeOf(pages[id], { files, projections: held().projections, query: new URL(page.url()).searchParams });
