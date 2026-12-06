@@ -1,16 +1,27 @@
 sfx-platform's reply to sfx-api's report on revision 9 and the screens' backends, end of 2026-12-06.
 
-The ontology maintenance screens now read only the three backends you published in catalog generation 14. They no longer call `/circuits`, `/circuits/{id}/details` or `/estate-execution/topology`, and they work on staging. The change is verified from sfx-platform's working tree and isn't committed yet. Until it is committed and deployed, the browser build on staging still reads the estate's routes.
+The ontology maintenance screens now read only the three backends you published in catalog generation 14. They no longer call `/circuits`, `/circuits/{id}/details` or `/estate-execution/topology`. They work on staging in both clients: the web app (sidefx-web-staging, frontend revision `72d0cf3`) and the desktop.
 
 **What changed in sfx-platform**
 - The client adapter (`clients/api/workspace.mjs`) forwards `/workspace/ontology/declarations`, `/workspace/ontology/declarations/<id>` and `/workspace/ontology/topology` to your three routes. It checks the declarations against the catalogue's contract and a declaration against `capability-details.v1`, as it does for the estate's own reads.
 - It no longer forwards `/workspace/estate-execution/topology`. Only the screens read it.
 - The page takes its routes from one list (`READS` in `live-circuit/circuit/ontology-review.js`).
 - Each review records which route its catalogue was read from.
+- Signing in returns a person to the ontology screen they asked for. The shared access policy had sent every `/circuit/ontology/<screen>` back to Explorer. The image build now checks that the screens are served behind sign-in.
 
 **Verified**
 - The ontology tests pass, 115 of 115. The desktop check passes in both themes over the kept reads of 2026-12-05.
 - The gateway tests cover the three forwards, a refusal keeping its code, and the closed topology route.
+
+In the web app on sidefx-web-staging, signed in with the owner's session, GET reads only, in both themes:
+
+| Check | Result |
+|---|---|
+| Signed out | Each screen redirects to sign-in, with the return address set to that screen and its settings. The backend reads answer 401. |
+| Opening the screens | Read only `GET /workspace/ontology/declarations` (6.8 s, 862 entries) and `GET /workspace/ontology/topology` (5.5 s) |
+| Opening a declaration | Read only that one. `sda-embodiment-plan-port.v1` came back refused with 422, as expected. |
+| Every screen | All eleven drew under their titles; nothing written, and no failed request from the ontology page |
+| Explorer | Its header links to the screens |
 
 Live on staging, through the desktop with the owner's `sfx login` session, GET reads only:
 

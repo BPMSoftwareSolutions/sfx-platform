@@ -23,8 +23,9 @@ Three inputs shaped them:
   *On the published backends*). The calls they still need are
   [requested from sfx-api](../request-ontology-maintenance-backends-2026-12-06.md).
 
-The owner committed the screens in `29211bb`. The move to the backends is left in the working tree
-for the owner. These documents are committed.
+The owner committed the screens in `29211bb` and the move to the backends in `5b0e89e`. Both commit
+messages carried the token that skips CI, so neither push ran the frontend deploy, and the web app
+went without the screens. `72d0cf3` delivered them to the web app (see *In the web app*).
 
 ## Kept evidence
 
@@ -132,6 +133,36 @@ which the machine that ran them lacked.
   declaration, `admit-declared-contract`, matched `/circuits/{id}/details` apart from `readAt`.
 - The caller's retained runs held no run of any of the three backends, before or 3 s after a fresh
   read of the declarations (`refresh=1`, 15:12:05 UTC). This covers the caller's reads only.
+
+### In the web app, 2026-12-06
+
+Until `72d0cf3`, sidefx-web-staging answered 404 at every ontology address. Its last frontend deploy
+was `091340e`, because the pushes that carried the screens skipped CI. Building the delivery turned up
+one defect the web app would have shown. The shared access policy (`access-policy.mjs`) accepted a
+return address of only one segment after `/circuit/`. So the gateway's sign-in redirect, the login
+page and the session guard all sent `/circuit/ontology/<screen>` back to Explorer. Tests were written
+first:
+
+- the gateway test signs out of each of the eleven screens and expects the return address to be that
+  screen, with its settings;
+- the prepare test expects the ontology page to carry the session guard;
+- `build.sh` checks that the image serves the findings behind sign-in, with the page's module and
+  registry as prepared.
+
+The image checks were run against the prepared image locally, with Node serving the gateway in place
+of Docker. Frontend run `47667494341` built, checked and published `72d0cf3`.
+
+On sidefx-web-staging, with the owner's `sfx login` session as the gateway's session cookie, GET
+reads only:
+
+- Signed out, each screen redirects to sign-in and returns to itself; the backend reads answer 401.
+  Every module and data file of the page is served.
+- In both themes, opening read only the declarations (6.8 s, 862 entries) and the topology (5.5 s).
+  The Explorer screen read one declaration, and the Declarations screen read one, which was refused
+  with 422 as expected.
+- All eleven screens drew under their titles. Nothing was written, and the ontology page made no
+  failed request.
+- Explorer's header links to the screens.
 
 ## What is not built
 

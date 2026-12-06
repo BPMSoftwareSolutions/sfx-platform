@@ -61,7 +61,12 @@ reads make worse never moves the screen to another subject, and never reads that
   and every file `ontology/registry.json` registers, at `/circuit/ontology/<file>`. `ontology` is a
   reserved circuit slug. `deploy/frontend/prepare.mjs` copies the registry into the gateway image, and a
   change under `live-circuit/circuit/ontology/` starts the frontend deploy. Explorer's header links to
-  the findings.
+  the findings. Each screen is behind sign-in, and signing in returns to the screen asked for, with its
+  settings (`access-policy.mjs`). The image build checks both.
+- **Both, every time.** A change to the screens ships to the web app and the desktop together. It is
+  done only when the frontend deploy has run and the change is checked signed in on
+  sidefx-web-staging, as well as in the desktop. A push whose commit message carries the token that
+  skips CI ships nothing to the web app.
 - **Desktop.** The rail's **Ontology** view holds the page in a sandboxed frame. The frame loads when the
   view is first shown after the session is verified, is locked to `/circuit/ontology/<screen>`, and is
   cleared with the workspace. `desktop/src/server.mjs` serves `ontology.html` at every screen's address.
@@ -146,14 +151,17 @@ cd desktop && npm run verify:ontology
 ### Live check
 
 A change to reads, ranking or drawing is not done until it has run against the API host the `sfx login`
-session selects. Use the desktop with that session and GET reads only:
+session selects, in both clients, with GET reads only. In the web app, that means the deployed
+sidefx-web-staging, signed in with that session as the gateway's session cookie. In the desktop, use
+the session the desktop holds.
 
-1. Open **Ontology** from the rail. Time the catalogue and topology reads, and confirm nothing else is
-   read.
+1. Open the screens: **Ontology** from the desktop's rail, or from Explorer's header on the web. Time
+   the declarations and topology reads, and confirm nothing else is read.
 2. Open **Declarations**. Confirm one declaration is read, and the address names it.
 3. Run the checks from **Findings**. Time the sample, count the refusals, and confirm at most two reads in
    flight.
 4. Visit every screen. Confirm no read repeats and no page error is raised.
+5. On the web, sign out and open a screen. Confirm that signing in returns to it.
 
 Record the result in [the dated record](../../ontology-maintenance/README.md).
 
