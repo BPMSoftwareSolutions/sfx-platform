@@ -130,6 +130,8 @@ which the machine that ran them lacked.
 - Every screen drew and the page raised no error.
 - Through the same session, the declarations matched `/circuits` entry for entry (862). One
   declaration, `admit-declared-contract`, matched `/circuits/{id}/details` apart from `readAt`.
+- The caller's retained runs held no run of any of the three backends, before or 3 s after a fresh
+  read of the declarations (`refresh=1`, 15:12:05 UTC). This covers the caller's reads only.
 
 ## What is not built
 
