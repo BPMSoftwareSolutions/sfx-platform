@@ -1,47 +1,16 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sign in to Explorer · SideFX</title>
-<meta name="description" content="Connect intent, capability authority and execution evidence in one workspace.">
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign in · SideFX</title>
+<meta name="description" content="Sign in to your SideFX workspace.">
 <link rel="icon" href="/circuit/assets/sfx-emblem.png">
-<link rel="stylesheet" href="/circuit/website.css">
-<script type="module" src="/circuit/website.js"></script></head><body>
-<a class="skip" href="#main">Skip to content</a>
-<header class="web-header">
-<div class="nav-wrap"><a class="brand" href="/" aria-label="SideFX home"><img src="/circuit/assets/sfx-logo-original.png" width="164" height="58" alt="SFX"></a>
-<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="web-nav">Menu</button>
-<nav id="web-nav" aria-label="Main navigation"><a href="/#platform">Platform</a><a href="/#solutions">Solutions</a><a href="/#ecosystem">Ecosystem</a><a href="/#resources">Resources</a><span class="nav-spacer"></span><a href="/circuit/login">Sign in</a><a class="button secondary small" href="/download">Download</a></nav></div></header>
-<main id="main" class="wrap">
-<p class="breadcrumb"><a href="/">Home</a> / Sign in</p>
-<div class="access-grid">
-<section class="intro">
-<p class="eyebrow">Circuit access</p>
-<h1>Access your <br>circuit workspace.</h1>
-<p class="lead">Sign in to inspect, run and trace capabilities.</p><svg class="circuit-art" viewBox="0 0 540 180" fill="none" aria-hidden="true"><g stroke="currentColor"><path d="M12 64h115l24-25h70l25 26h138l28 28h95M10 126h130l41-45h40l24 24h150M14 128h108l37-25h27l48 41h109"/><circle cx="12" cy="64" r="4" fill="currentColor"/><circle cx="508" cy="93" r="5" fill="currentColor"/><circle cx="140" cy="126" r="9"/><circle cx="395" cy="105" r="9"/><circle cx="343" cy="144" r="5" fill="currentColor"/></g></svg>
-<p>Circuit access requires a signed-in session.</p></section>
-<section class="form-panel" aria-labelledby="form-title">
-<h2 id="form-title">Sign in to Explorer</h2>
-<p id="form-hint">Use your enrolled SideFX account.</p>
-<div class="workspace"><span>Workspace</span><strong data-workspace>Current host</strong></div>
-<form id="sign-in">
-<div class="field">
-<label for="identifier">Username</label>
-<input id="identifier" name="username" autocomplete="username" required maxlength="254"></div>
-<div class="field">
-<label for="password">Password</label>
-<div class="password-control">
-<input id="password" name="password" type="password" autocomplete="current-password" required maxlength="1024">
-<button type="button" class="reveal" data-reveal="password" aria-label="Show password" aria-pressed="false">Show</button></div></div>
-<button id="submit" class="button full" type="submit">Sign in to Explorer</button></form>
-<div id="signed-in" hidden>
-<p>Signed in as <strong id="who"></strong></p>
-<p class="fine" id="session-detail"></p>
-<button class="button full" id="continue" type="button">Continue to Explorer</button>
-<button class="button secondary full" id="sign-out" type="button">Sign out</button></div>
-<p id="status" class="status" role="status" aria-live="polite"></p>
-<p class="fine">After sign-in: <span id="destination">Circuit Explorer</span></p>
-<p class="panel-foot">Need an account? <a href="/get-started">Get access →</a></p></section></div></main>
+<link rel="stylesheet" href="/circuit/shell.css">
 <script type="module" src="/circuit/login.js"></script>
-<footer class="web-footer"><a href="/">SideFX</a>
-<nav aria-label="Footer"><a href="/get-started">Access &amp; sign-in help</a><a href="/releases/desktop">Releases</a></nav></footer></body></html>
+</head>
+<body>
+<!-- Signing in on the web: the one shell both apps draw (shell.js), at the place the page asked for, with its sign-in
+     sheet over it. The sheet posts { identifier, password } to the same-origin session transport; the session bearer
+     never reaches a script, it lives in the gateway's HttpOnly cookie. Signed in, the page asked for opens. -->
+</body>
+</html>

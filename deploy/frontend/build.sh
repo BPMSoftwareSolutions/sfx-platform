@@ -39,6 +39,15 @@ curl -fsS "$origin/circuit/ontology.js" -o "$context/ontology-module"
 cmp "$context/ontology-module" "$context/image/public/ontology.js"
 curl -fsS "$origin/circuit/ontology/registry.json" -o "$context/ontology-registry"
 cmp "$context/ontology-registry" "$context/image/public/ontology/registry.json"
+# The one shell's other places are served at their addresses behind sign-in, each on the place page; the shell's
+# status reads the gateway's own health.
+curl -sS -D "$context/place" -o /dev/null "$origin/circuit/workspace"
+grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fworkspace[[:space:]]*$' "$context/place"
+curl -sS -D "$context/section" -o /dev/null "$origin/circuit/projects/portfolio"
+grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fprojects%2Fportfolio[[:space:]]*$' "$context/section"
+curl -fsS "$origin/circuit/place.js" -o "$context/place-module"
+cmp "$context/place-module" "$context/image/public/place.js"
+curl -fsS "$origin/healthz" | grep -q '"status":"ok"'
 for route in /sfx/v1/session /circuit/evidence-store.mjs /CIRCUIT/EXPLORER; do
   [[ $(curl -sS -o /dev/null -w '%{http_code}' "$origin$route") == 404 ]]
 done
