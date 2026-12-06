@@ -1,0 +1,598 @@
+{
+ "$schema": "contracts/observed.schema.json",
+ "client": "web",
+ "read": "sidefx-web-staging release b3c5c2a, 2026-12-06T20:22Z: signed in with the saved sfx login session, palette open, and signed out",
+ "pages": {
+  "explorer": {
+   "address": "/circuit/explorer?capability=generate-executive-financial-report",
+   "facts": {
+    "title": {
+     "value": "generate-executive-financial-report · Explorer · SideFX",
+     "where": "the window title"
+    },
+    "bar": {
+     "value": "SideFX · Search or jump to… · Environment · Dark or light · Account",
+     "where": "the shell bar: data-pp-bar"
+    },
+    "places": {
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+     "where": "the rail: data-pp-place, data-pp-group"
+    },
+    "current": {
+     "value": "Explorer",
+     "where": "the rail: the place with aria-current"
+    },
+    "place-explorer": {
+     "value": "rail · Explorer · route",
+     "where": "the rail: data-pp-place"
+    },
+    "place-ontology": {
+     "value": "rail · Ontology · meaning",
+     "where": "the rail: data-pp-place"
+    },
+    "place-projects": {
+     "value": "rail · Projects · timeline",
+     "where": "the rail: data-pp-place"
+    },
+    "place-providers": {
+     "value": "rail · Providers · plug",
+     "where": "the rail: data-pp-place"
+    },
+    "place-build": {
+     "value": "rail · Build · assembly",
+     "where": "the rail: data-pp-place"
+    },
+    "place-services": {
+     "value": "rail · Services · checklist",
+     "where": "the rail: data-pp-place"
+    },
+    "place-workspace": {
+     "value": "rail foot · Workspace · cloud",
+     "where": "the rail: data-pp-place"
+    },
+    "section-findings": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-explorer": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-declarations": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-classification": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-providers": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-relationships": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-vocabulary": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-generations": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-consistency": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-trends": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-changes": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-portfolio": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-overview": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-tasks": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-plan": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-review": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-evidence": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "trail": {
+     "value": "from Explorer · Back, Forward, Reload, Copy link",
+     "where": "the trail: data-pp-step, and data-pp-command where trail"
+    },
+    "switch": {
+     "value": "trail · Live circuit, Experience",
+     "where": "the trail: data-pp-view"
+    },
+    "strip": {
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "the run strip: data-pp-strip, data-pp-control"
+    },
+    "command-palette": {
+     "value": "bar · Ctrl K",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-back": {
+     "value": "trail · Alt ←",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-forward": {
+     "value": "trail · Alt →",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-reload": {
+     "value": "trail · Ctrl R",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-copy-link": {
+     "value": "trail · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-new-tab": {
+     "value": "palette · Ctrl Click",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-rail": {
+     "value": "rail · Ctrl \\",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-theme": {
+     "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-shortcuts": {
+     "value": "account · ?",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-status": {
+     "value": "status · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-change-workspace": {
+     "value": "account · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-sign-in": {
+     "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-sign-out": {
+     "value": "account · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "theme": {
+     "value": "bar · Dark, Light",
+     "where": "the bar: data-pp-command theme, data-pp-theme"
+    },
+    "account": {
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out",
+     "where": "the bar: data-pp-bar account, data-pp-command where account"
+    },
+    "status": {
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status",
+     "where": "the status bar: data-pp-status"
+    },
+    "sheet": {
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+     "where": "signed out: data-pp-sheet"
+    }
+   }
+  },
+  "experience": {
+   "address": "/circuit/experience?run=8de5b103-bd97-46fc-b56c-3bb135f72943",
+   "facts": {
+    "title": {
+     "value": "Run 8de5b103 · Explorer · SideFX",
+     "where": "the window title"
+    },
+    "bar": {
+     "value": "SideFX · Search or jump to… · Environment · Dark or light · Account",
+     "where": "the shell bar: data-pp-bar"
+    },
+    "places": {
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+     "where": "the rail: data-pp-place, data-pp-group"
+    },
+    "current": {
+     "value": "Explorer",
+     "where": "the rail: the place with aria-current"
+    },
+    "place-explorer": {
+     "value": "rail · Explorer · route",
+     "where": "the rail: data-pp-place"
+    },
+    "place-ontology": {
+     "value": "rail · Ontology · meaning",
+     "where": "the rail: data-pp-place"
+    },
+    "place-projects": {
+     "value": "rail · Projects · timeline",
+     "where": "the rail: data-pp-place"
+    },
+    "place-providers": {
+     "value": "rail · Providers · plug",
+     "where": "the rail: data-pp-place"
+    },
+    "place-build": {
+     "value": "rail · Build · assembly",
+     "where": "the rail: data-pp-place"
+    },
+    "place-services": {
+     "value": "rail · Services · checklist",
+     "where": "the rail: data-pp-place"
+    },
+    "place-workspace": {
+     "value": "rail foot · Workspace · cloud",
+     "where": "the rail: data-pp-place"
+    },
+    "section-findings": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-explorer": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-declarations": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-classification": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-providers": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-relationships": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-vocabulary": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-generations": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-consistency": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-trends": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-changes": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-portfolio": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-overview": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-tasks": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-plan": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-review": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-evidence": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "trail": {
+     "value": "from Explorer · Back, Forward, Reload, Copy link",
+     "where": "the trail: data-pp-step, and data-pp-command where trail"
+    },
+    "switch": {
+     "value": "trail · Live circuit, Experience",
+     "where": "the trail: data-pp-view"
+    },
+    "strip": {
+     "value": "Run strip · Run it, Start from an objective, Replay, Pause, Step, Seek the run, Speed, Live",
+     "where": "the run strip: data-pp-strip, data-pp-control"
+    },
+    "command-palette": {
+     "value": "bar · Ctrl K",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-back": {
+     "value": "trail · Alt ←",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-forward": {
+     "value": "trail · Alt →",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-reload": {
+     "value": "trail · Ctrl R",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-copy-link": {
+     "value": "trail · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-new-tab": {
+     "value": "palette · Ctrl Click",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-rail": {
+     "value": "rail · Ctrl \\",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-theme": {
+     "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-shortcuts": {
+     "value": "account · ?",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-status": {
+     "value": "status · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-change-workspace": {
+     "value": "account · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-sign-in": {
+     "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-sign-out": {
+     "value": "account · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "theme": {
+     "value": "bar · Dark, Light",
+     "where": "the bar: data-pp-command theme, data-pp-theme"
+    },
+    "account": {
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out",
+     "where": "the bar: data-pp-bar account, data-pp-command where account"
+    },
+    "status": {
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status",
+     "where": "the status bar: data-pp-status"
+    },
+    "sheet": {
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+     "where": "signed out: data-pp-sheet"
+    }
+   }
+  },
+  "ontology": {
+   "address": "/circuit/ontology/findings",
+   "facts": {
+    "title": {
+     "value": "Ontology review · Ontology · SideFX",
+     "where": "the window title"
+    },
+    "bar": {
+     "value": "SideFX · Search or jump to… · Environment · Dark or light · Account",
+     "where": "the shell bar: data-pp-bar"
+    },
+    "places": {
+     "value": "rail · Explorer, Ontology, Projects, Providers, Build, Services · foot: Workspace",
+     "where": "the rail: data-pp-place, data-pp-group"
+    },
+    "current": {
+     "value": "Ontology",
+     "where": "the rail: the place with aria-current"
+    },
+    "place-explorer": {
+     "value": "rail · Explorer · route",
+     "where": "the rail: data-pp-place"
+    },
+    "place-ontology": {
+     "value": "rail · Ontology · meaning",
+     "where": "the rail: data-pp-place"
+    },
+    "place-projects": {
+     "value": "rail · Projects · timeline",
+     "where": "the rail: data-pp-place"
+    },
+    "place-providers": {
+     "value": "rail · Providers · plug",
+     "where": "the rail: data-pp-place"
+    },
+    "place-build": {
+     "value": "rail · Build · assembly",
+     "where": "the rail: data-pp-place"
+    },
+    "place-services": {
+     "value": "rail · Services · checklist",
+     "where": "the rail: data-pp-place"
+    },
+    "place-workspace": {
+     "value": "rail foot · Workspace · cloud",
+     "where": "the rail: data-pp-place"
+    },
+    "section-findings": {
+     "value": "Findings · finding",
+     "where": "the sections: data-pp-section"
+    },
+    "section-explorer": {
+     "value": "Semantic graph · relations",
+     "where": "the sections: data-pp-section"
+    },
+    "section-declarations": {
+     "value": "Declarations · file",
+     "where": "the sections: data-pp-section"
+    },
+    "section-classification": {
+     "value": "Classification · folders",
+     "where": "the sections: data-pp-section"
+    },
+    "section-providers": {
+     "value": "Provider identity · layers",
+     "where": "the sections: data-pp-section"
+    },
+    "section-relationships": {
+     "value": "Relationships · network",
+     "where": "the sections: data-pp-section"
+    },
+    "section-vocabulary": {
+     "value": "Vocabulary · ledger",
+     "where": "the sections: data-pp-section"
+    },
+    "section-generations": {
+     "value": "Generations · revision",
+     "where": "the sections: data-pp-section"
+    },
+    "section-consistency": {
+     "value": "Consistency · shield",
+     "where": "the sections: data-pp-section"
+    },
+    "section-trends": {
+     "value": "Quality trends · trend",
+     "where": "the sections: data-pp-section"
+    },
+    "section-changes": {
+     "value": "Change sets · difference",
+     "where": "the sections: data-pp-section"
+    },
+    "section-portfolio": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-overview": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-tasks": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-plan": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-review": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "section-evidence": {
+     "value": null,
+     "where": "the sections: data-pp-section"
+    },
+    "trail": {
+     "value": "from Ontology · Back, Forward, Reload, Copy link",
+     "where": "the trail: data-pp-step, and data-pp-command where trail"
+    },
+    "switch": {
+     "value": null,
+     "where": "the trail: data-pp-view"
+    },
+    "strip": {
+     "value": null,
+     "where": "the run strip: data-pp-strip, data-pp-control"
+    },
+    "command-palette": {
+     "value": "bar · Ctrl K",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-back": {
+     "value": "trail · Alt ←",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-forward": {
+     "value": "trail · Alt →",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-reload": {
+     "value": "trail · Ctrl R",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-copy-link": {
+     "value": "trail · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-new-tab": {
+     "value": "palette · Ctrl Click",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-rail": {
+     "value": "rail · Ctrl \\",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-theme": {
+     "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-shortcuts": {
+     "value": "account · ?",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-status": {
+     "value": "status · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-change-workspace": {
+     "value": "account · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-sign-in": {
+     "value": "bar · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "command-sign-out": {
+     "value": "account · no key",
+     "where": "signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys"
+    },
+    "theme": {
+     "value": "bar · Dark, Light",
+     "where": "the bar: data-pp-command theme, data-pp-theme"
+    },
+    "account": {
+     "value": "bar · Keyboard shortcuts, Change workspace, Sign out",
+     "where": "the bar: data-pp-bar account, data-pp-command where account"
+    },
+    "status": {
+     "value": "status bar · Session, Workspace, Live channel, App, Platform status",
+     "where": "the status bar: data-pp-status"
+    },
+    "sheet": {
+     "value": "a sheet over the shell · Choose your workspace, Sign in, Continue with local drafts",
+     "where": "signed out: data-pp-sheet"
+    }
+   }
+  }
+ }
+}

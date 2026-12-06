@@ -1,0 +1,90 @@
+# One shell for both apps, 2026-12-06
+
+Dated record. The [product contract](../sla/product-contract.md) governs; its **One shell** invariant is the rule this
+record evidences.
+
+The web app and the desktop app draw every page inside one shell, built to the sfx-website design
+`designs/sfx-platform-web-desktop-application-parity` at pin `566d6a7f`. That repository is the design reference
+only; nothing here changes it.
+
+## What was built
+
+The design gave four steps. Each is done in both apps.
+
+1. **One navigation.** [`navigation.json`](../../live-circuit/circuit/shell/data/navigation.json) is the one
+   contracted navigation document. [`shell.js`](../../live-circuit/circuit/shell.js) draws both apps' shells from it
+   with one set of block types (`shell/data/blocks/pp-*.json`): the bar, the rail, the sections, the trail, the
+   status bar, the palette, the keyboard shortcuts and the sign-in sheet. Each app's shell document
+   (`shell/data/shells/web.json`, `desktop.json`) names only what that app adds.
+2. **No page draws its own bar or section panel.** The ontology's own bar and left navigation and the console's own
+   bar are gone. The experience switch is now the trail's two views of Explorer, **Live circuit** and **Experience**.
+   The run strip stays under the trail. The bar's theme replaces the strip's Light/dark button, and the experience's
+   Export row stands at the head of the run.
+3. **What each app adds.**
+   - The desktop opens each page at its address in its own sandboxed window, served from the web's own file list.
+     It adds Back and Forward through the window's history, Copy link (an `sfx://` link), `sfx://` links that open
+     the page in the running app, and the application menu (File, Edit, View, Go, Window, Help). Each window's title
+     follows its page, and the theme is kept across launches.
+   - The web adds the rail, the palette, the status bar and the sign-in sheet at the shell's own places, the other
+     places served at their addresses.
+4. **Every shell fact is marked and recorded.** Each fact carries a `data-pp-*` mark. One recorder,
+   [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's three pages (Explorer, a run's
+   experience and the ontology's Findings) under the observed contract into [`observed/`](observed/). The check
+   ([`shell-parity.test.mjs`](../../live-circuit/circuit/shell-parity.test.mjs)) holds each recording to what the
+   navigation and the blocks expect: 102 cells per app, 204 in all. The frontend image build and the desktop's
+   offline verify fail when a cell does not hold.
+
+## The recordings
+
+| App | Read | Cells |
+| --- | --- | --- |
+| Web | sidefx-web-staging release `b3c5c2a`, 2026-12-06 20:22Z, signed in with the saved `sfx login` session, palette open, and signed out | 102 hold, 0 do not |
+| Desktop | desktop 0.2.3 from this checkout at `b3c5c2a`, 2026-12-06 20:20Z, the same session, palette open, and signed out | 102 hold, 0 do not |
+
+Both recordings made reads only. The recorder refuses any request other than a GET, apart from the web's own
+session read.
+
+To record again after the shell changes, run `node tools/live-circuit/parity-record.mjs web [origin]` against the
+deployed app, or a local gateway, and `node tools/live-circuit/parity-record.mjs desktop`. Commit both recordings
+with the change. A shell change that moves a cell fails the build until its recordings show it holds.
+
+## Kept from before, in both apps
+
+The design did not draw everything the apps did. These stay:
+
+- the experience's playback export and its PDF;
+- the console's exports;
+- the ontology's **Run checks**;
+- the console's camera and full screen in every look;
+- the objective composer;
+- the return to the page after sign-in.
+
+The desktop's Electron acceptance tests drive each at the page's address: the shell, the experience, the console,
+the ontology, Projects, sign-in and the macOS runtime.
+
+Porting those tests found where the page-per-window desktop did less than the old one. Each is now the shell's or
+the desktop's:
+
+- The sheet makes the page beneath it inert and keeps keyboard focus.
+- It takes one sign-in at a time.
+- A refused sign-in returns the person to the emptied password.
+- A read the workspace refused re-checks the session before asking for credentials, so a service refusal does not
+  loop.
+- A sign-out whose server revocation was not confirmed says so.
+- A page holding a local draft (Providers, Build, Projects) keeps it through a sign-in of the same principal. When
+  a session is verified for another principal, every desktop window loads its page again.
+- Projects reads the tracker only when the person asks. Its reader is a capability run, and opening a page admits
+  none.
+- Inside the shell, the console's camera fits each circuit to the room the shell's page pane leaves, scrollbars
+  apart. The canvas's floor is 240 px, and a closed explanation no longer widens the page.
+
+## Differences that remain
+
+- **Services needs a session** in the navigation, so signed out the sign-in sheet stands over it on the desktop.
+  The old desktop showed it signed out.
+- **Copy link on the desktop copies the page's `sfx://` link.** The desktop shell document says it copies the web
+  address, but no published mapping from a workspace API host to its web host exists to build one.
+- **The desktop's tabs are windows.** A page opened in a new tab opens in a new window, not in a tab strip in the
+  title bar.
+- **Projects keeps its own navigation** (Portfolio, All tasks, Issues, Changes, Snapshot) inside the place, beside
+  the shell's sections.

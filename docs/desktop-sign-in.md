@@ -1,9 +1,10 @@
 # Desktop sign-in
 
-Implemented 2026-10-13 from the approved six-slide design in
-`artifacts/desktop-sign-in-design-2026-10-13/`. The shared HTML/CSS uses the original
-SFX logo, navy/cyan palette, persistent labels and native OS window controls.
-Windows, Linux and both Mac architectures use the same screens and session policy.
+Since 2026-12-06 the desktop signs in through the [one shell](app-parity/README.md)'s sign-in sheet, the same
+sheet the web app draws. It replaced the desktop's own dialog, implemented 2026-10-13 from the six-slide design in
+`artifacts/desktop-sign-in-design-2026-10-13/`. The session policy is unchanged: tokens, verification and the
+protected store stay in the Electron main process. Windows, Linux and both Mac architectures use the same sheet
+and session policy.
 
 ## Try it
 
@@ -16,14 +17,14 @@ does not replace the installed app or publish a release.
 
 The desktop restores the actual configured endpoint from `SFX_API_ENDPOINT`, the
 selected user-session profile, or the installed API configuration. With no valid
-configuration, it opens an empty **Choose your workspace** screen. Enter the HTTPS
-API address supplied by the workspace administrator, then enter credentials in the
-app. The slide's illustrative endpoint is not a default. Selecting an address is
-local validation, not a connectivity test.
+configuration, the sheet's **Workspace API** is empty. The app opens Explorer at its address with the sheet over
+it. **Change** edits the workspace; enter the HTTPS API address supplied by the workspace administrator, then the
+credentials. The app refuses an address that is not HTTPS. Choosing an address is local validation, not a
+connectivity test.
 
-**Continue with local drafts** keeps the provider/circuit authoring and snapshot
-import workflows available without remote authentication. Protected transport
-stays closed. Use **Workspace → Sign in / Change workspace** to connect later.
+**Continue with local drafts**, on the sheet, opens Providers. Providers and Build need no session, so their
+authoring and import work without one. Protected transport stays closed. Use **File → Change workspace**, or
+the Workspace page's **Sign in**, to connect later.
 
 ## Authentication and recovery
 
@@ -33,12 +34,13 @@ On October 31, 2026 the packaged Windows candidate verified sign-in, restart and
 | --- | --- |
 | Signing in | The main process checks the workspace's identity route without credentials. On the declared API it sends the password once to `POST /sfx/v1/session`. |
 | Verifying session | Both fresh and restored sessions require a remote read. The declared API returns the user, session, principal and session expiry at `GET /sfx/v1/session`. Its credentials are scoped to the selected workspace. |
+| Signing in | One sign-in at a time: the sheet's **Sign in** is disabled while one is under way, and a second submit starts nothing. |
 | Rejected credentials | Generic message; username and endpoint remain, password clears and receives focus. |
-| Saved session unavailable | Keep the encrypted session. **Try again** verifies it without a new login. A failed fresh login requires password re-entry. |
-| Expired / rejected session | A modal blocks the workspace. Expiry copy appears only for established expiry; other rejection uses neutral sign-in-again copy. |
+| Saved session unavailable | Keep the encrypted session. The sheet says the identity service is unavailable. **View → Reload** verifies it again without a new login. A failed fresh login requires password re-entry. |
+| Expired / rejected session | The sheet stands over the page, which takes no input beneath it. Expiry copy appears only for established expiry; other rejection uses neutral sign-in-again copy. |
 | Protected storage unavailable | Explain how to unlock/configure OS credentials. No plaintext fallback. The shared auth implementation still revokes a newly issued session if saving fails, with an explicit message if that revocation is unconfirmed. |
-| Workspace service refusal | A downstream 401 suspends transport and triggers identity verification. If identity remains valid, show a service-access message and require an explicit retry; no repeated reload/sign-in loop. Project 403 responses explain missing workspace permission separately. |
-| Sign-out | Remove the local session through the shared lifecycle. Distinguish confirmed server revocation from local removal with unconfirmed revocation; failure to remove the local session is not presented as success. |
+| Workspace service refusal | A downstream 401 suspends transport and triggers identity verification. The shell checks the session again before asking for anything. If identity remains valid, no sheet appears and the page reports the refused read itself; nothing reloads and no sign-in loop starts. Project 403 responses explain missing workspace permission separately. |
+| Sign-out | Remove the local session through the shared lifecycle. Distinguish confirmed server revocation from local removal with unconfirmed revocation, which the sheet states; failure to remove the local session is not presented as success. |
 
 `window.sidefx` retains `status`, `connect`, `login`, `verify`, and `logout`. The new
 `onSessionRequired` subscription carries only a normalized reason. Bearer tokens,
@@ -54,26 +56,20 @@ after revalidation, even if the stored token is unchanged. Redirects stay disabl
 
 ## Context and accessibility
 
-Same-endpoint, same-principal reauthentication retains in-memory provider/circuit
-drafts, project drafts, the selected desktop view and Explorer navigation URLs
-(including run, child, detail and layout). Protected frames unload while locked;
-after verification they reopen by reading their retained URLs. Local pending
-network callbacks are invalidated. No mutation or circuit Run is replayed.
-Project reviews are invalidated and protected project data stays behind an explicit
-**Refresh live** access check. Refresh the live basis, explicitly rebase and review
-before submitting again. Previously started remote runs may still be
-executing; inspect their recorded run references before any explicit retry.
+Each page holds its own state, in its own window. A page holding a person's local draft (Providers, Build,
+Projects) keeps it through a sign-in of the same principal: the shell's sheet closes over the same page, which
+neither reads nor writes on its own. Projects invalidates its reviews and keeps protected project data behind an
+explicit **Refresh live** access check. Refresh the live basis, explicitly rebase and review before submitting
+again. Previously started remote runs may still be executing; inspect their recorded run references before any
+explicit retry. Every other page loads again at its address after a sign-in, and reads under the session.
 
-A different endpoint or principal clears drafts, imported profiles/snapshots,
-project selection/search and project-owned circuit tabs before the new workspace
-opens. Sign-out clears that context too. Context is in memory, not persisted for
-another login or an app restart. The protected background is hidden while the
-dialog is open to avoid disclosing the previous principal's data.
+A session verified for another principal is another person's. The app loads every window's page again, so no
+draft, imported contract or snapshot, or read of the previous principal stays on screen. A page's state is in
+memory, not persisted for another login or an app restart. While the sheet stands, the page beneath takes no input.
 
-Forms support keyboard submission, persistent labels, a named password visibility
-toggle, visible focus, announced statuses/errors and native dialog focus trapping.
-Escape can enter local drafts on first run; it cannot dismiss contextual
-reauthentication. Native Windows, Linux and Mac window chrome remains intact.
+The sheet supports keyboard submission, persistent labels, a named password visibility toggle, visible focus and
+announced statuses and errors. It keeps keyboard focus: Tab past its last control comes round to its first. Escape
+does not put it away while the page needs a session. Native Windows, Linux and Mac window chrome remains intact.
 
 ## Verification and limits
 
@@ -81,9 +77,10 @@ reauthentication. Native Windows, Linux and Mac window chrome remains intact.
   verification ordering, duplicate suppression, identity scope/expiry, saved-session
   outage preservation, failed-save revocation, endpoint isolation and paused-job
   refusal. No real identity service is used.
-- `node desktop/test/auth-desktop.mjs`: Electron UI fixtures, keyboard/focus behavior,
-  minimum-size layout, cross-principal draft isolation, saved-session restore and
-  screenshots. Separately exercises the actual native identity/store lifecycle
+- `node desktop/test/auth-desktop.mjs`: the shell's sheet in Electron over IPC fixtures that keep main's
+  contract: HTTPS refusal, one sign-in at a time, the page inert beneath the sheet, keyboard/focus behavior,
+  minimum-size layout, same-principal draft kept, cross-principal isolation, identity outage and Reload, service
+  refusal without a reload loop, unconfirmed revocation, saved-session restore and screenshots. Separately exercises the actual native identity/store lifecycle
   against a fixture service. If Linux safeStorage is unavailable it qualifies the
   refusal path, not successful persistence.
 - Existing CLI, transport, Projects model, provider/circuit GUI and Projects GUI

@@ -5,12 +5,12 @@ Implementation guide. The [product contract](../../sla/product-contract.md) gove
 Explorer is the capability console, in the browser and the desktop alike. No
 legacy Explorer presentation runs beside it: no capability tree, side panes,
 splitters, Paged/Linear switch, execution player or separate design preview.
-The capability experience is not one: the experience switch reaches it (see the
+The capability experience is not one: the Experience view in the shell's trail reaches it (see the
 [capability experience skill](../capability-experience/README.md)).
 Published scenario, details, run and observer reads drive the console directly.
 
 The console is sfx-platform's own source, and the web and desktop apps share it.
-Each app keeps only its shell. [`live-circuit/circuit/console/`](../../../live-circuit/circuit/console/)
+Both apps draw it inside the [one shell](../../app-parity/README.md), from one navigation. [`live-circuit/circuit/console/`](../../../live-circuit/circuit/console/)
 holds its contracts, data and artwork. `registry.json` lists every data document
 (views, words, blocks, pages and glyphs), every contract and every emblem. Each
 document names the contract it holds to in `$schema`. The web gateway and the

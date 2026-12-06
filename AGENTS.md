@@ -39,8 +39,8 @@ or "execution runtime". The
   estate look is the only estate observability surface: the separate Estate workspace
   (`/circuit/estate`) and its flight screens are retired and are not to be restored.
 - The capability experience (`/circuit/experience`) is the second way to watch a run, beside the
-  console in both clients. The experience switch in the console bar and on its page moves between
-  them. The switch is not a retired view switch. The experience's contracts, data and artwork are its
+  console in both clients. The trail's two views of Explorer (Live circuit and Experience) move
+  between them. They are not a retired view switch. The experience's contracts, data and artwork are its
   own source in `live-circuit/circuit/experience/`, shared by both clients. Read the
   [capability experience skill](docs/implementation-skills/capability-experience/README.md) before working on it.
 - The ontology maintenance surface (`/circuit/ontology/<screen>`) reviews the estate's declarations
@@ -49,6 +49,11 @@ or "execution runtime". The
   Its contracts and data are its own source in
   `live-circuit/circuit/ontology/`. Read the
   [ontology maintenance skill](docs/implementation-skills/ontology-maintenance/README.md) before working on it.
+- Both clients draw every page inside [one shell](docs/app-parity/README.md) (`live-circuit/circuit/shell.js`)
+  from one navigation (`live-circuit/circuit/shell/data/navigation.json`). A page never draws a bar,
+  left nav or section panel of its own. The desktop opens each page at its address in its own window
+  and adds only what `shell/data/shells/desktop.json` names. After a shell change, record both apps
+  with `tools/live-circuit/parity-record.mjs`: the build fails when a recorded cell does not hold.
 - Ship nothing synthetic: no example, fixture or simulation data in either client. Show API
   projections and user input only. Acceptance checks use API reads or retained API evidence.
 - Web and desktop share a client-owned Explorer layout. Mount panes and controls before

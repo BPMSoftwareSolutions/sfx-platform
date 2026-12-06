@@ -12,4 +12,6 @@ and the ontology review in the deployed web app or the desktop app: signed in wi
 the palette open, and signed out in a second window with no session. It reads the shell's `data-pp-*` marks back as the
 navigation's facts, writes them to `docs/app-parity/observed/<client>.json` under the shell's observed contract, and
 exits 1 when a cell does not hold. `live-circuit/circuit/shell-parity.test.mjs` holds both recordings to the
-navigation: 204 cells, 3 pages × 2 apps. It reads only, and admits no run.
+navigation: 204 cells, 3 pages × 2 apps. It reads only, and admits no run. The frontend image build
+(`deploy/frontend/build.sh`) and the desktop's offline verify run that test, so a shell change that moves a cell fails
+the build until both apps are recorded again ([the record](../../docs/app-parity/README.md)).

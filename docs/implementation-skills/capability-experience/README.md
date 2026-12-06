@@ -76,19 +76,20 @@ Glyphs come from the console's sprite (`console/data/glyphs.json`), mounted once
 `mountSprite()`. Artwork is by reference: the console registry's emblems through `console-data.js`
 `marks`. A capability with no emblem draws its glyph.
 
-### The experience switch
+### The switch: the trail's views
 
-One block type, `experience-switch`, in the experience's data: two links, the current one with
-`aria-current="page"`, named **How to watch it**.
+The switch is the [one shell](../../app-parity/README.md)'s, not the experience's. Explorer's place in the
+shell's navigation (`shell/data/navigation.json`) has two views, named **How to watch it**. The shell's trail
+(`pp-trail`) draws them after the page's steps, each link marked `data-pp-view`, the open one with
+`aria-current="page"`.
 
-| Link | Glyph |
-|---|---|
-| Live circuit | `route` (the console's glyph for its scenario circuit blueprint) |
-| Live experience | `target` (the objective component's glyph) |
+| View | Glyph | Address |
+|---|---|---|
+| Live circuit | `route` (the console's glyph for its scenario circuit blueprint) | `/circuit/explorer` |
+| Experience | `target` (the objective component's glyph) | `/circuit/experience` |
 
-It is drawn with `console-blocks.js` in two places: in the console bar after the toolbar, with the
-console view choice's classes (`cm-views`, `cm-view`, `cm-now`); and on the experience's top row,
-at the right, before Dark and Light, in the pill look.
+The page tells the shell each view's address for the run or capability it holds. The theme is the shell
+bar's, and the experience's Export row stands at the head of the run, under the run strip.
 
 The switch opens the owning run, including from a child circuit. The return link
 restores the console's current capability, child, scenario, look and level. A direct
