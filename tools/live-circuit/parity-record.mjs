@@ -25,7 +25,7 @@ const WEB = given ?? 'https://sidefx-web-staging.azurewebsites.net', API = 'http
 // certificate of its own, against api-staging.
 const LOCAL = ['localhost', '127.0.0.1'].includes(new URL(WEB).hostname);
 const commitOf = () => execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim()
-  + (execFileSync('git', ['status', '--porcelain', '--untracked-files=no', '--', 'live-circuit', 'desktop', 'deploy'], { cwd: root }).toString().trim() ? ' with uncommitted changes' : '');
+  + (execFileSync('git', ['status', '--porcelain', '--untracked-files=no', '--', 'live-circuit', 'desktop', 'deploy'], { cwd: root }).toString().trim() ? ' (uncommitted)' : '');
 const store = sessionStore(), { endpoint } = store.selected();
 if (endpoint !== API) throw new Error(`The saved sfx login session is for ${endpoint}, not ${API}`);
 const token = store.read(endpoint)?.token;
@@ -82,7 +82,7 @@ async function recordWeb() {
     const out = await browser.newContext({ viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: LOCAL });
     for (const c of [signed, out]) c.on('request', r => { if (r.method() !== 'GET' && !/\/workspace\/session$/.test(r.url())) writes.push(r.method() + ' ' + new URL(r.url()).pathname); });
     const page = await signed.newPage(), away = await out.newPage();
-    const source = LOCAL ? `the web image of this checkout at ${commitOf()}, served by its gateway at ${WEB} against api-staging`
+    const source = LOCAL ? `this checkout's web image at ${commitOf()} on its gateway at ${WEB}, against api-staging`
       : `sidefx-web-staging release ${String((await (await fetch(WEB + '/healthz')).json()).release ?? 'unknown').slice(0, 7)}`;
     const marks = {};
     for (const o of OBSERVED) {

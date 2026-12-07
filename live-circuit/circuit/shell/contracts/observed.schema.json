@@ -89,7 +89,8 @@
    "required": [
     "explorer",
     "experience",
-    "ontology"
+    "ontology",
+    "api-catalogue"
    ],
    "properties": {
     "explorer": {
@@ -99,6 +100,9 @@
      "$ref": "#/$defs/page"
     },
     "ontology": {
+     "$ref": "#/$defs/page"
+    },
+    "api-catalogue": {
      "$ref": "#/$defs/page"
     }
    }
