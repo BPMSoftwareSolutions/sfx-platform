@@ -34,6 +34,9 @@ function headOf(D, h) {
 /** An action; the repair of a finding on what is open is the primary one. @param {any} D @param {string} id @param {{ primary?: boolean, off?: boolean, c?: any }} [o] */
 const act = (D, id, o = {}) => { const A = D.surface.lens.actions[id]; return btn(`act:${id}`, o.c ?? { act: id }, `${icon(A.glyph)}<span>${esc(A.word)}</span>`, `act${o.primary ? ' primary' : ''}`, !!o.off); };
 
+/** The proof's run and how long it took, or its run alone where its length is not read. @param {any} T @param {any} P */
+const proofSub = (T, P) => (P.seconds == null ? P.run.slice(0, 8) : fill(T.proof.sub, { run: P.run.slice(0, 8), seconds: P.seconds }));
+
 /** @param {any} v */
 const json = (v) => JSON.stringify(v, null, 1);
 
@@ -113,25 +116,34 @@ export function lensOf(S, D) {
   } else if (kind === 'host') {
     const H = C.host, w = D.surface.catalogue.host[key ?? ''], UW = D.surface.catalogue;
     // The part of the host no published read carries: what it is, and that it is not read yet.
-    const of = { host: H, store: H, bootstrap: C.bootstrap, governed: C.governed, installed: C.installed, proof: C.proof }[key ?? ''];
+    const of = { host: H, store: H?.store, bootstrap: C.bootstrap, governed: C.governed, installed: C.installed, proof: C.proof }[key ?? ''];
+    // A member no published read carries is drawn as not read yet; its popup says why.
+    const un = (/** @type {any} */ v, /** @type {(x: any) => string} */ f = String) => (v == null ? UW.unread : f(v));
+    const why = (/** @type {any} */ v, /** @type {string} */ pop) => (v == null ? UW.unreadWhy : pop);
     head = headOf(D, { glyph: w.glyph, title: w.word, sub: H?.origin ?? UW.unread, tone: 'blue' });
     if (!of) {
       tiles.push(tile('h-unread', { word: w.word, glyph: w.glyph, value: UW.unread, sub: UW.unreadWhy }));
       if (key === 'proof') acts.push(act(D, 'open-circuit', { c: { open: C.circuits.verify } }));
     } else if (key === 'host') {
-      tiles.push(tile('h-origin', { ...T.origin, value: H.origin.replace(/^https?:\/\//, ''), sub: `${H.cluster} · ${H.namespace}` }));
-      tiles.push(tile('h-revision', { ...T.revision, value: fill(T.revision.value, { n: H.revision }) }));
-      tiles.push(tile('h-image', { ...T.image, value: short(H.image), sub: fill(T.image.sub, H), pop: `${H.image}\n${H.files}\n${H.pin}` }));
-      tiles.push(tile('h-kernels', { ...T.kernels, value: H.kernels.join(', ') }));
+      tiles.push(tile('h-origin', { ...T.origin, value: un(H.origin, (o) => o.replace(/^https?:\/\//, '')), sub: `${H.cluster ?? UW.unread} · ${H.namespace ?? UW.unread}`, pop: why(H.origin, `${H.origin}\n${H.cluster ?? UW.unread} · ${H.namespace ?? UW.unread}`) }));
+      tiles.push(tile('h-revision', { ...T.revision, value: un(H.revision, (n) => fill(T.revision.value, { n })), pop: why(H.revision, String(H.revision)) }));
+      tiles.push(tile('h-image', { ...T.image, value: un(H.image, short), sub: H.built == null ? undefined : fill(T.image.sub, H), pop: [H.image, H.files, H.pin].map((x) => x ?? UW.unread).join('\n') }));
+      tiles.push(tile('h-kernels', { ...T.kernels, value: un(H.kernels, (k) => k.join(', ')), pop: why(H.kernels, (H.kernels ?? []).join('\n')) }));
       if (H.acceptance) tiles.push(tile('h-accepted', { ...T.acceptance, value: H.acceptance.slice(0, 8), sub: T.acceptance.sub, tone: 'ok', pop: H.acceptance }));
+      else if (C.unread?.['/host/acceptance']) tiles.push(tile('h-accepted', { ...T.acceptance, value: UW.unread, sub: UW.unreadWhy }));
     } else if (key === 'store') {
-      tiles.push(tile('s-bucket', { ...T.bucket, value: H.store.bucket }));
-      tiles.push(tile('s-pointer', { ...T.pointerAt, value: H.store.pointer, sub: activeOf(S).id, go: { sel: `gen:${S.pointer}` } }));
-      tiles.push(tile('s-documents', { ...T.documents, value: H.store.documents, sub: T.documents.sub }));
-      tiles.push(tile('s-refresh', { ...T.refresh, value: fill(T.refresh.value, { n: H.store.refreshSeconds }), sub: fill(T.refresh.sub, { stale: H.store.staleSeconds }) }));
-      tiles.push(tile('s-publisher', { ...T.publisher, value: H.store.publisher, sub: T.publisher.sub, pop: `${T.publisher.sub}\n${D.checks.lifecycle.operator}` }));
+      const St = H.store, active = activeOf(S);
+      tiles.push(tile('s-bucket', { ...T.bucket, value: St.bucket }));
+      tiles.push(tile('s-pointer', { ...T.pointerAt, value: St.pointer, sub: active?.id ?? UW.unread, go: active ? { sel: `gen:${active.id}` } : undefined }));
+      tiles.push(tile('s-documents', { ...T.documents, value: un(St.documents), sub: St.documents == null ? UW.unreadWhy : T.documents.sub }));
+      tiles.push(tile('s-refresh', { ...T.refresh, value: fill(T.refresh.value, { n: St.refreshSeconds }), sub: fill(T.refresh.sub, { stale: St.staleSeconds }) }));
+      tiles.push(tile('s-publisher', { ...T.publisher, value: un(St.publisher), sub: St.publisher == null ? UW.unreadWhy : T.publisher.sub, pop: `${T.publisher.sub}\n${D.checks.lifecycle.operator}` }));
     } else if (key === 'bootstrap') {
-      for (const b of C.bootstrap.filter((/** @type {any} */ x) => x.routes.length)) tiles.push(tile(`b:${b.id}`, { word: b.routes[0].method, glyph: 'lock', value: b.id, sub: b.routes.map(routeKey).join(' · '), go: { sel: `boot:${b.id}` } }));
+      // Each capability the image keeps: by its routes where they were read, by its ID alone where they were not.
+      for (const b of C.bootstrap) {
+        if (Array.isArray(b.routes) && b.routes.length) tiles.push(tile(`b:${b.id}`, { word: b.routes[0].method, glyph: 'lock', value: b.id, sub: b.routes.map(routeKey).join(' · '), go: { sel: `boot:${b.id}` } }));
+        else if (b.routes == null) tiles.push(tile(`b:${b.id}`, { word: T.bootRoutes.word, glyph: 'lock', value: b.id, sub: UW.unread, pop: UW.unreadWhy, go: { sel: `boot:${b.id}` } }));
+      }
     } else if (key === 'governed') {
       tiles.push(tile('gv-n', { ...T.governed, value: String(C.governed.capabilities.length), sub: T.governed.sub, pop: C.governed.capabilities.join('\n') }));
       tiles.push(tile('gv-lang', { ...T.languages, value: C.governed.languages.join(', ') }));
@@ -142,17 +154,19 @@ export function lensOf(S, D) {
       tiles.push(tile('i-ports', { word: w.word, glyph: 'plug', value: String(ports.length), sub: ports.slice(0, 3).join(', '), pop: ports.join('\n') }));
     } else if (key === 'proof') {
       const P = C.proof;
-      tiles.push(tile('p-run', { ...T.proof, value: fill(T.proof.value, { held: Object.values(P.properties).filter((x) => x === 'HELD').length, of: Object.keys(P.properties).length }), sub: fill(T.proof.sub, { run: P.run.slice(0, 8), seconds: P.seconds }), tone: 'ok', pop: `${P.run}\n${P.contract} · ${P.disposition}\n${P.pod}` }));
+      tiles.push(tile('p-run', { ...T.proof, value: fill(T.proof.value, { held: Object.values(P.properties).filter((x) => x === 'HELD').length, of: Object.keys(P.properties).length }), sub: proofSub(T, P), tone: 'ok', pop: `${P.run}\n${P.contract} · ${P.disposition}\n${P.pod ?? UW.unread}` }));
       for (const [id, v] of Object.entries(P.properties)) tiles.push(tile(`p:${id}`, { word: id, glyph: v === 'HELD' ? 'check-circle' : 'alert', value: String(v), tone: v === 'HELD' ? 'ok' : 'danger' }));
       acts.push(act(D, 'open-circuit', { c: { open: C.circuits.verify } }));
     }
   } else if (kind === 'boot') {
-    const b = C.bootstrap?.find((/** @type {any} */ x) => x.id === key) ?? { id: key, routes: [], callers: [], meaning: null, digest: null };
+    const UW = D.surface.catalogue;
+    const b = C.bootstrap?.find((/** @type {any} */ x) => x.id === key) ?? { id: key, routes: null, callers: null, meaning: null, digest: null };
     head = headOf(D, { glyph: 'lock', title: b.id, sub: D.surface.catalogue.host.bootstrap.word, tone: 'violet' });
-    tiles.push(tile('bt-routes', { ...T.bootRoutes, value: b.routes.length ? b.routes.map(routeKey).join(' · ') : T.route.none }));
-    tiles.push(tile('bt-callers', { ...T.callers, value: b.callers.length ? b.callers.map((/** @type {string} */ x) => K.callers[x]?.word ?? x).join(', ') : T.callers.none }));
-    tiles.push(tile('bt-meaning', { ...T.meaning, value: cut(b.meaning ?? '—', 300, 10), pop: b.meaning ?? '—' }));
-    tiles.push(tile('bt-digest', { ...T.document, value: short(b.digest), pop: b.digest }));
+    // What the image keeps of it: each member no published read carries is not read yet.
+    tiles.push(tile('bt-routes', { ...T.bootRoutes, value: b.routes == null ? UW.unread : b.routes.length ? b.routes.map(routeKey).join(' · ') : T.route.none, pop: b.routes == null ? UW.unreadWhy : undefined }));
+    tiles.push(tile('bt-callers', { ...T.callers, value: b.callers == null ? UW.unread : b.callers.length ? b.callers.map((/** @type {string} */ x) => K.callers[x]?.word ?? x).join(', ') : T.callers.none, pop: b.callers == null ? UW.unreadWhy : undefined }));
+    tiles.push(tile('bt-meaning', { ...T.meaning, value: b.meaning == null ? UW.unread : cut(b.meaning, 300, 10), pop: b.meaning ?? UW.unreadWhy }));
+    tiles.push(tile('bt-digest', { ...T.document, value: b.digest == null ? UW.unread : short(b.digest), pop: b.digest ?? UW.unreadWhy }));
   } else {
     const by = ['danger', 'warn'].map((s) => found.filter((f) => f.rule.severity === s).length);
     const P = C.proof, active = activeOf(S), UW = D.surface.catalogue;
@@ -164,10 +178,10 @@ export function lensOf(S, D) {
     if (commandsRead) tiles.push(tile('ov-fixtures', { ...T.fixtures, value: fill(T.fixtures.value, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }), tone: noFix ? 'warn' : 'ok', go: noFix ? { sel: noFix.t } : undefined }));
     tiles.push(tile('ov-found', { ...T.found, value: String(found.length), sub: fill(T.found.sub, { danger: by[0], warn: by[1] }), tone: by[0] ? 'danger' : by[1] ? 'warn' : 'ok', go: found[0] ? { sel: found[0].t } : undefined, pop: [...new Set(found.map((f) => f.rule.title))].map((x) => `${x} · ${found.filter((f) => f.rule.title === x).length}`).join('\n') }));
     const unreadTile = (/** @type {any} */ w) => ({ ...w, value: UW.unread, sub: UW.unreadWhy, tone: 'plain' });
-    tiles.push(tile('ov-refresh', C.host ? { ...T.refresh, value: fill(T.refresh.value, { n: C.host.store.refreshSeconds }), sub: fill(T.refresh.sub, { stale: C.host.store.staleSeconds }), go: { sel: 'host:store' } } : { ...unreadTile(T.refresh), go: { sel: 'host:store' } }));
+    tiles.push(tile('ov-refresh', C.host?.store ? { ...T.refresh, value: fill(T.refresh.value, { n: C.host.store.refreshSeconds }), sub: fill(T.refresh.sub, { stale: C.host.store.staleSeconds }), go: { sel: 'host:store' } } : { ...unreadTile(T.refresh), go: { sel: 'host:store' } }));
     tiles.push(tile('ov-bootstrap', C.bootstrap ? { ...T.bootstrap, value: String(C.bootstrap.length), sub: T.bootstrap.sub, go: { sel: 'host:bootstrap' } } : { ...unreadTile(T.bootstrap), go: { sel: 'host:bootstrap' } }));
     tiles.push(tile('ov-governed', C.governed ? { ...T.governed, value: String(C.governed.capabilities.length), sub: T.governed.sub, go: { sel: 'host:governed' } } : { ...unreadTile(T.governed), go: { sel: 'host:governed' } }));
-    tiles.push(tile('ov-proof', P ? { ...T.proof, value: fill(T.proof.value, { held: Object.values(P.properties).filter((x) => x === 'HELD').length, of: Object.keys(P.properties).length }), sub: fill(T.proof.sub, { run: P.run.slice(0, 8), seconds: P.seconds }), tone: 'ok', go: { sel: 'host:proof' } } : { ...unreadTile(T.proof), go: { sel: 'host:proof' } }));
+    tiles.push(tile('ov-proof', P ? { ...T.proof, value: fill(T.proof.value, { held: Object.values(P.properties).filter((x) => x === 'HELD').length, of: Object.keys(P.properties).length }), sub: proofSub(T, P), tone: 'ok', go: { sel: 'host:proof' } } : { ...unreadTile(T.proof), go: { sel: 'host:proof' } }));
     tiles.push(tile('ov-staged', { ...T.staged, value: fill(T.staged.value, { n: S.changes.length }), sub: T.staged.sub, go: { panel: 'changes' } }));
     // Read again: publish-host-capabilities reads the pointer once more, on the person's word.
     acts.push(act(D, 'read'));
@@ -334,6 +348,6 @@ export function catalogPopupOf(S, D, t) {
   else if (kind === 'command') { const c = commandOf(S.E, key); g = K.kinds.command.glyph; rows.push([W.route, c.route ? routeKey(c.route) : fill(D.surface.catalogue.runs, K.admission)], [W.callers, c.callers.map((/** @type {string} */ w) => K.callers[w]?.word ?? w).join(', ') || '—'], [W.fixtures, String(c.fixtures.length)], [W.calls, c.calls.join(', ') || '—'], [W.document, short(c.document.digest)]); }
   else if (kind === 'domain') { const dw = K.domains[key ?? '']; title = dw?.word ?? key; g = dw?.glyph ?? 'route'; rows.push([W.commands, String(S.E.commands.filter((/** @type {any} */ c) => c.domain === key).length)]); }
   else if (kind === 'host') { const w = D.surface.catalogue.host[key ?? '']; title = w.word; g = w.glyph; rows.push([W.meaning, C.host?.origin ?? D.surface.catalogue.unread]); }
-  else if (kind === 'boot') { const b = C.bootstrap?.find((/** @type {any} */ x) => x.id === key); g = 'lock'; if (b) rows.push([W.routes, b.routes.map(routeKey).join('\n') || '—'], [W.meaning, cut(b.meaning ?? '—', 300, 10)]); }
+  else if (kind === 'boot') { const b = C.bootstrap?.find((/** @type {any} */ x) => x.id === key); g = 'lock'; if (b) rows.push([W.routes, b.routes == null ? D.surface.catalogue.unread : b.routes.map(routeKey).join('\n') || '—'], [W.meaning, b.meaning == null ? D.surface.catalogue.unread : cut(b.meaning, 300, 10)]); }
   return `<b>${icon(g)}${esc(title)}</b><dl>${rows.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>${found.map((f) => `<p class="sev-${f.rule.severity}">${icon(D.checks.severity[f.rule.severity].glyph)}${esc(f.rule.title)}${f.what.length ? ` · ${esc(f.what.join(', '))}` : ''}</p>`).join('')}<em>${esc(open)}</em>`;
 }

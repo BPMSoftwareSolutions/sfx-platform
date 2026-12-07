@@ -8,12 +8,14 @@
  * the workbench keeps its toolbar (its crumbs and actions) and a circuit's own views with the camera.
  *
  * It mounts the shell, then reads through the published reads alone (js/reads.js): the run In the estate stands on (run=<id>, else the newest
- * retained run), the catalogue, the reviews kept for the person, and the MCP catalogue (read-mcp-catalog's newest output). It stands once the
+ * retained run), the catalogue, the reviews kept for the person, the MCP catalogue and the provider registry (read-mcp-catalog's and
+ * read-provider-registry's newest outputs), the model roles (js/models-of.js) and the kept run the experience is previewed with
+ * (js/evidence-of.js). It stands once the
  * run is read, with the circuit the address opens read first; every other circuit the run reached is read behind it, two at a time in the
- * run's order, and drawn as it arrives. Opening, switching or reloading admits nothing. Only the person's word admits a run (js/runs.js): Run it, and Run checks. Submit
- * and a trial with staged changes have no published operation yet, and say so. Every level the crumbs show is in the address (open, sel,
- * check, view), so Back, Forward, Copy link and a reload land on it; the one change set is kept in the tab's session storage
- * (sfx.maintenance.changes) until it is submitted.
+ * run's order, and drawn as it arrives. Opening, switching or reloading admits nothing. Only the person's word admits a run (js/runs.js): Run it,
+ * Run checks, and Submit (the estate's governed change, submit-ontology-change-set: js/submission.js). A trial with staged changes has no
+ * published operation yet, and says so. Every level the crumbs show is in the address (open, sel, check, view), so Back, Forward, Copy link
+ * and a reload land on it; the one change set is kept in the tab's session storage (sfx.maintenance.changes) until the estate commits it.
  */
 import { mountShell, theme } from '../../shell.js';
 import { readEventStream } from '../../observe-panel.js';
@@ -25,11 +27,15 @@ import { routeOf } from './lights.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
 import { morph } from './morph.js';
 import { loadEngine } from './panels.js';
-import { fill } from './model.js';
-import { paced, newestRun, runRead, circuitRead, catalogueRead, reviewsRead, outputRead } from './reads.js';
+import { fill, findingsOf } from './model.js';
+import { clearedOf } from './ontology.js';
+import { SUBMIT, changeSetOf, answerOf, settled } from './submission.js';
+import { paced, newestRun, runsOf, runRead, circuitRead, catalogueRead, reviewsRead, outputRead, eventsRead } from './reads.js';
+import { evidenceOf } from './evidence-of.js';
 import { circuitOf } from './circuit-of.js';
 import { runOf, resultOf } from './run-of.js';
-import { mcpOf } from './mcp-of.js';
+import { mcpOf, REGISTRY_CAPABILITY } from './mcp-of.js';
+import { modelsOf, MODELS_CAPABILITY } from './models-of.js';
 import { reviewOf } from './review-of.js';
 import { RUNS, SETS, admissionOf, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
 
@@ -105,7 +111,7 @@ try {
     circuits: {},
     vocab: await fetch(`/circuit/${W.experience.vocabulary}`).then((x) => x.json()),
     reuse: await Promise.all((W.experience.preview?.reuse ?? []).map(async (/** @type {any} */ x) => ({ at: x.at, experience: await fetch(`/circuit/${x.experience}`).then((y) => y.json()) }))),
-    evidence: { read: null, because: W.surface.xp.evidence, values: {}, calls: [], kept: [] },
+    evidence: { read: null, because: fill(W.surface.xp.evidence, { label: W.experience.preview?.label ?? '' }), values: {}, calls: [], kept: [] },
   };
   D.result = resultOf(T, {});
 } catch (e) {
@@ -374,7 +380,7 @@ async function dispatch(c) {
     if (!(await circuitFor(opens, true))) return toast(fill(P.noCircuit, { id: opens }));
   }
   if (c.run) return runIt();
-  if (c.submit) return toast(P.submitUnavailable);
+  if (c.submit) return submitIt();
   if (c.checks === 'run') return runChecks();
   become(step(S, c, D));
   if (S.view === 'mcp') mcpCircuits();
@@ -419,6 +425,30 @@ async function runIt() {
   runTok += 1;
   render();
   running = playRun(runTok);
+}
+
+/**
+ * Submit: the change set the staged changes make (js/submission.js), admitted on the person's word as the estate's governed change
+ * (submit-ontology-change-set), followed to its end and its answer drawn in the change set. Only what the estate committed leaves the change
+ * set, its parts settled; what it held, and what its change set has no field for, stays kept in the tab as it was.
+ */
+async function submitIt() {
+  const caps = [...new Set(S.changes.map((/** @type {any} */ ch) => ch.cap))];
+  const blocking = caps.flatMap((cap) => findingsOf(S.E, cap, D).filter((/** @type {any} */ f) => f.rule.severity === 'danger')).length;
+  const Wc = W.surface.panels.changes;
+  const { changeSet, sent, kept: left } = changeSetOf(S.changes, { serial: S.serial, day: new Date(), cleared: clearedOf(S, D), keep: S.keep, blocking, run: D.run?.id ?? null, words: Wc, by: 'sfx-platform Maintenance' });
+  if (!changeSet) return toast(fill(P.submitNone, { n: left.length }));
+  const n = sent.length;
+  S = { ...S, panel: 'changes', editor: null, submitted: null };
+  toast(fill(P.submitting, { id: changeSet.id, n }));
+  const r = await started(call, stream, admissionOf(SUBMIT.capability, RUNS.namespace, SUBMIT.contract, { changeSet }), (id) => toast(fill(P.submitFollowing, { id: changeSet.id, run: id.slice(0, 8) })));
+  const a = answerOf(r.output ?? null, sent, r.code ?? null);
+  const word = a.status ? fill(Wc.answer[a.status], { id: changeSet.id, c: a.committed.length, n, run: (r.runId ?? '').slice(0, 8), code: a.code ?? '' }) : fill(Wc.answer.none, { code: a.code ?? '' });
+  const done = S.changes.filter((/** @type {any} */ ch) => a.committed.includes(ch.id)), rest = S.changes.filter((/** @type {any} */ ch) => !a.committed.includes(ch.id));
+  const settledNow = done.length ? { E: settled(S.E, done, D), changes: rest, serial: S.serial + 1, keep: rest.length ? S.keep : {} } : {};
+  S = { ...S, ...settledNow, panel: 'changes', submitted: { ...a, id: changeSet.id, run: r.runId ?? null, sent, kept: left, n }, toast: word };
+  keep(S);
+  render({ glide: false });
 }
 
 /** Run checks: the declarations the checks sample, a page a run, two at a time; the review laid out by the design's checks; then kept. */
@@ -486,16 +516,45 @@ async function reviewRead() {
   };
 }
 
-/** The MCP catalogue: read-mcp-catalog's newest output, and the catalogue's own circuits. */
+/** The MCP catalogue: read-mcp-catalog's newest output and read-provider-registry's (the registry), and the catalogue's own circuits. */
 async function mcpRead() {
   if (held.mcp) return;
   held.mcp = 'reading';
-  const runId = await newestRun(read, D.mcp.circuits.catalogue).catch(() => null);
-  const output = runId ? await outputRead(read, runId).catch(() => null) : null;
-  const mcp = mcpOf(W.mcp, { run: runId, output });
+  const newest = async (/** @type {string} */ cap) => { const run = await newestRun(read, cap).catch(() => null); return { run, output: run ? await outputRead(read, run).catch(() => null) : null }; };
+  const [tooling, registry] = await Promise.all([newest(D.mcp.circuits.catalogue), newest(REGISTRY_CAPABILITY)]);
+  const mcp = mcpOf(W.mcp, { ...tooling, registry });
   D.mcp = mcp;
   held.mcp = mcp;
   S = { ...S, E: { ...S.E, mcp: { ...S.E.mcp, tooling: S.E.mcp?.tooling?.length ? S.E.mcp.tooling : structuredClone(mcp.tooling) } } };
+}
+/**
+ * The model roles and their providers: the newest read of each capability's model invocations that analysis-read-capability-model-invocation-
+ * declaration kept (js/models-of.js). Once read they are the estate's roles, unless the person's change set holds a role it changed.
+ */
+async function modelsRead() {
+  if (held.models) return;
+  held.models = true;
+  const rows = (await runsOf(read, MODELS_CAPABILITY, 20).catch(() => [])).filter((/** @type {any} */ r) => r.state === 'completed' || r.endedAt);
+  const reads = (await Promise.all(rows.map(async (/** @type {any} */ r) => ({ run: r.runId, at: r.endedAt ?? r.completedAt ?? null, output: await outputRead(read, r.runId).catch(() => null) })))).filter((x) => x.output);
+  if (!reads.length) return;
+  const models = modelsOf(reads, P.modelsRead);
+  if (!models.roles.length) return;
+  D.models = models;
+  if (!S.changes.some((/** @type {any} */ ch) => ch.kind === 'model')) S = { ...S, E: { ...S.E, roles: structuredClone(models.roles) } };
+}
+/**
+ * The figures a UI/UX contract is previewed with: the kept run data/experience.json preview names, its output and every page of its events
+ * (js/evidence-of.js), read once behind the page and held in memory. Reading it admits nothing.
+ */
+async function evidenceRead() {
+  const preview = W.experience.preview, X = W.surface.xp;
+  if (!preview?.run || D.evidence.read) return;
+  try {
+    const [output, events] = [await outputRead(read, preview.run), await eventsRead(read, preview.run)];
+    D.evidence = evidenceOf(preview, { output, events, at: new Date().toISOString(), through: fill(X.evidenceThrough, { run: preview.run.slice(0, 8) }) });
+  } catch (e) {
+    D.evidence = { ...D.evidence, because: fill(X.evidenceUnread, { label: preview.label, why: /** @type {Error} */ (e).message }) };
+  }
 }
 async function mcpCircuits() { for (const id of Object.values(D.mcp.circuits)) await circuitFor(/** @type {string} */ (id)); render({ glide: false }); }
 
@@ -696,3 +755,5 @@ if (S.view === 'mcp') mcpCircuits();
 // The other ways in, read once the page stands, so the switch finds them read.
 reviewRead().then(() => { if (S.view === 'review' || S.view === 'circuit') render({ glide: false }); });
 mcpRead().then(() => { if (S.view === 'mcp') render({ glide: false }); });
+modelsRead().then(() => { if (S.view !== 'estate') render({ glide: false }); });
+evidenceRead().then(() => { if (S.view === 'circuit') render({ glide: false }); });

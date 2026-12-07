@@ -104,6 +104,9 @@ test('browser cookie boundary and live relay through the published routes', { ti
       return send(200, { contractId: 'ontology-change-set.v1', status: 'READ', code: null, runId: 'kept-run-1', changeSet: { id: 'cs-0001' } });
     if (req.url.startsWith('/sfx/v1/ontology/change-sets/'))
       return send(404, { contractId: 'ontology-change-set.v1', status: 'NOT_FOUND', code: 'ONTOLOGY_CHANGE_SET_NOT_FOUND', runId: req.url.split('/').pop(), changeSet: null });
+    // The host's hosted-execution profile, as the host publishes it: the API catalogue reads the host from it.
+    if (req.url === '/sfx/v1/hosted-execution/profile')
+      return send(200, { contractId: 'hosted-execution-profile-reading.v1', profileId: 'sfx-api-hosted', profileVersion: 6, profileText: '{"host":{"deployment":"d"}}' });
     return send(404, {});
   });
   const listen = async server => {
@@ -177,6 +180,10 @@ test('browser cookie boundary and live relay through the published routes', { ti
   assert.equal((await unkept.json()).code, 'ONTOLOGY_CHANGE_SET_NOT_FOUND');
   // Only a run's ID leaves in its place.
   for (const bad of ['a%2Fb', 'x/y', 'a.b']) assert.equal((await fetch(base + '/ontology/change-sets/' + bad, { headers: { cookie } })).status, 501, bad);
+  // The host's hosted-execution profile passes through as the host answers it; nothing of the client's query leaves.
+  const profile = await fetch(base + '/hosted-execution/profile?ignored=1', { headers: { cookie } });
+  assert.equal(profile.status, 200);
+  assert.equal((await profile.json()).contractId, 'hosted-execution-profile-reading.v1');
   // The estate topology read the screens used before their backends were published no longer leaves the gateway.
   assert.equal((await fetch(base + '/estate-execution/topology', { headers: { cookie } })).status, 501);
   assert.equal(admissions, 0);

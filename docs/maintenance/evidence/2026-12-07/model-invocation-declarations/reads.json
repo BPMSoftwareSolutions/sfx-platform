@@ -1,0 +1,78 @@
+{
+  "about": "analysis-read-capability-model-invocation-declaration’s retained runs, newest first, and each completed run’s output, read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs), as Maintenance reads them for the model roles: each output is one capability’s model-invocation declaration as the estate resolved it when the run read it. Read only: nothing was admitted. Maintenance’s model-roles test (live-circuit/circuit/workbench/models-of.test.mjs) projects the roles and providers from them.",
+  "at": "2026-12-07T19:19:10.078Z",
+  "host": "https://api-staging.sidefx.io",
+  "capability": "analysis-read-capability-model-invocation-declaration",
+  "runs": [
+    {
+      "runId": "bc40635d-7237-a80c-684b-413bcc37fe8a",
+      "startedAt": "2026-11-05T12:36:54.3639270Z",
+      "endedAt": "2026-11-05T12:36:56.6252772Z"
+    },
+    {
+      "runId": "7f3c349b-53a9-4bda-b7ee-2b54665056b9",
+      "startedAt": "2026-10-20T21:36:35.0422067Z",
+      "endedAt": "2026-10-20T21:36:36.6667670Z"
+    },
+    {
+      "runId": "9f97ab9f-88ff-4fd5-923e-32048f833346",
+      "startedAt": "2026-10-20T21:36:20.3445538Z",
+      "endedAt": "2026-10-20T21:36:21.9741850Z"
+    },
+    {
+      "runId": "8c202056-6f17-48a3-a53f-41f494565216",
+      "startedAt": "2026-10-20T17:43:15.2585535Z",
+      "endedAt": "2026-10-20T17:43:17.4239292Z"
+    },
+    {
+      "runId": "5a9d5242-1e6d-4904-a5f9-dee74ab7a13e",
+      "startedAt": "2026-10-20T17:39:07.3730051Z",
+      "endedAt": "2026-10-20T17:39:10.0403742Z"
+    },
+    {
+      "runId": "27f817a9-aecc-406f-92a7-d6ab0e2d6928",
+      "startedAt": "2026-10-20T17:35:19.4254322Z",
+      "endedAt": "2026-10-20T17:35:24.8178432Z"
+    },
+    {
+      "runId": "c36407cf-84c4-439d-a629-2f462b557ad2",
+      "startedAt": "2026-10-20T17:34:28.3783202Z",
+      "endedAt": "2026-10-20T17:34:31.1281080Z"
+    }
+  ],
+  "reads": [
+    {
+      "path": "/sfx/v1/retained-runs?limit=20&capabilityId=analysis-read-capability-model-invocation-declaration",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/bc40635d-7237-a80c-684b-413bcc37fe8a/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/7f3c349b-53a9-4bda-b7ee-2b54665056b9/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/9f97ab9f-88ff-4fd5-923e-32048f833346/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/8c202056-6f17-48a3-a53f-41f494565216/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/5a9d5242-1e6d-4904-a5f9-dee74ab7a13e/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/27f817a9-aecc-406f-92a7-d6ab0e2d6928/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/c36407cf-84c4-439d-a629-2f462b557ad2/output",
+      "status": 200
+    }
+  ],
+  "file": "runs.json.gz: { list: the retained-run list as it answered, outputs: { <runId>: the run’s output read } }"
+}

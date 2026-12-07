@@ -135,9 +135,11 @@ export function drawCatalogue(S, D) {
     const Hh = D.look.host, top = y, H = D.catalogue.host, P = D.catalogue.proof, Cg = D.catalogue;
     const held = P ? Object.values(P.properties).filter((v) => v === 'HELD').length : 0;
     // Each part of the host, or null where no published read carries it.
+    // A part read in part says what was read of it (a host whose revision is not read, by its cluster alone).
+    const hostSub = H && (H.revision == null ? { cluster: H.cluster ?? W.unread, sub: 'subUnrevised' } : { revision: H.revision, cluster: H.cluster ?? W.unread });
     const parts = /** @type {[string, Record<string, any> | null][]} */ ([
-      ['host', H && { revision: H.revision, cluster: H.cluster }],
-      ['store', H && { pointer: H.store.pointer, refresh: H.store.refreshSeconds }],
+      ['host', hostSub],
+      ['store', H?.store && { pointer: H.store.pointer, refresh: H.store.refreshSeconds }],
       ['bootstrap', Cg.bootstrap && { n: Cg.bootstrap.length }],
       ['governed', Cg.governed && { n: Cg.governed.capabilities.length }],
       ['installed', Cg.installed && { n: Cg.installed.length }],
@@ -146,21 +148,23 @@ export function drawCatalogue(S, D) {
     let x = x0;
     for (const [id, v] of parts) {
       const w = D.surface.catalogue.host[id], t = `host:${id}`;
-      body.push(link(t, { sel: t }, 'chip ac host', w.word, `${chipBox(x, y, Hh.w, Hh.h)}${glyph(w.glyph, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(w.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 50}">${esc(cut(v ? fill(w.sub, v) : W.unread, Hh.w - 28, 11.5))}</text>`));
+      body.push(link(t, { sel: t }, 'chip ac host', w.word, `${chipBox(x, y, Hh.w, Hh.h)}${glyph(w.glyph, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(w.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 50}">${esc(cut(v ? fill(w[v.sub ?? 'sub'], v) : W.unread, Hh.w - 28, 11.5))}</text>`));
       if (id === 'bootstrap') (D.catalogue.bootstrap ?? []).forEach((/** @type {any} */ b, /** @type {number} */ k) => {
         const dx = x + 14 + (k % Hh.cols) * (Hh.dot + Hh.dotGap), dy = y + 60 + Math.floor(k / Hh.cols) * (Hh.dot + Hh.dotGap);
-        body.push(`<rect class="ac-boot${b.routes.length ? ' routed' : ''}${on(`boot:${b.id}`)}" x="${dx}" y="${dy}" width="${Hh.dot}" height="${Hh.dot}" rx="2" data-t="${esc(`boot:${b.id}`)}" data-cmd="${cmd({ sel: `boot:${b.id}` })}" tabindex="0" role="button" aria-label="${esc(b.id)}"/>`);
+        body.push(`<rect class="ac-boot${b.routes?.length ? ' routed' : ''}${on(`boot:${b.id}`)}" x="${dx}" y="${dy}" width="${Hh.dot}" height="${Hh.dot}" rx="2" data-t="${esc(`boot:${b.id}`)}" data-cmd="${cmd({ sel: `boot:${b.id}` })}" tabindex="0" role="button" aria-label="${esc(b.id)}"/>`);
       });
       x += Hh.w + L.gutter;
     }
-    rows.push({ id: 'host', top, h: Hh.h, n: H ? fill(W.rows.host.n, H) : W.unread });
+    rows.push({ id: 'host', top, h: Hh.h, n: !H ? W.unread : H.revision == null || H.built == null ? fill(W.rows.host.nUnrevised, { cluster: H.cluster ?? W.unread }) : fill(W.rows.host.n, H) });
     y = top + Hh.h + L.rowGap;
   }
 
   const Wd = L.width, Hd = y - L.rowGap + L.pad;
   const bands = rows.map((r) => { const w = W.rows[r.id]; return `<g class="lvl"><rect class="lvl-band" x="${L.pad - 8}" y="${r.top - 8}" width="${Wd - L.pad * 2 + 16}" height="${r.h + 16}" rx="14"/>${glyph(w.glyph, L.pad + 4, r.top + 10, 22, 'lvl-g')}<text class="lvl-w" x="${L.pad + 34}" y="${r.top + 27}">${esc(w.word)}</text><text class="lvl-n" x="${L.pad + 4}" y="${r.top + 52}">${esc(cut(r.n, L.head - 12, 12))}</text></g>`; });
-  const HO = D.catalogue.host, host = HO ? HO.origin.replace(/^https?:\/\//, '').split('/')[0] : null;
-  const sub = HO ? fill(W.sub, { active: activeOf(S)?.id ?? W.unread, n: S.E.commands.filter(live).length, routes: S.E.commands.filter((/** @type {any} */ c) => live(c) && c.route).length, revision: HO.revision, host })
+  const HO = D.catalogue.host, host = HO?.origin ? HO.origin.replace(/^https?:\/\//, '').split('/')[0] : null;
+  // The whole line where the host's revision and the commands were read; where only where it serves was read, that; else the receipts.
+  const sub = HO && host && HO.revision != null && !D.catalogue.unread?.['/commands'] ? fill(W.sub, { active: activeOf(S)?.id ?? W.unread, n: S.E.commands.filter(live).length, routes: S.E.commands.filter((/** @type {any} */ c) => live(c) && c.route).length, revision: HO.revision, host })
+    : host ? fill(W.subHost, { active: activeOf(S)?.id ?? W.unread, runs: D.catalogue.source.runs, host })
     : fill(W.subRead, { active: activeOf(S)?.id ?? W.unread, runs: D.catalogue.source.runs });
   const head = `<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(W.title)}</text><text class="est-s" x="${L.pad}" y="${L.pad + 38}">${esc(sub)}</text>`;
   return { svg: `<svg class="estate ac-cat" viewBox="0 0 ${Wd} ${Hd}" width="${Wd}" height="${Hd}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(W.aria)}">${head}${bands.join('')}${body.join('')}</svg>`, w: Wd, h: Hd };

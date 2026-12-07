@@ -190,91 +190,195 @@
           ],
           "properties": {
             "origin": {
-              "type": "string",
-              "pattern": "^https://"
+              "oneOf": [
+                {
+                  "type": "string",
+                  "pattern": "^https://"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "cluster": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "namespace": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "revision": {
-              "type": "integer",
-              "minimum": 1
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "image": {
-              "$ref": "#/$defs/digest"
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "built": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "files": {
-              "$ref": "#/$defs/digest"
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/digest"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "pin": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "acceptance": {
               "$ref": "#/$defs/run"
             },
             "kernels": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "oneOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "store": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "bucket",
-                "pointer",
-                "refreshSeconds",
-                "staleSeconds",
-                "documents",
-                "publisher"
-              ],
-              "properties": {
-                "bucket": {
-                  "type": "string"
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "bucket",
+                    "pointer",
+                    "refreshSeconds",
+                    "staleSeconds",
+                    "documents",
+                    "publisher"
+                  ],
+                  "properties": {
+                    "bucket": {
+                      "type": "string"
+                    },
+                    "pointer": {
+                      "type": "string"
+                    },
+                    "refreshSeconds": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "staleSeconds": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "documents": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Null where no published read carries it; its pointer in `unread` says why."
+                    },
+                    "publisher": {
+                      "oneOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "Null where no published read carries it; its pointer in `unread` says why."
+                    }
+                  }
                 },
-                "pointer": {
-                  "type": "string"
-                },
-                "refreshSeconds": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "staleSeconds": {
-                  "type": "integer",
-                  "minimum": 1
-                },
-                "documents": {
-                  "type": "string"
-                },
-                "publisher": {
-                  "type": "string"
+                {
+                  "type": "null"
                 }
-              }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "routes": {
-              "type": "object",
-              "additionalProperties": false,
-              "required": [
-                "image",
-                "catalogue"
-              ],
-              "properties": {
-                "image": {
-                  "type": "integer",
-                  "minimum": 0
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "image",
+                    "catalogue"
+                  ],
+                  "properties": {
+                    "image": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "catalogue": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
                 },
-                "catalogue": {
-                  "type": "integer",
-                  "minimum": 0
+                {
+                  "type": "null"
                 }
-              }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             }
           }
         },
@@ -721,19 +825,43 @@
                 "$ref": "#/$defs/id"
               },
               "routes": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/route"
-                }
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/route"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Null where no published read carries it; its pointer in `unread` says why."
               },
               "callers": {
-                "type": "array",
-                "items": {
-                  "$ref": "#/$defs/caller"
-                }
+                "oneOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/$defs/caller"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Null where no published read carries it; its pointer in `unread` says why."
               },
               "meaning": {
-                "type": "string"
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Null where no published read carries it; its pointer in `unread` says why."
               },
               "digest": {
                 "oneOf": [
@@ -773,8 +901,16 @@
               "$ref": "#/$defs/run"
             },
             "seconds": {
-              "type": "number",
-              "minimum": 0
+              "oneOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "contract": {
               "type": "string"
@@ -795,10 +931,26 @@
               }
             },
             "pod": {
-              "type": "string"
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             },
             "revision": {
-              "type": "integer"
+              "oneOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Null where no published read carries it; its pointer in `unread` says why."
             }
           }
         },

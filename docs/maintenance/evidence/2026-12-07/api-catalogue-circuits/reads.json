@@ -1,0 +1,39 @@
+{
+  "about": "The runs the API catalogue draws its own circuits from (live-circuit/circuit/api-catalogue/js/run-circuit-of.js): publish-host-capabilities from its newest completed run’s testimony, and run-host-catalog-fixture from the graph that run captured for each fixture it crossed into (both in ../api-catalogue-host/publisher-events.json.gz); verify-capability-evolution from its newest completed run’s testimony (its captured graph is truncated). The circuits test (live-circuit/circuit/api-catalogue/run-circuits.test.mjs) draws them from these. Read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs), as the API catalogue reads them. Read only: nothing was admitted.",
+  "at": "2026-12-07T19:13:34.313Z",
+  "host": "https://api-staging.sidefx.io",
+  "publisher": {
+    "runId": "bf2465db-1042-b150-ef60-6b0638b563e8",
+    "file": "../api-catalogue-host/publisher-events.json.gz",
+    "carries": [
+      "publish-host-capabilities",
+      "run-host-catalog-fixture"
+    ]
+  },
+  "verify": {
+    "runId": "e59dd518-9547-9598-d968-b47de671d689",
+    "file": "verify-events.json.gz",
+    "events": 3011,
+    "carries": [
+      "verify-capability-evolution"
+    ]
+  },
+  "reads": [
+    {
+      "path": "/sfx/v1/retained-runs?limit=200&capabilityId=publish-host-capabilities",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/bf2465db-1042-b150-ef60-6b0638b563e8/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/retained-runs?limit=200&capabilityId=verify-capability-evolution",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/e59dd518-9547-9598-d968-b47de671d689/events?after=0",
+      "status": 200
+    }
+  ]
+}

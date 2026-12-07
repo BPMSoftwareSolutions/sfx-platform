@@ -53,11 +53,14 @@ bar, rail or theme of its own.
      - Run it: the open capability, as declared, with the input the person gave it.
      - The MCP call: Run it on `call-mcp-tool`.
      - Run checks: the sample in pages, then the review kept.
+     - Submit: the change set, to the estate's governed change `submit-ontology-change-set`
+       (`workbench/js/submission.js`). Only what the estate committed leaves the tab. A held change, and one the
+       change set has no field for, stay, saying why.
    - **The API catalogue:** Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
      is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
 3. **Add no sfx-api operation.** What no published read carries is drawn as its absence:
    - *not read yet* for a missing read;
-   - *not available yet* for a missing operation (Submit, Publish, Try it, Run it with staged changes).
+   - *not available yet* for a missing operation (Publish, Try it, Run it with staged changes).
 
    Each says why. Every one is asked of sfx-api in [the request](../../request-maintenance-backends-2026-12-07.md).
    A document's `unread` map names each pointer that is not read and the reason. A check never holds on a member or
@@ -75,8 +78,12 @@ bar, rail or theme of its own.
 | A circuit | `GET /sfx/v1/circuits/{id}/scenario` and `details`; one the run reached as the run selected it | `reads.js` `circuitRead`, `circuit-of.js`; `page.js` `circuitFor`, `readBehind` |
 | The catalogue | `GET /sfx/v1/circuits` | the circuits a part or a new command may name |
 | Ontology review | `GET /sfx/v1/ontology/reviews`; Run checks reads the sample | `review-of.js` with `data/review-checks.json` |
-| MCP catalogue | `read-mcp-catalog`'s newest run, then its output | `mcp-of.js` |
+| MCP catalogue | `read-mcp-catalog`'s and `read-provider-registry`'s newest runs, then their outputs | `mcp-of.js` |
+| The model roles | `analysis-read-capability-model-invocation-declaration`'s kept runs, then each output, the newest per capability | `models-of.js` |
+| The experience preview's figures | the kept run `data/experience.json` names: its output and its events, read behind the page | `reads.js` `outputRead`, `eventsRead`; `evidence-of.js` |
 | The API catalogue | `publish-host-capabilities`' retained runs, then each run's output, newest first, drawn as they arrive | `api-catalogue/js/catalogue-of.js` |
+| The API catalogue's host | `GET /sfx/v1/hosted-execution/profile`; the newest completed `publish-host-capabilities` run's events; the newest completed `verify-capability-evolution` run and its receipt | `api-catalogue/js/host-of.js` |
+| The API catalogue's own circuits | the estate where it lists them, else the events of the newest completed run that carries each | `api-catalogue/js/run-circuit-of.js` |
 
 ## Tests
 
@@ -94,8 +101,13 @@ The projections are held to retained API evidence, with nothing expected typed:
 | --- | --- | --- |
 | `workbench/run-of.test.mjs` | the run and its circuits | run 321bffd5 |
 | `run-graphs.test.mjs` | the graph read | run 8de5b103 |
-| `workbench/mcp-of.test.mjs` | the MCP catalogue | `read-mcp-catalog` run abc4af4d |
+| `workbench/mcp-of.test.mjs` | the MCP catalogue and the registry's stages | `read-mcp-catalog` run abc4af4d, `read-provider-registry` run f26cabc5 |
+| `workbench/models-of.test.mjs` | the model roles and their providers | seven `analysis-read-capability-model-invocation-declaration` runs |
+| `workbench/evidence-of.test.mjs` | the experience preview's figures | run 2fc04e79 |
+| `workbench/submission.test.mjs` | the change set Submit sends, and the estate's answers | `submit-ontology-change-set` runs ebf1ac9b and cec8b1a5 |
 | `api-catalogue/catalogue-of.test.mjs` | the API catalogue | 66 `publish-host-capabilities` receipts |
+| `api-catalogue/host-of.test.mjs` | the host | the profile, runs bf2465db and e59dd518 |
+| `api-catalogue/run-circuits.test.mjs` | the catalogue's own circuits | runs bf2465db and e59dd518 |
 | `workbench/review-of.test.mjs` | the review | the read of 2026-12-05 |
 
 Reading behind the page is held by `workbench/reads.test.mjs`, for the pace and a read the person waits on going

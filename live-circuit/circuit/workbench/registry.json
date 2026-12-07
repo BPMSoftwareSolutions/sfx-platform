@@ -31,6 +31,7 @@
     }
   ],
   "contracts": [
+    "contracts/change-set.schema.json",
     "contracts/checks.schema.json",
     "contracts/circuit.schema.json",
     "contracts/experience.schema.json",
@@ -44,6 +45,7 @@
     "contracts/review.schema.json",
     "contracts/run.schema.json",
     "contracts/scene.schema.json",
+    "contracts/submission.schema.json",
     "contracts/surface.schema.json"
   ]
 }

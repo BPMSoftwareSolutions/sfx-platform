@@ -54,7 +54,8 @@ export function listsOf(E, D) {
   const known = boot ? new Set([...D.estate, ...boot.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]) : null;
   return {
     bootstrap: boot ? boot.map((/** @type {any} */ b) => b.id) : null,
-    routes: boot ? boot.flatMap((/** @type {any} */ b) => b.routes.map(routeKey)) : null,
+    // The bootstrap's routes are a list only where every one was read (a capability read by its ID alone has them unread).
+    routes: boot && boot.every((/** @type {any} */ b) => Array.isArray(b.routes)) ? boot.flatMap((/** @type {any} */ b) => b.routes.map(routeKey)) : null,
     installed: C.installed ?? null,
     known: known ? [...known] : null,
     governed: C.governed?.capabilities ?? null,

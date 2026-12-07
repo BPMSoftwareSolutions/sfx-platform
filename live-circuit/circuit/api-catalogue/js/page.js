@@ -8,10 +8,14 @@
  *
  * It mounts the shell, then reads through the published reads alone: publish-host-capabilities' retained runs and each run's output, the
  * receipts the catalogue's generations and pointer are read from (js/catalogue-of.js), newest first, drawing as they arrive; and the
- * estate's catalogue, for the capabilities a new command may call. What no published read carries (the commands, their circuits, the host)
- * is drawn as not read yet. Opening admits nothing. Only the person's word admits publish-host-capabilities (POST /workspace/runs): Activate,
- * Roll back and Read again. Publish needs every document of the catalogue, which no published read carries, and says so. The open command
- * and the part are in the address (open, sel); the change set is kept in the tab's session storage (sfx.api-catalogue.changes).
+ * estate's catalogue, for the capabilities a new command may call. Behind the page, two at a time and drawn as each arrives: the host
+ * (js/host-of.js), from the hosted-execution profile it publishes, the newest completed publisher run's events and the newest completed
+ * verify-capability-evolution run's receipt and run; and the catalogue's own circuits, from the estate where it lists them, else from the
+ * events of the newest completed run that carries each (js/run-circuit-of.js). What no published read carries (the commands, their
+ * circuits, the parts of the host no read carries) is drawn as not read yet. Opening admits nothing. Only the person's word admits
+ * publish-host-capabilities (POST /workspace/runs): Activate, Roll back and Read again. Publish needs every document of the catalogue,
+ * which no published read carries, and says so. The open command and the part are in the address (open, sel); the change set is kept in
+ * the tab's session storage (sfx.api-catalogue.changes).
  */
 import { mountShell, theme } from '../../shell.js';
 import { readEventStream } from '../../observe-panel.js';
@@ -20,11 +24,13 @@ import { W } from '../../workbench/js/data.js';
 import { fill } from '../../workbench/js/model.js';
 import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from '../../workbench/js/camera.js';
 import { morph } from '../../workbench/js/morph.js';
-import { paced, catalogueRead, circuitRead } from '../../workbench/js/reads.js';
+import { paced, catalogueRead, circuitRead, eventsRead as everyEvent } from '../../workbench/js/reads.js';
 import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { admissionOf, started } from '../../workbench/js/runs.js';
 import { A } from './data.js';
 import { catalogueOf } from './catalogue-of.js';
+import { hostOf } from './host-of.js';
+import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
 import { genOf } from './model.js';
 import { partOf } from './lens.js';
@@ -47,7 +53,14 @@ const popEl = /** @type {HTMLElement} */ (surface.querySelector('.pop-float'));
 const said = (/** @type {string} */ words) => { app.innerHTML = `<p class="wb-said" role="status">${words.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p>`; };
 said(P.reading);
 // The emblems a circuit draws, as Maintenance draws them (the console's registry).
-const emblems = await fetch('/circuit/console/registry.json').then((r) => r.json()).then((r) => r.emblems ?? {}, () => ({}));
+const consoleRegistry = await fetch('/circuit/console/registry.json').then((r) => r.json()).catch(() => null);
+const emblems = consoleRegistry?.emblems ?? {};
+/** The console's platforms (its words' platforms, each with the platform IDs it binds): the kind of port a step of a circuit drawn from a run is. */
+let platformsRead = /** @type {Promise<Record<string, any>> | null} */ (null);
+const platforms = () => (platformsRead ??= (async () => {
+  const file = consoleRegistry?.documents?.find((/** @type {any} */ d) => d.as === 'words')?.file;
+  return file ? fetch(`/circuit/console/${file}`).then((r) => r.json()).then((w) => w.platforms ?? {}, () => ({})) : {};
+})());
 
 // ------------------------------------------------------------------ reads
 
@@ -66,26 +79,65 @@ const stream = async (path, on, signal) => readEventStream(await fetch(path, { c
 /** A publisher run's receipt, or null where its output is not one. @param {string} runId */
 const receiptRead = async (runId) => ({ runId, output: await read(`/workspace/runs/${encodeURIComponent(runId)}/output`).then((b) => b?.output ?? b, () => null) });
 
+/** The newest completed run of a capability, as its retained runs list it, read once; null where none is. @type {Map<string, Promise<any>>} */
+const newest = new Map();
+const newestRun = (/** @type {string} */ cap) => {
+  if (!newest.has(cap)) newest.set(cap, read(`/workspace/retained-runs?${new URLSearchParams({ limit: '200', capabilityId: cap })}`)
+    .then((b) => (retainedRows(b) ?? []).sort((x, y) => String(y.startedAt ?? '').localeCompare(String(x.startedAt ?? ''))).find((r) => r.state === 'completed') ?? null, () => null));
+  return /** @type {Promise<any>} */ (newest.get(cap));
+};
+/** A run's events, every page in cursor order, read once; null where they cannot be read. @type {Map<string, Promise<any[] | null>>} */
+const events = new Map();
+const eventsRead = (/** @type {string} */ runId) => {
+  if (!events.has(runId)) events.set(runId, everyEvent(read, runId).catch(() => null));
+  return /** @type {Promise<any[] | null>} */ (events.get(runId));
+};
+
 /** The receipts read so far, newest first. @type {{ runId: string, output: any }[]} */
 let receipts = [];
+/** What is read of the host behind the catalogue (js/host-of.js): the profile, the newest completed publisher run's events, the evolution proof. */
+let hostRead = /** @type {{ profile: any, events: any[] | null, proof: { output: any, run: any } | null }} */ ({ profile: null, events: null, proof: null });
+/** The capabilities the estate lists, or null where its catalogue could not be read. @type {string[] | null} */
+let listed = null;
+/** The catalogue from every receipt read, with the host read behind it. */
+const catalogueNow = () => hostOf(catalogueOf(A.catalogue, receipts), hostRead);
 /** @type {any} */
 let D;
 /** @type {any} */
 let S;
-/** The catalogue again from every receipt read, keeping where the person stands and what they staged. */
+/** The catalogue again from every receipt read and the host read, keeping where the person stands and what they staged. */
 function restate() {
-  D.catalogue = catalogueOf(A.catalogue, receipts);
+  D.catalogue = catalogueNow();
   const fresh = initial(D, { framed: true });
   S = { ...S, gens: fresh.gens, pointer: fresh.pointer };
   render({ glide: false });
 }
 
-/** A circuit read through the published reads, drawn by the workbench's engine; false where it cannot be read. @param {string} id */
+/** The capabilities whose runs carry each of the catalogue's own circuits, in the order they are read for it. */
+const OWN = Object.freeze({
+  [A.catalogue.circuits.publish]: [A.catalogue.circuits.publish],
+  [A.catalogue.circuits.verify]: [A.catalogue.circuits.verify],
+  // run-host-catalog-fixture runs contained, in the runs that cross into it: the publisher's, else the evolution proof's.
+  [A.catalogue.circuits.fixture]: [A.catalogue.circuits.publish, A.catalogue.circuits.verify],
+});
+/** One of the catalogue's own circuits from the newest completed run whose events carry it; null where none does. @param {string} id */
+async function runCircuitFor(id) {
+  for (const cap of /** @type {Record<string, string[]>} */ (OWN)[id] ?? []) {
+    const run = await newestRun(cap);
+    const ev = run ? await eventsRead(run.runId) : null;
+    const c = ev && runCircuitOf(id, ev, { runId: run.runId, at: new Date().toISOString(), catalogue: listed, emblems, checks: W['review-checks'], platforms: await platforms() });
+    if (c) return c;
+  }
+  return null;
+}
+/** A circuit read through the published reads, drawn by the workbench's engine: from the estate where it lists it, else, for the catalogue's
+ *  own, from its runs; false where it cannot be read. @param {string} id */
 async function circuitFor(id) {
   if (S?.E.circuits[id] ?? D.circuits[id]) return true;
-  const doc = await circuitRead(read, { capability: id }).catch(() => null);
-  if (!doc) return false;
-  const c = circuitOf(doc, { catalogue: D.estate, emblems, checks: W['review-checks'] });
+  const own = Object.hasOwn(OWN, id) && !D.estate.includes(id);
+  const doc = own ? null : await circuitRead(read, { capability: id }).catch(() => null);
+  const c = doc ? circuitOf(doc, { catalogue: D.estate, emblems, checks: W['review-checks'] }) : own ? await runCircuitFor(id) : null;
+  if (!c) return false;
   D.circuits[id] = c;
   if (S) S = { ...S, E: { ...S.E, circuits: { ...S.E.circuits, [id]: c } } };
   return true;
@@ -333,12 +385,15 @@ try {
   said(fill(P.receipts, { n: Math.min(4, rows.length), of: rows.length }));
   // The newest receipts first, so the pointer stands before the lineage behind it is read.
   receipts = await Promise.all(rows.slice(0, 4).map((/** @type {any} */ r) => receiptRead(r.runId)));
-  const estate = await catalogueRead(read).catch(() => []);
+  const estate = await catalogueRead(read).catch(() => null);
   const models = { $schema: 'contracts/models.schema.json', about: W.surface.page.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } };
-  D = { ...A, catalogue: catalogueOf(A.catalogue, receipts), circuits: {}, estate: estate.map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models } };
+  D = { ...A, catalogue: catalogueNow(), circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models } };
+  listed = estate ? D.estate : null;
+  // The publisher's newest completed run, from the rows already read.
+  newest.set(PUBLISHER.capability, Promise.resolve(rows.find((/** @type {any} */ r) => r.state === 'completed') ?? null));
   // A circuit the address opens is read before the page stands on it.
   const open = new URLSearchParams(location.search).get('open');
-  if (open && D.estate.includes(open)) { said(fill(W.surface.page.readingCircuit, { id: open })); await circuitFor(open); }
+  if (open && (D.estate.includes(open) || Object.hasOwn(OWN, open))) { said(fill(W.surface.page.readingCircuit, { id: open })); await circuitFor(open); }
   S = kept(at(initial(D, { framed: true })));
   render({ glide: false });
   app.removeAttribute('aria-busy');
@@ -350,10 +405,24 @@ try {
       restate();
     }
   })();
-  // The catalogue's own circuits, where the estate's catalogue lists them.
+  // The host behind the catalogue, then the catalogue's own circuits, read behind the page and drawn as each arrives.
   void (async () => {
-    for (const id of Object.values(A.catalogue.circuits)) if (D.estate.includes(id)) await circuitFor(/** @type {string} */ (id));
-    render({ glide: false });
+    // The profile the host publishes and the newest completed publisher run's events: where it serves, the image, the pin, the store, the
+    // governed lane and the bootstrap.
+    const run = await newestRun(PUBLISHER.capability);
+    const [profile, ev] = await Promise.all([read('/workspace/hosted-execution/profile').catch(() => null), run ? eventsRead(run.runId) : null]);
+    hostRead = { ...hostRead, profile, events: ev };
+    restate();
+    // The newest completed evolution proof: its receipt and its run.
+    const proved = await newestRun(A.catalogue.circuits.verify);
+    if (proved) {
+      const runAt = `/workspace/runs/${encodeURIComponent(proved.runId)}`;
+      const [output, ran] = await Promise.all([read(`${runAt}/output`).catch(() => null), read(runAt).catch(() => null)]);
+      hostRead = { ...hostRead, proof: { output, run: ran } };
+      restate();
+    }
+    // The catalogue's own circuits: from the estate where it lists them, else from their runs.
+    for (const id of Object.values(A.catalogue.circuits)) { await circuitFor(/** @type {string} */ (id)); render({ glide: false }); }
   })();
 } catch (e) {
   said(fill(P.unavailable, { why: /** @type {Error} */ (e).message }));

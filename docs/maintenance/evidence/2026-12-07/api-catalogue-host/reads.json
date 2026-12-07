@@ -1,0 +1,48 @@
+{
+  "about": "The host the API catalogue draws: the hosted-execution profile the host publishes, the newest completed publish-host-capabilities run’s events (read-api-host-configuration’s answer, the image it ran on, the bootstrap pin and the bootstrap’s capabilities), and the newest completed verify-capability-evolution run (its receipt and its run). The host test (live-circuit/circuit/api-catalogue/host-of.test.mjs) projects the host from them. Read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs), as the API catalogue reads them. Read only: nothing was admitted.",
+  "at": "2026-12-07T19:13:34.313Z",
+  "host": "https://api-staging.sidefx.io",
+  "publisher": {
+    "runId": "bf2465db-1042-b150-ef60-6b0638b563e8",
+    "admittedAt": "2026-12-06T18:23:30.0241615Z",
+    "completedAt": "2026-12-06T18:24:48.9048809Z",
+    "events": 1858
+  },
+  "proof": {
+    "runId": "e59dd518-9547-9598-d968-b47de671d689",
+    "admittedAt": "2026-12-06T14:28:38.5251526Z",
+    "completedAt": "2026-12-06T14:29:33.5740299Z"
+  },
+  "reads": [
+    {
+      "path": "/sfx/v1/hosted-execution/profile",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/retained-runs?limit=200&capabilityId=publish-host-capabilities",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/bf2465db-1042-b150-ef60-6b0638b563e8/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/retained-runs?limit=200&capabilityId=verify-capability-evolution",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/e59dd518-9547-9598-d968-b47de671d689/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/e59dd518-9547-9598-d968-b47de671d689",
+      "status": 200
+    }
+  ],
+  "files": {
+    "profile.json.gz": "GET /sfx/v1/hosted-execution/profile, as it answered",
+    "publisher-events.json.gz": "GET /sfx/v1/runs/bf2465db-1042-b150-ef60-6b0638b563e8/events?after=0, as the adapter answers it",
+    "proof-output.json.gz": "GET /sfx/v1/runs/e59dd518-9547-9598-d968-b47de671d689/output, as the adapter answers it",
+    "proof-run.json.gz": "GET /sfx/v1/runs/e59dd518-9547-9598-d968-b47de671d689, as the adapter answers it"
+  }
+}

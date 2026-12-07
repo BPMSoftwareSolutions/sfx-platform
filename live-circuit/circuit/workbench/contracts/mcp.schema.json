@@ -149,6 +149,18 @@
             }
           ],
           "description": "The run whose output the tooling was read from (read-mcp-catalog), or null where none was read."
+        },
+        "registry": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f-]{36}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The run whose output the registry was read from (read-provider-registry), or null where none was read."
         }
       }
     },

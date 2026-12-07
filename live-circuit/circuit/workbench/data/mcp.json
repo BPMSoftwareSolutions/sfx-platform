@@ -1,11 +1,12 @@
 {
   "$schema": "contracts/mcp.schema.json",
-  "about": "The MCP catalogue as the platform reads it: the estate's own MCP tooling from the output of read-mcp-catalog (each capability with up to three example inquiries), and the catalogue's own rules: the circuits that read it, connect a server and call a tool, how a tool fills the call's input, the rule the agentic network ranks tools by, and the registry's stages. No declared capability reads the registry's counts, the connected servers or their tools yet: each is drawn as not read yet.",
+  "about": "The MCP catalogue as the platform reads it: the estate's own MCP tooling from the output of read-mcp-catalog (each capability with up to three example inquiries), and the catalogue's own rules: the circuits that read it, connect a server and call a tool, how a tool fills the call's input, the rule the agentic network ranks tools by, and the registry's stages. The registry's searches, listings, surfaces and connections are counted from the output of read-provider-registry's newest run; its binding analyses, its scenarios and their verification, the connected servers and their tools are in no read yet: each is drawn as not read yet.",
   "source": {
     "file": "GET /sfx/v1/runs/{run}/output (read-mcp-catalog)",
     "model": null,
     "procedures": null,
-    "run": null
+    "run": null,
+    "registry": null
   },
   "circuits": {
     "catalogue": "read-mcp-catalog",

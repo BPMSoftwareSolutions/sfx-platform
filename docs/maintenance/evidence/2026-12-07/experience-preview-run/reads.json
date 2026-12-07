@@ -1,0 +1,20 @@
+{
+  "about": "The experience preview’s kept run (workbench/data/experience.json preview.run, McDonald's, run 2fc04e79): its output and every page of its events, read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs), as Maintenance reads them for the preview’s figures. Read only: nothing was admitted. Maintenance’s evidence test (live-circuit/circuit/workbench/evidence-of.test.mjs) reads the figures from them.",
+  "at": "2026-12-07T19:21:00.791Z",
+  "host": "https://api-staging.sidefx.io",
+  "runId": "2fc04e79-1147-4c43-87fc-5545d825e875",
+  "reads": [
+    {
+      "path": "/sfx/v1/runs/2fc04e79-1147-4c43-87fc-5545d825e875/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/2fc04e79-1147-4c43-87fc-5545d825e875/events?after=0",
+      "status": 200
+    }
+  ],
+  "files": {
+    "output.json.gz": "the run’s output read, as it answered",
+    "events.json.gz": "each page of the run’s events, in order, as it answered"
+  }
+}

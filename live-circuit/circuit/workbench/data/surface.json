@@ -868,7 +868,7 @@
       "noBlocking": "No finding blocks a run",
       "ran": "Trial run ended {id}",
       "notRan": "No trial run since these changes",
-      "how": "Submitted as one authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup. No sfx-api operation is added for it.",
+      "how": "Submitted as one change set to the estate’s governed change (submit-ontology-change-set, a host capability sfx-api publishes): the estate applies it whole through its writers, or holds it and applies nothing. No sfx-api operation is added for it.",
       "submit": "Submit for approval",
       "cleared": "Clears {n} of the review's findings ({day})",
       "keep": "Keep it from coming back",
@@ -876,7 +876,32 @@
         "warn": "Warn",
         "block": "Block"
       },
-      "clears": "Clears {title} on {id}"
+      "clears": "Clears {title} on {id}",
+      "setTitle": "Maintenance change set {id}: {n} changes, from {subject}",
+      "setAbout": "Staged in Maintenance on run {run} and submitted on the person’s word: {n} changes ({fields}).",
+      "noField": "Stays in this tab: the estate’s change set has no field for it",
+      "sending": "{n} go to the estate; {k} stay in this tab, which its change set has no field for",
+      "answer": {
+        "SUBMITTED": "The estate applied {id}: {c} of {n} committed · run {run}",
+        "HELD": "The estate held {id}: nothing was applied · run {run}",
+        "REFUSED": "The estate refused {id} ({code}): nothing was applied · run {run}",
+        "INCOMPLETE": "The estate applied {id} in part: {c} of {n} committed · run {run}",
+        "none": "Not submitted: {code}. Nothing was applied."
+      },
+      "committed": "Committed",
+      "recurrence": "Keep it from coming back: not registered ({code})",
+      "codes": {
+        "ONTOLOGY_CHANGE_SET_HELD": "Held: nothing was applied",
+        "ONTOLOGY_CHANGE_UNWRITABLE": "The estate has no writer for this field yet",
+        "ONTOLOGY_CHANGE_UNDECIDED": "No value is decided",
+        "ONTOLOGY_CHANGE_VALUE_INVALID": "A provider’s role is overlay or platform",
+        "ONTOLOGY_CHANGE_SET_CHECKS_OPEN": "A check has not passed",
+        "ONTOLOGY_CHANGE_SET_TOO_LARGE": "More than 8 changes",
+        "ONTOLOGY_CHANGE_SET_INVALID": "What was sent is not a change set",
+        "ONTOLOGY_CHANGE_SET_INCOMPLETE": "A writer did not commit",
+        "ONTOLOGY_RECURRENCE_UNREGISTERED": "No estate capability registers the rule yet",
+        "GOVERNED_CHANGE_NOT_AUTHORIZED": "Only a principal the host authorizes submits"
+      }
     },
     "run": {
       "title": "Run it",
@@ -1824,14 +1849,16 @@
       "unbound": "The kept run carries nothing at this pointer: read when it runs",
       "unread": "Not read yet: its figures fill when the capability runs",
       "read": "Previewed with {label}, read live",
-      "readPop": "Read when the design's server started, through {through}, at {at}; held in memory, never written.",
+      "readPop": "Read when the page opened, through {through}, at {at}; held in memory, never written.",
       "notRead": "No kept run was read ({because}): each panel draws its form, read when it runs.",
       "sources": "{n} calls",
       "gathers": "Gathers {caps}",
       "calls": "Called ×{n}"
     },
     "stagesHead": "Stages",
-    "evidence": "No kept run is read for the preview: a panel fills from its capability's own run."
+    "evidence": "{label} is being read behind the page",
+    "evidenceUnread": "{label} could not be read: {why}",
+    "evidenceThrough": "GET /sfx/v1/runs/{run}/output and /events"
   },
   "page": {
     "reading": "Reading the run the estate stands on…",
@@ -1843,14 +1870,17 @@
     "runUnread": "Run {run} could not be read as a run: its events name no execution.",
     "unavailable": "Maintenance could not read what it stands on: {why}",
     "circuitsUnread": "{n} circuits could not be read: each is drawn empty, and no check is held on it.",
-    "modelsUnread": "The model roles and their providers are the estate's model-selection data: no published read carries them yet.",
+    "modelsUnread": "The model roles and their providers are read from analysis-read-capability-model-invocation-declaration’s kept runs, one capability each; none is read yet.",
     "noCircuit": "{id} is no capability the catalogue lists.",
-    "submitUnavailable": "Submit is not available yet: no published operation takes the workbench's change set. It stays kept in this tab until it can be submitted.",
     "trialUnavailable": "A trial with staged changes is not available yet: no published operation runs a circuit with its changes staged. Run it runs the capability as declared once its changes are submitted.",
     "admitting": "Admitting {cap}…",
     "following": "Following {cap}: run {run}…",
     "refused": "{cap} was not run: {code}",
     "ran": "{cap} ran as run {run}, and ended {end}.",
-    "environment": "Staging"
+    "environment": "Staging",
+    "submitting": "Submitting {id}: {n} changes to the estate’s governed change…",
+    "submitFollowing": "Submitting {id}: run {run} admitted, following it…",
+    "submitNone": "Nothing to submit: none of the {n} changes is a field the estate’s change set has. They stay in this tab.",
+    "modelsRead": "The model roles of {caps}, as analysis-read-capability-model-invocation-declaration resolved each when its newest kept run read it ({n} runs kept, the newest {day}). A capability with no kept read has no role here."
   }
 }

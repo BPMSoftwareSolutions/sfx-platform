@@ -177,6 +177,9 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     if (path === '/workspace/ontology/change-sets') return forward('/sfx/v1/ontology/change-sets');
     const changeSet = /^\/workspace\/ontology\/change-sets\/([A-Za-z0-9-]+)$/.exec(path);
     if (changeSet) return forward('/sfx/v1/ontology/change-sets/' + changeSet[1]);
+    // The host's hosted-execution profile, as the host publishes it: the API catalogue reads the host it is served by from
+    // it. Nothing of the client's query leaves.
+    if (path === '/workspace/hosted-execution/profile') return forward('/sfx/v1/hosted-execution/profile');
     const params = new URLSearchParams(url.search);
     const read = workspaceRead(path, params);
     if (read) {

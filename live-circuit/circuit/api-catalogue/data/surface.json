@@ -48,7 +48,8 @@
       "host": {
         "word": "The host",
         "glyph": "cloud",
-        "n": "Revision {revision} · built {built}"
+        "n": "Revision {revision} · built {built}",
+        "nUnrevised": "{cluster} · its revision and build not read yet"
       }
     },
     "circuits": {
@@ -67,7 +68,8 @@
       "host": {
         "word": "sfx-api",
         "glyph": "cloud",
-        "sub": "revision {revision} · {cluster}"
+        "sub": "revision {revision} · {cluster}",
+        "subUnrevised": "{cluster} · its revision not read yet"
       },
       "store": {
         "word": "The catalogue store",
@@ -98,6 +100,7 @@
     "unread": "Not read yet",
     "unreadWhy": "No published read carries it yet: sfx-api is asked for one.",
     "subRead": "{active} is active · {runs} publisher receipts read · its commands and its host are not read yet",
+    "subHost": "{active} is active · {runs} publisher receipts read · served by sfx-api at {host} · its commands are not read yet",
     "commandsUnread": "The commands are in the catalogue's documents, which no published read carries yet. Each stands here under its domain once sfx-api publishes that read.",
     "page": {
       "reading": "Reading the catalogue publish-host-capabilities answered…",
@@ -109,7 +112,7 @@
       "answered": "publish-host-capabilities answered {status} for {operation} (run {run})",
       "publishUnavailable": "Publish is not available yet: a candidate holds every capability document and operation of the catalogue, and no published read carries them. The change set stays kept in this tab until it can be published.",
       "tryUnavailable": "Try it is not available yet: a command runs under a published candidate, and no published read carries the catalogue’s commands.",
-      "circuitUnread": "{id}’s circuit is not read yet: its declaration is not in the estate’s reads, and this page does not yet draw it from its runs."
+      "circuitUnread": "{id}’s circuit is not read yet: the estate’s reads do not list it, and no completed run that carries it could be read."
     }
   },
   "states": {

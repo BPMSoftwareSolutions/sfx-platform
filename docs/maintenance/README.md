@@ -27,13 +27,54 @@ platform's page controller (`js/page.js`).
 
 | Page | Reads | Drawn as absent |
 | --- | --- | --- |
-| In the estate | the run named by `run=<id>`, else the newest retained run; the circuit the address opens, then each other circuit the run reached, behind the drawn page | the model roles and their providers |
+| In the estate | the run named by `run=<id>`, else the newest retained run; the circuit the address opens, then each other circuit the run reached, behind the drawn page; the model roles and the providers each selects, from `analysis-read-capability-model-invocation-declaration`'s kept outputs; the kept run the experience preview names, its output and events | a role of a capability with no kept read |
 | Ontology review | the reviews kept for the person; Run checks reads the sample | — |
-| MCP catalogue | `read-mcp-catalog`'s newest output: each tool's ID and its example inquiries | the registry, the servers, a tool's intent, keywords and scenarios |
-| The API catalogue | the 66 receipts `publish-host-capabilities` answered on staging: 27 generations, the pointer on `20@329cf3c8` | its commands, each generation's contents, its own three circuits, though their runs carry them (see below), the host |
+| MCP catalogue | `read-mcp-catalog`'s newest output: each tool's ID and its example inquiries; `read-provider-registry`'s newest output: the registry's searches, listings, surfaces and connections | the registry's analyses, scenarios and verification; the servers and their tools; a tool's intent, keywords and scenarios |
+| The API catalogue | the 66 receipts `publish-host-capabilities` answered on staging: 27 generations, the pointer on `20@329cf3c8`; behind the page, the host from the hosted-execution profile and the newest completed `publish-host-capabilities` and `verify-capability-evolution` runs, and its own three circuits from what those runs carry | its commands, each generation's contents, the parts of the host no read carries, what only a root graph would give its circuits |
 
-Submit, a trial with staged changes, Publish and Try it each say they are not available. All of these absences are
-asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md).
+A trial with staged changes, Publish and Try it each say they are not available. Every absence is asked of sfx-api in
+[the request](../request-maintenance-backends-2026-12-07.md), with the evidence for it.
+
+## Completed after the first release
+
+An audit of every absence the pages drew found four that published reads or operations already carried. Each was read
+from its runs before it was built ([the request](../request-maintenance-backends-2026-12-07.md), items 5 to 8).
+
+- **Submit.** It sends the change set to the estate's governed change, `submit-ontology-change-set`, on the person's
+  word through `POST /sfx/v1/runs` (`workbench/js/submission.js`).
+  - The change set is `contracts/change-set.schema.json`, as the estate validates it. It carries the review's cleared
+    finding and the rule the person keeps from coming back, and a check that no finding blocks.
+  - The answer, `ontology-change-set-submission.v1` (`contracts/submission.schema.json`), is drawn in the change set:
+    - its status, each hold and the open checks;
+    - each change's receipt;
+    - whether the rule kept from coming back is registered.
+  - Only what the estate committed leaves the tab; its parts are settled. What it held stays, saying why.
+  - A change for which the change set has no field (an operation, a slot, a new capability) stays in the tab, saying so.
+  - The estate writes a provider's role today. A held change says the estate has no writer for its field yet.
+  - Submitting is the estate's governed change: whether the person may submit is the estate's to decide.
+- **The model roles and their providers.** These come from the newest kept output of
+  `analysis-read-capability-model-invocation-declaration` for each capability: the role, its operations, its provider,
+  the model it configures, its format, schema and instructions (`workbench/js/models-of.js`). On staging, seven runs
+  are kept. OV3's newest read resolves `objective-select-identity` and `objective-summarize-result` to Gemini
+  `gemini-3.8-flash`. A staged role change is kept over the read.
+  - A role is drawn at the operation it names. OV3's newest read is from 2026-10-20, and its operations are `select`
+    and `summarize`. The scenario published for OV3 on 2026-12-07 declares one operation, `prepare-catalogue`. Its
+    roles are therefore read but drawn on no operation of its circuit.
+- **The MCP registry's stages.** These come from `read-provider-registry`'s newest output (`provider-registry.v1`):
+  7 searches, 99 listings, 21 surfaces and 2 connections, each by source. Its analyses, scenarios and verification
+  stay *not read yet*, because that output carries no count for them.
+- **The API catalogue's host.** It comes from the hosted-execution profile the host publishes, and from the newest
+  completed publisher run. That run keeps `read-api-host-configuration`'s answer inline, with its image, its pin and
+  its bootstrap. The evolution proof comes from `verify-capability-evolution`'s newest receipt
+  (`api-catalogue/js/host-of.js`). The workspace adapter passes the profile through; it is a read the API host
+  already publishes.
+- **The API catalogue's own circuits.** Each is drawn from what its newest completed run carries
+  (`api-catalogue/js/run-circuit-of.js`): the publisher's and the evolution proof's from their executed cells, and the
+  fixture's from the graph the publisher's run captured for it. The ends a run did not reach stay *not read yet*.
+- **The experience preview's figures.** These come from the kept run `data/experience.json` names (McDonald's, run
+  2fc04e79): its output and its events, read once behind the page and held in memory (`workbench/js/evidence-of.js`).
+  The run keeps 7 of the 8 binds' values and 37 calls across 14 capabilities, each with its time and its end, and one
+  outcome inline at a named cell.
 
 ## Corrected
 
@@ -45,9 +86,8 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
   - `verify-capability-evolution`'s executed cells and edges (58 and 54 in run e59dd518).
 
   Maintenance's run reader refuses these runs because their root graph is missing: the graph read answers
-  `graphs: null` for it ([the request](../request-maintenance-backends-2026-12-07.md), item 2). Reading what these
-  runs carry, and drawing each circuit from it, is platform work not yet done. Until it is done, the page still draws
-  them *not read yet*.
+  `graphs: null` for it ([the request](../request-maintenance-backends-2026-12-07.md), item 2). The API catalogue
+  now draws each circuit from what its runs carry (below).
 
 ## Defects found and repaired
 
@@ -90,6 +130,15 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
   - `run-8de5b103/`: the run, its events and its graphs.
   - `publish-host-capabilities/`: the 66 receipts.
   - `read-mcp-catalog/`: run abc4af4d's output.
+  - `submit-ontology-change-set/`: the two runs sfx-api retained, ebf1ac9b (`SUBMITTED`, its change `COMMITTED`) and
+    cec8b1a5 (`HELD`), with their outputs.
+  - `read-provider-registry/`: run f26cabc5's output.
+  - `model-invocation-declarations/`: `analysis-read-capability-model-invocation-declaration`'s seven kept runs and
+    their outputs.
+  - `experience-preview-run/`: run 2fc04e79's output and its 2,079 events.
+  - `api-catalogue-host/`: the hosted-execution profile, run bf2465db's events, and run e59dd518's receipt and run.
+  - `api-catalogue-circuits/`: run e59dd518's events. The publisher's circuit and the fixture's come from run
+    bf2465db's events, under `api-catalogue-host/`.
 
 ## Tests
 
@@ -101,8 +150,13 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
   | Test | What it holds |
   | --- | --- |
   | `workbench/run-of.test.mjs` | run 321bffd5 and its circuits |
-  | `workbench/mcp-of.test.mjs` | the MCP catalogue |
+  | `workbench/mcp-of.test.mjs` | the MCP catalogue and the registry's stages |
+  | `workbench/models-of.test.mjs` | the model roles and their providers |
+  | `workbench/evidence-of.test.mjs` | the experience preview's figures |
+  | `workbench/submission.test.mjs` | the change set Submit sends, and the estate's answers |
   | `api-catalogue/catalogue-of.test.mjs` | the generations and the pointer |
+  | `api-catalogue/host-of.test.mjs` | the host |
+  | `api-catalogue/run-circuits.test.mjs` | the catalogue's own circuits |
   | `workbench/review-of.test.mjs` | the review |
   | `run-graphs.test.mjs` | the graph read |
 - **Reading behind the page:**

@@ -213,6 +213,20 @@
           }
         }
       }
+    },
+    "unread": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^/[A-Za-z0-9/_-]*$",
+        "maxLength": 200
+      },
+      "additionalProperties": {
+        "enum": [
+          "not-read-yet"
+        ]
+      },
+      "description": "Each member no read carried yet, by its pointer: the page draws it as not read yet."
     }
   }
 }

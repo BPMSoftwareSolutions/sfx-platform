@@ -1,0 +1,28 @@
+{
+  "about": "submit-ontology-change-set’s two runs sfx-api retained on 2026-12-06 (its docs/gke-staging-2026-12-06/submit-ontology-change-set-runs.json): ebf1ac9b answered SUBMITTED with a COMMITTED receipt, cec8b1a5 answered HELD. Each run and its output read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs), as Maintenance reads a submission it admitted. Read only: nothing was admitted. Maintenance’s submission test (live-circuit/circuit/workbench/submission.test.mjs) reads the answers from them.",
+  "at": "2026-12-07T19:11:34.271Z",
+  "host": "https://api-staging.sidefx.io",
+  "runs": {
+    "ebf1ac9b-2f04-1524-de34-cdd9d8153e81": "SUBMITTED",
+    "cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f": "HELD"
+  },
+  "reads": [
+    {
+      "path": "/sfx/v1/runs/ebf1ac9b-2f04-1524-de34-cdd9d8153e81",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/ebf1ac9b-2f04-1524-de34-cdd9d8153e81/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f/output",
+      "status": 200
+    }
+  ],
+  "file": "runs.json.gz: { <runId>: { run, output } }, each as the read answered"
+}

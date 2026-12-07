@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The change set Maintenance submits (submit-ontology-change-set's request)",
+  "description": "One change set, as the estate's governed change takes it: sfx-api's host capability submit-ontology-change-set names this contract by its file (contracts/change-set.schema.json) and refuses what does not read as one (ONTOLOGY_CHANGE_SET_INVALID). Maintenance makes it of the staged changes whose part and field it names (js/submission.js): the finding it clears, if any, the level and subject of its first change, each change with what is declared now and what is proposed, the checks the change set panel holds, and the rule the person kept from coming back, if any. The estate applies it whole through its declared-change writers, or holds it and applies nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "title", "status", "finding", "level", "subject", "targets", "about", "changes", "checks", "recurrence", "drafted", "by"],
+  "properties": {
+    "$schema": { "const": "contracts/change-set.schema.json" },
+    "id": { "type": "string", "pattern": "^cs-[0-9]{4}$", "description": "The change set panel's number (cs-0001 …)." },
+    "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "status": { "enum": ["draft", "awaiting-evidence", "awaiting-decision"], "description": "Submitted, it awaits the estate's decision." },
+    "finding": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The first review finding it clears, by its check's ID (data/checks.json); none where it clears no finding." },
+    "level": { "enum": ["identity", "affordance", "scenario", "execution", "physical"] },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "to"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "kind": { "enum": ["capability", "mechanic", "provider", "domain"] },
+        "to": { "type": "string", "pattern": "^[a-z]+\\?[a-z]+=[a-z0-9-]+(&[a-z]+=[a-z0-9-]+)*$", "description": "Where in Maintenance it was staged: maintenance?open=<capability>." }
+      }
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "object", "additionalProperties": false, "required": ["key"], "properties": { "key": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" } } },
+      "description": "Each subject it changes, at its level: <subject>-<level>."
+    },
+    "about": { "type": "string", "minLength": 1, "maxLength": 600 },
+    "changes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "subject", "current", "proposed"],
+        "properties": {
+          "field": { "enum": ["given", "when", "then", "intent", "outcome", "promise", "provider", "role", "classification", "name", "purpose"] },
+          "subject": { "type": "string", "minLength": 1, "description": "The declaration it changes: the capability, or the provider whose role it is." },
+          "current": { "type": ["string", "null"], "description": "What is declared now; null where nothing is." },
+          "proposed": { "type": ["string", "null"], "description": "What is proposed; null for a removal." }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title", "line", "state"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+          "title": { "type": "string", "maxLength": 60 },
+          "line": { "type": "string", "maxLength": 200 },
+          "state": { "enum": ["passed", "pending", "unchecked", "unverified"] }
+        }
+      }
+    },
+    "recurrence": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["rule", "scope", "on"],
+          "properties": {
+            "rule": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+            "scope": { "enum": ["catalogue", "sample", "topology"] },
+            "on": { "enum": ["warn", "block"] }
+          }
+        },
+        { "type": "object", "additionalProperties": false, "maxProperties": 0, "description": "The person kept no finding from coming back." }
+      ]
+    },
+    "drafted": { "type": "string", "pattern": "^[0-9]{2} [A-Z][a-z]{2} [0-9]{4}$" },
+    "by": { "type": "string", "minLength": 1, "maxLength": 120 }
+  }
+}

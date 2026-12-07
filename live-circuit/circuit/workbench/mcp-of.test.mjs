@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { outputRead } from './js/reads.js';
-import { mcpOf } from './js/mcp-of.js';
+import { mcpOf, REGISTRY_CAPABILITY } from './js/mcp-of.js';
 import { W, contracts, holds } from './js/data.js';
 
 const EVIDENCE = new URL('../../../docs/maintenance/evidence/2026-12-07/read-mcp-catalog/', import.meta.url);
@@ -42,4 +42,35 @@ test('an objective orchestrator is the ranking rule\'s, and what the output does
 test('with no output, the catalogue is drawn as nothing has been read', () => {
   assert.equal(mcpOf(W.mcp, { run: null, output: null }), W.mcp);
   assert.equal(mcpOf(W.mcp, { run: 'x', output: { contractId: 'other.v1', rows: [] } }), W.mcp);
+});
+
+// The registry, from the output of read-provider-registry's newest run (the retained API evidence in
+// docs/maintenance/evidence/2026-12-07/read-provider-registry): its declaration counts each layer, in total and per source.
+const REGISTRY = new URL('../../../docs/maintenance/evidence/2026-12-07/read-provider-registry/', import.meta.url);
+const rIndex = JSON.parse(await readFile(new URL('reads.json', REGISTRY), 'utf8'));
+const rBody = JSON.parse(gunzipSync(await readFile(new URL('output.json.gz', REGISTRY))).toString('utf8'));
+const registry = await outputRead(async (path) => { assert.equal(path, `/workspace/runs/${rIndex.runId}/output`); return rBody; }, rIndex.runId);
+const MR = mcpOf(W.mcp, { run: index.runId, output, registry: { run: rIndex.runId, output: registry } });
+
+test('the registry\'s stages its read carries are drawn from it: each layer\'s count, the listings by source', () => {
+  assert.equal(REGISTRY_CAPABILITY, 'read-provider-registry');
+  assert.equal(registry.contractId, 'provider-registry.v1');
+  assert.deepEqual(holds(contracts, 'mcp', MR), []);
+  assert.equal(MR.source.registry, rIndex.runId);
+  const n = Object.fromEntries(MR.registry.stages.map((s) => [s.id, s.n]));
+  // SEARCH_PROFILE, SOURCE_LISTING, DISCOVERED_SURFACE (profiled) and PROVIDER_CONNECTION, as the declaration names them.
+  assert.deepEqual(n, { search: registry.totals.sources, listings: registry.totals.discovered, analyses: null, surfaces: registry.totals.profiled, connections: registry.totals.connected, scenarios: null, verified: null });
+  const listings = MR.registry.stages.find((s) => s.id === 'listings');
+  assert.deepEqual(listings.by, registry.sources.filter((s) => s.discovered > 0).map((s) => ({ source: s.source, n: s.discovered })).sort((a, b) => b.n - a.n || a.source.localeCompare(b.source)));
+  assert.equal(listings.by.reduce((a, b) => a + b.n, 0), registry.totals.discovered);
+});
+
+test('what the registry\'s read does not carry stays not read yet, each by its own stage', () => {
+  for (const id of ['analyses', 'scenarios', 'verified']) assert.equal(MR.unread[`/registry/stages/${id}/n`], 'not-read-yet', id);
+  for (const id of ['search', 'listings', 'surfaces', 'connections']) assert(!(`/registry/stages/${id}/n` in MR.unread), id);
+  assert(!('/registry/stages/n' in MR.unread));
+  assert.equal(MR.unread['/registry/archetypes'], 'not-read-yet');
+  assert.equal(MR.unread['/servers'], 'not-read-yet');
+  // A registry read that is not provider-registry.v1 leaves the registry as nothing has been read.
+  assert.deepEqual(mcpOf(W.mcp, { run: index.runId, output, registry: { run: rIndex.runId, output: { contractId: 'x' } } }).registry, W.mcp.registry);
 });

@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "What the estate answered a submission (ontology-change-set-submission.v1)",
+  "description": "The output of a submit-ontology-change-set run, as sfx-api's feature declares it (features/submit-ontology-change-set.feature, 2026-12-06): SUBMITTED, every change applied by its writer with its receipt; HELD, nothing applied, with every code that holds the set; REFUSED, what was sent is not a change set; INCOMPLETE, a writer did not commit, with each change's receipt as answered. Maintenance draws it in the change set panel; only the changes whose receipt is COMMITTED leave the change set.",
+  "type": "object",
+  "required": ["contractId", "status", "code", "holds", "changes"],
+  "properties": {
+    "contractId": { "const": "ontology-change-set-submission.v1" },
+    "status": { "enum": ["SUBMITTED", "HELD", "REFUSED", "INCOMPLETE"] },
+    "code": { "type": ["string", "null"], "pattern": "^[A-Z][A-Z0-9_]*$" },
+    "mode": { "type": ["string", "null"] },
+    "changeSetId": { "type": ["string", "null"] },
+    "holds": { "type": "array", "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]*$" } },
+    "openChecks": { "type": "array", "items": { "type": "string" } },
+    "limit": { "type": "integer", "minimum": 1 },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["index", "field", "subject", "code", "receipt"],
+        "properties": {
+          "index": { "type": "integer", "minimum": 0 },
+          "field": { "type": "string" },
+          "subject": { "type": "string" },
+          "changeKind": { "type": ["string", "null"] },
+          "current": { "type": ["string", "null"] },
+          "proposed": { "type": ["string", "null"] },
+          "code": { "type": ["string", "null"] },
+          "receipt": {
+            "oneOf": [
+              { "type": "null" },
+              {
+                "type": "object",
+                "required": ["contractId", "disposition"],
+                "properties": {
+                  "contractId": { "const": "declared-change-receipt.v1" },
+                  "disposition": { "type": "string" },
+                  "mode": { "type": "string" }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "recurrence": {
+      "oneOf": [
+        { "type": "null" },
+        {
+          "type": "object",
+          "required": ["registered"],
+          "properties": {
+            "rule": { "type": ["string", "null"] },
+            "scope": { "type": ["string", "null"] },
+            "on": { "type": ["string", "null"] },
+            "registered": { "type": "boolean" },
+            "code": { "type": ["string", "null"] }
+          }
+        }
+      ]
+    }
+  }
+}

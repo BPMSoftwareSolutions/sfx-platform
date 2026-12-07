@@ -13,6 +13,7 @@
  *   catalogueRead(read)           → the catalogue's entries GET /sfx/v1/circuits lists, as it lists them
  *   reviewsRead(read)             → the reviews kept for the person, newest first (GET /sfx/v1/ontology/reviews)
  *   outputRead(read, runId)       → a run's output (GET /sfx/v1/runs/{id}/output), unwrapped
+ *   eventsRead(read, runId)       → every event of a run, page by page in cursor order (GET /sfx/v1/runs/{id}/events), as each page answers
  */
 import { recordsOf, timelineOf } from '../../experience-timeline.js';
 import { readCircuit, circuitDocument } from '../../experience-derive.js';
@@ -100,4 +101,17 @@ export async function reviewsRead(read) {
 export async function outputRead(read, runId) {
   const body = await read(`/workspace/runs/${encodeURIComponent(runId)}/output`);
   return body?.output ?? body;
+}
+
+/** @param {Read} read @param {string} runId */
+export async function eventsRead(read, runId) {
+  /** @type {any[]} */
+  const events = [];
+  for (let after = 0; ;) {
+    const page = await read(`/workspace/runs/${encodeURIComponent(runId)}/events?after=${after}`);
+    events.push(...(page?.events ?? []));
+    if (!page?.hasMore || !(page.nextCursor > after)) break;
+    after = page.nextCursor;
+  }
+  return events;
 }

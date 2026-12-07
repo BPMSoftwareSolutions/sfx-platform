@@ -1,0 +1,19 @@
+{
+  "about": "read-provider-registry’s newest retained run and its output, read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs), as Maintenance reads them for the MCP catalogue’s registry (provider-registry.v1: its counts by layer, in total and per source). Read only: nothing was admitted. The MCP catalogue’s test (live-circuit/circuit/workbench/mcp-of.test.mjs) projects the registry’s stages from them.",
+  "at": "2026-12-07T19:16:43.797Z",
+  "host": "https://api-staging.sidefx.io",
+  "runId": "f26cabc5-1230-4be5-bd95-adb0083aae34",
+  "admittedAt": "2026-10-30T01:34:35.1033050Z",
+  "completedAt": "2026-10-30T01:34:47.4434222Z",
+  "reads": [
+    {
+      "path": "/sfx/v1/retained-runs?limit=1&capabilityId=read-provider-registry",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/f26cabc5-1230-4be5-bd95-adb0083aae34/output",
+      "status": 200
+    }
+  ],
+  "file": "output.json.gz: the run’s output read, as it answered"
+}
