@@ -15,9 +15,10 @@ if (!$VerifyOnly) {
         New-Item -ItemType Directory -Path $ModuleRoot -Force | Out-Null
         Save-Module -Name TrustedSigning -RequiredVersion $version -Repository PSGallery -Path $ModuleRoot -Force -ErrorAction Stop
     }
-    # Probe autoload in the same fresh, noninteractive shell used by electron-builder.
-    # Importing the module only in this process would hide a broken child-process path.
-    & (Join-Path $PSHOME 'pwsh.exe') -NoProfile -NonInteractive -File $PSCommandPath -ModuleRoot $ModuleRoot -VerifyOnly
+    # Probe autoload in a fresh, noninteractive copy of this shell, the one electron-builder signs through
+    # (windows-signing.mjs windowsSigningShell). Importing the module only in this process would hide a
+    # broken child-process path.
+    & ([Diagnostics.Process]::GetCurrentProcess().MainModule.FileName) -NoProfile -NonInteractive -File $PSCommandPath -ModuleRoot $ModuleRoot -VerifyOnly
     if ($LASTEXITCODE -ne 0) { throw 'WINDOWS_SIGNING_MODULE_NOT_READY' }
     exit 0
 }

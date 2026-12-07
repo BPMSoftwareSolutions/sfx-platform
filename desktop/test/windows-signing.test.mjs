@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, realpathSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { windowsSigningConfig, prepareWindowsSigning } from '../scripts/windows-signing.mjs';
+import { windowsSigningConfig, prepareWindowsSigning, windowsSigningShell } from '../scripts/windows-signing.mjs';
 
 const configured = {
   SFX_WINDOWS_DISTRIBUTION: 'azure-artifact-signing',
@@ -45,11 +46,17 @@ function signingModuleFixture(t, { version = '0.5.8', exportsCommand = true } = 
   return root;
 }
 
+test('signing is prepared in the shell electron-builder signs through', { skip: process.platform !== 'win32' }, async () => {
+  const builder = createRequire(createRequire(import.meta.url).resolve('electron-builder'));
+  const { VmManager } = builder('app-builder-lib/out/vm/vm');
+  assert.equal(windowsSigningShell(), await new VmManager().powershellCommand.value);
+});
+
 test('pinned signing command is discovered by a fresh packaging subprocess', { skip: process.platform !== 'win32' }, t => {
   const root = signingModuleFixture(t);
   const env = { ...process.env };
   prepareWindowsSigning(env, root);
-  const resolved = execFileSync('pwsh.exe', ['-NoProfile', '-NonInteractive', '-Command',
+  const resolved = execFileSync(windowsSigningShell(env), ['-NoProfile', '-NonInteractive', '-Command',
     '(Get-Command Invoke-TrustedSigning -ErrorAction Stop).Module.Path'], { env, encoding: 'utf8', windowsHide: true }).trim();
   assert.equal(realpathSync.native(resolved), realpathSync.native(path.join(root, 'TrustedSigning', '0.5.8', 'TrustedSigning.psm1')));
 });

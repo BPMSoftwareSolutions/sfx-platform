@@ -31,14 +31,28 @@ export function windowsSigningConfig(env = process.env) {
   };
 }
 
+// The shell electron-builder v26 signs through on Windows (app-builder-lib vm/vm.js):
+// pwsh.exe where Windows PowerShell's `Get-Command pwsh.exe` finds it, else powershell.exe.
+export function windowsSigningShell(env = process.env) {
+  assert.equal(process.platform, 'win32', 'WINDOWS_SIGNING_REQUIRES_WINDOWS');
+  try {
+    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', 'Get-Command pwsh.exe'],
+      { env, stdio: 'ignore', windowsHide: true, timeout: 60000 });
+    return 'pwsh.exe';
+  } catch {
+    return 'powershell.exe';
+  }
+}
+
 // electron-builder v26 bootstraps an unpinned module and does not check command
-// discovery. Supply a pinned module path inherited by every signing subprocess.
+// discovery. Supply a pinned module path inherited by every signing subprocess,
+// prepared and probed in the shell electron-builder will sign through.
 export function prepareWindowsSigning(env = process.env, moduleRoot = fileURLToPath(new URL('../node_modules/.cache/windows-signing/Modules', import.meta.url))) {
   assert.equal(process.platform, 'win32', 'WINDOWS_SIGNING_REQUIRES_WINDOWS');
   moduleRoot = path.resolve(moduleRoot);
   const childEnv = { ...env, PSModulePath: [moduleRoot, env.PSModulePath].filter(Boolean).join(path.delimiter) };
   const script = fileURLToPath(new URL('./prepare-windows-signing.ps1', import.meta.url));
-  execFileSync('pwsh.exe', ['-NoProfile', '-NonInteractive', '-File', script, '-ModuleRoot', moduleRoot],
+  execFileSync(windowsSigningShell(env), ['-NoProfile', '-NonInteractive', '-File', script, '-ModuleRoot', moduleRoot],
     { env: childEnv, stdio: 'inherit', windowsHide: true, timeout: 300000 });
   env.PSModulePath = childEnv.PSModulePath;
 }

@@ -44,7 +44,9 @@ in a build-owned module directory before electron-builder starts packaging. The
 same build entry point is used locally and in CI. Download errors terminate the
 build. A fresh noninteractive PowerShell process must resolve
 `Invoke-TrustedSigning` from that exact module and version; its module search path
-is inherited by the packaging subprocesses. This is compatible with the pinned
+is inherited by the packaging subprocesses. The preparation and that probe run in the
+shell electron-builder signs through: `pwsh.exe` where Windows PowerShell finds it,
+otherwise `powershell.exe`. A test holds the two to the same choice. This is compatible with the pinned
 electron-builder 26.15.3 Azure signing integration. Azure authentication, signing
 and installed-file signature qualification remain required separately.
 
