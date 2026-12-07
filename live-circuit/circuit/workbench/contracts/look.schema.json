@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/look.json",
+  "title": "How the workbench looks and moves",
+  "description": "Sizes, the camera, the run's pace and the scene player's timing (data/look.json), each in the drawing's units, screen pixels or milliseconds. The colours are the stylesheet's custom properties, in dark and light.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "art",
+    "layout",
+    "estate",
+    "camera",
+    "pickers",
+    "run",
+    "player",
+    "review",
+    "mcp",
+    "xp"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/look.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1600
+    },
+    "art": {
+      "type": "string",
+      "pattern": "^/circuit/console/\\{href\\}$",
+      "description": "Where a circuit's or a provider's emblem is served: the console's own emblem, by the path its registry names (circuit emblem href)."
+    },
+    "layout": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    "estate": {
+      "type": "object",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    "review": {
+      "type": "object",
+      "description": "The ontology review view, a capability's versions and what is around it: margins, the level rows, the chips and the circuits they hold, in the drawing's units.",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "minimum": 0
+            }
+          }
+        ]
+      }
+    },
+    "camera": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "margin",
+        "most",
+        "least",
+        "glide",
+        "wheel",
+        "drag"
+      ],
+      "properties": {
+        "margin": {
+          "type": "number",
+          "minimum": 0
+        },
+        "most": {
+          "type": "number",
+          "minimum": 0
+        },
+        "least": {
+          "type": "number",
+          "minimum": 0
+        },
+        "glide": {
+          "type": "number",
+          "minimum": 0
+        },
+        "wheel": {
+          "type": "number",
+          "minimum": 0
+        },
+        "drag": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "pickers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capabilities"
+      ],
+      "properties": {
+        "capabilities": {
+          "type": "number",
+          "minimum": 0
+        },
+        "terms": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many of the catalogue's status words the outcome-word editor offers."
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hop",
+        "step",
+        "end"
+      ],
+      "properties": {
+        "hop": {
+          "type": "number",
+          "minimum": 0
+        },
+        "step": {
+          "type": "number",
+          "minimum": 0
+        },
+        "end": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "player": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speed",
+        "least",
+        "most",
+        "click",
+        "cps",
+        "hover",
+        "hold",
+        "perWord",
+        "gap",
+        "speeds",
+        "height"
+      ],
+      "properties": {
+        "speed": {
+          "type": "number",
+          "minimum": 0
+        },
+        "least": {
+          "type": "number",
+          "minimum": 0
+        },
+        "most": {
+          "type": "number",
+          "minimum": 0
+        },
+        "click": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cps": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hover": {
+          "type": "number",
+          "minimum": 0
+        },
+        "hold": {
+          "type": "number",
+          "minimum": 0
+        },
+        "perWord": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0
+        },
+        "speeds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "height": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "mcp": {
+      "type": "object",
+      "description": "The MCP catalogue view: margins, rows, chips, pips, dots and the model chips, in the drawing's units; how many tiles a lens shows; the page sizes a selecting role can choose.",
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "xp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "disc",
+        "r",
+        "glyph"
+      ],
+      "properties": {
+        "disc": {
+          "type": "number",
+          "minimum": 24,
+          "maximum": 96
+        },
+        "r": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 44
+        },
+        "glyph": {
+          "type": "number",
+          "minimum": 10,
+          "maximum": 40
+        }
+      },
+      "description": "The UI/UX contract's preview: a beat's disc (its box, its radius) and its glyph, drawn in the capability experience's classes."
+    }
+  }
+}

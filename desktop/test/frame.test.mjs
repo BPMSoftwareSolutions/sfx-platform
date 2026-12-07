@@ -15,6 +15,7 @@ import { principalWatch } from '../src/principal-watch.mjs';
 import { startDesktopHost } from '../src/server.mjs';
 import { platformRoot } from '../src/paths.mjs';
 import { CIRCUIT_FILES } from '../../live-circuit/circuit/web-assets.mjs';
+import navigation from '../../live-circuit/circuit/shell/data/navigation.json' with { type: 'json' };
 
 const read = async rel => JSON.parse(await readFile(new URL('../../live-circuit/circuit/shell/data/' + rel, import.meta.url), 'utf8'));
 const nav = await read('navigation.json'), shell = await read('shells/desktop.json');
@@ -58,7 +59,8 @@ test("a command's keys become the menu's accelerator, and a key the menu cannot 
 
 test('an sfx:// link names a page at its address, and nothing else', () => {
   assert.equal(addressOfLink('sfx://circuit/explorer?capability=generate-executive-financial-report'), '/circuit/explorer?capability=generate-executive-financial-report');
-  assert.equal(addressOfLink('sfx://circuit/ontology/findings'), '/circuit/ontology/findings');
+  assert.equal(addressOfLink('sfx://circuit/ontology?check=template-text'), '/circuit/ontology?check=template-text');
+  assert.equal(addressOfLink('sfx://circuit/api-catalogue?sel=command%3Aread-runs'), '/circuit/api-catalogue?sel=command%3Aread-runs');
   assert.equal(addressOfLink('sfx://circuit/projects/portfolio/'), '/circuit/projects/portfolio');
   for (const bad of ['sfx://example.com/circuit/explorer', 'https://sidefx.io/circuit/explorer', 'sfx://circuit/../workspace/runs',
     'sfx://circuit/%2e%2e/workspace', 'sfx://circuit/explorer#x', 'sfx://user@circuit/explorer', '', null]) assert.equal(addressOfLink(bad), null, String(bad));
@@ -68,7 +70,7 @@ test('an sfx:// link names a page at its address, and nothing else', () => {
 
 test("a window opens only the host's own pages", () => {
   const origin = 'http://127.0.0.1:5000';
-  for (const ok of ['/circuit/explorer', '/circuit/experience?run=1', '/circuit/ontology/findings?decl=x', '/circuit/workspace']) assert(pageAllowed(origin, origin + ok), ok);
+  for (const ok of ['/circuit/explorer', '/circuit/experience?run=1', '/circuit/ontology?open=x', '/circuit/maintenance?run=1&open=x', '/circuit/api-catalogue', '/circuit/workspace']) assert(pageAllowed(origin, origin + ok), ok);
   for (const bad of [origin + '/', origin + '/workspace/runs', origin + '/healthz', 'http://127.0.0.1:5001/circuit/explorer', 'https://sidefx.io/circuit/explorer', 'about:blank'])
     assert(!pageAllowed(origin, bad), bad);
 });
@@ -79,7 +81,9 @@ test('the desktop serves every page and file at the address the web serves it', 
   const get = p => fetch(host.origin + p, { redirect: 'manual', headers: { cookie: `${host.cookie.name}=${host.cookie.value}` } });
   // The app's pages: the web's public site (its home, get started, the operator pages) is not the app's.
   const pages = [...CIRCUIT_FILES].filter(([address, [file]]) => address.startsWith('/circuit/') && file.endsWith('.html') && !/\.[a-z]+$/.test(address));
-  assert(pages.length > 20);
+  // Every address the one navigation names is one of them: each place's, each section's and each view's.
+  const named = navigation.places.flatMap(p => p.views ? p.views.items.map(v => v.address) : p.sections ? p.sections.map(s => p.address.replace('{section}', s.id)) : [p.address]);
+  for (const address of named) assert(pages.some(([served]) => served === address.split('?')[0]), address);
   for (const [address, [file]] of pages) {
     const r = await get(address);
     assert.equal(r.status, 200, address);

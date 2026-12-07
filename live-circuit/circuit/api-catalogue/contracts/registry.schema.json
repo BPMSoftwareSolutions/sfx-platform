@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The API catalogue's own files (sfx-platform, live-circuit/circuit/api-catalogue)",
+  "description": "Every data document the API catalogue loads, each held at load to the contract its $schema names, and every contract of its own. The browser and the desktop load and serve exactly these, at /circuit/api-catalogue/<file>; no kept evidence and no tie-out reference is among them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "documents",
+    "contracts"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/registry.schema.json"
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "as"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^data/[a-z0-9-]+.json$"
+          },
+          "as": {
+            "enum": [
+              "catalogue",
+              "kinds",
+              "checks",
+              "surface",
+              "look"
+            ],
+            "description": "kinds: the command kind, its domains, callers, generation states and the new-command template; checks: one rule for each refusal the publisher declares, and its lifecycle; surface: every word the catalogue draws; look: every size."
+          }
+        }
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^contracts/[a-z][a-z-]*.schema.json$"
+      }
+    }
+  }
+}

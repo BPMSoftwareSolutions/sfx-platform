@@ -33,14 +33,18 @@ grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fexplorer[[:space:]]*$'
 curl -fsS "$origin/circuit/explorer.js" -o "$context/module"
 cmp "$context/module" "$context/image/public/explorer.js"
 [[ $(curl -fsS -o /dev/null -w '%{content_type}' "$origin/circuit/maintenance-model.mjs") == text/javascript* ]]
-# The ontology maintenance screens are served in the browser as in the desktop: each screen behind sign-in, with the
-# page's module and its registry as prepared.
-curl -sS -D "$context/ontology" -o /dev/null "$origin/circuit/ontology/findings"
-grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fontology%2Ffindings[[:space:]]*$' "$context/ontology"
-curl -fsS "$origin/circuit/ontology.js" -o "$context/ontology-module"
-cmp "$context/ontology-module" "$context/image/public/ontology.js"
-curl -fsS "$origin/circuit/ontology/registry.json" -o "$context/ontology-registry"
-cmp "$context/ontology-registry" "$context/image/public/ontology/registry.json"
+# Maintenance (its three ways in) and the API catalogue are served in the browser as in the desktop: each behind
+# sign-in, with its page's module and its registry as prepared.
+for page in maintenance ontology mcp api-catalogue; do
+  curl -sS -D "$context/$page" -o /dev/null "$origin/circuit/$page"
+  grep -Eiq "^Location: /circuit/login\?return=%2Fcircuit%2F$page[[:space:]]*$" "$context/$page"
+done
+for part in workbench api-catalogue; do
+  curl -fsS "$origin/circuit/$part/js/page.js" -o "$context/$part-module"
+  cmp "$context/$part-module" "$context/image/public/$part/js/page.js"
+  curl -fsS "$origin/circuit/$part/registry.json" -o "$context/$part-registry"
+  cmp "$context/$part-registry" "$context/image/public/$part/registry.json"
+done
 # The one shell's other places are served at their addresses behind sign-in, each on the place page; the shell's
 # status reads the gateway's own health.
 curl -sS -D "$context/place" -o /dev/null "$origin/circuit/workspace"

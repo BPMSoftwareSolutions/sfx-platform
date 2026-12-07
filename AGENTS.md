@@ -43,12 +43,19 @@ or "execution runtime". The
   between them. They are not a retired view switch. The experience's contracts, data and artwork are its
   own source in `live-circuit/circuit/experience/`, shared by both clients. Read the
   [capability experience skill](docs/implementation-skills/capability-experience/README.md) before working on it.
-- The ontology maintenance surface (`/circuit/ontology/<screen>`) reviews the estate's declarations
-  in both clients. It observes no estate run and is not an estate workspace. It reads only published
-  reads. Only the person's **Run checks** admits runs: the sample, read in pages, then the review kept.
-  Its contracts and data are its own source in
-  `live-circuit/circuit/ontology/`. Read the
-  [ontology maintenance skill](docs/implementation-skills/ontology-maintenance/README.md) before working on it.
+- Maintenance is one page in both clients with three ways in:
+  - In the estate (`/circuit/maintenance`);
+  - Ontology review (`/circuit/ontology`), which replaced the eleven retired ontology screens;
+  - MCP catalogue (`/circuit/mcp`).
+
+  The API catalogue (`/circuit/api-catalogue`) is drawn by Maintenance's engine. Both read only
+  published reads and draw what none carries as its absence. Only the person's word admits runs:
+  - in Maintenance, Run it and Run checks;
+  - in the API catalogue, Activate, Roll back and Read again.
+
+  Their contracts, data and code are their own source, in `live-circuit/circuit/workbench/` and
+  `live-circuit/circuit/api-catalogue/`. Read the
+  [maintenance skill](docs/implementation-skills/maintenance/README.md) before working on either.
 - Both clients draw every page inside [one shell](docs/app-parity/README.md) (`live-circuit/circuit/shell.js`)
   from one navigation (`live-circuit/circuit/shell/data/navigation.json`). A page never draws a bar,
   left nav or section panel of its own. The desktop opens each page at its address in its own window

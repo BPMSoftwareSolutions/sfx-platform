@@ -1,0 +1,1852 @@
+{
+  "$schema": "contracts/surface.schema.json",
+  "about": "Every word the workbench says that is not the estate's own, a check's or the review's: the circuit's words, the lens's tiles and actions, the editors, the panels, the trail, the estate view, the ontology review, a circuit's versions and what is around it, the popups, the player. A word with {name} is filled from the data where it is drawn.",
+  "serial": 8,
+  "top": {
+    "brand": "SideFX",
+    "product": "Circuit maintenance",
+    "run": "Run {short}",
+    "trail": "Where you are",
+    "new": "New",
+    "catalogue": "Capabilities",
+    "cleanup": "Clean up",
+    "changes": "Change set",
+    "run_it": "Run it",
+    "theme": "Light or dark",
+    "review": "Review {day}",
+    "mcp": "MCP catalogue",
+    "reviewNone": "Ontology review"
+  },
+  "viewbar": {
+    "estate": "In the estate",
+    "review": "Ontology review",
+    "circuit": "Scenario circuit blueprint",
+    "around": "Around it",
+    "versions": "Its versions",
+    "hints": {
+      "estate": "Every capability the run reached, each holding its own circuit. Open one to maintain it.",
+      "review": "Every check the review found, by level, standing on the circuit it is repaired on. Open one to repair it there.",
+      "circuit": "Every part is a link. Open one to change it; the circuit stays the map.",
+      "around": "The capabilities that call it, on the left, and the ones it calls, on the right. Open one to go round it.",
+      "versions": "Every version declared in its family, in order, gaps marked. Pick two to compare them.",
+      "mcp": "What the estate offers its models as tools, and how a model chooses. Open one to keep it up."
+    },
+    "cam": {
+      "zoom-out": "Zoom out",
+      "zoom-in": "Zoom in",
+      "fit": "Fit",
+      "expand": "Expand"
+    },
+    "mcp": "MCP catalogue"
+  },
+  "circuit": {
+    "aria": "Scenario circuit blueprint of {id}",
+    "columns": {
+      "frame-given": "GIVEN / INPUT",
+      "frame-when": "WHEN / EVENT",
+      "frame-then": "THEN / OUTCOME",
+      "frame-observe": "OBSERVATION / TELEMETRY"
+    },
+    "legend": [
+      {
+        "word": "Input",
+        "tone": "gold"
+      },
+      {
+        "word": "Execution",
+        "tone": "blue"
+      },
+      {
+        "word": "Provider support",
+        "tone": "violet"
+      },
+      {
+        "word": "Model",
+        "tone": "magenta"
+      },
+      {
+        "word": "Outcome",
+        "tone": "green"
+      },
+      {
+        "word": "Observation",
+        "tone": "cyan"
+      }
+    ],
+    "boundary": "Capability boundary",
+    "experience": "UI/UX contract",
+    "none": "none",
+    "declaredProvider": "DECLARED PROVIDER",
+    "capabilityProvider": "CAPABILITY PROVIDER",
+    "opens": "opens its circuit ↗",
+    "noRole": "no role",
+    "callsOp": "calls {id}",
+    "named": "{n} named in its words, not declared",
+    "unmatched": "Unmatched or missing",
+    "add": {
+      "field": "Add field",
+      "operation": "Add step",
+      "variant": "Add outcome"
+    },
+    "unobserved": "Unobserved: no run of it is recorded",
+    "observed": "Last run: {id} · {n} of {of} steps ran",
+    "execution": "Execution · operations {from}–{to} / {of}",
+    "page": "Page {page} / {pages} · declared order",
+    "listedProvider": "LISTED PROVIDER",
+    "undeclaredProvider": "NOT DECLARED",
+    "through": "through {id}"
+  },
+  "lights": {
+    "lt-ok": "passed",
+    "lt-fail": "failed here",
+    "lt-via": "went through",
+    "lt-in": "input admitted",
+    "lt-in-field": "carried in",
+    "lt-busy": "waiting on the outcome",
+    "lt-current": "under the run",
+    "lt-out-ok": "ended here: success",
+    "lt-out-fail": "ended here: a declared failure",
+    "lt-out-unmatched": "ended here: no declared outcome matched"
+  },
+  "states": {
+    "added": {
+      "word": "Added",
+      "glyph": "plus"
+    },
+    "edited": {
+      "word": "Changed",
+      "glyph": "pencil"
+    },
+    "removed": {
+      "word": "Removed on submit",
+      "glyph": "trash"
+    }
+  },
+  "verbs": {
+    "add": {
+      "word": "Add",
+      "glyph": "plus"
+    },
+    "set": {
+      "word": "Change",
+      "glyph": "pencil"
+    },
+    "remove": {
+      "word": "Remove",
+      "glyph": "trash"
+    },
+    "create": {
+      "word": "Create",
+      "glyph": "sparkle"
+    }
+  },
+  "lens": {
+    "aria": "The open part",
+    "opTitle": "Operation {n} · {name}",
+    "repairWith": "Repair: {word}",
+    "tiles": {
+      "cap-ops": {
+        "word": "Operations",
+        "glyph": "stages",
+        "about": "Its steps, with the providers and slots they call through, its input fields and its declared outcomes."
+      },
+      "cap-label": {
+        "word": "Version label",
+        "glyph": "release",
+        "about": "The label the estate runs it by, against its newest definition."
+      },
+      "cap-experience": {
+        "word": "UI/UX contract",
+        "glyph": "layout"
+      },
+      "given-contract": {
+        "word": "Contract",
+        "glyph": "contract"
+      },
+      "given-fields": {
+        "word": "Fields",
+        "glyph": "rows"
+      },
+      "given-required": {
+        "word": "Required",
+        "glyph": "pin"
+      },
+      "field-type": {
+        "word": "Type",
+        "glyph": "pilcrow"
+      },
+      "field-required": {
+        "word": "Required",
+        "glyph": "pin"
+      },
+      "field-control": {
+        "word": "UI/UX control",
+        "glyph": "layout",
+        "about": "How the experience asks for it, derived from its type, until a UI/UX contract is composed."
+      },
+      "field-contract": {
+        "word": "In contract",
+        "glyph": "contract"
+      },
+      "event-id": {
+        "word": "Event",
+        "glyph": "bolt"
+      },
+      "event-state": {
+        "word": "State",
+        "glyph": "signal"
+      },
+      "event-starts": {
+        "word": "Starts",
+        "glyph": "stages"
+      },
+      "op-step": {
+        "word": "Step",
+        "glyph": "stages"
+      },
+      "op-slot": {
+        "word": "Slot",
+        "glyph": "plug",
+        "about": "The port the step calls through."
+      },
+      "op-provider": {
+        "word": "Provider",
+        "glyph": "cluster",
+        "about": "What answers the step's call."
+      },
+      "op-calls": {
+        "word": "Calls",
+        "glyph": "connect",
+        "about": "The capability the step invokes."
+      },
+      "op-model": {
+        "word": "Model",
+        "glyph": "sparkle",
+        "about": "The inference model the step's role selects."
+      },
+      "op-binding": {
+        "word": "Binding",
+        "glyph": "binding",
+        "about": "What the step runs when it is called: its statement, settings or expression."
+      },
+      "op-run": {
+        "word": "Last run",
+        "glyph": "history"
+      },
+      "slot-platform": {
+        "word": "Platform",
+        "glyph": "layers"
+      },
+      "slot-ops": {
+        "word": "Steps through it",
+        "glyph": "stages"
+      },
+      "slot-provider": {
+        "word": "Provider",
+        "glyph": "cluster"
+      },
+      "prov-role": {
+        "word": "Role",
+        "glyph": "badge"
+      },
+      "prov-ops": {
+        "word": "Steps bound",
+        "glyph": "stages"
+      },
+      "prov-id": {
+        "word": "Identity",
+        "glyph": "digest"
+      },
+      "prov-circuit": {
+        "word": "Its circuit",
+        "glyph": "external"
+      },
+      "model-provider": {
+        "word": "Model provider",
+        "glyph": "sparkle",
+        "about": "Who answers the role, from sidefx:model-providers."
+      },
+      "model-dialect": {
+        "word": "Dialect",
+        "glyph": "protocol"
+      },
+      "model-schema": {
+        "word": "Response schema",
+        "glyph": "contract",
+        "about": "What the answer must hold to."
+      },
+      "model-instructions": {
+        "word": "Instructions",
+        "glyph": "file"
+      },
+      "model-dispatch": {
+        "word": "Dispatched by",
+        "glyph": "connect"
+      },
+      "model-answer": {
+        "word": "Last answer",
+        "glyph": "history"
+      },
+      "then-contract": {
+        "word": "Contract",
+        "glyph": "contract"
+      },
+      "then-declared": {
+        "word": "Declared",
+        "glyph": "check-circle"
+      },
+      "then-named": {
+        "word": "Named, not declared",
+        "glyph": "question"
+      },
+      "then-run": {
+        "word": "Last run ended",
+        "glyph": "history"
+      },
+      "variant-class": {
+        "word": "Classification",
+        "glyph": "check-ask"
+      },
+      "variant-reached": {
+        "word": "Last run",
+        "glyph": "history"
+      },
+      "variant-contract": {
+        "word": "In contract",
+        "glyph": "contract"
+      },
+      "exp-id": {
+        "word": "UI/UX contract",
+        "glyph": "layout"
+      },
+      "exp-controls": {
+        "word": "Input controls",
+        "glyph": "input-mark",
+        "about": "One for every input field."
+      },
+      "exp-views": {
+        "word": "Outcome views",
+        "glyph": "target",
+        "about": "One for every declared outcome."
+      },
+      "obs-run": {
+        "word": "Last run",
+        "glyph": "history"
+      },
+      "obs-time": {
+        "word": "Time",
+        "glyph": "stopwatch"
+      },
+      "cap-promise": {
+        "word": "Promise",
+        "glyph": "pencil",
+        "about": "What it guarantees, in the words its UI/UX contract declares, its intent and outcome beneath; and whether the catalogue's columns hold them or only its definition."
+      },
+      "cap-domain": {
+        "word": "Domain",
+        "glyph": "catalog",
+        "about": "Where the catalogue groups it. The estate declares none yet; the review proposes one from its ID."
+      },
+      "cap-versions": {
+        "word": "Versions",
+        "glyph": "layers",
+        "about": "The IDs declared in its family. Open them in order, gaps marked, any two compared."
+      },
+      "cap-callers": {
+        "word": "Called by",
+        "glyph": "connect",
+        "about": "The capabilities whose steps call it, read from their operations; the published topology holds no relationships."
+      },
+      "slot-mechanic": {
+        "word": "Mechanic",
+        "glyph": "layers",
+        "about": "The platform mechanic the slot runs on, as the review read it."
+      },
+      "slot-listed": {
+        "word": "Providers listed",
+        "glyph": "cluster",
+        "about": "Providers the mechanic lists for this capability that no step binds."
+      },
+      "prov-declared": {
+        "word": "Identity",
+        "glyph": "verified",
+        "about": "Whether the estate declares the provider a step is bound to."
+      },
+      "prov-listed": {
+        "word": "Listed through",
+        "glyph": "layers",
+        "about": "The platform mechanic that lists it; no step binds it."
+      },
+      "prov-fixture": {
+        "word": "Fixture",
+        "glyph": "flask"
+      },
+      "variant-word": {
+        "word": "Vocabulary",
+        "glyph": "pilcrow",
+        "about": "How often the catalogue uses this status word, and the set of words it belongs to."
+      },
+      "exp-inputs": {
+        "word": "Inputs · the form",
+        "glyph": "input-mark",
+        "about": "An input on the form for every input field: its label, its control, an example and help."
+      },
+      "exp-events": {
+        "word": "Events · while it runs",
+        "glyph": "signal",
+        "about": "A view for the request and for every step: what the person reads while it works, once it is done and if it fails, and the values it reveals."
+      },
+      "exp-outcomes": {
+        "word": "Outcomes · how it ends",
+        "glyph": "card",
+        "about": "A view for every declared outcome and for the end none names: its tone, its words, what it shows and what it offers next."
+      },
+      "exp-projected": {
+        "word": "Projected by",
+        "glyph": "desktop",
+        "about": "The platform draws the experience with the components it has: the beats, controls and kinds of value the contract names. A contract that names only those needs no deployment of the client or the API."
+      },
+      "exp-published": {
+        "word": "Published to",
+        "glyph": "cloud",
+        "about": "The UI/UX contract is presentation data of the API's declarative catalogue: published by its digest and admitted, beside the capability it projects, which stays the estate's."
+      },
+      "field-ask": {
+        "word": "On the form",
+        "glyph": "input-mark",
+        "about": "How the form asks for it: its label, its control, an example and help."
+      },
+      "event-view": {
+        "word": "Shown as",
+        "glyph": "signal",
+        "about": "What the card says while the run works, and which of the inputs it shows as it was given them."
+      },
+      "op-view": {
+        "word": "Shown as",
+        "glyph": "signal",
+        "about": "Its beat (how it acts out what it does) and what the person reads while it runs, once it is done and if it fails."
+      },
+      "variant-view": {
+        "word": "Its view",
+        "glyph": "card",
+        "about": "How the experience ends here: its tone, its words, what it shows and what it offers the person next."
+      }
+    },
+    "actions": {
+      "run": {
+        "word": "Run it",
+        "glyph": "play",
+        "panel": "run"
+      },
+      "cleanup": {
+        "word": "Clean up",
+        "glyph": "wand",
+        "panel": "cleanup"
+      },
+      "changes": {
+        "word": "Change set",
+        "glyph": "proposal",
+        "panel": "changes"
+      },
+      "catalogue": {
+        "word": "Capabilities",
+        "glyph": "catalog",
+        "panel": "catalogue"
+      },
+      "new": {
+        "word": "New capability",
+        "glyph": "plus",
+        "panel": "catalogue",
+        "editor": "new"
+      },
+      "add-field": {
+        "word": "Add field",
+        "glyph": "plus",
+        "editor": "field",
+        "sel": "given"
+      },
+      "edit-field": {
+        "word": "Change",
+        "glyph": "pencil",
+        "editor": "field"
+      },
+      "remove": {
+        "word": "Remove",
+        "glyph": "trash",
+        "editor": "remove",
+        "danger": true
+      },
+      "rename-event": {
+        "word": "Rename",
+        "glyph": "pencil",
+        "editor": "rename"
+      },
+      "add-operation": {
+        "word": "Add step",
+        "glyph": "plus",
+        "editor": "step"
+      },
+      "insert-after": {
+        "word": "Insert a step after",
+        "glyph": "plus",
+        "editor": "step"
+      },
+      "swap-model": {
+        "word": "Swap model",
+        "glyph": "reconcile",
+        "editor": "swap-model"
+      },
+      "instructions": {
+        "word": "Instructions",
+        "glyph": "file",
+        "editor": "instructions"
+      },
+      "open-circuit": {
+        "word": "Open its circuit",
+        "glyph": "external"
+      },
+      "add-variant": {
+        "word": "Add outcome",
+        "glyph": "plus",
+        "editor": "variant",
+        "sel": "then"
+      },
+      "declare-named": {
+        "word": "Declare named outcomes",
+        "glyph": "verified",
+        "editor": "declare-named",
+        "sel": "then"
+      },
+      "classify": {
+        "word": "Classify",
+        "glyph": "check-ask",
+        "editor": "classify"
+      },
+      "derive": {
+        "word": "Compose it from the circuit",
+        "glyph": "derive",
+        "editor": "derive",
+        "sel": "experience"
+      },
+      "trace": {
+        "word": "Trace its levels",
+        "glyph": "layers",
+        "panel": "trace"
+      },
+      "words": {
+        "word": "Rewrite its words",
+        "glyph": "pencil",
+        "editor": "words",
+        "sel": "capability"
+      },
+      "domain": {
+        "word": "Place it in a domain",
+        "glyph": "catalog",
+        "editor": "domain",
+        "sel": "capability"
+      },
+      "reconcile": {
+        "word": "Reconcile the versions",
+        "glyph": "layers",
+        "editor": "reconcile"
+      },
+      "provider-role": {
+        "word": "Give it a role",
+        "glyph": "badge",
+        "editor": "provider-role"
+      },
+      "provider-identity": {
+        "word": "Resolve its identity",
+        "glyph": "verified",
+        "editor": "provider-identity"
+      },
+      "outcome-word": {
+        "word": "Use a controlled word",
+        "glyph": "pilcrow",
+        "editor": "outcome-word"
+      },
+      "mcp-reread": {
+        "word": "Read it again as UTF-8",
+        "glyph": "reconcile",
+        "editor": "mcp-reread",
+        "view": "mcp"
+      },
+      "mcp-scenario": {
+        "word": "Add a verifying scenario",
+        "glyph": "flask",
+        "editor": "mcp-scenario",
+        "view": "mcp"
+      },
+      "mcp-examples": {
+        "word": "Write its examples",
+        "glyph": "question",
+        "editor": "mcp-examples",
+        "view": "mcp"
+      },
+      "mcp-keywords": {
+        "word": "Declare keywords",
+        "glyph": "key",
+        "editor": "mcp-keywords",
+        "view": "mcp"
+      },
+      "mcp-tools": {
+        "word": "Choose its tools",
+        "glyph": "sliders",
+        "editor": "mcp-tools",
+        "view": "mcp"
+      },
+      "mcp-open": {
+        "word": "Open its circuit",
+        "glyph": "route"
+      },
+      "mcp-call": {
+        "word": "Call it through its circuit",
+        "glyph": "play"
+      },
+      "exp-ask": {
+        "word": "Ask for it on the form",
+        "glyph": "input-mark",
+        "editor": "exp-ask"
+      },
+      "exp-event": {
+        "word": "Show it while it runs",
+        "glyph": "signal",
+        "editor": "exp-event"
+      },
+      "exp-end": {
+        "word": "Compose its view",
+        "glyph": "card",
+        "editor": "exp-end"
+      },
+      "exp-component": {
+        "word": "Name the experience",
+        "glyph": "layout",
+        "editor": "exp-component"
+      },
+      "exp-panel": {
+        "word": "Show panels",
+        "glyph": "trend",
+        "editor": "exp-panel"
+      },
+      "exp-region": {
+        "word": "Gather its sources",
+        "glyph": "globe",
+        "editor": "exp-region"
+      }
+    },
+    "values": {
+      "named": "{n} named, not declared",
+      "label": {
+        "current": "Current",
+        "stale": "Behind"
+      },
+      "labelStale": "The label points at an older definition than its newest; the compiler refuses that.",
+      "labelCurrent": "The label points at its newest definition.",
+      "columns": {
+        "definition-only": "Definition only",
+        "filled": "In the columns"
+      },
+      "none": "none",
+      "source": {
+        "declared": "declared",
+        "derived": "derived from the declaration"
+      },
+      "required": "required",
+      "optional": "optional",
+      "noControl": "no UI/UX contract",
+      "stepOf": "{n} of {of}",
+      "unbound": "none",
+      "inProcess": "runs in process",
+      "binding": "{language}",
+      "drafted": "drafted in this change set",
+      "ran": {
+        "ok": "passed",
+        "fail": "failed",
+        "skip": "not reached"
+      },
+      "ms": "{s} s",
+      "simulated": "simulated",
+      "noRole": "no role",
+      "openCircuit": "open it to maintain it",
+      "declaredModel": "as declared",
+      "via": "through {id}",
+      "noSchema": "none",
+      "format": "format {format}",
+      "words": "{n} words",
+      "composedBy": "composed by {op}",
+      "notDeclared": "not a declared outcome",
+      "cls": {
+        "success": "success",
+        "failure": "failure",
+        "unmatched": "unmatched",
+        "null": "unclassified"
+      },
+      "reached": "reached",
+      "notReached": "not reached",
+      "noRun": "no run yet",
+      "deriveHint": "derive one from the declaration",
+      "noPromise": "no promise",
+      "unplaced": "Unplaced",
+      "placed": "placed",
+      "proposed": "proposed by the review",
+      "noProposal": "no domain fits its ID",
+      "noCallers": "none read",
+      "dispositions": {
+        "own": "kept as its own identity",
+        "version": "a version of its family",
+        "retire": "retired"
+      },
+      "mechanicUndeclared": "Not declared",
+      "missing": "missing {list}",
+      "listedHere": "listed here, bound by no step",
+      "roles": {
+        "platform": "Platform mechanic",
+        "capability": "Capability",
+        "fixture": "Fixture: proofs only"
+      },
+      "undeclared": "Not declared",
+      "refused": "refused by the estate",
+      "resolvedAs": "resolved to {id}",
+      "listedCallers": "listed for {n} capabilities",
+      "fixture": "Reads as a fixture",
+      "fixtureAbout": "Its ID reads as a fixture's or a simulator's, listed for production capabilities.",
+      "uses": "used {n}×",
+      "uncontrolled": "Not in the vocabulary",
+      "ofDistinct": "one of {distinct} distinct words",
+      "uncontrolledAbout": "The catalogue's status words are grouped by what they say; this one is in none of the groups.",
+      "shape": "{p} providers · {s} slots · {i} in · {o} out",
+      "reviewUnread": "The ontology review is not read yet"
+    }
+  },
+  "editor": {
+    "cancel": "Cancel",
+    "save": "Save",
+    "yes": "Yes",
+    "no": "No",
+    "field": {
+      "add": "Add an input field",
+      "edit": "Change {name}",
+      "name": "Name",
+      "hint": "camelCase, as the contract names it",
+      "type": "Type",
+      "required": "Required",
+      "ok": "Add field"
+    },
+    "rename": {
+      "title": "Rename the event",
+      "id": "Event"
+    },
+    "step": {
+      "add": "Add a step",
+      "after": "Insert a step after {op}",
+      "kind": "What it does",
+      "find": "Find the capability",
+      "findHint": "type part of its name",
+      "shape": "{i} in · {o} steps · {t} out",
+      "name": "Step name",
+      "role": "Model role",
+      "roleHint": "what the model is asked to do",
+      "ok": "Add step"
+    },
+    "model": {
+      "swap": "Swap the model for {role}",
+      "pick": "Model",
+      "ok": "Use this model",
+      "off": "Asked through {via}",
+      "declared": "as declared"
+    },
+    "instructions": {
+      "title": "Instructions for {role}",
+      "text": "Instructions",
+      "schema": "Response schema",
+      "schemaHint": "the contract the answer must hold"
+    },
+    "variant": {
+      "add": "Add an outcome",
+      "id": "Outcome",
+      "hint": "UPPER_CASE, as the run returns it",
+      "cls": "Classification",
+      "ok": "Add outcome"
+    },
+    "declare": {
+      "title": "Declare the {n} named outcomes",
+      "note": "Each is classified by what its word says. Change any before declaring.",
+      "ok": "Declare {n}"
+    },
+    "classify": {
+      "title": "Classify {id}"
+    },
+    "derive": {
+      "title": "Derive the UI/UX contract",
+      "note": "{id}: one control for every input field, one view for every declared outcome.",
+      "noFields": "No input field yet",
+      "run": "Run",
+      "noViews": "No outcome yet",
+      "ok": "Use this contract"
+    },
+    "remove": {
+      "title": "Remove {kind} {key}",
+      "note": "What this removal touches. Nothing is removed until the change set is submitted.",
+      "clear": "Nothing else names it. Nothing is removed until the change set is submitted.",
+      "how": {
+        "calls-through": "calls through it",
+        "bound-to": "is bound to it",
+        "calls": "calls it",
+        "dispatched-by": "is dispatched by it",
+        "control": "loses its control for it",
+        "left": "is left unused (clean up finds it)",
+        "goes": "goes with it"
+      },
+      "ok": "Remove"
+    },
+    "create": {
+      "title": "New capability",
+      "note": "It starts as an empty circuit: its boundary, an input contract, its event and an outcome contract. Every part is added on the circuit.",
+      "id": "Capability",
+      "hint": "kebab-case, what it does",
+      "ok": "Create"
+    },
+    "words": {
+      "title": "Rewrite its words",
+      "note": "Say what it guarantees, as its scenario does it. Its UI/UX contract shows the promise; the catalogue's columns hold the intent and outcome.",
+      "promise": "Promise",
+      "intent": "Intent",
+      "outcome": "Outcome",
+      "hints": {
+        "promise": "What a caller can rely on, in one sentence",
+        "intent": "What it does, from the actor's side",
+        "outcome": "What the caller observes when it ends"
+      }
+    },
+    "domain": {
+      "title": "Place it in a domain",
+      "note": "The estate declares no domains yet; the review proposes them by keyword. {n} of {of} product capabilities fit none.",
+      "proposed": "proposed",
+      "size": "{n} capabilities",
+      "ok": "Place it"
+    },
+    "reconcile": {
+      "title": "Reconcile {id}",
+      "note": "{n} IDs are declared in the family {family}; {callers} capabilities call this one by name.",
+      "ok": "Stage it"
+    },
+    "providerRole": {
+      "title": "Give {id} a role",
+      "note": "A role says what answers the provider: a platform mechanic, a capability, or a fixture that only a proof may list."
+    },
+    "providerIdentity": {
+      "title": "Resolve {id}",
+      "note": "The estate refuses {n} capabilities bound to it ({code}). Bind it to the identity it means, or declare it.",
+      "plain": "The estate does not declare this provider. Bind it to the identity it means, or declare it.",
+      "bind": "Bind it to {id}",
+      "declare": "Declare it as a provider",
+      "ok": "Resolve it"
+    },
+    "outcomeWord": {
+      "title": "The word for {id}",
+      "note": "Use a word the catalogue already uses for this: {distinct} distinct words, {single} used once."
+    },
+    "reviewUnread": "The ontology review is not read yet: its domains and outcome words fill when it is read."
+  },
+  "panels": {
+    "cleanup": {
+      "title": "Clean up",
+      "crumb": "Clean up",
+      "sub": "{n} found on {id}, worst first",
+      "none": "Nothing found on {id}",
+      "all": "Fix the {n} that need no choice",
+      "clean": "The circuit holds every check."
+    },
+    "changes": {
+      "title": "Change set",
+      "crumb": "Change set",
+      "title2": "Change set cs-{id}",
+      "sub": "{n} changes across {caps} capabilities",
+      "empty": "Nothing changed yet",
+      "count": "{n} changes",
+      "blocking": "{n} findings block a run",
+      "noBlocking": "No finding blocks a run",
+      "ran": "Trial run ended {id}",
+      "notRan": "No trial run since these changes",
+      "how": "Submitted as one authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup. No sfx-api operation is added for it.",
+      "submit": "Submit for approval",
+      "cleared": "Clears {n} of the review's findings ({day})",
+      "keep": "Keep it from coming back",
+      "keepOn": {
+        "warn": "Warn",
+        "block": "Block"
+      },
+      "clears": "Clears {title} on {id}"
+    },
+    "run": {
+      "title": "Run it",
+      "crumb": "Run it",
+      "trial": "A trial run with the {n} staged changes",
+      "asIs": "A run of the circuit as declared",
+      "go": "Run",
+      "again": "Run again",
+      "noInput": "It takes no input.",
+      "simulated": "The design simulates the run by the circuit's own rules. The build admits it as a trial run through the existing admission and reads its evidence.",
+      "through": "through its own UI/UX contract"
+    },
+    "catalogue": {
+      "title": "Capabilities",
+      "crumb": "Capabilities",
+      "sub": "{n} circuits: the run's capabilities, read 2026-12-03, and any made here"
+    },
+    "trace": {
+      "title": "Trace its levels",
+      "crumb": "Trace",
+      "sub": "{n} found on {id}, by level: identity, affordance, scenario, execution, physical",
+      "clean": "Every level of {id} holds",
+      "none": "none",
+      "byReview": "Review {day}: {title}",
+      "says": {
+        "identity": "{id} · {domain}",
+        "scenario": "{event} · {i} in · {t} out",
+        "execution": "{o} steps · {s} slots",
+        "physical": "{p} providers"
+      }
+    }
+  },
+  "toasts": {
+    "fixed": "{n} repaired; each is in the change set",
+    "submitted": "Change set cs-{id} submitted for approval: {n} changes, one authoring request",
+    "submittedKept": "Change set cs-{id} submitted for approval: {n} changes, one authoring request; {k} findings kept from coming back",
+    "submittedSplit": "Change set cs-{id} submitted for approval: {e} changes to the estate in one authoring request, and {a} to the UI/UX contract, published to the API catalogue",
+    "submittedApi": "Change set cs-{id}: {a} changes to the UI/UX contract, published to the API catalogue; the estate is unchanged"
+  },
+  "estate": {
+    "aria": "The run across the estate",
+    "title": "Run {short} · {n} executions of {of} capabilities",
+    "sub": "In the order the run made its calls, as the design runs the estate's circuits today ({kept} executions kept from the run)",
+    "ends": {
+      "success": "Outcome returned · {id}",
+      "failure": "Ended at a declared failure · {id}",
+      "unmatched": "No declared outcome matched · {id}"
+    },
+    "chipAria": "{id}: {end}. Open its circuit.",
+    "maintain": "Maintain ↗",
+    "one": "1 distinct execution",
+    "many": "{n} distinct executions"
+  },
+  "review": {
+    "aria": "The ontology review, by level",
+    "lensAria": "The review",
+    "title": "Ontology review · {day} · {environment}",
+    "sub": "{entries} catalogue entries read, {sampled} declarations sampled · each check stands on the circuit it is repaired on",
+    "lensSub": "{n} checks found something in the read of {at}",
+    "levels": {
+      "identity": {
+        "word": "Identity",
+        "glyph": "cube"
+      },
+      "affordance": {
+        "word": "Affordance",
+        "glyph": "pencil"
+      },
+      "scenario": {
+        "word": "Scenario",
+        "glyph": "bolt"
+      },
+      "execution": {
+        "word": "Execution",
+        "glyph": "stages"
+      },
+      "physical": {
+        "word": "Physical",
+        "glyph": "cluster"
+      }
+    },
+    "levelN": "{n} checks found something",
+    "clean": "Nothing found",
+    "scope": {
+      "catalogue": "Across the catalogue",
+      "sample": "In the sample",
+      "topology": "In the published topology"
+    },
+    "notHeld": "Not drawn here",
+    "repairs": "Repaired on {id}",
+    "cleared": "Cleared on {n} circuits in this change set",
+    "more": "+{n} more",
+    "chipAria": "{title}: {line}. Open the check.",
+    "tiles": {
+      "catalogue": {
+        "word": "Catalogue",
+        "glyph": "catalog",
+        "sub": "{product} product · {platform} platform",
+        "pop": "{entries} entries read through {route}: {product} product capabilities and {platform} platform mechanics."
+      },
+      "sampled": {
+        "word": "Sampled",
+        "glyph": "digest",
+        "value": "{n} of {of}",
+        "sub": "{resolved} of {contracts} contracts resolved · {n} refused",
+        "pop": "{sampled} declarations read in full: {contracts} contract references, {resolved} resolved; {operations} operations, {references} references."
+      },
+      "found": {
+        "word": "Checks that found something",
+        "glyph": "finding",
+        "sub": "{danger} block · {warn} need work · {info} tidy up"
+      },
+      "vocabulary": {
+        "word": "Status words",
+        "glyph": "pilcrow",
+        "sub": "{single} used once"
+      },
+      "domains": {
+        "word": "Placed in a domain",
+        "glyph": "catalog",
+        "value": "{n} of {of}",
+        "sub": "{unplaced} unplaced"
+      },
+      "topology": {
+        "word": "Topology",
+        "glyph": "network",
+        "value": "{relationships} relationships",
+        "sub": "{capabilities} of {total} capabilities"
+      },
+      "foundOf": {
+        "word": "Found",
+        "glyph": "finding",
+        "value": "{n} of {of}"
+      },
+      "missing": {
+        "word": "Missing",
+        "glyph": "question"
+      },
+      "members": {
+        "word": "Members",
+        "glyph": "rows"
+      },
+      "where": {
+        "word": "Repair it on",
+        "cleared": "Cleared on",
+        "views": {
+          "versions": "its versions",
+          "around": "what is around it"
+        }
+      },
+      "whereMore": {
+        "word": "Also on",
+        "glyph": "rows",
+        "value": "{n} more circuits"
+      },
+      "trend": {
+        "word": "Quality trend",
+        "glyph": "trend",
+        "sub": "{label} · {n} earlier reviews, illustrative"
+      },
+      "sets": {
+        "word": "Word sets",
+        "glyph": "pilcrow"
+      },
+      "domains2": {
+        "word": "Domains",
+        "glyph": "catalog",
+        "sub": "{unplaced} of {product} unplaced"
+      }
+    },
+    "trend": {
+      "title": "Quality trend",
+      "aria": "The review's counts over the reviews",
+      "illustrative": "illustrative: the owner's example, no review read",
+      "measures": {
+        "template-text": "Template descriptions",
+        "placeholder-promise": "Placeholder promises",
+        "promise-missing": "Missing intent and promise"
+      }
+    },
+    "pop": {
+      "level": "Level",
+      "found": "Found",
+      "scope": "Scope",
+      "repair": "Repair",
+      "where": "Repaired on",
+      "open": "Click to open the check"
+    },
+    "subject": "On {id}",
+    "absent": {
+      "title": "No review kept yet",
+      "canvas": "Run checks reads the sample the checks name, then lays every finding on the circuit it is repaired on.",
+      "sub": "No ontology review is kept for you. Run checks reads the declarations the checks sample, a page a run, lays the review out and keeps it: every run is admitted on your word."
+    },
+    "checks": {
+      "run": "Run checks",
+      "about": "Reads the declarations the checks sample, a page a run, lays the review out and keeps it: every run is admitted on your word.",
+      "reading": "Reading the sample: {n} of {of} pages read",
+      "laying": "Laying the review out",
+      "keeping": "Keeping the review",
+      "kept": "The review is kept: {n} findings on {sampled} declarations",
+      "refused": "Run checks stopped: {why}"
+    }
+  },
+  "versions": {
+    "aria": "The versions of {id}",
+    "title": "{id} · {n} versions declared",
+    "sub": "In the order they were declared; pick two to compare.",
+    "subGaps": "In the order they were declared, {n} missing; pick two to compare.",
+    "lens": "Versions of {id}",
+    "pickTwo": "Pick two versions to compare them field by field",
+    "comparingTwo": "{a} beside {b}",
+    "openOne": "Open {id}",
+    "gap": "Not declared",
+    "gapAria": "v{v}: not declared",
+    "gapAbout": "No capability is declared under this version: the lineage skips it.",
+    "chipAria": "v{v} · {id}. Compare it.",
+    "comparing": "Comparing",
+    "here": "Open now",
+    "pick": "Pick to compare",
+    "flags": {
+      "none": "Consistent",
+      "same-intent": "Same intent as before",
+      "run-tied": "Intent names a run",
+      "name-mismatch": "Name differs from its ID",
+      "intent-is-id": "Intent is its ID",
+      "template": "Template text"
+    },
+    "fields": {
+      "name": "Name",
+      "intent": "Intent",
+      "promise": "Promise",
+      "digest": "Digest",
+      "callers": "Callers",
+      "operations": "Steps",
+      "providers": "Providers",
+      "outcomes": "Outcomes"
+    },
+    "tiles": {
+      "count": {
+        "word": "Versions",
+        "glyph": "layers",
+        "sub": "{first} … {last}"
+      },
+      "gaps": {
+        "word": "Gaps",
+        "glyph": "question"
+      },
+      "callers": {
+        "word": "Called by",
+        "glyph": "connect",
+        "none": "none read"
+      },
+      "kept": {
+        "word": "This one",
+        "glyph": "verified",
+        "none": "undecided"
+      }
+    },
+    "dispositions": {
+      "own": {
+        "word": "Keep it as its own identity",
+        "glyph": "cube",
+        "about": "It stays a capability of its own; its ID loses nothing and its callers keep calling it."
+      },
+      "version": {
+        "word": "Declare it a version of {family}",
+        "glyph": "layers",
+        "about": "It becomes a version of {family}: the {n} capabilities that call it by name are repointed to the family, which resolves its newest version."
+      },
+      "retire": {
+        "word": "Retire it",
+        "glyph": "trash",
+        "about": "It is offered no more; the {n} capabilities that call it by name must move first."
+      }
+    }
+  },
+  "around": {
+    "aria": "What is around {id}",
+    "title": "Around {id}",
+    "sub": "{i} call it · it calls {o}",
+    "callers": "CALLED BY",
+    "calls": "CALLS",
+    "chipAria": "{id}. Go round it.",
+    "notHeldAria": "{id}: not drawn here",
+    "hereAria": "{id}. Open its circuit.",
+    "notHeld": "Not drawn here",
+    "more": "+{n} more",
+    "noCallers": "No caller read",
+    "noCalls": "Calls no capability",
+    "maintain": "Open its circuit ↗",
+    "pop": {
+      "promise": "Promise",
+      "shape": "Shape",
+      "callers": "Called by",
+      "open": "Click to go round it",
+      "here": "Click to open its circuit"
+    }
+  },
+  "popup": {
+    "end": "Ended",
+    "notDeclared": "not a declared outcome",
+    "runs": "Executions",
+    "by": "Invoked by",
+    "failedAt": "Failed at",
+    "shape": "Shape",
+    "open": "Click to open it",
+    "slot": "Slot",
+    "provider": "Provider",
+    "binding": "Binding",
+    "model": "Model",
+    "platform": "Platform",
+    "ops": "Steps",
+    "id": "Identity",
+    "role": "Role",
+    "dialect": "Dialect",
+    "schema": "Response schema",
+    "instructions": "Instructions",
+    "type": "Type",
+    "required": "Required",
+    "cls": "Classification",
+    "contract": "Contract",
+    "named": "Named",
+    "state": "State",
+    "intent": "Intent",
+    "adds": "Adds",
+    "lastRun": "Last run",
+    "add": "Click to add one"
+  },
+  "player": {
+    "aria": "Scene player",
+    "restart": "Restart",
+    "prev": "Previous step",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next step",
+    "speed": "Speed",
+    "captions": "Captions",
+    "guided": "Your turn",
+    "close": "Leave the scene",
+    "step": "Step {n} of {of}",
+    "yourTurn": "Your turn: click the part that pulses",
+    "ended": "End of the scene. Restart, step back, or keep working: the workbench is yours.",
+    "scenes": "Scenes"
+  },
+  "mcp": {
+    "aria": "The MCP catalogue: its circuits, the registry, the connected servers and their tools, the estate's own tools and the models that select",
+    "lensAria": "The MCP catalogue, beneath the drawing",
+    "title": "The MCP catalogue",
+    "sub": "{tools} tools the estate can offer its models: {entries} of its own capabilities and {server} listed by {servers} connected servers · estate model {model}",
+    "lensSub": "{n} findings to clean up · read from estate model {model}",
+    "ofN": "{n} of {of}",
+    "circuitAria": "Open {id}",
+    "serverAria": "{name}: {n} tools",
+    "toolAria": "{name}: {state}",
+    "groupAria": "{verb}: {n} tools",
+    "roleAria": "{id}, answered by {model}",
+    "groupSub": "{n} of the estate's tools start with this verb",
+    "entrySub": "An estate tool · {verb}",
+    "roleSub": "{model} · asked in {cap}",
+    "crumbs": {
+      "stage": "Registry",
+      "server": "Server",
+      "tool": "Tool",
+      "group": "Verb",
+      "entry": "Estate tool",
+      "model": "Model"
+    },
+    "rows": {
+      "circuits": {
+        "word": "Its circuits",
+        "glyph": "route",
+        "n": "read · connect · call"
+      },
+      "registry": {
+        "word": "Registry",
+        "glyph": "funnel",
+        "n": "search to verified"
+      },
+      "servers": {
+        "word": "Servers",
+        "glyph": "protocol",
+        "n": "{n} connected · {t} tools",
+        "unread": "not read yet"
+      },
+      "entries": {
+        "word": "Estate tools",
+        "glyph": "catalog",
+        "n": "{n} tools · {g} verbs"
+      },
+      "models": {
+        "word": "Models",
+        "glyph": "network",
+        "n": "how a tool is chosen"
+      }
+    },
+    "circuits": {
+      "catalogue": "Reads the catalogue",
+      "connect": "Connects a server",
+      "call": "Calls a tool"
+    },
+    "stages": {
+      "search": {
+        "word": "Searched",
+        "glyph": "search",
+        "about": "The search profiles the registry runs over public catalogues of servers, packages and APIs."
+      },
+      "listings": {
+        "word": "Listed",
+        "glyph": "list",
+        "about": "What the searches found, one listing each, by the catalogue it came from."
+      },
+      "analyses": {
+        "word": "Analysed",
+        "glyph": "binding",
+        "about": "Each listing analysed for how the estate would bind to it, by binding archetype."
+      },
+      "surfaces": {
+        "word": "Surfaced",
+        "glyph": "eye",
+        "about": "The surfaces a listing offers (an MCP server, a package release, an API), each discovered and ready to connect."
+      },
+      "connections": {
+        "word": "Connected",
+        "glyph": "connect",
+        "about": "The surfaces connect-mcp-server resolved into a governed connection: initialize, then tools/list, through the estate's own exchanges."
+      },
+      "scenarios": {
+        "word": "Scenarios",
+        "glyph": "flask",
+        "about": "Scenarios declared for a connected tool: given the connection, when the estate calls the tool with these arguments, then it answers what is expected."
+      },
+      "verified": {
+        "word": "Verified",
+        "glyph": "verified",
+        "about": "Scenarios run through call-mcp-tool and held: every expectation met."
+      }
+    },
+    "server": {
+      "host": "{host} · {transport} · v{version}",
+      "tools": "{n} tools · {v} verified"
+    },
+    "verdicts": {
+      "verified": "Verified",
+      "declared": "Scenario declared, not run yet",
+      "none": "No scenario"
+    },
+    "verdictGlyphs": {
+      "verified": "verified",
+      "declared": "flask",
+      "none": "plug"
+    },
+    "from": {
+      "catalogue": "Every MCP tool",
+      "granted": "Only those it grants"
+    },
+    "rank": {
+      "relevance": "Ranked by the objective",
+      "none": "By ID"
+    },
+    "network": {
+      "objective": "An objective",
+      "objectiveSub": "what a person asks OV3 for",
+      "selects": "Selects a tool",
+      "fills": "Fills its arguments",
+      "calls": "Calls a server tool",
+      "servers": "Connected servers",
+      "reach": "{n} tools on {s} servers",
+      "config": "{from} · {rank} · {page} a page · {s} servers",
+      "via": "asked through {via}",
+      "about": {
+        "objective": "What a person asks OV3 for, in their own words. The selecting role's lens tries one.",
+        "call": "call-mcp-tool: the estate's binding for MCP servers over Streamable HTTP, calling one tool of a connected server.",
+        "servers": "The servers the registry connects; a role names their tools to its model through call-mcp-tool."
+      }
+    },
+    "tiles": {
+      "count": {
+        "word": "Found",
+        "glyph": "calc"
+      },
+      "source": {
+        "word": "From",
+        "glyph": "globe"
+      },
+      "archetype": {
+        "word": "Binding",
+        "glyph": "binding",
+        "sub": "the estate has it: {has}"
+      },
+      "server": {
+        "word": "Server",
+        "glyph": "protocol"
+      },
+      "verified": {
+        "word": "Tool",
+        "glyph": "verified"
+      },
+      "endpoint": {
+        "word": "Endpoint",
+        "glyph": "globe",
+        "about": "Where the server answers, and the transport it speaks."
+      },
+      "exchange": {
+        "word": "Reached through",
+        "glyph": "route",
+        "cred": "credential {ref}",
+        "open": "a public endpoint: no credential",
+        "about": "The exchange capability every call to the server goes through."
+      },
+      "protocol": {
+        "word": "Protocol",
+        "glyph": "protocol",
+        "sub": "server v{version} · offers {offers}"
+      },
+      "tools": {
+        "word": "Tools it listed",
+        "glyph": "plug",
+        "sub": "{v} verified"
+      },
+      "says": {
+        "word": "What it says",
+        "glyph": "file",
+        "none": "No instructions",
+        "about": "The server's own instructions, as initialize answered them: the model reads them beside its tools."
+      },
+      "listing": {
+        "word": "Listed in",
+        "glyph": "list"
+      },
+      "does": {
+        "word": "What it does",
+        "glyph": "meaning",
+        "about": "The tool's description, as tools/list answered it: what the model reads to choose it."
+      },
+      "reads": {
+        "word": "Effect",
+        "glyph": "eye",
+        "only": "Read-only",
+        "changes": "Changes things"
+      },
+      "input": {
+        "word": "Its input fields",
+        "glyph": "input-mark",
+        "value": "{n} · {r} required",
+        "none": "No fields",
+        "required": "required"
+      },
+      "scenario": {
+        "word": "Verified by",
+        "glyph": "flask",
+        "value": "{verdict} · {held} of {of} held",
+        "declared": "Declared, not run yet",
+        "none": "Nothing",
+        "noneSub": "no scenario has called it"
+      },
+      "entry": {
+        "word": "Estate tool",
+        "glyph": "cube"
+      },
+      "more": {
+        "word": "And more",
+        "glyph": "dots",
+        "value": "{n} more"
+      },
+      "intent": {
+        "word": "Its intent",
+        "glyph": "meaning",
+        "about": "What the tool is for, from its declaration: the first thing System One reads of it."
+      },
+      "example": {
+        "word": "Asked as",
+        "glyph": "question",
+        "none": "No examples",
+        "noneSub": "System One has its intent alone",
+        "about": "An example inquiry it answers (relevant_inquery): what System One weighs an objective against."
+      },
+      "words": {
+        "word": "Matched on",
+        "glyph": "key",
+        "none": "No keywords declared",
+        "sub": "and its ID: {id}",
+        "about": "The words an objective is matched on: the keywords declared for it and the words of its ID."
+      },
+      "select": {
+        "word": "Selectable",
+        "glyph": "check-circle",
+        "yes": "A model can select it",
+        "no": "No model can select it",
+        "held": "Held back: an orchestrator",
+        "sub": "{roots} root · {inputs} input",
+        "unread": "Its roots and inputs are not read yet"
+      },
+      "offer": {
+        "word": "Offered",
+        "glyph": "rows",
+        "value": "#{n} · page {page}",
+        "out": "Not offered",
+        "for": "for “{objective}”",
+        "byId": "by ID: no objective tried"
+      },
+      "model": {
+        "word": "Answered by",
+        "glyph": "sparkle"
+      },
+      "from": {
+        "word": "Its tools",
+        "glyph": "catalog",
+        "sub": "{n} offered · {x} orchestrators held back",
+        "none": "It grants none",
+        "about": "Every capability flagged as MCP tooling, never an objective orchestrator."
+      },
+      "reach": {
+        "word": "Servers it names",
+        "glyph": "protocol",
+        "value": "{s} of {of}",
+        "sub": "{n} tools through {call}{only}",
+        "verified": ", verified only",
+        "none": "It names no server's tools: a model can select call-mcp-tool, but is told of no tool to call with it."
+      },
+      "rank": {
+        "word": "Its offer",
+        "glyph": "trend",
+        "sub": "{page} a page · {pages} pages"
+      },
+      "offered": {
+        "word": "Offered to models",
+        "glyph": "catalog",
+        "sub": "of {n} flagged as MCP tooling · {x} orchestrators held back"
+      },
+      "servers": {
+        "word": "Connected servers",
+        "glyph": "protocol",
+        "sub": "{t} tools · {v} verified"
+      },
+      "surfaced": {
+        "word": "Surfaced, not connected",
+        "glyph": "eye",
+        "sub": "of {n} surfaces the registry found"
+      },
+      "found": {
+        "word": "To clean up",
+        "glyph": "wand",
+        "sub": "{danger} block · {warn} need work · {info} tidy"
+      },
+      "examples": {
+        "word": "Without examples",
+        "glyph": "question",
+        "sub": "of {n} estate tools"
+      },
+      "keywords": {
+        "word": "Declare keywords",
+        "glyph": "key",
+        "sub": "the rest match an objective by their ID's words alone"
+      },
+      "page": {
+        "word": "A page at a time",
+        "glyph": "rows",
+        "sub": "{pages} pages; the ranking decides the first"
+      }
+    },
+    "try": {
+      "label": "Try an objective",
+      "hint": "what a person might ask, e.g. the weather forecast for Washington, DC",
+      "at": "#{n}",
+      "matched": "matched {words}",
+      "byId": "no word matched: in ID order",
+      "rest": "The rest of page one",
+      "restValue": "{n} more",
+      "restSub": "{n} offered in {pages} pages",
+      "call": "Server tools",
+      "callIn": "call-mcp-tool is #{n}",
+      "callLater": "call-mcp-tool waits for page {page}",
+      "callOut": "call-mcp-tool is not offered",
+      "fits": "the objective names {tools}",
+      "reaches": "it reaches {n} server tools; the objective names none",
+      "reachesNone": "it names no server's tools",
+      "empty": "Type what a person might ask: the page lights the tools its model would be offered first.",
+      "ranked": "Matched first: {ids}{more}. The rest of the page follows by ID.",
+      "none": "No tool matches {words}: the first page is in ID order.",
+      "rule": "Words of {min} letters or more, a plural's s dropped, matched on each tool's keywords and ID words (analysis.capability_relevance); the model is offered {page} at a time. The ranking shortens the first prompt: it grants and denies nothing.",
+      "rankedMore": " and {n} more"
+    },
+    "editors": {
+      "mcp-reread": {
+        "title": "Read the server's words again as UTF-8",
+        "note": "{n} texts were stored mis-decoded. Each is read back to its bytes and decoded as UTF-8:",
+        "ok": "Store them as UTF-8"
+      },
+      "mcp-scenario": {
+        "title": "A scenario that verifies {name}",
+        "note": "Given the governed connection, when the estate calls the tool with these arguments, then it answers what you expect. Its fields: {fields} (* required).",
+        "name": "Scenario",
+        "nameHint": "e.g. Geocode the White House",
+        "args": "Arguments (JSON)",
+        "argsHint": "e.g. {example}",
+        "then": "Then it answers",
+        "thenHint": "what the answer must show",
+        "ok": "Declare the scenario",
+        "given": "a governed connection to {name} over {transport}, admitted for read-only use",
+        "when": "the estate asks {tool} with {args}"
+      },
+      "mcp-examples": {
+        "title": "Example inquiries for {id}",
+        "note": "Up to three things a person might ask that this tool answers. System One weighs every objective against them.",
+        "q": "Example {n}",
+        "hint": "a question this tool answers",
+        "ok": "Save the examples"
+      },
+      "mcp-keywords": {
+        "title": "Keywords for {id}",
+        "note": "An objective is matched on these words and its ID's ({id}). Lower case, one word each.",
+        "words": "Keywords",
+        "hint": "e.g. weather, forecast, alert",
+        "ok": "Declare the keywords"
+      },
+      "mcp-tools": {
+        "title": "The tools {id} offers its model",
+        "note": "What its model is offered when it selects a tool for an objective. Nothing here grants a tool the dispatch would refuse.",
+        "from": "Its tools",
+        "granted": "The tools it grants",
+        "grantedHint": "capability IDs, comma separated",
+        "server": "{name} · {n} tools",
+        "yes": "Named to its model",
+        "no": "Not named",
+        "verified": "Server tools",
+        "verifiedOnly": "Verified only",
+        "everyTool": "Every listed tool",
+        "rank": "Its offer",
+        "page": "Tools a page",
+        "ok": "Save its tools"
+      }
+    },
+    "pop": {
+      "intent": "Intent",
+      "steps": "Steps",
+      "kind": "Kind",
+      "count": "Count",
+      "by": "By source",
+      "about": "About",
+      "endpoint": "Endpoint",
+      "transport": "Transport",
+      "exchange": "Exchange",
+      "protocol": "Protocol",
+      "tools": "Tools",
+      "does": "Does",
+      "fields": "Fields",
+      "standing": "Standing",
+      "some": "Some",
+      "examples": "Examples",
+      "keywords": "Keywords",
+      "offered": "Offered",
+      "model": "Model",
+      "in": "Asked in",
+      "instructions": "Instructions",
+      "open": "Click to open it beneath",
+      "openCircuit": "Click to open its circuit"
+    },
+    "few": "other verbs",
+    "fewSub": "{n} tools whose verb has only one or two",
+    "unread": "Not read yet",
+    "subRead": "{n} of the estate's capabilities flagged as MCP tooling, read from read-mcp-catalog run {run} · the servers and their tools are not read yet",
+    "lensSubRead": "{n} findings to clean up · read from read-mcp-catalog run {run}"
+  },
+  "xp": {
+    "cols": {
+      "inputs": "Inputs · the form",
+      "events": "Events · while it runs",
+      "outcomes": "Outcomes · how it ends"
+    },
+    "colGlyphs": {
+      "inputs": "input-mark",
+      "events": "signal",
+      "outcomes": "card"
+    },
+    "submit": "Submit",
+    "again": "Submit again",
+    "required": "required",
+    "optional": "optional",
+    "noInputs": "It asks for nothing.",
+    "noEvents": "No step yet.",
+    "noEvent": "Shows nothing while it runs",
+    "noRequest": "The request shows nothing",
+    "noOutcome": "No view for this outcome",
+    "failedSay": "Stopped here",
+    "invokes": "Invokes {id}",
+    "folds": "Folds into {ops}",
+    "reads": "Read from the run's output at {pointer}",
+    "declaredOnly": "The estate declares this UI/UX contract by id only: its form, event views and outcome views are not composed yet. Compose it from the circuit.",
+    "values": {
+      "words": "Words",
+      "number": "Number",
+      "badge": "Badge",
+      "long": "Paragraphs",
+      "document": "Document"
+    },
+    "tones": {
+      "good": "Good",
+      "partial": "Partial",
+      "bad": "Bad"
+    },
+    "wires": {
+      "admit": {
+        "word": "The run request",
+        "about": "The form's submit admits a run of the capability through sfx-api's run operation, the form's values its input:"
+      },
+      "events": {
+        "word": "The events, as the run sends them",
+        "about": "Each event the run sends streams back as it happens: the request admitted, then each step started, done or failed. Each lights its view."
+      },
+      "output": {
+        "word": "The outcome",
+        "about": "Once the run returns, its outcome is read, and the view for that outcome shows what it carries."
+      }
+    },
+    "pop": {
+      "input": "Input · {label}",
+      "inputBody": "{field} · {type} · {req}\nAsked with: {control}",
+      "hint": "Example: {hint}",
+      "request": "The request",
+      "requestBody": "When {event} is admitted the card opens.\nWhile it works: {doing}\nIt shows: {echo}",
+      "beat": "{label} · {name}",
+      "noBeat": "No view · {name}",
+      "beatBody": "{acts}\nWhile it runs: {doing}\nOnce done: {done}\nIf it fails: {failed}",
+      "end": "Outcome view · {id}",
+      "endBody": "Tone: {tone}\nSays: {say}\nShows: {shows}\nOffers: {offers}"
+    },
+    "tiles": {
+      "of": "{n} of {of}",
+      "projected": "The platform's own components",
+      "projectedSub": "{b} beats, {c} controls, {v} kinds of value · no deployment",
+      "projectedPop": "Beats: {beats}\nControls: {controls}\nKinds of value: {values}\nEach is one the platform already draws, so the contract changes the experience with no client or API deployment.",
+      "published": "The API catalogue",
+      "publishedSub": "{n} parts out of alignment",
+      "notAsked": "Not on the form",
+      "notShown": "Shows nothing",
+      "noView": "No view",
+      "echoes": "Shows {fields}"
+    },
+    "surfaces": {
+      "estate": {
+        "word": "The estate's declarations",
+        "how": "One authoring request: the estate's authoring, or the consumer's deterministic authoring as its backup."
+      },
+      "api": {
+        "word": "The API catalogue · UI/UX contract",
+        "how": "Published as JSON by its digest and admitted, beside the capability it projects. The platform discovers it with the capability and draws it with the components it has: nothing in the client, the API or the estate is deployed."
+      }
+    },
+    "editors": {
+      "ok": "Use it",
+      "stray": "{names} names no input field. Words fill only from the fields the form asks for.",
+      "value": {
+        "head": "A value it shows",
+        "label": "Label",
+        "labelHint": "FP&A score",
+        "pointer": "Where the output carries it",
+        "pointerHint": "/analysis/score",
+        "as": "Drawn as",
+        "unit": "Unit",
+        "unitHint": "%"
+      },
+      "derive": {
+        "title": "Compose the UI/UX contract from the circuit",
+        "note": "{id}: an input on the form for each of the {i} input fields, a view for the request and each step ({e} in all), and a view for each of the {o} ends. Every part opens to be composed.",
+        "ok": "Use this contract"
+      },
+      "ask": {
+        "title": "How the form asks for {name}",
+        "note": "{name} is a {type}: the controls that can ask for one.",
+        "label": "Label",
+        "control": "Control",
+        "hint": "Example",
+        "hintHint": "MCD",
+        "help": "Help",
+        "helpHint": "One line under it"
+      },
+      "request": {
+        "title": "When the request is admitted",
+        "note": "The card opens as soon as {event} is admitted: what it says while the run works, and which inputs it shows as they were given. A field's name in curly brackets stands for the value given for it.",
+        "doing": "While it works",
+        "doingHint": "Explaining {ticker}",
+        "echo": "It shows"
+      },
+      "event": {
+        "title": "How {name} shows while it runs",
+        "note": "The view for each event {name} sends: its beat acts out what it does while it runs, and its words change once it is done or if it fails. A field's name in curly brackets stands for the value given for it.",
+        "foldedNote": "{name} folds into {into}: it lights with that step and adds to its time.",
+        "beat": "Its beat",
+        "doing": "While it runs",
+        "doingHint": "Analyzing {ticker}",
+        "done": "Once it is done",
+        "doneHint": "Analysis ready",
+        "failed": "If it fails",
+        "failedHint": "No evidence for {ticker}"
+      },
+      "end": {
+        "title": "How it ends at {id}",
+        "note": "The view the run ends on: its tone, its words, what it shows from the outcome, and what it offers next.",
+        "tone": "Tone",
+        "say": "It says",
+        "sayHint": "Explained",
+        "offers": "It offers"
+      },
+      "component": {
+        "title": "The experience",
+        "kind": "It stands as",
+        "titleField": "Title",
+        "promise": "Its promise"
+      },
+      "panel": {
+        "title": "What {name} shows",
+        "endTitle": "What {name} shows when it ends there",
+        "regionTitle": "What {name} shows",
+        "note": "Its panels, from the panels the estate's kept UI/UX contracts already draw from what this answer carries. Pick one to see it with the kept run's figures, change how it is drawn, then use it.",
+        "has": "It shows",
+        "none": "Nothing yet",
+        "reuse": "The panels it can show",
+        "reuseFrom": "From {cap}, {where}",
+        "form": "Drawn as",
+        "label": "Label",
+        "wide": "Across the page",
+        "pick": "Pick a panel",
+        "ok": "Add it"
+      },
+      "region": {
+        "title": "Sources consulted",
+        "note": "The sources {cap} reached beneath it in the kept run. Each one picked stands as a tile with its time and the end it reached, and its panels read its own kept answer.",
+        "label": "Label",
+        "labelHint": "Sources consulted",
+        "gathers": "It gathers",
+        "ok": "Use it"
+      },
+      "stages": {
+        "head": "Its stages",
+        "note": "A stage for each beat that stands on its own; a statement folds into the beat after it."
+      }
+    },
+    "panel": {
+      "waits": "Fills when its step is done",
+      "unbound": "The kept run carries nothing at this pointer: read when it runs",
+      "unread": "Not read yet: its figures fill when the capability runs",
+      "read": "Previewed with {label}, read live",
+      "readPop": "Read when the design's server started, through {through}, at {at}; held in memory, never written.",
+      "notRead": "No kept run was read ({because}): each panel draws its form, read when it runs.",
+      "sources": "{n} calls",
+      "gathers": "Gathers {caps}",
+      "calls": "Called ×{n}"
+    },
+    "stagesHead": "Stages",
+    "evidence": "No kept run is read for the preview: a panel fills from its capability's own run."
+  },
+  "page": {
+    "reading": "Reading the run the estate stands on…",
+    "readingCircuits": "Reading the {n} circuits run {run} reached…",
+    "readingCircuit": "Reading {id}’s circuit…",
+    "readingReviews": "Reading the reviews kept for you…",
+    "readingMcp": "Reading the MCP catalogue read-mcp-catalog last answered…",
+    "noRun": "No retained run to stand on: run a capability, then open Maintenance again.",
+    "runUnread": "Run {run} could not be read as a run: its events name no execution.",
+    "unavailable": "Maintenance could not read what it stands on: {why}",
+    "circuitsUnread": "{n} circuits could not be read: each is drawn empty, and no check is held on it.",
+    "modelsUnread": "The model roles and their providers are the estate's model-selection data: no published read carries them yet.",
+    "noCircuit": "{id} is no capability the catalogue lists.",
+    "submitUnavailable": "Submit is not available yet: no published operation takes the workbench's change set. It stays kept in this tab until it can be submitted.",
+    "trialUnavailable": "A trial with staged changes is not available yet: no published operation runs a circuit with its changes staged. Run it runs the capability as declared once its changes are submitted.",
+    "admitting": "Admitting {cap}…",
+    "following": "Following {cap}: run {run}…",
+    "refused": "{cap} was not run: {code}",
+    "ran": "{cap} ran as run {run}, and ended {end}.",
+    "environment": "Staging"
+  }
+}

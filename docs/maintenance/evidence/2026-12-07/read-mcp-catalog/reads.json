@@ -1,0 +1,19 @@
+{
+  "about": "read-mcp-catalog’s newest retained run and its output, read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs), as Maintenance reads them for the MCP catalogue. Read only: nothing was admitted. The MCP catalogue’s test (live-circuit/circuit/workbench/mcp-of.test.mjs) projects the catalogue from them.",
+  "at": "2026-12-07T15:22:32.577Z",
+  "host": "https://api-staging.sidefx.io",
+  "runId": "abc4af4d-362a-e829-9898-d54d2120dab5",
+  "admittedAt": "2026-11-08T19:08:05.4717379Z",
+  "completedAt": "2026-11-08T19:08:07.9887329Z",
+  "reads": [
+    {
+      "path": "/sfx/v1/retained-runs?limit=1&capabilityId=read-mcp-catalog",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/abc4af4d-362a-e829-9898-d54d2120dab5/output",
+      "status": 200
+    }
+  ],
+  "file": "output.json.gz: the run’s output read, as it answered"
+}

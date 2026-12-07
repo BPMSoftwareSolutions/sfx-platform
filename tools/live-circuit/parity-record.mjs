@@ -4,7 +4,8 @@
 // palette open, then signed out, and every data-pp-* mark the shell draws is read back (observe()). It reads only
 // published reads through the saved `sfx login` session, and never prints the session's bearer. It opens no page that
 // admits a run, signs nobody out (signed out is a second window with no session) and writes nothing to the workspace.
-//   node tools/live-circuit/parity-record.mjs web [origin]   the deployed web app (default sidefx-web-staging)
+//   node tools/live-circuit/parity-record.mjs web [origin]   the deployed web app (default sidefx-web-staging), or this
+//                                                           checkout's web image served by its gateway at a local origin
 //   node tools/live-circuit/parity-record.mjs desktop        the desktop app from this checkout (desktop/)
 // It writes docs/app-parity/observed/<client>.json and exits 1 when a cell does not hold, naming each one.
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -20,6 +21,11 @@ const nav = JSON.parse(await readFile(new URL('live-circuit/circuit/shell/data/n
 const [client, given] = process.argv.slice(2);
 if (!['web', 'desktop'].includes(client)) throw new Error('Expected web or desktop');
 const WEB = given ?? 'https://sidefx-web-staging.azurewebsites.net', API = 'https://api-staging.sidefx.io';
+// A local origin is this checkout's web image, served by its own gateway (deploy/frontend/gateway.mjs) under a
+// certificate of its own, against api-staging.
+const LOCAL = ['localhost', '127.0.0.1'].includes(new URL(WEB).hostname);
+const commitOf = () => execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim()
+  + (execFileSync('git', ['status', '--porcelain', '--untracked-files=no', '--', 'live-circuit', 'desktop', 'deploy'], { cwd: root }).toString().trim() ? ' with uncommitted changes' : '');
 const store = sessionStore(), { endpoint } = store.selected();
 if (endpoint !== API) throw new Error(`The saved sfx login session is for ${endpoint}, not ${API}`);
 const token = store.read(endpoint)?.token;
@@ -35,7 +41,7 @@ const WHERE = {
 };
 const whereOf = fact => WHERE[fact] ?? (fact.startsWith('place-') ? 'the rail: data-pp-place'
   : fact.startsWith('section-') ? 'the sections: data-pp-section' : 'signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys');
-const settle = { explorer: '[data-pp-strip]', experience: '[data-pp-strip]', ontology: '[data-pp-section]' };
+const settle = { explorer: '[data-pp-strip]', experience: '[data-pp-strip]', ontology: '.wb-surface .app:not([aria-busy])', 'api-catalogue': '.wb-surface .app:not([aria-busy])' };
 const palette = nav.commands.find(c => c.id === 'palette').keys.pc.replace(/^Ctrl /, 'Control+');
 
 // One page, signed in: the shell and the page's own marks once drawn, the title, then the palette over it.
@@ -71,12 +77,13 @@ async function recordWeb() {
   const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'chrome' }));
   const writes = [];
   try {
-    const signed = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const signed = await browser.newContext({ viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: LOCAL });
     await signed.addCookies([{ name: '__Host-sfx-session', value: token, url: WEB + '/', secure: true, httpOnly: true, sameSite: 'Strict' }]);
-    const out = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const out = await browser.newContext({ viewport: { width: 1440, height: 900 }, ignoreHTTPSErrors: LOCAL });
     for (const c of [signed, out]) c.on('request', r => { if (r.method() !== 'GET' && !/\/workspace\/session$/.test(r.url())) writes.push(r.method() + ' ' + new URL(r.url()).pathname); });
     const page = await signed.newPage(), away = await out.newPage();
-    const release = (await (await fetch(WEB + '/healthz')).json()).release ?? 'unknown';
+    const source = LOCAL ? `the web image of this checkout at ${commitOf()}, served by its gateway at ${WEB} against api-staging`
+      : `sidefx-web-staging release ${String((await (await fetch(WEB + '/healthz')).json()).release ?? 'unknown').slice(0, 7)}`;
     const marks = {};
     for (const o of OBSERVED) {
       let address = o.address;
@@ -86,7 +93,7 @@ async function recordWeb() {
       await away.goto(WEB + address);
       marks[o.id] = { address, ...seen, out: await signedOut(away) };
     }
-    return { read: `sidefx-web-staging release ${String(release).slice(0, 7)}, ${new Date().toISOString().slice(0, 16)}Z: signed in with the saved sfx login session, palette open, and signed out`, marks, writes };
+    return { read: `${source}, ${new Date().toISOString().slice(0, 16)}Z: signed in with the saved sfx login session, palette open, and signed out`, marks, writes };
   } finally { await browser.close(); }
 }
 
@@ -107,7 +114,7 @@ async function recordDesktop() {
     for (const { page } of [signed, out]) page.on('request', r => { if (r.method() !== 'GET' && !/\/workspace\/session$/.test(r.url())) writes.push(r.method() + ' ' + new URL(r.url()).pathname); });
     const origin = p => new URL(p.url()).origin;
     const version = JSON.parse(await readFile(new URL('package.json', desktop), 'utf8')).version;
-    const commit = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: root }).toString().trim();
+    const commit = commitOf();
     const marks = {};
     for (const o of OBSERVED) {
       let address = o.address;

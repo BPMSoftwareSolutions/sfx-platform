@@ -1,0 +1,49 @@
+{
+  "$schema": "contracts/registry.schema.json",
+  "documents": [
+    {
+      "file": "data/kinds.json",
+      "as": "kinds"
+    },
+    {
+      "file": "data/checks.json",
+      "as": "checks"
+    },
+    {
+      "file": "data/surface.json",
+      "as": "surface"
+    },
+    {
+      "file": "data/look.json",
+      "as": "look"
+    },
+    {
+      "file": "data/experience.json",
+      "as": "experience"
+    },
+    {
+      "file": "data/review-checks.json",
+      "as": "review-checks"
+    },
+    {
+      "file": "data/mcp.json",
+      "as": "mcp"
+    }
+  ],
+  "contracts": [
+    "contracts/checks.schema.json",
+    "contracts/circuit.schema.json",
+    "contracts/experience.schema.json",
+    "contracts/kinds.schema.json",
+    "contracts/look.schema.json",
+    "contracts/mcp.schema.json",
+    "contracts/models.schema.json",
+    "contracts/registry.schema.json",
+    "contracts/review-checks.schema.json",
+    "contracts/review-subject.schema.json",
+    "contracts/review.schema.json",
+    "contracts/run.schema.json",
+    "contracts/scene.schema.json",
+    "contracts/surface.schema.json"
+  ]
+}

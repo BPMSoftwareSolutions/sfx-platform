@@ -1,0 +1,34 @@
+{
+ "$schema": "contracts/registry.schema.json",
+ "documents": [
+  {
+   "file": "data/catalogue.json",
+   "as": "catalogue"
+  },
+  {
+   "file": "data/kinds.json",
+   "as": "kinds"
+  },
+  {
+   "file": "data/checks.json",
+   "as": "checks"
+  },
+  {
+   "file": "data/surface.json",
+   "as": "surface"
+  },
+  {
+   "file": "data/look.json",
+   "as": "look"
+  }
+ ],
+ "contracts": [
+  "contracts/catalogue.schema.json",
+  "contracts/checks.schema.json",
+  "contracts/kinds.schema.json",
+  "contracts/look.schema.json",
+  "contracts/registry.schema.json",
+  "contracts/scene.schema.json",
+  "contracts/surface.schema.json"
+ ]
+}

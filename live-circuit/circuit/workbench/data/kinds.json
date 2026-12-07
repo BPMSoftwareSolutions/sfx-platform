@@ -1,0 +1,574 @@
+{
+ "$schema": "contracts/kinds.schema.json",
+ "about": "Every kind of part a scenario circuit has, as data: where it lives in a circuit document (or in the model roles), the key that names one, what it references and what goes with it when it is removed, its glyph and tone, and the actions its lens offers. Also the kinds of step, the field types, the outcome glyphs, the blank a new capability starts from, and the step templates, each the shape the estate's own capabilities use (a statement on the embodiment plan port; a call through the dispatch port; a model asked through ask-model in a compose step and a dispatch; System One asked through ask-system-one). A kind lives in a circuit, or in one of the estate's own collections (estate): a model role belongs to the capability it is asked in; the MCP catalogue's servers, the tools each listed and the estate's own MCP tooling belong to the estate, not to any capability. A kind's surface is where its changes are published: the estate unless it says the API catalogue. Nothing here names a capability but ask-model and ask-system-one, the two the estate asks models through.",
+ "kinds": {
+  "capability": {
+   "label": "The capability",
+   "glyph": "cube",
+   "tone": "blue",
+   "where": "",
+   "many": false,
+   "actions": [
+    "run",
+    "trace",
+    "words",
+    "domain",
+    "reconcile",
+    "cleanup",
+    "changes"
+   ]
+  },
+  "given": {
+   "label": "Input contract",
+   "glyph": "input-mark",
+   "tone": "gold",
+   "where": "given",
+   "many": false,
+   "actions": [
+    "add-field"
+   ]
+  },
+  "field": {
+   "label": "Input field",
+   "glyph": "pilcrow",
+   "tone": "gold",
+   "where": "given.fields",
+   "many": true,
+   "key": "name",
+   "cascade": [
+    {
+     "kind": "ask",
+     "field": "field"
+    }
+   ],
+   "actions": [
+    "edit-field",
+    "exp-ask",
+    "remove"
+   ]
+  },
+  "event": {
+   "label": "Event",
+   "glyph": "bolt",
+   "tone": "blue",
+   "where": "event",
+   "many": false,
+   "actions": [
+    "exp-event",
+    "rename-event"
+   ]
+  },
+  "operation": {
+   "label": "Operation",
+   "glyph": "stages",
+   "tone": "blue",
+   "where": "operations",
+   "many": true,
+   "key": "name",
+   "refs": [
+    {
+     "field": "slot",
+     "kind": "slot",
+     "how": "calls-through"
+    },
+    {
+     "field": "provider",
+     "kind": "provider",
+     "how": "bound-to"
+    },
+    {
+     "field": "calls",
+     "kind": "provider",
+     "how": "calls"
+    }
+   ],
+   "cascade": [
+    {
+     "kind": "model",
+     "field": "ops"
+    },
+    {
+     "kind": "beat",
+     "field": "on"
+    }
+   ],
+   "actions": [
+    "swap-model",
+    "instructions",
+    "exp-event",
+    "exp-panel",
+    "insert-after",
+    "remove"
+   ]
+  },
+  "slot": {
+   "label": "Slot",
+   "glyph": "plug",
+   "tone": "blue",
+   "where": "slots",
+   "many": true,
+   "key": "id",
+   "actions": [
+    "remove"
+   ]
+  },
+  "provider": {
+   "label": "Provider",
+   "glyph": "cluster",
+   "tone": "violet",
+   "where": "providers",
+   "many": true,
+   "key": "id",
+   "actions": [
+    "open-circuit",
+    "provider-role",
+    "provider-identity",
+    "remove"
+   ]
+  },
+  "model": {
+   "label": "Inference model",
+   "glyph": "sparkle",
+   "tone": "magenta",
+   "where": "@roles",
+   "scope": "capability",
+   "many": true,
+   "key": "id",
+   "refs": [
+    {
+     "field": "ops",
+     "kind": "operation",
+     "how": "dispatched-by"
+    }
+   ],
+   "actions": [
+    "swap-model",
+    "instructions",
+    "mcp-tools"
+   ]
+  },
+  "then": {
+   "label": "Outcome contract",
+   "glyph": "target",
+   "tone": "green",
+   "where": "then",
+   "many": false,
+   "actions": [
+    "add-variant",
+    "declare-named",
+    "exp-end"
+   ]
+  },
+  "variant": {
+   "label": "Outcome",
+   "glyph": "check-circle",
+   "tone": "green",
+   "where": "then.variants",
+   "many": true,
+   "key": "id",
+   "cascade": [
+    {
+     "kind": "end",
+     "field": "variant"
+    }
+   ],
+   "actions": [
+    "classify",
+    "outcome-word",
+    "exp-end",
+    "exp-panel",
+    "remove"
+   ]
+  },
+  "experience": {
+   "label": "UI/UX contract",
+   "glyph": "layout",
+   "tone": "cyan",
+   "where": "experience",
+   "many": false,
+   "surface": "api",
+   "actions": [
+    "derive",
+    "exp-component",
+    "exp-region",
+    "exp-panel"
+   ]
+  },
+  "ask": {
+   "label": "Form input",
+   "glyph": "input-mark",
+   "tone": "cyan",
+   "where": "experience.inputs",
+   "many": true,
+   "key": "field",
+   "surface": "api",
+   "actions": [
+    "exp-ask"
+   ]
+  },
+  "beat": {
+   "label": "Event view",
+   "glyph": "signal",
+   "tone": "cyan",
+   "where": "experience.events",
+   "many": true,
+   "key": "on",
+   "surface": "api",
+   "actions": [
+    "exp-event"
+   ]
+  },
+  "end": {
+   "label": "Outcome view",
+   "glyph": "card",
+   "tone": "cyan",
+   "where": "experience.outcomes",
+   "many": true,
+   "key": "variant",
+   "surface": "api",
+   "actions": [
+    "exp-end"
+   ]
+  },
+  "observe": {
+   "label": "Observation",
+   "glyph": "signal",
+   "tone": "cyan",
+   "where": "observe",
+   "many": false,
+   "actions": [
+    "run"
+   ]
+  },
+  "server": {
+   "label": "MCP server",
+   "glyph": "protocol",
+   "tone": "violet",
+   "where": "@mcp.servers",
+   "many": true,
+   "key": "id",
+   "actions": [
+    "mcp-reread",
+    "mcp-open"
+   ]
+  },
+  "tool": {
+   "label": "Server tool",
+   "glyph": "plug",
+   "tone": "violet",
+   "where": "@mcp.tools",
+   "many": true,
+   "key": "id",
+   "refs": [
+    {
+     "field": "server",
+     "kind": "server",
+     "how": "listed-by"
+    }
+   ],
+   "actions": [
+    "mcp-scenario",
+    "mcp-call"
+   ]
+  },
+  "entry": {
+   "label": "Estate tool",
+   "glyph": "cube",
+   "tone": "blue",
+   "where": "@mcp.tooling",
+   "many": true,
+   "key": "id",
+   "actions": [
+    "mcp-examples",
+    "mcp-keywords",
+    "mcp-open"
+   ]
+  }
+ },
+ "estate": {
+  "roles": "models.roles",
+  "mcp.servers": "mcp.servers",
+  "mcp.tools": "mcp.tools",
+  "mcp.tooling": "mcp.tooling"
+ },
+ "opKinds": {
+  "statement": {
+   "word": "statement",
+   "glyph": "database"
+  },
+  "invocation": {
+   "word": "invocation",
+   "glyph": "connect"
+  },
+  "transformation": {
+   "word": "transformation",
+   "glyph": "derive"
+  },
+  "other": {
+   "word": "platform port",
+   "glyph": "layers"
+  }
+ },
+ "types": {
+  "string": {
+   "glyph": "pilcrow",
+   "control": "text"
+  },
+  "integer": {
+   "glyph": "calc",
+   "control": "number"
+  },
+  "number": {
+   "glyph": "calc",
+   "control": "number"
+  },
+  "boolean": {
+   "glyph": "check",
+   "control": "toggle"
+  },
+  "enum": {
+   "glyph": "list",
+   "control": "select"
+  },
+  "object": {
+   "glyph": "braces",
+   "control": "json"
+  },
+  "array": {
+   "glyph": "rows",
+   "control": "list"
+  },
+  "const": {
+   "glyph": "pin",
+   "control": "fixed"
+  },
+  "any": {
+   "glyph": "dots",
+   "control": "json"
+  }
+ },
+ "outcomes": {
+  "success": "check-circle",
+  "failure": "alert",
+  "unmatched": "question"
+ },
+ "blank": {
+  "name": "{id}",
+  "namespace": "sidefx:capabilities",
+  "source": null,
+  "emblem": null,
+  "words": {
+   "actor": null,
+   "intent": null,
+   "outcome": null,
+   "promise": null,
+   "columns": "filled"
+  },
+  "label": "current",
+  "identity": {
+   "family": "{id}",
+   "siblings": [],
+   "callers": [],
+   "product": true,
+   "domain": null,
+   "proposed": null,
+   "disposition": null
+  },
+  "experience": null,
+  "given": {
+   "contract": "{id}-request.v1",
+   "fields": []
+  },
+  "event": {
+   "id": "{id}-requested",
+   "state": "DRAFT"
+  },
+  "providers": [],
+  "slots": [],
+  "operations": [],
+  "then": {
+   "contract": "{id}-result.v1",
+   "variants": [],
+   "named": []
+  }
+ },
+ "steps": [
+  {
+   "id": "statement",
+   "word": "Run a statement",
+   "glyph": "database",
+   "needs": [
+    "name"
+   ],
+   "ops": [
+    {
+     "name": "{name}",
+     "kind": "statement",
+     "slot": "{cap}-{name}-port",
+     "provider": "sda-declared-read-graph-provider.v1",
+     "calls": null,
+     "dispatch": false,
+     "language": "sql",
+     "binding": "EXEC … @input=@input,@estate_model_pk=@estate_model_pk,@step=N'{name}';",
+     "digest": null
+    }
+   ],
+   "slots": [
+    {
+     "id": "{cap}-{name}-port",
+     "platform": "sda-embodiment-plan-port.v1"
+    }
+   ],
+   "providers": [
+    {
+     "id": "sda-declared-read-graph-provider.v1"
+    }
+   ]
+  },
+  {
+   "id": "invocation",
+   "word": "Call a capability",
+   "glyph": "connect",
+   "needs": [
+    "capability"
+   ],
+   "ops": [
+    {
+     "name": "{name}",
+     "kind": "invocation",
+     "slot": "{cap}-dispatch-port",
+     "provider": "ScenarioKernel.NodePlatform",
+     "calls": "{target}",
+     "dispatch": true,
+     "language": "plain",
+     "binding": "{\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"requestPath\":\"dispatchRequest\",\"executionTarget\":\"{target}\",\"lineageMode\":\"retain-nested-execution\",\"providerId\":\"ScenarioKernel.NodePlatform\"}",
+     "digest": null
+    }
+   ],
+   "slots": [
+    {
+     "id": "{cap}-dispatch-port",
+     "platform": "generic-capability-invocation.v1"
+    }
+   ],
+   "providers": [
+    {
+     "id": "ScenarioKernel.NodePlatform"
+    },
+    {
+     "id": "{target}"
+    }
+   ]
+  },
+  {
+   "id": "model",
+   "word": "Ask a model",
+   "glyph": "sparkle",
+   "needs": [
+    "role"
+   ],
+   "via": "ask-model",
+   "ops": [
+    {
+     "name": "{role}-compose",
+     "kind": "transformation",
+     "slot": "{cap}-compose-model-port",
+     "provider": null,
+     "calls": "ask-model",
+     "dispatch": false,
+     "language": "plain",
+     "binding": "{\"executionTarget\":\"ask-model\",\"executionNamespace\":\"sidefx:capabilities\",\"executionScenario\":\"ask-model\",\"inputType\":\"json\"}",
+     "digest": null
+    },
+    {
+     "name": "{role}",
+     "kind": "invocation",
+     "slot": "{cap}-model-port",
+     "provider": "ScenarioKernel.NodePlatform",
+     "calls": null,
+     "dispatch": true,
+     "language": "plain",
+     "binding": "{\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"requestPath\":\"dispatchRequest\",\"lineageMode\":\"retain-nested-execution\",\"providerId\":\"ScenarioKernel.NodePlatform\"}",
+     "digest": null
+    }
+   ],
+   "slots": [
+    {
+     "id": "{cap}-compose-model-port",
+     "platform": "sda-authority-transformation-port.v1"
+    },
+    {
+     "id": "{cap}-model-port",
+     "platform": "generic-capability-invocation.v1"
+    }
+   ],
+   "providers": [
+    {
+     "id": "ScenarioKernel.NodePlatform"
+    },
+    {
+     "id": "ask-model"
+    }
+   ],
+   "role": {
+    "id": "{role}",
+    "ops": [
+     "{role}-compose",
+     "{role}"
+    ],
+    "via": "ask-model",
+    "selection": "{model}",
+    "format": "json",
+    "schema": null,
+    "instructions": ""
+   }
+  },
+  {
+   "id": "system-one",
+   "word": "Ask System One",
+   "glyph": "check-ask",
+   "needs": [
+    "role"
+   ],
+   "via": "ask-system-one",
+   "ops": [
+    {
+     "name": "{role}",
+     "kind": "invocation",
+     "slot": "{cap}-system-one-port",
+     "provider": "ScenarioKernel.NodePlatform",
+     "calls": "ask-system-one",
+     "dispatch": true,
+     "language": "plain",
+     "binding": "{\"authoritySource\":\"DATABASE\",\"executionTarget\":\"ask-system-one\",\"lineageMode\":\"retain-nested-execution\",\"providerId\":\"ScenarioKernel.NodePlatform\"}",
+     "digest": null
+    }
+   ],
+   "slots": [
+    {
+     "id": "{cap}-system-one-port",
+     "platform": "generic-capability-invocation.v1"
+    }
+   ],
+   "providers": [
+    {
+     "id": "ScenarioKernel.NodePlatform"
+    },
+    {
+     "id": "ask-system-one"
+    }
+   ],
+   "role": {
+    "id": "{role}",
+    "ops": [
+     "{role}"
+    ],
+    "via": "ask-system-one",
+    "selection": "{model}",
+    "format": "typed",
+    "schema": "system-one-answers.v1",
+    "instructions": ""
+   }
+  }
+ ]
+}

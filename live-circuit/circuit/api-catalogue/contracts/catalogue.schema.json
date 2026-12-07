@@ -1,0 +1,869 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/catalogue.json",
+  "title": "The API's capability catalogue, as sfx-api keeps it",
+  "description": "data/catalogue.json, written by scripts/read.mjs from the sfx-api repository (read only): its host and store, the circuits that change it, the governed lane, what the image installs and keeps, the publisher's refusals, every generation the record names, and every command with its route, callers, contracts and document by digest. Nothing here is the design's own invention. In sfx-platform the generations and the pointer are read from publish-host-capabilities' receipts (host-catalog-receipt.v1, each run's output); a member no published read carries is null or empty, and `unread` names it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "source",
+    "host",
+    "circuits",
+    "governed",
+    "installed",
+    "refusals",
+    "generations",
+    "commands",
+    "preview",
+    "bootstrap",
+    "proof",
+    "incident",
+    "unread"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "run": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$"
+    },
+    "gen": {
+      "type": "string",
+      "pattern": "^[0-9]+@[0-9a-f]{8}$"
+    },
+    "route": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "path"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/",
+          "maxLength": 200
+        }
+      }
+    },
+    "caller": {
+      "enum": [
+        "user",
+        "machine",
+        "anonymous"
+      ]
+    },
+    "ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "#/$defs/id"
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "contracts/catalogue.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "repo",
+        "commit",
+        "at",
+        "record",
+        "run",
+        "runs"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "What the catalogue was read from: the publisher's retained runs and each run's output."
+        },
+        "repo": {
+          "oneOf": [
+            {
+              "const": "sfx-api"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+        },
+        "commit": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f]{40}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+        },
+        "at": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+        },
+        "record": {
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+        },
+        "run": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "The newest publisher run whose receipt was read."
+        },
+        "runs": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many publisher receipts were read."
+        }
+      }
+    },
+    "host": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "origin",
+            "cluster",
+            "namespace",
+            "revision",
+            "image",
+            "built",
+            "files",
+            "pin",
+            "acceptance",
+            "kernels",
+            "store",
+            "routes"
+          ],
+          "properties": {
+            "origin": {
+              "type": "string",
+              "pattern": "^https://"
+            },
+            "cluster": {
+              "type": "string"
+            },
+            "namespace": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "image": {
+              "$ref": "#/$defs/digest"
+            },
+            "built": {
+              "type": "string"
+            },
+            "files": {
+              "$ref": "#/$defs/digest"
+            },
+            "pin": {
+              "type": "string"
+            },
+            "acceptance": {
+              "$ref": "#/$defs/run"
+            },
+            "kernels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "store": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "bucket",
+                "pointer",
+                "refreshSeconds",
+                "staleSeconds",
+                "documents",
+                "publisher"
+              ],
+              "properties": {
+                "bucket": {
+                  "type": "string"
+                },
+                "pointer": {
+                  "type": "string"
+                },
+                "refreshSeconds": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "staleSeconds": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "documents": {
+                  "type": "string"
+                },
+                "publisher": {
+                  "type": "string"
+                }
+              }
+            },
+            "routes": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "image",
+                "catalogue"
+              ],
+              "properties": {
+                "image": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "catalogue": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+    },
+    "circuits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publish",
+        "verify",
+        "fixture"
+      ],
+      "properties": {
+        "publish": {
+          "$ref": "#/$defs/id"
+        },
+        "verify": {
+          "$ref": "#/$defs/id"
+        },
+        "fixture": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "governed": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "capabilities",
+            "languages"
+          ],
+          "properties": {
+            "capabilities": {
+              "$ref": "#/$defs/ids"
+            },
+            "languages": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+    },
+    "installed": {
+      "oneOf": [
+        {
+          "type": "array",
+          "uniqueItems": true,
+          "description": "The platform capabilities and ports (named with their version) the image's host provider authorities install.",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*(.v[0-9]+)?$"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+    },
+    "refusals": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "when"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$"
+              },
+              "when": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+    },
+    "generations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "generation",
+          "digest",
+          "follows",
+          "publish",
+          "read",
+          "activate",
+          "pointer",
+          "rolledBack",
+          "revision",
+          "added",
+          "revised",
+          "retired",
+          "commands",
+          "change",
+          "note",
+          "withdrawn",
+          "state"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/gen"
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "follows": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publish": {
+            "$ref": "#/$defs/run"
+          },
+          "read": {
+            "$ref": "#/$defs/run"
+          },
+          "activate": {
+            "$ref": "#/$defs/run"
+          },
+          "pointer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]+$",
+            "description": "The object generation the store gave the pointer (active.json) when this generation was activated, where the record names it."
+          },
+          "rolledBack": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "run",
+                  "to"
+                ],
+                "properties": {
+                  "run": {
+                    "$ref": "#/$defs/run"
+                  },
+                  "to": {
+                    "$ref": "#/$defs/gen"
+                  }
+                }
+              }
+            ]
+          },
+          "revision": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "added": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ids"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+          },
+          "revised": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ids"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+          },
+          "retired": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ids"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+          },
+          "commands": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ids"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+          },
+          "change": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "withdrawn": {
+            "type": "boolean"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "candidate",
+              "past",
+              "withdrawn",
+              "rolled-back"
+            ],
+            "description": "Where a generation stands: active where the pointer names it; a candidate published and never served; past once served; rolled back where a rollback returned from it; withdrawn where the record withdrew it."
+          }
+        }
+      }
+    },
+    "commands": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "domain",
+          "route",
+          "callers",
+          "meaning",
+          "telemetry",
+          "timeout",
+          "input",
+          "output",
+          "document",
+          "fixtures",
+          "since",
+          "revised",
+          "calls",
+          "cli",
+          "governed"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "domain": {
+            "enum": [
+              "content",
+              "estate",
+              "ontology"
+            ]
+          },
+          "route": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/route"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "callers": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/$defs/caller"
+            }
+          },
+          "meaning": {
+            "type": "string",
+            "minLength": 1
+          },
+          "telemetry": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timeout": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "document": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "file",
+              "digest",
+              "bytes"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "bytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "fixtures": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "properties": {
+                "input": {},
+                "outcome": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "since": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "revised": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            }
+          },
+          "calls": {
+            "$ref": "#/$defs/ids"
+          },
+          "cli": {
+            "type": "boolean"
+          },
+          "governed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "preview": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "release",
+          "file",
+          "digest",
+          "fixtures"
+        ],
+        "properties": {
+          "release": {
+            "type": "string"
+          },
+          "file": {
+            "type": "string"
+          },
+          "digest": {
+            "$ref": "#/$defs/digest"
+          },
+          "fixtures": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "bootstrap": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "routes",
+              "callers",
+              "meaning",
+              "digest"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "routes": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/route"
+                }
+              },
+              "callers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/caller"
+                }
+              },
+              "meaning": {
+                "type": "string"
+              },
+              "digest": {
+                "oneOf": [
+                  {
+                    "$ref": "#/$defs/digest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+    },
+    "proof": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "run",
+            "seconds",
+            "contract",
+            "disposition",
+            "properties",
+            "pod",
+            "revision"
+          ],
+          "properties": {
+            "run": {
+              "$ref": "#/$defs/run"
+            },
+            "seconds": {
+              "type": "number",
+              "minimum": 0
+            },
+            "contract": {
+              "type": "string"
+            },
+            "disposition": {
+              "enum": [
+                "HELD",
+                "BROKEN"
+              ]
+            },
+            "properties": {
+              "type": "object",
+              "additionalProperties": {
+                "enum": [
+                  "HELD",
+                  "BROKEN"
+                ]
+              }
+            },
+            "pod": {
+              "type": "string"
+            },
+            "revision": {
+              "type": "integer"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+    },
+    "incident": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "generation",
+            "rollback",
+            "finding",
+            "provider",
+            "field",
+            "value",
+            "submitted"
+          ],
+          "properties": {
+            "generation": {
+              "$ref": "#/$defs/digest"
+            },
+            "rollback": {
+              "$ref": "#/$defs/run"
+            },
+            "finding": {
+              "type": "string"
+            },
+            "provider": {
+              "type": "string"
+            },
+            "field": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "submitted": {
+              "$ref": "#/$defs/run"
+            }
+          }
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Null where no published read carries it yet; its pointer in `unread` says why."
+    },
+    "unread": {
+      "type": "object",
+      "description": "What no published read carries yet, by JSON pointer, and why. A member named here is drawn as not read yet, never as empty.",
+      "propertyNames": {
+        "pattern": "^/"
+      },
+      "additionalProperties": {
+        "enum": [
+          "not-read-yet",
+          "unpublished"
+        ]
+      }
+    }
+  }
+}

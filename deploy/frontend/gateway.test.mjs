@@ -6,27 +6,30 @@ import test from 'node:test';
 import { apiOrigin, gateway } from './gateway.mjs';
 import { stagedApi } from '../../clients/api/sfx-api.mjs';
 import { safeReturn } from '../../live-circuit/circuit/access-policy.mjs';
-import ontologyRegistry from '../../live-circuit/circuit/ontology/registry.json' with { type: 'json' };
+import navigation from '../../live-circuit/circuit/shell/data/navigation.json' with { type: 'json' };
 
-// Every ontology maintenance screen, by the address the browser serves it at.
-const ontologyScreens = ontologyRegistry.documents.filter(d => d.as === 'page').map(d => '/circuit/ontology/' + d.file.replace(/^data\/pages\/|\.json$/g, ''));
+// Maintenance's three ways in and the API catalogue, by the address the browser serves each at.
+const maintenance = navigation.places.find(p => p.id === 'maintenance').views.items.map(v => v.address);
+const catalogue = navigation.places.find(p => p.id === 'api-catalogue').address;
 
-test('signing in returns a person to the ontology screen they asked for, with its settings', async t => {
+test('signing in returns a person to the Maintenance view or the API catalogue they asked for, with where they stood', async t => {
   const server = gateway({ origin: 'https://staging.example', assets: 'public', request: () => { throw new Error('no API call'); } });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => { server.closeAllConnections(); server.close(); });
   const local = 'http://127.0.0.1:' + server.address().port;
-  for (const screen of ontologyScreens) {
-    const asked = screen + '?f=template-text&scope=all';
+  for (const address of [...maintenance, catalogue]) {
+    const asked = address + '?open=read-mcp-catalog&sel=operation%3Aread&check=template-text&view=all';
     const response = await fetch(local + asked, { redirect: 'manual' });
-    assert.equal(response.status, 303, screen);
-    assert.equal(response.headers.get('location'), '/circuit/login?return=' + encodeURIComponent(asked), screen);
+    assert.equal(response.status, 303, address);
+    assert.equal(response.headers.get('location'), '/circuit/login?return=' + encodeURIComponent(asked), address);
   }
-  // Only a screen's own address returns there: no deeper path, and never credentials in the address.
-  assert.equal(safeReturn('/circuit/ontology/findings/extra'), '/circuit/explorer');
-  assert.equal(safeReturn('/circuit/ontology/Findings'), '/circuit/explorer');
-  assert.equal(safeReturn('/circuit/ontology/findings?token=x&f=a'), '/circuit/ontology/findings?f=a');
+  // Only a page's own address returns there: no deeper path (the retired ontology screens among them), and never
+  // credentials in the address.
+  assert.equal(safeReturn('/circuit/ontology/findings'), '/circuit/explorer');
+  assert.equal(safeReturn('/circuit/api-catalogue/extra'), '/circuit/explorer');
+  assert.equal(safeReturn('/circuit/Ontology'), '/circuit/explorer');
+  assert.equal(safeReturn('/circuit/ontology?token=x&check=a'), '/circuit/ontology?check=a');
 });
 
 test("the status bar's Platform status and release read the web app's own health, without a session or an API call", async t => {

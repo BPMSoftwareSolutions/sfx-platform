@@ -1,0 +1,228 @@
+{
+ "$schema": "contracts/kinds.schema.json",
+ "about": "The kinds of thing the API catalogue maintenance screens keep, as data: a command of the catalogue (kept in the catalogue's own list, not in any circuit), the domains and callers a command is drawn with, the states a catalogue generation stands in, the shape a new command starts from, and where the circuit engine and the estate's declared capabilities are read. Edits to a command are the circuit engine's own edits (js/model.js apply, from the circuit maintenance design), so a change is staged and published like every change there. Nothing here names a command.",
+ "engine": {
+  "design": "designs/circuit-maintenance",
+  "estate": {
+   "circuits": "data/circuits",
+   "tools": "data/mcp/catalogue.json"
+  }
+ },
+ "kinds": {
+  "command": {
+   "label": "Command",
+   "glyph": "route",
+   "tone": "blue",
+   "where": "@commands",
+   "many": true,
+   "key": "id"
+  }
+ },
+ "estate": {
+  "commands": "catalogue.commands"
+ },
+ "domains": {
+  "content": {
+   "word": "Content",
+   "glyph": "page"
+  },
+  "estate": {
+   "word": "Estate",
+   "glyph": "network"
+  },
+  "ontology": {
+   "word": "Ontology",
+   "glyph": "domain"
+  }
+ },
+ "callers": {
+  "user": {
+   "word": "People signed in",
+   "glyph": "user"
+  },
+  "machine": {
+   "word": "Machines",
+   "glyph": "cube"
+  },
+  "anonymous": {
+   "word": "Anyone",
+   "glyph": "globe"
+  }
+ },
+ "methods": [
+  "GET",
+  "POST"
+ ],
+ "states": {
+  "active": {
+   "word": "Active",
+   "glyph": "pin",
+   "tone": "green"
+  },
+  "candidate": {
+   "word": "Candidate",
+   "glyph": "publish",
+   "tone": "blue"
+  },
+  "refused": {
+   "word": "Refused",
+   "glyph": "refused",
+   "tone": "red"
+  },
+  "withdrawn": {
+   "word": "Withdrawn",
+   "glyph": "alert",
+   "tone": "red"
+  },
+  "rolled-back": {
+   "word": "Rolled back",
+   "glyph": "restoration",
+   "tone": "amber"
+  },
+  "past": {
+   "word": "Served before",
+   "glyph": "history",
+   "tone": "plain"
+  }
+ },
+ "admission": {
+  "method": "POST",
+  "path": "/runs",
+  "by": "admit-api-run-live"
+ },
+ "manifest": "host-catalog.v1",
+ "receipt": "host-catalog-receipt.v1",
+ "document": "catalog/{domain}/{id}/capability.json",
+ "templates": [
+  {
+   "id": "answer-from-capability",
+   "word": "Answer from an estate capability",
+   "glyph": "connect",
+   "about": "The shape the catalogue's ontology commands have: the request prepared as a call, the estate capability called through the generic invocation port, its result answered as an API response.",
+   "calls": "{target}",
+   "circuit": {
+    "$schema": "../../contracts/circuit.draft.schema.json",
+    "id": "{id}",
+    "name": "{id}",
+    "namespace": "sidefx:capabilities",
+    "source": {
+     "file": "designs/api-catalogue-maintenance/data/kinds.json",
+     "read": "2026-12-07T00:00:00.000Z",
+     "model": 0,
+     "definition": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+     "authority": {
+      "id": "{id}.v1",
+      "version": 0,
+      "digest": null
+     }
+    },
+    "emblem": null,
+    "words": {
+     "actor": "caller",
+     "intent": "Answer {target} to the caller, as an API response.",
+     "outcome": null,
+     "promise": null,
+     "columns": "filled"
+    },
+    "label": "current",
+    "identity": {
+     "family": "{id}",
+     "siblings": [],
+     "callers": [],
+     "product": false,
+     "domain": null,
+     "proposed": null,
+     "disposition": null
+    },
+    "experience": null,
+    "given": {
+     "contract": "{id}-request.v1",
+     "fields": []
+    },
+    "event": {
+     "id": "{id}-requested",
+     "state": null
+    },
+    "providers": [
+     {
+      "id": "generic-capability-invocation",
+      "name": "generic-capability-invocation",
+      "role": "platform",
+      "declared": true,
+      "fixture": false,
+      "via": null,
+      "emblem": null
+     },
+     {
+      "id": "{target}",
+      "name": "{target}",
+      "role": "capability",
+      "declared": true,
+      "fixture": false,
+      "via": null,
+      "emblem": null
+     }
+    ],
+    "slots": [
+     {
+      "id": "{id}-prepare",
+      "platform": "sda-authority-transformation-port.v1"
+     },
+     {
+      "id": "{id}-call",
+      "platform": "generic-capability-invocation.v1"
+     },
+     {
+      "id": "{id}-answer",
+      "platform": "sda-authority-transformation-port.v1"
+     }
+    ],
+    "operations": [
+     {
+      "name": "prepare",
+      "kind": "transformation",
+      "slot": "{id}-prepare",
+      "provider": null,
+      "calls": null,
+      "dispatch": false,
+      "language": "plain",
+      "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"executionTarget\":{\"op\":\"literal\",\"value\":\"{target}\"},\"executionNamespace\":{\"op\":\"literal\",\"value\":\"sidefx:capabilities\"},\"executionScenario\":{\"op\":\"literal\",\"value\":\"{target}\"},\"inputType\":{\"op\":\"literal\",\"value\":\"json\"},\"dispatchRequest\":{\"op\":\"path\",\"path\":\"\"}}}}",
+      "digest": null
+     },
+     {
+      "name": "call",
+      "kind": "invocation",
+      "slot": "{id}-call",
+      "provider": "generic-capability-invocation",
+      "calls": "{target}",
+      "dispatch": true,
+      "language": "plain",
+      "binding": "{\"providerId\":\"generic-capability-invocation\",\"authoritySource\":\"DATABASE\",\"capabilityIdPath\":\"executionTarget\",\"namespacePath\":\"executionNamespace\",\"scenarioPath\":\"executionScenario\",\"requestPath\":\"dispatchRequest\",\"resultPath\":\"result\",\"lineageMode\":\"retain-nested-execution\"}",
+      "digest": null
+     },
+     {
+      "name": "answer",
+      "kind": "transformation",
+      "slot": "{id}-answer",
+      "provider": null,
+      "calls": null,
+      "dispatch": false,
+      "language": "plain",
+      "binding": "{\"expression\":{\"op\":\"object\",\"fields\":{\"contractId\":{\"op\":\"literal\",\"value\":\"api-response.v1\"},\"status\":{\"op\":\"literal\",\"value\":200},\"body\":{\"op\":\"path\",\"path\":\"result\"}}}}",
+      "digest": null
+     }
+    ],
+    "then": {
+     "contract": "{id}-result.v1",
+     "variants": [
+      {
+       "id": "RETURNED",
+       "classification": "success"
+      }
+     ],
+     "named": []
+    }
+   }
+  }
+ ]
+}

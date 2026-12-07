@@ -27,6 +27,7 @@ body.pp-body { overflow: hidden; background: var(--pp-bg); color: var(--pp-ink);
 .pp-pop[data-pp-open] { display: block; }
 .pp-act .pp-pop[data-pp-open] { display: flex; align-items: center; gap: .45rem; }
 .pp-pop strong { display: block; margin-bottom: .15rem; }
+.pp-pop-keeps { display: block; margin-top: .35rem; padding-top: .35rem; border-top: 1px solid var(--pp-line); color: var(--pp-muted); }
 .pp-kbd { display: inline-block; min-width: 1.4em; padding: .05rem .35rem; border: 1px solid var(--pp-line); border-bottom-width: 2px; border-radius: .3rem; background: var(--pp-bg); color: var(--pp-muted); font: 600 .72rem/1.3 ui-monospace, "Cascadia Mono", monospace; text-align: center; white-space: nowrap; }
 
 /* the shell */

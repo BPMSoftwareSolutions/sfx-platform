@@ -1,0 +1,234 @@
+{
+  "$schema": "contracts/experience.schema.json",
+  "about": "How a capability's UI/UX contract is composed from its circuit, as data. The capability is the microservice; its UI/UX contract is the microfrontend the platform projects from it: a form for its inputs, a view for each event its run sends (the request, then each step as it starts, ends or fails), and a view for each outcome with what the person can do next. Beats, kinds of value, tones and components are the capability experience's own vocabulary (vocabulary, read where that design keeps it); the controls, the offers, the rules a draft is derived by, the run calls the front end makes and the surfaces a change is published to are this design's extension of it. Nothing here names a capability.",
+  "vocabulary": "experience/data/kinds.json",
+  "look": "experience.css",
+  "engine": {
+    "chart": "experience-chart.js",
+    "document": "experience-document.js",
+    "width": 520
+  },
+  "controls": {
+    "text": {
+      "word": "Text box",
+      "glyph": "pilcrow",
+      "types": [
+        "string"
+      ]
+    },
+    "area": {
+      "word": "Paragraph",
+      "glyph": "page",
+      "types": [
+        "string"
+      ]
+    },
+    "number": {
+      "word": "Number",
+      "glyph": "calc",
+      "types": [
+        "integer",
+        "number"
+      ]
+    },
+    "toggle": {
+      "word": "Switch",
+      "glyph": "check",
+      "types": [
+        "boolean"
+      ]
+    },
+    "select": {
+      "word": "List",
+      "glyph": "list",
+      "types": [
+        "enum"
+      ]
+    },
+    "segmented": {
+      "word": "Buttons",
+      "glyph": "rows",
+      "types": [
+        "enum"
+      ]
+    },
+    "json": {
+      "word": "JSON",
+      "glyph": "braces",
+      "types": [
+        "object",
+        "any"
+      ]
+    },
+    "list": {
+      "word": "Items",
+      "glyph": "rows",
+      "types": [
+        "array"
+      ]
+    },
+    "fixed": {
+      "word": "Fixed",
+      "glyph": "pin",
+      "types": [
+        "const"
+      ]
+    }
+  },
+  "values": [
+    "words",
+    "number",
+    "badge",
+    "long",
+    "document"
+  ],
+  "panels": [
+    "facts",
+    "table",
+    "sections",
+    "document",
+    "chart"
+  ],
+  "offers": {
+    "again": {
+      "word": "Change the input",
+      "glyph": "pencil",
+      "about": "Back to the form, what was asked kept in it."
+    },
+    "retry": {
+      "word": "Try again",
+      "glyph": "refresh",
+      "about": "The same input, run again."
+    },
+    "open": {
+      "word": "Open it",
+      "glyph": "external",
+      "about": "Opens what it made, from the value the outcome shows."
+    },
+    "copy": {
+      "word": "Copy",
+      "glyph": "copy",
+      "about": "Copies the value the outcome shows."
+    },
+    "download": {
+      "word": "Download",
+      "glyph": "download",
+      "about": "Downloads the document the outcome shows."
+    }
+  },
+  "derive": {
+    "model": "ask",
+    "offers": {
+      "good": [
+        "again"
+      ],
+      "bad": [
+        "retry",
+        "again"
+      ],
+      "partial": [
+        "retry"
+      ]
+    },
+    "unmatched": "unmatched",
+    "folds": [
+      "statement"
+    ]
+  },
+  "request": {
+    "object": "capability",
+    "operation": "observe"
+  },
+  "wires": [
+    {
+      "id": "admit",
+      "method": "POST",
+      "path": "/sfx/v1/runs",
+      "glyph": "admission",
+      "from": "inputs",
+      "to": "events"
+    },
+    {
+      "id": "events",
+      "method": "GET",
+      "path": "/sfx/v1/runs/{runId}/events/stream",
+      "glyph": "signal",
+      "from": "events",
+      "to": "events"
+    },
+    {
+      "id": "output",
+      "method": "GET",
+      "path": "/sfx/v1/runs/{runId}/output",
+      "glyph": "receipt",
+      "from": "events",
+      "to": "outcomes"
+    }
+  ],
+  "surfaces": {
+    "estate": {
+      "glyph": "database"
+    },
+    "api": {
+      "glyph": "cloud"
+    }
+  },
+  "preview": {
+    "about": "The kept run a composed page is previewed with, read where the estate retains it when the design's server starts (scripts/evidence.mjs) and held in memory, never written. Each bind says where the run kept what the capability's output would carry at a pointer; a bind that stands for something the run did not make says what stands for it. A source a region gathers reads its own kept outcome, at the cells named here. What no bind reaches stays unread, and says so. A bind names the step whose answer carries it (by), so a step is offered the panels its own answer can fill; the UI/UX contracts named in reuse are the estate's kept ones whose capability's output sits in the kept run at their at, read where they are kept, never copied.",
+    "run": "2fc04e79-1147-4c43-87fc-5545d825e875",
+    "label": "McDonald's, run 2fc04e79",
+    "cells": [
+      "result"
+    ],
+    "binds": [
+      {
+        "pointer": "/companyName",
+        "kept": "/invocationResult/result/companyName"
+      },
+      {
+        "pointer": "/ticker",
+        "kept": "/invocationResult/result/ticker"
+      },
+      {
+        "pointer": "/analysis/fpaScore",
+        "kept": "/invocationResult/result/fpaScore",
+        "by": "analyze"
+      },
+      {
+        "pointer": "/analysis/fpaGrade",
+        "kept": "/invocationResult/result/fpaGrade",
+        "by": "analyze"
+      },
+      {
+        "pointer": "/analysis/document",
+        "kept": "/invocationResult/result/delivery/content",
+        "by": "analyze"
+      },
+      {
+        "pointer": "/explanation/document",
+        "kept": "/invocationResult/result/delivery/content",
+        "by": "explain-position",
+        "stands": "The commentary the run's report had its model write"
+      },
+      {
+        "pointer": "/explanation/model",
+        "kept": "/invocationResult/result/modelTestimony/analyst/receipt/model",
+        "by": "explain-position",
+        "stands": "The model that wrote the run's commentary"
+      },
+      {
+        "pointer": "/explanation/tokensOut",
+        "kept": "/invocationResult/result/modelTestimony/analyst/receipt/usage/outputTokens",
+        "by": "explain-position",
+        "stands": "What the run's commentary model wrote"
+      }
+    ],
+    "reuse": [
+      {
+        "experience": "experience/data/experiences/generate-executive-financial-report.json",
+        "at": "/invocationResult/result",
+        "about": "The kept run is the report's own run, so the report's UI/UX contract reads the same output: each of its panels whose pointers a bind carries is offered to this capability's steps and regions, re-pointed."
+      }
+    ]
+  }
+}

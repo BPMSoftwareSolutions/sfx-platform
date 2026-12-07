@@ -1,0 +1,420 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/kinds.json",
+  "title": "What every part of a circuit is",
+  "description": "Each kind of part the blueprint draws (data/kinds.json): its label, glyph and tone, where it lives in a circuit, what it refers to and what refers to it (so a removal shows what it touches and takes what it leaves), and the actions its lens offers. And the kinds of step, the input types with the control each gets in a UI/UX contract, the glyph of each way a run ends, a new capability's blank, and the step templates the Add step editor offers. A kind lives in a circuit (its where a path in the circuit document) or in one of the estate's own collections (its where @ and the collection's path, as estate names it): one with a scope belongs to the capability its scope field names (a model role, to the capability it is asked in); one without belongs to the estate itself (the MCP catalogue's servers, tools and entries).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "kinds",
+    "opKinds",
+    "types",
+    "outcomes",
+    "blank",
+    "steps",
+    "estate"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/kinds.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "kinds": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9-]*$",
+        "maxLength": 80
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "label",
+          "glyph",
+          "tone",
+          "actions"
+        ],
+        "properties": {
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "tone": {
+            "enum": [
+              "gold",
+              "blue",
+              "violet",
+              "magenta",
+              "green",
+              "red",
+              "amber",
+              "cyan",
+              "plain",
+              "warn",
+              "ok",
+              "info",
+              "danger"
+            ]
+          },
+          "where": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "many": {
+            "type": "boolean"
+          },
+          "key": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          },
+          "refs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "kind",
+                "how"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "how": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            }
+          },
+          "cascade": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "field"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            }
+          },
+          "usedBy": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "how"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "how": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*$",
+              "maxLength": 80
+            }
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "For a kind in one of the estate's collections: the field naming the capability an item belongs to. Absent, the item belongs to the estate."
+          },
+          "surface": {
+            "enum": [
+              "estate",
+              "api"
+            ],
+            "description": "The surface a change to it is published to: the estate's declarations (the default) or the API catalogue (data/experience.json surfaces)."
+          }
+        }
+      },
+      "required": [
+        "capability",
+        "given",
+        "field",
+        "event",
+        "operation",
+        "slot",
+        "provider",
+        "model",
+        "then",
+        "variant",
+        "experience",
+        "observe"
+      ]
+    },
+    "estate": {
+      "description": "The estate's own collections, each by the path the workbench keeps it at and the path in the bundle it is read from.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*(.[a-z][A-Za-z0-9]*)*$",
+        "maxLength": 60
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*(.[a-z][A-Za-z0-9]*)*$",
+        "maxLength": 60
+      }
+    },
+    "opKinds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          }
+        }
+      },
+      "required": [
+        "statement",
+        "invocation",
+        "transformation",
+        "other"
+      ]
+    },
+    "types": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "string",
+          "integer",
+          "number",
+          "boolean",
+          "enum",
+          "const",
+          "object",
+          "array",
+          "any"
+        ]
+      },
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "glyph",
+          "control"
+        ],
+        "properties": {
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "control": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20
+          }
+        }
+      }
+    },
+    "outcomes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success",
+        "failure",
+        "unmatched"
+      ],
+      "properties": {
+        "success": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+        },
+        "failure": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+        },
+        "unmatched": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+        }
+      }
+    },
+    "blank": {
+      "type": "object",
+      "description": "A new capability, every {id} filled with its id."
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "needs",
+          "ops",
+          "slots",
+          "providers"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          },
+          "needs": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "name",
+                "capability",
+                "role"
+              ]
+            }
+          },
+          "via": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ops": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object"
+            }
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "platform"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                },
+                "platform": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

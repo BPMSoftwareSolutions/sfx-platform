@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/review-checks.json",
+  "title": "The ontology review's checks and the reviews they count (designs/circuit-maintenance, draft)",
+  "description": "What the lay-out tool (scripts/review.mjs) runs over a kept read of the estate: the sample it reads, the circuits the workbench holds, the fixtures' names, the domains an ID places a capability in, the status vocabulary's sets, and every check as data (what it runs over, its condition, its words and its repair); and the reviews before the one kept, each measured or illustrative, that the review's trend counts. A check is a condition in one small language (all, any, not, is, empty, matches, differs), never code.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/checks"
+    },
+    {
+      "$ref": "#/$defs/history"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 48
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "level": {
+      "enum": [
+        "identity",
+        "affordance",
+        "scenario",
+        "execution",
+        "physical"
+      ]
+    },
+    "condition": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 2,
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "not": {
+          "$ref": "#/$defs/condition"
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z_]*$"
+        },
+        "is": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "empty": {
+          "type": "boolean"
+        },
+        "matches": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "differs": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z_]*$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "short",
+        "level",
+        "severity",
+        "scope",
+        "over",
+        "where",
+        "line",
+        "about",
+        "evidence",
+        "repair"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "short": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "level": {
+          "$ref": "#/$defs/level"
+        },
+        "severity": {
+          "enum": [
+            "danger",
+            "warn",
+            "info"
+          ]
+        },
+        "scope": {
+          "enum": [
+            "catalogue",
+            "sample",
+            "topology"
+          ]
+        },
+        "over": {
+          "type": "string",
+          "pattern": "^(entries|declarations|mechanics|terms|topology|rows:[a-z_]+|variants)$",
+          "description": "The records it runs over: the catalogue's entries, the sampled declarations, the mechanics, the status words, the topology, or a set of the sampled declarations' rows."
+        },
+        "of": {
+          "$ref": "#/$defs/condition",
+          "description": "The records it counts out of: absent, all of them."
+        },
+        "where": {
+          "$ref": "#/$defs/condition",
+          "description": "What it finds."
+        },
+        "subject": {
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z_]*$",
+          "description": "The member a found record is ranked by, the largest first."
+        },
+        "line": {
+          "$ref": "#/$defs/words",
+          "description": "What it found, a template over its counts and its subject ({n} of {of})."
+        },
+        "about": {
+          "$ref": "#/$defs/words"
+        },
+        "alert": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "when",
+            "words"
+          ],
+          "properties": {
+            "when": {
+              "type": "string"
+            },
+            "words": {
+              "$ref": "#/$defs/words"
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "value"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/words"
+              },
+              "value": {
+                "$ref": "#/$defs/words"
+              }
+            }
+          }
+        },
+        "missing": {
+          "type": "string"
+        },
+        "repair": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "glyph",
+            "lands"
+          ],
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "$ref": "#/$defs/id"
+            },
+            "lands": {
+              "enum": [
+                "capability",
+                "given",
+                "field",
+                "event",
+                "operation",
+                "slot",
+                "provider",
+                "model",
+                "then",
+                "variant",
+                "experience"
+              ],
+              "description": "The kind of circuit part the finding is repaired at (data/kinds.json): the workbench opens it there."
+            },
+            "on": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "description": "Where the read names no circuit the finding stands in (the topology, a word), the held circuits the workbench opens it on."
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$schema",
+        "about",
+        "sample",
+        "drawn",
+        "fixtures",
+        "domains",
+        "vocabulary",
+        "rules",
+        "unassigned"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "contracts/review-checks.schema.json"
+        },
+        "about": {
+          "$ref": "#/$defs/about"
+        },
+        "sample": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "stride",
+            "offset",
+            "include"
+          ],
+          "properties": {
+            "stride": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "include": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "drawn": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "circuits",
+            "providers",
+            "families",
+            "subgroup",
+            "members",
+            "page"
+          ],
+          "properties": {
+            "circuits": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "description": "The capabilities the workbench holds circuits of beside the run's (scripts/capture.mjs): a finding's subject is one of them, or a thing found in one, where the read allows."
+            },
+            "providers": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "families": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            },
+            "subgroup": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "members": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "page": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "description": "What the workbench draws of the review: the circuits it holds, the providers and version families it lays out, and how many of a list it keeps."
+        },
+        "fixtures": {
+          "type": "string",
+          "description": "The pattern a fixture's or a simulator's ID holds."
+        },
+        "domains": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "matches"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 48
+              },
+              "matches": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "vocabulary": {
+          "type": "object"
+        },
+        "rules": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        },
+        "unassigned": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "What the classification calls the product capabilities no domain matches."
+        }
+      }
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "$schema",
+        "about",
+        "measures",
+        "spans",
+        "reviews"
+      ],
+      "properties": {
+        "$schema": {
+          "const": "contracts/review-checks.schema.json"
+        },
+        "about": {
+          "$ref": "#/$defs/about"
+        },
+        "measures": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the measure counts, as its trend is titled."
+              }
+            }
+          }
+        },
+        "spans": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "integer",
+            "minimum": 2
+          }
+        },
+        "reviews": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "at",
+              "label",
+              "basis",
+              "values"
+            ],
+            "properties": {
+              "at": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 12
+              },
+              "basis": {
+                "enum": [
+                  "measured",
+                  "illustrative"
+                ],
+                "description": "measured: a review that read the estate; illustrative: the owner's example, until it is read."
+              },
+              "values": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    }
+  }
+}

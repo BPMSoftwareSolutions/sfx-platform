@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/checks.json",
+  "title": "What the screens find on a command",
+  "description": "data/checks.json: each rule a test over a command's facts against the catalogue's lists; a rule that names a refusal is one the publisher refuses an activation with. The test grammar: all, any, not, is (a field equals a value), empty (a field is empty), in (a field's value, or any of its values, is in a list), out (any of a field's values is not in a list).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "severity",
+    "lists",
+    "lifecycle",
+    "rules"
+  ],
+  "$defs": {
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$"
+    },
+    "field": {
+      "enum": [
+        "id",
+        "routeKey",
+        "platforms",
+        "calls",
+        "fixtures",
+        "governed",
+        "route",
+        "callers"
+      ]
+    },
+    "list": {
+      "enum": [
+        "bootstrap",
+        "routes",
+        "installed",
+        "known",
+        "governed"
+      ]
+    },
+    "test": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+        "all": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/test"
+          }
+        },
+        "any": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/test"
+          }
+        },
+        "not": {
+          "$ref": "#/$defs/test"
+        },
+        "is": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "value"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/field"
+            },
+            "value": {}
+          }
+        },
+        "empty": {
+          "$ref": "#/$defs/field"
+        },
+        "in": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "of"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/field"
+            },
+            "of": {
+              "$ref": "#/$defs/list"
+            }
+          }
+        },
+        "out": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "field",
+            "of"
+          ],
+          "properties": {
+            "field": {
+              "$ref": "#/$defs/field"
+            },
+            "of": {
+              "$ref": "#/$defs/list"
+            }
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "contracts/checks.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "severity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "danger",
+        "warn",
+        "info"
+      ],
+      "patternProperties": {
+        "": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph"
+          ],
+          "properties": {
+            "word": {
+              "type": "string"
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            }
+          }
+        }
+      }
+    },
+    "lists": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "bootstrap",
+        "routes",
+        "installed",
+        "known",
+        "governed"
+      ],
+      "patternProperties": {
+        "": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fixture",
+        "changed",
+        "operator"
+      ],
+      "patternProperties": {
+        "": {
+          "$ref": "#/$defs/code"
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "severity",
+          "title",
+          "short",
+          "about",
+          "test",
+          "repair"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "kind": {
+            "const": "command"
+          },
+          "severity": {
+            "enum": [
+              "danger",
+              "warn",
+              "info"
+            ]
+          },
+          "refuses": {
+            "$ref": "#/$defs/code"
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "short": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "about": {
+            "type": "string"
+          },
+          "test": {
+            "$ref": "#/$defs/test"
+          },
+          "repair": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "editor"
+            ],
+            "properties": {
+              "word": {
+                "type": "string"
+              },
+              "editor": {
+                "enum": [
+                  "route",
+                  "fixture",
+                  "retire",
+                  "new",
+                  null
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

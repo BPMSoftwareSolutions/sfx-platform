@@ -1,0 +1,314 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/surface.json",
+  "title": "Every word the workbench says",
+  "description": "The workbench's words (data/surface.json): the top bar, the view bar, the blueprint's columns and legend, the lights, the change marks, the verbs of the change set, the lens's tiles and actions and their values, the editors, the panels, the toasts, the estate view, the popups and the scene player. A text with {name} is filled from the data. Nothing a page draws is written in its code.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "serial",
+    "top",
+    "viewbar",
+    "lights",
+    "toasts",
+    "estate",
+    "popup",
+    "player",
+    "editor",
+    "panels",
+    "circuit",
+    "states",
+    "verbs",
+    "lens",
+    "review",
+    "versions",
+    "around",
+    "mcp",
+    "xp",
+    "page"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/surface.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "serial": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The number of the next change set."
+    },
+    "top": {
+      "$ref": "#/$defs/words"
+    },
+    "viewbar": {
+      "$ref": "#/$defs/words"
+    },
+    "lights": {
+      "$ref": "#/$defs/words"
+    },
+    "toasts": {
+      "$ref": "#/$defs/words"
+    },
+    "estate": {
+      "$ref": "#/$defs/words"
+    },
+    "popup": {
+      "$ref": "#/$defs/words"
+    },
+    "player": {
+      "$ref": "#/$defs/words"
+    },
+    "editor": {
+      "$ref": "#/$defs/words"
+    },
+    "panels": {
+      "$ref": "#/$defs/words"
+    },
+    "circuit": {
+      "type": "object",
+      "properties": {
+        "legend": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "tone"
+            ],
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "tone": {
+                "enum": [
+                  "gold",
+                  "blue",
+                  "violet",
+                  "magenta",
+                  "green",
+                  "red",
+                  "amber",
+                  "cyan",
+                  "plain",
+                  "warn",
+                  "ok",
+                  "info",
+                  "danger"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          }
+        }
+      },
+      "required": [
+        "added",
+        "edited",
+        "removed"
+      ]
+    },
+    "verbs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          }
+        }
+      },
+      "required": [
+        "add",
+        "set",
+        "remove",
+        "create"
+      ]
+    },
+    "lens": {
+      "type": "object",
+      "required": [
+        "tiles",
+        "actions"
+      ],
+      "properties": {
+        "tiles": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "glyph"
+            ],
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "glyph": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+              },
+              "about": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              }
+            }
+          }
+        },
+        "actions": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "glyph"
+            ],
+            "properties": {
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "glyph": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+              },
+              "panel": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              "editor": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "maxLength": 80
+              },
+              "sel": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "danger": {
+                "type": "boolean"
+              },
+              "view": {
+                "enum": [
+                  "mcp"
+                ],
+                "description": "The view the action opens its editor in, when not the one it is pressed in: mcp, the MCP catalogue."
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      }
+    },
+    "review": {
+      "$ref": "#/$defs/words",
+      "description": "The ontology review's words: its view, levels, chips, lens, tiles and trend. The trend's measures are named by finding: each kept review is measured by those findings."
+    },
+    "versions": {
+      "$ref": "#/$defs/words",
+      "description": "A capability's versions: its family's lineage, the compare and the dispositions a reconcile stages."
+    },
+    "around": {
+      "$ref": "#/$defs/words",
+      "description": "What is around a capability: its callers and what it calls."
+    },
+    "mcp": {
+      "$ref": "#/$defs/words",
+      "description": "The MCP catalogue's words: its view, rows, stages, chips, lens, tiles, the objective tried, editors and popups."
+    },
+    "xp": {
+      "$ref": "#/$defs/words",
+      "description": "The UI/UX contract's words: the microfrontend's three parts, its run calls, the popups, the tiles, the surfaces a change is published to, and the editors that compose it."
+    },
+    "page": {
+      "$ref": "#/$defs/words",
+      "description": "The page's own words: what it says while it reads the run, the catalogue and the circuits; why it cannot stand; and what a run admitted on the person's word said."
+    }
+  },
+  "$defs": {
+    "words": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/value"
+      }
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "string",
+          "maxLength": 600
+        },
+        {
+          "$ref": "#/$defs/words"
+        }
+      ]
+    }
+  }
+}

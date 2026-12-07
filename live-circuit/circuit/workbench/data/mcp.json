@@ -1,0 +1,94 @@
+{
+  "$schema": "contracts/mcp.schema.json",
+  "about": "The MCP catalogue as the platform reads it: the estate's own MCP tooling from the output of read-mcp-catalog (each capability with up to three example inquiries), and the catalogue's own rules: the circuits that read it, connect a server and call a tool, how a tool fills the call's input, the rule the agentic network ranks tools by, and the registry's stages. No declared capability reads the registry's counts, the connected servers or their tools yet: each is drawn as not read yet.",
+  "source": {
+    "file": "GET /sfx/v1/runs/{run}/output (read-mcp-catalog)",
+    "model": null,
+    "procedures": null,
+    "run": null
+  },
+  "circuits": {
+    "catalogue": "read-mcp-catalog",
+    "connect": "connect-mcp-server",
+    "call": "call-mcp-tool"
+  },
+  "callInput": {
+    "connectionId": "server",
+    "tool": "name",
+    "arguments": "arguments"
+  },
+  "registry": {
+    "stages": [
+      {
+        "id": "search",
+        "kind": "SEARCH_PROFILE",
+        "n": null
+      },
+      {
+        "id": "listings",
+        "kind": "SOURCE_LISTING",
+        "n": null
+      },
+      {
+        "id": "analyses",
+        "kind": "BINDING_ANALYSIS",
+        "n": null
+      },
+      {
+        "id": "surfaces",
+        "kind": "DISCOVERED_SURFACE",
+        "n": null
+      },
+      {
+        "id": "connections",
+        "kind": "PROVIDER_CONNECTION",
+        "n": null
+      },
+      {
+        "id": "scenarios",
+        "kind": "PROVIDER_SCENARIO",
+        "n": null
+      },
+      {
+        "id": "verified",
+        "kind": "SCENARIO_VERIFICATION",
+        "n": null
+      }
+    ],
+    "archetypes": []
+  },
+  "servers": [],
+  "tools": [],
+  "tooling": [],
+  "ranking": {
+    "about": "How the agentic network ranks the catalogue for an objective, as analysis.capability_relevance and analysis.v_capability_keyword_index declare it: the objective lower-cased, every character that is not a letter or digit a separator, words of two characters or more, a trailing s dropped from a word of four or more; a tool matches on its declared keywords and the words of its ID (split at hyphens, two characters or more); tools ranked by how many words matched, then by ID. The ranking shortens the first prompt; it grants and denies nothing.",
+    "minWord": 2,
+    "plural": {
+      "longerThan": 3,
+      "drop": "s"
+    },
+    "idSplit": "-",
+    "excluded": [
+      "request-capability-from-objective%",
+      "pursue-objective",
+      "objective-agent-loop",
+      "fulfill-flight-objective",
+      "objective-specialist-lane%"
+    ],
+    "page": 64
+  },
+  "unread": {
+    "/source/model": "unpublished",
+    "/source/procedures": "unpublished",
+    "/registry/stages/n": "not-read-yet",
+    "/registry/archetypes": "not-read-yet",
+    "/servers": "not-read-yet",
+    "/tools": "not-read-yet",
+    "/tooling": "not-read-yet",
+    "/tooling/intent": "unpublished",
+    "/tooling/keywords": "unpublished",
+    "/tooling/roots": "unpublished",
+    "/tooling/inputs": "unpublished",
+    "/tooling/selectable": "unpublished"
+  }
+}

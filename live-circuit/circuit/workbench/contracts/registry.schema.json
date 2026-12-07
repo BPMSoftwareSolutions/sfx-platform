@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "The workbench (circuit maintenance)'s own files (sfx-platform, live-circuit/circuit/workbench)",
+  "description": "Every data document the workbench (circuit maintenance) loads, each held at load to the contract its $schema names, and every contract of its own. The browser and the desktop load and serve exactly these, at /circuit/workbench/<file>; no kept evidence and no tie-out reference is among them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "documents",
+    "contracts"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/registry.schema.json"
+    },
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "file",
+          "as"
+        ],
+        "properties": {
+          "file": {
+            "type": "string",
+            "pattern": "^data/[a-z0-9-]+.json$"
+          },
+          "as": {
+            "enum": [
+              "kinds",
+              "checks",
+              "surface",
+              "look",
+              "experience",
+              "review-checks",
+              "mcp"
+            ],
+            "description": "kinds: every kind of part, its lens actions, step templates and input types; checks: the findings' rules, the run's rules and the severities; surface: every word the workbench draws; look: every size, pace and timing; experience: the extension a UI/UX contract is composed with; review-checks: the ontology review's checks: what it samples, the domains it proposes, the status words and every rule's words."
+          }
+        }
+      }
+    },
+    "contracts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^contracts/[a-z][a-z-]*.schema.json$"
+      }
+    }
+  }
+}

@@ -1,0 +1,149 @@
+// @ts-check
+/**
+ * The API catalogue maintenance screens: their state, the one step every command goes through (a person's click and a scene's are the same
+ * command, read from the part's data-cmd), and the markup each state draws. Narrow and deep: the catalogue opens on its own circuits, its
+ * generations, its commands and its host; any of them opens one level deeper, lit with what it touches, its lens beneath; a command opens
+ * on its scenario circuit, drawn by the circuit maintenance design's own engine. Pure: the prototype renders it, the review page draws
+ * screens from it, and scripts/check.mjs replays every scene through it.
+ */
+import { drawCircuit, esc } from '../../workbench/js/draw.js';
+import { layoutCircuit } from '../../workbench/js/layout.js';
+import { lightsOf } from '../../workbench/js/lights.js';
+import { fill, live } from '../../workbench/js/model.js';
+import { btn, icon } from '../../workbench/js/lens.js';
+import { popupOf as enginePopupOf } from '../../workbench/js/app.js';
+import { drawCatalogue } from './canvas.js';
+import { activate, activeOf, addCommand, catalogueOf, commandOf, edit, findingsOf, genOf, publish, stateOf, tryOf } from './model.js';
+import { catalogPopupOf, cmdKey, commitOf, formOf, lensOf, partOf } from './lens.js';
+
+/** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
+export function initial(D, start = {}) {
+  /** @type {any} */
+  const S = { view: 'catalogue', cap: null, sel: null, editor: null, panel: null, form: {}, changes: [], run: null, toast: null, n: 0, framed: !!start.framed, ...catalogueOf(D) };
+  if (start.cap) { S.view = 'circuit'; S.cap = start.cap; }
+  if (start.sel) S.sel = start.sel;
+  return S;
+}
+
+/** An editor opened on the command a state is on. @param {any} S @param {any} D @param {string} id */
+function openEditor(S, D, id) {
+  const key = id === 'new' ? null : cmdKey(S);
+  if (id !== 'new' && !key) return S;
+  return { ...S, editor: { id, key }, panel: null, form: formOf(S, D, id, key) };
+}
+
+/**
+ * One command. Returns the next state; never touches the page.
+ * @param {any} S @param {any} c @param {any} D
+ */
+export function step(S, c, D) {
+  const T = { ...S, toast: null, n: S.n + 1 };
+  const Tw = D.surface.toasts, refresh = D.catalogue.host?.store?.refreshSeconds ?? '—';
+  if (c.go === 'catalogue') return { ...T, view: 'catalogue', sel: S.view === 'circuit' && commandOf(S.E, S.cap) ? `command:${S.cap}` : S.view === 'circuit' ? null : S.sel, editor: null, panel: null, form: {} };
+  if (c.go === 'circuit') { const cap = cmdKey(S) ?? S.cap; return cap ? step(S, { open: cap }, D) : T; }
+  if (c.open) return { ...T, view: 'circuit', cap: c.open, sel: null, editor: null, panel: null, form: {} };
+  if (c.sel !== undefined) return { ...T, sel: c.sel, editor: null, panel: null, form: {} };
+  if (c.panel !== undefined) return { ...T, panel: c.panel === S.panel ? null : c.panel, editor: null, form: {} };
+  if (c.edit) return openEditor(T, D, c.edit);
+  if (c.up) {
+    if (S.editor) return { ...T, editor: null, form: {} };
+    if (S.panel) return { ...T, panel: null };
+    if (S.view === 'circuit' && S.sel) return { ...T, sel: null };
+    if (S.view === 'circuit') return step(S, { go: 'catalogue' }, D);
+    if (S.sel) return { ...T, sel: null };
+    return T;
+  }
+  if (c.act) {
+    const A = D.surface.lens.actions[c.act];
+    if (!A) return T;
+    if (c.act === 'back') return step(S, { go: 'catalogue' }, D);
+    if (c.act === 'try') {
+      const id = cmdKey(S);
+      if (!id) return T;
+      const result = tryOf(S, D, id);
+      return { ...T, view: 'circuit', cap: id, sel: null, editor: null, panel: null, run: { cap: id, result, n: (S.run?.n ?? 0) + 1 }, toast: fill(Tw.ran, { id, outcome: result.outcome.id }) };
+    }
+    if (c.act === 'publish') {
+      if (!S.changes.length) return T;
+      const next = publish(T, D);
+      const { g, ...rest } = next;
+      return { ...rest, view: 'catalogue', sel: `gen:${g.id}`, panel: null, editor: null, form: {}, toast: fill(Tw.published, { id: g.id }) };
+    }
+    if (c.act === 'activate' || c.act === 'rollback' || c.act === 'forward') {
+      const id = partOf(S.sel).key;
+      if (!genOf(S, id)) return T;
+      const next = activate(T, D, id);
+      const { v, ...rest } = next;
+      const word = !v.ok ? fill(Tw.refused, { id, code: v.refusals[0].code }) : c.act === 'rollback' ? fill(Tw.rolledBack, { id, refresh }) : fill(Tw.activated, { id, refresh });
+      return { ...rest, toast: word };
+    }
+    if (A.editor) return openEditor(T, D, A.editor);
+    return T;
+  }
+  if (c.opt) return { ...T, form: { ...S.form, [c.opt.name]: c.opt.value } };
+  if (c.form) return { ...T, form: { ...S.form, ...c.form } };
+  if (c.cancel) return { ...T, editor: null, form: {} };
+  if (c.commit) {
+    const r = commitOf(S, D);
+    const next = r.add ? addCommand(T, D, r.add) : edit(T, r.edits, D);
+    return { ...next, editor: null, form: {}, sel: r.sel, view: r.add ? 'catalogue' : S.view, toast: fill(Tw.staged, { n: next.changes.length }) };
+  }
+  return T;
+}
+
+/** The parts of a circuit lit with the open one: an operation with its slot and providers, a slot or provider with the operations through it. @param {any} c @param {string} sel */
+function relatedOf(c, sel) {
+  const { kind, key } = partOf(sel);
+  const rel = new Set([sel]);
+  const add = (/** @type {any} */ op) => { rel.add(`operation:${op.name}`); if (op.slot) rel.add(`slot:${op.slot}`); for (const p of [op.provider, op.calls]) if (p) rel.add(`provider:${p}`); };
+  for (const op of (c.operations ?? []).filter(live)) if ((kind === 'operation' && op.name === key) || (kind === 'slot' && op.slot === key) || (kind === 'provider' && (op.provider === key || op.calls === key))) add(op);
+  if (kind === 'field' || kind === 'given') { rel.add('given'); for (const f of c.given?.fields ?? []) rel.add(`field:${f.name}`); }
+  if (kind === 'variant' || kind === 'then') { rel.add('then'); for (const v of c.then?.variants ?? []) rel.add(`variant:${v.id}`); }
+  return rel;
+}
+
+/** A command's circuit as drawn now, lit by its last try, by the circuit maintenance design's engine. @param {any} S @param {any} D */
+export function circuitOf(S, D) {
+  const c = S.E.circuits[S.cap];
+  const lay = layoutCircuit(c, [], D.engine.look.layout, { edit: false });
+  const r = S.run?.cap === S.cap ? S.run.result : null;
+  const E = { ...S.E, roles: [] };
+  const lights = r ? lightsOf(E, D.engine, S.cap, r, null) : new Map();
+  const observed = r ? fill(D.engine.surface.circuit.observed, { id: r.outcome.id, n: r.steps.filter((/** @type {any} */ s) => s.result !== 'skip').length, of: r.steps.length }) : null;
+  const svg = drawCircuit(lay, { D: D.engine, c, cap: S.cap, sel: S.sel, related: S.sel ? relatedOf(c, S.sel) : new Set(), findings: new Map(), lights, observed });
+  return { lay, svg, lights };
+}
+
+/** The popup a part opens on hover or focus. @param {any} S @param {any} D @param {string} t */
+export function popupOf(S, D, t) {
+  if (S.view === 'circuit') return enginePopupOf({ view: 'circuit', E: { ...S.E, roles: [] }, cap: S.cap, last: S.run?.cap === S.cap ? { [S.cap]: S.run.result } : {}, history: { estate: null } }, D.engine, t);
+  return catalogPopupOf(S, D, t);
+}
+
+/** The whole screen for one state. @param {any} S @param {any} D */
+export function view(S, D) {
+  const T = D.surface.top, V = D.surface.viewbar, K = D.kinds;
+  const found = findingsOf(S.E, D);
+  const { kind, key } = partOf(S.sel);
+  // The trail: the catalogue, then what is open in it, or the command's circuit and the part open on it.
+  const crumbs = [btn('crumb:catalogue', { go: 'catalogue' }, `${icon('catalog')}<span>${esc(T.catalogue)}</span>`, `crumb${S.view === 'catalogue' && !S.sel ? ' here' : ''}`)];
+  if (S.view === 'catalogue' && S.sel) {
+    const word = kind === 'gen' && genOf(S, key) ? `${K.states[stateOf(S, genOf(S, key))].word} · ${key}` : kind === 'host' ? D.surface.catalogue.host[key ?? ''].word : kind === 'domain' ? K.domains[key ?? '']?.word ?? key : key;
+    crumbs.push(`<span class="crumb here">${esc(word)}</span>`);
+  }
+  if (S.view === 'circuit') {
+    crumbs.push(btn('crumb:circuit', { open: S.cap }, `${icon(commandOf(S.E, S.cap) ? K.kinds.command.glyph : D.engine.kinds.kinds.capability.glyph)}<span>${esc(S.cap)}</span>`, `crumb${!S.sel ? ' here' : ''}`));
+    if (S.sel) crumbs.push(`<span class="crumb here">${esc(`${D.engine.kinds.kinds[kind ?? '']?.label ?? kind}${key ? ` · ${key}` : ''}`)}</span>`);
+  }
+  const refusing = found.some((f) => f.rule.refuses && S.changes.some((/** @type {any} */ ch) => ch.cap === f.key));
+  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length ? `<i class="count">${S.changes.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !S.changes.length || refusing)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
+  const cap = cmdKey(S) ?? (S.view === 'circuit' ? S.cap : null);
+  const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap]];
+  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id)])}</span>`, `seg-b${S.view === id ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(V.hints[S.view])}</p><div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
+  const canvas = S.view === 'circuit' ? circuitOf(S, D).svg : drawCatalogue(S, D).svg;
+  const below = lensOf(S, D);
+  const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
+  return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'circuit' ? `circuit:${S.cap}` : 'catalogue')}">${canvas}</div><div class="below">${below}</div></main>${toast}`;
+}
+
+export { activeOf };

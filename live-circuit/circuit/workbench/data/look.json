@@ -1,0 +1,229 @@
+{
+ "$schema": "contracts/look.schema.json",
+ "about": "How the workbench looks and moves: the blueprint's sizes in the drawing's own units (laid out by js/layout.js), the estate view's chips and gutters, the camera (the margin round what it frames, the closest it comes in screen pixels per drawing unit, the least it shows a whole drawing at before it opens on the run's page instead, its glide in ms, the wheel's zoom per pixel, the drag that takes it over), the pickers, the run's pace (ms per hop between parts, the dwell at a step, the dwell at the outcome) and the scene player's timing in ms (the cursor's least and most travel, a press, characters typed per second, a hover, the least hold after a step, the hold per word said, the gap between actions, the speeds offered, the player's height in px). The colours are the stylesheet's custom properties, in dark and light. The MCP catalogue (mcp): its margins and rows, the circuit and stage chips, each server with its tool pips, the estate's tools as dots by verb, the model chips, how many tiles a lens shows, and the page sizes a role can choose.",
+ "art": "/circuit/console/{href}",
+ "layout": {
+  "pad": 16,
+  "head": 42,
+  "gap": 26,
+  "given": {
+   "w": 220
+  },
+  "then": {
+   "w": 236
+  },
+  "col": {
+   "pad": 10,
+   "head": 26
+  },
+  "contract": {
+   "h": 32
+  },
+  "pill": {
+   "h": 24,
+   "gap": 7,
+   "inset": 8
+  },
+  "middle": {
+   "top": 26,
+   "least": 460
+  },
+  "provider": {
+   "w": 214,
+   "h": 54,
+   "gap": 16
+  },
+  "slot": {
+   "w": 156,
+   "h": 34,
+   "gap": 10,
+   "rise": 34
+  },
+  "event": {
+   "w": 320,
+   "h": 30,
+   "rise": 22
+  },
+  "lane": {
+   "per": 7,
+   "pad": 12,
+   "head": 20,
+   "foot": 20,
+   "gap": 18,
+   "least": 180,
+   "rise": 28
+  },
+  "op": {
+   "w": 124,
+   "h": 62,
+   "gap": 14
+  },
+  "model": {
+   "w": 124,
+   "h": 22,
+   "gap": 12
+  },
+  "add": {
+   "w": 40,
+   "h": 40
+  },
+  "boundary": {
+   "w": 330,
+   "gap": 8
+  },
+  "experience": {
+   "w": 270
+  },
+  "observe": {
+   "h": 42,
+   "gap": 14
+  },
+  "wire": {
+   "r": 8,
+   "under": 12
+  }
+ },
+ "estate": {
+  "pad": 40,
+  "title": 62,
+  "width": 3200,
+  "gutter": 96,
+  "lane": 24,
+  "lanes": 4,
+  "laneStep": 9,
+  "chip": {
+   "head": 36,
+   "foot": 44,
+   "body": 300,
+   "inset": 10,
+   "least": 440,
+   "most": 1060
+  }
+ },
+ "review": {
+  "pad": 28,
+  "title": 64,
+  "head": 150,
+  "width": 1850,
+  "gutter": 12,
+  "rowGap": 26,
+  "where": 4,
+  "chip": {
+   "w": 330,
+   "h": 226,
+   "head": 40,
+   "body": 146,
+   "inset": 10,
+   "foot": 40
+  },
+  "version": {
+   "w": 300,
+   "body": 150
+  },
+  "around": {
+   "side": 330,
+   "middle": 760,
+   "gap": 120,
+   "h": 200,
+   "mh": 460,
+   "most": 5
+  },
+  "card": {
+   "w": 320,
+   "h": 88,
+   "thumb": 96,
+   "inset": 8
+  }
+ },
+ "camera": {
+  "margin": 60,
+  "most": 1.3,
+  "least": 0.55,
+  "glide": 520,
+  "wheel": 0.0015,
+  "drag": 4
+ },
+ "pickers": {
+  "capabilities": 6,
+  "terms": 12
+ },
+ "run": {
+  "hop": 120,
+  "step": 200,
+  "end": 900
+ },
+ "player": {
+  "speed": 1,
+  "least": 260,
+  "most": 900,
+  "click": 260,
+  "cps": 38,
+  "hover": 1900,
+  "hold": 1200,
+  "perWord": 250,
+  "gap": 260,
+  "speeds": [
+   1,
+   1.5,
+   2,
+   0.5
+  ],
+  "height": 140
+ },
+ "mcp": {
+  "pad": 28,
+  "title": 64,
+  "head": 170,
+  "width": 1850,
+  "gutter": 12,
+  "rowGap": 26,
+  "where": 8,
+  "offer": 6,
+  "pages": [
+   32,
+   64,
+   128
+  ],
+  "circuit": {
+   "w": 420,
+   "h": 150,
+   "head": 34,
+   "inset": 8
+  },
+  "stage": {
+   "w": 180,
+   "h": 92,
+   "arrow": 28
+  },
+  "server": {
+   "w": 818,
+   "head": 62,
+   "inset": 12,
+   "cols": 4,
+   "pip": {
+    "w": 192,
+    "h": 40,
+    "gap": 8
+   }
+  },
+  "group": {
+   "w": 166,
+   "head": 28,
+   "inset": 10,
+   "cols": 11,
+   "dot": 9,
+   "gap": 4,
+   "least": 3
+  },
+  "model": {
+   "w": 290,
+   "h": 96,
+   "arrow": 38
+  }
+ },
+ "xp": {
+  "disc": 52,
+  "r": 18,
+  "glyph": 20
+ }
+}

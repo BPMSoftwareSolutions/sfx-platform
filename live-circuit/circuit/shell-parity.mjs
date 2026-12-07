@@ -12,7 +12,8 @@
 export const OBSERVED = [
   { id: 'explorer', place: 'explorer', view: 'circuit', address: '/circuit/explorer?capability=generate-executive-financial-report', subject: 'generate-executive-financial-report' },
   { id: 'experience', place: 'explorer', view: 'experience', address: '/circuit/experience?run={run}', subject: 'Run {short}' },
-  { id: 'ontology', place: 'ontology', section: 'findings', address: '/circuit/ontology/findings', subject: 'Ontology review' },
+  { id: 'ontology', place: 'maintenance', view: 'review', address: '/circuit/ontology', subject: 'Ontology review' },
+  { id: 'api-catalogue', place: 'api-catalogue', address: '/circuit/api-catalogue', subject: 'API capability catalogue' },
 ];
 const fill = (t, r) => t.replace(/\{([a-z]+)\}/g, (m, k) => r[k] ?? m);
 // The subject an observed page is titled by, from the address it was observed at: the experience names its run.

@@ -1,5 +1,9 @@
 # The ontology maintenance surface
 
+**Historical record.** These eleven screens were retired on 2026-12-07. Maintenance's Ontology review
+(`/circuit/ontology`) replaced them; read the [maintenance skill](../maintenance/README.md). Their code is gone, and
+this guide no longer describes the product.
+
 Implementation guide. The [product contract](../../sla/product-contract.md) governs
 (its row *Ontology maintenance*).
 

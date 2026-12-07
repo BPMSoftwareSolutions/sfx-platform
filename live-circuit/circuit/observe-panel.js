@@ -131,6 +131,18 @@ export function inlineGraph(event) {
     Array.isArray(graph.cells) && Array.isArray(graph.edges) ? graph : null;
 }
 
+// A graph read's answer, by root. The API host answers with every graph the run captured, each under its own root
+// ({ status, runId, graphs: [{ rootExecutionId, projection }] }); an answer that is one graph is that graph. Anything
+// else holds none, and a marker it does not answer is a declared gap.
+export function graphsRead(body) {
+  if (inlineGraph({ payload: body })) return new Map([[body.rootExecutionId, body]]);
+  const graphs = Array.isArray(body?.graphs) ? body.graphs : [];
+  return new Map(graphs.filter(g => inlineGraph({ payload: g?.projection }) && g.projection.rootExecutionId === g.rootExecutionId)
+    .map(g => [g.rootExecutionId, g.projection]));
+}
+// The graph a marker names, from what a graph read answered: its own root's, or the one graph where it names no root.
+const graphFor = (graphs, root) => root ? graphs.get(root) ?? null : graphs.size === 1 ? [...graphs.values()][0] : null;
+
 export function apiRecord(event, graph) {
   if (event.kind === 'run.admitted') return null;
   const kind = event.kind === 'run.started' ? 'run-start' : event.kind === 'run.exited' ? 'run-end' : 'observation';
@@ -226,10 +238,14 @@ export function createObservePanel(hooks) {
         const marker = event.kind === 'graph.captured' ? event.payload : null;
         const markerRoot = typeof marker?.rootExecutionId === 'string' && marker.rootExecutionId ? marker.rootExecutionId : null;
         let graph = inlineGraph(event);
+        // One graph read answers every graph the run has captured so far; a later marker it did not answer reads again.
+        if (marker && !graph) graph = graphFor(selected.graphs ??= new Map(), markerRoot);
         if (marker && !graph) {
           try {
-            graph = await read(`${prefix}/${encodeURIComponent(selected.id)}/graph${markerRoot ? `?rootExecutionId=${encodeURIComponent(markerRoot)}` : ''}`);
+            const answered = graphsRead(await read(`${prefix}/${encodeURIComponent(selected.id)}/graph${markerRoot ? `?rootExecutionId=${encodeURIComponent(markerRoot)}` : ''}`));
             if (signal.aborted || run !== selected) return;
+            for (const [root, g] of answered) selected.graphs.set(root, g);
+            graph = graphFor(answered, markerRoot) ?? marker;
           } catch (error) {
             // A nested graph the host cannot serve (a retained capture without
             // that projection) is a declared gap, not a run failure: the

@@ -1,7 +1,8 @@
 // Browser files shared by the web image and the legacy same-origin observer.
 import consoleRegistry from './console/registry.json' with { type: 'json' };
 import experienceRegistry from './experience/registry.json' with { type: 'json' };
-import ontologyRegistry from './ontology/registry.json' with { type: 'json' };
+import workbenchRegistry from './workbench/registry.json' with { type: 'json' };
+import apiCatalogueRegistry from './api-catalogue/registry.json' with { type: 'json' };
 import shellRegistry from './shell/registry.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
@@ -9,13 +10,16 @@ const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' 
 const consoleFiles = ['registry.json', ...consoleRegistry.documents.map(d => d.file), ...consoleRegistry.contracts, ...Object.values(consoleRegistry.emblems)];
 // The capability experience's own files, exactly as its registry lists them.
 const experienceFiles = ['registry.json', ...experienceRegistry.documents.map(d => d.file), ...experienceRegistry.contracts];
-// The ontology maintenance surface's own files, exactly as its registry lists them, and its screens, one address each.
-const ontologyFiles = ['registry.json', ...ontologyRegistry.documents.map(d => d.file), ...ontologyRegistry.contracts];
-const ontologyScreens = ontologyRegistry.documents.filter(d => d.as === 'page').map(d => d.file.replace(/^data\/pages\/|\.json$/g, ''));
+// Maintenance's own files (the circuit maintenance workbench), exactly as its registry lists them, and the modules its page reaches.
+const workbenchFiles = ['registry.json', ...workbenchRegistry.documents.map(d => d.file), ...workbenchRegistry.contracts];
+const workbenchModules = ['page','data','app','camera','morph','draw','layout','lens','lights','estate','ontology','mcp','experience','panels','model','reads','runs','circuit-of','run-of','mcp-of','review-of'];
+// The API catalogue's own files, exactly as its registry lists them, and the modules of its own its page reaches (the rest are Maintenance's).
+const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts];
+const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','sha256'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
-const placeAddresses = navigation.places.filter(p => !['explorer', 'ontology'].includes(p.id))
+const placeAddresses = navigation.places.filter(p => !['explorer', 'maintenance', 'api-catalogue'].includes(p.id))
   .flatMap(p => p.sections ? p.sections.map(s => p.address.replace('{section}', s.id)) : [p.address]);
 export const CIRCUIT_FILES = new Map([
   // The one shell both apps draw (shell.js), its engine and its own data.
@@ -37,11 +41,16 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/experience.css', ['experience.css', 'text/css; charset=utf-8']],
   ...['experience.js','experience-print.js','experience-pdf.js','experience-fill.js','experience-data.js','experience-derive.js','experience-align.js','experience-timeline.js','experience-stage.js','experience-document.js','experience-chart.js','experience-values.js','experience-export.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
   ...experienceFiles.map(file => ['/circuit/experience/' + file, ['experience/' + file, 'application/json; charset=utf-8']]),
-  // The ontology maintenance surface (/circuit/ontology/<screen>): its page at every screen, its engine and its own data.
-  ...['', ...ontologyScreens.map(s => '/' + s)].map(s => ['/circuit/ontology' + s, ['ontology.html', 'text/html; charset=utf-8']]),
-  ['/circuit/ontology.css', ['ontology.css', 'text/css; charset=utf-8']],
-  ...['ontology.js','ontology-data.js','ontology-review.js','ontology-scope.js'].map(name => ['/circuit/' + name, [name, 'text/javascript; charset=utf-8']]),
-  ...ontologyFiles.map(file => ['/circuit/ontology/' + file, ['ontology/' + file, 'application/json; charset=utf-8']]),
+  // Maintenance: one page at each of its views' addresses (In the estate, Ontology review, MCP catalogue), its engine and its own data.
+  ...navigation.places.find(p => p.id === 'maintenance').views.items.map(v => [v.address, ['workbench.html', 'text/html; charset=utf-8']]),
+  ['/circuit/workbench.css', ['workbench.css', 'text/css; charset=utf-8']],
+  ...workbenchModules.map(name => ['/circuit/workbench/js/' + name + '.js', ['workbench/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...workbenchFiles.map(file => ['/circuit/workbench/' + file, ['workbench/' + file, 'application/json; charset=utf-8']]),
+  // The API catalogue (/circuit/api-catalogue): its page, its engine and its own data, drawn by Maintenance's engine.
+  ['/circuit/api-catalogue', ['api-catalogue.html', 'text/html; charset=utf-8']],
+  ['/circuit/api-catalogue.css', ['api-catalogue.css', 'text/css; charset=utf-8']],
+  ...apiCatalogueModules.map(name => ['/circuit/api-catalogue/js/' + name + '.js', ['api-catalogue/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...apiCatalogueFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, 'application/json; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
@@ -111,7 +120,7 @@ export const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'estate', 'deck', 'decks', 'deck-slide',
   'projects', 'providers', 'build', 'services', 'workspace', 'shell', 'place.html', 'place.js',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

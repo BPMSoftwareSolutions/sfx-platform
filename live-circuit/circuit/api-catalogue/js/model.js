@@ -1,0 +1,212 @@
+// @ts-check
+/**
+ * The API capability catalogue as the screens maintain it: its commands (each a record of the catalogue and the circuit its document holds),
+ * the changes staged to them, every generation of the catalogue and the pointer that names the active one, and the publisher's lifecycle as
+ * publish-host-capabilities.feature declares it: a publication stores immutable documents under their digests and grants nothing; an
+ * activation verifies the candidate whole (every command compiles, every fixture runs under it and ends as it expects, nothing it names is
+ * refused) and moves the pointer only from the catalogue it was published after; a rollback moves the pointer back to an earlier catalogue
+ * by its digest; a command is retired by activating a catalogue without it; each answers a receipt. Edits, staging and runs are the circuit
+ * maintenance design's own (its js/model.js), so a change here is the same datum as a change there. Pure; nothing here names a command.
+ */
+import { apply, clone, estateOf, fillAll, get, live, runOf, settle, stage } from '../../workbench/js/model.js';
+import { sha256 } from './sha256.js';
+
+/** A digest's first eight hex characters, as the record names a catalogue. @param {string | null | undefined} d */
+export const short = (d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 8);
+/** A generation's ID: its number and its digest's start. @param {number} n @param {string} d */
+export const genId = (n, d) => `${n}@${short(d)}`;
+/** A route as one key: its method and its path. @param {any} r */
+export const routeKey = (r) => (r ? `${r.method} ${r.path}` : null);
+
+// ------------------------------------------------------------------ the catalogue as staged
+
+/** The state the screens start from: the catalogue as read, its active generation named by the pointer, nothing staged. @param {any} D */
+export function catalogueOf(D) {
+  const E = { ...estateOf(D), roles: [] };
+  const gens = D.catalogue.generations.map((/** @type {any} */ g) => ({ ...g, mine: false, served: true, refused: null }));
+  const active = gens.find((/** @type {any} */ g) => g.state === 'active');
+  return { E, gens, pointer: active?.id ?? null, snaps: {}, receipts: [] };
+}
+
+/** The commands the catalogue holds as staged (a retired one stays drawn until it is published). @param {any} E */
+export const commandsOf = (E) => E.commands;
+/** A command as staged. @param {any} E @param {string | null} id */
+export const commandOf = (E, id) => E.commands.find((/** @type {any} */ c) => c.id === id) ?? null;
+/** A generation. @param {any} S @param {string | null} id */
+export const genOf = (S, id) => S.gens.find((/** @type {any} */ g) => g.id === id) ?? null;
+/** The generation the pointer names. @param {any} S */
+export const activeOf = (S) => genOf(S, S.pointer);
+
+/** Where a generation stands now: active where the pointer names it, refused where its activation was, a candidate until it is first served, else as the record left it. @param {any} S @param {any} g */
+export function stateOf(S, g) {
+  if (g.id === S.pointer) return 'active';
+  if (g.refused) return 'refused';
+  if (g.mine) return g.served ? 'past' : 'candidate';
+  return g.state === 'active' ? 'past' : g.state;
+}
+
+// ------------------------------------------------------------------ the checks
+
+/** The lists a command is checked against (checks.json `lists`), each null where it is not read. @param {any} E @param {any} D @returns {Record<string, string[] | null>} */
+export function listsOf(E, D) {
+  // A list no published read carries is null: a test on it holds no finding (hits).
+  const C = D.catalogue, boot = C.bootstrap;
+  const known = boot ? new Set([...D.estate, ...boot.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]) : null;
+  return {
+    bootstrap: boot ? boot.map((/** @type {any} */ b) => b.id) : null,
+    routes: boot ? boot.flatMap((/** @type {any} */ b) => b.routes.map(routeKey)) : null,
+    installed: C.installed ?? null,
+    known: known ? [...known] : null,
+    governed: C.governed?.capabilities ?? null,
+  };
+}
+
+/** What every command has to be checked by: its record, its route as one key, the platforms its circuit's slots run on. @param {any} E @param {any} cmd */
+export function factsOf(E, cmd) {
+  const c = E.circuits[cmd.id];
+  return { ...cmd, routeKey: routeKey(cmd.route), platforms: (c?.slots ?? []).filter(live).map((/** @type {any} */ s) => s.platform) };
+}
+
+/** Does a rule's test hold for a command's facts? @param {any} t @param {any} item @param {Record<string, string[] | null>} L @returns {boolean} */
+function holds(t, item, L) {
+  if (t.all) return t.all.every((/** @type {any} */ x) => holds(x, item, L));
+  if (t.any) return t.any.some((/** @type {any} */ x) => holds(x, item, L));
+  if (t.not) return !holds(t.not, item, L);
+  if (t.is) return get(item, t.is.field) === t.is.value;
+  if (t.empty) { const v = get(item, t.empty); return v == null || v === '' || (Array.isArray(v) && v.length === 0); }
+  if (t.in) return hits(t, item, L).length > 0;
+  if (t.out) return hits(t, item, L).length > 0;
+  throw new Error(`no test ${Object.keys(t)}`);
+}
+
+/** The values a test names: those of its field in its list (in), or not in it (out), through every test it holds; none where the list is not read. @param {any} t @param {any} item @param {Record<string, string[] | null>} L @returns {string[]} */
+function hits(t, item, L) {
+  if (t.all || t.any) return (t.all ?? t.any).filter((/** @type {any} */ x) => holds(x, item, L)).flatMap((/** @type {any} */ x) => hits(x, item, L));
+  const q = t.in ?? t.out;
+  if (!q) return [];
+  const of = L[q.of];
+  if (of == null) return [];
+  return [].concat(get(item, q.field) ?? []).filter((x) => x != null && (t.in ? of.includes(x) : !of.includes(x)));
+}
+
+/** Every finding on one command, each with the values it names. @param {any} E @param {any} cmd @param {any} D @param {Record<string, string[] | null>} [L] */
+export function findingsOfCommand(E, cmd, D, L = listsOf(E, D)) {
+  const item = factsOf(E, cmd);
+  return D.checks.rules.filter((/** @type {any} */ r) => holds(r.test, item, L)).map((/** @type {any} */ r) => ({ rule: r, key: cmd.id, t: `command:${cmd.id}`, what: [...new Set(hits(r.test, item, L))] }));
+}
+
+/** Every finding on the catalogue as staged, the most severe first. @param {any} E @param {any} D */
+export function findingsOf(E, D) {
+  const L = listsOf(E, D), order = Object.keys(D.checks.severity);
+  return E.commands.filter(live).flatMap((/** @type {any} */ c) => findingsOfCommand(E, c, D, L)).sort((a, b) => order.indexOf(a.rule.severity) - order.indexOf(b.rule.severity));
+}
+
+/** A command's worst finding's severity, or null. @param {any[]} found @param {string} id @param {any} D */
+export function worstOf(found, id, D) {
+  const order = Object.keys(D.checks.severity);
+  return found.filter((f) => f.key === id).map((f) => f.rule.severity).sort((a, b) => order.indexOf(a) - order.indexOf(b))[0] ?? null;
+}
+
+// ------------------------------------------------------------------ edits
+
+/** Apply edits (the circuit maintenance design's own) and stage what they change. @param {any} S @param {any[]} edits @param {any} D */
+export function edit(S, edits, D) {
+  let E = S.E, changes = S.changes;
+  for (const e of edits) { const r = apply(E, e, D); E = r.estate; changes = stage(changes, r.changes); }
+  return { ...S, E, changes };
+}
+
+/** A new command from a template: its circuit, named by the digest of what it holds, and its record. @param {any} D @param {any} v the form: id, target, domain, method, path, callers */
+export function newCommandOf(D, v) {
+  const T = D.kinds.templates.find((/** @type {any} */ t) => t.id === v.template) ?? D.kinds.templates[0];
+  const c = fillAll(clone(T.circuit), { id: v.id, target: v.target });
+  c.source = { ...c.source, definition: `sha256:${sha256(JSON.stringify({ ...c, source: null }))}` };
+  const file = fillAll(D.kinds.document, { id: v.id, domain: v.domain });
+  const record = {
+    id: v.id, domain: v.domain, route: v.path ? { method: v.method, path: v.path } : null, callers: v.callers, meaning: c.words.intent, telemetry: null, timeout: null,
+    input: c.given.contract, output: c.then.contract, document: { file, digest: c.source.definition, bytes: JSON.stringify(c).length }, fixtures: [], since: null, revised: [],
+    calls: [fillAll(T.calls, { target: v.target })], cli: false, governed: false,
+  };
+  return { circuit: c, record };
+}
+
+/** Add a new command: its circuit into the estate the screens keep, its record into the catalogue, staged. @param {any} S @param {any} D @param {any} v */
+export function addCommand(S, D, v) {
+  const { circuit, record } = newCommandOf(D, v);
+  const next = { ...S, E: { ...S.E, circuits: { ...S.E.circuits, [record.id]: { ...circuit, _state: 'added' } } } };
+  return edit(next, [{ verb: 'add', cap: record.id, kind: 'command', value: record }], D);
+}
+
+// ------------------------------------------------------------------ the lifecycle
+
+/** A command's document digest: as read where nothing about it changed, else the digest of its record and circuit as staged. @param {any} E @param {any} cmd @param {Set<string>} changed */
+function documentOf(E, cmd, changed) {
+  if (!changed.has(cmd.id)) return cmd.document;
+  const { document, ...rest } = cmd;
+  const text = JSON.stringify({ record: rest, circuit: E.circuits[cmd.id] ?? null });
+  return { ...document, digest: `sha256:${sha256(text)}`, bytes: text.length };
+}
+
+/**
+ * Publish what is staged as a candidate: each changed document stored under its digest, the catalogue stored naming every command's document
+ * digest, the generation after the most recent and the digest it follows. The pointer does not move; nothing is served from it.
+ * @param {any} S @param {any} D
+ */
+export function publish(S, D) {
+  const E = settle(S.E);
+  const changed = new Set(S.changes.map((/** @type {any} */ ch) => ch.cap));
+  const commands = E.commands.map((/** @type {any} */ c) => ({ ...c, document: documentOf(E, c, changed) }));
+  const follows = activeOf(S);
+  const n = Math.max(...S.gens.map((/** @type {any} */ g) => g.generation)) + 1;
+  const manifest = { contractId: D.kinds.manifest, generation: n, follows: follows.digest, capabilities: commands.map((/** @type {any} */ c) => ({ capabilityId: c.id, documentDigest: c.document.digest })) };
+  const digest = `sha256:${sha256(JSON.stringify(manifest))}`;
+  const ids = commands.map((/** @type {any} */ c) => c.id);
+  const g = {
+    id: genId(n, digest), generation: n, digest, follows: follows.digest, publish: null, read: null, activate: null, pointer: null, rolledBack: null, revision: D.catalogue.host?.revision ?? null,
+    added: ids.filter((id) => !follows.commands.includes(id)), revised: [...changed].filter((id) => follows.commands.includes(id) && ids.includes(id)), retired: follows.commands.filter((/** @type {string} */ id) => !ids.includes(id)),
+    commands: ids, change: null, note: null, withdrawn: null, state: 'candidate', mine: true, served: false, refused: null,
+  };
+  const receipt = { kind: 'publish', gen: g.id, before: S.pointer, after: S.pointer, fixtures: [], code: null };
+  return { ...S, E: { ...E, commands }, changes: [], gens: [...S.gens, g], snaps: { ...S.snaps, [g.id]: { commands, circuits: E.circuits } }, receipts: [...S.receipts, receipt], g };
+}
+
+/**
+ * Verify a candidate whole, as an activation does: every command it names compiles, nothing it names is refused (each rule that names a
+ * refusal), every fixture it declares runs under it and ends at the outcome it expects, and the pointer still names the catalogue it follows.
+ * A generation the record keeps was verified when it was first activated.
+ * @param {any} S @param {any} D @param {string} id
+ */
+export function verifyOf(S, D, id) {
+  const g = genOf(S, id), snap = S.snaps[id];
+  if (!snap) return { ok: true, kept: true, compiled: g.commands.length, refusals: [], fixtures: [] };
+  const E = { circuits: snap.circuits, commands: snap.commands, roles: [] };
+  const L = listsOf(E, D);
+  /** @type {Map<string, Set<string>>} */
+  const by = new Map();
+  for (const c of snap.commands) for (const f of findingsOfCommand(E, c, D, L)) if (f.rule.refuses) { if (!by.has(f.rule.refuses)) by.set(f.rule.refuses, new Set()); /** @type {Set<string>} */ (by.get(f.rule.refuses)).add(c.id); }
+  const fixtures = snap.commands.flatMap((/** @type {any} */ c) => c.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => {
+    const r = runOf(E, D.engine, c.id, null);
+    return { cmd: c.id, i, expect: f.outcome, got: r.outcome.id, ok: r.outcome.id === f.outcome };
+  }));
+  const R = D.checks.lifecycle;
+  const failed = fixtures.filter((x) => !x.ok);
+  if (failed.length) by.set(R.fixture, new Set(failed.map((x) => x.cmd)));
+  if (activeOf(S).digest !== g.follows) by.set(R.changed, new Set());
+  const refusals = [...by].map(([code, ids]) => ({ code, ids: [...ids] }));
+  return { ok: !refusals.length, kept: false, compiled: snap.commands.length, refusals, fixtures };
+}
+
+/** Ask for a generation to be activated: verified, then the pointer moved to it; refused, the pointer stays. @param {any} S @param {any} D @param {string} id */
+export function activate(S, D, id) {
+  const v = verifyOf(S, D, id);
+  const before = S.pointer;
+  const gens = S.gens.map((/** @type {any} */ g) => (g.id === id ? { ...g, refused: v.ok ? null : v, served: g.served || v.ok, verified: v } : g));
+  const receipt = { kind: v.ok ? (genOf(S, id).generation < activeOf(S).generation ? 'rollback' : 'activate') : 'refused', gen: id, before, after: v.ok ? id : before, fixtures: v.fixtures, code: v.refusals[0]?.code ?? null };
+  return { ...S, gens, pointer: v.ok ? id : before, receipts: [...S.receipts, receipt], v };
+}
+
+/** The last receipt a generation's publication, activation or rollback answered. @param {any} S @param {string} id */
+export const receiptOf = (S, id) => [...S.receipts].reverse().find((/** @type {any} */ r) => r.gen === id) ?? null;
+
+/** Try a command as staged: its circuit run by the circuit maintenance design's rules. @param {any} S @param {any} D @param {string} id */
+export const tryOf = (S, D, id) => runOf({ ...S.E, roles: [] }, D.engine, id, null);

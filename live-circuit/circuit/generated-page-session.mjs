@@ -1,4 +1,5 @@
 // Generic transport for a sandboxed generated page. The host owns all requests.
+import {graphsRead} from './observe-panel.js';
 export const BRIDGE='sidefx-page-bridge.v1';
 export const validRun=id=>typeof id==='string'&&/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
 export function eventIdentity(e,runId){return (!e?.runId||e.runId===runId)&&Number.isSafeInteger(e?.cursor)&&e.cursor>0&&['sfx','sda'].some(prefix=>e.eventId===`urn:${prefix}-api:run-event:${runId}:${e.cursor}`);}
@@ -56,8 +57,11 @@ export class PageRun {
       graph=e.payload;
       if(!Array.isArray(graph?.cells)||!Array.isArray(graph?.edges)){
         const root=graph?.rootExecutionId;
-        graph=await this.json(`/workspace/runs/${this.id}/graph${root?'?rootExecutionId='+encodeURIComponent(root):''}`);
-        if(root&&graph.rootExecutionId!==root)throw Error('Captured graph root mismatch');
+        // One graph read answers every graph the run captured, each under its own root (observe-panel.js graphsRead).
+        this.graphs??=new Map();
+        if(!this.graphs.has(root))for(const[r,g]of graphsRead(await this.json(`/workspace/runs/${this.id}/graph${root?'?rootExecutionId='+encodeURIComponent(root):''}`)))this.graphs.set(r,g);
+        graph=root?this.graphs.get(root)??null:this.graphs.size===1?[...this.graphs.values()][0]:null;
+        if(root&&!graph&&this.graphs.size)throw Error('Captured graph root mismatch');
       }
       if(graph?.observationType!=='execution-graph-captured.v1'||!Array.isArray(graph.cells)||!Array.isArray(graph.edges))throw Error('Captured execution graph unavailable');
     }

@@ -12,7 +12,7 @@ export async function prepare(destination) {
   await mkdir(destination);
   const files = new Map();
   for (const [route, [file, type]] of CIRCUIT_FILES) {
-    if (!/^\/[a-zA-Z0-9./_-]*$/.test(route) || !/^(assets\/|(console|experience|ontology|shell)\/([a-z]+\/){0,2})?[a-zA-Z0-9_-]+(\.[a-z0-9]+){1,2}$/.test(file))
+    if (!/^\/[a-zA-Z0-9./_-]*$/.test(route) || !/^(assets\/|(console|experience|shell|workbench|api-catalogue)\/([a-z]+\/){0,2})?[a-zA-Z0-9_-]+(\.[a-z0-9]+){1,2}$/.test(file))
       throw new Error('Invalid frontend asset: ' + route);
     const guard = type.startsWith('text/html') && !publicPages.has(route);
     if (files.has(file) && files.get(file) !== guard) throw new Error('Inconsistent page access: ' + file);
@@ -33,7 +33,7 @@ export async function prepare(destination) {
     'live-circuit/circuit/download-delivery.mjs',
     'live-circuit/circuit/published-desktop-catalog.mjs',
     'live-circuit/circuit/download-catalog.mjs',
-    'clients/api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', 'live-circuit/circuit/console/registry.json', 'live-circuit/circuit/experience/registry.json', 'live-circuit/circuit/ontology/registry.json', 'live-circuit/circuit/shell/registry.json', 'live-circuit/circuit/shell/data/navigation.json', 'live-circuit/circuit/access-policy.mjs']) {
+    'clients/api/run-response.mjs', 'live-circuit/circuit/web-assets.mjs', 'live-circuit/circuit/console/registry.json', 'live-circuit/circuit/experience/registry.json', 'live-circuit/circuit/workbench/registry.json', 'live-circuit/circuit/api-catalogue/registry.json', 'live-circuit/circuit/shell/registry.json', 'live-circuit/circuit/shell/data/navigation.json', 'live-circuit/circuit/access-policy.mjs']) {
     const output = path.join(destination, name);
     await mkdir(path.dirname(output), { recursive: true });
     await copyFile(new URL('../../' + name, import.meta.url), output);

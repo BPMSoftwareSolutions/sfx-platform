@@ -1,0 +1,168 @@
+{
+ "$schema": "contracts/checks.schema.json",
+ "about": "What the screens find on a command, as data, each rule a test over the command and the facts every command has (its route as one key, the platforms its circuit's slots run on, the capabilities it calls, its fixtures), against the catalogue's own lists: what the image keeps, what it installs, what the estate declares and what the governed lane names. A rule that names a refusal is one the publisher refuses an activation with (publish-host-capabilities.feature), naming the command; the screens find it as the command is changed, before anything is published.",
+ "severity": {
+  "danger": {
+   "word": "Refused",
+   "glyph": "refused"
+  },
+  "warn": {
+   "word": "To do",
+   "glyph": "finding"
+  },
+  "info": {
+   "word": "Note",
+   "glyph": "info"
+  }
+ },
+ "lists": {
+  "bootstrap": "The capabilities and the routes the image's bootstrap keeps, which no catalogue may name.",
+  "routes": "The routes the image's bootstrap keeps, each as its method and its path.",
+  "installed": "The platform capabilities the image's host provider authorities install.",
+  "known": "The capabilities a command may call: the candidate's own commands, the bootstrap, every capability the active catalogue's circuits already call, and the estate's capabilities this design reads.",
+  "governed": "The capabilities that commit declared changes, which run only on the governed lane."
+ },
+ "lifecycle": {
+  "fixture": "HOST_CATALOG_FIXTURE_FAILED",
+  "changed": "HOST_CATALOG_CHANGED",
+  "operator": "HOST_CATALOG_OPERATOR_REQUIRED"
+ },
+ "rules": [
+  {
+   "id": "shadows-bootstrap",
+   "kind": "command",
+   "severity": "danger",
+   "refuses": "HOST_CATALOG_SHADOWS_BOOTSTRAP",
+   "title": "It names what the image keeps",
+   "short": "Shadows the image",
+   "about": "The image's bootstrap is the way back: the capabilities that read, publish and roll back the catalogue. A catalogue that names one of them, or one of their routes, could publish the way back away, so its activation is refused.",
+   "test": {
+    "any": [
+     {
+      "in": {
+       "field": "id",
+       "of": "bootstrap"
+      }
+     },
+     {
+      "in": {
+       "field": "routeKey",
+       "of": "routes"
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Choose another route",
+    "editor": "route"
+   }
+  },
+  {
+   "id": "provider-not-installed",
+   "kind": "command",
+   "severity": "danger",
+   "refuses": "HOST_PROVIDER_NOT_INSTALLED",
+   "title": "It binds a provider the image does not install",
+   "short": "Provider not installed",
+   "about": "A provider's program is code in the image, so a command that needs a new one needs a release of the host first.",
+   "test": {
+    "out": {
+     "field": "platforms",
+     "of": "installed"
+    }
+   },
+   "repair": {
+    "word": "A release of the host installs it",
+    "editor": null
+   }
+  },
+  {
+   "id": "capability-not-declared",
+   "kind": "command",
+   "severity": "danger",
+   "refuses": "CAPABILITY_NOT_DECLARED",
+   "title": "It calls a capability nothing declares",
+   "short": "Calls nothing declared",
+   "about": "Every capability a command calls is declared by the candidate, the bootstrap or the estate, or the activation is refused.",
+   "test": {
+    "out": {
+     "field": "calls",
+     "of": "known"
+    }
+   },
+   "repair": {
+    "word": "Answer from a capability the estate declares",
+    "editor": null
+   }
+  },
+  {
+   "id": "writes-outside-governed-lane",
+   "kind": "command",
+   "severity": "danger",
+   "title": "It commits declared changes outside the governed lane",
+   "short": "Writes ungoverned",
+   "about": "A command that calls a writer of declared changes runs on the governed lane, or its writers commit on an ordinary worker. That is how generation 20 set sql-database-reader's provider role to platform, and why it was rolled back.",
+   "test": {
+    "all": [
+     {
+      "in": {
+       "field": "calls",
+       "of": "governed"
+      }
+     },
+     {
+      "not": {
+       "is": {
+        "field": "governed",
+        "value": true
+       }
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "A release of the host names it in the governed lane",
+    "editor": null
+   }
+  },
+  {
+   "id": "callers-none",
+   "kind": "command",
+   "severity": "warn",
+   "title": "No one may call its route",
+   "short": "No callers",
+   "about": "A routed command answers the callers it names: people signed in, machines, or anyone. With none, its route answers no one.",
+   "test": {
+    "all": [
+     {
+      "not": {
+       "empty": "route"
+      }
+     },
+     {
+      "empty": "callers"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Name its callers",
+    "editor": "route"
+   }
+  },
+  {
+   "id": "fixtures-none",
+   "kind": "command",
+   "severity": "warn",
+   "title": "No fixture proves it answers",
+   "short": "No fixture",
+   "about": "Activation compiles every command of the candidate and runs every fixture it declares. A command with no fixture is proved only to compile.",
+   "test": {
+    "empty": "fixtures"
+   },
+   "repair": {
+    "word": "Add a fixture",
+    "editor": "fixture"
+   }
+  }
+ ]
+}

@@ -1,0 +1,794 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/mcp.json",
+  "title": "The MCP catalogue as the workbench maintains it",
+  "description": "The MCP catalogue the estate declares (data/mcp/catalogue.json, read by scripts/mcp-read.mjs): the provider registry's stages and binding archetypes; each connected MCP server (its listing, surface, endpoint, exchange, credential reference and what it said of itself); each tool a server listed, naming its server, with its fields, the digest of its input schema and the scenarios that verify it; the estate's own MCP tooling (each capability flagged as a tool, with its intent, example inquiries, declared keywords and whether a model can select it); and the rule the agentic network ranks tools by, with the page it offers them in. Procedures are named by the digest of their definitions, a tool's schema by its digest: nothing is copied whole.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "source",
+    "circuits",
+    "callInput",
+    "registry",
+    "servers",
+    "tools",
+    "tooling",
+    "ranking"
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 120
+    },
+    "ref": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "words": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "by": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "n"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "n": {
+            "$ref": "#/$defs/count"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "contracts/mcp.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "model",
+        "procedures"
+      ],
+      "properties": {
+        "file": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The estate model the catalogue was read at; null where the read that answered names none (unread names it)."
+        },
+        "procedures": {
+          "anyOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relevance",
+                "keywordIndex",
+                "agent",
+                "catalog",
+                "connect",
+                "call"
+              ],
+              "properties": {
+                "relevance": {
+                  "$ref": "#/$defs/digest"
+                },
+                "keywordIndex": {
+                  "$ref": "#/$defs/digest"
+                },
+                "agent": {
+                  "$ref": "#/$defs/digest"
+                },
+                "catalog": {
+                  "$ref": "#/$defs/digest"
+                },
+                "connect": {
+                  "$ref": "#/$defs/digest"
+                },
+                "call": {
+                  "$ref": "#/$defs/digest"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The digests of the procedures the rules come from; null where no read carried them (unread names it)."
+        },
+        "run": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[0-9a-f-]{36}$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The run whose output the tooling was read from (read-mcp-catalog), or null where none was read."
+        }
+      }
+    },
+    "circuits": {
+      "description": "The capabilities that read the catalogue, connect a server and call a tool: each a circuit in data/circuits.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogue",
+        "connect",
+        "call"
+      ],
+      "properties": {
+        "catalogue": {
+          "$ref": "#/$defs/id"
+        },
+        "connect": {
+          "$ref": "#/$defs/id"
+        },
+        "call": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "callInput": {
+      "description": "How a tool fills the call circuit's input: each of its fields from the tool's server, the tool's name, or a scenario's arguments.",
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-z][A-Za-z0-9]*$",
+        "maxLength": 60
+      },
+      "additionalProperties": {
+        "enum": [
+          "server",
+          "name",
+          "arguments"
+        ]
+      }
+    },
+    "registry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stages",
+        "archetypes"
+      ],
+      "properties": {
+        "stages": {
+          "description": "The registry's stages in order, from what its searches found to what a scenario verified.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "n"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "search",
+                  "listings",
+                  "analyses",
+                  "surfaces",
+                  "connections",
+                  "scenarios",
+                  "verified"
+                ]
+              },
+              "kind": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z_]*$",
+                "maxLength": 60
+              },
+              "n": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/count"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "How many the stage holds; null where no read carried it (unread names it): the page says it is not read yet."
+              },
+              "of": {
+                "$ref": "#/$defs/count"
+              },
+              "by": {
+                "$ref": "#/$defs/by"
+              }
+            }
+          }
+        },
+        "archetypes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "binding",
+              "mechanics",
+              "estateHas"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/id"
+              },
+              "binding": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 120
+              },
+              "mechanics": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 400
+              },
+              "estateHas": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            }
+          }
+        }
+      }
+    },
+    "servers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "listing",
+          "surface",
+          "binding",
+          "mechanism",
+          "endpoint",
+          "exchange",
+          "credential",
+          "server",
+          "instructions"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/ref"
+          },
+          "listing": {
+            "$ref": "#/$defs/ref"
+          },
+          "surface": {
+            "$ref": "#/$defs/ref"
+          },
+          "binding": {
+            "$ref": "#/$defs/id"
+          },
+          "mechanism": {
+            "$ref": "#/$defs/id",
+            "description": "The capability that calls its tools."
+          },
+          "endpoint": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "url",
+              "transport"
+            ],
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^https://",
+                "maxLength": 300
+              },
+              "transport": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              }
+            }
+          },
+          "exchange": {
+            "$ref": "#/$defs/id"
+          },
+          "credential": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200,
+                "description": "A credential reference, never a secret."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "server": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "title",
+              "version",
+              "protocol",
+              "offers"
+            ],
+            "properties": {
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "version": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "protocol": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "offers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              }
+            }
+          },
+          "instructions": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/words"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "server",
+          "name",
+          "title",
+          "description",
+          "readOnly",
+          "fields",
+          "input",
+          "output",
+          "scenarios"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 300,
+            "description": "The server's ID and the tool's name, joined by #."
+          },
+          "server": {
+            "$ref": "#/$defs/ref"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.-]+$",
+            "maxLength": 120
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/words"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "readOnly": {
+            "type": "boolean"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "type",
+                "required"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 80
+                },
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 20
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "input": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/digest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "output": {
+            "type": "boolean"
+          },
+          "scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "title",
+                "arguments",
+                "given",
+                "when",
+                "then",
+                "expect",
+                "verdict",
+                "held",
+                "status",
+                "framing"
+              ],
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/ref"
+                },
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "arguments": {
+                  "type": "object"
+                },
+                "given": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "when": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "then": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 600
+                },
+                "expect": {
+                  "$ref": "#/$defs/count"
+                },
+                "verdict": {
+                  "anyOf": [
+                    {
+                      "enum": [
+                        "PASS",
+                        "FAIL"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "held": {
+                  "$ref": "#/$defs/count"
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^[A-Z][A-Z_]*$",
+                      "maxLength": 40
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "framing": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 40
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "tooling": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "intent",
+          "inquiries",
+          "keywords",
+          "roots",
+          "inputs",
+          "selectable",
+          "excluded"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/id"
+          },
+          "intent": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inquiries": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            }
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9 -]*$",
+              "maxLength": 60
+            }
+          },
+          "roots": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/count"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many root scenarios it declares; null where no read carried it."
+          },
+          "inputs": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/count"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How many inputs its root scenario takes; null where no read carried it."
+          },
+          "selectable": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "One root scenario with one input: a model can select it. null where no read carried its roots and inputs."
+          },
+          "excluded": {
+            "type": "boolean",
+            "description": "An objective orchestrator, never a tool of the objective agent."
+          }
+        }
+      }
+    },
+    "ranking": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "minWord",
+        "plural",
+        "idSplit",
+        "excluded",
+        "page"
+      ],
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "minWord": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "plural": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "longerThan",
+            "drop"
+          ],
+          "properties": {
+            "longerThan": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "drop": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4
+            }
+          }
+        },
+        "idSplit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*%?$",
+            "maxLength": 80
+          }
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The tools a turn offers at once (the agent's slice size)."
+        }
+      }
+    },
+    "unread": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^/[A-Za-z0-9/_-]*$",
+        "maxLength": 200
+      },
+      "additionalProperties": {
+        "enum": [
+          "unpublished",
+          "details-unavailable",
+          "contract-unread",
+          "catalogue-unread",
+          "not-read-yet"
+        ]
+      },
+      "description": "Each member no read carried, by its pointer, with its reason: unpublished (no published read carries it), not-read-yet (no declared capability reads it yet). A check never holds on an unread member, and the page draws it as not read yet."
+    }
+  }
+}

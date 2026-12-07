@@ -1,0 +1,299 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/kinds.json",
+  "title": "The kinds of thing the API catalogue maintenance screens keep",
+  "description": "data/kinds.json: the command kind the circuit engine's edits apply to, the domains, callers and methods a command is drawn with, the states a generation stands in, the admission route, the manifest and receipt contracts and a command's document path, the shapes a new command starts from, and where the circuit engine is read. Nothing here names a command.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "engine",
+    "kinds",
+    "estate",
+    "domains",
+    "callers",
+    "methods",
+    "states",
+    "admission",
+    "manifest",
+    "receipt",
+    "document",
+    "templates"
+  ],
+  "$defs": {
+    "glyph": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "tone": {
+      "enum": [
+        "blue",
+        "green",
+        "amber",
+        "red",
+        "plain",
+        "violet",
+        "teal"
+      ]
+    },
+    "worded": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word",
+        "glyph"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "glyph": {
+          "$ref": "#/$defs/glyph"
+        },
+        "tone": {
+          "$ref": "#/$defs/tone"
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "contracts/kinds.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "engine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "design",
+        "estate"
+      ],
+      "properties": {
+        "design": {
+          "const": "designs/circuit-maintenance"
+        },
+        "estate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "circuits",
+            "tools"
+          ],
+          "properties": {
+            "circuits": {
+              "type": "string"
+            },
+            "tools": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "command"
+      ],
+      "properties": {
+        "command": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "label",
+            "glyph",
+            "tone",
+            "where",
+            "many",
+            "key"
+          ],
+          "properties": {
+            "label": {
+              "type": "string"
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            },
+            "where": {
+              "const": "@commands"
+            },
+            "many": {
+              "const": true
+            },
+            "key": {
+              "const": "id"
+            }
+          }
+        }
+      }
+    },
+    "estate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commands"
+      ],
+      "properties": {
+        "commands": {
+          "const": "catalogue.commands"
+        }
+      }
+    },
+    "domains": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/worded"
+      }
+    },
+    "callers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "user",
+        "machine",
+        "anonymous"
+      ],
+      "properties": {
+        "user": {
+          "$ref": "#/$defs/worded"
+        },
+        "machine": {
+          "$ref": "#/$defs/worded"
+        },
+        "anonymous": {
+          "$ref": "#/$defs/worded"
+        }
+      }
+    },
+    "methods": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "GET",
+          "POST",
+          "PUT",
+          "PATCH",
+          "DELETE"
+        ]
+      }
+    },
+    "states": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "active",
+        "candidate",
+        "refused",
+        "withdrawn",
+        "rolled-back",
+        "past"
+      ],
+      "patternProperties": {
+        "": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/worded"
+            },
+            {
+              "required": [
+                "tone"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "admission": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "path",
+        "by"
+      ],
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "by": {
+          "type": "string"
+        }
+      }
+    },
+    "manifest": {
+      "type": "string",
+      "pattern": "\\.v[0-9]+$"
+    },
+    "receipt": {
+      "type": "string",
+      "pattern": "\\.v[0-9]+$"
+    },
+    "document": {
+      "type": "string",
+      "pattern": "\\{domain\\}.*\\{id\\}"
+    },
+    "templates": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "word",
+          "glyph",
+          "about",
+          "calls",
+          "circuit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "word": {
+            "type": "string"
+          },
+          "glyph": {
+            "$ref": "#/$defs/glyph"
+          },
+          "about": {
+            "type": "string"
+          },
+          "calls": {
+            "type": "string"
+          },
+          "circuit": {
+            "type": "object",
+            "description": "The circuit a new command starts as, its {id}, {name}, {target} and the like filled from what is typed; once filled it holds the circuit maintenance design's circuit contract (scripts/check.mjs fills it and holds it).",
+            "required": [
+              "id",
+              "given",
+              "operations",
+              "providers",
+              "slots",
+              "then"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

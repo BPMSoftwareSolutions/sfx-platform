@@ -1,0 +1,78 @@
+/*
+ * The API catalogue maintenance screens: what they add to the circuit maintenance design's stylesheet (styles/circuit.css there, which they
+ * wear for the top bar, the views, the blueprint, the lens, the editors, the change set, the popups and the player). Every colour is one of
+ * its custom properties, so dark and light hold here unchanged.
+ *
+ * The platform's copy (sfx-platform, live-circuit/circuit/api-catalogue.css), value for value, scoped to the page's surface inside the one
+ * shell (.wb-surface), over the workbench's own look (workbench.css).
+ */
+@scope (.wb-surface) {
+.ac-cat .chip.ac { --tone: var(--blue); }
+.ac-cat .chip.ac .chip-g { color: var(--tone); fill: none; stroke: currentColor; }
+.ac-cat .chip.ac.cir { --tone: var(--violet); }
+.ac-cat .chip.ac.host { --tone: var(--cyan); }
+.ac-cat .chip.ac.dom { --tone: var(--ink3); }
+.ac-cat .chip.ac.dom .chip-g { color: var(--blue); }
+.ac-dom-box { fill: color-mix(in srgb, var(--panel) 40%, transparent); stroke: var(--line); stroke-width: 1.5; stroke-dasharray: 2 0; }
+.ac-cat .chip.ac.dom.is-on .ac-dom-box { stroke: var(--blue); stroke-width: 2.5; }
+.ac-cat .chip.ac.dom.is-off { opacity: 1; }
+.ac-cat .chip.ac.dom.is-off .ac-dom-box { opacity: 0.5; }
+
+/* Generations: green where the pointer stands, blue a candidate, red refused or withdrawn, amber rolled back, grey served before. */
+.ac-cat .chip.ac.gen.g-active { --tone: var(--green); }
+.ac-cat .chip.ac.gen.g-candidate { --tone: var(--blue); }
+.ac-cat .chip.ac.gen.g-candidate .chip-box { stroke-dasharray: 6 4; }
+.ac-cat .chip.ac.gen.g-refused, .ac-cat .chip.ac.gen.g-withdrawn { --tone: var(--red); }
+.ac-cat .chip.ac.gen.g-rolled-back { --tone: var(--amber); }
+.ac-cat .chip.ac.gen.g-past { --tone: var(--ink3); }
+.ac-cat .chip.ac.gen.g-active .chip-box { fill: color-mix(in srgb, var(--green) 12%, var(--panel)); stroke-width: 3; }
+.ac-big { fill: var(--ink); font-size: 24px; font-weight: 800; }
+.ac-st { color: var(--tone) !important; }
+.ac-next { fill: none; stroke: var(--line2); stroke-width: 2; }
+.ac-arc { fill: none; stroke: var(--amber); stroke-width: 2; stroke-dasharray: 5 4; opacity: 0.85; }
+.ac-arc.withdrawn { stroke: var(--red); }
+.ac-arc-head { fill: none; stroke: var(--amber); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ac-arc-head.withdrawn { stroke: var(--red); }
+.ac-pointer { cursor: pointer; outline: none; }
+.ac-pointer .chip-g { color: var(--green); fill: none; stroke: currentColor; }
+.ac-ptr { fill: var(--green); font-size: 12px; font-weight: 700; }
+.ac-pointer:hover .ac-ptr, .ac-pointer:focus-visible .ac-ptr { text-decoration: underline; }
+
+/* Commands: a chip holding its blueprint, its method and path, who may call it, its fixtures and its worst finding. */
+.ac-cat .chip.ac.cmd.sev-danger { --tone: var(--red); }
+.ac-cat .chip.ac.cmd.st-added .chip-box, .ac-cat .chip.ac.cmd.st-edited .chip-box { stroke-dasharray: 7 4; stroke: var(--gold); }
+.ac-cat .chip.ac.cmd.st-removed { opacity: 0.5; }
+.ac-cat .chip.ac.cmd .strike { stroke: var(--red); stroke-width: 2; }
+.ac-meth { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 10.5px; font-weight: 800; fill: var(--green); }
+.ac-meth.m-POST { fill: var(--amber); }
+.ac-who { color: var(--ink2) !important; }
+.ac-fx { color: var(--green) !important; }
+.ac-flag { stroke: var(--bg); stroke-width: 1; }
+.ac-flag.sev-warn { fill: var(--amber); } .ac-flag.sev-danger { fill: var(--red); } .ac-flag.sev-info { fill: var(--blue); }
+.chip-n.mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+
+/* The bootstrap the image keeps: a locked dot for each capability, solid where it answers a route. */
+.ac-boot { fill: color-mix(in srgb, var(--violet) 35%, transparent); stroke: var(--violet); stroke-width: 0.8; cursor: pointer; outline: none; }
+.ac-boot.routed { fill: var(--violet); }
+.ac-boot:hover, .ac-boot:focus-visible, .ac-boot.is-sel { stroke: var(--ink); stroke-width: 1.6; }
+.ac-boot.is-off { opacity: 0.35; }
+
+/* The lens: a try's run, the refusals an edit would meet, the capabilities a new command may answer from. */
+.ac-run { display: grid; gap: 10px; padding: 12px 14px; border-radius: 13px; border: 1px solid color-mix(in srgb, var(--green) 35%, var(--line)); background: color-mix(in srgb, var(--green) 4%, var(--panel)); }
+.ac-run-h { margin: 0; display: flex; gap: 9px; align-items: center; flex-wrap: wrap; }
+.ac-run-h .ic { color: var(--green); }
+.ac-run-h span { color: var(--ink2); font-size: 13px; }
+.ac-would { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ac-would li { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); font-size: 12.5px; }
+.ac-would li b { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 11.5px; }
+.ac-would li span { color: var(--ink2); }
+.ac-would .sev-danger { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); } .ac-would .sev-danger .ic, .ac-would .sev-danger b { color: var(--red); }
+.ac-would .sev-warn .ic, .ac-would .sev-warn b { color: var(--amber); }
+.ac-pick .opt span { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; }
+
+/* A route in a tile reads as a path: the method and its path in the code face, wrapped where it must. */
+[data-t="tile:route"] .tile-v, [data-t="tile:bt-routes"] .tile-v { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px; }
+
+/* The catalogue holds some fifty chips: they enter quicker than the estate's dozen, so the whole catalogue stands within a second. */
+:scope.estate-intro .ac-cat .chip { animation-delay: calc(var(--i) * 16ms); }
+}

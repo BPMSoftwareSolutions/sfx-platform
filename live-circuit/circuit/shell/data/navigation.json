@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/navigation.schema.json",
- "about": "The one navigation sfx-platform's web and desktop apps draw (sfx-website design sfx-platform-web-desktop-application-parity, 566d6a7f): every place, its sections and address, the bar, the trail, the status bar, the palette, every command with its keys, the session and the theme. A client adds only its frame and the carriers its shell document declares.",
+ "about": "The one navigation sfx-platform's web and desktop apps draw: every place in the rail, its sections and its address, the bar, the trail, the status bar, the command palette, every command with its keys, the session and the theme. A client adds its frame and the carriers its shell document declares, and nothing else.",
  "product": {
   "brand": "SideFX",
   "glyph": "brand",
@@ -38,7 +38,8 @@
       "title": "The capability experience",
       "about": "The run as the person who asked for it lives it, every capability it invoked a card under its UI/UX contract; or a capability's UI/UX contract beside its circuit."
      }
-    ]
+    ],
+    "keeps": "Both views keep the run and its clock: the run strip stands over each, the same."
    },
    "strip": {
     "label": "Run strip",
@@ -97,96 +98,55 @@
    }
   },
   {
-   "id": "ontology",
-   "label": "Ontology",
-   "glyph": "meaning",
+   "id": "maintenance",
+   "label": "Maintenance",
+   "glyph": "wand",
    "group": "main",
-   "address": "/circuit/ontology/{section}",
-   "title": "Ontology review",
-   "about": "Where the estate's ontology is kept sound: the review's repair queue, each finding opening where it is repaired, every repair a change set.",
+   "address": "/circuit/maintenance",
+   "title": "Circuit maintenance",
+   "about": "Where the estate is kept, on the circuits you already read: every capability a run reached, the ontology review's checks and the MCP catalogue, each opening narrow and deep on the circuit where a change, repair or removal is made, tried as a run and kept in one change set until it is submitted.",
    "needs": "session",
-   "section": "findings",
-   "sections": [
-    {
-     "id": "findings",
-     "label": "Findings",
-     "glyph": "finding",
-     "title": "Ontology review",
-     "about": "The ontology review: every check of the estate's declarations, the repair queue first."
-    },
-    {
-     "id": "explorer",
-     "label": "Semantic graph",
-     "glyph": "relations",
-     "title": "Semantic graph",
-     "about": "A declaration and what it references, one hop or two, drawn as a graph.",
-     "was": "Explorer"
-    },
-    {
-     "id": "declarations",
-     "label": "Declarations",
-     "glyph": "file",
-     "title": "Repair declaration",
-     "about": "A declaration through its five semantic levels, repaired one level at a time."
-    },
-    {
-     "id": "classification",
-     "label": "Classification",
-     "glyph": "folders",
-     "title": "Classification manager",
-     "about": "Every product capability in a proposed domain tree."
-    },
-    {
-     "id": "providers",
-     "label": "Provider identity",
-     "glyph": "layers",
-     "title": "Provider identity",
-     "about": "A provider the estate refuses or cannot place, and how it is resolved.",
-     "was": "Providers"
-    },
-    {
-     "id": "relationships",
-     "label": "Relationships",
-     "glyph": "network",
-     "title": "Relationships",
-     "about": "What depends on a capability, read from inside every sampled declaration."
-    },
-    {
-     "id": "vocabulary",
-     "label": "Vocabulary",
-     "glyph": "ledger",
-     "title": "Outcome vocabulary",
-     "about": "The status words outcomes use, in sets of near-synonyms, each with its review."
-    },
-    {
-     "id": "generations",
-     "label": "Generations",
-     "glyph": "revision",
-     "title": "Reconcile capability versions",
-     "about": "A capability made again as -vN IDs, compared and reconciled into generations."
-    },
-    {
-     "id": "consistency",
-     "label": "Consistency",
-     "glyph": "shield",
-     "title": "Semantic consistency",
-     "about": "A promise traced through the five semantic levels."
-    },
-    {
-     "id": "trends",
-     "label": "Quality trends",
-     "glyph": "trend",
-     "title": "Ontology quality trends",
-     "about": "Each check's count over the reviews, the measured and the illustrative apart."
-    },
-    {
-     "id": "changes",
-     "label": "Change sets",
-     "glyph": "difference",
-     "title": "Review change set",
-     "about": "Every proposed repair, reviewed and validated before it is declared."
-    }
-   ]
+   "view": "estate",
+   "views": {
+    "label": "Where to start",
+    "keeps": "Every view keeps the one change set: an edit staged on any of them stays in it, counted on Change set, until Submit.",
+    "items": [
+     {
+      "id": "estate",
+      "label": "In the estate",
+      "glyph": "network",
+      "address": "/circuit/maintenance",
+      "title": "In the estate",
+      "about": "Every capability the run reached, each a chip holding its own scenario circuit blueprint, lit as the run left it. Open one to maintain it."
+     },
+     {
+      "id": "review",
+      "label": "Ontology review",
+      "glyph": "finding",
+      "address": "/circuit/ontology",
+      "title": "Ontology review",
+      "about": "Every check the ontology review found, by level, each standing on the circuit it is repaired on. Open one to repair it there."
+     },
+     {
+      "id": "mcp",
+      "label": "MCP catalogue",
+      "glyph": "protocol",
+      "address": "/circuit/mcp",
+      "title": "MCP catalogue",
+      "about": "The servers and tools the estate offers its models, and how a model in the agentic network is set to choose from them. Open one to keep it up."
+     }
+    ]
+   }
+  },
+  {
+   "id": "api-catalogue",
+   "label": "API catalogue",
+   "glyph": "publish",
+   "group": "main",
+   "address": "/circuit/api-catalogue",
+   "title": "API capability catalogue",
+   "about": "The capability catalogue sfx-api serves: its own circuits, every generation and the pointer that names the active one, each command down to its scenario circuit, and the host. A change is staged, published as a candidate that grants nothing, activated once every command compiles and every fixture holds, and rolled back by digest.",
+   "needs": "session"
   },
   {
    "id": "projects",
@@ -606,7 +566,7 @@
  "phone": {
   "tabs": [
    "explorer",
-   "ontology",
+   "maintenance",
    "projects",
    "workspace"
   ],

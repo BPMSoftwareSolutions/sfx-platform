@@ -1,0 +1,98 @@
+# Maintenance and the API catalogue
+
+This is an implementation guide. The [product contract](../../sla/product-contract.md) governs, through its rows
+*Maintenance* and *The API catalogue*.
+
+Maintenance and the API catalogue are two places in the one shell, the same in the browser and the desktop app.
+
+- **Maintenance** maintains the estate's circuits, one page with three ways in:
+  - *In the estate* (`/circuit/maintenance`) draws the circuits a run reached.
+  - *Ontology review* (`/circuit/ontology`) draws the review of the estate's declarations, replacing the eleven
+    ontology screens retired on 2026-12-07.
+  - *MCP catalogue* (`/circuit/mcp`) draws the estate's MCP tooling.
+- **The API catalogue** (`/circuit/api-catalogue`) maintains the catalogue the API host serves: its circuits,
+  every generation and the pointer, its commands and its host.
+
+Their look and logic are the sfx-website designs `circuit-maintenance` and `api-catalogue-maintenance`, at
+the revision the adoption commit names. The guide is the parity design's "What the build does in sfx-platform". The designs are a reference
+only: platform work never changes sfx-website. Everything both pages draw is sfx-platform's own source.
+
+## Where the source is
+
+- **Maintenance:** `live-circuit/circuit/workbench/`. Its page is `workbench.html` and its look `workbench.css`.
+- **The API catalogue:** `live-circuit/circuit/api-catalogue/`. Its page is `api-catalogue.html` and its look
+  `api-catalogue.css`.
+
+Each folder holds its registry, contracts, data and `js/`. Each design's JSON, CSS and script logic were adopted as
+they stand. **One engine draws both places:** the API catalogue's screens use Maintenance's modules for the
+circuits, the camera, the lens and the change set. Each design's `prototype.js` became its page controller
+(`js/page.js`), which:
+
+- mounts the shell, then reads;
+- holds the place in the address;
+- keeps the change set in the tab's session storage;
+- admits a run only on the person's word.
+
+Both pages stand framed: the shell draws the brand, the theme and the switch between views. Neither page draws a
+bar, rail or theme of its own.
+
+| Page | Address query | Change set |
+| --- | --- | --- |
+| Maintenance | `open` (a circuit), `sel` (a part), `check` (a review check), `view`, `run` (the run it stands on) | `sessionStorage['sfx.maintenance.changes']` |
+| The API catalogue | `open`, `sel` | `sessionStorage['sfx.api-catalogue.changes']` |
+
+## Implementation boundaries
+
+1. **Read only what the API host publishes, through the workspace adapter.** Opening, switching, choosing and
+   reloading admit no run and write nothing. Reads go two at a time: the API host answers on two kernels.
+2. **Admit a run only on the person's word**, through `POST /sfx/v1/runs`, and follow it on its event stream.
+   - **Maintenance:**
+     - Run it: the open capability, as declared, with the input the person gave it.
+     - The MCP call: Run it on `call-mcp-tool`.
+     - Run checks: the sample in pages, then the review kept.
+   - **The API catalogue:** Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
+     is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
+3. **Add no sfx-api operation.** What no published read carries is drawn as its absence:
+   - *not read yet* for a missing read;
+   - *not available yet* for a missing operation (Submit, Publish, Try it, Run it with staged changes).
+
+   Each says why. Every one is asked of sfx-api in [the request](../../request-maintenance-backends-2026-12-07.md).
+   A document's `unread` map names each pointer that is not read and the reason. A check never holds on a member or
+   list that is unread.
+4. **Ship nothing synthetic.** Neither client ships the design's estate, catalogue, scenes or illustrative history.
+   The tests read the design's bundles at the pin (`docs/maintenance/design/`) and retained API evidence
+   (`docs/maintenance/evidence/`). Neither client serves either.
+5. **Put no words in code.** Every word is in a page's `data/surface.json` or comes from a read.
+
+## Reads
+
+| What | Read | Projection |
+| --- | --- | --- |
+| The run In the estate stands on | `run=<id>`, else the newest retained run, then its events and graphs, one graph read each marker | `workbench/js/reads.js` `runRead`, `run-of.js` |
+| A circuit | `GET /sfx/v1/circuits/{id}/scenario` and `details` | `reads.js` `circuitRead`, `circuit-of.js` |
+| The catalogue | `GET /sfx/v1/circuits` | the circuits a part or a new command may name |
+| Ontology review | `GET /sfx/v1/ontology/reviews`; Run checks reads the sample | `review-of.js` with `data/review-checks.json` |
+| MCP catalogue | `read-mcp-catalog`'s newest run, then its output | `mcp-of.js` |
+| The API catalogue | `publish-host-capabilities`' retained runs, then each run's output, newest first, drawn as they arrive | `api-catalogue/js/catalogue-of.js` |
+
+## Tests
+
+Each scene of both designs replays against the page's own step:
+
+- Maintenance's troubleshoot, compose, ontology and mcp (`workbench/scenes.test.mjs`);
+- the catalogue's catalogue and retire (`api-catalogue/scenes.test.mjs`).
+
+The replays hold the design's own ends. They stand on the design's bundles at the pin and on the platform's own
+words, look and checks.
+
+The projections are held to retained API evidence, with nothing expected typed:
+
+| Test | Holds | Evidence |
+| --- | --- | --- |
+| `workbench/run-of.test.mjs` | the run and its circuits | run 321bffd5 |
+| `run-graphs.test.mjs` | the graph read | run 8de5b103 |
+| `workbench/mcp-of.test.mjs` | the MCP catalogue | `read-mcp-catalog` run abc4af4d |
+| `api-catalogue/catalogue-of.test.mjs` | the API catalogue | 66 `publish-host-capabilities` receipts |
+| `workbench/review-of.test.mjs` | the review | the read of 2026-12-05 |
+
+The one shell's parity check records both places in both apps (`tools/live-circuit/parity-record.mjs`).

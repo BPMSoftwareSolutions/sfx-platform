@@ -1,0 +1,655 @@
+// @ts-check
+/**
+ * The Maintenance page (/circuit/maintenance, /circuit/ontology, /circuit/mcp): one page answering the three ways in, the same in the browser
+ * and the desktop app, inside the one shell (shell.js). It is the circuit maintenance design's page controller (prototype.js) adopted as the
+ * platform's own: it draws each state with js/app.js and sends every click, keystroke and key to the one step, as the design's scenes do, adding
+ * the camera over the drawing (js/camera.js), the popup a part opens on hover or focus, and the run's dot travelling the route along the
+ * drawing's own wires (js/lights.js routeOf). It stands framed: the shell draws the brand, the theme and the switch between the three ways in;
+ * the workbench keeps its toolbar (its crumbs and actions) and a circuit's own views with the camera.
+ *
+ * It mounts the shell, then reads through the published reads alone (js/reads.js): the run In the estate stands on (run=<id>, else the newest
+ * retained run) with every circuit it reached, the catalogue, the reviews kept for the person, and the MCP catalogue (read-mcp-catalog's newest
+ * output). Opening, switching or reloading admits nothing. Only the person's word admits a run (js/runs.js): Run it, and Run checks. Submit
+ * and a trial with staged changes have no published operation yet, and say so. Every level the crumbs show is in the address (open, sel,
+ * check, view), so Back, Forward, Copy link and a reload land on it; the one change set is kept in the tab's session storage
+ * (sfx.maintenance.changes) until it is submitted.
+ */
+import { mountShell, theme } from '../../shell.js';
+import { readEventStream } from '../../observe-panel.js';
+import { capabilitiesOf } from '../../experience-timeline.js';
+import { W } from './data.js';
+import { initial, step, view, popupOf } from './app.js';
+import { drawEstate } from './estate.js';
+import { routeOf } from './lights.js';
+import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from './camera.js';
+import { morph } from './morph.js';
+import { loadEngine } from './panels.js';
+import { fill } from './model.js';
+import { paced, newestRun, runRead, circuitRead, catalogueRead, reviewsRead, outputRead } from './reads.js';
+import { circuitOf } from './circuit-of.js';
+import { runOf, resultOf } from './run-of.js';
+import { mcpOf } from './mcp-of.js';
+import { reviewOf } from './review-of.js';
+import { RUNS, SETS, admissionOf, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
+
+const VIEWS = /** @type {Record<string, string>} */ ({ '/circuit/maintenance': 'estate', '/circuit/ontology': 'review', '/circuit/mcp': 'mcp' });
+const ADDRESS = /** @type {Record<string, string>} */ (Object.fromEntries(Object.entries(VIEWS).map(([a, v]) => [v, a])));
+const OF_CAP = ['circuit', 'around', 'versions'];
+const KEPT = 'sfx.maintenance.changes';
+const P = W.surface.page;
+
+// ------------------------------------------------------------------ the shell, then the page's frame, before any read
+
+const shell = mountShell({ place: 'maintenance', view: VIEWS[location.pathname] ?? 'estate', subject: null, reload: () => location.reload() });
+const surface = document.createElement('div');
+surface.className = 'wb-surface';
+surface.innerHTML = '<div class="app" aria-busy="true"></div><div class="pop-float" role="tooltip" hidden></div>';
+shell.page.append(surface);
+theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; });
+const app = /** @type {HTMLElement} */ (surface.querySelector('.app'));
+const popEl = /** @type {HTMLElement} */ (surface.querySelector('.pop-float'));
+const said = (/** @type {string} */ words) => { app.innerHTML = `<p class="wb-said" role="status">${words.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`)}</p>`; };
+said(P.reading);
+
+// ------------------------------------------------------------------ reads
+
+/** @param {string} path @param {any} [init] */
+async function call(path, init = {}) {
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', ...init, headers: { accept: 'application/json', ...init.headers } });
+  let body = null;
+  try { body = await r.json(); } catch { /* a body that is no JSON says nothing more than its status */ }
+  return { status: r.status, body, code: body?.code ?? body?.error?.code ?? (typeof body?.error === 'string' ? body.error : null) };
+}
+/** @param {string} path */
+const fetched = async (path) => { const r = await call(path); if (r.status !== 200) throw Object.assign(new Error(`${path} answered ${r.status}${r.code ? ` ${r.code}` : ''}`), { status: r.status, body: r.body }); return r.body; };
+const read = paced(fetched, 2);
+/** @param {string} path @param {(kind: string, event: any) => void} on @param {AbortSignal} signal */
+const stream = async (path, on, signal) => readEventStream(await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal }), on);
+const emblems = await fetch('/circuit/console/registry.json').then((r) => r.json()).then((r) => r.emblems ?? {}, () => ({}));
+
+/** The circuit a capability document makes, or an unread one where its reads were refused (drawn empty, every check held back). @param {string} id @param {any} doc */
+function circuitFrom(id, doc) {
+  if (doc) return circuitOf(doc, { catalogue: held.catalogueIds, emblems, checks: W['review-checks'] });
+  return { $schema: 'contracts/circuit.schema.json', id, name: id, namespace: RUNS.namespace, source: { file: `GET /sfx/v1/circuits/${id}/details`, read: new Date().toISOString(), model: null, definition: null, authority: { id: null, version: null, digest: null } },
+    emblem: null, words: { actor: null, intent: null, outcome: null, promise: null, columns: 'definition-only' }, label: null,
+    identity: { family: id, siblings: null, callers: null, product: true, domain: null, proposed: null, disposition: null }, experience: null,
+    given: { contract: null, fields: [] }, event: { id: null, state: null }, providers: [], slots: [], operations: [], then: { contract: null, variants: [], named: [] }, unread: { '/': 'details-unavailable' } };
+}
+
+const q0 = new URLSearchParams(location.search);
+/** What the page holds of its reads. */
+const held = /** @type {any} */ ({ catalogue: null, catalogueIds: null, reviews: null, mcp: null, failures: new Map() });
+
+/** @type {any} */
+let D;
+try {
+  const runId = q0.get('run') ?? await newestRun(read);
+  if (!runId) throw new Error(P.noRun);
+  const [{ run, built }, catalogue] = await Promise.all([runRead(read, runId), catalogueRead(read).catch(() => null)]);
+  if (!built || built.refused) throw new Error(fill(P.runUnread, { run: runId.slice(0, 8) }));
+  held.catalogue = catalogue;
+  held.catalogueIds = catalogue ? catalogue.map((/** @type {any} */ c) => c.capabilityId ?? c.id).filter(Boolean) : null;
+  said(fill(P.readingCircuits, { n: capabilitiesOf(built).length, run: runId.slice(0, 8) }));
+  /** @type {Record<string, any>} */
+  const circuits = {};
+  await Promise.all(capabilitiesOf(built).map(async (/** @type {any} */ c) => {
+    const doc = await circuitRead(read, c, built.run).catch((/** @type {any} */ e) => { held.failures.set(c.capability, e.message); return null; });
+    circuits[c.capability] = circuitFrom(c.capability, doc);
+  }));
+  const T = built.timeline;
+  D = {
+    ...W, scenes: {}, mcp: W.mcp, review: null,
+    models: { $schema: 'contracts/models.schema.json', about: P.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } },
+    run: runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(run?.state ?? 'completed') }),
+    circuits,
+    vocab: await fetch(`/circuit/${W.experience.vocabulary}`).then((r) => r.json()),
+    reuse: await Promise.all((W.experience.preview?.reuse ?? []).map(async (/** @type {any} */ r) => ({ at: r.at, experience: await fetch(`/circuit/${r.experience}`).then((x) => x.json()) }))),
+    evidence: { read: null, because: W.surface.xp.evidence, values: {}, calls: [], kept: [] },
+  };
+  D.result = resultOf(T, circuits);
+} catch (e) {
+  said(fill(P.unavailable, { why: /** @type {Error} */ (e).message }));
+  app.removeAttribute('aria-busy');
+  throw e;
+}
+await loadEngine(D);
+
+// ------------------------------------------------------------------ the state, the address and the change set
+
+/** Where the address stands: the way in, and every level the crumbs show. */
+function addressed() {
+  const q = new URLSearchParams(location.search);
+  return { way: VIEWS[location.pathname] ?? 'estate', open: q.get('open'), sel: q.get('sel'), check: q.get('check'), view: q.get('view') };
+}
+
+/** The state at an address, reached by the same commands a person sends, so the change set and the estate stay as they are. @param {any} S0 @param {ReturnType<typeof addressed>} at */
+function at(S0, at) {
+  let S = S0;
+  if (at.open && S.E.circuits[at.open]) {
+    S = step(S, { open: at.open, from: at.way, sel: at.sel ?? null }, D);
+    if (at.view === 'around' || at.view === 'versions') S = step(S, { go: at.view }, D);
+    return S;
+  }
+  if (at.way === 'review') return step(S, { go: 'review', check: at.check ?? null }, D);
+  if (at.way === 'mcp') return step(S, { mcp: at.sel ?? null }, D);
+  return step(S, { go: 'estate' }, D);
+}
+
+/** The address a state stands at. @param {any} S */
+function addressOf(S) {
+  const ofCap = OF_CAP.includes(S.view) && S.cap;
+  const way = ofCap ? (S.from === 'review' || S.from === 'mcp' ? S.from : 'estate') : S.view;
+  const q = new URLSearchParams();
+  if (q0.get('run')) q.set('run', /** @type {string} */ (q0.get('run')));
+  if (ofCap) q.set('open', S.cap);
+  if (S.sel && (ofCap || S.view === 'mcp')) q.set('sel', S.sel);
+  if (S.view === 'review' && S.check) q.set('check', S.check);
+  if (ofCap && S.view !== 'circuit') q.set('view', S.view);
+  const s = q.toString();
+  return `${ADDRESS[way] ?? ADDRESS.estate}${s ? `?${s}` : ''}`;
+}
+
+/** The change set and the edits under it, kept in the tab's session: the circuits they touched, and the estate's own collections. @param {any} S */
+function keep(S) {
+  try {
+    if (!S.changes.length) { sessionStorage.removeItem(KEPT); return; }
+    const caps = [...new Set(S.changes.map((/** @type {any} */ c) => c.cap).filter((/** @type {any} */ c) => c && S.E.circuits[c]))];
+    sessionStorage.setItem(KEPT, JSON.stringify({ run: D.run.id, changes: S.changes, circuits: Object.fromEntries(caps.map((c) => [c, S.E.circuits[c]])), roles: S.E.roles, mcp: S.E.mcp }));
+  } catch { /* a session that keeps nothing loses the change set at a reload, never sooner */ }
+}
+/** @param {any} S */
+function kept(S) {
+  try {
+    const k = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
+    if (!k?.changes?.length) return S;
+    for (const [id, c] of Object.entries(k.circuits ?? {})) if (!D.circuits[id]) D.circuits[id] = c;
+    return { ...S, changes: k.changes, E: { ...S.E, circuits: { ...S.E.circuits, ...k.circuits }, ...(k.roles ? { roles: k.roles } : {}), ...(k.mcp ? { mcp: k.mcp } : {}) } };
+  } catch { return S; }
+}
+
+/** @type {any} */
+let S = at(kept(initial(D, { framed: true })), addressed());
+/** @type {{ E: any, v: any }} */
+let est = { E: null, v: null };
+const CAM = D.look.camera, RUN = D.look.run;
+const LIGHTS = Object.keys(D.surface.lights);
+/** The camera: which drawing and framing it holds, its box, whether it follows what is open. */
+const cam = { drawing: '', key: '', /** @type {any} */ box: null, follow: true, glide: 0 };
+let runTok = 0;
+/** @type {Promise<void>} */
+let running = Promise.resolve();
+
+const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+const svgOf = () => /** @type {SVGSVGElement | null} */ (app.querySelector('.canvas > svg'));
+const canvasOf = () => /** @type {HTMLElement | null} */ (app.querySelector('.canvas'));
+
+/** Tell the shell where the page stands (the view of the trail's switch, the title's subject), and keep the address. @param {boolean} push */
+function stand(push) {
+  const ofCap = OF_CAP.includes(S.view) && S.cap;
+  const way = ofCap ? (S.from === 'review' || S.from === 'mcp' ? S.from : 'estate') : S.view;
+  const subject = ofCap ? S.cap : null;
+  shell.update({ view: way, subject });
+  const to = addressOf(S);
+  if (to !== location.pathname + location.search) history[push ? 'pushState' : 'replaceState'](null, '', to);
+  keep(S);
+}
+
+// ------------------------------------------------------------------ drawing
+
+/** Draw the state in place (js/morph.js): only what differs changes; keep what the person was typing into and where the lens was scrolled. @param {{ glide?: boolean }} [o] */
+function render(o = {}) {
+  const a = /** @type {any} */ (document.activeElement);
+  const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
+  const belowWas = app.querySelector('.below');
+  const scrollKey = `${S.cap}|${S.sel}|${S.panel}|${S.editor?.id ?? ''}`;
+  const scroll = belowWas && belowWas.getAttribute('data-key') === scrollKey ? belowWas.scrollTop : null;
+  const editorWas = !!app.querySelector('.editor');
+  if (S.view === 'estate' && est.E !== S.E) est = { E: S.E, v: drawEstate(S, D) };
+  morph(app, view(S, D, { estate: S.view === 'estate' ? est.v : undefined }));
+  const below = app.querySelector('.below');
+  if (below) { below.setAttribute('data-key', scrollKey); if (scroll != null) below.scrollTop = scroll; }
+  if (focus) {
+    const el = /** @type {HTMLInputElement | null} */ (app.querySelector(`[data-form="${CSS.escape(focus.name)}"]`));
+    if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(focus.s, focus.e); } catch { /* a field without a caret */ } }
+  }
+  const ed = app.querySelector('.editor');
+  if (ed && !editorWas) ed.scrollIntoView({ block: 'nearest' });
+  if (S.panel && !ed && below && scroll == null) below.scrollTop = 0;
+  camera(o.glide !== false);
+  for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
+  for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', surface.classList.contains('is-expanded'));
+}
+
+// ------------------------------------------------------------------ camera
+
+/** Frame the drawing: what is open while following (gliding when what is open changes), otherwise the box the person left it at. @param {boolean} glide */
+function camera(glide) {
+  const svg = svgOf(), cv = canvasOf();
+  if (!svg || !cv) return;
+  const drawing = S.view === 'estate' || S.view === 'review' || S.view === 'mcp' ? S.view : `${S.view}:${S.cap}`;
+  const key = `${drawing}|${S.sel ?? ''}|${S.check ?? ''}`;
+  const cw = cv.clientWidth, ch = cv.clientHeight;
+  const same = drawing === cam.drawing && !!cam.box;
+  cam.drawing = drawing;
+  if (!cam.follow) {
+    if (!same) cam.box = frameOf(wholeOf(svg), wholeOf(svg), cw, ch, 99);
+    cam.box = fitAspect(cam.box, cw, ch);
+    setBox(svg, cam.box);
+    return;
+  }
+  const want = framing(svg, cw, ch, CAM);
+  const changed = key !== cam.key;
+  cam.key = key;
+  if (same && changed && glide) { setBox(svg, cam.box); glideTo(want); return; }
+  if (same && cam.glide) { setBox(svg, cam.box); return; }
+  cam.glide = 0;
+  cam.box = want;
+  setBox(svg, want);
+}
+
+/** Keep a box's centre and scale, at the canvas's shape. @param {any} b @param {number} cw @param {number} ch */
+function fitAspect(b, cw, ch) {
+  const s = Math.min(cw / b.w, ch / b.h);
+  const w = cw / s, h = ch / s;
+  return { x: b.x + b.w / 2 - w / 2, y: b.y + b.h / 2 - h / 2, w, h };
+}
+
+/** Glide the camera to a box. @param {any} to @param {number} [ms] */
+function glideTo(to, ms = CAM.glide) {
+  const from = cam.box ?? to;
+  const id = ++cam.glide;
+  const t0 = performance.now();
+  return new Promise((done) => {
+    const tick = (/** @type {number} */ now) => {
+      if (id !== cam.glide) return done(undefined);
+      const k = Math.min(1, (now - t0) / Math.max(1, ms));
+      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      cam.box = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, w: from.w + (to.w - from.w) * e, h: from.h + (to.h - from.h) * e };
+      const svg = svgOf();
+      if (svg) setBox(svg, cam.box);
+      if (k < 1) requestAnimationFrame(tick); else { cam.glide = 0; done(undefined); }
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
+/** The person takes the camera. */
+function takeOver() { cam.follow = false; cam.glide = 0; for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.remove('on'); }
+
+/** A camera control: Expand lays the canvas over the page's view, under the shell's bar and beside its rail. @param {string} k */
+function camCommand(k) {
+  const svg = svgOf(), cv = canvasOf();
+  if (!svg || !cv) return;
+  if (k === 'fit') { cam.follow = true; cam.key = ''; render(); return; }
+  if (k === 'expand') { surface.classList.toggle('is-expanded'); cam.key = ''; render({ glide: false }); return; }
+  const f = k === 'zoom-in' ? 0.78 : 1.28;
+  const b = cam.box ?? wholeOf(svg);
+  takeOver();
+  glideTo({ x: b.x + (b.w * (1 - f)) / 2, y: b.y + (b.h * (1 - f)) / 2, w: b.w * f, h: b.h * f }, 220);
+}
+
+// ------------------------------------------------------------------ popups
+
+/** Show a part's popup beside it. @param {string} t */
+function pop(t) {
+  const el = app.querySelector(`.canvas [data-t="${CSS.escape(t)}"]`);
+  if (!el) return;
+  popEl.innerHTML = popupOf(S, D, t);
+  popEl.hidden = false;
+  const r = el.getBoundingClientRect(), p = popEl.getBoundingClientRect();
+  let x = r.right + 12, y = r.top;
+  if (x + p.width > innerWidth - 8) x = Math.max(8, r.left - p.width - 12);
+  if (y + p.height > innerHeight - 8) y = Math.max(8, innerHeight - p.height - 8);
+  popEl.style.left = `${x}px`;
+  popEl.style.top = `${Math.max(8, y)}px`;
+}
+const unpop = () => { popEl.hidden = true; };
+
+// ------------------------------------------------------------------ commands
+
+/** The state after a step, drawn, and stood at its address. @param {any} next @param {boolean} [push] */
+function become(next, push = true) {
+  const was = S;
+  S = next;
+  unpop();
+  runTok += 1;
+  render();
+  if ((S.view === 'estate' || S.view === 'review' || S.view === 'mcp' || S.view === 'versions' || S.view === 'around') && was.view !== S.view) intro();
+  stand(push && addressOf(was) !== addressOf(S));
+}
+
+/** A circuit the page has not read yet, read before it is opened (a read only: it admits nothing). @param {string} id */
+async function circuitFor(id) {
+  if (S.E.circuits[id]) return true;
+  if (held.catalogueIds && !held.catalogueIds.includes(id)) return false;
+  const doc = await circuitRead(read, { capability: id }).catch((/** @type {any} */ e) => { held.failures.set(id, e.message); return null; });
+  const c = circuitFrom(id, doc);
+  D.circuits[id] = c;
+  S = { ...S, E: { ...S.E, circuits: { ...S.E.circuits, [id]: c } } };
+  return true;
+}
+
+/** One command, as a click sends it. @param {any} c */
+async function dispatch(c) {
+  if (c.theme) return theme.set(theme.now() === 'dark' ? 'light' : 'dark');
+  if (c.cam) return camCommand(c.cam);
+  // A circuit opened from a part, a chip or a finding is read first where the page has not read it.
+  const opens = c.open ?? (c.act === 'open-circuit' ? String(S.sel ?? '').split(':').slice(1).join(':') : null);
+  if (opens && !S.E.circuits[opens] && !(await circuitFor(opens))) return toast(fill(P.noCircuit, { id: opens }));
+  if (c.run) return runIt();
+  if (c.submit) return toast(P.submitUnavailable);
+  if (c.checks === 'run') return runChecks();
+  become(step(S, c, D));
+  if (S.view === 'mcp') mcpCircuits();
+}
+
+/** Type into a field, as a person's keystroke does. @param {string} name @param {string} value */
+function type(name, value) { S = step(S, { form: { [name]: value } }, D); render({ glide: false }); }
+
+/** Say something in the workbench's own toast. @param {string} words */
+function toast(words) { S = { ...S, toast: words }; render({ glide: false }); }
+
+function intro() { surface.classList.add('estate-intro'); setTimeout(() => surface.classList.remove('estate-intro'), 2600); }
+
+// ------------------------------------------------------------------ runs, on the person's word
+
+/** The input the person gave the run panel: each field's text, as JSON where it reads as JSON. */
+function payloadOf() {
+  /** @type {Record<string, any>} */
+  const out = {};
+  for (const f of S.E.circuits[S.cap]?.given?.fields ?? []) {
+    const v = String(S.form[`in-${f.name}`] ?? '').trim();
+    if (!v) continue;
+    try { out[f.name] = JSON.parse(v); } catch { out[f.name] = v; }
+  }
+  return out;
+}
+
+/** Run it: the open capability, admitted with the input the person gave it; a trial with staged changes has no published operation yet. */
+async function runIt() {
+  const cap = S.cap, c = S.E.circuits[cap];
+  if (!cap || !c) return;
+  if (S.changes.some((/** @type {any} */ ch) => ch.cap === cap)) return toast(P.trialUnavailable);
+  S = { ...S, panel: 'run', toast: null };
+  render({ glide: false });
+  toast(fill(P.admitting, { cap }));
+  const r = await started(call, stream, admissionOf(cap, c.namespace, c.given?.contract ?? null, payloadOf()), (id) => toast(fill(P.following, { cap, run: id.slice(0, 8) })));
+  if (!r.runId) return toast(fill(P.refused, { cap, code: r.code ?? '' }));
+  const ran = await runRead(fetched, r.runId).catch(() => null);
+  if (!ran?.built || ran.built.refused) return toast(fill(P.runUnread, { run: r.runId.slice(0, 8) }));
+  const result = resultOf(ran.built.timeline, S.E.circuits);
+  S = { ...S, panel: 'run', run: { cap, result, n: (S.run?.n ?? 0) + 1, id: r.runId }, last: { ...S.last, [cap]: result }, toast: fill(P.ran, { cap, run: r.runId.slice(0, 8), end: result.outcome.id }) };
+  runTok += 1;
+  render();
+  running = playRun(runTok);
+}
+
+/** Run checks: the declarations the checks sample, a page a run, two at a time; the review laid out by the design's checks; then kept. */
+async function runChecks() {
+  if (S.checking) return;
+  const C = W['review-checks'], Wc = W.surface.review.checks;
+  const progress = (/** @type {string} */ s) => { S = { ...S, checking: { said: s } }; render({ glide: false }); };
+  const stop = (/** @type {string} */ why) => { S = { ...S, checking: null, checked: fill(Wc.refused, { why }) }; render({ glide: false }); };
+  try {
+    const catalogue = held.catalogue ?? await catalogueRead(read);
+    const sample = sampleOf(catalogue, C), pages = pagesOf(sample);
+    /** @type {Record<string, any>} */
+    const details = {};
+    /** @type {any[]} */
+    const log = [];
+    let done = 0;
+    progress(fill(Wc.reading, { n: 0, of: pages.length }));
+    const queue = [...pages];
+    const worker = async () => {
+      for (let page = queue.shift(); page; page = queue.shift()) {
+        const pageIds = page;
+        const r = await started(call, stream, admissionOf(RUNS.declarations.capability, RUNS.namespace, RUNS.declarations.contract, { capabilityIds: pageIds, sets: [...SETS] })).catch(() => ({ code: 'RUN_UNFINISHED' }));
+        const landed = landedOf(pageIds, /** @type {any} */ (r).output ?? null, /** @type {any} */ (r).code ?? null);
+        Object.assign(details, landed.details);
+        log.push(...landed.log);
+        done += 1;
+        progress(fill(Wc.reading, { n: done, of: pages.length }));
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    progress(Wc.laying);
+    const topology = await read('/workspace/ontology/topology').catch(() => null);
+    const order = new Map(sample.map((id, i) => [id, i]));
+    log.sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
+    const readAt = Object.values(details).map((d) => d.readAt).filter(Boolean).sort()[0] ?? new Date().toISOString();
+    const L = reviewOf({ catalogue, details, log, topology, readAt, host: location.host }, C, { environment: P.environment, held: Object.keys(S.E.circuits) });
+    progress(Wc.keeping);
+    const k = await started(call, stream, admissionOf(RUNS.review.capability, RUNS.namespace, RUNS.review.contract, { review: keptOf(L) })).catch(() => ({ code: 'RUN_UNFINISHED' }));
+    if (!(/** @type {any} */ (k).output?.status === 'KEPT')) return stop(/** @type {any} */ (k).code ?? /** @type {any} */ (k).output?.code ?? 'RUN_UNFINISHED');
+    held.reviews = null;
+    await reviewRead();
+    S = { ...S, checking: null, checked: fill(Wc.kept, { n: L.review.findings.length, sampled: L.review.figures?.sampled ?? Object.keys(details).length }) };
+    est = { E: null, v: null };
+    render();
+  } catch (e) { stop(/** @type {Error} */ (e).message); }
+}
+
+// ------------------------------------------------------------------ what the other ways in read, in the background
+
+/** The reviews kept for the person: the newest laid out by these checks is the review, every kept one its history. */
+async function reviewRead() {
+  if (held.reviews) return;
+  const reviews = await reviewsRead(read).catch(() => []);
+  held.reviews = reviews;
+  const laid = reviews.map((/** @type {any} */ r) => ({ r, L: laidOf(r.review) })).filter((/** @type {any} */ x) => x.L);
+  if (!laid.length) { D.review = null; return; }
+  const [now] = laid;
+  const measures = Object.entries(W.surface.review.trend.measures).map(([id, label]) => ({ id, label }));
+  D.review = {
+    review: now.L.review, checks: W['review-checks'], vocabulary: now.L.vocabulary, classification: now.L.classification, families: now.L.families, providers: now.L.providers,
+    history: { measures, spans: [], reviews: laid.slice(1).reverse().map((/** @type {any} */ x) => ({ at: String(x.r.keptAt ?? x.L.review.read.at).slice(0, 10), label: x.L.review.read.day ?? String(x.r.keptAt).slice(0, 10), basis: 'measured',
+      values: Object.fromEntries(measures.map((/** @type {any} */ m) => [m.id, x.L.review.findings.find((/** @type {any} */ f) => f.id === m.id)?.n ?? null])) })) },
+  };
+}
+
+/** The MCP catalogue: read-mcp-catalog's newest output, and the catalogue's own circuits. */
+async function mcpRead() {
+  if (held.mcp) return;
+  held.mcp = 'reading';
+  const runId = await newestRun(read, D.mcp.circuits.catalogue).catch(() => null);
+  const output = runId ? await outputRead(read, runId).catch(() => null) : null;
+  const mcp = mcpOf(W.mcp, { run: runId, output });
+  D.mcp = mcp;
+  held.mcp = mcp;
+  S = { ...S, E: { ...S.E, mcp: { ...S.E.mcp, tooling: S.E.mcp?.tooling?.length ? S.E.mcp.tooling : structuredClone(mcp.tooling) } } };
+}
+async function mcpCircuits() { for (const id of Object.values(D.mcp.circuits)) await circuitFor(/** @type {string} */ (id)); render({ glide: false }); }
+
+// ------------------------------------------------------------------ the run's dot along its route
+
+/** The run's dot along its route, lighting each part as it passes, the camera following while it may. @param {number} tok */
+async function playRun(tok) {
+  const svg = svgOf();
+  if (!svg || !S.run) return;
+  const r = S.run.result, cap = S.run.cap;
+  const route = routeOf(S.E, D, cap, r);
+  const parts = new Map([...svg.querySelectorAll('.part[data-t]')].map((e) => [/** @type {any} */ (e).dataset.t, e]));
+  for (const p of parts.values()) p.classList.remove(...LIGHTS);
+  for (const w of svg.querySelectorAll('.w-lit')) w.classList.remove('w-lit');
+  const strip = app.querySelector('.strip');
+  strip?.classList.add('is-playing');
+  const stripItems = strip ? [...strip.querySelectorAll('li')] : [];
+  const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  dot.setAttribute('r', '6'); dot.setAttribute('class', 'dot');
+  svg.appendChild(dot);
+  const centre = (/** @type {string} */ t) => { const b = boxesOf(svg, [t])[0]; return b ? { x: b.x + b.w / 2, y: b.y + b.h / 2 } : null; };
+  /** @param {string} a @param {string} b */
+  const wireOf = (a, b) => {
+    for (const w of svg.querySelectorAll('path.w')) {
+      const f = w.getAttribute('data-from'), to = w.getAttribute('data-to');
+      if (f === a && to === b) return { w: /** @type {SVGPathElement} */ (w), back: false };
+      if (f === b && to === a) return { w: /** @type {SVGPathElement} */ (w), back: true };
+    }
+    return null;
+  };
+  let prev = /** @type {string | null} */ (null), stepN = 0;
+  const live = () => tok === runTok && svg.isConnected;
+  try {
+    for (let i = 0; i < route.length; i += 1) {
+      const s = route[i];
+      if (!live()) return;
+      const el = parts.get(s.t);
+      if (!el) continue;
+      const to = centre(s.t);
+      if (!to) continue;
+      const ms = RUN.hop;
+      const wire = prev ? wireOf(prev, s.t) : null;
+      if (wire) {
+        const L = wire.w.getTotalLength(), t0 = performance.now();
+        await new Promise((done) => {
+          const tick = (/** @type {number} */ now) => {
+            if (!live()) return done(undefined);
+            const k = Math.min(1, (now - t0) / ms);
+            const pt = wire.w.getPointAtLength((wire.back ? 1 - k : k) * L);
+            dot.setAttribute('cx', String(pt.x)); dot.setAttribute('cy', String(pt.y));
+            if (k < 1) requestAnimationFrame(tick); else done(undefined);
+          };
+          requestAnimationFrame(tick);
+        });
+        wire.w.classList.add('w-lit');
+      } else {
+        dot.setAttribute('cx', String(to.x)); dot.setAttribute('cy', String(to.y));
+        if (prev) await sleep(ms / 2);
+      }
+      if (!live()) return;
+      if (s.cls) { el.classList.remove(...LIGHTS); el.classList.add(s.cls); }
+      if (s.t.startsWith('operation:') && s.cls === 'lt-current') {
+        if (cam.follow) {
+          const group = [s.t];
+          for (let j = i + 1; j < route.length && !route[j].t.startsWith('operation:'); j += 1) group.push(route[j].t);
+          const want = unionOf(boxesOf(svg, group), CAM.margin * 2);
+          const cv = canvasOf();
+          if (want && cv) glideTo(frameOf(want, wholeOf(svg), cv.clientWidth, cv.clientHeight, CAM.most * 0.8), RUN.hop * 2);
+        }
+        await sleep(RUN.step);
+      }
+      if (s.t.startsWith('operation:') && (s.cls === 'lt-ok' || s.cls === 'lt-fail')) { stripItems[stepN]?.classList.add('is-shown'); stepN += 1; }
+      if (s.t === 'then' || s.t.startsWith('variant:') || s.t === 'unmatched') stripItems[stripItems.length - 1]?.classList.add('is-shown');
+      prev = s.t;
+    }
+    await sleep(RUN.end);
+  } finally {
+    dot.remove();
+    if (tok === runTok) {
+      strip?.classList.remove('is-playing');
+      for (const li of stripItems) li.classList.add('is-shown');
+      if (cam.follow) { const svg2 = svgOf(), cv = canvasOf(); if (svg2 && cv) glideTo(framing(svg2, cv.clientWidth, cv.clientHeight, CAM)); }
+    }
+  }
+}
+
+// ------------------------------------------------------------------ the person's hands
+
+let drag = /** @type {{ x: number, y: number, box: any, moved: boolean } | null} */ (null);
+let swallowClick = false;
+app.addEventListener('pointerdown', (ev) => {
+  const cv = /** @type {HTMLElement} */ (ev.target).closest('.canvas');
+  if (!cv || ev.button !== 0) return;
+  const svg = svgOf();
+  drag = { x: ev.clientX, y: ev.clientY, box: cam.box ?? (svg ? wholeOf(svg) : null), moved: false };
+});
+addEventListener('pointermove', (ev) => {
+  if (!drag || !drag.box) return;
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+  if (!drag.moved && Math.hypot(dx, dy) < CAM.drag) return;
+  if (!drag.moved) { drag.moved = true; takeOver(); canvasOf()?.classList.add('is-dragging'); unpop(); }
+  const cv = canvasOf(), svg = svgOf();
+  if (!cv || !svg) return;
+  const k = drag.box.w / cv.clientWidth;
+  cam.box = { ...drag.box, x: drag.box.x - dx * k, y: drag.box.y - dy * k };
+  setBox(svg, cam.box);
+});
+addEventListener('pointerup', () => { if (drag?.moved) { swallowClick = true; setTimeout(() => { swallowClick = false; }, 0); } drag = null; canvasOf()?.classList.remove('is-dragging'); });
+app.addEventListener('wheel', (ev) => {
+  const cv = /** @type {HTMLElement} */ (ev.target).closest('.canvas'), svg = svgOf();
+  if (!cv || !svg) return;
+  ev.preventDefault();
+  takeOver();
+  const b = cam.box ?? wholeOf(svg), r = cv.getBoundingClientRect();
+  const f = Math.exp(ev.deltaY * CAM.wheel);
+  const px = b.x + ((ev.clientX - r.left) / r.width) * b.w, py = b.y + ((ev.clientY - r.top) / r.height) * b.h;
+  cam.box = { x: px - (px - b.x) * f, y: py - (py - b.y) * f, w: b.w * f, h: b.h * f };
+  setBox(svg, cam.box);
+}, { passive: false });
+
+app.addEventListener('click', (ev) => {
+  if (swallowClick) { ev.preventDefault(); return; }
+  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('[data-cmd]'));
+  if (!el || /** @type {any} */ (el).disabled) return;
+  dispatch(JSON.parse(el.dataset.cmd ?? '{}'));
+});
+app.addEventListener('keydown', (ev) => {
+  const el = /** @type {HTMLElement} */ (ev.target);
+  if ((ev.key === 'Enter' || ev.key === ' ') && el.matches?.('[role="button"][data-cmd]:not(button)')) { ev.preventDefault(); dispatch(JSON.parse(el.dataset.cmd ?? '{}')); }
+});
+document.addEventListener('keydown', (ev) => {
+  // Escape climbs one level, unless the shell has something open over the page (its palette, keys or sign-in sheet).
+  if (ev.key !== 'Escape' || shell.root.querySelector('.pp-shell-overlay > *') || ev.defaultPrevented) return;
+  dispatch({ up: true });
+});
+app.addEventListener('input', (ev) => {
+  const el = /** @type {HTMLInputElement} */ (ev.target);
+  if (el.dataset.form) type(el.dataset.form, el.value);
+});
+app.addEventListener('pointerover', (ev) => {
+  if (drag?.moved) return;
+  const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]');
+  if (el) pop(/** @type {string} */ (/** @type {HTMLElement} */ (el).dataset.t));
+});
+app.addEventListener('pointerout', (ev) => {
+  const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]');
+  if (el && !el.contains(/** @type {Node | null} */ (ev.relatedTarget))) unpop();
+});
+app.addEventListener('focusin', (ev) => { const el = /** @type {HTMLElement} */ (ev.target).closest('.canvas [data-t]'); if (el) pop(/** @type {string} */ (/** @type {HTMLElement} */ (el).dataset.t)); });
+app.addEventListener('focusout', () => unpop());
+addEventListener('resize', () => { cam.key = ''; render({ glide: false }); });
+
+// The shell's switch between the three ways in, and its rail's Maintenance, move within this page: a plain link, without a reload.
+shell.root.addEventListener('click', (ev) => {
+  const a = /** @type {HTMLAnchorElement | null} */ (/** @type {HTMLElement} */ (ev.target).closest('a[href]'));
+  if (!a || ev.button !== 0 || ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.altKey) return;
+  const url = new URL(a.href, location.href);
+  if (url.origin !== location.origin || !VIEWS[url.pathname]) return;
+  ev.preventDefault();
+  history.pushState(null, '', url.pathname + url.search);
+  arrive();
+}, true);
+
+/** The address changed under the page (Back, Forward, the switch): stand where it says, keeping the change set. */
+async function arrive() {
+  const where = addressed();
+  if (where.open) await circuitFor(where.open);
+  if (where.way === 'review') await reviewRead();
+  if (where.way === 'mcp') await mcpRead();
+  S = at({ ...S, toast: null }, where);
+  unpop();
+  runTok += 1;
+  render();
+  intro();
+  stand(false);
+  if (S.view === 'mcp') mcpCircuits();
+}
+addEventListener('popstate', () => { arrive(); });
+
+// ------------------------------------------------------------------ start
+
+{
+  const where = addressed();
+  if (where.way === 'review') { said(P.readingReviews); await reviewRead(); }
+  if (where.way === 'mcp') { said(P.readingMcp); await mcpRead(); }
+  if (where.open && !S.E.circuits[where.open]) { said(fill(P.readingCircuit, { id: where.open })); await circuitFor(where.open); }
+  S = at({ ...S, toast: held.failures.size ? fill(P.circuitsUnread, { n: held.failures.size }) : null }, where);
+}
+render({ glide: false });
+app.removeAttribute('aria-busy');
+intro();
+stand(false);
+if (S.view === 'mcp') mcpCircuits();
+// The other ways in, read once the page stands, so the switch finds them read.
+reviewRead().then(() => { if (S.view === 'review' || S.view === 'circuit') render({ glide: false }); });
+mcpRead().then(() => { if (S.view === 'mcp') render({ glide: false }); });

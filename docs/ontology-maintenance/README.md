@@ -1,5 +1,9 @@
 # Ontology maintenance: integration, kept evidence and live verification
 
+**Historical record.** The eleven screens this records were retired on 2026-12-07, and Maintenance's Ontology
+review replaced them ([the integration](../maintenance/README.md)). The evidence kept here still backs the review's
+tests.
+
 Dated record, 2026-12-06. The
 [implementation guide](../implementation-skills/ontology-maintenance/README.md) describes the
 surface as it is built. The [product contract](../sla/product-contract.md) row *Ontology

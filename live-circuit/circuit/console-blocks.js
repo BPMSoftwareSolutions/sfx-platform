@@ -49,7 +49,7 @@ function data(x,s) {
 }
 const enabled=(p,s)=>(!p.when || present(resolve(p.when,s))) && (!p.unless || !present(resolve(p.unless,s)));
 // Another page's own blocks, glyph sizes and screen addresses while it draws (links: the relative addresses its links may
-// take): the capability experience's (experience/registry.json), the ontology maintenance surface's (ontology/registry.json).
+// take): the capability experience's (experience/registry.json).
 // The console's own drawing never sets one, so it draws exactly as it does without.
 let scope=null;
 export function withBlocks(set,draw) { const was=scope; scope=set; try { return draw(); } finally { scope=was; } }

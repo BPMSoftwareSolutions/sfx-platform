@@ -1,0 +1,40 @@
+{
+  "$schema": "contracts/catalogue.schema.json",
+  "about": "The API capability catalogue as sfx-platform reads it: every generation and the pointer that names the active one, from the receipts publish-host-capabilities answers (each run's output). Its commands, their circuits, the host and its store are in the catalogue's documents and the host's configuration, which no published read carries yet: they are drawn as not read yet.",
+  "source": {
+    "file": "GET /sfx/v1/retained-runs?capabilityId=publish-host-capabilities, then GET /sfx/v1/runs/{runId}/output",
+    "repo": null,
+    "commit": null,
+    "at": null,
+    "record": null,
+    "run": null,
+    "runs": 0
+  },
+  "host": null,
+  "circuits": {
+    "publish": "publish-host-capabilities",
+    "verify": "verify-capability-evolution",
+    "fixture": "run-host-catalog-fixture"
+  },
+  "governed": null,
+  "installed": null,
+  "refusals": null,
+  "generations": [],
+  "commands": [],
+  "preview": [],
+  "bootstrap": null,
+  "proof": null,
+  "incident": null,
+  "unread": {
+    "/host": "not-read-yet",
+    "/governed": "not-read-yet",
+    "/installed": "not-read-yet",
+    "/refusals": "not-read-yet",
+    "/commands": "not-read-yet",
+    "/bootstrap": "not-read-yet",
+    "/proof": "not-read-yet",
+    "/incident": "not-read-yet",
+    "/generations/commands": "not-read-yet",
+    "/circuits": "unpublished"
+  }
+}

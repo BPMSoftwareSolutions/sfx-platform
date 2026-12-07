@@ -1,0 +1,10 @@
+{
+  "about": "The receipts publish-host-capabilities answered, read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs), newest first, as the API catalogue reads them: the retained-run list, then each run’s output. Read only: nothing was admitted. The API catalogue’s test (live-circuit/circuit/api-catalogue/catalogue-of.test.mjs) projects the catalogue from them.",
+  "at": "2026-12-07T14:59:18Z",
+  "host": "https://api-staging.sidefx.io",
+  "reads": [
+    "GET /sfx/v1/retained-runs?limit=200&capabilityId=publish-host-capabilities",
+    "GET /sfx/v1/runs/{runId}/output, for each of the 66 runs it listed"
+  ],
+  "file": "receipts.json.gz: [{ runId, output }], newest first; every output is host-catalog-receipt.v1"
+}

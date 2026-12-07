@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/review-subject.json",
+  "title": "One subject of the ontology review, laid out (designs/circuit-maintenance, draft)",
+  "description": "What the lay-out tool (scripts/review.mjs --read) makes of one thing the workbench draws beside a circuit, from a kept read of the estate: a provider the estate refuses or cannot place (who names it, what refuses it), or a capability made again as -vN IDs (its versions, what each says, what a check flags). Named by identity and definition digest; nothing of a declaration is copied whole (CE rules). A declaration itself is drawn as its circuit (data/circuits).",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/provider"
+    },
+    {
+      "$ref": "#/$defs/family"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "key": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "maxLength": 80,
+      "description": "What a page's address names it by: its ID in lower case with no dot or underscore."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "state": {
+      "enum": [
+        "ok",
+        "warn",
+        "danger",
+        "missing",
+        "unchecked",
+        "plain",
+        "gap"
+      ]
+    },
+    "provider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "key",
+        "problem",
+        "state",
+        "expected",
+        "refusals",
+        "callers",
+        "more",
+        "similar",
+        "through",
+        "role",
+        "listed",
+        "fixture",
+        "candidates"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "problem": {
+          "enum": [
+            "identity",
+            "role"
+          ],
+          "description": "identity: no provider identity declares it, and its callers are refused; role: it is declared, and no reference says its role."
+        },
+        "state": {
+          "enum": [
+            "danger",
+            "warn"
+          ]
+        },
+        "expected": {
+          "const": "provider"
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "The declared providers that list the mechanic of a similar name: what it could be bound to."
+        },
+        "refusals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capability",
+              "code",
+              "rule",
+              "severity"
+            ],
+            "properties": {
+              "capability": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "rule": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "severity": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "callers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "more": {
+          "$ref": "#/$defs/count"
+        },
+        "similar": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "through": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "role": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "listed": {
+          "$ref": "#/$defs/count"
+        },
+        "fixture": {
+          "type": "boolean"
+        },
+        "$schema": {
+          "type": "string"
+        }
+      }
+    },
+    "cell": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "state",
+        "flag"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "warn",
+            "missing",
+            "unverified",
+            "gap",
+            "none"
+          ]
+        },
+        "flag": {
+          "enum": [
+            "name-mismatch",
+            "same-intent",
+            "template",
+            "run-tied",
+            "intent-is-id",
+            null
+          ]
+        }
+      }
+    },
+    "version": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "v",
+        "key",
+        "id",
+        "state",
+        "cells"
+      ],
+      "properties": {
+        "v": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^v[0-9]+$"
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Null where no ID declares the version."
+        },
+        "state": {
+          "enum": [
+            "ok",
+            "warn",
+            "gap",
+            "none"
+          ],
+          "description": "gap: a version below the newest no ID declares; none: past its newest, no version of it."
+        },
+        "cells": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "intent",
+            "promise",
+            "digest",
+            "callers"
+          ],
+          "properties": {
+            "name": {
+              "$ref": "#/$defs/cell"
+            },
+            "intent": {
+              "$ref": "#/$defs/cell"
+            },
+            "promise": {
+              "$ref": "#/$defs/cell"
+            },
+            "digest": {
+              "$ref": "#/$defs/cell"
+            },
+            "callers": {
+              "$ref": "#/$defs/cell"
+            }
+          },
+          "description": "What the comparison draws of it, field by field."
+        }
+      }
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "lineage",
+        "byV",
+        "gaps",
+        "calls",
+        "known",
+        "compare"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "lineage": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "$ref": "#/$defs/version"
+          },
+          "description": "Every version up to the newest, a version no ID declares drawn as a gap."
+        },
+        "byV": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^v[0-9]+$"
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/version"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^v[0-9]+$"
+          }
+        },
+        "calls": {
+          "$ref": "#/$defs/count",
+          "description": "The sampled operations that call any version of it."
+        },
+        "known": {
+          "type": "boolean",
+          "description": "Whether any sampled operation calls a version of it: where none does, its callers’ impact is unknown, not none."
+        },
+        "compare": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {
+            "type": "string",
+            "pattern": "^v[0-9]+$"
+          }
+        },
+        "$schema": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

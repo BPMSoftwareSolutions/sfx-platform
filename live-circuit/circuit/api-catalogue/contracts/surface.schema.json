@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/surface.json",
+  "title": "Every word the API catalogue maintenance screens draw",
+  "description": "data/surface.json: every word, by section, so no word is a literal in the code. A word may carry {name} slots the code fills from data; a glyph is one of the app's sprite (scripts/check.mjs holds it).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "top",
+    "viewbar",
+    "catalogue",
+    "states",
+    "verbs",
+    "fields",
+    "lens",
+    "editors",
+    "changes",
+    "run",
+    "popup",
+    "toasts",
+    "player"
+  ],
+  "$defs": {
+    "words": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          {
+            "type": "null"
+          },
+          {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "$ref": "#/$defs/words"
+                }
+              ]
+            }
+          },
+          {
+            "$ref": "#/$defs/words"
+          }
+        ]
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "word",
+        "glyph"
+      ],
+      "properties": {
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "glyph": {
+          "type": "string"
+        },
+        "editor": {
+          "enum": [
+            "fixture",
+            "route",
+            "retire",
+            "new"
+          ]
+        }
+      }
+    }
+  },
+  "properties": {
+    "$schema": {
+      "const": "contracts/surface.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1
+    },
+    "top": {
+      "$ref": "#/$defs/words"
+    },
+    "viewbar": {
+      "$ref": "#/$defs/words"
+    },
+    "catalogue": {
+      "$ref": "#/$defs/words"
+    },
+    "states": {
+      "$ref": "#/$defs/words"
+    },
+    "verbs": {
+      "$ref": "#/$defs/words"
+    },
+    "fields": {
+      "$ref": "#/$defs/words"
+    },
+    "lens": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/words"
+        },
+        {
+          "required": [
+            "tiles",
+            "actions"
+          ],
+          "properties": {
+            "actions": {
+              "type": "object",
+              "required": [
+                "open-circuit",
+                "try",
+                "fixture",
+                "route",
+                "retire",
+                "activate",
+                "rollback",
+                "forward",
+                "publish",
+                "back"
+              ],
+              "additionalProperties": {
+                "$ref": "#/$defs/action"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "editors": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/words"
+        },
+        {
+          "required": [
+            "cancel",
+            "fixture",
+            "route",
+            "retire",
+            "new"
+          ]
+        }
+      ]
+    },
+    "changes": {
+      "$ref": "#/$defs/words"
+    },
+    "run": {
+      "$ref": "#/$defs/words"
+    },
+    "popup": {
+      "$ref": "#/$defs/words"
+    },
+    "toasts": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/words"
+        },
+        {
+          "required": [
+            "published",
+            "activated",
+            "rolledBack",
+            "refused",
+            "staged",
+            "ran"
+          ]
+        }
+      ]
+    },
+    "player": {
+      "$ref": "#/$defs/words"
+    }
+  }
+}

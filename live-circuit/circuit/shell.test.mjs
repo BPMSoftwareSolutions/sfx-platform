@@ -74,10 +74,10 @@ test('the navigation and both shells break none of the rules no schema can say',
   assert.deepEqual(rulesOf(nav, shells), []);
 });
 
-test('the observed pages expect 102 cells in each app: 204, 3 pages × 2 apps', () => {
+test('the observed pages expect 125 cells in each app: 250, 4 pages × 2 apps', () => {
   const counts = OBSERVED.map(p => Object.values(expectedOf(nav, p)).filter(v => v !== null).length);
-  assert.deepEqual(counts, [31, 31, 40]);
-  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 204);
+  assert.deepEqual(counts, [32, 32, 31, 30]);
+  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 250);
 });
 
 test("the bar marks each of its slots with the slot's name, never with what it holds now", () => {
@@ -103,17 +103,21 @@ test('every command the navigation gives keys has them on both platforms, and no
 // Every place the rail names has a page at its address in the web app: the place's own page where the web draws it, and
 // otherwise the place's head under the shell, saying where it is drawn instead.
 test('the web serves every place and section the rail and sections name, at its address', () => {
-  const pages = new Set(['explorer.html', 'ontology.html', 'place.html']);
+  const pages = new Set(['explorer.html', 'workbench.html', 'api-catalogue.html', 'place.html']);
   for (const p of nav.places) for (const section of p.sections?.map(s => s.id) ?? [null]) {
     const address = p.address.replace('{section}', section ?? '');
     assert(pages.has(CIRCUIT_FILES.get(address)?.[0]), address);
     assert.equal(safeReturn(address), address, 'signing in returns to ' + address);
   }
-  for (const view of nav.places.find(p => p.id === 'explorer').views.items) assert.equal(CIRCUIT_FILES.get(view.address)?.[0], 'explorer.html', view.address);
+  for (const [place, page] of [['explorer', 'explorer.html'], ['maintenance', 'workbench.html']])
+    for (const view of nav.places.find(p => p.id === place).views.items) {
+      assert.equal(CIRCUIT_FILES.get(view.address)?.[0], page, view.address);
+      assert.equal(safeReturn(view.address), view.address, 'signing in returns to ' + view.address);
+    }
 });
 
 test('the places the web does not draw yet stand as their heads, each saying where it is drawn', async () => {
-  const drawn = new Set(['explorer', 'ontology', 'workspace']), web = shells.web;
+  const drawn = new Set(['explorer', 'maintenance', 'api-catalogue', 'workspace']), web = shells.web;
   assert.deepEqual(web.elsewhere.map(e => e.place).sort(), nav.places.filter(p => !drawn.has(p.id)).map(p => p.id).sort());
   assert.deepEqual(shells.desktop.elsewhere ?? [], []);
   for (const file of ['place.html', 'place.js']) assert([...CIRCUIT_FILES.values()].some(([f]) => f === file), file);
@@ -128,16 +132,17 @@ test("signing in on the web is the shell's sign-in sheet, over the shell, return
 });
 
 // The pages the parity check observes draw the shell, and none of the bars or section panels they drew of their own.
-test('the ontology page draws the shell, and no bar or section panel of its own', async () => {
-  const html = await text('ontology.html'), ontology = await read('registry.json', new URL('./ontology/', import.meta.url));
-  assert.match(html, /<link rel="stylesheet" href="\/circuit\/shell\.css">/);
-  assert.doesNotMatch(html, /data-om="(top|left)"/);
-  assert.match(await text('ontology.js'), /mountShell\(/);
-  assert(!ontology.documents.some(d => /om-(bar|nav)\.json$/.test(d.file)), 'om-bar and om-nav are retired');
-  for (const d of ontology.documents.filter(d => d.as === 'page')) {
-    const page = await read(d.file, new URL('./ontology/', import.meta.url));
-    assert(!('top' in page) && !('panels' in page), d.file);
+test('Maintenance and the API catalogue draw the shell framed: no brand, theme or view switch of their own', async () => {
+  for (const [html, page, place] of [['workbench.html', 'workbench/js/page.js', 'maintenance'], ['api-catalogue.html', 'api-catalogue/js/page.js', 'api-catalogue']]) {
+    const source = await text(html), js = await text(page);
+    assert.match(source, /<link rel="stylesheet" href="\/circuit\/shell\.css">/, html);
+    assert.doesNotMatch(source, /<header|<nav|<footer/, html);
+    assert.match(js, new RegExp(`mountShell\\(\\{ place: '${place}'`), page);
+    // The toolbar is framed: the shell's bar holds the brand and the theme, its trail the views.
+    assert.match(js, /framed: true|initial\([^)]*framed/, page);
   }
+  // The retired ontology screens are gone: one Maintenance page answers /circuit/ontology.
+  for (const gone of ['ontology.html', 'ontology.js', 'ontology/registry.json']) assert(![...CIRCUIT_FILES.values()].some(([f]) => f === gone), gone);
 });
 
 test('Explorer and the experience draw the shell, and no header, footer, switch or theme of their own', async () => {

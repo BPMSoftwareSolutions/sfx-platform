@@ -1,0 +1,928 @@
+{
+ "$schema": "contracts/checks.schema.json",
+ "about": "The checks a circuit is held to while it is maintained, each found on the part it is repaired at and drawn there as a badge: what it tests (in the generic tests: is, empty, matches, count, unreferenced, all, any, not), the level of the declaration it holds, how bad it is, the code it answers a run with when it blocks one, and its repair (an edit, or the editor that makes one). Those that name a review are the ontology review's checks (2026-12-05, data/review) as they stand on a circuit, so a repair here clears the finding there; three more are the capability console's (2026-12-02): a stale version label, words only in the definition, outcomes named in the words but not declared. The rest keep a circuit whole as it is changed. Also the rules of the design's run and the words that read as success when named outcomes are declared. The MCP catalogue is held too (2026-12-06, data/mcp): what a server said stored mis-decoded, a tool no scenario verifies, an estate tool with no example inquiries, and a selecting role that offers its tools by ID only or grants none.",
+ "severity": {
+  "danger": {
+   "word": "Blocks a run",
+   "glyph": "alert"
+  },
+  "warn": {
+   "word": "Needs work",
+   "glyph": "finding"
+  },
+  "info": {
+   "word": "Tidy up",
+   "glyph": "info"
+  }
+ },
+ "rules": [
+  {
+   "id": "role-no-schema",
+   "kind": "model",
+   "level": "execution",
+   "severity": "danger",
+   "title": "Instructions name no response schema",
+   "short": "No response schema",
+   "about": "The role asks its model for JSON but names no response schema, so ask-model has nothing to hold the answer to and returns RESPONSE_FORMAT_NOT_SATISFIED.",
+   "test": {
+    "all": [
+     {
+      "is": {
+       "field": "format",
+       "value": "json"
+      }
+     },
+     {
+      "empty": "schema"
+     }
+    ]
+   },
+   "blocks": {
+    "returns": "RESPONSE_FORMAT_NOT_SATISFIED"
+   },
+   "repair": {
+    "word": "Name the response schema",
+    "editor": "instructions"
+   }
+  },
+  {
+   "id": "operation-unbound",
+   "kind": "operation",
+   "level": "execution",
+   "severity": "danger",
+   "title": "Operation bound to no provider",
+   "short": "Unbound",
+   "about": "The step names no provider and calls no capability, so nothing answers it when the run reaches it.",
+   "test": {
+    "all": [
+     {
+      "empty": "provider"
+     },
+     {
+      "empty": "calls"
+     },
+     {
+      "not": {
+       "is": {
+        "field": "kind",
+        "value": "transformation"
+       }
+      }
+     }
+    ]
+   },
+   "blocks": {},
+   "code": "OPERATION_UNBOUND",
+   "repair": {
+    "word": "Insert a bound step instead",
+    "editor": "step"
+   }
+  },
+  {
+   "id": "label-stale",
+   "kind": "capability",
+   "level": "identity",
+   "severity": "warn",
+   "title": "Version label behind its newest definition",
+   "short": "Label stale",
+   "about": "Its version label points at an older definition than its newest, which the graph compiler refuses (GRAPH_COMPILER_INVALID_INTERFACE_AUTHORITY); 82 of the estate's 762 labels did on 2026-12-02.",
+   "test": {
+    "is": {
+     "field": "label",
+     "value": "stale"
+    }
+   },
+   "repair": {
+    "word": "Point the label at the newest definition",
+    "edit": {
+     "verb": "set",
+     "kind": "capability",
+     "field": "label",
+     "value": "current"
+    }
+   }
+  },
+  {
+   "id": "outcomes-named",
+   "kind": "then",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "Outcomes named in its words, not declared",
+   "short": "{n} named, not declared",
+   "about": "Its outcome words name dispositions its contract does not declare, so a run that returns one ends unmatched, the platform's defect.",
+   "test": {
+    "not": {
+     "empty": "named"
+    }
+   },
+   "repair": {
+    "word": "Declare them as outcomes",
+    "editor": "declare-named"
+   }
+  },
+  {
+   "id": "outcomes-none",
+   "kind": "then",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "No declared outcome",
+   "short": "No outcome",
+   "about": "Nothing is declared for a run to end at, so every run ends unmatched.",
+   "test": {
+    "count": {
+     "of": "variants",
+     "is": 0
+    }
+   },
+   "repair": {
+    "word": "Add an outcome",
+    "editor": "variant"
+   }
+  },
+  {
+   "id": "steps-none",
+   "kind": "capability",
+   "level": "execution",
+   "severity": "warn",
+   "title": "No operation",
+   "short": "No step",
+   "about": "The circuit has no step for its event to start.",
+   "test": {
+    "count": {
+     "of": "operations",
+     "is": 0
+    }
+   },
+   "repair": {
+    "word": "Add a step",
+    "editor": "step"
+   }
+  },
+  {
+   "id": "slot-unbound",
+   "kind": "slot",
+   "level": "execution",
+   "severity": "warn",
+   "title": "Slot no operation calls through",
+   "short": "Unused slot",
+   "about": "A slot is declared but no step calls through it; it was left when the step that used it went.",
+   "test": {
+    "unreferenced": {
+     "kind": "slot",
+     "by": [
+      {
+       "kind": "operation",
+       "field": "slot"
+      }
+     ]
+    }
+   },
+   "repair": {
+    "word": "Remove the slot",
+    "edit": {
+     "verb": "remove",
+     "kind": "slot",
+     "key": "{key}"
+    }
+   }
+  },
+  {
+   "id": "provider-unused",
+   "kind": "provider",
+   "level": "physical",
+   "severity": "warn",
+   "title": "Provider no operation is bound to",
+   "short": "Unused provider",
+   "about": "A provider is declared but no step is bound to it or calls it, and no mechanic lists it.",
+   "test": {
+    "all": [
+     {
+      "unreferenced": {
+       "kind": "provider",
+       "by": [
+        {
+         "kind": "operation",
+         "field": "provider"
+        },
+        {
+         "kind": "operation",
+         "field": "calls"
+        }
+       ]
+      }
+     },
+     {
+      "empty": "via"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Remove the provider",
+    "edit": {
+     "verb": "remove",
+     "kind": "provider",
+     "key": "{key}"
+    }
+   }
+  },
+  {
+   "id": "fields-none",
+   "kind": "given",
+   "level": "scenario",
+   "severity": "info",
+   "title": "No input field",
+   "short": "No field",
+   "about": "The input contract carries nothing.",
+   "test": {
+    "count": {
+     "of": "fields",
+     "is": 0
+    }
+   },
+   "repair": {
+    "word": "Add a field",
+    "editor": "field"
+   }
+  },
+  {
+   "id": "experience-none",
+   "kind": "capability",
+   "level": "affordance",
+   "severity": "info",
+   "title": "No UI/UX contract",
+   "short": "No UI/UX",
+   "about": "Nothing says how its input is asked for or its outcomes shown, so the experience derives one each time.",
+   "test": {
+    "empty": "experience"
+   },
+   "repair": {
+    "word": "Derive one from the declaration",
+    "editor": "derive"
+   }
+  },
+  {
+   "id": "ux-input-missing",
+   "kind": "field",
+   "level": "affordance",
+   "severity": "warn",
+   "title": "Not on the form",
+   "short": "Not asked",
+   "about": "The UI/UX contract has no input for this field, so the form never asks the person for it.",
+   "test": {
+    "all": [
+     {
+      "part": {
+       "kind": "experience",
+       "test": {
+        "not": {
+         "is": {
+          "field": "source",
+          "value": "declared"
+         }
+        }
+       }
+      }
+     },
+     {
+      "unreferenced": {
+       "kind": "field",
+       "by": [
+        {
+         "kind": "ask",
+         "field": "field"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Ask for it on the form",
+    "editor": "exp-ask"
+   }
+  },
+  {
+   "id": "ux-event-missing",
+   "kind": "operation",
+   "level": "affordance",
+   "severity": "warn",
+   "title": "Shows nothing while it runs",
+   "short": "No event view",
+   "about": "The UI/UX contract has no view for this step, so the person sees nothing while it works, when it is done or if it fails.",
+   "test": {
+    "all": [
+     {
+      "part": {
+       "kind": "experience",
+       "test": {
+        "not": {
+         "is": {
+          "field": "source",
+          "value": "declared"
+         }
+        }
+       }
+      }
+     },
+     {
+      "unreferenced": {
+       "kind": "operation",
+       "by": [
+        {
+         "kind": "beat",
+         "field": "on"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Show it while it runs",
+    "editor": "exp-event"
+   }
+  },
+  {
+   "id": "ux-request-missing",
+   "kind": "event",
+   "level": "affordance",
+   "severity": "warn",
+   "title": "The request shows nothing",
+   "short": "No request view",
+   "about": "The UI/UX contract has no view for the event that starts the run, so the card opens without saying what was asked.",
+   "test": {
+    "all": [
+     {
+      "part": {
+       "kind": "experience",
+       "test": {
+        "not": {
+         "is": {
+          "field": "source",
+          "value": "declared"
+         }
+        }
+       }
+      }
+     },
+     {
+      "unreferenced": {
+       "kind": "event",
+       "by": [
+        {
+         "kind": "beat",
+         "field": "on"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Show the request",
+    "editor": "exp-event"
+   }
+  },
+  {
+   "id": "ux-outcome-missing",
+   "kind": "variant",
+   "level": "affordance",
+   "severity": "warn",
+   "title": "No view for this outcome",
+   "short": "No outcome view",
+   "about": "The UI/UX contract has no view for this outcome, so the run ends here with nothing to show the person and nothing to offer next.",
+   "test": {
+    "all": [
+     {
+      "part": {
+       "kind": "experience",
+       "test": {
+        "not": {
+         "is": {
+          "field": "source",
+          "value": "declared"
+         }
+        }
+       }
+      }
+     },
+     {
+      "unreferenced": {
+       "kind": "variant",
+       "by": [
+        {
+         "kind": "end",
+         "field": "variant"
+        }
+       ]
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Give it a view",
+    "editor": "exp-end"
+   }
+  },
+  {
+   "id": "words-definition-only",
+   "kind": "capability",
+   "level": "affordance",
+   "severity": "info",
+   "title": "Words only in its definition",
+   "short": "Words not in columns",
+   "about": "The catalogue's actor, intent, outcome and experience columns are empty; the words exist only in the definition (648 of 862 current versions on 2026-12-02).",
+   "test": {
+    "is": {
+     "field": "words.columns",
+     "value": "definition-only"
+    }
+   },
+   "repair": {
+    "word": "Write the words into the catalogue's columns",
+    "edit": {
+     "verb": "set",
+     "kind": "capability",
+     "field": "words.columns",
+     "value": "filled"
+    }
+   }
+  },
+  {
+   "id": "provider-undeclared",
+   "kind": "provider",
+   "level": "physical",
+   "severity": "danger",
+   "review": "provider-identity",
+   "title": "Provider identity not declared",
+   "short": "Identity not declared",
+   "about": "A step is bound to a provider the estate does not declare, so the topology refuses the capability (TOPOLOGY_PROVIDER_NOT_DECLARED) and nothing answers the step.",
+   "test": {
+    "is": {
+     "field": "declared",
+     "value": false
+    }
+   },
+   "blocks": {},
+   "code": "TOPOLOGY_PROVIDER_NOT_DECLARED",
+   "repair": {
+    "word": "Resolve its identity",
+    "editor": "provider-identity"
+   }
+  },
+  {
+   "id": "provider-no-role",
+   "kind": "provider",
+   "level": "physical",
+   "severity": "warn",
+   "review": "provider-role",
+   "title": "Provider with no role",
+   "short": "No role",
+   "about": "A provider the circuit lists has no role, so nothing says whether it is a platform mechanic, a capability or a fixture; a fixture's ID listed in a product capability reads as production.",
+   "test": {
+    "empty": "role"
+   },
+   "repair": {
+    "word": "Give it a role",
+    "editor": "provider-role"
+   }
+  },
+  {
+   "id": "promise-missing",
+   "kind": "capability",
+   "level": "affordance",
+   "severity": "warn",
+   "review": "promise-missing",
+   "title": "No promise",
+   "short": "No promise",
+   "about": "A product capability declares no promise, so nobody choosing it can tell what it guarantees.",
+   "test": {
+    "all": [
+     {
+      "is": {
+       "field": "identity.product",
+       "value": true
+      }
+     },
+     {
+      "empty": "words.promise"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Write the promise",
+    "editor": "words"
+   }
+  },
+  {
+   "id": "promise-template",
+   "kind": "capability",
+   "level": "affordance",
+   "severity": "warn",
+   "review": "template-text",
+   "title": "Template text in its words",
+   "short": "Template words",
+   "about": "Its words are still the hello-world template's (a database-defined message, the configured message), not what its scenario does.",
+   "test": {
+    "any": [
+     {
+      "matches": {
+       "field": "words.intent",
+       "pattern": "database-defined message|configured message"
+      }
+     },
+     {
+      "matches": {
+       "field": "words.outcome",
+       "pattern": "database-defined message|configured message"
+      }
+     },
+     {
+      "matches": {
+       "field": "words.promise",
+       "pattern": "database-defined message|configured message"
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Rewrite the promise",
+    "editor": "words"
+   }
+  },
+  {
+   "id": "promise-placeholder",
+   "kind": "capability",
+   "level": "affordance",
+   "severity": "warn",
+   "review": "placeholder-promise",
+   "title": "Placeholder promise",
+   "short": "Placeholder promise",
+   "about": "Its promise is a placeholder (the promised outcome, the observable result), so it promises nothing.",
+   "test": {
+    "matches": {
+     "field": "words.promise",
+     "pattern": "^(the promised outcome|the observable result)\\.?$"
+    }
+   },
+   "repair": {
+    "word": "Rewrite the promise",
+    "editor": "words"
+   }
+  },
+  {
+   "id": "text-garbled",
+   "kind": "capability",
+   "level": "affordance",
+   "severity": "info",
+   "review": "garbled-text",
+   "title": "Garbled characters in its words",
+   "short": "Garbled text",
+   "about": "Its words carry mis-decoded characters (â€), so they read as noise wherever they are shown.",
+   "test": {
+    "any": [
+     {
+      "matches": {
+       "field": "words.intent",
+       "pattern": "â€"
+      }
+     },
+     {
+      "matches": {
+       "field": "words.outcome",
+       "pattern": "â€"
+      }
+     },
+     {
+      "matches": {
+       "field": "words.promise",
+       "pattern": "â€"
+      }
+     }
+    ]
+   },
+   "repair": {
+    "word": "Rewrite the words",
+    "editor": "words"
+   }
+  },
+  {
+   "id": "domain-unplaced",
+   "kind": "capability",
+   "level": "identity",
+   "severity": "info",
+   "review": "domain-unplaced",
+   "title": "Placed in no domain",
+   "short": "No domain",
+   "about": "A product capability no domain holds and none is proposed for, so the catalogue cannot group it.",
+   "test": {
+    "all": [
+     {
+      "is": {
+       "field": "identity.product",
+       "value": true
+      }
+     },
+     {
+      "empty": "identity.domain"
+     },
+     {
+      "empty": "identity.proposed"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Place it in a domain",
+    "editor": "domain"
+   }
+  },
+  {
+   "id": "demo-unmarked",
+   "kind": "capability",
+   "level": "identity",
+   "severity": "info",
+   "review": "demo-unmarked",
+   "title": "A demonstration not marked as one",
+   "short": "Demonstration unmarked",
+   "about": "Its ID reads as a demonstration or exercise, but nothing marks it one, so it is offered beside production capabilities.",
+   "test": {
+    "all": [
+     {
+      "is": {
+       "field": "identity.proposed",
+       "value": "demonstration"
+      }
+     },
+     {
+      "empty": "identity.domain"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Mark it a demonstration",
+    "editor": "domain"
+   }
+  },
+  {
+   "id": "provider-named",
+   "kind": "capability",
+   "level": "identity",
+   "severity": "info",
+   "review": "provider-named",
+   "title": "A product capability named as a provider",
+   "short": "Named a provider",
+   "about": "Its ID ends -provider, a provider's name, while it is declared as a product capability.",
+   "test": {
+    "all": [
+     {
+      "matches": {
+       "field": "id",
+       "pattern": "-provider$"
+      }
+     },
+     {
+      "is": {
+       "field": "identity.product",
+       "value": true
+      }
+     },
+     {
+      "empty": "identity.domain"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Place it in a domain",
+    "editor": "domain"
+   }
+  },
+  {
+   "id": "version-suffix",
+   "kind": "capability",
+   "level": "identity",
+   "severity": "info",
+   "review": "version-suffix",
+   "title": "A version carried in its ID",
+   "short": "Version in its ID",
+   "about": "Its ID ends in a version (-v2 … -v17), so each version is a capability of its own and callers pin one by name.",
+   "test": {
+    "all": [
+     {
+      "matches": {
+       "field": "id",
+       "pattern": "-v\\d+$"
+      }
+     },
+     {
+      "empty": "identity.disposition"
+     }
+    ]
+   },
+   "repair": {
+    "word": "Reconcile the versions",
+    "editor": "reconcile"
+   }
+  },
+  {
+   "id": "outcome-unclassified",
+   "kind": "variant",
+   "level": "scenario",
+   "severity": "warn",
+   "review": "statuses-unclassified",
+   "title": "Outcome not classified",
+   "short": "Unclassified",
+   "about": "The outcome is declared without saying whether it is a success or a failure, so a run that ends there cannot be judged.",
+   "test": {
+    "empty": "classification"
+   },
+   "repair": {
+    "word": "Classify it",
+    "editor": "classify"
+   }
+  },
+  {
+   "id": "outcome-slip",
+   "kind": "variant",
+   "level": "scenario",
+   "severity": "warn",
+   "review": "status-slip",
+   "title": "Outcome word reads against its class",
+   "short": "Word slips",
+   "about": "The outcome's word is not an upper-case status, or reads as a refusal (NO_, NOT_) while it is classified a success.",
+   "test": {
+    "any": [
+     {
+      "matches": {
+       "field": "id",
+       "pattern": "[a-z]"
+      }
+     },
+     {
+      "all": [
+       {
+        "is": {
+         "field": "classification",
+         "value": "success"
+        }
+       },
+       {
+        "matches": {
+         "field": "id",
+         "pattern": "^(NO|NOT)_"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "repair": {
+    "word": "Review the outcome",
+    "editor": "outcome-word"
+   }
+  },
+  {
+   "id": "mcp-server-garbled",
+   "kind": "server",
+   "level": "affordance",
+   "severity": "warn",
+   "title": "Garbled characters in what the server said",
+   "short": "Garbled",
+   "about": "The server's instructions were stored mis-decoded (its UTF-8 read as Windows-1252, so an arrow reads â†’ and a dash â€”): the model reads noise where the server explains how to use its tools.",
+   "test": {
+    "matches": {
+     "field": "instructions",
+     "pattern": "â€|â†|Ã[-¿]"
+    }
+   },
+   "repair": {
+    "word": "Read it again as UTF-8",
+    "editor": "mcp-reread"
+   }
+  },
+  {
+   "id": "mcp-tool-garbled",
+   "kind": "tool",
+   "level": "affordance",
+   "severity": "warn",
+   "title": "Garbled characters in what the tool does",
+   "short": "Garbled",
+   "about": "The tool's description was stored mis-decoded, so the model choosing between tools reads noise in it.",
+   "test": {
+    "matches": {
+     "field": "description",
+     "pattern": "â€|â†|Ã[-¿]"
+    }
+   },
+   "repair": {
+    "word": "Read it again as UTF-8",
+    "editor": "mcp-reread"
+   }
+  },
+  {
+   "id": "mcp-tool-unverified",
+   "kind": "tool",
+   "level": "scenario",
+   "severity": "warn",
+   "title": "No scenario verifies this tool",
+   "short": "Unverified",
+   "about": "The server listed the tool, but no scenario has called it and held what it answered: a model that is offered it calls a tool nothing has shown to work.",
+   "test": {
+    "empty": "scenarios"
+   },
+   "repair": {
+    "word": "Add a verifying scenario",
+    "editor": "mcp-scenario"
+   }
+  },
+  {
+   "id": "mcp-entry-no-examples",
+   "kind": "entry",
+   "level": "affordance",
+   "severity": "warn",
+   "title": "No example inquiries",
+   "short": "No examples",
+   "about": "System One answers which tool fits an objective from each tool's intent and example inquiries; with none, it has the intent alone to go on.",
+   "test": {
+    "empty": "inquiries"
+   },
+   "repair": {
+    "word": "Write its examples",
+    "editor": "mcp-examples"
+   }
+  },
+  {
+   "id": "role-tools-unranked",
+   "kind": "model",
+   "level": "execution",
+   "severity": "warn",
+   "title": "Tools offered by ID only",
+   "short": "Unranked",
+   "about": "The role offers its tools a page at a time in ID order, so a tool past the first page is never in the first prompt however well it fits the objective.",
+   "test": {
+    "is": {
+     "field": "tools.rank",
+     "value": "none"
+    }
+   },
+   "repair": {
+    "word": "Rank by the objective",
+    "editor": "mcp-tools"
+   }
+  },
+  {
+   "id": "role-tools-none",
+   "kind": "model",
+   "level": "execution",
+   "severity": "danger",
+   "title": "Grants its model no tools",
+   "short": "No tools",
+   "about": "The role offers only the tools it grants and grants none, so whatever its model answers, the dispatch finds no selectable tool.",
+   "test": {
+    "all": [
+     {
+      "is": {
+       "field": "tools.from",
+       "value": "granted"
+      }
+     },
+     {
+      "empty": "tools.granted"
+     }
+    ]
+   },
+   "blocks": {
+    "returns": "CAPABILITY_NOT_AVAILABLE"
+   },
+   "repair": {
+    "word": "Choose its tools",
+    "editor": "mcp-tools"
+   }
+  }
+ ],
+ "run": {
+  "unmatchedCode": "UNMATCHED",
+  "declaredElsewhere": "RETURNED"
+ },
+ "vocabulary": {
+  "success": [
+   "OBTAINED",
+   "RETURNED",
+   "COMPLETED",
+   "GENERATED",
+   "VALIDATED",
+   "SCORED",
+   "EXCHANGED",
+   "FETCHED",
+   "ANSWERED",
+   "READ",
+   "NORMALIZED",
+   "EXPLAINED",
+   "CONTINUE",
+   "STOP"
+  ]
+ },
+ "decodings": {
+  "about": "Windows-1252's characters for the bytes 0x80 to 0x9F, in order (an undefined byte stands for itself), so text whose UTF-8 was read as Windows-1252 can be read again as UTF-8.",
+  "cp1252": "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ"
+ }
+}

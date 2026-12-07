@@ -1,0 +1,546 @@
+{
+  "$schema": "contracts/surface.schema.json",
+  "about": "Every word the API catalogue maintenance screens draw: the top bar and its trail, the views, the catalogue's rows and chips, the lens's tiles, actions and editors, the change set, the popups, the toasts, the run and the scene player. A word with {name} is filled from the data it is drawn with.",
+  "top": {
+    "brand": "SideFX",
+    "product": "API catalogue maintenance",
+    "trail": "Where you are",
+    "catalogue": "Catalogue",
+    "new": "New command",
+    "changes": "Changes",
+    "publish": "Publish",
+    "theme": "Dark or light"
+  },
+  "viewbar": {
+    "catalogue": "The catalogue",
+    "circuit": "Its circuit",
+    "hints": {
+      "catalogue": "Everything the API serves from its catalogue: its own circuits, every generation and the pointer, each command, and the host that serves them. Click anything to open it.",
+      "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it."
+    },
+    "cam": {
+      "zoom-out": "Zoom out",
+      "zoom-in": "Zoom in",
+      "fit": "Fit and follow",
+      "expand": "Expand"
+    }
+  },
+  "catalogue": {
+    "title": "The API capability catalogue",
+    "sub": "{active} active · {n} commands, {routes} routes · served by sfx-api revision {revision} at {host}",
+    "aria": "The API capability catalogue",
+    "rows": {
+      "circuits": {
+        "word": "Its circuits",
+        "glyph": "stages",
+        "n": "Publish, prove, run a fixture"
+      },
+      "generations": {
+        "word": "Generations",
+        "glyph": "timeline",
+        "n": "{n} published · the pointer at {id}"
+      },
+      "commands": {
+        "word": "Commands",
+        "glyph": "route",
+        "n": "{n} commands · {f} with a fixture"
+      },
+      "host": {
+        "word": "The host",
+        "glyph": "cloud",
+        "n": "Revision {revision} · built {built}"
+      }
+    },
+    "circuits": {
+      "publish": "Publishes and activates",
+      "verify": "Proves an evolution",
+      "fixture": "Runs a fixture"
+    },
+    "circuitAria": "Open the circuit of {id}",
+    "genAria": "Generation {id}, {state}",
+    "cmdAria": "{id}, {route}",
+    "runs": "runs through {method} {path}",
+    "pointer": "Pointer",
+    "changed": "+{a} ~{r} −{x}",
+    "domain": "{word} · {n}",
+    "host": {
+      "host": {
+        "word": "sfx-api",
+        "glyph": "cloud",
+        "sub": "revision {revision} · {cluster}"
+      },
+      "store": {
+        "word": "The catalogue store",
+        "glyph": "database",
+        "sub": "{pointer} · read every {refresh} s"
+      },
+      "bootstrap": {
+        "word": "Kept by the image",
+        "glyph": "lock",
+        "sub": "{n} capabilities no catalogue may name"
+      },
+      "governed": {
+        "word": "The governed lane",
+        "glyph": "shield",
+        "sub": "{n} writers of declared changes"
+      },
+      "installed": {
+        "word": "Installed providers",
+        "glyph": "plug",
+        "sub": "{n} platform capabilities"
+      },
+      "proof": {
+        "word": "Evolution proved",
+        "glyph": "verified",
+        "sub": "{held} of {of} held · {seconds} s"
+      }
+    },
+    "unread": "Not read yet",
+    "unreadWhy": "No published read carries it yet: sfx-api is asked for one.",
+    "subRead": "{active} is active · {runs} publisher receipts read · its commands and its host are not read yet",
+    "commandsUnread": "The commands are in the catalogue's documents, which no published read carries yet. Each stands here under its domain once sfx-api publishes that read.",
+    "page": {
+      "reading": "Reading the catalogue publish-host-capabilities answered…",
+      "receipts": "{n} of {of} publisher receipts read…",
+      "unavailable": "The API catalogue could not read what it stands on: {why}",
+      "admitting": "Admitting publish-host-capabilities to {operation}…",
+      "following": "Following publish-host-capabilities: run {run}…",
+      "refused": "publish-host-capabilities did not {operation}: {code}",
+      "answered": "publish-host-capabilities answered {status} for {operation} (run {run})",
+      "publishUnavailable": "Publish is not available yet: a candidate holds every capability document and operation of the catalogue, and no published read carries them. The change set stays kept in this tab until it can be published.",
+      "tryUnavailable": "Try it is not available yet: a command runs under a published candidate, and no published read carries the catalogue’s commands.",
+      "circuitUnread": "{id}’s circuit is not read yet: no published read carries it."
+    }
+  },
+  "states": {
+    "added": {
+      "word": "Added",
+      "glyph": "plus"
+    },
+    "edited": {
+      "word": "Changed",
+      "glyph": "pencil"
+    },
+    "removed": {
+      "word": "Retired on publish",
+      "glyph": "archive"
+    }
+  },
+  "verbs": {
+    "add": {
+      "word": "Add",
+      "glyph": "plus"
+    },
+    "set": {
+      "word": "Change",
+      "glyph": "pencil"
+    },
+    "remove": {
+      "word": "Retire",
+      "glyph": "archive"
+    }
+  },
+  "fields": {
+    "fixtures": "fixtures",
+    "route": "route",
+    "callers": "callers"
+  },
+  "lens": {
+    "aria": "What is open",
+    "repairWith": "Repair: {word}",
+    "overview": {
+      "title": "The API capability catalogue",
+      "sub": "findings: {found} · the pointer names {active} · staged: {staged}"
+    },
+    "tiles": {
+      "active": {
+        "word": "Active catalogue",
+        "glyph": "pin"
+      },
+      "commands": {
+        "word": "Commands",
+        "glyph": "route",
+        "sub": "{routes} routes · {runs} run through POST /runs"
+      },
+      "fixtures": {
+        "word": "With a fixture",
+        "glyph": "fixture",
+        "value": "{n} of {of}",
+        "sub": "activation proves the rest only compile"
+      },
+      "found": {
+        "word": "Findings",
+        "glyph": "finding",
+        "sub": "{danger} refused · {warn} to do"
+      },
+      "refresh": {
+        "word": "The host reads the pointer",
+        "glyph": "refresh",
+        "value": "every {n} s",
+        "sub": "stale after {stale} s"
+      },
+      "bootstrap": {
+        "word": "Kept by the image",
+        "glyph": "lock",
+        "sub": "the way back: no catalogue may name them"
+      },
+      "governed": {
+        "word": "Governed lane",
+        "glyph": "shield",
+        "sub": "writers of declared changes"
+      },
+      "proof": {
+        "word": "Evolution proved",
+        "glyph": "verified",
+        "value": "{held} of {of} held",
+        "sub": "run {run} · {seconds} s"
+      },
+      "staged": {
+        "word": "Changes staged",
+        "glyph": "proposal",
+        "value": "{n}",
+        "sub": "published as a candidate, nothing served from it until activated"
+      },
+      "route": {
+        "word": "Route",
+        "glyph": "route",
+        "none": "No route of its own",
+        "noneSub": "runs through {method} {path}"
+      },
+      "callers": {
+        "word": "Callers",
+        "glyph": "user",
+        "none": "No one"
+      },
+      "input": {
+        "word": "Input contract",
+        "glyph": "input-mark",
+        "sub": "{n} fields"
+      },
+      "output": {
+        "word": "Outcome contract",
+        "glyph": "target",
+        "sub": "{variants}"
+      },
+      "document": {
+        "word": "Its document",
+        "glyph": "digest",
+        "sub": "{file} · {kb} KB"
+      },
+      "fixture": {
+        "word": "Fixtures",
+        "glyph": "fixture",
+        "value": "{n}",
+        "none": "None",
+        "noneSub": "proved only to compile",
+        "item": "Fixture {n}",
+        "ends": "ends {outcome}"
+      },
+      "since": {
+        "word": "In the catalogue since",
+        "glyph": "history",
+        "value": "generation {n}",
+        "none": "this change set",
+        "revised": "revised in {list}"
+      },
+      "calls": {
+        "word": "Calls",
+        "glyph": "connect",
+        "none": "Nothing"
+      },
+      "timeout": {
+        "word": "Answers within",
+        "glyph": "stopwatch",
+        "value": "{s} s",
+        "none": "the host's default"
+      },
+      "cli": {
+        "word": "In the CLI",
+        "glyph": "keyboard",
+        "yes": "sfx calls it",
+        "no": "Not in the CLI"
+      },
+      "lane": {
+        "word": "Runs on",
+        "glyph": "shield",
+        "governed": "The governed lane",
+        "ordinary": "An ordinary worker"
+      },
+      "state": {
+        "word": "Stands",
+        "glyph": "pin"
+      },
+      "holds": {
+        "word": "Holds",
+        "glyph": "route",
+        "value": "{n} commands"
+      },
+      "delta": {
+        "word": "Changed",
+        "glyph": "difference",
+        "value": "+{a} ~{r} −{x}",
+        "none": "nothing but its settings"
+      },
+      "follows": {
+        "word": "Follows",
+        "glyph": "arrow-right"
+      },
+      "runs": {
+        "word": "Its runs",
+        "glyph": "receipt",
+        "value": "published, activated",
+        "pop": "publish {publish}\nread {read}\nactivate {activate}",
+        "mine": "published here",
+        "minePop": "Published in this design: no run was admitted."
+      },
+      "rolledBack": {
+        "word": "Rolled back",
+        "glyph": "restoration",
+        "value": "to {to}",
+        "sub": "run {run}"
+      },
+      "revision": {
+        "word": "Served by",
+        "glyph": "cloud",
+        "value": "revision {n}"
+      },
+      "note": {
+        "word": "What changed",
+        "glyph": "info"
+      },
+      "incident": {
+        "word": "Why it was withdrawn",
+        "glyph": "alert",
+        "value": "{finding}",
+        "sub": "set {provider}'s {field} to {value}"
+      },
+      "verify": {
+        "word": "Verified",
+        "glyph": "verified",
+        "value": "{c} compile · {f} of {of} fixtures",
+        "kept": "when it was first activated",
+        "none": "Not yet: activating it verifies it"
+      },
+      "refusal": {
+        "word": "Refused",
+        "glyph": "refused"
+      },
+      "receipt": {
+        "word": "Receipt",
+        "glyph": "receipt",
+        "value": "{kind}",
+        "sub": "pointer {before} → {after}"
+      },
+      "domain": {
+        "word": "{word}",
+        "glyph": "route"
+      },
+      "origin": {
+        "word": "Serves at",
+        "glyph": "globe"
+      },
+      "image": {
+        "word": "Image",
+        "glyph": "digest",
+        "sub": "built from {built}"
+      },
+      "kernels": {
+        "word": "Kernels",
+        "glyph": "cube"
+      },
+      "acceptance": {
+        "word": "Accepted",
+        "glyph": "verified",
+        "sub": "T1 through T9 passed"
+      },
+      "bucket": {
+        "word": "Bucket",
+        "glyph": "database"
+      },
+      "pointerAt": {
+        "word": "Pointer",
+        "glyph": "pin"
+      },
+      "documents": {
+        "word": "Documents",
+        "glyph": "digest",
+        "sub": "immutable, each under its digest"
+      },
+      "publisher": {
+        "word": "Publishes as",
+        "glyph": "key",
+        "sub": "only the host's operator"
+      },
+      "languages": {
+        "word": "Languages",
+        "glyph": "braces"
+      },
+      "bootRoutes": {
+        "word": "Routes",
+        "glyph": "route"
+      },
+      "meaning": {
+        "word": "What it does",
+        "glyph": "info"
+      },
+      "property": {
+        "word": "{id}",
+        "glyph": "check-circle"
+      }
+    },
+    "actions": {
+      "open-circuit": {
+        "word": "Open its circuit",
+        "glyph": "route"
+      },
+      "fixture": {
+        "word": "Add a fixture",
+        "glyph": "fixture",
+        "editor": "fixture"
+      },
+      "route": {
+        "word": "Route and callers",
+        "glyph": "route",
+        "editor": "route"
+      },
+      "try": {
+        "word": "Try it",
+        "glyph": "play"
+      },
+      "retire": {
+        "word": "Retire it",
+        "glyph": "archive",
+        "editor": "retire"
+      },
+      "activate": {
+        "word": "Activate it",
+        "glyph": "publish"
+      },
+      "rollback": {
+        "word": "Roll back to it",
+        "glyph": "restoration"
+      },
+      "forward": {
+        "word": "Activate it again",
+        "glyph": "redo"
+      },
+      "publish": {
+        "word": "Publish the changes",
+        "glyph": "publish"
+      },
+      "back": {
+        "word": "Back to the catalogue",
+        "glyph": "catalog"
+      },
+      "read": {
+        "word": "Read again",
+        "glyph": "refresh"
+      }
+    }
+  },
+  "editors": {
+    "cancel": "Cancel",
+    "fixture": {
+      "title": "A fixture for {id}",
+      "note": "Activation runs it under the candidate: its input given to the command, its run ending at the outcome it expects. Its input contract: {fields}.",
+      "input": "Input",
+      "inputHint": "a JSON object, as a caller sends it",
+      "outcome": "Ends at",
+      "ok": "Add the fixture"
+    },
+    "route": {
+      "title": "Route and callers of {id}",
+      "note": "A route is the interface operation the host answers for it; the callers are who may call it.",
+      "method": "Method",
+      "path": "Path",
+      "pathHint": "/like/this",
+      "callers": "Who may call it",
+      "yes": "Yes",
+      "no": "No",
+      "ok": "Stage it"
+    },
+    "retire": {
+      "title": "Retire {id}",
+      "note": "Publish and activate a catalogue without it: a later call is refused with CAPABILITY_NOT_DECLARED, and a run admitted before still finishes under the catalogue it was admitted under.",
+      "ok": "Retire it"
+    },
+    "new": {
+      "title": "A new command",
+      "note": "It answers from an estate capability: the request prepared as a call, the capability called through the generic invocation port, its result answered as an API response.",
+      "id": "Command",
+      "idHint": "kebab-case, what it answers",
+      "target": "Answers from",
+      "targetHint": "type part of an estate capability's name",
+      "domain": "Domain",
+      "method": "Method",
+      "path": "Path",
+      "pathHint": "leave empty to run it only through POST /runs",
+      "callers": "Who may call it",
+      "found": "As it stands it would be refused",
+      "ok": "Add the command"
+    }
+  },
+  "changes": {
+    "title": "Changes to the catalogue",
+    "sub": "Staged: {n} · commands: {m} · published together as one candidate",
+    "empty": "Nothing staged. Every change to a command is staged here first.",
+    "refusing": "{code} would refuse its activation: {id}. {title}",
+    "none": "Nothing would refuse its activation",
+    "fixtures": "{n} of {of} commands carry a fixture",
+    "how": "Published, it is stored as a candidate under its digest: nothing is served from it until it is activated, and the pointer moves only after every command compiles and every fixture ends as it expects.",
+    "publish": "Publish"
+  },
+  "run": {
+    "title": "Try {id}",
+    "sub": "Run by the circuit's own rules, under the catalogue as staged",
+    "fixture": "Fixture {n} expects {outcome}",
+    "none": "No fixture: run with an empty input",
+    "met": "It ends as the fixture expects",
+    "unmet": "The fixture expects {outcome}",
+    "again": "Try again",
+    "simulated": "A design's run: the build admits it through POST /runs and reads its evidence."
+  },
+  "popup": {
+    "open": "Click to open it",
+    "openCircuit": "Click to open its circuit",
+    "steps": "Steps",
+    "intent": "What it does",
+    "state": "Stands",
+    "commands": "Commands",
+    "changed": "Changed",
+    "digest": "Digest",
+    "follows": "Follows",
+    "route": "Route",
+    "callers": "Callers",
+    "fixtures": "Fixtures",
+    "calls": "Calls",
+    "document": "Document",
+    "routes": "Routes",
+    "meaning": "What it does",
+    "what": "Names"
+  },
+  "toasts": {
+    "published": "Published {id}: stored under its digest, nothing served from it yet",
+    "activated": "{id} is active: the host serves it within {refresh} s",
+    "rolledBack": "Rolled back to {id}: the host serves it again within {refresh} s",
+    "refused": "Activation of {id} refused: {code}",
+    "staged": "Staged. Waiting to be published: {n}",
+    "ran": "{id} ended {outcome}"
+  },
+  "player": {
+    "aria": "Scene player",
+    "restart": "Restart",
+    "prev": "Previous step",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next step",
+    "speed": "Speed",
+    "captions": "Captions",
+    "guided": "Your turn",
+    "close": "Leave the scene",
+    "step": "Step {n} of {of}",
+    "yourTurn": "Your turn: click the part that pulses",
+    "ended": "End of the scene. Restart, step back, or keep working: the catalogue is yours.",
+    "scenes": "Scenes"
+  }
+}

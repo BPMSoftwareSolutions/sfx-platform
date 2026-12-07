@@ -1,0 +1,498 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.sidefx.io/contracts/sfx-platform/workbench/checks.json",
+  "title": "What the checks find on a circuit, and how each is repaired",
+  "description": "Every finding is a rule (data/checks.json): the kind of part it is about, its severity, its words, a test in a small grammar read by js/model.js (is, empty, count, unreferenced, all, not), what it blocks in a run (the code the call returns), and its repair: an editor that asks, or an edit that needs no choice. And the decodings a repair reads mis-decoded text again with.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "about",
+    "severity",
+    "rules",
+    "run",
+    "vocabulary",
+    "decodings"
+  ],
+  "properties": {
+    "$schema": {
+      "const": "contracts/checks.schema.json"
+    },
+    "about": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200
+    },
+    "severity": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "word",
+          "glyph"
+        ],
+        "properties": {
+          "word": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "glyph": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "A glyph of the app's sprite (src/views/workbench/icons.js); scripts/check.mjs holds the name to it."
+          }
+        }
+      },
+      "required": [
+        "danger",
+        "warn",
+        "info"
+      ]
+    },
+    "rules": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "level",
+          "severity",
+          "title",
+          "short",
+          "about",
+          "test",
+          "repair"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "kind": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80
+          },
+          "level": {
+            "enum": [
+              "identity",
+              "affordance",
+              "scenario",
+              "execution",
+              "physical"
+            ],
+            "description": "The level of the declaration it holds, as the ontology review reads one: identity, affordance, scenario, execution, physical. The trace lights a circuit's five levels by them."
+          },
+          "severity": {
+            "enum": [
+              "danger",
+              "warn",
+              "info"
+            ]
+          },
+          "review": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "maxLength": 80,
+            "description": "The ontology review check (data/review/checks.json) this rule finds on a circuit, so a repair here clears the finding there."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "short": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "about": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "test": {
+            "$ref": "#/$defs/test"
+          },
+          "blocks": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "returns": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]*$",
+                "maxLength": 64
+              }
+            },
+            "description": "What the finding blocks in a run: present when it does; returns, the code the called capability answers with, when the block is on a role it dispatches."
+          },
+          "repair": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "word",
+                  "editor"
+                ],
+                "properties": {
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "editor": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]*$",
+                    "maxLength": 80
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "word",
+                  "edit"
+                ],
+                "properties": {
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 80
+                  },
+                  "edit": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "verb",
+                      "kind"
+                    ],
+                    "properties": {
+                      "verb": {
+                        "enum": [
+                          "set",
+                          "remove"
+                        ]
+                      },
+                      "kind": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "maxLength": 80
+                      },
+                      "key": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 20
+                      },
+                      "field": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      },
+                      "value": {}
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$",
+            "maxLength": 64,
+            "description": "The code a step this finding blocks fails with, when the run reaches it."
+          }
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unmatchedCode",
+        "declaredElsewhere"
+      ],
+      "properties": {
+        "unmatchedCode": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "maxLength": 64
+        },
+        "declaredElsewhere": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$",
+          "maxLength": 64
+        }
+      }
+    },
+    "vocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "success"
+      ],
+      "properties": {
+        "success": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$",
+            "maxLength": 64
+          },
+          "description": "Endings of an outcome's name that read as success, for classifying named outcomes."
+        }
+      }
+    },
+    "decodings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "cp1252"
+      ],
+      "properties": {
+        "about": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "cp1252": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 32
+        }
+      }
+    }
+  },
+  "$defs": {
+    "test": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "is"
+          ],
+          "properties": {
+            "is": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "value"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "value": {}
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "empty"
+          ],
+          "properties": {
+            "empty": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "count"
+          ],
+          "properties": {
+            "count": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "of",
+                "is"
+              ],
+              "properties": {
+                "of": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "is": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unreferenced"
+          ],
+          "properties": {
+            "unreferenced": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "by"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "by": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "field"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9-]*$",
+                        "maxLength": 80
+                      },
+                      "field": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 40
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "all"
+          ],
+          "properties": {
+            "all": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/test"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "not"
+          ],
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/test"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "any"
+          ],
+          "properties": {
+            "any": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "$ref": "#/$defs/test"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matches"
+          ],
+          "properties": {
+            "matches": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "field",
+                "pattern"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                },
+                "pattern": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              }
+            }
+          },
+          "description": "The field is text the pattern (a regular expression) finds in."
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "part"
+          ],
+          "properties": {
+            "part": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "test"
+              ],
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$",
+                  "maxLength": 80
+                },
+                "test": {
+                  "$ref": "#/$defs/test"
+                }
+              }
+            }
+          },
+          "description": "The test holds on another part of the same circuit, one of a kind it has one of (its UI/UX contract, its event): false where the circuit has none."
+        }
+      ]
+    }
+  }
+}

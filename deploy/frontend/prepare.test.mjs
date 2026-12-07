@@ -23,8 +23,9 @@ test('the image ships exactly the registered browser assets and their local modu
   }
   assert(!files.has('run-api.mjs'));
   assert.match(await readFile(path.join(context, 'public/explorer.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
-  // The ontology maintenance screens ship in the browser image as they do in the desktop, behind the same sign-in.
-  assert.match(await readFile(path.join(context, 'public/ontology.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
+  // Maintenance and the API catalogue ship in the browser image as they do in the desktop, behind the same sign-in.
+  for (const page of ['workbench.html', 'api-catalogue.html'])
+    assert.match(await readFile(path.join(context, 'public', page), 'utf8'), /src="\/circuit\/session-guard.js"/, page);
   assert.doesNotMatch(await readFile(path.join(context, 'public/login.html'), 'utf8'), /src="\/circuit\/session-guard.js"/);
   // The gateway's own modules ship with every file they import, JSON included: the image starts from them alone.
   const outside = (await readdir(context, { withFileTypes: true, recursive: true }))

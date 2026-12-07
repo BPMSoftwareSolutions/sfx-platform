@@ -1,0 +1,24 @@
+{
+  "read": "2026-12-07T14:50:55.628Z",
+  "endpoint": "api-staging (through clients/api/workspace.mjs)",
+  "runId": "8de5b103-bd97-46fc-b56c-3bb135f72943",
+  "reads": [
+    {
+      "path": "/workspace/runs/8de5b103-bd97-46fc-b56c-3bb135f72943",
+      "status": 200,
+      "file": "run.json.gz"
+    },
+    {
+      "path": "/workspace/runs/8de5b103-bd97-46fc-b56c-3bb135f72943/events?after=0",
+      "status": 200,
+      "file": "events.json.gz",
+      "events": 1633
+    },
+    {
+      "path": "/workspace/runs/8de5b103-bd97-46fc-b56c-3bb135f72943/graph?rootExecutionId=execution:graph:generate-executive-financial-report",
+      "status": 200,
+      "file": "graph.json.gz",
+      "graphs": 28
+    }
+  ]
+}

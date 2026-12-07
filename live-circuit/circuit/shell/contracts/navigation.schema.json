@@ -179,11 +179,15 @@
       "label",
       "items"
      ],
-     "description": "The ways a place is watched, each its own page with its own address, and the switch between them the shell draws in the trail row on each of them: Explorer's Live circuit and Experience. A place has sections or views, never both.",
+     "description": "The ways a place is watched or kept, each its own page with its own address, and the switch between them the shell draws in the trail row on each of them: Explorer's Live circuit and Experience; Maintenance's In the estate, Ontology review and MCP catalogue. A place has sections or views, never both.",
      "properties": {
       "label": {
        "$ref": "#/$defs/label",
        "description": "The switch's accessible name."
+      },
+      "keeps": {
+       "$ref": "#/$defs/words",
+       "description": "What every view of the place keeps across the switch, said in each view's popup: Explorer's run and its clock, Maintenance's change set. Switching is a link to another address, and drops none of it."
       },
       "items": {
        "type": "array",

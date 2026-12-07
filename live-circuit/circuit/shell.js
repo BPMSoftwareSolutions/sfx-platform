@@ -165,7 +165,7 @@ export function mountShell(initial) {
     if (view) steps.push({ href: st.views[view.id] ?? view.address, label: view.label, glyph: view.glyph });
     const more = st.steps.map(s => ({ instance: { block: 'pp-step', href: s.href, label: s.label, glyph: s.glyph ?? 'chev-right' }, scope: {} }));
     const [start, end] = [N.trail.actions.slice(0, 2), N.trail.actions.slice(2)].map(a => a.map(id => cmd(id)));
-    return { label: N.trail.label, start, steps, more, end, 'views-label': p.views?.label,
+    return { label: N.trail.label, start, steps, more, end, 'views-label': p.views?.label, 'views-keeps': p.views?.keeps,
       views: p.views ? p.views.items.map(v => ({ href: st.views[v.id] ?? v.address, label: v.label, glyph: v.glyph, about: v.about, current: v.id === st.view ? 'page' : '' })) : undefined };
   }
   function sectionSlots() {
@@ -230,7 +230,7 @@ export function mountShell(initial) {
     } else if (st.overlay === 'sheet') redraw(hosts.overlay, n => draw(n, 'pp-sheet', sheetSlots()));
     // The sheet stands over the page: nothing beneath it takes input or focus until it is put away.
     for (const k of ['bar', 'rail', 'sections', 'trail', 'page', 'status', 'tabs']) hosts[k].inert = st.overlay === 'sheet';
-    document.title = fill(N.product.title, { subject: st.subject ?? p.title, place: p.label });
+    document.title = fill(N.product.title, { subject: st.subject ?? p.views?.items.find(v => v.id === st.view)?.title ?? p.title, place: p.label });
     initial.changed?.({ session: st.session, release: st.release });
   }
   function opened() {
