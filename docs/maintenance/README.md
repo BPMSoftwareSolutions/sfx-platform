@@ -30,10 +30,24 @@ platform's page controller (`js/page.js`).
 | In the estate | the run named by `run=<id>`, else the newest retained run; the circuit the address opens, then each other circuit the run reached, behind the drawn page | the model roles and their providers |
 | Ontology review | the reviews kept for the person; Run checks reads the sample | — |
 | MCP catalogue | `read-mcp-catalog`'s newest output: each tool's ID and its example inquiries | the registry, the servers, a tool's intent, keywords and scenarios |
-| The API catalogue | the 66 receipts `publish-host-capabilities` answered on staging: 27 generations, the pointer on `20@329cf3c8` | its commands, each generation's contents, its own three circuits (`404 NOT_FOUND` from their details read), the host |
+| The API catalogue | the 66 receipts `publish-host-capabilities` answered on staging: 27 generations, the pointer on `20@329cf3c8` | its commands, each generation's contents, its own three circuits, though their runs carry them (see below), the host |
 
 Submit, a trial with staged changes, Publish and Try it each say they are not available. All of these absences are
 asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md).
+
+## Corrected
+
+- **The API catalogue's own circuits were wrongly called unreadable.** This record and the request said no published
+  read carried them. That was claimed after four declaration reads answered `404`, without reading the runs. The runs
+  carry them:
+  - `run-host-catalog-fixture`'s whole graph, inline;
+  - `publish-host-capabilities`'s executed cells and edges (322 and 308 in run bf2465db);
+  - `verify-capability-evolution`'s executed cells and edges (58 and 54 in run e59dd518).
+
+  Maintenance's run reader refuses these runs because their root graph is missing: the graph read answers
+  `graphs: null` for it ([the request](../request-maintenance-backends-2026-12-07.md), item 2). Reading what these
+  runs carry, and drawing each circuit from it, is platform work not yet done. Until it is done, the page still draws
+  them *not read yet*.
 
 ## Defects found and repaired
 

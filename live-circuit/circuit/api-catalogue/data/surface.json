@@ -109,7 +109,7 @@
       "answered": "publish-host-capabilities answered {status} for {operation} (run {run})",
       "publishUnavailable": "Publish is not available yet: a candidate holds every capability document and operation of the catalogue, and no published read carries them. The change set stays kept in this tab until it can be published.",
       "tryUnavailable": "Try it is not available yet: a command runs under a published candidate, and no published read carries the catalogue’s commands.",
-      "circuitUnread": "{id}’s circuit is not read yet: no published read carries it."
+      "circuitUnread": "{id}’s circuit is not read yet: its declaration is not in the estate’s reads, and this page does not yet draw it from its runs."
     }
   },
   "states": {

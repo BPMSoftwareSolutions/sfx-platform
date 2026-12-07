@@ -38,17 +38,32 @@ Each item names what the page shows until it is published.
    - `run-host-catalog-fixture`.
 
    They are host capabilities (`sfx-api-host-capability.v1`), held in the host bundle (`sfx-api-host-bundle.v1`) and
-   the host catalogue (`host-catalog.v1`), not estate declarations. No published read carries a host capability's
-   document. Read again on 2026-12-07 at 18:00Z, with `namespaceId=sidefx:capabilities`:
+   the host catalogue (`host-catalog.v1`), not estate declarations. The estate's reads do not carry their
+   declarations. Read on 2026-12-07 at 18:00Z, with `namespaceId=sidefx:capabilities`:
    - `GET /sfx/v1/circuits/publish-host-capabilities/details` and
      `GET /sfx/v1/ontology/declarations/publish-host-capabilities` answer `404 NOT_FOUND` (estate model 34);
    - `GET /sfx/v1/circuits/publish-host-capabilities/scenario` answers `404 CELL_EXECUTION_FAILED`
      (`LIVE_CIRCUIT_CAPABILITY_NOT_FOUND`);
    - none of the three is in `GET /sfx/v1/circuits`.
 
-   sfx-api's features `sfx-api-host-catalog-read` and `read-api-host-configuration` are proposed and not built. A
-   read of a host capability's document by its ID, with its parts, outcomes and route, would carry them.
-   *Until then:* their chips draw *not read yet*, and opening one says no published read carries it.
+   **Their runs do carry them.** This was read later on 2026-12-07, after an earlier version of this item claimed no
+   published read carried them. That claim was wrong: it was made without reading the runs.
+   - Run `bf2465db` of `publish-host-capabilities` carries `run-host-catalog-fixture`'s whole graph inline, as
+     `execution-graph-captured.v1` with cells, edges, ports, contracts and outcome variants. It also carries the
+     publisher's executed cells and edges in its observations: 322 cells and 308 edges.
+   - Run `e59dd518` of `verify-capability-evolution` carries its executed cells and edges: 58 cells and 54 edges.
+
+   **What is asked is narrower: each root graph.**
+   - `GET /sfx/v1/runs/{runId}/graph?rootExecutionId=execution:graph:publish-host-capabilities` (run `bf2465db`)
+     answers `200` with `graphs: null`. That run captured no graph of the publisher itself.
+   - The same read for `execution:graph:verify-capability-evolution` (run `e59dd518`) answers `200` with
+     `graphs: null`. That run's own event marks the graph `truncated`, at 5,914,664 bytes.
+   - For an estate run, the same read answers the root graph: run 8de5b103 returned
+     `generate-executive-financial-report`'s graph, 791 KB.
+
+   Without the root graph, the branches a run did not take cannot be drawn. sfx-api's features
+   `sfx-api-host-catalog-read` and `read-api-host-configuration` are proposed and not built.
+   *Until then:* the platform draws each circuit from what its runs carry. That is platform work, not this request.
 3. **The host's configuration.** This covers the host, its catalogue store and refresh, the image's lane, the
    governed lane, installed providers, bootstrap, the evolution proof and the incident record.
    *Until then:* each of those parts draws *not read yet*.
