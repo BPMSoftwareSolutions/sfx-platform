@@ -139,7 +139,8 @@ test('a failed final output read preserves published values in the playback and 
 
 test('the estate subscription displays the final output even while its summary read is pending', async () => {
   const { sources } = JSON.parse(await readFile(new URL('export.json', RUNS[0].kept), 'utf8'));
-  const { promise, resolve } = Promise.withResolvers(), updates = [], reads = [];
+  let resolve;
+  const promise = new Promise(ok => { resolve = ok; }), updates = [], reads = [];
   const done = readEndedRun(sources.run.runId, async path => {
     reads.push(path);
     return path.endsWith('/output') ? sources.output.value : promise;
