@@ -8,14 +8,16 @@
  *
  *   catalogueOf(base, receipts) → the catalogue: receipts are [{ runId, output }], newest first, as the retained-run list orders them
  *   PUBLISHER                   the publisher, a host capability sfx-api publishes
- *   publisherAdmission(command) the admission POST /sfx/v1/runs takes for it: { command } at its input's root, as a host capability reads it
+ *   publisherAdmission(command) the admission POST /sfx/v1/runs takes for it: the command itself, which the host keeps under the
+ *                               publisher's `command`, beside the principal and the run it adds (an envelope, or a command inside a
+ *                               command, is refused HOST_CATALOG_OPERATION_INVALID)
  */
 import { genId } from './model.js';
 import { hostAdmissionOf } from '../../workbench/js/runs.js';
 
 export const PUBLISHER = Object.freeze({ capability: 'publish-host-capabilities', namespace: 'sidefx:capabilities' });
 /** @param {{ operation: string, candidateDigest?: string }} command */
-export const publisherAdmission = (command) => hostAdmissionOf(PUBLISHER.capability, PUBLISHER.namespace, { command });
+export const publisherAdmission = (command) => hostAdmissionOf(PUBLISHER.capability, PUBLISHER.namespace, command);
 
 /** A receipt the publisher answered, or null: the run is the retained run whose output it is (an earlier receipt names none of its own). @param {any} r */
 const receiptOf = (r) => (r?.output?.contractId === 'host-catalog-receipt.v1' ? { ...r.output, runId: r.runId } : null);

@@ -1,6 +1,6 @@
 {
-  "about": "The input each host capability Maintenance and the API catalogue admit read at its root, as the first observation of each run keeps it inline: in runs the capability accepted, its request object whole; in runs Maintenance admitted with the request inside a { contractId, payload } envelope, the envelope, and the capability refused it. Each run and its output read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs). Read only: nothing was admitted. The admission test (live-circuit/circuit/workbench/admission.test.mjs) holds the pages’ admissions to them.",
-  "at": "2026-12-07T19:56:58.555Z",
+  "about": "The input each host capability Maintenance and the API catalogue admit read at its root, as the first observation of each run keeps it inline: in runs the capability accepted, its request object whole; in runs Maintenance admitted with the request inside a { contractId, payload } envelope, the envelope, and the capability refused it. Where a page admitted the run in this verification, `admitted` is the input it sent: the publisher reads the input admitted under its own `command`, beside the principal and the run, so it is admitted with the command itself. Each run and its output read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs). Read only: nothing was admitted. The admission test (live-circuit/circuit/workbench/admission.test.mjs) holds the pages’ admissions to them.",
+  "at": "2026-12-07T20:17:41.522Z",
   "host": "https://api-staging.sidefx.io",
   "reads": [
     {
@@ -85,6 +85,42 @@
     },
     {
       "path": "/sfx/v1/runs/bf2465db-1042-b150-ef60-6b0638b563e8/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/72f774e3-2bb3-364c-ff42-6e902ff1b490",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/72f774e3-2bb3-364c-ff42-6e902ff1b490/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/72f774e3-2bb3-364c-ff42-6e902ff1b490/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/51f441f0-7764-0b52-29b3-5ec49b049b74",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/51f441f0-7764-0b52-29b3-5ec49b049b74/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/51f441f0-7764-0b52-29b3-5ec49b049b74/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/4f83d856-5469-bd00-0254-cec36d7e0dc3",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/4f83d856-5469-bd00-0254-cec36d7e0dc3/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/4f83d856-5469-bd00-0254-cec36d7e0dc3/events?after=0",
       "status": 200
     }
   ],
@@ -203,6 +239,49 @@
       "capability": "submit-ontology-change-set",
       "runId": "8c92d832-d665-3777-5814-f0b6d0471d48",
       "as": "refused",
+      "admitted": {
+        "contractId": "submit-ontology-change-set-request.v1",
+        "payload": {
+          "changeSet": {
+            "$schema": "contracts/change-set.schema.json",
+            "id": "cs-0008",
+            "title": "Maintenance change set cs-0008: 1 changes, from read-mcp-catalog",
+            "status": "awaiting-decision",
+            "finding": "none",
+            "level": "affordance",
+            "subject": {
+              "id": "read-mcp-catalog",
+              "kind": "capability",
+              "to": "maintenance?open=read-mcp-catalog"
+            },
+            "targets": [
+              {
+                "key": "read-mcp-catalog-affordance"
+              }
+            ],
+            "about": "Staged in Maintenance on run 533f4bae and submitted on the person’s word: 1 changes (intent of read-mcp-catalog).",
+            "changes": [
+              {
+                "field": "intent",
+                "subject": "read-mcp-catalog",
+                "current": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic",
+                "proposed": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic Checked from Maintenance on 2026-12-07."
+              }
+            ],
+            "checks": [
+              {
+                "id": "no-finding-blocks",
+                "title": "No finding blocks a run",
+                "line": "No finding blocks a run",
+                "state": "passed"
+              }
+            ],
+            "recurrence": {},
+            "drafted": "07 Dec 2026",
+            "by": "sfx-platform Maintenance"
+          }
+        }
+      },
       "inputDigest": "sha256:1f192d5f09ecbd4d865d673f9d3d86c81c03cb92c28679c848cb001c4c2a1162",
       "cell": "cell:mechanic:submit-ontology-change-set.prepare:expression.when.when.left.value",
       "input": {
@@ -385,6 +464,143 @@
       "answer": {
         "contractId": "host-catalog-receipt.v1",
         "status": "ACTIVATED",
+        "code": null
+      }
+    },
+    {
+      "capability": "publish-host-capabilities",
+      "runId": "72f774e3-2bb3-364c-ff42-6e902ff1b490",
+      "as": "accepted",
+      "inputDigest": "sha256:8dc25459e510ef6acc00964b1a43b533e53d59fbc677e7da2fa4a45f11206df1",
+      "cell": "cell:mechanic:publish-host-capabilities.settings-prepare:expression.fields.executionTarget",
+      "input": {
+        "command": {
+          "operation": "read"
+        },
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "runId": "72f774e3-2bb3-364c-ff42-6e902ff1b490"
+      },
+      "answer": {
+        "contractId": "host-catalog-receipt.v1",
+        "status": "READ",
+        "code": null
+      }
+    },
+    {
+      "capability": "submit-ontology-change-set",
+      "runId": "51f441f0-7764-0b52-29b3-5ec49b049b74",
+      "as": "accepted",
+      "admitted": {
+        "changeSet": {
+          "$schema": "contracts/change-set.schema.json",
+          "id": "cs-0008",
+          "title": "Maintenance change set cs-0008: 1 changes, from read-mcp-catalog",
+          "status": "awaiting-decision",
+          "finding": "none",
+          "level": "affordance",
+          "subject": {
+            "id": "read-mcp-catalog",
+            "kind": "capability",
+            "to": "maintenance?open=read-mcp-catalog"
+          },
+          "targets": [
+            {
+              "key": "read-mcp-catalog-affordance"
+            }
+          ],
+          "about": "Staged in Maintenance on run 533f4bae and submitted on the person’s word: 1 changes (intent of read-mcp-catalog).",
+          "changes": [
+            {
+              "field": "intent",
+              "subject": "read-mcp-catalog",
+              "current": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic",
+              "proposed": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic Checked from Maintenance on 2026-12-07."
+            }
+          ],
+          "checks": [
+            {
+              "id": "no-finding-blocks",
+              "title": "No finding blocks a run",
+              "line": "No finding blocks a run",
+              "state": "passed"
+            }
+          ],
+          "recurrence": {},
+          "drafted": "07 Dec 2026",
+          "by": "sfx-platform Maintenance"
+        }
+      },
+      "inputDigest": "sha256:6d042d0b518402bbe1a641d7c6a36021f6e08038baa28b9b2f81bcc2bcb0abe2",
+      "cell": "cell:mechanic:submit-ontology-change-set.prepare:expression.when.when.left.value",
+      "input": {
+        "changeSet": {
+          "$schema": "contracts/change-set.schema.json",
+          "id": "cs-0008",
+          "title": "Maintenance change set cs-0008: 1 changes, from read-mcp-catalog",
+          "status": "awaiting-decision",
+          "finding": "none",
+          "level": "affordance",
+          "subject": {
+            "id": "read-mcp-catalog",
+            "kind": "capability",
+            "to": "maintenance?open=read-mcp-catalog"
+          },
+          "targets": [
+            {
+              "key": "read-mcp-catalog-affordance"
+            }
+          ],
+          "about": "Staged in Maintenance on run 533f4bae and submitted on the person’s word: 1 changes (intent of read-mcp-catalog).",
+          "changes": [
+            {
+              "field": "intent",
+              "subject": "read-mcp-catalog",
+              "current": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic",
+              "proposed": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic Checked from Maintenance on 2026-12-07."
+            }
+          ],
+          "checks": [
+            {
+              "id": "no-finding-blocks",
+              "title": "No finding blocks a run",
+              "line": "No finding blocks a run",
+              "state": "passed"
+            }
+          ],
+          "recurrence": {},
+          "drafted": "07 Dec 2026",
+          "by": "sfx-platform Maintenance"
+        }
+      },
+      "answer": {
+        "contractId": "ontology-change-set-submission.v1",
+        "status": "HELD",
+        "code": "ONTOLOGY_CHANGE_SET_HELD"
+      }
+    },
+    {
+      "capability": "publish-host-capabilities",
+      "runId": "4f83d856-5469-bd00-0254-cec36d7e0dc3",
+      "as": "refused",
+      "admitted": {
+        "command": {
+          "operation": "read"
+        }
+      },
+      "inputDigest": "sha256:a7785a51fb4479425e05c79fcb2b1ae45f8f15699c49de65cc6dc18ca85cdc65",
+      "cell": "cell:mechanic:publish-host-capabilities.settings-prepare:expression.fields.executionTarget",
+      "input": {
+        "command": {
+          "command": {
+            "operation": "read"
+          }
+        },
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "runId": "4f83d856-5469-bd00-0254-cec36d7e0dc3"
+      },
+      "answer": {
+        "contractId": "host-catalog-receipt.v1",
+        "status": "REFUSED",
         "code": null
       }
     }

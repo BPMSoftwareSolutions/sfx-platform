@@ -51,8 +51,9 @@ bar, rail or theme of its own.
 2. **Admit a run only on the person's word**, through `POST /sfx/v1/runs`, and follow it on its event stream.
    An estate capability reads its request in the envelope its given contract names (`{ contractId, payload }`,
    `runs.js` `admissionOf`). A host capability sfx-api publishes reads its request object whole at its input's root,
-   and refuses an envelope (`hostAdmissionOf`). Hold each admission to a run the capability accepted
-   (`workbench/admission.test.mjs`).
+   and refuses an envelope (`hostAdmissionOf`). The publisher is the exception: the host keeps the admitted input under
+   its `command`, so it is admitted with the command itself. Hold each admission to a run the capability accepted,
+   and read where the host places it from a run a page admitted (`workbench/admission.test.mjs`).
    - **Maintenance:**
      - Run it: the open capability, as declared, with the input the person gave it.
      - The MCP call: Run it on `call-mcp-tool`.

@@ -110,9 +110,13 @@ from its runs before it was built ([the request](../request-maintenance-backends
   - The declaration-set runs Run checks admitted, b3fae763 among them, were answered
     `ONTOLOGY_DECLARATION_SET_INVALID`.
 
-  Each is now admitted with its request whole: `{ changeSet }`, `{ capabilityIds, sets }`, `{ review }` and
-  `{ command }`. `workbench/admission.test.mjs` holds them to the inputs each capability accepted and refused
-  (`evidence/2026-12-07/host-capability-inputs/`). Run it on an estate capability keeps the envelope.
+  Each is now admitted with its request whole: `{ changeSet }`, `{ capabilityIds, sets }` and `{ review }`. The
+  publisher is admitted with the command itself, `{ operation, candidateDigest }`: the host keeps the admitted input
+  under its own `command`, beside the principal and the run it adds. The first repair sent `{ command }`, and Read
+  again's run on staging, 4f83d856, was refused `HOST_CATALOG_OPERATION_INVALID`, reading a command inside a command.
+  `workbench/admission.test.mjs` holds each admission to the inputs each capability accepted and refused, and reads
+  where the host places what was sent from the runs the pages admitted (`evidence/2026-12-07/host-capability-inputs/`).
+  Run it on an estate capability keeps the envelope.
 
 - **The graph read answers every graph of a run in one answer.** Its shape is `{ status, runId, graphs: [{
   rootExecutionId, projection }] }`. The readers took it for one graph, so run 8de5b103 was refused ("its events name
