@@ -42,11 +42,11 @@ The design gave four steps. Each is done in both apps.
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | this checkout's web image at `b271a2a` on its own gateway at a local origin, against api-staging, 2026-12-07 15:34Z, signed in with the saved `sfx login` session, palette open, and signed out | 125 hold, 0 do not |
+| Web | sidefx-web-staging release `618cc91`, 2026-12-07 15:41Z, signed in with the saved `sfx login` session, palette open, and signed out | 125 hold, 0 do not |
 | Desktop | desktop 0.2.3 from this checkout at `b271a2a`, 2026-12-07 15:34Z, the same session, palette open, and signed out | 125 hold, 0 do not |
 
-The web app was recorded from this checkout before it was deployed. Recording sidefx-web-staging again once the
-release is live replaces that row.
+Before it was deployed, the web app was recorded from this checkout at `b271a2a`, on its own gateway against
+api-staging: 125 hold, 0 do not.
 
 Both recordings made reads only. The recorder refuses any request other than a GET, apart from the web's own
 session read.

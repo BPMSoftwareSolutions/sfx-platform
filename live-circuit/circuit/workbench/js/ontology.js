@@ -168,10 +168,12 @@ export function checksOf(S, D) {
 
 /** The review view where no review is kept for the person: what is missing and how it is made, never an empty review. @param {any} S @param {any} D */
 export function reviewAbsentOf(S, D) {
-  const W = D.surface.review.absent;
+  const A = D.surface.review.absent, unlaid = !!D.reviewsKept;
+  // Reviews kept that these checks cannot lay out are said, with how many: the review is not laid out, not absent.
+  const W = { ...A, title: unlaid ? A.titleUnlaid : A.title }, sub = unlaid ? fill(A.subUnlaid, { n: D.reviewsKept }) : A.sub;
   return {
     svg: `<svg class="estate review" viewBox="0 0 720 140" width="720" height="140" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(W.title)}"><text class="est-t" x="24" y="48">${esc(W.title)}</text><text class="est-s" x="24" y="74">${esc(W.canvas)}</text></svg>`,
-    lens: `<section class="lens" aria-label="${esc(W.title)}"><header class="lens-head tone-amber"><span class="medal">${icon('finding')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(W.sub)}</p></div></header>${checksOf(S, D)}</section>`,
+    lens: `<section class="lens" aria-label="${esc(W.title)}"><header class="lens-head tone-amber"><span class="medal">${icon('finding')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(sub)}</p></div></header>${checksOf(S, D)}</section>`,
   };
 }
 

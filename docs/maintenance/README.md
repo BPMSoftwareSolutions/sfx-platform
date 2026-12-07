@@ -85,7 +85,22 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
   ([the recordings](../app-parity/README.md)).
 - **The pages, locally against api-staging.** These were opened inside the shell with reads only; nothing was
   admitted:
-  - In the estate on run 8de5b103 drew its 12 circuits.
-  - Ontology review drew the kept review.
-  - MCP catalogue drew `read-mcp-catalog`'s tooling.
+  - In the estate on run 8de5b103 drew its 12 circuits. Its circuit `generate-executive-financial-report` opened
+    in 140 s: the reads queue on the API host's two kernels.
   - The API catalogue drew its 27 generations from the receipts, with the pointer on `20@329cf3c8`, in about 13 s.
+- **Deployed.** Release `618cc91` reached sidefx-web-staging, and its build's parity and page checks passed.
+  - sidefx-web-staging was recorded at that release: 125 of 125 cells.
+  - On staging each page drew with no error, no refused read and no request but a GET:
+
+    | Page | Drawn in | What it drew |
+    | --- | --- | --- |
+    | The API catalogue | 16 s | the pointer `20@329cf3c8` from the newest receipts, the rest arriving as read |
+    | Ontology review | 28 s | Run checks, with no review drawn |
+    | MCP catalogue | 27 s | 277 tools from run abc4af4d, registry and servers not read yet |
+    | In the estate | 21 s | the newest run, 533f4bae |
+- **Ontology review drew no review: the six kept were blank.** The six reviews kept for the person on staging are
+  blank test keeps from 2026-12-06. None has findings, and none is in the form these checks lay out. The page said
+  "No review kept yet", which was not true, so it now says how many are kept and that none is laid out. A review
+  appears once the person's Run checks keeps one.
+- **Not yet done:** the owner's own use of both places in both apps, and any admission. Every run here is admitted
+  only on the person's word, and none was admitted in this verification.

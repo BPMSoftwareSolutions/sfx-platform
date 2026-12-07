@@ -1068,8 +1068,10 @@
     "subject": "On {id}",
     "absent": {
       "title": "No review kept yet",
+      "titleUnlaid": "No review laid out yet",
       "canvas": "Run checks reads the sample the checks name, then lays every finding on the circuit it is repaired on.",
-      "sub": "No ontology review is kept for you. Run checks reads the declarations the checks sample, a page a run, lays the review out and keeps it: every run is admitted on your word."
+      "sub": "No ontology review is kept for you. Run checks reads the declarations the checks sample, a page a run, lays the review out and keeps it: every run is admitted on your word.",
+      "subUnlaid": "{n} reviews are kept for you, none of them laid out by these checks. Run checks reads the declarations the checks sample, a page a run, lays the review out and keeps it: every run is admitted on your word."
     },
     "checks": {
       "run": "Run checks",

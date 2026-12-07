@@ -437,6 +437,8 @@ async function reviewRead() {
   const reviews = await reviewsRead(read).catch(() => []);
   held.reviews = reviews;
   const laid = reviews.map((/** @type {any} */ r) => ({ r, L: laidOf(r.review) })).filter((/** @type {any} */ x) => x.L);
+  // The reviews kept that these checks cannot lay out are said, not drawn.
+  D.reviewsKept = reviews.length;
   if (!laid.length) { D.review = null; return; }
   const [now] = laid;
   const measures = Object.entries(W.surface.review.trend.measures).map(([id, label]) => ({ id, label }));
