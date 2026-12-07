@@ -98,6 +98,8 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
     | Ontology review | 28 s | Run checks, with no review drawn |
     | MCP catalogue | 27 s | 277 tools from run abc4af4d, registry and servers not read yet |
     | In the estate | 21 s | the newest run, 533f4bae |
+- **Release `6b95117`**, which says so, reached sidefx-web-staging and was recorded there: 125 of 125 cells.
+  Ontology review drew in 27 s with no error.
 - **Ontology review drew no review: the six kept were blank.** The six reviews kept for the person on staging are
   blank test keeps from 2026-12-06. None has findings, and none is in the form these checks lay out. The page said
   "No review kept yet", which was not true, so it now says how many are kept and that none is laid out. A review
