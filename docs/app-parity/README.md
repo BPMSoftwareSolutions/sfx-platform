@@ -42,8 +42,8 @@ The design gave four steps. Each is done in both apps.
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | sidefx-web-staging release `6b95117`, 2026-12-07 15:48Z, signed in with the saved `sfx login` session, palette open, and signed out | 125 hold, 0 do not |
-| Desktop | desktop 0.2.3 from this checkout at `b271a2a`, 2026-12-07 15:34Z, the same session, palette open, and signed out | 125 hold, 0 do not |
+| Web | sidefx-web-staging release `84bb5a0`, 2026-12-07 18:41Z, signed in with the saved `sfx login` session, palette open, and signed out | 125 hold, 0 do not |
+| Desktop | desktop 0.2.3 from this checkout at `84bb5a0`, 2026-12-07 18:35Z, the same session, palette open, and signed out | 125 hold, 0 do not |
 
 Before it was deployed, the web app was recorded from this checkout at `b271a2a`, on its own gateway against
 api-staging: 125 hold, 0 do not.

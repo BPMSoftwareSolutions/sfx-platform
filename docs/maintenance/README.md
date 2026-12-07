@@ -137,5 +137,17 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
   | Errors, refused reads, requests but a GET | none | none |
 
   The API catalogue, Ontology review and MCP catalogue also stood as the desktop's first page, each with what it reads.
+- **Release `84bb5a0`** reached sidefx-web-staging and was recorded there: 125 of 125 cells. The desktop from this
+  checkout at `84bb5a0` also held 125 of 125. On staging, with reads only:
+  - In the estate on run 8de5b103 stood in 11.2 s, with its 12 chips each *not read yet*. A queued chip opened in
+    19.6 s. All 12 details reads answered 200, and each chip drew with its outcome by 128 s.
+  - Each page drew with no error, no refused read and no request but a GET:
+
+    | Page | Drawn in | Was | What it drew |
+    | --- | --- | --- | --- |
+    | The API catalogue | 13.6 s | 16 s | the pointer `20@329cf3c8`, from 4 publisher receipts |
+    | Ontology review | 12.5 s | 27 s | Run checks, saying how many reviews are kept |
+    | MCP catalogue | 16.7 s | 27 s | 277 tools from run abc4af4d |
+    | In the estate | 12.7 s | 21 s | the newest run, 533f4bae |
 - **Not yet done:** the owner's own use of both places in both apps, and any admission. Every run here is admitted
   only on the person's word, and none was admitted in this verification.
