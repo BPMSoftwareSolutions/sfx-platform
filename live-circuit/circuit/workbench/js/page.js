@@ -8,7 +8,7 @@
  * the workbench keeps its toolbar (its crumbs and actions) and a circuit's own views with the camera.
  *
  * It mounts the shell, then reads through the published reads alone (js/reads.js): the run In the estate stands on (run=<id>, else the newest
- * retained run), the catalogue, the reviews kept for the person, the MCP catalogue and the provider registry (read-mcp-catalog's and
+ * retained run of a capability the estate lists), the catalogue, the reviews kept for the person, the MCP catalogue and the provider registry (read-mcp-catalog's and
  * read-provider-registry's newest outputs), the model roles (js/models-of.js) and the kept run the experience is previewed with
  * (js/evidence-of.js). It stands once the
  * run is read, with the circuit the address opens read first; every other circuit the run reached is read behind it, two at a time in the
@@ -30,7 +30,7 @@ import { loadEngine } from './panels.js';
 import { fill, findingsOf } from './model.js';
 import { clearedOf } from './ontology.js';
 import { changeSetOf, answerOf, settled, submitAdmission } from './submission.js';
-import { paced, newestRun, runsOf, runRead, circuitRead, catalogueRead, reviewsRead, outputRead, eventsRead } from './reads.js';
+import { paced, newestRun, newestEstateRun, runsOf, runRead, circuitRead, catalogueRead, reviewsRead, outputRead, eventsRead } from './reads.js';
 import { evidenceOf } from './evidence-of.js';
 import { circuitOf } from './circuit-of.js';
 import { runOf, resultOf } from './run-of.js';
@@ -92,9 +92,12 @@ let D;
 /** The run the estate stands on, as built from its records (its timeline is T), and the capabilities it reached, each once, in the run's order. */
 let built = /** @type {any} */ (null), T = /** @type {any} */ (null), reached = /** @type {any[]} */ ([]);
 try {
-  const runId = q0.get('run') ?? await newestRun(read);
+  // With no run named, the newest retained run of a capability the estate lists: a host capability's run (a submission, a check) is no
+  // run of the estate.
+  const catalogueP = catalogueRead(read).catch(() => null);
+  const runId = q0.get('run') ?? await newestEstateRun(read, catalogueP.then((c) => (c ? c.map((/** @type {any} */ x) => x.capabilityId ?? x.id) : null)));
   if (!runId) throw new Error(P.noRun);
-  const [r, catalogue] = await Promise.all([runRead(read, runId), catalogueRead(read).catch(() => null)]);
+  const [r, catalogue] = await Promise.all([runRead(read, runId), catalogueP]);
   built = r.built;
   if (!built || built.refused) throw new Error(fill(P.runUnread, { run: runId.slice(0, 8) }));
   held.catalogue = catalogue;

@@ -8,6 +8,9 @@
  *   paced(read, most)             → read, a few at a time, the earliest asked first (the API host answers on two kernels);
  *                                   read.first, a read the person waits on, before every read still queued
  *   newestRun(read, capability?)  → the newest retained run's ID (of a capability, or of any), or null
+ *   newestEstateRun(read, listed) → the newest retained run of a capability the estate's catalogue lists (listed, or a promise of it),
+ *                                   past any host capability's newer run, whose events name no execution of the estate; with no
+ *                                   catalogue read, the newest run
  *   runRead(read, runId)          → { run, records, built }: the run, its records page by page with the graph each marker names, its timeline
  *   circuitRead(read, selection, run?) → the capability's document (console-documents.js capabilityDocument), from its scenario and details
  *   catalogueRead(read)           → the catalogue's entries GET /sfx/v1/circuits lists, as it lists them
@@ -46,6 +49,14 @@ export function paced(read, most = 2) {
 export async function newestRun(read, capability = null) {
   const q = new URLSearchParams({ limit: '1', ...(capability ? { capabilityId: capability } : {}) });
   return retainedRows(await read(`/workspace/retained-runs?${q}`))?.[0]?.runId ?? null;
+}
+
+/** @param {Read} read @param {string[] | null | Promise<string[] | null>} listed @param {number} [limit] */
+export async function newestEstateRun(read, listed, limit = 20) {
+  const [body, ids] = await Promise.all([read(`/workspace/retained-runs?${new URLSearchParams({ limit: String(limit) })}`), listed]);
+  const rows = retainedRows(body) ?? [];
+  const held = ids ? new Set(ids) : null;
+  return (held ? rows.find((r) => held.has(r.capabilityId)) : rows[0])?.runId ?? null;
 }
 
 /** The newest retained runs of a capability, newest first, at most `limit`. @param {Read} read @param {string} capability @param {number} limit */

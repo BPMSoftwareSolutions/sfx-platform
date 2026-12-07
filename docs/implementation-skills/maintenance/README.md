@@ -78,7 +78,7 @@ bar, rail or theme of its own.
 
 | What | Read | Projection |
 | --- | --- | --- |
-| The run In the estate stands on | `run=<id>`, else the newest retained run, then its events and graphs, one graph read each marker | `workbench/js/reads.js` `runRead`, `run-of.js` |
+| The run In the estate stands on | `run=<id>`, else the newest retained run of a capability the estate's catalogue lists (a host capability's run is none of the estate's), then its events and graphs, one graph read each marker | `workbench/js/reads.js` `runRead`, `run-of.js` |
 | A circuit | `GET /sfx/v1/circuits/{id}/scenario` and `details`; one the run reached as the run selected it | `reads.js` `circuitRead`, `circuit-of.js`; `page.js` `circuitFor`, `readBehind` |
 | The catalogue | `GET /sfx/v1/circuits` | the circuits a part or a new command may name |
 | Ontology review | `GET /sfx/v1/ontology/reviews`; Run checks reads the sample | `review-of.js` with `data/review-checks.json` |

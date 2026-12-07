@@ -1,0 +1,207 @@
+{
+ "contractId": "retained-run-list.v1",
+ "status": "READ",
+ "runs": [
+  {
+   "runId": "8c92d832-d665-3777-5814-f0b6d0471d48",
+   "capabilityId": "submit-ontology-change-set",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-07T19:53:02.8209483Z",
+   "completedAt": "2026-12-07T19:53:35.4826111Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "533f4bae-465f-c1d9-6ce7-a4cefb0086b8",
+   "capabilityId": "read-declared-object-source",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T21:23:57.0757418Z",
+   "completedAt": "2026-12-06T21:24:03.7442724Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "8b91cf74-44b6-79c0-d167-b8a4a7c5a9dd",
+   "capabilityId": "read-declared-object-source",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T21:23:39.0226774Z",
+   "completedAt": "2026-12-06T21:23:44.4802582Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "87bf8740-6ed2-bbfa-6aa4-8eb76db20ba1",
+   "capabilityId": "read-declared-object-source",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T21:20:16.0852752Z",
+   "completedAt": "2026-12-06T21:20:23.0105476Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "7a8eb76d-9f1c-f5ad-7fd3-250958ef70ee",
+   "capabilityId": "read-declared-object-source",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T21:20:00.9227267Z",
+   "completedAt": "2026-12-06T21:20:08.6678635Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "db5331b3-514f-6fab-5cb4-4c594f6ad5d5",
+   "capabilityId": "read-declared-object-source",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T21:19:22.8388776Z",
+   "completedAt": "2026-12-06T21:19:32.5065131Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "80030faf-081c-6a97-136e-425700841343",
+   "capabilityId": "read-declared-capability-document",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T21:18:52.1920111Z",
+   "completedAt": "2026-12-06T21:19:01.3909960Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "4892d345-a98b-b315-38db-d37d1b61d156",
+   "capabilityId": "request-capability-from-objective-v3",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T21:11:21.5078857Z",
+   "completedAt": "2026-12-06T21:13:50.4609214Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "c9a6c8ee-ccba-4a8f-9430-524ceae7a3c0",
+   "capabilityId": "request-capability-from-objective-v3",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T21:08:17.7264457Z",
+   "completedAt": "2026-12-06T21:09:09.6174747Z",
+   "state": "failed",
+   "exitCode": 1,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "2fc04e79-1147-4c43-87fc-5545d825e875",
+   "capabilityId": "request-capability-from-objective-v3",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T21:07:40.3552792Z",
+   "completedAt": "2026-12-06T21:09:50.5254959Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f",
+   "capabilityId": "submit-ontology-change-set",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:26:08.3433252Z",
+   "completedAt": "2026-12-06T18:26:25.9632774Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "ebf1ac9b-2f04-1524-de34-cdd9d8153e81",
+   "capabilityId": "submit-ontology-change-set",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:25:25.8177042Z",
+   "completedAt": "2026-12-06T18:25:50.0836758Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "bf2465db-1042-b150-ef60-6b0638b563e8",
+   "capabilityId": "publish-host-capabilities",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:23:30.0241615Z",
+   "completedAt": "2026-12-06T18:24:48.9048809Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "a0e595e8-5b53-5059-7a79-4b04cf717be0",
+   "capabilityId": "publish-host-capabilities",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:22:44.3806701Z",
+   "completedAt": "2026-12-06T18:23:20.6327265Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "c6d844ff-6628-6ab7-39b6-75ce5bf6228a",
+   "capabilityId": "read-declared-object-source",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:20:24.2203611Z",
+   "completedAt": "2026-12-06T18:20:56.0008198Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "cabfacac-ac39-bf92-cf8c-81f5e0c48d64",
+   "capabilityId": "read-declared-object-source",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:20:23.9723771Z",
+   "completedAt": "2026-12-06T18:20:56.6074740Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "4ad8d51c-66df-b484-ad32-ba2c2c62a9aa",
+   "capabilityId": "apply-declared-change",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:19:34.4446879Z",
+   "completedAt": "2026-12-06T18:19:51.0282141Z",
+   "state": "failed",
+   "exitCode": 1,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "65e911ad-9a17-3aee-25c2-e68c2b08e81f",
+   "capabilityId": "apply-declared-change",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:18:48.7643408Z",
+   "completedAt": "2026-12-06T18:19:04.4436865Z",
+   "state": "failed",
+   "exitCode": 1,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "bb3da385-22a0-086f-9030-f1c696b1dfff",
+   "capabilityId": "publish-host-capabilities",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:16:12.4455531Z",
+   "completedAt": "2026-12-06T18:18:10.7689120Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  },
+  {
+   "runId": "6e1c8d72-7e2d-34fa-96f9-b549ee5a25ac",
+   "capabilityId": "preview-ontology-change-set",
+   "namespaceId": "sidefx:capabilities",
+   "admittedAt": "2026-12-06T18:13:53.8129673Z",
+   "completedAt": "2026-12-06T18:15:00.5389635Z",
+   "state": "completed",
+   "exitCode": 0,
+   "captureStatus": "complete"
+  }
+ ],
+ "before": "2026-12-06T18:13:53.8129673Z"
+}

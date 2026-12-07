@@ -1,0 +1,19 @@
+{
+  "about": "The newest retained runs and the estate’s catalogue, read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs), as Maintenance reads them to choose the run In the estate stands on. The newest run then was a host capability’s (submit-ontology-change-set), which the catalogue does not list and whose events name no execution. Read only: nothing was admitted. The reads test (live-circuit/circuit/workbench/reads.test.mjs) chooses the run from them.",
+  "at": "2026-12-07T20:06:20.329Z",
+  "host": "https://api-staging.sidefx.io",
+  "reads": [
+    {
+      "path": "/sfx/v1/retained-runs?limit=20",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/circuits",
+      "status": 200
+    }
+  ],
+  "files": {
+    "retained-runs.json": "GET /sfx/v1/retained-runs?limit=20, as it answered",
+    "circuits.json.gz": "GET /sfx/v1/circuits, as the adapter answers it"
+  }
+}

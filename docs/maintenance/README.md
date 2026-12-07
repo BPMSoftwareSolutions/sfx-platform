@@ -27,7 +27,7 @@ platform's page controller (`js/page.js`).
 
 | Page | Reads | Drawn as absent |
 | --- | --- | --- |
-| In the estate | the run named by `run=<id>`, else the newest retained run; the circuit the address opens, then each other circuit the run reached, behind the drawn page; the model roles and the providers each selects, from `analysis-read-capability-model-invocation-declaration`'s kept outputs; the kept run the experience preview names, its output and events | a role of a capability with no kept read |
+| In the estate | the run named by `run=<id>`, else the newest retained run of a capability the estate lists; the circuit the address opens, then each other circuit the run reached, behind the drawn page; the model roles and the providers each selects, from `analysis-read-capability-model-invocation-declaration`'s kept outputs; the kept run the experience preview names, its output and events | a role of a capability with no kept read |
 | Ontology review | the reviews kept for the person; Run checks reads the sample | — |
 | MCP catalogue | `read-mcp-catalog`'s newest output: each tool's ID and its example inquiries; `read-provider-registry`'s newest output: the registry's searches, listings, surfaces and connections | the registry's analyses, scenarios and verification; the servers and their tools; a tool's intent, keywords and scenarios |
 | The API catalogue | the 66 receipts `publish-host-capabilities` answered on staging: 27 generations, the pointer on `20@329cf3c8`; behind the page, the host from the hosted-execution profile and the newest completed `publish-host-capabilities` and `verify-capability-evolution` runs, and its own three circuits from what those runs carry | its commands, each generation's contents, the parts of the host no read carries, what only a root graph would give its circuits |
@@ -90,6 +90,13 @@ from its runs before it was built ([the request](../request-maintenance-backends
   now draws each circuit from what its runs carry (below).
 
 ## Defects found and repaired
+
+- **Maintenance refused to stand once a host capability ran last.** With no `run=<id>`, the page stood on the newest
+  retained run, whatever its capability. After Submit's run on staging, 8c92d832 of `submit-ontology-change-set`,
+  that was a host capability's run. Its events name no execution of the estate, so every way in said "Run 8c92d832
+  could not be read as a run", the desktop's first. The page now stands on the newest retained run of a capability
+  the estate's catalogue lists (`reads.js` `newestEstateRun`, `workbench/reads.test.mjs`, held to the run list and
+  catalogue staging answered: `evidence/2026-12-07/newest-run/`).
 
 - **Every host capability the pages admitted refused its run.** Six admissions sent their request inside a
   `{ contractId, payload }` envelope, as an estate capability reads it:
@@ -154,6 +161,8 @@ from its runs before it was built ([the request](../request-maintenance-backends
   - `experience-preview-run/`: run 2fc04e79's output and its 2,079 events.
   - `host-capability-inputs/`: the input each host capability the pages admit read at its root, in runs it accepted
     and in runs it refused, with each run's answer.
+  - `newest-run/`: the 20 newest retained runs and the estate's catalogue, when a host capability's run was the
+    newest.
   - `api-catalogue-host/`: the hosted-execution profile, run bf2465db's events, and run e59dd518's receipt and run.
   - `api-catalogue-circuits/`: run e59dd518's events. The publisher's circuit and the fixture's come from run
     bf2465db's events, under `api-catalogue-host/`.
