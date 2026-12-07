@@ -80,4 +80,12 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
 
 ## Verification
 
-To be recorded: each app's parity recording, the deployment to sidefx-web-staging, and each page used in both apps.
+- **Parity, before deployment.** Both apps were recorded at `b271a2a`: the web image of this checkout on its own
+  gateway against api-staging, and the desktop app from this checkout. Each held 125 of 125 cells, with reads only
+  ([the recordings](../app-parity/README.md)).
+- **The pages, locally against api-staging.** These were opened inside the shell with reads only; nothing was
+  admitted:
+  - In the estate on run 8de5b103 drew its 12 circuits.
+  - Ontology review drew the kept review.
+  - MCP catalogue drew `read-mcp-catalog`'s tooling.
+  - The API catalogue drew its 27 generations from the receipts, with the pointer on `20@329cf3c8`, in about 13 s.

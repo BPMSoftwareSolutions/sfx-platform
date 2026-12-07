@@ -1,4 +1,4 @@
-# One shell for both apps, 2026-12-06
+# One shell for both apps, 2026-12-06, amended 2026-12-07
 
 Dated record. The [product contract](../sla/product-contract.md) governs; its **One shell** invariant is the rule this
 record evidences.
@@ -6,6 +6,10 @@ record evidences.
 The web app and the desktop app draw every page inside one shell, built to the sfx-website design
 `designs/sfx-platform-web-desktop-application-parity` at pin `566d6a7f`. That repository is the design reference
 only; nothing here changes it.
+
+On 2026-12-07 Maintenance and the API catalogue joined the shell as places of the one navigation, built to the
+circuit maintenance and API catalogue maintenance designs ([the integration](../maintenance/README.md)). Maintenance's
+Ontology review replaced the ontology's eleven screens. The check now observes four pages.
 
 ## What was built
 
@@ -28,18 +32,21 @@ The design gave four steps. Each is done in both apps.
    - The web adds the rail, the palette, the status bar and the sign-in sheet at the shell's own places, the other
      places served at their addresses.
 4. **Every shell fact is marked and recorded.** Each fact carries a `data-pp-*` mark. One recorder,
-   [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's three pages (Explorer, a run's
-   experience and the ontology's Findings) under the observed contract into [`observed/`](observed/). The check
+   [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's four pages (Explorer, a run's
+   experience, Maintenance's Ontology review and the API catalogue) under the observed contract into [`observed/`](observed/). The check
    ([`shell-parity.test.mjs`](../../live-circuit/circuit/shell-parity.test.mjs)) holds each recording to what the
-   navigation and the blocks expect: 102 cells per app, 204 in all. The frontend image build and the desktop's
+   navigation and the blocks expect: 125 cells per app, 250 in all. The frontend image build and the desktop's
    offline verify fail when a cell does not hold.
 
 ## The recordings
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | sidefx-web-staging release `b3c5c2a`, 2026-12-06 20:22Z, signed in with the saved `sfx login` session, palette open, and signed out | 102 hold, 0 do not |
-| Desktop | desktop 0.2.3 from this checkout at `b3c5c2a`, 2026-12-06 20:20Z, the same session, palette open, and signed out | 102 hold, 0 do not |
+| Web | this checkout's web image at `b271a2a` on its own gateway at a local origin, against api-staging, 2026-12-07 15:34Z, signed in with the saved `sfx login` session, palette open, and signed out | 125 hold, 0 do not |
+| Desktop | desktop 0.2.3 from this checkout at `b271a2a`, 2026-12-07 15:34Z, the same session, palette open, and signed out | 125 hold, 0 do not |
+
+The web app was recorded from this checkout before it was deployed. Recording sidefx-web-staging again once the
+release is live replaces that row.
 
 Both recordings made reads only. The recorder refuses any request other than a GET, apart from the web's own
 session read.
@@ -54,13 +61,15 @@ The design did not draw everything the apps did. These stay:
 
 - the experience's playback export and its PDF;
 - the console's exports;
-- the ontology's **Run checks**;
+- Ontology review's **Run checks**;
 - the console's camera and full screen in every look;
 - the objective composer;
 - the return to the page after sign-in.
 
 The desktop's Electron acceptance tests drive each at the page's address: the shell, the experience, the console,
-the ontology, Projects, sign-in and the macOS runtime.
+Projects, sign-in and the macOS runtime. The ontology's Electron test was retired with its screens: Maintenance and
+the API catalogue are recorded in both apps by the parity check, and every scene of both designs replays against
+the page's step.
 
 Porting those tests found where the page-per-window desktop did less than the old one. Each is now the shell's or
 the desktop's:
