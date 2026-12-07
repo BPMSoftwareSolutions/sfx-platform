@@ -49,6 +49,10 @@ bar, rail or theme of its own.
    read, with the circuit its address opens read first. The run's other circuits are read behind it, two at a time
    in the run's order, and each is drawn as it arrives. A chip still being read is opened by reading it then.
 2. **Admit a run only on the person's word**, through `POST /sfx/v1/runs`, and follow it on its event stream.
+   An estate capability reads its request in the envelope its given contract names (`{ contractId, payload }`,
+   `runs.js` `admissionOf`). A host capability sfx-api publishes reads its request object whole at its input's root,
+   and refuses an envelope (`hostAdmissionOf`). Hold each admission to a run the capability accepted
+   (`workbench/admission.test.mjs`).
    - **Maintenance:**
      - Run it: the open capability, as declared, with the input the person gave it.
      - The MCP call: Run it on `call-mcp-tool`.
@@ -105,6 +109,7 @@ The projections are held to retained API evidence, with nothing expected typed:
 | `workbench/models-of.test.mjs` | the model roles and their providers | seven `analysis-read-capability-model-invocation-declaration` runs |
 | `workbench/evidence-of.test.mjs` | the experience preview's figures | run 2fc04e79 |
 | `workbench/submission.test.mjs` | the change set Submit sends, and the estate's answers | `submit-ontology-change-set` runs ebf1ac9b and cec8b1a5 |
+| `workbench/admission.test.mjs` | each host capability admitted with its request whole | the inputs each host capability accepted and refused |
 | `api-catalogue/catalogue-of.test.mjs` | the API catalogue | 66 `publish-host-capabilities` receipts |
 | `api-catalogue/host-of.test.mjs` | the host | the profile, runs bf2465db and e59dd518 |
 | `api-catalogue/run-circuits.test.mjs` | the catalogue's own circuits | runs bf2465db and e59dd518 |

@@ -5,7 +5,13 @@
  * run by read-ontology-declaration-set, then the review laid out by the design's checks and kept by keep-ontology-review, host capabilities
  * sfx-api publishes). No sfx-api operation is added. Environment-neutral but for `started`, which follows a run on its event stream.
  *
- *   admissionOf(subject, namespace, contractId, payload)   the admission POST /sfx/v1/runs takes
+ * An estate capability reads its request in the envelope its given contract names ({ contractId, payload }); a host capability sfx-api
+ * publishes reads its request object whole, at its input's root, and refuses an envelope (admission.test.mjs holds both to retained runs).
+ *
+ *   admissionOf(subject, namespace, contractId, payload)   the admission POST /sfx/v1/runs takes for an estate capability
+ *   hostAdmissionOf(subject, namespace, request)           the admission it takes for a host capability
+ *   declarationsAdmission(ids)                             read-ontology-declaration-set, for a page of the sample
+ *   reviewAdmission(review)                                keep-ontology-review, for the review as it is kept
  *   sampleOf(catalogue, C)                                  the declarations the checks sample (review-checks.json sample)
  *   pagesOf(ids, size)                                      the sample in pages, a run each
  *   landedOf(page, output)                                  what a declaration-set run answered: { details, log }
@@ -16,8 +22,8 @@
 
 export const RUNS = Object.freeze({
   namespace: 'sidefx:capabilities',
-  declarations: Object.freeze({ capability: 'read-ontology-declaration-set', contract: 'read-ontology-declaration-set-request.v1', page: 8 }),
-  review: Object.freeze({ capability: 'keep-ontology-review', contract: 'keep-ontology-review-request.v1' }),
+  declarations: Object.freeze({ capability: 'read-ontology-declaration-set', page: 8 }),
+  review: Object.freeze({ capability: 'keep-ontology-review' }),
 });
 
 /** The result sets of a declaration the review reads: a declaration-set run is asked for these alone. */
@@ -26,6 +32,15 @@ export const SETS = Object.freeze(['capability_intent', 'capability_semantic_lev
 
 /** @param {string} subject @param {string | null} namespace @param {string | null} contractId @param {any} payload */
 export const admissionOf = (subject, namespace, contractId, payload) => ({ object: 'capability', operation: 'observe', subject, namespace, input: { contractId, payload } });
+
+/** @param {string} subject @param {string} namespace @param {Record<string, any>} request */
+export const hostAdmissionOf = (subject, namespace, request) => ({ object: 'capability', operation: 'observe', subject, namespace, input: request });
+
+/** @param {string[]} ids */
+export const declarationsAdmission = (ids) => hostAdmissionOf(RUNS.declarations.capability, RUNS.namespace, { capabilityIds: ids, sets: [...SETS] });
+
+/** @param {any} review */
+export const reviewAdmission = (review) => hostAdmissionOf(RUNS.review.capability, RUNS.namespace, { review });
 
 /** @param {any[]} catalogue @param {any} C */
 export function sampleOf(catalogue, C) {

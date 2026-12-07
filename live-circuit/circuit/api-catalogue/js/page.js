@@ -26,16 +26,15 @@ import { boxesOf, frameOf, framing, setBox, unionOf, wholeOf } from '../../workb
 import { morph } from '../../workbench/js/morph.js';
 import { paced, catalogueRead, circuitRead, eventsRead as everyEvent } from '../../workbench/js/reads.js';
 import { circuitOf } from '../../workbench/js/circuit-of.js';
-import { admissionOf, started } from '../../workbench/js/runs.js';
+import { started } from '../../workbench/js/runs.js';
 import { A } from './data.js';
-import { catalogueOf } from './catalogue-of.js';
+import { catalogueOf, PUBLISHER, publisherAdmission } from './catalogue-of.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
 import { genOf } from './model.js';
 import { partOf } from './lens.js';
 
-const PUBLISHER = Object.freeze({ capability: A.catalogue.circuits.publish, namespace: 'sidefx:capabilities', contract: 'publish-host-capabilities-request.v1' });
 const KEPT = 'sfx.api-catalogue.changes';
 const P = A.surface.catalogue.page;
 const ADDRESS = '/circuit/api-catalogue';
@@ -311,7 +310,7 @@ async function dispatch(c) {
 /** publish-host-capabilities admitted on the person's word: it is followed to its end, and its receipt read into the lineage. @param {any} payload */
 async function publisher(payload) {
   toast(fill(P.admitting, { operation: payload.operation }));
-  const r = await started(call, stream, admissionOf(PUBLISHER.capability, PUBLISHER.namespace, PUBLISHER.contract, payload), (/** @type {string} */ runId) => toast(fill(P.following, { run: runId.slice(0, 8) })));
+  const r = await started(call, stream, publisherAdmission(payload), (/** @type {string} */ runId) => toast(fill(P.following, { run: runId.slice(0, 8) })));
   if (!r.output) return toast(fill(P.refused, { operation: payload.operation, code: r.code ?? 'RUN_UNFINISHED' }));
   const receipt = { runId: /** @type {string} */ (r.runId), output: r.output?.output ?? r.output };
   receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];

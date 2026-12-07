@@ -1,0 +1,392 @@
+{
+  "about": "The input each host capability Maintenance and the API catalogue admit read at its root, as the first observation of each run keeps it inline: in runs the capability accepted, its request object whole; in runs Maintenance admitted with the request inside a { contractId, payload } envelope, the envelope, and the capability refused it. Each run and its output read from api-staging with the saved sfx login session through the client’s workspace adapter (clients/api/workspace.mjs). Read only: nothing was admitted. The admission test (live-circuit/circuit/workbench/admission.test.mjs) holds the pages’ admissions to them.",
+  "at": "2026-12-07T19:56:58.555Z",
+  "host": "https://api-staging.sidefx.io",
+  "reads": [
+    {
+      "path": "/sfx/v1/runs/ebf1ac9b-2f04-1524-de34-cdd9d8153e81",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/ebf1ac9b-2f04-1524-de34-cdd9d8153e81/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/ebf1ac9b-2f04-1524-de34-cdd9d8153e81/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/8c92d832-d665-3777-5814-f0b6d0471d48",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/8c92d832-d665-3777-5814-f0b6d0471d48/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/8c92d832-d665-3777-5814-f0b6d0471d48/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/4b9cfdcf-78ac-059b-cfdc-26810be2f446",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/4b9cfdcf-78ac-059b-cfdc-26810be2f446/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/4b9cfdcf-78ac-059b-cfdc-26810be2f446/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/b3fae763-024a-f279-dd22-a2d3c1231be5",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/b3fae763-024a-f279-dd22-a2d3c1231be5/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/b3fae763-024a-f279-dd22-a2d3c1231be5/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/5a87022c-ce08-2e12-67dd-c71c3026a28c",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/5a87022c-ce08-2e12-67dd-c71c3026a28c/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/5a87022c-ce08-2e12-67dd-c71c3026a28c/events?after=0",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/bf2465db-1042-b150-ef60-6b0638b563e8",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/bf2465db-1042-b150-ef60-6b0638b563e8/output",
+      "status": 200
+    },
+    {
+      "path": "/sfx/v1/runs/bf2465db-1042-b150-ef60-6b0638b563e8/events?after=0",
+      "status": 200
+    }
+  ],
+  "runs": [
+    {
+      "capability": "submit-ontology-change-set",
+      "runId": "ebf1ac9b-2f04-1524-de34-cdd9d8153e81",
+      "as": "accepted",
+      "inputDigest": "sha256:39286fb1bd03f1b8335384c3a441c9aafa74f19f7f6c82aff64600412ffc9ff2",
+      "cell": "cell:mechanic:submit-ontology-change-set.prepare:expression.when.when.left.value",
+      "input": {
+        "changeSet": {
+          "$schema": "contracts/change-set.schema.json",
+          "id": "cs-0906",
+          "title": "sql-database-reader's provider role",
+          "status": "awaiting-decision",
+          "finding": "The provider's declared role is the one the estate reads.",
+          "level": "identity",
+          "subject": {
+            "id": "sql-database-reader",
+            "kind": "provider",
+            "to": "providers?provider=sql-database-reader"
+          },
+          "targets": [
+            {
+              "key": "provider-sql-database-reader"
+            }
+          ],
+          "about": "Acceptance of submit- and preview-ontology-change-set on staging, 2026-12-06.",
+          "changes": [
+            {
+              "field": "role",
+              "current": "platform",
+              "proposed": "platform"
+            }
+          ],
+          "checks": [
+            {
+              "id": "role-read",
+              "title": "Declared role read",
+              "line": "The declared role is platform.",
+              "state": "passed"
+            }
+          ],
+          "recurrence": {
+            "rule": "provider-role-declared",
+            "scope": "catalogue",
+            "on": "warn"
+          },
+          "drafted": "2026-12-06",
+          "by": "sfx-api acceptance"
+        }
+      },
+      "answer": {
+        "contractId": "ontology-change-set-submission.v1",
+        "status": "SUBMITTED",
+        "code": null
+      }
+    },
+    {
+      "capability": "submit-ontology-change-set",
+      "runId": "cec8b1a5-b8ae-0d87-f2bd-239eeea3a08f",
+      "as": "accepted",
+      "inputDigest": "sha256:4edd3c57ec4141969488f42d61bbbfe28a6a597285002e957b4d3396e06eb816",
+      "cell": "cell:mechanic:submit-ontology-change-set.prepare:expression.when.when.left.value",
+      "input": {
+        "changeSet": {
+          "$schema": "contracts/change-set.schema.json",
+          "id": "cs-0907",
+          "title": "sql-database-reader's provider role",
+          "status": "awaiting-decision",
+          "finding": "The provider's declared role is the one the estate reads.",
+          "level": "identity",
+          "subject": {
+            "id": "sql-database-reader",
+            "kind": "provider",
+            "to": "providers?provider=sql-database-reader"
+          },
+          "targets": [
+            {
+              "key": "provider-sql-database-reader"
+            }
+          ],
+          "about": "Acceptance of submit- and preview-ontology-change-set on staging, 2026-12-06.",
+          "changes": [
+            {
+              "field": "intent",
+              "current": "Read SQL.",
+              "proposed": "Read the estate."
+            }
+          ],
+          "checks": [
+            {
+              "id": "role-read",
+              "title": "Declared role read",
+              "line": "The declared role is overlay.",
+              "state": "pending"
+            }
+          ],
+          "recurrence": {
+            "rule": "provider-role-declared",
+            "scope": "catalogue",
+            "on": "warn"
+          },
+          "drafted": "2026-12-06",
+          "by": "sfx-api acceptance"
+        }
+      },
+      "answer": {
+        "contractId": "ontology-change-set-submission.v1",
+        "status": "HELD",
+        "code": "ONTOLOGY_CHANGE_SET_HELD"
+      }
+    },
+    {
+      "capability": "submit-ontology-change-set",
+      "runId": "8c92d832-d665-3777-5814-f0b6d0471d48",
+      "as": "refused",
+      "inputDigest": "sha256:1f192d5f09ecbd4d865d673f9d3d86c81c03cb92c28679c848cb001c4c2a1162",
+      "cell": "cell:mechanic:submit-ontology-change-set.prepare:expression.when.when.left.value",
+      "input": {
+        "contractId": "submit-ontology-change-set-request.v1",
+        "payload": {
+          "changeSet": {
+            "$schema": "contracts/change-set.schema.json",
+            "id": "cs-0008",
+            "title": "Maintenance change set cs-0008: 1 changes, from read-mcp-catalog",
+            "status": "awaiting-decision",
+            "finding": "none",
+            "level": "affordance",
+            "subject": {
+              "id": "read-mcp-catalog",
+              "kind": "capability",
+              "to": "maintenance?open=read-mcp-catalog"
+            },
+            "targets": [
+              {
+                "key": "read-mcp-catalog-affordance"
+              }
+            ],
+            "about": "Staged in Maintenance on run 533f4bae and submitted on the person’s word: 1 changes (intent of read-mcp-catalog).",
+            "changes": [
+              {
+                "field": "intent",
+                "subject": "read-mcp-catalog",
+                "current": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic",
+                "proposed": "Read the MCP catalog - every capability declared as MCP tooling, with its capability identity and its relevant inquiry examples - by invoking the existing read_mcp_catalog stored procedure without rewriting its SQL logic Checked from Maintenance on 2026-12-07."
+              }
+            ],
+            "checks": [
+              {
+                "id": "no-finding-blocks",
+                "title": "No finding blocks a run",
+                "line": "No finding blocks a run",
+                "state": "passed"
+              }
+            ],
+            "recurrence": {},
+            "drafted": "07 Dec 2026",
+            "by": "sfx-platform Maintenance"
+          }
+        }
+      },
+      "answer": {
+        "contractId": "ontology-change-set-submission.v1",
+        "status": "REFUSED",
+        "code": "ONTOLOGY_CHANGE_SET_INVALID"
+      }
+    },
+    {
+      "capability": "read-ontology-declaration-set",
+      "runId": "4b9cfdcf-78ac-059b-cfdc-26810be2f446",
+      "as": "accepted",
+      "inputDigest": "sha256:0a2655ce915600b6809ab8867d3dc3bf35b14e191d8aa505fffcc8d15da3096a",
+      "cell": "cell:mechanic:read-ontology-declaration-set.prepare:expression.fields.reads.when.when.left.value",
+      "input": {
+        "capabilityIds": [
+          "read-capability-meaning",
+          "sfx-sqlserver-read-port.v1",
+          "list-capabilities"
+        ],
+        "sets": [
+          "capability_intent",
+          "capability_semantic_levels",
+          "capability_summary",
+          "contracts",
+          "execution_operations",
+          "ports",
+          "provider_conformance",
+          "providers",
+          "request_named_dispatch",
+          "scenario_events",
+          "scenario_inputs",
+          "scenario_outputs",
+          "scenarios"
+        ]
+      },
+      "answer": {
+        "contractId": "ontology-declaration-set.v1",
+        "status": "READ",
+        "code": null
+      }
+    },
+    {
+      "capability": "read-ontology-declaration-set",
+      "runId": "b3fae763-024a-f279-dd22-a2d3c1231be5",
+      "as": "refused",
+      "inputDigest": "sha256:776ff63d7743e7069a3b58422a2532af7b1fd148c577c66755a0f0330a784c30",
+      "cell": "cell:mechanic:read-ontology-declaration-set.prepare:expression.fields.reads.when.when.left.value",
+      "input": {
+        "contractId": "read-ontology-declaration-set-request.v1",
+        "payload": {
+          "capabilityIds": [
+            "sfx-vault-file-read-port.v1",
+            "store-credential",
+            "verify-admitted-capability-lifecycle",
+            "verify-retained-delivery-bytes"
+          ],
+          "sets": [
+            "capability_intent",
+            "capability_semantic_levels",
+            "capability_summary",
+            "contracts",
+            "execution_operations",
+            "ports",
+            "provider_conformance",
+            "providers",
+            "request_named_dispatch",
+            "scenario_events",
+            "scenario_inputs",
+            "scenario_outputs",
+            "scenarios"
+          ]
+        }
+      },
+      "answer": {
+        "contractId": "ontology-declaration-set.v1",
+        "status": "REFUSED",
+        "code": "ONTOLOGY_DECLARATION_SET_INVALID"
+      }
+    },
+    {
+      "capability": "keep-ontology-review",
+      "runId": "5a87022c-ce08-2e12-67dd-c71c3026a28c",
+      "as": "accepted",
+      "inputDigest": "sha256:7dd271dfce2a9dd2b8e7fdeb0214cc4b3a0b27f6c4db96d1a09780157bf0a488",
+      "cell": "cell:mechanic:keep-ontology-review.answer:expression.when.when.left.value",
+      "input": {
+        "review": {
+          "read": {
+            "at": "2026-12-06T16:80:00Z",
+            "label": "staging, 2026-12-06, keep 7",
+            "day": "2026-12-06",
+            "catalogue": {
+              "route": "GET /sfx/v1/ontology/declarations",
+              "entries": 862
+            },
+            "sample": {
+              "tried": 3,
+              "read": 2,
+              "failed": [
+                {
+                  "id": "sfx-sqlserver-read-port.v1",
+                  "status": "FAILED",
+                  "code": "CELL_EXECUTION_FAILED"
+                }
+              ]
+            },
+            "topology": null
+          },
+          "figures": [],
+          "levels": [],
+          "findings": [],
+          "queues": {},
+          "blank": true
+        }
+      },
+      "answer": {
+        "contractId": "ontology-review-kept.v1",
+        "status": "KEPT",
+        "code": null
+      }
+    },
+    {
+      "capability": "publish-host-capabilities",
+      "runId": "bf2465db-1042-b150-ef60-6b0638b563e8",
+      "as": "accepted",
+      "inputDigest": "sha256:a86399df8e28772cb1cef775738f9fbb91a539c1d6db51910cbc05ac3e09ced9",
+      "cell": "cell:mechanic:publish-host-capabilities.settings-prepare:expression.fields.executionTarget",
+      "input": {
+        "command": {
+          "operation": "activate",
+          "candidateDigest": "sha256:329cf3c858cd52e2f96b3aed0b79a0264b6815465214aafdefc4caa593465931"
+        },
+        "principalId": "565de6d4-ebcd-408b-9359-04d21dc62183",
+        "runId": "bf2465db-1042-b150-ef60-6b0638b563e8"
+      },
+      "answer": {
+        "contractId": "host-catalog-receipt.v1",
+        "status": "ACTIVATED",
+        "code": null
+      }
+    }
+  ]
+}

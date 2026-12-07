@@ -29,7 +29,7 @@ import { morph } from './morph.js';
 import { loadEngine } from './panels.js';
 import { fill, findingsOf } from './model.js';
 import { clearedOf } from './ontology.js';
-import { SUBMIT, changeSetOf, answerOf, settled } from './submission.js';
+import { changeSetOf, answerOf, settled, submitAdmission } from './submission.js';
 import { paced, newestRun, runsOf, runRead, circuitRead, catalogueRead, reviewsRead, outputRead, eventsRead } from './reads.js';
 import { evidenceOf } from './evidence-of.js';
 import { circuitOf } from './circuit-of.js';
@@ -37,7 +37,7 @@ import { runOf, resultOf } from './run-of.js';
 import { mcpOf, REGISTRY_CAPABILITY } from './mcp-of.js';
 import { modelsOf, MODELS_CAPABILITY } from './models-of.js';
 import { reviewOf } from './review-of.js';
-import { RUNS, SETS, admissionOf, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
+import { RUNS, admissionOf, declarationsAdmission, reviewAdmission, sampleOf, pagesOf, landedOf, keptOf, laidOf, started } from './runs.js';
 
 const VIEWS = /** @type {Record<string, string>} */ ({ '/circuit/maintenance': 'estate', '/circuit/ontology': 'review', '/circuit/mcp': 'mcp' });
 const ADDRESS = /** @type {Record<string, string>} */ (Object.fromEntries(Object.entries(VIEWS).map(([a, v]) => [v, a])));
@@ -441,7 +441,7 @@ async function submitIt() {
   const n = sent.length;
   S = { ...S, panel: 'changes', editor: null, submitted: null };
   toast(fill(P.submitting, { id: changeSet.id, n }));
-  const r = await started(call, stream, admissionOf(SUBMIT.capability, RUNS.namespace, SUBMIT.contract, { changeSet }), (id) => toast(fill(P.submitFollowing, { id: changeSet.id, run: id.slice(0, 8) })));
+  const r = await started(call, stream, submitAdmission(changeSet), (id) => toast(fill(P.submitFollowing, { id: changeSet.id, run: id.slice(0, 8) })));
   const a = answerOf(r.output ?? null, sent, r.code ?? null);
   const word = a.status ? fill(Wc.answer[a.status], { id: changeSet.id, c: a.committed.length, n, run: (r.runId ?? '').slice(0, 8), code: a.code ?? '' }) : fill(Wc.answer.none, { code: a.code ?? '' });
   const done = S.changes.filter((/** @type {any} */ ch) => a.committed.includes(ch.id)), rest = S.changes.filter((/** @type {any} */ ch) => !a.committed.includes(ch.id));
@@ -470,7 +470,7 @@ async function runChecks() {
     const worker = async () => {
       for (let page = queue.shift(); page; page = queue.shift()) {
         const pageIds = page;
-        const r = await started(call, stream, admissionOf(RUNS.declarations.capability, RUNS.namespace, RUNS.declarations.contract, { capabilityIds: pageIds, sets: [...SETS] })).catch(() => ({ code: 'RUN_UNFINISHED' }));
+        const r = await started(call, stream, declarationsAdmission(pageIds)).catch(() => ({ code: 'RUN_UNFINISHED' }));
         const landed = landedOf(pageIds, /** @type {any} */ (r).output ?? null, /** @type {any} */ (r).code ?? null);
         Object.assign(details, landed.details);
         log.push(...landed.log);
@@ -486,7 +486,7 @@ async function runChecks() {
     const readAt = Object.values(details).map((d) => d.readAt).filter(Boolean).sort()[0] ?? new Date().toISOString();
     const L = reviewOf({ catalogue, details, log, topology, readAt, host: location.host }, C, { environment: P.environment, held: Object.keys(S.E.circuits) });
     progress(Wc.keeping);
-    const k = await started(call, stream, admissionOf(RUNS.review.capability, RUNS.namespace, RUNS.review.contract, { review: keptOf(L) })).catch(() => ({ code: 'RUN_UNFINISHED' }));
+    const k = await started(call, stream, reviewAdmission(keptOf(L))).catch(() => ({ code: 'RUN_UNFINISHED' }));
     if (!(/** @type {any} */ (k).output?.status === 'KEPT')) return stop(/** @type {any} */ (k).code ?? /** @type {any} */ (k).output?.code ?? 'RUN_UNFINISHED');
     held.reviews = null;
     await reviewRead();

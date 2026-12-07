@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { gunzipSync } from 'node:zlib';
 import { problems, unknown } from '../contract-check.js';
-import { SUBMIT, fieldOf, changeSetOf, answerOf, settled } from './js/submission.js';
+import { fieldOf, changeSetOf, answerOf, settled } from './js/submission.js';
 import { apply, stage, itemOf } from './js/model.js';
 
 const here = (/** @type {string} */ rel) => new URL(rel, import.meta.url);
@@ -50,10 +50,6 @@ const O = { serial: 7, day: new Date('2026-12-07T19:00:00Z'), cleared: [], keep:
 test('the contracts use only what the contract check holds', () => {
   assert.deepEqual(unknown(CHANGE_SET), []);
   assert.deepEqual(unknown(SUBMISSION), []);
-});
-
-test('Submit admits submit-ontology-change-set, the host capability sfx-api publishes for it', () => {
-  assert.deepEqual(SUBMIT, { capability: 'submit-ontology-change-set', contract: 'submit-ontology-change-set-request.v1' });
 });
 
 test('each staged change goes where the estate’s change set names its field, and the rest stays kept', () => {

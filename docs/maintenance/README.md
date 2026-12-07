@@ -91,6 +91,22 @@ from its runs before it was built ([the request](../request-maintenance-backends
 
 ## Defects found and repaired
 
+- **Every host capability the pages admitted refused its run.** Six admissions sent their request inside a
+  `{ contractId, payload }` envelope, as an estate capability reads it:
+  - Submit;
+  - Run checks' two runs;
+  - the API catalogue's Activate, Roll back and Read again.
+
+  A host capability sfx-api publishes reads its request object whole, at its input's root, and refused each one.
+  Nothing was applied.
+  - Submit's first run on staging, 8c92d832, was answered `REFUSED`, `ONTOLOGY_CHANGE_SET_INVALID`.
+  - The declaration-set runs Run checks admitted, b3fae763 among them, were answered
+    `ONTOLOGY_DECLARATION_SET_INVALID`.
+
+  Each is now admitted with its request whole: `{ changeSet }`, `{ capabilityIds, sets }`, `{ review }` and
+  `{ command }`. `workbench/admission.test.mjs` holds them to the inputs each capability accepted and refused
+  (`evidence/2026-12-07/host-capability-inputs/`). Run it on an estate capability keeps the envelope.
+
 - **The graph read answers every graph of a run in one answer.** Its shape is `{ status, runId, graphs: [{
   rootExecutionId, projection }] }`. The readers took it for one graph, so run 8de5b103 was refused ("its events name
   no execution"). Three readers now read each marker once through `graphsRead` (`observe-panel.js`):
@@ -136,6 +152,8 @@ from its runs before it was built ([the request](../request-maintenance-backends
   - `model-invocation-declarations/`: `analysis-read-capability-model-invocation-declaration`'s seven kept runs and
     their outputs.
   - `experience-preview-run/`: run 2fc04e79's output and its 2,079 events.
+  - `host-capability-inputs/`: the input each host capability the pages admit read at its root, in runs it accepted
+    and in runs it refused, with each run's answer.
   - `api-catalogue-host/`: the hosted-execution profile, run bf2465db's events, and run e59dd518's receipt and run.
   - `api-catalogue-circuits/`: run e59dd518's events. The publisher's circuit and the fixture's come from run
     bf2465db's events, under `api-catalogue-host/`.
@@ -154,6 +172,7 @@ from its runs before it was built ([the request](../request-maintenance-backends
   | `workbench/models-of.test.mjs` | the model roles and their providers |
   | `workbench/evidence-of.test.mjs` | the experience preview's figures |
   | `workbench/submission.test.mjs` | the change set Submit sends, and the estate's answers |
+  | `workbench/admission.test.mjs` | each host capability admitted with its request whole |
   | `api-catalogue/catalogue-of.test.mjs` | the generations and the pointer |
   | `api-catalogue/host-of.test.mjs` | the host |
   | `api-catalogue/run-circuits.test.mjs` | the catalogue's own circuits |

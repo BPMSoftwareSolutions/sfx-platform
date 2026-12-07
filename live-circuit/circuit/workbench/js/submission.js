@@ -2,7 +2,8 @@
 /**
  * Submit, as the estate's governed change takes it: submit-ontology-change-set, a host capability sfx-api publishes, admitted through POST
  * /sfx/v1/runs on the person's word alone. It is governed: the host admits it only for a principal it authorizes (any other is refused 422
- * GOVERNED_CHANGE_NOT_AUTHORIZED before anything runs). Its request carries one change set (contracts/change-set.schema.json); its answer is
+ * GOVERNED_CHANGE_NOT_AUTHORIZED before anything runs). Its request is { changeSet }, at its input's root as a host capability reads it (an
+ * envelope is refused ONTOLOGY_CHANGE_SET_INVALID), carrying one change set (contracts/change-set.schema.json); its answer is
  * ontology-change-set-submission.v1 (contracts/submission.schema.json): SUBMITTED, each change applied by the estate's writer for its field,
  * with its receipt; HELD, with every code that holds the set, and nothing applied; REFUSED, nothing applied; INCOMPLETE, each receipt as
  * answered.
@@ -12,15 +13,20 @@
  * operation: it stays kept in the tab, and the page names it. The estate decides the rest: today it writes a provider's role, and holds every
  * other field until it has a writer for it (ONTOLOGY_CHANGE_UNWRITABLE). Environment-neutral and pure.
  *
- *   SUBMIT                       the capability and its request contract
+ *   SUBMIT                       the capability
+ *   submitAdmission(changeSet)   the admission POST /sfx/v1/runs takes for it
  *   fieldOf(change)              → { field, subject, kind } | null: where the change set names the staged change
  *   changeSetOf(changes, o)      → { changeSet | null, sent: change IDs in the order sent, kept: change IDs no field names }
  *   answerOf(output, sent, code) → what the estate answered, each change read back to the staged change it was sent as
  *   settled(E, done, D)          → the estate with what the estate committed settled: those parts as read again, the rest still staged
  */
 import { fill, itemOf } from './model.js';
+import { RUNS, hostAdmissionOf } from './runs.js';
 
-export const SUBMIT = Object.freeze({ capability: 'submit-ontology-change-set', contract: 'submit-ontology-change-set-request.v1' });
+export const SUBMIT = Object.freeze({ capability: 'submit-ontology-change-set' });
+
+/** @param {any} changeSet */
+export const submitAdmission = (changeSet) => hostAdmissionOf(SUBMIT.capability, RUNS.namespace, { changeSet });
 
 /** The level each field of the change set changes, where the change set clears no finding of its own to take it from. */
 const LEVEL = Object.freeze({ intent: 'affordance', outcome: 'affordance', promise: 'affordance', given: 'scenario', when: 'scenario', then: 'scenario', role: 'physical' });
