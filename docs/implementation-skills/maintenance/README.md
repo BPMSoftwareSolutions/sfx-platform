@@ -45,6 +45,9 @@ bar, rail or theme of its own.
 
 1. **Read only what the API host publishes, through the workspace adapter.** Opening, switching, choosing and
    reloading admit no run and write nothing. Reads go two at a time: the API host answers on two kernels.
+   A page stands once what it opens on is read, and never waits on the rest. In the estate draws once the run is
+   read, with the circuit its address opens read first. The run's other circuits are read behind it, two at a time
+   in the run's order, and each is drawn as it arrives. A chip still being read is opened by reading it then.
 2. **Admit a run only on the person's word**, through `POST /sfx/v1/runs`, and follow it on its event stream.
    - **Maintenance:**
      - Run it: the open capability, as declared, with the input the person gave it.
@@ -69,7 +72,7 @@ bar, rail or theme of its own.
 | What | Read | Projection |
 | --- | --- | --- |
 | The run In the estate stands on | `run=<id>`, else the newest retained run, then its events and graphs, one graph read each marker | `workbench/js/reads.js` `runRead`, `run-of.js` |
-| A circuit | `GET /sfx/v1/circuits/{id}/scenario` and `details` | `reads.js` `circuitRead`, `circuit-of.js` |
+| A circuit | `GET /sfx/v1/circuits/{id}/scenario` and `details`; one the run reached as the run selected it | `reads.js` `circuitRead`, `circuit-of.js`; `page.js` `circuitFor`, `readBehind` |
 | The catalogue | `GET /sfx/v1/circuits` | the circuits a part or a new command may name |
 | Ontology review | `GET /sfx/v1/ontology/reviews`; Run checks reads the sample | `review-of.js` with `data/review-checks.json` |
 | MCP catalogue | `read-mcp-catalog`'s newest run, then its output | `mcp-of.js` |
@@ -94,5 +97,11 @@ The projections are held to retained API evidence, with nothing expected typed:
 | `workbench/mcp-of.test.mjs` | the MCP catalogue | `read-mcp-catalog` run abc4af4d |
 | `api-catalogue/catalogue-of.test.mjs` | the API catalogue | 66 `publish-host-capabilities` receipts |
 | `workbench/review-of.test.mjs` | the review | the read of 2026-12-05 |
+
+Reading behind the page is held by `workbench/reads.test.mjs`, for the pace and a read the person waits on going
+first. `workbench/estate-unread.test.mjs` holds that a chip whose circuit is not read says so. The desktop's frame
+test holds that a read reaching the desktop host before the session is verified waits for it. Live, open In the
+estate on a run that reached many circuits in both apps, the desktop's as the first page of a launch. Confirm that it
+stands at once, and that every circuit's details read answers and its chip draws with its outcome.
 
 The one shell's parity check records both places in both apps (`tools/live-circuit/parity-record.mjs`).

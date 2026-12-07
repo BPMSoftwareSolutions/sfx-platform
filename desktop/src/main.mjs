@@ -45,7 +45,9 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else app.whenReady().then(async () => {
   const identity = await createIdentity(platformRoot(), app.getPath('userData'), safeStorage, { loopbackEndpoint });
   if (endpointArg) identity.connect(endpointArg.slice(11));
-  const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'), getConnection: identity.connection, request: identity.transport });
+  // A read waits for the session's verification (below) before it passes through: ready is set once verify is.
+  let ready = async () => {};
+  const host = await startDesktopHost({ platform: platformRoot(), ui: path.join(desktopRoot, 'src/ui'), getConnection: identity.connection, ready: () => ready(), request: identity.transport });
   const preferences = createPreferences(path.join(app.getPath('userData'), 'preferences.json'));
   const shellData = async rel => JSON.parse(await readFile(path.join(platformRoot(), 'live-circuit/circuit/shell/data', rel), 'utf8'));
   const nav = await shellData('navigation.json'), frame = await shellData('shells/desktop.json');
@@ -107,8 +109,9 @@ else app.whenReady().then(async () => {
   }, error => { verified = false; refused = codeOf(error); })
     .finally(() => { verifying = null; });
   identity.onInvalidated(state => { verified = false; refused = state.reason; broadcast('desktop:session-required', state); });
+  ready = async () => { if (!verified && identity.status().state === 'session-available') await verify(); };
   const status = async () => {
-    if (!verified && identity.status().state === 'session-available') await verify();
+    await ready();
     const s = identity.status();
     return { ...s, verified, ...(verified ? { sessionApi } : { reason: refused ?? s.reason }), release: app.getVersion() };
   };

@@ -33,7 +33,7 @@ On October 31, 2026 the packaged Windows candidate verified sign-in, restart and
 | State | Behavior |
 | --- | --- |
 | Signing in | The main process checks the workspace's identity route without credentials. On the declared API it sends the password once to `POST /sfx/v1/session`. |
-| Verifying session | Both fresh and restored sessions require a remote read. The declared API returns the user, session, principal and session expiry at `GET /sfx/v1/session`. Its credentials are scoped to the selected workspace. |
+| Verifying session | Both fresh and restored sessions require a remote read. The declared API returns the user, session, principal and session expiry at `GET /sfx/v1/session`. Its credentials are scoped to the selected workspace. A page's read that reaches the desktop host before the restored session is verified waits for that verification and is not refused. The first page a launch opens reads at once (Maintenance, the API catalogue). Only a session that is not available is refused (`DESKTOP_SIGN_IN_REQUIRED`). |
 | Signing in | One sign-in at a time: the sheet's **Sign in** is disabled while one is under way, and a second submit starts nothing. |
 | Rejected credentials | Generic message; username and endpoint remain, password clears and receives focus. |
 | Saved session unavailable | Keep the encrypted session. The sheet says the identity service is unavailable. **View → Reload** verifies it again without a new login. A failed fresh login requires password re-entry. |

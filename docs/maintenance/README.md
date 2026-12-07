@@ -27,7 +27,7 @@ platform's page controller (`js/page.js`).
 
 | Page | Reads | Drawn as absent |
 | --- | --- | --- |
-| In the estate | the run named by `run=<id>`, else the newest retained run, then each circuit it reached | the model roles and their providers |
+| In the estate | the run named by `run=<id>`, else the newest retained run; the circuit the address opens, then each other circuit the run reached, behind the drawn page | the model roles and their providers |
 | Ontology review | the reviews kept for the person; Run checks reads the sample | — |
 | MCP catalogue | `read-mcp-catalog`'s newest output: each tool's ID and its example inquiries | the registry, the servers, a tool's intent, keywords and scenarios |
 | The API catalogue | the 66 receipts `publish-host-capabilities` answered on staging: 27 generations, the pointer on `20@329cf3c8` | its commands, each generation's contents, its own three circuits (`404 NOT_FOUND` from their details read), the host |
@@ -48,6 +48,24 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
   28 graphs, the 28-execution timeline and Maintenance's single graph read.
 - **A circuit opened before the review is read** threw in the lens. Each review-backed tile and editor now draws *not
   read yet* until the review arrives, and the circuit draws again when it does.
+- **In the estate waited on every circuit the run reached before it drew.** Run 8de5b103 reached 12 circuits, and
+  its circuit `generate-executive-financial-report` opened in 140 s: each circuit's reads queued on the API host's
+  two kernels. The page now stands once the run and the circuit its address opens are read. The other circuits are
+  read behind it, two at a time in the run's order, and each is drawn as it arrives. The run is lit again by every
+  circuit read, and the person's edits and runs stay. A chip still being read is read when it is opened. The same
+  circuit, opened locally against api-staging, drew in about 21 s.
+- **A chip whose circuit is not read said how the run matched it.** It said "No declared outcome matched", though no
+  one had read its circuit, whether it was still being read or its reads were refused. It now says "its circuit is not
+  read yet", in a neutral tone, and its popup gives no shape (`workbench/estate-unread.test.mjs`).
+- **A circuit the person opens waited behind every queued read.** A read the person waits on now goes first
+  (`reads.js` `read.first`, `workbench/reads.test.mjs`).
+- **The notice of circuits that could not be read was never shown.** The page set it, and the first step cleared it.
+  It is now said once the reads behind the page end.
+- **The first page a desktop launch opened could be refused.** The desktop host verifies the saved session when a
+  page's shell first asks for it. Maintenance reads as soon as it mounts the shell, so its first read reached the host
+  before the session was verified and was answered `401 DESKTOP_SIGN_IN_REQUIRED`. The page then said it could not
+  read what it stands on. The parity recording did not show it, because it opens Explorer first. Now a read waits for
+  the session's verification (`desktop/src/server.mjs` `ready`; `desktop/test/frame.test.mjs`).
 
 ## Evidence
 
@@ -73,6 +91,10 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
   | `api-catalogue/catalogue-of.test.mjs` | the generations and the pointer |
   | `workbench/review-of.test.mjs` | the review |
   | `run-graphs.test.mjs` | the graph read |
+- **Reading behind the page:**
+  - `workbench/reads.test.mjs`: the reads' pace, and a read the person waits on first;
+  - `workbench/estate-unread.test.mjs`: a chip whose circuit is not read;
+  - the desktop's frame test: a read that reaches the host before the session is verified.
 - **Shell and serving:**
   - `shell.test.mjs`;
   - the gateway and prepare tests;
@@ -104,5 +126,16 @@ asked of sfx-api in [the request](../request-maintenance-backends-2026-12-07.md)
   blank test keeps from 2026-12-06. None has findings, and none is in the form these checks lay out. The page said
   "No review kept yet", which was not true, so it now says how many are kept and that none is laid out. A review
   appears once the person's Run checks keeps one.
+- **In the estate on run 8de5b103, reading behind the page, from this checkout against api-staging.** Reads only;
+  nothing was admitted.
+
+  | | Web (this checkout's gateway) | Desktop (first page of a launch) |
+  | --- | --- | --- |
+  | Stood, 12 chips each *not read yet* | 9.0 s | 10.0 s |
+  | A queued chip opened, its circuit drawn | 21.9 s | 20.7 s |
+  | All 12 details reads answered 200, each chip drawn with its outcome | 127 s | 118 s |
+  | Errors, refused reads, requests but a GET | none | none |
+
+  The API catalogue, Ontology review and MCP catalogue also stood as the desktop's first page, each with what it reads.
 - **Not yet done:** the owner's own use of both places in both apps, and any admission. Every run here is admitted
   only on the person's word, and none was admitted in this verification.

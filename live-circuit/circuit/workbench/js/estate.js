@@ -42,6 +42,8 @@ export function drawEstate(S, D) {
     ch.runs.push(x);
     ch.end = worse(ch.end, x.outcome.classification);
   }
+  // A chip whose circuit is not read (still being read, or its reads refused) says so, not how the run matched a circuit no one read.
+  for (const ch of chips.values()) { const c = S.E.circuits[ch.cap]; if (!c || c.unread?.['/']) ch.end = 'unread'; }
   // Each chip sized to its blueprint, in rows as wide as the canvas allows.
   const list = [...chips.values()];
   let x = L.pad, y = L.pad + L.title, rowH = 0;
@@ -87,7 +89,8 @@ export function drawEstate(S, D) {
     const gx = q.x - L.lane - (lane % L.lanes) * L.laneStep;
     const ty = q.y + L.chip.head + L.chip.body * 0.35;
     lane += 1;
-    out.push(`<path class="inv end-${a.end}" d="M${sx},${p.y} V${gy} H${gx} V${ty} H${q.x - 2}" marker-end="url(#est-arrow)"/><circle class="pin end-${a.end}" cx="${sx}" cy="${p.y}" r="3.5"/>`);
+    const end = q.end === 'unread' ? 'unread' : a.end;
+    out.push(`<path class="inv end-${end}" d="M${sx},${p.y} V${gy} H${gx} V${ty} H${q.x - 2}" marker-end="url(#est-arrow)"/><circle class="pin end-${end}" cx="${sx}" cy="${p.y}" r="3.5"/>`);
   }
   out.push(`<defs><marker id="est-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrow-head"/></marker></defs>`);
 

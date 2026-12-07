@@ -32,12 +32,22 @@ Each item names what the page shows until it is published.
    `capabilities` and `operations`, so no client can build one from a published read.
    *Until then:* Commands and each generation's contents draw *not read yet*. **Publish** says it is not
    available. The change set stays kept in the tab (`sfx.api-catalogue.changes`).
-2. **The catalogue's own circuits.** `GET /sfx/v1/circuits/{id}/details` answers `404 NOT_FOUND` (estate model 34)
-   for each of these, and none is in `GET /sfx/v1/circuits`:
+2. **The catalogue's own circuits.** These are:
    - `publish-host-capabilities`;
    - `verify-capability-evolution`;
    - `run-host-catalog-fixture`.
 
+   They are host capabilities (`sfx-api-host-capability.v1`), held in the host bundle (`sfx-api-host-bundle.v1`) and
+   the host catalogue (`host-catalog.v1`), not estate declarations. No published read carries a host capability's
+   document. Read again on 2026-12-07 at 18:00Z, with `namespaceId=sidefx:capabilities`:
+   - `GET /sfx/v1/circuits/publish-host-capabilities/details` and
+     `GET /sfx/v1/ontology/declarations/publish-host-capabilities` answer `404 NOT_FOUND` (estate model 34);
+   - `GET /sfx/v1/circuits/publish-host-capabilities/scenario` answers `404 CELL_EXECUTION_FAILED`
+     (`LIVE_CIRCUIT_CAPABILITY_NOT_FOUND`);
+   - none of the three is in `GET /sfx/v1/circuits`.
+
+   sfx-api's features `sfx-api-host-catalog-read` and `read-api-host-configuration` are proposed and not built. A
+   read of a host capability's document by its ID, with its parts, outcomes and route, would carry them.
    *Until then:* their chips draw *not read yet*, and opening one says no published read carries it.
 3. **The host's configuration.** This covers the host, its catalogue store and refresh, the image's lane, the
    governed lane, installed providers, bootstrap, the evolution proof and the incident record.

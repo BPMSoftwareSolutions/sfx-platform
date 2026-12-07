@@ -15,7 +15,9 @@ export function routeAllowed(method, pathname) {
   return method === 'GET' && (pathname.startsWith('/workspace/') || ['/healthz', '/events'].includes(pathname))
     || method === 'POST' && pathname === '/workspace/runs';
 }
-export async function startDesktopHost({ platform, ui, getConnection, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
+// ready: the session verified before a read passes through it (a session available but not yet verified is verified
+// first), so the first page a launch opens is not refused for reading before the shell asked for the session.
+export async function startDesktopHost({ platform, ui, getConnection, ready = async () => {}, request = fetch, diagnostic = value => console.error(JSON.stringify(value)) }) {
   const projects = createProjectService({getConnection,request});
   // Every page and file at the address the web serves it: the web's own asset map (web-assets.mjs).
   const { CIRCUIT_FILES } = await import(pathToFileURL(path.join(platform, 'live-circuit/circuit/web-assets.mjs')).href);
@@ -72,6 +74,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
         body = Buffer.concat(chunks);
       }
       if (url.pathname.startsWith('/api/desktop/projects')) {
+        await ready();
         try { getConnection(); } catch { return send(res, 401, {error:'DESKTOP_SIGN_IN_REQUIRED'}); }
         let parsed;
         try { parsed=body ? JSON.parse(body.toString()) : {}; } catch { return send(res,400,{error:'PROJECT_JSON_INVALID'}); }
@@ -79,6 +82,7 @@ export async function startDesktopHost({ platform, ui, getConnection, request = 
       }
       if (!routeAllowed(req.method, url.pathname)) return send(res, 501, { error: 'SERVICE_NOT_IMPLEMENTED', detail: 'No operation is enabled for this route.' });
       let connection;
+      await ready();
       try { connection = getConnection(); } catch { return send(res, 401, { error: 'DESKTOP_SIGN_IN_REQUIRED' }); }
       // No retries for admission; preserve run identity and upstream failure/stream.
       phase = 'upstream-request';

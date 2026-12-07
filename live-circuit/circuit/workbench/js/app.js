@@ -305,7 +305,11 @@ export function popupOf(S, D, t) {
     const cap = t.slice(5), r = S.last[cap], c = S.E.circuits[cap];
     const runs = flatten(S.history.estate).filter((x) => x.cap === cap);
     const by = runs.filter((x) => x.parentCap).map((x) => `${x.parentCap} · ${x.by}`);
-    return `<b>${icon(K.kinds.capability.glyph)}${esc(cap)}</b><dl><dt>${esc(W.end)}</dt><dd class="end-${r?.outcome.classification}">${esc(r?.outcome.id ?? '—')}${r?.outcome.classification === 'unmatched' ? ` · ${esc(W.notDeclared)}` : ''}</dd><dt>${esc(W.runs)}</dt><dd>${runs.length}</dd>${by.length ? `<dt>${esc(W.by)}</dt><dd>${esc([...new Set(by)].join(', '))}</dd>` : ''}${r?.failedAt ? `<dt>${esc(W.failedAt)}</dt><dd>${esc(r.failedAt)} · ${esc(r.code ?? '')}</dd>` : ''}<dt>${esc(W.shape)}</dt><dd>${esc(fill(D.surface.editor.step.shape, { i: (c?.given?.fields ?? []).length, o: (c?.operations ?? []).length, t: (c?.then?.variants ?? []).length }))}</dd></dl><em>${esc(W.open)}</em>`;
+    // A circuit not read says so: how the run matched it, and its shape, are not known.
+    const unread = !c || !!c.unread?.['/'];
+    const end = unread ? `<dd class="end-unread">${esc(r?.outcome.id ?? '—')} · ${esc(W.unreadCircuit)}</dd>` : `<dd class="end-${r?.outcome.classification}">${esc(r?.outcome.id ?? '—')}${r?.outcome.classification === 'unmatched' ? ` · ${esc(W.notDeclared)}` : ''}</dd>`;
+    const shape = unread ? '' : `<dt>${esc(W.shape)}</dt><dd>${esc(fill(D.surface.editor.step.shape, { i: (c?.given?.fields ?? []).length, o: (c?.operations ?? []).length, t: (c?.then?.variants ?? []).length }))}</dd>`;
+    return `<b>${icon(K.kinds.capability.glyph)}${esc(cap)}</b><dl><dt>${esc(W.end)}</dt>${end}<dt>${esc(W.runs)}</dt><dd>${runs.length}</dd>${by.length ? `<dt>${esc(W.by)}</dt><dd>${esc([...new Set(by)].join(', '))}</dd>` : ''}${r?.failedAt ? `<dt>${esc(W.failedAt)}</dt><dd>${esc(r.failedAt)} · ${esc(r.code ?? '')}</dd>` : ''}${shape}</dl><em>${esc(W.open)}</em>`;
   }
   const { kind, key } = partOf(t);
   const k = K.kinds[kind ?? ''] ?? K.kinds[kind === 'named' || kind === 'unmatched' ? 'then' : 'capability'];

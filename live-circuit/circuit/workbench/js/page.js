@@ -8,8 +8,9 @@
  * the workbench keeps its toolbar (its crumbs and actions) and a circuit's own views with the camera.
  *
  * It mounts the shell, then reads through the published reads alone (js/reads.js): the run In the estate stands on (run=<id>, else the newest
- * retained run) with every circuit it reached, the catalogue, the reviews kept for the person, and the MCP catalogue (read-mcp-catalog's newest
- * output). Opening, switching or reloading admits nothing. Only the person's word admits a run (js/runs.js): Run it, and Run checks. Submit
+ * retained run), the catalogue, the reviews kept for the person, and the MCP catalogue (read-mcp-catalog's newest output). It stands once the
+ * run is read, with the circuit the address opens read first; every other circuit the run reached is read behind it, two at a time in the
+ * run's order, and drawn as it arrives. Opening, switching or reloading admits nothing. Only the person's word admits a run (js/runs.js): Run it, and Run checks. Submit
  * and a trial with staged changes have no published operation yet, and say so. Every level the crumbs show is in the address (open, sel,
  * check, view), so Back, Forward, Copy link and a reload land on it; the one change set is kept in the tab's session storage
  * (sfx.maintenance.changes) until it is submitted.
@@ -82,31 +83,31 @@ const held = /** @type {any} */ ({ catalogue: null, catalogueIds: null, reviews:
 
 /** @type {any} */
 let D;
+/** The run the estate stands on, as built from its records (its timeline is T), and the capabilities it reached, each once, in the run's order. */
+let built = /** @type {any} */ (null), T = /** @type {any} */ (null), reached = /** @type {any[]} */ ([]);
 try {
   const runId = q0.get('run') ?? await newestRun(read);
   if (!runId) throw new Error(P.noRun);
-  const [{ run, built }, catalogue] = await Promise.all([runRead(read, runId), catalogueRead(read).catch(() => null)]);
+  const [r, catalogue] = await Promise.all([runRead(read, runId), catalogueRead(read).catch(() => null)]);
+  built = r.built;
   if (!built || built.refused) throw new Error(fill(P.runUnread, { run: runId.slice(0, 8) }));
   held.catalogue = catalogue;
   held.catalogueIds = catalogue ? catalogue.map((/** @type {any} */ c) => c.capabilityId ?? c.id).filter(Boolean) : null;
-  said(fill(P.readingCircuits, { n: capabilitiesOf(built).length, run: runId.slice(0, 8) }));
-  /** @type {Record<string, any>} */
-  const circuits = {};
-  await Promise.all(capabilitiesOf(built).map(async (/** @type {any} */ c) => {
-    const doc = await circuitRead(read, c, built.run).catch((/** @type {any} */ e) => { held.failures.set(c.capability, e.message); return null; });
-    circuits[c.capability] = circuitFrom(c.capability, doc);
-  }));
-  const T = built.timeline;
+  held.run = runId;
+  T = built.timeline;
+  const seen = new Set();
+  reached = capabilitiesOf(built).filter((/** @type {any} */ c) => !seen.has(c.capability) && seen.add(c.capability));
+  // The circuits are read once the page stands (the one open first), and fill in as each is read: none is waited on here.
   D = {
     ...W, scenes: {}, mcp: W.mcp, review: null,
     models: { $schema: 'contracts/models.schema.json', about: P.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } },
-    run: runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(run?.state ?? 'completed') }),
-    circuits,
-    vocab: await fetch(`/circuit/${W.experience.vocabulary}`).then((r) => r.json()),
-    reuse: await Promise.all((W.experience.preview?.reuse ?? []).map(async (/** @type {any} */ r) => ({ at: r.at, experience: await fetch(`/circuit/${r.experience}`).then((x) => x.json()) }))),
+    run: runOf(T, { file: `GET /sfx/v1/runs/${runId}/events`, through: 'live-circuit/circuit/experience-timeline.js', state: String(r.run?.state ?? 'completed') }),
+    circuits: {},
+    vocab: await fetch(`/circuit/${W.experience.vocabulary}`).then((x) => x.json()),
+    reuse: await Promise.all((W.experience.preview?.reuse ?? []).map(async (/** @type {any} */ x) => ({ at: x.at, experience: await fetch(`/circuit/${x.experience}`).then((y) => y.json()) }))),
     evidence: { read: null, because: W.surface.xp.evidence, values: {}, calls: [], kept: [] },
   };
-  D.result = resultOf(T, circuits);
+  D.result = resultOf(T, {});
 } catch (e) {
   said(fill(P.unavailable, { why: /** @type {Error} */ (e).message }));
   app.removeAttribute('aria-busy');
@@ -318,15 +319,48 @@ function become(next, push = true) {
   stand(push && addressOf(was) !== addressOf(S));
 }
 
-/** A circuit the page has not read yet, read before it is opened (a read only: it admits nothing). @param {string} id */
-async function circuitFor(id) {
-  if (S.E.circuits[id]) return true;
-  if (held.catalogueIds && !held.catalogueIds.includes(id)) return false;
-  const doc = await circuitRead(read, { capability: id }).catch((/** @type {any} */ e) => { held.failures.set(id, e.message); return null; });
-  const c = circuitFrom(id, doc);
-  D.circuits[id] = c;
-  S = { ...S, E: { ...S.E, circuits: { ...S.E.circuits, [id]: c } } };
-  return true;
+/** Each circuit asked for, read once: whether it can be drawn (a read only: it admits nothing). @type {Map<string, Promise<boolean>>} */
+const circuitReads = new Map();
+/** The circuits read so far, by ID, as each read answered. */
+const asRead = new Set();
+/** What each capability last showed of the run as read: a run the person made here differs from it, and is kept. */
+let lastRead = /** @type {Record<string, any>} */ (S.last);
+
+/**
+ * A circuit, read through the published reads: one the run reached as the run selected it, another only where the catalogue lists it. Once
+ * read it enters the estate (a circuit the person's change set holds stays as they left it), and the run is lit again by every circuit read.
+ * One the person opens is read before every read still queued.
+ * @param {string} id @param {boolean} [opened]
+ */
+function circuitFor(id, opened = false) {
+  if (!circuitReads.has(id)) circuitReads.set(id, (async () => {
+    const own = reached.find((c) => c.capability === id);
+    if (!own && held.catalogueIds && !held.catalogueIds.includes(id)) return S.E.circuits[id] ? true : false;
+    const doc = await circuitRead(opened ? read.first : read, own ?? { capability: id }, own ? built.run : null).catch((/** @type {any} */ e) => { held.failures.set(id, e.message); return null; });
+    D.circuits[id] = circuitFrom(id, doc);
+    asRead.add(id);
+    absorb();
+    return true;
+  })());
+  return /** @type {Promise<boolean>} */ (circuitReads.get(id));
+}
+
+/** The estate again from every circuit read: what was read enters it, and the run is lit again; the person's edits and runs stay. */
+function absorb() {
+  D.result = resultOf(T, Object.fromEntries([...asRead].map((id) => [id, D.circuits[id]]).filter(([, c]) => !c.unread?.['/'])));
+  const fresh = initial(D, { framed: true });
+  const last = { ...fresh.last };
+  for (const [cap, r] of Object.entries(S.last)) if (r !== lastRead[cap]) last[cap] = r;
+  lastRead = fresh.last;
+  S = { ...S, E: { ...S.E, circuits: { ...fresh.E.circuits, ...S.E.circuits } }, history: { ...S.history, estate: fresh.history.estate }, last };
+}
+
+/** The run's circuits not read yet, read behind the page in the run's order, two at a time (the API host answers on two kernels), each drawn as it arrives. */
+async function readBehind() {
+  const left = reached.map((c) => c.capability).filter((id) => !circuitReads.has(id));
+  const one = async () => { for (let id = left.shift(); id; id = left.shift()) { await circuitFor(id); render({ glide: false }); } };
+  await Promise.all([one(), one()]);
+  if (held.failures.size) toast(fill(P.circuitsUnread, { n: held.failures.size }));
 }
 
 /** One command, as a click sends it. @param {any} c */
@@ -335,7 +369,10 @@ async function dispatch(c) {
   if (c.cam) return camCommand(c.cam);
   // A circuit opened from a part, a chip or a finding is read first where the page has not read it.
   const opens = c.open ?? (c.act === 'open-circuit' ? String(S.sel ?? '').split(':').slice(1).join(':') : null);
-  if (opens && !S.E.circuits[opens] && !(await circuitFor(opens))) return toast(fill(P.noCircuit, { id: opens }));
+  if (opens && !S.E.circuits[opens]) {
+    toast(fill(P.readingCircuit, { id: opens }));
+    if (!(await circuitFor(opens, true))) return toast(fill(P.noCircuit, { id: opens }));
+  }
   if (c.run) return runIt();
   if (c.submit) return toast(P.submitUnavailable);
   if (c.checks === 'run') return runChecks();
@@ -625,7 +662,7 @@ shell.root.addEventListener('click', (ev) => {
 /** The address changed under the page (Back, Forward, the switch): stand where it says, keeping the change set. */
 async function arrive() {
   const where = addressed();
-  if (where.open) await circuitFor(where.open);
+  if (where.open) await circuitFor(where.open, true);
   if (where.way === 'review') await reviewRead();
   if (where.way === 'mcp') await mcpRead();
   S = at({ ...S, toast: null }, where);
@@ -644,13 +681,17 @@ addEventListener('popstate', () => { arrive(); });
   const where = addressed();
   if (where.way === 'review') { said(P.readingReviews); await reviewRead(); }
   if (where.way === 'mcp') { said(P.readingMcp); await mcpRead(); }
-  if (where.open && !S.E.circuits[where.open]) { said(fill(P.readingCircuit, { id: where.open })); await circuitFor(where.open); }
-  S = at({ ...S, toast: held.failures.size ? fill(P.circuitsUnread, { n: held.failures.size }) : null }, where);
+  if (where.open && !S.E.circuits[where.open]) { said(fill(P.readingCircuit, { id: where.open })); await circuitFor(where.open, true); }
+  S = at(S, where);
+  // The run's other circuits are read behind the page; where they are drawn, the page says they are filling in.
+  const left = reached.filter((c) => !circuitReads.has(c.capability)).length;
+  if (left && (S.view === 'estate' || S.view === 'circuit')) S = { ...S, toast: fill(P.readingCircuits, { n: left, run: held.run.slice(0, 8) }) };
 }
 render({ glide: false });
 app.removeAttribute('aria-busy');
 intro();
 stand(false);
+readBehind();
 if (S.view === 'mcp') mcpCircuits();
 // The other ways in, read once the page stands, so the switch finds them read.
 reviewRead().then(() => { if (S.view === 'review' || S.view === 'circuit') render({ glide: false }); });

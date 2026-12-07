@@ -5,7 +5,8 @@
  * the page reads through fetch, the tests through the retained evidence (experience-kept.mjs keptReads), with the same `read(path)`: the body
  * a read answers, or a throw that carries its status.
  *
- *   paced(read, most)             → read, a few at a time, the earliest asked first (the API host answers on two kernels)
+ *   paced(read, most)             → read, a few at a time, the earliest asked first (the API host answers on two kernels);
+ *                                   read.first, a read the person waits on, before every read still queued
  *   newestRun(read, capability?)  → the newest retained run's ID (of a capability, or of any), or null
  *   runRead(read, runId)          → { run, records, built }: the run, its records page by page with the graph each marker names, its timeline
  *   circuitRead(read, selection, run?) → the capability's document (console-documents.js capabilityDocument), from its scenario and details
@@ -20,7 +21,7 @@ import { retainedRows } from '../../estate-runs.mjs';
 
 /** @typedef {(path: string) => Promise<any>} Read */
 
-/** @param {Read} read @param {number} [most] @returns {Read} */
+/** @param {Read} read @param {number} [most] @returns {Read & { first: Read }} */
 export function paced(read, most = 2) {
   /** @type {[string, Function, Function][]} */
   const queue = [];
@@ -32,7 +33,12 @@ export function paced(read, most = 2) {
       read(path).then((v) => ok(v), (e) => no(e)).finally(() => { flying -= 1; pump(); });
     }
   };
-  return (path) => new Promise((ok, no) => { queue.push([path, ok, no]); pump(); });
+  /** @type {Read & { first: Read }} */
+  const later = Object.assign((/** @type {string} */ path) => new Promise((ok, no) => { queue.push([path, ok, no]); pump(); }), {
+    // A read the person waits on (a circuit they open): asked before every read still queued.
+    first: (/** @type {string} */ path) => new Promise((ok, no) => { queue.unshift([path, ok, no]); pump(); }),
+  });
+  return later;
 }
 
 /** @param {Read} read @param {string | null} [capability] */

@@ -98,6 +98,33 @@ test('the desktop serves every page and file at the address the web serves it', 
   assert.match(await (await get('/circuit/workspace')).text(), /src="\/desktop\/places\.mjs"/);
 });
 
+test('a read that arrives before the session is verified waits for its verification, and is refused only signed out', async t => {
+  // The first page a launch opens reads at once (Maintenance, the API catalogue): the session it would read through is
+  // verified first, as the shell's own status would verify it, so the read is not refused for arriving early.
+  const upstream = [];
+  const hostWith = async verifies => {
+    let verified = false, asked = 0;
+    const host = await startDesktopHost({ platform: platformRoot(), ui: path.resolve(platformRoot(), 'desktop/src/ui'), diagnostic: () => {},
+      getConnection: () => { if (!verified) throw new Error('SESSION_VERIFICATION_REQUIRED'); return { endpoint: 'https://api.invalid', token: 'held', epoch: 1 }; },
+      ready: async () => { asked += 1; await new Promise(r => setTimeout(r, 20)); verified = verifies; },
+      request: async url => { upstream.push(url); return new Response(JSON.stringify({ read: true }), { status: 200, headers: { 'content-type': 'application/json' } }); } });
+    t.after(() => host.close());
+    const get = p => fetch(host.origin + p, { headers: { cookie: `${host.cookie.name}=${host.cookie.value}` } });
+    return { get, asked: () => asked };
+  };
+  const signedIn = await hostWith(true);
+  const r = await signedIn.get('/workspace/runs/8de5b103');
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { read: true });
+  assert.deepEqual(upstream, ['https://api.invalid/workspace/runs/8de5b103']);
+  assert.equal(signedIn.asked(), 1);
+  const signedOut = await hostWith(false);
+  const refused = await signedOut.get('/workspace/runs/8de5b103');
+  assert.equal(refused.status, 401);
+  assert.deepEqual(await refused.json(), { error: 'DESKTOP_SIGN_IN_REQUIRED' });
+  assert.equal(upstream.length, 1);
+});
+
 test("the app keeps a person's theme across launches, and keeps nothing else", async t => {
   const dir = await mkdtemp(path.join(tmpdir(), 'sfx-preferences-'));
   t.after(() => rm(dir, { recursive: true, force: true }));

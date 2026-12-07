@@ -923,7 +923,8 @@
     "ends": {
       "success": "Outcome returned · {id}",
       "failure": "Ended at a declared failure · {id}",
-      "unmatched": "No declared outcome matched · {id}"
+      "unmatched": "No declared outcome matched · {id}",
+      "unread": "Ended at {id}: its circuit is not read yet"
     },
     "chipAria": "{id}: {end}. Open its circuit.",
     "maintain": "Maintain ↗",
@@ -1181,6 +1182,7 @@
   "popup": {
     "end": "Ended",
     "notDeclared": "not a declared outcome",
+    "unreadCircuit": "its circuit is not read yet",
     "runs": "Executions",
     "by": "Invoked by",
     "failedAt": "Failed at",
@@ -1833,7 +1835,7 @@
   },
   "page": {
     "reading": "Reading the run the estate stands on…",
-    "readingCircuits": "Reading the {n} circuits run {run} reached…",
+    "readingCircuits": "Reading {n} circuits run {run} reached: each is drawn as it is read.",
     "readingCircuit": "Reading {id}’s circuit…",
     "readingReviews": "Reading the reviews kept for you…",
     "readingMcp": "Reading the MCP catalogue read-mcp-catalog last answered…",
