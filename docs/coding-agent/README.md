@@ -112,17 +112,17 @@ revision the design names.
 
 ## Verification
 
-All of it was made at `3e3e79a`, with the saved `sfx login` session, against api-staging. Reads only: the checks
-refused every request other than a GET.
+Made with the saved `sfx login` session, against api-staging. Reads only: the checks refused every request other
+than a GET.
 
 | What | Web | Desktop |
 | --- | --- | --- |
-| Where | this checkout's web image on its own gateway, at a local origin | desktop 0.2.3 from this checkout |
+| Where | sidefx-web-staging release `8a81d3d`, and before it this checkout's web image at `3e3e79a` on its own gateway | desktop 0.2.3 from this checkout at `3e3e79a` |
 | `/circuit/agent` | the shell, the rail's *Coding agent* current, the list saying `list-agent-conversations` is not available yet, *What are you working on?*, the chip *Not followed* | the same |
 | Reads made | `GET /workspace/conversations` and `/events`, each answered 404 | the same |
 | Window title | *New conversation · Coding agent · SideFX* | the same |
 | Page errors | none | none |
-| Parity | 161 of 161 cells hold | 161 of 161 cells hold |
+| Parity | 161 of 161 cells hold, on staging and on the local gateway | 161 of 161 cells hold |
 
 The page's look with a conversation was inspected in the web app. The three reads were answered inside the
 inspection browser only, from a conversation built to the contract. This covered:
@@ -134,7 +134,6 @@ inspection browser only, from a conversation built to the contract. This covered
 
 Nothing was admitted. Not yet done:
 
-- deployment to sidefx-web-staging and the same walk there;
 - a conversation from the catalogue's own commands, once they are published, with a real message sent on the
   person's word;
 - the owner's own use of the page in both apps.

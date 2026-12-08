@@ -1,7 +1,7 @@
 {
  "$schema": "contracts/observed.schema.json",
  "client": "web",
- "read": "this checkout's web image at 3e3e79a on its gateway at https://localhost:8443, against api-staging, 2026-12-08T20:49Z: signed in with the saved sfx login session, palette open, and signed out",
+ "read": "sidefx-web-staging release 8a81d3d, 2026-12-08T20:55Z: signed in with the saved sfx login session, palette open, and signed out",
  "pages": {
   "explorer": {
    "address": "/circuit/explorer?capability=generate-executive-financial-report",

@@ -48,11 +48,11 @@ The design gave four steps. Each is done in both apps.
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | this checkout's web image at `3e3e79a` on its own gateway, against api-staging, 2026-12-08 20:49Z, signed in with the saved `sfx login` session, palette open, and signed out | 161 hold, 0 do not |
+| Web | sidefx-web-staging release `8a81d3d`, 2026-12-08 20:55Z, signed in with the saved `sfx login` session, palette open, and signed out | 161 hold, 0 do not |
 | Desktop | desktop 0.2.3 from this checkout at `3e3e79a`, 2026-12-08 20:49Z, the same session, palette open, and signed out | 161 hold, 0 do not |
 
-The web app is recorded from this checkout until the release reaches sidefx-web-staging, then recorded there
-again. Before the coding agent, sidefx-web-staging release `84bb5a0` and the desktop at `84bb5a0` were recorded on
+Before it was deployed, the web app was recorded from this checkout at `3e3e79a`, on its own gateway against
+api-staging: 161 hold, 0 do not. Before the coding agent, sidefx-web-staging release `84bb5a0` and the desktop at `84bb5a0` were recorded on
 2026-12-07: 125 of 125 cells held in each.
 
 Both recordings made reads only. The recorder refuses any request other than a GET, apart from the web's own
