@@ -1,4 +1,4 @@
-# One shell for both apps, 2026-12-06, amended 2026-12-07
+# One shell for both apps, 2026-12-06, amended 2026-12-07 and 2026-12-08
 
 Dated record. The [product contract](../sla/product-contract.md) governs; its **One shell** invariant is the rule this
 record evidences.
@@ -9,7 +9,12 @@ only; nothing here changes it.
 
 On 2026-12-07 Maintenance and the API catalogue joined the shell as places of the one navigation, built to the
 circuit maintenance and API catalogue maintenance designs ([the integration](../maintenance/README.md)). Maintenance's
-Ontology review replaced the ontology's eleven screens. The check now observes four pages.
+Ontology review replaced the ontology's eleven screens. The check then observed four pages.
+
+On 2026-12-08 the coding agent joined the shell as a place, built to the coding agent design
+([the integration](../coding-agent/README.md)). Its conversations are the place's **list** beside the rail, a new
+block (`pp-list`) where other places keep their sections. The check now observes five pages: the coding agent is
+the fifth, with its list as a cell.
 
 ## What was built
 
@@ -18,7 +23,8 @@ The design gave four steps. Each is done in both apps.
 1. **One navigation.** [`navigation.json`](../../live-circuit/circuit/shell/data/navigation.json) is the one
    contracted navigation document. [`shell.js`](../../live-circuit/circuit/shell.js) draws both apps' shells from it
    with one set of block types (`shell/data/blocks/pp-*.json`): the bar, the rail, the sections, the trail, the
-   status bar, the palette, the keyboard shortcuts and the sign-in sheet. Each app's shell document
+   status bar, the palette, the keyboard shortcuts and the sign-in sheet. A place has sections, views or a list
+   (`pp-list`, the coding agent's conversations), never two of them. Each app's shell document
    (`shell/data/shells/web.json`, `desktop.json`) names only what that app adds.
 2. **No page draws its own bar or section panel.** The ontology's own bar and left navigation and the console's own
    bar are gone. The experience switch is now the trail's two views of Explorer, **Live circuit** and **Experience**.
@@ -32,21 +38,22 @@ The design gave four steps. Each is done in both apps.
    - The web adds the rail, the palette, the status bar and the sign-in sheet at the shell's own places, the other
      places served at their addresses.
 4. **Every shell fact is marked and recorded.** Each fact carries a `data-pp-*` mark. One recorder,
-   [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's four pages (Explorer, a run's
-   experience, Maintenance's Ontology review and the API catalogue) under the observed contract into [`observed/`](observed/). The check
+   [`parity-record.mjs`](../../tools/live-circuit/README.md), records each app's five pages (Explorer, a run's
+   experience, Maintenance's Ontology review, the API catalogue and the coding agent) under the observed contract into [`observed/`](observed/). The check
    ([`shell-parity.test.mjs`](../../live-circuit/circuit/shell-parity.test.mjs)) holds each recording to what the
-   navigation and the blocks expect: 125 cells per app, 250 in all. The frontend image build and the desktop's
+   navigation and the blocks expect: 161 cells per app, 322 in all. The frontend image build and the desktop's
    offline verify fail when a cell does not hold.
 
 ## The recordings
 
 | App | Read | Cells |
 | --- | --- | --- |
-| Web | sidefx-web-staging release `84bb5a0`, 2026-12-07 18:41Z, signed in with the saved `sfx login` session, palette open, and signed out | 125 hold, 0 do not |
-| Desktop | desktop 0.2.3 from this checkout at `84bb5a0`, 2026-12-07 18:35Z, the same session, palette open, and signed out | 125 hold, 0 do not |
+| Web | this checkout's web image at `3e3e79a` on its own gateway, against api-staging, 2026-12-08 20:49Z, signed in with the saved `sfx login` session, palette open, and signed out | 161 hold, 0 do not |
+| Desktop | desktop 0.2.3 from this checkout at `3e3e79a`, 2026-12-08 20:49Z, the same session, palette open, and signed out | 161 hold, 0 do not |
 
-Before it was deployed, the web app was recorded from this checkout at `b271a2a`, on its own gateway against
-api-staging: 125 hold, 0 do not.
+The web app is recorded from this checkout until the release reaches sidefx-web-staging, then recorded there
+again. Before the coding agent, sidefx-web-staging release `84bb5a0` and the desktop at `84bb5a0` were recorded on
+2026-12-07: 125 of 125 cells held in each.
 
 Both recordings made reads only. The recorder refuses any request other than a GET, apart from the web's own
 session read.

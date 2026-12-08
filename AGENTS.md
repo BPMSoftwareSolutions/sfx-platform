@@ -56,6 +56,13 @@ or "execution runtime". The
   Their contracts, data and code are their own source, in `live-circuit/circuit/workbench/` and
   `live-circuit/circuit/api-catalogue/`. Read the
   [maintenance skill](docs/implementation-skills/maintenance/README.md) before working on either.
+- The coding agent (`/circuit/agent`) is one conversation with SideFX's agent in both clients. The
+  person's conversations are its place's list in the shell. Conversations live in the identity
+  database, and the API capability catalogue's commands manage them. The page keeps nothing of a
+  conversation but its own screen, per device. Build against the commands the design names, never
+  against today's conversation capabilities. A command not yet published is drawn as not available
+  yet. Its contracts, data and code are its own source in `live-circuit/circuit/agent/`. Read the
+  [coding agent skill](docs/implementation-skills/coding-agent/README.md) before working on it.
 - Both clients draw every page inside [one shell](docs/app-parity/README.md) (`live-circuit/circuit/shell.js`)
   from one navigation (`live-circuit/circuit/shell/data/navigation.json`). A page never draws a bar,
   left nav or section panel of its own. The desktop opens each page at its address in its own window
