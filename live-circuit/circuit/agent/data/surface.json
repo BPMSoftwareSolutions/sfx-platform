@@ -1,0 +1,82 @@
+{
+ "$schema": "contracts/surface.schema.json",
+ "about": "Every word the coding agent's page draws that no read carries: the sfx-website design coding-agent's words (data/surface.json) for the thread, the composer and the transcript, as they stand, and the platform's own for what the page says while it reads, a line's object and run, and a command the API capability catalogue does not publish yet. Nothing scripted: the design's examples, settings and simulation words are the design's and are not drawn.",
+ "agent": "SideFX",
+ "fresh": "New conversation",
+ "page": {
+  "reading": "Reading the conversation…",
+  "listReading": "Reading your conversations…",
+  "listNone": "No conversations yet.",
+  "absent": "Not available yet: {command} is not published in the API capability catalogue. {why}",
+  "refused": "{command} answered {code}. {why}",
+  "sending": "Sending…",
+  "kept": "Your message is kept here."
+ },
+ "top": {
+  "export": "Export this conversation"
+ },
+ "thread": {
+  "hello": "What are you working on?",
+  "revision": "r{n}",
+  "attempts": "Attempts and observations",
+  "pendingLast": "Last observation: {last}",
+  "answered": "Answered in your next message",
+  "approveOr": "or reply in your own words",
+  "done": {
+   "changed": "Changed",
+   "checked": "Checked",
+   "open": "Still open"
+  },
+  "steerTaken": "Taken in at {s}s",
+  "steerWaiting": "Taken in when the current step finishes",
+  "recovered": "Reconnected · {n} updates recovered",
+  "lost": "Connection lost. Reconnecting…",
+  "lostFor": "Last update {s}s ago",
+  "elapsed": "{s}s",
+  "working": "Working",
+  "stopping": "Stopping when the current step finishes",
+  "stopped": "Stopped at {s}s",
+  "resume": "Resume",
+  "worked": "Worked for {s}s",
+  "latest": "Latest",
+  "queued": "Queued for after this turn ·",
+  "unfolded": "This doesn't change the running work, so it's queued ·",
+  "unqueue": "Remove from the queue"
+ },
+ "composer": {
+  "label": "Message SideFX",
+  "placeholder": "Ask a question or describe a change…",
+  "placeholderBusy": "Steer this turn, or queue a follow-up…",
+  "add": "Attach a file",
+  "attach": "Attach",
+  "local": "A file from this computer",
+  "localSub": "Text, Markdown, JSON or a feature file",
+  "detach": "Remove the attachment",
+  "chipTitle": "The connection this conversation streams over",
+  "chipState": "Live",
+  "chipLost": "Reconnecting",
+  "chipNone": "Not followed",
+  "stop": "Stop",
+  "queue": "Queue",
+  "queueTitle": "Send it after this turn finishes",
+  "steer": "Steer this turn",
+  "send": "Send",
+  "note": "SideFX's agent works through the API capability catalogue, as you, and keeps this conversation with you."
+ },
+ "inspect": {
+  "object": "What it names",
+  "kind": "Kind",
+  "id": "Name",
+  "revision": "Revision",
+  "digest": "Digest",
+  "run": "The run it rests on",
+  "openRun": "Open run {run} in Explorer",
+  "declaration": "The declaration at r{n}",
+  "members": "{n} of them",
+  "nothing": "This line names nothing to open."
+ },
+ "transcript": {
+  "person": "You",
+  "file": "conversation.md"
+ }
+}

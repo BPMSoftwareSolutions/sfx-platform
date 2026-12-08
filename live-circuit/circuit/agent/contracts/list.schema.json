@@ -1,0 +1,62 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The person's conversations, as the list draws them",
+ "description": "What the coding agent's page reads from list-agent-conversations (GET /conversations) and hands the shell's list: every one of the person's conversations, newest first, with its title, project, pin and archive, and whether its work goes on. It restates the sfx-website design coding-agent's sidebar (contracts/view.draft.schema.json threads) as the document a read answers; the page is aligned to the command's own contract once the catalogue publishes it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "conversations"
+ ],
+ "properties": {
+  "conversations": {
+   "type": "array",
+   "items": {
+    "$ref": "#/$defs/conversation"
+   }
+  }
+ },
+ "$defs": {
+  "conversation": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "conversationId",
+    "title",
+    "working"
+   ],
+   "properties": {
+    "conversationId": {
+     "type": "string",
+     "pattern": "^[A-Za-z0-9-]{1,80}$"
+    },
+    "title": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 200
+    },
+    "project": {
+     "type": [
+      "string",
+      "null"
+     ],
+     "maxLength": 200
+    },
+    "pinned": {
+     "type": "boolean"
+    },
+    "archived": {
+     "type": "boolean"
+    },
+    "working": {
+     "type": "boolean"
+    },
+    "updatedAt": {
+     "type": "string",
+     "pattern": "^\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d:\\d\\d(\\.\\d{1,7})?(Z|[+-]\\d\\d:\\d\\d)$"
+    }
+   }
+  }
+ }
+}

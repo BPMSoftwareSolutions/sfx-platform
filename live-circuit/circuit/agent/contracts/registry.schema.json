@@ -1,0 +1,53 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The coding agent's own files (sfx-platform, live-circuit/circuit/agent)",
+ "description": "Every data document the coding agent's page loads, each held at load to the contract its $schema names, and every contract of its own, those its reads are held to among them. The browser and the desktop load and serve exactly these, at /circuit/agent/<file>; no conversation, scene or design fixture is among them.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "documents",
+  "contracts"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/registry.schema.json"
+  },
+  "documents": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "file",
+     "as"
+    ],
+    "properties": {
+     "file": {
+      "type": "string",
+      "pattern": "^data/[a-z0-9-]+.json$"
+     },
+     "as": {
+      "enum": [
+       "surface",
+       "commands",
+       "keys",
+       "look"
+      ],
+      "description": "surface: every word the page draws that no read carries; commands: the API capability catalogue's commands the page calls; keys: the keys the conversation answers; look: every timing."
+     }
+    }
+   }
+  },
+  "contracts": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^contracts/[a-z][a-z-]*.schema.json$"
+   }
+  }
+ }
+}

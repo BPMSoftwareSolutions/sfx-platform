@@ -74,10 +74,10 @@ test('the navigation and both shells break none of the rules no schema can say',
   assert.deepEqual(rulesOf(nav, shells), []);
 });
 
-test('the observed pages expect 125 cells in each app: 250, 4 pages × 2 apps', () => {
+test('the observed pages expect 161 cells in each app: 322, 5 pages × 2 apps', () => {
   const counts = OBSERVED.map(p => Object.values(expectedOf(nav, p)).filter(v => v !== null).length);
-  assert.deepEqual(counts, [32, 32, 31, 30]);
-  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 250);
+  assert.deepEqual(counts, [33, 33, 32, 31, 32]);
+  assert.equal(counts.reduce((a, b) => a + b, 0) * Object.keys(shells).length, 322);
 });
 
 test("the bar marks each of its slots with the slot's name, never with what it holds now", () => {
@@ -103,7 +103,7 @@ test('every command the navigation gives keys has them on both platforms, and no
 // Every place the rail names has a page at its address in the web app: the place's own page where the web draws it, and
 // otherwise the place's head under the shell, saying where it is drawn instead.
 test('the web serves every place and section the rail and sections name, at its address', () => {
-  const pages = new Set(['explorer.html', 'workbench.html', 'api-catalogue.html', 'place.html']);
+  const pages = new Set(['explorer.html', 'workbench.html', 'api-catalogue.html', 'agent.html', 'place.html']);
   for (const p of nav.places) for (const section of p.sections?.map(s => s.id) ?? [null]) {
     const address = p.address.replace('{section}', section ?? '');
     assert(pages.has(CIRCUIT_FILES.get(address)?.[0]), address);
@@ -117,7 +117,7 @@ test('the web serves every place and section the rail and sections name, at its 
 });
 
 test('the places the web does not draw yet stand as their heads, each saying where it is drawn', async () => {
-  const drawn = new Set(['explorer', 'maintenance', 'api-catalogue', 'workspace']), web = shells.web;
+  const drawn = new Set(['explorer', 'maintenance', 'api-catalogue', 'agent', 'workspace']), web = shells.web;
   assert.deepEqual(web.elsewhere.map(e => e.place).sort(), nav.places.filter(p => !drawn.has(p.id)).map(p => p.id).sort());
   assert.deepEqual(shells.desktop.elsewhere ?? [], []);
   for (const file of ['place.html', 'place.js']) assert([...CIRCUIT_FILES.values()].some(([f]) => f === file), file);
@@ -143,6 +143,19 @@ test('Maintenance and the API catalogue draw the shell framed: no brand, theme o
   }
   // The retired ontology screens are gone: one Maintenance page answers /circuit/ontology.
   for (const gone of ['ontology.html', 'ontology.js', 'ontology/registry.json']) assert(![...CIRCUIT_FILES.values()].some(([f]) => f === gone), gone);
+});
+
+// The coding agent draws the shell, its conversations in the shell's list, and only the conversation's own toolbar: no brand, theme,
+// rail or list of its own.
+test("the coding agent draws the shell, its conversations as the shell's list, and no brand, theme or side panel of its own", async () => {
+  const html = await text('agent.html'), js = await text('agent/js/page.js'), app = await text('agent/js/app.js');
+  assert.match(html, /<link rel="stylesheet" href="\/circuit\/shell\.css">/);
+  assert.doesNotMatch(html, /<header|<nav|<footer|<aside/);
+  assert.match(js, /mountShell\(\{ place: 'agent'/);
+  assert.match(js, /shell\.list\(/);
+  assert.doesNotMatch(app, /wb-rail|wb-side|wb-brand|data-theme-choice|sfx\.console\.theme/);
+  const agent = nav.places.find(p => p.id === 'agent');
+  assert(agent.list && !agent.sections && !agent.views, 'the agent place lists conversations, and has no sections or views');
 });
 
 test('Explorer and the experience draw the shell, and no header, footer, switch or theme of their own', async () => {

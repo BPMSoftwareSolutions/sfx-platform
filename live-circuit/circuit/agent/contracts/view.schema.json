@@ -1,0 +1,295 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "What the conversation draws, as data",
+ "description": "js/app.js viewOf: the open conversation's turns with each occurrence they show (its words, whether it is open, the revision it pinned, whether it came before a correction), each turn's live line, the way back to the latest, what's queued, the composer, the connection, what the page says of the conversation's read, a command the catalogue does not publish or refused, and the open menu. The sfx-website design coding-agent's view contract (contracts/view.draft.schema.json), the platform's copy: the conversations are the shell's list and not in it, and a destination opens at its own address. The tests hold it at every beat of every scene of the design.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "title",
+  "empty",
+  "turns",
+  "latest",
+  "anchor",
+  "queue",
+  "composer",
+  "link",
+  "menu",
+  "said",
+  "refused"
+ ],
+ "properties": {
+  "title": {
+   "$ref": "#/$defs/words"
+  },
+  "empty": {
+   "type": "boolean"
+  },
+  "turns": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "text",
+     "attach",
+     "entries",
+     "live",
+     "recovered",
+     "answered"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9-]{1,80}$"
+     },
+     "text": {
+      "$ref": "#/$defs/words"
+     },
+     "attach": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "entries": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "key",
+        "id",
+        "kind",
+        "at",
+        "words",
+        "open",
+        "revision",
+        "before",
+        "inspectable"
+       ],
+       "properties": {
+        "key": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9-]{1,80}/[A-Za-z0-9-]{1,80}$"
+        },
+        "id": {
+         "type": "string",
+         "pattern": "^[A-Za-z0-9-]{1,80}$"
+        },
+        "kind": {
+         "enum": [
+          "say",
+          "did",
+          "group",
+          "difficulty",
+          "pending",
+          "decision",
+          "done",
+          "show",
+          "ack",
+          "steer"
+         ]
+        },
+        "at": {
+         "type": "number",
+         "minimum": 0
+        },
+        "words": {
+         "type": "string",
+         "not": {
+          "pattern": "\\{[A-Za-z][\\w.]*(:\\d+)?(\\|[^}]*)?\\}|undefined|NaN|\\[object "
+         }
+        },
+        "open": {
+         "type": "boolean"
+        },
+        "revision": {
+         "type": [
+          "integer",
+          "null"
+         ],
+         "minimum": 1
+        },
+        "before": {
+         "type": "boolean"
+        },
+        "inspectable": {
+         "type": "boolean"
+        },
+        "rows": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+           "k",
+           "text"
+          ],
+          "properties": {
+           "k": {
+            "enum": [
+             "changed",
+             "checked",
+             "open"
+            ]
+           },
+           "text": {
+            "$ref": "#/$defs/words"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "live": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "state",
+       "text",
+       "seconds"
+      ],
+      "properties": {
+       "state": {
+        "enum": [
+         "lost",
+         "working",
+         "stopping",
+         "stopped",
+         "ended",
+         "done"
+        ]
+       },
+       "text": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "seconds": {
+        "type": "integer",
+        "minimum": 0
+       }
+      }
+     },
+     "recovered": {
+      "type": "integer",
+      "minimum": 0
+     },
+     "answered": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "latest": {
+   "type": "boolean"
+  },
+  "anchor": {
+   "type": [
+    "string",
+    "null"
+   ]
+  },
+  "queue": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "text",
+     "unfolded"
+    ],
+    "properties": {
+     "text": {
+      "type": "string"
+     },
+     "unfolded": {
+      "type": "boolean"
+     }
+    }
+   }
+  },
+  "composer": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "draft",
+    "attach",
+    "busy",
+    "canSend",
+    "stoppable",
+    "sending"
+   ],
+   "properties": {
+    "draft": {
+     "type": "string"
+    },
+    "attach": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "busy": {
+     "type": "boolean"
+    },
+    "canSend": {
+     "type": "boolean"
+    },
+    "stoppable": {
+     "type": "boolean"
+    },
+    "sending": {
+     "type": "boolean"
+    }
+   }
+  },
+  "link": {
+   "enum": [
+    "live",
+    "interrupted",
+    "none"
+   ]
+  },
+  "menu": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "enum": [
+    "plus",
+    null
+   ]
+  },
+  "said": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "What the page says of the conversation's read: while it reads, or why it cannot draw it."
+  },
+  "refused": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "A command the person sent that the catalogue does not publish yet, or refused, and what follows."
+  }
+ },
+ "$defs": {
+  "thread": {
+   "type": "string",
+   "pattern": "^c[0-9]+$"
+  },
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "not": {
+    "pattern": "undefined|NaN|\\[object "
+   }
+  }
+ }
+}

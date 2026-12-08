@@ -1,0 +1,467 @@
+// @ts-check
+/**
+ * The coding agent's conversation, as the sfx-website design coding-agent draws it (js/app.js, js/stream.js), the platform's own: the
+ * thread at the Workbench's width with the person's message and SideFX's turn beside its emblem, the lines of what the agent did, each
+ * opening only when the person opens it onto what it names, the live line, what is queued and the composer. The shell draws the rail
+ * and the person's conversations; this draws the rest, in the shell's page.
+ *
+ * Nothing here is scripted. A conversation is what read-agent-conversation answered (contracts/conversation.schema.json), kept current
+ * by follow-agent-conversations' occurrences (contracts/stream.schema.json, `apply`); the list is what list-agent-conversations
+ * answered. The person's commands change only the screen, and name the catalogue command the page admits on their word (`step`'s
+ * `send`); what that command did arrives on the stream. Pure: the page and the tests draw with it.
+ *
+ *   initial(at, screen, now)        the page before any read: the conversation at the address (null: a new one), the screen as this
+ *                                   device kept it (which lines are open, the anchor, the draft)
+ *   read(S, doc) / failed(S, what, failure)    a read's answer, or why it could not be read ({ state: absent | refused, code })
+ *   listed(S, doc)                  the person's conversations
+ *   linked(S) / lost(S)             the stream followed, or dropped (the next link counts what it recovers until `live`)
+ *   apply(S, event)                 one occurrence of the stream
+ *   step(S, cmd, W) → { S, send }   one command, as a click, a keystroke or the clock sends it; `send` lists the commands to admit, in
+ *                                   order, each { command, request }
+ *   viewOf(S, W)                    what the screen draws, as data (contracts/view.schema.json)
+ *   view(S, W)                      the screen, as markup
+ *   whenOf(S) / keyCmd(S, W, key, where)   the states a key binding asks for, and the binding a key sends
+ *   observe(html)                   the facts a rendered screen shows, measured on the markup
+ *   transcriptOf(S, W)              the open conversation as words, every detail closed: what Export downloads
+ */
+
+/** @param {any} s */
+export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** A glyph of the app's sprite, as the console's renderer draws it. @param {string} n @param {string} [cls] */
+export const icon = (n, cls = 'wb-i-xs') => `<svg class="wb-i${cls ? ` ${cls}` : ''}" aria-hidden="true" focusable="false"><use href="#i-${esc(n)}"/></svg>`;
+/** Fill {name} from values; a slot without a value stays as it is. @param {string} s @param {Record<string, any>} v */
+export const fill = (s, v) => String(s ?? '').replace(/\{([\w.]+)\}/g, (m, k) => (v[k] == null ? m : String(v[k])));
+
+/** SideFX's emblem beside its turn: it turns faster while the turn works (the Workbench's miniEmblem, its two dots the theme's). @param {boolean} busy */
+const emblem = (busy) => `<svg class="wb-mini-e${busy ? ' wb-busy-e' : ''}" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="wb-m-ring" cx="16" cy="16" r="11"/><g class="wb-m-core"><circle cx="16" cy="16" r="5.6" fill="url(#g-core)"/></g><g class="wb-m-spin"><circle class="wb-m-a" cx="27" cy="16" r="2.3"/><circle class="wb-m-b" cx="5" cy="16" r="1.9"/></g></svg>`;
+
+// ------------------------------------------------------------------ the state
+
+/** @param {string | null} at @param {any} [screen] @param {number} [now] */
+export function initial(at = null, screen = null, now = 0) {
+  return {
+    at,
+    conv: null,
+    read: { state: at ? 'reading' : 'fresh', code: null },
+    list: { state: 'reading', code: null, items: /** @type {any[]} */ ([]) },
+    link: { state: 'none', code: null, lost: /** @type {number | null} */ (null) },
+    cursor: /** @type {string | null} */ (null),
+    recovering: /** @type {Record<string, number> | null} */ (null),
+    recovered: /** @type {Record<string, number>} */ ({}),
+    seen: /** @type {Record<string, number>} */ ({}),
+    screen: { open: /** @type {string[]} */ ([]), anchor: /** @type {string | null} */ (null), follow: true, draft: '', attach: null, ...(screen ?? {}) },
+    menu: /** @type {string | null} */ (null),
+    pending: /** @type {any} */ (null),
+    refused: /** @type {any} */ (null),
+    now,
+  };
+}
+
+/** The open conversation's last turn. @param {any} S */
+const lastOf = (S) => S.conv?.turns.at(-1) ?? null;
+/** Whether a turn's work goes on. @param {any} t */
+export const busyOf = (t) => !!t && (t.state === 'running' || t.state === 'stopping');
+/** How long a turn has worked, counted on from what the stream last said while it works. @param {any} S @param {any} t */
+const elapsedOf = (S, t) => (busyOf(t) ? t.elapsed + Math.max(0, S.now - (S.seen[t.turnId] ?? S.now)) / 1000 : t.elapsed);
+
+/** The conversation as read-agent-conversation answered it. @param {any} S @param {any} doc */
+export const read = (S, doc) => ({ ...S, at: doc.conversationId, conv: doc, read: { state: 'read', code: null }, seen: Object.fromEntries(doc.turns.map((/** @type {any} */ t) => [t.turnId, S.now])) });
+
+/** The person's conversations, as list-agent-conversations answered them. @param {any} S @param {any} doc */
+export const listed = (S, doc) => ({ ...S, list: { state: 'read', code: null, items: doc.conversations.map((/** @type {any} */ c) => ({ id: c.conversationId, title: c.title, working: c.working })) } });
+
+/** A read that could not be: the list, the conversation or the stream. @param {any} S @param {'list' | 'read' | 'link'} what @param {{ state: string, code?: string | null }} failure */
+export const failed = (S, what, failure) => ({ ...S, [what]: { ...S[what], state: failure.state, code: failure.code ?? null } });
+
+/** The stream followed: after a drop, everything it sends until `live` is counted as recovered. @param {any} S */
+export const linked = (S) => ({ ...S, link: { state: 'live', code: null, lost: null }, recovering: S.link.state === 'lost' ? {} : null });
+
+/** The stream dropped: the cursor holds, and the live line says when it last heard. @param {any} S */
+export const lost = (S) => (S.link.state === 'live' ? { ...S, link: { state: 'lost', code: null, lost: S.now } } : S);
+
+/** @param {any} S @param {(t: any) => any} f @param {string} turnId */
+const withTurn = (S, turnId, f) => ({ ...S, conv: { ...S.conv, turns: S.conv.turns.map((/** @type {any} */ t) => (t.turnId === turnId ? f(t) : t)) } });
+
+/**
+ * One occurrence of the stream. A line lands in its turn in order of its second, once (a repeated line changes nothing); a turn starts or
+ * changes, keeping the lines it has; the queue stands as sent; a conversation's title and working state go to the list; `live` ends a
+ * resumed stream's catching up, and what it recovered is said.
+ * @param {any} S @param {{ event: string, id: string, data: any }} ev
+ */
+export function apply(S, ev) {
+  const d = ev.data ?? {}, next = { ...S, cursor: ev.id };
+  if (ev.event === 'live') return { ...next, recovered: next.recovering ?? next.recovered, recovering: null };
+  if (ev.event === 'conversation') {
+    const has = S.list.items.some((/** @type {any} */ i) => i.id === d.conversationId);
+    const items = has ? S.list.items.map((/** @type {any} */ i) => (i.id === d.conversationId ? { ...i, title: d.title, working: d.working } : i)) : [{ id: d.conversationId, title: d.title, working: d.working }, ...S.list.items];
+    const conv = S.conv?.conversationId === d.conversationId ? { ...S.conv, title: d.title, working: d.working } : S.conv;
+    return { ...next, conv, list: { ...S.list, items } };
+  }
+  if (!S.conv || d.conversationId !== S.conv.conversationId) return next;
+  if (ev.event === 'queue') return { ...next, conv: { ...S.conv, queue: d.queue } };
+  if (ev.event === 'turn') {
+    const has = S.conv.turns.find((/** @type {any} */ t) => t.turnId === d.turn.turnId);
+    const turn = { ...(has ?? {}), ...d.turn, lines: has?.lines ?? d.turn.lines ?? [] };
+    const turns = has ? S.conv.turns.map((/** @type {any} */ t) => (t.turnId === turn.turnId ? turn : t)) : [...S.conv.turns, turn];
+    const pending = S.pending?.command === 'stop-agent-turn' && turn.turnId === S.pending.turnId && turn.state !== 'running' ? null : S.pending;
+    return { ...next, pending, conv: { ...S.conv, turns }, seen: { ...S.seen, [turn.turnId]: S.now } };
+  }
+  if (ev.event === 'line') {
+    const t = S.conv.turns.find((/** @type {any} */ x) => x.turnId === d.turnId);
+    if (!t || t.lines.some((/** @type {any} */ l) => l.lineId === d.line.lineId)) return next;
+    const lines = [...t.lines, d.line].map((l, i) => ({ l, i })).sort((a, b) => a.l.at - b.l.at || a.i - b.i).map(({ l }) => l);
+    const recovering = next.recovering ? { ...next.recovering, [t.turnId]: (next.recovering[t.turnId] ?? 0) + 1 } : null;
+    return withTurn({ ...next, recovering }, t.turnId, (x) => ({ ...x, lines }));
+  }
+  return next;
+}
+
+// ------------------------------------------------------------------ the person's commands
+
+/** @param {any} S @param {(s: any) => any} f */
+const withScreen = (S, f) => ({ ...S, screen: f(S.screen) });
+
+/** What the person has open, for a message about it: the turn and the line the anchor names. @param {any} S */
+function aboutOf(S) {
+  const a = S.screen.anchor;
+  if (!a) return null;
+  const [turnId, lineId] = String(a).split('/');
+  return lineId ? { turnId, lineId } : null;
+}
+
+/** The commands a message sends: its file kept first, then the message. @param {any} S @param {string} messageId @param {string} text @param {string} as */
+function messageOf(S, messageId, text, as) {
+  const attach = S.screen.attach;
+  const send = [];
+  if (attach) send.push({ command: 'keep-agent-attachment', request: { name: attach.name, digest: attach.digest, size: attach.size, mediaType: attach.type ?? null } });
+  send.push({ command: 'send-agent-message', request: { conversationId: S.conv?.conversationId ?? S.at ?? null, messageId, text, attach: attach ? { name: attach.name, digest: attach.digest } : null, as, about: aboutOf(S) } });
+  return send;
+}
+
+/**
+ * One command. The person's: typing, sending (a new turn, a steer of the running one, or a follow-up queued behind it), an approval,
+ * opening a line, the latest, stop and resume, taking back a queued message, a file and the menu. The page's: an admission's outcome
+ * (`sent`) and the clock (`tick`). A command the catalogue must carry out is named in `send`; the screen changes once the stream says it
+ * did, except that a message waits under the composer while it is sent, and comes back to it when nothing was sent.
+ * @param {any} S @param {any} c @param {any} W @returns {{ S: any, send?: { command: string, request: any }[] }}
+ */
+export function step(S, c, W) {
+  if (c.tick != null) return { S: { ...S, now: Number(c.tick) } };
+  if (c.form) return { S: withScreen(S, (s) => ({ ...s, draft: String(c.form.prompt ?? s.draft) })) };
+  if (c.send) {
+    const s = S.screen, text = s.draft.trim();
+    if ((!text && !s.attach) || S.pending) return { S };
+    const t = lastOf(S), as = !busyOf(t) ? 'turn' : c.send === 'queue' ? 'queue' : 'steer';
+    const messageId = String(c.messageId);
+    const send = messageOf(S, messageId, text || s.attach?.name || '', as);
+    return { S: { ...S, refused: null, recovered: {}, menu: null, pending: { command: 'send-agent-message', messageId, text: s.draft, attach: s.attach }, screen: { ...s, draft: '', attach: null, follow: true, anchor: as === 'turn' ? null : s.anchor } }, send };
+  }
+  if (c.reply) {
+    if (busyOf(lastOf(S)) || S.pending) return { S };
+    const messageId = String(c.messageId);
+    return { S: { ...S, refused: null, recovered: {}, pending: { command: 'send-agent-message', messageId, text: '', attach: null }, screen: { ...S.screen, follow: true, anchor: null } },
+      send: [{ command: 'send-agent-message', request: { conversationId: S.conv?.conversationId ?? null, messageId, text: String(c.reply.text), attach: null, as: 'turn', about: null } }] };
+  }
+  if (c.sent) {
+    const r = c.sent, was = S.pending;
+    // A stop waits for the stream to say the turn stopped; a file kept before its message waits for the message.
+    let next = { ...S, pending: r.ok && (r.command === 'stop-agent-turn' || r.command !== was?.command) ? was : null };
+    if (r.ok && r.conversationId && !S.at) next = { ...next, at: r.conversationId, read: { state: 'reading', code: null } };
+    if (!r.ok) {
+      next = { ...next, refused: { command: r.command, state: r.state, code: r.code ?? null } };
+      // Nothing was sent: the message comes back to the composer, unless the person has typed another since.
+      if (was?.command === 'send-agent-message' && !next.screen.draft.trim() && !next.screen.attach) next = withScreen(next, (s) => ({ ...s, draft: was.text, attach: was.attach }));
+    }
+    return { S: next };
+  }
+  if (c.open) {
+    return { S: withScreen(S, (s) => {
+      const on = s.open.includes(c.open);
+      const open = on ? s.open.filter((/** @type {string} */ k) => k !== c.open && !k.startsWith(`${c.open}/`)) : [...s.open, c.open];
+      return { ...s, open, anchor: c.open, follow: on ? s.follow : false };
+    }) };
+  }
+  if (c.latest) return { S: withScreen(S, (s) => ({ ...s, follow: true, anchor: null })) };
+  if (c.follow != null) return { S: withScreen(S, (s) => (s.follow === !!c.follow ? s : { ...s, follow: !!c.follow, anchor: c.follow ? null : s.anchor })) };
+  if (c.stop) {
+    const t = lastOf(S);
+    if (t?.state !== 'running' || S.pending) return { S };
+    return { S: { ...S, refused: null, pending: { command: 'stop-agent-turn', turnId: t.turnId } }, send: [{ command: 'stop-agent-turn', request: { conversationId: S.conv.conversationId, turnId: t.turnId } }] };
+  }
+  if (c.resume) {
+    const t = lastOf(S);
+    if (t?.state !== 'stopped' || S.pending) return { S };
+    return { S: { ...S, refused: null, pending: { command: 'resume-agent-turn', turnId: t.turnId }, screen: { ...S.screen, follow: true } }, send: [{ command: 'resume-agent-turn', request: { conversationId: S.conv.conversationId, turnId: t.turnId } }] };
+  }
+  if (c.unqueue != null) {
+    const q = S.conv?.queue[Number(c.unqueue)];
+    if (!q || S.pending) return { S };
+    return { S: { ...S, refused: null, pending: { command: 'withdraw-agent-message', messageId: q.messageId } }, send: [{ command: 'withdraw-agent-message', request: { conversationId: S.conv.conversationId, messageId: q.messageId } }] };
+  }
+  if (c.attach) return { S: { ...withScreen(S, (s) => ({ ...s, attach: c.attach })), menu: null } };
+  if (c.detach) return { S: withScreen(S, (s) => ({ ...s, attach: null })) };
+  if (c.menu !== undefined) return { S: { ...S, menu: S.menu === c.menu ? null : c.menu } };
+  return { S };
+}
+
+// ------------------------------------------------------------------ what the screen draws, as data
+
+/** The turn's occurrences in order of their second: its lines (a pending one gone once answered) and the person's corrections. @param {any} t */
+function occurrencesOf(t) {
+  const resolved = new Set(t.lines.map((/** @type {any} */ l) => l.resolves).filter(Boolean));
+  const lines = t.lines.filter((/** @type {any} */ l) => !(l.kind === 'pending' && resolved.has(l.lineId))).map((/** @type {any} */ l) => ({ ...l, key: l.lineId }));
+  const steers = t.steers.map((/** @type {any} */ s) => ({ kind: 'steer', key: s.messageId, at: s.sent, words: s.text, taken: s.taken, object: null, run: null }));
+  return [...lines, ...steers].map((e, i) => ({ e, i })).sort((a, b) => a.e.at - b.e.at || (a.e.kind === 'steer' ? 1 : 0) - (b.e.kind === 'steer' ? 1 : 0) || a.i - b.i).map(({ e }) => e);
+}
+
+/** What a finish says, in order, each with its glyph. @type {[string, string][]} */
+const DONE = [['changed', 'check-circle'], ['checked', 'checklist'], ['open', 'question']];
+
+/** @param {any} S @param {any} t */
+function entriesView(S, t) {
+  return occurrencesOf(t).map((e) => {
+    const key = `${t.turnId}/${e.key}`;
+    const rows = e.kind === 'done' ? DONE.filter(([k]) => (e.finish?.[k] ?? []).length).map(([k]) => ({ k, text: e.finish[k].join(' · ') })) : [];
+    return { key, id: e.key, kind: e.kind, at: e.at, words: e.words, open: S.screen.open.includes(key), revision: e.object?.revision ?? null, before: !!e.before,
+      inspectable: !!(e.object || e.run || e.members?.length), ...(rows.length ? { rows } : {}) };
+  });
+}
+
+/** A turn's live line, as data. @param {any} S @param {any} t @param {boolean} last */
+function liveOf(S, t, last) {
+  const busy = busyOf(t), seconds = Math.floor(elapsedOf(S, t));
+  if (S.link.state === 'lost' && busy) return { state: 'lost', text: null, seconds: Math.max(0, Math.floor((S.now - (S.link.lost ?? S.now)) / 1000)) };
+  if (t.state === 'stopping' || (t.state === 'running' && S.pending?.command === 'stop-agent-turn' && S.pending.turnId === t.turnId)) return { state: 'stopping', text: t.status, seconds };
+  if (t.state === 'stopped') return { state: last ? 'stopped' : 'ended', text: null, seconds: Math.floor(t.stop?.at ?? t.elapsed) };
+  if (busy) return { state: 'working', text: t.status, seconds };
+  return { state: 'done', text: null, seconds: Math.round(t.elapsed) };
+}
+
+/** What a command the catalogue does not publish, or refused, says. @param {any} W @param {any} r */
+function refusalOf(W, r) {
+  const P = W.surface.page, why = W.commands.commands.find((/** @type {any} */ c) => c.id === r.command)?.why ?? '';
+  return r.state === 'absent' ? fill(P.absent, { command: r.command, why }) : fill(P.refused, { command: r.command, code: r.code ?? '', why });
+}
+
+/** What the page says of the conversation's read: while it reads, or why it cannot draw it; nothing once it is read or new. @param {any} S @param {any} W */
+function saidOf(S, W) {
+  if (S.read.state === 'reading') return W.surface.page.reading;
+  if (S.read.state === 'absent' || S.read.state === 'refused') return refusalOf(W, { command: 'read-agent-conversation', state: S.read.state, code: S.read.code });
+  return null;
+}
+
+/** What the shell's list holds: the person's conversations, and what the page says of its read. @param {any} S @param {any} W */
+export function listOf(S, W) {
+  const P = W.surface.page;
+  const items = S.list.items.map((/** @type {any} */ i) => ({ id: i.id, label: i.title ?? W.surface.fresh, working: !!i.working }));
+  const said = S.list.state === 'reading' ? P.listReading : S.list.state === 'read' ? (items.length ? '' : P.listNone)
+    : refusalOf(W, { command: 'list-agent-conversations', state: S.list.state, code: S.list.code });
+  return { items, current: S.conv?.conversationId ?? S.at ?? null, said };
+}
+
+/** What the screen draws, as data. @param {any} S @param {any} W */
+export function viewOf(S, W) {
+  const turns = S.conv?.turns ?? [], t = turns.at(-1) ?? null, busy = busyOf(t), s = S.screen;
+  return {
+    title: S.conv?.title ?? W.surface.fresh,
+    empty: !turns.length,
+    said: saidOf(S, W),
+    turns: turns.map((/** @type {any} */ x, /** @type {number} */ i) => ({
+      id: x.turnId, text: x.text, attach: x.attach?.name ?? null, entries: entriesView(S, x), live: liveOf(S, x, i === turns.length - 1),
+      recovered: S.recovered[x.turnId] ?? 0, answered: i < turns.length - 1,
+    })),
+    latest: !s.follow && turns.length > 0,
+    anchor: s.anchor,
+    queue: (S.conv?.queue ?? []).map((/** @type {any} */ q) => ({ text: q.text, unfolded: !!q.unfolded })),
+    composer: { draft: s.draft, attach: s.attach?.name ?? null, busy, canSend: !!(s.draft.trim() || s.attach) && !S.pending, stoppable: t?.state === 'running' && !S.pending, sending: S.pending?.command === 'send-agent-message' },
+    link: S.link.state === 'live' ? 'live' : S.link.state === 'lost' ? 'interrupted' : 'none',
+    refused: S.refused ? refusalOf(W, S.refused) : null,
+    menu: S.menu,
+  };
+}
+
+/** The states a key binding can ask for (data/keys.json `when`). @param {any} S @returns {Set<string>} */
+export function whenOf(S) {
+  const t = lastOf(S), w = new Set();
+  if (S.menu) w.add('menu');
+  if (t?.state === 'running') w.add('running');
+  if (busyOf(t)) w.add('busy');
+  if (!S.screen.follow && S.conv?.turns.length) w.add('behind');
+  if (S.screen.draft.trim() || S.screen.attach) w.add('draft');
+  return w;
+}
+
+/** The binding a key sends, as data/keys.json binds it. @param {any} S @param {any} W @param {string} k @param {string} [where] */
+export function keyCmd(S, W, k, where) {
+  const w = whenOf(S);
+  return W.keys.keys.find((/** @type {any} */ x) => x.keys.includes(k) && (!where || !x.in || x.in.includes(where)) && (x.when ?? []).every((/** @type {string} */ y) => w.has(y))) ?? null;
+}
+
+/** The live line's words, as the screen says them. @param {any} W @param {any} tv */
+function liveWords(W, tv) {
+  const T = W.surface.thread, L = tv.live;
+  if (L.state === 'lost') return T.lost;
+  if (L.state === 'working') return `${L.text ?? T.working} · ${fill(T.elapsed, { s: L.seconds })}`;
+  if (L.state === 'stopping') return T.stopping;
+  if (L.state === 'stopped' || L.state === 'ended') return fill(T.stopped, { s: L.seconds });
+  return fill(T.worked, { s: L.seconds });
+}
+
+/** The open conversation as words, with every detail closed, as an engineer reads it without opening anything. @param {any} S @param {any} W */
+export function transcriptOf(S, W) {
+  const V = viewOf(S, W), T = W.surface;
+  const lines = [`# ${V.title}`, ''];
+  for (const t of V.turns) {
+    lines.push(`**${T.transcript.person}:** ${t.text}${t.attach ? ` · ${t.attach}` : ''}`, '', `**${T.agent}:**`);
+    for (const e of t.entries) {
+      if (e.kind === 'steer') lines.push(`> ${e.words}`);
+      else if (e.kind === 'did' || e.kind === 'group') lines.push(`› ${e.words}`);
+      else if (e.words) lines.push(e.words);
+      for (const r of e.rows ?? []) lines.push(`${T.thread.done[r.k]}: ${r.text}`);
+    }
+    lines.push(`_${liveWords(W, t)}_`, '');
+  }
+  return lines.join('\n');
+}
+
+// ------------------------------------------------------------------ the screen
+
+/** A button that sends a command. @param {string} t @param {any} cmd @param {string} inner @param {string} cls @param {string} [label] @param {boolean} [disabled] */
+const btn = (t, cmd, inner, cls, label = '', disabled = false) => `<button type="button" class="${cls}" data-t="${esc(t)}" data-cmd="${esc(JSON.stringify(cmd))}"${label ? ` aria-label="${esc(label)}" title="${esc(label)}"` : ''}${disabled ? ' disabled' : ''}>${inner}</button>`;
+/** A disclosure the person opens, its inside drawn only when open. @param {string} key @param {string} summary @param {string} inner @param {boolean} on @param {string} [cls] */
+const disclose = (key, summary, inner, on, cls = '') => `<details class="ca-d${cls ? ` ${cls}` : ''}" data-t="d:${esc(key)}"${on ? ' open' : ''}><summary class="ca-sum" data-t="open:${esc(key)}" data-cmd="${esc(JSON.stringify({ open: key }))}">${summary}</summary>${on ? `<div class="ca-inside">${inner}</div>` : ''}</details>`;
+/** @param {[string, string][]} rows */
+const kv = (rows) => `<dl class="ca-kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+
+/**
+ * What a line opens onto, one level at a time: the object it names by identity, revision and digest, and the run whose evidence it rests
+ * on, which opens in Explorer. The declaration at that revision is read by its digest with read-declaration, which the catalogue does not
+ * publish yet, and says so when it is opened. @param {any} W @param {any} e @param {string} key @param {Set<string>} open
+ */
+function insideOf(W, e, key, open) {
+  const I = W.surface.inspect, T = W.surface.thread, o = e.object, parts = [];
+  if (o) {
+    parts.push(kv([[I.kind, o.kind], [I.id, o.id], ...(o.revision != null ? [[I.revision, fill(T.revision, { n: o.revision })]] : []), ...(o.digest ? [[I.digest, o.digest]] : [])].map(([k, v]) => [String(k), String(v)])));
+    if (o.digest) {
+      const k = `${key}/declaration`, word = o.revision != null ? fill(I.declaration, { n: o.revision }) : I.object;
+      parts.push(disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(word)}</span>`, `<p class="ca-p ca-quiet">${esc(fill(W.surface.page.absent, { command: 'read-declaration', why: '' }).trim())}</p>`, open.has(k), 'ca-rel'));
+    }
+  }
+  if (e.run) parts.push(`<a class="ca-run" href="/circuit/explorer?run=${esc(encodeURIComponent(e.run))}" data-t="run:${esc(e.run)}">${icon('replay')}<span>${esc(fill(I.openRun, { run: e.run.slice(0, 8) }))}</span></a>`);
+  return parts.length ? parts.join('') : `<p class="ca-p ca-quiet">${esc(I.nothing)}</p>`;
+}
+
+/** One shown occurrence of a turn. @param {any} S @param {any} W @param {any} t @param {any} v the occurrence's view @param {boolean} answered */
+function entryHtml(S, W, t, v, answered) {
+  const T = W.surface.thread, e = occurrencesOf(t).find((x) => x.key === v.id);
+  const open = new Set(S.screen.open);
+  const rev = v.revision != null ? `<span class="ca-rev" data-rev="${v.revision}">${esc(fill(T.revision, { n: v.revision }))}</span>` : '';
+  const before = v.before ? ' data-before="1"' : '';
+  const tag = `data-entry="${esc(v.key)}"`;
+  const inner = () => insideOf(W, e, v.key, open);
+  switch (v.kind) {
+    case 'say':
+      if (!v.inspectable) return `<p class="ca-say" ${tag}${before}>${esc(v.words)}</p>`;
+      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `<span class="ca-prose">${esc(v.words)}</span>${icon('chev-right', 'wb-i-xs ca-chev')}`, v.open ? inner() : '', v.open, 'ca-say-d')}</div>`;
+    case 'did':
+      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span>${rev}`, v.open ? inner() : '', v.open, 'ca-did')}</div>`;
+    case 'group': {
+      const members = v.open ? e.members.map((/** @type {any} */ m, /** @type {number} */ i) => {
+        const k = `${v.key}/m${i}`;
+        return disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(m.words)}</span>`, open.has(k) ? insideOf(W, m, k, open) : '', open.has(k), 'ca-did');
+      }).join('') : '';
+      return `<div class="ca-entry" ${tag}${before}>${disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(v.words)}</span><span class="ca-count">${e.members.length}</span>`, members, v.open, 'ca-did ca-group')}</div>`;
+    }
+    case 'difficulty':
+      return `<div class="ca-difficulty" ${tag}${before}><p class="ca-say">${icon('finding', 'wb-i-xs')}<span>${esc(v.words)}</span></p>${v.inspectable ? disclose(v.key, `${icon('chev-right', 'wb-i-xs ca-chev')}<span class="ca-line">${esc(T.attempts)}</span>`, v.open ? inner() : '', v.open, 'ca-did') : ''}</div>`;
+    case 'pending':
+      return `<div class="ca-pending" ${tag}><span class="wb-pulse wb-busy" aria-hidden="true"></span><span>${esc(v.words)}</span>${e.last ? `<small>${esc(fill(T.pendingLast, { last: e.last }))}</small>` : ''}</div>`;
+    case 'decision': {
+      const cmd = { reply: { text: e.approve.reply } };
+      return `<div class="ca-decision" ${tag}><p class="ca-say">${esc(v.words)}</p><p class="ca-consequence">${icon('info', 'wb-i-xs')}<span>${esc(e.consequence)}</span></p><div class="ca-decide">${btn(`approve:${v.key}`, cmd, `${icon('check', 'wb-i-xs')}<span>${esc(e.approve.word)}</span><span class="ca-rev">${esc(e.approve.revision)}</span>`, 'wb-btn wb-btn-accent wb-btn-sm', '', answered || !!S.pending)}<span class="ca-quiet">${esc(answered ? T.answered : T.approveOr)}</span></div></div>`;
+    }
+    case 'done':
+      return `<div class="ca-done" ${tag}>${v.words ? `<p class="ca-say">${esc(v.words)}</p>` : ''}${(v.rows ?? []).map((/** @type {any} */ r) => `<p class="ca-done-row">${icon(/** @type {string} */ (DONE.find(([k]) => k === r.k)?.[1]), 'wb-i-xs')}<b>${esc(T.done[r.k])}</b><span>${esc(r.text)}</span></p>`).join('')}</div>`;
+    case 'show':
+      return `<div class="ca-show" ${tag}><p class="ca-say">${esc(v.words)}</p>${inner()}</div>`;
+    case 'ack':
+      return `<div class="ca-ack" ${tag}><p class="ca-say">${esc(v.words)}</p></div>`;
+    case 'steer':
+      return `<div class="ca-steer" ${tag}><span class="wb-bubble">${esc(v.words)}</span><small>${icon(e.taken != null ? 'check' : 'clock', 'wb-i-xs')}${esc(e.taken != null ? fill(T.steerTaken, { s: Math.floor(e.taken) }) : T.steerWaiting)}</small></div>`;
+    default:
+      return '';
+  }
+}
+
+/** The live line under a turn. @param {any} W @param {any} tv */
+function liveHtml(W, tv) {
+  const T = W.surface.thread, L = tv.live;
+  const rec = tv.recovered ? `<span class="ca-recovered">${icon('refresh', 'wb-i-xs')}${esc(fill(T.recovered, { n: tv.recovered }))}</span>` : '';
+  if (L.state === 'lost') return `<div class="ca-live is-lost"><span class="ca-status" role="status">${icon('signal-off', 'wb-i-xs')}${esc(T.lost)}</span><span class="ca-secs" aria-hidden="true">${esc(fill(T.lostFor, { s: L.seconds }))}</span></div>`;
+  if (L.state === 'working') return `<div class="ca-live"><span class="wb-pulse wb-busy" aria-hidden="true"></span><span class="ca-status" role="status">${esc(L.text ?? T.working)}</span><span class="ca-secs" aria-hidden="true">${esc(fill(T.elapsed, { s: L.seconds }))}</span>${rec}</div>`;
+  if (L.state === 'stopping') return `<div class="ca-live"><span class="wb-pulse" aria-hidden="true"></span><span class="ca-status" role="status">${esc(T.stopping)}</span><span class="ca-secs" aria-hidden="true">${esc(fill(T.elapsed, { s: L.seconds }))}</span></div>`;
+  if (L.state === 'stopped') return `<div class="ca-live is-stopped"><span class="ca-status" role="status">${icon('stop', 'wb-i-xs')}${esc(fill(T.stopped, { s: L.seconds }))}</span>${btn('act:resume', { resume: true }, `${icon('resume', 'wb-i-xs')}<span>${esc(T.resume)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm')}</div>`;
+  if (L.state === 'ended') return `<div class="ca-live is-stopped"><span class="ca-status">${icon('stop', 'wb-i-xs')}${esc(fill(T.stopped, { s: L.seconds }))}</span></div>`;
+  return `<div class="ca-live is-done"><span class="ca-status">${esc(fill(T.worked, { s: L.seconds }))}</span>${rec}</div>`;
+}
+
+/** The composer's menu: a file from this computer. @param {any} W */
+function plusMenu(W) {
+  const C = W.surface.composer;
+  return `<div class="wb-pop wb-pop-wide ca-pop" role="menu"><p class="wb-mlabel">${esc(C.attach)}</p><label class="wb-mi ca-local">${icon('file', 'wb-i-sm')}<span class="wb-mi-text">${esc(C.local)}<small>${esc(C.localSub)}</small></span><input type="file" data-t="input:file" accept=".json,.md,.txt,.feature" hidden></label></div>`;
+}
+
+/** The dock: the way back to the latest, what's queued, and the composer. @param {any} W @param {any} V */
+function dock(W, V) {
+  const C = W.surface.composer, T = W.surface.thread, K = V.composer;
+  const latest = V.latest ? btn('act:latest', { latest: true }, `${icon('chev-down', 'wb-i-xs')}<span>${esc(T.latest)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm ca-latest') : '';
+  const queue = V.queue.length ? `<div class="ca-queue" aria-label="${esc(T.queued)}">${V.queue.map((/** @type {any} */ q, /** @type {number} */ i) => `<div class="ca-queued">${icon('clock', 'wb-i-xs')}<span><b>${esc(q.unfolded ? T.unfolded : T.queued)}</b> ${esc(q.text)}</span>${btn(`unqueue:${i}`, { unqueue: i }, icon('x', 'wb-i-xs'), 'wb-icon-btn wb-sm', T.unqueue)}</div>`).join('')}</div>` : '';
+  const attach = K.attach ? `<div class="ca-attached"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(K.attach)}</span>${btn('act:detach', { detach: true }, icon('x', 'wb-i-xs'), 'wb-icon-btn wb-sm', C.detach)}</div>` : '';
+  const menu = `<div class="wb-menu ca-menu${V.menu === 'plus' ? ' is-open' : ''}">${btn('act:plus', { menu: 'plus' }, icon('plus', 'wb-i-sm'), 'wb-round', C.add)}${V.menu === 'plus' ? plusMenu(W) : ''}</div>`;
+  const state = V.link === 'live' ? 'ok' : 'unavailable', word = V.link === 'live' ? C.chipState : V.link === 'interrupted' ? C.chipLost : C.chipNone;
+  const chip = `<span class="wb-chip-btn wb-net-chip wb-state-${state}" title="${esc(C.chipTitle)}"><span class="wb-dot" aria-hidden="true"></span><b>${esc(W.surface.agent)}</b><span class="wb-chip-lbl">${esc(word)}</span></span>`;
+  const stop = K.stoppable ? btn('act:stop', { stop: true }, `${icon('stop', 'wb-i-xs')}<span>${esc(C.stop)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm') : '';
+  const queueBtn = K.busy && K.canSend ? btn('act:queue', { send: 'queue' }, `${icon('clock', 'wb-i-xs')}<span>${esc(C.queue)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm', C.queueTitle) : '';
+  const hello = V.empty && !V.said ? `<div class="ca-hello"><h2>${esc(T.hello)}</h2></div>` : '';
+  const sending = K.sending ? `<p class="wb-dock-note" role="status">${esc(W.surface.page.sending)}</p>` : '';
+  const refused = V.refused ? `<p class="ca-refused" role="alert">${icon('info', 'wb-i-xs')}<span>${esc(V.refused)}${K.draft ? ` ${esc(W.surface.page.kept)}` : ''}</span></p>` : '';
+  return `<div class="wb-dock">${hello}${latest}${queue}<form class="wb-composer ca-composer" data-t="form:prompt" onsubmit="return false">${attach}<label class="visually-hidden" for="ca-prompt">${esc(C.label)}</label><textarea class="wb-cmp-input" id="ca-prompt" data-t="input:prompt" data-form="prompt" rows="1" placeholder="${esc(K.busy ? C.placeholderBusy : C.placeholder)}">${esc(K.draft)}</textarea><div class="wb-cmp-bar">${menu}${chip}<span class="wb-grow"></span>${stop}${queueBtn}${btn('act:send', { send: 'steer' }, icon('arrow-up', 'wb-i-sm'), 'wb-send', K.busy ? C.steer : C.send, !K.canSend)}</div></form>${sending}${refused}<p class="wb-dock-note">${icon('shield', 'wb-i-xs')}<span>${esc(C.note)}</span></p></div>`;
+}
+
+/** The screen. @param {any} S @param {any} W */
+export function view(S, W) {
+  const V = viewOf(S, W), turns = S.conv?.turns ?? [];
+  const thread = V.turns.map((/** @type {any} */ tv, /** @type {number} */ i) => {
+    const t = turns[i], busy = tv.live.state === 'working' || tv.live.state === 'stopping' || tv.live.state === 'lost';
+    const entries = tv.entries.map((/** @type {any} */ v) => entryHtml(S, W, t, v, tv.answered)).join('');
+    return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${emblem(busy)}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.surface.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(W, tv)}</div></div></article>`;
+  }).join('');
+  const top = `<header class="wb-top"><div class="wb-tb-left"><h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.surface.top.export)}</div></header>`;
+  const said = V.said ? `<p class="ca-said" role="status">${esc(V.said)}</p>` : '';
+  return `<div class="ca-app"><div class="wb-main${V.empty ? ' ca-empty' : ''}" data-wb-route="conversation" data-link="${V.link}"><div class="wb-ambient" aria-hidden="true"><div class="wb-orb"></div></div>${top}<div class="wb-view" id="wb-view" tabindex="-1">${said}<div class="wb-thread" data-t="thread">${thread}</div></div>${dock(W, V)}</div></div>`;
+}
+
+// ------------------------------------------------------------------ what a rendered screen shows
+
+/**
+ * The facts a rendered screen shows, measured on its markup, as the design's observation tests measure them: the turns and occurrences
+ * drawn, how many disclosures are open, the live line, whether the way back to the latest is offered, what's queued, the draft, the
+ * connection and the revisions the open lines show.
+ * @param {string} html
+ */
+export function observe(html) {
+  const text = (/** @type {string} */ s) => s.replace(/<[^>]*>/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+  const lives = [...html.matchAll(/<div class="ca-live[^"]*">([\s\S]*?)<\/div>/g)];
+  const draft = /<textarea[^>]*data-form="prompt"[^>]*>([\s\S]*?)<\/textarea>/.exec(html);
+  return {
+    turns: (html.match(/<article class="wb-turn"/g) ?? []).length,
+    entries: (html.match(/ data-entry="/g) ?? []).length,
+    open: (html.match(/<details [^>]*\sopen[\s>]/g) ?? []).length,
+    live: lives.length ? text(lives[lives.length - 1][1]) : '',
+    latest: html.includes('data-t="act:latest"'),
+    queued: (html.match(/data-t="unqueue:/g) ?? []).length,
+    draft: draft ? text(draft[1]) : '',
+    link: /data-link="([a-z]+)"/.exec(html)?.[1] ?? '',
+    revisions: [...html.matchAll(/<details class="ca-d[^"]*"[^>]*\sopen><summary[^>]*>(?:(?!<\/summary>)[\s\S])*?<span class="ca-rev" data-rev="(\d+)"/g)].map((m) => Number(m[1])),
+  };
+}

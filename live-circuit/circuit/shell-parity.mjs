@@ -14,6 +14,7 @@ export const OBSERVED = [
   { id: 'experience', place: 'explorer', view: 'experience', address: '/circuit/experience?run={run}', subject: 'Run {short}' },
   { id: 'ontology', place: 'maintenance', view: 'review', address: '/circuit/ontology', subject: 'Ontology review' },
   { id: 'api-catalogue', place: 'api-catalogue', address: '/circuit/api-catalogue', subject: 'API capability catalogue' },
+  { id: 'agent', place: 'agent', address: '/circuit/agent', subject: 'New conversation' },
 ];
 const fill = (t, r) => t.replace(/\{([a-z]+)\}/g, (m, k) => r[k] ?? m);
 // The subject an observed page is titled by, from the address it was observed at: the experience names its run.
@@ -64,6 +65,7 @@ export function expectedOf(nav, page, subject = page.subject) {
   f.current = place.label;
   for (const p of nav.places) f[`place-${p.id}`] = placeWords(p.group, p.label, p.glyph);
   for (const p of nav.places) for (const s of p.sections ?? []) f[`section-${s.id}`] = p.id === place.id ? `${s.label} · ${s.glyph}` : null;
+  f.list = place.list ? `${place.list.label} · ${place.list.fresh.label} · ${place.list.fresh.glyph}` : null;
   f.trail = `from ${place.label} · ${nav.trail.actions.map(a => cmd(a).label).join(', ')}`;
   f.switch = place.views ? `trail · ${place.views.items.map(v => v.label).join(', ')}` : null;
   f.strip = place.strip ? `${place.strip.label} · ${place.strip.controls.map(c => c.label).join(', ')}` : null;
@@ -87,6 +89,8 @@ export function observedOf(nav, { on, pal = [], out = [], title = null }) {
   for (const p of nav.places) { const a = rail.find(r => r['data-pp-place'] === p.id); f[`place-${p.id}`] = a ? placeWords(a['data-pp-group'], a['data-pp-label'], a['data-pp-glyph']) : null; }
   const sections = on.filter(a => a['data-pp-section']);
   for (const p of nav.places) for (const s of p.sections ?? []) { const a = sections.find(x => x['data-pp-section'] === s.id); f[`section-${s.id}`] = a ? `${a['data-pp-label']} · ${a['data-pp-glyph']}` : null; }
+  const list = on.find(a => 'data-pp-list' in a), fresh = on.find(a => 'data-pp-list-fresh' in a);
+  f.list = list && fresh ? `${list['data-pp-list']} · ${fresh['data-pp-label']} · ${fresh['data-pp-glyph']}` : null;
   const steps = on.filter(a => a['data-pp-step']), acts = on.filter(a => a['data-pp-command'] && a['data-pp-where'] === 'trail');
   f.trail = steps.length ? `from ${steps[0]['data-pp-step']} · ${acts.map(a => a['data-pp-label']).join(', ')}` : null;
   const views = on.filter(a => a['data-pp-view']);

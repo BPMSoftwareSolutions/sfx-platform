@@ -1,0 +1,57 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The coding agent's timings",
+ "description": "How often a working turn's clock is redrawn, and how the page waits to follow the stream again after a drop. No timing is a literal in the code.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "live",
+  "stream"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/look.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "live": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "tick"
+   ],
+   "properties": {
+    "tick": {
+     "type": "integer",
+     "minimum": 100,
+     "maximum": 2000,
+     "description": "Milliseconds between redraws of a working turn's clock, only while some turn works."
+    }
+   }
+  },
+  "stream": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "retry",
+    "most"
+   ],
+   "properties": {
+    "retry": {
+     "type": "integer",
+     "minimum": 100,
+     "description": "Milliseconds before the first attempt to follow the stream again after it dropped."
+    },
+    "most": {
+     "type": "integer",
+     "minimum": 1000,
+     "description": "The longest wait between attempts: each doubles the one before, up to this."
+    }
+   }
+  }
+ }
+}

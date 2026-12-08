@@ -33,7 +33,7 @@ if (!token) throw new Error('No saved sfx login session: run sfx login first');
 
 // Where each fact is read in the page, as text.
 const WHERE = {
-  title: 'the window title', bar: 'the shell bar: data-pp-bar', places: 'the rail: data-pp-place, data-pp-group',
+  title: 'the window title', list: 'the list: data-pp-list, data-pp-list-fresh', bar: 'the shell bar: data-pp-bar', places: 'the rail: data-pp-place, data-pp-group',
   current: 'the rail: the place with aria-current', trail: 'the trail: data-pp-step, and data-pp-command where trail',
   switch: 'the trail: data-pp-view', strip: 'the run strip: data-pp-strip, data-pp-control',
   theme: 'the bar: data-pp-command theme, data-pp-theme', account: 'the bar: data-pp-bar account, data-pp-command where account',
@@ -41,7 +41,7 @@ const WHERE = {
 };
 const whereOf = fact => WHERE[fact] ?? (fact.startsWith('place-') ? 'the rail: data-pp-place'
   : fact.startsWith('section-') ? 'the sections: data-pp-section' : 'signed in, palette open, signed out: data-pp-command, data-pp-where, data-pp-keys');
-const settle = { explorer: '[data-pp-strip]', experience: '[data-pp-strip]', ontology: '.wb-surface .app:not([aria-busy])', 'api-catalogue': '.wb-surface .app:not([aria-busy])' };
+const settle = { explorer: '[data-pp-strip]', experience: '[data-pp-strip]', ontology: '.wb-surface .app:not([aria-busy])', 'api-catalogue': '.wb-surface .app:not([aria-busy])', agent: '.ca-surface .ca-root:not([aria-busy])' };
 const palette = nav.commands.find(c => c.id === 'palette').keys.pc.replace(/^Ctrl /, 'Control+');
 
 // One page, signed in: the shell and the page's own marks once drawn, the title, then the palette over it.

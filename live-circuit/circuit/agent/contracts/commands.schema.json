@@ -1,0 +1,102 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The API capability catalogue's commands the coding agent calls",
+ "description": "The sfx-website design coding-agent's commands (README, The commands the app calls), each as the page calls it: a read by its route through the workspace adapter, or a run admitted through POST /runs on the person's word, its request whole at its input's root, under the namespace named here. Each says, in `why`, what follows while the catalogue does not publish it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "namespace",
+  "absent",
+  "commands"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/commands.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "namespace": {
+   "type": "string",
+   "pattern": "^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$"
+  },
+  "absent": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": {
+    "type": "string",
+    "pattern": "^[A-Z][A-Z0-9_]{0,79}$"
+   },
+   "description": "The codes that say a command is not published: a route the host does not declare (OPERATION_NOT_DECLARED, as GET /sfx/v1/conversations answered on 2026-12-08), or a subject the catalogue does not hold. Any other code is a refusal, said with its code."
+  },
+  "commands": {
+   "type": "array",
+   "minItems": 9,
+   "maxItems": 9,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "kind",
+     "why"
+    ],
+    "properties": {
+     "id": {
+      "enum": [
+       "list-agent-conversations",
+       "read-agent-conversation",
+       "follow-agent-conversations",
+       "send-agent-message",
+       "withdraw-agent-message",
+       "stop-agent-turn",
+       "resume-agent-turn",
+       "arrange-agent-conversation",
+       "keep-agent-attachment"
+      ]
+     },
+     "kind": {
+      "enum": [
+       "read",
+       "run"
+      ]
+     },
+     "route": {
+      "type": "string",
+      "pattern": "^/workspace/conversations(/\\{conversationId\\}|/events)?$",
+      "description": "A read's route through the workspace adapter, which forwards it to /sfx/v1 under the same path."
+     },
+     "why": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "What follows while the catalogue does not publish it, after the page says it is not available yet."
+     }
+    },
+    "if": {
+     "properties": {
+      "kind": {
+       "const": "read"
+      }
+     }
+    },
+    "then": {
+     "required": [
+      "route"
+     ]
+    },
+    "else": {
+     "not": {
+      "required": [
+       "route"
+      ]
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,207 @@
+// The coding agent's page (/circuit/agent), held to its own contracts: its documents hold at load, every command names the catalogue
+// command it is, the workspace adapter passes the three conversation reads to their routes and nothing else, and what the screen draws
+// (js/app.js viewOf) holds the view contract at every step. A conversation here is built in the test from the conversation contract, to
+// hold the projection to it; the page itself ships none, and reads only what the catalogue's commands answer.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { problems } from '../contract-check.js';
+import { W, contracts, registry } from './js/data.js';
+import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe } from './js/app.js';
+import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
+import { CIRCUIT_FILES } from '../web-assets.mjs';
+
+const contract = (/** @type {string} */ name) => contracts.get(`contracts/${name}.schema.json`);
+const holds = (/** @type {string} */ name, /** @type {any} */ doc) => assert.deepEqual(problems(contract(name), doc), [], name);
+const viewHolds = (/** @type {any} */ S) => { const V = viewOf(S, W); holds('view', V); return V; };
+
+// ------------------------------------------------------------------ the page's own data
+
+test('every document the registry lists holds the contract it names, and every contract it lists is a file', async () => {
+  for (const d of registry.documents) assert(contracts.has(JSON.parse(await readFile(new URL(d.file, import.meta.url), 'utf8')).$schema), d.file);
+  for (const file of registry.contracts) assert(contracts.get(file)?.$schema, file);
+  assert.deepEqual(Object.keys(W).sort(), ['commands', 'keys', 'look', 'surface']);
+});
+
+test('the commands are the nine the design names, the reads with their routes, every run admitted through the catalogue', () => {
+  const ids = W.commands.commands.map((/** @type {any} */ c) => c.id);
+  assert.deepEqual(ids, ['list-agent-conversations', 'read-agent-conversation', 'follow-agent-conversations', 'send-agent-message',
+    'withdraw-agent-message', 'stop-agent-turn', 'resume-agent-turn', 'arrange-agent-conversation', 'keep-agent-attachment']);
+  for (const c of W.commands.commands) {
+    assert.equal(c.kind === 'read', !!c.route, c.id);
+    assert(c.why.trim(), `${c.id} says what follows when it is not there`);
+  }
+  assert.equal(W.commands.namespace, 'sidefx:capabilities');
+  assert(W.commands.absent.includes('OPERATION_NOT_DECLARED'), 'the host says an unpublished route this way (observed 2026-12-08)');
+});
+
+test('the web and the desktop serve the page, its look, its modules and every file of its own at its address', () => {
+  assert.equal(CIRCUIT_FILES.get('/circuit/agent')?.[0], 'agent.html');
+  assert.equal(CIRCUIT_FILES.get('/circuit/agent.css')?.[0], 'agent.css');
+  for (const m of ['page', 'data', 'app']) assert.equal(CIRCUIT_FILES.get(`/circuit/agent/js/${m}.js`)?.[0], `agent/js/${m}.js`);
+  for (const f of ['registry.json', ...registry.documents.map((/** @type {any} */ d) => d.file), ...registry.contracts])
+    assert.equal(CIRCUIT_FILES.get(`/circuit/agent/${f}`)?.[0], `agent/${f}`, f);
+});
+
+// ------------------------------------------------------------------ the workspace adapter
+
+/** What the adapter forwards a path to, or its own answer. @param {string} path */
+async function forwarded(path) {
+  const seen = [];
+  const response = await declaredWorkspaceResponse(new URL(`http://client${path}`), 'GET', async (/** @type {string} */ p) => { seen.push(p); return Response.json({}); }, {});
+  return { to: seen[0] ?? null, status: response.status, body: seen.length ? null : await response.json().catch(() => null) };
+}
+
+test('the three reads go to their routes on the API host, and nothing else of them', async () => {
+  assert.equal((await forwarded('/workspace/conversations')).to, '/sfx/v1/conversations');
+  assert.equal((await forwarded('/workspace/conversations/c-1a2b')).to, '/sfx/v1/conversations/c-1a2b');
+  assert.equal((await forwarded('/workspace/conversations/events')).to, '/sfx/v1/conversations/events');
+  assert.equal((await forwarded('/workspace/conversations/events?conversation=c-1&after=17:4')).to, '/sfx/v1/conversations/events?conversation=c-1&after=17%3A4');
+  assert.equal((await forwarded('/workspace/conversations/events?conversation=c-1&runId=1&token=x')).to, '/sfx/v1/conversations/events?conversation=c-1', 'nothing else of the query leaves');
+  for (const bad of ['?conversation=a/b', '?after=%20', '?conversation=' + 'x'.repeat(81)]) {
+    const r = await forwarded('/workspace/conversations/events' + bad);
+    assert.equal(r.to, null, bad);
+    assert.equal(r.status, 400, bad);
+  }
+  assert.notEqual((await forwarded('/workspace/conversations/a%2Fb')).to, '/sfx/v1/conversations/a/b');
+});
+
+// ------------------------------------------------------------------ what the screen draws
+
+const RUN = '0b3f1d2e-4a5b-4c6d-8e9f-0a1b2c3d4e5f', DIGEST = `sha256:${'a'.repeat(64)}`;
+const line = (/** @type {string} */ lineId, /** @type {number} */ at, kind = 'did', more = {}) => ({ lineId, at, kind, words: `${kind} ${lineId}`, object: null, run: null, ...more });
+const turn = (/** @type {string} */ turnId, state = 'running', lines = /** @type {any[]} */ ([])) => ({ turnId, messageId: `m-${turnId}`, text: `ask ${turnId}`, attach: null,
+  startedAt: '2026-12-08T10:00:00Z', state, elapsed: 3, status: state === 'running' ? 'Reading the circuit' : null, stop: null, steers: [], lines });
+const conversation = (/** @type {any[]} */ turns, queue = /** @type {any[]} */ ([])) => ({ conversationId: 'c-1', title: 'Price feed', working: turns.some((t) => t.state === 'running'), turns, queue });
+
+test('a new conversation before any read: the composer ready, nothing said of a read, the list reading', () => {
+  const S = initial(null, null, 0), V = viewHolds(S);
+  assert.equal(V.title, W.surface.fresh);
+  assert.equal(V.empty, true);
+  assert.equal(V.said, null);
+  assert.equal(V.link, 'none');
+  assert.equal(listOf(S, W).said, W.surface.page.listReading);
+  assert.equal(observe(view(S, W)).turns, 0);
+});
+
+test('a read the catalogue does not publish is said as not available yet, with the command and why; a refusal with its code', () => {
+  let S = failed(initial('c-1', null, 0), 'read', { state: 'absent', code: 'OPERATION_NOT_DECLARED' });
+  const V = viewHolds(S), why = W.commands.commands.find((/** @type {any} */ c) => c.id === 'read-agent-conversation').why;
+  assert(V.said?.startsWith('Not available yet: read-agent-conversation'), V.said ?? '');
+  assert(V.said?.includes(why));
+  S = failed(S, 'list', { state: 'refused', code: 'HTTP_502' });
+  assert.match(listOf(S, W).said, /list-agent-conversations answered HTTP_502/);
+  S = failed(S, 'link', { state: 'absent', code: 'OPERATION_NOT_DECLARED' });
+  assert.equal(viewHolds(S).link, 'none');
+});
+
+test('the list is what the read answered, the open one current and one whose work goes on marked', () => {
+  const doc = { conversations: [{ conversationId: 'c-1', title: 'Price feed', working: true }, { conversationId: 'c-2', title: null, working: false }] };
+  holds('list', doc);
+  const S = listed(initial('c-1', null, 0), doc), L = listOf(S, W);
+  assert.deepEqual(L.items, [{ id: 'c-1', label: 'Price feed', working: true }, { id: 'c-2', label: W.surface.fresh, working: false }]);
+  assert.equal(L.current, 'c-1');
+  assert.equal(L.said, '');
+  assert.equal(listOf(listed(initial(null, null, 0), { conversations: [] }), W).said, W.surface.page.listNone);
+});
+
+test('the stream: a line lands once and in order of its second, a turn keeps its lines, the queue stands as sent, the list follows', () => {
+  const doc = conversation([turn('t-1', 'running', [line('l-1', 1), line('l-3', 5)])]);
+  holds('conversation', doc);
+  let S = linked(read(initial('c-1', null, 0), doc));
+  const ev = (/** @type {string} */ event, /** @type {string} */ id, /** @type {any} */ data) => { const e = { event, id, data }; holds('stream', e); return e; };
+  S = apply(S, ev('line', '1', { conversationId: 'c-1', turnId: 't-1', line: line('l-2', 3) }));
+  S = apply(S, ev('line', '2', { conversationId: 'c-1', turnId: 't-1', line: line('l-2', 3) }));
+  assert.deepEqual(S.conv.turns[0].lines.map((/** @type {any} */ l) => l.lineId), ['l-1', 'l-2', 'l-3']);
+  assert.equal(S.cursor, '2');
+  const { lines, ...changed } = { ...turn('t-1', 'done'), elapsed: 9 };
+  S = apply(S, ev('turn', '3', { conversationId: 'c-1', turn: changed }));
+  assert.equal(S.conv.turns[0].state, 'done');
+  assert.equal(S.conv.turns[0].lines.length, 3);
+  const queue = [{ messageId: 'm-9', text: 'then the tests', attach: null, unfolded: false }];
+  S = apply(S, ev('queue', '4', { conversationId: 'c-1', queue }));
+  assert.deepEqual(S.conv.queue, queue);
+  S = apply(S, ev('conversation', '5', { conversationId: 'c-7', title: 'Another', working: true }));
+  assert.deepEqual(S.list.items[0], { id: 'c-7', title: 'Another', working: true });
+  S = apply(S, ev('line', '6', { conversationId: 'c-7', turnId: 't-1', line: line('l-x', 1) }));
+  assert.equal(S.conv.turns[0].lines.length, 3, "another conversation's line is not drawn in this one");
+  const V = viewHolds(S);
+  assert.equal(V.turns[0].live.state, 'done');
+  assert.equal(V.queue.length, 1);
+});
+
+test('a dropped stream says so on the live line; resumed, it counts what it recovered until live', () => {
+  const doc = conversation([turn('t-1', 'running', [line('l-1', 1)])]);
+  let S = linked(read(initial('c-1', null, 1000), doc));
+  S = lost({ ...S, now: 2000 });
+  S = { ...S, now: 7000 };
+  let V = viewHolds(S);
+  assert.equal(V.link, 'interrupted');
+  assert.deepEqual(V.turns[0].live, { state: 'lost', text: null, seconds: 5 });
+  S = linked(S);
+  S = apply(S, { event: 'line', id: '8', data: { conversationId: 'c-1', turnId: 't-1', line: line('l-2', 2) } });
+  S = apply(S, { event: 'live', id: '9', data: {} });
+  V = viewHolds(S);
+  assert.equal(V.link, 'live');
+  assert.equal(V.turns[0].recovered, 1);
+});
+
+test('Send admits send-agent-message with the request whole, its file kept first; a message not sent comes back to the composer', () => {
+  let S = read(initial('c-1', null, 0), conversation([turn('t-1', 'done')]));
+  S = step(S, { form: { prompt: 'Add a retry' } }, W).S;
+  S = step(S, { attach: { name: 'spec.md', digest: DIGEST, size: 12, type: 'text/markdown' } }, W).S;
+  const r = step(S, { send: 'steer', messageId: 'm-new' }, W);
+  assert.deepEqual(r.send?.map((s) => s.command), ['keep-agent-attachment', 'send-agent-message']);
+  assert.deepEqual(r.send?.[1].request, { conversationId: 'c-1', messageId: 'm-new', text: 'Add a retry', attach: { name: 'spec.md', digest: DIGEST }, as: 'turn', about: null });
+  assert.equal(r.S.screen.draft, '');
+  assert.equal(viewHolds(r.S).composer.sending, true);
+  // The file kept, the message is still being sent: Send stays held until it is.
+  const kept = step(r.S, { sent: { command: 'keep-agent-attachment', ok: true, conversationId: null } }, W).S;
+  assert.equal(viewHolds(kept).composer.sending, true);
+  assert.equal(viewHolds(step(kept, { sent: { command: 'send-agent-message', ok: true, conversationId: 'c-1' } }, W).S).composer.sending, false);
+  const back = step(r.S, { sent: { command: 'keep-agent-attachment', ok: false, state: 'absent', code: 'OPERATION_NOT_DECLARED' } }, W).S;
+  const V = viewHolds(back);
+  assert.equal(back.screen.draft, 'Add a retry');
+  assert.equal(back.screen.attach?.name, 'spec.md');
+  assert(V.refused?.startsWith('Not available yet: keep-agent-attachment'), V.refused ?? '');
+  assert.equal(V.composer.sending, false);
+});
+
+test('while a turn works, Send steers it and Queue waits behind it; Stop and Resume name the turn; a queued message is taken back by its id', () => {
+  let S = read(initial('c-1', null, 0), conversation([turn('t-1', 'running')], [{ messageId: 'm-q', text: 'later', attach: null, unfolded: false }]));
+  S = step(S, { form: { prompt: 'use the cache' } }, W).S;
+  assert.equal(step(S, { send: 'steer', messageId: 'a' }, W).send?.[0].request.as, 'steer');
+  assert.equal(step(S, { send: 'queue', messageId: 'b' }, W).send?.[0].request.as, 'queue');
+  assert.deepEqual(step(S, { stop: true }, W).send, [{ command: 'stop-agent-turn', request: { conversationId: 'c-1', turnId: 't-1' } }]);
+  assert.deepEqual(step(S, { unqueue: 0 }, W).send, [{ command: 'withdraw-agent-message', request: { conversationId: 'c-1', messageId: 'm-q' } }]);
+  const stopped = read(initial('c-1', null, 0), conversation([{ ...turn('t-1', 'stopped'), stop: { requested: 2, at: 3 } }]));
+  assert.deepEqual(step(stopped, { resume: true }, W).send, [{ command: 'resume-agent-turn', request: { conversationId: 'c-1', turnId: 't-1' } }]);
+  assert.equal(viewHolds(stopped).turns[0].live.state, 'stopped');
+});
+
+test('a line opens onto the object it names and the run it rests on; the declaration says it is not available yet', () => {
+  const object = { kind: 'capability', id: 'read-market-price', revision: 4, digest: DIGEST };
+  const S0 = read(initial('c-1', null, 0), conversation([turn('t-1', 'done', [line('l-1', 1, 'did', { object, run: RUN })])]));
+  const S = step(S0, { open: 't-1/l-1' }, W).S, html = view(S, W);
+  assert.equal(S.screen.follow, false, 'opening a line holds the screen there');
+  assert.equal(observe(html).open, 1);
+  assert.deepEqual(observe(html).revisions, [4]);
+  assert(html.includes(`/circuit/explorer?run=${RUN}`));
+  const deeper = view(step(S, { open: 't-1/l-1/declaration' }, W).S, W);
+  assert(deeper.includes('Not available yet: read-declaration'));
+  viewHolds(S);
+});
+
+test('the keys the data binds send their commands only in their states', () => {
+  const S = read(initial('c-1', null, 0), conversation([turn('t-1', 'running')]));
+  assert.deepEqual(keyCmd(S, W, 'Enter', 'composer')?.cmd, { send: 'steer' });
+  assert.deepEqual(keyCmd(S, W, 'Escape', 'page')?.cmd, { stop: true });
+  assert.equal(keyCmd(read(initial('c-1', null, 0), conversation([turn('t-1', 'done')])), W, 'Escape', 'page'), null);
+});
+
+test('Export is the conversation as words, every detail closed', () => {
+  const S = read(initial('c-1', null, 0), conversation([turn('t-1', 'done', [line('l-1', 1, 'say'), line('l-2', 2, 'did')])]));
+  const md = transcriptOf(S, W);
+  assert(md.startsWith('# Price feed'));
+  assert(md.includes('say l-1') && md.includes('› did l-2'));
+});

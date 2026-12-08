@@ -2,7 +2,7 @@
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "$id": "https://www.sidefx.io/contracts/sfx-platform/shell/observed.json",
  "title": "What a page of one of sfx-platform's apps shows of the navigation (sfx-platform, live-circuit/circuit/shell)",
- "description": "The observed contract: for one app and each page observed, every navigation fact the page shows, as a value in the words the parity check compares (shell/parity.mjs: the window's title, the bar, the places and each one's label and glyph, the open place, each section, the trail, each command where it is reached with its keys, the theme, the account, the status bar and the sign-in sheet). A fact the page does not show is null. The build's one observation helper records the same facts from each app's rendered page, under this contract, and the check holds both to what the navigation says. Here it holds the record of today's two apps, read from sfx-platform's source, each fact with where it was found named as text.",
+ "description": "The observed contract: for one app and each page observed, every navigation fact the page shows, as a value in the words the parity check compares (shell/parity.mjs: the window's title, the bar, the places and each one's label and glyph, the open place, each section, the open place's list, the trail, each command where it is reached with its keys, the theme, the account, the status bar and the sign-in sheet). A fact the page does not show is null. The build's one observation helper records the same facts from each app's rendered page, under this contract, and the check holds both to what the navigation says. Here it holds the record of today's two apps, read from sfx-platform's source, each fact with where it was found named as text.",
  "type": "object",
  "additionalProperties": false,
  "required": [
@@ -58,7 +58,7 @@
     "facts": {
      "type": "object",
      "propertyNames": {
-      "pattern": "^(title|bar|places|current|trail|switch|strip|theme|account|status|sheet|place-[a-z-]+|section-[a-z-]+|command-[a-z-]+)$"
+      "pattern": "^(title|bar|places|current|list|trail|switch|strip|theme|account|status|sheet|place-[a-z-]+|section-[a-z-]+|command-[a-z-]+)$"
      },
      "additionalProperties": {
       "$ref": "#/$defs/fact"
@@ -90,7 +90,8 @@
     "explorer",
     "experience",
     "ontology",
-    "api-catalogue"
+    "api-catalogue",
+    "agent"
    ],
    "properties": {
     "explorer": {
@@ -103,6 +104,9 @@
      "$ref": "#/$defs/page"
     },
     "api-catalogue": {
+     "$ref": "#/$defs/page"
+    },
+    "agent": {
      "$ref": "#/$defs/page"
     }
    }

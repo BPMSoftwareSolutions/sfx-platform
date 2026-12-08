@@ -1,0 +1,298 @@
+// @ts-check
+/**
+ * The coding agent's page (/circuit/agent, and /circuit/agent?conversation=<id>), the same in the browser and the desktop app, inside the
+ * one shell (shell.js). It is the sfx-website design coding-agent's page controller (prototype.js), the platform's own: it draws each
+ * state with js/app.js and sends every click, keystroke and key to the one step.
+ *
+ * It mounts the shell and the conversation's frame, then reads, through the workspace adapter, what the API capability catalogue's commands
+ * answer by their routes: the person's conversations for the shell's list (list-agent-conversations), the open one whole
+ * (read-agent-conversation), and one live stream that keeps both current and picks up after the last ID it sent
+ * (follow-agent-conversations). Opening, switching or reloading admits nothing. Only the person's word admits a run (Send, Queue, an
+ * approval, Stop, Resume, taking back a queued message, a file), each the catalogue command data/commands.json names, its request whole.
+ * A command the catalogue does not publish yet is said, with what follows, and a message that was not sent stays in the composer.
+ *
+ * The page keeps nothing of a conversation. This device keeps only its own screen of each: which lines are open, the anchor, whether it
+ * follows the latest, the draft and the attachment's name (localStorage sfx.agent.screen.<id>), so leaving for Explorer or Maintenance
+ * and coming back, or a reload, lands where it was.
+ */
+import { mountShell, theme } from '../../shell.js';
+import { readEventStream } from '../../observe-panel.js';
+import { morph } from '../../workbench/js/morph.js';
+import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
+import { problems } from '../../contract-check.js';
+import { W, contracts } from './data.js';
+import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, busyOf } from './app.js';
+
+const C = W.commands, LOOK = W.look;
+const KEY = 'conversation';
+const at = new URL(location.href).searchParams.get(KEY);
+const kept = (/** @type {string | null} */ id) => `sfx.agent.screen.${id ?? 'new'}`;
+/** @param {string | null} id */
+function keptScreen(id) {
+  try {
+    const s = JSON.parse(localStorage.getItem(kept(id)) ?? 'null');
+    return s && typeof s === 'object' ? { open: Array.isArray(s.open) ? s.open : [], anchor: s.anchor ?? null, follow: s.follow !== false, draft: String(s.draft ?? ''), attach: null } : null;
+  } catch { return null; }
+}
+
+// ------------------------------------------------------------------ the shell, then the page's frame, before any read
+
+const shell = mountShell({ place: 'agent', subject: null, list: { current: at, said: W.surface.page.listReading }, reload: () => location.reload() });
+const surface = document.createElement('div');
+surface.className = 'ca-surface';
+surface.innerHTML = '<div class="ca-root" aria-busy="true"></div>';
+shell.page.append(surface);
+theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; });
+const root = /** @type {HTMLElement} */ (surface.querySelector('.ca-root'));
+
+let S = initial(at, keptScreen(at), Date.now());
+/** The files the person attached, by digest: their bytes go with keep-agent-attachment, never into the state. @type {Map<string, File>} */
+const files = new Map();
+
+// ------------------------------------------------------------------ calls
+
+/** @param {string} path @param {any} [init] */
+async function call(path, init = {}) {
+  const r = await fetch(path, { credentials: 'same-origin', cache: 'no-store', redirect: 'error', ...init, headers: { accept: 'application/json', ...init.headers } });
+  let body = null;
+  try { body = await r.json(); } catch { /* a body that is no JSON says nothing more than its status */ }
+  return { status: r.status, body, code: body?.code ?? body?.error?.code ?? (typeof body?.error === 'string' ? body.error : null) };
+}
+/** Whether a code says the command is not published. @param {string | null | undefined} code */
+const absentOf = (code) => !!code && C.absent.includes(code);
+/** A read's failure, as the state keeps it. @param {{ status: number, code: string | null }} r */
+const failureOf = (r) => ({ state: absentOf(r.code) ? 'absent' : 'refused', code: r.code ?? `HTTP_${r.status}` });
+/** A document a read answered, held to its contract, or the departures said as a refusal. @param {string} contract @param {any} doc */
+function held(contract, doc) {
+  const departures = problems(contracts.get(contract), doc);
+  return departures.length ? { ok: false, code: 'ANSWER_DEPARTS_FROM_CONTRACT', departures } : { ok: true };
+}
+/** A line, turn or queue an occurrence carries, held to the conversation's own definitions of it. @param {any} ev */
+function partHeld(ev) {
+  const conversation = contracts.get('contracts/conversation.schema.json');
+  const part = (/** @type {string} */ def, /** @type {any} */ value) => problems({ $defs: conversation.$defs, $ref: `#/$defs/${def}` }, value).length === 0;
+  if (ev.event === 'line') return part('line', ev.data.line);
+  if (ev.event === 'turn') return part('turn', { lines: [], ...ev.data.turn });
+  if (ev.event === 'queue') return ev.data.queue.every((/** @type {any} */ q) => part('queued', q));
+  return true;
+}
+/** @param {string} path @param {(kind: string, event: any, id: string | null) => void} on @param {AbortSignal} signal */
+const runStream = async (path, on, signal) => readEventStream(await fetch(path, { credentials: 'same-origin', cache: 'no-store', signal }), on);
+
+// ------------------------------------------------------------------ drawing
+
+let shownList = '';
+let shownSubject = /** @type {string | null} */ (null);
+let saving = 0;
+function draw() {
+  const view$ = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
+  const anchorEl = !S.screen.follow && S.screen.anchor ? root.querySelector(`[data-t="d:${CSS.escape(S.screen.anchor)}"]`) : null;
+  const before = anchorEl?.getBoundingClientRect().top ?? null;
+  morph(root, view(S, W));
+  root.removeAttribute('aria-busy');
+  const v = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
+  if (v) {
+    // Following the latest, the view stays at the end; reading an earlier line, the line stays where it was while later ones arrive.
+    if (S.screen.follow) v.scrollTop = v.scrollHeight;
+    else if (anchorEl && before != null && root.contains(anchorEl)) v.scrollTop += anchorEl.getBoundingClientRect().top - before;
+    if (v !== view$) v.addEventListener('scroll', onScroll, { passive: true });
+  }
+  const list = listOf(S, W), json = JSON.stringify(list);
+  if (json !== shownList) { shownList = json; shell.list(list); }
+  // The window is titled by the open conversation, a new one as the screen names it, and while one is read by the place.
+  const subject = S.conv ? S.conv.title ?? W.surface.fresh : S.at ? null : W.surface.fresh;
+  if (subject !== shownSubject) { shownSubject = subject; shell.update({ subject }); }
+  clearTimeout(saving);
+  saving = window.setTimeout(keep, 300);
+  ticking();
+}
+function keep() {
+  const s = S.screen;
+  try { localStorage.setItem(kept(S.at), JSON.stringify({ open: s.open, anchor: s.anchor, follow: s.follow, draft: s.draft })); } catch { /* the device keeps nothing more */ }
+}
+
+/** @param {any} cmd */
+function act(cmd) {
+  const r = step(S, cmd, W);
+  S = r.S;
+  draw();
+  if (r.send) void admit(r.send);
+}
+
+// The clock moves only while some turn works or the stream is down.
+let clock = 0;
+function ticking() {
+  const t = S.conv?.turns.at(-1);
+  const need = busyOf(t) || S.link.state === 'lost';
+  if (need && !clock) clock = window.setInterval(() => act({ tick: Date.now() }), LOOK.live.tick);
+  if (!need && clock) { clearInterval(clock); clock = 0; }
+}
+
+// ------------------------------------------------------------------ the person's word: each command admitted, its request whole
+
+/** @param {{ command: string, request: any }[]} send */
+async function admit(send) {
+  for (const s of send) {
+    let request = s.request;
+    if (s.command === 'keep-agent-attachment') {
+      const file = files.get(request.digest);
+      request = { ...request, content: file ? await base64(file) : null };
+    }
+    const r = await started(call, runStream, hostAdmissionOf(s.command, C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' }));
+    if (!('output' in r)) {
+      act({ sent: { command: s.command, ok: false, state: absentOf(r.code) ? 'absent' : 'refused', code: r.code } });
+      return;
+    }
+    const conversationId = r.output?.conversationId ?? null;
+    act({ sent: { command: s.command, ok: true, conversationId } });
+    if (conversationId && conversationId !== at && !new URL(location.href).searchParams.get(KEY)) opened(conversationId);
+  }
+}
+
+/** A new conversation the first message started: its address, its read, and the stream for it. @param {string} id */
+function opened(id) {
+  const url = new URL(location.href);
+  url.searchParams.set(KEY, id);
+  history.replaceState(null, '', url);
+  try { localStorage.removeItem(kept(null)); } catch { /* nothing kept */ }
+  void readConversation(id);
+  follow(true);
+}
+
+/** @param {File} file */
+async function base64(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+/** @param {File} file */
+async function digestOf(file) {
+  const h = new Uint8Array(await crypto.subtle.digest('SHA-256', await file.arrayBuffer()));
+  return `sha256:${[...h].map((b) => b.toString(16).padStart(2, '0')).join('')}`;
+}
+
+// ------------------------------------------------------------------ reads
+
+async function readList() {
+  const r = await call('/workspace/conversations').catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
+  if (r.status !== 200) { S = failed(S, 'list', failureOf(r)); return draw(); }
+  const h = held('contracts/list.schema.json', r.body);
+  S = h.ok ? listed(S, r.body) : failed(S, 'list', { state: 'refused', code: h.code });
+  draw();
+}
+
+/** @param {string} id */
+async function readConversation(id) {
+  const r = await call(`/workspace/conversations/${encodeURIComponent(id)}`).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
+  if (r.status !== 200) { S = failed(S, 'read', failureOf(r)); return draw(); }
+  const h = held('contracts/conversation.schema.json', r.body);
+  S = h.ok ? read(S, r.body) : failed(S, 'read', { state: 'refused', code: h.code });
+  draw();
+}
+
+// One live stream: the open conversation's occurrences and each change to the others, after the last ID the screen had. A drop is said,
+// and the stream is followed again, waiting longer each time; a stream the catalogue does not publish is said, and not asked for again.
+let streaming = /** @type {AbortController | null} */ (null);
+let wait = LOOK.stream.retry;
+/** @param {boolean} [restart] */
+async function follow(restart = false) {
+  if (restart) streaming?.abort();
+  const mine = new AbortController();
+  streaming = mine;
+  const q = new URLSearchParams();
+  const id = S.conv?.conversationId ?? new URL(location.href).searchParams.get(KEY);
+  if (id) q.set('conversation', id);
+  if (S.cursor) q.set('after', S.cursor);
+  try {
+    const response = await fetch(`/workspace/conversations/events${q.size ? `?${q}` : ''}`, { credentials: 'same-origin', cache: 'no-store', signal: mine.signal, headers: { accept: 'text/event-stream' } });
+    if (!response.ok) {
+      let code = null;
+      try { const b = await response.json(); code = b?.error?.code ?? b?.code ?? b?.error ?? null; } catch { /* no body */ }
+      const f = failureOf({ status: response.status, code });
+      S = failed(S, 'link', f);
+      draw();
+      if (f.state === 'absent') return;
+      throw new Error(f.code);
+    }
+    S = linked(S); wait = LOOK.stream.retry; draw();
+    await readEventStream(response, (kind, data, eventId) => {
+      const ev = { event: kind, id: eventId ?? '', data };
+      // An occurrence that departs from the stream's contract, or carries a line or turn that departs from the conversation's, is not drawn.
+      if (!held('contracts/stream.schema.json', ev).ok || !partHeld(ev)) return;
+      S = apply({ ...S, now: Date.now() }, ev);
+      draw();
+    });
+    throw new Error('STREAM_ENDED');
+  } catch {
+    if (mine.signal.aborted || streaming !== mine) return;
+    S = lost({ ...S, now: Date.now() }); draw();
+    setTimeout(() => { if (streaming === mine) void follow(); }, wait);
+    wait = Math.min(wait * 2, LOOK.stream.most);
+  }
+}
+
+// ------------------------------------------------------------------ the person's clicks, keys and typing
+
+let scrolling = 0;
+function onScroll() {
+  const v = /** @type {HTMLElement | null} */ (root.querySelector('.wb-view'));
+  if (!v) return;
+  clearTimeout(scrolling);
+  scrolling = window.setTimeout(() => {
+    const atEnd = v.scrollHeight - v.scrollTop - v.clientHeight < 24;
+    if (atEnd !== S.screen.follow) act({ follow: atEnd });
+  }, 80);
+}
+
+root.addEventListener('click', (e) => {
+  const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-cmd]'));
+  if (!el || !root.contains(el)) return;
+  // A disclosure opens and closes through the step, so what is open is the screen's state, kept and restored.
+  if (el.tagName === 'SUMMARY') e.preventDefault();
+  if (/** @type {HTMLButtonElement} */ (el).disabled) return;
+  const cmd = JSON.parse(el.dataset.cmd ?? '{}');
+  if (cmd.export) return void exportConversation();
+  if (cmd.send || cmd.reply) cmd.messageId = crypto.randomUUID();
+  act(cmd);
+  if (cmd.menu === undefined && !cmd.open) /** @type {HTMLElement | null} */ (root.querySelector('#ca-prompt'))?.focus({ preventScroll: true });
+});
+root.addEventListener('input', (e) => {
+  const t = /** @type {HTMLTextAreaElement} */ (e.target);
+  if (t.dataset.form === 'prompt') { S = step(S, { form: { prompt: t.value } }, W).S; draw(); }
+});
+root.addEventListener('change', async (e) => {
+  const t = /** @type {HTMLInputElement} */ (e.target);
+  if (t.dataset.t !== 'input:file' || !t.files?.[0]) return;
+  const file = t.files[0], digest = await digestOf(file);
+  files.set(digest, file);
+  act({ attach: { name: file.name, digest, size: file.size, type: file.type || null } });
+});
+document.addEventListener('keydown', (e) => {
+  const inComposer = /** @type {HTMLElement} */ (e.target).closest?.('.ca-composer');
+  const k = [e.ctrlKey && 'Ctrl', e.altKey && 'Alt', e.shiftKey && 'Shift', e.metaKey && 'Meta', e.key].filter(Boolean).join('+');
+  const b = keyCmd(S, W, k, inComposer ? 'composer' : 'page');
+  if (!b) return;
+  // The page's own keys never take a key from another field, or from the shell's overlays.
+  if (!inComposer && /** @type {HTMLElement} */ (e.target).closest?.('input, textarea, select, .pp-app [role="dialog"]')) return;
+  e.preventDefault();
+  const cmd = { ...b.cmd };
+  if (cmd.send) cmd.messageId = crypto.randomUUID();
+  act(cmd);
+});
+// A sign-in under the same principal keeps the draft: the page takes it, and reads again.
+document.addEventListener('pp-signed-in', (e) => { e.preventDefault(); void readList(); if (S.at) void readConversation(S.at); void follow(true); });
+
+function exportConversation() {
+  const blob = new Blob([transcriptOf(S, W)], { type: 'text/markdown' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: W.surface.transcript.file });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+// ------------------------------------------------------------------ mount, then read
+
+draw();
+void readList();
+if (at) void readConversation(at);
+void follow();

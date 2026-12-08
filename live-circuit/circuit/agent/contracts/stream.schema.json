@@ -1,0 +1,159 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "One occurrence on the conversations' live stream",
+ "description": "What the coding agent's page receives on follow-agent-conversations (GET /conversations/events, server-sent events): every occurrence of the open conversation as it happens and each change to the person's others, each event with a stable ID the stream resumes after (?after=<id>, or Last-Event-ID). A line, a turn started or changed (its lines arrive as lines), the queue as it now stands, a conversation's title or working state for the list, and `live` once a resumed stream has sent everything the screen missed. A repeated ID changes nothing. The page is aligned to the command's own contract once the catalogue publishes it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "event",
+  "id",
+  "data"
+ ],
+ "properties": {
+  "event": {
+   "enum": [
+    "line",
+    "turn",
+    "queue",
+    "conversation",
+    "live"
+   ]
+  },
+  "id": {
+   "type": "string",
+   "pattern": "^[A-Za-z0-9:._-]{1,200}$"
+  },
+  "data": {
+   "type": "object"
+  }
+ },
+ "allOf": [
+  {
+   "if": {
+    "properties": {
+     "event": {
+      "const": "line"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "conversationId",
+       "turnId",
+       "line"
+      ],
+      "properties": {
+       "conversationId": {
+        "type": "string"
+       },
+       "turnId": {
+        "type": "string"
+       },
+       "line": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "event": {
+      "const": "turn"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "conversationId",
+       "turn"
+      ],
+      "properties": {
+       "conversationId": {
+        "type": "string"
+       },
+       "turn": {
+        "type": "object"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "event": {
+      "const": "queue"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "conversationId",
+       "queue"
+      ],
+      "properties": {
+       "conversationId": {
+        "type": "string"
+       },
+       "queue": {
+        "type": "array"
+       }
+      }
+     }
+    }
+   }
+  },
+  {
+   "if": {
+    "properties": {
+     "event": {
+      "const": "conversation"
+     }
+    }
+   },
+   "then": {
+    "properties": {
+     "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "conversationId",
+       "title",
+       "working"
+      ],
+      "properties": {
+       "conversationId": {
+        "type": "string"
+       },
+       "title": {
+        "type": [
+         "string",
+         "null"
+        ]
+       },
+       "working": {
+        "type": "boolean"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

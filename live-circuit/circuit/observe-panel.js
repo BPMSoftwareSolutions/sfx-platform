@@ -110,7 +110,9 @@ export async function readEventStream(response, receive) {
             await reader.cancel();
             throw new Error('The event stream ended during its session check.');
           }
-          await receive(kind, JSON.parse(data));
+          // A stream that resumes after the last ID it sent (the coding agent's) names each event's ID too.
+          const id = lines.find(line => line.startsWith('id:'))?.slice(3).trim() ?? null;
+          await receive(kind, JSON.parse(data), id);
         }
       }
       if (done) return;

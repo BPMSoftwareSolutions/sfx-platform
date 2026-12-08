@@ -6,8 +6,9 @@
 // channel says (status). The shell is mounted before any read. A client adds only its frame and its carriers: the web's
 // (the gateway's session, the site's storage, the browser's tabs) or the desktop's (window.sidefx, the window's tabs,
 // the operating system's store), chosen here by whether the desktop's bridge is present.
-//   mountShell({ place, section, view, subject, steps, views, reload, signIn, signedIn, changed })
-//     → { page, root, update(state), status(id, said), command(id), signIn(), session() }
+//   mountShell({ place, section, view, subject, steps, views, list, reload, signIn, signedIn, changed })
+//     → { page, root, update(state), list(state), status(id, said), command(id), signIn(), session() }
+//   list: a place's own list (the coding agent's conversations), drawn in the sections column from what the page read.
 //   reload(): what Reload does on the page (else the page loads again); signIn: false keeps the sheet closed on mount;
 //   signedIn(): what follows a sign-in (else the page loads again); changed({ session, release }): told after each draw.
 import { navigation as N, shells, blocks, sizes } from './shell-data.js';
@@ -125,7 +126,9 @@ export function mountShell(initial) {
   const st = { place: initial.place, section: initial.section ?? null, view: initial.view ?? null, subject: initial.subject ?? null,
     steps: initial.steps ?? [], views: initial.views ?? {}, overlay: null, sheet: { error: '', progress: '', workspace: '' },
     session: { state: 'checking', who: '', expires: null, workspace: '', environment: '' }, release: null,
-    said: { channel: null }, collapsed: false, account: false };
+    said: { channel: null }, collapsed: false, account: false,
+    // A place's own list (navigation `list`): what the page read into it, the one open, and what the page said of its read.
+    list: { items: [], current: null, said: '', ...initial.list } };
   try { st.collapsed = localStorage.getItem('sfx.rail') === 'collapsed'; } catch {}
   const place = () => places.get(st.place);
   const root = document.createElement('div');
@@ -173,6 +176,14 @@ export function mountShell(initial) {
     return { label: N.sections.label, place: p.label, glyph: p.glyph,
       items: p.sections.map(s => ({ id: s.id, href: addressOf(p, s.id), label: s.label, glyph: s.glyph, about: s.about, current: s.id === st.section ? 'page' : '' })) };
   }
+  function listSlots() {
+    const p = place(), L = p.list, at = addressOf(p);
+    return { label: L.label, place: p.label, glyph: p.glyph,
+      fresh: L.fresh.label, 'fresh-href': at, 'fresh-glyph': L.fresh.glyph, 'fresh-about': L.fresh.about, 'fresh-current': st.list.current ? '' : 'page',
+      items: st.list.items.map(i => ({ id: i.id, href: at + '?' + new URLSearchParams({ [L.key]: i.id }), label: i.label, glyph: L.glyph,
+        current: i.id === st.list.current ? 'page' : '', working: !!i.working, 'working-label': L.working })),
+      said: st.list.said || '' };
+  }
   function statusSlots() {
     const s = st.session, state = N.session.states.find(x => x.id === s.state) ?? N.session.states[1];
     const item = id => N.status.find(x => x.id === id);
@@ -216,7 +227,9 @@ export function mountShell(initial) {
     shell.classList.toggle('pp-rail-collapsed', st.collapsed);
     redraw(hosts.bar, n => draw(n, 'pp-bar', barSlots()));
     redraw(hosts.rail, n => draw(n, 'pp-rail', railSlots()));
-    if (p.sections) redraw(hosts.sections, n => draw(n, 'pp-sections', sectionSlots())); else hosts.sections.replaceChildren();
+    if (p.sections) redraw(hosts.sections, n => draw(n, 'pp-sections', sectionSlots()));
+    else if (p.list) redraw(hosts.sections, n => draw(n, 'pp-list', listSlots()));
+    else hosts.sections.replaceChildren();
     redraw(hosts.trail, n => draw(n, 'pp-trail', trailSlots()));
     redraw(hosts.status, n => draw(n, 'pp-status', statusSlots()));
     redraw(hosts.tabs, n => draw(n, 'pp-tabs', tabsSlots()));
@@ -389,6 +402,8 @@ export function mountShell(initial) {
     page: hosts.page,
     root,
     update(next) { Object.assign(st, Object.fromEntries(Object.entries(next).filter(([, v]) => v !== undefined))); render(); },
+    // What a place's list holds, as the page read it: { items: [{ id, label, working }], current, said }.
+    list(next) { st.list = { ...st.list, ...next }; render(); },
     status: say,
     command: run,
     signIn() { st.overlay = 'sheet'; render(); },

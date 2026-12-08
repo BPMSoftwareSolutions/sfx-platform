@@ -1,0 +1,32 @@
+{
+ "$schema": "contracts/registry.schema.json",
+ "documents": [
+  {
+   "file": "data/surface.json",
+   "as": "surface"
+  },
+  {
+   "file": "data/commands.json",
+   "as": "commands"
+  },
+  {
+   "file": "data/keys.json",
+   "as": "keys"
+  },
+  {
+   "file": "data/look.json",
+   "as": "look"
+  }
+ ],
+ "contracts": [
+  "contracts/commands.schema.json",
+  "contracts/conversation.schema.json",
+  "contracts/keys.schema.json",
+  "contracts/list.schema.json",
+  "contracts/look.schema.json",
+  "contracts/registry.schema.json",
+  "contracts/stream.schema.json",
+  "contracts/surface.schema.json",
+  "contracts/view.schema.json"
+ ]
+}

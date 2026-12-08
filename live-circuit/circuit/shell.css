@@ -96,6 +96,16 @@ html[data-theme="dark"] .pp-theme-dark, html[data-theme="light"] .pp-theme-light
 .pp-section { display: flex; align-items: center; gap: .55rem; padding: .42rem .55rem; border-radius: .45rem; color: var(--pp-ink); text-decoration: none; }
 .pp-section:hover { background: var(--pp-accent-soft); }
 .pp-section[aria-current] { background: var(--pp-accent-soft); color: var(--pp-accent); font-weight: 700; box-shadow: inset 3px 0 0 var(--pp-accent); }
+/* a place's own list in the same column: the new one, the list's heading, each item (one whose work goes on marked), what the page said */
+.pp-list { grid-template-rows: auto auto auto minmax(0, 1fr) auto; min-height: 0; max-height: 100%; }
+.pp-list-group { margin: .7rem 0 .15rem; padding: 0 .55rem; color: var(--pp-muted); font-size: .72rem; font-weight: 700; }
+.pp-list .pp-sections-list { overflow-y: auto; overflow-x: hidden; align-content: start; min-width: 0; }
+.pp-list .pp-sections-list > li, .pp-list-item { min-width: 0; }
+.pp-list-title { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-list-working { width: .5rem; height: .5rem; flex: none; border-radius: 50%; background: var(--pp-accent); animation: pp-list-pulse 1.4s ease-in-out infinite; }
+@keyframes pp-list-pulse { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { .pp-list-working { animation: none; } }
+.pp-list-said { margin: .4rem 0 0; padding: 0 .55rem; color: var(--pp-muted); font-size: .78rem; line-height: 1.4; }
 
 /* the trail: Back and Forward, the steps from the place, the switch between a place's views, Reload and Copy link */
 .pp-trail { display: flex; align-items: center; gap: .6rem; min-height: 2.6rem; padding: .3rem 1rem; border-bottom: 1px solid var(--pp-line); background: var(--pp-bg); }
@@ -219,6 +229,9 @@ html[data-theme="dark"] .pp-theme-dark, html[data-theme="light"] .pp-theme-light
   .pp-sections-head { display: none; }
   .pp-sections-list { display: flex; gap: .35rem; }
   .pp-section { flex: none; padding: .3rem .6rem; border: 1px solid var(--pp-line); border-radius: 1rem; white-space: nowrap; font-size: .82rem; }
+  .pp-list { display: flex; align-items: center; gap: .35rem; max-height: none; }
+  .pp-list-group, .pp-list-said { display: none; }
+  .pp-list-title { max-width: 12rem; }
   .pp-search { max-width: none; margin: 0; padding: .4rem .6rem; }
   .pp-search .pp-kbd, .pp-env, .pp-themes, .pp-brand-name { display: none; }
   .pp-trail { padding: .25rem .6rem; }

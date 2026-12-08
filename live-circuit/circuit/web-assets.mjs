@@ -3,6 +3,7 @@ import consoleRegistry from './console/registry.json' with { type: 'json' };
 import experienceRegistry from './experience/registry.json' with { type: 'json' };
 import workbenchRegistry from './workbench/registry.json' with { type: 'json' };
 import apiCatalogueRegistry from './api-catalogue/registry.json' with { type: 'json' };
+import agentRegistry from './agent/registry.json' with { type: 'json' };
 import shellRegistry from './shell/registry.json' with { type: 'json' };
 import navigation from './shell/data/navigation.json' with { type: 'json' };
 const consoleType = { json: 'application/json; charset=utf-8', png: 'image/png' };
@@ -16,10 +17,13 @@ const workbenchModules = ['page','data','app','camera','morph','draw','layout','
 // The API catalogue's own files, exactly as its registry lists them, and the modules of its own its page reaches (the rest are Maintenance's).
 const apiCatalogueFiles = ['registry.json', ...apiCatalogueRegistry.documents.map(d => d.file), ...apiCatalogueRegistry.contracts];
 const apiCatalogueModules = ['page','data','app','canvas','lens','model','catalogue-of','host-of','run-circuit-of','sha256'];
+// The coding agent's own files, exactly as its registry lists them, and its own modules (it reaches the shell's, the stream reader and Maintenance's morph and runs).
+const agentFiles = ['registry.json', ...agentRegistry.documents.map(d => d.file), ...agentRegistry.contracts];
+const agentModules = ['page','data','app'];
 // The one shell's own files, exactly as its registry lists them.
 const shellFiles = ['registry.json', ...shellRegistry.documents.map(d => d.file), ...shellRegistry.contracts];
 // The navigation's other places, each at its address (and each section's), on the one place page (place.html).
-const placeAddresses = navigation.places.filter(p => !['explorer', 'maintenance', 'api-catalogue'].includes(p.id))
+const placeAddresses = navigation.places.filter(p => !['explorer', 'maintenance', 'api-catalogue', 'agent'].includes(p.id))
   .flatMap(p => p.sections ? p.sections.map(s => p.address.replace('{section}', s.id)) : [p.address]);
 export const CIRCUIT_FILES = new Map([
   // The one shell both apps draw (shell.js), its engine and its own data.
@@ -51,6 +55,11 @@ export const CIRCUIT_FILES = new Map([
   ['/circuit/api-catalogue.css', ['api-catalogue.css', 'text/css; charset=utf-8']],
   ...apiCatalogueModules.map(name => ['/circuit/api-catalogue/js/' + name + '.js', ['api-catalogue/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
   ...apiCatalogueFiles.map(file => ['/circuit/api-catalogue/' + file, ['api-catalogue/' + file, 'application/json; charset=utf-8']]),
+  // The coding agent (/circuit/agent): its page, its look and its own data.
+  ['/circuit/agent', ['agent.html', 'text/html; charset=utf-8']],
+  ['/circuit/agent.css', ['agent.css', 'text/css; charset=utf-8']],
+  ...agentModules.map(name => ['/circuit/agent/js/' + name + '.js', ['agent/js/' + name + '.js', 'text/javascript; charset=utf-8']]),
+  ...agentFiles.map(file => ['/circuit/agent/' + file, ['agent/' + file, 'application/json; charset=utf-8']]),
   ['/', ['home.html', 'text/html; charset=utf-8']],
   ['/index.html', ['home.html', 'text/html; charset=utf-8']],
   ['/get-started', ['get-started.html', 'text/html; charset=utf-8']],
@@ -120,7 +129,7 @@ export const CIRCUIT_FILES = new Map([
 // Declared pages share one generic shell under /circuit/<slug>. Exact map
 // entries always win; these slugs stay reserved so a declaration can never
 // shadow login, the Explorer, a deck route or a client module.
-export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'estate', 'deck', 'decks', 'deck-slide',
+export const reservedCircuitSlugs = new Set(['console', 'generated', 'login', 'home', 'explorer', 'experience', 'ontology', 'maintenance', 'mcp', 'workbench', 'workbench.html', 'workbench.css', 'api-catalogue', 'api-catalogue.html', 'api-catalogue.css', 'agent', 'agent.html', 'agent.css', 'estate', 'deck', 'decks', 'deck-slide',
   'projects', 'providers', 'build', 'services', 'workspace', 'shell', 'place.html', 'place.js',
   'assets', 'page.html', 'page.js', 'page-runtime.js', 'ui-components.js',
   'view', 'view.html', 'view-runtime.js', 'region-runtime.js', 'explorer-shell.js', 'footer.js']);

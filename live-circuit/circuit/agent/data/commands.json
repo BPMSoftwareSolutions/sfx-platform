@@ -1,0 +1,60 @@
+{
+ "$schema": "contracts/commands.schema.json",
+ "about": "The API capability catalogue's commands the coding agent's page calls, as the sfx-website design coding-agent names them (README, The commands the app calls): a command that only reads answers by its route, so looking admits no run; a command that changes something is admitted through POST /runs on the person's word, its request whole at its input's root. The page keeps nothing of a conversation: the identity database keeps it, these commands manage it. Until the catalogue publishes one, the page says so in its words (`why`) and keeps the person's message.",
+ "namespace": "sidefx:capabilities",
+ "absent": [
+  "OPERATION_NOT_DECLARED",
+  "CAPABILITY_NOT_FOUND",
+  "LIVE_CIRCUIT_CAPABILITY_NOT_FOUND"
+ ],
+ "commands": [
+  {
+   "id": "list-agent-conversations",
+   "kind": "read",
+   "route": "/workspace/conversations",
+   "why": "Your conversations are listed once it is."
+  },
+  {
+   "id": "read-agent-conversation",
+   "kind": "read",
+   "route": "/workspace/conversations/{conversationId}",
+   "why": "This conversation is drawn once it is."
+  },
+  {
+   "id": "follow-agent-conversations",
+   "kind": "read",
+   "route": "/workspace/conversations/events",
+   "why": "The conversation is followed live once it is."
+  },
+  {
+   "id": "send-agent-message",
+   "kind": "run",
+   "why": "Nothing was sent."
+  },
+  {
+   "id": "withdraw-agent-message",
+   "kind": "run",
+   "why": "The message is still queued."
+  },
+  {
+   "id": "stop-agent-turn",
+   "kind": "run",
+   "why": "The turn goes on."
+  },
+  {
+   "id": "resume-agent-turn",
+   "kind": "run",
+   "why": "The turn stays stopped."
+  },
+  {
+   "id": "arrange-agent-conversation",
+   "kind": "run",
+   "why": "The conversation stays as it is."
+  },
+  {
+   "id": "keep-agent-attachment",
+   "kind": "run",
+   "why": "The file was not kept, and nothing was sent."
+  }
+ ]
+}

@@ -1,0 +1,99 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "The keys the conversation answers",
+ "description": "The sfx-website design coding-agent's key contract (contracts/keys.draft.schema.json), the platform's copy: each binding sends the command a click on the same control sends, pressed where it says, in the states it names.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "keys"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/keys.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "keys": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "id",
+     "keys",
+     "cmd",
+     "word"
+    ],
+    "properties": {
+     "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z-]*$"
+     },
+     "keys": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "type": "string",
+       "pattern": "^((Ctrl|Alt|Shift|Meta)\\+)*[A-Za-z0-9]+$"
+      }
+     },
+     "in": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "enum": [
+        "composer",
+        "page"
+       ]
+      }
+     },
+     "when": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+       "enum": [
+        "menu",
+        "running",
+        "busy",
+        "behind",
+        "draft"
+       ]
+      }
+     },
+     "cmd": {
+      "type": "object",
+      "minProperties": 1,
+      "maxProperties": 1,
+      "properties": {
+       "send": {
+        "enum": [
+         "steer",
+         "queue"
+        ]
+       },
+       "menu": {
+        "type": "null"
+       },
+       "stop": {
+        "const": true
+       },
+       "latest": {
+        "const": true
+       }
+      },
+      "additionalProperties": false
+     },
+     "word": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ }
+}

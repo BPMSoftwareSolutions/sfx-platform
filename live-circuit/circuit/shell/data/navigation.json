@@ -98,6 +98,28 @@
    }
   },
   {
+   "id": "agent",
+   "label": "Coding agent",
+   "glyph": "chat",
+   "group": "main",
+   "address": "/circuit/agent",
+   "title": "Conversations",
+   "about": "One conversation with SideFX's agent. Ask anything, or describe a change: the agent's turn grows under your message in plain words, each line opening onto what it names at the revision it pinned, while you keep typing, steer it, queue a follow-up, stop it, or open Maintenance and come back.",
+   "needs": "session",
+   "list": {
+    "label": "Conversations",
+    "glyph": "chat",
+    "fresh": {
+     "label": "New conversation",
+     "glyph": "compose",
+     "about": "A new conversation, its composer ready."
+    },
+    "working": "Still working",
+    "key": "conversation",
+    "about": "Every conversation of yours, kept with you, so every device draws the same; one whose work is going on is marked."
+   }
+  },
+  {
    "id": "maintenance",
    "label": "Maintenance",
    "glyph": "wand",

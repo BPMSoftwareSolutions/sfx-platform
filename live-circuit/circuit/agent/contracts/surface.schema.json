@@ -1,0 +1,346 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Every word the coding agent draws that no read carries",
+ "description": "The sfx-website design coding-agent's words for the thread, the composer and the transcript, and the platform's own for what the page says while it reads, a line's object and run, and a command the catalogue does not publish yet. A word fills its {slots} from what it is drawn for. Every group is closed and every word required, so a word the page draws is a word here.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "$schema",
+  "about",
+  "agent",
+  "fresh",
+  "page",
+  "top",
+  "thread",
+  "composer",
+  "inspect",
+  "transcript"
+ ],
+ "properties": {
+  "$schema": {
+   "const": "contracts/surface.schema.json"
+  },
+  "about": {
+   "type": "string",
+   "minLength": 1
+  },
+  "agent": {
+   "$ref": "#/$defs/words"
+  },
+  "fresh": {
+   "$ref": "#/$defs/words"
+  },
+  "page": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "reading",
+    "listReading",
+    "listNone",
+    "absent",
+    "refused",
+    "sending",
+    "kept"
+   ],
+   "properties": {
+    "reading": {
+     "$ref": "#/$defs/words"
+    },
+    "listReading": {
+     "$ref": "#/$defs/words"
+    },
+    "listNone": {
+     "$ref": "#/$defs/words"
+    },
+    "absent": {
+     "$ref": "#/$defs/words"
+    },
+    "refused": {
+     "$ref": "#/$defs/words"
+    },
+    "sending": {
+     "$ref": "#/$defs/words"
+    },
+    "kept": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "top": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "export"
+   ],
+   "properties": {
+    "export": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "thread": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "hello",
+    "revision",
+    "attempts",
+    "pendingLast",
+    "answered",
+    "approveOr",
+    "done",
+    "steerTaken",
+    "steerWaiting",
+    "recovered",
+    "lost",
+    "lostFor",
+    "elapsed",
+    "working",
+    "stopping",
+    "stopped",
+    "resume",
+    "worked",
+    "latest",
+    "queued",
+    "unfolded",
+    "unqueue"
+   ],
+   "properties": {
+    "hello": {
+     "$ref": "#/$defs/words"
+    },
+    "revision": {
+     "$ref": "#/$defs/words"
+    },
+    "attempts": {
+     "$ref": "#/$defs/words"
+    },
+    "pendingLast": {
+     "$ref": "#/$defs/words"
+    },
+    "answered": {
+     "$ref": "#/$defs/words"
+    },
+    "approveOr": {
+     "$ref": "#/$defs/words"
+    },
+    "done": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "changed",
+      "checked",
+      "open"
+     ],
+     "properties": {
+      "changed": {
+       "$ref": "#/$defs/words"
+      },
+      "checked": {
+       "$ref": "#/$defs/words"
+      },
+      "open": {
+       "$ref": "#/$defs/words"
+      }
+     }
+    },
+    "steerTaken": {
+     "$ref": "#/$defs/words"
+    },
+    "steerWaiting": {
+     "$ref": "#/$defs/words"
+    },
+    "recovered": {
+     "$ref": "#/$defs/words"
+    },
+    "lost": {
+     "$ref": "#/$defs/words"
+    },
+    "lostFor": {
+     "$ref": "#/$defs/words"
+    },
+    "elapsed": {
+     "$ref": "#/$defs/words"
+    },
+    "working": {
+     "$ref": "#/$defs/words"
+    },
+    "stopping": {
+     "$ref": "#/$defs/words"
+    },
+    "stopped": {
+     "$ref": "#/$defs/words"
+    },
+    "resume": {
+     "$ref": "#/$defs/words"
+    },
+    "worked": {
+     "$ref": "#/$defs/words"
+    },
+    "latest": {
+     "$ref": "#/$defs/words"
+    },
+    "queued": {
+     "$ref": "#/$defs/words"
+    },
+    "unfolded": {
+     "$ref": "#/$defs/words"
+    },
+    "unqueue": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "composer": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "label",
+    "placeholder",
+    "placeholderBusy",
+    "add",
+    "attach",
+    "local",
+    "localSub",
+    "detach",
+    "chipTitle",
+    "chipState",
+    "chipLost",
+    "chipNone",
+    "stop",
+    "queue",
+    "queueTitle",
+    "steer",
+    "send",
+    "note"
+   ],
+   "properties": {
+    "label": {
+     "$ref": "#/$defs/words"
+    },
+    "placeholder": {
+     "$ref": "#/$defs/words"
+    },
+    "placeholderBusy": {
+     "$ref": "#/$defs/words"
+    },
+    "add": {
+     "$ref": "#/$defs/words"
+    },
+    "attach": {
+     "$ref": "#/$defs/words"
+    },
+    "local": {
+     "$ref": "#/$defs/words"
+    },
+    "localSub": {
+     "$ref": "#/$defs/words"
+    },
+    "detach": {
+     "$ref": "#/$defs/words"
+    },
+    "chipTitle": {
+     "$ref": "#/$defs/words"
+    },
+    "chipState": {
+     "$ref": "#/$defs/words"
+    },
+    "chipLost": {
+     "$ref": "#/$defs/words"
+    },
+    "chipNone": {
+     "$ref": "#/$defs/words"
+    },
+    "stop": {
+     "$ref": "#/$defs/words"
+    },
+    "queue": {
+     "$ref": "#/$defs/words"
+    },
+    "queueTitle": {
+     "$ref": "#/$defs/words"
+    },
+    "steer": {
+     "$ref": "#/$defs/words"
+    },
+    "send": {
+     "$ref": "#/$defs/words"
+    },
+    "note": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "inspect": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "object",
+    "kind",
+    "id",
+    "revision",
+    "digest",
+    "run",
+    "openRun",
+    "declaration",
+    "members",
+    "nothing"
+   ],
+   "properties": {
+    "object": {
+     "$ref": "#/$defs/words"
+    },
+    "kind": {
+     "$ref": "#/$defs/words"
+    },
+    "id": {
+     "$ref": "#/$defs/words"
+    },
+    "revision": {
+     "$ref": "#/$defs/words"
+    },
+    "digest": {
+     "$ref": "#/$defs/words"
+    },
+    "run": {
+     "$ref": "#/$defs/words"
+    },
+    "openRun": {
+     "$ref": "#/$defs/words"
+    },
+    "declaration": {
+     "$ref": "#/$defs/words"
+    },
+    "members": {
+     "$ref": "#/$defs/words"
+    },
+    "nothing": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "transcript": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "person",
+    "file"
+   ],
+   "properties": {
+    "person": {
+     "$ref": "#/$defs/words"
+    },
+    "file": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  }
+ },
+ "$defs": {
+  "words": {
+   "type": "string",
+   "minLength": 1,
+   "maxLength": 400
+  }
+ }
+}

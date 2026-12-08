@@ -1,0 +1,167 @@
+{
+ "$schema": "contracts/block.schema.json",
+ "id": "pp-list",
+ "label": "List",
+ "meaning": "The open place's list beside the rail, where another place keeps its sections, the same in both apps: the place's name, the action that opens a new one, each item the page read (the open one lit, one whose work goes on marked) and what the page said of its read. Each item is drawn with its id and name as data for the parity check.",
+ "slots": {
+  "label": {
+   "kind": "text",
+   "required": true
+  },
+  "place": {
+   "kind": "text",
+   "required": true
+  },
+  "glyph": {
+   "kind": "value",
+   "required": true
+  },
+  "fresh": {
+   "kind": "text",
+   "required": true
+  },
+  "fresh-href": {
+   "kind": "text",
+   "required": true
+  },
+  "fresh-glyph": {
+   "kind": "value",
+   "required": true
+  },
+  "fresh-about": {
+   "kind": "text",
+   "required": true
+  },
+  "fresh-current": {
+   "kind": "value"
+  },
+  "items": {
+   "kind": "list",
+   "required": true,
+   "fields": {
+    "id": "value",
+    "href": "text",
+    "label": "text",
+    "glyph": "value",
+    "current": "value",
+    "working": "flag",
+    "working-label": "text"
+   }
+  },
+  "said": {
+   "kind": "text"
+  }
+ },
+ "parts": [
+  {
+   "tag": "nav",
+   "class": "pp-sections pp-list",
+   "attrs": {
+    "aria-label": "@label",
+    "data-pp-list": "@label"
+   },
+   "children": [
+    {
+     "tag": "p",
+     "class": "pp-sections-head",
+     "children": [
+      {
+       "icon": "@glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@place"
+      }
+     ]
+    },
+    {
+     "tag": "a",
+     "class": "pp-section pp-list-fresh",
+     "attrs": {
+      "href": "@fresh-href",
+      "aria-current": "@fresh-current",
+      "data-pp-list-fresh": "@fresh-href",
+      "data-pp-label": "@fresh",
+      "data-pp-glyph": "@fresh-glyph"
+     },
+     "children": [
+      {
+       "icon": "@fresh-glyph",
+       "size": "sm"
+      },
+      {
+       "tag": "span",
+       "text": "@fresh"
+      },
+      {
+       "tag": "span",
+       "class": "pp-pop pp-pop-side",
+       "attrs": {
+        "role": "tooltip"
+       },
+       "text": "@fresh-about"
+      }
+     ]
+    },
+    {
+     "tag": "p",
+     "class": "pp-list-group",
+     "text": "@label"
+    },
+    {
+     "tag": "ul",
+     "class": "pp-sections-list",
+     "children": [
+      {
+       "tag": "li",
+       "each": "@items",
+       "as": "i",
+       "children": [
+        {
+         "tag": "a",
+         "class": "pp-section pp-list-item",
+         "attrs": {
+          "href": "@i/href",
+          "aria-current": "@i/current",
+          "data-pp-list-item": "@i/id",
+          "data-pp-label": "@i/label"
+         },
+         "children": [
+          {
+           "icon": "@i/glyph",
+           "size": "sm"
+          },
+          {
+           "tag": "span",
+           "class": "pp-list-title",
+           "text": "@i/label"
+          },
+          {
+           "tag": "span",
+           "class": "pp-list-working",
+           "when": "@i/working",
+           "attrs": {
+            "role": "img",
+            "aria-label": "@i/working-label"
+           }
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tag": "p",
+     "class": "pp-list-said",
+     "when": "@said",
+     "attrs": {
+      "role": "status"
+     },
+     "text": "@said"
+    }
+   ]
+  }
+ ]
+}

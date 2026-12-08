@@ -26,6 +26,10 @@
    "as": "block"
   },
   {
+   "file": "data/blocks/pp-list.json",
+   "as": "block"
+  },
+  {
    "file": "data/blocks/pp-palette.json",
    "as": "block"
   },

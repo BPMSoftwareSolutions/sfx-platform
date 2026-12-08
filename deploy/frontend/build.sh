@@ -33,13 +33,13 @@ grep -Eiq '^Location: /circuit/login\?return=%2Fcircuit%2Fexplorer[[:space:]]*$'
 curl -fsS "$origin/circuit/explorer.js" -o "$context/module"
 cmp "$context/module" "$context/image/public/explorer.js"
 [[ $(curl -fsS -o /dev/null -w '%{content_type}' "$origin/circuit/maintenance-model.mjs") == text/javascript* ]]
-# Maintenance (its three ways in) and the API catalogue are served in the browser as in the desktop: each behind
+# Maintenance (its three ways in), the API catalogue and the coding agent are served in the browser as in the desktop: each behind
 # sign-in, with its page's module and its registry as prepared.
-for page in maintenance ontology mcp api-catalogue; do
+for page in maintenance ontology mcp api-catalogue agent; do
   curl -sS -D "$context/$page" -o /dev/null "$origin/circuit/$page"
   grep -Eiq "^Location: /circuit/login\?return=%2Fcircuit%2F$page[[:space:]]*$" "$context/$page"
 done
-for part in workbench api-catalogue; do
+for part in workbench api-catalogue agent; do
   curl -fsS "$origin/circuit/$part/js/page.js" -o "$context/$part-module"
   cmp "$context/$part-module" "$context/image/public/$part/js/page.js"
   curl -fsS "$origin/circuit/$part/registry.json" -o "$context/$part-registry"

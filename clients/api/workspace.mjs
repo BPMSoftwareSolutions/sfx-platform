@@ -180,6 +180,25 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     // The host's hosted-execution profile, as the host publishes it: the API catalogue reads the host it is served by from
     // it. Nothing of the client's query leaves.
     if (path === '/workspace/hosted-execution/profile') return forward('/sfx/v1/hosted-execution/profile');
+    // The person's conversations with the coding agent, as the API capability catalogue's commands answer them by their
+    // routes: every one of the person's conversations (list-agent-conversations), one whole (read-agent-conversation),
+    // and the one live stream (follow-agent-conversations), which carries every occurrence of the open conversation and
+    // each change to the others, picked up after the last ID the screen had. Only a conversation's ID and the stream's
+    // cursor leave in their place.
+    if (path === '/workspace/conversations') return forward('/sfx/v1/conversations');
+    if (path === '/workspace/conversations/events') {
+      const given = new URLSearchParams(url.search), query = new URLSearchParams();
+      const valid = { conversation: v => /^[A-Za-z0-9-]{1,80}$/.test(v), after: v => /^[A-Za-z0-9:._-]{1,200}$/.test(v) };
+      for (const [key, check] of Object.entries(valid)) {
+        const value = given.get(key);
+        if (value == null || value === '') continue;
+        if (!check(value)) return Response.json({ error: 'CONVERSATION_STREAM_QUERY_INVALID' }, { status: 400 });
+        query.set(key, value);
+      }
+      return forward('/sfx/v1/conversations/events' + (query.size ? '?' + query : ''));
+    }
+    const conversation = /^\/workspace\/conversations\/([A-Za-z0-9-]{1,80})$/.exec(path);
+    if (conversation) return forward('/sfx/v1/conversations/' + conversation[1]);
     const params = new URLSearchParams(url.search);
     const read = workspaceRead(path, params);
     if (read) {

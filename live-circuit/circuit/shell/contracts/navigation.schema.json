@@ -323,6 +323,61 @@
        "items": false
       }
      }
+    },
+    "list": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": [
+      "label",
+      "glyph",
+      "fresh",
+      "working",
+      "key",
+      "about"
+     ],
+     "description": "The person's own list a place keeps in the sections column, where another place keeps its sections: the coding agent's conversations. The shell draws it, the same in both apps; the page reads what is in it from a published read and hands it to the shell (mountShell's list), saying what it read or why it could not. Each item opens at the place's address with its ID. A place has sections, views or a list, never two.",
+     "properties": {
+      "label": {
+       "$ref": "#/$defs/label",
+       "description": "The list's accessible name, and its group's heading."
+      },
+      "glyph": {
+       "$ref": "#/$defs/glyph",
+       "description": "What each item wears."
+      },
+      "fresh": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "label",
+        "glyph",
+        "about"
+       ],
+       "description": "The action at the list's head that opens a new one at the place's address.",
+       "properties": {
+        "label": {
+         "$ref": "#/$defs/label"
+        },
+        "glyph": {
+         "$ref": "#/$defs/glyph"
+        },
+        "about": {
+         "$ref": "#/$defs/words"
+        }
+       }
+      },
+      "working": {
+       "$ref": "#/$defs/label",
+       "description": "The accessible name of the mark an item wears while its work goes on."
+      },
+      "key": {
+       "$ref": "#/$defs/name",
+       "description": "The address query that names an item: /circuit/<place>?<key>=<id>."
+      },
+      "about": {
+       "$ref": "#/$defs/words"
+      }
+     }
     }
    },
    "dependentRequired": {
@@ -343,9 +398,25 @@
     ]
    },
    "not": {
-    "required": [
-     "sections",
-     "views"
+    "anyOf": [
+     {
+      "required": [
+       "sections",
+       "views"
+      ]
+     },
+     {
+      "required": [
+       "sections",
+       "list"
+      ]
+     },
+     {
+      "required": [
+       "views",
+       "list"
+      ]
+     }
     ]
    }
   },
