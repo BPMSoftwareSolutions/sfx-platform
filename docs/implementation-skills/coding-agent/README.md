@@ -57,7 +57,9 @@ sfx-api operation.
   hands the shell its items and what it said of its read with `shell.list({ items, current, said })`. A page never
   draws a list or side panel of its own.
 - **The reads, in both apps:** `clients/api/workspace.mjs` passes `/workspace/conversations`,
-  `/workspace/conversations/{id}` and `/workspace/conversations/events` to the API host's routes.
+  `/workspace/conversations/{id}` and `/workspace/conversations/events` to the API host's routes:
+  `/sfx/v1/conversations`, `/sfx/v1/conversations/{id}` and `/sfx/v1/conversation-events`, a route of its own
+  because sfx-api's catalogue refuses one a conversation's address would also match.
 
 ## How to change it
 

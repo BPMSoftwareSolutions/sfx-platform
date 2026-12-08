@@ -8,6 +8,10 @@
   "conversations"
  ],
  "properties": {
+  "contractId": {
+   "const": "agent-conversation-list.v1",
+   "description": "The contract the catalogue answers it under."
+  },
   "conversations": {
    "type": "array",
    "items": {

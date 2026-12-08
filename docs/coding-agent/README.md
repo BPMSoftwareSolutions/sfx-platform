@@ -48,10 +48,11 @@ follows it:
    | --- | --- |
    | `/workspace/conversations` | `/sfx/v1/conversations` |
    | `/workspace/conversations/{id}` | `/sfx/v1/conversations/{id}` |
-   | `/workspace/conversations/events?conversation&after` | `/sfx/v1/conversations/events` |
+   | `/workspace/conversations/events?conversation&after` | `/sfx/v1/conversation-events` |
 
    Only a conversation's ID and the stream's cursor leave. Any other query member is dropped, and a malformed one is
-   refused. The stream reader (`observe-panel.js` `readEventStream`) now passes each event's ID, so the page can
+   refused. The stream has a route of its own: sfx-api's catalogue refuses a route that a conversation's address
+   (`/conversations/{conversationId}`) would also match. The stream reader (`observe-panel.js` `readEventStream`) now passes each event's ID, so the page can
    resume after the last one.
 
 ## What the page reads, and what it admits
@@ -69,7 +70,13 @@ follows it:
   - Stop admits `stop-agent-turn` and Resume admits `resume-agent-turn`;
   - taking back a queued message admits `withdraw-agent-message`.
 
-  The page mints each message's ID.
+  The page mints each message's ID. A run whose occurrence the catalogue refused (`status: REFUSED`) is drawn as
+  that command's refusal, with the rule it broke (`detail`, else `code`), and a message comes back to the composer
+  (`app.js` `sentOf`).
+- **Not followed live, the page reads again once a command is done.** Until `follow-agent-conversations` is
+  published, a command the person's word admitted is followed on its own run's event stream to its end. Then the list
+  and the open conversation are read again (`app.js` `rereadOf`). A file kept changes no conversation, so nothing is
+  read again for it. Followed live, the stream says what changed.
 - **The screen, per device.** Which lines are open, the anchor, whether it follows the latest and the draft are
   kept in `localStorage` under `sfx.agent.screen.<id>`, so leaving for Explorer and coming back lands where it was.
   Nothing else of a conversation is kept.

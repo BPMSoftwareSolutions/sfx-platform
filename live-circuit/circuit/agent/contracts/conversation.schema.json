@@ -12,6 +12,10 @@
   "queue"
  ],
  "properties": {
+  "contractId": {
+   "const": "agent-conversation.v1",
+   "description": "The contract the catalogue answers it under."
+  },
   "conversationId": {
    "$ref": "#/$defs/id"
   },

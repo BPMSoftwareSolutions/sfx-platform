@@ -76,6 +76,28 @@ export const failed = (S, what, failure) => ({ ...S, [what]: { ...S[what], state
 /** The stream followed: after a drop, everything it sends until `live` is counted as recovered. @param {any} S */
 export const linked = (S) => ({ ...S, link: { state: 'live', code: null, lost: null }, recovering: S.link.state === 'lost' ? {} : null });
 
+/**
+ * What an admission came to, as `step` takes it (`sent`): a run that answered its occurrence is sent; a run whose occurrence the
+ * catalogue refused (status REFUSED, its code and the rule it broke), a command the catalogue does not publish, and a run that did not
+ * finish are not, each with its code.
+ * @param {string} command @param {any} r what workbench/js/runs.js started answered @param {string[]} absent the codes that say "not published"
+ */
+export function sentOf(command, r, absent) {
+  const refused = !!r.output && typeof r.output === 'object' && r.output.status === 'REFUSED';
+  if ('output' in r && !refused) return { command, ok: true, conversationId: r.output?.conversationId ?? null };
+  const code = refused ? r.output.detail ?? r.output.code ?? 'REFUSED' : r.code ?? null;
+  return { command, ok: false, state: !refused && absent.includes(code) ? 'absent' : 'refused', code };
+}
+
+/**
+ * What the screen reads again once a command it sent is done. Followed live, nothing: the stream says what changed. Otherwise the list,
+ * and the open conversation, for every command that changes a conversation; a file kept changes none.
+ * @param {any} S @param {string} command
+ */
+export const rereadOf = (S, command) => S.link.state === 'live' || command === 'keep-agent-attachment'
+  ? { list: false, conversation: null }
+  : { list: true, conversation: S.conv?.conversationId ?? S.at ?? null };
+
 /** The stream dropped: the cursor holds, and the live line says when it last heard. @param {any} S */
 export const lost = (S) => (S.link.state === 'live' ? { ...S, link: { state: 'lost', code: null, lost: S.now } } : S);
 

@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { problems } from '../contract-check.js';
 import { W, contracts, registry } from './js/data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe } from './js/app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf } from './js/app.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
 
@@ -55,9 +55,10 @@ async function forwarded(path) {
 test('the three reads go to their routes on the API host, and nothing else of them', async () => {
   assert.equal((await forwarded('/workspace/conversations')).to, '/sfx/v1/conversations');
   assert.equal((await forwarded('/workspace/conversations/c-1a2b')).to, '/sfx/v1/conversations/c-1a2b');
-  assert.equal((await forwarded('/workspace/conversations/events')).to, '/sfx/v1/conversations/events');
-  assert.equal((await forwarded('/workspace/conversations/events?conversation=c-1&after=17:4')).to, '/sfx/v1/conversations/events?conversation=c-1&after=17%3A4');
-  assert.equal((await forwarded('/workspace/conversations/events?conversation=c-1&runId=1&token=x')).to, '/sfx/v1/conversations/events?conversation=c-1', 'nothing else of the query leaves');
+  // The stream has a route of its own: the host's catalogue refuses one that a conversation's address would also match (sfx-api, 2026-12-08).
+  assert.equal((await forwarded('/workspace/conversations/events')).to, '/sfx/v1/conversation-events');
+  assert.equal((await forwarded('/workspace/conversations/events?conversation=c-1&after=17:4')).to, '/sfx/v1/conversation-events?conversation=c-1&after=17%3A4');
+  assert.equal((await forwarded('/workspace/conversations/events?conversation=c-1&runId=1&token=x')).to, '/sfx/v1/conversation-events?conversation=c-1', 'nothing else of the query leaves');
   for (const bad of ['?conversation=a/b', '?after=%20', '?conversation=' + 'x'.repeat(81)]) {
     const r = await forwarded('/workspace/conversations/events' + bad);
     assert.equal(r.to, null, bad);
@@ -165,6 +166,43 @@ test('Send admits send-agent-message with the request whole, its file kept first
   assert.equal(back.screen.attach?.name, 'spec.md');
   assert(V.refused?.startsWith('Not available yet: keep-agent-attachment'), V.refused ?? '');
   assert.equal(V.composer.sending, false);
+});
+
+test('a run that answered its occurrence is sent; one whose occurrence the catalogue refused is not, with the code it gave', () => {
+  const absent = W.commands.absent;
+  assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output: { contractId: 'agent-occurrence.v1', status: 'KEPT', conversationId: 'c-9' } }, absent),
+    { command: 'send-agent-message', ok: true, conversationId: 'c-9' });
+  assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output: { status: 'REFUSED', code: 'AGENT_MESSAGE_INVALID', detail: 'AGENT_MESSAGE_TEXT_INVALID' } }, absent),
+    { command: 'send-agent-message', ok: false, state: 'refused', code: 'AGENT_MESSAGE_TEXT_INVALID' });
+  assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output: { status: 'REFUSED', code: 'AGENT_TURN_UNANSWERED' } }, absent),
+    { command: 'send-agent-message', ok: false, state: 'refused', code: 'AGENT_TURN_UNANSWERED' });
+  assert.deepEqual(sentOf('stop-agent-turn', { code: 'CAPABILITY_NOT_FOUND' }, absent), { command: 'stop-agent-turn', ok: false, state: 'absent', code: 'CAPABILITY_NOT_FOUND' });
+  assert.deepEqual(sentOf('stop-agent-turn', { runId: RUN, code: 'RUN_FAILED' }, absent), { command: 'stop-agent-turn', ok: false, state: 'refused', code: 'RUN_FAILED' });
+  // A message sent, the screen sends nothing more, and the refused message comes back to the composer.
+  let S = step(read(initial('c-1', null, 0), conversation([turn('t-1', 'done')])), { form: { prompt: '' } }, W).S;
+  S = step(S, { form: { prompt: 'Too long' } }, W).S;
+  S = step(S, { send: 'steer', messageId: 'm-2' }, W).S;
+  const back = step(S, { sent: sentOf('send-agent-message', { output: { status: 'REFUSED', code: 'AGENT_MESSAGE_INVALID', detail: 'AGENT_MESSAGE_TEXT_INVALID' } }, absent) }, W).S;
+  assert.equal(back.screen.draft, 'Too long');
+  assert.match(viewHolds(back).refused ?? '', /AGENT_MESSAGE_TEXT_INVALID/);
+});
+
+test('not followed live, a command done reads the list and the open conversation again; followed, the stream says what changed', () => {
+  const open = read(initial('c-1', null, 0), conversation([turn('t-1', 'done')]));
+  assert.deepEqual(rereadOf(open, 'send-agent-message'), { list: true, conversation: 'c-1' });
+  assert.deepEqual(rereadOf(open, 'arrange-agent-conversation'), { list: true, conversation: 'c-1' });
+  assert.deepEqual(rereadOf(initial(null, null, 0), 'send-agent-message'), { list: true, conversation: null });
+  // A file kept changes no conversation: its message, sent next, is what is read again for.
+  assert.deepEqual(rereadOf(open, 'keep-agent-attachment'), { list: false, conversation: null });
+  assert.deepEqual(rereadOf(linked(open), 'send-agent-message'), { list: false, conversation: null });
+});
+
+test('the catalogue answers hold the page contracts, each naming its own contract', () => {
+  const done = { ...turn('t-1', 'done', [line('call-0', 41.5, 'did', { run: RUN, object: { kind: 'capability', id: 'resolve-equity-market-price-evidence-v2', revision: null, digest: null } }),
+    line('done', 41.5, 'done', { run: RUN, finish: { changed: [], checked: ['The objective is FULFILLED, by OUTCOME_CONTRACT'], open: [] } })]), status: null };
+  holds('conversation', { contractId: 'agent-conversation.v1', ...conversation([done]) });
+  holds('list', { contractId: 'agent-conversation-list.v1', conversations: [{ conversationId: 'c-1', title: 'Price feed', project: null, pinned: false, archived: false, working: false, updatedAt: '2026-12-08T10:00:41.5000000Z' }] });
+  assert.notDeepEqual(problems(contract('conversation'), { contractId: 'agent-conversation-list.v1', ...conversation([done]) }), []);
 });
 
 test('while a turn works, Send steers it and Queue waits behind it; Stop and Resume name the turn; a queued message is taken back by its id', () => {

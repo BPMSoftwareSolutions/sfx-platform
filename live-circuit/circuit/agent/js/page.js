@@ -21,7 +21,7 @@ import { morph } from '../../workbench/js/morph.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, busyOf } from './app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, busyOf, sentOf, rereadOf } from './app.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation';
@@ -139,13 +139,13 @@ async function admit(send) {
       request = { ...request, content: file ? await base64(file) : null };
     }
     const r = await started(call, runStream, hostAdmissionOf(s.command, C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' }));
-    if (!('output' in r)) {
-      act({ sent: { command: s.command, ok: false, state: absentOf(r.code) ? 'absent' : 'refused', code: r.code } });
-      return;
-    }
-    const conversationId = r.output?.conversationId ?? null;
-    act({ sent: { command: s.command, ok: true, conversationId } });
-    if (conversationId && conversationId !== at && !new URL(location.href).searchParams.get(KEY)) opened(conversationId);
+    const sent = sentOf(s.command, r, C.absent);
+    act({ sent });
+    if (!sent.ok) return;
+    const again = rereadOf(S, s.command);
+    if (sent.conversationId && sent.conversationId !== at && !new URL(location.href).searchParams.get(KEY)) opened(sent.conversationId);
+    else if (again.conversation) void readConversation(again.conversation);
+    if (again.list) void readList();
   }
 }
 

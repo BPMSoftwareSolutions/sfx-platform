@@ -184,7 +184,8 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     // routes: every one of the person's conversations (list-agent-conversations), one whole (read-agent-conversation),
     // and the one live stream (follow-agent-conversations), which carries every occurrence of the open conversation and
     // each change to the others, picked up after the last ID the screen had. Only a conversation's ID and the stream's
-    // cursor leave in their place.
+    // cursor leave in their place. The stream has a route of its own, because the host's catalogue refuses a route that
+    // a conversation's address would also match.
     if (path === '/workspace/conversations') return forward('/sfx/v1/conversations');
     if (path === '/workspace/conversations/events') {
       const given = new URLSearchParams(url.search), query = new URLSearchParams();
@@ -195,7 +196,7 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
         if (!check(value)) return Response.json({ error: 'CONVERSATION_STREAM_QUERY_INVALID' }, { status: 400 });
         query.set(key, value);
       }
-      return forward('/sfx/v1/conversations/events' + (query.size ? '?' + query : ''));
+      return forward('/sfx/v1/conversation-events' + (query.size ? '?' + query : ''));
     }
     const conversation = /^\/workspace\/conversations\/([A-Za-z0-9-]{1,80})$/.exec(path);
     if (conversation) return forward('/sfx/v1/conversations/' + conversation[1]);
