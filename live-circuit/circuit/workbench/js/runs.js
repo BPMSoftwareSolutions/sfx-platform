@@ -85,30 +85,53 @@ export function laidOf(kept) {
   return { review, ...laid };
 }
 
+/** The states a run ends in. */
+const ENDED = ['completed', 'failed'];
+
 /**
  * A run the person's word starts: admitted, followed on its event stream until it exits, then its output read. `call(path, init)` answers
  * { status, body, code }; `stream(path, onEvent, signal)` reads a run's event stream.
+ *
+ * The host's run stream can end before the run does, at its session check or with its connection: it is followed again after the last
+ * cursor it carried, and its end frame names the state the run store holds. After a live end the run's document holds no state until the
+ * estate stores the run's completion, so it is read again, a few times, before the run is called unfinished.
  * @param {(path: string, init?: any) => Promise<{ status: number, body: any, code?: string | null }>} call
  * @param {(path: string, on: (kind: string, event: any) => void, signal: AbortSignal) => Promise<void>} stream
  * @param {any} admission @param {(runId: string) => void} [admitted]
+ * @param {(ms: number) => Promise<void>} [pause]
  */
-export async function started(call, stream, admission, admitted = () => {}) {
+export async function started(call, stream, admission, admitted = () => {}, pause = (ms) => new Promise((r) => setTimeout(r, ms))) {
   const key = globalThis.crypto?.randomUUID?.() ?? String(Date.now());
   const a = await call('/workspace/runs', { method: 'POST', headers: { 'content-type': 'application/json', 'idempotency-key': key }, body: JSON.stringify(admission) });
   const runId = a.body?.runId;
   if (typeof runId !== 'string' || !runId) return { code: a.code ?? `HTTP_${a.status}` };
   admitted(runId);
-  const at = `/workspace/runs/${encodeURIComponent(runId)}`, stop = new AbortController();
-  /** @type {any} */
-  let exit = null;
-  try { await stream(`${at}/events/stream?after=0`, (kind, event) => { if ((event?.kind ?? kind) === 'run.exited') { exit = event?.payload ?? {}; stop.abort(); } }, stop.signal); } catch { /* the stream closed at the exit: the run's own document says how it ended */ }
-  const state = exit?.state ?? (await call(at).catch(() => null))?.body?.state;
+  const at = `/workspace/runs/${encodeURIComponent(runId)}`;
+  /** @type {string | null} */
+  let state = null;
+  let exited = false, after = 0;
+  for (let follow = 0; follow < 3 && !exited; follow += 1) {
+    const stop = new AbortController(), from = after;
+    try {
+      await stream(`${at}/events/stream?after=${after}`, (kind, event) => {
+        const k = event?.kind ?? kind;
+        if (k !== 'end' && Number.isSafeInteger(event?.cursor) && event.cursor > after) after = event.cursor;
+        if (k === 'run.exited') { exited = true; state = event?.payload?.state ?? null; stop.abort(); }
+        else if (k === 'end' && ENDED.includes(event?.state)) { exited = true; state = event.state; stop.abort(); }
+      }, stop.signal);
+    } catch { /* the stream closed before the run's exit reached it */ }
+    if (!exited && follow > 0 && after === from) break;
+  }
+  for (let read = 0; !ENDED.includes(state ?? '') && read < 6; read += 1) {
+    if (read) await pause(500 * read);
+    state = (await call(at).catch(() => null))?.body?.state ?? state;
+  }
   if (state !== 'completed') return { runId, code: state ? `RUN_${String(state).toUpperCase()}` : 'RUN_UNFINISHED' };
   let out = null;
   for (let wait = 0; wait <= 4; wait += 1) {
     out = await call(`${at}/output`).catch(() => null);
     if (out?.status === 200) return { runId, output: out.body?.output ?? out.body };
-    await new Promise((r) => setTimeout(r, 500 * (wait + 1)));
+    await pause(500 * (wait + 1));
   }
   return { runId, code: out?.code ?? `HTTP_${out?.status ?? 0}` };
 }

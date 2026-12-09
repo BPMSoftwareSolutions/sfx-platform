@@ -598,6 +598,8 @@ async function publisher(payload) {
 async function followPublisher(payload) {
   toast(fill(P.admitting, { operation: payload.operation }));
   const r = await started(call, stream, publisherAdmission(payload), (/** @type {string} */ runId) => toast(fill(P.following, { run: runId.slice(0, 8) })));
+  // A run whose end the page could not read has not been refused: it is named, to be read again once it finishes.
+  if (!r.output && r.runId && r.code === 'RUN_UNFINISHED') return toast(fill(P.pending, { run: r.runId.slice(0, 8) }));
   if (!r.output) return toast(fill(P.refused, { operation: payload.operation, code: r.code ?? 'RUN_UNFINISHED' }));
   const receipt = { runId: /** @type {string} */ (r.runId), output: r.output?.output ?? r.output };
   const code = receipt.output?.failures?.[0]?.code;

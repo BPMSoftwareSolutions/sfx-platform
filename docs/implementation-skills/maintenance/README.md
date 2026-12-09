@@ -73,6 +73,11 @@ bar, rail or theme of its own.
    and refuses an envelope (`hostAdmissionOf`). The publisher is the exception: the host keeps the admitted input under
    its `command`, so it is admitted with the command itself. Hold each admission to a run the capability accepted,
    and read where the host places it from a run a page admitted (`workbench/admission.test.mjs`).
+   The stream can end before the run does, at its session check or with its connection. `started` follows it again
+   after the last cursor it carried, and takes an end frame's state as the run's end. It then reads the run until the
+   estate has stored its completion. A run whose end it still cannot read is unfinished, not refused: the catalogue
+   names it and asks the person to reload once it finishes (`workbench/follow.test.mjs`). Generation 30's publication
+   completed while the page, having lost its stream, said it did not publish.
    - **Maintenance:**
      - Run it: the open capability, as declared, with the input the person gave it.
      - The MCP call: Run it on `call-mcp-tool`.
