@@ -1,0 +1,62 @@
+# The active API capability catalogue, read with GET /sfx/v1/host-catalog/active on staging
+# read at 2026-12-09T19:42:21.814Z, answered 200; only the operations are kept here
+generation 29
+catalogDigest sha256:1c555ccbe9cf1898d275367282592db9e9385c25a6031459253e02b845a5b136
+previousCatalogDigest sha256:39f970639c1adf738e1a046527d5471cb4e97825f29e514a3fb831dbe47435a1
+44 capabilities, 32 operations
+
+# operations: method, path under /sfx/v1, capability it resolves
+GET   /estate-execution/scopes                         capability:read-api-estate-scopes
+GET   /content/artifacts                               capability:read-api-content-library
+GET   /content/resolve                                 capability:resolve-api-content-digest
+GET   /content/artifacts/{artifactId}                  capability:read-api-content-revision
+GET   /content/artifacts/{artifactId}/revisions/{revision}/body capability:read-api-content-body
+GET   /content/retained/{contentDigest}/revisions/{revision}/body capability:read-api-retained-content-body
+GET   /content/sites                                   capability:read-api-content-sites
+GET   /content/publications                            capability:read-api-content-publications
+GET   /content/publications/{publicationId}            capability:read-api-content-publication
+GET   /content/publications/{publicationId}/history    capability:read-api-content-publication-history
+GET   /content/publication-requests/{idempotencyKey}   capability:read-api-content-publication-request
+GET   /published-content/{targetId}/{path}             capability:read-api-published-content
+POST  /content/publications                            capability:publish-api-content
+POST  /content/publications/{publicationId}/update     capability:update-api-content-publication
+POST  /content/publications/{publicationId}/withdraw   capability:withdraw-api-content-publication
+GET   /published-content/{targetId}                    capability:resolve-api-published-content-path
+GET   /content/artifacts/{artifactId}/revisions/{revision}/assets capability:read-api-content-asset
+GET   /content/retained/{contentDigest}/revisions/{revision}/assets capability:read-api-retained-content-asset
+GET   /ontology/declarations                           capability:list-ontology-declarations
+GET   /ontology/declarations/{capabilityId}            capability:read-ontology-declaration
+GET   /ontology/topology                               capability:read-ontology-topology
+GET   /ontology/reviews                                capability:list-ontology-reviews
+GET   /ontology/change-sets/{runId}                    capability:read-ontology-change-set
+GET   /ontology/change-sets                            capability:list-ontology-change-sets
+GET   /conversations                                   capability:list-agent-conversations
+GET   /conversations/{conversationId}                  capability:read-agent-conversation
+GET   /engineering/sql/estate/changes                  capability:read-engineering-change-record
+GET   /engineering/sql/{database}/objects              capability:read-estate-sql-inventory
+GET   /engineering/sql/{database}/objects/{object}     capability:read-estate-sql-object
+GET   /engineering/sql-sources/{digest}                capability:read-retained-sql-source
+GET   /host-catalog/active                             capability:read-active-host-catalog
+GET   /conversation-events                             capability:follow-agent-conversations
+
+# capabilities with no route of their own (run through POST /sfx/v1/runs)
+read-ontology-declaration-set
+keep-ontology-review
+keep-ontology-change-set
+submit-ontology-change-set
+arrange-agent-conversation
+keep-agent-attachment
+resume-agent-turn
+send-agent-message
+stop-agent-turn
+withdraw-agent-message
+execute-estate-sql
+read-code-into-circuit
+
+# the routes the run's circuit reads today, and whether this generation declares them
+GET   /circuits/{capabilityId}/scenario                not in the catalogue: held in the API host image
+GET   /circuits/{capabilityId}/details                 not in the catalogue: held in the API host image
+GET   /runs/{runId}/output                             not in the catalogue: held in the API host image
+GET   /runs/{runId}/events                             not in the catalogue: held in the API host image
+GET   /runs/{runId}/events/stream                      not in the catalogue: held in the API host image
+GET   /session                                         not in the catalogue: held in the API host image

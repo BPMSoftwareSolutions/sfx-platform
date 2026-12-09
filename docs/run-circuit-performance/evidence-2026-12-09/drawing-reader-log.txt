@@ -1,0 +1,95 @@
+# Every '[sfx-api drawings]' line of the API host's api container, 2026-12-05T18:00Z to 2026-12-09T19:54Z (Cloud Logging, read-only).
+# Columns: time (UTC), the Pod name's last segment, container, line. A line is written only when the version moves or a drawing is read,
+# so the reader's routine passes, one every 2 s plus its own time, are not logged.
+2026-12-05T18:06:53.901 tntlv api [sfx-api drawings] read to version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-05T19:35:39.057 ltwzk api [sfx-api drawings] watching from version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-06T02:13:53.493 check api [sfx-api drawings] watching from version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-06T02:30:09.867 final api [sfx-api drawings] watching from version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-06T02:33:28.888 bpxs5 api [sfx-api drawings] watching from version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-06T04:16:39.405 hvnnz api [sfx-api drawings] watching from version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-06T05:07:44.304 drp76 api [sfx-api drawings] watching from version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-06T05:43:52.618 5bl4m api [sfx-api drawings] watching from version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-06T05:52:21.294 rj7kj api [sfx-api drawings] watching from version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-06T13:11:20.192 7tsh6 api [sfx-api drawings] watching from version 7069: 0 drawings read, 0 changes published, settled True
+2026-12-06T14:03:52.410 7tsh6 api [sfx-api drawings] read to version 7070: 0 drawings read, 0 changes published, settled True
+2026-12-06T14:04:45.115 7tsh6 api [sfx-api drawings] read to version 7071: 0 drawings read, 0 changes published, settled True
+2026-12-06T14:12:42.489 792jx api [sfx-api drawings] watching from version 7071: 0 drawings read, 0 changes published, settled True
+2026-12-06T15:03:54.441 792jx api [sfx-api drawings] read to version 7072: 0 drawings read, 0 changes published, settled True
+2026-12-06T15:04:22.794 792jx api [sfx-api drawings] read to version 7073: 0 drawings read, 0 changes published, settled True
+2026-12-06T16:55:25.466 gwm7q api [sfx-api drawings] watching from version 7073: 0 drawings read, 0 changes published, settled True
+2026-12-06T17:25:36.589 fg44d api [sfx-api drawings] watching from version 7073: 0 drawings read, 0 changes published, settled True
+2026-12-06T18:06:48.900 sndgf api [sfx-api drawings] watching from version 7073: 0 drawings read, 0 changes published, settled True
+2026-12-06T18:15:03.160 sndgf api [sfx-api drawings] read-estate-drawing-changes answered null
+2026-12-06T18:16:03.186 sndgf api [sfx-api drawings] read-estate-drawing-changes answered null
+2026-12-06T18:17:03.214 sndgf api [sfx-api drawings] read-estate-drawing-changes answered null
+2026-12-06T18:18:03.242 sndgf api [sfx-api drawings] read-estate-drawing-changes answered null
+2026-12-06T18:19:03.285 sndgf api [sfx-api drawings] read-estate-drawing-changes answered null
+2026-12-06T18:20:03.312 sndgf api [sfx-api drawings] read-estate-drawing-changes answered null
+2026-12-06T18:21:03.339 sndgf api [sfx-api drawings] read-estate-drawing-changes answered null
+2026-12-06T18:22:02.909 sndgf api [sfx-api drawings] read to version 7073: 20 drawings read, 20 changes published, settled False
+2026-12-06T18:22:31.972 sndgf api [sfx-api drawings] read to version 7073: 20 drawings read, 20 changes published, settled False
+2026-12-06T18:23:05.026 sndgf api [sfx-api drawings] read to version 7073: 20 drawings read, 20 changes published, settled False
+2026-12-06T18:23:33.275 sndgf api [sfx-api drawings] read to version 7074: 11 drawings read, 11 changes published, settled True
+2026-12-06T21:09:25.949 sndgf api [sfx-api drawings] read to version 7075: 0 drawings read, 0 changes published, settled True
+2026-12-06T21:09:32.510 sndgf api [sfx-api drawings] read to version 7077: 0 drawings read, 0 changes published, settled True
+2026-12-06T21:13:02.822 sndgf api [sfx-api drawings] read to version 7080: 0 drawings read, 0 changes published, settled True
+2026-12-07T22:05:01.810 sndgf api [sfx-api drawings] read to version 7081: 0 drawings read, 0 changes published, settled True
+2026-12-07T22:07:06.406 sndgf api [sfx-api drawings] read to version 7082: 0 drawings read, 0 changes published, settled True
+2026-12-07T22:40:46.420 sndgf api [sfx-api drawings] read to version 7083: 0 drawings read, 0 changes published, settled True
+2026-12-07T22:50:57.813 sndgf api [sfx-api drawings] read to version 7084: 0 drawings read, 0 changes published, settled True
+2026-12-07T23:12:53.860 sndgf api [sfx-api drawings] read to version 7085: 0 drawings read, 0 changes published, settled True
+2026-12-08T03:08:41.467 sndgf api [sfx-api drawings] read to version 7086: 0 drawings read, 0 changes published, settled True
+2026-12-08T22:00:24.827 sndgf api [sfx-api drawings] read to version 7089: 0 drawings read, 0 changes published, settled True
+2026-12-08T22:49:07.211 sndgf api [sfx-api drawings] read to version 7091: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:47:34.588 sndgf api [sfx-api drawings] read to version 7092: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:47:46.787 sndgf api [sfx-api drawings] read to version 7093: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:49:32.202 sndgf api [sfx-api drawings] read to version 7095: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:49:52.410 sndgf api [sfx-api drawings] read to version 7096: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:50:01.842 sndgf api [sfx-api drawings] read to version 7097: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:50:11.320 sndgf api [sfx-api drawings] read to version 7099: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:50:19.948 sndgf api [sfx-api drawings] read to version 7100: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:50:28.190 sndgf api [sfx-api drawings] read to version 7102: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:50:33.408 sndgf api [sfx-api drawings] read to version 7104: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:50:42.191 sndgf api [sfx-api drawings] read to version 7106: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:50:51.136 sndgf api [sfx-api drawings] read to version 7107: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:51:03.060 sndgf api [sfx-api drawings] read to version 7109: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:51:13.149 sndgf api [sfx-api drawings] read to version 7110: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:52:06.571 sndgf api [sfx-api drawings] read to version 7112: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:52:16.611 sndgf api [sfx-api drawings] read to version 7114: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:52:58.671 sndgf api [sfx-api drawings] read to version 7115: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:53:09.870 sndgf api [sfx-api drawings] read to version 7117: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:53:18.062 sndgf api [sfx-api drawings] read to version 7119: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:53:27.663 sndgf api [sfx-api drawings] read to version 7121: 0 drawings read, 0 changes published, settled True
+2026-12-08T23:53:36.613 sndgf api [sfx-api drawings] read to version 7125: 0 drawings read, 0 changes published, settled True
+2026-12-09T01:15:44.187 sndgf api [sfx-api drawings] read to version 7127: 0 drawings read, 0 changes published, settled True
+2026-12-09T04:30:08.003 sndgf api [sfx-api drawings] read to version 7128: 0 drawings read, 0 changes published, settled True
+2026-12-09T04:30:19.228 sndgf api [sfx-api drawings] read to version 7130: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:37:30.277 sndgf api [sfx-api drawings] read to version 7133: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:37:41.881 sndgf api [sfx-api drawings] read to version 7136: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:37:49.676 sndgf api [sfx-api drawings] read to version 7138: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:37:59.436 sndgf api [sfx-api drawings] read to version 7140: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:38:12.357 sndgf api [sfx-api drawings] read to version 7143: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:38:21.874 sndgf api [sfx-api drawings] read to version 7144: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:38:40.473 sndgf api [sfx-api drawings] read to version 7145: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:38:50.673 sndgf api [sfx-api drawings] read to version 7148: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:38:59.887 sndgf api [sfx-api drawings] read to version 7151: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:39:10.685 sndgf api [sfx-api drawings] read to version 7153: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:39:20.441 sndgf api [sfx-api drawings] read to version 7156: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:39:32.123 sndgf api [sfx-api drawings] read to version 7158: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:39:41.376 sndgf api [sfx-api drawings] read to version 7161: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:39:50.261 sndgf api [sfx-api drawings] read to version 7163: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:41:05.386 sndgf api [sfx-api drawings] read to version 7164: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:41:13.881 sndgf api [sfx-api drawings] read to version 7165: 0 drawings read, 0 changes published, settled True
+2026-12-09T12:52:22.473 sndgf api [sfx-api drawings] read to version 7167: 0 drawings read, 0 changes published, settled True
+2026-12-09T13:07:16.270 sndgf api [sfx-api drawings] read to version 7169: 0 drawings read, 0 changes published, settled True
+2026-12-09T13:17:56.490 sndgf api [sfx-api drawings] read to version 7171: 0 drawings read, 0 changes published, settled True
+2026-12-09T13:29:28.742 sndgf api [sfx-api drawings] read to version 7173: 0 drawings read, 0 changes published, settled True
+2026-12-09T13:38:11.378 sndgf api [sfx-api drawings] read to version 7175: 0 drawings read, 0 changes published, settled True
+2026-12-09T14:32:34.104 sndgf api [sfx-api drawings] read to version 7178: 0 drawings read, 0 changes published, settled True
+2026-12-09T14:50:04.187 sndgf api [sfx-api drawings] read to version 7180: 0 drawings read, 0 changes published, settled True
+2026-12-09T14:53:32.307 sndgf api [sfx-api drawings] read to version 7182: 0 drawings read, 0 changes published, settled True
+2026-12-09T16:24:26.089 ppttc api [sfx-api drawings] watching from version 7182: 0 drawings read, 0 changes published, settled True
+2026-12-09T19:50:59.591 ppttc api [sfx-api drawings] read to version 7183: 0 drawings read, 0 changes published, settled True
+2026-12-09T19:51:42.029 ppttc api [sfx-api drawings] read to version 7184: 1 drawings read, 0 changes published, settled True
+2026-12-09T19:52:55.124 ppttc api [sfx-api drawings] read to version 7185: 0 drawings read, 0 changes published, settled True
+2026-12-09T19:53:49.348 ppttc api [sfx-api drawings] read to version 7186: 1 drawings read, 1 changes published, settled True

@@ -1,0 +1,75 @@
+{
+  "method": "Published reads only (GET), with the saved sfx login session; no run admitted.",
+  "sources": [
+    {
+      "route": "/sfx/v1/retained-runs?capabilityId=send-agent-message&limit=…",
+      "readAt": "2026-12-09T20:04:05.914Z"
+    },
+    {
+      "route": "/sfx/v1/retained-runs/1ff23d6a-8c80-7abf-a16a-e3cfb409da11/events",
+      "readAt": "2026-12-09T20:13:25.701Z"
+    },
+    {
+      "file": "run-1ff23d6a-events.json",
+      "what": "the exit, from the run.exited event"
+    }
+  ],
+  "run": "1ff23d6a-8c80-7abf-a16a-e3cfb409da11",
+  "admittedAt": "2026-12-09T13:28:40.9564717Z",
+  "exitedAt": "2026-12-09T13:29:45.101Z",
+  "completedAt": "2026-12-09T13:30:13.9381651Z",
+  "secondsAfterAdmission": {
+    "exited": 64.145,
+    "completionStored": 92.982,
+    "endAtThePage": 93.1
+  },
+  "exitToStoredCompletionSeconds": 28.837,
+  "traceChunks": {
+    "count": 6,
+    "lastCursor": 1316,
+    "chunks": [
+      {
+        "firstCursor": 1,
+        "lastCursor": 347,
+        "recordCount": 347,
+        "storedCharacters": 34168
+      },
+      {
+        "firstCursor": 348,
+        "lastCursor": 393,
+        "recordCount": 46,
+        "storedCharacters": 8784
+      },
+      {
+        "firstCursor": 394,
+        "lastCursor": 394,
+        "recordCount": 1,
+        "storedCharacters": 28504
+      },
+      {
+        "firstCursor": 395,
+        "lastCursor": 704,
+        "recordCount": 310,
+        "storedCharacters": 24772
+      },
+      {
+        "firstCursor": 705,
+        "lastCursor": 1013,
+        "recordCount": 309,
+        "storedCharacters": 23952
+      },
+      {
+        "firstCursor": 1014,
+        "lastCursor": 1316,
+        "recordCount": 303,
+        "storedCharacters": 25716
+      }
+    ]
+  },
+  "nextTurn": {
+    "runId": "a11ed877-7156-06e5-e4f9-4d82185dbe9a",
+    "admittedAt": "2026-12-09T13:37:33.4672627Z",
+    "completedAt": "2026-12-09T13:39:06.3965609Z",
+    "completionStoredSecondsAfterAdmission": 92.929
+  }
+}
