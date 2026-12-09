@@ -229,6 +229,24 @@ code does not change. Platform `53b6040` sends it. It is active in catalogue gen
   In the refused run, ask-model's provider exchange completed in 82 s, then its `ask-model.normalize` step failed
   and answered no disposition. The run's events keep no reason, and the same request was read in both later sends.
   `ask-model` is the estate's capability: why its normalize step failed is the estate's to find.
+- **Asked once more, since generation 29.** At the owner's word, the command now asks the model a second time
+  when its first answer holds no reading. The file goes to the estate database again, and the model is asked as
+  before under the request id `read-code-<message id>-again`. A first answer that holds a reading is carried on
+  through the estate database's echo, and the model isn't asked again. A second answer without a reading is
+  refused, saying why, and there is no third ask. The change is in sfx-api `e22c613`, and its record is in
+  `fd905aa`. It was published from the installed desktop app (0.2.3, built from platform `6db7010`) with *Revise its
+  steps*, byte for byte as built: generation 29@1c555ccb (publish run `755f8651`, activate run `31f57cd9`), 492,402
+  characters. The other 43 documents and 32 routes are as in 28. The runs since, with `earnings_quality.py`:
+
+  | | Run | What happened |
+  | --- | --- | --- |
+  | Installed desktop | `6e48fd54`, conversation `b12599bb` | The model was asked once (exchange 30.8 s) and the reading carried through the echo. Kept: 17 lines, 68 lines read, 24 constructs, the file in Python's colours and the circuit drawn, nothing faded |
+  | sidefx-web-staging | `a059cb59` | Normalize failed after a 75.4 s exchange. The file was read again and the model asked again (74.6 s), and normalize failed again. Refused *MODEL_RESPONSE_UNREAD* after 176 s, with the message and the file given back |
+
+  The retry doesn't get past this failure. In every code reading on staging so far, the exchanges that completed in
+  28–31 s were normalized (`2a764770`, `63b79616`, `6e48fd54`), and the three that took 75–82 s failed in normalize
+  (`422ebce1`, and both of `a059cb59`'s). The successful readings are about 28 KB of program, with SEJ at most 10
+  levels deep. The events keep no values, so what in a long answer breaks the statement is the estate's to find.
 
   Before generation 28, the page said *Not available yet* for this command
   (`CAPABILITY_NOT_DECLARED`, counted as not published since platform `2fb4ec7`).

@@ -78,6 +78,9 @@ follows it:
      when the stream dropped before the exit. The drawing on screen stays until the new one comes, so the conversation
      never goes blank.
    - A read that does not finish is read once more. A run that could not be drawn says why, with *Read again*.
+   - On 2026-12-09 its circuits filled too late: run `1ff23d6a`'s turn was answered at 93 s with three of its eight
+     circuits filled. [Run-circuit performance](../run-circuit-performance/README.md) records why, and the plan to
+     draw every chip before the turn ends.
    - Fitted to the conversation, or *Full size*, scrolling in place. That choice is kept with the screen.
    - A chip opens that circuit in Maintenance at the run (its *Maintain ↗*). *Open in Maintenance* and *Open run …
      in Explorer* leave the conversation only on the person's word.
@@ -89,8 +92,9 @@ follows it:
    - The composer takes `.mjs`, `.js`, `.py`, `.cs` and `.java` beside the files it took before
      (`surface.json` `composer.accept`).
    - A message that starts a turn with a code file is sent as `read-code-into-circuit`, with the file's bytes, after
-     the file is kept (platform `53b6040`). The command is active in catalogue generation 28, and a code file was
-     read into a circuit and drawn in both apps on 2026-12-09
+     the file is kept (platform `53b6040`). The command is active in catalogue generation 29, which asks the model
+     once more when its first answer holds no reading. A code file was read into a circuit and drawn in both apps on
+     2026-12-09. Long model answers still fail in ask-model's normalize step, even when asked again
      ([where it stands](../request-coding-agent-backends-2026-12-08.md#where-the-code-commands-stand-2026-12-09)).
    - A line about the program names, in `object.program`, the run whose output is the program. The page reads that
      output once, through `/workspace/runs/{id}/output`, when such a line is opened or shown. It holds the output to
