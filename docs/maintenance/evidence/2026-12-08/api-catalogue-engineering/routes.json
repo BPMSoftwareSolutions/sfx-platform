@@ -1,0 +1,116 @@
+{
+ "endpoint": "https://api-staging.sidefx.io",
+ "read": "GET only, through the workspace session; nothing admitted",
+ "answers": [
+  {
+   "path": "/engineering/sql/estate/objects",
+   "status": 404,
+   "ms": 1966,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:07:59.231Z"
+  },
+  {
+   "path": "/engineering/sql/identity/objects",
+   "status": 404,
+   "ms": 2106,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:08:01.339Z"
+  },
+  {
+   "path": "/engineering/sql/estate/objects/analysis.finance_position_analysis_step",
+   "status": 404,
+   "ms": 1712,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:08:03.052Z"
+  },
+  {
+   "path": "/engineering/sql/identity/objects/analysis.finance_position_analysis_step",
+   "status": 404,
+   "ms": 1251,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:08:04.304Z"
+  },
+  {
+   "path": "/engineering/sql/estate/changes",
+   "status": 404,
+   "ms": 1203,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:08:05.507Z"
+  },
+  {
+   "path": "/engineering/sql-sources/0000000000000000000000000000000000000000000000000000000000000000",
+   "status": 404,
+   "ms": 1338,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:08:06.845Z"
+  },
+  {
+   "path": "/engineering/infrastructure/configuration",
+   "status": 404,
+   "ms": 1067,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:08:07.913Z"
+  },
+  {
+   "path": "/engineering/infrastructure/state",
+   "status": 404,
+   "ms": 1157,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:08:09.070Z"
+  },
+  {
+   "path": "/engineering/credentials",
+   "status": 404,
+   "ms": 1285,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:08:10.355Z"
+  },
+  {
+   "path": "/engineering/releases",
+   "status": 404,
+   "ms": 1093,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T03:08:11.449Z"
+  }
+ ]
+}

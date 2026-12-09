@@ -5,11 +5,13 @@
  * each rollback drawn back to the catalogue it returned to, then each command by domain (a chip holding its own blueprint, its route and its
  * callers), then the host that serves them: sfx-api, the catalogue store, the bootstrap the image keeps, the governed lane, the providers it
  * installs and the evolution proof. Every chip is a link one level deeper, the open one lit and what it touches with it, the rest dimmed. The
- * blueprints are the circuit maintenance design's own drawing (its miniOf); words are surface.json `catalogue`, sizes look.json.
+ * blueprints are the circuit maintenance design's own drawing (its miniOf). Last, the engineering the platform runs on, an area a chip, each
+ * opening one level deeper on its own canvas (js/areas.js). Words are surface.json `catalogue`, sizes look.json.
  */
 import { esc, cut, glyph } from '../../workbench/js/draw.js';
 import { chipBox, miniOf } from '../../workbench/js/ontology.js';
 import { fill, live } from '../../workbench/js/model.js';
+import { areaFactsOf, areasOf } from './areas.js';
 import { activeOf, findingsOf, genOf, routeKey, short, stateOf, worstOf } from './model.js';
 
 /** @param {any} v */
@@ -156,6 +158,20 @@ export function drawCatalogue(S, D) {
       x += Hh.w + L.gutter;
     }
     rows.push({ id: 'host', top, h: Hh.h, n: !H ? W.unread : H.revision == null || H.built == null ? fill(W.rows.host.nUnrevised, { cluster: H.cluster ?? W.unread }) : fill(W.rows.host.n, H) });
+    y = top + Hh.h + L.rowGap;
+  }
+
+  // The engineering the platform runs on: each area a chip, a link to its own canvas.
+  {
+    const Hh = D.look.host, top = y;
+    let x = x0;
+    for (const a of areasOf(D)) {
+      const f = areaFactsOf(S, D, a.id), t = `area:${a.id}`;
+      const badge = f.staged ? `<circle class="eg-badge" cx="${x + Hh.w - 14}" cy="${y + 14}" r="9"/><text class="eg-badge-n" x="${x + Hh.w - 14}" y="${y + 18}" text-anchor="middle">${f.staged}</text>` : '';
+      body.push(link(t, { area: a.id }, `chip ac eng tone-${a.tone}`, fill(W.engAria, { word: a.word, line: f.line }), `${chipBox(x, y, Hh.w, Hh.h)}${glyph(a.glyph, x + 12, y + 12, 20, 'chip-g')}<text class="chip-name" x="${x + 40}" y="${y + 28}">${esc(a.word)}</text><text class="chip-n" x="${x + 14}" y="${y + 54}">${esc(cut(f.line, Hh.w - 28, 11.5))}</text>${badge}`));
+      x += Hh.w + L.gutter;
+    }
+    rows.push({ id: 'engineering', top, h: Hh.h, n: fill(W.rows.engineering.n, { n: areasOf(D).length, staged: S.X.staged.length }) });
     y = top + Hh.h + L.rowGap;
   }
 

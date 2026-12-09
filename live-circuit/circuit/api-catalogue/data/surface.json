@@ -16,14 +16,16 @@
     "circuit": "Its circuit",
     "hints": {
       "catalogue": "Everything the API serves from its catalogue: its own circuits, every generation and the pointer, each command, and the host that serves them. Click anything to open it.",
-      "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it."
+      "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it.",
+      "area": "Everything else the platform runs on: its SQL, its infrastructure, its credentials, its declarations and its releases. Open anything to change it here."
     },
     "cam": {
       "zoom-out": "Zoom out",
       "zoom-in": "Zoom in",
       "fit": "Fit and follow",
       "expand": "Expand"
-    }
+    },
+    "engineering": "Engineering"
   },
   "catalogue": {
     "title": "The API capability catalogue",
@@ -50,6 +52,11 @@
         "glyph": "cloud",
         "n": "Revision {revision} · built {built}",
         "nUnrevised": "{cluster} · its revision and build not read yet"
+      },
+      "engineering": {
+        "word": "Engineering",
+        "glyph": "assembly",
+        "n": "{n} areas · {staged} staged"
       }
     },
     "circuits": {
@@ -97,6 +104,7 @@
         "sub": "{held} of {of} held · {seconds} s"
       }
     },
+    "engAria": "{word}: {line}",
     "unread": "Not read yet",
     "unreadWhy": "No published read carries it yet: sfx-api is asked for one.",
     "subRead": "{active} is active · {runs} publisher receipts read · its commands and its host are not read yet",
@@ -469,6 +477,7 @@
     },
     "new": {
       "title": "A new command",
+      "template": "Its shape",
       "note": "It answers from an estate capability: the request prepared as a call, the capability called through the generic invocation port, its result answered as an API response.",
       "id": "Command",
       "idHint": "kebab-case, what it answers",
@@ -491,7 +500,8 @@
     "none": "Nothing would refuse its activation",
     "fixtures": "{n} of {of} commands carry a fixture",
     "how": "Published, it is stored as a candidate under its digest: nothing is served from it until it is activated, and the pointer moves only after every command compiles and every fixture ends as it expects.",
-    "publish": "Publish"
+    "publish": "Publish",
+    "engOnly": "Nothing staged for the catalogue. The engineering changes below are each applied on their own."
   },
   "run": {
     "title": "Try {id}",
@@ -545,5 +555,630 @@
     "yourTurn": "Your turn: click the part that pulses",
     "ended": "End of the scene. Restart, step back, or keep working: the catalogue is yours.",
     "scenes": "Scenes"
+  },
+  "engineering": {
+    "areas": {
+      "sql": {
+        "sub": "{n} {n|object|objects} · {schemas} {schemas|schema|schemas} · {drift} changed outside the record"
+      },
+      "identity": {
+        "sub": "{n} {n|object|objects} · declared in sfx-api"
+      },
+      "infrastructure": {
+        "sub": "{files} {files|file|files} · {blocks} {blocks|resource|resources} · {revisions} {revisions|revision|revisions}"
+      },
+      "credentials": {
+        "sub": "{n} {n|reference|references} · values never shown"
+      },
+      "declarations": {
+        "sub": "{n} {n|capability|capabilities} declared"
+      },
+      "releases": {
+        "sub": "Revision {rev} served · {ahead} {ahead|commit|commits} since"
+      }
+    },
+    "canvas": {
+      "sql": "{db} · {n} {n|object|objects} in {schemas} {schemas|schema|schemas} · {drift} changed outside the record · {changes} {changes|change|changes} recorded",
+      "record": "The record",
+      "recordN": "{n} {n|change|changes} · {first} to {last}",
+      "schemaN": "{n} {n|object|objects}",
+      "files": "{root} · {files} {files|file|files}",
+      "revisionN": "{n} {n|file|files}",
+      "references": "{n} {n|reference|references}, each stored in the host’s vault. A value is never shown.",
+      "referencesRow": "References",
+      "referencesN": "{n} named",
+      "releases": "{origin} · {cluster} · revision {rev} served",
+      "revisions": "Revisions",
+      "revisionsN": "{n} · revision {rev} served",
+      "commits": "Commits since",
+      "commitsN": "{n} since {built}"
+    },
+    "legend": {
+      "drift": "Changed outside the record",
+      "staged": "Staged",
+      "applied": "Applied here"
+    },
+    "blockGlyphs": {
+      "resource": "cube",
+      "data": "database",
+      "module": "blocks",
+      "variable": "sliders",
+      "output": "arrow-right",
+      "provider": "plug"
+    },
+    "cred": {
+      "stored": "Stored · version {version}",
+      "storedNow": "Stored now · version {version}",
+      "storedSub": "{at} · run {run}",
+      "storedWord": "In the vault",
+      "named": "Named by {n} {n|record|records}",
+      "namedWord": "Named by",
+      "value": "Its value",
+      "never": "Never shown",
+      "neverSub": "Typed once, sent once, kept only in the vault",
+      "unstored": "Not in the vault",
+      "unstoredSub": "A declaration names it; no value is stored",
+      "readSub": "Stored {at} · by {by}"
+    },
+    "rev": {
+      "aria": "Revision {n}",
+      "n": "Revision {n}",
+      "built": "Built from {built}",
+      "serving": "Served now",
+      "served": "Served before"
+    },
+    "commit": {
+      "released": "Released as revision {n}",
+      "not": "Not released yet"
+    },
+    "actions": {
+      "sql-edit": {
+        "word": "Edit its source",
+        "glyph": "pencil",
+        "editor": "sql-edit"
+      },
+      "sql-rollback": {
+        "word": "Roll back",
+        "glyph": "undo",
+        "editor": "sql-rollback"
+      },
+      "sql-new": {
+        "word": "New SQL object",
+        "glyph": "plus",
+        "editor": "sql-new"
+      },
+      "sql-column": {
+        "word": "Add a column",
+        "glyph": "rows",
+        "editor": "sql-column"
+      },
+      "sql-drop": {
+        "word": "Retire it",
+        "glyph": "archive",
+        "editor": "sql-drop"
+      },
+      "record": {
+        "word": "Record what’s installed",
+        "glyph": "ledger"
+      },
+      "apply": {
+        "word": "Apply",
+        "glyph": "check-circle"
+      },
+      "infra-edit": {
+        "word": "Edit the file",
+        "glyph": "pencil",
+        "editor": "infra-edit"
+      },
+      "cred-store": {
+        "word": "Store a new value",
+        "glyph": "key",
+        "editor": "cred-store"
+      },
+      "release": {
+        "word": "Release it",
+        "glyph": "release",
+        "editor": "release"
+      },
+      "roll-back-revision": {
+        "word": "Serve the revision before",
+        "glyph": "undo"
+      },
+      "serve-revision": {
+        "word": "Serve this revision",
+        "glyph": "release"
+      },
+      "workbench": {
+        "word": "Open Maintenance",
+        "glyph": "external"
+      }
+    },
+    "status": {
+      "exists": {
+        "word": "Served today",
+        "glyph": "check-circle",
+        "tone": "ok"
+      },
+      "approved": {
+        "word": "Approved, not built",
+        "glyph": "contract",
+        "tone": "info"
+      },
+      "need": {
+        "word": "The backend must add",
+        "glyph": "catalog",
+        "tone": "plain"
+      }
+    },
+    "where": {
+      "catalogue": "The API catalogue",
+      "host": "sfx-api’s host",
+      "estate": "An estate capability"
+    },
+    "today": "Today:",
+    "more": "{n} more {n|line|lines}. Edit its source to see and change them all.",
+    "receipt": {
+      "word": "Applied",
+      "value": {
+        "revise": "Read back {read}",
+        "rollback": "Read back {read}",
+        "create": "Created · {read}",
+        "drop": "Retired",
+        "add-column": "Column added",
+        "record": "Recorded {read}",
+        "plan": "Applied · {read}",
+        "release": "Revision {rev} served",
+        "roll-back-revision": "Revision {rev} served again"
+      },
+      "sub": "Run {run} · {at}",
+      "pop": "Run {run} at {at}\nBefore: {before}\nRead back: {read}",
+      "refusedSub": "Run {run} · nothing changed",
+      "refusedPop": "The run answered REFUSED with {code} at {at}, and nothing changed."
+    },
+    "drift": {
+      "word": "Changed outside the record",
+      "value": "{installed} ≠ {recorded}",
+      "sub": "Installed isn’t what the record last made it",
+      "pop": "The installed definition’s digest is {installed}. The record’s last change made it {recorded}. Someone changed it another way: record what’s installed, or put back what the record holds.",
+      "areaSub": "Installed digest isn’t the record’s",
+      "none": "Every recorded object is what the record last made it."
+    },
+    "stagedPop": "{verb} is staged. Apply it from Changes or here.",
+    "states": {
+      "created": {
+        "word": "Created here",
+        "glyph": "plus"
+      },
+      "revised": {
+        "word": "Changed here",
+        "glyph": "pencil"
+      },
+      "retired": {
+        "word": "Retired here",
+        "glyph": "archive"
+      }
+    },
+    "tiles": {
+      "type": "Kind",
+      "cols": "{n} {n|column|columns}",
+      "size": "Size",
+      "chars": "{n} {n|character|characters}",
+      "lines": "{n} {n|line|lines}",
+      "digest": "Installed digest",
+      "digestSub": "SHA-256 of its definition",
+      "recorded": "Last recorded",
+      "never": "Not in the record",
+      "neverSub": "No change in the record names it",
+      "changes": "{n} {n|change|changes}",
+      "uses": "Uses",
+      "usesNone": "It uses nothing the database holds.",
+      "usedBy": "Used by",
+      "usedNone": "Nothing in the database uses it.",
+      "runBy": "Run by",
+      "runByNone": "No capability step runs it",
+      "steps": "{n} {n|step runs|steps run} it",
+      "modified": "Changed",
+      "kind": "Kind of change",
+      "evidence": "Evidence",
+      "note": "Note",
+      "object": "Object",
+      "blocks": "Blocks",
+      "files": "Files",
+      "state": "Serving",
+      "image": "Image",
+      "built": "Built from",
+      "accepted": "Kernels proven",
+      "at": "When",
+      "subject": "What changed",
+      "released": "Released",
+      "objects": "Objects",
+      "schemas": "Schemas",
+      "lastChange": "Last {at}",
+      "declared": "Declared",
+      "declaredSub": "Each maintained on its scenario circuit",
+      "dsl": "Declared by the DSL builder",
+      "dslSub": "{first} to {last} · {n} {n|object|objects}",
+      "dslPop": "The record’s commits made through the estate’s DSL builder. The 2026-12-07 decision retires that path: the catalogue authors each declaration whole and the estate only stores it.",
+      "stagedNone": "Nothing staged here",
+      "create": "Created as"
+    },
+    "reading": "Reading its source from the estate…",
+    "unread": "Couldn’t read its source: {error}",
+    "plan": {
+      "create": {
+        "word": "Would create",
+        "done": "Created",
+        "glyph": "plus",
+        "mark": "+"
+      },
+      "update": {
+        "word": "Would change",
+        "done": "Changed in place",
+        "glyph": "pencil",
+        "mark": "~"
+      },
+      "destroy": {
+        "word": "Would destroy",
+        "done": "Destroyed",
+        "glyph": "trash",
+        "mark": "−"
+      }
+    },
+    "find": {
+      "word": "Find an object",
+      "hint": "Type part of its name",
+      "none": "Nothing here has that in its name."
+    },
+    "still": "{n} {n|object|objects} use it; capabilities that run it: {caps}",
+    "findings": {
+      "none": "Nothing would refuse it.",
+      "empty": {
+        "short": "Empty",
+        "word": "There’s nothing to apply."
+      },
+      "large": {
+        "short": "Too large",
+        "word": "It’s over the bound: {a}."
+      },
+      "token": {
+        "short": "Refused token",
+        "word": "{a}: “{b}”. Take it out; a grant or a login is never part of a SQL change."
+      },
+      "batches": {
+        "short": "Two batches",
+        "word": "A change is one batch. Take out the GO."
+      },
+      "names-another": {
+        "short": "Names another object",
+        "word": "It says {a}, and this change is {b}."
+      },
+      "name-bad": {
+        "short": "Name",
+        "word": "“{a}” isn’t a name: lower case, digits and underscores, three to a hundred."
+      },
+      "name-taken": {
+        "short": "Name taken",
+        "word": "{a} is already in the database."
+      },
+      "schema-none": {
+        "short": "No schema",
+        "word": "The database has no schema {a}."
+      },
+      "column-bad": {
+        "short": "Column name",
+        "word": "“{a}” isn’t a column name: lower case, digits and underscores."
+      },
+      "still-used": {
+        "short": "Still used",
+        "word": "{a}. Retire what uses it first."
+      },
+      "braces": {
+        "short": "Braces",
+        "word": "Its braces don’t close: {a}, {b}."
+      },
+      "twice": {
+        "short": "Declared twice",
+        "word": "{a} is declared twice."
+      }
+    },
+    "diff": {
+      "same": "Nothing changed yet.",
+      "head": "From line {at}: {out} out, {in} in"
+    },
+    "here": "These screens",
+    "steps": {
+      "sql": {
+        "default": [
+          {
+            "id": "check",
+            "word": "Checked",
+            "when": "checked",
+            "capability": null,
+            "about": "Held here to the capability’s refusals before anything runs: no refused token, within the bound, one batch, naming this object."
+          },
+          {
+            "id": "preflight",
+            "word": "Preflight",
+            "when": "pre",
+            "capability": "{verb}",
+            "about": "Run in one transaction and rolled back. It answers what the change would do, and keeps nothing."
+          },
+          {
+            "id": "commit",
+            "word": "Commit",
+            "when": null,
+            "capability": "{verb}",
+            "about": "Run again in one transaction, only if the preflight was of this same change and nothing changed the object since it was read."
+          },
+          {
+            "id": "read",
+            "word": "Read back",
+            "when": null,
+            "capability": "{verb}",
+            "about": "The installed definition is read back, and its digest must be the change’s."
+          },
+          {
+            "id": "record",
+            "word": "Recorded",
+            "when": null,
+            "capability": null,
+            "about": "The run is the record: model.engineering_change keeps the change with the object’s digests before and after."
+          }
+        ],
+        "record": [
+          {
+            "id": "record",
+            "word": "Record it",
+            "when": null,
+            "capability": "{verb}",
+            "about": "The installed definition and its digest become a change in the record, so the record holds what’s installed."
+          }
+        ]
+      },
+      "infrastructure": {
+        "default": [
+          {
+            "id": "check",
+            "word": "Checked",
+            "when": "checked",
+            "capability": null,
+            "about": "Held here before it’s planned: its braces close and every block is declared once."
+          },
+          {
+            "id": "plan",
+            "word": "Plan",
+            "when": "pre",
+            "capability": "plan-infrastructure-change",
+            "about": "OpenTofu plans the file as changed: every resource it would create, change or destroy, kept by the plan’s digest."
+          },
+          {
+            "id": "apply",
+            "word": "Apply the plan",
+            "when": null,
+            "capability": "apply-infrastructure-change",
+            "about": "Only the plan reviewed is applied."
+          },
+          {
+            "id": "read",
+            "word": "Read the cloud",
+            "when": null,
+            "capability": "read-infrastructure-state",
+            "about": "What the cloud holds after it, compared with the file."
+          }
+        ]
+      },
+      "credentials": {
+        "store": [
+          {
+            "id": "typed",
+            "word": "Typed",
+            "when": "checked",
+            "capability": null,
+            "about": "The value is typed into a field that never shows it, and kept nowhere on this page."
+          },
+          {
+            "id": "store",
+            "word": "Stored",
+            "when": null,
+            "capability": "store-engineering-credential",
+            "about": "Sent once to the host’s vault, never answered back."
+          },
+          {
+            "id": "read",
+            "word": "Checked stored",
+            "when": null,
+            "capability": "list-credential-references",
+            "about": "list-credential-references answers its version and when it was stored, never its value."
+          }
+        ]
+      },
+      "releases": {
+        "default": [
+          {
+            "id": "build",
+            "word": "Build the image",
+            "when": null,
+            "capability": "build-api-image",
+            "about": "sfx-api built from the commit, with its image digest, its files’ digest and its pin."
+          },
+          {
+            "id": "prove",
+            "word": "Prove its kernels",
+            "when": null,
+            "capability": "accept-hosted-execution-profile",
+            "about": "Every kernel the host runs is proven on the image before it’s served."
+          },
+          {
+            "id": "serve",
+            "word": "Serve it",
+            "when": null,
+            "capability": "roll-out-api-revision",
+            "about": "Served as the next revision on the cluster; the one before stays ready to serve again."
+          },
+          {
+            "id": "checks",
+            "word": "Ready",
+            "when": null,
+            "capability": "summarize-release-checks",
+            "about": "The release’s checks summed up into one readiness."
+          }
+        ],
+        "roll-back-revision": [
+          {
+            "id": "serve",
+            "word": "Serve it again",
+            "when": null,
+            "capability": "roll-out-api-revision",
+            "about": "The revision before served again, its image unchanged."
+          }
+        ]
+      }
+    },
+    "pre": {
+      "title": "Preflight",
+      "planTitle": "Plan",
+      "sub": "Run {run} · {ms} ms · rolled back, nothing kept",
+      "noPlan": "No changes: the cloud already holds this.",
+      "lines": "{out} {out|line|lines} out, {in} in",
+      "uses": "Names {n} {n|object|objects}, {held} in the database",
+      "missing": "Not in the database: {list}. It compiles; a run fails when it reaches one.",
+      "still": "{n} {n|object|objects} use it, {m} capability {m|step runs|steps run} it",
+      "answered": "As its run answered it: run and rolled back, nothing kept."
+    },
+    "editors": {
+      "find": "Find",
+      "findHint": "Text in the source",
+      "with": "Replace with",
+      "withHint": "What goes in its place",
+      "replace": "Replace all",
+      "source": "The whole source of {full}",
+      "sql": {
+        "title": "Change {full}",
+        "note": "You’re changing its whole source, as installed now ({digest}, {n} {n|character|characters}). It’s held to the capability’s refusals as you type; then run the preflight."
+      },
+      "rollback": {
+        "title": "Roll back {full}",
+        "note": "This puts back the source it had before the change made here. It goes through the same checks and preflight ({digest} now, {n} {n|character|characters})."
+      },
+      "newSql": {
+        "title": "New SQL object",
+        "note": "Pick where it goes and what kind it is, name it, and write it whole. It starts from its kind’s shape.",
+        "db": "Database",
+        "schema": "Schema",
+        "type": "Kind",
+        "name": "Name",
+        "nameHint": "lower_case_with_underscores",
+        "source": "Its whole source"
+      },
+      "column": {
+        "title": "Add a column to {full}",
+        "note": "The column is added with its type; the statement it runs is shown below.",
+        "name": "Column",
+        "nameHint": "lower_case_name",
+        "type": "Type",
+        "nullable": "Can be empty",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "drop": {
+        "title": "Retire {full}",
+        "note": "It’s dropped and the record keeps its last digest. Nothing may still use it."
+      },
+      "infra": {
+        "title": "Change {path}",
+        "note": "You’re changing the whole file, as it stands ({digest}). Plan it to see what the cloud would do."
+      },
+      "cred": {
+        "title": "Store a new value for {ref}",
+        "note": "The value is never shown, here or anywhere. It’s sent once to the vault, and this page keeps nothing of it.",
+        "secret": "New value",
+        "hint": "Paste the value",
+        "ok": "Store it"
+      },
+      "release": {
+        "title": "Release {hash} as revision {n}",
+        "note": "“{subject}”. Revision {rev} stays ready to serve again."
+      },
+      "stale": "Changed since its preflight. Run it again.",
+      "preflight": "Run the preflight",
+      "plan": "Plan it",
+      "stage": "Stage it"
+    },
+    "toasts": {
+      "notFound": "Not found: {find}",
+      "replaced": "Replaced: {n}",
+      "preflighted": "Preflight held in {ms} ms. Nothing was kept.",
+      "planned": "Planned: {n} {n|change|changes}",
+      "staged": "Staged. Waiting: {n}",
+      "refused": "{full}: refused, {code}. Nothing changed.",
+      "stored": "{ref} stored, version {version}. Its value is kept nowhere here.",
+      "applied": {
+        "revise": "{full} applied and read back: {read}",
+        "rollback": "{full} rolled back and read back: {read}",
+        "create": "{full} created and read back: {read}",
+        "drop": "{full} retired",
+        "add-column": "Column added to {full}",
+        "record": "{full} recorded as installed: {read}",
+        "plan": "{full} applied from its plan",
+        "release": "Revision {rev} is served",
+        "roll-back-revision": "Revision {rev} is served again"
+      }
+    },
+    "changes": {
+      "title": "Engineering changes · {n}",
+      "how": "Each is applied on its own, through its own capability, once its gate holds. None is published with a catalogue.",
+      "plan": "{n} {n|change|changes}: {list}",
+      "release": "Build {hash} and serve it after revision {rev}",
+      "back": "Serve revision {to} again, after {rev}",
+      "lines": "{out} {out|line|lines} out, {in} in",
+      "planned": "Planned",
+      "ready": "Ready",
+      "held": "Preflight held · run {run}",
+      "notHeld": "No preflight of this change",
+      "unstage": "Take it out"
+    },
+    "recordNote": {
+      "revise": "Applied through apply-estate-sql-change, run {run}: {full} committed and read back.",
+      "rollback": "Rolled back through apply-estate-sql-change, run {run}: {full} committed and read back.",
+      "create": "Created through apply-estate-sql-change, run {run}: {full} committed and read back.",
+      "drop": "Retired through apply-estate-sql-change, run {run}: {full} dropped.",
+      "add-column": "Changed through apply-estate-sql-change, run {run}: a column added to {full}.",
+      "record": "Recorded through record-estate-sql-object, run {run}: {full} as installed."
+    },
+    "codes": {
+      "plan": "The plan isn’t of this change"
+    },
+    "absent": {
+      "word": "Not available yet",
+      "glyph": "hourglass",
+      "short": "Not available yet · {command}",
+      "sub": "{command} is not published yet",
+      "canvas": "{command} answered {code}. {why}",
+      "pop": "{command} answered {code}: sfx-api does not publish it yet. {why} data/commands.json names what it answers.",
+      "failed": "{command} answered {code}. {why}",
+      "reading": "Reading {command}…",
+      "readingWord": "Reading",
+      "readingLine": "Drawn once {command} answers."
+    },
+    "maintenance": {
+      "word": "Maintenance",
+      "open": "Open {id} in Maintenance",
+      "line": "Every declaration is maintained on its scenario circuit in Maintenance, one place away in the same shell."
+    },
+    "contract": {
+      "route": "Read at",
+      "request": "Takes",
+      "answer": "Answers",
+      "by": "Called by {by}, never by this page"
+    },
+    "runs": {
+      "admitting": "Admitting {command}…",
+      "following": "Following {command}: run {run}…",
+      "notYet": "{command} is not available yet: {why} Nothing ran, and the change stays staged.",
+      "unsent": "{command} is not available yet, so the value was not sent: {why}",
+      "failed": "{command} did not run: {code}. Nothing changed.",
+      "reading": "Reading {command}…",
+      "unreadSource": "{command} answered {code}: {why}"
+    }
   }
 }

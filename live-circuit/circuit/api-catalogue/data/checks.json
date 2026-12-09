@@ -13,13 +13,18 @@
   "info": {
    "word": "Note",
    "glyph": "info"
+  },
+  "need": {
+   "word": "The backend must add",
+   "glyph": "catalog"
   }
  },
  "lists": {
   "bootstrap": "The capabilities and the routes the image's bootstrap keeps, which no catalogue may name.",
   "routes": "The routes the image's bootstrap keeps, each as its method and its path.",
   "installed": "The platform capabilities the image's host provider authorities install.",
-  "known": "The capabilities a command may call: the candidate's own commands, the bootstrap, every capability the active catalogue's circuits already call, and the estate's capabilities this design reads.",
+  "known": "The capabilities a command may call: the candidate's own commands, the bootstrap, every capability the active catalogue's circuits already call, the estate's capabilities this design reads, and the capabilities the backend must add.",
+  "needed": "The commands the backend must add, as data/commands.json lists them (each whose status is not exists: the engineering areas' reads and runs, and the authoring the Declarations area opens in Maintenance), less any the estate already declares.",
   "governed": "The capabilities that commit declared changes, which run only on the governed lane."
  },
  "lifecycle": {
@@ -96,32 +101,38 @@
    }
   },
   {
-   "id": "writes-outside-governed-lane",
+   "id": "capability-needed",
    "kind": "command",
-   "severity": "danger",
-   "title": "It commits declared changes outside the governed lane",
-   "short": "Writes ungoverned",
-   "about": "A command that calls a writer of declared changes runs on the governed lane, or its writers commit on an ordinary worker. That is how generation 20 set sql-database-reader's provider role to platform, and why it was rolled back.",
+   "severity": "need",
+   "title": "It calls a capability the backend must add",
+   "short": "Calls what must be added",
+   "about": "The design shows the most a command should do, and never narrows it to what the catalogue and the estate declare today. A capability it calls that neither declares yet is listed as what the backend must add, with what it calls for, and the command is published and tried as if it were there.",
    "test": {
-    "all": [
-     {
-      "in": {
-       "field": "calls",
-       "of": "governed"
-      }
-     },
-     {
-      "not": {
-       "is": {
-        "field": "governed",
-        "value": true
-       }
-      }
-     }
-    ]
+    "in": {
+     "field": "calls",
+     "of": "needed"
+    }
    },
    "repair": {
-    "word": "A release of the host names it in the governed lane",
+    "word": "The backend adds it",
+    "editor": null
+   }
+  },
+  {
+   "id": "authors-through-estate-writers",
+   "kind": "command",
+   "severity": "danger",
+   "title": "It authors through the estate's own writers",
+   "short": "Estate alters itself",
+   "about": "The owner decided on 2026-12-07 that the API catalogue authors and the estate only stores. A command that calls apply-declared-change or an estate writer has the estate alter itself, the recursive pattern that decision ends, governed lane or not. Generation 20 set sql-database-reader's provider role that way, and was rolled back.",
+   "test": {
+    "in": {
+     "field": "calls",
+     "of": "governed"
+    }
+   },
+   "repair": {
+    "word": "Author it in the catalogue, and have the estate store it through its persistence contract",
     "editor": null
    }
   },
@@ -164,5 +175,73 @@
     "editor": "fixture"
    }
   }
- ]
+ ],
+ "sql": {
+  "about": "What a SQL change is held to before its preflight: apply-estate-sql-change's refusals as its feature declares them (the refused tokens, a moved base, a commit with no preflight of the same change, a source over the bound), and what the screens find first. A token is a statement: it is looked for with the source's comments and string literals left out.",
+  "bound": 524288,
+  "boundWhy": "Set for the estate's largest object (analysis.read_capability_details, 286,285 characters) and its repair (286,292), with room to grow; not the estate installer's 131,072.",
+  "codes": {
+   "token": "SQL_CHANGE_TOKEN_REFUSED",
+   "base": "SQL_CHANGE_BASE_MOVED",
+   "preflight": "SQL_CHANGE_PREFLIGHT_MISSING",
+   "large": "SQL_CHANGE_TOO_LARGE"
+  },
+  "tokens": [
+   {
+    "id": "logins",
+    "word": "A login",
+    "pattern": "\\b(CREATE|ALTER|DROP)\\s+LOGIN\\b"
+   },
+   {
+    "id": "users",
+    "word": "A user",
+    "pattern": "\\b(CREATE|ALTER|DROP)\\s+USER\\b"
+   },
+   {
+    "id": "grants",
+    "word": "A grant or a denial",
+    "pattern": "\\b(GRANT|DENY|REVOKE)\\b"
+   },
+   {
+    "id": "server",
+    "word": "Server configuration",
+    "pattern": "\\b(sp_configure|RECONFIGURE)\\b|\\bALTER\\s+SERVER\\b"
+   },
+   {
+    "id": "shell",
+    "word": "A command shell",
+    "pattern": "\\bxp_cmdshell\\b"
+   },
+   {
+    "id": "backup",
+    "word": "A backup or a restore",
+    "pattern": "\\b(BACKUP|RESTORE)\\s+(DATABASE|LOG)\\b"
+   },
+   {
+    "id": "drop-database",
+    "word": "A database drop",
+    "pattern": "\\bDROP\\s+DATABASE\\b"
+   },
+   {
+    "id": "dbcc",
+    "word": "DBCC",
+    "pattern": "\\bDBCC\\b"
+   },
+   {
+    "id": "msdb",
+    "word": "msdb",
+    "pattern": "\\bmsdb\\b"
+   }
+  ],
+  "statement": "^\\s*CREATE\\s+(?:OR\\s+ALTER\\s+)?(PROCEDURE|PROC|FUNCTION|VIEW|TRIGGER|TABLE)\\s+\\[?([A-Za-z_]\\w*)\\]?\\.\\[?([A-Za-z_]\\w*)\\]?",
+  "batch": "^\\s*GO\\s*$",
+  "name": "^[a-z][a-z0-9_]{2,99}$",
+  "column": "^[a-z][a-z0-9_]{1,99}$",
+  "uses": "\\b{schemas}\\.\\[?([A-Za-z_]\\w*)\\]?"
+ },
+ "infra": {
+  "about": "What a configuration file is held to before it is planned: its braces close, each resource is declared once, and each block is read by its address (type.name), so a plan names every resource it would create, change or destroy.",
+  "block": "^(resource|data|module|variable|output|provider)\\s+\"([\\w-]+)\"(?:\\s+\"([\\w-]+)\")?\\s*\\{",
+  "attribute": "^\\s*([a-z_][a-z0-9_]*)\\s*=\\s*(.+)$"
+ }
 }

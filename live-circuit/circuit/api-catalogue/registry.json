@@ -20,11 +20,17 @@
   {
    "file": "data/look.json",
    "as": "look"
+  },
+  {
+   "file": "data/commands.json",
+   "as": "commands"
   }
  ],
  "contracts": [
   "contracts/catalogue.schema.json",
   "contracts/checks.schema.json",
+  "contracts/commands.schema.json",
+  "contracts/engineering.schema.json",
   "contracts/kinds.schema.json",
   "contracts/look.schema.json",
   "contracts/registry.schema.json",

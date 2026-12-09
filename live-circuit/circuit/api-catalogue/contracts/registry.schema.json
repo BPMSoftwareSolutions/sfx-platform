@@ -34,9 +34,10 @@
               "kinds",
               "checks",
               "surface",
-              "look"
+              "look",
+              "commands"
             ],
-            "description": "kinds: the command kind, its domains, callers, generation states and the new-command template; checks: one rule for each refusal the publisher declares, and its lifecycle; surface: every word the catalogue draws; look: every size."
+            "description": "kinds: the command kind, its domains, callers, generation states and the new-command template; checks: one rule for each refusal the publisher declares, and its lifecycle; surface: every word the catalogue draws; look: every size; commands: every command the engineering areas call, read or name, resolved from the design (contracts/engineering.schema.json holds what each sends and answers)."
           }
         }
       }

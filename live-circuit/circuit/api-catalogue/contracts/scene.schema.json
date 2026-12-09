@@ -57,7 +57,18 @@
           "publish",
           "activate",
           "rollback",
-          "host"
+          "host",
+          "engineering",
+          "sql",
+          "preflight",
+          "apply",
+          "record",
+          "drift",
+          "infrastructure",
+          "credentials",
+          "identity",
+          "declarations",
+          "releases"
         ]
       }
     },
@@ -65,8 +76,18 @@
       "type": "object",
       "additionalProperties": false,
       "required": [],
-      "description": "Where the scene starts: on the catalogue (empty), on a command's circuit (cap), with a part selected (sel), or framed in another page's shell.",
+      "description": "Where the scene starts: on the catalogue (empty), on a command's circuit (cap), in an engineering area (area), with a part selected (sel), or framed in another page's shell.",
       "properties": {
+        "area": {
+          "enum": [
+            "sql",
+            "identity",
+            "infrastructure",
+            "credentials",
+            "declarations",
+            "releases"
+          ]
+        },
         "cap": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*$",

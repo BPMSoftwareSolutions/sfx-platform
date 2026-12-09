@@ -1,0 +1,63 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/commands.json",
+ "title": "The commands the API catalogue's engineering areas call",
+ "description": "data/commands.json: every command an engineering area reads by its route, admits on the person's word, or names on a step as what another command calls, each with its own ID, whether the backend serves it, who owns it, what it does, what does part of it today, and what follows while it is not published. A read's and a run's request and answer are definitions in contracts/engineering.schema.json, by name. The design (sfx-website api-catalogue-maintenance, kinds.json areas.capabilities) is the source; this is the platform's reading of it with every ambiguity resolved, not a contract it imposes on the catalogue: once the catalogue publishes its own, the page is aligned to them.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["$schema", "about", "namespace", "read", "absent", "commands"],
+ "$defs": {
+  "id": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+  "contract": { "type": "string", "pattern": "^[a-z][a-z0-9-]*\\.v[0-9]+$" }
+ },
+ "properties": {
+  "$schema": { "const": "contracts/commands.schema.json" },
+  "about": { "type": "string", "minLength": 1 },
+  "namespace": { "type": "string", "pattern": "^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$" },
+  "read": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "description": "The day each status was read against api-staging." },
+  "absent": {
+   "type": "array",
+   "minItems": 1,
+   "uniqueItems": true,
+   "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{0,79}$" },
+   "description": "The codes that say a command is not published: a route the host does not declare (OPERATION_NOT_DECLARED, as every engineering route answered on 2026-12-08), or a capability the catalogue does not hold. Any other code is a refusal, said with its code."
+  },
+  "commands": {
+   "type": "array",
+   "minItems": 1,
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["id", "kind", "status", "owner", "does", "today"],
+    "properties": {
+     "id": { "$ref": "#/$defs/id" },
+     "kind": { "enum": ["read", "run", "called"], "description": "read: by its route, admitting nothing; run: through POST /runs on the person's word; called: by the command or place `by` names, never by this page." },
+     "status": { "enum": ["exists", "approved", "need"], "description": "exists: served today; approved: its behavior is approved and not built; need: the backend must add it." },
+     "owner": { "enum": ["catalogue", "host", "estate"], "description": "Whose it is: the API capability catalogue's command, sfx-api's host bootstrap, or an estate capability." },
+     "route": { "type": "string", "pattern": "^/engineering/[a-z0-9/{}-]+$", "description": "A read's path under /sfx/v1; the page reads it at /workspace plus the same path." },
+     "feature": { "type": "string", "pattern": "^features/[a-z0-9-]+\\.feature$", "description": "sfx-api's feature that declares its behavior." },
+     "request": { "$ref": "#/$defs/contract" },
+     "answer": { "$ref": "#/$defs/contract" },
+     "by": { "type": "string", "pattern": "^([a-z][a-z0-9-]*|maintenance)$", "description": "The run command that calls it, or maintenance: Maintenance's own authoring." },
+     "does": { "type": "string", "minLength": 1, "maxLength": 900 },
+     "today": {
+      "type": "array",
+      "description": "Estate capabilities that do part of it today: context for the backend, never what the page calls.",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": ["id", "what"],
+       "properties": { "id": { "$ref": "#/$defs/id" }, "what": { "type": "string", "minLength": 1, "maxLength": 400 } }
+      }
+     },
+     "why": { "type": "string", "minLength": 1, "maxLength": 200, "description": "What follows while it is not published, after the page says it is not available yet." }
+    },
+    "allOf": [
+     { "if": { "properties": { "kind": { "const": "read" } } }, "then": { "required": ["route", "answer", "why"], "not": { "anyOf": [{ "required": ["request"] }, { "required": ["by"] }] } } },
+     { "if": { "properties": { "kind": { "const": "run" } } }, "then": { "required": ["request", "answer", "why"], "not": { "anyOf": [{ "required": ["route"] }, { "required": ["by"] }] } } },
+     { "if": { "properties": { "kind": { "const": "called" } } }, "then": { "required": ["by"], "not": { "anyOf": [{ "required": ["route"] }, { "required": ["request"] }, { "required": ["answer"] }, { "required": ["why"] }] } } }
+    ]
+   }
+  }
+ }
+}

@@ -1,0 +1,220 @@
+# Request: the API catalogue's engineering commands
+
+Dated record, 2026-12-08. Addressed to sfx-api, which owns the API host's declared interface and the API capability
+catalogue's commands. sfx-platform adds no operation of its own. Until each command below is published, the page
+draws its absence and says why.
+
+The API catalogue (`/circuit/api-catalogue`) adopts the sfx-website design `api-catalogue-maintenance` at
+`ed0ac6b0`. That revision adds an **Engineering** row below the catalogue, with six areas a person changes from the
+page:
+
+- the estate database's SQL objects;
+- the identity database's SQL objects;
+- the infrastructure's OpenTofu configuration;
+- the credential references;
+- the declarations;
+- sfx-api's releases.
+
+The page runs in the browser and the desktop app. The design draws what each change does and which capability each
+step calls. This request names each of those capabilities as one command, with the contract it reads or takes and
+answers.
+
+The platform keeps the commands as data, held to their contracts when the page loads:
+
+- [`data/commands.json`](../live-circuit/circuit/api-catalogue/data/commands.json): every command, with its kind,
+  status, owner, route or request, answer, what it does, and what serves part of it today.
+- [`contracts/engineering.schema.json`](../live-circuit/circuit/api-catalogue/contracts/engineering.schema.json):
+  every request and answer, one `$defs` entry each.
+
+Where this document and those files disagree, the files are what the page sends and expects. These are the page's
+reading of the design, not a contract it imposes. Once the catalogue publishes its own, the page is aligned to them.
+
+## Status, 2026-12-08
+
+Every read answers `404 OPERATION_NOT_DECLARED` on api-staging. The evidence was read with GET only, through the saved
+session, and nothing was admitted:
+[`docs/maintenance/evidence/2026-12-08/api-catalogue-engineering/routes.json`](maintenance/evidence/2026-12-08/api-catalogue-engineering/routes.json).
+No run command has been admitted. Each is admitted only on the person's word.
+
+The estate lists 862 capabilities (`estate-capability-ids.json`, beside `routes.json`). No command the catalogue
+would own takes one of their IDs. Each capability named under "Today" in the tables below is one of them.
+
+## What the page does until each command is published
+
+| Where | Until it is published |
+| --- | --- |
+| The Engineering row | Each area's chip says *Not available yet · {its read}*. |
+| An area | Its canvas is one box: the read, the code it answered (`OPERATION_NOT_DECLARED`) and why it is drawn so. Its lens draws every command it calls, each with its status, owner, contracts and what serves part of it today. |
+| The estate's record | Where the objects answer and the record does not, the record's tile says the record is not published yet. Nothing is drawn as drifted. |
+| An object opened | Its source says what `read-estate-sql-object` answered. Edit is off until a source is read. |
+| Preflight, Plan, Apply | The command is admitted on the click. A code the page counts as "not published" says so: nothing ran, and the change stays staged. |
+| Store a value | The value is sent only when a published read names `store-engineering-credential` as served: the commands of the catalogue's active generation. Until then the page says the value was not sent, and clears the field. |
+| Declarations | Opens Maintenance in the same shell, on the capability a step runs. There is no frame in the page. |
+
+The staged engineering changes are kept in the tab, in session storage, as the catalogue's change set is. A
+credential's value is never staged and never kept.
+
+## What is asked
+
+### 1. Eight reads, each answered by its route
+
+Each answers `GET /sfx/v1{route}`. The page reads them through its workspace adapter, one at a time, after the
+catalogue. Only the parameters below leave the client.
+
+| Command | Route | Answers | Today |
+| --- | --- | --- | --- |
+| `read-estate-sql-inventory` | `/engineering/sql/{database}/objects` | `estate-sql-inventory.v1` | — |
+| `read-estate-sql-object` | `/engineering/sql/{database}/objects/{object}` | `estate-sql-object.v1` | — |
+| `read-engineering-change-record` | `/engineering/sql/estate/changes` | `engineering-change-record.v1` | `read-engineering-change-history` |
+| `read-retained-sql-source` | `/engineering/sql-sources/{digest}` | `retained-sql-source.v1` | — |
+| `read-infrastructure-configuration` | `/engineering/infrastructure/configuration` | `infrastructure-configuration.v1` | — |
+| `read-infrastructure-state` | `/engineering/infrastructure/state` | `infrastructure-state.v1` | — |
+| `list-credential-references` | `/engineering/credentials` | `credential-references.v1` | — |
+| `read-api-revisions` | `/engineering/releases` | `api-revisions.v1` | — |
+
+The parameters:
+
+- `{database}` is `estate` or `identity`.
+- `{object}` is `schema.name`.
+- `{digest}` is 64 lower-case hex characters.
+- The record is answered in pages, oldest first. `next` is the cursor of the following page, sent back as
+  `?after=<next>`, or null on the last page. The page reads every page.
+
+The record answers every change of the estate's ledger. The page draws the SQL kinds the area keeps
+(`engineering-change`, `engineering-revision`, `owner-sql`). It counts the rest as the declarations' history.
+
+The retained source has its own first segment, `/engineering/sql-sources/`. Under `/engineering/sql/{database}/` it
+would overlap the inventory's route at `/engineering/sql/sources/objects`, and the publisher refuses a route that
+another also matches. This is how `/conversation-events` came to have its own route.
+
+### 2. Six runs, each admitted through `POST /sfx/v1/runs`
+
+Each request is sent whole, at the input's root, with `namespaceId: sidefx:capabilities`
+(`hostAdmissionOf(command, namespace, request)`). The page follows the run to its output and reads the answer's
+`status`.
+
+| Command | Takes | Answers | Status | Today |
+| --- | --- | --- | --- | --- |
+| `apply-estate-sql-change` | `estate-sql-change-request.v1` | `estate-sql-change-result.v1`: `PREFLIGHTED`, `COMMITTED` or `REFUSED` | Approved, not built (`features/apply-estate-sql-change.feature`) | `apply-data-source-revision` |
+| `record-estate-sql-object` | `record-estate-sql-object-request.v1` | `record-estate-sql-object-result.v1`: `RECORDED` or `REFUSED` | Needed | — |
+| `plan-infrastructure-change` | `plan-infrastructure-change-request.v1` | `infrastructure-change-plan.v1`: `PLANNED`, `PLAN_FAILED` or `REFUSED` | Needed | `plan-gcp-infrastructure`, `plan-infrastructure` |
+| `apply-infrastructure-change` | `apply-infrastructure-change-request.v1` | `infrastructure-change-apply.v1`: `APPLIED`, `APPLY_FAILED` or `REFUSED` | Needed | `apply-gcp-infrastructure-plan` |
+| `store-engineering-credential` | `store-engineering-credential-request.v1` | `engineering-credential-receipt.v1`: `STORED` or `REFUSED` | Needed | `store-credential` |
+| `roll-out-api-revision` | `roll-out-api-revision-request.v1` | `api-revision-rollout.v1`: `SERVED`, `FAILED` or `REFUSED` | Needed | — |
+
+**`apply-estate-sql-change`**
+
+- One command, in two modes:
+  - `preflight` runs the statement in one transaction and rolls it back. It answers what the statement would do
+    (`would`), the objects it names and whether each is held (`uses`), and, for a drop, what still refers to the
+    object (`still`).
+  - `commit` runs the same statement only if `preflightRunId` names a preflight of the same `digest`, and only if
+    the object is still at `baseDigest`. It reads the installed definition back and answers its SHA-256 (`after`).
+    It records the change and answers `changeId`.
+- `digest` is the SHA-256 of `statement`'s UTF-8 bytes, as lower-case hex.
+- `baseDigest` and `after` are the SHA-256 of the installed definition, exactly as the database returns it. This is
+  the same digest the inventory answers and the record keeps. An object whose installed digest is not the record's
+  last is drawn as changed outside the record.
+- Refusal codes:
+  - `SQL_CHANGE_TOKEN_REFUSED`
+  - `SQL_CHANGE_BASE_MOVED`
+  - `SQL_CHANGE_PREFLIGHT_MISSING`
+  - `SQL_CHANGE_TOO_LARGE`, for a statement over 524,288 characters.
+
+  The page checks these before it admits anything (`checks.json` `sql`). The command is still the gate.
+- The approved feature covers revising an estate object. The design also asks the command to create, retire and add
+  a column, and to change the identity database in the same way. The `verb` field and `database: identity` carry
+  this (`kinds.json` `areas.needs`).
+- The identity database keeps no record of changes. A commit there answers `changeId: null`.
+- It must not call `apply-engineering-change`. That capability commits through the estate's own writer, which the
+  2026-12-07 decision retires.
+
+**`record-estate-sql-object`**
+
+- Makes an object's installed definition a change in the record, so the record holds what is installed.
+- Refused if the object is not at the `digest` named.
+
+**`plan-infrastructure-change`**
+
+- Plans one file's new text against Google Cloud with OpenTofu, with the rest of its revision as kept.
+- Refused if the file's kept digest is not `baseDigest`.
+- Answers every resource it would create, change or destroy, with each setting that changes, and the saved plan's
+  SHA-256 (`planDigest`).
+
+**`apply-infrastructure-change`**
+
+- Applies only the plan named by `planDigest`, made for that `digest`.
+- Then keeps the new text as the configuration's.
+- Answers what the cloud holds after it.
+
+**`store-engineering-credential`**
+
+- Takes a reference and a value.
+- Stores the value in the host's vault and answers the reference's next `version` and `storedAt`.
+- The value is never answered, displayed, traced or kept, in the run's input or anywhere else.
+- The page sends it only once a published read names the command as served.
+
+**`roll-out-api-revision`**
+
+- From a commit, it does each of these as one run:
+  - builds the image (`build-api-image`);
+  - proves its kernels (`accept-hosted-execution-profile`);
+  - serves it as the next revision;
+  - sums the release's checks (`summarize-release-checks`).
+- From a revision the cluster served before, it serves that revision again, its image unchanged.
+- Its answer is every step's result.
+
+### 3. What the runs call, never this page
+
+| Command | Status | Owner | Called by |
+| --- | --- | --- | --- |
+| `build-api-image` | Needed | The catalogue | `roll-out-api-revision` |
+| `accept-hosted-execution-profile` | Served today | sfx-api's host | `roll-out-api-revision` |
+| `summarize-release-checks` | Served today | An estate capability | `roll-out-api-revision` |
+| `author-capability` | Needed (today: `author-capability-in-estate-database`) | The catalogue | Maintenance |
+| `store-declaration` | Needed | The catalogue | `author-capability` |
+
+The Declarations area draws `author-capability` and `store-declaration`, and opens Maintenance, where a declaration
+is authored. Its new-command template "Author a declaration in the catalogue" calls `store-declaration`. That is the
+2026-12-07 decision: the catalogue authors each declaration whole, and the estate only stores it.
+
+## Where the design was resolved
+
+The design named some steps with capabilities that are already the estate's, or that do another thing. The
+platform's table resolves each one, so that one ID means one thing in `POST /runs {capabilityId}`:
+
+| The design named | The table names | Why |
+| --- | --- | --- |
+| `plan-infrastructure`, `apply-infrastructure-plan` | `plan-infrastructure-change`, `apply-infrastructure-change` | The estate already declares both IDs, with other contracts. |
+| `store-credential` (drawn as the host's) | `store-engineering-credential` | `store-credential` is the estate's. No published read carries its request contract, and its receipt names no version. |
+| `read-credential-non-disclosure` as the read-back of a stored value | `list-credential-references` | That capability reads a vault sweep's verdict, not a reference's version. |
+| Files read from sfx-website's repository (`infra/gcp-integration`) | `read-infrastructure-configuration` | No repository owns anything. The configuration is kept where the backend keeps it, and read from there. |
+| Revisions and commits read from sfx-api's repository | `read-api-revisions` | No published read carried them. |
+| Build, prove, serve and check as four steps the page runs | `roll-out-api-revision`, one run | The page admits one command. The command composes the four. |
+| The declarations as Maintenance's workbench framed in the page | A link to `/circuit/maintenance` | Every page is drawn inside the one shell, and no page frames another. |
+| A drift on identity objects | None | The identity database keeps no record to drift from. |
+
+## How a refusal is told from an absence
+
+The page counts these codes as "not published" (`data/commands.json` `absent`):
+
+- `OPERATION_NOT_DECLARED`, observed on 2026-12-08 for every read;
+- `CAPABILITY_NOT_FOUND`;
+- `LIVE_CIRCUIT_CAPABILITY_NOT_FOUND`;
+- `CAPABILITY_NOT_DECLARED`.
+
+An answer with `status: REFUSED` is drawn as the command's refusal, with its code. Nothing changes, and the change
+stays staged. If the catalogue answers an unpublished command with another code, the page needs only that code added
+to the list.
+
+## What the page holds itself to
+
+The platform's tests hold everything above before anything is drawn (`live-circuit/circuit/api-catalogue/`):
+
+- `engineering.test.mjs`: every command the areas call is in the table once. Every request and answer is a contract
+  definition. No catalogue command reuses an estate ID. Every read is unpublished today and forwarded by the workspace
+  adapter. The design's data, as each read would answer it, holds to the read's contract and projects back to what
+  the design draws. Every request a scene's change sends holds to its command's request. A run's answer reads as
+  done, refused or not published.
+- `scenes.test.mjs`: all four of the design's scenes (`catalogue`, `retire`, `sql`, `engineering`) replay on that
+  projection, and each ends where the design says.

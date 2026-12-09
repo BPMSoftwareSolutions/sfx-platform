@@ -17,7 +17,8 @@
     "lens",
     "camera",
     "run",
-    "player"
+    "player",
+    "area"
   ],
   "$defs": {
     "sizes": {
@@ -242,6 +243,42 @@
           "minimum": 0
         }
       }
+    },
+    "area": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sizes"
+        },
+        {
+          "required": [
+            "width",
+            "pad",
+            "title",
+            "head",
+            "rowGap",
+            "dot",
+            "dotGap",
+            "legend",
+            "timeline",
+            "fileW",
+            "fileHead",
+            "fileRow",
+            "fileGap",
+            "credW",
+            "credH",
+            "credCols",
+            "credGap",
+            "revW",
+            "revH",
+            "revGap",
+            "commitW",
+            "commitH",
+            "frameH",
+            "srcMost",
+            "editorRows"
+          ]
+        }
+      ]
     }
   }
 }

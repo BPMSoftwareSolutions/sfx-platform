@@ -170,6 +170,10 @@ from its runs before it was built ([the request](../request-maintenance-backends
   - `api-catalogue-host/`: the hosted-execution profile, run bf2465db's events, and run e59dd518's receipt and run.
   - `api-catalogue-circuits/`: run e59dd518's events. The publisher's circuit and the fixture's come from run
     bf2465db's events, under `api-catalogue-host/`.
+- `evidence/2026-12-08/api-catalogue-engineering/`, read the same way, GET only:
+  - `routes.json`: what api-staging answered on every engineering read's route. Each answered `404
+    OPERATION_NOT_DECLARED`.
+  - `estate-capability-ids.json`: the 862 capability IDs the estate's catalogue lists.
 
 ## Tests
 
@@ -249,5 +253,95 @@ from its runs before it was built ([the request](../request-maintenance-backends
     | Ontology review | 12.5 s | 27 s | Run checks, saying how many reviews are kept |
     | MCP catalogue | 16.7 s | 27 s | 277 tools from run abc4af4d |
     | In the estate | 12.7 s | 21 s | the newest run, 533f4bae |
-- **Not yet done:** the owner's own use of both places in both apps, and any admission. Every run here is admitted
-  only on the person's word, and none was admitted in this verification.
+- **Releases `2117fbc` to `35e3bfc`**, after the audit, each reached sidefx-web-staging, and each build's checks
+  passed, the shell's parity among them. The desktop ran from this checkout (0.2.3), with the saved `sfx login`
+  session. Reads only, unless named below:
+
+  | What | Web (staging) | Desktop |
+  | --- | --- | --- |
+  | MCP catalogue's registry | 7 searches, 99 listings, 21 surfaces, 2 connections; analyses, scenarios and verification *not read yet* | the same |
+  | The API catalogue's host | served by sfx-api at api-staging.sidefx.io; the store `active.json`, read every 10 s; 36 bootstrap capabilities; 45 governed writers; the proof 6 of 6 held in 43 s; installed providers *not read yet* | the same |
+  | Its own circuits | `publish-host-capabilities`, 20 steps, opened in 13.4 s | `verify-capability-evolution`, 11 steps; `run-host-catalog-fixture`, 2 steps |
+  | The experience preview's kept run | its output and events read behind the page, each answered 200 | — |
+  | Errors, refused reads, requests but those named | none | none |
+
+- **Admitted on the person's word in this verification.** Each run was one the page's own control admits; a check
+  let through only that request:
+  - **Submit**, with one change, a capability's intent, which the estate has no writer for. Run 8c92d832 was
+    refused for the envelope, and the defect is above. After the repair, on staging, run 51f441f0 answered `HELD`:
+    `ONTOLOGY_CHANGE_UNWRITABLE`, change set cs-0008, nothing applied. The change set drew it, and the change stayed
+    in the tab, saying why. In the desktop, run 8162bf39 answered the same.
+  - **Read again**, the publisher's read. Run 4f83d856 was refused for a command inside a command, and the defect
+    is above. After the repair, run f6ffe530 on staging answered `READ`: no writes, the pointer's generation
+    unchanged, on `329cf3c8`. In the desktop, run 8f8e577d answered `READ`.
+  - Activate and Roll back move the pointer, and were not admitted. Their admission is the same command,
+    held to the accepted runs by `workbench/admission.test.mjs`.
+  - After Submit's runs, a host capability's run was the newest retained run. In the estate then stood on run
+    533f4bae, the newest of an estate capability, in 13.6 s, and the desktop's first page stood with no error.
+
+## The API catalogue's engineering, 2026-12-08
+
+The API catalogue adopts the API catalogue maintenance design at `ed0ac6b0`, its revision of 2026-12-08. That
+revision adds the **Engineering** row below the catalogue and six areas, each one level deeper:
+
+- the estate's SQL objects, with the record's timeline;
+- the identity database's SQL objects;
+- the infrastructure's OpenTofu files;
+- the credential references;
+- the declarations;
+- sfx-api's releases.
+
+Each area has its own editors, steps and change set. The revision also adds the new-command templates, among them
+*Author a declaration in the catalogue*, and the checks' `sql` and `infra` rules.
+
+### What was built
+
+- **The design's data and contracts**, merged with the platform's own words where they depart: `kinds`, `checks`,
+  `surface` and `look`.
+- **The command table**:
+  - `data/commands.json` names every command the areas read and run;
+  - `contracts/commands.schema.json` holds the table;
+  - `contracts/engineering.schema.json` holds every request and answer.
+
+  The design named some steps with capabilities that are already the estate's, or that do another thing. The table
+  resolves each one, so that an ID means one thing in `POST /runs`. [The request](../request-api-catalogue-engineering-2026-12-08.md)
+  says which, and why.
+- **The design's modules adopted:** `js/engineering.js` (the model) and `js/areas.js` (the drawing and the step),
+  with `app.js`, `canvas.js`, `lens.js` and `model.js` changed as the design changed them.
+- **Two modules of the platform's own:**
+  - `js/engineering-of.js` projects the reads into what the areas draw;
+  - `js/engineering-runs.js` gives each step its command and request, and reads a run's answer.
+- **The page** reads each area's reads behind the catalogue, one at a time. It reads an object whole when it is
+  opened. It keeps the area in the address and the staged changes in the tab. It admits Preflight or Plan, Apply and
+  Store on the person's word.
+- **The workspace adapter** forwards the engineering reads, with each parameter validated
+  (`clients/api/workspace.mjs` `engineeringRoute`).
+- **The stylesheet** takes the design's styles for the areas, in `api-catalogue.css`.
+
+### Where the platform departs from the design
+
+| The design | The platform | Why |
+| --- | --- | --- |
+| Each area's data read from repositories and the design's own files | Each area's reads, from `data/commands.json`; drawn as their absence until they answer | The platform's only data dependency is the API host. No repository owns anything. |
+| Runs simulated in the page | The command admitted on the person's word, its answer folded in through the same step | Ship nothing synthetic. The simulation remains for the scene replays only. |
+| `kinds.json` `areas.capabilities` | `data/commands.json` | Several of the design's names are the estate's, or do another thing. |
+| The credential's version simulated | `list-credential-references`'s version, or *Not in the vault* | Ship nothing synthetic. |
+| The releases from the host's profile and sfx-api's history | `read-api-revisions` | No published read carried them. |
+| Declarations as the workbench in a frame | A link to Maintenance, on the capability a step runs | Every page is drawn inside the one shell, and no page frames another. |
+| A preflight's note, *Simulated in this design* | *As its run answered it* | It is the run's answer. |
+
+### Tests
+
+- `api-catalogue/engineering.test.mjs` holds:
+  - the table against the areas, verbs, steps and needs, and every command against the contract's definitions;
+  - command IDs against the estate's 862 IDs;
+  - every read's route against what api-staging answered;
+  - the adapter's forwards;
+  - the design's data, answered by each read, against the read's contract, and projected back;
+  - every request a scene's change sends, at each step;
+  - a run's answer, and folding answers into the model;
+  - each area unread and not published.
+- `api-catalogue/scenes.test.mjs` replays all four of the design's scenes on that projection. Each ends where the
+  design says.
+- The design's bundle at `ed0ac6b0` (`design/api-catalogue.json.gz`) was regenerated by the design's own
+  `bundle()`. Its inputs are unchanged at sfx-website `a7ad3068`.

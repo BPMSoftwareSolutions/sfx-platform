@@ -16,6 +16,13 @@
  * publish-host-capabilities (POST /workspace/runs): Activate, Roll back and Read again. Publish needs every document of the catalogue,
  * which no published read carries, and says so. The open command and the part are in the address (open, sel); the change set is kept in
  * the tab's session storage (sfx.api-catalogue.changes).
+ *
+ * Below the catalogue, the engineering it runs on (js/areas.js), each area drawn from the reads data/commands.json names, read behind the
+ * page one at a time after the host and the circuits (js/engineering-of.js): what a read does not answer is drawn as its absence, its
+ * command and why. Opening an object reads it whole. Only the person's word admits a run (js/engineering-runs.js): Preflight or Plan, Apply
+ * and Store admit the command each step names, followed to its answer, which the step folds in; a command not published says so and the
+ * change stays staged. A credential's value is sent only to a command a published read names as served, and is kept nowhere. The area open
+ * is in the address (area); the staged engineering changes are kept in the tab's session storage (sfx.api-catalogue.engineering).
  */
 import { mountShell, theme } from '../../shell.js';
 import { readEventStream } from '../../observe-panel.js';
@@ -32,11 +39,16 @@ import { catalogueOf, PUBLISHER, publisherAdmission } from './catalogue-of.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
-import { genOf } from './model.js';
+import { genOf, neededOf } from './model.js';
 import { partOf } from './lens.js';
+import { draftOfEditor } from './areas.js';
+import { engineeringParts, commandOf, objectLoaded, readsOf, routeOf, runByOf } from './engineering-of.js';
+import { admissionOf as engAdmissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './engineering-runs.js';
 
 const KEPT = 'sfx.api-catalogue.changes';
+const KEPT_ENG = 'sfx.api-catalogue.engineering';
 const P = A.surface.catalogue.page;
+const R = A.surface.engineering.runs;
 const ADDRESS = '/circuit/api-catalogue';
 
 // ------------------------------------------------------------------ the shell, then the page's frame, before any read
@@ -104,6 +116,39 @@ const catalogueNow = () => hostOf(catalogueOf(A.catalogue, receipts), hostRead);
 let D;
 /** @type {any} */
 let S;
+/** What the engineering reads answered, by path, and the objects opened (each read whole). @type {Record<string, any>} */
+const answers = {};
+const opened = { sources: /** @type {Record<string, any>} */ ({}), runBy: /** @type {Record<string, [string, string][]>} */ ({}) };
+/** The engineering again from every answer read, keeping where the person stands and what they staged. */
+function restateEngineering() {
+  Object.assign(D, engineeringParts(A, answers, opened));
+  if (S && S.X.active == null && D.engineering.releases.serving != null) S = { ...S, X: { ...S.X, active: D.engineering.releases.serving } };
+  if (S) render({ glide: false });
+}
+/** Each engineering read, one at a time: the estate's record every page of it, by its cursor. */
+async function readEngineering() {
+  for (const r of readsOf(A)) {
+    let a = await call(r.path).catch(() => ({ status: 0, body: null, code: 'NETWORK' }));
+    for (let page = 0; a.status === 200 && a.body?.next && page < 200; page += 1) {
+      const more = await call(`${r.path}?${new URLSearchParams({ after: a.body.next })}`).catch(() => null);
+      if (more?.status !== 200) break;
+      a = { ...a, body: { ...a.body, changes: [...a.body.changes, ...more.body.changes], next: more.body.next } };
+    }
+    answers[r.path] = a;
+    restateEngineering();
+  }
+}
+/** An object opened, read whole once: its source, what it uses and is used by, and the steps that run it. @param {string} key db:schema.name */
+async function openObject(key) {
+  if (S.X.src[key] || D.sources[key]) return;
+  const db = key.slice(0, key.indexOf(':')), full = key.slice(key.indexOf(':') + 1), id = 'read-estate-sql-object';
+  const r = await call(routeOf(A, id, { database: db, object: full })).catch(() => ({ status: 0, body: null, code: 'NETWORK' }));
+  const loaded = r.status === 200 ? objectLoaded(key, r.body) : null;
+  if (loaded) { opened.sources[key] = loaded; opened.runBy[full] = runByOf(r.body); Object.assign(D, engineeringParts(A, answers, opened)); }
+  S = step(S, { loaded: loaded ?? { key, error: fill(R.unreadSource, { command: id, code: r.code ?? `HTTP_${r.status}`, why: commandOf(A, id)?.why ?? '' }) } }, D);
+  render({ glide: false });
+}
+
 /** The catalogue again from every receipt read and the host read, keeping where the person stands and what they staged. */
 function restate() {
   D.catalogue = catalogueNow();
@@ -148,8 +193,9 @@ async function circuitFor(id) {
 function at(S0) {
   const q = new URLSearchParams(location.search);
   let T = step(S0, { go: 'catalogue' }, D);
-  const open = q.get('open'), sel = q.get('sel');
+  const open = q.get('open'), sel = q.get('sel'), area = q.get('area');
   if (open && T.E.circuits[open]) T = step(T, { open }, D);
+  else if (area && Object.hasOwn(D.kinds.areas, area) && D.kinds.areas.order.includes(area)) T = step(T, { area }, D);
   if (sel) T = step(T, { sel }, D);
   return T;
 }
@@ -157,6 +203,7 @@ function at(S0) {
 function addressOf(S) {
   const q = new URLSearchParams();
   if (S.view === 'circuit' && S.cap) q.set('open', S.cap);
+  if (S.view === 'area' && S.area) q.set('area', S.area);
   if (S.sel) q.set('sel', S.sel);
   const s = q.toString();
   return ADDRESS + (s ? `?${s}` : '');
@@ -171,12 +218,20 @@ function stand(push) {
 /** @param {any} S */
 function keep(S) {
   try {
+    if (S.X.staged.length) sessionStorage.setItem(KEPT_ENG, JSON.stringify({ staged: S.X.staged, n: S.X.n }));
+    else sessionStorage.removeItem(KEPT_ENG);
+  } catch { /* a session that keeps nothing loses the staged changes at a reload, never sooner */ }
+  try {
     if (!S.changes.length) { sessionStorage.removeItem(KEPT); return; }
     sessionStorage.setItem(KEPT, JSON.stringify({ changes: S.changes, commands: S.E.commands, circuits: Object.fromEntries(S.E.commands.map((/** @type {any} */ c) => [c.id, S.E.circuits[c.id]]).filter(([, c]) => c)) }));
   } catch { /* a session that keeps nothing loses the change set at a reload, never sooner */ }
 }
 /** @param {any} S */
 function kept(S) {
+  try {
+    const e = JSON.parse(sessionStorage.getItem(KEPT_ENG) ?? 'null');
+    if (e?.staged?.length) S = { ...S, X: { ...S.X, staged: e.staged, n: Math.max(S.X.n, e.n ?? 0) } };
+  } catch { /* nothing kept */ }
   try {
     const k = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
     if (!k?.changes?.length) return S;
@@ -196,7 +251,7 @@ function render(o = {}) {
   const a = /** @type {any} */ (document.activeElement);
   const focus = a?.dataset?.form ? { name: a.dataset.form, s: a.selectionStart, e: a.selectionEnd } : null;
   const belowWas = app.querySelector('.below');
-  const scrollKey = `${S.view}|${S.cap}|${S.sel}|${S.panel}|${S.editor?.id ?? ''}`;
+  const scrollKey = `${S.view}|${S.cap}|${S.area}|${S.sel}|${S.panel}|${S.editor?.id ?? ''}`;
   const scroll = belowWas && belowWas.getAttribute('data-key') === scrollKey ? belowWas.scrollTop : null;
   const editorWas = !!app.querySelector('.editor');
   morph(app, view(S, D));
@@ -217,7 +272,7 @@ function render(o = {}) {
 function camera(glide) {
   const svg = svgOf(), cv = canvasOf();
   if (!svg || !cv) return;
-  const drawing = S.view === 'circuit' ? `circuit:${S.cap}` : 'catalogue';
+  const drawing = S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue';
   const key = `${drawing}|${S.sel ?? ''}`;
   const cw = cv.clientWidth, ch = cv.clientHeight;
   const same = drawing === cam.drawing && !!cam.box;
@@ -299,12 +354,62 @@ async function dispatch(c) {
     if (!g) return;
     return publisher({ operation: c.act === 'rollback' ? 'rollback' : 'activate', candidateDigest: g.digest });
   }
+  if (c.preflight) return engPreflight();
+  if (c.apply) return engApply(c.apply);
+  if (c.store) return engStore();
   const was = S;
   S = step(S, c, D);
   unpop();
   render();
   if (was.view !== S.view) intro();
-  stand(was.view !== S.view || was.cap !== S.cap || was.sel !== S.sel);
+  stand(was.view !== S.view || was.cap !== S.cap || was.area !== S.area || was.sel !== S.sel);
+  const { kind, key } = partOf(S.sel);
+  if (S.view === 'area' && kind === 'obj' && key && S.sel !== was.sel) void openObject(key);
+}
+
+/** A command admitted on the person's word, followed to its answer: what it said (js/engineering-runs.js ranOf). @param {{ command: string, request: any }} q */
+async function engRun(q) {
+  toast(fill(R.admitting, q));
+  const t0 = performance.now();
+  const r = await started(call, stream, engAdmissionOf(D, q), (/** @type {string} */ runId) => toast(fill(R.following, { command: q.command, run: runId.slice(0, 8) })));
+  return ranOf(D, q, r, new Date().toISOString().replace(/\.\d+Z$/, 'Z'), Math.round(performance.now() - t0));
+}
+/** What a run that did not answer says: not published yet, or it did not run, and nothing changed. @param {any} q @param {any} ran */
+const unrun = (q, ran) => (ran.absent ? fill(R.notYet, { command: q.command, why: commandOf(A, q.command)?.why ?? '' }) : fill(R.failed, { command: q.command, code: ran.code }));
+
+/** Preflight (or Plan) the change the editor holds: its command admitted in preflight mode, its answer drawn under the editor. */
+async function engPreflight() {
+  const ch = draftOfEditor(S, D);
+  if (!ch) return;
+  const q = requestOf(S, D, ch, ch.area === 'infrastructure' ? 'plan' : 'preflight');
+  const ran = await engRun(q);
+  if (!ran.ok) return toast(ran.answer ? fill(A.surface.engineering.toasts.refused, { full: ch.full, code: ran.code }) : unrun(q, ran));
+  S = step(S, { preflight: true, ran }, D);
+  render({ glide: false });
+}
+/** Apply a staged change: its command admitted, its answer folded in; a change no command took stays staged. @param {string} id */
+async function engApply(id) {
+  const ch = S.X.staged.find((/** @type {any} */ x) => x.id === id);
+  if (!ch) return;
+  const q = requestOf(S, D, ch, ch.area === 'infrastructure' ? 'apply' : 'commit');
+  const ran = await engRun(q);
+  if (!ran.ok && !ran.answer) return toast(unrun(q, ran));
+  const was = S;
+  S = step(S, { apply: id, ran }, D);
+  render();
+  stand(was.area !== S.area || was.sel !== S.sel);
+}
+/** Store the value typed: sent once, only to a command a published read names as served; kept nowhere, whatever it answers. */
+async function engStore() {
+  const ref = S.editor?.key, value = String(S.form.secret ?? '');
+  if (!ref || !value) return;
+  S = { ...S, form: { ...S.form, secret: '' } };
+  const q = storeRequestOf(ref, value);
+  if (!publishedOf(S, D, q.command)) return toast(fill(R.unsent, { command: q.command, why: commandOf(A, q.command)?.why ?? '' }));
+  const ran = await engRun(q);
+  if (!ran.ok) return toast(ran.answer ? fill(A.surface.engineering.toasts.refused, { full: ref, code: ran.code }) : unrun({ command: q.command }, ran));
+  S = step(S, { store: true, ran }, D);
+  render({ glide: false });
 }
 
 /** publish-host-capabilities admitted on the person's word: it is followed to its end, and its receipt read into the lineage. @param {any} payload */
@@ -386,7 +491,7 @@ try {
   receipts = await Promise.all(rows.slice(0, 4).map((/** @type {any} */ r) => receiptRead(r.runId)));
   const estate = await catalogueRead(read).catch(() => null);
   const models = { $schema: 'contracts/models.schema.json', about: W.surface.page.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } };
-  D = { ...A, catalogue: catalogueNow(), circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models } };
+  D = { ...A, catalogue: catalogueNow(), circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models }, needed: neededOf(A), declarations: estate ? estate.length : null, ...engineeringParts(A, answers, opened) };
   listed = estate ? D.estate : null;
   // The publisher's newest completed run, from the rows already read.
   newest.set(PUBLISHER.capability, Promise.resolve(rows.find((/** @type {any} */ r) => r.state === 'completed') ?? null));
@@ -422,6 +527,11 @@ try {
     }
     // The catalogue's own circuits: from the estate where it lists them, else from their runs.
     for (const id of Object.values(A.catalogue.circuits)) { await circuitFor(/** @type {string} */ (id)); render({ glide: false }); }
+    // The engineering the catalogue runs on, each read one at a time and drawn as it answers.
+    await readEngineering();
+    // An object the address opens, read whole.
+    const { kind, key } = partOf(S.sel);
+    if (S.view === 'area' && kind === 'obj' && key) await openObject(key);
   })();
 } catch (e) {
   said(fill(P.unavailable, { why: /** @type {Error} */ (e).message }));

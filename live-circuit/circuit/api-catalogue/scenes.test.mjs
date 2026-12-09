@@ -1,11 +1,14 @@
 // Every scene of the API catalogue maintenance design (sfx-website, at the revision the adoption commit names; designs/api-catalogue-maintenance/data/scenes:
-// catalogue, retire) replays against the API catalogue's own step: each beat from the start through js/scene.js, each click,
+// catalogue, engineering, retire, sql) replays against the API catalogue's own step: each beat from the start through js/scene.js, each click,
 // hover and field held to the screen the state before it draws (a target not drawn, or disabled, fails), every screen drawn
 // with no undefined, NaN or [object (a route's {name} is sfx-api's own path syntax); and each scene ends where the design
 // says it does. As the design's scripts/check.mjs replays them, through the platform's code and the platform's own words,
 // look and checks (A, and Maintenance's W for the circuits it draws).
 // The catalogue and estate the scenes stand on are the design's (docs/maintenance/design/api-catalogue.json.gz, the
-// design's bundle at the same revision): design reference for these replays only. Neither client reads it.
+// design's bundle at the same revision): design reference for these replays only. Neither client reads it. The engineering the scenes
+// change is the design's too, as the reads of data/commands.json would answer it (design-answers.mjs), projected by js/engineering-of.js:
+// what the scenes draw is carried by those reads. Where a scene applies or stores, the replay uses the design's simulation of the run;
+// the page admits the command instead (engineering.test.mjs).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
@@ -15,11 +18,12 @@ import { W } from '../workbench/js/data.js';
 import { beatsOf, act, targetIn } from './js/scene.js';
 import { initial, view } from './js/app.js';
 import { findingsOf, genOf, verifyOf } from './js/model.js';
+import { credOf, fileOf, objectOf, revisionsOf } from './js/engineering.js';
+import { designD } from './design-answers.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
 // The platform's own documents, over the design's catalogue, circuits and estate; the engine's are Maintenance's.
-const D = { ...design, kinds: A.kinds, checks: A.checks, surface: A.surface, look: A.look,
-  engine: { ...design.engine, kinds: W.kinds, look: W.look, surface: W.surface, checks: W.checks } };
+const D = designD(A, W, design);
 
 const bad = /undefined|NaN|\[object /;
 
@@ -42,8 +46,8 @@ function played(id) {
   return { scene, beats, found, after, S };
 }
 
-test('the design names the two scenes', () => {
-  assert.deepEqual(Object.keys(D.scenes).sort(), ['catalogue', 'retire']);
+test('the design names the four scenes', () => {
+  assert.deepEqual(Object.keys(D.scenes).sort(), ['catalogue', 'engineering', 'retire', 'sql']);
 });
 
 test('catalogue: every beat plays on a clean screen; its candidate activates verified, and the rollback puts the pointer back on the active generation', () => {
@@ -66,4 +70,27 @@ test('retire: every beat plays on a clean screen; its activated catalogue no lon
   assert(served && !served.commands.includes(retired), `the active catalogue still names ${retired}`);
   assert(findingsOf(S.E, D).some((f) => f.rule.refuses), 'no refusing finding stands at its end');
   assert(targetIn(view(S, D), 'top:publish')?.disabled, 'Publish is not disabled at its end');
+});
+
+test('sql: every beat plays on a clean screen; its change applies, its rollback puts the original digest back, its new object stands, and the drift it records clears', () => {
+  const { found, after, S, scene } = played('sql');
+  assert.deepEqual(found, []);
+  const S0 = initial(D, scene.start), key = (/** @type {any} */ s) => String(s?.sel ?? '').replace(/^obj:/, '');
+  const opened = key(after.open), made = key(after.created), drifted = key(S);
+  const was = objectOf(S0, D, opened)?.digest;
+  assert.notEqual(objectOf(after.recorded, D, opened)?.digest, was, `applying left ${opened} at its original digest`);
+  assert.equal(objectOf(after['rollback-apply'], D, opened)?.digest, was, `the rollback left ${opened} elsewhere`);
+  assert.equal(objectOf(after.created, D, made)?.state, 'created', `${made} was not created`);
+  assert(objectOf(S0, D, drifted)?.drift && !objectOf(S, D, drifted)?.drift, `${drifted} did not go from changed outside the record to recorded`);
+  assert.equal(S.X.record.length, S0.X.record.length + 4, 'the record does not hold its four new changes');
+});
+
+test('engineering: every beat plays on a clean screen; its file is applied from its plan, its credential is stored as the next version, and the revision before is served again', () => {
+  const { found, after, S, scene } = played('engineering');
+  assert.deepEqual(found, []);
+  const S0 = initial(D, scene.start), file = String(after.cluster?.sel ?? '').replace(/^file:/, ''), ref = String(after.rapid?.sel ?? '').replace(/^cred:/, '');
+  assert(fileOf(S, D, file) && fileOf(S, D, file).digest !== fileOf(S0, D, file)?.digest && S.X.receipts[file]?.plan?.length, `${file} was not applied from a plan`);
+  assert.equal(credOf(S, D, ref)?.stored?.version, (credOf(S0, D, ref)?.version ?? 0) + 1, `${ref} is not at the version after the one read`);
+  assert.equal(revisionsOf(S, D).length, revisionsOf(S0, D).length + 1, 'no revision was released');
+  assert.equal(S.X.active, S0.X.active, `it ends serving revision ${S.X.active}, not ${S0.X.active}`);
 });

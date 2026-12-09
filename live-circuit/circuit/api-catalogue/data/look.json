@@ -76,5 +76,32 @@
    0.5
   ],
   "height": 140
+ },
+ "area": {
+  "width": 1840,
+  "pad": 28,
+  "title": 64,
+  "head": 190,
+  "rowGap": 24,
+  "dot": 13,
+  "dotGap": 4,
+  "legend": 34,
+  "timeline": 78,
+  "fileW": 560,
+  "fileHead": 44,
+  "fileRow": 24,
+  "fileGap": 14,
+  "credW": 310,
+  "credH": 88,
+  "credCols": 5,
+  "credGap": 12,
+  "revW": 230,
+  "revH": 112,
+  "revGap": 14,
+  "commitW": 380,
+  "commitH": 88,
+  "frameH": 780,
+  "srcMost": 400,
+  "editorRows": 18
  }
 }

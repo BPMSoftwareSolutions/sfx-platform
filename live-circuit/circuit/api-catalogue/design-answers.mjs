@@ -1,0 +1,72 @@
+// @ts-check
+// For the tests only, never served (web-assets.mjs lists what the API catalogue serves): what each read of data/commands.json would answer for
+// the data the API catalogue maintenance design draws (docs/maintenance/design/api-catalogue.json.gz, its bundle at the adopted revision), as
+// contracts/engineering.schema.json says it answers. The tests hold these answers to their contracts, project them back through
+// js/engineering-of.js, and replay the design's scenes on the projection: what the design draws is carried by the reads the table names.
+//
+// One translation is the design's own, not the contract's: its record keeps the first sixteen hex characters of each digest. An answer
+// carries the whole SHA-256, so a digest the object is installed at now is given whole, and any other is the sixteen padded with zeros
+// (a digest no object holds, as the design's sixteen are).
+import { engineeringParts, objectLoaded, routeOf, runByOf } from './js/engineering-of.js';
+
+/** @param {any} A the API catalogue's documents @param {any} design the design's bundle */
+export function designAnswers(A, design) {
+  const E = design.engineering, H = design.catalogue.host, R = E.releases;
+  const ok = (/** @type {any} */ body) => ({ status: 200, body, code: null });
+  /** @type {Record<string, any>} */
+  const answers = {};
+  const at = `${E.source.at}T09:00:00Z`;
+  for (const db of E.databases) {
+    answers[routeOf(A, 'read-estate-sql-inventory', { database: db.id })] = ok({
+      contractId: 'estate-sql-inventory.v1', database: db.id, name: db.name, readAt: at,
+      objects: db.objects.map((/** @type {any[]} */ o) => ({ schema: o[0], name: o[1], type: o[2], length: o[3], digest: o[4], modified: o[5], uses: o[6], usedBy: o[7], columns: o[8] })),
+    });
+  }
+  const installed = (E.databases.find((/** @type {any} */ d) => d.id === 'estate')?.objects ?? []).map((/** @type {any[]} */ o) => o[4]).filter(Boolean);
+  const whole = (/** @type {string | null} */ d) => (d == null ? null : installed.find((/** @type {string} */ x) => x.startsWith(d)) ?? d.padEnd(64, '0'));
+  answers[routeOf(A, 'read-engineering-change-record')] = ok({
+    contractId: 'engineering-change-record.v1', database: 'estate', next: null,
+    changes: E.record.map((/** @type {any[]} */ c) => ({ changeId: c[0], at: c[1], kind: c[2], mode: c[3], disposition: c[4], evidence: c[5], note: c[6], objects: c[7].map((/** @type {any[]} */ o) => ({ object: o[0], type: o[1], before: whole(o[2]), after: whole(o[3]) })) })),
+  });
+  answers[routeOf(A, 'read-infrastructure-configuration')] = ok({ contractId: 'infrastructure-configuration.v1', root: design.infra.root, files: design.infra.files.map((/** @type {any} */ f) => ({ path: f.path, digest: f.digest, text: f.text })) });
+  // The design draws every reference stored at its simulated version, when and by whom not read.
+  answers[routeOf(A, 'list-credential-references')] = ok({ contractId: 'credential-references.v1', references: E.credentials.map((/** @type {any} */ c) => ({ reference: c.reference, version: design.kinds.areas.credentials.simulated.version, storedAt: null, storedBy: null, namedBy: c.named })) });
+  answers[routeOf(A, 'read-api-revisions')] = ok({
+    contractId: 'api-revisions.v1', cluster: H.cluster, namespace: H.namespace, serving: H.revision,
+    revisions: [{ revision: H.revision, image: H.image, files: H.files, built: { commit: R.built[0], at: R.built[1], subject: R.built[2] }, acceptance: H.acceptance ?? null }],
+    commits: R.since.map((/** @type {any[]} */ c) => ({ commit: c[0], at: c[1], subject: c[2] })),
+  });
+  // Each object the design keeps whole, as read-estate-sql-object answers it.
+  /** @type {Record<string, any>} */
+  const objects = {};
+  for (const s of Object.values(design.sources)) {
+    const x = /** @type {any} */ (s);
+    objects[routeOf(A, 'read-estate-sql-object', { database: x.database, object: x.object })] = ok({
+      contractId: 'estate-sql-object.v1', database: x.database, object: x.object, type: x.type, digest: x.digest, source: x.source, columns: null,
+      uses: x.uses ?? [], usedBy: x.usedBy ?? [], runBy: (design.runBy[x.object] ?? []).map((/** @type {[string, string]} */ [capability, operation]) => ({ capability, operation })),
+    });
+  }
+  return { answers, objects };
+}
+
+/** The D the page builds once every read has answered: the design's catalogue, circuits, estate and engine; the platform's own documents; and the
+ *  engineering projected from the design's answers, with every object the design keeps whole opened. @param {any} A @param {any} W @param {any} design */
+export function designD(A, W, design) {
+  const { answers, objects } = designAnswers(A, design);
+  /** @type {Record<string, any>} */
+  const sources = {};
+  /** @type {Record<string, [string, string][]>} */
+  const runBy = {};
+  for (const r of Object.values(objects)) {
+    const b = r.body, key = `${b.database}:${b.object}`;
+    sources[key] = objectLoaded(key, b);
+    runBy[b.object] = runByOf(b);
+  }
+  const { engineering: _e, infra: _i, sources: _s, runBy: _r, workbench: _w, needed: _n, ...rest } = design;
+  return {
+    ...rest, kinds: A.kinds, checks: A.checks, surface: A.surface, look: A.look, commands: A.commands,
+    engine: { ...design.engine, kinds: W.kinds, look: W.look, surface: W.surface, checks: W.checks },
+    ...engineeringParts(A, answers, { sources, runBy }),
+    needed: A.commands.commands.filter((/** @type {any} */ c) => c.status !== 'exists').map((/** @type {any} */ c) => c.id),
+  };
+}

@@ -12,6 +12,7 @@ import { A, contracts } from './js/data.js';
 import { holds } from '../workbench/js/data.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { initial } from './js/app.js';
+import { engineeringParts } from './js/engineering-of.js';
 
 const EVIDENCE = new URL('../../../docs/maintenance/evidence/2026-12-07/publish-host-capabilities/', import.meta.url);
 const receipts = JSON.parse(gunzipSync(await readFile(new URL('receipts.json.gz', EVIDENCE))).toString('utf8'));
@@ -51,7 +52,7 @@ test('the pointer stands where the newest activation, rollback or read put it, a
   assert.equal(active.length, 1);
   assert.equal(active[0].digest, digest);
   // The page stands on it: the state the screens start from names it as the pointer.
-  assert.equal(initial({ ...A, catalogue: C, circuits: {}, estate: [], engine: {} }).pointer, active[0].id);
+  assert.equal(initial({ ...A, catalogue: C, circuits: {}, estate: [], engine: {}, ...engineeringParts(A) }).pointer, active[0].id);
 });
 
 test('a generation rolled back from names the rollback that left it, and a refused activation moves nothing', () => {

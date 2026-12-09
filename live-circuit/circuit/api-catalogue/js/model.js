@@ -47,11 +47,16 @@ export function stateOf(S, g) {
 
 // ------------------------------------------------------------------ the checks
 
+/** The commands the backend must add, as data/commands.json lists them: each whose status is not exists. @param {any} A */
+export const neededOf = (A) => A.commands.commands.filter((/** @type {any} */ c) => c.status !== 'exists').map((/** @type {any} */ c) => c.id);
+
 /** The lists a command is checked against (checks.json `lists`), each null where it is not read. @param {any} E @param {any} D @returns {Record<string, string[] | null>} */
 export function listsOf(E, D) {
   // A list no published read carries is null: a test on it holds no finding (hits).
   const C = D.catalogue, boot = C.bootstrap;
-  const known = boot ? new Set([...D.estate, ...boot.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]) : null;
+  // The commands the backend must add (data/commands.json, each not served today), less any the estate already declares.
+  const needed = (D.needed ?? []).filter((/** @type {string} */ id) => !D.estate.includes(id));
+  const known = boot ? new Set([...D.estate, ...needed, ...boot.map((/** @type {any} */ b) => b.id), ...E.commands.filter(live).map((/** @type {any} */ c) => c.id), ...C.commands.flatMap((/** @type {any} */ c) => c.calls)]) : null;
   return {
     bootstrap: boot ? boot.map((/** @type {any} */ b) => b.id) : null,
     // The bootstrap's routes are a list only where every one was read (a capability read by its ID alone has them unread).
@@ -59,6 +64,7 @@ export function listsOf(E, D) {
     installed: C.installed ?? null,
     known: known ? [...known] : null,
     governed: C.governed?.capabilities ?? null,
+    needed,
   };
 }
 

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/kinds.json",
   "title": "The kinds of thing the API catalogue maintenance screens keep",
-  "description": "data/kinds.json: the command kind the circuit engine's edits apply to, the domains, callers and methods a command is drawn with, the states a generation stands in, the admission route, the manifest and receipt contracts and a command's document path, the shapes a new command starts from, and where the circuit engine is read. Nothing here names a command.",
+  "description": "data/kinds.json: the command kind the circuit engine's edits apply to, the domains, callers and methods a command is drawn with, the states a generation stands in, the admission route, the manifest and receipt contracts and a command's document path, the shapes a new command starts from, and where the circuit engine is read. Nothing here names a command. Its areas are the engineering the platform runs on besides the catalogue: each area, the kinds of SQL object, the shapes a new one starts from, the verbs of a change, every capability a change calls with whether the backend has it, and the needs a verb calls for.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -19,7 +19,8 @@
     "manifest",
     "receipt",
     "document",
-    "templates"
+    "templates",
+    "areas"
   ],
   "$defs": {
     "glyph": {
@@ -291,6 +292,502 @@
               "slots",
               "then"
             ]
+          }
+        }
+      }
+    },
+    "areas": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "order",
+        "sql",
+        "identity",
+        "infrastructure",
+        "credentials",
+        "declarations",
+        "releases",
+        "objectTypes",
+        "newSql",
+        "columnTypes",
+        "verbs",
+        "needs"
+      ],
+      "properties": {
+        "order": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "sql",
+              "identity",
+              "infrastructure",
+              "credentials",
+              "declarations",
+              "releases"
+            ]
+          }
+        },
+        "sql": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "tone",
+            "kind",
+            "about",
+            "capabilities",
+            "reads",
+            "database",
+            "recordKinds"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            },
+            "kind": {
+              "const": "sql"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            },
+            "reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            },
+            "database": {
+              "const": "estate"
+            },
+            "recordKinds": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "identity": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "tone",
+            "kind",
+            "about",
+            "capabilities",
+            "reads",
+            "database"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            },
+            "kind": {
+              "const": "sql"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            },
+            "reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            },
+            "database": {
+              "const": "identity"
+            }
+          }
+        },
+        "infrastructure": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "tone",
+            "kind",
+            "about",
+            "capabilities",
+            "reads"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            },
+            "kind": {
+              "const": "files"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            },
+            "reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            }
+          }
+        },
+        "credentials": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "tone",
+            "kind",
+            "about",
+            "capabilities",
+            "reads"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            },
+            "kind": {
+              "const": "references"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            },
+            "reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            }
+          }
+        },
+        "declarations": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "tone",
+            "kind",
+            "about",
+            "capabilities",
+            "reads",
+            "maintenance"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            },
+            "kind": {
+              "const": "workbench"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            },
+            "reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            },
+            "maintenance": {
+              "const": "/circuit/maintenance",
+              "description": "Maintenance, where every declaration is maintained: the place the Declarations area opens in the one shell."
+            }
+          }
+        },
+        "releases": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "word",
+            "glyph",
+            "tone",
+            "kind",
+            "about",
+            "capabilities",
+            "reads"
+          ],
+          "properties": {
+            "word": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            },
+            "glyph": {
+              "$ref": "#/$defs/glyph"
+            },
+            "tone": {
+              "$ref": "#/$defs/tone"
+            },
+            "kind": {
+              "const": "releases"
+            },
+            "about": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 400
+            },
+            "capabilities": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              }
+            },
+            "reads": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "description": "The reads of data/commands.json this area draws from, the first the one it stands on: where it answers no 200, the area is drawn as that read not published yet."
+            }
+          }
+        },
+        "objectTypes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "P",
+            "FN",
+            "IF",
+            "TF",
+            "V",
+            "TR",
+            "U"
+          ],
+          "patternProperties": {
+            "": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "word",
+                "glyph",
+                "tone",
+                "create"
+              ],
+              "properties": {
+                "word": {
+                  "type": "string"
+                },
+                "glyph": {
+                  "$ref": "#/$defs/glyph"
+                },
+                "tone": {
+                  "$ref": "#/$defs/tone"
+                },
+                "create": {
+                  "enum": [
+                    "PROCEDURE",
+                    "FUNCTION",
+                    "VIEW",
+                    "TRIGGER",
+                    "TABLE"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "newSql": {
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "patternProperties": {
+            "^(P|FN|IF|TF|V|TR|U)$": {
+              "type": "string",
+              "pattern": "\\{schema\\}\\.\\{name\\}"
+            }
+          }
+        },
+        "columnTypes": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(\\([0-9a-z,]+\\))?$"
+          }
+        },
+        "verbs": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "word",
+              "glyph",
+              "capability",
+              "needs"
+            ],
+            "properties": {
+              "word": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "glyph": {
+                "$ref": "#/$defs/glyph"
+              },
+              "capability": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$",
+                "description": "The command a change of this verb is applied through (data/commands.json)."
+              },
+              "needs": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9-]*$"
+                }
+              }
+            }
+          }
+        },
+        "needs": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "capability",
+              "word",
+              "what"
+            ],
+            "properties": {
+              "capability": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "word": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "what": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            }
           }
         }
       }

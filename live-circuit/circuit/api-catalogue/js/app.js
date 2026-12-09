@@ -3,8 +3,9 @@
  * The API catalogue maintenance screens: their state, the one step every command goes through (a person's click and a scene's are the same
  * command, read from the part's data-cmd), and the markup each state draws. Narrow and deep: the catalogue opens on its own circuits, its
  * generations, its commands and its host; any of them opens one level deeper, lit with what it touches, its lens beneath; a command opens
- * on its scenario circuit, drawn by the circuit maintenance design's own engine. Pure: the prototype renders it, the review page draws
- * screens from it, and scripts/check.mjs replays every scene through it.
+ * on its scenario circuit, drawn by the circuit maintenance design's own engine. Below them, the engineering the platform runs on, each area
+ * one level deeper (js/areas.js): its SQL, its infrastructure, its credentials, its declarations and its releases, every change to them made
+ * here. Pure: the page renders it, and the scene replays play every scene through it.
  */
 import { drawCircuit, esc } from '../../workbench/js/draw.js';
 import { layoutCircuit } from '../../workbench/js/layout.js';
@@ -15,12 +16,15 @@ import { popupOf as enginePopupOf } from '../../workbench/js/app.js';
 import { drawCatalogue } from './canvas.js';
 import { activate, activeOf, addCommand, catalogueOf, commandOf, edit, findingsOf, genOf, publish, stateOf, tryOf } from './model.js';
 import { catalogPopupOf, cmdKey, commitOf, formOf, lensOf, partOf } from './lens.js';
+import { areaLensOf, areaOf, areaPopupOf, drawArea, engForm, engStep } from './areas.js';
+import { engineeringOf } from './engineering.js';
 
 /** The state a scene (or the prototype) starts from. @param {any} D @param {any} [start] */
 export function initial(D, start = {}) {
   /** @type {any} */
-  const S = { view: 'catalogue', cap: null, sel: null, editor: null, panel: null, form: {}, changes: [], run: null, toast: null, n: 0, framed: !!start.framed, ...catalogueOf(D) };
+  const S = { view: 'catalogue', cap: null, area: null, wb: null, sel: null, editor: null, panel: null, form: {}, changes: [], run: null, toast: null, n: 0, framed: !!start.framed, ...catalogueOf(D), X: engineeringOf(D) };
   if (start.cap) { S.view = 'circuit'; S.cap = start.cap; }
+  if (start.area) { S.view = 'area'; S.area = start.area; }
   if (start.sel) S.sel = start.sel;
   return S;
 }
@@ -39,7 +43,9 @@ function openEditor(S, D, id) {
 export function step(S, c, D) {
   const T = { ...S, toast: null, n: S.n + 1 };
   const Tw = D.surface.toasts, refresh = D.catalogue.host?.store?.refreshSeconds ?? '—';
-  if (c.go === 'catalogue') return { ...T, view: 'catalogue', sel: S.view === 'circuit' && commandOf(S.E, S.cap) ? `command:${S.cap}` : S.view === 'circuit' ? null : S.sel, editor: null, panel: null, form: {} };
+  const e = engStep(T, c, D);
+  if (e) return e;
+  if (c.go === 'catalogue') return { ...T, view: 'catalogue', sel: S.view === 'circuit' && commandOf(S.E, S.cap) ? `command:${S.cap}` : S.view === 'catalogue' ? S.sel : null, editor: null, panel: null, form: {} };
   if (c.go === 'circuit') { const cap = cmdKey(S) ?? S.cap; return cap ? step(S, { open: cap }, D) : T; }
   if (c.open) return { ...T, view: 'circuit', cap: c.open, sel: null, editor: null, panel: null, form: {} };
   if (c.sel !== undefined) return { ...T, sel: c.sel, editor: null, panel: null, form: {} };
@@ -48,8 +54,8 @@ export function step(S, c, D) {
   if (c.up) {
     if (S.editor) return { ...T, editor: null, form: {} };
     if (S.panel) return { ...T, panel: null };
-    if (S.view === 'circuit' && S.sel) return { ...T, sel: null };
-    if (S.view === 'circuit') return step(S, { go: 'catalogue' }, D);
+    if ((S.view === 'circuit' || S.view === 'area') && S.sel) return { ...T, sel: null, form: {} };
+    if (S.view === 'circuit' || S.view === 'area') return step(S, { go: 'catalogue' }, D);
     if (S.sel) return { ...T, sel: null };
     return T;
   }
@@ -80,8 +86,8 @@ export function step(S, c, D) {
     if (A.editor) return openEditor(T, D, A.editor);
     return T;
   }
-  if (c.opt) return { ...T, form: { ...S.form, [c.opt.name]: c.opt.value } };
-  if (c.form) return { ...T, form: { ...S.form, ...c.form } };
+  if (c.opt) return engForm({ ...T, form: { ...S.form, [c.opt.name]: c.opt.value } }, c, D);
+  if (c.form) return engForm({ ...T, form: { ...S.form, ...c.form } }, c, D);
   if (c.cancel) return { ...T, editor: null, form: {} };
   if (c.commit) {
     const r = commitOf(S, D);
@@ -116,6 +122,7 @@ export function circuitOf(S, D) {
 
 /** The popup a part opens on hover or focus. @param {any} S @param {any} D @param {string} t */
 export function popupOf(S, D, t) {
+  if (S.view === 'area') return areaPopupOf(S, D, t);
   if (S.view === 'circuit') return enginePopupOf({ view: 'circuit', E: { ...S.E, roles: [] }, cap: S.cap, last: S.run?.cap === S.cap ? { [S.cap]: S.run.result } : {}, history: { estate: null } }, D.engine, t);
   return catalogPopupOf(S, D, t);
 }
@@ -135,15 +142,20 @@ export function view(S, D) {
     crumbs.push(btn('crumb:circuit', { open: S.cap }, `${icon(commandOf(S.E, S.cap) ? K.kinds.command.glyph : D.engine.kinds.kinds.capability.glyph)}<span>${esc(S.cap)}</span>`, `crumb${!S.sel ? ' here' : ''}`));
     if (S.sel) crumbs.push(`<span class="crumb here">${esc(`${D.engine.kinds.kinds[kind ?? '']?.label ?? kind}${key ? ` · ${key}` : ''}`)}</span>`);
   }
+  if (S.view === 'area') {
+    const A = areaOf(D, S.area);
+    crumbs.push(btn('crumb:area', { area: S.area }, `${icon(A.glyph)}<span>${esc(A.word)}</span>`, `crumb${!S.sel ? ' here' : ''}`));
+    if (S.sel) crumbs.push(`<span class="crumb here">${esc(kind === 'obj' || kind === 'schema' ? (key ?? '').slice((key ?? '').indexOf(':') + 1) : kind === 'res' ? (key ?? '').split('#')[1] : key ?? '')}</span>`);
+  }
   const refusing = found.some((f) => f.rule.refuses && S.changes.some((/** @type {any} */ ch) => ch.cap === f.key));
-  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length ? `<i class="count">${S.changes.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !S.changes.length || refusing)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
+  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !S.changes.length || refusing)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
   const cap = cmdKey(S) ?? (S.view === 'circuit' ? S.cap : null);
-  const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap]];
-  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id)])}</span>`, `seg-b${S.view === id ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(V.hints[S.view])}</p><div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
-  const canvas = S.view === 'circuit' ? circuitOf(S, D).svg : drawCatalogue(S, D).svg;
-  const below = lensOf(S, D);
+  const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap], ['area', { area: S.area ?? D.kinds.areas.order[0] }, D.surface.catalogue.rows.engineering.glyph, false]];
+  const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${S.view === id ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(V.hints[S.view])}</p><div class="cam">${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;
+  const canvas = S.view === 'circuit' ? circuitOf(S, D).svg : S.view === 'area' ? (({ svg, html }) => svg ?? html)(drawArea(S, D)) : drawCatalogue(S, D).svg;
+  const below = S.view === 'area' && S.panel !== 'changes' ? areaLensOf(S, D) : lensOf(S, D);
   const toast = S.toast ? `<div class="toast" role="status">${icon('check-circle')}<span>${esc(S.toast)}</span></div>` : '';
-  return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'circuit' ? `circuit:${S.cap}` : 'catalogue')}">${canvas}</div><div class="below">${below}</div></main>${toast}`;
+  return `${top}${viewbar}<main class="stage v-${S.view} has-below"><div class="canvas" data-canvas="${esc(S.view === 'circuit' ? `circuit:${S.cap}` : S.view === 'area' ? `area:${S.area}` : 'catalogue')}">${canvas}</div><div class="below">${below}</div></main>${toast}`;
 }
 
 export { activeOf };

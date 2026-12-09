@@ -1,0 +1,252 @@
+{
+ "$schema": "contracts/commands.schema.json",
+ "about": "Every command the API catalogue's engineering areas call, read or name, as sfx-platform integrates the sfx-website design api-catalogue-maintenance (revision ed0ac6b0, README “Engineering, below the catalogue”). A read answers by its route through the workspace adapter, so opening an area admits no run. A run is admitted through POST /runs on the person's word, its request whole at its input's root. A command a run calls, or that Maintenance calls, is named so each step of a change says what does it; the page never calls it. Each command has its own ID: where the design named a command by an ID the estate already declares (plan-infrastructure, apply-infrastructure-plan, store-credential), the catalogue's command is named apart, and the estate's capability is what it calls today (`today`), as every catalogue command names what it calls. `status` is what was read on `read`; a read that answers is served whatever this says. `request` and `answer` name a definition in contracts/engineering.schema.json, which holds what the page sends and what it draws from.",
+ "namespace": "sidefx:capabilities",
+ "read": "2026-12-08",
+ "absent": [
+  "OPERATION_NOT_DECLARED",
+  "CAPABILITY_NOT_FOUND",
+  "LIVE_CIRCUIT_CAPABILITY_NOT_FOUND",
+  "CAPABILITY_NOT_DECLARED"
+ ],
+ "commands": [
+  {
+   "id": "read-estate-sql-inventory",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "route": "/engineering/sql/{database}/objects",
+   "answer": "estate-sql-inventory.v1",
+   "does": "Lists every procedure, function, view, trigger and table one database holds: its schema, name, type, length, the SHA-256 of its installed definition, when it last changed, how many objects it uses and is used by, and a table's column count. {database} is estate or identity. The map the Estate SQL and Identity SQL areas draw.",
+   "today": [],
+   "why": "The database's objects are drawn once it answers."
+  },
+  {
+   "id": "read-estate-sql-object",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "route": "/engineering/sql/{database}/objects/{object}",
+   "answer": "estate-sql-object.v1",
+   "does": "Answers one object whole: its installed definition and its SHA-256, a table's columns, the objects it uses and is used by, and the capability steps whose bindings run it. The source an edit opens with.",
+   "today": [],
+   "why": "Its source opens once it answers."
+  },
+  {
+   "id": "read-engineering-change-record",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "route": "/engineering/sql/estate/changes",
+   "answer": "engineering-change-record.v1",
+   "does": "Answers the estate's record of SQL changes, oldest first: each change, when, its kind, mode, disposition and evidence, and every object it changed with the definition's SHA-256 before and after. An object whose installed digest is not the record's last is drawn as changed outside the record. The estate's record only: the identity database keeps none, so its objects are never drawn as drifted.",
+   "today": [
+    {
+     "id": "read-engineering-change-history",
+     "what": "The estate's capability reads the same ledger (model.engineering_change), filtered by capability, object, kind, flight or dates, newest first."
+    }
+   ],
+   "why": "The record and what drifted from it are drawn once it answers."
+  },
+  {
+   "id": "read-retained-sql-source",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "route": "/engineering/sql-sources/{digest}",
+   "answer": "retained-sql-source.v1",
+   "does": "Answers a source the record retained, by its SHA-256: what an earlier change replaced, which Roll back applies again.",
+   "today": [],
+   "why": "An earlier source is put back once it answers."
+  },
+  {
+   "id": "read-infrastructure-configuration",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "route": "/engineering/infrastructure/configuration",
+   "answer": "infrastructure-configuration.v1",
+   "does": "Answers the OpenTofu configuration of SideFX on Google Cloud as it is kept: every file of every revision, its path, its text and its SHA-256. The design read these files from a repository; no repository owns anything, so the configuration is kept where the backend keeps the declarations, and read here.",
+   "today": [],
+   "why": "The configuration's files are drawn once it answers."
+  },
+  {
+   "id": "read-infrastructure-state",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "route": "/engineering/infrastructure/state",
+   "answer": "infrastructure-state.v1",
+   "does": "Answers the resources Google Cloud holds now for the configuration, each by its address, with the file that declares it, to compare with the files.",
+   "today": [],
+   "why": "What the cloud holds is drawn once it answers."
+  },
+  {
+   "id": "list-credential-references",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "route": "/engineering/credentials",
+   "answer": "credential-references.v1",
+   "does": "Lists every credential reference the vault holds or a declaration names: its version, when it was stored and by whom, and the capabilities whose declarations name it. Never a value. It is also the read-back of a stored value: the design's step named read-credential-non-disclosure, which reads a vault sweep's verdict, not a reference's version.",
+   "today": [],
+   "why": "The references are drawn once it answers."
+  },
+  {
+   "id": "read-api-revisions",
+   "kind": "read",
+   "status": "need",
+   "owner": "catalogue",
+   "route": "/engineering/releases",
+   "answer": "api-revisions.v1",
+   "does": "Answers the revisions of sfx-api the cluster has served, the one it serves now, each with its image, its files' digest, the commit it was built from and its acceptance run, and the commits on sfx-api's main since the served one was built. The design read these from sfx-api's repository; no read carried them.",
+   "today": [],
+   "why": "The revisions and the commits since are drawn once it answers."
+  },
+  {
+   "id": "apply-estate-sql-change",
+   "kind": "run",
+   "status": "approved",
+   "owner": "catalogue",
+   "feature": "features/apply-estate-sql-change.feature",
+   "request": "estate-sql-change-request.v1",
+   "answer": "estate-sql-change-result.v1",
+   "does": "Applies one SQL object's change: first as a preflight, run in one transaction and rolled back, that answers what it would do and keeps nothing; then as a commit of that same change, which installs it, reads the installed definition back with the change's SHA-256, and records it. It refuses a refused token, a moved base, a commit with no preflight of the same change and a source over its bound (524,288 characters). Approved 2026-12-06 for revising an estate object; the design asks it also to create, retire and add a column, and to change the identity database the same way (kinds.json areas.needs). It runs on the host's governed lane: it commits nothing through the estate's own writers.",
+   "today": [
+    {
+     "id": "apply-engineering-change",
+     "what": "The estate runs a retained engineering change through model.apply_declared_change, bounded at 131,072 characters, and refuses its own revision; the catalogue's command must not call it (authors-through-estate-writers)."
+    },
+    {
+     "id": "apply-data-source-revision",
+     "what": "The estate applies one retained single-batch revision to a declared DATA_SOURCE, sfx-identity-database by default."
+    }
+   ],
+   "why": "Nothing ran, and the change stays staged."
+  },
+  {
+   "id": "record-estate-sql-object",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "request": "record-estate-sql-object-request.v1",
+   "answer": "record-estate-sql-object-result.v1",
+   "does": "Records an estate object changed outside the record: its installed definition and its SHA-256 become a change in the record, so the record holds what is installed. Refused if the installed digest is not the one named.",
+   "today": [],
+   "why": "Nothing was recorded, and the change stays staged."
+  },
+  {
+   "id": "plan-infrastructure-change",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "request": "plan-infrastructure-change-request.v1",
+   "answer": "infrastructure-change-plan.v1",
+   "does": "Plans one configuration file's new text against Google Cloud with OpenTofu, the rest of its revision as kept: every resource it would create, change or destroy with each setting that changes, kept as a saved plan by its SHA-256. Refused if the file's kept digest is not the base named. The design named it plan-infrastructure, which the estate already declares.",
+   "today": [
+    {
+     "id": "plan-gcp-infrastructure",
+     "what": "The estate plans a configuration against Google Cloud with the vault's Google credential, opened only inside its own call, and answers infrastructure-plan.v1 with the saved plan's digest."
+    },
+    {
+     "id": "plan-infrastructure",
+     "what": "The estate's plan without a cloud credential."
+    }
+   ],
+   "why": "Nothing was planned."
+  },
+  {
+   "id": "apply-infrastructure-change",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "request": "apply-infrastructure-change-request.v1",
+   "answer": "infrastructure-change-apply.v1",
+   "does": "Applies the saved plan named by its SHA-256, and only that plan, then keeps the file's new text as the configuration's and answers what the cloud holds after it. Refused if no plan of that digest is held for that text. The design named it apply-infrastructure-plan, which the estate already declares.",
+   "today": [
+    {
+     "id": "apply-gcp-infrastructure-plan",
+     "what": "The estate applies a saved plan to Google Cloud only when its digest is the one requested, and answers infrastructure-apply.v1 with the resulting state."
+    }
+   ],
+   "why": "Nothing was applied, and the change stays staged."
+  },
+  {
+   "id": "store-engineering-credential",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "request": "store-engineering-credential-request.v1",
+   "answer": "engineering-credential-receipt.v1",
+   "does": "Stores a value under a reference in the host's vault and answers the reference's next version and when it was stored. The value is sent once: never answered, displayed, traced or kept, in the run's input or anywhere else. The design named the estate's store-credential, whose request contract no published read carries and whose receipt names no version.",
+   "today": [
+    {
+     "id": "store-credential",
+     "what": "The estate seals a value under a reference in the host vault and answers CREDENTIAL_STORED with the reference, its entry and when."
+    }
+   ],
+   "why": "Nothing was stored, and the value was not kept."
+  },
+  {
+   "id": "roll-out-api-revision",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "request": "roll-out-api-revision-request.v1",
+   "answer": "api-revision-rollout.v1",
+   "does": "Releases sfx-api: from a commit, builds the image (build-api-image), proves its kernels (accept-hosted-execution-profile), serves it as the next revision and sums the release's checks into one readiness (summarize-release-checks); or, from a revision the cluster served before, serves it again, its image unchanged. One run, its answer every step's result.",
+   "today": [],
+   "why": "Nothing was built or served, and the change stays staged."
+  },
+  {
+   "id": "build-api-image",
+   "kind": "called",
+   "status": "need",
+   "owner": "catalogue",
+   "by": "roll-out-api-revision",
+   "does": "Builds sfx-api's image from a commit and answers its digest, its files' digest and its pin.",
+   "today": []
+  },
+  {
+   "id": "accept-hosted-execution-profile",
+   "kind": "called",
+   "status": "exists",
+   "owner": "host",
+   "by": "roll-out-api-revision",
+   "does": "Proves every kernel an image runs (POST /hosted-execution/acceptance) before it is served.",
+   "today": []
+  },
+  {
+   "id": "summarize-release-checks",
+   "kind": "called",
+   "status": "exists",
+   "owner": "estate",
+   "by": "roll-out-api-revision",
+   "does": "Sums a release's checks into one readiness, READY, BLOCKED or EMPTY, with the checks that failed.",
+   "today": []
+  },
+  {
+   "id": "author-capability",
+   "kind": "called",
+   "status": "need",
+   "owner": "catalogue",
+   "by": "maintenance",
+   "does": "Takes a capability's whole source and its choices, composes the declaration, mints its digests, checks it is complete and has the estate store it. Maintenance calls it (the circuit maintenance design's authoring, adopted with that design); the Declarations area opens Maintenance.",
+   "today": [
+    {
+     "id": "author-capability-in-estate-database",
+     "what": "The estate writes a capability's rows with the consumer's own authoring statements; the owner decided on 2026-12-07 that the catalogue authors and the estate only stores."
+    }
+   ]
+  },
+  {
+   "id": "store-declaration",
+   "kind": "called",
+   "status": "need",
+   "owner": "catalogue",
+   "by": "author-capability",
+   "does": "Has the estate store a finished declaration as given, against its expected digest: the estate's one persistence contract.",
+   "today": []
+  }
+ ]
+}

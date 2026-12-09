@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/checks.json",
   "title": "What the screens find on a command",
-  "description": "data/checks.json: each rule a test over a command's facts against the catalogue's lists; a rule that names a refusal is one the publisher refuses an activation with. The test grammar: all, any, not, is (a field equals a value), empty (a field is empty), in (a field's value, or any of its values, is in a list), out (any of a field's values is not in a list).",
+  "description": "data/checks.json: each rule a test over a command's facts against the catalogue's lists; a rule that names a refusal is one the publisher refuses an activation with. The test grammar: all, any, not, is (a field equals a value), empty (a field is empty), in (a field's value, or any of its values, is in a list), out (any of a field's values is not in a list). Its sql section is what a SQL change is held to before its preflight (apply-estate-sql-change's refusals and what the screens find first); its infra section how a configuration file is read into blocks.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +11,9 @@
     "severity",
     "lists",
     "lifecycle",
-    "rules"
+    "rules",
+    "sql",
+    "infra"
   ],
   "$defs": {
     "glyph": {
@@ -40,6 +42,7 @@
         "routes",
         "installed",
         "known",
+        "needed",
         "governed"
       ]
     },
@@ -132,7 +135,8 @@
       "required": [
         "danger",
         "warn",
-        "info"
+        "info",
+        "need"
       ],
       "patternProperties": {
         "": {
@@ -161,6 +165,7 @@
         "routes",
         "installed",
         "known",
+        "needed",
         "governed"
       ],
       "patternProperties": {
@@ -212,7 +217,8 @@
             "enum": [
               "danger",
               "warn",
-              "info"
+              "info",
+              "need"
             ]
           },
           "refuses": {
@@ -254,6 +260,118 @@
               }
             }
           }
+        }
+      }
+    },
+    "sql": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "bound",
+        "boundWhy",
+        "codes",
+        "tokens",
+        "statement",
+        "batch",
+        "name",
+        "column",
+        "uses"
+      ],
+      "properties": {
+        "about": {
+          "type": "string"
+        },
+        "bound": {
+          "type": "integer",
+          "minimum": 286292
+        },
+        "boundWhy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "codes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "token",
+            "base",
+            "preflight",
+            "large"
+          ],
+          "patternProperties": {
+            "": {
+              "$ref": "#/$defs/code"
+            }
+          }
+        },
+        "tokens": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "word",
+              "pattern"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "word": {
+                "type": "string"
+              },
+              "pattern": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "batch": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "column": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uses": {
+          "type": "string",
+          "pattern": "\\{schemas\\}"
+        }
+      }
+    },
+    "infra": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "about",
+        "block",
+        "attribute"
+      ],
+      "properties": {
+        "about": {
+          "type": "string"
+        },
+        "block": {
+          "type": "string",
+          "minLength": 1
+        },
+        "attribute": {
+          "type": "string",
+          "minLength": 1
         }
       }
     }

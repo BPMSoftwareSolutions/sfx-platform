@@ -20,7 +20,8 @@
     "run",
     "popup",
     "toasts",
-    "player"
+    "player",
+    "engineering"
   ],
   "$defs": {
     "words": {
@@ -185,6 +186,169 @@
     },
     "player": {
       "$ref": "#/$defs/words"
+    },
+    "engineering": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/words"
+        },
+        {
+          "required": [
+            "areas",
+            "canvas",
+            "actions",
+            "status",
+            "where",
+            "tiles",
+            "findings",
+            "steps",
+            "pre",
+            "editors",
+            "toasts",
+            "changes",
+            "recordNote"
+          ],
+          "properties": {
+            "areas": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "sql",
+                "identity",
+                "infrastructure",
+                "credentials",
+                "declarations",
+                "releases"
+              ],
+              "patternProperties": {
+                "": {
+                  "type": "object",
+                  "required": [
+                    "sub"
+                  ]
+                }
+              }
+            },
+            "actions": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "word",
+                  "glyph"
+                ],
+                "properties": {
+                  "word": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 40
+                  },
+                  "glyph": {
+                    "type": "string"
+                  },
+                  "editor": {
+                    "enum": [
+                      "sql-edit",
+                      "sql-rollback",
+                      "sql-new",
+                      "sql-column",
+                      "sql-drop",
+                      "infra-edit",
+                      "cred-store",
+                      "release"
+                    ]
+                  }
+                }
+              }
+            },
+            "status": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "exists",
+                "approved",
+                "need"
+              ],
+              "patternProperties": {
+                "": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "word",
+                    "glyph",
+                    "tone"
+                  ],
+                  "properties": {
+                    "word": {
+                      "type": "string"
+                    },
+                    "glyph": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "enum": [
+                        "ok",
+                        "info",
+                        "plain",
+                        "warn"
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "steps": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "id",
+                      "word",
+                      "when",
+                      "capability",
+                      "about"
+                    ],
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "word": {
+                        "type": "string",
+                        "maxLength": 32
+                      },
+                      "when": {
+                        "enum": [
+                          "checked",
+                          "pre",
+                          null
+                        ]
+                      },
+                      "capability": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "pattern": "^(\\{verb\\}|[a-z][a-z0-9-]*)$"
+                      },
+                      "about": {
+                        "type": "string",
+                        "maxLength": 300
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }

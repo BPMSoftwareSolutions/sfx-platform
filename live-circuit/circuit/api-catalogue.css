@@ -48,7 +48,7 @@
 .ac-who { color: var(--ink2) !important; }
 .ac-fx { color: var(--green) !important; }
 .ac-flag { stroke: var(--bg); stroke-width: 1; }
-.ac-flag.sev-warn { fill: var(--amber); } .ac-flag.sev-danger { fill: var(--red); } .ac-flag.sev-info { fill: var(--blue); }
+.ac-flag.sev-warn { fill: var(--amber); } .ac-flag.sev-danger { fill: var(--red); } .ac-flag.sev-info { fill: var(--blue); } .ac-flag.sev-need { fill: var(--blue); }
 .chip-n.mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
 
 /* The bootstrap the image keeps: a locked dot for each capability, solid where it answers a route. */
@@ -68,6 +68,7 @@
 .ac-would li span { color: var(--ink2); }
 .ac-would .sev-danger { border-color: color-mix(in srgb, var(--red) 55%, var(--line)); } .ac-would .sev-danger .ic, .ac-would .sev-danger b { color: var(--red); }
 .ac-would .sev-warn .ic, .ac-would .sev-warn b { color: var(--amber); }
+.ac-would .sev-need .ic, .ac-would .sev-need b { color: var(--blue); }
 .ac-pick .opt span { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; }
 
 /* A route in a tile reads as a path: the method and its path in the code face, wrapped where it must. */
@@ -75,4 +76,132 @@
 
 /* The catalogue holds some fifty chips: they enter quicker than the estate's dozen, so the whole catalogue stands within a second. */
 :scope.estate-intro .ac-cat .chip { animation-delay: calc(var(--i) * 16ms); }
+
+/* ------------------------------------------------------------------ the engineering areas */
+.tone-teal { --tone: var(--cyan); }
+.ac-cat .chip.ac.eng .chip-g { color: var(--tone); }
+.ac-cat .chip.ac.eng .chip-box { stroke: color-mix(in srgb, var(--tone) 55%, var(--line2)); }
+.eg-badge { fill: var(--gold); stroke: var(--bg); stroke-width: 1.5; }
+.eg-badge-n { fill: #111; font-size: 11px; font-weight: 800; }
+
+/* A SQL object is a dot, coloured by its kind; ringed red when it changed outside the record, gold when staged, green when applied here. */
+.eg-dot { --tone: var(--blue); fill: color-mix(in srgb, var(--tone) 55%, var(--panel)); stroke: color-mix(in srgb, var(--tone) 80%, transparent); stroke-width: 0.8; cursor: pointer; outline: none; transition: opacity 0.2s; }
+.eg-dot.tone-teal { --tone: var(--cyan); }
+.eg-dot:hover, .eg-dot:focus-visible { stroke: var(--ink); stroke-width: 1.8; }
+.eg-dot.drift { stroke: var(--red); stroke-width: 2.2; }
+.eg-dot.staged { stroke: var(--gold); stroke-width: 2.4; stroke-dasharray: 3 2; }
+.eg-dot.st-revised, .eg-dot.st-created { stroke: var(--green); stroke-width: 2.4; }
+.eg-dot.st-retired { opacity: 0.25; fill: transparent; }
+.eg-dot.is-sel { stroke: var(--ink); stroke-width: 3; filter: drop-shadow(0 0 6px color-mix(in srgb, var(--tone) 80%, transparent)); }
+.eg-dot.is-rel { stroke: var(--ink); stroke-width: 1.6; }
+.eg-dot.is-off { opacity: 0.3; }
+.eg-sel-name { fill: var(--ink); font-size: 13px; font-weight: 700; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; pointer-events: none; }
+.eg-type, .eg-flag { outline: none; }
+.eg-type .chip-g { color: var(--tone); }
+.eg-flag .eg-dot { cursor: default; --tone: var(--ink3); }
+.eg-flag.f-drift .eg-dot { stroke: var(--red); stroke-width: 2.2; }
+.eg-flag.f-staged .eg-dot { stroke: var(--gold); stroke-width: 2.4; stroke-dasharray: 3 2; }
+.eg-flag.f-applied .eg-dot { stroke: var(--green); stroke-width: 2.4; }
+.eg-band { cursor: pointer; outline: none; }
+.eg-band:hover .lvl-w, .eg-band:focus-visible .lvl-w, .eg-band.is-sel .lvl-w { fill: var(--blue); text-decoration: underline; }
+
+/* The record: a tick for each change, when it was made. */
+.eg-axis { stroke: var(--line2); stroke-width: 1; }
+.eg-tick { fill: color-mix(in srgb, var(--violet) 70%, transparent); cursor: pointer; outline: none; }
+.eg-tick.k-engineering-change { fill: color-mix(in srgb, var(--blue) 75%, transparent); }
+.eg-tick.k-owner-sql { fill: color-mix(in srgb, var(--amber) 80%, transparent); }
+.eg-tick.drift { fill: var(--red); }
+.eg-tick:hover, .eg-tick.is-sel { fill: var(--ink); }
+.eg-tick.is-rel { fill: var(--gold); }
+.eg-tick.is-off { opacity: 0.35; }
+
+/* Files and their blocks, references, revisions and commits. */
+.ac-cat .chip.eg-file, .ac-cat .chip.eg-cred, .ac-cat .chip.eg-rev, .ac-cat .chip.eg-commit { --tone: var(--cyan); }
+.ac-cat .chip.eg-cred { --tone: var(--amber); }
+.ac-cat .chip.eg-rev, .ac-cat .chip.eg-commit { --tone: var(--blue); }
+.ac-cat .chip.eg-rev.active { --tone: var(--green); }
+.ac-cat .chip.eg-rev.active .chip-box { fill: color-mix(in srgb, var(--green) 12%, var(--panel)); stroke-width: 3; }
+.ac-cat .chip.changed .chip-box, .ac-cat .chip.eg-commit.released .chip-box { stroke: var(--green); stroke-width: 2.6; }
+.ac-cat .chip.staged .chip-box { stroke: var(--gold); stroke-dasharray: 7 4; }
+.eg-res { cursor: pointer; outline: none; }
+.eg-res-box { fill: var(--bg); stroke: var(--line); }
+.eg-res .chip-g { color: var(--cyan); fill: none; stroke: currentColor; }
+.eg-res.k-output .chip-g, .eg-res.k-variable .chip-g { color: var(--ink3); }
+.eg-res-t { fill: var(--ink); font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 11.5px; }
+.eg-res:hover .eg-res-box, .eg-res:focus-visible .eg-res-box, .eg-res.is-sel .eg-res-box { stroke: var(--cyan); stroke-width: 2; }
+.eg-res.is-off { opacity: 0.4; }
+.eg-never { color: var(--green) !important; }
+.chip-name.mono { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 13px; }
+
+/* The workbench, framed: the circuit maintenance design itself, on this page. */
+.eg-frame { display: block; width: 100%; border: 0; border-radius: 12px; background: var(--bg); }
+.v-area .canvas:has(.eg-frame) { overflow: auto; }
+
+/* The lens: a source whole with its line numbers, a change line by line, its lifecycle, its preflight. */
+.eg-src { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); max-height: 520px; overflow: auto; }
+.eg-src pre { margin: 0; padding: 10px 0; font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.55; color: var(--ink); }
+.eg-src .ln { display: block; padding: 0 14px 0 0; white-space: pre; }
+.eg-src .ln i { display: inline-block; width: 52px; padding-right: 12px; text-align: right; font-style: normal; color: var(--ink3); user-select: none; }
+.eg-stmt pre { padding: 10px 14px; white-space: pre-wrap; }
+.eg-area-src textarea { min-height: 300px; font-size: 12px; line-height: 1.5; white-space: pre; overflow: auto; tab-size: 2; }
+.eg-fr { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+.eg-diff { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow: hidden; }
+.eg-diff-h { margin: 0; padding: 8px 12px; display: flex; gap: 8px; align-items: center; font-size: 12.5px; border-bottom: 1px solid var(--line); }
+.eg-diff-h .ic { color: var(--blue); }
+.eg-diff pre { margin: 0; padding: 8px 0; max-height: 260px; overflow: auto; font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; line-height: 1.5; }
+.eg-diff .dl { display: block; white-space: pre; padding-right: 12px; }
+.eg-diff .dl i { display: inline-block; width: 26px; text-align: center; font-style: normal; color: var(--ink3); }
+.eg-diff .dl.o { background: color-mix(in srgb, var(--red) 14%, transparent); }
+.eg-diff .dl.o i { color: var(--red); }
+.eg-diff .dl.n { background: color-mix(in srgb, var(--green) 14%, transparent); }
+.eg-diff .dl.n i { color: var(--green); }
+.eg-diff .dl.k { color: var(--ink3); }
+.eg-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.eg-step { position: relative; display: grid; grid-template-columns: 26px 1fr; column-gap: 8px; row-gap: 2px; padding: 9px 12px; min-width: 170px; border-radius: 11px; border: 1px solid var(--line2); background: var(--bg); outline: none; }
+.eg-step > i { grid-row: 1 / span 4; width: 24px; height: 24px; border-radius: 12px; display: grid; place-items: center; font-style: normal; font-weight: 800; font-size: 11.5px; background: var(--raise); }
+.eg-step > i .ic { width: 14px; height: 14px; }
+.eg-step.done { border-color: color-mix(in srgb, var(--green) 55%, var(--line)); }
+.eg-step.done > i { background: color-mix(in srgb, var(--green) 30%, var(--panel)); color: var(--green); }
+.eg-step b { font-size: 13px; }
+.eg-step small { font-size: 11px; color: var(--ink3); font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+.eg-step em { display: inline-flex; gap: 5px; align-items: center; font-style: normal; font-size: 11px; font-weight: 600; color: var(--tone); }
+.eg-step em .ic { width: 13px; height: 13px; }
+.eg-step em.tone-need { --tone: var(--blue); }
+.eg-step .pop { left: 0; bottom: calc(100% + 8px); width: 340px; }
+.eg-step:hover .pop, .eg-step:focus-visible .pop, .eg-step.is-hover .pop { display: grid; }
+.eg-pre .eg-pre-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.eg-pre-rows li { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--bg); font-size: 12.5px; }
+.eg-pre-rows li b { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12px; }
+.eg-pre-rows li span { color: var(--ink2); }
+.eg-pre-rows li.warn .ic, .eg-pre-rows li.op-destroy .ic { color: var(--amber); }
+.eg-pre-rows li.op-create .ic { color: var(--green); } .eg-pre-rows li.op-update .ic { color: var(--blue); }
+.ed-note.eg-ok .ic { color: var(--green); }
+.ed-note.eg-stale .ic { color: var(--amber); }
+.eg-loading .ic { color: var(--blue); }
+.eg-find { display: grid; gap: 8px; max-width: 980px; }
+
+/* The change set's engineering half: each change with its gate and its own Apply. */
+.eg-cs { display: grid; gap: 10px; margin-top: 6px; }
+.eg-cs h3 { margin: 0; display: flex; gap: 9px; align-items: center; font-size: 15px; }
+.eg-cs h3 .ic { color: var(--blue); }
+.cs-row.eg-row { grid-template-columns: minmax(240px, 1fr) 1.4fr auto; }
+.eg-row .cs-diff { flex-wrap: wrap; }
+.eg-row .cs-diff span { color: var(--ink2); }
+.eg-row .cs-diff em { display: inline-flex; gap: 5px; align-items: center; font-style: normal; font-size: 11.5px; font-weight: 600; }
+.eg-row .cs-diff em.ok { color: var(--green); } .eg-row .cs-diff em.sev-warn { color: var(--amber); } .eg-row .cs-diff em.sev-danger { color: var(--red); }
+.eg-row-acts { display: flex; gap: 6px; align-items: center; }
+.eg-row-acts .act { height: 32px; }
+
+/* A source editor: the source on the left, what it would do on the right (its diff, refusals, lifecycle, preflight and buttons), both in view. */
+.editor.eg-editor:has(.eg-cols) { max-width: none; }
+.eg-cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(360px, 1fr); gap: 14px; align-items: start; }
+.eg-col { display: grid; gap: 12px; min-width: 0; }
+.eg-cols .eg-diff pre { max-height: 170px; }
+.eg-cols .eg-step { min-width: 0; flex: 1 1 150px; }
+.v-area .below:has(.eg-editor) { max-height: 58vh; }
+
+/* The platform's: an area drawn as its read not published, and the place an area opens in the same shell (Maintenance). */
+.eg-absent .chip-g { color: var(--amber); }
+.eg-open { cursor: pointer; outline: none; }
+.eg-open:hover .ac-dom-box, .eg-open:focus-visible .ac-dom-box { stroke: var(--blue); stroke-width: 2.5; }
 }

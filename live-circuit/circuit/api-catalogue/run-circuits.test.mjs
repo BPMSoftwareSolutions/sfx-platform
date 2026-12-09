@@ -16,6 +16,7 @@ import { C as CD, registry as CR } from '../console-data.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { runCircuitOf } from './js/run-circuit-of.js';
 import { initial, step, view } from './js/app.js';
+import { engineeringParts } from './js/engineering-of.js';
 
 const DOCS = new URL('../../../docs/maintenance/evidence/2026-12-07/', import.meta.url);
 const kept = async (/** @type {string} */ f) => JSON.parse(gunzipSync(await readFile(new URL(f, DOCS))).toString('utf8'));
@@ -171,7 +172,7 @@ test('a run that carries none of a circuit draws none', () => {
 });
 
 test('the catalogue draws each of its own circuits, and each opens drawn, nothing undefined', () => {
-  const D = { ...A, catalogue: catalogueOf(A.catalogue, []), circuits: { [ID.publish]: P, [ID.verify]: V, [ID.fixture]: F }, estate: [], engine: { ...W, models: { providers: [], roles: [] } } };
+  const D = { ...A, catalogue: catalogueOf(A.catalogue, []), circuits: { [ID.publish]: P, [ID.verify]: V, [ID.fixture]: F }, estate: [], engine: { ...W, models: { providers: [], roles: [] } }, ...engineeringParts(A) };
   const S = initial(D, { framed: true });
   const html = view(S, D);
   assert.doesNotMatch(html, /undefined|NaN|\[object /);

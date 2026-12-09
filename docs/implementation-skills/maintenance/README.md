@@ -11,7 +11,14 @@ Maintenance and the API catalogue are two places in the one shell, the same in t
     ontology screens retired on 2026-12-07.
   - *MCP catalogue* (`/circuit/mcp`) draws the estate's MCP tooling.
 - **The API catalogue** (`/circuit/api-catalogue`) maintains the catalogue the API host serves: its circuits,
-  every generation and the pointer, its commands and its host.
+  every generation and the pointer, its commands and its host. Below them, its **Engineering** row has six areas,
+  each one level deeper:
+  - the estate's SQL objects;
+  - the identity database's SQL objects;
+  - the infrastructure's configuration;
+  - the credential references;
+  - the declarations, which open Maintenance;
+  - sfx-api's releases.
 
 Their look and logic are the sfx-website designs `circuit-maintenance` and `api-catalogue-maintenance`, at
 the revision the adoption commit names. The guide is the parity design's "What the build does in sfx-platform". The designs are a reference
@@ -39,7 +46,7 @@ bar, rail or theme of its own.
 | Page | Address query | Change set |
 | --- | --- | --- |
 | Maintenance | `open` (a circuit), `sel` (a part), `check` (a review check), `view`, `run` (the run it stands on) | `sessionStorage['sfx.maintenance.changes']` |
-| The API catalogue | `open`, `sel` | `sessionStorage['sfx.api-catalogue.changes']` |
+| The API catalogue | `open`, `area` (an engineering area), `sel` | `sessionStorage['sfx.api-catalogue.changes']`; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']` |
 
 ## Implementation boundaries
 
@@ -63,11 +70,20 @@ bar, rail or theme of its own.
        change set has no field for, stay, saying why.
    - **The API catalogue:** Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
      is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
+   - **The API catalogue's engineering:** Preflight or Plan, Apply and Store, each the command its step names in
+     `api-catalogue/data/commands.json`, with its request whole at the input's root (`js/engineering-runs.js`).
+     The page's one step folds the run's answer in. Without an answer, that step is the design's simulation, which
+     only the scene replays use. A command not published says so, and the change stays staged. A credential's value
+     is sent only to a command the active generation's commands name, and is kept nowhere.
 3. **Add no sfx-api operation.** What no published read carries is drawn as its absence:
    - *not read yet* for a missing read;
    - *not available yet* for a missing operation (Publish, Try it, Run it with staged changes).
 
-   Each says why. Every one is asked of sfx-api in [the request](../../request-maintenance-backends-2026-12-07.md).
+   Each says why. Every one is asked of sfx-api: Maintenance's and the catalogue's in
+   [the request](../../request-maintenance-backends-2026-12-07.md), and the engineering's in
+   [the engineering request](../../request-api-catalogue-engineering-2026-12-08.md).
+   An engineering area whose read answers no 200 is drawn as that read: its command, the code and why. It is never
+   drawn as an empty area.
    A document's `unread` map names each pointer that is not read and the reason. A check never holds on a member or
    list that is unread.
 4. **Ship nothing synthetic.** Neither client ships the design's estate, catalogue, scenes or illustrative history.
@@ -89,16 +105,19 @@ bar, rail or theme of its own.
 | The API catalogue | `publish-host-capabilities`' retained runs, then each run's output, newest first, drawn as they arrive | `api-catalogue/js/catalogue-of.js` |
 | The API catalogue's host | `GET /sfx/v1/hosted-execution/profile`; the newest completed `publish-host-capabilities` run's events; the newest completed `verify-capability-evolution` run and its receipt | `api-catalogue/js/host-of.js` |
 | The API catalogue's own circuits | the estate where it lists them, else the events of the newest completed run that carries each | `api-catalogue/js/run-circuit-of.js` |
+| The API catalogue's engineering | each area's reads (`kinds.json` `areas.*.reads`), routes from `data/commands.json`, through `/workspace/engineering/...`, one at a time behind the catalogue; the estate's record every page by its cursor; an object read whole when it is opened | `api-catalogue/js/engineering-of.js` |
 
 ## Tests
 
 Each scene of both designs replays against the page's own step:
 
 - Maintenance's troubleshoot, compose, ontology and mcp (`workbench/scenes.test.mjs`);
-- the catalogue's catalogue and retire (`api-catalogue/scenes.test.mjs`).
+- the catalogue's catalogue, retire, sql and engineering (`api-catalogue/scenes.test.mjs`).
 
 The replays hold the design's own ends. They stand on the design's bundles at the pin and on the platform's own
-words, look and checks.
+words, look and checks. The engineering scenes stand on the design's data as each read would answer it
+(`api-catalogue/design-answers.mjs`, a test helper that is never served), projected by `js/engineering-of.js`.
+`api-catalogue/engineering.test.mjs` holds those answers to their contracts.
 
 The projections are held to retained API evidence, with nothing expected typed:
 
@@ -114,6 +133,7 @@ The projections are held to retained API evidence, with nothing expected typed:
 | `api-catalogue/catalogue-of.test.mjs` | the API catalogue | 66 `publish-host-capabilities` receipts |
 | `api-catalogue/host-of.test.mjs` | the host | the profile, runs bf2465db and e59dd518 |
 | `api-catalogue/run-circuits.test.mjs` | the catalogue's own circuits | runs bf2465db and e59dd518 |
+| `api-catalogue/engineering.test.mjs` | the command table, its contracts, the adapter's engineering forwards, every request a change sends, a run's answer, and each area unread and not published | the estate's 862 capability IDs and every engineering route's answer, 2026-12-08 |
 | `workbench/review-of.test.mjs` | the review | the read of 2026-12-05 |
 
 Reading behind the page is held by `workbench/reads.test.mjs`, for the pace and a read the person waits on going

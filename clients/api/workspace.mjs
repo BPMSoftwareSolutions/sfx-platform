@@ -139,6 +139,33 @@ function workspaceRead(path, params) {
   }
 }
 
+// The host route a read of the API catalogue's engineering is forwarded to; null where its path is the engineering's but a
+// parameter is not one the read takes; undefined where the path is not the engineering's:
+//   /workspace/engineering/sql/{estate|identity}/objects            a database's objects (read-estate-sql-inventory)
+//   /workspace/engineering/sql/{estate|identity}/objects/{s.name}   one object whole (read-estate-sql-object)
+//   /workspace/engineering/sql/estate/changes[?after=cursor]        the estate's record of SQL changes (read-engineering-change-record)
+//   /workspace/engineering/sql-sources/{sha256}                     a source the record retained (read-retained-sql-source)
+//   /workspace/engineering/infrastructure/{configuration|state}     the configuration's files, what the cloud holds
+//   /workspace/engineering/credentials                              the credential references, never a value
+//   /workspace/engineering/releases                                 sfx-api's revisions and the commits since
+export function engineeringRoute(path, search = '') {
+  if (!path.startsWith('/workspace/engineering/')) return undefined;
+  const rest = path.slice('/workspace'.length);
+  const given = new URLSearchParams(search);
+  if (rest === '/engineering/sql/estate/changes') {
+    const after = given.get('after');
+    if ([...given.keys()].some(k => k !== 'after') || (after != null && !/^[A-Za-z0-9:._-]{1,200}$/.test(after))) return null;
+    return '/sfx/v1' + rest + (after ? '?' + new URLSearchParams({ after }) : '');
+  }
+  if ([...given.keys()].length) return null;
+  if (['/engineering/infrastructure/configuration', '/engineering/infrastructure/state', '/engineering/credentials',
+    '/engineering/releases'].includes(rest)) return '/sfx/v1' + rest;
+  if (/^\/engineering\/sql\/(estate|identity)\/objects$/.test(rest)) return '/sfx/v1' + rest;
+  if (/^\/engineering\/sql\/(estate|identity)\/objects\/[A-Za-z_][A-Za-z0-9_]{0,127}\.[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(rest)) return '/sfx/v1' + rest;
+  if (/^\/engineering\/sql-sources\/[0-9a-f]{64}$/.test(rest)) return '/sfx/v1' + rest;
+  return null;
+}
+
 export async function declaredWorkspaceResponse(url, method, forward, identity) {
   const path = url.pathname;
   if (method === 'GET') {
@@ -200,6 +227,11 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     }
     const conversation = /^\/workspace\/conversations\/([A-Za-z0-9-]{1,80})$/.exec(path);
     if (conversation) return forward('/sfx/v1/conversations/' + conversation[1]);
+    // The engineering the API catalogue's areas draw, as the catalogue's commands answer it by their routes (its
+    // data/commands.json). Only a database, an object's name, a digest and the record's cursor leave in their place.
+    const engineering = engineeringRoute(path, url.search);
+    if (engineering === null) return Response.json({ error: 'ENGINEERING_READ_INVALID' }, { status: 400 });
+    if (engineering) return forward(engineering);
     const params = new URLSearchParams(url.search);
     const read = workspaceRead(path, params);
     if (read) {

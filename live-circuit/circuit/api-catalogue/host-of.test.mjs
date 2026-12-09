@@ -14,6 +14,7 @@ import { W, holds } from '../workbench/js/data.js';
 import { catalogueOf } from './js/catalogue-of.js';
 import { hostOf } from './js/host-of.js';
 import { initial, step, view } from './js/app.js';
+import { engineeringParts } from './js/engineering-of.js';
 
 const EVIDENCE = new URL('../../../docs/maintenance/evidence/2026-12-07/api-catalogue-host/', import.meta.url);
 const kept = async (/** @type {string} */ f) => JSON.parse(gunzipSync(await readFile(new URL(f, EVIDENCE))).toString('utf8'));
@@ -106,7 +107,7 @@ test('with only the profile read, the host stands on it and every other member s
 });
 
 // The page draws it: the host row with what was read, each part's lens with each member read or said as not read yet.
-const D = { ...A, catalogue: C, circuits: {}, estate: [], engine: { ...W, models: { providers: [], roles: [] } } };
+const D = { ...A, catalogue: C, circuits: {}, estate: [], engine: { ...W, models: { providers: [], roles: [] } }, ...engineeringParts(A) };
 const bad = /undefined|NaN|\[object |>null</;
 
 test('the host row draws each part read, and nothing undefined', () => {
