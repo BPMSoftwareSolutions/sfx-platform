@@ -118,6 +118,47 @@ test('route and fixture edits preserve the declaration and retiring removes its 
   assert.deepEqual(after.operations, operations.filter((_, i) => i !== 1));
   assert.ok(!after.capabilities.some(x => x.document.capabilityId === id));
 });
+test("Revise its steps opens a command's declared steps and publishes its document with only the steps changed", () => {
+  const D = page(5), i = 1, { document: d } = documents[i], id = d.capabilityId;
+  const declared = d.graphSource.interfaceAuthority.portBindings.map(b => ({ name: b.portId.slice(id.length + 1), platform: b.platformCapabilityId, configuration: b.configuration }));
+  let S = step(initial(D, {}), { sel: 'command:' + id }, D);
+  assert.ok(targetIn(view(S, D), 'act:steps'), 'offered on a command declared as one scenario of ordered steps');
+  S = act(S, { click: 'act:steps' }, D);
+  assert.deepEqual(JSON.parse(S.form.ports), declared, 'the editor opens with the steps as declared');
+  assert.ok(targetIn(view(S, D), 'ok').disabled, 'the steps as declared change nothing');
+  const broken = step(S, { form: { ports: '[{' } }, D);
+  assert.match(view(broken, D), /JSON_INVALID/);
+  assert.ok(targetIn(view(broken, D), 'ok').disabled);
+  const unnamed = step(S, { form: { ports: JSON.stringify([{ ...declared[0], name: 'Not A Name' }]) } }, D);
+  assert.match(view(unnamed, D), /HOST_CATALOG_BINDING_INVALID/);
+  // The answer step revised: the publication carries the command's document rebuilt with it, and nothing else of it.
+  const revised = structuredClone(declared);
+  revised[2].configuration = { expression: { op: 'literal', value: { contractId: 'api-response.v1', disposition: 'RESPONDED', status: 200, body: {} } } };
+  S = step(S, { form: { ports: JSON.stringify(revised) } }, D);
+  assert.equal(targetIn(view(S, D), 'ok').disabled, false);
+  S = act(S, { click: 'ok' }, D);
+  assert.deepEqual(S.changes.map(ch => [ch.cap, ch.verb, ch.field]), [[id, 'set', 'steps']]);
+  const p = publicationOf(restoreChanges(initial(D, {}), JSON.parse(JSON.stringify(savedChanges(S)))), D);
+  const expected = structuredClone(d);
+  expected.graphSource.interfaceAuthority.portBindings[2].configuration = revised[2].configuration;
+  expected.closure[0].scenario_definition_digest = Buffer.from(sha256(JSON.stringify(expected.graphSource)), 'hex').toString('base64');
+  assert.deepEqual(p.capabilities[i], { document: expected, fixtures: entries[i].fixtures });
+  assert.deepEqual(p.capabilities.filter((_, j) => j !== i), documents.filter((_, j) => j !== i).map(({ document }, j) => ({ document, fixtures: entries.filter((_, k) => k !== i)[j].fixtures })));
+  assert.deepEqual(p.operations, operations, 'its route, callers and inputs stand as published');
+  // Opened again, the editor holds the steps staged.
+  assert.deepEqual(JSON.parse(act(step(S, { sel: 'command:' + id }, D), { click: 'act:steps' }, D).form.ports), revised);
+});
+test('a command not declared as one scenario of ordered steps is not offered to revise', () => {
+  const read = structuredClone(subset(2)), doc = read.documents[1].document;
+  doc.graphSource.transitions = [{ from: doc.rootScenarioId, to: doc.rootScenarioId }];
+  read.documents[1].digest = read.manifest.capabilities[1].documentDigest = digest(doc);
+  read.catalogDigest = digest(read.manifest);
+  const active = activeRead(read, null);
+  const D = { ...page(0), active, catalogue: withActive(catalogueOf(A.catalogue, []), active), circuits: active.circuits };
+  const view_ = (id) => view(step(initial(D, {}), { sel: 'command:' + id }, D), D);
+  assert.ok(targetIn(view_(read.manifest.capabilities[0].capabilityId), 'act:steps'));
+  assert.equal(targetIn(view_(doc.capabilityId), 'act:steps'), null);
+});
 test('workspace forwards only the declared GET and never accepts a client principal or digest', async () => {
   const url = new URL('https://localhost/workspace/host-catalog/active?principalId=other&digest=other');
   const calls = [];

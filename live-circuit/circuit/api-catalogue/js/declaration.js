@@ -1,6 +1,7 @@
 // @ts-check
-// A catalogue declaration is independent of the drawing and its edit marks. Only a new
-// command is compiled here. Existing documents always travel back to the publisher intact.
+// A catalogue declaration is independent of the drawing and its edit marks. A new command is
+// compiled here, and so is a command whose steps are revised (revisedOf). Every other existing
+// document travels back to the publisher intact.
 import { sha256 } from './sha256.js';
 
 // CatalogStore hashes compact System.Text.Json bytes. Refuse to republish a read if
@@ -98,6 +99,44 @@ export function documentOf(c) {
   };
 }
 
+/** Steps as the form takes them, each { name, platform, configuration }; refused unless each has a name, a platform and a configuration object.
+ * @param {any} ports */
+function stepsIn(ports) {
+  if (!Array.isArray(ports) || !ports.length || ports.some(p => !p || typeof p !== 'object' || !idPattern.test(p.name)
+    || typeof p.platform !== 'string' || !p.platform.trim() || !p.configuration || typeof p.configuration !== 'object' || Array.isArray(p.configuration))
+    || new Set(ports.map(p => p.name)).size !== ports.length) throw Error('HOST_CATALOG_BINDING_INVALID');
+  return ports;
+}
+
+/** A published document rebuilt with the steps given, as `documentOf` builds one: its contracts, event, outcomes and purpose as they stand.
+ * @param {any} doc @param {any[]} ports */
+function rebuilt(doc, ports) {
+  const id = doc.capabilityId, g = doc.graphSource, root = g.scenarios[0];
+  return documentOf({
+    id, namespace: doc.namespaceId, given: { contract: root.input.contract.contractId }, then: { contract: root.outcome.contract.contractId,
+      variants: (g.scenarioOutcomes[0]?.variants ?? []).map((/** @type {any} */ v) => ({ id: v.variantId, classification: v.classification })) },
+    event: { id: root.event.eventId }, words: { intent: doc.closure?.[0]?.responsibility },
+    slots: stepsIn(ports).map(p => ({ id: id + '-' + p.name, platform: p.platform })),
+    operations: ports.map(p => ({ name: p.name, slot: id + '-' + p.name, binding: JSON.stringify(p.configuration) })),
+  });
+}
+
+/** A published document's steps, as `revisedOf` takes them, or null when it is not one scenario of ordered steps that they rebuild exactly
+ * (one declared with several scenarios is revised where it is declared). @param {any} doc */
+export function stepsOf(doc) {
+  const id = doc?.capabilityId, bindings = doc?.graphSource?.interfaceAuthority?.portBindings;
+  if (typeof id !== 'string' || !Array.isArray(bindings) || doc.graphSource.scenarios?.length !== 1) return null;
+  const steps = bindings.map((/** @type {any} */ b) => ({ name: String(b.portId).slice(id.length + 1), platform: b.platformCapabilityId, configuration: b.configuration }));
+  try { return storedText(rebuilt(doc, steps)) === storedText(doc) ? steps : null; } catch { return null; }
+}
+
+/** A published document with its steps revised: nothing else of it changes but the closure's digest of what it declares.
+ * @param {any} doc @param {any[]} ports */
+export function revisedOf(doc, ports) {
+  if (!stepsOf(doc)) throw Error('HOST_CATALOG_DECLARATION_INVALID');
+  return rebuilt(doc, ports);
+}
+
 /** Parse only author-entered JSON. Target and contract identifiers never become JSON syntax.
  * @param {any} form */
 export function authoredOf(form) {
@@ -112,9 +151,8 @@ export function authoredOf(form) {
   const common = { routeInput: read('routeInput'), output, meaning: form.meaning?.trim(), routeMeaning: form.routeMeaning?.trim(), telemetry: form.telemetry?.trim() };
   if (form.template === 'ports') {
     const ports = JSON.parse(form.ports || 'null');
-    if (!common.meaning || !output || !Array.isArray(ports) || !ports.length || ports.some(p => !p || !idPattern.test(p.name)
-      || typeof p.platform !== 'string' || !p.platform.trim() || !p.configuration || typeof p.configuration !== 'object' || Array.isArray(p.configuration))) throw Error('HOST_CATALOG_BINDING_INVALID');
-    return { ...common, ports };
+    if (!common.meaning || !output) throw Error('HOST_CATALOG_BINDING_INVALID');
+    return { ...common, ports: stepsIn(ports) };
   }
   return { ...common, request: read('request'), answer: read('answer') };
 }

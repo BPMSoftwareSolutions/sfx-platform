@@ -2,7 +2,7 @@
 // The read is the basis of a publication. Neither the drawing, tab storage nor a
 // publisher receipt can supply a missing member of the active catalogue.
 import { sha256 } from './sha256.js';
-import { documentOf, operationOf, domainOf, storedText } from './declaration.js';
+import { documentOf, operationOf, domainOf, storedText, revisedOf } from './declaration.js';
 import { activeOf, findingsOf, genId } from './model.js';
 
 export const ACTIVE = '/workspace/host-catalog/active';
@@ -151,7 +151,10 @@ export function publicationOf(S, D) {
       if (!object(f.input) || !object(f.expected)) throw Error('HOST_CATALOG_FIXTURE_INVALID');
       return { input: f.input, expected: f.expected };
     });
-    capabilities.set(id, { document: prior?.document ?? documentOf(circuit), fixtures: [...fixtures, ...appended] });
+    // Steps revised: the published document rebuilt with them, everything else of it as it stands.
+    const revising = edits.some((/** @type {any} */ e) => e.field === 'steps');
+    if (revising && (adding || !Array.isArray(cmd.steps))) throw Error('HOST_CATALOG_DECLARATION_INVALID');
+    capabilities.set(id, { document: revising ? revisedOf(prior.document, cmd.steps) : prior?.document ?? documentOf(circuit), fixtures: [...fixtures, ...appended] });
     if (adding || edits.some((/** @type {any} */ e) => ['route', 'callers'].includes(e.field))) {
       const op = operationOf(cmd, operations[index], adding ? circuit.authored.routeInput : undefined);
       if (index >= 0) operations.splice(index, 1, ...(op ? [op] : []));

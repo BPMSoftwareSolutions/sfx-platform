@@ -50,6 +50,15 @@ The tab keeps the draft if publication fails or its receipt cannot be verified. 
 history before retrying an uncertain submission. If the basis changed, copy the edits before
 discarding and staging them again. **Activate** is a separate decision.
 
+To change what a published command does, open it and choose **Revise its steps**. It is offered for a command
+declared as one scenario of ordered steps, the form *Declare the steps* writes. The test is exact: the page rebuilds
+the command's document from its steps and must get the stored document back byte for byte. The editor opens with
+each step's name, platform and configuration as JSON. Stage the revision, review **Changes**, then **Publish**.
+
+The publication carries that command's document rebuilt with the steps staged. Nothing else of it changes but the
+closure's digest of what it declares: its route, callers, contracts, outcomes and fixtures stand. A command declared
+with several scenarios, such as `send-agent-message`, is not offered it (`publication.test.mjs`).
+
 On 2026-12-09 the one-time bootstrap publication on staging returned `PUBLISHED` in run
 `f20dad2b-f8eb-b911-e48e-86f06e8dc681`. The pointer stayed at `24@8c0f8a1c`.
 Choose **25@833c0a1e** for the four SQL reads plus the operator read (41 documents, 31 routes).

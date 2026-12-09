@@ -82,6 +82,11 @@ bar, rail or theme of its own.
        change set has no field for, stay, saying why.
    - **The API catalogue:** Publish, Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
      is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
+     - What Publish carries: a new command compiled from its form, and a command whose steps are revised (*Revise its
+       steps*) rebuilt from them (`js/declaration.js` `revisedOf`). Every other document is carried back as it was
+       read.
+     - *Revise its steps* is offered only where the page rebuilds the command's stored document exactly from its
+       steps (`stepsOf`).
    - **The API catalogue's engineering:** Preflight or Plan, Apply and Store, each the command its step names in
      `api-catalogue/data/commands.json`, with its request whole at the input's root (`js/engineering-runs.js`).
      The page's one step folds the run's answer in. Without an answer, that step is the design's simulation, which

@@ -169,7 +169,8 @@
   "fields": {
     "fixtures": "fixtures",
     "route": "route",
-    "callers": "callers"
+    "callers": "callers",
+    "steps": "steps"
   },
   "lens": {
     "aria": "What is open",
@@ -433,6 +434,11 @@
         "word": "Try it",
         "glyph": "play"
       },
+      "steps": {
+        "word": "Revise its steps",
+        "glyph": "assembly",
+        "editor": "steps"
+      },
       "retire": {
         "word": "Retire it",
         "glyph": "archive",
@@ -486,6 +492,14 @@
       "yes": "Yes",
       "no": "No",
       "ok": "Stage it"
+    },
+    "steps": {
+      "title": "The steps of {id}",
+      "note": "Revise its steps as JSON: each step’s name, platform and configuration, in order. Publish stores the command’s document with these steps and nothing else of it changed: its route, callers, contracts and fixtures stand. Activate serves it after verification.",
+      "ports": "Ordered steps (JSON array)",
+      "portsHint": "Each step has name, platform and configuration. The last step returns the response.",
+      "invalid": "Check the steps ({code}).",
+      "ok": "Stage the steps"
     },
     "retire": {
       "title": "Retire {id}",
