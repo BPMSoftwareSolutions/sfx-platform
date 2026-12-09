@@ -78,10 +78,15 @@ sfx-api operation.
 ## Checking it
 
 - `node --test live-circuit/circuit/agent/agent.test.mjs live-circuit/circuit/shell.test.mjs live-circuit/circuit/shell-parity.test.mjs`
-- Open `/circuit/agent` in both apps signed in. Until the commands are published:
-  - the list says `list-agent-conversations` is not available yet;
-  - the chip reads *Not followed*;
-  - a message sent comes back to the composer, saying why.
+- Open `/circuit/agent` in both apps signed in. A message sent on the person's word, such as *What's MSFT market
+  price today?*, is drawn at once as their turn:
+  - *Sending…*, then *Working* with the run that opens in Explorer;
+  - *Reading the conversation…* once the run answered;
+  - then the turn once, as the read holds it.
+
+  While `follow-agent-conversations` is not published, the chip reads *Not followed* and its title says why. A
+  command the catalogue does not publish says it is not available yet, and a message not sent comes back to the
+  composer.
 - Admit nothing while inspecting. A message is sent only on the person's word.
 - To see the look with a conversation before the commands exist, answer the three reads inside an inspection
   browser only (route interception), from a conversation built to the contract. Never ship one.

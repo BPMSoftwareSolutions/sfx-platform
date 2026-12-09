@@ -73,6 +73,16 @@ follows it:
   The page mints each message's ID. A run whose occurrence the catalogue refused (`status: REFUSED`) is drawn as
   that command's refusal, with the rule it broke (`detail`, else `code`), and a message comes back to the composer
   (`app.js` `sentOf`).
+- **A message that starts a turn is drawn at once** as the person's turn, as the design's Send starts one. SideFX
+  works on it with the clock counting from Send:
+  - *Sending…* until the run is admitted;
+  - then *Working*, with the run it is worked in, which opens in Explorer;
+  - once the run answered, *Reading the conversation…*, the clock stopped at the answer.
+
+  The turn is the person's own words and the run's ID, nothing more. It is drawn until the conversation's read holds
+  a turn for that message, and then once, as the read answered it. A message not sent leaves no turn and comes back
+  to the composer. A steer or a queued follow-up has no turn of its own, so it waits under the composer while it is
+  sent (`app.js` `step`, `askedOf`, `clockOf`).
 - **Not followed live, the page reads again once a command is done.** Until `follow-agent-conversations` is
   published, a command the person's word admitted is followed on its own run's event stream to its end. Then the list
   and the open conversation are read again (`app.js` `rereadOf`). A file kept changes no conversation, so nothing is
@@ -90,12 +100,17 @@ Since 2026-12-09, eight of the nine commands are published on api-staging, in ca
 - `send-agent-message`, `keep-agent-attachment`;
 - `arrange-agent-conversation`, `stop-agent-turn`, `resume-agent-turn`, `withdraw-agent-message`.
 
-`follow-agent-conversations` is not: `/conversation-events` answers `404 OPERATION_NOT_DECLARED`, because the stream
-needs an image release of the API host. So:
+`follow-agent-conversations` is not: `/conversation-events` answers `404 OPERATION_NOT_DECLARED`. No declaration can
+answer it yet. The API host writes a stream's frames only from a run's own events (`stream-run`) or from the estate's
+observation channel (`stream-estate`), never as a declared read answers them (sfx-api `host/serve.py`, read
+2026-12-09). The stream's occurrences need a directive the host does not have. So:
 
-- the composer's chip reads *Not followed*, and the page follows each command's own run instead;
-- a turn is worked inside its message's run and is never seen working, so Stop, Resume, a steer and a queued message
-  are kept as the person's word but have nothing yet to act on.
+- the composer's chip reads *Not followed*, and its title says why: *Not available yet: follow-agent-conversations
+  is not published in the API capability catalogue. The conversation is followed live once it is.* The page follows
+  each command's own run instead;
+- a turn is worked inside its message's run. The page draws it working from the person's message and that run, and
+  its lines land when the run answers. A stream would carry them no sooner, since the run answers them all at once;
+- Stop, Resume, a steer and a queued message are kept as the person's word but have nothing yet to act on.
 
 A pursuit that fails is kept with its message. Its turn ends on a finish that says why, for example *Not done: the
 objective pursuit failed: Lock request time out period exceeded.* The run that showed it, `a432d65c` ("Hello"), was
@@ -117,13 +132,16 @@ not draw them yet.
 
 ## Tests
 
-- `agent/agent.test.mjs`, 17 tests. They cover:
+- `agent/agent.test.mjs`, 20 tests. They cover:
   - every document holding its contract;
   - the nine commands;
   - the files both apps serve;
   - the adapter's routes and refusals;
   - an occurrence the catalogue refused, drawn as that command's refusal (`sentOf`), and what is read again after a
     command (`rereadOf`);
+  - a message sent drawn at once as the person's turn: *Sending…*, *Working* with its run, *Reading the
+    conversation…* with the clock stopped, then once as the read holds it; a new conversation's, a message not sent,
+    and a steer that has no turn of its own; the chip saying why the stream is absent;
   - every projection held to the view contract: a new conversation, each absence, the list, the stream (once, in
     order, a turn keeping its lines, the queue, the list following), a dropped and resumed stream, Send with a file,
     steer and queue, stop and resume, a line opening onto its object and run, the keys, and Export.
@@ -138,6 +156,22 @@ simulations, so replaying them needs the design's bundle pinned in this reposito
 revision the design names.
 
 ## Verification
+
+### A message drawn at once, 2026-12-09
+
+Before this change, a message sent showed only *Sending…* under the composer for the whole turn. In the installed
+desktop app that was 75 s on an empty screen (run `a2ce806e`). Made with the saved `sfx login` session against
+api-staging, on catalogue generation 26, by sending *What's MSFT market price today?* on a new conversation.
+
+| Seconds after Send | Desktop 0.2.3 from this checkout |
+| --- | --- |
+| 1 | the person's message, and SideFX *Sending… 1s* |
+| 2.3 | `POST /workspace/runs` 202, run `ce8ea59b-3541-808a-5825-977922954af4`; *Working 3s*, *Open run ce8ea59b in Explorer* |
+| 54 | the run's event stream ends at its exit |
+| 61 | its output read (7.4 s): the page moves to conversation `56522543-b3e1-4e9e-9b34-5676e84abe0f`; *Reading the conversation… 61s* |
+| 64 | the conversation read (2.6 s): the turn drawn once, as the read holds it, with its four lines, *Checked: The objective is FULFILLED, by OUTCOME_CONTRACT* and *Worked for 52s* (`observedPrice 476.88`) |
+
+`/conversation-events` answered 404, so the chip read *Not followed*. The only page error was that 404.
 
 ### With the catalogue's commands, 2026-12-09
 

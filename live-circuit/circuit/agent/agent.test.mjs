@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { problems } from '../contract-check.js';
 import { W, contracts, registry } from './js/data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf } from './js/app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf, clockOf } from './js/app.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
 
@@ -166,6 +166,82 @@ test('Send admits send-agent-message with the request whole, its file kept first
   assert.equal(back.screen.attach?.name, 'spec.md');
   assert(V.refused?.startsWith('Not available yet: keep-agent-attachment'), V.refused ?? '');
   assert.equal(V.composer.sending, false);
+});
+
+test("a message sent is drawn at once as the person's turn, SideFX working on it, until the conversation's read holds that turn", () => {
+  const asked = "What's MSFT market price today?";
+  let S = read(initial('c-1', null, 1000), conversation([turn('t-1', 'done')]));
+  S = step(S, { form: { prompt: asked } }, W).S;
+  S = step(S, { send: 'steer', messageId: 'm-new', now: 2000 }, W).S;
+  let V = viewHolds(S);
+  assert.equal(V.turns.length, 2);
+  assert.deepEqual(V.turns[1], { id: 'm-new', text: asked, attach: null, entries: [], live: { state: 'working', text: W.surface.page.sending, seconds: 0 },
+    recovered: 0, answered: false, asked: true, run: null });
+  assert.equal(V.turns[0].answered, true, 'the turn before it is answered by it');
+  assert.equal(V.turns[0].asked, false);
+  assert.equal(clockOf(S), true, 'the clock moves while it is sent and worked');
+  assert(!view(S, W).includes('class="wb-dock-note" role="status"'), 'the turn says it is being sent; the dock does not say it again');
+  // Admitted, the run it is worked in is named, and opens in Explorer; the clock counts from the send.
+  S = step(S, { admitted: { command: 'send-agent-message', runId: RUN }, now: 2400 }, W).S;
+  S = step(S, { tick: 14500 }, W).S;
+  V = viewHolds(S);
+  assert.deepEqual(V.turns[1].live, { state: 'working', text: null, seconds: 12 });
+  assert.equal(V.turns[1].run, RUN);
+  const html = view(S, W);
+  assert.equal(observe(html).live, `${W.surface.thread.working} 12s`);
+  assert(html.includes(`href="/circuit/explorer?run=${RUN}"`), 'the run opens in Explorer');
+  // Answered, the conversation is read again: the turn stays, its clock stopped at the answer, until the read holds it.
+  S = step(S, { sent: { command: 'send-agent-message', ok: true, conversationId: 'c-1' }, now: 77000 }, W).S;
+  S = step(S, { tick: 90000 }, W).S;
+  V = viewHolds(S);
+  assert.equal(V.composer.sending, false);
+  assert.deepEqual(V.turns[1].live, { state: 'working', text: W.surface.page.reading, seconds: 75 });
+  assert.equal(clockOf(S), false);
+  S = read(S, conversation([turn('t-1', 'done')]));
+  assert.equal(viewHolds(S).turns.length, 2, 'a read that does not hold the turn yet keeps it drawn');
+  const mine = { ...turn('m-new', 'done'), messageId: 'm-new', text: asked };
+  S = read(S, conversation([turn('t-1', 'done'), mine]));
+  V = viewHolds(S);
+  assert.equal(V.turns.length, 2, 'the turn the read holds is drawn once');
+  assert.equal(V.turns[1].asked, false);
+  assert.equal(V.turns[1].live.state, 'done');
+});
+
+test('a new conversation shows the message at once, and says nothing of its read while the turn says it; a message not sent leaves no turn', () => {
+  let S = step(initial(null, null, 0), { form: { prompt: 'Add a retry' } }, W).S;
+  S = step(S, { send: 'steer', messageId: 'm-1', now: 500 }, W).S;
+  let V = viewHolds(S);
+  assert.equal(V.empty, false);
+  assert.equal(V.turns.length, 1);
+  assert(!view(S, W).includes('class="ca-hello"'));
+  S = step(S, { sent: { command: 'send-agent-message', ok: true, conversationId: 'c-1' } }, W).S;
+  V = viewHolds(S);
+  assert.equal(S.at, 'c-1');
+  assert.equal(V.said, null, 'the turn says the conversation is read');
+  assert.equal(V.turns[0].live.text, W.surface.page.reading);
+  // Nothing sent: the message is back in the composer, and no turn is drawn for it.
+  let R = step(initial(null, null, 0), { form: { prompt: 'Add a retry' } }, W).S;
+  R = step(R, { send: 'steer', messageId: 'm-2' }, W).S;
+  R = step(R, { sent: { command: 'send-agent-message', ok: false, state: 'refused', code: 'RUN_FAILED' } }, W).S;
+  V = viewHolds(R);
+  assert.equal(V.turns.length, 0);
+  assert.equal(R.screen.draft, 'Add a retry');
+  assert.equal(clockOf(R), false);
+  // A steer or a queued message of a running turn is no turn of its own: the dock says it is sent.
+  let Q = read(initial('c-1', null, 0), conversation([turn('t-1', 'running')]));
+  Q = step(Q, { form: { prompt: 'then the tests' } }, W).S;
+  Q = step(Q, { send: 'queue', messageId: 'm-3' }, W).S;
+  assert.equal(viewHolds(Q).turns.length, 1);
+  assert(view(Q, W).includes(W.surface.page.sending));
+});
+
+test('a stream the catalogue does not publish says why on the chip', () => {
+  const S = failed(read(initial('c-1', null, 0), conversation([turn('t-1', 'done')])), 'link', { state: 'absent', code: 'OPERATION_NOT_DECLARED' });
+  const V = viewHolds(S), why = W.commands.commands.find((/** @type {any} */ c) => c.id === 'follow-agent-conversations').why;
+  assert.equal(V.link, 'none');
+  assert(V.linkSaid?.startsWith('Not available yet: follow-agent-conversations') && V.linkSaid.includes(why), V.linkSaid ?? '');
+  assert(view(S, W).includes(`title="Not available yet: follow-agent-conversations`));
+  assert.equal(viewHolds(linked(S)).linkSaid, null);
 });
 
 test('a run that answered its occurrence is sent; one whose occurrence the catalogue refused is not, with the code it gave', () => {

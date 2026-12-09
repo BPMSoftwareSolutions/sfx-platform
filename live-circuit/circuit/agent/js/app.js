@@ -20,6 +20,7 @@
  *                                   order, each { command, request }
  *   viewOf(S, W)                    what the screen draws, as data (contracts/view.schema.json)
  *   view(S, W)                      the screen, as markup
+ *   clockOf(S)                      whether the clock moves: a turn works, a message asked is sent or worked, or the stream is down
  *   whenOf(S) / keyCmd(S, W, key, where)   the states a key binding asks for, and the binding a key sends
  *   observe(html)                   the facts a rendered screen shows, measured on the markup
  *   transcriptOf(S, W)              the open conversation as words, every detail closed: what Export downloads
@@ -52,10 +53,15 @@ export function initial(at = null, screen = null, now = 0) {
     screen: { open: /** @type {string[]} */ ([]), anchor: /** @type {string | null} */ (null), follow: true, draft: '', attach: null, ...(screen ?? {}) },
     menu: /** @type {string | null} */ (null),
     pending: /** @type {any} */ (null),
+    /** The person's messages sent as turns of their own that the conversation's read does not hold yet, each drawn at once. */
+    asked: /** @type {{ messageId: string, text: string, attach: string | null, at: number, runId: string | null, answered: number | null }[]} */ ([]),
     refused: /** @type {any} */ (null),
     now,
   };
 }
+
+/** The messages a conversation's turns answer for: an asked turn is drawn until one of these holds it. @param {any[]} asked @param {any[]} turns */
+const unheld = (asked, turns) => asked.filter((a) => !turns.some((/** @type {any} */ t) => t.messageId === a.messageId || t.turnId === a.messageId));
 
 /** The open conversation's last turn. @param {any} S */
 const lastOf = (S) => S.conv?.turns.at(-1) ?? null;
@@ -64,8 +70,12 @@ export const busyOf = (t) => !!t && (t.state === 'running' || t.state === 'stopp
 /** How long a turn has worked, counted on from what the stream last said while it works. @param {any} S @param {any} t */
 const elapsedOf = (S, t) => (busyOf(t) ? t.elapsed + Math.max(0, S.now - (S.seen[t.turnId] ?? S.now)) / 1000 : t.elapsed);
 
-/** The conversation as read-agent-conversation answered it. @param {any} S @param {any} doc */
-export const read = (S, doc) => ({ ...S, at: doc.conversationId, conv: doc, read: { state: 'read', code: null }, seen: Object.fromEntries(doc.turns.map((/** @type {any} */ t) => [t.turnId, S.now])) });
+/** The conversation as read-agent-conversation answered it: a message it holds is drawn as its turn, and no longer as asked. @param {any} S @param {any} doc */
+export const read = (S, doc) => ({ ...S, at: doc.conversationId, conv: doc, read: { state: 'read', code: null }, asked: unheld(S.asked, doc.turns),
+  seen: Object.fromEntries(doc.turns.map((/** @type {any} */ t) => [t.turnId, S.now])) });
+
+/** Whether the clock moves: while some turn works, a message asked is sent or worked, or the stream is down. @param {any} S */
+export const clockOf = (S) => busyOf(lastOf(S)) || S.link.state === 'lost' || S.asked.some((/** @type {any} */ a) => a.answered == null);
 
 /** The person's conversations, as list-agent-conversations answered them. @param {any} S @param {any} doc */
 export const listed = (S, doc) => ({ ...S, list: { state: 'read', code: null, items: doc.conversations.map((/** @type {any} */ c) => ({ id: c.conversationId, title: c.title, working: c.working })) } });
@@ -126,7 +136,7 @@ export function apply(S, ev) {
     const turn = { ...(has ?? {}), ...d.turn, lines: has?.lines ?? d.turn.lines ?? [] };
     const turns = has ? S.conv.turns.map((/** @type {any} */ t) => (t.turnId === turn.turnId ? turn : t)) : [...S.conv.turns, turn];
     const pending = S.pending?.command === 'stop-agent-turn' && turn.turnId === S.pending.turnId && turn.state !== 'running' ? null : S.pending;
-    return { ...next, pending, conv: { ...S.conv, turns }, seen: { ...S.seen, [turn.turnId]: S.now } };
+    return { ...next, pending, asked: unheld(S.asked, [turn]), conv: { ...S.conv, turns }, seen: { ...S.seen, [turn.turnId]: S.now } };
   }
   if (ev.event === 'line') {
     const t = S.conv.turns.find((/** @type {any} */ x) => x.turnId === d.turnId);
@@ -163,32 +173,49 @@ function messageOf(S, messageId, text, as) {
 /**
  * One command. The person's: typing, sending (a new turn, a steer of the running one, or a follow-up queued behind it), an approval,
  * opening a line, the latest, stop and resume, taking back a queued message, a file and the menu. The page's: an admission's outcome
- * (`sent`) and the clock (`tick`). A command the catalogue must carry out is named in `send`; the screen changes once the stream says it
- * did, except that a message waits under the composer while it is sent, and comes back to it when nothing was sent.
+ * (`admitted`, `sent`) and the clock (`tick`), each stamped with the time it came at (`now`). A command the catalogue must carry out is
+ * named in `send`; the screen changes once the stream or a read says it did, except that a message that starts a turn is drawn at once as
+ * the person's turn, SideFX working on it, until the conversation's read holds it, and a steer or a follow-up waits under the composer
+ * while it is sent. A message not sent comes back to the composer.
  * @param {any} S @param {any} c @param {any} W @returns {{ S: any, send?: { command: string, request: any }[] }}
  */
 export function step(S, c, W) {
   if (c.tick != null) return { S: { ...S, now: Number(c.tick) } };
+  // The page stamps the person's word and an admission's news with the time it came at.
+  if (c.now != null) S = { ...S, now: Number(c.now) };
   if (c.form) return { S: withScreen(S, (s) => ({ ...s, draft: String(c.form.prompt ?? s.draft) })) };
   if (c.send) {
     const s = S.screen, text = s.draft.trim();
     if ((!text && !s.attach) || S.pending) return { S };
     const t = lastOf(S), as = !busyOf(t) ? 'turn' : c.send === 'queue' ? 'queue' : 'steer';
-    const messageId = String(c.messageId);
-    const send = messageOf(S, messageId, text || s.attach?.name || '', as);
-    return { S: { ...S, refused: null, recovered: {}, menu: null, pending: { command: 'send-agent-message', messageId, text: s.draft, attach: s.attach }, screen: { ...s, draft: '', attach: null, follow: true, anchor: as === 'turn' ? null : s.anchor } }, send };
+    const messageId = String(c.messageId), words = text || s.attach?.name || '';
+    const send = messageOf(S, messageId, words, as);
+    // A message that starts a turn is drawn at once as the person's turn, SideFX working on it; a steer or a follow-up waits in the dock.
+    const asked = as === 'turn' ? [...S.asked, { messageId, text: words, attach: s.attach?.name ?? null, at: S.now, runId: null, answered: null }] : S.asked;
+    return { S: { ...S, refused: null, recovered: {}, menu: null, asked, pending: { command: 'send-agent-message', messageId, text: s.draft, attach: s.attach }, screen: { ...s, draft: '', attach: null, follow: true, anchor: as === 'turn' ? null : s.anchor } }, send };
   }
   if (c.reply) {
     if (busyOf(lastOf(S)) || S.pending) return { S };
-    const messageId = String(c.messageId);
-    return { S: { ...S, refused: null, recovered: {}, pending: { command: 'send-agent-message', messageId, text: '', attach: null }, screen: { ...S.screen, follow: true, anchor: null } },
-      send: [{ command: 'send-agent-message', request: { conversationId: S.conv?.conversationId ?? null, messageId, text: String(c.reply.text), attach: null, as: 'turn', about: null } }] };
+    const messageId = String(c.messageId), words = String(c.reply.text);
+    return { S: { ...S, refused: null, recovered: {}, asked: [...S.asked, { messageId, text: words, attach: null, at: S.now, runId: null, answered: null }],
+      pending: { command: 'send-agent-message', messageId, text: '', attach: null }, screen: { ...S.screen, follow: true, anchor: null } },
+      send: [{ command: 'send-agent-message', request: { conversationId: S.conv?.conversationId ?? null, messageId, text: words, attach: null, as: 'turn', about: null } }] };
+  }
+  if (c.admitted) {
+    // The run a message asked is worked in, once the catalogue admits it.
+    const was = S.pending, a = c.admitted;
+    if (a.command !== 'send-agent-message' || was?.command !== a.command) return { S };
+    return { S: { ...S, asked: S.asked.map((/** @type {any} */ x) => (x.messageId === was.messageId ? { ...x, runId: String(a.runId) } : x)) } };
   }
   if (c.sent) {
     const r = c.sent, was = S.pending;
     // A stop waits for the stream to say the turn stopped; a file kept before its message waits for the message.
     let next = { ...S, pending: r.ok && (r.command === 'stop-agent-turn' || r.command !== was?.command) ? was : null };
     if (r.ok && r.conversationId && !S.at) next = { ...next, at: r.conversationId, read: { state: 'reading', code: null } };
+    // Answered, an asked turn waits for the conversation's read, its clock stopped; not sent, it is no turn.
+    if (was?.command === 'send-agent-message' && (r.command === was.command || !r.ok)) {
+      next = { ...next, asked: r.ok ? next.asked.map((/** @type {any} */ x) => (x.messageId === was.messageId ? { ...x, answered: S.now } : x)) : next.asked.filter((/** @type {any} */ x) => x.messageId !== was.messageId) };
+    }
     if (!r.ok) {
       next = { ...next, refused: { command: r.command, state: r.state, code: r.code ?? null } };
       // Nothing was sent: the message comes back to the composer, unless the person has typed another since.
@@ -281,22 +308,39 @@ export function listOf(S, W) {
   return { items, current: S.conv?.conversationId ?? S.at ?? null, said };
 }
 
+/**
+ * A message the person sent as a turn of its own, before the conversation's read holds it: their words, and SideFX working on it while it
+ * is sent and while its run works, counted from the send; once the run answered, the conversation is read, the clock stopped at the answer.
+ * @param {any} S @param {any} W @param {any} a
+ */
+function askedOf(S, W, a) {
+  const P = W.surface.page, seconds = Math.max(0, Math.floor(((a.answered ?? S.now) - a.at) / 1000));
+  return { id: a.messageId, text: a.text, attach: a.attach, entries: [], live: { state: 'working', text: a.answered != null ? P.reading : a.runId ? null : P.sending, seconds },
+    recovered: 0, answered: false, asked: true, run: a.runId };
+}
+
 /** What the screen draws, as data. @param {any} S @param {any} W */
 export function viewOf(S, W) {
   const turns = S.conv?.turns ?? [], t = turns.at(-1) ?? null, busy = busyOf(t), s = S.screen;
+  const asked = unheld(S.asked, turns), n = turns.length + asked.length;
   return {
     title: S.conv?.title ?? W.surface.fresh,
-    empty: !turns.length,
-    said: saidOf(S, W),
-    turns: turns.map((/** @type {any} */ x, /** @type {number} */ i) => ({
-      id: x.turnId, text: x.text, attach: x.attach?.name ?? null, entries: entriesView(S, x), live: liveOf(S, x, i === turns.length - 1),
-      recovered: S.recovered[x.turnId] ?? 0, answered: i < turns.length - 1,
-    })),
-    latest: !s.follow && turns.length > 0,
+    empty: !n,
+    // A new conversation's read is said by the turn the person asked in it.
+    said: asked.length && S.read.state === 'reading' ? null : saidOf(S, W),
+    turns: [
+      ...turns.map((/** @type {any} */ x, /** @type {number} */ i) => ({
+        id: x.turnId, text: x.text, attach: x.attach?.name ?? null, entries: entriesView(S, x), live: liveOf(S, x, i === n - 1),
+        recovered: S.recovered[x.turnId] ?? 0, answered: i < n - 1, asked: false, run: null,
+      })),
+      ...asked.map((a, j) => ({ ...askedOf(S, W, a), answered: turns.length + j < n - 1 })),
+    ],
+    latest: !s.follow && n > 0,
     anchor: s.anchor,
     queue: (S.conv?.queue ?? []).map((/** @type {any} */ q) => ({ text: q.text, unfolded: !!q.unfolded })),
     composer: { draft: s.draft, attach: s.attach?.name ?? null, busy, canSend: !!(s.draft.trim() || s.attach) && !S.pending, stoppable: t?.state === 'running' && !S.pending, sending: S.pending?.command === 'send-agent-message' },
     link: S.link.state === 'live' ? 'live' : S.link.state === 'lost' ? 'interrupted' : 'none',
+    linkSaid: S.link.state === 'absent' || S.link.state === 'refused' ? refusalOf(W, { command: 'follow-agent-conversations', state: S.link.state, code: S.link.code }) : null,
     refused: S.refused ? refusalOf(W, S.refused) : null,
     menu: S.menu,
   };
@@ -355,6 +399,9 @@ const disclose = (key, summary, inner, on, cls = '') => `<details class="ca-d${c
 /** @param {[string, string][]} rows */
 const kv = (rows) => `<dl class="ca-kv">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 
+/** A run, opening in Explorer. @param {any} W @param {string} run */
+const runLink = (W, run) => `<a class="ca-run" href="/circuit/explorer?run=${esc(encodeURIComponent(run))}" data-t="run:${esc(run)}">${icon('replay')}<span>${esc(fill(W.surface.inspect.openRun, { run: run.slice(0, 8) }))}</span></a>`;
+
 /**
  * What a line opens onto, one level at a time: the object it names by identity, revision and digest, and the run whose evidence it rests
  * on, which opens in Explorer. The declaration at that revision is read by its digest with read-declaration, which the catalogue does not
@@ -369,7 +416,7 @@ function insideOf(W, e, key, open) {
       parts.push(disclose(k, `${icon('chev-right', 'wb-i-xs ca-chev')}<span>${esc(word)}</span>`, `<p class="ca-p ca-quiet">${esc(fill(W.surface.page.absent, { command: 'read-declaration', why: '' }).trim())}</p>`, open.has(k), 'ca-rel'));
     }
   }
-  if (e.run) parts.push(`<a class="ca-run" href="/circuit/explorer?run=${esc(encodeURIComponent(e.run))}" data-t="run:${esc(e.run)}">${icon('replay')}<span>${esc(fill(I.openRun, { run: e.run.slice(0, 8) }))}</span></a>`);
+  if (e.run) parts.push(runLink(W, e.run));
   return parts.length ? parts.join('') : `<p class="ca-p ca-quiet">${esc(I.nothing)}</p>`;
 }
 
@@ -441,11 +488,12 @@ function dock(W, V) {
   const attach = K.attach ? `<div class="ca-attached"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(K.attach)}</span>${btn('act:detach', { detach: true }, icon('x', 'wb-i-xs'), 'wb-icon-btn wb-sm', C.detach)}</div>` : '';
   const menu = `<div class="wb-menu ca-menu${V.menu === 'plus' ? ' is-open' : ''}">${btn('act:plus', { menu: 'plus' }, icon('plus', 'wb-i-sm'), 'wb-round', C.add)}${V.menu === 'plus' ? plusMenu(W) : ''}</div>`;
   const state = V.link === 'live' ? 'ok' : 'unavailable', word = V.link === 'live' ? C.chipState : V.link === 'interrupted' ? C.chipLost : C.chipNone;
-  const chip = `<span class="wb-chip-btn wb-net-chip wb-state-${state}" title="${esc(C.chipTitle)}"><span class="wb-dot" aria-hidden="true"></span><b>${esc(W.surface.agent)}</b><span class="wb-chip-lbl">${esc(word)}</span></span>`;
+  const chip = `<span class="wb-chip-btn wb-net-chip wb-state-${state}" title="${esc(V.linkSaid ?? C.chipTitle)}"><span class="wb-dot" aria-hidden="true"></span><b>${esc(W.surface.agent)}</b><span class="wb-chip-lbl">${esc(word)}</span></span>`;
   const stop = K.stoppable ? btn('act:stop', { stop: true }, `${icon('stop', 'wb-i-xs')}<span>${esc(C.stop)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm') : '';
   const queueBtn = K.busy && K.canSend ? btn('act:queue', { send: 'queue' }, `${icon('clock', 'wb-i-xs')}<span>${esc(C.queue)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm', C.queueTitle) : '';
   const hello = V.empty && !V.said ? `<div class="ca-hello"><h2>${esc(T.hello)}</h2></div>` : '';
-  const sending = K.sending ? `<p class="wb-dock-note" role="status">${esc(W.surface.page.sending)}</p>` : '';
+  // A message being sent as a turn says so on its turn; a steer or a follow-up says so here.
+  const sending = K.sending && !V.turns.some((/** @type {any} */ t) => t.asked) ? `<p class="wb-dock-note" role="status">${esc(W.surface.page.sending)}</p>` : '';
   const refused = V.refused ? `<p class="ca-refused" role="alert">${icon('info', 'wb-i-xs')}<span>${esc(V.refused)}${K.draft ? ` ${esc(W.surface.page.kept)}` : ''}</span></p>` : '';
   return `<div class="wb-dock">${hello}${latest}${queue}<form class="wb-composer ca-composer" data-t="form:prompt" onsubmit="return false">${attach}<label class="visually-hidden" for="ca-prompt">${esc(C.label)}</label><textarea class="wb-cmp-input" id="ca-prompt" data-t="input:prompt" data-form="prompt" rows="1" placeholder="${esc(K.busy ? C.placeholderBusy : C.placeholder)}">${esc(K.draft)}</textarea><div class="wb-cmp-bar">${menu}${chip}<span class="wb-grow"></span>${stop}${queueBtn}${btn('act:send', { send: 'steer' }, icon('arrow-up', 'wb-i-sm'), 'wb-send', K.busy ? C.steer : C.send, !K.canSend)}</div></form>${sending}${refused}<p class="wb-dock-note">${icon('shield', 'wb-i-xs')}<span>${esc(C.note)}</span></p></div>`;
 }
@@ -456,7 +504,7 @@ export function view(S, W) {
   const thread = V.turns.map((/** @type {any} */ tv, /** @type {number} */ i) => {
     const t = turns[i], busy = tv.live.state === 'working' || tv.live.state === 'stopping' || tv.live.state === 'lost';
     const entries = tv.entries.map((/** @type {any} */ v) => entryHtml(S, W, t, v, tv.answered)).join('');
-    return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${emblem(busy)}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.surface.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(W, tv)}</div></div></article>`;
+    return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${emblem(busy)}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.surface.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(W, tv)}${tv.run ? runLink(W, tv.run) : ''}</div></div></article>`;
   }).join('');
   const top = `<header class="wb-top"><div class="wb-tb-left"><h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.surface.top.export)}</div></header>`;
   const said = V.said ? `<p class="ca-said" role="status">${esc(V.said)}</p>` : '';

@@ -21,7 +21,7 @@ import { morph } from '../../workbench/js/morph.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, busyOf, sentOf, rereadOf } from './app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf } from './app.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation';
@@ -113,17 +113,16 @@ function keep() {
 
 /** @param {any} cmd */
 function act(cmd) {
-  const r = step(S, cmd, W);
+  const r = step(S, { now: Date.now(), ...cmd }, W);
   S = r.S;
   draw();
   if (r.send) void admit(r.send);
 }
 
-// The clock moves only while some turn works or the stream is down.
+// The clock moves only while some turn works, a message asked is sent or worked, or the stream is down.
 let clock = 0;
 function ticking() {
-  const t = S.conv?.turns.at(-1);
-  const need = busyOf(t) || S.link.state === 'lost';
+  const need = clockOf(S);
   if (need && !clock) clock = window.setInterval(() => act({ tick: Date.now() }), LOOK.live.tick);
   if (!need && clock) { clearInterval(clock); clock = 0; }
 }
@@ -138,7 +137,7 @@ async function admit(send) {
       const file = files.get(request.digest);
       request = { ...request, content: file ? await base64(file) : null };
     }
-    const r = await started(call, runStream, hostAdmissionOf(s.command, C.namespace, request)).catch(() => ({ code: 'RUN_UNFINISHED' }));
+    const r = await started(call, runStream, hostAdmissionOf(s.command, C.namespace, request), (runId) => act({ admitted: { command: s.command, runId } })).catch(() => ({ code: 'RUN_UNFINISHED' }));
     const sent = sentOf(s.command, r, C.absent);
     act({ sent });
     if (!sent.ok) return;

@@ -29,11 +29,16 @@ records what both apps drew.
 
 Still open:
 
-- `follow-agent-conversations`: the stream needs an image release of the API host. Its route will be
-  `GET /sfx/v1/conversation-events`, not `/conversations/events`, because the publisher refuses a route that
-  `/conversations/{conversationId}` also matches. The page already asks there (`e9a591e`) and draws *Not followed*
-  until it answers.
-- A turn's checkpoints for a steer, Stop and Resume, and its progress while it works.
+- `follow-agent-conversations`: no declaration can answer the stream yet. The API host writes a stream's frames
+  only from a run's own events (`stream-run`) or from the estate's observation channel (`stream-estate`), never as a
+  declared read answers them (`host/serve.py`, read 2026-12-09). The stream's occurrences need a directive the host
+  does not have. Its route will be `GET /sfx/v1/conversation-events`, not `/conversations/events`, because the
+  publisher refuses a route that `/conversations/{conversationId}` also matches. The page already asks there
+  (`e9a591e`) and draws *Not followed*, with why in the chip's title, until it answers.
+- A turn's checkpoints for a steer, Stop and Resume, and its lines while it works. A turn is worked inside its
+  message's run, which answers all its lines at once. Since 2026-12-09 the page draws the person's message at once,
+  with SideFX working on it in that run, until the conversation's read holds the turn
+  ([the integration](coding-agent/README.md#a-message-drawn-at-once-2026-12-09)).
 
 The sections below are the request as it was made.
 

@@ -15,7 +15,8 @@
   "link",
   "menu",
   "said",
-  "refused"
+  "refused",
+  "linkSaid"
  ],
  "properties": {
   "title": {
@@ -36,7 +37,9 @@
      "entries",
      "live",
      "recovered",
-     "answered"
+     "answered",
+     "asked",
+     "run"
     ],
     "properties": {
      "id": {
@@ -180,6 +183,17 @@
      },
      "answered": {
       "type": "boolean"
+     },
+     "asked": {
+      "type": "boolean",
+      "description": "The person's message sent, drawn as their turn at once, that the conversation's read does not hold yet."
+     },
+     "run": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "The run an asked turn is worked in, once it is admitted: it opens in Explorer."
      }
     }
    }
@@ -277,6 +291,13 @@
     "null"
    ],
    "description": "A command the person sent that the catalogue does not publish yet, or refused, and what follows."
+  },
+  "linkSaid": {
+   "type": [
+    "string",
+    "null"
+   ],
+   "description": "Why the conversation is not followed live: the stream the catalogue does not publish, or refused."
   }
  },
  "$defs": {
