@@ -220,7 +220,14 @@ code does not change. Platform `53b6040` sends it.
   4. The message and the file came back to the composer.
 
   The page said *read-code-into-circuit answered CAPABILITY_NOT_DECLARED*, because that code was not yet counted as
-  "not published". It is counted now.
+  "not published". From platform `2fb4ec7` it is counted. The same send then said *Not available yet:
+  read-code-into-circuit is not published in the API capability catalogue. The file was kept, and nothing was read
+  into a circuit.* The message and the file stayed in the composer:
+  - on sidefx-web-staging at `2fb4ec7`, after `keep-agent-attachment` run `6044dc1c`;
+  - in the desktop app from this checkout, after run `76066879`, with the file's 2,644 base64 characters in the
+    request.
+
+  The installed desktop is still 0.2.3 from `d0131d0`.
 
 **`run-code-on-examples` is not built.**
 
