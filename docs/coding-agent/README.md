@@ -78,9 +78,6 @@ follows it:
      when the stream dropped before the exit. The drawing on screen stays until the new one comes, so the conversation
      never goes blank.
    - A read that does not finish is read once more. A run that could not be drawn says why, with *Read again*.
-   - On 2026-12-09 its circuits filled too late: run `1ff23d6a`'s turn was answered at 93 s with three of its eight
-     circuits filled. [Run-circuit performance](../run-circuit-performance/README.md) records why, and the plan to
-     draw every chip before the turn ends.
    - Fitted to the conversation, or *Full size*, scrolling in place. That choice is kept with the screen.
    - A chip opens that circuit in Maintenance at the run (its *Maintain ↗*). *Open in Maintenance* and *Open run …
      in Explorer* leave the conversation only on the person's word.
