@@ -294,6 +294,25 @@ The first pass found each provider's emblem drawn as an empty image (`/circuit/c
 emblem by ID and SHA-256, and Maintenance's drawing needs its art. The page now resolves it as Maintenance's
 `circuitOf` does.
 
+### Code into a circuit, deployed, 2026-12-09
+
+Platform `d0131d0`, signed in with the saved `sfx login` session against api-staging. The checks were reads only:
+every request other than a GET was refused inside the browser, and none was made. The person's list and a real
+conversation were read from the API host. One code scene was answered inside the browser only, to see the deployed
+modules draw a program.
+
+| What | Web | Desktop |
+| --- | --- | --- |
+| Where | sidefx-web-staging, `/healthz` release `d0131d00…` | desktop 0.2.3 built from a clean export of `d0131d0`, installed per machine at `C:\Program Files\SideFX` |
+| Served | `agent/js/program.js`, `syntax.js`, `source-syntax.js`, `data/languages.json`, both new contracts, Maintenance's `layout.js`, `draw.js`, `lights.js`, the console's registry and emblem art: 200 each | the same files under `resources/platform` |
+| The person's conversations | the list and `80dda524-…` read, 200 | the list in 7.7 s, a conversation read, 200 |
+| The composer | + offers *Code (Node, Python, C#, Java), text, Markdown, JSON or a feature file*, taking `.mjs,.js,.py,.cs,.java,.json,.md,.txt,.feature` | the same page |
+| A code scene | Python: the file coloured (`python`), the built and live circuits drawn, no part faded, *Last run: STRONG · 4 of 4 steps ran* and *MCD's earnings arrive as cash* | C#: the file coloured (`csharp`), both circuits, no part faded, the emblems `sk-node-platform` and `http-exchange` from the console's art, *Last run: FEE_DUE · 4 of 4 steps ran* |
+| Page errors | none; the only failed read was the stream's 404 | the same |
+
+No program has been read from a real turn yet: no published command produces one
+([the request](../request-coding-agent-backends-2026-12-08.md#code-into-a-circuit-asked-2026-12-09)).
+
 ### A turn's run on its circuits, in the conversation, 2026-12-09
 
 Desktop 0.2.3 from this checkout, signed in with the saved `sfx login` session against api-staging.

@@ -125,3 +125,43 @@ The page counts these codes as "not published": `OPERATION_NOT_DECLARED` (observ
 reads), `CAPABILITY_NOT_FOUND` and `LIVE_CIRCUIT_CAPABILITY_NOT_FOUND`
 (`live-circuit/circuit/agent/data/commands.json`). Any other code is drawn as the command's refusal, with the code.
 If the catalogue answers an unpublished command with another code, the page needs only that code added to the list.
+
+## Code into a circuit, asked 2026-12-09
+
+Since platform `d0131d0` the page draws the design's *Code into a circuit*
+([the integration](coding-agent/README.md#what-was-built), item 5). It draws a program only from the catalogue's
+answers, and no command produces one yet. A person who attaches a code file today gets the turn the objective pursuit
+works, and no program lines. What is asked here are the design's needs of the same names (its README, *The needs*).
+
+1. **`read-code-into-circuit`** (Catalogue, `POST /runs`). Given a file the person kept (`keep-agent-attachment`, by
+   digest) in a conversation, the command answers:
+   - the file read into constructs: each one's lines, what it says, and the part of the circuit it becomes, with its
+     pointer in the SEJ;
+   - each call the code makes outside itself, weighed against the catalogue's capabilities, the closest bound as its
+     step's provider;
+   - each step that works a value out, written as SEJ;
+   - the blueprint, as circuit maintenance's specification;
+   - the circuit at each revision, with the edits that laid it out.
+
+   The files are Node (`.mjs`, `.js`), Python (`.py`), C# (`.cs`) and Java (`.java`).
+2. **`run-code-on-examples`** (Catalogue, `POST /runs`).
+   - The code run in its own language, sandboxed, on each example, each outside call answered by the example's given
+     answer. It is kept under the file's digest: the runtime, and each example's return or raise.
+   - Beside it, the circuit at each revision run on the same examples, member by member against the code.
+   - The runtime kernel's conformant languages are Node, Python and C#. The design also names Java; where Java runs is
+     the backend's choice.
+3. **A run told as it goes** (OV3). On the person's word, the circuit is run live. Each step is said as it lands,
+   from the run's own events: one `live` line per step, naming it, then one without a step when the run ends.
+4. **What the page reads.**
+   - Every line about a program is a line of the turn, with an object whose `kind` is `code`, `construct`, `call`,
+     `sej`, `blueprint`, `built`, `parity` or `live`. Its `program` names the run whose output is the program. A line
+     may also name the `construct`, `step`, `example`, `revision` and `base` it is about
+     (`live-circuit/circuit/agent/contracts/conversation.schema.json`).
+   - The page reads that run's output through `GET /sfx/v1/runs/{runId}/output`, once, when such a line is opened or
+     shown.
+   - The output is `agent-program.v1` (`live-circuit/circuit/agent/contracts/program.schema.json`): the page's
+     reading of the design's program contract. Once the catalogue publishes its own, the page is aligned to it.
+   - An output that cannot be read, or departs from the contract, is drawn as the reason, with *Read again*.
+5. **Worked examples of the shape.** `docs/coding-agent/design/code-scenes.json.gz` holds the design's four code
+   scenes at sfx-website `d78f9548`, each program and conversation held to the page's contracts. They are the
+   design's simulations: evidence of the shape the page reads, never of a result.
