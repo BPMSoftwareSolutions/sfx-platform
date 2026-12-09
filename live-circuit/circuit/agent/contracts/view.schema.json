@@ -39,7 +39,8 @@
      "recovered",
      "answered",
      "asked",
-     "run"
+     "run",
+     "circuit"
     ],
     "properties": {
      "id": {
@@ -193,7 +194,48 @@
        "string",
        "null"
       ],
-      "description": "The run an asked turn is worked in, once it is admitted: it opens in Explorer."
+      "description": "The run the turn is worked in: an asked turn's once it is admitted, a read turn's as its lines name it."
+     },
+     "circuit": {
+      "description": "The turn's run on its circuits, drawn in the conversation when the person opens it: null with no run.",
+      "oneOf": [
+       {
+        "type": "null"
+       },
+       {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+         "open",
+         "state",
+         "said",
+         "full"
+        ],
+        "properties": {
+         "open": {
+          "type": "boolean"
+         },
+         "state": {
+          "enum": [
+           "unread",
+           "reading",
+           "drawn",
+           "refused"
+          ]
+         },
+         "said": {
+          "type": [
+           "string",
+           "null"
+          ]
+         },
+         "full": {
+          "type": "boolean",
+          "description": "Drawn at its own size, scrolling in place, rather than fitted to the conversation."
+         }
+        }
+       }
+      ]
      }
     }
    }

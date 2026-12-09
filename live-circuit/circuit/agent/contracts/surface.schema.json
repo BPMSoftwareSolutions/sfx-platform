@@ -14,6 +14,7 @@
   "thread",
   "composer",
   "inspect",
+  "circuit",
   "transcript"
  ],
  "properties": {
@@ -315,6 +316,47 @@
      "$ref": "#/$defs/words"
     },
     "nothing": {
+     "$ref": "#/$defs/words"
+    }
+   }
+  },
+  "circuit": {
+   "type": "object",
+   "additionalProperties": false,
+   "description": "A turn's run on its circuits, drawn in the conversation by Maintenance's engine: the disclosure, what it says while the run and its circuits are read or why they could not be, and the way to the run in Maintenance.",
+   "required": [
+    "open",
+    "reading",
+    "filling",
+    "refused",
+    "maintain",
+    "full",
+    "fit",
+    "again"
+   ],
+   "properties": {
+    "open": {
+     "$ref": "#/$defs/words"
+    },
+    "reading": {
+     "$ref": "#/$defs/words"
+    },
+    "filling": {
+     "$ref": "#/$defs/words"
+    },
+    "refused": {
+     "$ref": "#/$defs/words"
+    },
+    "maintain": {
+     "$ref": "#/$defs/words"
+    },
+    "full": {
+     "$ref": "#/$defs/words"
+    },
+    "fit": {
+     "$ref": "#/$defs/words"
+    },
+    "again": {
      "$ref": "#/$defs/words"
     }
    }

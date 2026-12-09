@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { problems } from '../contract-check.js';
 import { W, contracts, registry } from './js/data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf, clockOf } from './js/app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, viewOf, listOf, keyCmd, transcriptOf, view, observe, sentOf, rereadOf, clockOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed } from './js/app.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
 
@@ -176,7 +176,7 @@ test("a message sent is drawn at once as the person's turn, SideFX working on it
   let V = viewHolds(S);
   assert.equal(V.turns.length, 2);
   assert.deepEqual(V.turns[1], { id: 'm-new', text: asked, attach: null, entries: [], live: { state: 'working', text: W.surface.page.sending, seconds: 0 },
-    recovered: 0, answered: false, asked: true, run: null });
+    recovered: 0, answered: false, asked: true, run: null, circuit: null });
   assert.equal(V.turns[0].answered, true, 'the turn before it is answered by it');
   assert.equal(V.turns[0].asked, false);
   assert.equal(clockOf(S), true, 'the clock moves while it is sent and worked');
@@ -233,6 +233,63 @@ test('a new conversation shows the message at once, and says nothing of its read
   Q = step(Q, { send: 'queue', messageId: 'm-3' }, W).S;
   assert.equal(viewHolds(Q).turns.length, 1);
   assert(view(Q, W).includes(W.surface.page.sending));
+});
+
+test("a turn's run opens onto its circuit in the conversation, read only when opened, filled in as each circuit is read", () => {
+  const C = W.surface.circuit, key = 't-1/circuit';
+  let S = read(initial('c-1', null, 0), conversation([turn('t-1', 'done', [line('l-1', 1, 'did', { run: RUN }), line('l-2', 2, 'done', { run: RUN })])]));
+  let V = viewHolds(S);
+  assert.equal(V.turns[0].run, RUN, 'the run the turn was worked in, as its lines name it');
+  assert.deepEqual(V.turns[0].circuit, { open: false, state: 'unread', said: null, full: false });
+  assert.deepEqual(circuitsWanted(S), [], 'nothing is read until the person opens it');
+  S = step(S, { open: key }, W).S;
+  assert.deepEqual(circuitsWanted(S), [RUN]);
+  S = circuitReading(S, RUN);
+  assert.deepEqual(circuitsWanted(S), [], 'asked once');
+  V = viewHolds(S);
+  assert.deepEqual(V.turns[0].circuit, { open: true, state: 'reading', said: C.reading.replace('{run}', RUN.slice(0, 8)), full: false });
+  // Drawn once the run is read, every chip still being read said so; then whole.
+  const svg = '<svg class="estate" viewBox="0 0 10 10"><g class="chip" data-t="chip:ask-model" data-cmd="{&quot;open&quot;:&quot;ask-model&quot;}"></g></svg>';
+  S = circuitDrawn(S, RUN, { svg, reading: 2, reached: ['ask-model', 'http-exchange'], unread: [] });
+  V = viewHolds(S);
+  assert.deepEqual(V.turns[0].circuit, { open: true, state: 'drawn', said: C.filling.replace('{n}', '2'), full: false });
+  let html = view(S, W);
+  assert(html.includes('<div class="ca-circuit wb-surface"'), 'drawn in Maintenance\'s own styles, scoped to the drawing');
+  assert(html.includes('data-t="chip:ask-model"') && !html.includes('&quot;open&quot;:&quot;ask-model&quot;'), 'a chip names its circuit; it sends the conversation no command');
+  assert(html.includes(`href="/circuit/maintenance?run=${RUN}"`), 'the run opens in Maintenance too, on the person\'s word');
+  S = circuitDrawn(S, RUN, { svg, reading: 0, reached: ['ask-model', 'http-exchange'], unread: [] });
+  assert.equal(viewHolds(S).turns[0].circuit.said, null);
+  // Fitted to the conversation, or at its own size, scrolling in place: the person's choice, kept with the screen.
+  assert.equal(viewHolds(S).turns[0].circuit.full, false);
+  html = view(S, W);
+  assert(html.includes('data-t="size:t-1/circuit"') && html.includes(C.full));
+  S = step(S, { open: `${key}/full` }, W).S;
+  assert.equal(viewHolds(S).turns[0].circuit.full, true);
+  assert(view(S, W).includes('<div class="ca-circuit wb-surface is-full"') && view(S, W).includes(C.fit));
+  // Closed, it is not drawn; open again, it is not read again.
+  S = step(S, { open: key }, W).S;
+  assert(!view(S, W).includes('ca-circuit wb-surface'));
+  S = step(S, { open: key }, W).S;
+  assert.deepEqual(circuitsWanted(S), []);
+  // A run that could not be read is said with its code.
+  const R = circuitFailed(step(read(initial('c-1', null, 0), conversation([turn('t-1', 'done', [line('l-1', 1, 'did', { run: RUN })])])), { open: key }, W).S, RUN, 'HTTP_404');
+  assert.deepEqual(viewHolds(R).turns[0].circuit, { open: true, state: 'refused', said: C.refused.replace('{run}', RUN.slice(0, 8)).replace('{code}', 'HTTP_404'), full: false });
+  // Read again on the person's word.
+  assert(view(R, W).includes('data-t="again:t-1/circuit"') && view(R, W).includes(C.again));
+  assert.deepEqual(circuitsWanted(R), []);
+  assert.deepEqual(circuitsWanted(step(R, { redraw: RUN }, W).S), [RUN]);
+});
+
+test("an asked turn's circuit is its run's while it works, and read again once the run answered", () => {
+  let S = step(read(initial('c-1', null, 0), conversation([])), { form: { prompt: 'Add a retry' } }, W).S;
+  S = step(S, { send: 'steer', messageId: 'm-1', now: 0 }, W).S;
+  S = step(S, { admitted: { command: 'send-agent-message', runId: RUN } }, W).S;
+  assert.deepEqual(viewHolds(S).turns[0].circuit, { open: false, state: 'unread', said: null, full: false });
+  S = step(S, { open: 'm-1/circuit' }, W).S;
+  assert.deepEqual(circuitsWanted(S), [RUN]);
+  S = circuitDrawn(circuitReading(S, RUN), RUN, { svg: '<svg class="estate"></svg>', reading: 0, reached: ['ask-model'], unread: [] });
+  S = step(S, { sent: { command: 'send-agent-message', ok: true, conversationId: 'c-1' } }, W).S;
+  assert.deepEqual(circuitsWanted(S), [RUN], 'what the run did by its answer is drawn again');
 });
 
 test('a stream the catalogue does not publish says why on the chip', () => {

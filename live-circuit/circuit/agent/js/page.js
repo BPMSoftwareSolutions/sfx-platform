@@ -21,7 +21,7 @@ import { morph } from '../../workbench/js/morph.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf } from './app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed } from './app.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation';
@@ -42,7 +42,9 @@ const surface = document.createElement('div');
 surface.className = 'ca-surface';
 surface.innerHTML = '<div class="ca-root" aria-busy="true"></div>';
 shell.page.append(surface);
-theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; });
+theme.follow((/** @type {string} */ t) => { surface.dataset.theme = t; themed(); });
+/** A run's circuits are drawn in Maintenance's styles, which take the shell's theme on their own surface. */
+function themed() { for (const el of surface.querySelectorAll('.ca-circuit')) /** @type {HTMLElement} */ (el).dataset.theme = surface.dataset.theme ?? 'dark'; }
 const root = /** @type {HTMLElement} */ (surface.querySelector('.ca-root'));
 
 let S = initial(at, keptScreen(at), Date.now());
@@ -104,8 +106,58 @@ function draw() {
   if (subject !== shownSubject) { shownSubject = subject; shell.update({ subject }); }
   clearTimeout(saving);
   saving = window.setTimeout(keep, 300);
+  themed();
   ticking();
+  // A run's circuits the person opened, read once each, after this drawing.
+  const wanted = circuitsWanted(S);
+  if (wanted.length) queueMicrotask(() => { for (const run of wanted) void readCircuits(run); });
 }
+
+// ------------------------------------------------------------------ a turn's run on its circuits, in the conversation
+
+/** Maintenance's engine and words, loaded once the person first opens a run's circuits. @type {Promise<any> | null} */
+let engine = null;
+/** The read the person last asked for of each run: an older one's drawings are not drawn. @type {Map<string, number>} */
+const circuitAsks = new Map();
+let asks = 0;
+/**
+ * A run on its circuits, read through the reads the API host publishes and drawn as Maintenance's In the estate draws it: once the run is
+ * read, then again as each circuit is read. A read only: it admits nothing. @param {string} run
+ */
+async function readCircuits(run) {
+  if (S.circuits[run]) return;
+  const mine = ++asks;
+  circuitAsks.set(run, mine);
+  S = circuitReading(S, run); draw();
+  engine ??= Promise.all([import('../../workbench/js/run-circuits.js'), import('../../workbench/js/reads.js'), import('../../workbench/js/data.js'),
+    fetch('/circuit/console/registry.json').then((r) => r.json()).then((r) => r.emblems ?? {}, () => ({}))])
+    .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, read: reads.paced(fetched, 2), W: data.W, emblems }));
+  try {
+    const e = await engine;
+    const drawn = (/** @type {any} */ d) => {
+      if (circuitAsks.get(run) !== mine || !S.circuits[run]) return;
+      S = circuitDrawn(S, run, d); draw();
+    };
+    // A read that did not finish (the host answered nothing, or the app's server could not reach it) is read once more before it is said.
+    await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn }).catch(async (/** @type {any} */ x) => {
+      if (x?.status !== 502 && x?.status !== 0) throw x;
+      await new Promise((r) => setTimeout(r, LOOK.stream.retry * 3));
+      if (circuitAsks.get(run) === mine) await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn });
+    });
+  } catch (x) {
+    if (circuitAsks.get(run) !== mine || !S.circuits[run]) return;
+    const err = /** @type {any} */ (x);
+    S = circuitFailed(S, run, err?.code ?? (err?.status ? `HTTP_${err.status}` : String(err?.message ?? 'UNREADABLE')));
+    draw();
+  }
+}
+/** A read's body, or a throw that carries its status and code. @param {string} path */
+async function fetched(path) {
+  const r = await call(path).catch(() => ({ status: 0, body: null, code: 'API_UNREACHABLE' }));
+  if (r.status !== 200) throw Object.assign(new Error(`${path} answered ${r.status}`), { status: r.status, code: r.code ?? `HTTP_${r.status}` });
+  return r.body;
+}
+
 function keep() {
   const s = S.screen;
   try { localStorage.setItem(kept(S.at), JSON.stringify({ open: s.open, anchor: s.anchor, follow: s.follow, draft: s.draft })); } catch { /* the device keeps nothing more */ }
@@ -244,7 +296,17 @@ function onScroll() {
   }, 80);
 }
 
+/** A chip of a run's circuits, as its words say: Maintain ↗ opens that circuit in Maintenance, at the run. @param {Element | null} chip */
+function maintain(chip) {
+  const drawing = chip?.closest('.ca-circuit');
+  if (!chip || !drawing) return false;
+  const run = String(drawing.getAttribute('data-t') ?? '').slice('circuit:'.length), cap = String(chip.getAttribute('data-t') ?? '').slice('chip:'.length);
+  location.assign(`/circuit/maintenance?run=${encodeURIComponent(run)}&open=${encodeURIComponent(cap)}`);
+  return true;
+}
+root.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && maintain(/** @type {Element} */ (e.target).closest?.('.ca-circuit [data-t^="chip:"]'))) e.preventDefault(); });
 root.addEventListener('click', (e) => {
+  if (maintain(/** @type {Element} */ (e.target).closest('.ca-circuit [data-t^="chip:"]'))) return;
   const el = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (e.target).closest('[data-cmd]'));
   if (!el || !root.contains(el)) return;
   // A disclosure opens and closes through the step, so what is open is the screen's state, kept and restored.

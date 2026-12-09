@@ -84,6 +84,10 @@ sfx-api operation.
   - *Reading the conversation…* once the run answered;
   - then the turn once, as the read holds it.
 
+  Under a turn, *The run's circuit* opens the run on its circuits in place, read then and filled in as each circuit
+  is read (`workbench/js/run-circuits.js`). *Full size* scrolls it in place, and a chip opens that circuit in
+  Maintenance.
+
   While `follow-agent-conversations` is not published, the chip reads *Not followed* and its title says why. A
   command the catalogue does not publish says it is not available yet, and a message not sent comes back to the
   composer.

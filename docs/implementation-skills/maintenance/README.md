@@ -107,6 +107,7 @@ bar, rail or theme of its own.
 | --- | --- | --- |
 | The run In the estate stands on | `run=<id>`, else the newest retained run of a capability the estate's catalogue lists (a host capability's run is none of the estate's), then its events and graphs, one graph read each marker | `workbench/js/reads.js` `runRead`, `run-of.js` |
 | A circuit | `GET /sfx/v1/circuits/{id}/scenario` and `details`; one the run reached as the run selected it | `reads.js` `circuitRead`, `circuit-of.js`; `page.js` `circuitFor`, `readBehind` |
+| A run on its circuits, for another page | the same run and circuit reads, the circuits two at a time, drawn once the run is read and again as each circuit is read; the coding agent opens it under a turn | `run-circuits.js` `runCircuits`, drawn by `estate.js` `drawEstate` |
 | The catalogue | `GET /sfx/v1/circuits` | the circuits a part or a new command may name |
 | Ontology review | `GET /sfx/v1/ontology/reviews`; Run checks reads the sample | `review-of.js` with `data/review-checks.json` |
 | MCP catalogue | `read-mcp-catalog`'s and `read-provider-registry`'s newest runs, then their outputs | `mcp-of.js` |

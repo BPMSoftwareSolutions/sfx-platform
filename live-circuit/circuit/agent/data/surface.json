@@ -75,6 +75,16 @@
   "members": "{n} of them",
   "nothing": "This line names nothing to open."
  },
+ "circuit": {
+  "open": "The run’s circuit",
+  "reading": "Reading run {run} and the circuits it reached…",
+  "filling": "Reading {n} more of its circuits…",
+  "refused": "Run {run} could not be drawn: {code}",
+  "maintain": "Open in Maintenance",
+  "full": "Full size",
+  "fit": "Fit to the conversation",
+  "again": "Read again"
+ },
  "transcript": {
   "person": "You",
   "file": "conversation.md"

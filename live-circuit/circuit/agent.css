@@ -306,4 +306,13 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 .wb-mini-e .wb-m-b{fill:var(--gold)}
 .ca-run{display:inline-flex;align-items:center;gap:6px;margin:6px 0;font-size:13px;color:var(--accent-3)}
 .ca-run:hover{text-decoration:underline;text-underline-offset:3px}
+/* A turn's run under its live line: its circuits, opening in place as Maintenance's In the estate draws them (workbench.css, scoped to
+   the drawing's own surface), and the run in Explorer and in Maintenance. */
+.ca-turn-run{margin-top:2px}
+.ca-turn-run>.ca-run{margin-top:2px}
+.ca-circuit.wb-surface{height:auto;max-height:min(72vh,760px);overflow:auto;margin:8px 0 2px;border:1px solid var(--line);border-radius:12px}
+.ca-circuit.wb-surface svg.estate{display:block;width:100%;height:auto}
+.ca-circuit.wb-surface.is-full svg.estate{width:auto;max-width:none}
+.ca-circuit .chip{cursor:pointer}
+.ca-circuit-to{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin:2px 0 0}
 }

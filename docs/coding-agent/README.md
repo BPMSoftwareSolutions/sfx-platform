@@ -54,6 +54,24 @@ follows it:
    refused. The stream has a route of its own: sfx-api's catalogue refuses a route that a conversation's address
    (`/conversations/{conversationId}`) would also match. The stream reader (`observe-panel.js` `readEventStream`) now passes each event's ID, so the page can
    resume after the last one.
+4. **A turn's run, in the conversation** (2026-12-09). The owner: "I should be able to view the circuit right there in
+   the conversation without leaving the conversation if I want to." Under each turn's live line:
+   - *The run's circuit*, a disclosure. Opened, it draws the run the turn was worked in on its circuits, in place, as
+     Maintenance's In the estate draws a run (`workbench/js/run-circuits.js`, over Maintenance's own `runRead`,
+     `circuitRead`, `circuitOf`, `runOf`, `resultOf` and `drawEstate`):
+     - every capability the run reached is a chip holding its scenario circuit, with an arrow for each invocation,
+       each lit by what the run did;
+     - in Maintenance's own styles (`workbench.css`, scoped to the drawing's `.wb-surface`) and the shell's theme.
+   - The run is read only when the person opens it, and once. It is a read, so it admits nothing. Once the run is
+     read, every chip is drawn and says its circuit is not read yet. Each circuit then fills in as it is read, two at
+     a time, as Maintenance's page reads them.
+   - An asked turn's run is drawn as far as it has gone, and read again once the run answered.
+   - A read that does not finish is read once more. A run that could not be drawn says why, with *Read again*.
+   - Fitted to the conversation, or *Full size*, scrolling in place. That choice is kept with the screen.
+   - A chip opens that circuit in Maintenance at the run (its *Maintain ↗*). *Open in Maintenance* and *Open run …
+     in Explorer* leave the conversation only on the person's word.
+
+   A read turn's run is the one its lines name.
 
 ## What the page reads, and what it admits
 
@@ -132,7 +150,10 @@ not draw them yet.
 
 ## Tests
 
-- `agent/agent.test.mjs`, 20 tests. They cover:
+- `agent/agent.test.mjs`, 22 tests. They cover:
+  - a turn's run opening onto its circuits: read only when opened and once, drawn as each circuit is read, a chip
+    sending the conversation no command, fitted or full size, a run not drawn said with its code and read again on
+    the person's word, and an asked turn's run read again once it answered;
   - every document holding its contract;
   - the nine commands;
   - the files both apps serve;
@@ -156,6 +177,21 @@ simulations, so replaying them needs the design's bundle pinned in this reposito
 revision the design names.
 
 ## Verification
+
+### A turn's run on its circuits, in the conversation, 2026-12-09
+
+Desktop 0.2.3 from this checkout, signed in with the saved `sfx login` session against api-staging.
+
+| What | Seen |
+| --- | --- |
+| A done turn | conversation `56522543-…`, run `ce8ea59b`. Opened, *Reading run ce8ea59b and the circuits it reached…*; 4 s later the drawing: *Run ce8ea59b · 12 executions of 8 capabilities*, every chip *not read yet*, *Reading 8 more of its circuits…*. All eight circuits were drawn 82 s after opening: `request-capability-from-objective-v3`, `ask-system-one`, `http-exchange`, `ask-model`, `resolve-equity-market-price-evidence-v2`, `skip-provider-exchange`, `apply-declared-change` and `read-dsl-authoring-fingerprint` |
+| A turn while it works | *What's MSFT market price today?* sent, run `0e4a5361`, conversation `d38526c3-…`. Opened 2 s after Send, the run's events read answered 502 `HOSTED_SERVICE_UNAVAILABLE`: the app's server could not finish the read. Once the run answered (*Worked for 77s*), it was read again and drawn whole, the eight circuits filling in over 90 s |
+| Full size | the drawing at its own size, scrolling in place in the conversation |
+| The theme | the drawing takes the shell's (light) |
+| Typing | 19 keys in 0.8 to 1.2 s with the drawing open |
+
+The time goes to the API host's reads. A circuit's `details` read answered in 7 to 38 s on 2026-12-09, and
+Maintenance reads the same. The 502 above is why a read that does not finish is now read once more.
 
 ### A message drawn at once, 2026-12-09
 

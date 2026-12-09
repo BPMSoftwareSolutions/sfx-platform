@@ -56,9 +56,27 @@ export function initial(at = null, screen = null, now = 0) {
     /** The person's messages sent as turns of their own that the conversation's read does not hold yet, each drawn at once. */
     asked: /** @type {{ messageId: string, text: string, attach: string | null, at: number, runId: string | null, answered: number | null }[]} */ ([]),
     refused: /** @type {any} */ (null),
+    /** Each run's circuits as the page read them, by run, once the person opened a turn's: { state: reading | drawn | refused, svg, reading, code }. */
+    circuits: /** @type {Record<string, any>} */ ({}),
     now,
   };
 }
+
+/** The run a read turn was worked in, as its lines name it. @param {any} t */
+const runOfTurn = (t) => t.lines.find((/** @type {any} */ l) => typeof l.run === 'string' && l.run)?.run ?? null;
+
+/** The runs whose circuit the person has open under a turn and the page has not read: each is read once. @param {any} S */
+export function circuitsWanted(S) {
+  const turns = S.conv?.turns ?? [];
+  const runs = [...turns.map((/** @type {any} */ t) => [t.turnId, runOfTurn(t)]), ...unheld(S.asked, turns).map((a) => [a.messageId, a.runId])];
+  return [...new Set(runs.filter(([id, run]) => run && S.screen.open.includes(`${id}/circuit`) && !S.circuits[run]).map(([, run]) => run))];
+}
+/** A run's circuits asked for. @param {any} S @param {string} run */
+export const circuitReading = (S, run) => ({ ...S, circuits: { ...S.circuits, [run]: { state: 'reading', svg: null, reading: 0, code: null } } });
+/** A run drawn on its circuits (workbench/js/run-circuits.js), with how many of them are still being read. @param {any} S @param {string} run @param {{ svg: string, reading: number }} d */
+export const circuitDrawn = (S, run, d) => ({ ...S, circuits: { ...S.circuits, [run]: { state: 'drawn', svg: d.svg, reading: d.reading, code: null } } });
+/** A run that could not be drawn, with why. @param {any} S @param {string} run @param {string} code */
+export const circuitFailed = (S, run, code) => ({ ...S, circuits: { ...S.circuits, [run]: { state: 'refused', svg: null, reading: 0, code } } });
 
 /** The messages a conversation's turns answer for: an asked turn is drawn until one of these holds it. @param {any[]} asked @param {any[]} turns */
 const unheld = (asked, turns) => asked.filter((a) => !turns.some((/** @type {any} */ t) => t.messageId === a.messageId || t.turnId === a.messageId));
@@ -212,9 +230,12 @@ export function step(S, c, W) {
     // A stop waits for the stream to say the turn stopped; a file kept before its message waits for the message.
     let next = { ...S, pending: r.ok && (r.command === 'stop-agent-turn' || r.command !== was?.command) ? was : null };
     if (r.ok && r.conversationId && !S.at) next = { ...next, at: r.conversationId, read: { state: 'reading', code: null } };
-    // Answered, an asked turn waits for the conversation's read, its clock stopped; not sent, it is no turn.
+    // Answered, an asked turn waits for the conversation's read, its clock stopped, and its run's circuits are read again for what the run
+    // did by its answer; not sent, it is no turn.
     if (was?.command === 'send-agent-message' && (r.command === was.command || !r.ok)) {
-      next = { ...next, asked: r.ok ? next.asked.map((/** @type {any} */ x) => (x.messageId === was.messageId ? { ...x, answered: S.now } : x)) : next.asked.filter((/** @type {any} */ x) => x.messageId !== was.messageId) };
+      const run = next.asked.find((/** @type {any} */ x) => x.messageId === was.messageId)?.runId;
+      const circuits = run && next.circuits[run] ? Object.fromEntries(Object.entries(next.circuits).filter(([k]) => k !== run)) : next.circuits;
+      next = { ...next, circuits, asked: r.ok ? next.asked.map((/** @type {any} */ x) => (x.messageId === was.messageId ? { ...x, answered: S.now } : x)) : next.asked.filter((/** @type {any} */ x) => x.messageId !== was.messageId) };
     }
     if (!r.ok) {
       next = { ...next, refused: { command: r.command, state: r.state, code: r.code ?? null } };
@@ -231,6 +252,8 @@ export function step(S, c, W) {
     }) };
   }
   if (c.latest) return { S: withScreen(S, (s) => ({ ...s, follow: true, anchor: null })) };
+  // A run's circuits read again on the person's word.
+  if (c.redraw) return { S: { ...S, circuits: Object.fromEntries(Object.entries(S.circuits).filter(([k]) => k !== String(c.redraw))) } };
   if (c.follow != null) return { S: withScreen(S, (s) => (s.follow === !!c.follow ? s : { ...s, follow: !!c.follow, anchor: c.follow ? null : s.anchor })) };
   if (c.stop) {
     const t = lastOf(S);
@@ -316,7 +339,20 @@ export function listOf(S, W) {
 function askedOf(S, W, a) {
   const P = W.surface.page, seconds = Math.max(0, Math.floor(((a.answered ?? S.now) - a.at) / 1000));
   return { id: a.messageId, text: a.text, attach: a.attach, entries: [], live: { state: 'working', text: a.answered != null ? P.reading : a.runId ? null : P.sending, seconds },
-    recovered: 0, answered: false, asked: true, run: a.runId };
+    recovered: 0, answered: false, asked: true, run: a.runId, circuit: circuitOf(S, W, a.messageId, a.runId) };
+}
+
+/**
+ * A turn's run on its circuits, as data: whether the person has it open, how far it is read, and what it says while it is read or why it
+ * could not be drawn, and whether it is drawn at its own size, scrolling in place, or fitted to the conversation. Null with no run.
+ * @param {any} S @param {any} W @param {string} id the turn @param {string | null} run
+ */
+function circuitOf(S, W, id, run) {
+  if (!run) return null;
+  const C = W.surface.circuit, c = S.circuits[run], open = S.screen.open.includes(`${id}/circuit`), full = S.screen.open.includes(`${id}/circuit/full`), short = run.slice(0, 8);
+  if (!c) return { open, state: 'unread', said: null, full };
+  const said = c.state === 'reading' ? fill(C.reading, { run: short }) : c.state === 'refused' ? fill(C.refused, { run: short, code: c.code ?? '' }) : c.reading ? fill(C.filling, { n: c.reading }) : null;
+  return { open, state: c.state, said, full };
 }
 
 /** What the screen draws, as data. @param {any} S @param {any} W */
@@ -331,7 +367,7 @@ export function viewOf(S, W) {
     turns: [
       ...turns.map((/** @type {any} */ x, /** @type {number} */ i) => ({
         id: x.turnId, text: x.text, attach: x.attach?.name ?? null, entries: entriesView(S, x), live: liveOf(S, x, i === n - 1),
-        recovered: S.recovered[x.turnId] ?? 0, answered: i < n - 1, asked: false, run: null,
+        recovered: S.recovered[x.turnId] ?? 0, answered: i < n - 1, asked: false, run: runOfTurn(x), circuit: circuitOf(S, W, x.turnId, runOfTurn(x)),
       })),
       ...asked.map((a, j) => ({ ...askedOf(S, W, a), answered: turns.length + j < n - 1 })),
     ],
@@ -474,6 +510,20 @@ function liveHtml(W, tv) {
   return `<div class="ca-live is-done"><span class="ca-status">${esc(fill(T.worked, { s: L.seconds }))}</span>${rec}</div>`;
 }
 
+/**
+ * A turn's run, under its live line: the run's circuits, opening in place in the conversation as Maintenance's In the estate draws them, and
+ * the run in Explorer and in Maintenance, on the person's word. A chip names its circuit and sends the conversation no command.
+ * @param {any} S @param {any} W @param {any} tv
+ */
+function circuitHtml(S, W, tv) {
+  if (!tv.run) return '';
+  const C = W.surface.circuit, K = tv.circuit, c = S.circuits[tv.run], key = `${tv.id}/circuit`;
+  const maintain = `<a class="ca-run" href="/circuit/maintenance?run=${esc(encodeURIComponent(tv.run))}" data-t="maintain:${esc(tv.run)}">${icon('wand')}<span>${esc(C.maintain)}</span></a>`;
+  const inside = `${K.said ? `<p class="ca-p ca-quiet" role="status">${esc(K.said)}</p>` : ''}${c?.svg ? `<div class="ca-circuit wb-surface${K.full ? ' is-full' : ''}" data-t="circuit:${esc(tv.run)}">${String(c.svg).replace(/ data-cmd="[^"]*"/g, '')}</div>` : ''}<p class="ca-circuit-to">${K.state === 'refused' ? btn(`again:${key}`, { redraw: tv.run }, `${icon('refresh', 'wb-i-xs')}<span>${esc(C.again)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm') : ''}${c?.svg ? btn(`size:${key}`, { open: `${key}/full` }, `${icon(K.full ? 'collapse' : 'expand', 'wb-i-xs')}<span>${esc(K.full ? C.fit : C.full)}</span>`, 'wb-btn wb-btn-ghost wb-btn-sm') : ''}${maintain}</p>`;
+  const summary = `${icon('chev-right', 'wb-i-xs ca-chev')}${icon('network', 'wb-i-xs')}<span class="ca-line">${esc(C.open)}</span><span class="ca-rev">${esc(tv.run.slice(0, 8))}</span>`;
+  return `<div class="ca-turn-run">${disclose(key, summary, inside, K.open, 'ca-did ca-circuit-d')}${runLink(W, tv.run)}</div>`;
+}
+
 /** The composer's menu: a file from this computer. @param {any} W */
 function plusMenu(W) {
   const C = W.surface.composer;
@@ -504,7 +554,7 @@ export function view(S, W) {
   const thread = V.turns.map((/** @type {any} */ tv, /** @type {number} */ i) => {
     const t = turns[i], busy = tv.live.state === 'working' || tv.live.state === 'stopping' || tv.live.state === 'lost';
     const entries = tv.entries.map((/** @type {any} */ v) => entryHtml(S, W, t, v, tv.answered)).join('');
-    return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${emblem(busy)}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.surface.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(W, tv)}${tv.run ? runLink(W, tv.run) : ''}</div></div></article>`;
+    return `<article class="wb-turn" id="turn-${esc(tv.id)}" data-t="turn:${esc(tv.id)}" data-wb-turn="${esc(tv.id)}"><div class="wb-msg-user"><div class="wb-bubble">${esc(tv.text)}</div>${tv.attach ? `<div class="wb-meta-chips"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(tv.attach)}</span></div>` : ''}</div><div class="wb-msg-net"><div class="wb-net-ava" aria-hidden="true">${emblem(busy)}</div><div class="wb-net-body"><div class="wb-msg-head"><b>${esc(W.surface.agent)}</b></div><div class="ca-entries">${entries}</div>${liveHtml(W, tv)}${circuitHtml(S, W, tv)}</div></div></article>`;
   }).join('');
   const top = `<header class="wb-top"><div class="wb-tb-left"><h1 class="wb-tb-title"><span class="wb-t">${esc(V.title)}</span></h1>${V.empty ? '' : btn('act:export', { export: true }, icon('download', 'wb-i-xs'), 'wb-icon-btn wb-sm', W.surface.top.export)}</div></header>`;
   const said = V.said ? `<p class="ca-said" role="status">${esc(V.said)}</p>` : '';
