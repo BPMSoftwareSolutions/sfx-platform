@@ -27,16 +27,15 @@ function patchAttrs(a, b) {
 function patch(a, b) {
   if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
   const ea = /** @type {HTMLElement} */ (a), eb = /** @type {HTMLElement} */ (b);
+  // The value the new drawing gives a field, read before its children move: a text or an option the old field lacks is moved out of the
+  // new one, which then holds nothing, and its value with it.
+  const field = (ea instanceof HTMLInputElement || ea instanceof HTMLTextAreaElement || ea instanceof HTMLSelectElement) && eb.constructor === ea.constructor;
+  const value = field ? /** @type {HTMLInputElement} */ (eb).value : null;
   patchAttrs(ea, eb);
   patchChildren(ea, eb);
-  if (ea instanceof HTMLInputElement && eb instanceof HTMLInputElement) {
-    if (ea.value !== eb.value) ea.value = eb.value;
-    if (ea.checked !== eb.checked) ea.checked = eb.checked;
-  } else if (ea instanceof HTMLTextAreaElement && eb instanceof HTMLTextAreaElement) {
-    if (ea.value !== eb.value) ea.value = eb.value;
-  } else if (ea instanceof HTMLSelectElement && eb instanceof HTMLSelectElement) {
-    if (ea.value !== eb.value) ea.value = eb.value;
-  }
+  if (!field) return;
+  if (/** @type {HTMLInputElement} */ (ea).value !== value) /** @type {HTMLInputElement} */ (ea).value = /** @type {string} */ (value);
+  if (ea instanceof HTMLInputElement && ea.checked !== /** @type {HTMLInputElement} */ (eb).checked) ea.checked = /** @type {HTMLInputElement} */ (eb).checked;
 }
 
 /** Make a node's children another's, keeping every child that stays. @param {Node} from @param {Node} to */
