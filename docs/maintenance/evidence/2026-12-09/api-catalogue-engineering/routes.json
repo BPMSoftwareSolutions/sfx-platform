@@ -1,0 +1,115 @@
+{
+ "endpoint": "https://api-staging.sidefx.io",
+ "read": "GET only, through the sfx login session; nothing admitted",
+ "answers": [
+  {
+   "path": "/engineering/sql/estate/objects",
+   "status": 200,
+   "ms": 2295,
+   "body": {
+    "contractId": "estate-sql-inventory.v1",
+    "bytes": 201975
+   },
+   "at": "2026-12-09T12:11:42.697Z"
+  },
+  {
+   "path": "/engineering/sql/identity/objects",
+   "status": 200,
+   "ms": 1528,
+   "body": {
+    "contractId": "estate-sql-inventory.v1",
+    "bytes": 27519
+   },
+   "at": "2026-12-09T12:11:44.227Z"
+  },
+  {
+   "path": "/engineering/sql/estate/objects/analysis.finance_position_analysis_step",
+   "status": 200,
+   "ms": 2239,
+   "body": {
+    "contractId": "estate-sql-object.v1",
+    "bytes": 12626
+   },
+   "at": "2026-12-09T12:11:46.466Z"
+  },
+  {
+   "path": "/engineering/sql/identity/objects/analysis.finance_position_analysis_step",
+   "status": 404,
+   "ms": 1510,
+   "body": {
+    "contractId": "estate-sql-object.v1",
+    "status": "NOT_FOUND",
+    "code": "ENGINEERING_SQL_OBJECT_NOT_FOUND",
+    "database": "identity",
+    "object": "analysis.finance_position_analysis_step"
+   },
+   "at": "2026-12-09T12:11:47.976Z"
+  },
+  {
+   "path": "/engineering/sql/estate/changes",
+   "status": 200,
+   "ms": 2970,
+   "body": {
+    "contractId": "engineering-change-record.v1",
+    "bytes": 369490
+   },
+   "at": "2026-12-09T12:11:50.947Z"
+  },
+  {
+   "path": "/engineering/sql-sources/0000000000000000000000000000000000000000000000000000000000000000",
+   "status": 404,
+   "ms": 1289,
+   "body": {
+    "contractId": "retained-sql-source.v1",
+    "status": "NOT_FOUND",
+    "code": "ENGINEERING_SQL_SOURCE_NOT_FOUND",
+    "digest": "0000000000000000000000000000000000000000000000000000000000000000"
+   },
+   "at": "2026-12-09T12:11:52.236Z"
+  },
+  {
+   "path": "/engineering/infrastructure/configuration",
+   "status": 404,
+   "ms": 1491,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T12:11:53.727Z"
+  },
+  {
+   "path": "/engineering/infrastructure/state",
+   "status": 404,
+   "ms": 1160,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T12:11:54.887Z"
+  },
+  {
+   "path": "/engineering/credentials",
+   "status": 404,
+   "ms": 1129,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T12:11:56.017Z"
+  },
+  {
+   "path": "/engineering/releases",
+   "status": 404,
+   "ms": 1271,
+   "body": {
+    "error": {
+     "code": "OPERATION_NOT_DECLARED"
+    }
+   },
+   "at": "2026-12-09T12:11:57.288Z"
+  }
+ ]
+}

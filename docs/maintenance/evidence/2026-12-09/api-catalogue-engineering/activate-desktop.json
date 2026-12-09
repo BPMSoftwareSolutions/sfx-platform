@@ -1,0 +1,33 @@
+[
+ {
+  "at": "0.4 s",
+  "what": "desktop",
+  "v": "0.2.3 at C:\\Users\\Sidney Jones\\AppData\\Local\\Temp\\claude\\s\\956036615156\\scratchpad\\clean-f05ce9d\\desktop\\dist\\win-unpacked\\SideFX.exe"
+ },
+ {
+  "at": "20.5 s",
+  "what": "catalogue",
+  "v": "The API capability catalogue findings: 37 · the pointer names 25@833c0a1e · staged: 0"
+ },
+ {
+  "at": "31.9 s",
+  "what": "activate pressed"
+ },
+ {
+  "at": "34.2 s",
+  "what": "admitted",
+  "v": {
+   "status": 202,
+   "sent": "publish-host-capabilities activate",
+   "body": "{\"status\":\"ADMITTED\",\"runId\":\"b035e95e-d21c-1b2f-53e4-ee56d5964898\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-09T12:01:26.6276010Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"publish-host-capabilities\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:e832accdf46be49129a4a2aa12e0ee9df164b02ccb30ca278e1183cfa873593b\"},\"replayed\":false}"
+  }
+ },
+ {
+  "at": "235.3 s",
+  "what": "activated",
+  "v": {
+   "toast": "publish-host-capabilities answered ACTIVATED for activate (run b035e95e)",
+   "url": "http://127.0.0.1:62618/circuit/api-catalogue?sel=gen%3A26%40436bd6fc"
+  }
+ }
+]

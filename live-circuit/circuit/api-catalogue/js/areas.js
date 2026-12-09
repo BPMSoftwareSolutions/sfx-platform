@@ -354,7 +354,7 @@ function diffView(D, d) {
 
 /**
  * A change's lifecycle as steps: each with the capability it calls and whether the backend has it, and how far this change has gone. A need a
- * step calls for is drawn on it with what the backend must add.
+ * step calls for is drawn on it as not published yet.
  * @param {any} S @param {any} D @param {any} c @param {{ checked: boolean, pre: boolean }} at
  */
 function stepsOf(S, D, c, at) {

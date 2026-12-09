@@ -702,7 +702,7 @@
         "tone": "info"
       },
       "need": {
-        "word": "The backend must add",
+        "word": "Not published yet",
         "glyph": "catalog",
         "tone": "plain"
       }
@@ -1019,7 +1019,7 @@
     "runs": {
       "admitting": "Admitting {command}…",
       "following": "Following {command}: run {run}…",
-      "notYet": "{command} is not available yet: {why} Nothing ran, and the change stays staged.",
+      "notYet": "{command} is not available yet: {why}",
       "unsent": "{command} is not available yet, so the value was not sent: {why}",
       "failed": "{command} did not run: {code}. Nothing changed.",
       "reading": "Reading {command}…",
@@ -1084,7 +1084,7 @@
       "done": "Commands completed successfully.",
       "time": "Completion time: {at}",
       "recordNote": "{word}, run from SQL (run {run}).",
-      "notYet": "{command} is not available yet: {why} Nothing ran.",
+      "notYet": "{command} is not available yet: {why}",
       "failed": "{command} did not run: {code}. Nothing changed.",
       "refused": "{full}: refused, {code}. Nothing changed."
     },

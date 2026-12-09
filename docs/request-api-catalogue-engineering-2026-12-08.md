@@ -51,6 +51,23 @@ would own takes one of their IDs. Each capability named under "Today" in the tab
 - The design's revision `8580dfd1` adds the SQL view. Its F5 needs one more run, `execute-estate-sql`, asked
   [below](#4-one-run-sqls-f5-admits-added-2026-12-09).
 
+## Status, 2026-12-09, later
+
+- Generation 25 was activated, and the four SQL reads answer.
+- `execute-estate-sql` is published. It was declared from the API catalogue page, *New command*, *Declare the
+  steps*, as any command is: no sfx-api code, builder or image release. Its three steps are the SQL reads' own:
+  - prepare;
+  - the declared `sql-database-reader` through `generic-capability-invocation.v1`;
+  - answer.
+- Publication and activation:
+  - published as candidate `26@436bd6fc` by run `e879d734-3fa3-d2fd-e6f7-37e69734c901`;
+  - activated by run `b035e95e-d21c-1b2f-53e4-ee56d5964898`.
+- Generation 26, `sha256:436bd6fcf36d9bff0e284594037f0f25251a0516cca3589d515ca74360ba5ba2`, serves 42 commands.
+- F5 queries a table on either database in both apps.
+- The declaration, its statement and what each batch answers are in the
+  [maintenance record](maintenance/README.md#f5-executes-2026-12-09).
+- The other commands of this request are not published yet. Each is declared in the catalogue the same way.
+
 ## What the page does until each command is published
 
 | Where | Until it is published |
@@ -224,8 +241,8 @@ and the identity database the way SSMS does:
 - `REFUSED` means nothing ran, and its `code` says why.
 - It must not call `apply-engineering-change`, for the same reason as `apply-estate-sql-change`.
 
-Until it is published, F5 admits it, and the Messages pane says it is not available yet, with what the backend must
-add. Nothing changes, and the tab keeps what was typed. *Record what's installed* on an object's history admits
+Until it is published, F5 admits it, and the Messages pane says it is not available yet, marked *Not published
+yet*. Nothing changes, and the tab keeps what was typed. *Record what's installed* on an object's history admits
 `record-estate-sql-object`, as the Estate SQL area does.
 
 ## Where the design was resolved

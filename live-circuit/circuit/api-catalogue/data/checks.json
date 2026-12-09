@@ -15,7 +15,7 @@
    "glyph": "info"
   },
   "need": {
-   "word": "The backend must add",
+   "word": "Not published yet",
    "glyph": "catalog"
   }
  },
@@ -23,8 +23,8 @@
   "bootstrap": "The capabilities and the routes the image's bootstrap keeps, which no catalogue may name.",
   "routes": "The routes the image's bootstrap keeps, each as its method and its path.",
   "installed": "The platform capabilities the image's host provider authorities install.",
-  "known": "The capabilities a command may call: the candidate's own commands, the bootstrap, every capability the active catalogue's circuits already call, the estate's capabilities this design reads, and the capabilities the backend must add.",
-  "needed": "The commands the backend must add, as data/commands.json lists them (each whose status is not exists: the engineering areas' reads and runs, and the authoring the Declarations area opens in Maintenance), less any the estate already declares.",
+  "known": "The capabilities a command may call: the candidate's own commands, the bootstrap, every capability the active catalogue's circuits already call, the estate's capabilities this design reads, and the capabilities not published yet.",
+  "needed": "The commands not published yet, as data/commands.json lists them (each whose status is not exists: the engineering areas' reads and runs, and the authoring the Declarations area opens in Maintenance), less any the estate already declares.",
   "governed": "The capabilities that commit declared changes, which run only on the governed lane."
  },
  "lifecycle": {
@@ -104,9 +104,9 @@
    "id": "capability-needed",
    "kind": "command",
    "severity": "need",
-   "title": "It calls a capability the backend must add",
-   "short": "Calls what must be added",
-   "about": "The design shows the most a command should do, and never narrows it to what the catalogue and the estate declare today. A capability it calls that neither declares yet is listed as what the backend must add, with what it calls for, and the command is published and tried as if it were there.",
+   "title": "It calls a capability not published yet",
+   "short": "Calls what is not published yet",
+   "about": "The design shows the most a command should do, and never narrows it to what the catalogue and the estate declare today. A capability it calls that neither declares yet is listed as not published yet, with what it calls for, and the command is published and tried as if it were there.",
    "test": {
     "in": {
      "field": "calls",

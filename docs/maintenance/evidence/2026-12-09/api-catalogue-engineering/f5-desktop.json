@@ -1,0 +1,194 @@
+[
+ {
+  "at": "0.5 s",
+  "what": "desktop",
+  "v": "0.2.3 at C:\\Users\\Sidney Jones\\AppData\\Local\\Temp\\claude\\s\\956036615156\\scratchpad\\clean-f05ce9d\\desktop\\dist\\win-unpacked\\SideFX.exe"
+ },
+ {
+  "at": "21.1 s",
+  "what": "SQL view drawn"
+ },
+ {
+  "at": "61.1 s",
+  "what": "Object Explorer",
+  "v": {
+   "databases": [
+    "sidefx Estate SQL",
+    "sfx-identity Identity SQL"
+   ],
+   "folders": [
+    "Tables 201 New Table in sidefx",
+    "Views 86 New View in sidefx",
+    "Stored Procedures 522 New Procedure in sidefx",
+    "Table-valued Functions 65 New Inline function in sidefx",
+    "Scalar-valued Functions 47 New Scalar function in sidefx",
+    "Triggers 15",
+    "Tables 58 New Table in sfx-identity",
+    "Views 0 New View in sfx-identity",
+    "Stored Procedures 77 New Procedure in sfx-identity",
+    "Table-valued Functions 0 New Inline function in sfx-identity",
+    "Scalar-valued Functions 4 New Scalar function in sfx-identity",
+    "Triggers 0"
+   ],
+   "objects": 19,
+   "absent": []
+  }
+ },
+ {
+  "at": "61.8 s",
+  "what": "filter model.capability",
+  "v": {
+   "shown": [
+    {
+     "t": "obj:estate:model.capability",
+     "text": "model.capability"
+    },
+    {
+     "t": "obj:estate:model.capability_dsl_source",
+     "text": "model.capability_dsl_source"
+    },
+    {
+     "t": "obj:estate:model.capability_feature",
+     "text": "model.capability_feature"
+    },
+    {
+     "t": "obj:estate:model.capability_readiness_evidence",
+     "text": "model.capability_readiness_evidence"
+    },
+    {
+     "t": "obj:estate:model.capability_root_scenario",
+     "text": "model.capability_root_scenario"
+    },
+    {
+     "t": "obj:estate:model.capability_scenario",
+     "text": "model.capability_scenario"
+    },
+    {
+     "t": "obj:estate:model.capability_version",
+     "text": "model.capability_version"
+    }
+   ],
+   "pick": "obj:estate:model.capability"
+  }
+ },
+ {
+  "at": "61.9 s",
+  "what": "model.capability opened",
+  "v": {
+   "tab": "model.capability",
+   "db": [
+    "sidefx"
+   ],
+   "text": "SELECT TOP (1000) *\nFROM [model].[capability];\n",
+   "info": "Table — 1 184 No capability step runs it Not in the record",
+   "exec": true
+  }
+ },
+ {
+  "at": "62.0 s",
+  "what": "model.capability: F5 pressed"
+ },
+ {
+  "at": "66.0 s",
+  "what": "host answered the admission",
+  "v": {
+   "status": 202,
+   "url": "/workspace/runs",
+   "body": "{\"status\":\"ADMITTED\",\"runId\":\"f6b48f20-8810-da8c-3201-a9fc428d390c\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-09T12:06:04.8695491Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"execute-estate-sql\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:fb5c45f5306f9d5c23fc50423e8836e29f1b5373cdec0d983ce9922d1407fd1d\"},\"replayed\":false}"
+  }
+ },
+ {
+  "at": "95.7 s",
+  "what": "model.capability: answered",
+  "v": {
+   "messages": [],
+   "results": {
+    "columns": [
+     "capability_pk",
+     "namespace_pk",
+     "capability_id",
+     "semantic_object_pk",
+     "object_kind",
+     "feature_pk",
+     "is_mcp_tooling",
+     "relevant_inquery_1",
+     "relevant_inquery_2",
+     "relevant_inquery_3",
+     "skill_md"
+    ],
+    "rows": 866
+   },
+   "toast": null
+  }
+ },
+ {
+  "at": "96.6 s",
+  "what": "filter identity.inference_model",
+  "v": {
+   "shown": [
+    {
+     "t": "obj:identity:identity.inference_model",
+     "text": "identity.inference_model"
+    }
+   ],
+   "pick": "obj:identity:identity.inference_model"
+  }
+ },
+ {
+  "at": "96.6 s",
+  "what": "identity.inference_model opened",
+  "v": {
+   "tab": "identity.inference_model",
+   "db": [
+    "sfx-identity"
+   ],
+   "text": "SELECT TOP (1000) *\nFROM [identity].[inference_model];\n",
+   "info": "Table — 0 3 No capability step runs it",
+   "exec": true
+  }
+ },
+ {
+  "at": "96.7 s",
+  "what": "identity.inference_model: F5 pressed"
+ },
+ {
+  "at": "99.9 s",
+  "what": "host answered the admission",
+  "v": {
+   "status": 202,
+   "url": "/workspace/runs",
+   "body": "{\"status\":\"ADMITTED\",\"runId\":\"da604123-9bcf-0c32-907b-6b45ace05624\",\"state\":\"admitted\",\"admittedAt\":\"2026-12-09T12:06:38.7525245Z\",\"capability\":{\"object\":\"capability\",\"operation\":\"observe\",\"subject\":\"execute-estate-sql\",\"namespace\":\"sidefx:capabilities\",\"probeInput\":null,\"inputDigest\":\"sha256:bca1293ea39ed7a880225588e41f3b41add3cf106dd0a8efffce7195e4b709bc\"},\"replayed\":false}"
+  }
+ },
+ {
+  "at": "122.6 s",
+  "what": "identity.inference_model: answered",
+  "v": {
+   "messages": [],
+   "results": {
+    "columns": [
+     "model_id",
+     "provider_id",
+     "declared_version",
+     "definition_json",
+     "definition_digest",
+     "registered_at"
+    ],
+    "rows": 3
+   },
+   "toast": null
+  }
+ },
+ {
+  "at": "123.0 s",
+  "what": "requests but a GET",
+  "v": [
+   "POST /workspace/runs"
+  ]
+ },
+ {
+  "at": "123.0 s",
+  "what": "errors",
+  "v": []
+ }
+]

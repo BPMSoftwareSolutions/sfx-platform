@@ -32,7 +32,7 @@
     "properties": {
      "id": { "$ref": "#/$defs/id" },
      "kind": { "enum": ["read", "run", "called"], "description": "read: by its route, admitting nothing; run: through POST /runs on the person's word; called: by the command or place `by` names, never by this page." },
-     "status": { "enum": ["exists", "approved", "need"], "description": "exists: served today; approved: its behavior is approved and not built; need: the backend must add it." },
+     "status": { "enum": ["exists", "approved", "need"], "description": "exists: served today; approved: its behavior is approved and not built; need: not published yet; it is declared in the API catalogue and published from it." },
      "owner": { "enum": ["catalogue", "host", "estate"], "description": "Whose it is: the API capability catalogue's command, sfx-api's host bootstrap, or an estate capability." },
      "route": { "type": "string", "pattern": "^/engineering/[a-z0-9/{}-]+$", "description": "A read's path under /sfx/v1; the page reads it at /workspace plus the same path." },
      "feature": { "type": "string", "pattern": "^features/[a-z0-9-]+\\.feature$", "description": "sfx-api's feature that declares its behavior." },

@@ -192,6 +192,14 @@ from its runs before it was built ([the request](../request-maintenance-backends
   were kept per `D`, and the page applies a read that lands to the same `D`, so what was kept while the read was
   pending stood in for it. They are now kept per read (`js/engineering.js` `baseOf`). `api-catalogue/engineering.test.mjs`
   draws SQL with nothing read, then applies the inventory as the page does.
+- **A command not published said so twice, as the backend's to add.** F5 before `execute-estate-sql` was published
+  said *execute-estate-sql is not available yet: Nothing ran. Nothing ran.*, under *The backend must add ·
+  execute-estate-sql*. The message appended "Nothing ran." to a reason that already says what did not happen, in SQL
+  and in the engineering toasts. A command is declared in the API catalogue and published from it, so nothing
+  unpublished is the backend's to add. Each message now says the reason once, and the label is *Not published yet*
+  (`data/surface.json`, `data/checks.json`). `api-catalogue/engineering.test.mjs` holds the message whole. The test
+  that held each read's status to the routes as read on 2026-12-08 now reads them again on 2026-12-09
+  (`evidence/2026-12-09/api-catalogue-engineering/routes.json`), so a read drawn as served must answer.
 
 ## Evidence
 
@@ -487,3 +495,48 @@ and repaired* says.
 
 Object Explorer draws the objects once the catalogue's generation 25 is active. sfx-api `5acb2e8` built the four SQL
 reads, and generation 25 is published but not yet activated. F5 executes once sfx-api publishes `execute-estate-sql`.
+
+### F5 executes, 2026-12-09
+
+Generation 25 was activated later that day; it served the four SQL reads and not `execute-estate-sql`, so F5 answered
+`422 CAPABILITY_NOT_DECLARED` in both apps. `execute-estate-sql` was then declared from the page, as any command is:
+no sfx-api code, builder or image release.
+
+- **Declared** in the desktop app's API catalogue: *New command*, *Declare the steps*, `execute-estate-sql`, no
+  route, callers *user*, response contract `execute-estate-sql-result.v1`, three steps as the published SQL reads
+  have them. The form as entered is `evidence/2026-12-09/api-catalogue-engineering/execute-estate-sql.form.json`;
+  its statement, readable, is `execute-estate-sql.sql` beside it.
+  - `prepare`: the request for the declared `sql-database-reader`: `sfx-estate-database` or
+    `sfx-identity-database`, the statement, and `{ database, batches }` as `@input`.
+  - `read`: `generic-capability-invocation.v1`.
+  - `answer`: the reader's one JSON value as `execute-estate-sql-result.v1`.
+- **Published** as candidate `26@436bd6fc` by run `e879d734-3fa3-d2fd-e6f7-37e69734c901`, and **activated** by run
+  `b035e95e-d21c-1b2f-53e4-ee56d5964898` (`activate-desktop.json`). Generation 26,
+  `sha256:436bd6fcf36d9bff0e284594037f0f25251a0516cca3589d515ca74360ba5ba2`, serves 42 commands.
+
+What the statement does with each batch, in order:
+
+- A batch runs in its own transaction. SQL Server's error ends it: rolled back, answered `FAILED` with
+  `Msg <number>, Level, State, Line` and the message. The batches after it still run, and the run answers
+  `BATCH_FAILED`.
+- A batch whose first result SQL Server describes before it runs answers its rows: at most 5,000 rows or
+  1,000,000 characters a result, `truncated` beyond them. Other batches answer `(n rows affected)` or *Commands
+  completed successfully.*
+- A batch whose result SQL Server cannot describe before it runs, such as a SELECT from a temporary table the same
+  batch creates, runs only if it returns no rows; if it does, it fails with Msg 213.
+- PRINT and other informational messages are not carried: the reader answers one value.
+- Every object a batch creates, alters or drops is read back after it. On the estate, each is kept in
+  `model.engineering_change` as `owner-sql`, evidence `owner`, and answers its `changeId`. A row that cannot be kept
+  is said on the batch's messages, and the change stands.
+- It runs with the rights of `sql-database-reader`'s credential on each database.
+
+Before the declaration was published, its statement was compiled and run once in a throwaway LocalDB database:
+SELECTs, DDL, DML, an error and the estate's record. That database was then dropped.
+
+| What | Desktop (`f05ce9d` build) | Web (staging, `f05ce9d`) |
+| --- | --- | --- |
+| `sidefx`, `model.capability`, F5 | run `f6b48f20`: 866 rows, 11 columns, in 34 s | 866 rows, in 29 s |
+| `sfx-identity`, `identity.inference_model`, F5 | run `da604123`: 3 rows, 6 columns, in 26 s | 3 rows, in 22 s |
+| Errors, and requests but a GET | none; two `POST /workspace/runs` | the same |
+
+The desktop's steps are `evidence/2026-12-09/api-catalogue-engineering/f5-desktop.json`.

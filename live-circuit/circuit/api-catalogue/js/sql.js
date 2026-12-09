@@ -14,7 +14,7 @@
  *   - An object whose source read (read-estate-sql-object) did not answer keeps its tab unread, saying why, never an empty editor.
  *   - F5 is execute-estate-sql, admitted by the page on the person's word with what the tab holds split into its batches (execRequestOf), and
  *     its answer folded in through the same model (js/engineering.js applyChange): SQL Server's messages, a SELECT's rows and every object a
- *     batch changed, read back by its digest and recorded. A command not published says so on its message, with what the backend must add,
+ *     batch changed, read back by its digest and recorded. A command not published says so on its message, as not published yet,
  *     and nothing changes. Record what's installed is record-estate-sql-object, the same way.
  *   - Without a run's answer, executing is the design's simulation, which only the scene replays use; the page never does.
  */
@@ -207,7 +207,7 @@ const VERBS = Object.freeze({ created: 'create', altered: 'revise', dropped: 'dr
 /**
  * A run of execute-estate-sql folded in: SQL Server's messages and a SELECT's rows as each batch answered them, and every object a batch changed
  * installed at the digest it was read back with and recorded, through the model's applyChange. A run that did not answer says why, and nothing
- * changes: not published yet (with what the backend must add), or not run, with its code.
+ * changes: not published yet, or not run, with its code.
  * @param {any} S @param {any} D @param {any} tab @param {string[]} batches the request's @param {{ ok: boolean, run: string | null, at: string, code?: string | null, absent?: boolean, answer?: any }} ran
  */
 function answered(S, D, tab, batches, ran) {

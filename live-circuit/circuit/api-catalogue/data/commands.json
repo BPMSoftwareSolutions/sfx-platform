@@ -2,7 +2,7 @@
  "$schema": "contracts/commands.schema.json",
  "about": "Every command the API catalogue's engineering areas call, read or name, as sfx-platform integrates the sfx-website design api-catalogue-maintenance (revision 8580dfd1, README “SQL, the way SSMS works it” and “Engineering, below the catalogue”). A read answers by its route through the workspace adapter, so opening an area admits no run. A run is admitted through POST /runs on the person's word, its request whole at its input's root. A command a run calls, or that Maintenance calls, is named so each step of a change says what does it; the page never calls it. Each command has its own ID: where the design named a command by an ID the estate already declares (plan-infrastructure, apply-infrastructure-plan, store-credential), the catalogue's command is named apart, and the estate's capability is what it calls today (`today`), as every catalogue command names what it calls. `status` is what was read on `read`; a read that answers is served whatever this says. `request` and `answer` name a definition in contracts/engineering.schema.json, which holds what the page sends and what it draws from.",
  "namespace": "sidefx:capabilities",
- "read": "2026-12-08",
+ "read": "2026-12-09",
  "absent": [
   "OPERATION_NOT_DECLARED",
   "CAPABILITY_NOT_FOUND",
@@ -13,7 +13,7 @@
   {
    "id": "execute-estate-sql",
    "kind": "run",
-   "status": "need",
+   "status": "exists",
    "owner": "catalogue",
    "request": "execute-estate-sql-request.v1",
    "answer": "execute-estate-sql-result.v1",
@@ -24,7 +24,7 @@
   {
    "id": "read-estate-sql-inventory",
    "kind": "read",
-   "status": "need",
+   "status": "exists",
    "owner": "catalogue",
    "route": "/engineering/sql/{database}/objects",
    "answer": "estate-sql-inventory.v1",
@@ -35,7 +35,7 @@
   {
    "id": "read-estate-sql-object",
    "kind": "read",
-   "status": "need",
+   "status": "exists",
    "owner": "catalogue",
    "route": "/engineering/sql/{database}/objects/{object}",
    "answer": "estate-sql-object.v1",
@@ -46,7 +46,7 @@
   {
    "id": "read-engineering-change-record",
    "kind": "read",
-   "status": "need",
+   "status": "exists",
    "owner": "catalogue",
    "route": "/engineering/sql/estate/changes",
    "answer": "engineering-change-record.v1",
@@ -62,7 +62,7 @@
   {
    "id": "read-retained-sql-source",
    "kind": "read",
-   "status": "need",
+   "status": "exists",
    "owner": "catalogue",
    "route": "/engineering/sql-sources/{digest}",
    "answer": "retained-sql-source.v1",

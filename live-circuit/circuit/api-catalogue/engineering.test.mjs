@@ -23,7 +23,8 @@ import { designAnswers, designD } from './design-answers.mjs';
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
 const evidence = new URL('../../../docs/maintenance/evidence/2026-12-08/api-catalogue-engineering/', import.meta.url);
 const estateIds = new Set(JSON.parse(await readFile(new URL('estate-capability-ids.json', evidence), 'utf8')).capabilityIds);
-const routesRead = JSON.parse(await readFile(new URL('routes.json', evidence), 'utf8'));
+// The routes read again on 2026-12-09, after catalogue generation 26 served the SQL reads and execute-estate-sql.
+const routesRead = JSON.parse(await readFile(new URL('../../../docs/maintenance/evidence/2026-12-09/api-catalogue-engineering/routes.json', import.meta.url), 'utf8'));
 const E = contracts.get('contracts/engineering.schema.json');
 const T = A.commands.commands;
 /** The departures of a value from one definition of contracts/engineering.schema.json. @param {string} id @param {any} v */
@@ -62,15 +63,15 @@ test('a command the catalogue would own takes an ID no estate capability has, an
   }
 });
 
-test('every read the table names is unpublished today, and the host answers it with a code the table counts as not published', () => {
+test('every read the table names is drawn as the host answers it: served where it answers, not published where its code says so', () => {
   const answered = new Map(routesRead.answers.map((a) => [a.path, a]));
   for (const c of T.filter((x) => x.kind === 'read')) {
     const at = routeOf(A, c.id, { database: 'estate', object: 'analysis.finance_position_analysis_step', digest: '0'.repeat(64) }).replace(/^\/workspace/, '');
     const a = answered.get(at);
     assert(a, `${c.id} (${at}) was not read`);
-    assert.equal(a.status, 404, `${c.id} answered ${a.status}`);
-    assert(A.commands.absent.includes(a.body?.error?.code), `${c.id} answered ${a.body?.error?.code}, which the table does not count as not published`);
-    assert.equal(c.status, 'need', `${c.id} is drawn as ${c.status}, and the host does not serve it`);
+    const absent = a.status === 404 && A.commands.absent.includes(a.body?.error?.code);
+    if (c.status === 'exists') assert(!absent && (a.status === 200 || a.body?.status === 'NOT_FOUND'), `${c.id} is drawn as served, and the host answered ${a.status} ${a.body?.error?.code ?? ''}`);
+    else assert(absent, `${c.id} is drawn as ${c.status}, and the host answered ${a.status} ${a.body?.error?.code ?? a.body?.contractId ?? ''}`);
   }
 });
 
@@ -302,7 +303,7 @@ test('F5\'s answer is folded in as execute-estate-sql answers it: SQL Server\'s 
   assert(S1.Q.was[changeId]?.source, 'the change made here cannot be opened as it was');
 });
 
-test('F5 with execute-estate-sql not published says so on its message, with what the backend must add, and nothing changes', () => {
+test('F5 with execute-estate-sql not published says so once on its message, as not published yet, and nothing changes', () => {
   const { D, S, key } = sqlOpen();
   const q = execRequestOf(S, D);
   for (const code of A.commands.absent) {
@@ -313,10 +314,11 @@ test('F5 with execute-estate-sql not published says so on its message, with what
     const m = tabOf(S1).out.msgs[0];
     assert.equal(m.sev, 'need');
     assert.equal(m.need, 'sql-any');
-    assert(m.text.startsWith('execute-estate-sql is not available yet'), m.text);
+    assert.equal(m.text, `execute-estate-sql is not available yet: ${A.commands.commands.find((/** @type {any} */ c) => c.id === 'execute-estate-sql').why}`, 'the message does not say once what did not happen');
     assert.notEqual(tabOf(S1).was, tabOf(S1).text, 'what did not run is no longer drawn as a change');
     const html = view(S1, D);
-    assert(html.includes('The backend must add · execute-estate-sql'), 'the need is not drawn on the message');
+    assert(html.includes('Not published yet · execute-estate-sql'), 'the need is not drawn on the message');
+    assert(!html.includes('backend must add'), "a command the catalogue publishes is drawn as the backend's to add");
   }
   const failed = step(S, { exec: true, tabId: tabOf(S).id, whole: tabOf(S).text, batches: q.request.batches, ran: ranOf(D, q, { runId: '11111111-2222-4333-8444-555555555555', code: 'RUN_FAILED' }, '2026-12-09T10:00:00Z', 40) }, D);
   assert.equal(tabOf(failed).out.msgs[0].sev, 'error');
