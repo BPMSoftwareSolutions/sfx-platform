@@ -8,7 +8,13 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const SQL = readFileSync(join(here, 'follow-agent-conversations.sql'), 'utf8').replace(/\r\n/g, '\n').trimEnd();
+// The statement is declared without its comments and its spare white space: a publication carries every command's whole
+// document, and staging's API host stops answering a publication past about 400 KB (2026-12-09). Outside its literals (the
+// even pieces between single quotes) each run of white space becomes one space, and none is kept beside punctuation. No
+// line of it starts a comment inside a literal, so it reads the same.
+const SQL = readFileSync(join(here, 'follow-agent-conversations.sql'), 'utf8').replace(/\r\n/g, '\n')
+  .split('\n').filter((line) => !line.trimStart().startsWith('--')).join('\n')
+  .split("'").map((piece, i) => i % 2 ? piece : piece.replace(/\s+/g, ' ').replace(/ ?([,()=;<>+*/]) ?/g, '$1')).join("'").trim();
 const NAMESPACE = 'sidefx:capabilities';
 
 const lit = (value) => ({ op: 'literal', value });

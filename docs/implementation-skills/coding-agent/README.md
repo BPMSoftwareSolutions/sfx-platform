@@ -132,8 +132,10 @@ sfx-api operation.
   The chip reads *Live* while `follow-agent-conversations` answers: a declared read of the identity database that
   answers server-sent events, names its reconnection time and closes, followed again from the last ID. Its statement
   and form are `docs/coding-agent/follow-agent-conversations/`; change it there and declare it again from the API
-  catalogue page, never in the API host. A command the catalogue does not publish says it is not available yet (the
-  chip: *Live updates not available yet*), and a message not sent comes back to the composer.
+  catalogue page, never in the API host. It is not published yet: staging's API host does not admit a publication
+  past about 400 KB, and the catalogue with it is 403 KB (see the integration's *The nine commands*). Before pressing
+  *Publish*, check the request's size against that. A command the catalogue does not publish says it is not available
+  yet (the chip: *Live updates not available yet*), and a message not sent comes back to the composer.
 - Admit nothing while inspecting. A message is sent only on the person's word.
 - To see the look with a conversation before the commands exist, answer the three reads inside an inspection
   browser only (route interception), from a conversation built to the contract. Never ship one.

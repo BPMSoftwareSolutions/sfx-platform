@@ -27,14 +27,29 @@ in both apps: run `d1fdb5e1-4701-d394-0990-1f5433209fae`, conversation `c877a902
 `features/coding-agent-conversations.feature` cites each scenario's runs; [the integration](coding-agent/README.md)
 records what both apps drew.
 
-`follow-agent-conversations` was declared and published from the platform's API catalogue page on 2026-12-09, in
-generation GENERATION, with no API host change. Its route is `GET /sfx/v1/conversation-events`, not
-`/conversations/events`, because the publisher refuses a route that `/conversations/{conversationId}` also matches.
-It is a read of the identity database that answers server-sent events and closes after naming its reconnection time
+`follow-agent-conversations` is declared from the platform's API catalogue page, but not published. It needs no API
+host change. Its route is `GET /sfx/v1/conversation-events`, not `/conversations/events`, because the publisher
+refuses a route that `/conversations/{conversationId}` also matches. It is a read of the identity database that answers
+server-sent events and closes after naming its reconnection time
 ([how it works](coding-agent/README.md#the-nine-commands-and-what-is-drawn-as-absent)). An earlier version of this
 status said no declaration could answer the stream and that it needed a host directive. That was wrong.
 
 Still open:
+
+- **The API host does not admit a publication of the catalogue's size.** This is asked of sfx-api. Publishing
+  `follow-agent-conversations` from the installed desktop app failed three times on 2026-12-09, around 13:55, 14:03
+  and 14:16 UTC. Each `POST /sfx/v1/runs` of `publish-host-capabilities` answered `502 KERNEL_DELIVERY_FAILED` after
+  198 s, and the host's log says `serve-http-request {"code": "KERNEL_TIMEOUT"}`. No run was registered.
+  - **The cause is the request's size, whatever it names.** A publication carries every command's whole document. The
+    same bodies, sent under a subject no capability has, are refused `CAPABILITY_NOT_DECLARED` in 4 to 5 s up to
+    400,100 bytes, and hang until the bound at 403,007 bytes and above. Generation 26's documents alone are 390,237
+    bytes. Padding them with one flat string to 406,100 bytes hangs; one small document padded the same way does not.
+    The integration's table has every probe.
+  - **While it hangs, the request kernel is asleep and uses no CPU.** So it waits on something rather than computing,
+    and on nothing the host relays: the log names no crossing.
+  - **What it blocks.** Until it is fixed, no command can be added to the catalogue, nor any document grown: this one,
+    and every command another session is building. The host has been unchanged since 2026-12-06 (pod
+    `sfx-api-65fcd5b7d4-sndgf`, image `sha256:072aceb0…`).
 
 - A turn's checkpoints for a steer, Stop and Resume, and its lines while it works. A turn is worked inside its
   message's run, which answers all its lines at once. Since 2026-12-09 the page draws the person's message at once,

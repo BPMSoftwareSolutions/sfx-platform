@@ -148,7 +148,7 @@ follows it:
   a turn for that message, and then once, as the read answered it. A message not sent leaves no turn and comes back
   to the composer. A steer or a queued follow-up has no turn of its own, so it waits under the composer while it is
   sent (`app.js` `step`, `askedOf`, `clockOf`).
-- **Followed live.** `follow-agent-conversations` answers server-sent events through
+- **Followed live, once the stream is published.** `follow-agent-conversations` answers server-sent events through
   `/workspace/conversations/events`. Each answer carries everything the person's commands kept after the stream's
   cursor, then `live` with the ID to resume after. It names its reconnection time and closes. The page follows it
   again after that time, from the last ID, and the chip stays *Live* (`page.js` `follow`; `observe-panel.js`
@@ -169,12 +169,42 @@ Since 2026-12-09, eight of the nine commands are published on api-staging, in ca
 - `send-agent-message`, `keep-agent-attachment`;
 - `arrange-agent-conversation`, `stop-agent-turn`, `resume-agent-turn`, `withdraw-agent-message`.
 
-The ninth, `follow-agent-conversations`, was declared and published from the platform on 2026-12-09, in generation
-GENERATION. It went through the API catalogue page's *New command*, *Publish* and *Activate*, in the installed desktop
-app. It needed no API host change. I had first written that it needed a host directive the host did not have. That
-was wrong: a declared read answers an `api-response.v1` with any content type, and the API host writes a text body as
-it stands (`sfx-api-ingress` `compose-response`). Its statement and the form it was declared with are
-[follow-agent-conversations/](follow-agent-conversations/).
+The ninth, `follow-agent-conversations`, is declared but not yet published. Its statement and the form it is declared
+with are [follow-agent-conversations/](follow-agent-conversations/). It needs no API host change: a declared read answers
+an `api-response.v1` with any content type, and the API host writes a text body as it stands (`sfx-api-ingress`
+`compose-response`). I had first written that it needed a host directive the host did not have. That was wrong. Its
+statement was run through F5 on staging's identity database. Its 17 events held the stream's contract, and the compact
+form it is declared in answered the same 20 events as the readable statement for conversation `c877a902`.
+
+Publishing it failed on 2026-12-09, three times, from the installed desktop app's API catalogue (*New command*, then
+*Publish*). Staging's API host never admitted the publication. Each time it answered `502 KERNEL_DELIVERY_FAILED` after
+its 198 s bound, and its log says `serve-http-request {"code": "KERNEL_TIMEOUT"}`. The cause is the request's size,
+not this command:
+
+- **What a publication carries.** Every command's whole document. The publisher computes each digest from the
+  document it is given, so a publication cannot name an unchanged document by its digest. Generation 26's 42 documents
+  make a request of 390,237 bytes. With this command it is 403,007 bytes, even with the statement declared without its
+  comments and spare white space (`form.mjs`, checked on staging to answer the same).
+- **Where the host stops.** These requests were sent under a subject no capability has, so each was refused before any
+  run was registered:
+
+  | Request | Bytes | Answer |
+  | --- | ---: | --- |
+  | generation 26's 42 documents | 390,237 | 422 in 4.8 s |
+  | the same, padded with one flat string | 400,100 | 422 in 3.9 s |
+  | the 43 documents with this command | 403,007 | 502 after 199 s |
+  | generation 26's 42 documents, padded | 406,100 | 502 after 199 s |
+  | this command's document alone, padded | 406,100 | 422 in 4.6 s |
+  | one flat string, or 200 KB of escaped quotes | 100,140 and 400,140 | 422 in 2 to 4 s |
+
+- **What the host does meanwhile.** The request kernel is asleep and uses no CPU while it hangs. So it waits rather
+  than works, and on nothing the host relays: the log names no crossing. The host is unchanged since 2026-12-06
+  (pod `sfx-api-65fcd5b7d4-sndgf`, image `sha256:072aceb0…`). The publisher itself answers: its `read` operation was
+  admitted in 2 s and answered in 28 s.
+
+So until the API host admits a request of the catalogue's size, no command can be added to the catalogue, this one or
+any other. That is asked of sfx-api in [the request](../request-coding-agent-backends-2026-12-08.md). The
+page asks for the stream all the same, and draws its absence until it answers.
 
 - **What it reads.** The person's own kept occurrences in the identity database, through the declared
   `sql-database-reader`, as the conversation's read does. It is a read and admits nothing.
@@ -190,9 +220,10 @@ it stands (`sfx-api-ingress` `compose-response`). Its statement and the form it 
   identity database keeps no run's request until the run is kept. A turn sent from this page is drawn at once and
   followed on its own run.
 
-Before it was published, the composer's chip read *Live updates not available yet*, with a grey dot: an absence,
-not a failure. On 2026-12-09 the owner had read the earlier words, *Not followed* with a red dot, and said the status
-did not make sense. The chip has four states:
+Until it is published, the composer's chip reads *Live updates not available yet*, with a grey dot: an absence, not a
+failure. An answer appears when its run ends, and what changes elsewhere appears when the conversation is read again.
+On 2026-12-09 the owner had read the earlier words, *Not followed* with a red dot, and said the status did not make
+sense. The chip has four states:
 
 - *Live* (green);
 - *Reconnecting* (red, the only failure);
