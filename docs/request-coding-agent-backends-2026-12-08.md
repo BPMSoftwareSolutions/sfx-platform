@@ -34,7 +34,7 @@ Still open:
   declared read answers them (`host/serve.py`, read 2026-12-09). The stream's occurrences need a directive the host
   does not have. Its route will be `GET /sfx/v1/conversation-events`, not `/conversations/events`, because the
   publisher refuses a route that `/conversations/{conversationId}` also matches. The page already asks there
-  (`e9a591e`) and draws *Not followed*, with why in the chip's title, until it answers.
+  (`e9a591e`) and draws *Live updates not available yet*, with why in the chip's title, until it answers.
 - A turn's checkpoints for a steer, Stop and Resume, and its lines while it works. A turn is worked inside its
   message's run, which answers all its lines at once. Since 2026-12-09 the page draws the person's message at once,
   with SideFX working on it in that run, until the conversation's read holds the turn
@@ -59,7 +59,7 @@ What the page shows until each command is published:
 | --- | --- |
 | `list-agent-conversations` | The shell's list says it is not available yet, and that the person's conversations are listed once it is. |
 | `read-agent-conversation` | An addressed conversation (`?conversation=<id>`) says it is not available yet, and is drawn once it is. |
-| `follow-agent-conversations` | The composer's chip reads *Not followed*. The page does not ask again. |
+| `follow-agent-conversations` | The composer's chip reads *Live updates not available yet*. The page does not ask again. |
 | `send-agent-message` | Send says it is not available yet. Nothing was sent, and the message comes back to the composer. |
 | `keep-agent-attachment` | The same, before the message: the file was not kept, and nothing was sent. |
 | `withdraw-agent-message`, `stop-agent-turn`, `resume-agent-turn` | Offered only on a conversation the read answered, so not reached today. |

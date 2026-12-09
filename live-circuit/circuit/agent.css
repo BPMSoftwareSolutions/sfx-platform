@@ -138,6 +138,7 @@ h1.wb-tb-title{display:flex;min-width:0;max-width:none;margin:0;padding:0 2px 0 
 .wb-chip-btn .wb-dot{width:6px;height:6px;border-radius:50%;background:var(--muted-2)}
 .wb-net-chip.wb-state-ok .wb-dot{background:var(--green)}
 .wb-net-chip.wb-state-unavailable .wb-dot{background:var(--danger)}
+.wb-net-chip.wb-state-connecting .wb-dot,.wb-net-chip.wb-state-absent .wb-dot{background:var(--muted-2)}
 .wb-chip-lbl{color:var(--muted)}
 .wb-send{position:relative;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--text);color:var(--bg);transition:transform .25s var(--spring),opacity .2s,box-shadow .2s}
 .wb-send .wb-i{stroke-width:2.3}

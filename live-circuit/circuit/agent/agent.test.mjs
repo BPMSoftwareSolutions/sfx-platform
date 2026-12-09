@@ -80,7 +80,8 @@ test('a new conversation before any read: the composer ready, nothing said of a 
   assert.equal(V.title, W.surface.fresh);
   assert.equal(V.empty, true);
   assert.equal(V.said, null);
-  assert.equal(V.link, 'none');
+  assert.equal(V.link, 'connecting');
+  assert.match(view(S, W), new RegExp(`wb-net-chip wb-state-connecting".*${W.surface.composer.chipConnecting}`));
   assert.equal(listOf(S, W).said, W.surface.page.listReading);
   assert.equal(observe(view(S, W)).turns, 0);
 });
@@ -93,7 +94,7 @@ test('a read the catalogue does not publish is said as not available yet, with t
   S = failed(S, 'list', { state: 'refused', code: 'HTTP_502' });
   assert.match(listOf(S, W).said, /list-agent-conversations answered HTTP_502/);
   S = failed(S, 'link', { state: 'absent', code: 'OPERATION_NOT_DECLARED' });
-  assert.equal(viewHolds(S).link, 'none');
+  assert.equal(viewHolds(S).link, 'unavailable');
 });
 
 test('the list is what the read answered, the open one current and one whose work goes on marked', () => {
@@ -290,12 +291,20 @@ test("an asked turn's circuit is its run's while it works, and read again once t
   S = circuitDrawn(circuitReading(S, RUN), RUN, { svg: '<svg class="estate"></svg>', reading: 0, reached: ['ask-model'], unread: [] });
   S = step(S, { sent: { command: 'send-agent-message', ok: true, conversationId: 'c-1' } }, W).S;
   assert.deepEqual(circuitsWanted(S), [RUN], 'what the run did by its answer is drawn again');
+  // The drawing so far stays while it is drawn again: the conversation never goes blank under the person.
+  S = circuitReading(S, RUN);
+  assert.equal(viewHolds(S).turns[0].circuit.state, 'drawn');
+  assert(view(S, W).includes('<svg class="estate"></svg>'));
+  assert.deepEqual(circuitsWanted(S), [], 'asked once');
 });
 
-test('a stream the catalogue does not publish says why on the chip', () => {
+test('a stream the catalogue does not publish: the chip says live updates are not available yet, not as a failure, and its title why', () => {
   const S = failed(read(initial('c-1', null, 0), conversation([turn('t-1', 'done')])), 'link', { state: 'absent', code: 'OPERATION_NOT_DECLARED' });
   const V = viewHolds(S), why = W.commands.commands.find((/** @type {any} */ c) => c.id === 'follow-agent-conversations').why;
-  assert.equal(V.link, 'none');
+  assert.equal(V.link, 'unavailable');
+  assert.match(view(S, W), new RegExp(`wb-net-chip wb-state-absent"[^>]*>.*<span class="wb-chip-lbl">${W.surface.composer.chipAbsent}</span>`));
+  assert.match(view(linked(S), W), new RegExp(`wb-net-chip wb-state-ok"[^>]*>.*<span class="wb-chip-lbl">${W.surface.composer.chipState}</span>`));
+  assert.match(view(lost(linked(S)), W), new RegExp(`wb-net-chip wb-state-unavailable"[^>]*>.*<span class="wb-chip-lbl">${W.surface.composer.chipLost}</span>`));
   assert(V.linkSaid?.startsWith('Not available yet: follow-agent-conversations') && V.linkSaid.includes(why), V.linkSaid ?? '');
   assert(view(S, W).includes(`title="Not available yet: follow-agent-conversations`));
   assert.equal(viewHolds(linked(S)).linkSaid, null);

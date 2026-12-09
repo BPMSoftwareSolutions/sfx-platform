@@ -123,8 +123,9 @@ let asks = 0;
 /** What each run's drawings share, so a circuit is read once however often its run is drawn. @type {Map<string, any>} */
 const caches = new Map();
 /**
- * The runs the person's word admitted that still work, each with the events its live stream has sent so far: the run's kept events cannot be
- * read until it ends, so it is drawn from these. @type {Map<string, { events: any[], ended: boolean }>}
+ * The runs the person's word admitted, each with the events its live stream has sent: the run's kept events cannot be read until it ends,
+ * so it is drawn from these while it works, and once it ended from all of them when the stream was followed to its exit (whole).
+ * @type {Map<string, { events: any[], ended: boolean, whole: boolean }>}
  */
 const liveRuns = new Map();
 /** A run's live stream, followed to its exit by workbench/js/runs.js `started`, keeping each event it sends for the run's drawing. */
@@ -139,7 +140,7 @@ const keptStream = (/** @type {string} */ path, /** @type {(kind: string, event:
  * and read whole once it answered. A read only: it admits nothing. @param {string} run
  */
 async function readCircuits(run) {
-  if (S.circuits[run]) return;
+  if (S.circuits[run] && !S.circuits[run].again) return;
   const mine = ++asks;
   circuitAsks.set(run, mine);
   S = circuitReading(S, run); draw();
@@ -154,15 +155,20 @@ async function readCircuits(run) {
       if (!current()) return;
       S = circuitDrawn(S, run, d); draw();
     };
-    // While the run works: drawn from its live events, again whenever more have arrived or another circuit was read.
+    // While the run works: drawn from its live events, again whenever more have arrived or another circuit was read. Its answer asks for
+    // it once more (app.js `sent`).
     const L = liveRuns.get(run);
-    for (let shown = ''; L && !L.ended && current(); await new Promise((r) => setTimeout(r, LOOK.circuit.live))) {
-      const now = `${L.events.length}|${Object.keys(cache.circuits).length}`;
-      if (now === shown) continue;
-      shown = now;
-      await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, events: L.events.slice(), cache, wait: false });
+    if (L && !L.ended) {
+      for (let shown = ''; !L.ended && current(); await new Promise((r) => setTimeout(r, LOOK.circuit.live))) {
+        const now = `${L.events.length}|${Object.keys(cache.circuits).length}`;
+        if (now === shown) continue;
+        shown = now;
+        await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, events: L.events.slice(), cache, wait: false });
+      }
+      return;
     }
-    if (L || !current()) return;
+    // A run whose stream was followed to its exit is whole as the stream sent it: drawn from those events, every circuit read once.
+    if (L?.whole) { await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, events: L.events, working: false, cache }); return; }
     // A read that did not finish (the host answered nothing, or the app's server could not reach it) is read once more before it is said.
     await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, cache }).catch(async (/** @type {any} */ x) => {
       if (x?.status !== 502 && x?.status !== 0) throw x;
@@ -216,9 +222,13 @@ async function admit(send) {
     }
     // The run's live events are kept while it works, so its circuit can be drawn under its turn before its kept events can be read.
     let live = null;
-    const admitted = (/** @type {string} */ runId) => { live = runId; liveRuns.set(runId, { events: [], ended: false }); act({ admitted: { command: s.command, runId } }); };
+    const admitted = (/** @type {string} */ runId) => { live = runId; liveRuns.set(runId, { events: [], ended: false, whole: false }); act({ admitted: { command: s.command, runId } }); };
     const r = await started(call, keptStream, hostAdmissionOf(s.command, C.namespace, request), admitted).catch(() => ({ code: 'RUN_UNFINISHED' }));
-    if (live) { const L = liveRuns.get(live); if (L) L.ended = true; liveRuns.delete(live); }
+    if (live) {
+      const L = liveRuns.get(live);
+      if (L) { L.ended = true; L.whole = L.events.some((x) => x?.kind === 'run.exited'); }
+      if (!L?.whole) liveRuns.delete(live);
+    }
     const sent = sentOf(s.command, r, C.absent);
     act({ sent });
     if (!sent.ok) return;

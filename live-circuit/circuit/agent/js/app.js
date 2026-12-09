@@ -65,14 +65,17 @@ export function initial(at = null, screen = null, now = 0) {
 /** The run a read turn was worked in, as its lines name it. @param {any} t */
 const runOfTurn = (t) => t.lines.find((/** @type {any} */ l) => typeof l.run === 'string' && l.run)?.run ?? null;
 
-/** The runs whose circuit the person has open under a turn and the page has not read: each is read once. @param {any} S */
+/** The runs whose circuit the person has open under a turn and the page has not read, or is to draw again: each is asked for once. @param {any} S */
 export function circuitsWanted(S) {
   const turns = S.conv?.turns ?? [];
   const runs = [...turns.map((/** @type {any} */ t) => [t.turnId, runOfTurn(t)]), ...unheld(S.asked, turns).map((a) => [a.messageId, a.runId])];
-  return [...new Set(runs.filter(([id, run]) => run && S.screen.open.includes(`${id}/circuit`) && !S.circuits[run]).map(([, run]) => run))];
+  return [...new Set(runs.filter(([id, run]) => run && S.screen.open.includes(`${id}/circuit`) && (!S.circuits[run] || S.circuits[run].again)).map(([, run]) => run))];
 }
-/** A run's circuits asked for. @param {any} S @param {string} run */
-export const circuitReading = (S, run) => ({ ...S, circuits: { ...S.circuits, [run]: { state: 'reading', svg: null, reading: 0, code: null } } });
+/** A run's circuits asked for: one drawn already stays drawn until its new drawing comes. @param {any} S @param {string} run */
+export const circuitReading = (S, run) => {
+  const was = S.circuits[run];
+  return { ...S, circuits: { ...S.circuits, [run]: was?.svg ? { ...was, again: false } : { state: 'reading', svg: null, reading: 0, code: null } } };
+};
 /** A run drawn on its circuits (workbench/js/run-circuits.js), with how many of them are still being read. @param {any} S @param {string} run @param {{ svg: string, reading: number }} d */
 export const circuitDrawn = (S, run, d) => ({ ...S, circuits: { ...S.circuits, [run]: { state: 'drawn', svg: d.svg, reading: d.reading, code: null } } });
 /** A run that could not be drawn, with why. @param {any} S @param {string} run @param {string} code */
@@ -234,7 +237,7 @@ export function step(S, c, W) {
     // did by its answer; not sent, it is no turn.
     if (was?.command === 'send-agent-message' && (r.command === was.command || !r.ok)) {
       const run = next.asked.find((/** @type {any} */ x) => x.messageId === was.messageId)?.runId;
-      const circuits = run && next.circuits[run] ? Object.fromEntries(Object.entries(next.circuits).filter(([k]) => k !== run)) : next.circuits;
+      const circuits = run && next.circuits[run] ? { ...next.circuits, [run]: { ...next.circuits[run], again: true } } : next.circuits;
       next = { ...next, circuits, asked: r.ok ? next.asked.map((/** @type {any} */ x) => (x.messageId === was.messageId ? { ...x, answered: S.now } : x)) : next.asked.filter((/** @type {any} */ x) => x.messageId !== was.messageId) };
     }
     if (!r.ok) {
@@ -375,7 +378,7 @@ export function viewOf(S, W) {
     anchor: s.anchor,
     queue: (S.conv?.queue ?? []).map((/** @type {any} */ q) => ({ text: q.text, unfolded: !!q.unfolded })),
     composer: { draft: s.draft, attach: s.attach?.name ?? null, busy, canSend: !!(s.draft.trim() || s.attach) && !S.pending, stoppable: t?.state === 'running' && !S.pending, sending: S.pending?.command === 'send-agent-message' },
-    link: S.link.state === 'live' ? 'live' : S.link.state === 'lost' ? 'interrupted' : 'none',
+    link: S.link.state === 'live' ? 'live' : S.link.state === 'lost' ? 'interrupted' : S.link.state === 'none' ? 'connecting' : 'unavailable',
     linkSaid: S.link.state === 'absent' || S.link.state === 'refused' ? refusalOf(W, { command: 'follow-agent-conversations', state: S.link.state, code: S.link.code }) : null,
     refused: S.refused ? refusalOf(W, S.refused) : null,
     menu: S.menu,
@@ -537,7 +540,9 @@ function dock(W, V) {
   const queue = V.queue.length ? `<div class="ca-queue" aria-label="${esc(T.queued)}">${V.queue.map((/** @type {any} */ q, /** @type {number} */ i) => `<div class="ca-queued">${icon('clock', 'wb-i-xs')}<span><b>${esc(q.unfolded ? T.unfolded : T.queued)}</b> ${esc(q.text)}</span>${btn(`unqueue:${i}`, { unqueue: i }, icon('x', 'wb-i-xs'), 'wb-icon-btn wb-sm', T.unqueue)}</div>`).join('')}</div>` : '';
   const attach = K.attach ? `<div class="ca-attached"><span class="wb-mchip">${icon('clip', 'wb-i-xs')}${esc(K.attach)}</span>${btn('act:detach', { detach: true }, icon('x', 'wb-i-xs'), 'wb-icon-btn wb-sm', C.detach)}</div>` : '';
   const menu = `<div class="wb-menu ca-menu${V.menu === 'plus' ? ' is-open' : ''}">${btn('act:plus', { menu: 'plus' }, icon('plus', 'wb-i-sm'), 'wb-round', C.add)}${V.menu === 'plus' ? plusMenu(W) : ''}</div>`;
-  const state = V.link === 'live' ? 'ok' : 'unavailable', word = V.link === 'live' ? C.chipState : V.link === 'interrupted' ? C.chipLost : C.chipNone;
+  // Live, a dropped stream being followed again, the first follow, or a stream not available yet: only a drop is drawn as a failure.
+  const [state, word] = /** @type {Record<string, [string, string]>} */ ({ live: ['ok', C.chipState], interrupted: ['unavailable', C.chipLost],
+    connecting: ['connecting', C.chipConnecting], unavailable: ['absent', C.chipAbsent] })[V.link];
   const chip = `<span class="wb-chip-btn wb-net-chip wb-state-${state}" title="${esc(V.linkSaid ?? C.chipTitle)}"><span class="wb-dot" aria-hidden="true"></span><b>${esc(W.surface.agent)}</b><span class="wb-chip-lbl">${esc(word)}</span></span>`;
   const stop = K.stoppable ? btn('act:stop', { stop: true }, `${icon('stop', 'wb-i-xs')}<span>${esc(C.stop)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm') : '';
   const queueBtn = K.busy && K.canSend ? btn('act:queue', { send: 'queue' }, `${icon('clock', 'wb-i-xs')}<span>${esc(C.queue)}</span>`, 'wb-btn wb-btn-quiet wb-btn-sm', C.queueTitle) : '';

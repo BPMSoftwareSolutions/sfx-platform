@@ -92,3 +92,12 @@ test('every drawing of one run shares one cache: each circuit is read once howev
   for (const [p, times] of circuitReads) assert.equal(times, 1, `${p} read ${times} times`);
   assert.deepEqual(Object.keys(cache.circuits).sort(), [...reachedAll].sort());
 });
+
+test('a stream followed to the run\'s exit draws the run as its kept read does', async () => {
+  assert.equal(events.at(-1).kind, 'run.exited');
+  const { read } = counted();
+  const fromStream = await runCircuits(read, R.id, W, { events, working: false });
+  const fromKept = await runCircuits(read, R.id, W, {});
+  assert.deepEqual(chipsOf(fromStream.svg), chipsOf(fromKept.svg));
+  assert.deepEqual(fromStream.reached, fromKept.reached);
+});

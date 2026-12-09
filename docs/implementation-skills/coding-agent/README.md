@@ -89,7 +89,8 @@ sfx-api operation.
   capability as the run reaches it, one not returned yet drawn *Working*. *Full size* scrolls it in place, and a chip opens that circuit in
   Maintenance.
 
-  While `follow-agent-conversations` is not published, the chip reads *Not followed* and its title says why. A
+  While `follow-agent-conversations` is not published, the chip reads *Live updates not available yet* and its title
+  says why. A
   command the catalogue does not publish says it is not available yet, and a message not sent comes back to the
   composer.
 - Admit nothing while inspecting. A message is sent only on the person's word.

@@ -207,7 +207,8 @@
     "chipTitle",
     "chipState",
     "chipLost",
-    "chipNone",
+    "chipConnecting",
+    "chipAbsent",
     "stop",
     "queue",
     "queueTitle",
@@ -249,7 +250,10 @@
     "chipLost": {
      "$ref": "#/$defs/words"
     },
-    "chipNone": {
+    "chipConnecting": {
+     "$ref": "#/$defs/words"
+    },
+    "chipAbsent": {
      "$ref": "#/$defs/words"
     },
     "stop": {

@@ -5,7 +5,7 @@
  * invocation, each lit by what the run did. The coding agent opens it under a turn, in the conversation. Reads only, through the reads the
  * API host publishes and Maintenance already makes (js/reads.js runRead and circuitRead): it admits nothing and writes nothing.
  *
- *   runCircuits(read, runId, W, { emblems, catalogue, drawn, events, cache, wait }) → { svg, w, h, short, reached, unread, reading } | null
+ *   runCircuits(read, runId, W, { emblems, catalogue, drawn, events, working, cache, wait }) → { svg, w, h, short, reached, unread, reading } | null
  *     read       the body a /workspace read answers, or a throw that carries its status (reads.js `paced` paces it)
  *     W          Maintenance's documents (js/data.js W): the engine's kinds, look and words
  *     emblems    the console's emblems by capability (console/registry.json `emblems`)
@@ -13,6 +13,7 @@
  *     drawn      called with each drawing: once the run is read, every chip not read yet, then again as each circuit is read
  *     events     the run's events so far, as its live stream sent them, for a run that still works: its kept events cannot be read
  *                until it ends. Without them, the run's kept events are read (runRead)
+ *     working    whether the run still works (the default with events): false for a stream followed to the run's exit, whole
  *     cache      what one run's drawings share (circuitCache()): each circuit and graph read once, however often the run is drawn again
  *     wait       whether to wait for every circuit before answering (the default); without, it answers at once and draws as each arrives
  *   Null while the run has reached no capability yet. A circuit whose reads were refused is drawn empty and said not read, never as how
@@ -42,8 +43,9 @@ export const circuitCache = () => ({ asked: /** @type {Map<string, Promise<void>
 /**
  * The run built from the events its live stream sent so far, each graph marker read once (as reads.js runRead reads them).
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any[]} events @param {ReturnType<typeof circuitCache>} cache
+ * @param {boolean} working
  */
-async function liveRead(read, runId, events, cache) {
+async function liveRead(read, runId, events, cache, working) {
   const at = `/workspace/runs/${encodeURIComponent(runId)}`;
   for (const e of events) {
     const marker = e?.kind === 'graph.captured' && !inlineGraph(e) ? e.payload?.rootExecutionId : null;
@@ -53,15 +55,15 @@ async function liveRead(read, runId, events, cache) {
     try { for (const [root, g] of graphsRead(await read(`${at}/graph?rootExecutionId=${encodeURIComponent(marker)}`))) if (!cache.graphs.has(root)) cache.graphs.set(root, g); }
     catch (x) { if (/** @type {any} */ (x).status !== 409) cache.graphAsked.delete(marker); }
   }
-  return { run: { state: 'running' }, built: timelineOf(recordsOf(events.filter((e) => e && typeof e === 'object' && Number.isFinite(e.cursor)), cache.graphs)) };
+  return { run: { state: working ? 'running' : 'completed' }, built: timelineOf(recordsOf(events.filter((e) => e && typeof e === 'object' && Number.isFinite(e.cursor)), cache.graphs)) };
 }
 
 /**
  * @param {(path: string) => Promise<any>} read @param {string} runId @param {any} W
- * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, cache?: ReturnType<typeof circuitCache>, wait?: boolean }} [o]
+ * @param {{ emblems?: Record<string, any>, catalogue?: string[] | null, drawn?: (d: any) => void, events?: any[] | null, working?: boolean, cache?: ReturnType<typeof circuitCache>, wait?: boolean }} [o]
  */
-export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, cache = circuitCache(), wait = true } = {}) {
-  const r = events ? await liveRead(read, runId, events, cache) : await runRead(read, runId);
+export async function runCircuits(read, runId, W, { emblems = {}, catalogue = null, drawn = () => {}, events = null, working = !!events, cache = circuitCache(), wait = true } = {}) {
+  const r = events ? await liveRead(read, runId, events, cache, working) : await runRead(read, runId);
   const built = /** @type {any} */ (r.built);
   if (!built || built.refused) {
     if (events) return null;
@@ -74,7 +76,7 @@ export async function runCircuits(read, runId, W, { emblems = {}, catalogue = nu
   // The run lit by every circuit read so far; a chip whose circuit is still being read says it is not read yet.
   const draw = () => {
     const circuits = Object.fromEntries(reached.filter((c) => cache.circuits[c.capability]).map((c) => [c.capability, cache.circuits[c.capability]]));
-    const result = resultOf(T, Object.fromEntries(Object.entries(circuits).filter(([, c]) => !c.unread?.['/'])), { working: !!events });
+    const result = resultOf(T, Object.fromEntries(Object.entries(circuits).filter(([, c]) => !c.unread?.['/'])), { working });
     const D = { ...W, scenes: {}, review: null, circuits, models: { providers: [], roles: [] }, run, result };
     const d = drawEstate({ E: { circuits, roles: [] }, history: { estate: result } }, D);
     const out = { svg: d.svg, w: d.w, h: d.h, short: run.short, reached: reached.map((/** @type {any} */ c) => c.capability),

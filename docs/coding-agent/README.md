@@ -70,7 +70,10 @@ follows it:
      the run works, and draws the opened circuit from them every 2 s, and only if more arrived or another circuit was
      read (`look.circuit.live`). Each capability appears as the run reaches it. One that has returned nothing yet is
      drawn *Working: no outcome returned yet*, in blue with a dashed arrow, and never as an outcome it did not match.
-     Every drawing of a run shares one cache, so each circuit is read once. Once the run answered, it is read whole.
+     Every drawing of a run shares one cache, so each circuit is read once. Once the run answered, it is drawn again
+     from every event the stream sent when the stream was followed to `run.exited`. The kept events are read only
+     when the stream dropped before the exit. The drawing on screen stays until the new one comes, so the conversation
+     never goes blank.
    - A read that does not finish is read once more. A run that could not be drawn says why, with *Read again*.
    - Fitted to the conversation, or *Full size*, scrolling in place. That choice is kept with the screen.
    - A chip opens that circuit in Maintenance at the run (its *Maintain ↗*). *Open in Maintenance* and *Open run …
@@ -128,9 +131,13 @@ answer it yet. The API host writes a stream's frames only from a run's own event
 observation channel (`stream-estate`), never as a declared read answers them (sfx-api `host/serve.py`, read
 2026-12-09). The stream's occurrences need a directive the host does not have. So:
 
-- the composer's chip reads *Not followed*, and its title says why: *Not available yet: follow-agent-conversations
-  is not published in the API capability catalogue. The conversation is followed live once it is.* The page follows
-  each command's own run instead;
+- the composer's chip reads *Live updates not available yet*, with a grey dot: an absence, not a failure. Its title
+  says why: *Not available yet: follow-agent-conversations is not published in the API capability catalogue. Until
+  it is, an answer appears when its run ends, and what changes elsewhere appears when the conversation is read
+  again.* The page follows each command's own run instead. On 2026-12-09 the owner read the earlier words, *Not
+  followed* with a red dot, and said the status did not make sense. The chip has four states: *Live* (green),
+  *Reconnecting* (red, the only failure), *Connecting…* while the page first asks, and *Live updates not available
+  yet*;
 - a turn is worked inside its message's run. The page draws it working from the person's message and that run, and
   its lines land when the run answers. A stream would carry them no sooner, since the run answers them all at once;
 - Stop, Resume, a steer and a queued message are kept as the person's word but have nothing yet to act on.
@@ -145,7 +152,7 @@ follows. A command that is withdrawn from the catalogue is drawn the same way ag
 - The list: *Not available yet: list-agent-conversations is not published in the API capability catalogue. Your
   conversations are listed once it is.*
 - An addressed conversation: the same for `read-agent-conversation`.
-- The stream: the composer's chip reads *Not followed*, and the page does not ask again.
+- The stream: the composer's chip reads *Live updates not available yet*, and the page does not ask again.
 - Send: the same for `send-agent-message` (or `keep-agent-attachment` first, with a file). The message comes back
   to the composer.
 - A line's declaration at its revision: the same for `read-declaration`.
@@ -227,7 +234,7 @@ Made with the saved `sfx login` session against api-staging, on catalogue genera
 | Sent | *What's MSFT market price today?* typed in the composer and sent with Enter: `POST /workspace/runs` 202, run `d1fdb5e1-4701-d394-0990-1f5433209fae`, `send-agent-message` | nothing: reads only |
 | The turn | kept in 49.6 s as conversation `c877a902-e26c-4107-81d1-f9be393cd771`; the page read the run's output, moved to the conversation's address and read the list and the conversation again | the same conversation at its address |
 | Drawn | the list (three conversations, newest first) and the turn's four lines: *Called resolve-equity-market-price-evidence-v2*, its reason, the result as its members (`observedPrice 476.88`, `symbol MSFT`, …) and *Done*, with *Checked: The objective is FULFILLED, by OUTCOME_CONTRACT* and *Worked for 50s* | the same |
-| Reads | `GET /workspace/conversations` 200 and `/conversations/c877a902-…` 200, each held to the page's contract with no departure; `/conversations/events` 404, so the chip reads *Not followed* | the same |
+| Reads | `GET /workspace/conversations` 200 and `/conversations/c877a902-…` 200, each held to the page's contract with no departure; `/conversations/events` 404, so the chip reads *Live updates not available yet* | the same |
 | Window title | *What's MSFT market price today? · Coding agent · SideFX* | the same |
 | Page errors | only the stream's 404 | none |
 
@@ -245,7 +252,7 @@ than a GET.
 | What | Web | Desktop |
 | --- | --- | --- |
 | Where | sidefx-web-staging release `8a81d3d`, and before it this checkout's web image at `3e3e79a` on its own gateway | desktop 0.2.3 from this checkout at `3e3e79a` |
-| `/circuit/agent` | the shell, the rail's *Coding agent* current, the list saying `list-agent-conversations` is not available yet, *What are you working on?*, the chip *Not followed* | the same |
+| `/circuit/agent` | the shell, the rail's *Coding agent* current, the list saying `list-agent-conversations` is not available yet, *What are you working on?*, the chip *Live updates not available yet* | the same |
 | Reads made | `GET /workspace/conversations` and `/events`, each answered 404 | the same |
 | Window title | *New conversation · Coding agent · SideFX* | the same |
 | Page errors | none | none |

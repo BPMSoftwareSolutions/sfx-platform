@@ -24,7 +24,7 @@
    "id": "follow-agent-conversations",
    "kind": "read",
    "route": "/workspace/conversations/events",
-   "why": "The conversation is followed live once it is."
+   "why": "Until it is, an answer appears when its run ends, and what changes elsewhere appears when the conversation is read again."
   },
   {
    "id": "send-agent-message",
