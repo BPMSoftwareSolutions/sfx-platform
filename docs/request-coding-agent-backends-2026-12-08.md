@@ -136,8 +136,8 @@ What the page shows until each command is published:
 ## How a refusal is told from an absence
 
 The page counts these codes as "not published": `OPERATION_NOT_DECLARED` (observed on 2026-12-08 for the three
-reads), `CAPABILITY_NOT_FOUND` and `LIVE_CIRCUIT_CAPABILITY_NOT_FOUND`
-(`live-circuit/circuit/agent/data/commands.json`). Any other code is drawn as the command's refusal, with the code.
+reads), `CAPABILITY_NOT_FOUND`, `LIVE_CIRCUIT_CAPABILITY_NOT_FOUND` and `CAPABILITY_NOT_DECLARED` (observed on
+2026-12-09 for `read-code-into-circuit`, a run command) (`live-circuit/circuit/agent/data/commands.json`). Any other code is drawn as the command's refusal, with the code.
 If the catalogue answers an unpublished command with another code, the page needs only that code added to the list.
 
 ## Code into a circuit, asked 2026-12-09
@@ -179,3 +179,53 @@ works, and no program lines. What is asked here are the design's needs of the sa
 5. **Worked examples of the shape.** `docs/coding-agent/design/code-scenes.json.gz` holds the design's four code
    scenes at sfx-website `d78f9548`, each program and conversation held to the page's contracts. They are the
    design's simulations: evidence of the shape the page reads, never of a result.
+
+### Where the code commands stand, 2026-12-09
+
+**`read-code-into-circuit` is built, and not published.** It is a catalog document in sfx-api `9e17fa6`
+(`catalog/agent/read-code-into-circuit`, `features/coding-agent-code.feature`, `tools/agent_code.py`). The host's
+code does not change. Platform `53b6040` sends it.
+
+- **What starts it.** A message that starts a turn with a `.js`, `.mjs`, `.cjs`, `.py`, `.cs` or `.java` file. The
+  request is `{conversationId, messageId, text, file: {name, digest, content}}`. The page keeps the file first
+  (`keep-agent-attachment`), then sends its bytes in this request. Its run is a turn of the conversation, kept as the
+  caller's own run: `agent-occurrence.v1` with the turn's lines and the `program` (`agent-program.v1`).
+  `read-agent-conversation` folds it with the other turns, without the program. Each line about the program names
+  the run in `object.program`.
+- **How the file is read.**
+  1. The estate database measures the bytes against the person's digest and numbers the lines.
+  2. It weighs up to 27 catalogue capabilities against the code's words. `ask-model`, `http-exchange` and
+     `sql-database-reader` are always weighed.
+  3. `ask-model` reads the file on `deepseek/deepseek-v4-pro`. Staging's default, `deepseek/deepseek-flash`, read it
+     poorly.
+  4. A construct or call that breaks the program's contract is left out. A reading left without a call, a construct
+     or an example is refused.
+- **What the program holds, and how it was checked.** One revision: the one read. Nothing runs the code or the
+  circuit. The steps' SEJ was evaluated on staging's own answers for the design's Python scene, `earnings_quality.py`
+  (`sql-database-reader` run `d77624ce`, `ask-model` run `bc679e4a`):
+  - 19 constructs;
+  - the call bound to `read-yahoo-financial-statements` at 100%;
+  - ten steps written as SEJ, and five outcomes.
+
+  The program and the conversation held the page's contracts, and the circuit drew as Maintenance draws it.
+- **Why it is not published.** Its document is 66,055 bytes. Staging's API host hangs on a `POST /runs` body past
+  about 400 KB of documents. A publication carries every command's whole document, and generation 27 is already
+  399,094 bytes. It is published once the host takes the larger body. Until then, sending a code file keeps the file
+  and says *not available yet*, and the message goes back to the composer.
+
+  Seen on sidefx-web-staging at platform `53b6040`, signed in with the saved `sfx login` session:
+  1. *Read this into a circuit* was sent with `earnings_quality.py`.
+  2. `keep-agent-attachment` was admitted (run `03af6cb0`).
+  3. `read-code-into-circuit` was answered 422 `CAPABILITY_NOT_DECLARED` on generation 27, 22 s later.
+  4. The message and the file came back to the composer.
+
+  The page said *read-code-into-circuit answered CAPABILITY_NOT_DECLARED*, because that code was not yet counted as
+  "not published". It is counted now.
+
+**`run-code-on-examples` is not built.**
+
+- **The code side** runs the person's uploaded code. Nothing in the catalogue runs a person's code. Where that code
+  may run is the owner's decision, and it has not been made.
+- **The circuit side** cannot be one catalog document. SEJ has no operation that evaluates an expression it is given
+  as data, so the program's circuit must first be published as its own capability, which is held by the same
+  publication limit.

@@ -88,6 +88,9 @@ follows it:
    written as SEJ, laid out as a circuit, checked against what the code returns, and run live on the person's word.
    - The composer takes `.mjs`, `.js`, `.py`, `.cs` and `.java` beside the files it took before
      (`surface.json` `composer.accept`).
+   - A message that starts a turn with a code file is sent as `read-code-into-circuit`, with the file's bytes, after
+     the file is kept (platform `53b6040`). The command is built in sfx-api and not yet published
+     ([where it stands](../request-coding-agent-backends-2026-12-08.md#where-the-code-commands-stand-2026-12-09)).
    - A line about the program names, in `object.program`, the run whose output is the program. The page reads that
      output once, through `/workspace/runs/{id}/output`, when such a line is opened or shown. It holds the output to
      `agent/contracts/program.schema.json` (`agent-program.v1`). One that departs, or cannot be read, says why, with

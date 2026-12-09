@@ -66,6 +66,10 @@ sfx-api operation.
     A block names its language in `data-language` and never in words.
   - The palette (`wb-ls-syn-*`), numbers, indentation guides and hanging wraps are `agent.css`, copied from the app's
     `workbench-learning.css`.
+- **A code file sent** (Code into a circuit): a message that starts a turn with a file whose extension a command
+  `reads` (`data/commands.json`) is sent through that command, `read-code-into-circuit`, after
+  `keep-agent-attachment`. `page.js` `admit` adds the file's bytes. Its run is the turn, and its output is the turn's
+  occurrence with the program in it (`programOf`). A steer or a queued message with a file stays a message.
 - **A code file's program** (Code into a circuit): a line whose object is a program kind (`code`, `construct`,
   `call`, `sej`, `blueprint`, `built`, `parity`, `live`) names the run whose output is the program in
   `object.program`.

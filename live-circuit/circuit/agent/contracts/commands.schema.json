@@ -31,7 +31,7 @@
     "type": "string",
     "pattern": "^[A-Z][A-Z0-9_]{0,79}$"
    },
-   "description": "The codes that say a command is not published: a route the host does not declare (OPERATION_NOT_DECLARED, as GET /sfx/v1/conversations answered on 2026-12-08), or a subject the catalogue does not hold. Any other code is a refusal, said with its code."
+   "description": "The codes that say a command is not published: a route the host does not declare (OPERATION_NOT_DECLARED, as GET /sfx/v1/conversations answered on 2026-12-08), or a subject the catalogue does not hold (CAPABILITY_NOT_DECLARED, as POST /runs answered read-code-into-circuit on 2026-12-09). Any other code is a refusal, said with its code."
   },
   "commands": {
    "type": "array",

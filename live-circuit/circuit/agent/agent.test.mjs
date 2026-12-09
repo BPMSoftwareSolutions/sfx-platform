@@ -187,6 +187,11 @@ test('Send with a code file starts a turn that reads it into a circuit: the file
   assert.equal(V.turns.at(-1)?.asked, true, "drawn at once as the person's turn");
   let T = step(r.S, { sent: { command: 'keep-agent-attachment', ok: true, conversationId: null } }, W).S;
   assert.equal(viewHolds(T).composer.sending, true, 'the file kept, the reading is still being sent');
+  // Not published: POST /workspace/runs answered 422 CAPABILITY_NOT_DECLARED for read-code-into-circuit on catalogue generation 27
+  // (sidefx-web-staging, 2026-12-09, after keep-agent-attachment run 03af6cb0 kept the file). It is said as not available yet.
+  const unpublished = step(T, { sent: sentOf('read-code-into-circuit', { code: 'CAPABILITY_NOT_DECLARED' }, W.commands.absent) }, W).S;
+  assert.match(viewHolds(unpublished).refused ?? '', /^Not available yet: read-code-into-circuit is not published/);
+  assert.equal(unpublished.screen.draft, 'Read this into a circuit');
   T = step(T, { admitted: { command: 'read-code-into-circuit', runId: RUN } }, W).S;
   assert.equal(viewHolds(T).turns.at(-1)?.run, RUN, 'the run it is read in is named');
   V = viewHolds(step(T, { sent: { command: 'read-code-into-circuit', ok: true, conversationId: 'c-1' } }, W).S);
