@@ -72,7 +72,7 @@ bar, rail or theme of its own.
      - Submit: the change set, to the estate's governed change `submit-ontology-change-set`
        (`workbench/js/submission.js`). Only what the estate committed leaves the tab. A held change, and one the
        change set has no field for, stay, saying why.
-   - **The API catalogue:** Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
+   - **The API catalogue:** Publish, Activate, Roll back and Read again, each `publish-host-capabilities`. The operator check
      is the publisher's own (`HOST_CATALOG_OPERATOR_REQUIRED`).
    - **The API catalogue's engineering:** Preflight or Plan, Apply and Store, each the command its step names in
      `api-catalogue/data/commands.json`, with its request whole at the input's root (`js/engineering-runs.js`).
@@ -85,9 +85,9 @@ bar, rail or theme of its own.
      `applyChange`): SQL Server's messages, a SELECT's rows, and every object a batch changed, read back by its
      digest and recorded. *Record what's installed* admits `record-estate-sql-object`. A command not published
      says so on the Messages pane with what the backend must add, and the tab keeps what was typed.
-3. **Add no sfx-api operation.** What no published read carries is drawn as its absence:
+3. **Consume declared API routes only.** What no published read carries is drawn as its absence:
    - *not read yet* for a missing read;
-   - *not available yet* for a missing operation (Publish, Try it, Run it with staged changes).
+   - *not available yet* for a missing operation (Try it, Run it with staged changes).
 
    Each says why. Every one is asked of sfx-api: Maintenance's and the catalogue's in
    [the request](../../request-maintenance-backends-2026-12-07.md), and the engineering's in
@@ -112,6 +112,7 @@ bar, rail or theme of its own.
 | MCP catalogue | `read-mcp-catalog`'s and `read-provider-registry`'s newest runs, then their outputs | `mcp-of.js` |
 | The model roles | `analysis-read-capability-model-invocation-declaration`'s kept runs, then each output, the newest per capability | `models-of.js` |
 | The experience preview's figures | the kept run `data/experience.json` names: its output and its events, read behind the page | `reads.js` `outputRead`, `eventsRead`; `evidence-of.js` |
+| The active catalogue | `GET /sfx/v1/host-catalog/active` through `/workspace/host-catalog/active`. Only the operator gets documents. Validate the manifest and every document before enabling Publish. | `api-catalogue/js/publication.js` |
 | The API catalogue | `publish-host-capabilities`' retained runs, then each run's output, newest first, drawn as they arrive | `api-catalogue/js/catalogue-of.js` |
 | The API catalogue's host | `GET /sfx/v1/hosted-execution/profile`; the newest completed `publish-host-capabilities` run's events; the newest completed `verify-capability-evolution` run and its receipt | `api-catalogue/js/host-of.js` |
 | The API catalogue's own circuits | the estate where it lists them, else the events of the newest completed run that carries each | `api-catalogue/js/run-circuit-of.js` |
@@ -141,6 +142,7 @@ The projections are held to retained API evidence, with nothing expected typed:
 | `workbench/evidence-of.test.mjs` | the experience preview's figures | run 2fc04e79 |
 | `workbench/submission.test.mjs` | the change set Submit sends, and the estate's answers | `submit-ontology-change-set` runs ebf1ac9b and cec8b1a5 |
 | `workbench/admission.test.mjs` | each host capability admitted with its request whole | the inputs each host capability accepted and refused |
+| `api-catalogue/publication.test.mjs` | authoring, merging, stale drafts and receipts | [Bootstrap evidence and procedure](../../maintenance/README.md#publishing-from-the-api-catalogue) |
 | `api-catalogue/catalogue-of.test.mjs` | the API catalogue | 66 `publish-host-capabilities` receipts |
 | `api-catalogue/host-of.test.mjs` | the host | the profile, runs bf2465db and e59dd518 |
 | `api-catalogue/run-circuits.test.mjs` | the catalogue's own circuits | runs bf2465db and e59dd518 |

@@ -1,6 +1,6 @@
 {
   "$schema": "contracts/catalogue.schema.json",
-  "about": "The API capability catalogue as sfx-platform reads it: every generation and the pointer that names the active one, from the receipts publish-host-capabilities answers (each run's output). Behind them, the host that serves it, from the hosted-execution profile it publishes, the newest completed publisher run's events and the newest completed evolution proof (js/host-of.js), and its own circuits, from the events of the newest completed run that carries each (js/run-circuit-of.js). Its commands and their circuits are in the catalogue's documents, which no published read carries yet: they, and every part of the host no read carries, are drawn as not read yet.",
+  "about": "The API capability catalogue as sfx-platform reads it: every generation and the pointer that names the active one, from the receipts publish-host-capabilities answers (each run's output). Behind them, the host that serves it, from the hosted-execution profile it publishes, the newest completed publisher run's events and the newest completed evolution proof (js/host-of.js), and its own circuits, from the events of the newest completed run that carries each (js/run-circuit-of.js). The active manifest and its documents come from GET /sfx/v1/host-catalog/active. Missing reads stay marked as unread.",
   "source": {
     "file": "GET /sfx/v1/retained-runs?capabilityId=publish-host-capabilities, then GET /sfx/v1/runs/{runId}/output",
     "repo": null,

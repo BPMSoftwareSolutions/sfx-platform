@@ -207,6 +207,8 @@ export async function declaredWorkspaceResponse(url, method, forward, identity) 
     // The host's hosted-execution profile, as the host publishes it: the API catalogue reads the host it is served by from
     // it. Nothing of the client's query leaves.
     if (path === '/workspace/hosted-execution/profile') return forward('/sfx/v1/hosted-execution/profile');
+    // The active pointer selects the complete catalogue. No client-supplied digest or principal.
+    if (path === '/workspace/host-catalog/active') return forward('/sfx/v1/host-catalog/active');
     // The person's conversations with the coding agent, as the API capability catalogue's commands answer them by their
     // routes: every one of the person's conversations (list-agent-conversations), one whole (read-agent-conversation),
     // and the one live stream (follow-agent-conversations), which carries every occurrence of the open conversation and

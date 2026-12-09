@@ -1,5 +1,7 @@
 # Request: reads and runs for Maintenance and the API catalogue
 
+**Update, 2026-12-09.** Item 1 now has an operator read for the active catalogue in a staging candidate. The page can publish from that read once available. Historical contents remain separate. See [publication and evidence](maintenance/README.md#publishing-from-the-api-catalogue). The availability statements below describe the original request.
+
 Dated record, 2026-12-07. Addressed to sfx-api, which owns the API host's declared interface and its published
 host capabilities. sfx-platform adds no operation of its own. Until each call below is published, the page draws
 its absence and says why.

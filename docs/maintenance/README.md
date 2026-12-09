@@ -32,8 +32,41 @@ platform's page controller (`js/page.js`).
 | MCP catalogue | `read-mcp-catalog`'s newest output: each tool's ID and its example inquiries; `read-provider-registry`'s newest output: the registry's searches, listings, surfaces and connections | the registry's analyses, scenarios and verification; the servers and their tools; a tool's intent, keywords and scenarios |
 | The API catalogue | the 66 receipts `publish-host-capabilities` answered on staging: 27 generations, the pointer on `20@329cf3c8`; behind the page, the host from the hosted-execution profile and the newest completed `publish-host-capabilities` and `verify-capability-evolution` runs, and its own three circuits from what those runs carry | its commands, each generation's contents, the parts of the host no read carries, what only a root graph would give its circuits |
 
-A trial with staged changes, Publish and Try it each say they are not available. Every absence is asked of sfx-api in
+At that revision, a trial with staged changes, Publish and Try it each said they were unavailable. See [publishing from the API catalogue](#publishing-from-the-api-catalogue) for the later change. Every absence is asked of sfx-api in
 [the request](../request-maintenance-backends-2026-12-07.md), with the evidence for it.
+
+## Publishing from the API catalogue
+
+Both clients read `GET /sfx/v1/host-catalog/active` through the workspace adapter. The declared
+read checks the caller against the publisher operator and reads the pointer, manifest and documents
+from the same store as the publisher. Receipt history remains useful when this read is absent.
+The page disables Publish if the complete catalogue cannot be verified.
+
+In **New command**, choose the named capability form for prepare, call and answer. Supply the
+request and answer expressions and route input mapping as needed. For a different single scenario,
+enter ordered ports with their names, platform capability IDs and configurations. Stage the command,
+review **Changes**, then click **Publish**. Only this click submits the whole edited catalogue.
+The tab keeps the draft if publication fails or its receipt cannot be verified. Check generation
+history before retrying an uncertain submission. If the basis changed, copy the edits before
+discarding and staging them again. **Activate** is a separate decision.
+
+On 2026-12-09 the one-time bootstrap publication on staging returned `PUBLISHED` in run
+`f20dad2b-f8eb-b911-e48e-86f06e8dc681`. The pointer stayed at `24@8c0f8a1c`.
+Choose **25@833c0a1e** for the four SQL reads plus the operator read (41 documents, 31 routes).
+The SQL-only **25@834faca4** has the same parent. Activating it first would invalidate the
+bootstrap candidate's basis. After activation and route refresh, reload the updated client.
+Live verification of that read and a subsequent page publication requires those separate actions.
+
+[Retained publication evidence](evidence/2026-12-09/api-catalogue/publication.json.gz) contains the
+publisher receipt and the five added entries, documents and routes from the submitted catalogue.
+The document hashes match the receipt. The tests assemble smaller catalogues from these inputs.
+This evidence is independent of the live GET and is never loaded by the page.
+
+Both client transports showed the two candidates separately against staging. In a local browser
+check through each transport, the active read replayed generation 24 reconstructed against its
+receipt. The page staged a SQL read and retained it across reload and a refused submission.
+An intercepted successful submission selected the candidate, cleared the draft and left 24 active.
+Neither replay sent a publication or activation to staging.
 
 ## Completed after the first release
 
@@ -102,7 +135,7 @@ from its runs before it was built ([the request](../request-maintenance-backends
   `{ contractId, payload }` envelope, as an estate capability reads it:
   - Submit;
   - Run checks' two runs;
-  - the API catalogue's Activate, Roll back and Read again.
+  - the API catalogue's Publish, Activate, Roll back and Read again.
 
   A host capability sfx-api publishes reads its request object whole, at its input's root, and refused each one.
   Nothing was applied.

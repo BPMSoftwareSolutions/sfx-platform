@@ -1,0 +1,183 @@
+// @ts-check
+// The read is the basis of a publication. Neither the drawing, tab storage nor a
+// publisher receipt can supply a missing member of the active catalogue.
+import { sha256 } from './sha256.js';
+import { documentOf, operationOf, domainOf, storedText } from './declaration.js';
+import { activeOf, findingsOf, genId } from './model.js';
+
+export const ACTIVE = '/workspace/host-catalog/active';
+const object = (/** @type {any} */ v) => v && typeof v === 'object' && !Array.isArray(v);
+const valid = (/** @type {any} */ ok) => { if (!ok) throw Error('HOST_CATALOG_INCOMPLETE'); };
+
+/** Project a document's root scenario for the circuit engine. Retain the complete graph separately.
+ * @param {any} doc @param {string} digest @param {any} operation @param {string} at */
+function circuitOf(doc, digest, operation, at) {
+  const id = doc.capabilityId, graph = doc.graphSource;
+  const root = graph.scenarios.find((/** @type {any} */ s) => s.scenarioId === doc.rootScenarioId);
+  const authority = graph.executionAuthorities.find((/** @type {any} */ a) => a.id === root.event.executionAuthorityId);
+  const variants = graph.scenarioOutcomes.find((/** @type {any} */ s) => s.scenarioId === root.scenarioId)?.variants ?? [];
+  const bindings = graph.interfaceAuthority.portBindings;
+  const slots = bindings.map((/** @type {any} */ b) => ({ id: b.portId, platform: b.platformCapabilityId }));
+  const providers = new Map();
+  /** @type {string | null} */
+  let target = null;
+  const operations = authority.operations.map((/** @type {any} */ op) => {
+    const port = bindings.find((/** @type {any} */ b) => b.portId === op.portId);
+    const config = port?.configuration, provider = port?.platformCapabilityId ?? null;
+    const prepares = config?.expression?.fields?.executionTarget;
+    const calls = provider === 'generic-capability-invocation.v1' ? target : null;
+    target = prepares?.op === 'literal' && typeof prepares.value === 'string' ? prepares.value : null;
+    for (const pid of [provider, calls]) if (pid) providers.set(pid, { id: pid, name: pid, role: pid === provider ? 'platform' : 'capability', declared: true, fixture: false, via: null, emblem: null });
+    return { name: op.operationId.replace(root.scenarioId + '.', ''), kind: calls ? 'invocation' : config?.expression ? 'transformation' : 'other',
+      provider, calls, dispatch: !!calls, slot: op.portId ?? null, language: 'plain', binding: JSON.stringify(config ?? op), digest: null };
+  });
+  const intent = doc.closure?.find((/** @type {any} */ c) => c.downstream_scenario_id === root.scenarioId)?.responsibility ?? operation?.meaning ?? id;
+  return {
+    id, name: id, namespace: doc.namespaceId, source: { file: ACTIVE, read: at, model: null, definition: digest, authority: { id: authority.id, version: null, digest: null } },
+    emblem: null, words: { actor: null, intent, outcome: null, promise: null, columns: 'definition-only' }, label: null,
+    identity: { family: id, siblings: [], callers: [], product: true, domain: null, proposed: null, disposition: null }, experience: null,
+    given: { contract: root.input.contract.contractId, fields: [] }, event: { id: root.event.eventId, state: null },
+    providers: [...providers.values()], slots, operations,
+    then: { contract: root.outcome.contract.contractId, variants: variants.map((/** @type {any} */ v) => ({ id: v.variantId, classification: v.classification })), named: [] },
+  };
+}
+
+/** @param {any} answer @param {string} at */
+export function activeRead(answer, at) {
+  const { manifest, documents, catalogDigest } = answer ?? {};
+  valid(answer?.contractId === 'active-host-catalog.v1' && manifest?.contractId === 'host-catalog.v1'
+    && Number.isSafeInteger(manifest.generation) && manifest.generation > 0 && Array.isArray(manifest.capabilities)
+    && Array.isArray(manifest.operations) && Array.isArray(documents) && documents.length === manifest.capabilities.length
+    && catalogDigest === 'sha256:' + sha256(storedText(manifest)));
+  const originals = new Map(), circuits = Object.create(null), commands = [];
+  for (const [i, entry] of manifest.capabilities.entries()) {
+    const item = documents[i], doc = item?.document, id = entry.capabilityId;
+    valid(!item?.failure && doc?.contractId === 'sfx-api-host-capability.v1' && /^[a-z][a-z0-9-]*$/.test(id)
+      && !originals.has(id) && doc.capabilityId === id && doc.graphSource?.capabilityId === id && doc.rootScenarioId === doc.graphSource.rootScenarioId
+      && entry.namespaceId === 'sidefx:capabilities' && doc.namespaceId === entry.namespaceId && Array.isArray(entry.fixtures)
+      && entry.fixtures.every((/** @type {any} */ f) => object(f) && Object.hasOwn(f, 'expected')) && item.digest === entry.documentDigest);
+    const text = storedText(doc);
+    valid(item.digest === 'sha256:' + sha256(text));
+    originals.set(id, { document: doc, fixtures: entry.fixtures });
+    const op = manifest.operations.find((/** @type {any} */ o) => o.resolves.capabilityId === id);
+    const c = circuits[id] = circuitOf(doc, item.digest, op, at);
+    commands.push({
+      id, domain: domainOf(id, op?.path),
+      route: op ? { method: op.method, path: op.path } : null, callers: op?.callers ?? [],
+      meaning: op?.meaning ?? c.words.intent, telemetry: op?.telemetry ?? null, timeout: op?.resolves.timeoutMilliseconds ?? null,
+      input: c.given.contract, output: op?.resolves.outputContractId ?? c.then.contract,
+      document: { file: 'documents/sha256/' + item.digest.slice(7) + '.json', digest: item.digest, bytes: text.length },
+      fixtures: entry.fixtures.map((/** @type {any} */ f) => ({ ...f, outcome: JSON.stringify(f.expected) })),
+      since: null, revised: [], calls: [...new Set(c.operations.map((/** @type {any} */ p) => p.calls).filter(Boolean))], cli: !!doc.cliConfiguration, governed: null,
+    });
+  }
+  for (const op of manifest.operations) valid(op?.resolves?.kind === 'capability' && originals.has(op.resolves.capabilityId)
+    && typeof op.operationId === 'string' && typeof op.path === 'string' && Array.isArray(op.callers) && object(op.segments));
+  return { manifest, catalogDigest, originals, circuits, commands };
+}
+
+/** The active read can name a generation before its publication receipt has loaded.
+ * @param {any} catalogue @param {any} source */
+export function withActive(catalogue, source) {
+  if (!source) return catalogue;
+  const { catalogDigest, manifest, commands } = source;
+  const generations = catalogue.generations.map((/** @type {any} */ g) => g.state === 'active' ? { ...g, state: 'past' } : { ...g });
+  let g = generations.find((/** @type {any} */ row) => row.digest === catalogDigest);
+  if (!g) {
+    g = { id: genId(manifest.generation, catalogDigest), generation: manifest.generation, digest: catalogDigest, follows: manifest.previousCatalogDigest,
+      publish: null, read: null, activate: null, pointer: null, rolledBack: null, revision: null, added: null, revised: null, retired: null, change: null, note: null, withdrawn: false };
+    generations.push(g);
+  }
+  g.state = 'active';
+  g.commands = commands.map((/** @type {any} */ c) => c.id);
+  const unread = { ...catalogue.unread };
+  delete unread['/commands'];
+  delete unread['/generations'];
+  unread['/commands/since'] = 'not-read-yet';
+  if (!catalogue.governed) unread['/commands/governed'] = 'not-read-yet';
+  return { ...catalogue, generations, unread, commands: commands.map((/** @type {any} */ c) => ({ ...c, governed: catalogue.governed?.capabilities.includes(c.id) ?? null })) };
+}
+
+/** Only staged edits belong in tab storage. The active documents stay in memory.
+ * @param {any} S */
+export function savedChanges(S) {
+  if (!S.changes.length) return null;
+  const changed = new Set(S.changes.map((/** @type {any} */ ch) => ch.cap));
+  const commands = S.E.commands.filter((/** @type {any} */ c) => changed.has(c.id));
+  const circuits = Object.fromEntries(commands.filter((/** @type {any} */ c) => c._state === 'added').map((/** @type {any} */ c) => [c.id, S.E.circuits[c.id]]));
+  return { changes: S.changes, commands, circuits, basis: S.basis };
+}
+
+/** @param {any} S @param {any} saved */
+export function restoreChanges(S, saved) {
+  if (!saved?.changes?.length) return S;
+  const changed = new Set(saved.changes.map((/** @type {any} */ ch) => ch.cap));
+  const staged = new Map(saved.commands.filter((/** @type {any} */ c) => changed.has(c.id)).map((/** @type {any} */ c) => [c.id, c]));
+  const commands = S.E.commands.map((/** @type {any} */ c) => {
+    const replacement = staged.get(c.id);
+    staged.delete(c.id);
+    return replacement ?? c;
+  });
+  return { ...S, changes: saved.changes, basis: saved.basis ?? null,
+    E: { ...S.E, commands: [...commands, ...staged.values()], circuits: { ...S.E.circuits, ...saved.circuits } } };
+}
+
+/** @param {any} S @param {any} D */
+export function publicationOf(S, D) {
+  const source = D.active;
+  if (!source || !S.changes.length) throw Error(D.readFailure ?? 'HOST_CATALOG_INCOMPLETE');
+  if (source.catalogDigest !== activeOf(S)?.digest || (S.basis && S.basis !== source.catalogDigest)) throw Error('HOST_CATALOG_CHANGED');
+  const changed = new Set(S.changes.map((/** @type {any} */ ch) => ch.cap));
+  const refusal = findingsOf(S.E, D).find(f => f.rule.refuses && changed.has(f.key));
+  if (refusal) throw Error(refusal.rule.refuses);
+  const capabilities = new Map(source.originals);
+  const operations = [...source.manifest.operations];
+  for (const id of changed) {
+    const cmd = S.E.commands.find((/** @type {any} */ c) => c.id === id);
+    const prior = capabilities.get(id);
+    const edits = S.changes.filter((/** @type {any} */ e) => e.cap === id);
+    const adding = edits.some((/** @type {any} */ e) => e.verb === 'add');
+    if (!cmd || adding === !!prior || edits.some((/** @type {any} */ e) => e.kind !== 'command')) throw Error('HOST_CATALOG_CHANGED');
+    const index = operations.findIndex(o => o.resolves.capabilityId === id);
+    if (cmd._state === 'removed') {
+      capabilities.delete(id);
+      for (let i = operations.length - 1; i >= 0; --i) if (operations[i].resolves.capabilityId === id) operations.splice(i, 1);
+      continue;
+    }
+    const circuit = S.E.circuits[id];
+    if (adding && !circuit?.authored) throw Error('HOST_CATALOG_DECLARATION_INVALID');
+    const fixtures = prior?.fixtures ?? [];
+    const appended = cmd.fixtures.slice(fixtures.length).map((/** @type {any} */ f) => {
+      if (!object(f.input) || !object(f.expected)) throw Error('HOST_CATALOG_FIXTURE_INVALID');
+      return { input: f.input, expected: f.expected };
+    });
+    capabilities.set(id, { document: prior?.document ?? documentOf(circuit), fixtures: [...fixtures, ...appended] });
+    if (adding || edits.some((/** @type {any} */ e) => ['route', 'callers'].includes(e.field))) {
+      const op = operationOf(cmd, operations[index], adding ? circuit.authored.routeInput : undefined);
+      if (index >= 0) operations.splice(index, 1, ...(op ? [op] : []));
+      else if (op) operations.push(op);
+    }
+  }
+  for (const [i, op] of operations.entries()) {
+    const parts = Object.values(op.segments);
+    if (operations.slice(0, i).some(other => other.operationId === op.operationId || (other.method === op.method
+      && Object.keys(other.segments).length === parts.length && parts.every((p, j) => object(p) || object(other.segments[j]) || p === other.segments[j])))) throw Error('HOST_CATALOG_ROUTE_CONFLICT');
+  }
+  return { operation: 'publish', previousCatalogDigest: source.catalogDigest, capabilities: [...capabilities.values()], operations };
+}
+
+/** @param {any} receipt @param {any} payload @param {string} runId */
+export function published(receipt, payload, runId) {
+  if (!Array.isArray(receipt?.writes) || !Array.isArray(payload?.capabilities)) return false;
+  const digest = (/** @type {any} */ value) => 'sha256:' + sha256(storedText(value));
+  const capabilities = payload.capabilities.map((/** @type {any} */ item) => ({
+    capabilityId: item.document.capabilityId, namespaceId: item.document.namespaceId, documentDigest: digest(item.document), fixtures: item.fixtures,
+  }));
+  const expected = digest({ contractId: 'host-catalog.v1', generation: receipt.generation, previousCatalogDigest: payload.previousCatalogDigest, capabilities, operations: payload.operations });
+  const writes = [...capabilities.map((/** @type {any} */ e) => e.documentDigest), expected];
+  return receipt.candidateDigest === expected && receipt.writes.length === writes.length
+    && receipt.writes.every((/** @type {any} */ w, /** @type {number} */ i) => w?.operation === 'write-document' && ['WRITTEN', 'EXISTING'].includes(w.status) && w.digest === writes[i])
+    && Number.isSafeInteger(receipt.pointerGenerationBefore) && receipt.pointerGenerationBefore === receipt.pointerGenerationAfter && receipt?.contractId === 'host-catalog-receipt.v1' && receipt.operation === 'publish' && receipt.status === 'PUBLISHED'
+    && receipt.runId === runId && Array.isArray(receipt.failures) && !receipt.failures.length && receipt.previousCatalogDigest === payload.previousCatalogDigest
+    && Number.isSafeInteger(receipt.generation) && receipt.generation > 0 && /^sha256:[a-f0-9]{64}$/.test(receipt.candidateDigest);
+}

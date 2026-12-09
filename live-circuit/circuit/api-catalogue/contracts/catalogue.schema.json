@@ -673,13 +673,7 @@
           "id": {
             "$ref": "#/$defs/id"
           },
-          "domain": {
-            "enum": [
-              "content",
-              "estate",
-              "ontology"
-            ]
-          },
+          "domain": { "type": "string", "minLength": 1 },
           "route": {
             "oneOf": [
               {
@@ -757,7 +751,7 @@
             }
           },
           "since": {
-            "type": "integer",
+            "type": ["integer", "null"],
             "minimum": 1
           },
           "revised": {
@@ -773,7 +767,7 @@
             "type": "boolean"
           },
           "governed": {
-            "type": "boolean"
+            "type": ["boolean", "null"]
           }
         }
       }

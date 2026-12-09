@@ -108,7 +108,7 @@ export function drawCatalogue(S, D) {
     const width = right - x0;
     // The commands no published read carries: one box saying so, never an empty row.
     if (D.catalogue.unread?.['/commands'] && !S.E.commands.length) {
-      body.push(`<rect class="ac-dom-box" x="${x0}" y="${y}" width="${width}" height="${Dm.head + Dm.inset * 2}" rx="14"/><text class="chip-name" x="${x0 + 14}" y="${y + 23}">${esc(W.unread)}</text><text class="chip-n" x="${x0 + 14}" y="${y + 42}">${esc(cut(W.commandsUnread, width - 28, 11.5))}</text>`);
+      body.push(`<rect class="ac-dom-box" x="${x0}" y="${y}" width="${width}" height="${Dm.head + Dm.inset * 2}" rx="14"/><text class="chip-name" x="${x0 + 14}" y="${y + 23}">${esc(W.unread)}</text><text class="chip-n" x="${x0 + 14}" y="${y + 42}">${esc(cut(fill(W.commandsUnread, { code: D.readFailure ?? W.unread }), width - 28, 11.5))}</text>`);
       y += Dm.head + Dm.inset * 2 + Dm.gap;
     }
     for (const dom of domainsOf(S)) {
@@ -180,6 +180,7 @@ export function drawCatalogue(S, D) {
   const HO = D.catalogue.host, host = HO?.origin ? HO.origin.replace(/^https?:\/\//, '').split('/')[0] : null;
   // The whole line where the host's revision and the commands were read; where only where it serves was read, that; else the receipts.
   const sub = HO && host && HO.revision != null && !D.catalogue.unread?.['/commands'] ? fill(W.sub, { active: activeOf(S)?.id ?? W.unread, n: S.E.commands.filter(live).length, routes: S.E.commands.filter((/** @type {any} */ c) => live(c) && c.route).length, revision: HO.revision, host })
+    : !D.catalogue.unread?.['/commands'] ? fill(W.subCommands, { active: activeOf(S)?.id ?? W.unread, n: S.E.commands.filter(live).length })
     : host ? fill(W.subHost, { active: activeOf(S)?.id ?? W.unread, runs: D.catalogue.source.runs, host })
     : fill(W.subRead, { active: activeOf(S)?.id ?? W.unread, runs: D.catalogue.source.runs });
   const head = `<text class="est-t" x="${L.pad}" y="${L.pad + 18}">${esc(W.title)}</text><text class="est-s" x="${L.pad}" y="${L.pad + 38}">${esc(sub)}</text>`;

@@ -53,8 +53,8 @@ export function step(S, c, D) {
   if (c.go === 'circuit') { const cap = cmdKey(S) ?? S.cap; return cap ? step(S, { open: cap }, D) : T; }
   if (c.open) return { ...T, view: 'circuit', cap: c.open, sel: null, editor: null, panel: null, form: {} };
   if (c.sel !== undefined) return { ...T, sel: c.sel, editor: null, panel: null, form: {} };
-  if (c.panel !== undefined) return { ...T, panel: c.panel === S.panel ? null : c.panel, editor: null, form: {} };
-  if (c.edit) return openEditor(T, D, c.edit);
+  if (c.panel !== undefined) return { ...T, view: S.view === 'sql' ? 'catalogue' : S.view, panel: c.panel === S.panel ? null : c.panel, editor: null, form: {} };
+  if (c.edit) return openEditor(c.edit === 'new' ? { ...T, view: 'catalogue', sel: null } : T, D, c.edit);
   if (c.up) {
     if (S.editor) return { ...T, editor: null, form: {} };
     if (S.panel) return { ...T, panel: null };
@@ -64,6 +64,7 @@ export function step(S, c, D) {
     return T;
   }
   if (c.act) {
+    if (D.liveCatalogue && ['publish', 'activate', 'rollback', 'forward', 'try'].includes(c.act)) return T;
     const A = D.surface.lens.actions[c.act];
     if (!A) return T;
     if (c.act === 'back') return step(S, { go: 'catalogue' }, D);
@@ -96,7 +97,7 @@ export function step(S, c, D) {
   if (c.commit) {
     const r = commitOf(S, D);
     const next = r.add ? addCommand(T, D, r.add) : edit(T, r.edits, D);
-    return { ...next, editor: null, form: {}, sel: r.sel, view: r.add ? 'catalogue' : S.view, toast: fill(Tw.staged, { n: next.changes.length }) };
+    return { ...next, basis: next.changes.length ? (S.basis ?? D.active?.catalogDigest ?? null) : null, editor: null, form: {}, sel: r.sel, view: r.add ? 'catalogue' : S.view, toast: fill(Tw.staged, { n: next.changes.length }) };
   }
   return T;
 }
@@ -156,7 +157,7 @@ export function view(S, D) {
     if (tabOf(S)) crumbs.push(`<span class="crumb here">${esc(tabOf(S).title)}</span>`);
   }
   const refusing = found.some((f) => f.rule.refuses && S.changes.some((/** @type {any} */ ch) => ch.cap === f.key));
-  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb')}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !S.changes.length || refusing)}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
+  const top = `<header class="top">${S.framed ? '' : `<span class="brand">${icon('brand')}<b>${esc(T.brand)}</b><span>${esc(T.product)}</span></span>`}<nav class="crumbs" aria-label="${esc(T.trail)}">${crumbs.join(`<i class="sep">${icon('chev-right')}</i>`)}</nav><div class="top-acts">${btn('top:sql', { sql: true }, `${icon('database')}<span>${esc(T.sql)}</span>`, `tb${S.view === 'sql' ? ' on' : ''}`)}${btn('top:new', { edit: 'new' }, `${icon('plus')}<span>${esc(T.new)}</span>`, 'tb', !!S.publishing)}${btn('top:changes', { panel: 'changes' }, `${icon('proposal')}<span>${esc(T.changes)}</span>${S.changes.length + S.X.staged.length ? `<i class="count">${S.changes.length + S.X.staged.length}</i>` : ''}`, `tb${S.panel === 'changes' ? ' on' : ''}`)}${btn('top:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(T.publish)}</span>`, 'tb primary', !S.changes.length || refusing || !!S.publishing || (D.liveCatalogue && (S.editor || !D.active || (S.basis && S.basis !== D.active.catalogDigest))))}${S.framed ? '' : btn('top:theme', { theme: true }, `${icon('eye')}<span class="sr">${esc(T.theme)}</span>`, 'tb icon-only')}</div></header>`;
   const cap = cmdKey(S) ?? (S.view === 'circuit' ? S.cap : null);
   const segs = [['catalogue', { go: 'catalogue' }, 'catalog', false], ['circuit', cap ? { open: cap } : { go: 'circuit' }, 'route', !cap], ['area', { area: S.area && D.kinds.areas[S.area].kind !== 'sql' ? S.area : D.kinds.areas.order.find((/** @type {string} */ a) => D.kinds.areas[a].kind !== 'sql') }, D.surface.catalogue.rows.engineering.glyph, false], ['sql', { sql: true }, 'database', false]];
   const viewbar = `<div class="viewbar"><div class="seg" role="tablist">${segs.map(([id, c, g, off]) => btn(`view:${id}`, c, `${icon(/** @type {string} */ (g))}<span>${esc(V[/** @type {string} */ (id === 'area' ? 'engineering' : id)])}</span>`, `seg-b${S.view === id ? ' on' : ''}`, /** @type {boolean} */ (off))).join('')}</div><p class="hint">${esc(V.hints[S.view])}</p><div class="cam"${S.view === 'sql' ? ' hidden' : ''}>${['zoom-out', 'zoom-in', 'fit', 'expand'].map((k) => btn(`cam:${k}`, { cam: k }, `${icon(k)}<span class="sr">${esc(V.cam[k])}</span>`, 'tb icon-only')).join('')}</div></div>`;

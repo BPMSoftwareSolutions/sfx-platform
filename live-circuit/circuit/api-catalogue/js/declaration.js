@@ -1,0 +1,120 @@
+// @ts-check
+// A catalogue declaration is independent of the drawing and its edit marks. Only a new
+// command is compiled here. Existing documents always travel back to the publisher intact.
+import { sha256 } from './sha256.js';
+
+// CatalogStore hashes compact System.Text.Json bytes. Refuse to republish a read if
+// parsing and sending it again would change any digest (including unsafe numbers).
+/** @param {any} value */
+export function storedText(value) {
+  return JSON.stringify(value).replace(/\\\\|\\"|[\u007f-\uffff'&+<>\x60]/g, s =>
+    s === '\\\\' ? s : '\\u' + s.charCodeAt(s.length - 1).toString(16).toUpperCase().padStart(4, '0'));
+}
+
+/** @param {string} id @param {string | undefined} path */
+export const domainOf = (id, path) => path?.split('/')[1] || id.split('-')[1] || id;
+
+const idPattern = /^[a-z][a-z0-9-]{0,119}$/;
+const contractPattern = /^[a-z][a-z0-9.-]*\.v[0-9]+$/;
+const parameter = /^\{([A-Za-z][A-Za-z0-9_]*)\}$/;
+
+/** @param {string} path */
+export function segmentsOf(path) {
+  const names = new Set();
+  if (!path.startsWith('/') || path.length > 200 || path.startsWith('/sfx/v1/')) throw Error('HOST_CATALOG_ROUTE_INVALID');
+  const parts = path.slice(1).split('/').map(part => {
+    const name = parameter.exec(part)?.[1];
+    if (name && !names.has(name)) { names.add(name); return { param: name }; }
+    if (!/^[A-Za-z0-9._~-]+$/.test(part) || part === '.' || part === '..') throw Error('HOST_CATALOG_ROUTE_INVALID');
+    return part;
+  });
+  return { ...['', 'sfx', 'v1', ...parts] };
+}
+
+/** Keep the route's operation identity, timeout, telemetry and non-path inputs on edits.
+ * @param {any} record @param {any} [prior] @param {any} [input] */
+export function operationOf(record, prior, input) {
+  if (!record.route) return null;
+  const { method, path } = record.route, segments = segmentsOf(path);
+  const params = Object.values(segments).filter(p => typeof p === 'object').map(p => p.param);
+  const old = prior?.input ?? {};
+  const mapped = input ?? (prior ? old : method === 'POST' ? (params.length ? { requestBody: '$body' } : '$body') : {});
+  // Never silently drop a principal, a query mapping or a path binding.
+  if (typeof mapped === 'string' && (mapped !== '$body' || params.length)) throw Error('HOST_CATALOG_INPUT_INVALID');
+  const bindings = typeof mapped === 'string' ? mapped : { ...mapped };
+  if (typeof bindings === 'object') {
+    for (const value of Object.values(bindings)) {
+      if (typeof value === 'string' && value.startsWith('$path.') && !params.includes(value.slice(6))) throw Error('HOST_CATALOG_INPUT_INVALID');
+    }
+    for (const name of params) {
+      if (Object.values(bindings).includes('$path.' + name)) continue;
+      if (Object.hasOwn(bindings, name)) throw Error('HOST_CATALOG_INPUT_INVALID');
+      bindings[name] = '$path.' + name;
+    }
+  }
+  if (!record.callers.length || !['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) throw Error('HOST_CATALOG_ROUTE_INVALID');
+  return {
+    ...(prior ?? { operationId: record.id, resolves: { kind: 'capability', capabilityId: record.id, outputContractId: record.output, timeoutMilliseconds: record.timeout ?? 90000 },
+      meaning: record.meaning, telemetry: record.telemetry ?? record.id }),
+    method, path, callers: record.callers, input: bindings, segments,
+  };
+}
+
+/** @param {any} c */
+export function documentOf(c) {
+  const id = c.id, input = c.given.contract, output = c.then.contract, authority = id + '.v1';
+  if (!idPattern.test(id) || !contractPattern.test(input) || !contractPattern.test(output) || !c.operations.length) throw Error('HOST_CATALOG_DECLARATION_INVALID');
+  const cliConfiguration = { input: { type: 'json', contract: input }, display: { select: 'outcome', as: 'json' } };
+  const operations = [], portBindings = /** @type {any[]} */ ([]);
+  for (const op of c.operations) {
+    const slot = c.slots.find((/** @type {any} */ s) => s.id === op.slot);
+    if (!slot?.platform || !op.binding || portBindings.some(b => b.portId === slot.id)) throw Error('HOST_CATALOG_BINDING_INVALID');
+    operations.push({ operationId: id + '.' + op.name, kind: 'invoke-port', portId: slot.id });
+    portBindings.push({ portId: slot.id, platformCapabilityId: slot.platform, configuration: JSON.parse(op.binding) });
+  }
+  const graphSource = {
+    capabilityId: id, rootScenarioId: id,
+    scenarios: [{ scenarioId: id, input: { inputId: id + '-request', contract: { contractId: input } },
+      event: { eventId: c.event.id, executionAuthorityId: authority },
+      outcome: { outcomeId: id + '-outcome', contract: { contractId: output }, terminal: true } }],
+    scenarioOutcomes: [{ scenarioId: id, variants: c.then.variants.map((/** @type {any} */ v) => ({ variantId: v.id, classification: v.classification })) }],
+    transitions: [], executionAuthorities: [{ id: authority, owningScenarioId: id, operations }],
+    interfaceAuthority: {
+      interfaceAuthorityType: 'consumer-interface-authority.v1', contractValidatorCapabilityId: 'sda-schema-contract-admission.v1',
+      contractCatalog: 'contracts/contract-catalog.json',
+      interfaces: [{ interfaceId: id + '-cli', kind: 'cli', rootScenarioId: id, platformCapabilityId: 'sda-json-cli.v1', configuration: cliConfiguration }],
+      portBindings, projectionBindings: [],
+    },
+    semanticTransformations: [],
+    contractAuthorities: { authorityType: 'consumer-contract-authorities.v1', contracts: Object.fromEntries([input, output].map(k => [k, { schemaRef: k + '.schema.json', schema: { type: 'object' } }])) },
+    edgeGroups: [],
+  };
+  const hex = sha256(JSON.stringify(graphSource));
+  const digest = btoa(String.fromCharCode(...(hex.match(/../g) ?? []).map(b => parseInt(b, 16))));
+  return {
+    contractId: 'sfx-api-host-capability.v1', capabilityId: id, namespaceId: c.namespace, rootScenarioId: id, graphSource, cliConfiguration,
+    closure: [{ downstream_scenario_id: id, minimum_depth: 0, cycle_detected: 0, owning_capability_id: id,
+      input_id: id + '-request', event_id: c.event.id, responsibility: c.words.intent, outcome_id: id + '-outcome', scenario_definition_digest: digest }],
+  };
+}
+
+/** Parse only author-entered JSON. Target and contract identifiers never become JSON syntax.
+ * @param {any} form */
+export function authoredOf(form) {
+  const read = (/** @type {string} */ field) => {
+    if (!form[field]?.trim()) return undefined;
+    const value = JSON.parse(form[field]);
+    if (!value || typeof value !== 'object' || Array.isArray(value) || (field !== 'routeInput' && typeof value.op !== 'string')) throw Error('HOST_CATALOG_BINDING_INVALID');
+    return value;
+  };
+  const output = form.output?.trim();
+  if (output && !contractPattern.test(output)) throw Error('HOST_CATALOG_DECLARATION_INVALID');
+  const common = { routeInput: read('routeInput'), output, meaning: form.meaning?.trim(), routeMeaning: form.routeMeaning?.trim(), telemetry: form.telemetry?.trim() };
+  if (form.template === 'ports') {
+    const ports = JSON.parse(form.ports || 'null');
+    if (!common.meaning || !output || !Array.isArray(ports) || !ports.length || ports.some(p => !p || !idPattern.test(p.name)
+      || typeof p.platform !== 'string' || !p.platform.trim() || !p.configuration || typeof p.configuration !== 'object' || Array.isArray(p.configuration))) throw Error('HOST_CATALOG_BINDING_INVALID');
+    return { ...common, ports };
+  }
+  return { ...common, request: read('request'), answer: read('answer') };
+}

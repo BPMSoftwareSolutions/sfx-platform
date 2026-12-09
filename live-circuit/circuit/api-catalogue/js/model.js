@@ -10,6 +10,7 @@
  */
 import { apply, clone, estateOf, fillAll, get, live, runOf, settle, stage } from '../../workbench/js/model.js';
 import { sha256 } from './sha256.js';
+import { documentOf as declarationOf, domainOf, storedText } from './declaration.js';
 
 /** A digest's first eight hex characters, as the record names a catalogue. @param {string | null | undefined} d */
 export const short = (d) => String(d ?? '').replace(/^sha256:/, '').slice(0, 8);
@@ -127,6 +128,34 @@ export function edit(S, edits, D) {
 export function newCommandOf(D, v) {
   const T = D.kinds.templates.find((/** @type {any} */ t) => t.id === v.template) ?? D.kinds.templates[0];
   const c = fillAll(clone(T.circuit), { id: v.id, target: v.target });
+  if (v.authored?.ports) {
+    const a = v.authored;
+    c.authored = { routeInput: a.routeInput };
+    c.words.intent = a.meaning;
+    c.then.contract = a.output;
+    c.providers = [];
+    c.slots = a.ports.map((/** @type {any} */ p) => ({ id: v.id + '-' + p.name, platform: p.platform }));
+    c.operations = a.ports.map((/** @type {any} */ p) => ({
+      name: p.name, slot: v.id + '-' + p.name, kind: p.configuration.expression ? 'transformation' : 'other',
+      provider: null, calls: null, dispatch: false, language: 'plain', binding: JSON.stringify(p.configuration), digest: null,
+    }));
+  } else if (v.authored) {
+    const a = v.authored;
+    if (T.id !== 'answer-from-capability' || !/^[a-z][a-z0-9-]*$/.test(v.target)) throw Error('HOST_CATALOG_DECLARATION_INVALID');
+    c.authored = { routeInput: a.routeInput };
+    c.words.intent = a.meaning || c.words.intent;
+    c.then.contract = a.output || (a.answer ? c.then.contract : 'api-response.v1');
+    const prepare = JSON.parse(c.operations[0].binding);
+    if (a.request) prepare.expression.fields.dispatchRequest = a.request;
+    c.operations[0].binding = JSON.stringify(prepare);
+    const answer = JSON.parse(c.operations[2].binding);
+    if (a.answer) answer.expression = a.answer;
+    else {
+      answer.expression.fields.disposition = { op: 'literal', value: 'RESPONDED' };
+      answer.expression.fields.headers = { op: 'literal', value: { 'content-type': 'application/json; charset=utf-8' } };
+    }
+    c.operations[2].binding = JSON.stringify(answer);
+  }
   c.source = { ...c.source, definition: `sha256:${sha256(JSON.stringify({ ...c, source: null }))}` };
   const file = fillAll(D.kinds.document, { id: v.id, domain: v.domain });
   const record = {
@@ -134,6 +163,19 @@ export function newCommandOf(D, v) {
     input: c.given.contract, output: c.then.contract, document: { file, digest: c.source.definition, bytes: JSON.stringify(c).length }, fixtures: [], since: null, revised: [],
     calls: [fillAll(T.calls, { target: v.target })], cli: false, governed: false,
   };
+  if (v.authored) {
+    record.domain = domainOf(v.id, v.path);
+    record.meaning = v.authored.routeMeaning || c.words.intent;
+    record.telemetry = v.authored.telemetry || null;
+    if (v.authored.ports) record.calls = [];
+    const text = storedText(declarationOf(c));
+    c.source.definition = record.document.digest = 'sha256:' + sha256(text);
+    record.document.bytes = text.length;
+    record.document.file = 'documents/sha256/' + record.document.digest.slice(7) + '.json';
+    c.source = { file: record.document.file, read: null, model: null, definition: record.document.digest, authority: { id: c.id + '.v1', version: null, digest: null } };
+    record.cli = true;
+    record.timeout = record.route ? 90000 : null;
+  }
   return { circuit: c, record };
 }
 

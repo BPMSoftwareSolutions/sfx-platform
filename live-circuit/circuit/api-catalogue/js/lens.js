@@ -4,6 +4,7 @@
  * its repair, its actions, and the editor open on it. Also the change set, the try-it panel and the popup each part of the drawing opens on
  * hover or focus. Every word is surface.json's; the controls are the circuit maintenance design's own (its btn, icon, input, choices).
  */
+import { authoredOf, operationOf } from './declaration.js';
 import { esc, cut } from '../../workbench/js/draw.js';
 import { fill, live } from '../../workbench/js/model.js';
 import { btn, choices, icon, input } from '../../workbench/js/lens.js';
@@ -66,9 +67,9 @@ export function lensOf(S, D) {
     tiles.push(tile('output', { ...T.output, value: c.output, sub: fill(T.output.sub, { variants: (circ?.then?.variants ?? []).map((/** @type {any} */ v) => v.id).join(', ') }) }));
     tiles.push(tile('fixtures', { ...T.fixture, value: c.fixtures.length ? fill(T.fixture.value, { n: c.fixtures.length }) : T.fixture.none, sub: c.fixtures.length ? c.fixtures.map((/** @type {any} */ f) => fill(T.fixture.ends, f)).join(' · ') : T.fixture.noneSub, tone: c.fixtures.length ? 'ok' : 'warn', pop: c.fixtures.map((/** @type {any} */ f, /** @type {number} */ i) => `${fill(T.fixture.item, { n: i + 1 })}: ${JSON.stringify(f.input)} → ${f.outcome}`).join('\n') || T.fixture.noneSub, go: { act: 'fixture' } }));
     tiles.push(tile('calls', { ...T.calls, value: c.calls.length ? c.calls.join(', ') : T.calls.none, tone: fs.some((f) => f.rule.id === 'capability-not-declared' || f.rule.id === 'writes-outside-governed-lane') ? 'danger' : 'plain', pop: c.calls.join('\n') || T.calls.none }));
-    tiles.push(tile('lane', { ...T.lane, value: c.governed ? T.lane.governed : T.lane.ordinary, tone: c.governed ? 'ok' : 'plain', go: { sel: 'host:governed' } }));
+    tiles.push(tile('lane', { ...T.lane, value: c.governed == null ? D.surface.catalogue.unread : c.governed ? T.lane.governed : T.lane.ordinary, tone: c.governed ? 'ok' : 'plain', go: { sel: 'host:governed' } }));
     tiles.push(tile('document', { ...T.document, value: short(c.document.digest), sub: fill(T.document.sub, { file: c.document.file, kb: (c.document.bytes / 1024).toFixed(1) }), pop: `${c.document.file}\n${c.document.digest}` }));
-    tiles.push(tile('since', { ...T.since, value: c.since ? fill(T.since.value, { n: c.since }) : T.since.none, sub: c.revised.length ? fill(T.since.revised, { list: c.revised.join(', ') }) : undefined }));
+    tiles.push(tile('since', { ...T.since, value: c.since ? fill(T.since.value, { n: c.since }) : c._state === 'added' ? T.since.none : D.surface.catalogue.unread, sub: c.revised.length ? fill(T.since.revised, { list: c.revised.join(', ') }) : undefined }));
     tiles.push(tile('timeout', { ...T.timeout, value: c.timeout ? fill(T.timeout.value, { s: c.timeout / 1000 }) : T.timeout.none }));
     tiles.push(tile('cli', { ...T.cli, value: c.cli ? T.cli.yes : T.cli.no }));
     const repair = fs.find((f) => f.rule.repair.editor)?.rule.repair.editor ?? null;
@@ -87,7 +88,7 @@ export function lensOf(S, D) {
     acts.push(act(D, 'back'));
     if (commandOf(S.E, S.cap)) acts.push(act(D, 'try'));
     if (S.run?.cap === S.cap) extra = runOf(S, D);
-  } else if (kind === 'gen') {
+  } else if (kind === 'gen' && genOf(S, key)) {
     const g = genOf(S, key), st = stateOf(S, g), w = K.states[st];
     const v = g.verified ?? g.refused ?? null, rc = receiptOf(S, g.id), active = activeOf(S);
     head = headOf(D, { glyph: w.glyph, title: g.id, sub: `${w.word} · ${g.digest}`, tone: w.tone === 'plain' ? 'blue' : w.tone });
@@ -236,7 +237,12 @@ const objectIn = (s) => { try { const v = JSON.parse(String(s ?? '')); return v 
 /** The callers a form names. @param {any} D @param {any} f */
 const callersIn = (D, f) => Object.keys(D.kinds.callers).filter((k) => f[`who:${k}`] === 'yes');
 /** The new command a form stands for, as it would be published. @param {any} D @param {any} f */
-export const draftOf = (D, f) => newCommandOf(D, { template: f.template, id: String(f.id ?? '').trim(), target: String(f.target ?? '').trim(), domain: f.domain, method: f.method, path: String(f.path ?? '').trim(), callers: callersIn(D, f) });
+function commandInput(D, f) {
+  return { template: f.template, id: String(f.id ?? '').trim(), target: String(f.target ?? '').trim(), domain: f.domain,
+    method: f.method, path: String(f.path ?? '').trim(), callers: callersIn(D, f), authored: D.liveCatalogue ? authoredOf(f) : null };
+}
+/** @param {any} D @param {any} f */
+export const draftOf = (D, f) => newCommandOf(D, commandInput(D, f));
 
 /** The findings a command would have with an edit's values, before it is staged. @param {any} S @param {any} D @param {any} record @param {any} [circuit] */
 function wouldOf(S, D, record, circuit) {
@@ -262,10 +268,11 @@ export function editorOf(S, D) {
     const circ = S.E.circuits[ed.key];
     body.push(h(fill(W.fixture.title, { id: ed.key }), 'fixture'), `<p class="ed-note">${esc(fill(W.fixture.note, { fields: (circ?.given?.fields ?? []).map((/** @type {any} */ x) => `${x.name}${x.required ? '*' : ''}`).join(', ') || circ?.given?.contract || '—' }))}</p>`);
     body.push(input(S, 'input', W.fixture.input, { mono: true, area: true, hint: W.fixture.inputHint }));
-    body.push(`<div class="fld"><span>${esc(W.fixture.outcome)}</span>${choices(S, 'outcome', (circ?.then?.variants ?? []).map((/** @type {any} */ v) => ({ value: v.id, word: v.id, glyph: D.engine.kinds.outcomes[v.classification] })))}</div>`);
+    if (D.liveCatalogue) body.push(input(S, 'expected', W.fixture.expected, { mono: true, area: true, hint: W.fixture.expectedHint }));
+    else body.push(`<div class="fld"><span>${esc(W.fixture.outcome)}</span>${choices(S, 'outcome', (circ?.then?.variants ?? []).map((/** @type {any} */ v) => ({ value: v.id, word: v.id, glyph: D.engine.kinds.outcomes[v.classification] })))}</div>`);
     const need = (circ?.given?.fields ?? []).filter((/** @type {any} */ x) => x.required).map((/** @type {any} */ x) => x.name);
     const o = objectIn(f.input);
-    body.push(foot(D, W.fixture.ok, !o || !f.outcome || need.some((/** @type {string} */ n) => o[n] === undefined || o[n] === '')));
+    body.push(foot(D, W.fixture.ok, !o || (D.liveCatalogue ? !objectIn(f.expected) : !f.outcome) || need.some((/** @type {string} */ n) => o[n] === undefined || o[n] === '')));
   } else if (ed.id === 'route') {
     const c = commandOf(S.E, ed.key);
     const record = { ...c, route: String(f.path ?? '').trim() ? { method: f.method, path: String(f.path).trim() } : null, callers: callersIn(D, f) };
@@ -278,15 +285,31 @@ export function editorOf(S, D) {
     const pick = q && !D.estate.includes(q) ? D.estate.filter((/** @type {string} */ x) => x.includes(q)).slice(0, D.look.lens.most) : [];
     const id = String(f.id ?? '').trim();
     const okId = /^[a-z][a-z0-9-]*$/.test(id) && !S.E.commands.some((/** @type {any} */ c) => c.id === id) && !S.E.circuits[id];
-    const tpl = K.templates.find((/** @type {any} */ x) => x.id === f.template) ?? K.templates[0], named = String(tpl.calls).includes('{target}');
-    const draft = okId && (q || !named) ? draftOf(D, f) : null;
+    const templates = D.liveCatalogue ? [K.templates[0], { id: 'ports', word: W.new.portsTitle, glyph: 'assembly', calls: '', about: W.new.portsAbout }] : K.templates;
+    const tpl = templates.find((/** @type {any} */ x) => x.id === f.template) ?? K.templates[0], named = String(tpl.calls).includes('{target}');
+    let draft = null, error = '';
+    if (okId && (q || !named)) {
+      try {
+        const next = draftOf(D, f);
+        if (D.liveCatalogue) operationOf(next.record, null, next.circuit.authored.routeInput);
+        draft = next;
+      } catch (e) {
+        error = fill(W.new.invalid, { code: e instanceof SyntaxError ? 'JSON_INVALID' : /** @type {Error} */ (e).message });
+      }
+    }
     body.push(h(W.new.title, 'plus'), `<p class="ed-note">${esc(W.new.note)}</p>`);
-    body.push(`<div class="fld"><span>${esc(W.new.template)}</span>${choices(S, 'template', K.templates.map((/** @type {any} */ x) => ({ value: x.id, word: x.word, glyph: x.glyph })))}</div>`, `<p class="ed-note">${esc(tpl.about)}</p>`);
+    body.push(`<div class="fld"><span>${esc(W.new.template)}</span>${choices(S, 'template', templates.map((/** @type {any} */ x) => ({ value: x.id, word: x.word, glyph: x.glyph })))}</div>`, `<p class="ed-note">${esc(tpl.about)}</p>`);
     body.push(input(S, 'id', W.new.id, { mono: true, hint: W.new.idHint }));
     if (named) body.push(input(S, 'target', W.new.target, { mono: true, hint: W.new.targetHint }));
     if (named && pick.length) body.push(`<div class="opts ac-pick">${pick.map((/** @type {string} */ x) => btn(`opt:target:${x}`, { opt: { name: 'target', value: x } }, `${icon('cube')}<span>${esc(x)}</span>`, 'opt')).join('')}</div>`);
-    body.push(`<div class="fld"><span>${esc(W.new.domain)}</span>${choices(S, 'domain', Object.entries(K.domains).map(([value, v]) => ({ value, word: /** @type {any} */ (v).word, glyph: /** @type {any} */ (v).glyph })))}</div>`);
+    if (!D.liveCatalogue) body.push(`<div class="fld"><span>${esc(W.new.domain)}</span>${choices(S, 'domain', Object.entries(K.domains).map(([value, v]) => ({ value, word: /** @type {any} */ (v).word, glyph: /** @type {any} */ (v).glyph })))}</div>`);
     body.push(method, input(S, 'path', W.new.path, { mono: true, hint: W.new.pathHint }), who(W.new.callers));
+    if (D.liveCatalogue) {
+      body.push(input(S, 'meaning', W.new.meaning, { hint: W.new.meaningHint }), input(S, 'output', W.new.output, { mono: true, hint: W.new.outputHint }));
+      body.push(input(S, 'routeMeaning', W.new.routeMeaning, { hint: W.new.routeMeaningHint }), input(S, 'telemetry', W.new.telemetry, { mono: true, hint: W.new.telemetryHint }));
+      for (const field of named ? ['routeInput', 'request', 'answer'] : ['routeInput', 'ports']) body.push(input(S, field, W.new[field], { mono: true, area: true, hint: W.new[field + 'Hint'] }));
+    }
+    if (error) body.push(`<p class="ed-note" role="alert">${esc(error)}</p>`);
     const would = draft ? wouldOf(S, D, draft.record, draft.circuit) : [];
     if (would.length) body.push(`<p class="ed-note">${icon('alert')}${esc(W.new.found)}</p>`, wouldList(D, would));
     body.push(foot(D, W.new.ok, !draft));
@@ -299,7 +322,7 @@ export function commitOf(S, D) {
   const ed = S.editor, f = S.form ?? {};
   if (ed.id === 'fixture') {
     const c = commandOf(S.E, ed.key);
-    return { edits: [{ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'fixtures', value: [...c.fixtures, { input: objectIn(f.input), expected: null, outcome: f.outcome }] }], add: null, sel: S.sel };
+    return { edits: [{ verb: 'set', cap: ed.key, kind: 'command', key: ed.key, field: 'fixtures', value: [...c.fixtures, { input: objectIn(f.input), expected: objectIn(f.expected), outcome: D.liveCatalogue ? JSON.stringify(objectIn(f.expected)) : f.outcome }] }], add: null, sel: S.sel };
   }
   if (ed.id === 'route') {
     const c = commandOf(S.E, ed.key);
@@ -310,7 +333,7 @@ export function commitOf(S, D) {
     return { edits, add: null, sel: S.sel };
   }
   if (ed.id === 'retire') return { edits: [{ verb: 'remove', cap: ed.key, kind: 'command', key: ed.key }], add: null, sel: S.sel };
-  if (ed.id === 'new') { const id = String(f.id).trim(); return { edits: [], add: { template: f.template, id, target: String(f.target ?? '').trim(), domain: f.domain, method: f.method, path: String(f.path ?? '').trim(), callers: callersIn(D, f) }, sel: `command:${id}` }; }
+  if (ed.id === 'new') { const id = String(f.id).trim(); return { edits: [], add: commandInput(D, f), sel: `command:${id}` }; }
   return { edits: [], add: null, sel: S.sel };
 }
 
@@ -330,10 +353,12 @@ export function changesOf(S, D) {
   });
   const live_ = S.E.commands.filter(live);
   const checks = [
+    ...(D.active && S.basis && S.basis !== D.active.catalogDigest ? [{ ok: false, word: D.surface.catalogue.page.stale }] : []),
+    ...(D.liveCatalogue && !D.active ? [{ ok: false, word: fill(D.surface.catalogue.page.publishUnavailable, { code: D.readFailure }) }] : []),
     ...(refusing.length ? refusing.map((f) => ({ ok: false, word: fill(W.refusing, { code: f.rule.refuses, id: f.key, title: f.rule.title }) })) : [{ ok: true, word: W.none }]),
     { ok: live_.every((/** @type {any} */ c) => c.fixtures.length), word: fill(W.fixtures, { n: live_.filter((/** @type {any} */ c) => c.fixtures.length).length, of: live_.length }) },
   ];
-  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, m: caps.length }) : S.X.staged.length ? W.engOnly : W.empty)}</p></div><div class="chips">${btn('changes:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(W.publish)}</span>`, 'act primary', !S.changes.length || refusing.length > 0)}</div></header>${S.changes.length || !S.X.staged.length ? `<div class="cs"><ul class="cs-list">${groups.join('')}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon('info')}<span>${esc(W.how)}</span></li></ul></div>` : ''}${engChangesOf(S, D)}</section>`;
+  return `<section class="lens panel" aria-label="${esc(W.title)}"><header class="lens-head tone-blue"><span class="medal">${icon('proposal')}</span><div class="lens-title"><h2>${esc(W.title)}</h2><p>${esc(S.changes.length ? fill(W.sub, { n: S.changes.length, m: caps.length }) : S.X.staged.length ? W.engOnly : W.empty)}</p></div><div class="chips">${D.liveCatalogue && S.changes.length ? btn('changes:discard', { discard: true }, esc(D.surface.catalogue.page.discard), 'act ghost', !!S.publishing) : ''}${btn('changes:publish', { act: 'publish' }, `${icon('publish')}<span>${esc(W.publish)}</span>`, 'act primary', !S.changes.length || refusing.length > 0 || !!S.publishing || (D.liveCatalogue && (!D.active || (S.basis && S.basis !== D.active.catalogDigest))))}</div></header>${S.changes.length || !S.X.staged.length ? `<div class="cs"><ul class="cs-list">${groups.join('')}</ul><ul class="cs-checks">${checks.map((k) => `<li class="${k.ok ? 'ok' : 'no'}">${icon(k.ok ? 'check-circle' : 'alert')}<span>${esc(k.word)}</span></li>`).join('')}<li class="note">${icon('info')}<span>${esc(W.how)}</span></li></ul></div>` : ''}${engChangesOf(S, D)}</section>`;
 }
 
 // ------------------------------------------------------------------ popups

@@ -51,7 +51,7 @@ or "execution runtime". The
   The API catalogue (`/circuit/api-catalogue`) is drawn by Maintenance's engine. Both read only
   published reads and draw what none carries as its absence. Only the person's word admits runs:
   - in Maintenance, Run it and Run checks;
-  - in the API catalogue, Activate, Roll back and Read again.
+  - in the API catalogue, Publish, Activate, Roll back and Read again.
 
   Their contracts, data and code are their own source, in `live-circuit/circuit/workbench/` and
   `live-circuit/circuit/api-catalogue/`. Read the

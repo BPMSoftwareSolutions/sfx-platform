@@ -41,7 +41,7 @@ export function catalogueOf(base, receipts) {
   };
   let active = null;
   for (const r of oldest) {
-    if (r.operation === 'publish' && r.status === 'PUBLISHED' && r.candidateDigest) {
+    if (r.operation === 'publish' && r.status === 'PUBLISHED' && ok(r) && r.candidateDigest) {
       const g = genFor(r.generation, r.candidateDigest);
       if (g) { g.publish ??= r.runId; g.follows ??= r.previousCatalogDigest ?? null; }
     }
@@ -56,7 +56,7 @@ export function catalogueOf(base, receipts) {
       }
       active = r.candidateDigest;
     }
-    if (r.operation === 'read' && r.status === 'READ' && r.previousCatalogDigest) {
+    if (r.operation === 'read' && r.status === 'READ' && ok(r) && r.previousCatalogDigest) {
       active = r.previousCatalogDigest;
       const g = gens.get(r.previousCatalogDigest);
       if (g && !g.read) g.read = r.runId;

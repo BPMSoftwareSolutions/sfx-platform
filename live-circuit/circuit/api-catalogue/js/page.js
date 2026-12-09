@@ -11,10 +11,9 @@
  * estate's catalogue, for the capabilities a new command may call. Behind the page, two at a time and drawn as each arrives: the host
  * (js/host-of.js), from the hosted-execution profile it publishes, the newest completed publisher run's events and the newest completed
  * verify-capability-evolution run's receipt and run; and the catalogue's own circuits, from the estate where it lists them, else from the
- * events of the newest completed run that carries each (js/run-circuit-of.js). What no published read carries (the commands, their
- * circuits, the parts of the host no read carries) is drawn as not read yet. Opening admits nothing. Only the person's word admits
- * publish-host-capabilities (POST /workspace/runs): Activate, Roll back and Read again. Publish needs every document of the catalogue,
- * which no published read carries, and says so. The open command and the part are in the address (open, sel); the change set is kept in
+ * events of the newest completed run that carries each (js/run-circuit-of.js). The active read supplies every document and route.
+ * Opening admits nothing. Only Publish, Activate, Roll back and Read again admit publish-host-capabilities (POST /workspace/runs).
+ * The open command and the part are in the address (open, sel); the change set is kept in
  * the tab's session storage (sfx.api-catalogue.changes).
  *
  * Below the catalogue, the engineering it runs on (js/areas.js), each area drawn from the reads data/commands.json names, read behind the
@@ -42,10 +41,11 @@ import { circuitOf } from '../../workbench/js/circuit-of.js';
 import { started } from '../../workbench/js/runs.js';
 import { A } from './data.js';
 import { catalogueOf, PUBLISHER, publisherAdmission } from './catalogue-of.js';
+import { ACTIVE, activeRead, withActive, publicationOf, published, savedChanges, restoreChanges } from './publication.js';
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
-import { genOf, neededOf } from './model.js';
+import { genId, genOf, neededOf } from './model.js';
 import { partOf } from './lens.js';
 import { draftOfEditor } from './areas.js';
 import { changeOf } from './engineering.js';
@@ -119,7 +119,17 @@ let hostRead = /** @type {{ profile: any, events: any[] | null, proof: { output:
 /** The capabilities the estate lists, or null where its catalogue could not be read. @type {string[] | null} */
 let listed = null;
 /** The catalogue from every receipt read, with the host read behind it. */
-const catalogueNow = () => hostOf(catalogueOf(A.catalogue, receipts), hostRead);
+const catalogueNow = () => withActive(hostOf(catalogueOf(A.catalogue, receipts), hostRead), D?.active);
+async function readActive() {
+  try {
+    const body = await read.first(ACTIVE);
+    if (body?.code && !body.manifest) return { active: null, readFailure: body.code };
+    return { active: activeRead(body, new Date().toISOString()), readFailure: null };
+  } catch (error) {
+    const e = /** @type {any} */ (error);
+    return { active: null, readFailure: e.body?.error?.code ?? e.body?.code ?? (e.status ? `HTTP_${e.status}` : e.message === 'HOST_CATALOG_INCOMPLETE' ? e.message : 'HOST_CATALOG_UNAVAILABLE') };
+  }
+}
 /** @type {any} */
 let D;
 /** @type {any} */
@@ -161,10 +171,12 @@ async function openObject(key) {
 }
 
 /** The catalogue again from every receipt read and the host read, keeping where the person stands and what they staged. */
-function restate() {
+function restate(reset = false) {
   D.catalogue = catalogueNow();
-  const fresh = initial(D, { framed: true });
-  S = { ...S, gens: fresh.gens, pointer: fresh.pointer };
+  const fresh = initial({ ...D, circuits: { ...D.circuits, ...D.active?.circuits } }, { framed: true });
+  const staged = reset ? null : savedChanges(S);
+  S = restoreChanges({ ...S, gens: fresh.gens, pointer: fresh.pointer, E: fresh.E, changes: [], basis: null }, staged);
+  if (S.view === 'circuit' && !S.E.circuits[S.cap]) S = { ...S, view: 'catalogue', cap: null, sel: null };
   render({ glide: false });
 }
 
@@ -241,7 +253,7 @@ function keep(S) {
   } catch { /* a session that keeps nothing loses the staged changes at a reload, never sooner */ }
   try {
     if (!S.changes.length) { sessionStorage.removeItem(KEPT); return; }
-    sessionStorage.setItem(KEPT, JSON.stringify({ changes: S.changes, commands: S.E.commands, circuits: Object.fromEntries(S.E.commands.map((/** @type {any} */ c) => [c.id, S.E.circuits[c.id]]).filter(([, c]) => c)) }));
+    sessionStorage.setItem(KEPT, JSON.stringify(savedChanges(S)));
   } catch { /* a session that keeps nothing loses the change set at a reload, never sooner */ }
 }
 /** @param {any} S */
@@ -253,7 +265,7 @@ function kept(S) {
   try {
     const k = JSON.parse(sessionStorage.getItem(KEPT) ?? 'null');
     if (!k?.changes?.length) return S;
-    return { ...S, changes: k.changes, E: { ...S.E, commands: k.commands ?? S.E.commands, circuits: { ...S.E.circuits, ...k.circuits } } };
+    return restoreChanges(S, k);
   } catch { return S; }
 }
 
@@ -374,7 +386,21 @@ async function dispatch(c) {
   if (c.theme) return theme.set(theme.now() === 'dark' ? 'light' : 'dark');
   if (c.cam) return camCommand(c.cam);
   if (c.open && !S.E.circuits[c.open] && !(await circuitFor(c.open))) return toast(fill(P.circuitUnread, { id: c.open }));
-  if (c.act === 'publish') return toast(P.publishUnavailable);
+  if (S.publishing && (c.edit || c.commit || c.discard || ['publish', 'read', 'activate', 'rollback', 'forward'].includes(c.act))) return;
+  if (c.discard) {
+    if (S.changes.length && window.confirm(P.confirmDiscard)) {
+      S = { ...S, sel: null, editor: null, toast: null };
+      restate(true);
+      stand(false);
+    }
+    return;
+  }
+  if (c.act === 'publish') {
+    if (S.editor) return;
+    if (!D.active) return toast(fill(P.publishUnavailable, { code: D.readFailure }));
+    try { return publisher(publicationOf(S, D)); }
+    catch (e) { return toast(fill(P.publishFailed, { code: /** @type {Error} */ (e).message })); }
+  }
   if (c.act === 'try') return toast(P.tryUnavailable);
   if (c.act === 'read') return publisher({ operation: 'read' });
   if (c.act === 'activate' || c.act === 'rollback' || c.act === 'forward') {
@@ -470,13 +496,45 @@ async function engStore() {
 
 /** publish-host-capabilities admitted on the person's word: it is followed to its end, and its receipt read into the lineage. @param {any} payload */
 async function publisher(payload) {
+  if (S.publishing) return;
+  S = { ...S, publishing: true };
+  try {
+    await followPublisher(payload);
+  } catch {
+    toast(fill(P.refused, { operation: payload.operation, code: 'NETWORK' }));
+  } finally {
+    S = { ...S, publishing: false };
+    render({ glide: false });
+  }
+}
+
+/** @param {any} payload */
+async function followPublisher(payload) {
   toast(fill(P.admitting, { operation: payload.operation }));
   const r = await started(call, stream, publisherAdmission(payload), (/** @type {string} */ runId) => toast(fill(P.following, { run: runId.slice(0, 8) })));
   if (!r.output) return toast(fill(P.refused, { operation: payload.operation, code: r.code ?? 'RUN_UNFINISHED' }));
   const receipt = { runId: /** @type {string} */ (r.runId), output: r.output?.output ?? r.output };
-  receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
-  restate();
   const code = receipt.output?.failures?.[0]?.code;
+  const isPublish = payload.operation === 'publish';
+  if (isPublish && !published(receipt.output, payload, receipt.runId)) return toast(fill(P.publishFailed, { code: (code ?? 'HOST_CATALOG_RECEIPT_INVALID') + ' · ' + receipt.runId }));
+  receipts = [receipt, ...receipts.filter((x) => x.runId !== receipt.runId)];
+  if (isPublish) {
+    const id = genId(receipt.output.generation, receipt.output.candidateDigest);
+    S = { ...S, view: 'catalogue', cap: null, sel: 'gen:' + id, panel: null, editor: null, form: {}, toast: fill(P.published, { id }) };
+    restate(true);
+    stand(true);
+    return;
+  }
+  if (!code && ['ACTIVATED', 'READ'].includes(receipt.output?.status)) {
+    // A pointer change invalidates the previous read immediately, including the list of served commands.
+    Object.assign(D, { active: null, readFailure: 'HOST_CATALOG_REFRESHING' });
+    restate();
+    Object.assign(D, await readActive());
+    const digest = receipt.output.status === 'READ' ? receipt.output.previousCatalogDigest : receipt.output.candidateDigest;
+    if (D.active && D.active.catalogDigest !== digest) Object.assign(D, { active: null, readFailure: 'HOST_CATALOG_CHANGED' });
+  }
+  restate();
+  stand(false);
   toast(code ? fill(P.refused, { operation: payload.operation, code }) : fill(P.answered, { status: receipt.output?.status ?? '—', operation: payload.operation, run: receipt.runId.slice(0, 8) }));
 }
 
@@ -555,28 +613,33 @@ addEventListener('popstate', () => { S = at({ ...S, toast: null }); unpop(); ren
 // ------------------------------------------------------------------ start: the reads, once everything above stands
 
 try {
-  const rows = (retainedRows(await read(`/workspace/retained-runs?${new URLSearchParams({ limit: '200', capabilityId: PUBLISHER.capability })}`)) ?? [])
+  const [historyRead, source, estate] = await Promise.all([
+    read(`/workspace/retained-runs?${new URLSearchParams({ limit: '200', capabilityId: PUBLISHER.capability })}`).catch(() => null),
+    readActive(), catalogueRead(read).catch(() => null),
+  ]);
+  const rows = (retainedRows(historyRead) ?? [])
     .sort((/** @type {any} */ a, /** @type {any} */ b) => String(b.startedAt ?? '').localeCompare(String(a.startedAt ?? '')));
   said(fill(P.receipts, { n: Math.min(4, rows.length), of: rows.length }));
   // The newest receipts first, so the pointer stands before the lineage behind it is read.
   receipts = await Promise.all(rows.slice(0, 4).map((/** @type {any} */ r) => receiptRead(r.runId)));
-  const estate = await catalogueRead(read).catch(() => null);
   const models = { $schema: 'contracts/models.schema.json', about: W.surface.page.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } };
-  D = { ...A, catalogue: catalogueNow(), circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models }, needed: neededOf(A), declarations: estate ? estate.length : null, ...engineeringParts(A, answers, opened) };
+  D = { ...A, ...source, liveCatalogue: true, circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models }, needed: neededOf(A), declarations: estate ? estate.length : null, ...engineeringParts(A, answers, opened) };
+  D.catalogue = catalogueNow();
   listed = estate ? D.estate : null;
   // The publisher's newest completed run, from the rows already read.
   newest.set(PUBLISHER.capability, Promise.resolve(rows.find((/** @type {any} */ r) => r.state === 'completed') ?? null));
   // A circuit the address opens is read before the page stands on it.
   const open = new URLSearchParams(location.search).get('open');
-  if (open && (D.estate.includes(open) || Object.hasOwn(OWN, open))) { said(fill(W.surface.page.readingCircuit, { id: open })); await circuitFor(open); }
-  S = kept(at(initial(D, { framed: true })));
+  if (open && !D.active?.circuits[open] && (D.estate.includes(open) || Object.hasOwn(OWN, open))) { said(fill(W.surface.page.readingCircuit, { id: open })); await circuitFor(open); }
+  S = at(kept(initial({ ...D, circuits: { ...D.circuits, ...D.active?.circuits } }, { framed: true })));
   render({ glide: false });
   app.removeAttribute('aria-busy');
   stand(false);
   // The rest of the lineage, read in the background and drawn as it arrives.
   void (async () => {
     for (let i = 4; i < rows.length; i += 8) {
-      receipts = [...receipts, ...(await Promise.all(rows.slice(i, i + 8).map((/** @type {any} */ r) => receiptRead(r.runId))))];
+      const older = await Promise.all(rows.slice(i, i + 8).map((/** @type {any} */ r) => receiptRead(r.runId)));
+      receipts = [...receipts, ...older];
       restate();
     }
   })();
