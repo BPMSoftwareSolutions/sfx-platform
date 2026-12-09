@@ -460,6 +460,7 @@
     "owner-sql"
    ],
    "capabilities": [
+    "execute-estate-sql",
     "apply-estate-sql-change",
     "record-estate-sql-object",
     "read-estate-sql-inventory",
@@ -480,6 +481,7 @@
    "database": "identity",
    "about": "The identity database’s objects as it holds them: the run evidence and the agent conversations. Changed the same way as the estate’s, on the identity database. The identity database keeps no record of changes, so none is drawn as drifted.",
    "capabilities": [
+    "execute-estate-sql",
     "apply-estate-sql-change",
     "read-estate-sql-inventory",
     "read-estate-sql-object"
@@ -697,7 +699,252 @@
     "capability": "apply-estate-sql-change",
     "word": "Changes another database",
     "what": "apply-estate-sql-change takes the database it changes, so the identity database's objects change the same way (the estate's apply-data-source-revision does this today)."
+   },
+   "sql-any": {
+    "capability": "execute-estate-sql",
+    "word": "Runs any T-SQL",
+    "what": "Everything SSMS runs: grants, users, data, several statements, GO between batches, a SELECT’s rows. Today apply-estate-sql-change takes one object’s whole source and refuses the rest; execute-estate-sql runs it all and records each change."
    }
   }
+ },
+ "sql": {
+  "folders": [
+   {
+    "id": "tables",
+    "word": "Tables",
+    "types": [
+     "U"
+    ],
+    "newName": "new_table"
+   },
+   {
+    "id": "views",
+    "word": "Views",
+    "types": [
+     "V"
+    ],
+    "newName": "new_view"
+   },
+   {
+    "id": "procedures",
+    "word": "Stored Procedures",
+    "types": [
+     "P"
+    ],
+    "newName": "new_procedure"
+   },
+   {
+    "id": "table-functions",
+    "word": "Table-valued Functions",
+    "types": [
+     "IF",
+     "TF"
+    ],
+    "newName": "new_function"
+   },
+   {
+    "id": "scalar-functions",
+    "word": "Scalar-valued Functions",
+    "types": [
+     "FN"
+    ],
+    "newName": "new_function"
+   },
+   {
+    "id": "triggers",
+    "word": "Triggers",
+    "types": [
+     "TR"
+    ],
+    "newName": "new_trigger"
+   }
+  ],
+  "table": "SELECT TOP (1000) *\nFROM [{schema}].[{name}];\n",
+  "statements": {
+   "go": "^[ \\t]*GO[ \\t]*$",
+   "modify": "^(\\s*)CREATE\\s+(PROCEDURE|PROC|FUNCTION|VIEW|TRIGGER)\\b",
+   "module": "^\\s*(CREATE\\s+OR\\s+ALTER|CREATE|ALTER)\\s+(PROCEDURE|PROC|FUNCTION|VIEW|TRIGGER)\\s+(\\[?[A-Za-z_]\\w*\\]?)\\.(\\[?[A-Za-z_]\\w*\\]?)",
+   "drop": "^\\s*DROP\\s+(PROCEDURE|PROC|FUNCTION|VIEW|TRIGGER|TABLE)\\s+(IF\\s+EXISTS\\s+)?(\\[?[A-Za-z_]\\w*\\]?)\\.(\\[?[A-Za-z_]\\w*\\]?)",
+   "addColumn": "^\\s*ALTER\\s+TABLE\\s+(\\[?[A-Za-z_]\\w*\\]?)\\.(\\[?[A-Za-z_]\\w*\\]?)\\s+ADD\\s+(\\[?[A-Za-z_]\\w*\\]?)\\s+([A-Za-z]+(?:\\s*\\([^)]*\\))?)\\s*(NOT\\s+NULL|NULL)?",
+   "createTable": "^\\s*CREATE\\s+TABLE\\s+(\\[?[A-Za-z_]\\w*\\]?)\\.(\\[?[A-Za-z_]\\w*\\]?)\\s*\\(",
+   "select": "^\\s*(SELECT|WITH)\\b",
+   "like": "\\b(name|schema_name|ROUTINE_NAME|SCHEMA_NAME\\(schema_id\\))\\s*(?:LIKE|=)\\s*N?'([^']*)'",
+   "top": "\\bTOP\\s*\\(?\\s*(\\d+)"
+  },
+  "types": {
+   "PROCEDURE": "P",
+   "VIEW": "V",
+   "TRIGGER": "TR",
+   "returns": {
+    "table": "RETURNS\\s+@\\w+\\s+TABLE",
+    "inline": "RETURNS\\s+TABLE"
+   }
+  },
+  "views": {
+   "sys.objects": null,
+   "sys.all_objects": null,
+   "sys.procedures": "P",
+   "sys.views": "V",
+   "sys.tables": "U",
+   "sys.triggers": "TR",
+   "INFORMATION_SCHEMA.ROUTINES": null
+  },
+  "columns": [
+   "schema_name",
+   "name",
+   "type",
+   "type_desc",
+   "modify_date"
+  ],
+  "keywords": [
+   "ADD",
+   "ALL",
+   "ALTER",
+   "AND",
+   "ANY",
+   "APPLY",
+   "AS",
+   "ASC",
+   "BEGIN",
+   "BETWEEN",
+   "BIGINT",
+   "BIT",
+   "BREAK",
+   "BY",
+   "CASE",
+   "CAST",
+   "CATCH",
+   "CHAR",
+   "CHECK",
+   "CLOSE",
+   "COALESCE",
+   "COLUMN",
+   "COMMIT",
+   "CONSTRAINT",
+   "CONTINUE",
+   "CONVERT",
+   "COUNT",
+   "CREATE",
+   "CROSS",
+   "CURSOR",
+   "DATABASE",
+   "DATE",
+   "DATETIME",
+   "DATETIME2",
+   "DATETIMEOFFSET",
+   "DEALLOCATE",
+   "DECIMAL",
+   "DECLARE",
+   "DEFAULT",
+   "DELETE",
+   "DENY",
+   "DESC",
+   "DISTINCT",
+   "DROP",
+   "ELSE",
+   "END",
+   "EXEC",
+   "EXECUTE",
+   "EXISTS",
+   "FETCH",
+   "FLOAT",
+   "FOR",
+   "FOREIGN",
+   "FROM",
+   "FULL",
+   "FUNCTION",
+   "GO",
+   "GRANT",
+   "GROUP",
+   "HAVING",
+   "IDENTITY",
+   "IF",
+   "IN",
+   "INDEX",
+   "INNER",
+   "INSERT",
+   "INT",
+   "INTO",
+   "IS",
+   "JOIN",
+   "JSON",
+   "KEY",
+   "LEFT",
+   "LIKE",
+   "MAX",
+   "MERGE",
+   "MIN",
+   "NOCOUNT",
+   "NOT",
+   "NULL",
+   "NVARCHAR",
+   "OF",
+   "OFF",
+   "ON",
+   "OPEN",
+   "OPENJSON",
+   "OR",
+   "ORDER",
+   "OUTER",
+   "OUTPUT",
+   "OVER",
+   "PARTITION",
+   "PATH",
+   "PRIMARY",
+   "PRINT",
+   "PROC",
+   "PROCEDURE",
+   "RAISERROR",
+   "REFERENCES",
+   "RETURN",
+   "RETURNS",
+   "REVOKE",
+   "RIGHT",
+   "ROLLBACK",
+   "ROW_NUMBER",
+   "SCHEMA",
+   "SELECT",
+   "SET",
+   "SMALLINT",
+   "SUM",
+   "TABLE",
+   "THEN",
+   "THROW",
+   "TINYINT",
+   "TO",
+   "TOP",
+   "TRAN",
+   "TRANSACTION",
+   "TRIGGER",
+   "TRY",
+   "TRY_CONVERT",
+   "UNION",
+   "UNIQUE",
+   "UNIQUEIDENTIFIER",
+   "UPDATE",
+   "USE",
+   "VALUES",
+   "VARBINARY",
+   "VARCHAR",
+   "VIEW",
+   "WHEN",
+   "WHERE",
+   "WHILE",
+   "WITH",
+   "WITHOUT_ARRAY_WRAPPER",
+   "XACT_ABORT",
+   "JSON_VALUE",
+   "JSON_QUERY",
+   "ISJSON",
+   "SYSUTCDATETIME",
+   "GETUTCDATE",
+   "NEWID",
+   "LEN",
+   "ISNULL",
+   "NULLIF",
+   "IIF",
+   "STRING_AGG",
+   "CONCAT"
+  ]
  }
 }

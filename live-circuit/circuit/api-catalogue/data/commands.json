@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/commands.schema.json",
- "about": "Every command the API catalogue's engineering areas call, read or name, as sfx-platform integrates the sfx-website design api-catalogue-maintenance (revision ed0ac6b0, README “Engineering, below the catalogue”). A read answers by its route through the workspace adapter, so opening an area admits no run. A run is admitted through POST /runs on the person's word, its request whole at its input's root. A command a run calls, or that Maintenance calls, is named so each step of a change says what does it; the page never calls it. Each command has its own ID: where the design named a command by an ID the estate already declares (plan-infrastructure, apply-infrastructure-plan, store-credential), the catalogue's command is named apart, and the estate's capability is what it calls today (`today`), as every catalogue command names what it calls. `status` is what was read on `read`; a read that answers is served whatever this says. `request` and `answer` name a definition in contracts/engineering.schema.json, which holds what the page sends and what it draws from.",
+ "about": "Every command the API catalogue's engineering areas call, read or name, as sfx-platform integrates the sfx-website design api-catalogue-maintenance (revision 8580dfd1, README “SQL, the way SSMS works it” and “Engineering, below the catalogue”). A read answers by its route through the workspace adapter, so opening an area admits no run. A run is admitted through POST /runs on the person's word, its request whole at its input's root. A command a run calls, or that Maintenance calls, is named so each step of a change says what does it; the page never calls it. Each command has its own ID: where the design named a command by an ID the estate already declares (plan-infrastructure, apply-infrastructure-plan, store-credential), the catalogue's command is named apart, and the estate's capability is what it calls today (`today`), as every catalogue command names what it calls. `status` is what was read on `read`; a read that answers is served whatever this says. `request` and `answer` name a definition in contracts/engineering.schema.json, which holds what the page sends and what it draws from.",
  "namespace": "sidefx:capabilities",
  "read": "2026-12-08",
  "absent": [
@@ -10,6 +10,17 @@
   "CAPABILITY_NOT_DECLARED"
  ],
  "commands": [
+  {
+   "id": "execute-estate-sql",
+   "kind": "run",
+   "status": "need",
+   "owner": "catalogue",
+   "request": "execute-estate-sql-request.v1",
+   "answer": "execute-estate-sql-result.v1",
+   "does": "Runs T-SQL as the operator the way SSMS runs it, on the estate or the identity database: each batch between GO lines in its own transaction, in order, any statement (CREATE, ALTER or CREATE OR ALTER of a module, CREATE TABLE, ALTER TABLE … ADD, DROP, a grant, several statements, a SELECT). It answers each batch's messages as SQL Server gives them and a SELECT's rows, reads back every object a batch changes by its SHA-256, and keeps every change in the record. SQL's F5 admits it, with nothing to stage and no preflight (design 8580dfd1, “SQL, the way SSMS works it”).",
+   "today": [],
+   "why": "Nothing ran."
+  },
   {
    "id": "read-estate-sql-inventory",
    "kind": "read",

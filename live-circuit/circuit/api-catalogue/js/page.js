@@ -23,6 +23,12 @@
  * and Store admit the command each step names, followed to its answer, which the step folds in; a command not published says so and the
  * change stays staged. A credential's value is sent only to a command a published read names as served, and is kept nowhere. The area open
  * is in the address (area); the staged engineering changes are kept in the tab's session storage (sfx.api-catalogue.engineering).
+ *
+ * SQL (js/sql.js) is one click from anywhere, laid out as SSMS is, and stands in the address (view=sql, db for the identity database). Its
+ * Object Explorer draws each database's inventory read; clicking an object reads it whole (read-estate-sql-object) into its tab. F5, Ctrl+E,
+ * Alt+X or Execute admits execute-estate-sql on the person's word with what the tab holds, or what is selected in it, in its batches, and the
+ * answer is drawn under the editor; Record what's installed admits record-estate-sql-object. A command not published says so on its message,
+ * and nothing changes. Alt+N opens a new query, Tab indents, and Enter in the filter opens the first match.
  */
 import { mountShell, theme } from '../../shell.js';
 import { readEventStream } from '../../observe-panel.js';
@@ -42,6 +48,8 @@ import { initial, step, view, popupOf } from './app.js';
 import { genOf, neededOf } from './model.js';
 import { partOf } from './lens.js';
 import { draftOfEditor } from './areas.js';
+import { changeOf } from './engineering.js';
+import { execRequestOf, tabOf } from './sql.js';
 import { engineeringParts, commandOf, objectLoaded, readsOf, routeOf, runByOf } from './engineering-of.js';
 import { admissionOf as engAdmissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './engineering-runs.js';
 
@@ -139,12 +147,15 @@ async function readEngineering() {
   }
 }
 /** An object opened, read whole once: its source, what it uses and is used by, and the steps that run it. @param {string} key db:schema.name */
+const reading = new Set();
 async function openObject(key) {
-  if (S.X.src[key] || D.sources[key]) return;
+  if (S.X.src[key] || D.sources[key] || reading.has(key)) return;
+  reading.add(key);
   const db = key.slice(0, key.indexOf(':')), full = key.slice(key.indexOf(':') + 1), id = 'read-estate-sql-object';
   const r = await call(routeOf(A, id, { database: db, object: full })).catch(() => ({ status: 0, body: null, code: 'NETWORK' }));
   const loaded = r.status === 200 ? objectLoaded(key, r.body) : null;
   if (loaded) { opened.sources[key] = loaded; opened.runBy[full] = runByOf(r.body); Object.assign(D, engineeringParts(A, answers, opened)); }
+  reading.delete(key);
   S = step(S, { loaded: loaded ?? { key, error: fill(R.unreadSource, { command: id, code: r.code ?? `HTTP_${r.status}`, why: commandOf(A, id)?.why ?? '' }) } }, D);
   render({ glide: false });
 }
@@ -194,6 +205,7 @@ function at(S0) {
   const q = new URLSearchParams(location.search);
   let T = step(S0, { go: 'catalogue' }, D);
   const open = q.get('open'), sel = q.get('sel'), area = q.get('area');
+  if (q.get('view') === 'sql') return step(T, { sql: D.engineering.databases.some((/** @type {any} */ d) => d.id === q.get('db')) ? q.get('db') : true }, D);
   if (open && T.E.circuits[open]) T = step(T, { open }, D);
   else if (area && Object.hasOwn(D.kinds.areas, area) && D.kinds.areas.order.includes(area)) T = step(T, { area }, D);
   if (sel) T = step(T, { sel }, D);
@@ -202,6 +214,12 @@ function at(S0) {
 /** @param {any} S */
 function addressOf(S) {
   const q = new URLSearchParams();
+  if (S.view === 'sql') {
+    q.set('view', 'sql');
+    const db = tabOf(S)?.db;
+    if (db && db !== D.engineering.databases[0]?.id) q.set('db', db);
+    return `${ADDRESS}?${q}`;
+  }
   if (S.view === 'circuit' && S.cap) q.set('open', S.cap);
   if (S.view === 'area' && S.area) q.set('area', S.area);
   if (S.sel) q.set('sel', S.sel);
@@ -266,7 +284,15 @@ function render(o = {}) {
   camera(o.glide !== false);
   for (const b of app.querySelectorAll('[data-t="cam:fit"]')) b.classList.toggle('on', cam.follow);
   for (const b of app.querySelectorAll('[data-t="cam:expand"]')) b.classList.toggle('on', surface.classList.contains('is-expanded'));
+  syncCode();
 }
+
+/** The highlighted source under SQL's editor follows the editor's scroll. */
+function syncCode() {
+  const ta = /** @type {HTMLTextAreaElement | null} */ (app.querySelector('.sx-ta')), hl = /** @type {HTMLElement | null} */ (app.querySelector('.sx-hl'));
+  if (ta && hl) { hl.scrollTop = ta.scrollTop; hl.scrollLeft = ta.scrollLeft; }
+}
+app.addEventListener('scroll', (ev) => { if (/** @type {HTMLElement} */ (ev.target).matches?.('.sx-ta')) syncCode(); }, true);
 
 /** Frame the drawing: what is open while following (gliding when it changes), otherwise where the person left it. @param {boolean} glide */
 function camera(glide) {
@@ -325,7 +351,9 @@ function camCommand(k) {
 function pop(t) {
   const el = app.querySelector(`.canvas [data-t="${CSS.escape(t)}"]`);
   if (!el) return;
-  popEl.innerHTML = popupOf(S, D, t);
+  const html = popupOf(S, D, t);
+  if (!html) { unpop(); return; }
+  popEl.innerHTML = html;
   popEl.hidden = false;
   const r = el.getBoundingClientRect(), p = popEl.getBoundingClientRect();
   let x = r.right + 12, y = r.top;
@@ -354,6 +382,8 @@ async function dispatch(c) {
     if (!g) return;
     return publisher({ operation: c.act === 'rollback' ? 'rollback' : 'activate', candidateDigest: g.digest });
   }
+  if (c.exec && S.view === 'sql') return sqlExec();
+  if (c.recordNow && S.view === 'sql') return sqlRecord(c.recordNow);
   if (c.preflight) return engPreflight();
   if (c.apply) return engApply(c.apply);
   if (c.store) return engStore();
@@ -365,6 +395,32 @@ async function dispatch(c) {
   stand(was.view !== S.view || was.cap !== S.cap || was.area !== S.area || was.sel !== S.sel);
   const { kind, key } = partOf(S.sel);
   if (S.view === 'area' && kind === 'obj' && key && S.sel !== was.sel) void openObject(key);
+  readOpenTab();
+}
+
+/** The object SQL's open tab shows, read whole where its source is not read yet. */
+function readOpenTab() {
+  const t = S.view === 'sql' ? tabOf(S) : null;
+  if (t?.key && t.text == null && !S.X.src[t.key]) void openObject(t.key);
+}
+
+/** F5: what the open tab holds, or what is selected in it, executed by execute-estate-sql on the person's word; its answer drawn under the editor. */
+async function sqlExec() {
+  const ta = /** @type {HTMLTextAreaElement | null} */ (app.querySelector('.sx-ta'));
+  const sel = ta && ta.selectionEnd > ta.selectionStart ? { from: ta.selectionStart, to: ta.selectionEnd } : {};
+  const tab = tabOf(S), q = execRequestOf(S, D, sel);
+  if (!tab || !q) return;
+  const ran = await engRun(q);
+  S = step(S, { exec: true, ...sel, tabId: tab.id, whole: String(tab.text), batches: q.request.batches, ran }, D);
+  render({ glide: false });
+}
+
+/** Record what's installed of an object changed outside the record: record-estate-sql-object admitted on the person's word. @param {string} key */
+async function sqlRecord(key) {
+  const q = requestOf(S, D, changeOf(S, D, { area: 'sql', verb: 'record', key }), 'commit');
+  const ran = await engRun(q);
+  S = step(S, { recordNow: key, ran }, D);
+  render({ glide: false });
 }
 
 /** A command admitted on the person's word, followed to its answer: what it said (js/engineering-runs.js ranOf). @param {{ command: string, request: any }} q */
@@ -468,6 +524,21 @@ app.addEventListener('keydown', (ev) => {
   if ((ev.key === 'Enter' || ev.key === ' ') && el.matches?.('[role="button"][data-cmd]:not(button)')) { ev.preventDefault(); void dispatch(JSON.parse(el.dataset.cmd ?? '{}')); }
 });
 addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && !document.querySelector('[data-pp-overlay]:not([hidden]), dialog[open]')) void dispatch({ up: true }); });
+// SQL's keys, as SSMS has them: F5, Ctrl+E or Alt+X executes; Alt+N a new query (a browser keeps Ctrl+N); Tab indents; Enter in the filter opens the first match.
+addEventListener('keydown', (ev) => {
+  if (S?.view !== 'sql' || document.querySelector('[data-pp-overlay]:not([hidden]), dialog[open]')) return;
+  const el = /** @type {HTMLElement} */ (ev.target), k = ev.key.toLowerCase();
+  if (ev.key === 'F5' || (ev.ctrlKey && k === 'e') || (ev.altKey && k === 'x')) { ev.preventDefault(); if (!app.querySelector('[data-t="sql:exec"]:disabled')) void dispatch({ exec: true }); return; }
+  if (ev.altKey && k === 'n') { ev.preventDefault(); /** @type {HTMLElement | null} */ (app.querySelector('[data-t="sql:new"]'))?.click(); return; }
+  if (ev.key === 'Enter' && el.matches?.('[data-form="filter"]')) { ev.preventDefault(); /** @type {HTMLElement | null} */ (app.querySelector('.sx-tree [data-first]'))?.click(); return; }
+  if (ev.key === 'Tab' && !ev.shiftKey && el.matches?.('.sx-ta')) {
+    ev.preventDefault();
+    const ta = /** @type {HTMLTextAreaElement} */ (el);
+    ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end');
+    S = step(S, { form: { sql: ta.value } }, D);
+    render({ glide: false });
+  }
+});
 app.addEventListener('input', (ev) => {
   const el = /** @type {HTMLInputElement} */ (ev.target);
   if (!el.dataset.form) return;
@@ -532,6 +603,7 @@ try {
     // An object the address opens, read whole.
     const { kind, key } = partOf(S.sel);
     if (S.view === 'area' && kind === 'obj' && key) await openObject(key);
+    readOpenTab();
   })();
 } catch (e) {
   said(fill(P.unavailable, { why: /** @type {Error} */ (e).message }));

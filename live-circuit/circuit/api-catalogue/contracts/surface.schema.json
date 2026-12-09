@@ -21,7 +21,8 @@
     "popup",
     "toasts",
     "player",
-    "engineering"
+    "engineering",
+    "sql"
   ],
   "$defs": {
     "words": {
@@ -249,11 +250,6 @@
                   },
                   "editor": {
                     "enum": [
-                      "sql-edit",
-                      "sql-rollback",
-                      "sql-new",
-                      "sql-column",
-                      "sql-drop",
                       "infra-edit",
                       "cred-store",
                       "release"
@@ -349,6 +345,10 @@
           }
         }
       ]
+    },
+    "sql": {
+      "$ref": "#/$defs/words",
+      "description": "SQL’s words: Object Explorer, the tabs, the toolbar, the panes and every message a run answers."
     }
   }
 }

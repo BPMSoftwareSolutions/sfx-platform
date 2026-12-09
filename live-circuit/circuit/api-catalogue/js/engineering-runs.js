@@ -16,6 +16,8 @@ import { absentCode } from './engineering-of.js';
 
 /** The statuses each command answers when it did what it was asked. */
 const DONE = Object.freeze({
+  // A batch's own error is SQL Server's answer, drawn in Messages as SSMS draws it; the batches after it ran.
+  'execute-estate-sql': ['EXECUTED', 'BATCH_FAILED'],
   'apply-estate-sql-change': ['PREFLIGHTED', 'COMMITTED'],
   'record-estate-sql-object': ['RECORDED'],
   'plan-infrastructure-change': ['PLANNED'],

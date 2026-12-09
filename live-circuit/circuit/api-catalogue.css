@@ -204,4 +204,111 @@
 .eg-absent .chip-g { color: var(--amber); }
 .eg-open { cursor: pointer; outline: none; }
 .eg-open:hover .ac-dom-box, .eg-open:focus-visible .ac-dom-box { stroke: var(--blue); stroke-width: 2.5; }
+
+/* ------------------------------------------------------------------ SQL, the way SSMS works it (js/sql.js) */
+.stage.v-sql { grid-template-rows: minmax(0, 1fr); }
+.v-sql .canvas { background-image: none; cursor: default; overflow: hidden; }
+.sx { position: absolute; inset: 0; display: grid; grid-template-columns: var(--sx-explorer) minmax(0, 1fr); min-height: 0; }
+.sx-explorer { display: grid; grid-template-rows: auto auto minmax(0, 1fr); min-height: 0; border-right: 1px solid var(--line); background: var(--bg2); }
+.sx-h { display: flex; align-items: center; gap: 8px; padding: 10px 12px 6px; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--ink3); }
+.sx-filter { display: flex; align-items: center; gap: 8px; margin: 0 10px 8px; padding: 0 10px; height: 34px; border-radius: 9px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink3); }
+.sx-filter:focus-within { border-color: var(--blue); }
+.sx-filter input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--ink); font: inherit; outline: none; }
+.sx-tree { overflow: auto; padding: 0 6px 16px; font-size: 13px; }
+.sx-kids { padding-left: 14px; }
+.sx-row { display: flex; align-items: center; min-width: 0; }
+.sx-node, .sx-obj { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; height: 26px; padding: 0 6px; border: 0; border-radius: 6px; background: transparent; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.sx-node:hover, .sx-obj:hover { background: var(--raise); }
+.sx-node span, .sx-obj span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx-node small { margin-left: auto; color: var(--ink3); font-size: 11.5px; }
+.sx-db .sx-node { font-weight: 600; }
+.sx-tw { width: 14px; height: 14px; color: var(--ink3); }
+.sx-obj { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 12.5px; }
+.sx-obj .ic { width: 15px; height: 15px; color: var(--tone); }
+.sx-obj.on { background: color-mix(in srgb, var(--blue) 18%, var(--panel)); box-shadow: inset 2px 0 0 var(--blue); }
+.sx-obj.drift > span { color: var(--amber); }
+.sx-flag { margin-left: auto; display: inline-grid; color: var(--amber); }
+.sx-flag.ok { color: var(--green); }
+.sx-flag .ic { width: 14px; height: 14px; color: currentColor; }
+.sx-add { width: 24px; height: 24px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--ink3); cursor: pointer; opacity: 0; }
+.sx-folder:hover .sx-add, .sx-add:focus-visible { opacity: 1; }
+.sx-add:hover { background: var(--raise); color: var(--green); }
+.sx-none, .sx-empty { margin: 10px 8px; color: var(--ink3); font-size: 12.5px; }
+.sx-main { display: grid; grid-template-rows: auto auto auto minmax(0, 1fr) var(--sx-pane); min-width: 0; min-height: 0; }
+.sx-main:not(:has(.sx-info)) { grid-template-rows: auto auto minmax(0, 1fr) var(--sx-pane); }
+.sx-tabs { display: flex; align-items: flex-end; gap: 2px; padding: 6px 8px 0; background: var(--bg2); border-bottom: 1px solid var(--line); overflow-x: auto; }
+.sx-tab { display: inline-flex; align-items: center; border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; background: var(--panel); color: var(--ink2); max-width: 340px; }
+.sx-tab.on { background: var(--bg); color: var(--ink); box-shadow: inset 0 2px 0 var(--blue); }
+.sx-tb-t { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 4px 0 12px; border: 0; background: transparent; color: inherit; font: 12.5px "JetBrains Mono", "Cascadia Code", Consolas, monospace; cursor: pointer; min-width: 0; }
+.sx-tb-t span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sx-dirty { font-style: normal; color: var(--amber); font-size: 10px; }
+.sx-x { width: 26px; height: 26px; display: grid; place-items: center; border: 0; border-radius: 6px; background: transparent; color: var(--ink3); cursor: pointer; margin-right: 4px; }
+.sx-x:hover { background: var(--raise); color: var(--ink); }
+.sx-x .ic { width: 14px; height: 14px; }
+.sx-new { margin: 0 0 4px 4px; }
+.sx-bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap; }
+.sx-tb { height: 32px; }
+.sx-tb kbd { font: 11px "JetBrains Mono", Consolas, monospace; padding: 1px 5px; border-radius: 5px; border: 1px solid var(--line2); color: var(--ink3); }
+.sx-tb.warn { border-color: color-mix(in srgb, var(--amber) 60%, var(--line2)); color: var(--amber); }
+.sx-dbs { display: inline-flex; padding: 3px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); }
+.sx-db-b { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--ink2); font: inherit; font-size: 12.5px; cursor: pointer; }
+.sx-db-b.on { background: color-mix(in srgb, var(--blue) 18%, var(--panel)); color: var(--ink); }
+.sx-db-b:disabled { opacity: .45; cursor: default; }
+.sx-fr { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; }
+.sx-fr input { width: 150px; height: 32px; padding: 0 9px; border-radius: 8px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink); font-size: 12.5px; }
+.sx-info { display: flex; align-items: center; gap: 6px; padding: 6px 10px; border-bottom: 1px solid var(--line); background: var(--bg); flex-wrap: wrap; }
+.sx-g { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; border: 1px solid var(--line2); background: var(--panel); color: var(--ink2); font: inherit; font-size: 12px; cursor: default; }
+button.sx-g { cursor: pointer; }
+.sx-g .ic { width: 14px; height: 14px; color: var(--tone, var(--ink3)); }
+.sx-g.tone-warn { border-color: color-mix(in srgb, var(--amber) 55%, var(--line2)); color: var(--amber); }
+.sx-g.tone-ok .ic { color: var(--green); }
+.sx-g:hover .pop, .sx-g:focus-visible .pop, .sx-m:hover .pop, .sx-m:focus-visible .pop { display: grid; }
+.sx-g .pop { left: 0; top: calc(100% + 6px); bottom: auto; white-space: pre-line; }
+.sx-code { position: relative; min-height: 0; overflow: hidden; background: var(--bg); }
+.sx-hl, .sx-ta { position: absolute; inset: 0; margin: 0; padding: 10px 14px 10px var(--sx-gutter); font: 13px/var(--sx-line) "JetBrains Mono", "Cascadia Code", Consolas, monospace; tab-size: 4; white-space: pre; overflow: auto; border: 0; }
+.sx-hl { color: var(--ink); pointer-events: none; overflow: hidden; }
+.sx-hl code { font: inherit; }
+.sx-hl .l { display: block; position: relative; min-height: var(--sx-line); }
+.sx-hl .l > i { position: absolute; left: calc(var(--sx-gutter) * -1); width: calc(var(--sx-gutter) - 14px); text-align: right; font-style: normal; color: var(--ink3); opacity: .7; user-select: none; }
+.sx-hl .k { color: var(--blue); font-weight: 600; }
+.sx-hl .s { color: #e5866b; }
+.sx-hl .c { color: var(--green); font-style: italic; opacity: .85; }
+.sx-hl .n { color: var(--gold); }
+.sx-hl .v { color: var(--violet); }
+.sx-hl .b { color: var(--cyan); }
+:scope[data-theme="light"] .sx-hl .s { color: #b4441f; }
+.sx-ta { background: transparent; color: transparent; caret-color: var(--ink); resize: none; outline: none; z-index: 1; }
+.sx-ta::selection { background: color-mix(in srgb, var(--blue) 35%, transparent); color: transparent; }
+.sx-code::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--sx-gutter) - 8px); background: var(--bg2); border-right: 1px solid var(--line); }
+.sx-blank { display: grid; place-content: center; justify-items: center; gap: 10px; color: var(--ink3); text-align: center; padding: 24px; }
+.sx-blank .ic { width: 34px; height: 34px; }
+.sx-pane { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; border-top: 1px solid var(--line2); background: var(--bg2); }
+.sx-pts { display: flex; gap: 2px; padding: 4px 8px 0; border-bottom: 1px solid var(--line); }
+.sx-pt { display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--ink2); font: inherit; font-size: 12.5px; cursor: pointer; }
+.sx-pt.on { color: var(--ink); border-bottom-color: var(--blue); }
+.sx-pt .ic { width: 15px; height: 15px; }
+.sx-pb { overflow: auto; padding: 6px 10px 12px; }
+.sx-msgs, .sx-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font: 12.5px/1.5 "JetBrains Mono", "Cascadia Code", Consolas, monospace; }
+.sx-m { position: relative; display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px; border-radius: 6px; }
+.sx-m .ic { width: 15px; height: 15px; margin-top: 2px; }
+.sx-m.m-ok .ic { color: var(--green); }
+.sx-m.m-error { color: var(--red); }
+.sx-m.m-need .ic, .sx-m.m-need em { color: var(--violet); }
+.sx-m.m-time { color: var(--ink3); }
+.sx-m em { margin-left: auto; white-space: nowrap; font: 11.5px Inter, "Segoe UI", system-ui, sans-serif; font-style: normal; }
+.sx-m .pop { left: 24px; bottom: calc(100% + 4px); white-space: pre-line; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+.sx-hist li { display: grid; grid-template-columns: 18px 130px 140px 150px minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 4px 6px; border-radius: 6px; }
+.sx-hist li:hover { background: var(--raise); }
+.sx-hist small { color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: Inter, "Segoe UI", system-ui, sans-serif; }
+.sx-hist code { color: var(--ink2); }
+.sx-grid { border-collapse: collapse; font: 12.5px "JetBrains Mono", "Cascadia Code", Consolas, monospace; margin-bottom: 10px; }
+.sx-grid th, .sx-grid td { border: 1px solid var(--line); padding: 3px 10px; text-align: left; white-space: nowrap; }
+.sx-grid thead th { position: sticky; top: 0; background: var(--panel2); color: var(--ink2); }
+.sx-grid td:first-child { color: var(--ink3); background: var(--panel2); text-align: right; }
+@media (max-width: 820px) { .sx { grid-template-columns: minmax(0, 1fr); grid-template-rows: 38vh minmax(0, 1fr); } .sx-explorer { border-right: 0; border-bottom: 1px solid var(--line); } .sx-fr { margin-left: 0; } }
+.viewbar .cam[hidden] { display: none; }
+/* The platform's: a database whose inventory has not answered, drawn as that in Object Explorer. */
+.sx-absent { display: flex; align-items: flex-start; gap: 8px; line-height: 1.45; }
+.sx-absent .ic { flex: none; width: 15px; height: 15px; margin-top: 2px; }
+.sx-absent.warn .ic { color: var(--amber); }
 }

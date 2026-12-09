@@ -39,6 +39,18 @@ No run command has been admitted. Each is admitted only on the person's word.
 The estate lists 862 capabilities (`estate-capability-ids.json`, beside `routes.json`). No command the catalogue
 would own takes one of their IDs. Each capability named under "Today" in the tables below is one of them.
 
+## Status, 2026-12-09
+
+- sfx-api `5acb2e8` built the four SQL reads as catalog capabilities: `read-estate-sql-inventory`,
+  `read-estate-sql-object`, `read-engineering-change-record` and `read-retained-sql-source`.
+- The catalogue's generation 25, which adds them, is published on api-staging and not yet active:
+  - candidate `sha256:834faca4a4cae391faba5a8acdf4656810de52e27d50ac3a5ebb03be9283307a`;
+  - publish run `8afe87ec-df8a-2e6c-03f1-178faed2fed3`;
+  - on generation 24, `sha256:8c0f8a1cd3118615eddc8064dfc78ea9ab76ad1fd93ce5f804e97a42100dad03`.
+- Until it is activated, `/engineering/sql/estate/objects` still answers `404`.
+- The design's revision `8580dfd1` adds the SQL view. Its F5 needs one more run, `execute-estate-sql`, asked
+  [below](#4-one-run-sqls-f5-admits-added-2026-12-09).
+
 ## What the page does until each command is published
 
 | Where | Until it is published |
@@ -178,6 +190,44 @@ The Declarations area draws `author-capability` and `store-declaration`, and ope
 is authored. Its new-command template "Author a declaration in the catalogue" calls `store-declaration`. That is the
 2026-12-07 decision: the catalogue authors each declaration whole, and the estate only stores it.
 
+### 4. One run SQL's F5 admits, added 2026-12-09
+
+The design's revision `8580dfd1` ("SQL now works like SSMS") adds a **SQL** view to the top bar. It works the estate
+and the identity database the way SSMS does:
+
+- Object Explorer on the left, from `read-estate-sql-inventory`.
+- Click an object and its whole source opens in a tab, from `read-estate-sql-object`. A plain CREATE is scripted as
+  CREATE OR ALTER.
+- F5 executes what is open, or what is selected. Nothing is staged and nothing is preflighted.
+
+| Command | Takes | Answers | Status | Today |
+| --- | --- | --- | --- | --- |
+| `execute-estate-sql` | `execute-estate-sql-request.v1` | `execute-estate-sql-result.v1`: `EXECUTED`, `BATCH_FAILED` or `REFUSED` | Needed | — |
+
+**`execute-estate-sql`**
+
+- Runs T-SQL as the operator, on `database`: `estate` or `identity`.
+- Takes the text split at its GO lines into `batches`, as SSMS sends them; the page sends no GO line.
+- Each batch runs in its own transaction, in order, whatever it holds: CREATE, ALTER or CREATE OR ALTER of a
+  module, CREATE TABLE, ALTER TABLE … ADD, DROP, a grant, several statements, or a SELECT.
+- Each batch answers:
+  - `status`, `COMPLETED` or `FAILED`;
+  - its `messages` as SQL Server gives them: `severity` (`info` or `error`), `number`, `line` and `text`;
+  - each SELECT's `results`: `columns`, `rows` and whether they were `truncated`;
+  - every object it changed in `changes`: `object`, `type`, `verb` (`created`, `altered`, `dropped` or
+    `column-added`), `before`, `after` and `changeId`.
+- `before` and `after` are the SHA-256 of the installed definition, the inventory's digest, read back after the
+  batch.
+- Every change on the estate is kept in the record and answers its `changeId`. The identity database keeps no
+  record, so `changeId` is null there.
+- A batch that fails does not stop the ones after it, as in SSMS. The run answers `BATCH_FAILED`.
+- `REFUSED` means nothing ran, and its `code` says why.
+- It must not call `apply-engineering-change`, for the same reason as `apply-estate-sql-change`.
+
+Until it is published, F5 admits it, and the Messages pane says it is not available yet, with what the backend must
+add. Nothing changes, and the tab keeps what was typed. *Record what's installed* on an object's history admits
+`record-estate-sql-object`, as the Estate SQL area does.
+
 ## Where the design was resolved
 
 The design named some steps with capabilities that are already the estate's, or that do another thing. The
@@ -214,7 +264,7 @@ The platform's tests hold everything above before anything is drawn (`live-circu
 - `engineering.test.mjs`: every command the areas call is in the table once. Every request and answer is a contract
   definition. No catalogue command reuses an estate ID. Every read is unpublished today and forwarded by the workspace
   adapter. The design's data, as each read would answer it, holds to the read's contract and projects back to what
-  the design draws. Every request a scene's change sends holds to its command's request. A run's answer reads as
-  done, refused or not published.
+  the design draws. Every request a scene's change sends holds to its command's request, and so does every
+  `execute-estate-sql` request the sql scene's F5 sends. A run's answer reads as done, refused or not published.
 - `scenes.test.mjs`: all four of the design's scenes (`catalogue`, `retire`, `sql`, `engineering`) replay on that
   projection, and each ends where the design says.

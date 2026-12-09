@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://www.sidefx.io/contracts/sfx-platform/api-catalogue/kinds.json",
   "title": "The kinds of thing the API catalogue maintenance screens keep",
-  "description": "data/kinds.json: the command kind the circuit engine's edits apply to, the domains, callers and methods a command is drawn with, the states a generation stands in, the admission route, the manifest and receipt contracts and a command's document path, the shapes a new command starts from, and where the circuit engine is read. Nothing here names a command. Its areas are the engineering the platform runs on besides the catalogue: each area, the kinds of SQL object, the shapes a new one starts from, the verbs of a change, every capability a change calls with whether the backend has it, and the needs a verb calls for.",
+  "description": "data/kinds.json: the command kind the circuit engine's edits apply to, the domains, callers and methods a command is drawn with, the states a generation stands in, the admission route, the manifest and receipt contracts and a command's document path, the shapes a new command starts from, and where the circuit engine is read. Nothing here names a command. Its areas are the engineering the platform runs on besides the catalogue: each area, the kinds of SQL object, the shapes a new one starts from, the verbs of a change, every capability a change calls with whether the backend has it, and the needs a verb calls for. Its sql is SQL as SSMS shows it: Object Explorer’s folders by kind, the script a table opens with, the patterns that say what a batch does, the catalog views a SELECT names, and the words the editor lights.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -20,7 +20,8 @@
     "receipt",
     "document",
     "templates",
-    "areas"
+    "areas",
+    "sql"
   ],
   "$defs": {
     "glyph": {
@@ -788,6 +789,201 @@
                 "maxLength": 500
               }
             }
+          }
+        }
+      }
+    },
+    "sql": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "folders",
+        "table",
+        "statements",
+        "types",
+        "views",
+        "columns",
+        "keywords"
+      ],
+      "description": "SQL as SSMS shows it: Object Explorer’s folders by kind, the script a table opens with, the patterns that say what a batch does, the catalog views a SELECT is answered from, and the words the editor lights.",
+      "properties": {
+        "folders": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "word",
+              "types",
+              "newName"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z-]*$"
+              },
+              "word": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "types": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "P",
+                    "FN",
+                    "IF",
+                    "TF",
+                    "V",
+                    "TR",
+                    "U"
+                  ]
+                }
+              },
+              "newName": {
+                "type": "string",
+                "pattern": "^[a-z_]+$"
+              }
+            }
+          }
+        },
+        "table": {
+          "type": "string",
+          "minLength": 1
+        },
+        "statements": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "go",
+            "modify",
+            "module",
+            "drop",
+            "addColumn",
+            "createTable",
+            "select",
+            "like",
+            "top"
+          ],
+          "properties": {
+            "go": {
+              "type": "string",
+              "minLength": 1
+            },
+            "modify": {
+              "type": "string",
+              "minLength": 1
+            },
+            "module": {
+              "type": "string",
+              "minLength": 1
+            },
+            "drop": {
+              "type": "string",
+              "minLength": 1
+            },
+            "addColumn": {
+              "type": "string",
+              "minLength": 1
+            },
+            "createTable": {
+              "type": "string",
+              "minLength": 1
+            },
+            "select": {
+              "type": "string",
+              "minLength": 1
+            },
+            "like": {
+              "type": "string",
+              "minLength": 1
+            },
+            "top": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "types": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "PROCEDURE",
+            "VIEW",
+            "TRIGGER",
+            "returns"
+          ],
+          "properties": {
+            "PROCEDURE": {
+              "const": "P"
+            },
+            "VIEW": {
+              "const": "V"
+            },
+            "TRIGGER": {
+              "const": "TR"
+            },
+            "returns": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "table",
+                "inline"
+              ],
+              "properties": {
+                "table": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "inline": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        },
+        "views": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "null"
+              },
+              {
+                "enum": [
+                  "P",
+                  "FN",
+                  "IF",
+                  "TF",
+                  "V",
+                  "TR",
+                  "U"
+                ]
+              }
+            ]
+          }
+        },
+        "columns": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "keywords": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z_][A-Z0-9_]*$"
           }
         }
       }

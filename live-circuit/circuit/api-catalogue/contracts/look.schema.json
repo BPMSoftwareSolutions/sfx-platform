@@ -18,7 +18,8 @@
     "camera",
     "run",
     "player",
-    "area"
+    "area",
+    "sql"
   ],
   "$defs": {
     "sizes": {
@@ -279,6 +280,23 @@
           ]
         }
       ]
+    },
+    "sql": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/sizes"
+        },
+        {
+          "required": [
+            "explorerW",
+            "line",
+            "gutter",
+            "paneH",
+            "openUnder"
+          ]
+        }
+      ],
+      "description": "SQL’s sizes: Object Explorer’s width, a line of source and its gutter, the pane under the editor, and how few objects a folder holds to open on its own."
     }
   }
 }

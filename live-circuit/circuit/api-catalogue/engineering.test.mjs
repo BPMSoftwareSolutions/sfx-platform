@@ -12,11 +12,12 @@ import { A, contracts } from './js/data.js';
 import { W } from '../workbench/js/data.js';
 import { problems } from '../contract-check.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
-import { beatsOf, act } from './js/scene.js';
+import { beatsOf, act, targetIn } from './js/scene.js';
 import { initial, step, view } from './js/app.js';
 import { applyChange, objectOf, preflightOf, revisionsOf, stageChange, changeOf } from './js/engineering.js';
 import { commandOf, engineeringParts, engineeringRead, readsOf, routeOf } from './js/engineering-of.js';
 import { admissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './js/engineering-runs.js';
+import { execRequestOf, tabOf } from './js/sql.js';
 import { designAnswers, designD } from './design-answers.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
@@ -115,9 +116,41 @@ function played(D, id) {
   return after;
 }
 
+/** Every request the sql scene's F5 and Record what's installed send, on the state each is clicked in, as the page sends them. @param {any} D */
+function sqlRequests(D) {
+  const scene = D.scenes.sql, out = [];
+  let S = initial(D, scene.start);
+  for (const b of beatsOf(scene)) for (const a of b.do) {
+    if (a.click === 'sql:exec') out.push(execRequestOf(S, D));
+    if (a.click === 'sql:record') out.push(requestOf(S, D, changeOf(S, D, { area: 'sql', verb: 'record', key: tabOf(S).key }), 'commit'));
+    S = act(S, a, D, view(S, D));
+  }
+  return out;
+}
+
+test('every F5 and Record the sql scene clicks sends what its command takes, whole at the input\'s root: each batch between GO lines, on its database', () => {
+  const D = designD(A, W, design);
+  const qs = sqlRequests(D);
+  assert.deepEqual(qs.map((q) => q?.command), ['execute-estate-sql', 'execute-estate-sql', 'execute-estate-sql', 'record-estate-sql-object']);
+  for (const q of qs) {
+    assert.deepEqual(departs(commandOf(A, q.command).request, q.request), [], q.command);
+    const adm = admissionOf(D, q);
+    assert.equal(adm.subject, q.command);
+    assert.deepEqual(adm.input, q.request, 'the request is not whole at the input\'s root');
+  }
+  const [change, back, created] = qs;
+  assert.equal(change.request.database, 'estate');
+  assert.equal(change.request.batches.length, 1);
+  assert.match(change.request.batches[0], /CREATE OR ALTER PROCEDURE analysis\.finance_position_analysis_step[\s\S]*\),4000\)/, 'the change is not the procedure as edited');
+  assert.match(back.request.batches[0], /\),2000\)/, 'putting it back does not send the source it had');
+  assert.equal(created.request.batches.length, 2, 'the new procedure and its grant are not two batches');
+  assert.match(created.request.batches[1], /^GRANT EXECUTE ON analysis\.fpa_scenario_default/);
+  assert(!created.request.batches.some((b) => /^\s*GO\s*$/m.test(b)), 'a GO line was sent as T-SQL');
+});
+
 test('every request a scene\'s change sends, at each of its steps, holds to its command\'s request; a credential\'s value goes nowhere else', () => {
   const D = designD(A, W, design);
-  const changes = [...Object.values(played(D, 'sql')), ...Object.values(played(D, 'engineering'))].flatMap((S) => S.X.staged.map((c) => [S, c]));
+  const changes = Object.values(played(D, 'engineering')).flatMap((S) => S.X.staged.map((c) => [S, c]));
   const verbs = new Set();
   for (const [S, c] of changes) {
     const steps = c.area === 'infrastructure' ? ['plan', 'apply'] : c.area === 'releases' || c.verb === 'record' ? ['commit'] : ['preflight', 'commit'];
@@ -131,7 +164,7 @@ test('every request a scene\'s change sends, at each of its steps, holds to its 
       verbs.add(`${c.area}:${c.verb}`);
     }
   }
-  for (const v of ['sql:revise', 'sql:rollback', 'sql:create', 'sql:record', 'infrastructure:plan', 'releases:release', 'releases:roll-back-revision']) assert(verbs.has(v), `no scene stages ${v}`);
+  for (const v of ['infrastructure:plan', 'releases:release', 'releases:roll-back-revision']) assert(verbs.has(v), `no scene stages ${v}`);
   const q = storeRequestOf('RAPID_API_KEY', 'typed-once');
   assert.deepEqual(departs(commandOf(A, q.command).request, q.request), []);
   assert.deepEqual(Object.keys(q.request).sort(), ['reference', 'value']);
@@ -206,6 +239,13 @@ test('nothing published: every area is drawn as its read not published yet, with
     const html = view(S, D);
     assert(!bad.test(html), `${id} draws ${bad.exec(html)?.[0]}`);
     assert(html.includes(`${A.kinds.areas[id].reads[0]} answered OPERATION_NOT_DECLARED`), `${id} does not say what its read answered`);
+    // A SQL area opens SQL, on its database: Object Explorer draws the database as its inventory not published, never as empty folders.
+    if (A.kinds.areas[id].kind === 'sql') {
+      assert.equal(S.view, 'sql', `${id} does not open SQL`);
+      assert(html.includes(`data-t="absent:${A.kinds.areas[id].database}"`), `${id}'s database is not drawn as its absence`);
+      assert(!html.includes('data-t="node:estate:procedures"'), `${id} draws folders it has not read`);
+      continue;
+    }
     for (const c of A.kinds.areas[id].capabilities) assert(html.includes(`data-t="tile:cap:${c}"`), `${id} does not draw ${c}`);
   }
   S = step(S, { area: 'declarations', wb: 'analyze-financial-position' }, D);
@@ -221,4 +261,91 @@ test('a credential\'s value goes only to a command a published read names as ser
   const served = { ...S, gens: [{ id: 'g1', commands: ['store-engineering-credential'] }], pointer: 'g1' };
   assert.equal(publishedOf(served, D, 'store-engineering-credential'), true);
   assert.equal(publishedOf({ ...served, pointer: 'g0' }, D, 'store-engineering-credential'), false, 'a generation not active is not served');
+});
+
+/** SQL open on the procedure the sql scene changes, with its default made 4000, on the design's data. */
+function sqlOpen() {
+  const D = designD(A, W, design);
+  const key = 'estate:analysis.finance_position_analysis_step';
+  let S = step(initial(D, {}), { sql: true }, D);
+  S = step(S, { obj: key }, D);
+  S = step(S, { form: { sql: tabOf(S).text.replace('),2000)', '),4000)') } }, D);
+  return { D, S, key };
+}
+
+test('F5\'s answer is folded in as execute-estate-sql answers it: SQL Server\'s messages, a SELECT\'s rows, each object read back by its digest and recorded', () => {
+  const { D, S, key } = sqlOpen();
+  const o = objectOf(S, D, key), q = execRequestOf(S, D), run = '11111111-2222-4333-8444-555555555555';
+  const after = 'e'.repeat(64), changeId = '33333333-4444-4555-8666-777777777777';
+  const answer = {
+    contractId: 'execute-estate-sql-result.v1', status: 'BATCH_FAILED', code: null, database: 'estate', completedAt: '2026-12-09T10:00:00Z',
+    batches: [
+      { index: 0, status: 'COMPLETED', messages: [{ severity: 'info', number: null, text: 'Commands completed successfully.' }], results: [], changes: [{ object: o.full, type: 'P', verb: 'altered', before: o.digest, after, changeId }] },
+      { index: 1, status: 'COMPLETED', messages: [], results: [{ columns: ['name', 'type'], rows: [['finance_position_analysis_step', 'P'], [null, 'V']] }], changes: [] },
+      { index: 2, status: 'FAILED', messages: [{ severity: 'error', number: 208, line: 1, text: "Msg 208: Invalid object name 'analysis.nothing'." }], results: [], changes: [] },
+    ],
+  };
+  assert.deepEqual(departs('execute-estate-sql-result.v1', answer), []);
+  const r = ranOf(D, q, { runId: run, output: answer }, '2026-12-09T10:00:00Z', 900);
+  assert.equal(r.ok, true, 'a failed batch is SQL Server\'s answer, not a refusal');
+  const S1 = step(S, { exec: true, tabId: tabOf(S).id, whole: tabOf(S).text, batches: [...q.request.batches, 'SELECT name, type FROM sys.objects', 'SELECT * FROM analysis.nothing'], ran: r }, D);
+  assert.equal(objectOf(S1, D, key).digest, after, 'the object is not at the digest it was read back with');
+  assert.deepEqual([S1.X.record.at(-1)[0], ...S1.X.record.at(-1)[7][0].slice(2)], [changeId, o.digest, after], 'the record does not keep the change the run recorded');
+  const out = tabOf(S1).out;
+  assert.deepEqual(out.grids, [{ cols: ['name', 'type'], rows: [['finance_position_analysis_step', 'P'], ['NULL', 'V']] }]);
+  assert(out.msgs.some((m) => m.sev === 'error' && m.text.includes('Msg 208')), 'SQL Server\'s error is not drawn');
+  assert(out.msgs.some((m) => m.sev === 'ok' && m.text.includes(after.slice(0, 12))), 'the read-back digest is not said');
+  assert.equal(S1.Q.pane, 'results');
+  assert.equal(tabOf(S1).was, tabOf(S).text, 'what ran is still drawn as a change in the tab');
+  const html = view(S1, D);
+  assert(!bad.test(html), `the screen draws ${bad.exec(html)?.[0]}`);
+  assert(S1.Q.was[changeId]?.source, 'the change made here cannot be opened as it was');
+});
+
+test('F5 with execute-estate-sql not published says so on its message, with what the backend must add, and nothing changes', () => {
+  const { D, S, key } = sqlOpen();
+  const q = execRequestOf(S, D);
+  for (const code of A.commands.absent) {
+    const r = ranOf(D, q, { code }, '2026-12-09T10:00:00Z', 40);
+    const S1 = step(S, { exec: true, tabId: tabOf(S).id, whole: tabOf(S).text, batches: q.request.batches, ran: r }, D);
+    assert.equal(objectOf(S1, D, key).digest, objectOf(S, D, key).digest, 'an unpublished command changed the object');
+    assert.equal(S1.X.record.length, S.X.record.length, 'an unpublished command was recorded');
+    const m = tabOf(S1).out.msgs[0];
+    assert.equal(m.sev, 'need');
+    assert.equal(m.need, 'sql-any');
+    assert(m.text.startsWith('execute-estate-sql is not available yet'), m.text);
+    assert.notEqual(tabOf(S1).was, tabOf(S1).text, 'what did not run is no longer drawn as a change');
+    const html = view(S1, D);
+    assert(html.includes('The backend must add · execute-estate-sql'), 'the need is not drawn on the message');
+  }
+  const failed = step(S, { exec: true, tabId: tabOf(S).id, whole: tabOf(S).text, batches: q.request.batches, ran: ranOf(D, q, { runId: '11111111-2222-4333-8444-555555555555', code: 'RUN_FAILED' }, '2026-12-09T10:00:00Z', 40) }, D);
+  assert.equal(tabOf(failed).out.msgs[0].sev, 'error');
+  assert.equal(objectOf(failed, D, key).digest, objectOf(S, D, key).digest);
+});
+
+test('SQL with nothing read: the SQL button opens it from anywhere, each database says what it reads, and an object\'s tab whose source is not read says why', () => {
+  const answers = Object.fromEntries(readsOf(A).map((r) => [r.path, { status: 404, body: { error: { code: 'OPERATION_NOT_DECLARED' } }, code: 'OPERATION_NOT_DECLARED' }]));
+  const D = pageD(answers);
+  for (const from of [{}, { area: 'releases' }]) {
+    let S = initial(D, from);
+    assert(targetIn(view(S, D), 'top:sql'), 'no SQL button in the top bar');
+    S = act(S, { click: 'top:sql' }, D, view(S, D));
+    assert.equal(S.view, 'sql');
+    const html = view(S, D);
+    assert(!bad.test(html), `SQL draws ${bad.exec(html)?.[0]}`);
+    for (const db of ['estate', 'identity']) assert(html.includes(`data-t="absent:${db}"`), `${db} is not drawn as its inventory not published`);
+    assert(html.includes('data-t="sql:exec"'), 'no Execute');
+  }
+  const R = pageD({});
+  const S = step(initial(R, {}), { sql: 'identity' }, R);
+  assert.equal(tabOf(S).db, 'identity', 'SQL on the identity database opens a query on it');
+  assert(view(S, R).includes('Reading read-estate-sql-inventory'), 'SQL does not say it is reading the inventory');
+  // A source that could not be read leaves its tab unread, saying why: never an empty editor that looks read.
+  const D2 = designD(A, W, design), key = 'estate:analysis.fv_draft_capability_purification';
+  let T = step(initial(D2, {}), { sql: true }, D2);
+  T = step({ ...T, X: { ...T.X, src: {} } }, { obj: key }, { ...D2, sources: {} });
+  const D3 = { ...D2, sources: {} };
+  T = step(T, { loaded: { key, error: 'read-estate-sql-object answered OPERATION_NOT_DECLARED: Its source opens once it answers.' } }, D3);
+  assert.equal(tabOf(T).text, null, 'an unread source opened an editor');
+  assert(view(T, D3).includes('read-estate-sql-object answered OPERATION_NOT_DECLARED'), 'the tab does not say why its source is not read');
 });

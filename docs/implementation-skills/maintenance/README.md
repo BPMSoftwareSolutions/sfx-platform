@@ -20,6 +20,10 @@ Maintenance and the API catalogue are two places in the one shell, the same in t
   - the declarations, which open Maintenance;
   - sfx-api's releases.
 
+  Its **SQL** view (`?view=sql`), one click from the top bar anywhere, works both databases the way SSMS does:
+  Object Explorer on the left, an object's whole source opened in a tab scripted to change, and F5 to execute what
+  is open or selected.
+
 Their look and logic are the sfx-website designs `circuit-maintenance` and `api-catalogue-maintenance`, at
 the revision the adoption commit names. The guide is the parity design's "What the build does in sfx-platform". The designs are a reference
 only: platform work never changes sfx-website. Everything both pages draw is sfx-platform's own source.
@@ -46,7 +50,7 @@ bar, rail or theme of its own.
 | Page | Address query | Change set |
 | --- | --- | --- |
 | Maintenance | `open` (a circuit), `sel` (a part), `check` (a review check), `view`, `run` (the run it stands on) | `sessionStorage['sfx.maintenance.changes']` |
-| The API catalogue | `open`, `area` (an engineering area), `sel` | `sessionStorage['sfx.api-catalogue.changes']`; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']` |
+| The API catalogue | `open`, `area` (an engineering area), `sel`, `view=sql` (the SQL view) with `db=identity` when its tab is on that database | `sessionStorage['sfx.api-catalogue.changes']`; its staged engineering changes in `sessionStorage['sfx.api-catalogue.engineering']`. The SQL view's tabs are kept nowhere: F5 runs what is typed, with nothing to stage |
 
 ## Implementation boundaries
 
@@ -75,6 +79,12 @@ bar, rail or theme of its own.
      The page's one step folds the run's answer in. Without an answer, that step is the design's simulation, which
      only the scene replays use. A command not published says so, and the change stays staged. A credential's value
      is sent only to a command the active generation's commands name, and is kept nowhere.
+   - **The API catalogue's SQL view:** F5, Ctrl+E or Alt+X admits `execute-estate-sql` with what the tab holds, or
+     what is selected in it, split at its GO lines into batches (`js/sql.js` `execRequestOf`). Nothing is staged
+     and nothing is preflighted, as in SSMS. Its answer is folded through the same model (`js/engineering.js`
+     `applyChange`): SQL Server's messages, a SELECT's rows, and every object a batch changed, read back by its
+     digest and recorded. *Record what's installed* admits `record-estate-sql-object`. A command not published
+     says so on the Messages pane with what the backend must add, and the tab keeps what was typed.
 3. **Add no sfx-api operation.** What no published read carries is drawn as its absence:
    - *not read yet* for a missing read;
    - *not available yet* for a missing operation (Publish, Try it, Run it with staged changes).
@@ -106,6 +116,7 @@ bar, rail or theme of its own.
 | The API catalogue's host | `GET /sfx/v1/hosted-execution/profile`; the newest completed `publish-host-capabilities` run's events; the newest completed `verify-capability-evolution` run and its receipt | `api-catalogue/js/host-of.js` |
 | The API catalogue's own circuits | the estate where it lists them, else the events of the newest completed run that carries each | `api-catalogue/js/run-circuit-of.js` |
 | The API catalogue's engineering | each area's reads (`kinds.json` `areas.*.reads`), routes from `data/commands.json`, through `/workspace/engineering/...`, one at a time behind the catalogue; the estate's record every page by its cursor; an object read whole when it is opened | `api-catalogue/js/engineering-of.js` |
+| The SQL view | the same reads: each database's inventory for Object Explorer, drawn as its absence until it answers; an object's source read whole when it is clicked | `engineering-of.js`, drawn by `api-catalogue/js/sql.js` |
 
 ## Tests
 
@@ -133,7 +144,7 @@ The projections are held to retained API evidence, with nothing expected typed:
 | `api-catalogue/catalogue-of.test.mjs` | the API catalogue | 66 `publish-host-capabilities` receipts |
 | `api-catalogue/host-of.test.mjs` | the host | the profile, runs bf2465db and e59dd518 |
 | `api-catalogue/run-circuits.test.mjs` | the catalogue's own circuits | runs bf2465db and e59dd518 |
-| `api-catalogue/engineering.test.mjs` | the command table, its contracts, the adapter's engineering forwards, every request a change sends, a run's answer, and each area unread and not published | the estate's 862 capability IDs and every engineering route's answer, 2026-12-08 |
+| `api-catalogue/engineering.test.mjs` | the command table, its contracts, the adapter's engineering forwards, every request a change or F5 sends, a run's answer, and each area and database unread and not published | the estate's 862 capability IDs and every engineering route's answer, 2026-12-08 |
 | `workbench/review-of.test.mjs` | the review | the read of 2026-12-05 |
 
 Reading behind the page is held by `workbench/reads.test.mjs`, for the pace and a read the person waits on going

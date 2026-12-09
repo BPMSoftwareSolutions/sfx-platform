@@ -18,7 +18,8 @@ import { W } from '../workbench/js/data.js';
 import { beatsOf, act, targetIn } from './js/scene.js';
 import { initial, view } from './js/app.js';
 import { findingsOf, genOf, verifyOf } from './js/model.js';
-import { credOf, fileOf, objectOf, revisionsOf } from './js/engineering.js';
+import { credOf, fileOf, objectOf, revisionsOf, sourceOf } from './js/engineering.js';
+import { scriptOf, tabOf } from './js/sql.js';
 import { designD } from './design-answers.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/maintenance/design/api-catalogue.json.gz', import.meta.url))).toString('utf8'));
@@ -72,17 +73,18 @@ test('retire: every beat plays on a clean screen; its activated catalogue no lon
   assert(targetIn(view(S, D), 'top:publish')?.disabled, 'Publish is not disabled at its end');
 });
 
-test('sql: every beat plays on a clean screen; its change applies, its rollback puts the original digest back, its new object stands, and the drift it records clears', () => {
+test('sql: every beat plays on a clean screen; F5 installs its change, its history puts the source back, its new object stands, and the drift it records clears', () => {
   const { found, after, S, scene } = played('sql');
   assert.deepEqual(found, []);
-  const S0 = initial(D, scene.start), key = (/** @type {any} */ s) => String(s?.sel ?? '').replace(/^obj:/, '');
-  const opened = key(after.open), made = key(after.created), drifted = key(S);
-  const was = objectOf(S0, D, opened)?.digest;
-  assert.notEqual(objectOf(after.recorded, D, opened)?.digest, was, `applying left ${opened} at its original digest`);
-  assert.equal(objectOf(after['rollback-apply'], D, opened)?.digest, was, `the rollback left ${opened} elsewhere`);
-  assert.equal(objectOf(after.created, D, made)?.state, 'created', `${made} was not created`);
+  const S0 = initial(D, scene.start), key = (/** @type {any} */ s) => String(tabOf(s)?.key ?? '');
+  const opened = key(after.open), drifted = key(S);
+  const made = Object.keys(after.created.X.installed).find((k) => after.created.X.installed[k].created) ?? '';
+  const was = objectOf(S0, D, opened)?.digest, first = scriptOf(D, sourceOf(S0, D, opened) ?? '');
+  assert.notEqual(objectOf(after.execute, D, opened)?.digest, was, `executing left ${opened} at its original digest`);
+  assert.equal(sourceOf(after['rollback-run'], D, opened), first, `putting it back left ${opened} other than the source it was opened with`);
+  assert.equal(objectOf(after.created, D, made)?.state, 'created', `${made || 'no object'} was not created`);
   assert(objectOf(S0, D, drifted)?.drift && !objectOf(S, D, drifted)?.drift, `${drifted} did not go from changed outside the record to recorded`);
-  assert.equal(S.X.record.length, S0.X.record.length + 4, 'the record does not hold its four new changes');
+  assert.equal(S.X.record.length, S0.X.record.length + 5, 'the record does not hold its five new changes (the change, its rollback, the new procedure, the grant, the recording)');
 });
 
 test('engineering: every beat plays on a clean screen; its file is applied from its plan, its credential is stored as the next version, and the revision before is served again', () => {

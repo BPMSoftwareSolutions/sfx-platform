@@ -1,10 +1,8 @@
 // @ts-check
 /**
- * The engineering areas drawn: each area a canvas one level below the catalogue (the estate's SQL objects by schema with the record's
- * timeline above them, the identity database's, the infrastructure's files and the blocks each declares, the credential references, the
+ * The engineering areas drawn: each area a canvas one level below the catalogue (the infrastructure's files and the blocks each declares, the credential references, the
  * circuit maintenance workbench for the declarations, and sfx-api's revisions and the commits since), its lens beneath with a few big tiles,
- * its actions and the editor of a change: a SQL object's whole source with find and replace, a new object, a column, a retirement, a file's
- * whole text, a credential's value in a field that never shows it, a release. Every change's lifecycle is drawn with the capability each step
+ * its actions and the editor of a change: a file's whole text, a credential's value in a field that never shows it, a release. Every change's lifecycle is drawn with the capability each step
  * calls and whether the backend has it (kinds.json `areas.capabilities` and `needs`): what it lacks is a need drawn on the step, never a
  * refusal. Every word is surface.json `engineering`, every size look.json `area`; the controls are the circuit maintenance design's.
  *
@@ -21,8 +19,8 @@ import { btn, choices, icon, input } from '../../workbench/js/lens.js';
 import { tile } from './lens.js';
 import { sha256 } from './sha256.js';
 import {
-  applyChange, blocksOf, changeOf, commitsOf, credOf, credsOf, diffOf, fileFindingsOf, fileOf, filesOf, gateOf, historyOf, linksOf, objectOf,
-  objectsOf, preflightOf, recordOf, revisionsOf, runByOf, schemasOf, sourceOf, sqlFindingsOf, stageChange, statementOf, storeCredential,
+  applyChange, blocksOf, changeOf, commitsOf, credOf, credsOf, diffOf, fileFindingsOf, fileOf, filesOf, gateOf, objectOf, objectsOf, preflightOf,
+  revisionsOf, runByOf, schemasOf, stageChange, statementOf, storeCredential,
 } from './engineering.js';
 
 /** The surface's words filled, a counted word in its form for the count: `{n|change|changes}` says "change" when n is 1. @param {any} s @param {any} v */
@@ -75,12 +73,6 @@ function litOf(S, D) {
   if (!S.sel) return null;
   const { kind, key } = partOf(S.sel);
   const lit = new Set([S.sel]);
-  if (kind === 'obj' && key) {
-    const o = objectOf(S, D, key), l = linksOf(S, D, key);
-    if (o) { lit.add(`schema:${o.db}:${o.sch}`); for (const n of [...(l?.uses ?? []), ...(l?.usedBy ?? [])]) lit.add(`obj:${o.db}:${n}`); for (const c of historyOf(S, D, o.full)) lit.add(`chg:${c[0]}`); }
-  }
-  if (kind === 'schema' && key) for (const o of objectsOf(S, D, key.split(':')[0])) if (`${o.db}:${o.sch}` === key) lit.add(`obj:${o.key}`);
-  if (kind === 'chg') { const c = recordOf(S, D).find((x) => x[0] === key); for (const o of c?.[7] ?? []) { lit.add(`obj:estate:${o[0]}`); lit.add(`obj:identity:${o[0]}`); } }
   if (kind === 'file' && key) for (const b of blocksOf(D, fileOf(S, D, key)?.text ?? '')) lit.add(`res:${key}#${b.addr}`);
   if (kind === 'res' && key) lit.add(`file:${key.split('#')[0]}`);
   if (kind === 'rev') { const r = revisionsOf(S, D).find((x) => String(x.n) === key); if (r) lit.add(`commit:${r.built}`); }
@@ -123,54 +115,7 @@ export function drawArea(S, D) {
   const T = D.kinds.areas.objectTypes;
   let sub = '';
 
-  if (A.kind === 'sql') {
-    const objs = objectsOf(S, D, A.database);
-    const R = A.database === 'estate' ? recordOf(S, D) : [];
-    sub = fill(W.canvas.sql, { db: D.engineering.databases.find((/** @type {any} */ d) => d.id === A.database)?.name ?? A.database, n: num(objs.filter((o) => o.state !== 'retired').length), schemas: schemasOf(S, D, A.database).length, drift: objs.filter((o) => o.drift).length, changes: num(R.length) });
-    // The types, each a guide with its count.
-    {
-      let x = x0;
-      for (const [k, t] of Object.entries(T)) {
-        const n = objs.filter((o) => o.type === k && o.state !== 'retired').length;
-        if (!n) continue;
-        const word = `${t.word} · ${n}`;
-        body.push(`<g class="eg-type tone-${t.tone}" data-t="${esc(`type:${A.database}:${k}`)}" tabindex="0" aria-label="${esc(word)}"><rect class="eg-dot" x="${x}" y="${y + 4}" width="${L.dot}" height="${L.dot}" rx="3"/>${glyph(t.glyph, x + L.dot + 6, y + 1, 18, 'chip-g')}<text class="chip-n" x="${x + L.dot + 30}" y="${y + 15}">${esc(word)}</text></g>`);
-        x += 40 + word.length * 7.2 + 18;
-      }
-      const flags = [['drift', W.legend.drift], ['staged', W.legend.staged], ['applied', W.legend.applied]];
-      for (const [k, w] of flags) { body.push(`<g class="eg-flag f-${k}"><rect class="eg-dot" x="${x}" y="${y + 4}" width="${L.dot}" height="${L.dot}" rx="3"/><text class="chip-n" x="${x + L.dot + 8}" y="${y + 15}">${esc(w)}</text></g>`); x += 30 + w.length * 7 + 18; }
-      y += L.legend;
-    }
-    // The record: each change a tick, when it was made, as tall as the objects it changed.
-    if (R.length) {
-      const top = y, h = L.timeline;
-      const ts = R.map((c) => Date.parse(c[1]));
-      const t0 = Math.min(...ts), t1 = Math.max(...ts), span = Math.max(1, t1 - t0);
-      body.push(`<line class="eg-axis" x1="${x0}" y1="${top + h - 14}" x2="${right}" y2="${top + h - 14}"/>`);
-      for (const d of [t0, t0 + span / 2, t1]) body.push(`<text class="chip-n" x="${x0 + ((d - t0) / span) * (right - x0)}" y="${top + h}" text-anchor="${d === t0 ? 'start' : d === t1 ? 'end' : 'middle'}">${esc(new Date(d).toISOString().slice(0, 10))}</text>`);
-      R.forEach((c, k) => {
-        const x = x0 + ((ts[k] - t0) / span) * (right - x0 - 3), th = Math.min(h - 20, 8 + c[7].length * 5);
-        body.push(`<rect class="eg-tick k-${esc(c[2])}${c[7].some((/** @type {any[]} */ o) => o[0] && objectOf(S, D, `estate:${o[0]}`)?.drift) ? ' drift' : ''}${on(`chg:${c[0]}`)}" x="${x.toFixed(1)}" y="${top + h - 14 - th}" width="3" height="${th}" data-t="${esc(`chg:${c[0]}`)}" data-cmd="${cmd({ sel: `chg:${c[0]}` })}" tabindex="-1" role="button" aria-label="${esc(`${c[2]} ${when(c[1])}`)}"/>`);
-      });
-      rows.push({ id: 'record', top, h, word: W.canvas.record, glyph: 'ledger', n: fill(W.canvas.recordN, { n: num(R.length), first: when(R[0][1]).slice(0, 10), last: when(R.at(-1)[1]).slice(0, 10) }) });
-      y = top + h + L.rowGap;
-    }
-    // Each schema a band of its objects, by type, then name.
-    const order = Object.keys(T);
-    const cols = Math.max(1, Math.floor((right - x0 + L.dotGap) / (L.dot + L.dotGap)));
-    for (const { sch, count } of schemasOf(S, D, A.database)) {
-      const list = objs.filter((o) => o.sch === sch).sort((a, b) => order.indexOf(a.type) - order.indexOf(b.type) || a.name.localeCompare(b.name));
-      const top = y, h = Math.ceil(list.length / cols) * (L.dot + L.dotGap) - L.dotGap;
-      list.forEach((o, k) => {
-        const x = x0 + (k % cols) * (L.dot + L.dotGap), dy = top + Math.floor(k / cols) * (L.dot + L.dotGap), t = `obj:${o.key}`;
-        const cls = `eg-dot tone-${T[o.type]?.tone ?? 'plain'}${o.drift ? ' drift' : ''}${o.staged ? ' staged' : ''}${o.state ? ` st-${o.state}` : ''}${on(t)}`;
-        body.push(`<rect class="${cls}" x="${x}" y="${dy}" width="${L.dot}" height="${L.dot}" rx="3" data-t="${esc(t)}" data-cmd="${cmd({ sel: t })}" tabindex="-1" role="button" aria-label="${esc(`${T[o.type]?.word ?? o.type} ${o.full}`)}"/>`);
-        if (t === S.sel) body.push(`<text class="eg-sel-name" x="${Math.min(x + L.dot + 6, right - 240)}" y="${dy - 6}">${esc(o.full)}</text>`);
-      });
-      rows.push({ id: `schema:${A.database}:${sch}`, top, h: Math.max(h, 40), word: sch, glyph: 'folder', n: fill(W.canvas.schemaN, { n: count }), t: `schema:${A.database}:${sch}` });
-      y = top + Math.max(h, 40) + L.rowGap;
-    }
-  } else if (A.kind === 'files') {
+  if (A.kind === 'files') {
     const fs = filesOf(S, D);
     sub = fill(W.canvas.files, { root: D.infra.root, files: fs.length });
     for (const rev of [...new Set(fs.map((f) => f.path.split('/')[0]))]) {
@@ -284,56 +229,7 @@ export function areaLensOf(S, D) {
   /** @type {string[]} */
   const acts = [];
   let head = '', extra = '';
-  if (kind === 'obj' && key) {
-    const o = objectOf(S, D, key);
-    const t = T[o.type] ?? { word: o.type, glyph: 'cube', tone: 'plain' };
-    const src = sourceOf(S, D, key), l = linksOf(S, D, key), runBy = runByOf(D, o.full), hist = historyOf(S, D, o.full);
-    const chips = [];
-    if (o.drift) chips.push(chipOf('finding:drift', 'stale', W.drift.word, 'sev-warn', fill(W.drift.pop, { installed: dig(o.digest), recorded: o.last?.after ?? '—' })));
-    if (o.staged) chips.push(chipOf('state:staged', 'proposal', W.legend.staged, 'sev-info', fill(W.stagedPop, { verb: D.kinds.areas.verbs[o.staged.verb].word })));
-    if (o.state) chips.push(chipOf(`state:${o.state}`, W.states[o.state].glyph, W.states[o.state].word, `st-${o.state}`));
-    head = headOf({ glyph: t.glyph, title: o.full, sub: `${t.word} · ${A.word}${o.file ? ` · ${o.file}` : ''}`, tone: o.drift ? 'amber' : 'blue', chips });
-    tiles.push(tile('o-type', { word: W.tiles.type, glyph: t.glyph, value: t.word, sub: o.type === 'U' ? fill(W.tiles.cols, { n: o.cols ?? 0 }) : undefined }));
-    tiles.push(tile('o-size', { word: W.tiles.size, glyph: 'page', value: o.type === 'U' ? '—' : fill(W.tiles.chars, { n: num(o.len) }), sub: src ? fill(W.tiles.lines, { n: num(src.split('\n').length) }) : undefined }));
-    tiles.push(tile('o-digest', { word: W.tiles.digest, glyph: 'digest', value: dig(o.digest), sub: W.tiles.digestSub, pop: o.digest ?? '—' }));
-    if (o.db === 'estate') tiles.push(tile('o-recorded', { word: W.tiles.recorded, glyph: 'ledger', value: o.last ? when(o.last.change[1]) : W.tiles.never, sub: o.last ? `${o.last.change[2]} · ${fill(W.tiles.changes, { n: hist.length })}` : W.tiles.neverSub, tone: o.drift ? 'warn' : o.last ? 'ok' : 'plain', go: o.last ? { sel: `chg:${o.last.change[0]}` } : undefined, pop: hist.slice(0, 8).map((c) => `${when(c[1])} · ${c[2]} · ${cut(c[6], 400, 10)}`).join('\n') || W.tiles.neverSub }));
-    if (o.drift) tiles.push(tile('o-drift', { word: W.drift.word, glyph: 'stale', value: fill(W.drift.value, { installed: dig(o.digest).slice(0, 8), recorded: String(o.last?.after ?? '').slice(0, 8) }), sub: W.drift.sub, tone: 'warn', pop: fill(W.drift.pop, { installed: dig(o.digest), recorded: o.last?.after ?? '—' }), go: { stageNow: 'record' } }));
-    tiles.push(tile('o-uses', { word: W.tiles.uses, glyph: 'relations', value: String(l?.uses?.length ?? o.uses ?? 0), sub: l?.uses?.length ? cut(l.uses.join(', '), 200, 10) : undefined, pop: (l?.uses ?? []).join('\n') || W.tiles.usesNone }));
-    tiles.push(tile('o-used', { word: W.tiles.usedBy, glyph: 'link', value: String(l?.usedBy?.length ?? o.usedBy ?? 0), sub: l?.usedBy?.length ? cut(l.usedBy.join(', '), 200, 10) : undefined, pop: (l?.usedBy ?? []).join('\n') || W.tiles.usedNone }));
-    tiles.push(tile('o-runby', { word: W.tiles.runBy, glyph: 'route', value: runBy.length ? [...new Set(runBy.map(([c]) => c))].join(', ') : W.tiles.runByNone, sub: runBy.length ? fill(W.tiles.steps, { n: runBy.length }) : undefined, tone: runBy.length ? 'ok' : 'plain', pop: runBy.map(([c, op]) => `${c} · ${op}`).join('\n') || W.tiles.runByNone, go: runBy.length ? { area: 'declarations', wb: runBy[0][0] } : undefined }));
-    tiles.push(tile('o-modified', { word: W.tiles.modified, glyph: 'clock', value: when(o.modified) }));
-    const r = S.X.receipts[key];
-    if (r) tiles.push(receiptTile(D, r));
-    if (o.state !== 'retired') {
-      if (o.type === 'U') acts.push(act(D, 'sql-column', { primary: true }));
-      else acts.push(act(D, 'sql-edit', { primary: !o.drift, off: !src }));
-      if (o.drift) acts.push(act(D, 'record', { primary: true, c: { stageNow: 'record' } }));
-      if (r?.ok && r.was && (r.verb === 'revise' || r.verb === 'rollback')) acts.push(act(D, 'sql-rollback'));
-      acts.push(act(D, 'sql-drop'));
-    }
-    if (o.staged) acts.push(act(D, 'apply', { c: { apply: o.staged.id }, primary: true, off: !gateOf(S, D, o.staged).held || gateOf(S, D, o.staged).findings.some((f) => f.code) }));
-    acts.push(act(D, 'sql-new'));
-    if (!S.editor) extra = src ? sourceView(D, src, `src:${key}`) : o.type === 'U' ? '' : `<p class="ed-note eg-loading" data-t="src:${esc(key)}">${icon('hourglass')}${esc(S.X.src[key]?.error ? fill(W.unread, S.X.src[key]) : W.reading)}</p>`;
-  } else if (kind === 'schema' && key) {
-    const [db, sch] = key.split(':');
-    const objs = objectsOf(S, D, db).filter((o) => o.sch === sch && o.state !== 'retired');
-    head = headOf({ glyph: 'folder', title: sch, sub: fill(W.canvas.schemaN, { n: objs.length }), tone: 'blue' });
-    for (const [k, t] of Object.entries(T)) { const n = objs.filter((o) => o.type === k).length; if (n) tiles.push(tile(`s-${k}`, { word: t.word, glyph: t.glyph, value: String(n) })); }
-    const drift = objs.filter((o) => o.drift);
-    if (drift.length) tiles.push(tile('s-drift', { word: W.drift.word, glyph: 'stale', value: String(drift.length), sub: cut(drift.map((o) => o.name).join(', '), 200, 10), tone: 'warn', go: { sel: `obj:${drift[0].key}` }, pop: drift.map((o) => o.full).join('\n') }));
-    acts.push(act(D, 'sql-new'));
-    extra = findOf(S, D, objs);
-  } else if (kind === 'chg' && key) {
-    const c = recordOf(S, D).find((x) => x[0] === key);
-    head = headOf({ glyph: 'ledger', title: c[2], sub: `${when(c[1])} · ${c[0]}`, tone: 'blue' });
-    tiles.push(tile('c-kind', { word: W.tiles.kind, glyph: 'ledger', value: c[2], sub: `${c[3]} · ${c[4]}` }));
-    tiles.push(tile('c-evidence', { word: W.tiles.evidence, glyph: 'receipt', value: c[5] }));
-    tiles.push(tile('c-note', { word: W.tiles.note, glyph: 'info', value: cut(c[6] || '—', 400, 10), pop: c[6] || '—' }));
-    for (const o of c[7]) {
-      const ok = objectOf(S, D, `estate:${o[0]}`);
-      tiles.push(tile(`c-obj:${o[0]}`, { word: o[1] || W.tiles.object, glyph: ok ? T[ok.type]?.glyph ?? 'cube' : 'cube', value: o[0] || '—', sub: `${o[2] ? o[2].slice(0, 8) : '∅'} → ${o[3] ? o[3].slice(0, 8) : '∅'}`, tone: ok?.drift ? 'warn' : 'plain', go: ok ? { sel: `obj:${ok.key}` } : undefined, pop: `${o[2] ?? '∅'}\n→ ${o[3] ?? '∅'}` }));
-    }
-  } else if (kind === 'file' && key) {
+  if (kind === 'file' && key) {
     const f = fileOf(S, D, key), bl = blocksOf(D, f.text);
     head = headOf({ glyph: 'file', title: f.path, sub: `${A.word} · ${D.infra.root}`, tone: f.changed ? 'green' : 'blue', chips: f.staged ? [chipOf('state:staged', 'proposal', W.legend.staged, 'sev-info')] : [] });
     tiles.push(tile('f-blocks', { word: W.tiles.blocks, glyph: 'blocks', value: String(bl.length), sub: Object.entries(bl.reduce((/** @type {Record<string, number>} */ a, b) => ({ ...a, [b.kind]: (a[b.kind] ?? 0) + 1 }), {})).map(([k, n]) => `${n} ${k}`).join(' · '), pop: bl.map((b) => b.addr).join('\n') }));
@@ -387,20 +283,6 @@ export function areaLensOf(S, D) {
     head = headOf({ glyph: A.glyph, title: A.word, sub: A.about, tone: A.tone === 'plain' ? 'blue' : A.tone });
     if (u) {
       tiles.push(u.reading ? tile('a-absent', { word: W.absent.readingWord, glyph: 'hourglass', value: u.command, sub: fill(W.absent.reading, u) }) : tile('a-absent', { word: W.absent.word, glyph: W.absent.glyph, value: u.command, sub: fill(W.absent.sub, u), tone: 'warn', pop: fill(u.published ? W.absent.failed : W.absent.pop, u) }));
-    } else if (A.kind === 'sql') {
-      const objs = objectsOf(S, D, A.database).filter((o) => o.state !== 'retired');
-      const drift = objs.filter((o) => o.drift);
-      tiles.push(tile('a-objects', { word: W.tiles.objects, glyph: 'database', value: num(objs.length), sub: f.line }));
-      tiles.push(tile('a-schemas', { word: W.tiles.schemas, glyph: 'folder', value: String(schemasOf(S, D, A.database).length), sub: schemasOf(S, D, A.database).map((s) => s.sch).join(', ') }));
-      if (A.database === 'estate') {
-        const R = recordOf(S, D), rAbsent = Object.values(D.engineering.absent ?? {}).find((/** @type {any} */ x) => A.reads.slice(1).includes(x.command));
-        if (rAbsent?.reading) tiles.push(tile('a-record-absent', { word: W.canvas.record, glyph: 'hourglass', value: W.absent.readingWord, sub: fill(W.absent.reading, rAbsent) }));
-        else if (rAbsent) tiles.push(tile('a-record-absent', { word: W.canvas.record, glyph: W.absent.glyph, value: W.absent.word, sub: fill(W.absent.sub, rAbsent), tone: 'warn', pop: fill(W.absent.pop, rAbsent) }));
-        else tiles.push(tile('a-record', { word: W.canvas.record, glyph: 'ledger', value: num(R.length), sub: fill(W.tiles.lastChange, { at: when(R.at(-1)?.[1]) }), go: R.length ? { sel: `chg:${R.at(-1)[0]}` } : undefined }));
-        tiles.push(tile('a-drift', { word: W.drift.word, glyph: 'stale', value: String(drift.length), sub: W.drift.areaSub, tone: drift.length ? 'warn' : 'ok', go: drift[0] ? { sel: `obj:${drift[0].key}` } : undefined, pop: drift.map((o) => o.full).join('\n') || W.drift.none }));
-      }
-      acts.push(act(D, 'sql-new', { primary: true }));
-      extra = findOf(S, D, objs);
     } else if (A.kind === 'files') {
       tiles.push(tile('a-files', { word: W.tiles.files, glyph: 'file', value: String(filesOf(S, D).length), sub: f.line }));
     } else if (A.kind === 'references') {
@@ -423,36 +305,13 @@ export function areaLensOf(S, D) {
   return `<section class="lens eg-lens" aria-label="${esc(D.surface.lens.aria)}">${head}<div class="tiles">${tiles.join('')}</div>${acts.length ? `<div class="acts">${acts.join('')}</div>` : ''}${ed}${extra}</section>`;
 }
 
-/** A field that finds an object by name, and what it finds. @param {any} S @param {any} D @param {any[]} objs */
-function findOf(S, D, objs) {
-  const W = D.surface.engineering.find, q = String(S.form.q ?? '').trim().toLowerCase(), T = D.kinds.areas.objectTypes;
-  const hits = q ? objs.filter((o) => o.full.toLowerCase().includes(q)).slice(0, D.look.lens.most) : [];
-  return `<div class="eg-find">${input(S, 'q', W.word, { mono: true, hint: W.hint })}${hits.length ? `<div class="picks">${hits.map((o) => btn(`pick:obj:${o.key}`, { sel: `obj:${o.key}` }, `${icon(T[o.type]?.glyph ?? 'cube')}<b>${esc(o.full)}</b><small>${esc(`${T[o.type]?.word ?? o.type} · ${num(o.len)}`)}</small>`, 'pick')).join('')}</div>` : q ? `<p class="ed-note">${icon('info')}${esc(W.none)}</p>` : ''}</div>`;
-}
-
 // ------------------------------------------------------------------ editors
 
 /** The values an editor opens with. @param {any} S @param {any} D @param {string} id @param {string | null} key @param {any} c */
 export function engFormOf(S, D, id, key, c = {}) {
-  const A = areaOf(D, S.area);
-  if (id === 'sql-edit') return { source: sourceOf(S, D, key ?? '') ?? '', find: '', with: '' };
-  if (id === 'sql-rollback') return { source: S.X.receipts[key ?? '']?.was ?? '', find: '', with: '' };
-  if (id === 'sql-new') {
-    const db = A.kind === 'sql' ? A.database : 'estate';
-    const sch = key && partOf(S.sel).kind === 'schema' ? key.split(':')[1] : schemasOf(S, D, db)[0]?.sch ?? '';
-    return newSqlForm(D, { db, schema: sch, type: 'P', name: '', edited: '' });
-  }
-  if (id === 'sql-column') return { name: '', type: D.kinds.areas.columnTypes[0], nullable: 'yes' };
   if (id === 'infra-edit') return { source: fileOf(S, D, c.file ?? key)?.text ?? '', find: '', with: '' };
   if (id === 'cred-store') return { secret: '' };
   return {};
-}
-
-/** A new object's form with its source drawn from its type's shape until the person writes their own. @param {any} D @param {any} f */
-function newSqlForm(D, f) {
-  if (f.edited === 'yes') return f;
-  const tpl = D.kinds.areas.newSql[f.type] ?? '';
-  return { ...f, source: fill(tpl, { schema: f.schema || '{schema}', name: f.name || '{name}' }) };
 }
 
 /** The editor that opens for an action, on what is open. @param {any} S @param {any} D @param {string} id @param {any} c */
@@ -465,11 +324,6 @@ export function openEngEditor(S, D, id, c) {
 /** The change an editor stands for, from its values. @param {any} S @param {any} D */
 export function draftOfEditor(S, D) {
   const ed = S.editor, f = S.form ?? {}, A = areaOf(D, S.area);
-  if (ed.id === 'sql-edit') return changeOf(S, D, { area: A.id, verb: 'revise', key: ed.key, text: f.source });
-  if (ed.id === 'sql-rollback') return changeOf(S, D, { area: A.id, verb: 'rollback', key: ed.key, text: f.source });
-  if (ed.id === 'sql-new') return changeOf(S, D, { area: f.db === 'identity' ? 'identity' : 'sql', verb: 'create', db: f.db, full: `${f.schema}.${String(f.name ?? '').trim()}`, type: f.type, text: f.source });
-  if (ed.id === 'sql-column') return changeOf(S, D, { area: A.id, verb: 'add-column', key: ed.key, column: { name: String(f.name ?? '').trim(), type: f.type, nullable: f.nullable === 'yes' } });
-  if (ed.id === 'sql-drop') return changeOf(S, D, { area: A.id, verb: 'drop', key: ed.key });
   if (ed.id === 'infra-edit') return changeOf(S, D, { area: 'infrastructure', key: ed.key, text: f.source });
   if (ed.id === 'release') return changeOf(S, D, { area: 'releases', verb: 'release', key: `release:${ed.key}`, commit: ed.key });
   return null;
@@ -479,11 +333,7 @@ export function draftOfEditor(S, D) {
 function findingsOfDraft(S, D, c) {
   if (!c) return [];
   if (c.area === 'infrastructure') return fileFindingsOf(D, c.text);
-  if (c.area === 'releases') return [];
-  const out = c.verb === 'drop' || c.verb === 'add-column' ? [] : sqlFindingsOf(S, D, c);
-  if (c.verb === 'add-column' && !new RegExp(D.checks.sql.column).test(c.column.name)) out.push({ id: 'column-bad', code: null, sev: 'warn', what: [c.column.name || '—'] });
-  if (c.verb === 'drop') { const p = preflightOf(S, D, { ...c, digest: c.digest }); if (!p.ok) out.push({ id: 'still-used', code: null, sev: 'danger', what: [fill(D.surface.engineering.still, { n: p.still.usedBy, caps: [...new Set(p.still.runBy.map((/** @type {any[]} */ x) => x[0]))].join(', ') || '—' })] }); }
-  return out;
+  return [];
 }
 
 /** Findings drawn as a list. @param {any} D @param {any[]} found */
@@ -561,31 +411,7 @@ export function engEditorOf(S, D) {
   const stale = !!ed.pre && !held;
   const findReplace = () => `<div class="eg-fr">${input(S, 'find', E.find, { mono: true, hint: E.findHint })}${input(S, 'with', E.with, { mono: true, hint: E.withHint })}${btn('replace', { replace: true }, `${icon('redo')}<span>${esc(E.replace)}</span>`, 'act', !String(f.find ?? ''))}</div>`;
   const area = (/** @type {string} */ word) => `<label class="fld eg-area-src"><span>${esc(word)}</span><textarea data-t="input:source" data-form="source" rows="${D.look.area.editorRows}" class="mono" spellcheck="false">${esc(f.source ?? '')}</textarea></label>`;
-  if (ed.id === 'sql-edit' || ed.id === 'sql-rollback') {
-    const o = objectOf(S, D, ed.key);
-    const E2 = ed.id === 'sql-rollback' ? E.rollback : E.sql;
-    body.push(h(fill(E2.title, { full: o.full }), ed.id === 'sql-rollback' ? 'undo' : 'pencil'), `<p class="ed-note">${icon('info')}${esc(fill(E2.note, { digest: dig(o.digest), n: num(String(f.source ?? '').length) }))}</p>`);
-    left.push(findReplace(), area(fill(E.source, { full: o.full })));
-    body.push(diffView(D, diffOf(sourceOf(S, D, ed.key) ?? '', f.source ?? '')));
-  } else if (ed.id === 'sql-new') {
-    const A = areaOf(D, S.area);
-    const dbs = areasOf(D).filter((a) => a.kind === 'sql');
-    body.push(h(E.newSql.title, 'plus'), `<p class="ed-note">${icon('info')}${esc(E.newSql.note)}</p>`);
-    left.push(`<div class="fld"><span>${esc(E.newSql.db)}</span>${choices(S, 'db', dbs.map((a) => ({ value: a.database, word: a.word, glyph: a.glyph })))}</div>`);
-    left.push(`<div class="fld"><span>${esc(E.newSql.schema)}</span>${choices(S, 'schema', schemasOf(S, D, f.db ?? A.database).map((s) => ({ value: s.sch, word: s.sch })))}</div>`);
-    left.push(`<div class="fld"><span>${esc(E.newSql.type)}</span>${choices(S, 'type', Object.keys(D.kinds.areas.newSql).map((k) => ({ value: k, word: T[k].word, glyph: T[k].glyph })))}</div>`);
-    left.push(input(S, 'name', E.newSql.name, { mono: true, hint: E.newSql.nameHint }), area(E.newSql.source));
-  } else if (ed.id === 'sql-column') {
-    const o = objectOf(S, D, ed.key);
-    body.push(h(fill(E.column.title, { full: o.full }), 'rows'), `<p class="ed-note">${icon('info')}${esc(E.column.note)}</p>`);
-    body.push(input(S, 'name', E.column.name, { mono: true, hint: E.column.nameHint }));
-    body.push(`<div class="fld"><span>${esc(E.column.type)}</span>${choices(S, 'type', D.kinds.areas.columnTypes.map((/** @type {string} */ t) => ({ value: t, word: t })))}</div>`);
-    body.push(`<div class="fld"><span>${esc(E.column.nullable)}</span>${choices(S, 'nullable', [{ value: 'yes', word: E.column.yes }, { value: 'no', word: E.column.no }])}</div>`);
-    body.push(`<div class="eg-src eg-stmt"><pre><code>${esc(statementOf(D, c))}</code></pre></div>`);
-  } else if (ed.id === 'sql-drop') {
-    const o = objectOf(S, D, ed.key);
-    body.push(h(fill(E.drop.title, { full: o.full }), 'archive'), `<p class="ed-note">${icon('info')}${esc(E.drop.note)}</p>`, `<div class="eg-src eg-stmt"><pre><code>${esc(statementOf(D, c))}</code></pre></div>`);
-  } else if (ed.id === 'infra-edit') {
+  if (ed.id === 'infra-edit') {
     const file = fileOf(S, D, ed.key);
     body.push(h(fill(E.infra.title, { path: file.path }), 'pencil'), `<p class="ed-note">${icon('info')}${esc(fill(E.infra.note, { digest: dig(file.digest) }))}</p>`);
     left.push(findReplace(), area(fill(E.source, { full: file.path })));
@@ -642,8 +468,7 @@ export function engStep(S, c, D) {
     return { ...next, editor: null, form: {}, sel: ch.verb === 'create' ? S.sel : sel, toast: fill(Tw.staged, { n: next.X.staged.length + S.changes.length }) };
   }
   if (c.stageNow) {
-    const { key } = partOf(S.sel);
-    const ch = c.stageNow === 'record' ? changeOf(S, D, { area: S.area, verb: 'record', key }) : changeOf(S, D, { area: 'releases', verb: c.stageNow, key: `revision:${c.to}`, to: c.to });
+    const ch = changeOf(S, D, { area: 'releases', verb: c.stageNow, key: `revision:${c.to}`, to: c.to });
     const next = stageChange(S, ch);
     return { ...next, toast: fill(Tw.staged, { n: next.X.staged.length + S.changes.length }) };
   }
@@ -663,15 +488,6 @@ export function engStep(S, c, D) {
     return { ...next, editor: null, form: {}, toast: fill(Tw.stored, { ref, ...next.X.creds[ref] }) };
   }
   return null;
-}
-
-/** After a field or a choice changes, a new object's source follows its name, type and schema until the person writes their own. @param {any} S @param {any} c @param {any} D */
-export function engForm(S, c, D) {
-  if (S.editor?.id !== 'sql-new') return S;
-  const touched = c.form && Object.prototype.hasOwnProperty.call(c.form, 'source');
-  let f = { ...S.form, ...(touched ? { edited: 'yes' } : {}) };
-  if (c.opt?.name === 'db') f = { ...f, schema: schemasOf(S, D, f.db)[0]?.sch ?? '' };
-  return { ...S, form: newSqlForm(D, f) };
 }
 
 // ------------------------------------------------------------------ the change set's engineering half
@@ -712,20 +528,6 @@ export function areaPopupOf(S, D, t) {
     const rb = runByOf(D, o.full);
     if (rb.length) rows.push([W.tiles.runBy, [...new Set(rb.map(([c]) => c))].join('\n')]);
     if (o.drift) rows.push([W.drift.word, fill(W.drift.value, { installed: dig(o.digest).slice(0, 8), recorded: String(o.last?.after ?? '').slice(0, 8) })]);
-  } else if (kind === 'type' && key) {
-    const [db, k] = key.split(':');
-    title = T[k].word; g = T[k].glyph;
-    rows.push([W.tiles.objects, String(objectsOf(S, D, db).filter((o) => o.type === k && o.state !== 'retired').length)], [W.tiles.create, T[k].create]);
-  } else if (kind === 'schema' && key) {
-    const [db, sch] = key.split(':');
-    title = sch; g = 'folder';
-    const objs = objectsOf(S, D, db).filter((o) => o.sch === sch);
-    for (const [k, x] of Object.entries(T)) { const n = objs.filter((o) => o.type === k).length; if (n) rows.push([x.word, String(n)]); }
-  } else if (kind === 'chg' && key) {
-    const c = recordOf(S, D).find((x) => x[0] === key);
-    if (!c) return '';
-    title = c[2]; g = 'ledger';
-    rows.push([W.tiles.at, when(c[1])], [W.tiles.object, c[7].map((/** @type {any[]} */ o) => o[0]).join('\n') || '—'], [W.tiles.note, cut(c[6] || '—', 300, 10)]);
   } else if (kind === 'file' && key) {
     const f = fileOf(S, D, key);
     title = f.path; g = 'file';

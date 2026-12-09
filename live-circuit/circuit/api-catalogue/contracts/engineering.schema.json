@@ -198,6 +198,38 @@
    }
   },
 
+  "execute-estate-sql-request.v1": {
+   "type": "object", "additionalProperties": false, "required": ["database", "batches"],
+   "description": "execute-estate-sql's request: what F5 ran, the tab or what was selected in it, split at its GO lines into batches as SSMS sends them. Each batch runs in its own transaction, in order, whatever statements it holds.",
+   "properties": {
+    "database": { "$ref": "#/$defs/database" },
+    "batches": { "type": "array", "minItems": 1, "maxItems": 200, "items": { "type": "string", "minLength": 1, "maxLength": 524288 } }
+   }
+  },
+  "execute-estate-sql-result.v1": {
+   "type": "object", "additionalProperties": false, "required": ["contractId", "status", "code", "database", "batches", "completedAt"],
+   "description": "execute-estate-sql's answer. EXECUTED: every batch completed. BATCH_FAILED: a batch raised an error, said in its messages as SQL Server gives it, and the batches after it still ran, as in SSMS. REFUSED: nothing ran, and its code says why. Each batch answers its messages, a SELECT's rows, and every object it changed, read back by the SHA-256 of its installed definition and kept in the record (changeId; the identity database keeps no record, so null there).",
+   "properties": {
+    "contractId": { "const": "execute-estate-sql-result.v1" },
+    "status": { "enum": ["EXECUTED", "BATCH_FAILED", "REFUSED"] },
+    "code": { "anyOf": [{ "$ref": "#/$defs/code" }, { "type": "null" }], "description": "Why nothing ran, when REFUSED; null otherwise." },
+    "database": { "$ref": "#/$defs/database" },
+    "batches": {
+     "type": "array",
+     "items": {
+      "type": "object", "additionalProperties": false, "required": ["index", "status", "messages", "results", "changes"],
+      "properties": {
+       "index": { "$ref": "#/$defs/count" },
+       "status": { "enum": ["COMPLETED", "FAILED"] },
+       "messages": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["severity", "number", "text"], "properties": { "severity": { "enum": ["info", "error"] }, "number": { "type": ["integer", "null"], "description": "SQL Server's message number (2714, 208, …), or null for an informational line." }, "line": { "type": ["integer", "null"], "minimum": 1 }, "text": { "type": "string", "minLength": 1, "maxLength": 4000 } } } },
+       "results": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["columns", "rows"], "properties": { "columns": { "type": "array", "items": { "type": "string", "maxLength": 128 } }, "rows": { "type": "array", "items": { "type": "array", "items": { "type": ["string", "number", "boolean", "null"] } } }, "truncated": { "type": "boolean", "description": "More rows than the answer carries." } } } },
+       "changes": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["object", "type", "verb", "before", "after", "changeId"], "properties": { "object": { "$ref": "#/$defs/object" }, "type": { "$ref": "#/$defs/type" }, "verb": { "enum": ["created", "altered", "dropped", "column-added"] }, "before": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }, "after": { "anyOf": [{ "$ref": "#/$defs/sha256" }, { "type": "null" }] }, "changeId": { "type": ["string", "null"], "pattern": "^[0-9a-f-]{36}$" } } } }
+      }
+     }
+    },
+    "completedAt": { "$ref": "#/$defs/at" }
+   }
+  },
   "estate-sql-change-request.v1": {
    "type": "object", "additionalProperties": false, "required": ["database", "object", "type", "verb", "mode", "baseDigest", "statement", "digest"],
    "description": "apply-estate-sql-change's request: the whole statement the change runs, its SHA-256, what it does to the object, and the mode. A preflight runs it in one transaction and rolls it back; a commit names the preflight run of the same digest.",

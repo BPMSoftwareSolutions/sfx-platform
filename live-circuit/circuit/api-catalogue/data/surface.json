@@ -9,7 +9,8 @@
     "new": "New command",
     "changes": "Changes",
     "publish": "Publish",
-    "theme": "Dark or light"
+    "theme": "Dark or light",
+    "sql": "SQL"
   },
   "viewbar": {
     "catalogue": "The catalogue",
@@ -17,7 +18,8 @@
     "hints": {
       "catalogue": "Everything the API serves from its catalogue: its own circuits, every generation and the pointer, each command, and the host that serves them. Click anything to open it.",
       "circuit": "The command's scenario circuit, as its document declares it. Try it to see a run go through it.",
-      "area": "Everything else the platform runs on: its SQL, its infrastructure, its credentials, its declarations and its releases. Open anything to change it here."
+      "area": "Everything else the platform runs on: its SQL, its infrastructure, its credentials, its declarations and its releases. Open anything to change it here.",
+      "sql": "Object Explorer on the left: click an object and its source opens, ready to change. F5 runs what is open, or what is selected."
     },
     "cam": {
       "zoom-out": "Zoom out",
@@ -25,7 +27,8 @@
       "fit": "Fit and follow",
       "expand": "Expand"
     },
-    "engineering": "Engineering"
+    "engineering": "Engineering",
+    "sql": "SQL"
   },
   "catalogue": {
     "title": "The API capability catalogue",
@@ -578,10 +581,6 @@
       }
     },
     "canvas": {
-      "sql": "{db} · {n} {n|object|objects} in {schemas} {schemas|schema|schemas} · {drift} changed outside the record · {changes} {changes|change|changes} recorded",
-      "record": "The record",
-      "recordN": "{n} {n|change|changes} · {first} to {last}",
-      "schemaN": "{n} {n|object|objects}",
       "files": "{root} · {files} {files|file|files}",
       "revisionN": "{n} {n|file|files}",
       "references": "{n} {n|reference|references}, each stored in the host’s vault. A value is never shown.",
@@ -632,35 +631,6 @@
       "not": "Not released yet"
     },
     "actions": {
-      "sql-edit": {
-        "word": "Edit its source",
-        "glyph": "pencil",
-        "editor": "sql-edit"
-      },
-      "sql-rollback": {
-        "word": "Roll back",
-        "glyph": "undo",
-        "editor": "sql-rollback"
-      },
-      "sql-new": {
-        "word": "New SQL object",
-        "glyph": "plus",
-        "editor": "sql-new"
-      },
-      "sql-column": {
-        "word": "Add a column",
-        "glyph": "rows",
-        "editor": "sql-column"
-      },
-      "sql-drop": {
-        "word": "Retire it",
-        "glyph": "archive",
-        "editor": "sql-drop"
-      },
-      "record": {
-        "word": "Record what’s installed",
-        "glyph": "ledger"
-      },
       "apply": {
         "word": "Apply",
         "glyph": "check-circle"
@@ -743,21 +713,6 @@
       "areaSub": "Installed digest isn’t the record’s",
       "none": "Every recorded object is what the record last made it."
     },
-    "stagedPop": "{verb} is staged. Apply it from Changes or here.",
-    "states": {
-      "created": {
-        "word": "Created here",
-        "glyph": "plus"
-      },
-      "revised": {
-        "word": "Changed here",
-        "glyph": "pencil"
-      },
-      "retired": {
-        "word": "Retired here",
-        "glyph": "archive"
-      }
-    },
     "tiles": {
       "type": "Kind",
       "cols": "{n} {n|column|columns}",
@@ -765,23 +720,15 @@
       "chars": "{n} {n|character|characters}",
       "lines": "{n} {n|line|lines}",
       "digest": "Installed digest",
-      "digestSub": "SHA-256 of its definition",
       "recorded": "Last recorded",
       "never": "Not in the record",
       "neverSub": "No change in the record names it",
-      "changes": "{n} {n|change|changes}",
       "uses": "Uses",
       "usesNone": "It uses nothing the database holds.",
       "usedBy": "Used by",
       "usedNone": "Nothing in the database uses it.",
       "runBy": "Run by",
       "runByNone": "No capability step runs it",
-      "steps": "{n} {n|step runs|steps run} it",
-      "modified": "Changed",
-      "kind": "Kind of change",
-      "evidence": "Evidence",
-      "note": "Note",
-      "object": "Object",
       "blocks": "Blocks",
       "files": "Files",
       "state": "Serving",
@@ -791,16 +738,12 @@
       "at": "When",
       "subject": "What changed",
       "released": "Released",
-      "objects": "Objects",
-      "schemas": "Schemas",
-      "lastChange": "Last {at}",
       "declared": "Declared",
       "declaredSub": "Each maintained on its scenario circuit",
       "dsl": "Declared by the DSL builder",
       "dslSub": "{first} to {last} · {n} {n|object|objects}",
       "dslPop": "The record’s commits made through the estate’s DSL builder. The 2026-12-07 decision retires that path: the catalogue authors each declaration whole and the estate only stores it.",
-      "stagedNone": "Nothing staged here",
-      "create": "Created as"
+      "stagedNone": "Nothing staged here"
     },
     "reading": "Reading its source from the estate…",
     "unread": "Couldn’t read its source: {error}",
@@ -824,54 +767,9 @@
         "mark": "−"
       }
     },
-    "find": {
-      "word": "Find an object",
-      "hint": "Type part of its name",
-      "none": "Nothing here has that in its name."
-    },
     "still": "{n} {n|object|objects} use it; capabilities that run it: {caps}",
     "findings": {
       "none": "Nothing would refuse it.",
-      "empty": {
-        "short": "Empty",
-        "word": "There’s nothing to apply."
-      },
-      "large": {
-        "short": "Too large",
-        "word": "It’s over the bound: {a}."
-      },
-      "token": {
-        "short": "Refused token",
-        "word": "{a}: “{b}”. Take it out; a grant or a login is never part of a SQL change."
-      },
-      "batches": {
-        "short": "Two batches",
-        "word": "A change is one batch. Take out the GO."
-      },
-      "names-another": {
-        "short": "Names another object",
-        "word": "It says {a}, and this change is {b}."
-      },
-      "name-bad": {
-        "short": "Name",
-        "word": "“{a}” isn’t a name: lower case, digits and underscores, three to a hundred."
-      },
-      "name-taken": {
-        "short": "Name taken",
-        "word": "{a} is already in the database."
-      },
-      "schema-none": {
-        "short": "No schema",
-        "word": "The database has no schema {a}."
-      },
-      "column-bad": {
-        "short": "Column name",
-        "word": "“{a}” isn’t a column name: lower case, digits and underscores."
-      },
-      "still-used": {
-        "short": "Still used",
-        "word": "{a}. Retire what uses it first."
-      },
       "braces": {
         "short": "Braces",
         "word": "Its braces don’t close: {a}, {b}."
@@ -887,54 +785,6 @@
     },
     "here": "These screens",
     "steps": {
-      "sql": {
-        "default": [
-          {
-            "id": "check",
-            "word": "Checked",
-            "when": "checked",
-            "capability": null,
-            "about": "Held here to the capability’s refusals before anything runs: no refused token, within the bound, one batch, naming this object."
-          },
-          {
-            "id": "preflight",
-            "word": "Preflight",
-            "when": "pre",
-            "capability": "{verb}",
-            "about": "Run in one transaction and rolled back. It answers what the change would do, and keeps nothing."
-          },
-          {
-            "id": "commit",
-            "word": "Commit",
-            "when": null,
-            "capability": "{verb}",
-            "about": "Run again in one transaction, only if the preflight was of this same change and nothing changed the object since it was read."
-          },
-          {
-            "id": "read",
-            "word": "Read back",
-            "when": null,
-            "capability": "{verb}",
-            "about": "The installed definition is read back, and its digest must be the change’s."
-          },
-          {
-            "id": "record",
-            "word": "Recorded",
-            "when": null,
-            "capability": null,
-            "about": "The run is the record: model.engineering_change keeps the change with the object’s digests before and after."
-          }
-        ],
-        "record": [
-          {
-            "id": "record",
-            "word": "Record it",
-            "when": null,
-            "capability": "{verb}",
-            "about": "The installed definition and its digest become a change in the record, so the record holds what’s installed."
-          }
-        ]
-      },
       "infrastructure": {
         "default": [
           {
@@ -1052,38 +902,6 @@
       "withHint": "What goes in its place",
       "replace": "Replace all",
       "source": "The whole source of {full}",
-      "sql": {
-        "title": "Change {full}",
-        "note": "You’re changing its whole source, as installed now ({digest}, {n} {n|character|characters}). It’s held to the capability’s refusals as you type; then run the preflight."
-      },
-      "rollback": {
-        "title": "Roll back {full}",
-        "note": "This puts back the source it had before the change made here. It goes through the same checks and preflight ({digest} now, {n} {n|character|characters})."
-      },
-      "newSql": {
-        "title": "New SQL object",
-        "note": "Pick where it goes and what kind it is, name it, and write it whole. It starts from its kind’s shape.",
-        "db": "Database",
-        "schema": "Schema",
-        "type": "Kind",
-        "name": "Name",
-        "nameHint": "lower_case_with_underscores",
-        "source": "Its whole source"
-      },
-      "column": {
-        "title": "Add a column to {full}",
-        "note": "The column is added with its type; the statement it runs is shown below.",
-        "name": "Column",
-        "nameHint": "lower_case_name",
-        "type": "Type",
-        "nullable": "Can be empty",
-        "yes": "Yes",
-        "no": "No"
-      },
-      "drop": {
-        "title": "Retire {full}",
-        "note": "It’s dropped and the record keeps its last digest. Nothing may still use it."
-      },
       "infra": {
         "title": "Change {path}",
         "note": "You’re changing the whole file, as it stands ({digest}). Plan it to see what the cloud would do."
@@ -1180,5 +998,69 @@
       "reading": "Reading {command}…",
       "unreadSource": "{command} answered {code}: {why}"
     }
+  },
+  "sql": {
+    "explorer": "Object Explorer",
+    "filter": "Filter objects",
+    "filterHint": "Filter by name, Enter opens the first",
+    "none": "Nothing here has that in its name.",
+    "newIn": "New {word} in {db}",
+    "newTitle": "New {word}",
+    "query": "New query",
+    "queryKey": "Alt+N",
+    "untitled": "Query {n}",
+    "asWasTitle": "{full} (as it was)",
+    "exec": "Execute",
+    "execKey": "F5",
+    "dbs": "Database",
+    "find": "Find",
+    "with": "Replace with",
+    "replace": "Replace all",
+    "replaced": "Replaced {n} {n|time|times}.",
+    "notFound": "Nothing matches “{find}”.",
+    "dirty": "Changed since it was opened or run",
+    "close": "Close {title}",
+    "editor": "The source of {title}",
+    "reading": "Reading its source…",
+    "empty": "Click an object in Object Explorer to open its source, or start a new query with Alt+N.",
+    "record": "Record what’s installed",
+    "asWas": "Open as it was",
+    "panes": {
+      "results": "Results",
+      "messages": "Messages",
+      "history": "History"
+    },
+    "paneGlyphs": {
+      "results": "rows",
+      "messages": "info",
+      "history": "ledger"
+    },
+    "noResults": "Run a SELECT and its rows show here.",
+    "noMessages": "Press F5 and what ran shows here.",
+    "noHistory": "The record holds no change of {full}.",
+    "historyNone": "Open an object to see its record here.",
+    "msg": {
+      "revised": "{verb} {full}: installed, read back as {read}, recorded (run {run}).",
+      "created": "{verb} {full}: created, read back as {read}, recorded (run {run}).",
+      "dropped": "{verb} {full}: dropped and recorded (run {run}).",
+      "column": "ALTER TABLE {full}: column {col} added, recorded (run {run}).",
+      "recorded": "{full}: recorded as installed, {read}.",
+      "rows": "({n} {n|row|rows})",
+      "exists": "Msg 2714: There is already an object named ‘{full}’ in the database.",
+      "missing": "Msg 208: Invalid object name ‘{full}’.",
+      "dropMissing": "Msg 3701: Cannot drop the {kind} ‘{full}’, because it does not exist.",
+      "ran": "{verb}: ran and recorded (run {run}).",
+      "noRows": "{verb}: the design holds none of the database’s rows to answer it (run {run}).",
+      "token": "{what}: today’s apply-estate-sql-change refuses it ({code}). Here it runs.",
+      "several": "More than one statement in a batch: today’s apply-estate-sql-change takes one. Here they run.",
+      "nothing": "Commands completed successfully.",
+      "done": "Commands completed successfully.",
+      "time": "Completion time: {at}",
+      "recordNote": "{word}, run from SQL (run {run}).",
+      "notYet": "{command} is not available yet: {why} Nothing ran.",
+      "failed": "{command} did not run: {code}. Nothing changed.",
+      "refused": "{full}: refused, {code}. Nothing changed."
+    },
+    "recordUnread": "The record is not read: {command} answered {code}. {why}"
   }
 }

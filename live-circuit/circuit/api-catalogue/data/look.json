@@ -1,6 +1,6 @@
 {
  "$schema": "contracts/look.schema.json",
- "about": "Every size the API catalogue maintenance screens draw with: the catalogue's canvas and its rows, each kind of chip, the camera, the run's dot and the scene player. Colours are the circuit maintenance design's stylesheet's, which these screens wear.",
+ "about": "Every size the API catalogue maintenance screens draw with: the catalogue's canvas and its rows, each kind of chip, the camera, the run's dot, the scene player and SQL's panes. Colours are the circuit maintenance design's stylesheet's, which these screens wear.",
  "canvas": {
   "pad": 28,
   "title": 64,
@@ -103,5 +103,12 @@
   "frameH": 780,
   "srcMost": 400,
   "editorRows": 18
+ },
+ "sql": {
+  "explorerW": 320,
+  "line": 19,
+  "gutter": 56,
+  "paneH": 240,
+  "openUnder": 40
  }
 }
