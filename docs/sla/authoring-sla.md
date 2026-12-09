@@ -1,6 +1,6 @@
 # Capability authoring service level agreement
 
-**Status:** governing authoring contract, version 1.8, effective 2026-11-08.
+**Status:** governing authoring contract, version 1.9, effective 2026-12-09.
 **Ownership:** the estate database owns the declarations; the identity database owns identity, runs and
 evidence. Each of the five architecture components is accountable for its own boundary.
 This agreement sits under the [product contract](product-contract.md).
@@ -75,6 +75,7 @@ that every current revision or document digest was the one installed by the hist
 | Forward-only progress | Later failure preserves completed work, receipts and retained compute outputs | E04 preserves O1; E08 preserves the passed feature stage; E05 preserves completed knowledge and unfinished work. |
 | Safe resumption | Resume the first unfinished obligation and reconcile uncertain effects before retrying writes | E05 supplies a durable checkpoint; E09 supplies assignment/start precedent. Read actual effects/stages for the retry; a capability name is not complete resumption proof. |
 | Deterministic construction | Fixed admitted inputs determine structural derivation/validation; model proposals are retained inputs | E03 and E01 connect admitted construction to a real build. Compiler/promoter contracts are retained. Repeat-output equivalence is a targeted verification task, not a blocker. |
+| Derived source structure | Source code becomes declarations through its language's declared mechanics; a model answers only what the source leaves open | [Source into declarations](#source-into-declarations): SRC-01 to SRC-07, their evidence and the open debt. |
 | Evidence-based completion | Declared, available and original request fulfilled require distinct evidence | E01 closes a build promise; E04 remains deviated with delivery work unfinished. Compiler/model return alone is not fulfillment. |
 
 These are governing requirements grounded in observed mechanisms, not a claim of universal
@@ -182,6 +183,55 @@ it is not executable authority. Optional research HTML publication is not a depe
 capability creation. Presentation/review obligations do not erase completed authoring or prove
 that authoring machinery is unavailable.
 
+## Source into declarations
+
+Source code becomes declarations through its language's mechanics, not through a model. Each conformant
+language's syntax and standard mechanics are already known, so a construct's structure is derived. The same
+source, read with the same parser and mapping revisions, gives the same declarations. A model answers only what
+the source cannot settle. This holds for every route that reads code:
+- OV3's source-to-capability pipelines: the [Python specification](../python-source-capability-authoring.md)
+  and the C# precedent it copies;
+- the coding agent reading an attached file into a circuit.
+
+Each language's mapping authority declares the derivation:
+- **An import** becomes a `DEPENDENCY` in `sidefx:dependencies`, with its runtime's package and export.
+- **A call on an imported binding** becomes a program instruction: `import_module` for the module, `new X` for a
+  construction and `binding.member.method` for a call. Each argument is a path into the input or scope, or a
+  literal.
+- **Parameters** become the input contract, by the Python specification's type mapping or its equivalent in
+  another language. **The return** becomes the result.
+- **Guards, branches and raises** become ordered rules, each with a refusal code.
+- **A call an admitted capability already provides** becomes reuse of that capability: `hashlib.sha256`
+  becomes `python-hashlib`.
+- **Doctests, asserts and tests with literal values** become examples.
+
+| ID | Invariant | Evidence and next action |
+| --- | --- | --- |
+| SRC-01 Parsed in its own language | Source is data. A declared parser provider in the source's own language parses it: CPython `ast` for Python, a Node parser for JavaScript and TypeScript, a C# parser for C#. No stage executes the source, and no model reads its structure. | `parse-csharp-source` parsed C# on 2026-10-28 (change `c6598e4c-b0be-46f8-8795-97c2609f85e3`). `cpython-ast-bounded-v1` is declared, but its first call answers `PROVIDER_BINDING_DIVERGENCE`, which is open work. No Node parser is declared yet. |
+| SRC-02 Derived structure | Every structural element follows from the parse and the language's mapping authority. The same source digest, parser and mapping revisions give equivalent declarations (AUT-DETERMINISTIC-REPLAY). | Three C# source functions became installed capabilities through observe (`4c776451-8fa7-4108-b16b-8e92ac3721a2`) and reuse (`27f0d2d9-3391-48d7-b692-37f9143cd495`), the first being `csharp-missing-positive-integer` (`6b6646a7-5691-474d-a716-9d2f91c7a4a4`). On 2026-12-09, a `statistics` import, its four calls and `len` were derived by hand into `cpython-statistics-v1`'s program. SDA's generic resolver, run locally, returned the values the code returns. |
+| SRC-03 Mappings are estate data, per language | Each conformant language has one mapping authority, with a revision. A construct or library it does not map is a forward revision of that authority, which later readings then derive. It is never prompt text. | `semantic-value-mechanics.v1` and the C# reuse mappings exist. `python-source-mechanic-mappings.v1` is proposed. No Node mapping is declared yet. |
+| SRC-04 An unmapped import is declared, then resolved | An import that no admitted `DEPENDENCY` covers is not dropped, guessed or refused. Its `DEPENDENCY` and provider are derived from its call sites, declared through the provider wiring above, and resolved by running them. A third-party package resolves only from a digest-pinned package that the profile's runtime admits. Nothing is installed at run time. | `cpython-statistics-v1`, declared on 2026-12-09 through runs `70086847-5a85-215f-5155-242bc2081a3d` (dependency), `58a6eec9-ec28-e868-182b-629de96af9f9` (port), `4a555748-f57c-40a1-6fb1-2e98388d2274` (provider), `5781a68b-1acf-dcdd-3d48-9e824990ac21` (label) and `5d6b9748-56a9-7de3-f087-07e260ce57c1` (binding). Capability `describe-numbers` over it is active in API catalogue generation 30. Its first run waits on the Python worker's restart. `python-markdown-page-libraries-v1` takes its packages from a digest-pinned bundle. |
+| SRC-05 Inference only where the source is silent | A model answers typed questions only: meaning and names in the person's words, which public function is the operation, whether an unresolved kind matters (`eval`, dynamic attributes, a missing annotation), which examples are acceptance examples, and a choice among equally eligible capabilities. Answers are retained and validated before use. They never add, remove or reshape derived structure. | The Python specification's stage 4 questions. `ask-system-one` answered six bounded batches of typed questions on 2026-11-07. |
+| SRC-06 Provenance on every element | Each element of a reading says how it was made. A derived element names its source span and its parser and mapping revisions. An inferred element names its question, model role and run. A model call that produced a derivable element is a defect. | No reading emits this yet. The coding agent's reading is the first to carry it. |
+| SRC-07 One declaration form across languages | The declared form is language-neutral. The same behaviour written in Node, Python or C# derives the same shape; only the runtime's package, export and calls differ. The provider profile's declared language selects the kernel worker that resolves it. | The declared provider program grammar and its generic resolver (SDA ADR-0019). `describe-numbers` was routed to the Python worker by its profile's language (run `704d04aa-b9d5-0477-4669-03e947d9779e`). |
+
+Each component's part:
+
+| Component | Its part in reading source |
+| --- | --- |
+| Estate database | Parser dependencies and providers per language; the mapping authorities; the parse, observe, resolve and compose capabilities; the typed questions and model roles; and the `DEPENDENCY`, provider and port declarations a reading produces |
+| Identity database | Each reading's runs, provenance and model usage |
+| Runtime kernel | Runs parser providers and resolves declared provider programs in their declared languages. It adds no meaning. |
+| API host | Admits a reading and transports its result. A catalogue command that reads code composes the estate's capabilities, derivation first. The mappings and questions it relies on are estate declarations, not text inside the command. |
+| SFX platform | Sends the source and draws the published reading, telling derived elements from inferred ones. It never parses code or composes declarations. |
+
+**Open technical debt `AUT-DEBT-CODE-READING-001`.** The coding agent's `read-code-into-circuit` (API catalogue
+generations 28 to 30) sends the whole file to `ask-model` and takes the model's reading: constructs, bindings, SEJ
+steps and blueprint. That departs from SRC-01, SRC-02, SRC-05 and SRC-06. It is also where the reading fails today:
+answers that take the model 75 s or more fail `ask-model`'s normalize step. The repair composes parse, observe and
+resolve in the file's language before any model call, and narrows the model to SRC-05's questions. Until then, its
+reading is an inferred candidate, not a derived declaration.
+
 ## Blocker classification
 
 Reserve **blocker** for an evidenced regression of a required, previously proven path under
@@ -227,6 +277,7 @@ proven authoring operations.
 | AUT-FULFILLMENT-INTEGRITY | Fulfilled claims have criterion evidence and audience-appropriate delivery readback | 100% of fulfilled claims; zero unsupported claims |
 | AUT-BLOCKER-INTEGRITY | Blocker claims contain the regression evidence required above | 100% of blocker claims; unknown is not blocked |
 | AUT-DETERMINISTIC-REPLAY | Qualified structural replays with fixed source/contracts/profiles/state produce equivalent declared outputs | 100% of qualified replays; inference is not deterministic construction |
+| AUT-DERIVED-SOURCE-STRUCTURE | Every structural element a reading of source emits is derived from its parse and mapping revisions; inferred elements answer only SRC-05's questions and say so (SRC-06) | 100% of source readings; zero model-produced derivable elements; no spendable error budget |
 | AUT-AUTHORING-COMPLETENESS | Every published or declared-ready authoring delivery has all applicable profile obligations verified at its exact revisions | 100% of first publication/readiness claims; rolling 30 days; no spendable error budget |
 | AUT-LOOP-CONTROL-INTEGRITY | Every loop attempt obeys typed action/state/authority control; inferred action selection uses System One and generative outputs remain bounded candidates | 100% of loop attempts; rolling 30 days; no spendable error budget |
 | AUT-LOOP-PROGRESS-INTEGRITY | Every issued turn disposition has verified progress or a legal, retained recovery/wait/continuation; no-progress cannot silently abandon or fulfill the request | 100% of turn dispositions; rolling 30 days; no spendable error budget |

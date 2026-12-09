@@ -70,6 +70,10 @@ sfx-api operation.
   `reads` (`data/commands.json`) is sent through that command, `read-code-into-circuit`, after
   `keep-agent-attachment`. `page.js` `admit` adds the file's bytes. Its run is the turn, and its output is the turn's
   occurrence with the program in it (`programOf`). A steer or a queued message with a file stays a message.
+  The page never reads code's structure itself: the file's language derives it in the estate, and a model answers
+  only what the source leaves open (authoring SLA,
+  [Source into declarations](../../sla/authoring-sla.md#source-into-declarations)). Today's reading is model-written,
+  as open debt `AUT-DEBT-CODE-READING-001`.
 - **A code file's program** (Code into a circuit): a line whose object is a program kind (`code`, `construct`,
   `call`, `sej`, `blueprint`, `built`, `parity`, `live`) names the run whose output is the program in
   `object.program`.

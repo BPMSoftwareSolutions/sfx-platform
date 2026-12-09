@@ -96,6 +96,18 @@ follows it:
      once more when its first answer holds no reading. A code file was read into a circuit and drawn in both apps on
      2026-12-09. Long model answers still fail in ask-model's normalize step, even when asked again
      ([where it stands](../request-coding-agent-backends-2026-12-08.md#where-the-code-commands-stand-2026-12-09)).
+   - The reading is held to the authoring SLA's
+     [Source into declarations](../sla/authoring-sla.md#source-into-declarations) invariants. The file's language
+     derives its structure:
+     - imports become `DEPENDENCY` declarations;
+     - calls become program instructions;
+     - parameters and the return become contracts;
+     - guards become rules.
+
+     The model answers only what the source leaves open. Today the model writes the whole reading, which is open
+     debt `AUT-DEBT-CODE-READING-001`. Its repair is estate and catalogue work: parse, observe and resolve in the
+     file's language, then a narrowed model question. The page's part is SRC-06. It draws each element as derived
+     or inferred once the program carries that, through a revision of `agent-program.v1`.
    - A line about the program names, in `object.program`, the run whose output is the program. The page reads that
      output once, through `/workspace/runs/{id}/output`, when such a line is opened or shown. It holds the output to
      `agent/contracts/program.schema.json` (`agent-program.v1`). One that departs, or cannot be read, says why, with

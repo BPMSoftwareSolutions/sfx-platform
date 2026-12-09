@@ -12,6 +12,10 @@ construction route can build. Nobody executes the source. The source becomes a t
 System One makes the judgements the observation cannot settle, and a deterministic composer writes
 the specification from both.
 
+The authoring SLA's [Source into declarations](sla/authoring-sla.md#source-into-declarations) invariants
+(SRC-01 to SRC-07) govern this pipeline, as they govern every reading of code in a conformant language. Imports and
+calls derive the `DEPENDENCY`, provider and program. System One answers only the questions the source leaves open.
+
 ## Ownership
 
 Everything here is estate work: the capabilities, their contracts, the parser dependency and its

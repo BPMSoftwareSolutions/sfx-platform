@@ -1,8 +1,8 @@
 {
   "document": "authoring-objectives.v1",
   "workloadContract": "authoring-workloads.v1.json",
-  "version": "1.3",
-  "effectiveFrom": "2026-11-08",
+  "version": "1.4",
+  "effectiveFrom": "2026-12-09",
   "governingDocument": "authoring-sla.md",
   "scope": "Core estate authoring and objective-turn control. Loop-integrity requirements cover every objective-agent loop, including requests fulfilled through existing capabilities; distinct from platform surface availability.",
   "correctnessRequirements": [
@@ -133,6 +133,21 @@
         "E01"
       ],
       "measurementStatus": "Historical anchors establish mechanisms within their stated limits; coverage and universal runtime conformance are not established."
+    },
+    {
+      "id": "AUT-DERIVED-SOURCE-STRUCTURE",
+      "status": "governing-requirement",
+      "predicate": "Every structural element a reading of source emits is derived from its parse and mapping revisions; inferred elements answer only the typed questions the source leaves open, and say so.",
+      "unit": "Source readings",
+      "target": {
+        "operator": "minimum",
+        "value": 1,
+        "measure": "conforming-fraction"
+      },
+      "errorBudget": "none",
+      "owner": "Estate (parsers, mapping authorities, questions); each owning boundary for its part",
+      "evidenceRefs": [],
+      "measurementStatus": "Defined 2026-12-09 in the authoring SLA's Source into declarations section (SRC-01 to SRC-07). C# derivation precedents exist. No reading yet emits per-element provenance, and the coding agent's reading is open debt AUT-DEBT-CODE-READING-001."
     },
     {
       "id": "AUT-AUTHORING-COMPLETENESS",
