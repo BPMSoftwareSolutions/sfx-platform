@@ -55,6 +55,19 @@
    "id": "keep-agent-attachment",
    "kind": "run",
    "why": "The file was not kept, and nothing was sent."
+  },
+  {
+   "id": "read-code-into-circuit",
+   "kind": "run",
+   "reads": [
+    ".js",
+    ".mjs",
+    ".cjs",
+    ".py",
+    ".cs",
+    ".java"
+   ],
+   "why": "The file was kept, and nothing was read into a circuit."
   }
  ]
 }

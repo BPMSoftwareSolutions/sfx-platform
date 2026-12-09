@@ -23,14 +23,19 @@ test('every document the registry lists holds the contract it names, and every c
   assert.deepEqual(Object.keys(W).sort(), ['commands', 'keys', 'languages', 'look', 'surface']);
 });
 
-test('the commands are the nine the design names, the reads with their routes, every run admitted through the catalogue', () => {
+test('the commands are the ten the design names, the reads with their routes, every run admitted through the catalogue', () => {
   const ids = W.commands.commands.map((/** @type {any} */ c) => c.id);
   assert.deepEqual(ids, ['list-agent-conversations', 'read-agent-conversation', 'follow-agent-conversations', 'send-agent-message',
-    'withdraw-agent-message', 'stop-agent-turn', 'resume-agent-turn', 'arrange-agent-conversation', 'keep-agent-attachment']);
+    'withdraw-agent-message', 'stop-agent-turn', 'resume-agent-turn', 'arrange-agent-conversation', 'keep-agent-attachment',
+    'read-code-into-circuit']);
   for (const c of W.commands.commands) {
     assert.equal(c.kind === 'read', !!c.route, c.id);
     assert(c.why.trim(), `${c.id} says what follows when it is not there`);
   }
+  // A code file is read into a circuit in a language the kernels run: each extension the command reads is a language profile's own.
+  const code = W.commands.commands.find((/** @type {any} */ c) => c.id === 'read-code-into-circuit');
+  assert.deepEqual(code.reads, ['.js', '.mjs', '.cjs', '.py', '.cs', '.java']);
+  for (const e of code.reads) assert(Object.values(W.languages.languages).some((/** @type {any} */ l) => l.extensions.includes(e)), e);
   assert.equal(W.commands.namespace, 'sidefx:capabilities');
   assert(W.commands.absent.includes('OPERATION_NOT_DECLARED'), 'the host says an unpublished route this way (observed 2026-12-08)');
 });
@@ -167,6 +172,35 @@ test('Send admits send-agent-message with the request whole, its file kept first
   assert.equal(back.screen.attach?.name, 'spec.md');
   assert(V.refused?.startsWith('Not available yet: keep-agent-attachment'), V.refused ?? '');
   assert.equal(V.composer.sending, false);
+});
+
+test('Send with a code file starts a turn that reads it into a circuit: the file kept first, then read-code-into-circuit with the message and the file', () => {
+  let S = read(initial('c-1', null, 0), conversation([turn('t-1', 'done')]));
+  S = step(S, { form: { prompt: 'Read this into a circuit' } }, W).S;
+  S = step(S, { attach: { name: 'earnings_quality.py', digest: DIGEST, size: 1982, type: 'text/x-python' } }, W).S;
+  const r = step(S, { send: 'steer', messageId: 'm-new' }, W);
+  assert.deepEqual(r.send?.map((s) => s.command), ['keep-agent-attachment', 'read-code-into-circuit']);
+  // The page adds the file's bytes as it admits the command, as it does for keep-agent-attachment; the state never holds them.
+  assert.deepEqual(r.send?.[1].request, { conversationId: 'c-1', messageId: 'm-new', text: 'Read this into a circuit', file: { name: 'earnings_quality.py', digest: DIGEST } });
+  let V = viewHolds(r.S);
+  assert.equal(V.composer.sending, true);
+  assert.equal(V.turns.at(-1)?.asked, true, "drawn at once as the person's turn");
+  let T = step(r.S, { sent: { command: 'keep-agent-attachment', ok: true, conversationId: null } }, W).S;
+  assert.equal(viewHolds(T).composer.sending, true, 'the file kept, the reading is still being sent');
+  T = step(T, { admitted: { command: 'read-code-into-circuit', runId: RUN } }, W).S;
+  assert.equal(viewHolds(T).turns.at(-1)?.run, RUN, 'the run it is read in is named');
+  V = viewHolds(step(T, { sent: { command: 'read-code-into-circuit', ok: true, conversationId: 'c-1' } }, W).S);
+  assert.equal(V.composer.sending, false);
+  // Not read, the message and its file come back to the composer, with the code the catalogue gave.
+  const back = step(T, { sent: { command: 'read-code-into-circuit', ok: false, state: 'refused', code: 'AGENT_CODE_UNREAD' } }, W).S;
+  assert.equal(back.screen.draft, 'Read this into a circuit');
+  assert.equal(back.screen.attach?.name, 'earnings_quality.py');
+  assert.match(viewHolds(back).refused ?? '', /AGENT_CODE_UNREAD/);
+  // While a turn works, a code file goes with a steer of it, as any file does.
+  let B = read(initial('c-1', null, 0), conversation([turn('t-1', 'running')]));
+  B = step(B, { form: { prompt: 'Use this instead' } }, W).S;
+  B = step(B, { attach: { name: 'earnings_quality.py', digest: DIGEST, size: 1982, type: 'text/x-python' } }, W).S;
+  assert.deepEqual(step(B, { send: 'steer', messageId: 'm-2' }, W).send?.map((s) => s.command), ['keep-agent-attachment', 'send-agent-message']);
 });
 
 test("a message sent is drawn at once as the person's turn, SideFX working on it, until the conversation's read holds that turn", () => {
@@ -318,6 +352,10 @@ test('a run that answered its occurrence is sent; one whose occurrence the catal
     { command: 'send-agent-message', ok: false, state: 'refused', code: 'AGENT_MESSAGE_TEXT_INVALID' });
   assert.deepEqual(sentOf('send-agent-message', { runId: RUN, output: { status: 'REFUSED', code: 'AGENT_TURN_UNANSWERED' } }, absent),
     { command: 'send-agent-message', ok: false, state: 'refused', code: 'AGENT_TURN_UNANSWERED' });
+  assert.deepEqual(sentOf('read-code-into-circuit', { runId: RUN, output: { contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit', status: 'KEPT', conversationId: 'c-9' } }, absent),
+    { command: 'read-code-into-circuit', ok: true, conversationId: 'c-9' });
+  assert.deepEqual(sentOf('read-code-into-circuit', { runId: RUN, output: { status: 'REFUSED', code: 'AGENT_CODE_INVALID', detail: 'AGENT_CODE_LANGUAGE_UNREAD' } }, absent),
+    { command: 'read-code-into-circuit', ok: false, state: 'refused', code: 'AGENT_CODE_LANGUAGE_UNREAD' });
   assert.deepEqual(sentOf('stop-agent-turn', { code: 'CAPABILITY_NOT_FOUND' }, absent), { command: 'stop-agent-turn', ok: false, state: 'absent', code: 'CAPABILITY_NOT_FOUND' });
   assert.deepEqual(sentOf('stop-agent-turn', { runId: RUN, code: 'RUN_FAILED' }, absent), { command: 'stop-agent-turn', ok: false, state: 'refused', code: 'RUN_FAILED' });
   // A message sent, the screen sends nothing more, and the refused message comes back to the composer.

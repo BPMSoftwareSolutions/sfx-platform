@@ -16,7 +16,7 @@ import { layoutCircuit } from '../workbench/js/layout.js';
 import { drawCircuit } from '../workbench/js/draw.js';
 import { routeOf, lightsOf } from '../workbench/js/lights.js';
 import { PROGRAM_KINDS, engineOf, liveAt } from './js/program.js';
-import { initial, read, step, view, viewOf, programsWanted, programReading, programRead, programFailed } from './js/app.js';
+import { initial, read, step, view, viewOf, programsWanted, programReading, programRead, programFailed, programOf } from './js/app.js';
 import { CIRCUIT_FILES } from '../web-assets.mjs';
 
 const design = JSON.parse(gunzipSync(await readFile(new URL('../../../docs/coding-agent/design/code-scenes.json.gz', import.meta.url))).toString('utf8'));
@@ -73,6 +73,18 @@ test("a program is read from its run's output once, and only when a line about i
   assert.match(view(failed, WX), /ANSWER_DEPARTS_FROM_CONTRACT/, 'a program that could not be read says why');
   // Nothing of a conversation without a program line asks for one.
   assert.deepEqual(programsWanted(read(initial('c-1', null, 0), { conversationId: 'c-1', title: null, working: false, turns: [], queue: [] })), []);
+});
+
+test("a code reading's run answers its turn's occurrence, the program in it; a program's own run answers the program whole", () => {
+  const P = design.scenes.python.program;
+  const kept = { contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit', status: 'KEPT', code: null, conversationId: 'c-1', program: P };
+  assert.deepEqual(programOf({ runId: 'r-1', output: kept }), P);
+  assert.deepEqual(programOf(kept), P);
+  assert.deepEqual(programOf({ runId: 'r-1', output: P }), P);
+  assert.deepEqual(programOf(P), P);
+  // A refused reading holds no program, so there is none to hold to the contract.
+  assert.equal(programOf({ output: { contractId: 'agent-occurrence.v1', command: 'read-code-into-circuit', status: 'REFUSED', code: 'AGENT_CODE_UNREAD' } }), null);
+  assert.equal(programOf(null), null);
 });
 
 test('each program line opens onto what it names, three levels down, in colour, with nothing undefined', () => {

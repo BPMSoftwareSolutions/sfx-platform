@@ -24,7 +24,7 @@ import { morph } from '../../workbench/js/morph.js';
 import { started, hostAdmissionOf } from '../../workbench/js/runs.js';
 import { problems } from '../../contract-check.js';
 import { W, contracts } from './data.js';
-import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, programsWanted, programReading, programRead, programFailed } from './app.js';
+import { initial, read, listed, failed, linked, lost, apply, step, view, listOf, keyCmd, transcriptOf, clockOf, sentOf, rereadOf, circuitsWanted, circuitReading, circuitDrawn, circuitFailed, programsWanted, programReading, programRead, programFailed, programOf } from './app.js';
 
 const C = W.commands, LOOK = W.look;
 const KEY = 'conversation';
@@ -144,7 +144,7 @@ async function readProgram(run) {
   if (!engineLoaded) { programEngine = null; S = programFailed(S, run, 'ENGINE_UNAVAILABLE'); return draw(); }
   cm = engineLoaded;
   if (r.status !== 200) { S = programFailed(S, run, failureOf(r).code); return draw(); }
-  const doc = r.body && typeof r.body === 'object' && 'output' in r.body ? r.body.output : r.body;
+  const doc = programOf(r.body);
   const h = held('contracts/program.schema.json', doc);
   S = h.ok ? programRead(S, run, doc) : programFailed(S, run, h.code ?? 'ANSWER_DEPARTS_FROM_CONTRACT');
   draw();
@@ -255,6 +255,10 @@ async function admit(send) {
     if (s.command === 'keep-agent-attachment') {
       const file = files.get(request.digest);
       request = { ...request, content: file ? await base64(file) : null };
+    }
+    if (s.command === 'read-code-into-circuit') {
+      const file = files.get(request.file.digest);
+      request = { ...request, file: { ...request.file, content: file ? await base64(file) : null } };
     }
     // The run's live events are kept while it works, so its circuit can be drawn under its turn before its kept events can be read.
     let live = null;

@@ -87,6 +87,15 @@ export function programsWanted(S) {
   }
   return [...new Set(runs)];
 }
+/**
+ * The program a run's output answers: a code reading's run answers its turn's occurrence (agent-occurrence.v1), the program in it; a
+ * program's own run answers it whole. A refused reading holds none. @param {any} body
+ */
+export function programOf(body) {
+  const out = body && typeof body === 'object' && 'output' in body ? body.output : body;
+  if (out && typeof out === 'object' && out.contractId === 'agent-occurrence.v1') return out.program ?? null;
+  return out ?? null;
+}
 /** A program asked for. @param {any} S @param {string} run */
 export const programReading = (S, run) => ({ ...S, programs: { ...S.programs, [run]: { state: 'reading', doc: null, code: null } } });
 /** A program its run's output answered, held to contracts/program.schema.json. @param {any} S @param {string} run @param {any} doc */
@@ -214,12 +223,31 @@ function aboutOf(S) {
   return lineId ? { turnId, lineId } : null;
 }
 
-/** The commands a message sends: its file kept first, then the message. @param {any} S @param {string} messageId @param {string} text @param {string} as */
-function messageOf(S, messageId, text, as) {
+/** The commands whose run is a turn of the conversation: a message, and a code file read into a circuit. */
+const TURNS = new Set(['send-agent-message', 'read-code-into-circuit']);
+
+/**
+ * The command a file starts a turn with, by the extensions each command reads (commands.json `reads`), or null: a message.
+ * @param {any} W @param {string} name
+ */
+const readerOf = (W, name) => {
+  const ext = /\.[^.]+$/.exec(String(name).toLowerCase())?.[0] ?? '';
+  return W.commands.commands.find((/** @type {any} */ c) => c.reads?.includes(ext))?.id ?? null;
+};
+
+/**
+ * The commands a message sends: its file kept first, then the message; a message that starts a turn with a code file is read into a circuit
+ * instead (read-code-into-circuit), the page adding the file's bytes as it admits it.
+ * @param {any} S @param {any} W @param {string} messageId @param {string} text @param {string} as
+ */
+function messageOf(S, W, messageId, text, as) {
   const attach = S.screen.attach;
   const send = [];
   if (attach) send.push({ command: 'keep-agent-attachment', request: { name: attach.name, digest: attach.digest, size: attach.size, mediaType: attach.type ?? null } });
-  send.push({ command: 'send-agent-message', request: { conversationId: S.conv?.conversationId ?? S.at ?? null, messageId, text, attach: attach ? { name: attach.name, digest: attach.digest } : null, as, about: aboutOf(S) } });
+  const conversationId = S.conv?.conversationId ?? S.at ?? null;
+  const reader = attach && as === 'turn' ? readerOf(W, attach.name) : null;
+  if (reader) send.push({ command: reader, request: { conversationId, messageId, text, file: { name: attach.name, digest: attach.digest } } });
+  else send.push({ command: 'send-agent-message', request: { conversationId, messageId, text, attach: attach ? { name: attach.name, digest: attach.digest } : null, as, about: aboutOf(S) } });
   return send;
 }
 
@@ -242,10 +270,10 @@ export function step(S, c, W) {
     if ((!text && !s.attach) || S.pending) return { S };
     const t = lastOf(S), as = !busyOf(t) ? 'turn' : c.send === 'queue' ? 'queue' : 'steer';
     const messageId = String(c.messageId), words = text || s.attach?.name || '';
-    const send = messageOf(S, messageId, words, as);
+    const send = messageOf(S, W, messageId, words, as);
     // A message that starts a turn is drawn at once as the person's turn, SideFX working on it; a steer or a follow-up waits in the dock.
     const asked = as === 'turn' ? [...S.asked, { messageId, text: words, attach: s.attach?.name ?? null, at: S.now, runId: null, answered: null }] : S.asked;
-    return { S: { ...S, refused: null, recovered: {}, menu: null, asked, pending: { command: 'send-agent-message', messageId, text: s.draft, attach: s.attach }, screen: { ...s, draft: '', attach: null, follow: true, anchor: as === 'turn' ? null : s.anchor } }, send };
+    return { S: { ...S, refused: null, recovered: {}, menu: null, asked, pending: { command: send[send.length - 1].command, messageId, text: s.draft, attach: s.attach }, screen: { ...s, draft: '', attach: null, follow: true, anchor: as === 'turn' ? null : s.anchor } }, send };
   }
   if (c.reply) {
     if (busyOf(lastOf(S)) || S.pending) return { S };
@@ -257,7 +285,7 @@ export function step(S, c, W) {
   if (c.admitted) {
     // The run a message asked is worked in, once the catalogue admits it.
     const was = S.pending, a = c.admitted;
-    if (a.command !== 'send-agent-message' || was?.command !== a.command) return { S };
+    if (!TURNS.has(a.command) || was?.command !== a.command) return { S };
     return { S: { ...S, asked: S.asked.map((/** @type {any} */ x) => (x.messageId === was.messageId ? { ...x, runId: String(a.runId) } : x)) } };
   }
   if (c.sent) {
@@ -267,7 +295,7 @@ export function step(S, c, W) {
     if (r.ok && r.conversationId && !S.at) next = { ...next, at: r.conversationId, read: { state: 'reading', code: null } };
     // Answered, an asked turn waits for the conversation's read, its clock stopped, and its run's circuits are read again for what the run
     // did by its answer; not sent, it is no turn.
-    if (was?.command === 'send-agent-message' && (r.command === was.command || !r.ok)) {
+    if (TURNS.has(was?.command) && (r.command === was.command || !r.ok)) {
       const run = next.asked.find((/** @type {any} */ x) => x.messageId === was.messageId)?.runId;
       const circuits = run && next.circuits[run] ? { ...next.circuits, [run]: { ...next.circuits[run], again: true } } : next.circuits;
       next = { ...next, circuits, asked: r.ok ? next.asked.map((/** @type {any} */ x) => (x.messageId === was.messageId ? { ...x, answered: S.now } : x)) : next.asked.filter((/** @type {any} */ x) => x.messageId !== was.messageId) };
@@ -275,7 +303,7 @@ export function step(S, c, W) {
     if (!r.ok) {
       next = { ...next, refused: { command: r.command, state: r.state, code: r.code ?? null } };
       // Nothing was sent: the message comes back to the composer, unless the person has typed another since.
-      if (was?.command === 'send-agent-message' && !next.screen.draft.trim() && !next.screen.attach) next = withScreen(next, (s) => ({ ...s, draft: was.text, attach: was.attach }));
+      if (TURNS.has(was?.command) && !next.screen.draft.trim() && !next.screen.attach) next = withScreen(next, (s) => ({ ...s, draft: was.text, attach: was.attach }));
     }
     return { S: next };
   }
@@ -413,7 +441,7 @@ export function viewOf(S, W) {
     latest: !s.follow && n > 0,
     anchor: s.anchor,
     queue: (S.conv?.queue ?? []).map((/** @type {any} */ q) => ({ text: q.text, unfolded: !!q.unfolded })),
-    composer: { draft: s.draft, attach: s.attach?.name ?? null, busy, canSend: !!(s.draft.trim() || s.attach) && !S.pending, stoppable: t?.state === 'running' && !S.pending, sending: S.pending?.command === 'send-agent-message' },
+    composer: { draft: s.draft, attach: s.attach?.name ?? null, busy, canSend: !!(s.draft.trim() || s.attach) && !S.pending, stoppable: t?.state === 'running' && !S.pending, sending: TURNS.has(S.pending?.command) },
     link: S.link.state === 'live' ? 'live' : S.link.state === 'lost' ? 'interrupted' : S.link.state === 'none' ? 'connecting' : 'unavailable',
     linkSaid: S.link.state === 'absent' || S.link.state === 'refused' ? refusalOf(W, { command: 'follow-agent-conversations', state: S.link.state, code: S.link.code }) : null,
     refused: S.refused ? refusalOf(W, S.refused) : null,
