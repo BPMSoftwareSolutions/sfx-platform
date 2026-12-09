@@ -14,7 +14,7 @@ import { problems } from '../contract-check.js';
 import { declaredWorkspaceResponse } from '../../../clients/api/workspace.mjs';
 import { beatsOf, act, targetIn } from './js/scene.js';
 import { initial, step, view } from './js/app.js';
-import { applyChange, objectOf, preflightOf, revisionsOf, stageChange, changeOf } from './js/engineering.js';
+import { applyChange, objectOf, objectsOf, preflightOf, revisionsOf, stageChange, changeOf } from './js/engineering.js';
 import { commandOf, engineeringParts, engineeringRead, readsOf, routeOf } from './js/engineering-of.js';
 import { admissionOf, publishedOf, ranOf, requestOf, storeRequestOf } from './js/engineering-runs.js';
 import { execRequestOf, tabOf } from './js/sql.js';
@@ -348,4 +348,21 @@ test('SQL with nothing read: the SQL button opens it from anywhere, each databas
   T = step(T, { loaded: { key, error: 'read-estate-sql-object answered OPERATION_NOT_DECLARED: Its source opens once it answers.' } }, D3);
   assert.equal(tabOf(T).text, null, 'an unread source opened an editor');
   assert(view(T, D3).includes('read-estate-sql-object answered OPERATION_NOT_DECLARED'), 'the tab does not say why its source is not read');
+});
+
+test('an inventory that answers after SQL is drawn fills Object Explorer: the page applies each read to the same D', () => {
+  const D = pageD({});
+  const S = step(initial(D, {}), { sql: true }, D);
+  assert(view(S, D).includes('Reading read-estate-sql-inventory'), 'SQL does not say it is reading the inventory');
+  // As page.js applies a read that lands behind the page: in place, on the D it drew with.
+  const { answers } = designAnswers(A, design);
+  Object.assign(D, engineeringParts(A, answers));
+  const html = view(S, D);
+  for (const db of ['estate', 'identity']) {
+    const read = D.engineering.databases.find((/** @type {any} */ d) => d.id === db).objects.length;
+    assert(read > 0, `the design answers no ${db} objects`);
+    assert.equal(objectsOf(S, D, db).length, read, `Object Explorer holds none of the ${read} ${db} objects read`);
+  }
+  const counted = [...html.matchAll(/sx-folder[\s\S]*?<small>([\d,]+)<\/small>/g)].map((m) => Number(m[1].replace(/,/g, '')));
+  assert(counted.some((n) => n > 0), `every folder counts 0 objects: ${counted.join(', ')}`);
 });

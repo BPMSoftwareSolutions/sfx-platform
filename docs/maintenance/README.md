@@ -186,6 +186,12 @@ from its runs before it was built ([the request](../request-maintenance-backends
   first options. The value is now read before anything moves (`workbench/js/morph.js`). The repair holds in a real DOM
   (`workbench/morph.test.mjs`). The engine draws Maintenance, the API catalogue and the coding agent, so the defect
   was in all three.
+- **Object Explorer drew no objects once the inventories answered.** Generation 25 was activated on staging on
+  2026-12-09. `read-estate-sql-inventory` then answered 936 objects for `sidefx` and 139 for `sfx-identity`. In the
+  desktop, the databases took their names from that read, but every folder counted 0. The objects of each database
+  were kept per `D`, and the page applies a read that lands to the same `D`, so what was kept while the read was
+  pending stood in for it. They are now kept per read (`js/engineering.js` `baseOf`). `api-catalogue/engineering.test.mjs`
+  draws SQL with nothing read, then applies the inventory as the page does.
 
 ## Evidence
 

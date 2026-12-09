@@ -31,12 +31,14 @@ export const runIdOf = (s) => { const h = sha256(s); return `${h.slice(0, 8)}-${
 
 // ------------------------------------------------------------------ SQL objects
 
-/** @type {WeakMap<any, Map<string, any[]>>} */
+/** Each read of the databases' objects, by the list it answered: the page applies a read that lands to the D it drew with, and every read
+ * applied is a new list, so nothing kept from before it answered stands in for it. @type {WeakMap<any, Map<string, any[]>>} */
 const BASE = new WeakMap();
 /** Every object of a database as read, each with its key. @param {any} D @param {string} db */
 function baseOf(D, db) {
-  let m = BASE.get(D);
-  if (!m) { m = new Map(); BASE.set(D, m); }
+  const read = D.engineering.databases;
+  let m = BASE.get(read);
+  if (!m) { m = new Map(); BASE.set(read, m); }
   if (!m.has(db)) {
     const d = D.engineering.databases.find((/** @type {any} */ x) => x.id === db);
     m.set(db, (d?.objects ?? []).map((/** @type {any[]} */ o) => ({ key: `${db}:${o[0]}.${o[1]}`, db, sch: o[0], name: o[1], full: `${o[0]}.${o[1]}`, type: o[2], len: o[3], digest: o[4], modified: o[5], uses: o[6], usedBy: o[7], cols: o[8], file: o[9] })));
