@@ -182,9 +182,9 @@ works, and no program lines. What is asked here are the design's needs of the sa
 
 ### Where the code commands stand, 2026-12-09
 
-**`read-code-into-circuit` is built, and not published.** It is a catalog document in sfx-api `9e17fa6`
+**`read-code-into-circuit` is published and works in both apps.** It is a catalog document in sfx-api `9e17fa6`
 (`catalog/agent/read-code-into-circuit`, `features/coding-agent-code.feature`, `tools/agent_code.py`). The host's
-code does not change. Platform `53b6040` sends it.
+code does not change. Platform `53b6040` sends it. It is active in catalogue generation 28 (below).
 
 - **What starts it.** A message that starts a turn with a `.js`, `.mjs`, `.cjs`, `.py`, `.cs` or `.java` file. The
   request is `{conversationId, messageId, text, file: {name, digest, content}}`. The page keeps the file first
@@ -208,31 +208,35 @@ code does not change. Platform `53b6040` sends it.
   - ten steps written as SEJ, and five outcomes.
 
   The program and the conversation held the page's contracts, and the circuit drew as Maintenance draws it.
-- **Why it is not published.** Its document is 66,055 bytes. Staging's API host hangs on a `POST /runs` body past
-  about 400 KB of documents. A publication carries every command's whole document, and generation 27 is already
-  399,094 bytes. It is published once the host takes the larger body. Until then, sending a code file keeps the file
-  and says *not available yet*, and the message goes back to the composer.
+- **How it was published.** Catalogue generation 28@39f97063 was published and activated from the desktop app's API
+  catalogue on 2026-12-09 (publish run `b4226c53`, activate run `ae05f741`):
+  - `read-code-into-circuit` was added with *Declare the steps*;
+  - `read-agent-conversation` and `list-agent-conversations` were revised with *Revise its steps* (platform
+    `a4c58f8`), so that they fold a code reading's turn.
 
-  Seen on sidefx-web-staging at platform `53b6040`, signed in with the saved `sfx login` session:
-  1. *Read this into a circuit* was sent with `earnings_quality.py`.
-  2. `keep-agent-attachment` was admitted (run `03af6cb0`).
-  3. `read-code-into-circuit` was answered 422 `CAPABILITY_NOT_DECLARED` on generation 27, 22 s later.
-  4. The message and the file came back to the composer.
+  Each document is byte for byte as sfx-api's builder writes it, and the other 41 documents and 32 routes are as in
+  27. The publication was 467,507 characters. Staging answered it once revision 13 read each envelope line to its
+  LF: the hang was never a size limit.
+- **Seen in both apps, 2026-12-09.** *Read this into a circuit* was sent with `earnings_quality.py` and followed to
+  its finish:
 
-  The page said *read-code-into-circuit answered CAPABILITY_NOT_DECLARED*, because that code was not yet counted as
-  "not published". From platform `2fb4ec7` it is counted. The same send then said *Not available yet:
-  read-code-into-circuit is not published in the API capability catalogue. The file was kept, and nothing was read
-  into a circuit.* The message and the file stayed in the composer:
-  - on sidefx-web-staging at `2fb4ec7`, after `keep-agent-attachment` run `6044dc1c`;
-  - in the desktop app from this checkout, after run `76066879`, with the file's 2,644 base64 characters in the
-    request.
+  | | Run | Send to finish | What the page drew |
+  | --- | --- | --- | --- |
+  | Desktop from platform `a4c58f8` | `63b79616`, conversation `ff199c5c` | 90 s | 17 lines: the plan, the file read (68 lines, 20 constructs), the call bound to `read-yahoo-financial-statements` at 100%, ten SEJ steps, the blueprint (5 scenarios), the circuit (3 fields, 12 steps, 5 outcomes) and the finish. Opened, the file in Python's colours and the circuit drawn, no part faded |
+  | sidefx-web-staging at `a4c58f8` | `2a764770`, conversation `db9165e2` | 74 s | the same 17 lines, the file and the circuit |
+  | sidefx-web-staging, first send | `422ebce1` | 139 s | refused: *read-code-into-circuit answered MODEL_RESPONSE_UNREAD*, the message and the file given back |
 
-  The installed desktop is still 0.2.3 from `d0131d0`.
+  In the refused run, ask-model's provider exchange completed in 82 s, then its `ask-model.normalize` step failed
+  and answered no disposition. The run's events keep no reason, and the same request was read in both later sends.
+  `ask-model` is the estate's capability: why its normalize step failed is the estate's to find.
+
+  Before generation 28, the page said *Not available yet* for this command
+  (`CAPABILITY_NOT_DECLARED`, counted as not published since platform `2fb4ec7`).
 
 **`run-code-on-examples` is not built.**
 
 - **The code side** runs the person's uploaded code. Nothing in the catalogue runs a person's code. Where that code
   may run is the owner's decision, and it has not been made.
 - **The circuit side** cannot be one catalog document. SEJ has no operation that evaluates an expression it is given
-  as data, so the program's circuit must first be published as its own capability, which is held by the same
-  publication limit.
+  as data, so the program's circuit must first be published as its own capability. No limit holds that back now:
+  the publication hang is fixed.

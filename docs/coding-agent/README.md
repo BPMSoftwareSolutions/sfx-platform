@@ -89,7 +89,8 @@ follows it:
    - The composer takes `.mjs`, `.js`, `.py`, `.cs` and `.java` beside the files it took before
      (`surface.json` `composer.accept`).
    - A message that starts a turn with a code file is sent as `read-code-into-circuit`, with the file's bytes, after
-     the file is kept (platform `53b6040`). The command is built in sfx-api and not yet published
+     the file is kept (platform `53b6040`). The command is active in catalogue generation 28, and a code file was
+     read into a circuit and drawn in both apps on 2026-12-09
      ([where it stands](../request-coding-agent-backends-2026-12-08.md#where-the-code-commands-stand-2026-12-09)).
    - A line about the program names, in `object.program`, the run whose output is the program. The page reads that
      output once, through `/workspace/runs/{id}/output`, when such a line is opened or shown. It holds the output to
