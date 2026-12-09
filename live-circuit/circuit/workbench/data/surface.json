@@ -949,6 +949,7 @@
       "success": "Outcome returned · {id}",
       "failure": "Ended at a declared failure · {id}",
       "unmatched": "No declared outcome matched · {id}",
+      "working": "Working: no outcome returned yet",
       "unread": "Ended at {id}: its circuit is not read yet"
     },
     "chipAria": "{id}: {end}. Open its circuit.",

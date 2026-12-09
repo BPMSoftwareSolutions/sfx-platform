@@ -8,7 +8,8 @@
  * runOf's shape, so the estate view, the chips and the route draw it unchanged.
  *
  *   runOf(timeline, { file, through, state })  → the run (contracts/run.schema.json)
- *   resultOf(timeline, circuits)                → { cap, key, steps: [{ op, result: ok|fail|skip, code, children, ms }], failedAt, code, outcome }
+ *   resultOf(timeline, circuits, { working })   → { cap, key, steps: [{ op, result: ok|fail|skip, code, children, ms }], failedAt, code, outcome }
+ *     working  the run still works: an execution that has returned nothing yet is working, not unmatched
  */
 
 const FAILED = /fail|error|refus|reject|abort|cancel/i;
@@ -37,17 +38,17 @@ export function runOf(T, { file, through, state }) {
   };
 }
 
-/** How one execution ended: the variant it returned, as its circuit declares it, else unmatched. @param {any} x @param {any} c */
-function outcomeOf(x, c) {
+/** How one execution ended: the variant it returned, as its circuit declares it, else unmatched; working while its run works and it returned nothing yet. @param {any} x @param {any} c @param {boolean} working */
+function outcomeOf(x, c, working) {
   const id = x.variant ?? x.disposition ?? null;
-  if (id === null) return { id: 'RUNNING', classification: 'unmatched' };
+  if (id === null) return { id: 'RUNNING', classification: working ? 'working' : 'unmatched' };
   const v = (c?.then?.variants ?? []).find((/** @type {any} */ y) => y.id === id);
   if (v?.classification) return { id, classification: v.classification };
   return { id, classification: 'unmatched' };
 }
 
-/** The result the run was lit by, from the root down. @param {any} T the timeline @param {Record<string, any>} circuits */
-export function resultOf(T, circuits) {
+/** The result the run was lit by, from the root down. @param {any} T the timeline @param {Record<string, any>} circuits @param {{ working?: boolean }} [o] */
+export function resultOf(T, circuits, { working = false } = {}) {
   const byKey = new Map(T.executions.map((/** @type {any} */ x) => [x.key, x]));
   /** @param {any} x @returns {any} */
   const walk = (x) => {
@@ -65,7 +66,7 @@ export function resultOf(T, circuits) {
       if (failed && !failedAt) { failedAt = op; code = failed.disposition; }
       return { op, result: failed ? 'fail' : 'ok', code: failed?.disposition ?? null, children, ms: msOf(o.runs) };
     });
-    return { cap: x.capability, key: x.key, steps, failedAt, code, outcome: outcomeOf(x, c) };
+    return { cap: x.capability, key: x.key, steps, failedAt, code, outcome: outcomeOf(x, c, working) };
   };
   return walk(byKey.get('root') ?? T.executions[0]);
 }

@@ -1,14 +1,15 @@
 {
  "$schema": "https://json-schema.org/draft/2020-12/schema",
  "title": "The coding agent's timings",
- "description": "How often a working turn's clock is redrawn, and how the page waits to follow the stream again after a drop. No timing is a literal in the code.",
+ "description": "How often a working turn's clock is redrawn, how the page waits to follow the stream again after a drop, and how often a working turn's open circuit is drawn again. No timing is a literal in the code.",
  "type": "object",
  "additionalProperties": false,
  "required": [
   "$schema",
   "about",
   "live",
-  "stream"
+  "stream",
+  "circuit"
  ],
  "properties": {
   "$schema": {
@@ -50,6 +51,21 @@
      "type": "integer",
      "minimum": 1000,
      "description": "The longest wait between attempts: each doubles the one before, up to this."
+    }
+   }
+  },
+  "circuit": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": [
+    "live"
+   ],
+   "properties": {
+    "live": {
+     "type": "integer",
+     "minimum": 500,
+     "maximum": 10000,
+     "description": "Milliseconds between looks at a working turn's open circuit: it is drawn again from its run's live events only when more arrived or another circuit was read."
     }
    }
   }

@@ -85,7 +85,8 @@ sfx-api operation.
   - then the turn once, as the read holds it.
 
   Under a turn, *The run's circuit* opens the run on its circuits in place, read then and filled in as each circuit
-  is read (`workbench/js/run-circuits.js`). *Full size* scrolls it in place, and a chip opens that circuit in
+  is read (`workbench/js/run-circuits.js`). While the turn works, it is drawn from the run's live events, each
+  capability as the run reaches it, one not returned yet drawn *Working*. *Full size* scrolls it in place, and a chip opens that circuit in
   Maintenance.
 
   While `follow-agent-conversations` is not published, the chip reads *Not followed* and its title says why. A

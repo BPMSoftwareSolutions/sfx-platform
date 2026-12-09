@@ -120,9 +120,23 @@ let engine = null;
 /** The read the person last asked for of each run: an older one's drawings are not drawn. @type {Map<string, number>} */
 const circuitAsks = new Map();
 let asks = 0;
+/** What each run's drawings share, so a circuit is read once however often its run is drawn. @type {Map<string, any>} */
+const caches = new Map();
+/**
+ * The runs the person's word admitted that still work, each with the events its live stream has sent so far: the run's kept events cannot be
+ * read until it ends, so it is drawn from these. @type {Map<string, { events: any[], ended: boolean }>}
+ */
+const liveRuns = new Map();
+/** A run's live stream, followed to its exit by workbench/js/runs.js `started`, keeping each event it sends for the run's drawing. */
+const keptStream = (/** @type {string} */ path, /** @type {(kind: string, event: any, id: string | null) => void} */ on, /** @type {AbortSignal} */ signal) => {
+  const id = /\/runs\/([^/?]+)\/events\/stream/.exec(path)?.[1];
+  const L = id ? liveRuns.get(decodeURIComponent(id)) : null;
+  return runStream(path, (kind, event, eventId) => { if (L && event && typeof event === 'object') L.events.push(event); on(kind, event, eventId); }, signal);
+};
 /**
  * A run on its circuits, read through the reads the API host publishes and drawn as Maintenance's In the estate draws it: once the run is
- * read, then again as each circuit is read. A read only: it admits nothing. @param {string} run
+ * read, then again as each circuit is read. While the run works, it is drawn from the events its live stream has sent, again as more arrive,
+ * and read whole once it answered. A read only: it admits nothing. @param {string} run
  */
 async function readCircuits(run) {
   if (S.circuits[run]) return;
@@ -131,18 +145,29 @@ async function readCircuits(run) {
   S = circuitReading(S, run); draw();
   engine ??= Promise.all([import('../../workbench/js/run-circuits.js'), import('../../workbench/js/reads.js'), import('../../workbench/js/data.js'),
     fetch('/circuit/console/registry.json').then((r) => r.json()).then((r) => r.emblems ?? {}, () => ({}))])
-    .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, read: reads.paced(fetched, 2), W: data.W, emblems }));
+    .then(([m, reads, data, emblems]) => ({ runCircuits: m.runCircuits, circuitCache: m.circuitCache, read: reads.paced(fetched, 2), W: data.W, emblems }));
   try {
     const e = await engine;
+    if (!caches.has(run)) caches.set(run, e.circuitCache());
+    const cache = caches.get(run), current = () => circuitAsks.get(run) === mine && !!S.circuits[run];
     const drawn = (/** @type {any} */ d) => {
-      if (circuitAsks.get(run) !== mine || !S.circuits[run]) return;
+      if (!current()) return;
       S = circuitDrawn(S, run, d); draw();
     };
+    // While the run works: drawn from its live events, again whenever more have arrived or another circuit was read.
+    const L = liveRuns.get(run);
+    for (let shown = ''; L && !L.ended && current(); await new Promise((r) => setTimeout(r, LOOK.circuit.live))) {
+      const now = `${L.events.length}|${Object.keys(cache.circuits).length}`;
+      if (now === shown) continue;
+      shown = now;
+      await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, events: L.events.slice(), cache, wait: false });
+    }
+    if (L || !current()) return;
     // A read that did not finish (the host answered nothing, or the app's server could not reach it) is read once more before it is said.
-    await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn }).catch(async (/** @type {any} */ x) => {
+    await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, cache }).catch(async (/** @type {any} */ x) => {
       if (x?.status !== 502 && x?.status !== 0) throw x;
       await new Promise((r) => setTimeout(r, LOOK.stream.retry * 3));
-      if (circuitAsks.get(run) === mine) await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn });
+      if (current()) await e.runCircuits(e.read, run, e.W, { emblems: e.emblems, drawn, cache });
     });
   } catch (x) {
     if (circuitAsks.get(run) !== mine || !S.circuits[run]) return;
@@ -189,7 +214,11 @@ async function admit(send) {
       const file = files.get(request.digest);
       request = { ...request, content: file ? await base64(file) : null };
     }
-    const r = await started(call, runStream, hostAdmissionOf(s.command, C.namespace, request), (runId) => act({ admitted: { command: s.command, runId } })).catch(() => ({ code: 'RUN_UNFINISHED' }));
+    // The run's live events are kept while it works, so its circuit can be drawn under its turn before its kept events can be read.
+    let live = null;
+    const admitted = (/** @type {string} */ runId) => { live = runId; liveRuns.set(runId, { events: [], ended: false }); act({ admitted: { command: s.command, runId } }); };
+    const r = await started(call, keptStream, hostAdmissionOf(s.command, C.namespace, request), admitted).catch(() => ({ code: 'RUN_UNFINISHED' }));
+    if (live) { const L = liveRuns.get(live); if (L) L.ended = true; liveRuns.delete(live); }
     const sent = sentOf(s.command, r, C.absent);
     act({ sent });
     if (!sent.ok) return;

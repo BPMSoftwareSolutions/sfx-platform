@@ -167,11 +167,11 @@ button.crumb:hover { background: var(--raise); color: var(--ink); }
 .est-t { fill: var(--ink); font-size: 22px; font-weight: 700; }
 .est-s { fill: var(--ink3); font-size: 13px; }
 .inv { fill: none; stroke: var(--ink3); stroke-width: 2; opacity: 0.8; }
-.inv.end-failure { stroke: var(--red); } .inv.end-unmatched { stroke: var(--amber); } .inv.end-success { stroke: color-mix(in srgb, var(--green) 70%, var(--line2)); }
-.pin { fill: var(--ink3); } .pin.end-failure { fill: var(--red); } .pin.end-unmatched { fill: var(--amber); } .pin.end-success { fill: var(--green); }
+.inv.end-failure { stroke: var(--red); } .inv.end-unmatched { stroke: var(--amber); } .inv.end-working { stroke: var(--blue); stroke-dasharray: 6 5; } .inv.end-success { stroke: color-mix(in srgb, var(--green) 70%, var(--line2)); }
+.pin { fill: var(--ink3); } .pin.end-failure { fill: var(--red); } .pin.end-unmatched { fill: var(--amber); } .pin.end-working { fill: var(--blue); } .pin.end-success { fill: var(--green); }
 .arrow-head { fill: var(--ink2); }
 .chip { cursor: pointer; outline: none; --tone: var(--green); }
-.chip.end-failure { --tone: var(--red); } .chip.end-unmatched { --tone: var(--amber); } .chip.end-unread { --tone: var(--ink3); }
+.chip.end-failure { --tone: var(--red); } .chip.end-unmatched { --tone: var(--amber); } .chip.end-working { --tone: var(--blue); } .chip.end-unread { --tone: var(--ink3); }
 .chip-box { fill: var(--panel); stroke: color-mix(in srgb, var(--tone) 55%, var(--line2)); stroke-width: 2; transition: filter 0.2s, stroke-width 0.2s; }
 .chip:hover .chip-box, .chip:focus-visible .chip-box, .chip.is-hover .chip-box { stroke: var(--tone); stroke-width: 3; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--tone) calc(var(--glow) * 80%), transparent)); }
 .chip.is-press .chip-box { fill: color-mix(in srgb, var(--tone) 14%, var(--panel)); }

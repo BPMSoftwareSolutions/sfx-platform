@@ -1,11 +1,14 @@
 {
  "$schema": "contracts/look.schema.json",
- "about": "The coding agent's timings, so none is a literal in the code: how often a working turn's clock is redrawn (the design's look.live.tick), and how long the page waits before it follows the stream again after a drop, doubling each time up to the most.",
+ "about": "The coding agent's timings, so none is a literal in the code: how often a working turn's clock is redrawn (the design's look.live.tick), and how long the page waits before it follows the stream again after a drop, doubling each time up to the most, and how often a working turn's open circuit is looked at again for events its run's stream sent since.",
  "live": {
   "tick": 250
  },
  "stream": {
   "retry": 1000,
   "most": 30000
+ },
+ "circuit": {
+  "live": 2000
  }
 }

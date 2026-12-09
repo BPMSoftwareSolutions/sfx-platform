@@ -65,7 +65,12 @@ follows it:
    - The run is read only when the person opens it, and once. It is a read, so it admits nothing. Once the run is
      read, every chip is drawn and says its circuit is not read yet. Each circuit then fills in as it is read, two at
      a time, as Maintenance's page reads them.
-   - An asked turn's run is drawn as far as it has gone, and read again once the run answered.
+   - A turn still working is drawn from the events its run's live stream has sent: the run's kept events cannot be
+     read until it ends (they answered 502 while it worked). The page keeps the events of each run it admitted while
+     the run works, and draws the opened circuit from them every 2 s, and only if more arrived or another circuit was
+     read (`look.circuit.live`). Each capability appears as the run reaches it. One that has returned nothing yet is
+     drawn *Working: no outcome returned yet*, in blue with a dashed arrow, and never as an outcome it did not match.
+     Every drawing of a run shares one cache, so each circuit is read once. Once the run answered, it is read whole.
    - A read that does not finish is read once more. A run that could not be drawn says why, with *Read again*.
    - Fitted to the conversation, or *Full size*, scrolling in place. That choice is kept with the screen.
    - A chip opens that circuit in Maintenance at the run (its *Maintain ↗*). *Open in Maintenance* and *Open run …
@@ -150,6 +155,9 @@ not draw them yet.
 
 ## Tests
 
+- `workbench/run-circuits.test.mjs`, over the retained run 321bffd5: a run that ended drawn whole; a run that still works
+  drawn from its events cut where a stream could stop, nothing until it reached a capability, then each it reached in
+  order; an execution that returned nothing yet drawn working; one cache across drawings, each circuit read once.
 - `agent/agent.test.mjs`, 22 tests. They cover:
   - a turn's run opening onto its circuits: read only when opened and once, drawn as each circuit is read, a chip
     sending the conversation no command, fitted or full size, a run not drawn said with its code and read again on

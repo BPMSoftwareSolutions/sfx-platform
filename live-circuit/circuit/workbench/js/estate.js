@@ -23,7 +23,7 @@ export function estateRunOf(E, D) {
 }
 
 /** The worse of two ends. @param {string} a @param {string} b */
-const worse = (a, b) => { const o = ['success', 'failure', 'unmatched']; return o.indexOf(b) > o.indexOf(a) ? b : a; };
+const worse = (a, b) => { const o = ['success', 'working', 'failure', 'unmatched']; return o.indexOf(b) > o.indexOf(a) ? b : a; };
 
 /**
  * Draw the estate view.
