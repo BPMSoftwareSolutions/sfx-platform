@@ -315,6 +315,21 @@ Not yet built: the design's conversation scenes replayed against the page's step
 
 ## Verification
 
+### Followed live from another device, 2026-12-09
+
+On catalogue generation 27, with the saved `sfx login` session against api-staging, conversation `c877a902-…`.
+Each time, a desktop app held the conversation open and the web app on sidefx-web-staging sent *What's MSFT market
+price today?* into it. The desktop drew the new turn from the stream, without a reload.
+
+| Desktop holding the conversation | The turn | Web answered | Desktop drew it | Its stream |
+| --- | --- | --- | --- | --- |
+| From this checkout (`ebbd2c2`) | run `13565d26`, `observedPrice 465.07`, *FULFILLED*, *Worked for 75s* | 79 s after Send | 0.3 s later, with its four lines | 15 reads, all 200, 3.5 to 15 s apart |
+| Installed, built from a clean export of `ebbd2c2` | run `09be6e34`, `observedPrice 465.8`, *FULFILLED*, *Worked for 70s* | 74 s after Send | 4.3 s later, with its four lines | 13 reads, all 200, 4 to 16 s apart |
+
+In both desktops, the chip read *Live* the whole time, and the conversation moved to the top of the list from its
+`conversation` event. While the web app's turn worked, the desktop drew nothing new: a turn from another device
+arrives when its run answers.
+
 ### Code into a circuit, in an inspection browser, 2026-12-09
 
 No backend command produces a program yet, so these screens were inspected with the four code scenes. Chrome was
