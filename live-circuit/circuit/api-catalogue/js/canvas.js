@@ -84,7 +84,7 @@ export function drawCatalogue(S, D) {
       at.set(g.id, { x, y: gy });
       const st = stateOf(S, g), w = K.states[st];
       const t = `gen:${g.id}`;
-      const delta = g.added ? fill(W.changed, { a: g.added.length, r: g.revised.length, x: g.retired.length }) : W.unread;
+      const delta = g.added ? fill(W.changed, { a: g.added.length, r: g.revised.length, x: g.retired.length }) : w.word;
       chips.push(link(t, { sel: t }, `chip ac gen tone-${w.tone} g-${st}`, fill(W.genAria, { id: g.id, state: w.word }), `${chipBox(x, gy, G.w, G.h)}<text class="ac-big" x="${x + 10}" y="${gy + 30}">${g.generation}</text>${glyph(w.glyph, x + G.w - 24, gy + 10, 15, 'chip-g ac-st')}<text class="chip-n mono" x="${x + 10}" y="${gy + 48}">${esc(short(g.digest))}</text><text class="chip-n" x="${x + 10}" y="${gy + 78}">${esc(delta)}</text>`));
       x += G.w + G.gap;
     }

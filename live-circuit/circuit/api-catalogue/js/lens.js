@@ -9,7 +9,7 @@ import { esc, cut } from '../../workbench/js/draw.js';
 import { fill, live } from '../../workbench/js/model.js';
 import { btn, choices, icon, input } from '../../workbench/js/lens.js';
 import { engChangesOf } from './areas.js';
-import { activeOf, commandOf, findingsOf, findingsOfCommand, genOf, newCommandOf, receiptOf, routeKey, short, stateOf } from './model.js';
+import { activeOf, commandOf, findingsOf, findingsOfCommand, genOf, moveBlock, newCommandOf, receiptOf, routeKey, short, stateOf } from './model.js';
 
 /** @param {string | null} t */
 export const partOf = (t) => { if (!t) return { kind: null, key: null }; const i = t.indexOf(':'); return i < 0 ? { kind: t, key: null } : { kind: t.slice(0, i), key: t.slice(i + 1) }; };
@@ -108,8 +108,12 @@ export function lensOf(S, D) {
     if (g.mine) tiles.push(tile('g-verify', { ...T.verify, value: v ? fill(T.verify.value, { c: v.compiled, f: v.fixtures.filter((/** @type {any} */ x) => x.ok).length, of: v.fixtures.length }) : T.verify.none, tone: v?.ok ? 'ok' : v ? 'danger' : 'plain', pop: (v?.fixtures ?? []).map((/** @type {any} */ x) => `${x.cmd} #${x.i + 1}: ${x.got}${x.ok ? '' : ` ≠ ${x.expect}`}`).join('\n') || T.verify.none }));
     for (const r of g.refused?.refusals ?? []) tiles.push(tile(`g-refused:${r.code}`, { ...T.refusal, value: r.code, sub: r.ids.join(', '), tone: 'danger', pop: (C.refusals?.find((/** @type {any} */ x) => x.code === r.code)?.when ?? r.code) }));
     if (rc) tiles.push(tile('g-receipt', { ...T.receipt, value: fill(T.receipt.value, { kind: rc.kind }), sub: fill(T.receipt.sub, rc), pop: `${D.kinds.receipt}\n${rc.kind} ${rc.gen}\n${rc.before} → ${rc.after}${rc.code ? `\n${rc.code}` : ''}${rc.fixtures.map((/** @type {any} */ x) => `\n${x.cmd} #${x.i + 1}: ${x.got}`).join('')}` }));
-    if (st === 'candidate' || st === 'refused') acts.push(act(D, 'activate', { primary: true }));
-    else if (st !== 'active' && st !== 'withdrawn' && active) acts.push(act(D, g.generation < active.generation ? 'rollback' : 'forward', { primary: true }));
+    if (st !== 'active' && st !== 'withdrawn') {
+      const action = st === 'candidate' || st === 'refused' ? 'activate' : active && g.generation < active.generation ? 'rollback' : 'forward';
+      const reason = D.liveCatalogue ? moveBlock(S, D, g, action) : null;
+      acts.push(act(D, action, { primary: true, off: !!reason }));
+      if (reason) extra = `<p class="ed-note" role="status">${esc(reason)}</p>`;
+    }
   } else if (kind === 'domain') {
     const list = S.E.commands.filter((/** @type {any} */ c) => c.domain === key);
     const dw = K.domains[key ?? ''] ?? { word: key, glyph: 'route' };

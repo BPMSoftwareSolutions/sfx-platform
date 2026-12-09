@@ -46,6 +46,22 @@ export function stateOf(S, g) {
   return g.state === 'active' ? 'past' : g.state;
 }
 
+/** Use the same eligibility check when drawing the button and handling its click.
+ * @param {any} S @param {any} D @param {any} g @param {string} action */
+export function moveBlock(S, D, g, action) {
+  const P = D.surface.catalogue.page, active = activeOf(S);
+  if (S.publishing) return P.busy;
+  if (D.pendingRun) return fillAll(P.pending, { run: D.pendingRun });
+  if (!g || !active || !active.digest) return P.unknownPointer;
+  const state = stateOf(S, g);
+  if (state === 'active' || state === 'withdrawn') return P.unavailableMove;
+  const candidate = state === 'candidate' || state === 'refused';
+  const expected = candidate ? 'activate' : g.generation < active.generation ? 'rollback' : 'forward';
+  if (action !== expected) return P.unavailableMove;
+  if (action !== 'rollback' && g.follows !== active.digest) return fillAll(P.wrongParent, { active: active.id });
+  return null;
+}
+
 // ------------------------------------------------------------------ the checks
 
 /** The commands the backend must add, as data/commands.json lists them: each whose status is not exists. @param {any} A */

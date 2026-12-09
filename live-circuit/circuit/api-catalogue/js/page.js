@@ -45,7 +45,7 @@ import { ACTIVE, activeRead, withActive, publicationOf, published, savedChanges,
 import { hostOf } from './host-of.js';
 import { runCircuitOf } from './run-circuit-of.js';
 import { initial, step, view, popupOf } from './app.js';
-import { genId, genOf, neededOf } from './model.js';
+import { activeOf, genId, genOf, moveBlock, neededOf } from './model.js';
 import { partOf } from './lens.js';
 import { draftOfEditor } from './areas.js';
 import { changeOf } from './engineering.js';
@@ -405,7 +405,8 @@ async function dispatch(c) {
   if (c.act === 'read') return publisher({ operation: 'read' });
   if (c.act === 'activate' || c.act === 'rollback' || c.act === 'forward') {
     const g = genOf(S, partOf(S.sel).key);
-    if (!g) return;
+    const reason = moveBlock(S, D, g, c.act);
+    if (reason) return toast(reason);
     return publisher({ operation: c.act === 'rollback' ? 'rollback' : 'activate', candidateDigest: g.digest });
   }
   if (c.exec && S.view === 'sql') return sqlExec();
@@ -499,6 +500,23 @@ async function publisher(payload) {
   if (S.publishing) return;
   S = { ...S, publishing: true };
   try {
+    if (payload.candidateDigest) {
+      // A different tab may have started or finished a move since this page opened.
+      const basis = activeOf(S)?.digest;
+      toast(P.busy);
+      const [history, source] = await Promise.all([read.first(historyPath), readActive()]);
+      const rows = retainedRows(history);
+      if (!rows || !basis) return toast(P.refreshMove);
+      D.pendingRun = pendingOf(rows);
+      if (D.pendingRun) return toast(fill(P.pending, { run: D.pendingRun }));
+      if (source.active) {
+        if (source.active.catalogDigest !== basis) return toast(P.refreshMove);
+      } else {
+        // Bootstrap can only use receipts until the active read is installed.
+        const missing = ['OPERATION_NOT_DECLARED', 'HTTP_404'].includes(source.readFailure);
+        if (D.active || !missing || rows[0]?.runId !== receipts[0]?.runId) return toast(P.refreshMove);
+      }
+    }
     await followPublisher(payload);
   } catch {
     toast(fill(P.refused, { operation: payload.operation, code: 'NETWORK' }));
@@ -612,9 +630,12 @@ addEventListener('popstate', () => { S = at({ ...S, toast: null }); unpop(); ren
 
 // ------------------------------------------------------------------ start: the reads, once everything above stands
 
+const historyPath = `/workspace/retained-runs?${new URLSearchParams({ limit: '200', capabilityId: PUBLISHER.capability })}`;
+/** @param {any[]} rows */
+const pendingOf = rows => rows.find(r => !r.endedAt && r.captureStatus === 'capturing')?.runId ?? null;
 try {
   const [historyRead, source, estate] = await Promise.all([
-    read(`/workspace/retained-runs?${new URLSearchParams({ limit: '200', capabilityId: PUBLISHER.capability })}`).catch(() => null),
+    read(historyPath).catch(() => null),
     readActive(), catalogueRead(read).catch(() => null),
   ]);
   const rows = (retainedRows(historyRead) ?? [])
@@ -623,7 +644,7 @@ try {
   // The newest receipts first, so the pointer stands before the lineage behind it is read.
   receipts = await Promise.all(rows.slice(0, 4).map((/** @type {any} */ r) => receiptRead(r.runId)));
   const models = { $schema: 'contracts/models.schema.json', about: W.surface.page.modelsUnread, providers: [], roles: [], unread: { '/providers': 'not-read-yet', '/roles': 'not-read-yet' } };
-  D = { ...A, ...source, liveCatalogue: true, circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models }, needed: neededOf(A), declarations: estate ? estate.length : null, ...engineeringParts(A, answers, opened) };
+  D = { ...A, ...source, pendingRun: pendingOf(rows), liveCatalogue: true, circuits: {}, estate: (estate ?? []).map((/** @type {any} */ c) => c.capabilityId ?? c.id), engine: { ...W, models }, needed: neededOf(A), declarations: estate ? estate.length : null, ...engineeringParts(A, answers, opened) };
   D.catalogue = catalogueNow();
   listed = estate ? D.estate : null;
   // The publisher's newest completed run, from the rows already read.

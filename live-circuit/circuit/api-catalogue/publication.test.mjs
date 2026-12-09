@@ -52,6 +52,22 @@ test('the form reproduces all four SQL reads and the operator read, including cl
   assert.deepEqual(payload.operations, operations);
   assert.deepEqual(step(S, { act: 'publish' }, D).gens, S.gens);
 });
+test('Activate requires the active parent and stays disabled during a move and after reopening a pending run', () => {
+  const D = page(5), S = initial(D, {});
+  const active = S.gens.find(g => g.id === S.pointer);
+  const g = { ...active, id: '25@833c0a1e', digest: receipt.candidateDigest, state: 'candidate', follows: receipt.previousCatalogDigest };
+  const selected = { ...S, gens: [...S.gens, g], sel: 'gen:' + g.id };
+  const button = (s, d = D) => targetIn(view(s, d), 'act:activate');
+  assert.ok(button(selected).disabled);
+  assert.match(view(selected, D), /built from a different catalogue/);
+  const next = { ...g, follows: active.digest, generation: 26, id: '26@833c0a1e' };
+  const eligible = { ...S, gens: [...S.gens, next], sel: 'gen:' + next.id };
+  assert.equal(button(eligible).disabled, false);
+  assert.ok(button({ ...eligible, publishing: true }).disabled);
+  assert.ok(button(eligible, { ...D, pendingRun: receipt.runId }).disabled);
+  assert.ok(button({ ...eligible, pointer: null }).disabled);
+  assert.equal(button({ ...S, sel: 'gen:' + active.id }), null);
+});
 test('reject missing, reordered or changed content before staging can replace a catalogue', () => {
   const read = subset(5);
   for (const change of [r => r.documents.pop(), r => r.documents.reverse(), r => r.documents[0].document.closure.pop(),
