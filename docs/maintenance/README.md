@@ -424,3 +424,27 @@ identity database the way SSMS does:
   Its inputs are unchanged at sfx-website `ff6c21ed`.
 - Every circuit test, the desktop frame test and the frontend build's checks pass, and both apps' recorded parity
   holds, 161 cells each.
+
+### Verification
+
+Release `17e040b` reached sidefx-web-staging, and its build's checks passed. The desktop ran from this checkout at
+`17e040b`, with the saved `sfx login` session. Both opened the API catalogue, clicked **SQL**, opened a new query and
+typed into it, chose the identity database, opened `?view=sql&db=identity` directly, and went back by the first
+crumb. Reads only: F5 was not pressed, and nothing was admitted.
+
+| What | Web (staging) | Desktop |
+| --- | --- | --- |
+| The catalogue stood, **SQL** in its top bar | 12.9 s | 20.4 s |
+| **SQL** drew the view at once: the view bar's *The catalogue / Its circuit / Engineering / SQL*, its hint, Object Explorer and *Query 1* | at once | at once |
+| Each database while its inventory was read | *Reading read-estate-sql-inventory…* | the same |
+| Each database once read, after the catalogue's own circuits | 49.5 s: *Not available yet · read-estate-sql-inventory*, `OPERATION_NOT_DECLARED`, and that the objects are drawn once it answers; no folders | 58.8 s, the same |
+| New query, typing, the database | *Query 2*, Execute enabled; `SELECT TOP (10) name FROM sys.objects;` kept whole; `?view=sql&db=identity` | the same |
+| The address and the crumb | `?view=sql&db=identity` opened SQL; the first crumb went back to the catalogue | the same |
+| The engineering reads | `sql/estate/objects`, `sql/estate/changes`, `sql/identity/objects`, `infrastructure/configuration`, `credentials` and `releases`, each `404 OPERATION_NOT_DECLARED` | the same |
+| Errors, and requests but a GET | none but the six reads' 404s | the same |
+
+At `09c6388`, the first key typed into the new query was lost in both apps. `17e040b` repairs it, as *Defects found
+and repaired* says.
+
+Object Explorer draws the objects once the catalogue's generation 25 is active. sfx-api `5acb2e8` built the four SQL
+reads, and generation 25 is published but not yet activated. F5 executes once sfx-api publishes `execute-estate-sql`.
