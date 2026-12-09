@@ -1,0 +1,202 @@
+{
+ "routes": [
+  "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+  "/sfx/v1/circuits/request-capability-from-objective-v3/details?refresh=1",
+  "/sfx/v1/circuits/apply-declared-change/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+  "/sfx/v1/circuits/skip-provider-exchange/details?namespaceId=sidefx%3Acapabilities&refresh=1"
+ ],
+ "runs": [
+  {
+   "level": 1,
+   "wallMs": 28731,
+   "sumOfRequestMs": 28721,
+   "parallelism": 1,
+   "results": [
+    {
+     "route": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+     "level": 1,
+     "at": "2026-12-09T17:46:18.774Z",
+     "start": 0,
+     "headersAt": 6046,
+     "end": 6134,
+     "totalMs": 6134,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 184519,
+     "execId": null
+    },
+    {
+     "route": "/sfx/v1/circuits/request-capability-from-objective-v3/details?refresh=1",
+     "level": 1,
+     "at": "2026-12-09T17:46:29.423Z",
+     "start": 6138,
+     "headersAt": 16602,
+     "end": 16782,
+     "totalMs": 10644,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 714739,
+     "execId": null
+    },
+    {
+     "route": "/sfx/v1/circuits/apply-declared-change/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+     "level": 1,
+     "at": "2026-12-09T17:46:35.950Z",
+     "start": 16786,
+     "headersAt": 23188,
+     "end": 23311,
+     "totalMs": 6525,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 241496,
+     "execId": null
+    },
+    {
+     "route": "/sfx/v1/circuits/skip-provider-exchange/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+     "level": 1,
+     "at": "2026-12-09T17:46:41.369Z",
+     "start": 23312,
+     "headersAt": 28618,
+     "end": 28730,
+     "totalMs": 5418,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 180945,
+     "execId": null
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "wallMs": 27890,
+   "sumOfRequestMs": 51112,
+   "parallelism": 1.83,
+   "results": [
+    {
+     "route": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+     "level": 2,
+     "at": "2026-12-09T17:46:54.691Z",
+     "start": 28732,
+     "headersAt": 41945,
+     "end": 42053,
+     "totalMs": 13321,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 184519,
+     "execId": null
+    },
+    {
+     "route": "/sfx/v1/circuits/request-capability-from-objective-v3/details?refresh=1",
+     "level": 2,
+     "at": "2026-12-09T17:46:58.902Z",
+     "start": 28734,
+     "headersAt": 46068,
+     "end": 46263,
+     "totalMs": 17529,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 714739,
+     "execId": null
+    },
+    {
+     "route": "/sfx/v1/circuits/apply-declared-change/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+     "level": 2,
+     "at": "2026-12-09T17:47:04.598Z",
+     "start": 42053,
+     "headersAt": 51837,
+     "end": 51960,
+     "totalMs": 9907,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 241496,
+     "execId": null
+    },
+    {
+     "route": "/sfx/v1/circuits/skip-provider-exchange/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+     "level": 2,
+     "at": "2026-12-09T17:47:09.259Z",
+     "start": 46265,
+     "headersAt": 56511,
+     "end": 56620,
+     "totalMs": 10355,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 180945,
+     "execId": null
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "wallMs": 30055,
+   "sumOfRequestMs": 104835,
+   "parallelism": 3.49,
+   "results": [
+    {
+     "route": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+     "level": 4,
+     "at": "2026-12-09T17:47:32.260Z",
+     "start": 56622,
+     "headersAt": 79514,
+     "end": 79621,
+     "totalMs": 22999,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 184519,
+     "execId": null
+    },
+    {
+     "route": "/sfx/v1/circuits/apply-declared-change/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+     "level": 4,
+     "at": "2026-12-09T17:47:33.579Z",
+     "start": 56625,
+     "headersAt": 80811,
+     "end": 80940,
+     "totalMs": 24315,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 241496,
+     "execId": null
+    },
+    {
+     "route": "/sfx/v1/circuits/skip-provider-exchange/details?namespaceId=sidefx%3Acapabilities&refresh=1",
+     "level": 4,
+     "at": "2026-12-09T17:47:36.738Z",
+     "start": 56627,
+     "headersAt": 83979,
+     "end": 84100,
+     "totalMs": 27473,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 180945,
+     "execId": null
+    },
+    {
+     "route": "/sfx/v1/circuits/request-capability-from-objective-v3/details?refresh=1",
+     "level": 4,
+     "at": "2026-12-09T17:47:39.314Z",
+     "start": 56624,
+     "headersAt": 86492,
+     "end": 86672,
+     "totalMs": 30048,
+     "status": 200,
+     "bodyStatus": "READ",
+     "code": null,
+     "bytes": 714739,
+     "execId": null
+    }
+   ]
+  }
+ ]
+}

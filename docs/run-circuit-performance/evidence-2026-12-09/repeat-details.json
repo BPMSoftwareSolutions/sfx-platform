@@ -1,0 +1,50 @@
+{
+ "routes": [
+  "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities"
+ ],
+ "times": 3,
+ "out": [
+  {
+   "route": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities",
+   "i": 0,
+   "at": "2026-12-09T17:44:35.001Z",
+   "startMs": 2,
+   "status": 200,
+   "ttfbMs": 16442,
+   "totalMs": 16541,
+   "bytes": 184519,
+   "contentLength": "184519",
+   "contentEncoding": null,
+   "cacheControl": "no-store",
+   "date": "Wed, 09 Dec 2026 17:44:53 GMT"
+  },
+  {
+   "route": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities",
+   "i": 1,
+   "at": "2026-12-09T17:44:51.550Z",
+   "startMs": 16550,
+   "status": 200,
+   "ttfbMs": 13973,
+   "totalMs": 14096,
+   "bytes": 184519,
+   "contentLength": "184519",
+   "contentEncoding": null,
+   "cacheControl": "no-store",
+   "date": "Wed, 09 Dec 2026 17:45:07 GMT"
+  },
+  {
+   "route": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities",
+   "i": 2,
+   "at": "2026-12-09T17:45:05.647Z",
+   "startMs": 30646,
+   "status": 200,
+   "ttfbMs": 8666,
+   "totalMs": 8785,
+   "bytes": 184519,
+   "contentLength": "184519",
+   "contentEncoding": null,
+   "cacheControl": "no-store",
+   "date": "Wed, 09 Dec 2026 17:45:16 GMT"
+  }
+ ]
+}

@@ -131,7 +131,9 @@ sfx-api operation.
   Under a turn, *The run's circuit* opens the run on its circuits in place, read then and filled in as each circuit
   is read (`workbench/js/run-circuits.js`). While the turn works, it is drawn from the run's live events, each
   capability as the run reaches it, one not returned yet drawn *Working*. *Full size* scrolls it in place, and a chip opens that circuit in
-  Maintenance.
+  Maintenance. Before changing how its circuits are read, read
+  [run-circuit performance](../../run-circuit-performance/README.md): it measures where the time goes and orders the
+  fixes.
 
   The chip reads *Live* while `follow-agent-conversations` answers: a declared read of the identity database that
   answers server-sent events, names its reconnection time and closes, followed again from the last ID. Its statement

@@ -1,0 +1,38 @@
+== run 321bffd5: 15 capabilities
+  request-capability-from-objective-v3: words differ (with details: filled; outcome named 0)
+  ask-system-one: words differ (with details: filled; outcome named 0)
+  http-exchange: words differ (with details: filled; outcome named 1)
+  ask-model: words differ (with details: filled; outcome named 7)
+  generate-executive-financial-report: words differ (with details: filled; outcome named 0)
+  analyze-financial-position: words differ (with details: filled; outcome named 0)
+  score-financial-performance: words differ (with details: filled; outcome named 0)
+  normalize-financial-position: words differ (with details: filled; outcome named 0)
+  fetch-finance15-module: words differ (with details: filled; outcome named 0)
+  read-yahoo-financial-statements: words differ (with details: filled; outcome named 0)
+  scrape-web-page: words differ (with details: filled; outcome named 1)
+  apply-declared-change: words differ (with details: filled; outcome named 0)
+  download-artifact: words differ (with details: filled; outcome named 0)
+  deliver-estate-artifact: words differ (with details: filled; outcome named 0)
+  read-dsl-authoring-fingerprint: words differ (with details: filled; outcome named 0)
+  drawing with details 287237 chars, without 286146 chars; chip ends equal: true
+  chip svg chars with details: 31870,24949,19495,23737,35584,12198,12174,20898,15075,16726,16709,19327,11613,10650,7787
+== run ebf2933f: 8 capabilities
+  request-capability-from-objective-v3: words differ (with details: filled; outcome named 0)
+  ask-system-one: words differ (with details: filled; outcome named 0)
+  http-exchange: words differ (with details: filled; outcome named 1)
+  ask-model: words differ (with details: filled; outcome named 7)
+  resolve-equity-market-price-evidence-v2: words differ (with details: filled; outcome named 0)
+  skip-provider-exchange: words differ (with details: filled; outcome named 0)
+  apply-declared-change: words differ (with details: filled; outcome named 0)
+  read-dsl-authoring-fingerprint: words differ (with details: filled; outcome named 0)
+  drawing with details 176223 chars, without 175528 chars; chip ends equal: true
+  chip svg chars with details: 31870,24949,19495,23737,31200,13947,19263,7789
+
+request-capability-from-objective-v3: layout 2814x494 vs 2814x494; parts only with details: []; only without: []; words with details: {"actor":"caller","intent":"Pursue the unchanged objective: one System One selection per needed action, bounded generative arguments, direct capability invocati
+ask-system-one: layout 2024x494 vs 2024x494; parts only with details: []; only without: []; words with details: {"actor":"caller","intent":"Ask TypeSafe's System One model (Jev) typed questions about a state and get typed answers back, with no text generation, through our
+http-exchange: layout 1444x546 vs 1444x546; parts only with details: ["named"]; only without: []; words with details: {"actor":"caller","intent":"Exchange one HTTP request that carries a credential with an endpoint: the credential is named by reference, released inside the grap
+ask-model: layout 2024x494 vs 2024x494; parts only with details: ["named"]; only without: []; words with details: {"actor":"caller","intent":"Ask the selected model provider one governed model request through our own providers: the estate database resolves the provider from
+resolve-equity-market-price-evidence-v2: layout 3020x494 vs 3020x494; parts only with details: []; only without: []; words with details: {"actor":"consumer","intent":"request observed market-price evidence using one canonical input","outcome":"receive one canonical evidence outcome independent of
+skip-provider-exchange: layout 1444x494 vs 1444x494; parts only with details: []; only without: []; words with details: {"actor":"caller","intent":"Stand in for an HTTP exchange a provider fallback route does not need, through our own providers: the estate database returns the di
+apply-declared-change: layout 1692x494 vs 1692x494; parts only with details: []; only without: []; words with details: {"actor":"caller","intent":"Execute one admitted declared change against the selected estate through the governed writer and return the mutation receipt: model.
+read-dsl-authoring-fingerprint: layout 1000x494 vs 1000x494; parts only with details: []; only without: []; words with details: {"actor":"caller","intent":"Report, for every capability authored through capability-from-dsl, whether it still carries the authoring fingerprint (no label, the

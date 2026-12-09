@@ -1,0 +1,142 @@
+Sets the details read answers, and which of them live-circuit/circuit/console-documents.js reads (rowsOf).
+
+== request-capability-from-objective-v3: 45 sets, 701977 bytes, 168685 used (24.0%)
+  capability_navigation	155	148024	
+  providers	36	117185	used
+  translation_evidence	82	63928	
+  declaration_reference_evidence	67	44626	
+  capability_semantic_levels	5	34177	
+  legacy_digest_inputs	30	33727	
+  capability_execution_narrative	26	29413	
+  operation_architecture	26	26779	
+  canonical_facts	38	26043	
+  execution_graph_coverage	27	22936	used
+  capability_conformance_profile	37	18254	
+  execution_operations	26	16907	
+  declared_reachability	67	16468	
+  provider_overlays	23	13009	
+  operation_operator_census	35	12302	
+  ports	20	11640	
+  request_named_dispatch	8	6596	used
+  findings_shape_census	32	6573	
+  contracts	12	6539	used
+  scenarios	6	5631	used
+  capability_intent	17	4702	used
+  semantic_definitions	9	4394	
+  scenario_events	6	4214	used
+  scenario_outputs	6	3601	
+  canonical_findings	5	2820	
+  scenario_inputs	6	2774	
+  capability_routing	4	2409	
+  capability_findings	5	2054	
+  capability_evaluation	5	2049	
+  reachability_conformance	5	1779	
+  routing_evidence	3	1656	
+  token_consumers	6	1278	
+  legacy_digest_fact_coverage	5	1188	
+  provider_authority_evidence	1	1050	
+  capability_summary	1	882	used
+  capability_affordance	1	796	
+  capability_evaluation_identity	1	732	
+  provider_boundaries	1	500	
+  bindings	1	458	
+  unbound_operations	1	447	
+  incomplete_invoked_targets	1	418	
+  provider_conformance	1	357	
+  provider_boundary_conformance	1	226	
+  translation_conformance	1	220	
+  routing_conformance	1	216	
+
+== read-dsl-authoring-fingerprint: 45 sets, 172535 bytes, 26471 used (15.3%)
+  capability_navigation	80	84297	
+  capability_conformance_profile	37	18032	
+  providers	16	16508	used
+  declaration_reference_evidence	19	8283	
+  findings_shape_census	32	6381	
+  capability_intent	17	4654	used
+  declared_reachability	19	4401	
+  semantic_definitions	9	2901	
+  capability_semantic_levels	5	2726	
+  legacy_digest_inputs	2	2067	
+  canonical_facts	3	1713	
+  execution_graph_coverage	2	1346	used
+  routing_evidence	3	1328	
+  token_consumers	6	1242	
+  legacy_digest_fact_coverage	5	1086	
+  contracts	2	1076	used
+  capability_execution_narrative	1	1004	
+  operation_architecture	1	954	
+  scenarios	1	856	used
+  capability_summary	1	817	used
+  capability_affordance	1	754	
+  capability_evaluation_identity	1	725	
+  scenario_events	1	660	used
+  execution_operations	1	615	
+  provider_authority_evidence	1	586	
+  scenario_outputs	1	558	
+  request_named_dispatch	1	554	used
+  ports	1	546	
+  provider_overlays	1	521	
+  provider_boundaries	1	494	
+  translation_evidence	1	478	
+  bindings	1	452	
+  unbound_operations	1	441	
+  scenario_inputs	1	437	
+  incomplete_invoked_targets	1	412	
+  canonical_findings	1	359	
+  provider_conformance	1	351	
+  operation_operator_census	1	317	
+  capability_findings	1	257	
+  capability_routing	1	252	
+  capability_evaluation	1	235	
+  provider_boundary_conformance	1	220	
+  reachability_conformance	1	215	
+  translation_conformance	1	214	
+  routing_conformance	1	210	
+
+== resolve-equity-market-price-evidence-v2: 45 sets, 497066 bytes, 106121 used (21.3%)
+  capability_navigation	80	85155	
+  providers	18	81338	used
+  bindings	90	68827	
+  translation_evidence	45	34720	
+  declaration_reference_evidence	38	27915	
+  canonical_facts	31	22550	
+  capability_semantic_levels	5	21422	
+  capability_conformance_profile	37	18365	
+  legacy_digest_inputs	16	17800	
+  capability_execution_narrative	15	17431	
+  operation_architecture	15	15582	
+  execution_graph_coverage	16	12958	used
+  operation_operator_census	29	10161	
+  declared_reachability	38	9342	
+  execution_operations	15	9332	
+  ports	15	8177	
+  findings_shape_census	32	6669	
+  capability_intent	19	5082	used
+  semantic_definitions	9	3071	
+  request_named_dispatch	4	3054	used
+  routing_evidence	5	2577	
+  provider_overlays	3	1586	
+  token_consumers	6	1296	
+  legacy_digest_fact_coverage	5	1136	
+  contracts	2	1090	used
+  scenarios	1	1035	used
+  capability_affordance	1	979	
+  capability_routing	3	884	
+  capability_summary	1	865	used
+  capability_evaluation_identity	1	735	
+  scenario_events	1	699	used
+  scenario_outputs	1	683	
+  provider_authority_evidence	1	595	
+  provider_boundaries	1	503	
+  unbound_operations	1	450	
+  scenario_inputs	1	448	
+  incomplete_invoked_targets	1	421	
+  canonical_findings	1	368	
+  provider_conformance	1	360	
+  capability_findings	1	266	
+  capability_evaluation	1	244	
+  provider_boundary_conformance	1	229	
+  reachability_conformance	1	224	
+  translation_conformance	1	223	
+  routing_conformance	1	219	

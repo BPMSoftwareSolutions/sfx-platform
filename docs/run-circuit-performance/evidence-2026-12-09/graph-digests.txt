@@ -1,0 +1,22 @@
+graph event keys: ["eventId","cursor","at","kind","payload","rootExecutionId"] payload keys: ["observationType","graphId","canonicalGraphDigest","rootExecutionId","kind","occurredAt"]
+graph payload sample: {"observationType":"execution-graph-captured.v1","graphId":"graph:ask-system-one","canonicalGraphDigest":"sha256:a977b6efab3a452dd4fa06f8247a599964132f904272e67c1e3e03f6fc8b108d","rootExecutionId":"nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1","kind":"activity","occurredAt":"2026-11-17T02:40:26.709Z"}
+a cell: {"cellId":"cell:mechanic:ask-system-one.answer","altitude":"mechanic","kind":"mechanic","authorityId":"operation:sfx-estate-run-statement-port.v1","parentCellId":"cell:scenario:ask-system-one","semanticAddress":"ask-system-one/scenario/ask-system-one/operation/ask-system-one.answer","ports":{"input":{"portId":"cell:mechanic:ask-system-one.answer:input","contractId":"semantic-value.v1"},"outcome":{"portId":"cell:mechanic:ask-system-one.answer:outcome","contractId":"system-one-answers.v1","variants":["CANCELLED","FAILURE","SUCCESS"]}}}
+nested invocation payload: {"observationType":"nested-capability-invocation.v1","observedAt":"2026-11-17T02:40:25.682Z","rootExecutionId":"nested:execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1","scenarioId":"ask-system-one","capabilityId":"ask-system-one","namespaceId":"sidefx:capabilities","parentRootExecutionId":"execution:graph:request-capability-from-objective-v3","invokingCellId":"cell:mechanic:request-capability-from-objective-v3.select","invokingCellExecutionId":"execution:graph:request-capability-from-objective-v3:cell:mechanic:request-capability-from-objective-v3.select:1","kind":"admission","occurredAt":"2026-11-17T02:40:25.682Z"}
+request-capability-from-objective-v3: 2 executions in 321bffd5,ebf2933f; distinct graph digests 1: 8a1819bc39f3; graphIds graph:request-capability-from-objective-
+ask-system-one: 2 executions in 321bffd5,ebf2933f; distinct graph digests 1: a977b6efab3a; graphIds graph:ask-system-one
+http-exchange: 15 executions in 321bffd5,ebf2933f; distinct graph digests 1: f5720e21411a; graphIds graph:http-exchange
+ask-model: 4 executions in 321bffd5,ebf2933f; distinct graph digests 1: f6563ca4e5e0; graphIds graph:ask-model
+generate-executive-financial-report: 1 executions in 321bffd5; distinct graph digests 1: d36b1ecf49b7; graphIds graph:generate-executive-financial-repor
+analyze-financial-position: 1 executions in 321bffd5; distinct graph digests 1: c3554dfdbf12; graphIds graph:analyze-financial-position
+score-financial-performance: 1 executions in 321bffd5; distinct graph digests 1: 7f8966d14a49; graphIds graph:score-financial-performance
+normalize-financial-position: 1 executions in 321bffd5; distinct graph digests 1: 87f434658e92; graphIds graph:normalize-financial-position
+fetch-finance15-module: 2 executions in 321bffd5; distinct graph digests 1: 69ccef6b8be2; graphIds graph:fetch-finance15-module
+read-yahoo-financial-statements: 1 executions in 321bffd5; distinct graph digests 1: 626e3caeb10b; graphIds graph:read-yahoo-financial-statements
+scrape-web-page: 6 executions in 321bffd5; distinct graph digests 1: 91b41510b149; graphIds graph:scrape-web-page
+apply-declared-change: 5 executions in 321bffd5,ebf2933f; distinct graph digests 1: e9a36b01e3d5; graphIds graph:apply-declared-change
+download-artifact: 1 executions in 321bffd5; distinct graph digests 1: 1b2f887c2c25; graphIds graph:download-artifact
+deliver-estate-artifact: 1 executions in 321bffd5; distinct graph digests 1: 87e2c4cea767; graphIds graph:deliver-estate-artifact
+read-dsl-authoring-fingerprint: 2 executions in 321bffd5,ebf2933f; distinct graph digests 1: fa4257e3a507; graphIds graph:read-dsl-authoring-fingerprint
+resolve-equity-market-price-evidence-v2: 1 executions in ebf2933f; distinct graph digests 1: a6bffa8a19fc; graphIds graph:resolve-equity-market-price-eviden
+skip-provider-exchange: 2 executions in ebf2933f; distinct graph digests 1: 0f2aebd7d370; graphIds graph:skip-provider-exchange
+cell keys: ["cellId","altitude","kind","authorityId","parentCellId","semanticAddress","ports"]

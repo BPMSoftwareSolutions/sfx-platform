@@ -1,0 +1,761 @@
+{
+ "runId": "1ff23d6a-8c80-7abf-a16a-e3cfb409da11",
+ "events": 1316,
+ "decodedBytes": 2782947,
+ "admittedAt": "2026-12-09T13:28:40.956Z",
+ "startedAt": "2026-12-09T13:28:41.097Z",
+ "exitedAt": "2026-12-09T13:29:45.101Z",
+ "exitedS": 64.145,
+ "lastEventAt": "2026-12-09T13:29:45.101Z",
+ "kinds": {
+  "run.admitted": 1,
+  "run.started": 1,
+  "delivery-phase": 106,
+  "execution-ingress-capture.v1": 1,
+  "observation": 1169,
+  "nested-capability-invocation.v1": 12,
+  "execution-graph-captured.v1": 12,
+  "execution-outcome-returned.v1": 13,
+  "run.exited": 1
+ },
+ "largestEvents": [
+  {
+   "cursor": 394,
+   "kind": "execution-graph-captured.v1",
+   "at": "2026-12-09T13:29:10.534Z",
+   "bytes": 686523
+  },
+  {
+   "cursor": 247,
+   "kind": "execution-graph-captured.v1",
+   "at": "2026-12-09T13:28:48.464Z",
+   "bytes": 21728
+  },
+  {
+   "cursor": 1106,
+   "kind": "execution-graph-captured.v1",
+   "at": "2026-12-09T13:29:14.927Z",
+   "bytes": 20810
+  },
+  {
+   "cursor": 1182,
+   "kind": "execution-graph-captured.v1",
+   "at": "2026-12-09T13:29:16.634Z",
+   "bytes": 20810
+  },
+  {
+   "cursor": 507,
+   "kind": "execution-graph-captured.v1",
+   "at": "2026-12-09T13:29:10.684Z",
+   "bytes": 10902
+  },
+  {
+   "cursor": 275,
+   "kind": "execution-graph-captured.v1",
+   "at": "2026-12-09T13:28:52.340Z",
+   "bytes": 10852
+  },
+  {
+   "cursor": 343,
+   "kind": "execution-graph-captured.v1",
+   "at": "2026-12-09T13:28:55.436Z",
+   "bytes": 10840
+  },
+  {
+   "cursor": 260,
+   "kind": "execution-graph-captured.v1",
+   "at": "2026-12-09T13:28:51.416Z",
+   "bytes": 9027
+  }
+ ],
+ "perFiveSeconds": [
+  {
+   "fromS": 0,
+   "count": 244,
+   "bytes": 324684
+  },
+  {
+   "fromS": 5,
+   "count": 13,
+   "bytes": 34890
+  },
+  {
+   "fromS": 10,
+   "count": 102,
+   "bytes": 184629
+  },
+  {
+   "fromS": 15,
+   "count": 26,
+   "bytes": 58679
+  },
+  {
+   "fromS": 25,
+   "count": 138,
+   "bytes": 922637
+  },
+  {
+   "fromS": 30,
+   "count": 638,
+   "bytes": 1049114
+  },
+  {
+   "fromS": 35,
+   "count": 150,
+   "bytes": 201393
+  },
+  {
+   "fromS": 60,
+   "count": 5,
+   "bytes": 5604
+  }
+ ],
+ "invocations": [
+  {
+   "cursor": 241,
+   "at": "2026-12-09T13:28:45.167Z",
+   "s": 4.211,
+   "capability": "request-capability-from-objective-v3",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 254,
+   "at": "2026-12-09T13:28:50.291Z",
+   "s": 9.335,
+   "capability": "ask-system-one",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 269,
+   "at": "2026-12-09T13:28:51.727Z",
+   "s": 10.771,
+   "capability": "http-exchange",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 322,
+   "at": "2026-12-09T13:28:53.150Z",
+   "s": 12.194,
+   "capability": "ask-model",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 337,
+   "at": "2026-12-09T13:28:55.417Z",
+   "s": 14.461,
+   "capability": "http-exchange",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 388,
+   "at": "2026-12-09T13:29:09.243Z",
+   "s": 28.287,
+   "capability": "resolve-equity-market-price-evidence-v2",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 501,
+   "at": "2026-12-09T13:29:10.631Z",
+   "s": 29.675,
+   "capability": "http-exchange",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 847,
+   "at": "2026-12-09T13:29:11.124Z",
+   "s": 30.168,
+   "capability": "skip-provider-exchange",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 1051,
+   "at": "2026-12-09T13:29:12.461Z",
+   "s": 31.505,
+   "capability": "skip-provider-exchange",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 1100,
+   "at": "2026-12-09T13:29:12.851Z",
+   "s": 31.895,
+   "capability": "apply-declared-change",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 1158,
+   "at": "2026-12-09T13:29:15.803Z",
+   "s": 34.847,
+   "capability": "read-dsl-authoring-fingerprint",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  },
+  {
+   "cursor": 1176,
+   "at": "2026-12-09T13:29:16.625Z",
+   "s": 35.669,
+   "capability": "apply-declared-change",
+   "keys": [
+    "observationType",
+    "observedAt",
+    "rootExecutionId",
+    "scenarioId",
+    "capabilityId",
+    "namespaceId",
+    "parentRootExecutionId",
+    "invokingCellId",
+    "invokingCellExecutionId",
+    "kind",
+    "occurredAt"
+   ]
+  }
+ ],
+ "graphs": [
+  {
+   "cursor": 247,
+   "at": "2026-12-09T13:28:48.464Z",
+   "s": 7.508,
+   "bytes": 21728,
+   "rootExecutionId": "nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1"
+  },
+  {
+   "cursor": 260,
+   "at": "2026-12-09T13:28:51.416Z",
+   "s": 10.46,
+   "bytes": 9027,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1"
+  },
+  {
+   "cursor": 275,
+   "at": "2026-12-09T13:28:52.340Z",
+   "s": 11.384,
+   "bytes": 10852,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1:cell:mechanic:ask-system-one.exchange:1"
+  },
+  {
+   "cursor": 328,
+   "at": "2026-12-09T13:28:55.253Z",
+   "s": 14.297,
+   "bytes": 8216,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.model:1"
+  },
+  {
+   "cursor": 343,
+   "at": "2026-12-09T13:28:55.436Z",
+   "s": 14.48,
+   "bytes": 10840,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.exchange:1"
+  },
+  {
+   "cursor": 394,
+   "at": "2026-12-09T13:29:10.534Z",
+   "s": 29.578,
+   "bytes": 686523,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.act:1"
+  },
+  {
+   "cursor": 507,
+   "at": "2026-12-09T13:29:10.684Z",
+   "s": 29.728,
+   "bytes": 10902,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.4:1"
+  },
+  {
+   "cursor": 853,
+   "at": "2026-12-09T13:29:12.351Z",
+   "s": 31.395,
+   "bytes": 5126,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.9:1"
+  },
+  {
+   "cursor": 1057,
+   "at": "2026-12-09T13:29:12.490Z",
+   "s": 31.534,
+   "bytes": 5130,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.14:1"
+  },
+  {
+   "cursor": 1106,
+   "at": "2026-12-09T13:29:14.927Z",
+   "s": 33.971,
+   "bytes": 20810,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.retain:1"
+  },
+  {
+   "cursor": 1164,
+   "at": "2026-12-09T13:29:16.560Z",
+   "s": 35.604,
+   "bytes": 2410,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.remember:1"
+  },
+  {
+   "cursor": 1182,
+   "at": "2026-12-09T13:29:16.634Z",
+   "s": 35.678,
+   "bytes": 20810,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.record:1"
+  }
+ ],
+ "outcomes": [
+  {
+   "cursor": 300,
+   "at": "2026-12-09T13:28:52.557Z",
+   "s": 11.601,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1:cell:mechanic:ask-system-one.exchange:1"
+  },
+  {
+   "cursor": 315,
+   "at": "2026-12-09T13:28:52.608Z",
+   "s": 11.652,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.select:1"
+  },
+  {
+   "cursor": 368,
+   "at": "2026-12-09T13:28:57.002Z",
+   "s": 16.046,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.model:1:cell:mechanic:ask-model.exchange:1"
+  },
+  {
+   "cursor": 383,
+   "at": "2026-12-09T13:28:57.068Z",
+   "s": 16.112,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.model:1"
+  },
+  {
+   "cursor": 532,
+   "at": "2026-12-09T13:29:11.088Z",
+   "s": 30.132,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.4:1"
+  },
+  {
+   "cursor": 866,
+   "at": "2026-12-09T13:29:12.435Z",
+   "s": 31.479,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.9:1"
+  },
+  {
+   "cursor": 1070,
+   "at": "2026-12-09T13:29:12.595Z",
+   "s": 31.639,
+   "rootExecutionId": "nested:nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.act:1:cell:mechanic:resolve-equity-market-price-evidence-v2.operation.14:1"
+  },
+  {
+   "cursor": 1095,
+   "at": "2026-12-09T13:29:12.606Z",
+   "s": 31.65,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.act:1"
+  },
+  {
+   "cursor": 1149,
+   "at": "2026-12-09T13:29:15.726Z",
+   "s": 34.77,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.retain:1"
+  },
+  {
+   "cursor": 1171,
+   "at": "2026-12-09T13:29:16.593Z",
+   "s": 35.637,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.remember:1"
+  },
+  {
+   "cursor": 1225,
+   "at": "2026-12-09T13:29:17.207Z",
+   "s": 36.251,
+   "rootExecutionId": "nested:nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1:cell:mechanic:request-capability-from-objective-v3.record:1"
+  },
+  {
+   "cursor": 1234,
+   "at": "2026-12-09T13:29:17.330Z",
+   "s": 36.374,
+   "rootExecutionId": "nested:execution:graph:send-agent-message:cell:mechanic:send-agent-message-work.work:1"
+  },
+  {
+   "cursor": 1315,
+   "at": "2026-12-09T13:29:44.944Z",
+   "s": 63.988,
+   "rootExecutionId": "execution:graph:send-agent-message"
+  }
+ ],
+ "reachedAt": {
+  "request-capability-from-objective-v3": {
+   "cursor": 247,
+   "kind": "execution-graph-captured.v1",
+   "at": "2026-12-09T13:28:48.464Z",
+   "s": 7.508
+  },
+  "ask-system-one": {
+   "cursor": 254,
+   "kind": "nested-capability-invocation.v1",
+   "at": "2026-12-09T13:28:50.291Z",
+   "s": 9.335
+  },
+  "http-exchange": {
+   "cursor": 269,
+   "kind": "nested-capability-invocation.v1",
+   "at": "2026-12-09T13:28:51.727Z",
+   "s": 10.771
+  },
+  "ask-model": {
+   "cursor": 322,
+   "kind": "nested-capability-invocation.v1",
+   "at": "2026-12-09T13:28:53.150Z",
+   "s": 12.194
+  },
+  "resolve-equity-market-price-evidence-v2": {
+   "cursor": 388,
+   "kind": "nested-capability-invocation.v1",
+   "at": "2026-12-09T13:29:09.243Z",
+   "s": 28.287
+  },
+  "skip-provider-exchange": {
+   "cursor": 847,
+   "kind": "nested-capability-invocation.v1",
+   "at": "2026-12-09T13:29:11.124Z",
+   "s": 30.168
+  },
+  "apply-declared-change": {
+   "cursor": 1100,
+   "kind": "nested-capability-invocation.v1",
+   "at": "2026-12-09T13:29:12.851Z",
+   "s": 31.895
+  },
+  "read-dsl-authoring-fingerprint": {
+   "cursor": 1158,
+   "kind": "nested-capability-invocation.v1",
+   "at": "2026-12-09T13:29:15.803Z",
+   "s": 34.847
+  }
+ },
+ "timelineCpuMs": [
+  {
+   "cursor": 2,
+   "events": 2,
+   "ms": 4
+  },
+  {
+   "cursor": 8,
+   "events": 8,
+   "ms": 2
+  },
+  {
+   "cursor": 241,
+   "events": 241,
+   "ms": 3
+  },
+  {
+   "cursor": 247,
+   "events": 247,
+   "ms": 11
+  },
+  {
+   "cursor": 254,
+   "events": 254,
+   "ms": 4
+  },
+  {
+   "cursor": 260,
+   "events": 260,
+   "ms": 2
+  },
+  {
+   "cursor": 269,
+   "events": 269,
+   "ms": 5
+  },
+  {
+   "cursor": 275,
+   "events": 275,
+   "ms": 6
+  },
+  {
+   "cursor": 300,
+   "events": 300,
+   "ms": 4
+  },
+  {
+   "cursor": 315,
+   "events": 315,
+   "ms": 2
+  },
+  {
+   "cursor": 322,
+   "events": 322,
+   "ms": 7
+  },
+  {
+   "cursor": 328,
+   "events": 328,
+   "ms": 4
+  },
+  {
+   "cursor": 337,
+   "events": 337,
+   "ms": 3
+  },
+  {
+   "cursor": 343,
+   "events": 343,
+   "ms": 5
+  },
+  {
+   "cursor": 368,
+   "events": 368,
+   "ms": 3
+  },
+  {
+   "cursor": 383,
+   "events": 383,
+   "ms": 3
+  },
+  {
+   "cursor": 388,
+   "events": 388,
+   "ms": 5
+  },
+  {
+   "cursor": 394,
+   "events": 394,
+   "ms": 3
+  },
+  {
+   "cursor": 501,
+   "events": 501,
+   "ms": 11
+  },
+  {
+   "cursor": 507,
+   "events": 507,
+   "ms": 8
+  },
+  {
+   "cursor": 532,
+   "events": 532,
+   "ms": 8
+  },
+  {
+   "cursor": 847,
+   "events": 847,
+   "ms": 12
+  },
+  {
+   "cursor": 853,
+   "events": 853,
+   "ms": 18
+  },
+  {
+   "cursor": 866,
+   "events": 866,
+   "ms": 10
+  },
+  {
+   "cursor": 1051,
+   "events": 1051,
+   "ms": 14
+  },
+  {
+   "cursor": 1057,
+   "events": 1057,
+   "ms": 15
+  },
+  {
+   "cursor": 1070,
+   "events": 1070,
+   "ms": 15
+  },
+  {
+   "cursor": 1095,
+   "events": 1095,
+   "ms": 21
+  },
+  {
+   "cursor": 1100,
+   "events": 1100,
+   "ms": 18
+  },
+  {
+   "cursor": 1106,
+   "events": 1106,
+   "ms": 11
+  },
+  {
+   "cursor": 1149,
+   "events": 1149,
+   "ms": 11
+  },
+  {
+   "cursor": 1158,
+   "events": 1158,
+   "ms": 25
+  },
+  {
+   "cursor": 1164,
+   "events": 1164,
+   "ms": 11
+  },
+  {
+   "cursor": 1171,
+   "events": 1171,
+   "ms": 8
+  },
+  {
+   "cursor": 1176,
+   "events": 1176,
+   "ms": 14
+  },
+  {
+   "cursor": 1182,
+   "events": 1182,
+   "ms": 13
+  },
+  {
+   "cursor": 1225,
+   "events": 1225,
+   "ms": 10
+  },
+  {
+   "cursor": 1234,
+   "events": 1234,
+   "ms": 15
+  },
+  {
+   "cursor": 1315,
+   "events": 1315,
+   "ms": 17
+  },
+  {
+   "cursor": 1316,
+   "events": 1316,
+   "ms": 21
+  }
+ ]
+}

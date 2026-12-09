@@ -1,0 +1,143 @@
+{
+ "repoHead": "a4c58f8",
+ "phases": {
+  "A-page-open": {
+   "files": 42,
+   "bytes": 466346,
+   "gzip6": 141042,
+   "brotli11": 123078,
+   "filesByImportDepth": {
+    "0": 1,
+    "1": 6,
+    "2": 8,
+    "3": 8,
+    "4": 13,
+    "5": 6
+   }
+  },
+  "B-first-circuit-open": {
+   "files": 70,
+   "bytes": 784321,
+   "gzip6": 194032,
+   "brotli11": 165042,
+   "filesByImportDepth": {
+    "1": 3,
+    "2": 5,
+    "3": 24,
+    "4": 10,
+    "5": 28
+   }
+  }
+ },
+ "deepestChain": {
+  "A-page-open": 5,
+  "B-first-circuit-open": 5
+ },
+ "largest": [
+  {
+   "url": "/circuit/workbench/data/surface.json",
+   "bytes": 65267,
+   "gzip6": 16930,
+   "phase": "B-first-circuit-open",
+   "depth": 4
+  },
+  {
+   "url": "/circuit/workbench.css",
+   "bytes": 61550,
+   "gzip6": 12596,
+   "phase": "A-page-open",
+   "depth": 1
+  },
+  {
+   "url": "/circuit/agent/js/app.js",
+   "bytes": 54426,
+   "gzip6": 15393,
+   "phase": "A-page-open",
+   "depth": 2
+  },
+  {
+   "url": "/circuit/workbench/contracts/circuit.schema.json",
+   "bytes": 39266,
+   "gzip6": 5491,
+   "phase": "B-first-circuit-open",
+   "depth": 3
+  },
+  {
+   "url": "/circuit/console/contracts/workspace.schema.json",
+   "bytes": 37810,
+   "gzip6": 8662,
+   "phase": "B-first-circuit-open",
+   "depth": 5
+  },
+  {
+   "url": "/circuit/shell.js",
+   "bytes": 34177,
+   "gzip6": 10657,
+   "phase": "A-page-open",
+   "depth": 2
+  },
+  {
+   "url": "/circuit/agent.css",
+   "bytes": 31606,
+   "gzip6": 8599,
+   "phase": "A-page-open",
+   "depth": 1
+  },
+  {
+   "url": "/circuit/experience/data/experiences/generate-executive-financial-report.json",
+   "bytes": 30221,
+   "gzip6": 4249,
+   "phase": "B-first-circuit-open",
+   "depth": 5
+  },
+  {
+   "url": "/circuit/console-documents.js",
+   "bytes": 28856,
+   "gzip6": 9936,
+   "phase": "B-first-circuit-open",
+   "depth": 4
+  },
+  {
+   "url": "/circuit/observe-panel.js",
+   "bytes": 28325,
+   "gzip6": 8262,
+   "phase": "A-page-open",
+   "depth": 2
+  },
+  {
+   "url": "/circuit/agent/js/program.js",
+   "bytes": 28083,
+   "gzip6": 8608,
+   "phase": "A-page-open",
+   "depth": 3
+  },
+  {
+   "url": "/circuit/experience/contracts/kinds.schema.json",
+   "bytes": 27631,
+   "gzip6": 5799,
+   "phase": "B-first-circuit-open",
+   "depth": 5
+  },
+  {
+   "url": "/circuit/console/contracts/capability.schema.json",
+   "bytes": 26977,
+   "gzip6": 5513,
+   "phase": "B-first-circuit-open",
+   "depth": 5
+  },
+  {
+   "url": "/circuit/agent/js/page.js",
+   "bytes": 25911,
+   "gzip6": 8595,
+   "phase": "A-page-open",
+   "depth": 1
+  },
+  {
+   "url": "/circuit/experience/data/blocks/stage.json",
+   "bytes": 24297,
+   "gzip6": 3022,
+   "phase": "B-first-circuit-open",
+   "depth": 5
+  }
+ ]
+}

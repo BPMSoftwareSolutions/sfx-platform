@@ -1,0 +1,120 @@
+{
+ "node": "v20.19.0",
+ "undici": "6.21.1",
+ "headers": {
+  "upstreamSent": [
+   "etag",
+   "last-modified",
+   "cache-control",
+   "vary",
+   "server-timing",
+   "x-sfx-request-execution-id",
+   "x-observer-instance"
+  ],
+  "passThroughReceived": {
+   "cache-control": "no-store",
+   "referrer-policy": "same-origin",
+   "x-content-type-options": "nosniff",
+   "content-type": "application/json",
+   "x-observer-instance": "obs-1"
+  },
+  "declaredScenarioReceived": {
+   "cache-control": "no-store",
+   "referrer-policy": "same-origin",
+   "x-content-type-options": "nosniff",
+   "content-type": "application/json"
+  }
+ },
+ "gzipUpstream": {
+  "browserContentEncoding": null,
+  "browserBytes": 77,
+  "decodedJson": true
+ },
+ "upstreamRequestHeaders": [
+  {
+   "accept-encoding": "gzip, deflate",
+   "connection": "keep-alive",
+   "accept": "application/json",
+   "user-agent": "node"
+  },
+  {
+   "accept-encoding": "gzip, deflate",
+   "connection": "keep-alive",
+   "accept": "application/json",
+   "user-agent": "node"
+  },
+  {
+   "accept-encoding": "gzip, deflate",
+   "connection": "keep-alive",
+   "accept": "application/json",
+   "user-agent": "node"
+  }
+ ],
+ "staticModule": {
+  "cache-control": "no-store",
+  "referrer-policy": "same-origin",
+  "x-content-type-options": "nosniff",
+  "content-type": "text/javascript; charset=utf-8"
+ },
+ "connectionReuse": [
+  {
+   "idleGapMs": 0,
+   "newUpstreamConnections": 0
+  },
+  {
+   "idleGapMs": 1000,
+   "newUpstreamConnections": 0
+  },
+  {
+   "idleGapMs": 3000,
+   "newUpstreamConnections": 1
+  },
+  {
+   "idleGapMs": 4500,
+   "newUpstreamConnections": 1
+  },
+  {
+   "idleGapMs": 6000,
+   "newUpstreamConnections": 1
+  }
+ ],
+ "concurrentSixNewConnections": 5,
+ "addedLatencyMs": {
+  "passThroughDirect": 1.61,
+  "passThroughViaGateway": 6.72,
+  "scenarioDirect": 2.46,
+  "scenarioViaGateway": 28.02,
+  "detailsDirect": 2.17,
+  "detailsViaGateway": 15.15,
+  "staticModuleViaGateway": 3.75
+ },
+ "scenarioBytes": {
+  "upstream": 236848,
+  "browser": 389476
+ },
+ "sseHeaders": {
+  "cache-control": "no-store",
+  "referrer-policy": "same-origin",
+  "x-content-type-options": "nosniff",
+  "content-type": "text/event-stream",
+  "x-accel-buffering": "no"
+ },
+ "sseArrivals": [
+  {
+   "frame": 1,
+   "ms": 8.9
+  },
+  {
+   "frame": 2,
+   "ms": 420.6
+  },
+  {
+   "frame": 3,
+   "ms": 826
+  },
+  {
+   "frame": 4,
+   "ms": 1227.6
+  }
+ ]
+}

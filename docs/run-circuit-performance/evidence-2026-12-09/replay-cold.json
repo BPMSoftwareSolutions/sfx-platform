@@ -1,0 +1,1127 @@
+{
+ "summary": {
+  "label": "cold",
+  "mode": "direct",
+  "runId": "1ff23d6a-8c80-7abf-a16a-e3cfb409da11",
+  "startedAt": "2026-12-09T17:36:14.441Z",
+  "endedAtMs": 122904.9,
+  "failure": null,
+  "reads": 20,
+  "upstreamRequests": 20,
+  "byKind": {
+   "run": {
+    "count": 1,
+    "ms": {
+     "n": 1,
+     "min": 3404,
+     "p50": 3404,
+     "p90": 3404,
+     "max": 3404,
+     "mean": 3404,
+     "sum": 3404
+    },
+    "queuedMs": {
+     "n": 1,
+     "min": 1.8,
+     "p50": 1.8,
+     "p90": 1.8,
+     "max": 1.8,
+     "mean": 2,
+     "sum": 2
+    },
+    "bytes": {
+     "n": 1,
+     "min": 502,
+     "p50": 502,
+     "p90": 502,
+     "max": 502,
+     "mean": 502,
+     "sum": 502
+    },
+    "statuses": {
+     "200": 1
+    }
+   },
+   "events": {
+    "count": 1,
+    "ms": {
+     "n": 1,
+     "min": 2560.6,
+     "p50": 2560.6,
+     "p90": 2560.6,
+     "max": 2560.6,
+     "mean": 2561,
+     "sum": 2561
+    },
+    "queuedMs": {
+     "n": 1,
+     "min": 0.3,
+     "p50": 0.3,
+     "p90": 0.3,
+     "max": 0.3,
+     "mean": 0,
+     "sum": 0
+    },
+    "bytes": {
+     "n": 1,
+     "min": 157681,
+     "p50": 157681,
+     "p90": 157681,
+     "max": 157681,
+     "mean": 157681,
+     "sum": 157681
+    },
+    "statuses": {
+     "200": 1
+    }
+   },
+   "scenario": {
+    "count": 10,
+    "ms": {
+     "n": 10,
+     "min": 2287.4,
+     "p50": 5615.9,
+     "p90": 9490,
+     "max": 10527.5,
+     "mean": 5902,
+     "sum": 59019
+    },
+    "queuedMs": {
+     "n": 10,
+     "min": 0.1,
+     "p50": 15654.9,
+     "p90": 20371.6,
+     "max": 21795,
+     "mean": 11821,
+     "sum": 118208
+    },
+    "bytes": {
+     "n": 10,
+     "min": 51626,
+     "p50": 231139,
+     "p90": 292874,
+     "max": 315598,
+     "mean": 193993,
+     "sum": 1939931
+    },
+    "statuses": {
+     "200": 10
+    }
+   },
+   "details": {
+    "count": 8,
+    "ms": {
+     "n": 8,
+     "min": 10528.2,
+     "p50": 22021.4,
+     "p90": 24087.1,
+     "max": 30491.6,
+     "mean": 21172,
+     "sum": 169376
+    },
+    "queuedMs": {
+     "n": 8,
+     "min": 14574,
+     "p50": 43493.4,
+     "p90": 70272.3,
+     "max": 83564.1,
+     "mean": 46473,
+     "sum": 371788
+    },
+    "bytes": {
+     "n": 8,
+     "min": 180945,
+     "p50": 224086,
+     "p90": 509204,
+     "max": 714739,
+     "mean": 310836,
+     "sum": 2486689
+    },
+    "statuses": {
+     "200": 8
+    }
+   }
+  },
+  "firstDrawingMs": 6087.3,
+  "noneReadingMs": 122888.5,
+  "drawings": 10,
+  "reached": [
+   "request-capability-from-objective-v3",
+   "ask-system-one",
+   "http-exchange",
+   "ask-model",
+   "resolve-equity-market-price-evidence-v2",
+   "skip-provider-exchange",
+   "apply-declared-change",
+   "read-dsl-authoring-fingerprint"
+  ],
+  "unread": [],
+  "fills": {
+   "request-capability-from-objective-v3": 44533.2,
+   "ask-system-one": 64286.5,
+   "http-exchange": 66542.1,
+   "ask-model": 88369.1,
+   "resolve-equity-market-price-evidence-v2": 97067.1,
+   "skip-provider-exchange": 112348.6,
+   "apply-declared-change": 117824.5,
+   "read-dsl-authoring-fingerprint": 122872.8
+  },
+  "clientCpuMs": {
+   "user": 2735,
+   "system": 609
+  },
+  "upstreamStatuses": {
+   "200": 20
+  }
+ },
+ "reads": [
+  {
+   "seq": 1,
+   "path": "/workspace/runs/1ff23d6a-8c80-7abf-a16a-e3cfb409da11",
+   "kind": "run",
+   "cap": null,
+   "askedAt": 13.5,
+   "start": 15.3,
+   "queuedMs": 1.8,
+   "end": 3419.3,
+   "ms": 3404,
+   "status": 200,
+   "code": null,
+   "pageBytes": 431
+  },
+  {
+   "seq": 2,
+   "path": "/workspace/runs/1ff23d6a-8c80-7abf-a16a-e3cfb409da11/events?after=0",
+   "kind": "events",
+   "cap": null,
+   "askedAt": 3420.6,
+   "start": 3420.9,
+   "queuedMs": 0.3,
+   "end": 5981.5,
+   "ms": 2560.6,
+   "status": 200,
+   "code": null,
+   "pageBytes": 2783059,
+   "events": 1316,
+   "hasMore": false,
+   "nextCursor": 1316,
+   "latestCursor": 1316
+  },
+  {
+   "seq": 3,
+   "path": "/workspace/circuits/request-capability-from-objective-v3/scenario",
+   "kind": "scenario",
+   "cap": "request-capability-from-objective-v3",
+   "role": "entry",
+   "askedAt": 6089.8,
+   "start": 6090,
+   "queuedMs": 0.2,
+   "end": 12170.8,
+   "ms": 6080.8,
+   "status": 200,
+   "code": null,
+   "pageBytes": 137561
+  },
+  {
+   "seq": 4,
+   "path": "/workspace/circuits/ask-system-one/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-system-one",
+   "kind": "scenario",
+   "cap": "ask-system-one",
+   "role": "entry",
+   "askedAt": 6091.9,
+   "start": 6092,
+   "queuedMs": 0.1,
+   "end": 15582,
+   "ms": 9490,
+   "status": 200,
+   "code": null,
+   "pageBytes": 389476
+  },
+  {
+   "seq": 5,
+   "path": "/workspace/circuits/http-exchange/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=http-exchange",
+   "kind": "scenario",
+   "cap": "http-exchange",
+   "role": "entry",
+   "askedAt": 6100,
+   "start": 12172.2,
+   "queuedMs": 6072.2,
+   "end": 17399.8,
+   "ms": 5227.6,
+   "status": 200,
+   "code": null,
+   "pageBytes": 354157
+  },
+  {
+   "seq": 6,
+   "path": "/workspace/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model",
+   "kind": "scenario",
+   "cap": "ask-model",
+   "role": "entry",
+   "askedAt": 6100.1,
+   "start": 15588.5,
+   "queuedMs": 9488.4,
+   "end": 21748.5,
+   "ms": 6160,
+   "status": 200,
+   "code": null,
+   "pageBytes": 284851
+  },
+  {
+   "seq": 7,
+   "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=resolve-equity-market-price-evidence-v2",
+   "kind": "scenario",
+   "cap": "resolve-equity-market-price-evidence-v2",
+   "role": "entry",
+   "askedAt": 6100.1,
+   "start": 17406.3,
+   "queuedMs": 11306.2,
+   "end": 23022.2,
+   "ms": 5615.9,
+   "status": 200,
+   "code": null,
+   "pageBytes": 357829
+  },
+  {
+   "seq": 8,
+   "path": "/workspace/circuits/skip-provider-exchange/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=skip-provider-exchange",
+   "kind": "scenario",
+   "cap": "skip-provider-exchange",
+   "role": "entry",
+   "askedAt": 6100.2,
+   "start": 21755.1,
+   "queuedMs": 15654.9,
+   "end": 26469.1,
+   "ms": 4714,
+   "status": 200,
+   "code": null,
+   "pageBytes": 100586
+  },
+  {
+   "seq": 9,
+   "path": "/workspace/circuits/apply-declared-change/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=apply-declared-change",
+   "kind": "scenario",
+   "cap": "apply-declared-change",
+   "role": "entry",
+   "askedAt": 6100.2,
+   "start": 23033.9,
+   "queuedMs": 16933.7,
+   "end": 26747.8,
+   "ms": 3713.9,
+   "status": 200,
+   "code": null,
+   "pageBytes": 134048
+  },
+  {
+   "seq": 10,
+   "path": "/workspace/circuits/read-dsl-authoring-fingerprint/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=read-dsl-authoring-fingerprint",
+   "kind": "scenario",
+   "cap": "read-dsl-authoring-fingerprint",
+   "role": "entry",
+   "askedAt": 6100.4,
+   "start": 26472,
+   "queuedMs": 20371.6,
+   "end": 28759.4,
+   "ms": 2287.4,
+   "status": 200,
+   "code": null,
+   "pageBytes": 61878
+  },
+  {
+   "seq": 12,
+   "path": "/workspace/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-turn",
+   "kind": "scenario",
+   "cap": "request-capability-from-objective-v3",
+   "role": "ran",
+   "askedAt": 12180.6,
+   "start": 28766.3,
+   "queuedMs": 16585.7,
+   "end": 33968.6,
+   "ms": 5202.3,
+   "status": 200,
+   "code": null,
+   "pageBytes": 308283
+  },
+  {
+   "seq": 11,
+   "path": "/workspace/circuits/request-capability-from-objective-v3/details",
+   "kind": "details",
+   "cap": "request-capability-from-objective-v3",
+   "askedAt": 12179.3,
+   "start": 26753.3,
+   "queuedMs": 14574,
+   "end": 43980.6,
+   "ms": 17227.3,
+   "status": 200,
+   "code": null,
+   "pageBytes": 703420
+  },
+  {
+   "seq": 13,
+   "path": "/workspace/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-finish",
+   "kind": "scenario",
+   "cap": "request-capability-from-objective-v3",
+   "role": "ran",
+   "askedAt": 12180.6,
+   "start": 33975.6,
+   "queuedMs": 21795,
+   "end": 44503.1,
+   "ms": 10527.5,
+   "status": 200,
+   "code": null,
+   "pageBytes": 237244
+  },
+  {
+   "seq": 14,
+   "path": "/workspace/circuits/ask-system-one/details?namespaceId=sidefx%3Acapabilities",
+   "kind": "details",
+   "cap": "ask-system-one",
+   "askedAt": 15591.6,
+   "start": 43996.4,
+   "queuedMs": 28404.8,
+   "end": 64258.7,
+   "ms": 20262.3,
+   "status": 200,
+   "code": null,
+   "pageBytes": 213486
+  },
+  {
+   "seq": 15,
+   "path": "/workspace/circuits/http-exchange/details?namespaceId=sidefx%3Acapabilities",
+   "kind": "details",
+   "cap": "http-exchange",
+   "askedAt": 17408.1,
+   "start": 44506.8,
+   "queuedMs": 27098.7,
+   "end": 66528.2,
+   "ms": 22021.4,
+   "status": 200,
+   "code": null,
+   "pageBytes": 210274
+  },
+  {
+   "seq": 16,
+   "path": "/workspace/circuits/ask-model/details?namespaceId=sidefx%3Acapabilities",
+   "kind": "details",
+   "cap": "ask-model",
+   "askedAt": 21761.5,
+   "start": 64266.1,
+   "queuedMs": 42504.6,
+   "end": 88353.2,
+   "ms": 24087.1,
+   "status": 200,
+   "code": null,
+   "pageBytes": 200232
+  },
+  {
+   "seq": 17,
+   "path": "/workspace/circuits/resolve-equity-market-price-evidence-v2/details?namespaceId=sidefx%3Acapabilities",
+   "kind": "details",
+   "cap": "resolve-equity-market-price-evidence-v2",
+   "askedAt": 23038.2,
+   "start": 66531.6,
+   "queuedMs": 43493.4,
+   "end": 97023.2,
+   "ms": 30491.6,
+   "status": 200,
+   "code": null,
+   "pageBytes": 498515
+  },
+  {
+   "seq": 18,
+   "path": "/workspace/circuits/skip-provider-exchange/details?namespaceId=sidefx%3Acapabilities",
+   "kind": "details",
+   "cap": "skip-provider-exchange",
+   "askedAt": 26479.1,
+   "start": 88355,
+   "queuedMs": 61875.9,
+   "end": 112333.5,
+   "ms": 23978.5,
+   "status": 200,
+   "code": null,
+   "pageBytes": 170380
+  },
+  {
+   "seq": 19,
+   "path": "/workspace/circuits/apply-declared-change/details?namespaceId=sidefx%3Acapabilities",
+   "kind": "details",
+   "cap": "apply-declared-change",
+   "askedAt": 26761,
+   "start": 97033.3,
+   "queuedMs": 70272.3,
+   "end": 117813,
+   "ms": 20779.7,
+   "status": 200,
+   "code": null,
+   "pageBytes": 230882
+  },
+  {
+   "seq": 20,
+   "path": "/workspace/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities",
+   "kind": "details",
+   "cap": "read-dsl-authoring-fingerprint",
+   "askedAt": 28772,
+   "start": 112336.1,
+   "queuedMs": 83564.1,
+   "end": 122864.3,
+   "ms": 10528.2,
+   "status": 200,
+   "code": null,
+   "pageBytes": 173963
+  }
+ ],
+ "upstream": [
+  {
+   "useq": 1,
+   "readSeq": 1,
+   "kind": "run",
+   "route": "/sfx/v1/runs/1ff23d6a-8c80-7abf-a16a-e3cfb409da11",
+   "start": 16.8,
+   "headersAt": 3393.3,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "502",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:19 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 3405.8,
+   "bytes": 502,
+   "ttfbMs": 3376.5,
+   "totalMs": 3389
+  },
+  {
+   "useq": 2,
+   "readSeq": 2,
+   "kind": "events",
+   "route": "/sfx/v1/runs/1ff23d6a-8c80-7abf-a16a-e3cfb409da11/events",
+   "start": 3421.5,
+   "headersAt": 5650.1,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "157681",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:21 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 5765.8,
+   "bytes": 157681,
+   "ttfbMs": 2228.6,
+   "totalMs": 2344.3
+  },
+  {
+   "useq": 3,
+   "readSeq": 3,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario",
+   "start": 6090.6,
+   "headersAt": 12075.7,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "111008",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:28 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 12162.3,
+   "bytes": 111008,
+   "ttfbMs": 5985.1,
+   "totalMs": 6071.7
+  },
+  {
+   "useq": 4,
+   "readSeq": 4,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/ask-system-one/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-system-one",
+   "start": 6093.4,
+   "headersAt": 15401.6,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "315598",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:31 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 15532.4,
+   "bytes": 315598,
+   "ttfbMs": 9308.2,
+   "totalMs": 9439
+  },
+  {
+   "useq": 5,
+   "readSeq": 5,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/http-exchange/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=http-exchange",
+   "start": 12172.5,
+   "headersAt": 17215.7,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "286371",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:33 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 17352.7,
+   "bytes": 286371,
+   "ttfbMs": 5043.2,
+   "totalMs": 5180.2
+  },
+  {
+   "useq": 6,
+   "readSeq": 6,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/ask-model/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=ask-model",
+   "start": 15588.9,
+   "headersAt": 21650.3,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "231139",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:37 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 21713.6,
+   "bytes": 231139,
+   "ttfbMs": 6061.4,
+   "totalMs": 6124.7
+  },
+  {
+   "useq": 7,
+   "readSeq": 7,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/resolve-equity-market-price-evidence-v2/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=resolve-equity-market-price-evidence-v2",
+   "start": 17406.5,
+   "headersAt": 22909.2,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "292874",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:39 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 22976.5,
+   "bytes": 292874,
+   "ttfbMs": 5502.7,
+   "totalMs": 5570
+  },
+  {
+   "useq": 8,
+   "readSeq": 8,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/skip-provider-exchange/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=skip-provider-exchange",
+   "start": 21755.3,
+   "headersAt": 26378.5,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "83765",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:42 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 26452.4,
+   "bytes": 83765,
+   "ttfbMs": 4623.2,
+   "totalMs": 4697.1
+  },
+  {
+   "useq": 9,
+   "readSeq": 9,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/apply-declared-change/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=apply-declared-change",
+   "start": 23036.5,
+   "headersAt": 26701.5,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "112863",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:43 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 26716.8,
+   "bytes": 112863,
+   "ttfbMs": 3665,
+   "totalMs": 3680.3
+  },
+  {
+   "useq": 10,
+   "readSeq": 10,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/scenario?namespaceId=sidefx%3Acapabilities&scenarioId=read-dsl-authoring-fingerprint",
+   "start": 26472.5,
+   "headersAt": 28712.2,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "51626",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:45 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 28745,
+   "bytes": 51626,
+   "ttfbMs": 2239.7,
+   "totalMs": 2272.5
+  },
+  {
+   "useq": 12,
+   "readSeq": 12,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-turn",
+   "start": 28766.5,
+   "headersAt": 33865.5,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "257393",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:36:50 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 33931.9,
+   "bytes": 257393,
+   "ttfbMs": 5099,
+   "totalMs": 5165.4
+  },
+  {
+   "useq": 11,
+   "readSeq": 11,
+   "kind": "details",
+   "route": "/sfx/v1/circuits/request-capability-from-objective-v3/details",
+   "start": 26757.8,
+   "headersAt": 43810.8,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "714739",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:37:00 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 43935.8,
+   "bytes": 714739,
+   "ttfbMs": 17053,
+   "totalMs": 17178
+  },
+  {
+   "useq": 13,
+   "readSeq": 13,
+   "kind": "scenario",
+   "route": "/sfx/v1/circuits/request-capability-from-objective-v3/scenario?scenarioId=request-capability-from-objective-v3-finish",
+   "start": 33976.2,
+   "headersAt": 44368.6,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "197294",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:37:00 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 44484.3,
+   "bytes": 197294,
+   "ttfbMs": 10392.4,
+   "totalMs": 10508.1
+  },
+  {
+   "useq": 14,
+   "readSeq": 14,
+   "kind": "details",
+   "route": "/sfx/v1/circuits/ask-system-one/details?namespaceId=sidefx%3Acapabilities",
+   "start": 43997.2,
+   "headersAt": 64127.3,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "224086",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:37:20 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 64234.6,
+   "bytes": 224086,
+   "ttfbMs": 20130.1,
+   "totalMs": 20237.4
+  },
+  {
+   "useq": 15,
+   "readSeq": 15,
+   "kind": "details",
+   "route": "/sfx/v1/circuits/http-exchange/details?namespaceId=sidefx%3Acapabilities",
+   "start": 44507.1,
+   "headersAt": 66478.1,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "220878",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:37:22 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 66511.5,
+   "bytes": 220878,
+   "ttfbMs": 21971,
+   "totalMs": 22004.4
+  },
+  {
+   "useq": 16,
+   "readSeq": 16,
+   "kind": "details",
+   "route": "/sfx/v1/circuits/ask-model/details?namespaceId=sidefx%3Acapabilities",
+   "start": 64266.9,
+   "headersAt": 88217.8,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "210822",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:37:44 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 88341.5,
+   "bytes": 210822,
+   "ttfbMs": 23950.9,
+   "totalMs": 24074.6
+  },
+  {
+   "useq": 17,
+   "readSeq": 17,
+   "kind": "details",
+   "route": "/sfx/v1/circuits/resolve-equity-market-price-evidence-v2/details?namespaceId=sidefx%3Acapabilities",
+   "start": 66532.6,
+   "headersAt": 96927.3,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "509204",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:37:53 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 96991.7,
+   "bytes": 509204,
+   "ttfbMs": 30394.7,
+   "totalMs": 30459.1
+  },
+  {
+   "useq": 18,
+   "readSeq": 18,
+   "kind": "details",
+   "route": "/sfx/v1/circuits/skip-provider-exchange/details?namespaceId=sidefx%3Acapabilities",
+   "start": 88355.1,
+   "headersAt": 112206.7,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "180945",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:38:08 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 112321,
+   "bytes": 180945,
+   "ttfbMs": 23851.6,
+   "totalMs": 23965.9
+  },
+  {
+   "useq": 19,
+   "readSeq": 19,
+   "kind": "details",
+   "route": "/sfx/v1/circuits/apply-declared-change/details?namespaceId=sidefx%3Acapabilities",
+   "start": 97033.9,
+   "headersAt": 117662.9,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "241496",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:38:14 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 117800.4,
+   "bytes": 241496,
+   "ttfbMs": 20629,
+   "totalMs": 20766.5
+  },
+  {
+   "useq": 20,
+   "readSeq": 20,
+   "kind": "details",
+   "route": "/sfx/v1/circuits/read-dsl-authoring-fingerprint/details?namespaceId=sidefx%3Acapabilities",
+   "start": 112336.5,
+   "headersAt": 122741.5,
+   "status": 200,
+   "execId": null,
+   "headers": {
+    "content-type": "application/json; charset=utf-8",
+    "content-length": "184519",
+    "cache-control": "no-store",
+    "via": "1.1 google",
+    "date": "Wed, 09 Dec 2026 17:38:19 GMT"
+   },
+   "allHeaderNames": [
+    "alt-svc",
+    "cache-control",
+    "content-length",
+    "content-type",
+    "date",
+    "via"
+   ],
+   "end": 122851.3,
+   "bytes": 184519,
+   "ttfbMs": 10405,
+   "totalMs": 10514.8
+  }
+ ],
+ "drawn": [
+  {
+   "at": 6087.3,
+   "reading": 8,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 8195
+  },
+  {
+   "at": 44565.8,
+   "reading": 7,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 39659
+  },
+  {
+   "at": 64303,
+   "reading": 6,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 64330
+  },
+  {
+   "at": 66556.9,
+   "reading": 5,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 84057
+  },
+  {
+   "at": 88388.2,
+   "reading": 4,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 107307
+  },
+  {
+   "at": 97086.7,
+   "reading": 3,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 137582
+  },
+  {
+   "at": 112369,
+   "reading": 2,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 151292
+  },
+  {
+   "at": 117841.7,
+   "reading": 1,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 170069
+  },
+  {
+   "at": 122888.5,
+   "reading": 0,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 177232
+  },
+  {
+   "at": 122904.8,
+   "reading": 0,
+   "reached": 8,
+   "unread": 0,
+   "svgBytes": 177232
+  }
+ ]
+}

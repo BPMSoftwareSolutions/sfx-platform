@@ -1,0 +1,169 @@
+{
+ "layout": {
+  "node": "v20.19.0",
+  "repeats": 15,
+  "results": {
+   "321bffd5": {
+    "events": 1919,
+    "eventsChars": 4369939,
+    "capabilities": 15,
+    "svgChars": 287237,
+    "recordsTimeline": 99.7,
+    "capabilitiesOf": 3.8,
+    "capabilityDocumentAll": 34.8,
+    "liveDrawing": {
+     "25%": {
+      "events": 479,
+      "ms": 24.8,
+      "p90": 34.8,
+      "svgChars": 199043,
+      "chips": 9
+     },
+     "50%": {
+      "events": 959,
+      "ms": 38.1,
+      "p90": 45,
+      "svgChars": 233761,
+      "chips": 11
+     },
+     "75%": {
+      "events": 1439,
+      "ms": 49.6,
+      "p90": 116.9,
+      "svgChars": 234808,
+      "chips": 11
+     },
+     "100%": {
+      "events": 1919,
+      "ms": 52.6,
+      "p90": 67,
+      "svgChars": 287237,
+      "chips": 15
+     }
+    },
+    "firstDrawingEmptyChips": {
+     "ms": 39.1,
+     "svgChars": 15781
+    },
+    "dataCmdStrip": 0.3,
+    "svgElements": 3490
+   },
+   "ebf2933f": {
+    "events": 999,
+    "eventsChars": 2307609,
+    "capabilities": 8,
+    "svgChars": 176223,
+    "recordsTimeline": 10,
+    "capabilitiesOf": 0.8,
+    "capabilityDocumentAll": 19,
+    "liveDrawing": {
+     "25%": {
+      "events": 249,
+      "ms": 15.3,
+      "p90": 21.9,
+      "svgChars": 132884,
+      "chips": 5
+     },
+     "50%": {
+      "events": 499,
+      "ms": 15.2,
+      "p90": 21.2,
+      "svgChars": 133202,
+      "chips": 5
+     },
+     "75%": {
+      "events": 749,
+      "ms": 18.2,
+      "p90": 26.1,
+      "svgChars": 147656,
+      "chips": 6
+     },
+     "100%": {
+      "events": 999,
+      "ms": 20.4,
+      "p90": 24,
+      "svgChars": 176223,
+      "chips": 8
+     }
+    },
+    "firstDrawingEmptyChips": {
+     "ms": 12.4,
+     "svgChars": 8195
+    },
+    "dataCmdStrip": 0.2,
+    "svgElements": 2117
+   }
+  }
+ },
+ "view": {
+  "ebf2933f": {
+   "0 open": {
+    "viewMs": 2.34,
+    "htmlChars": 9001
+   },
+   "1 open": {
+    "viewMs": 4.87,
+    "htmlChars": 185390
+   },
+   "3 open": {
+    "viewMs": 4.65,
+    "htmlChars": 538168
+   }
+  },
+  "321bffd5": {
+   "0 open": {
+    "viewMs": 2.43,
+    "htmlChars": 9001
+   },
+   "1 open": {
+    "viewMs": 3.46,
+    "htmlChars": 295940
+   },
+   "3 open": {
+    "viewMs": 5.51,
+    "htmlChars": 869818
+   }
+  }
+ },
+ "browser": {
+  "chrome": "C:/Users/Sidney Jones/AppData/Local/ms-playwright/chromium-1228/chrome-win64/chrome.exe",
+  "results": {
+   "view-ebf2933f-1open.html": {
+    "htmlChars": 185390,
+    "nodes": 2300,
+    "firstMs": 214.6,
+    "tickMs": 56,
+    "parseMs": 16.5,
+    "circuitMs": 124.1,
+    "relayoutMs": 1.2
+   },
+   "view-ebf2933f-3open.html": {
+    "htmlChars": 538168,
+    "nodes": 6556,
+    "firstMs": 359.9,
+    "tickMs": 179.5,
+    "parseMs": 41,
+    "circuitMs": 246.1,
+    "relayoutMs": 1.6
+   },
+   "view-321bffd5-1open.html": {
+    "htmlChars": 295940,
+    "nodes": 3673,
+    "firstMs": 279.3,
+    "tickMs": 116.5,
+    "parseMs": 29,
+    "circuitMs": 109.7,
+    "relayoutMs": 1
+   },
+   "view-321bffd5-3open.html": {
+    "htmlChars": 869818,
+    "nodes": 10675,
+    "firstMs": 498.2,
+    "tickMs": 309.8,
+    "parseMs": 80.6,
+    "circuitMs": 327.1,
+    "relayoutMs": 1.1
+   }
+  }
+ }
+}

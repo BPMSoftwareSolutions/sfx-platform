@@ -1,0 +1,53 @@
+{
+ "url": "<api>/sfx/v1/perf-probe-no-such-route",
+ "out": [
+  {
+   "fresh": true,
+   "status": 404,
+   "bytes": 43,
+   "reused": false,
+   "dnsMs": 516,
+   "connectMs": 552,
+   "tlsMs": 624,
+   "ttfbMs": 1889,
+   "totalMs": 1892,
+   "serverMs": 1265
+  },
+  {
+   "fresh": true,
+   "status": 404,
+   "bytes": 43,
+   "reused": false,
+   "dnsMs": 12,
+   "connectMs": 44,
+   "tlsMs": 88,
+   "ttfbMs": 2196,
+   "totalMs": 2197,
+   "serverMs": 2108
+  },
+  {
+   "fresh": true,
+   "status": 404,
+   "bytes": 43,
+   "reused": false,
+   "dnsMs": 10,
+   "connectMs": 37,
+   "tlsMs": 72,
+   "ttfbMs": 2437,
+   "totalMs": 2438,
+   "serverMs": 2366
+  },
+  {
+   "fresh": false,
+   "status": 404,
+   "bytes": 43,
+   "reused": true,
+   "dnsMs": null,
+   "connectMs": null,
+   "tlsMs": null,
+   "ttfbMs": 2437,
+   "totalMs": 2438,
+   "serverMs": 2437
+  }
+ ]
+}

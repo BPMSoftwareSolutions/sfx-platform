@@ -1,0 +1,9 @@
+repeats within 30 s: 33 min latency 1.51
+fastest five:
+{"gap":"25.2","prevLatency":"2.64","latency":"1.51","bytesPrev":109536,"bytes":109536,"key":"read-declared-object-source/scenario?"}
+{"gap":"23.1","prevLatency":"2.52","latency":"2.50","bytesPrev":109536,"bytes":109561,"key":"read-declared-object-source/scenario?"}
+{"gap":"14.8","prevLatency":"1.88","latency":"2.52","bytesPrev":109536,"bytes":109536,"key":"read-declared-object-source/scenario?"}
+{"gap":"10.1","prevLatency":"2.52","latency":"2.54","bytesPrev":109536,"bytes":109536,"key":"read-declared-object-source/scenario?"}
+{"gap":"25.9","prevLatency":"2.59","latency":"2.64","bytesPrev":109536,"bytes":109536,"key":"read-declared-object-source/scenario?"}
+refresh=1 reads: 60
+keys read 200 more than once: 120 of which with more than one response size: 98

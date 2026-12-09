@@ -1,0 +1,168 @@
+=== 2026-12-09T17:35:13.760Z
+sfx-api-55bd7dbd87-ppttc   api      1356m   5384Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m      11Mi     
+=== 2026-12-09T17:35:53.167Z
+sfx-api-55bd7dbd87-ppttc   api      1516m   5244Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m      11Mi     
+=== 2026-12-09T17:36:04.494Z
+sfx-api-55bd7dbd87-ppttc   api      1516m   5244Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m      11Mi     
+=== 2026-12-09T17:36:18.079Z
+sfx-api-55bd7dbd87-ppttc   api      1516m   5244Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m      11Mi     
+=== 2026-12-09T17:36:29.892Z
+sfx-api-55bd7dbd87-ppttc   api      1051m   5218Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m      11Mi     
+=== 2026-12-09T17:36:41.863Z
+sfx-api-55bd7dbd87-ppttc   api      1051m   5218Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m      11Mi     
+=== 2026-12-09T17:36:55.560Z
+sfx-api-55bd7dbd87-ppttc   api      795m   5285Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:37:09.517Z
+sfx-api-55bd7dbd87-ppttc   api      795m   5285Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:37:20.910Z
+sfx-api-55bd7dbd87-ppttc   api      795m   5285Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:37:31.955Z
+sfx-api-55bd7dbd87-ppttc   api      774m   5288Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:37:43.166Z
+sfx-api-55bd7dbd87-ppttc   api      774m   5288Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:37:54.328Z
+sfx-api-55bd7dbd87-ppttc   api      450m   5485Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:38:05.197Z
+sfx-api-55bd7dbd87-ppttc   api      450m   5485Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:38:16.355Z
+sfx-api-55bd7dbd87-ppttc   api      450m   5485Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:38:27.215Z
+sfx-api-55bd7dbd87-ppttc   api      586m   5528Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:38:38.116Z
+sfx-api-55bd7dbd87-ppttc   api      586m   5528Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:38:49.188Z
+sfx-api-55bd7dbd87-ppttc   api      586m   5528Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:39:00.259Z
+sfx-api-55bd7dbd87-ppttc   api      669m   5563Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:39:13.543Z
+sfx-api-55bd7dbd87-ppttc   api      669m   5563Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:39:26.097Z
+sfx-api-55bd7dbd87-ppttc   api      557m   5656Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:39:37.967Z
+sfx-api-55bd7dbd87-ppttc   api      557m   5656Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:39:50.780Z
+sfx-api-55bd7dbd87-ppttc   api      557m   5656Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:40:03.412Z
+sfx-api-55bd7dbd87-ppttc   api      453m   5559Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:40:17.488Z
+sfx-api-55bd7dbd87-ppttc   api      453m   5559Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:40:30.346Z
+sfx-api-55bd7dbd87-ppttc   api      364m   5558Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:40:56.946Z
+sfx-api-55bd7dbd87-ppttc   api      605m   5587Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:41:08.963Z
+sfx-api-55bd7dbd87-ppttc   api      505m   5533Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:41:38.124Z
+sfx-api-55bd7dbd87-ppttc   api      505m   5533Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:41:51.639Z
+sfx-api-55bd7dbd87-ppttc   api      294m   5503Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:42:06.220Z
+sfx-api-55bd7dbd87-ppttc   api      294m   5503Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:42:18.162Z
+sfx-api-55bd7dbd87-ppttc   api      294m   5503Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:42:31.983Z
+sfx-api-55bd7dbd87-ppttc   api      201m   5493Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:42:49.089Z
+sfx-api-55bd7dbd87-ppttc   api      242m   5523Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:43:04.084Z
+sfx-api-55bd7dbd87-ppttc   api      242m   5523Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:43:16.448Z
+sfx-api-55bd7dbd87-ppttc   api      242m   5523Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:43:28.761Z
+sfx-api-55bd7dbd87-ppttc   api      479m   5420Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:43:42.135Z
+sfx-api-55bd7dbd87-ppttc   api      479m   5420Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:44:02.076Z
+sfx-api-55bd7dbd87-ppttc   api      650m   5537Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:44:14.616Z
+sfx-api-55bd7dbd87-ppttc   api      650m   5537Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:44:28.320Z
+sfx-api-55bd7dbd87-ppttc   api      768m   5667Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:44:42.448Z
+sfx-api-55bd7dbd87-ppttc   api      768m   5667Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:44:53.893Z
+sfx-api-55bd7dbd87-ppttc   api      664m   5818Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:45:06.430Z
+sfx-api-55bd7dbd87-ppttc   api      664m   5818Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:45:19.467Z
+sfx-api-55bd7dbd87-ppttc   api      664m   5818Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:45:31.430Z
+sfx-api-55bd7dbd87-ppttc   api      599m   5812Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:45:43.093Z
+sfx-api-55bd7dbd87-ppttc   api      599m   5812Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:45:54.446Z
+sfx-api-55bd7dbd87-ppttc   api      211m   5710Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:46:06.537Z
+sfx-api-55bd7dbd87-ppttc   api      211m   5710Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:46:17.544Z
+sfx-api-55bd7dbd87-ppttc   api      211m   5710Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:46:28.231Z
+sfx-api-55bd7dbd87-ppttc   api      299m   5611Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:46:38.796Z
+sfx-api-55bd7dbd87-ppttc   api      299m   5611Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:46:49.350Z
+sfx-api-55bd7dbd87-ppttc   api      299m   5611Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:46:59.832Z
+sfx-api-55bd7dbd87-ppttc   api      399m   5770Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:47:10.476Z
+sfx-api-55bd7dbd87-ppttc   api      399m   5770Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:47:21.489Z
+sfx-api-55bd7dbd87-ppttc   api      399m   5770Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
+=== 2026-12-09T17:47:32.145Z
+sfx-api-55bd7dbd87-ppttc   api      298m   5737Mi   
+sfx-api-55bd7dbd87-ppttc   health   1m     11Mi     
