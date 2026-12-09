@@ -83,8 +83,26 @@ follows it:
 
 ## What is drawn as absent
 
-On 2026-12-08 none of the nine commands is published. The three reads answer `404 OPERATION_NOT_DECLARED` on
-api-staging. Each absence is said in the page's words, with the command's name and what follows:
+Since 2026-12-09, eight of the nine commands are published on api-staging, in catalogue generation 24 (sfx-api
+`features/coding-agent-conversations.feature`):
+
+- `list-agent-conversations`, `read-agent-conversation`;
+- `send-agent-message`, `keep-agent-attachment`;
+- `arrange-agent-conversation`, `stop-agent-turn`, `resume-agent-turn`, `withdraw-agent-message`.
+
+`follow-agent-conversations` is not: `/conversation-events` answers `404 OPERATION_NOT_DECLARED`, because the stream
+needs an image release of the API host. So:
+
+- the composer's chip reads *Not followed*, and the page follows each command's own run instead;
+- a turn is worked inside its message's run and is never seen working, so Stop, Resume, a steer and a queued message
+  are kept as the person's word but have nothing yet to act on.
+
+A pursuit that fails is kept with its message. Its turn ends on a finish that says why, for example *Not done: the
+objective pursuit failed: Lock request time out period exceeded.* The run that showed it, `a432d65c` ("Hello"), was
+kept on generation 22, before that finish, and still reads *No capability answered nothing*.
+
+Before it was published, each command's absence was said in the page's words, with the command's name and what
+follows. A command that is withdrawn from the catalogue is drawn the same way again:
 
 - The list: *Not available yet: list-agent-conversations is not published in the API capability catalogue. Your
   conversations are listed once it is.*
@@ -99,11 +117,13 @@ not draw them yet.
 
 ## Tests
 
-- `agent/agent.test.mjs`, 14 tests. They cover:
+- `agent/agent.test.mjs`, 17 tests. They cover:
   - every document holding its contract;
   - the nine commands;
   - the files both apps serve;
   - the adapter's routes and refusals;
+  - an occurrence the catalogue refused, drawn as that command's refusal (`sentOf`), and what is read again after a
+    command (`rereadOf`);
   - every projection held to the view contract: a new conversation, each absence, the list, the stream (once, in
     order, a turn keeping its lines, the queue, the list following), a dropped and resumed stream, Send with a file,
     steer and queue, stop and resume, a line opening onto its object and run, the keys, and Export.
@@ -118,6 +138,28 @@ simulations, so replaying them needs the design's bundle pinned in this reposito
 revision the design names.
 
 ## Verification
+
+### With the catalogue's commands, 2026-12-09
+
+Made with the saved `sfx login` session against api-staging, on catalogue generation 24.
+
+| What | Web | Desktop |
+| --- | --- | --- |
+| Where | sidefx-web-staging release `e9a591e` | desktop 0.2.3 from this checkout at `e9a591e` |
+| Sent | *What's MSFT market price today?* typed in the composer and sent with Enter: `POST /workspace/runs` 202, run `d1fdb5e1-4701-d394-0990-1f5433209fae`, `send-agent-message` | nothing: reads only |
+| The turn | kept in 49.6 s as conversation `c877a902-e26c-4107-81d1-f9be393cd771`; the page read the run's output, moved to the conversation's address and read the list and the conversation again | the same conversation at its address |
+| Drawn | the list (three conversations, newest first) and the turn's four lines: *Called resolve-equity-market-price-evidence-v2*, its reason, the result as its members (`observedPrice 476.88`, `symbol MSFT`, …) and *Done*, with *Checked: The objective is FULFILLED, by OUTCOME_CONTRACT* and *Worked for 50s* | the same |
+| Reads | `GET /workspace/conversations` 200 and `/conversations/c877a902-…` 200, each held to the page's contract with no departure; `/conversations/events` 404, so the chip reads *Not followed* | the same |
+| Window title | *What's MSFT market price today? · Coding agent · SideFX* | the same |
+| Page errors | only the stream's 404 | none |
+
+Each read answered in 1.3 to 1.9 s. The earlier conversation, `da5569fd-…` (run `9e212413`, generation 22), reads
+back too. Its result line is JSON, because it was kept before the turn said a result as its members, and a kept
+occurrence does not change.
+
+Not yet done: the owner's own use of the page in both apps, and the stream (above).
+
+### Before the commands were published, 2026-12-08
 
 Made with the saved `sfx login` session, against api-staging. Reads only: the checks refused every request other
 than a GET.
@@ -139,8 +181,4 @@ inspection browser only, from a conversation built to the contract. This covered
 - the queue, a steer waiting, and the live line of a working turn;
 - 390 px wide.
 
-Nothing was admitted. Not yet done:
-
-- a conversation from the catalogue's own commands, once they are published, with a real message sent on the
-  person's word;
-- the owner's own use of the page in both apps.
+Nothing was admitted.

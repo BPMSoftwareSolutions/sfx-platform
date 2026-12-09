@@ -19,6 +19,24 @@ What exists today does not shape this request. The owner, 2026-12-08: "don't mak
 limitations you see today or based on what you see today. It is up to the back end team. It is up to the back end
 to support the front end. So there are no limits on what we can do."
 
+## Status, 2026-12-09
+
+The owner chose that the platform session build this in sfx-api. Eight of the nine commands are published on
+api-staging, catalogue generation 24, and a message sent from the page on sidefx-web-staging was worked and read back
+in both apps: run `d1fdb5e1-4701-d394-0990-1f5433209fae`, conversation `c877a902-e26c-4107-81d1-f9be393cd771`. sfx-api
+`features/coding-agent-conversations.feature` cites each scenario's runs; [the integration](coding-agent/README.md)
+records what both apps drew.
+
+Still open:
+
+- `follow-agent-conversations`: the stream needs an image release of the API host. Its route will be
+  `GET /sfx/v1/conversation-events`, not `/conversations/events`, because the publisher refuses a route that
+  `/conversations/{conversationId}` also matches. The page already asks there (`e9a591e`) and draws *Not followed*
+  until it answers.
+- A turn's checkpoints for a steer, Stop and Resume, and its progress while it works.
+
+The sections below are the request as it was made.
+
 ## What the page does today
 
 Read on 2026-12-08 against api-staging, every read answers `404 OPERATION_NOT_DECLARED`:
