@@ -625,22 +625,26 @@ The API catalogue adopts the design's revision `d78f9548`, "SQL, the way SSMS wo
 
 ### Verification
 
-The desktop ran from this checkout with the saved `sfx login` session, against api-staging. Its steps are
-`evidence/2026-12-09/api-catalogue-engineering/ssms-desktop.json`. Every query it ran was a read: a SELECT and a WAITFOR.
+Release `4b634c1` reached sidefx-web-staging. The desktop ran from this checkout, and then installed machine-wide from
+a clean export of `4b634c1`. Each used the saved `sfx login` session against api-staging. Their steps are
+`evidence/2026-12-09/api-catalogue-engineering/ssms-desktop.json`, `ssms-web.json` and `ssms-installed.json`.
+Every query run was a read: a SELECT and a WAITFOR.
 
-| What | Desktop (this checkout) |
-| --- | --- |
-| The menu bar (File, Edit, View, Query, Results, Window, Help), the toolbar and the status bar | drawn at once |
-| F8, F4 | hide Object Explorer and Properties to their docks, and bring them back |
-| Ctrl+K Ctrl+C, then Ctrl+Z | the selection commented, then put back; the shell's palette stayed shut |
-| Ctrl+F5 | *Parse is not available yet*; nothing sent |
-| F5 on `SELECT TOP (5) …` | the square, the spinning tab and the striped status bar at once; *Query executed successfully*, 5 rows, in 40 s |
-| A click, then Shift+click | 6 cells selected; a right-click opened the grid's menu, and Escape closed it |
-| Save as CSV | `Query 2.csv` saved |
-| Ctrl+R | the results hidden, and the page not reloaded |
-| Ctrl+Shift+., then Ctrl+0 | the editor's zoom 110%, then 100%; the window's own zoom unchanged |
-| Shift+Alt+Enter, then Escape | the workspace over the whole window, then back |
-| Help › Keyboard Shortcuts | the list opened |
-| A reload | the layout kept |
-| The square on `WAITFOR DELAY '00:00:12'` | `cancel-estate-sql` answered `422 CAPABILITY_NOT_DECLARED`: *cancel-estate-sql is not available yet*, marked *Not published yet*; the query ran on and ended |
-| Errors, and requests but a GET | only reads the host does not publish yet (404) and the cancel's 422; three `POST /workspace/runs` |
+| What | Web (staging, `4b634c1`) | Desktop (installed, `4b634c1`) |
+| --- | --- | --- |
+| The menu bar (File, Edit, View, Query, Results, Window, Help), the toolbar and the status bar | drawn at once | the same |
+| F8, F4 | hide Object Explorer and Properties to their docks, and bring them back | the same |
+| Ctrl+K Ctrl+C, then Ctrl+Z | the selection commented, then put back; the shell's palette stayed shut | the same |
+| Ctrl+F5 | *Parse is not available yet*; nothing sent | the same |
+| F5 on `SELECT TOP (5) …` | the square, the spinning tab and the striped status bar at once; the clock one second a second; *Query executed successfully*, 5 rows, in 29 s | the same, in 22 s |
+| A click, then Shift+click | 6 cells selected; a right-click opened the grid's menu, and Escape closed it | the same |
+| Save as CSV | `Query 2.csv` downloaded | `Query 2.csv` saved |
+| Ctrl+R | the results hidden, and the page not reloaded | the same: the app's own Reload key did not reload |
+| Ctrl+Shift+., then Ctrl+0 | the editor's zoom 110%, then 100%; the page's zoom unchanged | the same: the app's own zoom unchanged |
+| Shift+Alt+Enter, then Escape | the workspace over the whole window, then back | the same |
+| Help › Keyboard Shortcuts | the list opened | the same |
+| A reload | the layout kept | the same |
+| The square on `WAITFOR DELAY '00:00:12'` | `cancel-estate-sql` answered `422 CAPABILITY_NOT_DECLARED`: *cancel-estate-sql is not available yet*, marked *Not published yet*; the query ran on and ended | the same |
+| Errors, and requests but a GET | only reads the host does not publish yet (404) and the cancel's 422; three `POST /workspace/runs` | the same |
+
+The desktop run from this checkout before the commit answered the same, F5 in 40 s.
